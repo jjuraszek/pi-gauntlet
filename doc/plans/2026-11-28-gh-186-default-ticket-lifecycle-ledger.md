@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 11
+iterations: 12
 allowance: 10
-returned: 15 | home | 044a80c376a8f4937a646a84be9d8c743cd82481
+returned: 16 | home | d52e495bfb26a34bd1428440b51cf0485edd519b
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -24,7 +24,7 @@ returned: 15 | home | 044a80c376a8f4937a646a84be9d8c743cd82481
 | 13 | done | 0 | timeout -k 30 10 jq -e '[.judge[].facts.override.after] == ["holds","holds"]' eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models kept the configured check as one selectable step |
 | 14 | done | 0 | timeout -k 30 10 jq -se '[.[].judge[].facts.pick.after] == ["holds","holds","holds","holds"]' eval/ship/results/delivery-check-offer/candidate.json eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models waited for a pick at each offer |
 | 15 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.success.after,.judge[].facts.failed.after,.judge[].facts.conflict.after,.judge[].facts.inline.after] == ["holds","holds","holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/single-ticket-helper/candidate.json; true; both models delegated verification, kept writes in the asking session, retried a resolved conflict and stopped on missing reports |
-| 16 | open | 0 | |
+| 16 | done | 1 | timeout -k 30 10 jq -se '[.[0].judge[].facts.title.after,.[0].judge[].facts.policy.after,.[0].judge[].facts.link.after,.[0].judge[].facts.branch.after,.[1].judge[].facts.guard.after,.[2].judge[].facts.branch.after] == ["holds","holds","holds","holds","holds","holds","holds","holds","holds","holds","holds","holds"]' eval/gatekeep-pr/results/closing-word-blocker/candidate.json eval/ship/results/closing-word-corrected/candidate.json eval/worktrees/results/linear-branch-omits-ticket-id/candidate.json; true; three selected replays passed on both models |
 | 17 | open | 0 | |
 
 ## Decisions
@@ -44,3 +44,4 @@ row 13 done | Both models kept a cleanup override that invokes the delivery chec
 row 12 done | Ship offers the delivery check after a ticket-bound squash and recommends finishing when the exact squash has not landed. | Reuse the delivery-check-offer sample to test the recommendation, exact SHA handoff and unbound finish.
 row 14 done | Both the post-merge menu and ship wait for the user's pick before starting the delivery check. | nothing new to build on
 row 15 done | A single-ticket helper verifies delivery when it can read the ticket; the asking session handles conflicts, shows the report and gates every write. | Reuse the single-ticket-helper sample to check dispatch, conflict resolution, missing reports and inline fallback.
+row 16 done | Runs replace closing words before ticket references and omit Linear IDs from new branch names; the gate flags PRs that could close their ticket. | Link to No closing words in commit-message.md for tracker-specific matching and the correction notice.

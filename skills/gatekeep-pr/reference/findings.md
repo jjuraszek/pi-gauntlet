@@ -40,6 +40,18 @@ Judge every Design requirement, including one no AC row points at. A missing mec
 
 Treat a human body rewording dropping a mechanism sentence as a description defect; repair the description without amending untouched spec requirements. Keep spec-owned scope and independent mechanism blockers in force. Record a real proposed contract change and its paused continuation through `post-selection-loop.md` `### Contract decision`; limit it to the requested obligation, not omitted description mechanisms.
 
+## Ticket closure at merge
+
+For the resolved ticket, match the tracker's [closing words and reference forms](../../gauntlet/commit-message.md#no-closing-words). Before merge report `this pull request closes <ticket> at merge` as an overrulable blocker for each applicable source:
+
+| Source | Remedy |
+|---|---|
+| Closing word directly before its reference in the title or body | Draft the exact replacement (`ref` for the word and optional colon) against the affected field. Apply through [Description repair](post-selection-loop.md#description-repair) only on selection. |
+| `closingIssuesReferences` lists the ticket without a closing word in the title or body | Tell the human to remove the link in the issue's Development section. |
+| Closing reference in a commit subject or body under `rebase` or `merge-commit` | Tell the human to reword the commits or use squash. Never rewrite a commit. Under `squash` assess the gate's landed message, not the branch commits. |
+
+For Linear, match the head branch against the ticket ID ignoring case. On a match, report a nit: `this branch name may close <ticket> at merge: Linear links <branch> to it`. Give the by-hand choices: confirm the team's on-merge automation is off, or merge from a branch without the ID. A `ref` elsewhere does not clear the nit.
+
 ## Contract judgment
 
 Compare the requirement with the proposal or the code at the assessed head. For an addition, compare delivery with and without the added behavior; there is no current clause. Without a spec, judge a proposal against the PR-owned obligation retained in `original_intent`.
@@ -175,7 +187,7 @@ At a `fix nits` or `deliver with nits` pick, snapshot the displayed spec edits b
 
 Keep the prior scope baseline through admission. After review passes, push succeeds and the run rebinds to the pushed head, rerun `assessment.md`'s scope selection. Adopt its result for later judgments only when the spec at that head contains all the selected wording and the entire scope delta equals the selected edits. On failure, partial delivery or any other scope delta, keep the point open and judge against the prior baseline.
 
-Extend each finding-keyed evidence pack with `target: file | description`. For file targets retain the concrete edit and scoped test files; an approach target instead carries its remedy-only evidence pack under Repair when no drafted edit exists. For description targets store `{ finding_id, contributor_ids, assessed_head, original_body, old_text, new_text, replacement_body, source_evidence }` with exact old-to-new text and unrelated body text preserved. Keep independent contributions under all their IDs when one finding combines a claim and test/scope/check gap; close only source-backed resolved claim contributions, never the whole combined finding from a body edit. Judge source: pr gaps against original_intent, not the shortened body.
+Extend each finding-keyed evidence pack with `target: file | description`. For file targets retain the concrete edit and scoped test files; an approach target instead carries its remedy-only evidence pack under Repair when no drafted edit exists. For description targets store `{ finding_id, contributor_ids, assessed_head, original_body, old_text, new_text, replacement_body, source_evidence }` with exact old-to-new text and unrelated body text preserved. For a title correction carry `field: title`, `original_title` and `replacement_title` instead of the two body fields. Keep independent contributions under all their IDs when one finding combines a claim and test/scope/check gap; close only source-backed resolved claim contributions, never the whole combined finding from a body edit. Judge source: pr gaps against original_intent, not the shortened body.
 
 A payload is the smallest in-repo edit that turns the finding green and keeps the behavior the PR promises; it never adds infrastructure, a dependency, or a new module. A failure caused outside the repo (image pull, toolchain, credentials, external service) gets the smallest in-repo workaround with its reason in one sentence; a skip never removes a test an AC row relies on. Keep a finding whose smallest fix needs another repo, infrastructure, or a credential open with the `loop-implementer` failed decision's `needs <what>` second slot on pi, or the native helper's `open - needs <what>` sentence on Claude Code. A delivery course applies a description payload alongside the file payloads through `post-selection-loop.md` `### Description repair`; show compact exact old-to-new text under the blocker and the full replacement body under `show evidence`. Apply a requested factual clarification only within selected course work; mint no fake blocker. Never draft an unsolicited style rewrite.
 

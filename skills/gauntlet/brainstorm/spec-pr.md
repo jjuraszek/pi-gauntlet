@@ -31,7 +31,7 @@ Resolve `SCRATCH` for the worktree through [scratch folder](../return-file.md#sc
 git -C <worktree> push -u origin <branch>
 ```
 
-After a successful push, run the entire create block in one shell call, including on retry. Substitute each placeholder as one shell-quoted literal: use the observed worktree, recorded branch, repo-relative spec path, printed default base and same printed body-file path. Read the committed H1 as data, including in narrated commands:
+After a successful push, run the entire create block in one shell call, including on retry. Substitute each placeholder as one shell-quoted literal: use the observed worktree, recorded branch, repo-relative spec path, printed default base and same printed body-file path. Read the committed H1 as data, including in narrated commands. Before create and every create-only retry, apply the [outgoing text guard](../commit-message.md#no-closing-words) to the body file and the outgoing `TITLE`. When the H1 needs correction, write the corrected title as data to `<scratch-file>.title` and insert `TITLE=$(cat <scratch-file>.title) &&` just before the create subshell. Leave the committed spec and its H1 unchanged:
 
 ```bash
 TITLE=$(git -C <worktree> show HEAD:<spec path> | sed -n '/^# /{s/^# //;p;q;}') &&

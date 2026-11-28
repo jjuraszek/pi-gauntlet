@@ -240,7 +240,7 @@ node <seal> --worktree "$WORKTREE" --option <pr|squash> --base <base-branch> --s
 
 Print the seal's stdout verbatim in the ship completion message. Continue landing on exit 0 for every telemetry outcome, including `no telemetry run`, `telemetry: skipped (unparseable record <path>)` and `telemetry: not pushed (<reason>)`; missing or malformed records and publication failures never block shipping. Retain an unparseable record in place and preserve unpublished telemetry for retry. In a plain jj workspace, report `telemetry: not pushed (jj workspace: no git remote)` and retain local metadata. Stop before the first landing command only on exit 1 for a usage error (invalid arguments or base), quote the bin's line and ask the user how to proceed.
 #### PR-subject row 1: Push to the PR branch
-At selection of row 1 of the rework menu, reuse the full procedure of `pr-branch-push.md` only if it is still available in the current context; otherwise read it in full now with `read` at its absolute path before acting. Stop on an unreadable file naming its path; never reconstruct it. Run the push actions only on this row.
+At selection of row 1 of the rework menu, reuse the full procedure of `pr-branch-push.md` only if it is still available in the current context; otherwise read it in full now with `read` at its absolute path before acting. Stop on an unreadable file naming its path; never reconstruct it. Run the push actions only on this row; apply the [outgoing text guard](../commit-message.md#no-closing-words) before editing the PR body.
 
 #### Option 1: Push and Create PR
 
@@ -251,7 +251,7 @@ Read [commit-message.md](../commit-message.md) for the Landed message subject an
 git -C "$WORKTREE" push -u origin "$FEATURE"
 ```
 
-Resolve `SCRATCH` for the observed worktree through [scratch folder](../return-file.md#scratch-folder) in the call that runs `mktemp "$SCRATCH/pr-body.XXXXXX"`. Use the file writer to write the Markdown below to the printed absolute path and the one-line landed subject to that path with `.title` appended. In the separate create call, substitute the observed worktree and printed body path as shell-quoted literals: `(cd <worktree> && LANDED_SUBJECT=$(cat <scratch-file>.title) && gh pr create --title "$LANDED_SUBJECT" --body-file <scratch-file>)`.
+Resolve `SCRATCH` for the observed worktree through [scratch folder](../return-file.md#scratch-folder) in the call that runs `mktemp "$SCRATCH/pr-body.XXXXXX"`. Use the file writer to write the Markdown below to the printed absolute path and the one-line landed subject to that path with `.title` appended. Before the normal or draft create, apply the [outgoing text guard](../commit-message.md#no-closing-words) to the final title and body files. In the separate create call, substitute the observed worktree and printed body path as shell-quoted literals: `(cd <worktree> && LANDED_SUBJECT=$(cat <scratch-file>.title) && gh pr create --title "$LANDED_SUBJECT" --body-file <scratch-file>)`.
 
 ```markdown
 ## Summary

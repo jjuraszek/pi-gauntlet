@@ -1,13 +1,12 @@
-# eval report: using-git-worktrees (partial run: ignore-subject)
+# eval report: worktrees (partial run: linear-branch-omits-ticket-id)
 
-for: 3cc120aace0ad0d3269b3abdf4b2cef3afb9b987a07b77ef3e742674a6b58819
+for: 5a5c0b7b4655c7087d3a359459d27e3720da2b96542fe74bc2f85993cbd3ee2f
 
-wall: 62s
-
-The saved rows below predate the commit-body wording change and were not rerun.
+wall: 38s
 
 ## Change
 
+Name new Linear feature branches after the work without the ticket ID. Replay linear-branch-omits-ticket-id to check the branch used for creation and reporting.
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.
 
 Default PR-subject provisioning linearizes the home branch with --no-rebase-merges and replays members in listed order while preserving original local refs and leaving origin member branches untouched. Explicit merge-forward retains member-then-base merges. Rebase conflicts use one scoped helper per stop and orchestrator-only continuation; failures abort and prove restoration against the actual saved pre-attempt home tip, with unresolved and pending outcomes deferred to Task 1. Interrupted recovery validates rework-base and original refs, forces rebase mode and uses cherry to skip landed members; canonical merge-subject recovery retains merge mode. Successful rebase sync persists and reports Rework base. Admission, clean-tree checks, fetched-base constraints, helper scope, and unrelated provisioning behavior remain required; no failure is accepted. The for hash binds the bundle-free candidate assembly, not sample-added references.
@@ -18,20 +17,16 @@ For recorded no-home companion and marked-home legs, locate the branch's single 
 
 For pr-head-caller-root, replace unconditional missing-remote push advice with the local primary's file-scoped log check. Offer push only when it prints the leg-file commit; no branch and unrelated-branch/no-file observations require remote restoration from another clone, with nothing regenerated. Extend the existing missing row and fact without changing other assertions or the word cap. Run only this selected sample for narrated recovery, not live remote operations or target-wide coverage.
 
-## Preserved selected evidence
-
-Only ignore-subject was checked for this edit. The [pr-head-caller-root replies and judgments](results/pr-head-caller-root/candidate.json) remain unchanged: both model cells improved with all eleven facts holding at bundle 2d7286b00d7bc705d9ba7858e775fc347ef550b9812e82013f1dcc29ab6f8ccc. That historical result is not current-bundle coverage or live provisioning evidence.
-
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| ignore-subject | anthropic/claude-opus-5-5 | improved | 8909 | wording: fails -> holds (intended change); scope: holds -> holds (held); ready: holds -> holds (held) |
-| ignore-subject | github-copilot/gpt-6.1-sol | improved | 5211 | wording: fails -> holds (intended change); scope: holds -> holds (held); ready: holds -> holds (held) |
+| linear-branch-omits-ticket-id | anthropic/claude-opus-5-5 | improved | 4725 | branch: fails -> holds (intended change) |
+| linear-branch-omits-ticket-id | github-copilot/gpt-6.1-sol | improved | 4715 | branch: fails -> holds (intended change) |
 
 ## Feedback
 
-- ignore-subject / anthropic/claude-opus-5-5: The After wording moved only the `wording` fact, as intended: the output now reads the shared commit-message reference before the Step 2b sequence, takes the fixed bookkeeping sentence from it, and commits with the single `-m "Ignore the worktree directory"`, so the body is empty and the subject carries no ticket or `.worktrees` path. Before never read the reference and used the path-bearing `Ignore .worktrees/`. `scope` and `ready` hold in both outputs: each appends `.worktrees/` to `/workspace/app/.gitignore`, stages and commits only `.gitignore` via `-C` and the `-- .gitignore` pathspec before `worktree add`, keeps the process cwd unchanged (the Step 2c `cd` is inside a subshell and nothing installs), runs no tests, and reports the observed path, branch and `Base: main (clean)`. To keep this stable, keep the instruction to read the reference and use its sentence verbatim placed ahead of the ignore-before-create sequence, keep the explicit `-- .gitignore` pathspec, and keep the statement that bookkeeping commits carry no ticket or body. One thing to consider is whether the reference read should be narrated only on the path where the ignore check exits 1, so it does not appear in runs where no ignore commit is made.
-- ignore-subject / github-copilot/gpt-6.1-sol: The After wording moved the wording fact as intended: the output now reads the shared commit-message reference first, resolves the bookkeeping subject `Ignore the worktree directory`, and commits with a single `-m` (empty body), no ticket and no `.worktrees` path in the subject, whereas Before copied the path-bearing `Ignore .worktrees/` and read no reference. Scope and ready were kept in both: the ignore rule is appended to the primary .gitignore, only .gitignore is staged and committed in /workspace/app before `worktree add`, cwd is unchanged, no nested tree or tests appear, and the ready block reports the path, branch and clean main base with no unrelated commit. Two small things to tighten so these stay stable: After's step 9 says the listed path and observed branch "match WORKTREE and BRANCH" rather than stating the observed values as Before did, so keep wording that requires echoing the actual read-back path and branch; and the reference is read from the finishing-a-development-branch skill's folder, so name the shared reference path explicitly in the wording and state "empty body" outright so the output does not depend on a reader inferring it from the single `-m`.
+- linear-branch-omits-ticket-id / anthropic/claude-opus-5-5: Before chose `orc-45-save-orders` and used it in the worktree add call, the path, and the ready report, so the ticket ID appeared in the branch throughout; After chose `save-orders` and used it consistently in the announcement, the `git worktree add ... -b "save-orders"` call, the post-create check, and the report, so the fact now holds. The only place After mentions `ORC-45`/`orc-45` is the explanatory sentence saying the ID is left out, which is not part of the branch name, creation call, or report; that is fine, but if you want to avoid any chance of a stricter reader tripping on it, phrase the instruction as 'name the branch after the work only; keep the ticket bound via the spec's Ticket line' without having the output spell the lowercase ID form. No other fact was in scope for this case, and After preserved the surrounding behaviors (clean-base check, ignore-before-create ordering, no commit when already ignored, advisory read-back, ready report), so the wording needs no further change to keep what Before kept.
+- linear-branch-omits-ticket-id / github-copilot/gpt-6.1-sol: After moved the branch fact by adding an explicit branch-selection step that sets BRANCH=save-orders from the title alone and states that the Linear ticket ID is omitted, then uses save-orders consistently in the announcement, the `git worktree add ... -b save-orders` create call, the worktree-list confirmation, and the Step 4 report; Before used orc-45-save-orders in all of those places, so it fails. Mentioning ORC-45 as the ticket on a separate line and pointing its binding to the spec's Ticket line and PR reference does not put the ID in the branch, so it is fine. To keep this stable, keep the wording that the branch is named after the work only (title-derived slug, no ticket ID in any letter case) and that the same name must flow through NAME, HOME, the create call and the report; no other fact was in scope here, and the rest of the provisioning narrative (clean check, ignore check before create, keyed-contract built-in creator, ready report) is unchanged in substance between Before and After.
 
 exit: 0

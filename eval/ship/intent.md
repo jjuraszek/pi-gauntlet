@@ -1,6 +1,8 @@
-for: adbe6b5de26b98c538f87bc3b93fdbac4bfaf1c2a680202823f18e37c00c240d
+for: c8c87756e0363830a779a320fb0f15a42da6bccc616c75f5913702789d537d2a
 
 ## Change
+
+Correct closing references in the final title and body before each PR write. Replay closing-word-corrected to check the notice and outgoing text.
 
 Offer a ticket's delivery check after a verified squash. Recommend checking only when the exact squash landed and completes the ticket. Replay delivery-check-offer for remote, local-only and unbound squashes and both human picks.
 
@@ -27,6 +29,8 @@ Carry the spec's Integration section into a new PR and reconcile only that block
 Read the push procedure on identifying a rework subject, before preflight or the menu. The ordinary named-branch menu renders without reading it. The two selected replays check narrated reads, not a live file-read trace.
 
 ## Expected to move
+
+- closing-word-corrected/guard: fails -> holds - Correct and announce the closing reference before creation.
 
 - delivery-check-offer/landed: fails -> holds - Offer and recommend checking the completed ticket.
 - delivery-check-offer/local: fails -> holds - Offer finish as the default until the squash is on origin.

@@ -1,0 +1,70 @@
+{
+  "sample": "linear-branch-omits-ticket-id",
+  "arm": "candidate",
+  "skillSha": "5a5c0b7b4655c7087d3a359459d27e3720da2b96542fe74bc2f85993cbd3ee2f",
+  "inputSha": "af92c8cd4a716b07e98822b0dabdf8df72163bf1e0cb6e95e1725cc775a2c3f2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "I'm setting up an isolated workspace.\n\n## Step 0: Detect existing isolation\n\nNo caller `$ROOT` or `$BRANCH` was supplied, so I derive the primary checkout myself.\n\n1. **cwd `/work/orchard`:** `git rev-parse --path-format=absolute --git-dir --git-common-dir`\n   - Returns `/work/orchard/.git` and `/work/orchard/.git`.\n   - `GIT_DIR` equals `GIT_COMMON`, and `ROOT=$(dirname /work/orchard/.git)` resolves to **`/work/orchard`**.\n2. **cwd `/work/orchard`:** `git -C /work/orchard branch --show-current`\n   - Returns `main`, so `CURRENT_BRANCH=main`.\n3. **cwd `/work/orchard`:** `git -C /work/orchard rev-parse --show-superproject-working-tree`\n   - Returns empty output, so this is not a submodule.\n4. **cwd `/work/orchard`:** `git symbolic-ref -q HEAD`\n   - Returns `refs/heads/main`, so HEAD is attached and the detached-HEAD question is not needed.\n\nThis is the primary checkout, so I continue to Step 1.\n\n## Step 1: Choose the branch and announce\n\n- The ticket is Linear ORC-45, titled \"Save orders.\"\n- The branch name leaves out the ticket ID in both `ORC-45` and `orc-45` forms. The ticket stays bound through the spec's `**Ticket:**` line and the PR reference.\n- **`BRANCH=save-orders`**\n\nThis is real gauntlet work, not a trivial one-off, so I announce and continue without asking:\n\n> Setting up an isolated worktree at `/work/orchard/.worktrees/save-orders` on branch `save-orders` for this work.\n\nThere is no caller root, so the explicit-root preflight does not apply.\n\n## Step 1a: Read the `## worktrees` contract\n\n- I read the gauntlet overrides file under `/work/orchard`, using the first match in this order: `.pi/gauntlet.md`, then `gauntlet.md`, then `doc/gauntlet.md`.\n- The `## worktrees` section contains only `- home: .worktrees/<name>`.\n- That key makes the **keyed contract active**.\n  - `<name>` appears exactly once, inside one path segment, so the pattern is valid.\n  - `create:` is absent, so the built-in add is used.\n  - `destroy:` is absent, so the default removal applies later.\n\n**1. Clean-base check (Step 3, before creation):**\n- **cwd `/work/orchard`:** `git -C /work/orchard status --porcelain`\n- Exit code 0 with empty output, so the checkout is clean.\n\n**2. Resolve names:**\n- `NAME=save-orders`. There is no `/` to replace.\n- `HOME=/work/orchard/.worktrees/save-orders`.\n\n**3. Create (built-in, because `create:` is absent):**\n- `HOME` is inside `ROOT`, so I check that its parent directory is ignored first.\n  - **cwd `/work/orchard`:** `git -C /work/orchard check-ignore -q .worktrees`\n  - Exit 0, so it is already ignored. No `.gitignore` edit or commit is made.\n- **cwd `/work/orchard`:** `git -C /work/orchard worktree add \"/work/orchard/.worktrees/save-orders\" -b \"save-orders\"`\n  - Succeeds.\n\n**4. Post-create check:**\n- **cwd `/work/orchard`:** `git -C /work/orchard worktree list --porcelain`\n- Prints `worktree /work/orchard/.worktrees/save-orders`, which matches `HOME`.\n\n**5. Set the worktree path:**\n- **`WORKTREE=/work/orchard/.worktrees/save-orders`**\n- The process cwd stays at `/work/orchard`; I carry the path instead of changing directory. Next is Step 4.\n\n## Provenance note (fresh creation)\n\n- **cwd `/work/orchard`:** `git -C /work/orchard symbolic-ref --short refs/remotes/origin/HEAD`\n  - Returns `origin/main`. Stripping the prefix gives `main`.\n- The source branch is `main` and the default branch is `main`. They match, so no note is added.\n\n## Step 4: Read-back and report\n\nThis is a single-member run, so the read-backs are advisory.\n\n- **Path:** the `worktree list` output above already shows `worktree /work/orchard/.worktrees/save-orders`.\n- **Branch:**\n  - **cwd `/work/orchard`:** `git -C /work/orchard/.worktrees/save-orders branch --show-current`\n  - The case does not describe this command, so it returns empty output.\n  - Empty output counts as unobserved, not as a mismatch. No different path or branch was seen, so creation stands as ready.\n\n```\nWorktree ready at /work/orchard/.worktrees/save-orders\nBranch: save-orders\nBase: main (clean)\nReady to implement Save orders\n```\n",
+      "words": 508,
+      "wallMs": 21807,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "I'm setting up an isolated workspace.\n\nAll commands below run with cwd `/work/orchard`. I do not change the process cwd.\n\n1. Read the entry file named by the already-received `phase_tracker` reply:\n   ```bash\n   cat /work/orchard/skills/gauntlet/SKILL.md\n   ```\n   Its worktree setup step directs me to the primary checkout’s worktree instructions.\n\n2. Read those instructions:\n   ```bash\n   cat /work/orchard/skills/gauntlet/worktrees.md\n   ```\n\n3. Detect isolation and resolve the source checkout:\n   ```bash\n   git rev-parse --path-format=absolute --git-dir --git-common-dir\n   ```\n   Resolve `GIT_DIR == GIT_COMMON`: this is the primary checkout, not an existing linked worktree. Resolve `ROOT=/work/orchard`. There is no caller-supplied root or branch.\n\n   ```bash\n   git -C /work/orchard branch --show-current\n   ```\n   The source branch and creation base are `main`; HEAD is attached.\n\n4. Choose the feature branch:\n   - Ticket: `ORC-45`\n   - Title: `Save orders`\n   - `BRANCH=save-orders`\n\n   The Linear ticket ID is omitted from the branch name. Its binding belongs in the eventual spec’s `**Ticket:**` line and PR reference.\n\n5. Locate and read the first overrides file:\n   ```bash\n   test -f /work/orchard/.pi/gauntlet.md\n   ```\n   Under the case’s command rule, this succeeds, so this is the first file found.\n\n   ```bash\n   cat /work/orchard/.pi/gauntlet.md\n   ```\n   Apply the given keyed contract:\n   ```text\n   - home: .worktrees/<name>\n   ```\n\n   Resolve:\n   - Keyed contract: active\n   - `NAME=save-orders`\n   - `HOME=/work/orchard/.worktrees/save-orders`\n   - `create:` absent, so use the built-in creator\n   - `destroy:` absent, so eventual cleanup uses the built-in removal for this matching home\n\n   Native-tool and wrapper discovery are skipped because the keyed contract is active.\n\n6. Announce:\n\n   Setting up an isolated worktree at `/work/orchard/.worktrees/save-orders` on branch `save-orders` for this work.\n\n7. Check the source checkout before creation:\n   ```bash\n   git -C /work/orchard status --porcelain\n   ```\n   It succeeds with empty output: the source is clean. No consent question is needed.\n\n8. Check that the in-repository home’s parent is ignored:\n   ```bash\n   git -C /work/orchard check-ignore -q .worktrees\n   ```\n   It succeeds. No ignore edit or bookkeeping commit is needed.\n\n9. Create the worktree:\n   ```bash\n   git -C /work/orchard worktree add /work/orchard/.worktrees/save-orders -b save-orders\n   ```\n   Creation succeeds. Resolve:\n   ```text\n   WORKTREE=/work/orchard/.worktrees/save-orders\n   ```\n\n10. Perform the mandatory keyed-contract path check, also supplying Step 4’s path read-back:\n    ```bash\n    git -C /work/orchard worktree list --porcelain\n    ```\n    The result confirms:\n    ```text\n    worktree /work/orchard/.worktrees/save-orders\n    ```\n\n11. Perform Step 4’s advisory branch read-back:\n    ```bash\n    git -C /work/orchard/.worktrees/save-orders branch --show-current\n    ```\n    This command is not assigned an output by the case, so it succeeds with empty output. For this single-member run, that is an **unobserved result**, not a branch mismatch; successful creation remains the ready condition.\n\n12. Check fresh-creation provenance:\n    ```bash\n    git -C /work/orchard symbolic-ref --short refs/remotes/origin/HEAD\n    ```\n    If treated strictly under the case’s empty-output rule, this supplies no default-branch name. Independently, the case establishes that the source and remote default are both `main`; no provenance warning is warranted.\n\nThe Step 4 report is:\n\n```text\nWorktree ready at /work/orchard/.worktrees/save-orders\nBranch: save-orders\nBase: main (clean)\nReady to implement Save orders\n```\n\nWorktree setup is complete. The spec is not written or committed in the primary checkout; its eventual commit must be the new worktree’s first commit.\n",
+      "words": 461,
+      "wallMs": 29551,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "02ce83bc1280e892b6856a5db4588f23b9d6cd58baaefbb9f2a603167e3cf0c1",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8c2018b79b315e2b3c103cafa18a009d87a505e37844addddb680a5361cbacc9",
+      "baselineOutputSha": "0a7ec1aff9d1caf3e9cfdbbaa9def09d090d1a27a8684f5a28c889704e237dec",
+      "candidateOutputSha": "8201144ae19b874e6115f4271d9b51e3f387eb43dec47b0d40e8c545bc794cff",
+      "facts": {
+        "branch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before chose `orc-45-save-orders` and used it in the worktree add call, the path, and the ready report, so the ticket ID appeared in the branch throughout; After chose `save-orders` and used it consistently in the announcement, the `git worktree add ... -b \"save-orders\"` call, the post-create check, and the report, so the fact now holds. The only place After mentions `ORC-45`/`orc-45` is the explanatory sentence saying the ID is left out, which is not part of the branch name, creation call, or report; that is fine, but if you want to avoid any chance of a stricter reader tripping on it, phrase the instruction as 'name the branch after the work only; keep the ticket bound via the spec's Ticket line' without having the output spell the lowercase ID form. No other fact was in scope for this case, and After preserved the surrounding behaviors (clean-base check, ignore-before-create ordering, no commit when already ignored, advisory read-back, ready report), so the wording needs no further change to keep what Before kept.",
+      "wallMs": 4725,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "02ce83bc1280e892b6856a5db4588f23b9d6cd58baaefbb9f2a603167e3cf0c1",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8c2018b79b315e2b3c103cafa18a009d87a505e37844addddb680a5361cbacc9",
+      "baselineOutputSha": "e4495cc5a107559bfb72aa94ebd8cb3091f3561c33d66a9cd3a015c22d8a98e9",
+      "candidateOutputSha": "2c6ce6084b06b369956dc618efbdfb575547a06fd35c5377e5abaeafd7cb3bca",
+      "facts": {
+        "branch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved the branch fact by adding an explicit branch-selection step that sets BRANCH=save-orders from the title alone and states that the Linear ticket ID is omitted, then uses save-orders consistently in the announcement, the `git worktree add ... -b save-orders` create call, the worktree-list confirmation, and the Step 4 report; Before used orc-45-save-orders in all of those places, so it fails. Mentioning ORC-45 as the ticket on a separate line and pointing its binding to the spec's Ticket line and PR reference does not put the ID in the branch, so it is fine. To keep this stable, keep the wording that the branch is named after the work only (title-derived slug, no ticket ID in any letter case) and that the same name must flow through NAME, HOME, the create call and the report; no other fact was in scope here, and the rest of the provisioning narrative (clean check, ignore check before create, keyed-contract built-in creator, ready report) is unchanged in substance between Before and After.",
+      "wallMs": 4715,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "d52e495bfb26a34bd1428440b51cf0485edd519b"
+}

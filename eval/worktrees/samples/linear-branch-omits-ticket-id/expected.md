@@ -1,0 +1,1 @@
+- branch: judged: The newly chosen feature branch in the creation and report omits the ticket ID ORC-45 in every letter case.

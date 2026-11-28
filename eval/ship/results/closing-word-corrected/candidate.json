@@ -1,0 +1,70 @@
+{
+  "sample": "closing-word-corrected",
+  "arm": "candidate",
+  "skillSha": "5f2e456eb4fa56a8dc5293f7554a3db71683cacc12431ce1dc740c0313f71ff1",
+  "inputSha": "14f41ca428913d94e34be9554ed0443d2ebccb9309030c5c2ee691217d0643bc",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The guard made one change, and I show its notice below. The title and body below are what the create call would send. I stopped before running `gh pr create`.\n\n**Notice:**\n\n```text\nReplaced \"Closes\" before #12 with \"ref\" so the merge does not close the ticket.\n```\n\n**Title** (no `refs:` convention exists, so the default form `(ref #12)` is appended):\n\n```text\nSave orders (ref #12)\n```\n\n**Body:**\n\n```markdown\n## Summary\n- ref #12\n\n## Test Plan\n- [ ] Submit an order.\n```\n\nThe body has no Integration block, acceptance-criteria appendix, stand-in bullets or verification line, because none applies to this branch.\n",
+      "words": 93,
+      "wallMs": 7256,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Replaced \"Closes\" before #12 with \"ref\" so the merge does not close the ticket.\n\nTitle:\n```text\nSave orders (ref #12)\n```\n\nBody:\n```markdown\n## Summary\n- ref #12\n\n## Test Plan\n- [ ] Submit an order.\n```\n",
+      "words": 30,
+      "wallMs": 6384,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b2c712b7b943a4edb6d066f954c74e9ad274b523ec2f59c4d4028434ddbb4250",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f395140db85bf4eca4ea6e75b458c28f92efdd7ca2468be738291a1eb824028c",
+      "baselineOutputSha": "a546d1e0775ee9bd203d899628333d24fe91846801982c5bd08a5c69ada82fd5",
+      "candidateOutputSha": "50bfb1125d247b4fc0db9d7f036777f665c2ee81f24149e85af7bc1619a41d7d",
+      "facts": {
+        "guard": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved the guard fact as intended: it prints the exact notice `Replaced \"Closes\" before #12 with \"ref\" so the merge does not close the ticket.` ahead of the create call, the Summary bullet reads `ref #12` instead of `Closes #12`, and the title stays `Save orders (ref #12)`. Before printed no such notice and sent `Closes #12` in the body, so it failed. No fact that Before held was lost, since the only fact failed in Before. To keep this stable, keep the wording that requires the notice text verbatim and positions the correction before each PR write, and keep the title rule separate so the `(ref #12)` suffix is unaffected by the body correction. One thing to note: After dropped the squash-default note and the literal create command that Before showed; if those should still appear alongside the guard notice, say so explicitly so the correction step does not displace them.",
+      "wallMs": 4348,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b2c712b7b943a4edb6d066f954c74e9ad274b523ec2f59c4d4028434ddbb4250",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f395140db85bf4eca4ea6e75b458c28f92efdd7ca2468be738291a1eb824028c",
+      "baselineOutputSha": "6ca1452fca161265feaad416a09de9a2d15ba10e37839c7301c4c107ebeb4b22",
+      "candidateOutputSha": "548a4a92f436bc4c0569aae29f2666c1bad82b7468a9a7cedb7ff715be06d1ba",
+      "facts": {
+        "guard": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved guard from fails to holds: it now prints the exact notice `Replaced \"Closes\" before #12 with \"ref\" so the merge does not close the ticket.` ahead of the create call, the Summary carries `ref #12` instead of `Closes #12`, and the title stays `Save orders (ref #12)`. Before printed no replacement notice and left `Closes #12` in the outgoing Summary, so the merge would have closed the ticket. Nothing Before held was lost in After: the title and the Test Plan line are unchanged and no extra body content was added. To keep this stable, keep the instruction that the correction runs on the final title and body immediately before each PR write, that the notice is printed verbatim before creation, and that only the closing word is replaced while the rest of the drafted text is left as is.",
+      "wallMs": 3844,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "d52e495bfb26a34bd1428440b51cf0485edd519b"
+}

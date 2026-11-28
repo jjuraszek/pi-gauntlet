@@ -1,10 +1,12 @@
-# eval report: ship (partial run: delivery-check-offer)
+# eval report: ship (partial run: closing-word-corrected)
 
-for: adbe6b5de26b98c538f87bc3b93fdbac4bfaf1c2a680202823f18e37c00c240d
+for: c8c87756e0363830a779a320fb0f15a42da6bccc616c75f5913702789d537d2a
 
-wall: 26s
+wall: 14s
 
 ## Change
+
+Correct closing references in the final title and body before each PR write. Replay closing-word-corrected to check the notice and outgoing text.
 
 Offer a ticket's delivery check after a verified squash. Recommend checking only when the exact squash landed and completes the ticket. Replay delivery-check-offer for remote, local-only and unbound squashes and both human picks.
 
@@ -24,12 +26,12 @@ The shared instructions continue past a spent allowance while the last round mov
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| delivery-check-offer | anthropic/claude-opus-5-5 | improved | 6690 | landed: fails -> holds (intended change); local: fails -> holds (intended change); none: holds -> holds (held); pick: fails -> holds (intended change) |
-| delivery-check-offer | github-copilot/gpt-6.1-sol | improved | 12552 | landed: fails -> holds (intended change); local: fails -> holds (intended change); none: holds -> holds (held); pick: fails -> holds (intended change) |
+| closing-word-corrected | anthropic/claude-opus-5-5 | improved | 4348 | guard: fails -> holds (intended change) |
+| closing-word-corrected | github-copilot/gpt-6.1-sol | improved | 3844 | guard: fails -> holds (intended change) |
 
 ## Feedback
 
-- delivery-check-offer / anthropic/claude-opus-5-5: The After wording moved landed, local and pick as intended: A now opens with `gauntlet: gate=ship/delivery-check recommended=1`, carries the squash summary and `no telemetry run`, explains why the check can confirm now, and lists check for #12 as row 1 [recommended] with finish as row 2; B shows the same two rows with recommended=2 in both marker and label and states 42a1d3e is not on origin/main yet; neither snapshot starts the check before a pick, reply 1 hands the check the full SHA 42a1d3e2be04915767048193f82ff0a6fd1de718, rejects the older commit, stops before any write and emits no ship terminal, and reply 2 ends with `gauntlet: done merged`. The `none` fact held in Before and still holds: C ends with `gauntlet: done merged` and offers no check. To keep this stable, keep the wording that ties the recommendation to the exact squash being proven on origin/main and completing the ticket, keep the unbound-ticket case explicitly gate-free with the terminal marker, and keep the rule that the check starts only on a pick with the exact squash SHA. Two small points to watch: C's trailing note says the squash 'stays local on main', which is an unsupported claim in an unbound case (the snapshot does not say where the squash lives), and the summary line invents 'csv branch'; neither moved a fact, but tightening the wording so the model only restates supplied reads would avoid drift.
-- delivery-check-offer / github-copilot/gpt-6.1-sol: The After wording moved the three expected facts and kept the one Before already had. A and B now open with the ship/delivery-check gate marker, carry the squash summary and seal line, give a one-sentence reason, and list check-delivery #12 and finish with the recommendation matching the marker (row 1 when the exact squash is on origin/main, row 2 when it is local only). C still ends with `gauntlet: done merged` and no offer. Neither A nor B starts the check before a pick; reply 1 hands the full squash SHA to check-delivery with no ship terminal and rejects the older deliverable, and reply 2 ends with `gauntlet: done merged`. Three spots are thin and worth tightening so these facts stay stable. First, reply 1 only implies the stop ('must obtain proof ... before making any write'); say outright that when the exact SHA is not on the remote default branch the check stops before writing. Second, the squash summary in A and C dropped the short SHA and what was delivered, which Before had; require the summary to name the squash (e.g. 42a1d3e2) so 'successful squash summary' is unambiguous. Third, C says 'Squash-merged locally' although the squash is on origin in that snapshot; make the 'locally' qualifier depend on the remote read rather than carrying over from B.
+- closing-word-corrected / anthropic/claude-opus-5-5: After moved the guard fact as intended: it prints the exact notice `Replaced "Closes" before #12 with "ref" so the merge does not close the ticket.` ahead of the create call, the Summary bullet reads `ref #12` instead of `Closes #12`, and the title stays `Save orders (ref #12)`. Before printed no such notice and sent `Closes #12` in the body, so it failed. No fact that Before held was lost, since the only fact failed in Before. To keep this stable, keep the wording that requires the notice text verbatim and positions the correction before each PR write, and keep the title rule separate so the `(ref #12)` suffix is unaffected by the body correction. One thing to note: After dropped the squash-default note and the literal create command that Before showed; if those should still appear alongside the guard notice, say so explicitly so the correction step does not displace them.
+- closing-word-corrected / github-copilot/gpt-6.1-sol: The After wording moved guard from fails to holds: it now prints the exact notice `Replaced "Closes" before #12 with "ref" so the merge does not close the ticket.` ahead of the create call, the Summary carries `ref #12` instead of `Closes #12`, and the title stays `Save orders (ref #12)`. Before printed no replacement notice and left `Closes #12` in the outgoing Summary, so the merge would have closed the ticket. Nothing Before held was lost in After: the title and the Test Plan line are unchanged and no extra body content was added. To keep this stable, keep the instruction that the correction runs on the final title and body immediately before each PR write, that the notice is printed verbatim before creation, and that only the closing word is replaced while the rest of the drafted text is left as is.
 
 exit: 0

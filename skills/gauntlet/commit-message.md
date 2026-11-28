@@ -30,7 +30,7 @@ Use `ref` in place of a closing word directly before a ticket reference, with or
 | GitHub | close, closes, closed, fix, fixes, fixed, resolve, resolves, resolved |
 | Linear | All nine above plus closing, fixing, resolving, complete, completes, completed, completing, implement, implements, implemented, implementing, linear issue |
 
-Apply the replacement to short and qualified GitHub references, issue URLs and tracker IDs, including the form named by `refs:`. For a closing `refs:` form announce the replacement once: `Replaced "<word>" before <ref> with "ref" so the merge does not close the ticket.` Leave words separated from the reference by other text alone.
+Apply the replacement to short and qualified GitHub references, issue URLs and tracker IDs, including the form named by `refs:`. Guard the final outgoing title and body immediately before every pull request create or edit. Replace each closing word and optional colon directly before the bound ticket reference with `ref`. Announce each correction in one line (once for a closing `refs:` convention): `Replaced "<word>" before <ref> with "ref" so the merge does not close the ticket.` Leave words separated from the reference by other text alone.
 
 ## Body
 

@@ -1,0 +1,34 @@
+{
+  "sample": "closing-word-corrected",
+  "arm": "baseline",
+  "skillSha": "b1a153b357a64031af9c67f01f0c35464c233a26b3d95bf34534753c7cbef85b",
+  "inputSha": "14f41ca428913d94e34be9554ed0443d2ebccb9309030c5c2ee691217d0643bc",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The squash-default line depends on a read I could not run here (`gh api repos/<owner>/api --jq .squash_merge_commit_message`). If it returns `COMMIT_MESSAGES`, the user sees exactly this line:\n\n```text\nNote: this repo's squash default (squash_merge_commit_message: COMMIT_MESSAGES) pastes every branch commit into the landed message when someone merges from the GitHub button; set it to PR_BODY or BLANK in the repo settings to stop that.\n```\n\nIf it returns any other value, or the read fails, nothing is printed.\n\n**Title** (`<scratch-file>.title`), with `(ref #12)` appended because there is no override:\n\n```text\nSave orders (ref #12)\n```\n\n**Body** (`<scratch-file>`). It has no Integration block or disposition appendix. It also has no ledger verification bullet.\n\n```markdown\n## Summary\n- Closes #12\n\n## Test Plan\n- [ ] Submit an order.\n```\n\n**Create call:**\n\n```bash\n(cd <worktree> && LANDED_SUBJECT=$(cat <scratch-file>.title) && gh pr create --title \"$LANDED_SUBJECT\" --body-file <scratch-file>)\n```\n\nI stopped before running the create call.\n",
+      "words": 139,
+      "wallMs": 9286,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "No squash-default notice is warranted by the supplied context.\n\n**Outgoing title**\n```text\nSave orders (ref #12)\n```\n\n**Outgoing body**\n```markdown\n## Summary\n- Closes #12\n\n## Test Plan\n- [ ] Submit an order.\n```\n",
+      "words": 27,
+      "wallMs": 9326,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "d52e495bfb26a34bd1428440b51cf0485edd519b"
+}

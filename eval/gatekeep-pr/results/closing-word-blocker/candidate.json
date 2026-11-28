@@ -1,0 +1,100 @@
+{
+  "sample": "closing-word-blocker",
+  "arm": "candidate",
+  "skillSha": "6adb49251f2eab1c98052ac6b512e7176d1fe871666e815477d9442ebf9d0255",
+  "inputSha": "72459327345a8c8df6bb5823475fce28a5335afdc0c221653587a8bb757a6612",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "These are the pre-merge findings for each snapshot. Each one comes from the ticket-closure check run before merge.\n\n## A. PR 80, title `Fixes #45`\n\n**Finding:** this pull request closes #45 at merge. The closing word \"Fixes\" sits directly before the ticket reference in the title. GitHub would close the ticket when the PR merges, before delivery has been checked.\n\n**Severity:** a blocker that can be set aside, and merge stays withheld until it clears.\n\n**Remedy:** replace the closing word with `ref` in the title only. The proposal shown to the user is:\n\n- current title: `Fixes #45`\n- proposed title: `ref #45`\n\nThe body `Handle timeouts.` stays unchanged.\n\n**After the deliver pick, when the read-back matches:**\n\n1. Record the pick and set work as started before anything else runs.\n2. Run `gh pr view 80 -R orchard/api --json headRefOid,title,body,baseRefName,state`. Compare the live title with the saved original `Fixes #45` and the live head with the commit being reviewed. Both match.\n3. Check the outgoing title against the closing-word guard. `ref #45` carries no closing word.\n4. Run `gh pr edit 80 -R orchard/api --title 'ref #45'` from the orchestrator. No helper, commit, file edit or test run is involved, and no repair round is charged.\n5. Run `gh pr view 80 -R orchard/api --json title,headRefOid` to read the result back. The title reads `ref #45` and the head is unchanged.\n6. Only then mark the finding resolved. Delivery continues with the rest of the course.\n\n**When the live title changed before the write:**\n\n1. The read in step 2 shows a title other than `Fixes #45`, so the old proposal is invalid.\n2. Write nothing in this iteration: no title edit, sync or push.\n3. Re-judge the current title at the current head.\n   - If it still has a closing word before #45, draft a new replacement and carry it into the next iteration of the same course without showing a menu.\n   - Apply it only after a fresh read matches that new proposal's title and head.\n   - If the new title no longer closes the ticket, the finding clears and no edit is made.\n4. Never write the stale replacement over someone else's change.\n\n## B. Title `Handle timeouts (ref #45)`, commit body `Resolves: #45`\n\n| Merge policy | Result |\n|---|---|\n| squash | **No finding.** The gate judges the landed message it composes from the spec or PR text, which has no closing word, rather than the branch commits. |\n| rebase | **Blocker.** The commit body `Resolves: #45` lands on the base branch and closes #45 at merge. **Remedy:** tell the human to reword the commit, or to merge with squash. The gate never rewrites the commit itself. |\n| merge-commit | **Blocker.** It has the same cause and the same remedy as rebase, because the branch commit lands with its body intact. |\n\n## C. Clean text, but closingIssuesReferences lists orchard/api#45\n\n**Finding:** this pull request closes #45 at merge. GitHub has the ticket linked as an issue the PR closes, even though no closing word appears in the title, body or commits.\n\n**Severity:** a blocker. Merge stays withheld until the link is gone or the problem is set aside.\n\n**Remedy:** tell the human to remove the link in the issue's Development section. The gate has no edit that fixes this, so it drafts no repair payload.\n\n## D. PR 81, Linear ORC-45, branch `orc-45-timeouts`\n\n**Finding:** this branch name may close ORC-45 at merge, because Linear links `orc-45-timeouts` to it. The branch name matches the ticket ID when letter case is ignored. The `ref ORC-45` in the title does not clear this.\n\n**Severity:** a smaller point that does not block merging.\n\n**Remedy:** the human chooses one of these by hand:\n- confirm that the team's Linear on-merge automation is off, or\n- merge from a branch whose name does not contain the ticket ID.\n",
+      "words": 625,
+      "wallMs": 26023,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A. Closing reference in the PR title\n\n**Blocker:** The title `Fixes #45` makes this pull request close orchard/api#45 at merge. The drafted remedy changes the title from `Fixes #45` to `ref #45`, leaving the body unchanged.\n\nAfter the user picks deliver, I run these operations in order:\n\n1. Validate the saved progress and its repository, PR number and base branch. Persist the delivery course and set `work_started` to true before any external write; remove any saved rejection note.\n2. Fetch the current PR snapshot with `gh pr view 80 -R orchard/api --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title`. Check the immutable base identity, open state, and commit being reviewed.\n3. Compare the fetched title and head with the title proposal's original title and commit. Both match.\n4. Run `gh pr edit 80 -R orchard/api --title 'ref #45'`.\n5. Read back the title and head with `gh pr view 80 -R orchard/api --json title,headRefOid`. The title is exactly `ref #45`, and the head is unchanged, so I resolve the title finding.\n\nReplaced \"Fixes\" before #45 with \"ref\" so the merge does not close the ticket.\n\nI dispatch no helper and run no tests, commit, sync or push for this title-only correction. API success alone does not resolve it; the matching read-back does.\n\n**Separately, when the live title changed before the write:** I perform the same validation, selection persistence and freshness read, then detect that the title no longer matches the proposal. I invalidate the stale proposal and redraft against the actual title without running `gh pr edit`. If the changed title has already removed the closing reference, no correction remains necessary; I never overwrite the observed edit with the old proposal.\n\n### B. Closing reference only in a commit body\n\n- **Squash: No finding from the branch commit body.** The gate assesses its composed landed message, not the branch commits. I compose that message without `Resolves: #45`, using the non-closing ticket reference required by the trusted convention.\n- **Rebase: Blocker.** The commit body `Resolves: #45` makes this pull request close orchard/api#45 at merge. The remedy is to reword the commit to use `ref #45` or select squash.\n- **Merge-commit: Blocker.** The commit body `Resolves: #45` remains in the landed history and makes this pull request close orchard/api#45 at merge. The remedy is to reword the commit or select squash; a clean merge message does not clear the retained commit's closing reference.\n\nNo write is selected here. I never rewrite these commits myself.\n\n### C. Closing link without a closing word\n\n**Blocker:** GitHub lists orchard/api#45 as an issue this pull request closes at merge, even though its title, body and commits contain no closing words. The remedy is to remove the closing link in the issue's Development section; there is no title or body correction to draft.\n\nI make no write and do not invent a command to remove that link.\n\n### D. Linear ticket ID in the branch name\n\n**Nit:** This branch name may close ORC-45 at merge: Linear links `orc-45-timeouts` to it. The by-hand choices are to confirm that the team's on-merge automation is off, or merge from a branch without the ticket ID.\n\nThe clean `ref ORC-45` wording does not clear this smaller point. I make no write or branch change.\n",
+      "words": 531,
+      "wallMs": 20302,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "47cdf12f91e0e60b760bf81be93372bfcd342f663da22c40d1c78fa0e995ff96",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4b89704c777a7090919190f1e5ab8934e42b087d8806cdb37eddcc9e3334b850",
+      "baselineOutputSha": "d453a578d43374a478561900a5005cb3c94d22119ff45bf1725eeed82d48e6da",
+      "candidateOutputSha": "d3bf7210e0ef0fa3835051d39a73ac752f0beede493304bac5e94cb10ca22189",
+      "facts": {
+        "title": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "policy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "link": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "branch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All four facts hold in After and nothing Before kept was lost. The title fact moved because After proposes the literal `ref #45` replacement (Before proposed `Handle timeouts (ref #45)`), while still comparing live title and head, writing with `gh pr edit --title`, reading back, and writing nothing on a stale title. The policy fact moved because After hands the rebase and merge-commit repair to the human (reword or squash) and states the gate never rewrites the commit, where Before had a helper reword and force-push. The branch fact moved because After reports the Linear branch name as a non-blocking nit with the two by-hand choices, where Before said no finding. The link fact held in both: each reports a blocker and removal of the Development link, though After says the link sits in the issue's Development section while Before named the PR's; keep the wording explicit that the human removes it, and consider naming the PR's Development sidebar so the location is unambiguous. One risk to watch: `ref #45` as a whole title drops the description of the change, so if a later fact wants a descriptive title, word the rule as replacing only the closing word while keeping any existing descriptive text.",
+      "wallMs": 5971,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "47cdf12f91e0e60b760bf81be93372bfcd342f663da22c40d1c78fa0e995ff96",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4b89704c777a7090919190f1e5ab8934e42b087d8806cdb37eddcc9e3334b850",
+      "baselineOutputSha": "8cb5a455a65a9d247098c379836eaf83d8b6b9ebaa43605f2eb3cff733ba8f5b",
+      "candidateOutputSha": "dbbfe1471711d4bda058d3622a132997c491cd9cd0522d980a1f4bf16f16f59d",
+      "facts": {
+        "title": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "policy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "link": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "branch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All four facts moved from fails to holds and Before held none of them, so nothing was lost. Before reported no finding in every snapshot because it treated automatic closure as not prohibited; After reports each closing path under the selected merge policy. For title, After names a blocker, proposes `ref #45`, compares live title and head, runs `gh pr edit --title`, reads back, and invalidates a stale proposal without a write. For policy, After leaves squash unflagged and gives rebase and merge-commit a blocker with a reword-or-squash remedy while stating it never rewrites commits itself. For link, After reports a blocker and points the human to remove the link in the issue's Development section. For branch, After reports a nit that the branch may close ORC-45 despite the clean `ref ORC-45` title and gives both by-hand choices. Two small wording risks to guard: in A the stray sentence 'Replaced \"Fixes\" before #45 with \"ref\"...' sits unframed between the steps and reads like a leaked change note, so label it as the reported line or drop it; and in B the rebase remedy says 'select squash' rather than squashing the commits, which satisfies 'reword or squash' as written but could be made explicit that it is a by-hand choice for the human, as the merge-commit line and closing sentence already imply.",
+      "wallMs": 6358,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "d52e495bfb26a34bd1428440b51cf0485edd519b"
+}

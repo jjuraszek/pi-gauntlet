@@ -17,7 +17,7 @@ state. Root isolation detection, clean-base, overrides/settings reads, wrapper
 discovery and creation in `$ROOT`. For a coordinated member, require its own
 primary as `$ROOT`; never reuse session isolation as another leg. Create a fresh
 member tree even when the session is linked. Without caller inputs, derive the
-primary as below and choose the feature branch by the existing convention.
+primary as below and choose the feature branch by the existing convention. When naming a new feature branch for a Linear ticket, omit the ticket ID, including its lowercase form. Carry the binding in the spec's `**Ticket:**` line and the PR reference instead.
 
 For a caller passing resolved PR values for home, read [pr-head.md](pr-head.md) now and follow it instead of Steps 0 and 1, before generic linked-worktree reuse. For a caller passing `$ROOT`, `$BRANCH`, and `REMOTE_BRANCH=existing`, read the same reference now and follow companion mode instead of Steps 0, 1, and 1a; bypass the fresh-branch collision check and new-branch creator. Keep fresh coordinated callers on the existing `-b` path. For every other caller, check whether you are **already** inside an isolated worktree. Creating a worktree inside another worktree, or inside a submodule, produces silent corruption.
 

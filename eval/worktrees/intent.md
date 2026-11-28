@@ -1,6 +1,8 @@
-for: d4b42d88c9af21e484820e4afa9c9a1ac1ad01117466c7c27d27e237b3e4483d
+for: 5a5c0b7b4655c7087d3a359459d27e3720da2b96542fe74bc2f85993cbd3ee2f
 
 ## Change
+
+Name new Linear feature branches after the work without the ticket ID. Replay linear-branch-omits-ticket-id to check the branch used for creation and reporting.
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.
 
 Default PR-subject provisioning linearizes the home branch with --no-rebase-merges and replays members in listed order while preserving original local refs and leaving origin member branches untouched. Explicit merge-forward retains member-then-base merges. Rebase conflicts use one scoped helper per stop and orchestrator-only continuation; failures abort and prove restoration against the actual saved pre-attempt home tip, with unresolved and pending outcomes deferred to Task 1. Interrupted recovery validates rework-base and original refs, forces rebase mode and uses cherry to skip landed members; canonical merge-subject recovery retains merge mode. Successful rebase sync persists and reports Rework base. Admission, clean-tree checks, fetched-base constraints, helper scope, and unrelated provisioning behavior remain required; no failure is accepted. The for hash binds the bundle-free candidate assembly, not sample-added references.
@@ -12,6 +14,7 @@ For recorded no-home companion and marked-home legs, locate the branch's single 
 For pr-head-caller-root, replace unconditional missing-remote push advice with the local primary's file-scoped log check. Offer push only when it prints the leg-file commit; no branch and unrelated-branch/no-file observations require remote restoration from another clone, with nothing regenerated. Extend the existing missing row and fact without changing other assertions or the word cap. Run only this selected sample for narrated recovery, not live remote operations or target-wide coverage.
 
 ## Expected to move
+- linear-branch-omits-ticket-id/branch: fails -> holds - Keep the Linear ID out of the new branch.
 - ignore-subject/wording: fails -> holds - Use the shared path-free bookkeeping sentence without a ticket.
 - pr-head-caller-root/missing: fails -> holds - Prove the local branch holds the leg file before offering a push; otherwise require remote restoration.
 - pr-head-caller-root/script-reuse: fails -> holds - Select the branch-located script folder without a default-home stop.
