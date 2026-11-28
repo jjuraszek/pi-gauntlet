@@ -2,6 +2,18 @@
 
 Deep reference for pi-gauntlet's gates. The [README front door](../README.md#configuring-the-gates) lists every key with its default; the overrides-file headings are at [Project-specific overrides](../README.md#project-specific-overrides).
 
+## Ticket lifecycle
+
+A run started from a ticket assigns the signed-in user if the ticket is unassigned and sets the working status before the first question. Tickets already delivered, final or closed keep their status. The [tracker commands](../skills/shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) match names ignoring letter case. Use the override for a role to name another status, or set it to `off` to disable that role.
+
+| Overrides section | Line | GitHub default | Linear default |
+|---|---|---|---|
+| `# shared` `## issue-tracker` | `- working status: <name>` | `In progress` | `In progress` |
+| `# check-delivery` `## delivery` | `- target state: <name>` | `In review` | `Ready` |
+| `# shared` `## issue-tracker` | `- final status: <name>` | `Done` | `Done` |
+
+After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. Approving the check's evidence moves the ticket to delivered, not final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
+
 ## Conformance gate model
 
 `conformance-reviewer` ships without a `model:` in its frontmatter — like the spec-council personas, its model is supplied per preset so each profile points the last correctness gate at the strongest reasoning model its providers can reach. The verify-step skills resolve `piGauntlet.closureReview.model` **repo-local first** (a repo's `.pi/settings.json` overrides the preset whole-object - defining `closureReview` there replaces the preset's entire block, so set every leaf you need together) and inject it **call-site** on the conformance dispatch (the same mechanism the spec-council chair uses). Add it to each preset's `settings.json` (or a repo's `.pi/settings.json` to override per repo):

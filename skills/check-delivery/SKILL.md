@@ -39,9 +39,7 @@ Post-merge **detective control**: proves an issue's work actually shipped -
 landed on the default branch, reached its delivery target, holds against its
 acceptance criteria - before the tracker status advances. It is not a
 quality gate; CI and the gauntlet gates already ran. It verifies **delivery**.
-It takes no input from `/skill:gatekeep-pr`: nothing the pre-merge gate
-rendered is read or trusted here. ACs are re-extracted from the ticket in
-stage 0 and the shipped SHA is re-derived in stage 1.
+The proof takes no input from `/skill:gatekeep-pr`: read acceptance criteria from the ticket in stage 0 and derive the shipped SHA in stage 1. A merge recommendation is not evidence.
 
 **Core principle:** every ambiguity resolves toward "stop loudly, write
 nothing." An unreadable ticket, an unresolvable deliverable set, a commit
@@ -51,11 +49,9 @@ delivery target is reported **skipped**, never silently passed. A `satisfied`
 verdict is never granted on a code permalink alone when the AC demands
 observable behavior.
 
-**Write only the delivered status.** Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Use `target state` when named, otherwise the tracker's delivered status. Reserve the final status (`Done` by default) for acceptance.
+**Write only the delivered status.** Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Use `In review` on GitHub and `Ready` on Linear unless `target state` names another status or `off`. Reserve the final status (`Done` by default) for acceptance.
 
-Explicit ask only (`/skill:check-delivery <ticket-ref>`, or a task that names the ticket and the verb), read-only
-against the repository (no builds, no branch/tag/worktree mutation) plus at
-most one batched tracker write per ticket, runs from wherever invoked, no worktree.
+Run on an explicit request naming the ticket or a delivery-check pick after a [PR gate merge](../gatekeep-pr/reference/menus.md#post) or [ship squash](../gauntlet/ship/ship.md). Both offer the check for a resolved ticket and recommend it only when landed work covers every acceptance row, repository proof passes, no deliverable PR remains open, and the ticket is open and neither delivered nor final. Keep repository access read-only (no builds or branch, tag or worktree mutation); gate the tracker write in the asking session.
 
 ## Scope boundary
 

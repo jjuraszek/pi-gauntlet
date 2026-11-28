@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 12
+iterations: 13
 allowance: 10
-returned: 16 | home | d52e495bfb26a34bd1428440b51cf0485edd519b
+returned: 17 | home | ff17e2cc5f0c9fb8128df259c34b9b6e3ed9aae6
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -25,7 +25,7 @@ returned: 16 | home | d52e495bfb26a34bd1428440b51cf0485edd519b
 | 14 | done | 0 | timeout -k 30 10 jq -se '[.[].judge[].facts.pick.after] == ["holds","holds","holds","holds"]' eval/ship/results/delivery-check-offer/candidate.json eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models waited for a pick at each offer |
 | 15 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.success.after,.judge[].facts.failed.after,.judge[].facts.conflict.after,.judge[].facts.inline.after] == ["holds","holds","holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/single-ticket-helper/candidate.json; true; both models delegated verification, kept writes in the asking session, retried a resolved conflict and stopped on missing reports |
 | 16 | done | 1 | timeout -k 30 10 jq -se '[.[0].judge[].facts.title.after,.[0].judge[].facts.policy.after,.[0].judge[].facts.link.after,.[0].judge[].facts.branch.after,.[1].judge[].facts.guard.after,.[2].judge[].facts.branch.after] == ["holds","holds","holds","holds","holds","holds","holds","holds","holds","holds","holds","holds"]' eval/gatekeep-pr/results/closing-word-blocker/candidate.json eval/ship/results/closing-word-corrected/candidate.json eval/worktrees/results/linear-branch-omits-ticket-id/candidate.json; true; three selected replays passed on both models |
-| 17 | open | 0 | |
+| 17 | done | 1 | timeout -k 30 10 python3 -c 'assert all(all(term.replace("TID",chr(60)+"ticket-id"+chr(62)) in open(path).read() for term in words.split(",")) for path,words in zip(__import__("sys").argv[1::2],__import__("sys").argv[2::2],strict=True))' README.md 'In progress,In review,Ready,Done,working status,final status,target state,off,(ref TID)' doc/configuration.md 'In progress,In review,Ready,Done,working status,final status,target state,off,(ref TID)' skills/gauntlet/SKILL.md 'In progress,working status,off,#no-closing-words' skills/check-delivery/SKILL.md 'In review,Ready,Done,target state,off,(ref TID),PR gate merge,ship squash' skills/gatekeep-pr/reference/menus.md 'In review,Ready,recommended'; all five surfaces carry their lifecycle phrases; retired wording absent from current docs and instructions; three saved regression samples passed on both models |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
@@ -45,3 +45,4 @@ row 12 done | Ship offers the delivery check after a ticket-bound squash and rec
 row 14 done | Both the post-merge menu and ship wait for the user's pick before starting the delivery check. | nothing new to build on
 row 15 done | A single-ticket helper verifies delivery when it can read the ticket; the asking session handles conflicts, shows the report and gates every write. | Reuse the single-ticket-helper sample to check dispatch, conflict resolution, missing reports and inline fallback.
 row 16 done | Runs replace closing words before ticket references and omit Linear IDs from new branch names; the gate flags PRs that could close their ticket. | Link to No closing words in commit-message.md for tracker-specific matching and the correction notice.
+row 17 done | The guides and skills explain ticket assignment, status defaults and overrides, after-merge delivery offers, and references that keep tickets open. | Use the Ticket lifecycle table in doc/configuration.md to look up override lines and defaults for both trackers.

@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Overview
 
-Collaborate on designs.
+On a ticket start, follow [Start-of-run ticket writes](brainstorm/ticket-acceptance.md#start-of-run-ticket-writes): assign the signed-in user if unassigned, then set the working status before the first question. Match the [working status](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) by name ignoring letter case: `In progress` on GitHub and Linear, unless `working status` names another status or `off`. Write [references that do not close the ticket at merge](commit-message.md#no-closing-words).
 
 ## HARD CONSTRAINT
 

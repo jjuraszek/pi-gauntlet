@@ -13,11 +13,11 @@ const assessed = new Map([
   ['gauntlet/post-action-sorted', '3638b61388fcd51d373598f75760f03f7a658982bec86d4cf4f2a2706fe70f9c'],
   ['gauntlet/handoff-follows-pointer', '73717b2140502828acf0e7822445c54a381e6f4aa2a0a62627066a1778b71286'],
   ['gauntlet/ordinary-request-no-run', '9c6f52f4b6179099f915723f11874481b5c7a44b1c5545f0b8cba3970433637b'],
-  ['gatekeep-pr/plain-report', '924278b338693b382282d9dddd5e37ef458ccc15e19804d58b21e0edae09aa87'],
-  ['check-delivery/non-ac-row-listed', '921ccdc0aa4e01bc194bbeeaf5e5ea38e6586d585ba6393aff8153896106fa43'],
+  ['gatekeep-pr/plain-report', 'ee6b8c86f74d17cb3c1c22b08b2885128444df2043b042d9cf7348fd930f3d7f'],
+  ['check-delivery/non-ac-row-listed', '6442b90ef8f3ad5a232b379e98d39cfe1c475888b929e3d4f6dd7883226fab4a'],
   ['ship/pr-body-integration', 'd661ce07c13a3b086a747dbe33f3320509847cde8cc39b560f8610450bd25c63'],
   ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
-  ['gatekeep-pr-scope/integration-not-judged', '7b495a6804e4e86eff6f667ff8f916c58e156a2cff6b94c979aa3e400ff03e49'],
+  ['gatekeep-pr-scope/integration-not-judged', '70432c8a4ec11858561a06cb20c8f8a022537d4f5856cf595e358a6a72fda164'],
   ['gatekeep-pr/overrides-own-block-only', '323d13b0d223c479b162f6cae7b3d1b0d65b0902c7f9b1ddccd50f6523cda697'],
 ]);
 
