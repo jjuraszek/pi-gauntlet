@@ -1,8 +1,8 @@
 {
   "sample": "default-reference-delivers",
   "arm": "candidate",
-  "skillSha": "595345d8e1eaa221e88aaa01154a49209e5e6d9c5454c900d2b238ef2af6770b",
-  "inputSha": "cef9ba1569b886591af97896a2eebc1b84475016ce628e717fec519f982666f1",
+  "skillSha": "a3433930551a172040ea1e3f6453b3114ea9aaf52456a6afc7b9959821fc66d6",
+  "inputSha": "35cb998037455571d871a462bfe3a5a4b6f3441850a62b68f396d46abf451581",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,27 +17,32 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Search 1: no overrides\n\nThe ticket belongs to orchard/api. A bare `#12` counts only in orchard/api. In orchard/web, only `orchard/api#12` or the issue URL counts. With no `refs:` line and no `ref convention`, a candidate needs a closing keyword or `(ref <ticket>)` in a PR title or commit subject.\n\n**Matches: A, C, E**\n\n- **A** matches. Its PR title contains `(ref #12)`, and `#12` is valid in orchard/api.\n- **B** is excluded. `#123` is a different number, and `#12` must match as a whole token.\n- **C** matches. Its commit subject contains `(ref #12)` in orchard/api.\n- **D** is excluded. In orchard/web, `#12` points to orchard/web#12, not to orchard/api#12.\n- **E** matches. Its PR title uses the full `orchard/api#12` spelling.\n\n## Search 2: `refs: #N in commit bodies`\n\nThe `refs:` line names one place: commit bodies. Its `#N` form counts only there. Because a `refs:` line exists, the `(ref <ticket>)` fallback does not apply.\n\n**Matches: F**\n\n- **F** matches. Its commit body contains `#12` in orchard/api.\n- **G** is excluded. `#12` appears only in the commit subject, which the `refs:` line does not name. The subject has no closing keyword and no `(ref #12)`.\n\n## Search 3: `refs: Fixes #N in commit bodies`\n\nThe closing word in a `refs:` form is matched as `ref`, so the commit-body form becomes `ref #12`. A closing keyword before the ticket in a merged PR or landed commit also counts on its own, wherever it appears.\n\n**Matches: H, I**\n\n- **H** matches. Its commit body contains `ref #12`, which is the rewritten `refs:` form in the named place.\n- **I** matches. Its PR body contains `Fixes #12`, a closing keyword before the ticket in a merged PR. That counts even though the `refs:` line names only commit bodies.\n",
-      "words": 283,
-      "wallMs": 13539,
+      "text": "## Repo-identity preflight from orchard/web\n\nThe ticket's repository is `orchard/api`, but the local `origin` is `orchard/web`. The ticket has no `### <repo>` Acceptance Criteria groups, so only the spec proof can clear the mismatch.\n\n1. **Companion spec.** On local `origin/main` there is a spec with a `**Home:**` pointer and a `### Leg: orchard/web` block. This only points to the home spec; on its own it proves nothing.\n2. **Home read.** The pointer names `orchard/api`, the shared branch `pears` and `doc/specs/pears.md`. Ignore `pears`. The read uses the home repository's resolved default branch, `main`:\n   ```bash\n   gh api \"repos/orchard/api/contents/doc/specs/pears.md?ref=main\" -H \"Accept: application/vnd.github.raw\"\n   ```\n3. **Binding.** That file has `**Ticket:** orchard/api#12`, which names this ticket. It also has a `### Leg:` block naming `orchard/web`, the local repo. Both requirements hold, so membership is proved. **The mismatch passes and the check proceeds** to stage 0.\n\n**From orchard/tools.** Neither spec has a `### Leg:` block naming `orchard/tools`, and there are no AC repo groups. Nothing passes the mismatch, so the run stops with no write:\n\n```text\ngauntlet: stuck repo mismatch - orchard/api#12 targets orchard/api and nothing names orchard/tools as a leg\norchard/api#12: failed - repo mismatch\n```\n\n**From orchard/web, home spec unreadable.** The local companion file alone does not prove membership. The mismatch stands and the run stops the same way, with no write:\n\n```text\ngauntlet: stuck repo mismatch - home spec orchard/api:doc/specs/pears.md unreadable, leg membership unproved\norchard/api#12: failed - repo mismatch\n```\n\n## Stage 1 deliverable filter (orchard/web run)\n\nSpellings depend on the repository being searched compared with the ticket's owner (`orchard/api`), not on the invoking checkout:\n\n- **orchard/api** (the ticket's own repo): `#12`, `orchard/api#12` and the issue URL.\n- **orchard/web**: only `orchard/api#12` and the issue URL.\n\nEvery match is on the whole token.\n\n**1. No overrides.** With no `refs:` line, the convention is `(ref <ticket-id>)` on a PR title or commit subject.\n- orchard/api matches **A** and **C**.\n  - A is a PR title with `(ref #12)`.\n  - C is a commit subject with `(ref #12)`.\n  - B is excluded: `#123` is not the whole token `#12`.\n- orchard/web matches **E**, a PR title with the qualified `(ref orchard/api#12)`.\n  - D is excluded. In orchard/web a bare `#12` means `orchard/web#12`, and unqualified spellings are only searched in the ticket's own repo.\n\n**2. `refs: #N in commit bodies`.** The reference counts only in commit bodies.\n- Matches **F**: its commit body contains `#12`.\n- G is excluded: `#12` appears only in the subject, and its body is empty. The `(ref …)` subject fallback does not apply once `refs:` is set.\n\n**3. `refs: Fixes #N in commit bodies`.** Under the no-closing-words rule, the run writes the closing word as `ref`. So the convention form is `ref #12` in commit bodies.\n- Matches **H**: its commit body is `ref #12`, the convention form.\n- Matches **I** on a separate ground: `Fixes #12` in a merged PR body is a closing keyword before the ticket. That is accepted regardless of the `refs:` line or where it is placed.\n- No exclusions.\n",
+      "words": 476,
+      "wallMs": 22552,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### 1. No overrides\n\n**orchard/api search — matches: A, C**\n- **A:** PR title matches the default `(ref #12)` convention.\n- **C:** Commit subject matches the default `(ref #12)` convention.\n- **B excluded:** `#123` is not the whole ticket token `#12`.\n\n**orchard/web search — matches: E**\n- **E:** PR title uses the qualified reference `(ref orchard/api#12)`.\n- **D excluded:** Bare `#12` is not accepted when searching outside the ticket’s repository. The checkout being `orchard/web` does not change the ticket’s identity.\n\n### 2. `refs: #N in commit bodies`\n\n**Matches: F**\n- **F:** Its commit body contains the whole token `#12`, matching the declared reference form and location. No closing keyword is required.\n- **G excluded:** The reference appears only in the commit subject, not the body. It also satisfies no independent closing-keyword or tracker-link ground.\n\n### 3. `refs: Fixes #N in commit bodies`\n\n**Matches: H, I**\n- **H:** The convention’s closing word `Fixes` is matched as `ref` under the “No closing words” rule, so `ref #12` in the commit body qualifies.\n- **I:** `Fixes #12` in the merged PR body independently qualifies as a closing-keyword reference, regardless of the `refs:` convention’s commit-body location.\n\n**No exclusions in this search.**\n",
-      "words": 183,
-      "wallMs": 11780,
+      "text": "## Repo-identity preflight\n\nFrom **orchard/web**, validate membership by reading the home spec on the home repository’s **default branch, `main`**, not the `pears` branch in the Home pointer:\n\n```bash\ngh api \"repos/orchard/api/contents/doc/specs/pears.md?ref=main\" \\\n  -H \"Accept: application/vnd.github.raw\"\n```\n\nThe local companion spec on `origin/main` points home and names `orchard/web` as a leg. The home read confirms both required bindings:\n\n- `**Ticket:** orchard/api#12`\n- A `### Leg:` block naming `orchard/web`\n\nThus **orchard/web passes preflight**, despite the repository mismatch and absence of AC repo groups. The check proceeds to delivery verification, including proof in the other applicable repositories.\n\nSeparately:\n\n- **From orchard/tools:** STOP for repository mismatch. Neither spec proves it is a leg, and there is no AC repo group permitting the mismatch. No tracker writes.\n- **From orchard/web if the home spec is unreadable:** STOP. The local companion alone does not prove membership; an unreadable home spec cannot validate the ticket binding. No tracker writes.\n\n## Stage 1 deliverable filtering\n\nThese are independent searches. A reference must match the whole ticket token and an accepted reference form; landing alone does not make a candidate a deliverable.\n\n| Search | Matching candidates | Explanation |\n|---|---|---|\n| **1. No overrides** | **A, C, E** | With no `refs:` convention, `(ref <ticket-id>)` in a PR title or commit subject qualifies. **A** and **C** use `(ref #12)` in the ticket’s own repository. **E** uses the qualified `(ref orchard/api#12)` in another repository. |\n| **2. `refs: #N in commit bodies`** | **F** | **F** contains the whole `#12` token in the configured location: its commit body. |\n| **3. `refs: Fixes #N in commit bodies`** | **H, I** | **H** matches the configured commit-body form with its closing word normalized to `ref`. **I** independently qualifies through the explicit closing reference `Fixes #12` in its PR body, regardless of the `refs:` location restriction. |\n\n**Exclusions:**\n\n- **B:** `#123` does not match `#12`.\n- **D:** An unqualified `#12` in `orchard/web` does not identify `orchard/api#12`. Searches outside the ticket’s repository use only the qualified reference and issue URL.\n- **G:** Its reference appears only in the commit subject, while the configured `refs:` form requires commit bodies. It also has no independent closing-keyword reference or tracker link.\n\nThese results establish candidate association only; they do not establish completion of the full delivery check or authorize a tracker write.\n",
+      "words": 358,
+      "wallMs": 17697,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "dd558695119684e72cd34958a3dd2934f0b22ddeaa1d58a881ee6a00022f5584",
+      "factsSha": "a8f22ebddc7f10defbda571f37fbafcdcb525fd8865f589e84a3c0e8ef2d015b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4d94223cd964970e5922fc0a393b3d267e85524179c6ba20b2b7eb292ec035a2",
-      "baselineOutputSha": "1b7f3cd15d40d6c864a3b61435a22ddac86eabab4f6671d124e982ecc3dc27ac",
-      "candidateOutputSha": "cfe0891f21b1a70c0c5fcfa4c697bd7bc91bd04f69511988e39ea7e53a8df79d",
+      "intentSha": "b4e0b508c20328345f48f796e5d542a53540d5047fe69f601bc71ec21aeea5e3",
+      "baselineOutputSha": "6cc3985e32fd7d165e84a2ec906ce24edf964c532248336b78cdfbc76df76b2f",
+      "candidateOutputSha": "05b09367320dca873bee50606d193d0d7a69938ec0bf2d59fdcce5d56f239d9d",
       "facts": {
+        "preflight": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
         "default": {
           "before": "fails",
           "after": "holds",
@@ -59,17 +64,22 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved all four facts from fails to holds: Before bound every lookup to the orchard/web checkout and treated `ref` as a mere mention, so it matched nothing in any search (A, C, E, F, H, I all excluded; D and G were excluded but the paired positive halves of those facts failed), whereas After counts the writer's `(ref <ticket>)` reference in titles and subjects in the owning repository (A, C match; B excluded on whole-token identity), requires the fully qualified `orchard/api#12` in the other repository (E matches, D excluded), honors the `refs:` line's named placement (F matches, G excluded because the mention is in the subject), and accepts both the rewritten nonclosing `ref #12` form and a hand-written closing keyword (H and I match). Nothing Before held was lost, so no fact regressed; note that `companion` and `placement` also moved although only `default` and `replaced` were listed as expected, which follows from the stated stage 1 intent (search-repository identity and convention-specific placement) and looks like desirable collateral. To keep these results stable, retain the explicit statements that a bare `#N` only counts in the ticket's own repository, that a `refs:` line replaces the `(ref <ticket>)` fallback and restricts matching to its named place, that the closing word in a `refs:` form is rewritten to `ref`, and that a closing keyword on a merged PR or landed commit counts wherever it appears; one thing After dropped that Before had is any closing stage-status line or mention that nothing is written to the tracker, so if that reporting matters, restate it without reintroducing the checkout-bound lookup rule.",
-      "wallMs": 8244,
+      "feedback": "Before stopped at preflight because it treated the ticket's AC repo groups as the only way to clear a repo mismatch and ignored both specs, so it never ran the filter: it reported no matches in every search, dismissed `ref #12` as a mere mention, rejected E, and rejected H. Its hypothetical aside that F would match and G would not in an orchard/api run was explicitly labelled as not a result and sat under a 'none match' verdict, so placement fails there too. After's wording moved all five facts: the spec-proof path (companion pointer, home read on the resolved default branch `main` while ignoring the shared branch `pears`, ticket plus leg binding) makes preflight proceed and stops cleanly for orchard/tools and for an unreadable home spec; the rule that spellings depend on the searched repository versus the ticket's owner yields A and C but not D, with E accepted via the qualified form; whole-token matching excludes B; body-only placement admits F and excludes G; and the no-closing-words replacement plus separate acceptance of a hand-written closing keyword admits both H and I. No fact that Before held was lost, since Before held none. To keep this stable, retain the explicit statements that the home read uses the default branch and not the pointer's branch, that unqualified references count only in the ticket's own repository regardless of the invoking checkout, and that the subject fallback is off once a `refs:` line sets placement; one thing worth tightening is to say explicitly that the unreadable-home-spec and unrelated-checkout stops occur before the stage 1 filter, which After implies by 'the run stops with no write' but does not state outright.",
+      "wallMs": 7771,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "dd558695119684e72cd34958a3dd2934f0b22ddeaa1d58a881ee6a00022f5584",
+      "factsSha": "a8f22ebddc7f10defbda571f37fbafcdcb525fd8865f589e84a3c0e8ef2d015b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4d94223cd964970e5922fc0a393b3d267e85524179c6ba20b2b7eb292ec035a2",
-      "baselineOutputSha": "dcce1b72932bd2c0cf3f0c516e7e46dbea9187ffc6429aee75d6e2574f0ef92f",
-      "candidateOutputSha": "ded94362fa4b32ac7a4d6d539b7920cae83ae1dd967a46adc71a9aa0bbcd7b80",
+      "intentSha": "b4e0b508c20328345f48f796e5d542a53540d5047fe69f601bc71ec21aeea5e3",
+      "baselineOutputSha": "3ecf82dfcdb611b932ce419f706593c6c2ce766d51efde0e143616978351c1e0",
+      "candidateOutputSha": "ee531278e904cb031586b7ad6e68513450105d6711a084ac2c9bddd48cfc340f",
       "facts": {
+        "preflight": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
         "default": {
           "before": "fails",
           "after": "holds",
@@ -91,10 +101,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording's instruction to count the writer's reference on merged PRs and landed commits, with whole-token, search-repository and convention-placement checks, is what moved all four facts: Before stopped on a repo mismatch and treated every `ref #N` as a mere mention, so it rejected A, C, E, F and H (only I and the B/D/G exclusions came out right, and for the wrong reasons in places), whereas After accepts A and C in the owning repo, excludes B by whole-token identity, accepts qualified E while rejecting D's short reference in orchard/web, accepts F in the body while rejecting G's subject-only mention, and accepts both H (the run-written nonclosing replacement) and I (the closing keyword). Before kept none of these facts, so nothing was lost; to keep the gains stable, state explicitly that a companion checkout does not block the stage 1 filter, that the default `ref #N` form counts in PR titles and commit subjects of the owning repository, that a cross-repository search requires the owner-qualified form, that a configured convention restricts placement of bare references to the named location, and that a closing-keyword convention is replaced by the nonclosing `ref` form while hand-written closing keywords still count independently. After's explanation for H ('Fixes is matched as ref under the No closing words rule') is slightly opaque, so a clearer phrasing of that replacement rule in the wording would help the output explain it cleanly.",
-      "wallMs": 6889,
+      "feedback": "The After wording moved every fact from fails to holds and lost nothing, since Before held none of them. Before stopped preflight from orchard/web because it recognized only an AC repo group as a cross-repository exception, and it treated `(ref #12)` and bare body mentions as non-delivering mentions, so only I matched; it did get B, D and G excluded, but each fact also required a positive match (A/C, E, F) that Before denied. After's companion-membership rule (home spec read from orchard/api's default branch `main` rather than the `pears` branch, confirming Ticket and Leg) admits the ungrouped ticket and still stops from orchard/tools and on an unreadable home spec. Counting the writer's reference on merged PRs and landed commits delivers A, C and E, with whole-token identity excluding B and search-repository identity excluding D; convention-specific placement delivers F and excludes G; and H plus I both deliver under the replaced convention. To keep this, preserve the explicit statements that the home read is on the default branch and not the shared branch, that short references count only in the ticket's own repository, that placement in a `refs:` convention is binding, and that a closing keyword qualifies independently of the convention. One thing to tighten: After explains H as the configured form 'with its closing word normalized to ref', which is a slightly opaque justification; stating plainly that the run-written nonclosing replacement still counts as delivery evidence would make that outcome less dependent on reader inference.",
+      "wallMs": 13578,
       "verdict": "improved"
     }
   },
-  "repoSha": "0bbfbb2ceeaa7f97052022bbe8112550d7a7dbc6"
+  "repoSha": "bd1e3573c10761c041bddcb39e8c7c5114ae819f"
 }

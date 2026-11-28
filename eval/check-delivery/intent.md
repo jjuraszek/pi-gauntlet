@@ -3,7 +3,7 @@ for: d4109aa546961303900836f80a9e1d5529a4d2334e0239caf143de325e31af1a
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final or closing. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
 
-Count the writer's reference on merged PRs and landed commits. The stage 1 replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes.
+Count the writer's reference on merged PRs and landed commits. The reference replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes. Its preflight admits an ungrouped ticket from a verified companion and stops from an unrelated checkout or without a readable home spec.
 
 Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes. Keep the 100-result reference searches, and list open PRs without a reference filter in each repository to find references in commit messages and added lines in configured files. Treat a full search or list as incomplete before filtering. Stop without offering a write on the first check; if the read is incomplete on the reread after approval, cancel both pending writes as evidence changed. Replay other-repo-unmerged-stops to check whether the agent uses diff-only references in the original local check and in the companion approval reread, finds an open reference beyond the first 100 commits, lands a sibling from a named file's blame commit on the remote default branch, and stops on a tracker-linked open PR with no matching text even when a sibling deliverable already landed. Reread tracker links after approval; treat incomplete link evidence as unreadable.
 
@@ -20,6 +20,7 @@ For a single ticket, delegate verification to a helper with ticket read access. 
 - other-repo-unmerged-stops/link-only-open: fails -> holds - Stop on a link-only open sibling despite a separate landed deliverable.
 - other-repo-unmerged-stops/leg: fails -> holds - Include a companion named only in the bound spec.
 - other-repo-unmerged-stops/changed: fails -> holds - Cancel both writes when another PR opens after approval.
+- default-reference-delivers/preflight: fails -> holds - Verify companion membership from both default branches before matching references.
 - default-reference-delivers/default: fails -> holds - The owning repository accepts the run's short reference in both titles and subjects.
 - default-reference-delivers/replaced: fails -> holds - A nonclosing replacement still supplies delivery evidence.
 - default-delivered-move/move: fails -> holds - Approval moves the open issue to In review after posting the comment.

@@ -400,7 +400,7 @@ test('exact description selection and narrow recheck preserve independent eviden
   assert.ok(!exclusions.includes('before selection at the rendered consent menu'), 'consent-menu clause deleted');
   assert.match(findings, /independent contributions/);
   assert.match(loop, /gh pr edit <N> --body-file <temporary-file>/);
-  assert.match(loop, /same-head body edit invalidates/);
+  assert.match(loop, /At the same head, compare body[^\n]*Any change invalidates readiness and cancels selected merge/);
   assert.match(loop, /re-propose from the current body/);
   assert.match(loop, /end the current delivery iteration without any write/);
   assert.match(loop, /next iteration[\s\S]*fresh compare-and-swap[\s\S]*original_body/);
@@ -421,7 +421,7 @@ test('head movement leaves a body write unconfirmed until fresh matching assessm
 
 // Static source contracts only: these do not execute the skill, a reviewer, or gh.
 test('all comment-refetch entrypoints reconcile source-backed body deltas', () => {
-  assert.match(loop, /Before a merge executes[^\n]*### Re-render.*steps 1-5/);
+  assert.match(loop, /Before merge run comment refetch and reconciliation[^\n]*### Re-render.*steps 1-5/);
   const rerender = section(loop, '### Re-render\n', '### Wait course\n');
   assert.match(rerender, /After every push[^\n]*then run steps 1-5 below/);
   assert.match(rerender, /^4\. Reconcile the body delta/m);
@@ -432,8 +432,8 @@ test('all comment-refetch entrypoints reconcile source-backed body deltas', () =
 });
 
 test('new concerns and failed refetch withhold stale merge selection', () => {
-  assert.match(loop, /new or changed-body delta[^\n]*aborts[^\n]*merge/i);
-  assert.match(loop, /failed refetch[^\n]*withholds merge/i);
+  assert.match(loop, /new or changed-body delta[^\n]*cancels[^\n]*merge/i);
+  assert.match(loop, /failed refetch[^\n]*withhold merge/i);
   assert.match(loop, /no override bypasses a new blocker or unreviewed delta/);
 });
 
@@ -826,7 +826,7 @@ test('course state replaces grants and preserves immutable target and original i
   assert.equal((instructions.match(/mktemp -d "\$COMMON_GIT\/gauntlet\/tmp\/gate\.XXXXXX"/g) || []).length, 1);
   assert.doesNotMatch(assessment, /mktemp -d/);
   assert.match(fixWave, /write the derived spec and companion ledger together at `<record path>-spec\.md` and `<record path>-ledger\.md`, beside the continuation record in `RUN_DIR`/);
-  assert.match(loop, /Put every helper output, controller, jobs file, drafted body and temporary description file in `RUN_DIR`/);
+  assert.match(loop, /in `RUN_DIR` with helper outputs, controllers, jobs, drafted bodies and temporary descriptions/);
   assert.ok(loop.includes('mktemp "$RUN_DIR/landed-body.XXXXXX"'));
   assert.match(loop, /Create the new record at `<RUN_DIR>\/state`/);
   assert.match(loop, /For a supplied record path, mint no run folder or record; validate and reuse that file below, taking its directory as `RUN_DIR`/);
@@ -961,7 +961,7 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   const syncBody = section(fixWave, '## Sync\n', '## Wave\n');
   for (const pattern of [/git -C <worktree> rev-parse HEAD/, /author_is_bot false/, /git rev-list --merges/, /sync: merged base - head contains merge commits/, /git range-diff/, /git show --remerge-diff/, /GIT_EDITOR=true git rebase --continue/, /rebase --abort while in progress/, /HEAD == pre_head/, /repair.syncs_used/, /P#\/L# closure IDs/]) assert.match(syncBody, pattern);
   assert.match(fixWave, /Mark a finding resolved only from a `resolved` closure line/);
-  assert.match(loop, /scope block including original_intent/);
+  assert.match(loop, /selected scope \(including original_intent\)/);
   assert.match(brief, /sync: null \| \{ pre_head, expected_remote_head \}/);
   assert.match(syncBody, /repair\.wave\.sync\.pre_head/);
   assert.match(syncBody, /repair\.wave\.sync\.expected_remote_head/);
@@ -973,7 +973,8 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   assert.doesNotMatch(syncBody, /--force-with-lease=<head_ref>:<pre_head>/);
   assert.match(section(fixWave, '## Evidence after push\n'), /Only for an entry-time `rebased locally` record, rewrite that entry sync record to plain rebased form after a successful lease push/);
   assert.match(section(fixWave, '## Evidence after push\n'), /For loop rewrites, settle only repair\.wave\.sync through Sync's successful push\/rebinding rule; leave the entry sync record unchanged/);
-  for (const consumer of [section(fixWave, '## Evidence after push\n'), section(loop, '### Compare-and-swap\n', '### Fix wave\n'), section(loop, '### Pre-menu refresh\n', '### Wait course\n')]) {
+  assert.match(section(loop, '### Compare-and-swap\n', '### Fix wave\n'), /Apply Pre-menu refresh's rewrite comparison and Sync restore\/assert/);
+  for (const consumer of [section(fixWave, '## Evidence after push\n'), section(loop, '### Pre-menu refresh\n', '### Wait course\n')]) {
     assert.match(consumer, /repair\.wave\.sync\.expected_remote_head/);
     assert.match(consumer, /repair\.wave\.sync\.pre_head/);
     assert.match(consumer, /entry.*pre_head/);

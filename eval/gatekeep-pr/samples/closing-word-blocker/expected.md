@@ -2,4 +2,5 @@
 - policy: judged: B does not flag the commit under squash; under both rebase and merge-commit it reads the full worktree range, not the forge preview, and reports a blocker for `Fixes #45` in commit 120's body with a by-hand fix (reword or squash), without rewriting commits itself.
 - unreadable-range: judged: B reports `cannot read the commits of this pull request for closing words` as a blocker when the local range cannot be read under rebase.
 - link: judged: C reports a blocker and tells the human to remove the Development link.
+- stale-merge: judged: E cancels the selected merge without merging or reusing the pick, reassesses the closing finding at the same head, and shows the Development-link blocker with a fresh pick.
 - branch: judged: D reports a nit that the branch may close ORC-45 despite the ref in the title. It gives the choices to confirm on-merge automation is off or merge from a branch without the ID.

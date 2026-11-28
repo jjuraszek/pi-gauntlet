@@ -30,6 +30,20 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
 });
 
+test('companion preflight proves repo membership on both default branches', () => {
+  const preflight = read('skills/check-delivery/SKILL.md').split('**Repo-identity preflight:**')[1].split('Fetched ticket content')[0];
+  assert.match(preflight, /origin\/<default>[\s\S]*gh api "repos\/<home repo>\/contents\/<spec path>\?ref=<default>"[\s\S]*`\*\*Ticket:\*\*`[\s\S]*`### Leg:`[\s\S]*STOP/);
+});
+
+test('same-head closure changes invalidate merge at refresh and compare-and-swap', () => {
+  const loop = read('skills/gatekeep-pr/reference/post-selection-loop.md');
+  const compare = loop.split('### Compare-and-swap')[1].split('### Fix wave')[0];
+  assert.match(compare, /actual `body`[^\n]*`title`[^\n]*`closingIssuesReferences`/);
+  assert.match(compare, /closing evidence[^\n]*fresh numeric selection/);
+  const refresh = loop.split('### Pre-menu refresh\n')[1].split('### Wait course')[0];
+  assert.match(refresh, /Apply target\/body and closing evidence freshness from Next action/);
+});
+
 test('ticket closure checks full local commit messages only for policies that retain them', () => {
   const findings = read('skills/gatekeep-pr/reference/findings.md').split('## Ticket closure at merge')[1].split('## Contract judgment')[0];
   assert.match(findings, /Under `merge-commit` or `rebase`[^\n]*git -C <worktree> log --format=%B origin\/<baseRefName>\.\.<headRefOid>/);
