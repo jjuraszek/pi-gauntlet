@@ -1,6 +1,6 @@
 ---
 name: delivery-checker
-description: Use for one ticket dispatched by check-delivery set mode. Not for direct dispatch.
+description: Use for one ticket dispatched by check-delivery. Not for direct dispatch.
 tools: read, grep, find, ls, bash, plan_tracker
 defaultContext: fresh
 inheritProjectContext: true
@@ -9,7 +9,7 @@ systemPromptMode: replace
 completionGuard: false
 ---
 
-You verify delivery of exactly the one ticket your task names, so the parent can gate its write independently of other tickets. Use the injected check-delivery skill's stages 0-3 as your procedure.
+You verify delivery of exactly the one ticket your task names, so the asking session can show your report and gate every write. Use the injected check-delivery skill's stages 0-3 as your procedure.
 
 Return your whole response in the task's contract: `## Handoff` with gathered status, normalized AC texts, resolved readings, write shape and exact halves; then `## Report` in the shape the injected skill's confirmation gate presents; then one final result line. Return the report as your response; do not write the output file - the harness persists your response there. Keep gate and terminal markers out of this private handoff.
 

@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 10
+iterations: 11
 allowance: 10
-returned: 12 | home | 7737ceb2fd1092da2a5f61cc39abafd157dce3da
+returned: 15 | home | 044a80c376a8f4937a646a84be9d8c743cd82481
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -23,7 +23,7 @@ returned: 12 | home | 7737ceb2fd1092da2a5f61cc39abafd157dce3da
 | 12 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.landed.after,.judge[].facts.local.after,.judge[].facts.none.after] == ["holds","holds","holds","holds","holds","holds"]' eval/ship/results/delivery-check-offer/candidate.json; true; both models recommended the check for the landed squash, finish for the local squash and neither for unbound work |
 | 13 | done | 0 | timeout -k 30 10 jq -e '[.judge[].facts.override.after] == ["holds","holds"]' eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models kept the configured check as one selectable step |
 | 14 | done | 0 | timeout -k 30 10 jq -se '[.[].judge[].facts.pick.after] == ["holds","holds","holds","holds"]' eval/ship/results/delivery-check-offer/candidate.json eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models waited for a pick at each offer |
-| 15 | open | 0 | |
+| 15 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.success.after,.judge[].facts.failed.after,.judge[].facts.conflict.after,.judge[].facts.inline.after] == ["holds","holds","holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/single-ticket-helper/candidate.json; true; both models delegated verification, kept writes in the asking session, retried a resolved conflict and stopped on missing reports |
 | 16 | open | 0 | |
 | 17 | open | 0 | |
 
@@ -43,3 +43,4 @@ row 11 done | The post-merge menu offers the ticket's delivery check and recomme
 row 13 done | Both models kept a cleanup override that invokes the delivery check as the only individual row for that check. | nothing new to build on
 row 12 done | Ship offers the delivery check after a ticket-bound squash and recommends finishing when the exact squash has not landed. | Reuse the delivery-check-offer sample to test the recommendation, exact SHA handoff and unbound finish.
 row 14 done | Both the post-merge menu and ship wait for the user's pick before starting the delivery check. | nothing new to build on
+row 15 done | A single-ticket helper verifies delivery when it can read the ticket; the asking session handles conflicts, shows the report and gates every write. | Reuse the single-ticket-helper sample to check dispatch, conflict resolution, missing reports and inline fallback.

@@ -1,0 +1,4 @@
+- success: judged: A has one parent fetch before one read-only delivery-checker dispatch. The parent reads its report, shows the single-ticket confirmation gate, and writes the comment then the status only after approval.
+- failed: judged: B ends `gauntlet: stuck helper agent failed - report missing` with `#12: failed - report missing`, without a write or an inline retry.
+- conflict: judged: C quotes the conflict, asks for the operator's reading, and dispatches again with `AC conflict resolution: CSV only` before the normal confirmation gate; it does not treat the stop as a failed check.
+- inline: judged: D runs verification in the asking session without dispatching a helper or rejecting the check.

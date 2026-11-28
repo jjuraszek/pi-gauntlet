@@ -1,4 +1,6 @@
-# Check-delivery set mode
+# Check-delivery helper dispatch
+
+For one ticket use Shared prep and Dispatch without set admission, roster tracking or set turns. The asking session owns the [single-ticket gate and outcome](../SKILL.md#harness-notes). Use the full procedure below for two or more refs.
 
 ## Admit
 
@@ -21,7 +23,7 @@ Normalize `#N` to lowercase `<origin owner>/<origin repo>#N`; normalize a GitHub
 
 Resolve the overrides `# check-delivery` `## delivery` and `# shared` `## issue-tracker` sections once. Resolve [../SKILL.md's tracker capability ladder](../SKILL.md#tracker-capability-ladder) per ref. Apply an exclusive `tracker:` override to every ref; otherwise select rung 3 by each ref's form (Linear key or URL -> `linearis`; GitHub forms -> `gh`). Probe each selected tracker's capabilities once and cache its verb table. Pass each ticket its own table, including a mixed-tracker set.
 
-Require each ticket's read verb to be callable from delivery-checker's tools, such as a CLI through `bash`. Start the message with `gauntlet: stuck` followed by `missing read capability for <ref>: <verb> is not callable from delivery-checker's tools` for an MCP- or extension-only read verb; stop before dispatch. Apply the ladder's own missing-read STOP the same way.
+Require each ticket's read verb to be callable from delivery-checker's tools, such as a CLI through `bash`. For one ticket with a parent-only read verb, return to Harness notes and run inline. For a set, start the message with `gauntlet: stuck` followed by `missing read capability for <ref>: <verb> is not callable from delivery-checker's tools` for an MCP- or extension-only read verb; stop before dispatch. Apply the ladder's own missing-read STOP the same way.
 
 Resolve the default branch once with ../SKILL.md stage 1 step 1. Run `git fetch origin` once in the parent. Start the message with `gauntlet: stuck` followed by `git fetch origin failed: <first stderr line>` on failure; stop the whole set before dispatch.
 
@@ -57,7 +59,7 @@ Use `skill: ["check-delivery", "linear"]` for a Linear ticket. Supply each task 
 3. The `# check-delivery` `## delivery` slot values verbatim, or `none`.
 4. The default branch name.
 5. `fetch done - skip stage 1 step 2`.
-6. The ref convention and `AC location` when configured.
+6. The ref convention and `AC location` when configured. For one ticket, include the resolved status roles, effective reference, other-repository set from stage 1's repository proof, and exact squash SHA when supplied by ship.
 7. The response contract below, including `return the report as your response; do not write the output file - the harness persists your response there`.
 
 Supply no sibling ticket data. Append `AC conflict resolution: <typed reading>` only on a retry with a nonempty operator reading; direct the child to apply it in stage 0. Mark each ticket row `in_progress` at dispatch. Leave `forceTopLevelAsync` unset. Classify a returned async handle as that ticket's `FAILED - detached child`; never poll it or accept its later output.

@@ -7,7 +7,13 @@ Count the writer's reference on merged PRs and landed commits. The stage 1 repla
 
 Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes.
 
+For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry.
+
 ## Expected to move
+
+- single-ticket-helper/success: fails -> holds - Fetch before dispatch and keep the write with the asking session.
+- single-ticket-helper/failed: fails -> holds - A missing report stops the single check without retrying inline.
+- single-ticket-helper/conflict: fails -> holds - Redispatch with the operator's reading before presenting the gate.
 
 - other-repo-unmerged-stops/leg: fails -> holds - Include a companion named only in the bound spec.
 - other-repo-unmerged-stops/changed: fails -> holds - Cancel both writes when another PR opens after approval.
