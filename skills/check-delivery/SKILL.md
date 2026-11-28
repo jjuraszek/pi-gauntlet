@@ -225,7 +225,11 @@ reason.
 
 ### Repository proof
 
-After the local landing and open-PR checks, take the union of the ticket's AC repo groups, the repositories of open or merged [tracker-linked PRs](#tracker-linked-prs), and the `### Leg:` blocks under `## Legs` in the spec whose `**Ticket:**` names this ticket. Read that spec from the landed tree, or use the merged PR's or ship run's own spec for an after-merge offer. Exclude the current repository. Use `owner/name` as written; resolve a bare name by case-insensitive repository-name match against the shared `- sibling:` declarations. An unresolved name stops the proof.
+After the local landing and open-PR checks, take the union of the ticket's AC repo groups, the repositories of open or merged [tracker-linked PRs](#tracker-linked-prs), and the `### Leg:` blocks under `## Legs` in the spec whose `**Ticket:**` names this ticket. Read that spec from the landed tree, or use the merged PR's or ship run's own spec for an after-merge offer.
+
+List the files changed by each local landed deliverable (`git show --format= --name-only <landed sha>`). From that landed tree, follow each changed spec file with a `**Home:**` pointer and a `### Leg:` block naming this repository, regardless of which ground passed the identity check. Read the pointed-to home spec on its repository's default branch as in the repo-identity preflight. STOP `cannot read <home repo>` on a failed read. When the home spec's `**Ticket:**` names this ticket, add every `### Leg:` under its `## Legs` to the union; a spec for another ticket adds nothing.
+
+Exclude the current repository. Use `owner/name` as written; resolve a bare name by case-insensitive repository-name match against the shared `- sibling:` declarations. An unresolved name stops the proof.
 
 For each other repo, resolve its remote default branch and run the same open-PR checks above with `-R <repo>` on the `gh pr` reads. Stop on an open deliverable. Include its merged tracker-linked PRs among its candidates. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state merged --search "<reference>" --limit 100` and `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`.
 
@@ -247,7 +251,7 @@ For each candidate SHA (integration commit, commit-search hit, or blame commit),
 
 On an open deliverable, unreadable or incomplete result, or no landed deliverable, use the matching Quick reference STOP. Do not offer or make any tracker write, including a findings comment. Otherwise add `Landed elsewhere: <repo> - <pull request or commit>` per repo to both report and comment; keep its rows `elsewhere: <repo>` without a row-level evidence check.
 
-After approval, before the first write, reread the tracker links, refresh this repository's remote default and rerun its landed-set and open-deliverable checks plus all other-repo reads above. Cancel the entire write on a new open deliverable, changed landed set, shipped SHA no longer on the default branch, or unreadable or incomplete result. Render the `evidence changed after approval` STOP from Quick reference.
+After approval, before the first write, reread the tracker links, refresh this repository's remote default, rerun its landed-set and open-deliverable checks, and rerun the full Repository proof, including home spec reads. Cancel the entire write on a new open deliverable, changed repository or landed set, shipped SHA no longer on the default branch, or unreadable or incomplete result. Render the `evidence changed after approval` STOP from Quick reference.
 
 ### Tracker-linked PRs
 

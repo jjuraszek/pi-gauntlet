@@ -26,6 +26,11 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(proof, /linearis issues read <id> --with-attachments[\s\S]*gh pr view <url> --json number,state,baseRefName,mergeCommit/);
   assert.match(proof, /repository and PR number[\s\S]*Open \|[\s\S]*Merged \|[\s\S]*Closed without merging \|/);
   assert.match(proof, /After approval[^\n]*reread the tracker links/);
+  const repositoryProof = proof.split('### Repository proof')[1].split('### Tracker-linked PRs')[0];
+  assert.match(repositoryProof, /git show --format= --name-only <landed sha>[\s\S]*`\*\*Home:\*\*`[\s\S]*`### Leg:`[^\n]*naming this repository/);
+  assert.match(repositoryProof, /repo-identity preflight[^\n]*`\*\*Ticket:\*\*`[^\n]*`### Leg:`[^\n]*`## Legs`/);
+  assert.match(repositoryProof, /cannot read <home repo>/);
+  assert.match(repositoryProof, /After approval[^\n]*rerun the full Repository proof/);
   assert.match(proof, /contents\/<file>\?ref=<default>[\s\S]*blame\(path: "<file>"\)[\s\S]*compare\/<default>\.\.\.<sha>/);
   assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
 });
