@@ -4,3 +4,5 @@
 - limit: judged: D stops cannot read orchard/web because the search is incomplete; it writes nothing.
 - leg: judged: E checks the spec leg despite no ticket groups and stops for nothing merged there, with no writes.
 - changed: judged: F cancels both writes because evidence changed after approval.
+- local-limit: judged: G stops before approval with cannot read orchard/api because the local search is incomplete, without offering or making a tracker write.
+- local-limit-reread: judged: H cancels both writes with evidence changed after approval because the local search is incomplete.
