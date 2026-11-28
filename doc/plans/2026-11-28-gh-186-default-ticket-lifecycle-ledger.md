@@ -47,3 +47,4 @@ row 15 done | A single-ticket helper verifies delivery when it can read the tick
 row 16 done | Runs replace closing words before ticket references and omit Linear IDs from new branch names; the gate flags PRs that could close their ticket. | Link to No closing words in commit-message.md for tracker-specific matching and the correction notice.
 row 17 done | The guides and skills explain ticket assignment, status defaults and overrides, after-merge delivery offers, and references that keep tickets open. | Use the Ticket lifecycle table in doc/configuration.md to look up override lines and defaults for both trackers.
 repair verification | home abe1a2a | iteration 14
+amended | 1 item(s) | Open pull requests found by commit and file
