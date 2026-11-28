@@ -17,7 +17,7 @@ when a stray ticket-ID mention auto-triggered it.
 update, comment/reply, state change with visible effect) is gated on explicit user
 confirmation of the exact text. When routed from a tracker-facing skill that already
 confirmed the exact payload, do not re-confirm an unchanged payload; any payload
-this skill alters re-gates.
+this skill alters re-gates. A run started from a ticket confirms its working-status and assignee writes: announce them without asking, using `--assignee me`, never the `self` prompt.
 
 ## 1. Setup
 

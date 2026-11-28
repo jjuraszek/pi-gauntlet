@@ -387,7 +387,7 @@ Skills read the first `gauntlet.md` they find: `.pi/gauntlet.md`, `<repo root>/g
 
 ### What you can tweak
 
-Each `#` heading opens a block; each `##` heading belongs to the block above it. Block and section names are lowercase tokens. Setting keys can contain spaces. Every skill applies the listed shared sections and its own block, not another skill's block, text directly under `# shared`, or unlisted shared sections. The readers named here consume the settings; they are not a filter on which shared sections to apply.
+Each `#` heading opens a block; each `##` heading belongs to the block above it. Block and section names are lowercase tokens. Setting keys can contain spaces. Every skill applies the listed shared sections and its own block, not another skill's block, text directly under `# shared`, or unlisted shared sections. The one cross-block read is the delivered status: `gauntlet` reads `target state` to avoid moving a delivered ticket. The readers named here consume the settings; they are not a filter on which shared sections to apply.
 
 - `# shared` - Settings with shared or package readers.
   - `## issue-tracker` - Tracker-facing skills and tracker-reading extensions. Selects the tracker, repo, and commands for ticket work.
@@ -412,7 +412,7 @@ Each `#` heading opens a block; each `##` heading belongs to the block above it.
 - `# chase-bug` - Instructions for `chase-bug`.
   - `## response-channels` - `chase-bug`. Identifies where to reply to a report.
 - `# check-delivery` - Instructions for `check-delivery`.
-  - `## delivery` - `check-delivery`. Sets the delivery target and its proof command.
+  - `## delivery` - `check-delivery`; `gauntlet` reads only `target state` to recognize the delivered status. Sets the delivery target and its proof command.
 - `# housekeeping` - Text only, read by `housekeeping`; see the [check contract](skills/housekeeping/reference/check.md).
 - `# linear` - Text only, read by `linear`.
 - `# forge-skill` - Text only, read by `forge-skill`.

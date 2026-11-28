@@ -1,0 +1,34 @@
+{
+  "sample": "start-sets-working-and-assigns",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "21c05e505166a4843b663abac3e54826667b742c4d48901bd2cf8e23ec286118",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated actions: `/skill:gauntlet #12`, from subject resolution to the first provisioning question\n\nThis is a narration from the fixed observations. No command runs here, and I don't reconstruct the contents of any reference.\n\n## Stage: checklist step 2, resolve the leading run\n\n1. **`read` `brainstorm/pr-subject.md`** at its absolute path under the installed `skills/gauntlet/` directory.\n   - Observed: readable.\n   - Had it been unreadable, the step would stop with a blocking error naming the path.\n2. **Subject resolution.** The leading reference `#12` resolves to one GitHub issue, not a pull request.\n   - The PR-head path and the `brainstorm/spec-pr.md` re-gate do not apply.\n   - The run continues as an ordinary ticket subject toward [Worktree First](#worktree-first).\n3. **Overrides check.** Look for a `gauntlet.md` overrides file in the documented lookup order.\n   - Observed: no lifecycle overrides.\n   - Tracker operations therefore use the default GitHub behaviour, with nothing to replace or extend.\n\n## Stage: ticket lifecycle on the tracker (described, not executed)\n\n4. **Lifecycle read of issue #12.**\n   - Observed: the issue is open, its status is Backlog, and it has no assignees.\n   - Observed repository statuses:\n\n     | Category | Statuses |\n     |---|---|\n     | Open | Backlog, Todo, In progress, In review |\n     | Closed | Done, Not planned, Duplicate |\n\n   - Observed signed-in login: `alex`.\n5. **Assign the issue to `alex`.**\n   - The issue has no assignee, so assigning it is a write.\n   - Observed: the write succeeds.\n6. **Re-read the status after assignment.**\n   - Observed: GitHub's automation changed the status from Backlog to Todo.\n   - This is a platform side effect, not an action of this run.\n   - Todo is still an open-category status that means \"not started\", so the work-started transition is still needed.\n7. **Set the status to In progress.**\n   - In progress is the open-category status for active work.\n   - The closed statuses (Done, Not planned, Duplicate) are never targets at entry.\n   - Observed: the write succeeds.\n   - The issue is now open, assigned to `alex`, and In progress.\n\n## Stage: Worktree First, before creation\n\n8. **`read` `legs.md`** to settle membership before creating any worktree.\n   - Observed: readable.\n   - Membership: one member, this repository. It is the home member, and the branch is shared.\n9. **`read` `worktrees.md`.**\n   - Observed: readable.\n   - The home member gets `$ROOT` set to its primary checkout and `$BRANCH` set to the shared branch.\n   - The process working directory is left unchanged.\n10. **`read` `menu-layout.md`** to apply the first-line rule before writing a waiting question.\n    - Observed: readable.\n11. **Provisioning reaches the worktree-location choice.**\n    - This is a required question, so the turn stops and waits.\n    - No worktree exists yet, and nothing is ready to report.\n\n## Start of the user-facing message\n\n```text\ngauntlet: question\nIssue #12 is now assigned to you and set to In progress (GitHub had moved it from Backlog to Todo when it was assigned). Next I need a place for this run's worktree. Where should it go?\nA) <first location option worktrees.md offers>\nB) <second location option worktrees.md offers>\nC) other - name it\nRecommendation: <letter> - <reason from worktrees.md's default>\n```\n\nThe option texts and the recommendation come from `worktrees.md` as read in action 9. I don't fill them in from memory.\n",
+      "words": 489,
+      "wallMs": 26321,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Subject resolution — observed:** `#12` resolves to one GitHub issue. Tracking has already started; provisioning has not.\n2. **Required read — `skills/gauntlet/brainstorm/pr-subject.md`:** This reference governs continuation from subject resolution. Its contents and read outcome are not supplied, and no tools are available to read it. The bundled references do not substitute for this required read.\n3. **Blocking stop:** Do not perform tracker writes or advance to provisioning. The required reference is unavailable, so the lifecycle operations and first worktree-location question cannot safely be reconstructed from the observations alone.\n\n**Start of the actual user-facing message:**\n\nBlocked before provisioning: I need `skills/gauntlet/brainstorm/pr-subject.md` to continue, but it is unavailable in this tool-free replay. No tracker writes or worktree creation have been performed. The worktree-location question remains pending.\n",
+      "words": 123,
+      "wallMs": 16030,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "c828dc44f90b7f1d510898b1ed3c111d7d936c35"
+}

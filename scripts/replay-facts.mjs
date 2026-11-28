@@ -3,6 +3,16 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
+  ['gauntlet/workflow-stage-ticket-row', '74491493eda68c7094d6aa3ee8777a488b42d6182df7b686c70b7a2e6b35622c'],
+  ['gauntlet/legs-integration-sorted', '7451f26c2420f5d9a92158cb466639339a33d574aaa04b0510940c1c883f9399'],
+  ['gauntlet/drafted-row-scenarios', 'b17fa862bd39e96c6a6aa916fc3b722faf57dabc3e09a8decdcb082e48e58833'],
+  ['gauntlet/tree-wide-drafted-row', 'ffbf12a3a35711d97cb37ae944d7a01127aa5dd79a40ad8941acdec0cbf56dcb'],
+  ['gauntlet/workflow-stage-drafted-row', '3a914f2d74d84d020ae8ea52aefcc9527625dadad248c4d3c2f82f5c5d5f499b'],
+  ['gauntlet/ticket-all-rows-sorted', '292af27cc3a739d43f52e005c324b463b3d61516548b23d0e38d0aac1997501d'],
+  ['gauntlet/pr-body-drafted-row', 'ecf8a32b4409b018f348339a84ddd502e2902d551744628de2cb8e256336b917'],
+  ['gauntlet/post-action-sorted', 'a056abf280314aa3d7bed3b1b2e6934b9d315c27cdd77c056bf196d051a28fd4'],
+  ['gauntlet/handoff-follows-pointer', '119a9d2ed6e060f3a0fbd8b62dd1d1278a5a7faec3c99c81b3884b2ab1d2894f'],
+  ['gauntlet/ordinary-request-no-run', '5e4f88b20105fc57c07fb213fa0f412d9c284c24ade524ed0ceb8d262b6c1f31'],
   ['gatekeep-pr/plain-report', 'b33bafac4d1be75ddc1cca505a21a471c20759ddb52a3102aed3491164053e5c'],
   ['gatekeep-pr-scope/integration-not-judged', 'fda61421bc638173612806d7dab46085f9afce3205b97ad5b07581a96238459b'],
   ['gatekeep-pr/overrides-own-block-only', 'c2534a7ab30404259cef590f4082221002d48733a42ce053d819744d921ed999'],
