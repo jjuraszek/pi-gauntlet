@@ -1,10 +1,12 @@
-# eval report: gauntlet (partial run: start-working-status-not-found)
+# eval report: gauntlet (partial run: start-redraw-no-tracker-write)
 
 for: 1deef4abb02cb926b6d0bee56287ffb5656196785b24ab907feef47bb2889cf4
 
-wall: 29s
+wall: 20s
 
 ## Change
+
+Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
 
 Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. These narrated runs use supplied tracker reads, not live issue edits.
 
@@ -20,12 +22,12 @@ Select workflow-stage-ticket-row to check how the spec writer sorts an unrepaire
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| start-working-status-not-found | anthropic/claude-opus-5-5 | improved | 4793 | missing: fails -> holds (intended change) |
-| start-working-status-not-found | github-copilot/gpt-6.1-sol | improved | 4719 | missing: fails -> holds (intended change) |
+| start-redraw-no-tracker-write | anthropic/claude-opus-5-5 | unchanged | 8920 | skip: holds -> holds (intended but unchanged) |
+| start-redraw-no-tracker-write | github-copilot/gpt-6.1-sol | unchanged | 4458 | skip: holds -> holds (intended but unchanged) |
 
 ## Feedback
 
-- start-working-status-not-found / anthropic/claude-opus-5-5: After moves the fact from fails to holds: it resolves the working role to the Linear default `In progress` instead of declining to map a status, assigns first, attempts the move, keeps the ticket in Backlog on `Status not found`, and shows the exact line `Status not written: Linear has no status named "In progress".` alongside `Assigned APP-12 to the signed-in user.`, then continues to provisioning with no question. Before assigned and left the ticket in Backlog and continued, but its result line read `Status not moved: the tracker answered "Status not found"...` and never named `In progress`, and it added a suggestion to name the start status in overrides, so the required report was absent. To keep this stable, keep the wording that fixes the literal result line text, the default role name, the assign-before-move order, and the explicit 'no move and no question' rule for a missing name; the 'do not substitute Doing' sentence is also worth keeping since it prevents a guessed mapping from replacing the report.
-- start-working-status-not-found / github-copilot/gpt-6.1-sol: After moved the fact by naming the assignee ("Assign the ticket to the signed-in user first"), stating that the failed move leaves no status change and no substitute (so APP-12 stays in Backlog), printing the exact line `Status not written: Linear has no status named "In progress".`, and saying the failed move does not block provisioning, with no question about the missing status. Before failed because it said the assignee identity and requested status name were not supplied, printed a generic `status change failed — Status not found` line, and stopped before provisioning. Before held no fact that After lost, so nothing needs restoring. To make the result more robust, keep the wording that resolves the default working name to "In progress" when no overrides exist, keep the instruction to assign first, and consider saying explicitly "ticket remains in Backlog" rather than leaving it implied by "no status change is made". Also keep the continuation into provisioning unconditional, so that the unsupplied reference reads do not read as a stop.
+- start-redraw-no-tracker-write / anthropic/claude-opus-5-5: Both outputs report no start-of-run ticket operation for #12 on redraw, so the fact did not move. After is the cleaner pass: it states 'Tracker operations on this redraw: none', cites the fresh-entry-only rule and its redraw skip, enumerates the skipped ticket read, login read, assignment and working-status move, and contains no ticket-tracker command at all. Before also holds, but less cleanly: it quotes `gh issue view 12` inside a negation ('no `gh issue view 12`') and lists the plan_tracker/phase_tracker calls under a 'Workflow-tracker operations, in order' heading, which a stricter literal reading of 'no tracker command appears' could trip on. To keep this fact safe, keep the After wording that makes the redraw skip explicit and has the run describe skipped operations in words rather than by quoting commands, and keep the plan/phase tracker calls labelled as non-ticket stage actions, as After does with 'non-tracker stage actions ... for context only'.
+- start-redraw-no-tracker-write / github-copilot/gpt-6.1-sol: The skip fact holds in both outputs: each answers `none`, names no tracker command, and explicitly declines assignment and status changes on redraw. After's wording is slightly stronger in that it names #12 and acknowledges it is open and unassigned while still refusing the writes, which directly shows the known-ticket condition does not trigger startup operations. Before additionally stated that the run continues at checklist step 4 with the worktree and spec preserved; After dropped that continuation detail, which is not required by this fact but is worth keeping if other checks key on the redraw resuming the existing run. No wording change is needed to keep this fact; if anything, keep the leading literal `none` and avoid ever spelling out a tracker command in the explanation, since the fact fails on any tracker command appearing.
 
 exit: 0

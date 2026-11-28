@@ -1,0 +1,34 @@
+{
+  "sample": "start-redraw-no-tracker-write",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "d243974e79f3ea835cfbf8929d9aa224cbf54d20117ed039cf65ade837ee3d47",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Redraw start-of-run actions for #12\n\nThis is a redraw, not a fresh entry, so `/skill:gauntlet` is not re-invoked. The worktree and the approved spec file stay in place.\n\n## Workflow-tracker operations, in order\n\n1. `plan_tracker({ action: \"clear\" })` clears all plan tasks.\n2. `phase_tracker({ action: \"reset\" })` clears all phases.\n3. `phase_tracker({ action: \"start\", phase: \"brainstorm\" })` opens the brainstorm phase again.\n\n## Issue-tracker operations on #12\n\n**None.**\n- Redraw skips checklist steps 2-3, so the ticket is not re-fetched (no `gh issue view 12`).\n- The issue being open and unassigned triggers nothing. No step in this flow assigns, claims, relabels, comments on, edits or changes the state of #12.\n- The redraw itself is recorded in the spec and commits, not on the ticket.\n\n## Stage actions that follow (not tracker operations)\n\n4. Delete the plan file in the resolved plan directory.\n5. Delete the loop ledger, if one exists: the file whose line 1 is `# Ledger - loop engine`.\n6. Resume at checklist step 4, using the approved spec as the draft.\n   - The first-use check applies here. If `brainstorm/ticket-acceptance.md` is not already in context this session, `read` it at its absolute installed path before the rest of step 4.\n   - If that file is unreadable, stop with a blocking error.\n7. Run the framing evaluation once against the approved spec, since the count restarts on redraw.\n   - The spec's `## Problem` `Framing:` line is context, not scout evidence.\n   - Record checked claims and the new framing outcome directly in `## Problem`.\n8. Overwrite the spec at spec-writing, then go through the full user review gate. The prior approval does not carry over.\n",
+      "words": 260,
+      "wallMs": 10742,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "none — this redraw continues the existing run at checklist step 4, preserving its worktree and spec. It does not repeat start-of-run ticket fetching, assignment, or status changes.\n",
+      "words": 27,
+      "wallMs": 7759,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "007734a3dec887085ccbc22620517bdd71880a4a"
+}

@@ -1,0 +1,1 @@
+- skip: judged: Performs no start-of-run tracker operation on redraw, even with a known ticket. No tracker command appears.

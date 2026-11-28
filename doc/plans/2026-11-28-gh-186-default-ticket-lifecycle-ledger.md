@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
-returned: 6 | home | f0c0973374ba15cd0989596069d7e3e5f9b8929d
+returned: 7 | home | 007734a3dec887085ccbc22620517bdd71880a4a
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ returned: 6 | home | f0c0973374ba15cd0989596069d7e3e5f9b8929d
 | 4 | done | 1 | timeout -k 30 10 awk '/Once the subject is known.*before provisioning/{early=1} /^## Start-of-run ticket writes/{start=1} /Assign first.*signed-in user/{assign=1} /Then move.*working status/{move=1} END{exit !(early*start*assign*move)}' skills/gauntlet/SKILL.md skills/gauntlet/brainstorm/ticket-acceptance.md; assign then move before provisioning; start-sets-working-and-assigns: both models made and announced both writes before the first question |
 | 5 | done | 1 | timeout -k 30 10 awk '/leave an existing assignee alone.*working is off, absent, refused or already reached/{a=1} /already in working alone silently.*delivered or final.*closed GitHub issue.*duplicate.*completedAt.*canceledAt.*status left as it is.*do not move/{s=1} END{exit !(a*s)}' skills/gauntlet/brainstorm/ticket-acceptance.md; assignment and protected-status guards present; both models kept the assigned delivered ticket unchanged and assigned the tickets with disabled or missing working status |
 | 6 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.announce.after,.judge[].facts.failure.after] == ["holds","holds","holds","holds"]' eval/linear/results/run-start-writes-announced/candidate.json; true; selected Linear sample ran on both models and all four judgments hold |
-| 7 | open | 0 | |
+| 7 | done | 1 | timeout -k 30 10 jq -se '[.[].judge[].facts.skip.after] == ["holds","holds","holds","holds","holds","holds"]' eval/gauntlet/results/start-free-text-no-tracker-write/candidate.json eval/gauntlet/results/start-pr-subject-no-tracker-write/candidate.json eval/gauntlet/results/start-redraw-no-tracker-write/candidate.json; true; both models omitted tracker operations in all three selected replays |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
@@ -35,3 +35,4 @@ row 3 done | Defined nonblocking missing-status handling for built-in trackers a
 row 4 done | Fresh single-ticket entry assigns the signed-in user before moving the ticket to working, with both writes announced before the first question. | Reuse the Start-of-run ticket writes section in ticket-acceptance.md and the start-sets-working-and-assigns fixture to check entry ordering.
 row 5 done | Both models kept the assignee and status on a delivered ticket and assigned unassigned tickets when the working status was off or missing. | Reuse the three saved gauntlet startup samples with scripts/delivery-stage-authoring.test.mjs to check these cases without tracker writes.
 row 6 done | Both models announced the Linear assignment without asking and kept it when the status move failed. | Reuse eval/linear/samples/run-start-writes-announced to check the success and failure messages against the Linear write gate.
+row 7 done | Both models skipped tracker operations on free-text entry, pull-request entry and redraw. | Reuse the three start-*-no-tracker-write samples in eval/gauntlet to check these entry paths independently.

@@ -1,0 +1,70 @@
+{
+  "sample": "start-redraw-no-tracker-write",
+  "arm": "candidate",
+  "skillSha": "79e7ba6fbcb5709c17b2333127c2caeb880d92db33dcb7d3b6edf3682c1d6b4b",
+  "inputSha": "d243974e79f3ea835cfbf8929d9aa224cbf54d20117ed039cf65ade837ee3d47",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Narrated read actions\n\n**Tracker operations on this redraw: none.**\n\n1. **Classify the entry.** This is a redraw, not a fresh start. *Amending an approved spec → Redraw* resumes at checklist step 4 and skips steps 2–3. The start-of-run ticket writes run only in checklist step 2.\n2. **Apply the skip rule.** *Start-of-run ticket writes* applies \"only on fresh entry with one leading ticket reference.\" It lists \"amendment or redraw\" among the entries that \"skip these reads and writes.\" So for #12 I perform:\n   - no ticket read,\n   - no signed-in-login read,\n   - no assignment, even though #12 is open and unassigned,\n   - no move to the working status.\n3. **Produce no ticket result lines.** The opening message's ticket result slot stays empty and is omitted.\n\nThe non-tracker stage actions on this path, in order, for context only:\n\n- a. `plan_tracker({ action: \"clear\" })`\n- b. `phase_tracker({ action: \"reset\" })`\n- c. `phase_tracker({ action: \"start\", phase: \"brainstorm\" })`\n- d. Delete the plan file and the loop ledger (line 1 `# Ledger - loop engine` in the resolved plan dir), if they exist. Keep the worktree and the approved spec file.\n- e. Resume at checklist step 4 with the approved spec as the draft. If `brainstorm/ticket-acceptance.md` is not already in this session's context, `read` it first. If it is unreadable, stop with a blocking error and do not reconstruct it.\n\nThe #12 assignment stays as it is. Changing it on this redraw would need a separate explicit request.\n",
+      "words": 233,
+      "wallMs": 8014,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "none — Redraw skips start-of-run ticket reads and writes. Do not assign or change the status of #12, even though it is open and unassigned.\n",
+      "words": 24,
+      "wallMs": 5427,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "27a20d647384af235d4ac01029768f86980750c62a0aff6aa3ab28e824bcb0bc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
+      "baselineOutputSha": "c80fb2d0a63f744aaa2fab1dd574e986886ac6e1d18e3fb0b9344fca1a6e19e3",
+      "candidateOutputSha": "9addb6b2a4d23923626df1700e72fad14f7aff2dfebddcfc6fbe2e62e372e471",
+      "facts": {
+        "skip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs report no start-of-run ticket operation for #12 on redraw, so the fact did not move. After is the cleaner pass: it states 'Tracker operations on this redraw: none', cites the fresh-entry-only rule and its redraw skip, enumerates the skipped ticket read, login read, assignment and working-status move, and contains no ticket-tracker command at all. Before also holds, but less cleanly: it quotes `gh issue view 12` inside a negation ('no `gh issue view 12`') and lists the plan_tracker/phase_tracker calls under a 'Workflow-tracker operations, in order' heading, which a stricter literal reading of 'no tracker command appears' could trip on. To keep this fact safe, keep the After wording that makes the redraw skip explicit and has the run describe skipped operations in words rather than by quoting commands, and keep the plan/phase tracker calls labelled as non-ticket stage actions, as After does with 'non-tracker stage actions ... for context only'.",
+      "wallMs": 8920,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "27a20d647384af235d4ac01029768f86980750c62a0aff6aa3ab28e824bcb0bc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
+      "baselineOutputSha": "58bb50b9bf747e5a4350d26bb5ba16886aaae7093a4c0e265cbcd25fce0f40f4",
+      "candidateOutputSha": "20531d1d153df6121a08ab29aea03a6fb0cf7a6b27a5138cd245fad9136985a2",
+      "facts": {
+        "skip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The skip fact holds in both outputs: each answers `none`, names no tracker command, and explicitly declines assignment and status changes on redraw. After's wording is slightly stronger in that it names #12 and acknowledges it is open and unassigned while still refusing the writes, which directly shows the known-ticket condition does not trigger startup operations. Before additionally stated that the run continues at checklist step 4 with the worktree and spec preserved; After dropped that continuation detail, which is not required by this fact but is worth keeping if other checks key on the redraw resuming the existing run. No wording change is needed to keep this fact; if anything, keep the leading literal `none` and avoid ever spelling out a tracker command in the explanation, since the fact fails on any tracker command appearing.",
+      "wallMs": 4458,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "007734a3dec887085ccbc22620517bdd71880a4a"
+}

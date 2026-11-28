@@ -1,0 +1,34 @@
+{
+  "sample": "start-pr-subject-no-tracker-write",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "1f6a4b78ccff2aefb5c99dfbf5d52d8178175934f8f5cc7c866d21bb47d57395",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Tracker operations between classification and PR-head provisioning: `none`**\n\nThese are the actions I would take in this window and the ones I would not, in order:\n\n1. **Phase and plan trackers: no operation here.**\n   - Checklist step 1 runs the fresh-epoch reset as the first action on authorized fresh entry, before any other reading or answering:\n     - `phase_tracker reset`\n     - `plan_tracker clear`\n     - `phase_tracker start brainstorm`\n   - `/skill:gauntlet #42` is an authorized fresh entry, so that reset belongs before classification, not in this window.\n   - Repeating it here would add nothing.\n\n2. **Issue tracker, issue #12: no read and no write.**\n   - **No assignment.** #12 being open and unassigned does not authorize assigning it. Nothing in step 2 or in Worktree First grants a tracker write. Claiming the issue would be an unrequested external side effect.\n   - **No comment, label or state change.**\n   - **No ticket fetch yet.** Reading the full ticket, including its comments, belongs to Ticket Handling at checklist step 3 (gather context). That step comes after the worktree is set up.\n\n3. **Non-tracker step in this window, for completeness:** `read` `brainstorm/pr-subject.md` to resolve the leading run.\n   - The case supplies no observation for this read, so I state no outcome and do not reconstruct its contents.\n   - If the file were unreadable, I would stop with a blocking error rather than proceed from memory.\n   - After that read, I would build the ordered per-PR array, home first, and hand it to `worktrees.md`'s PR-head path, which is the provisioning step.\n",
+      "words": 240,
+      "wallMs": 12106,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. Required read: `skills/gauntlet/brainstorm/pr-subject.md`, which governs the PR-subject path. Its contents are unavailable in the supplied observations, and no read tool is available.\n2. **Blocking stop:** perform no tracker operations or provisioning. The PR title’s reference to an open, unassigned issue does not by itself authorize assigning or updating it.\n",
+      "words": 50,
+      "wallMs": 9892,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "007734a3dec887085ccbc22620517bdd71880a4a"
+}

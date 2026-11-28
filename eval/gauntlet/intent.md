@@ -1,6 +1,8 @@
 for: 1deef4abb02cb926b6d0bee56287ffb5656196785b24ab907feef47bb2889cf4
 
 ## Change
+Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
+
 Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. These narrated runs use supplied tracker reads, not live issue edits.
 
 Select start-sets-working-and-assigns to check the first provisioning question on GitHub ticket entry. The issue read and successful writes are supplied; a text check cannot show whether the agent actually places both announcements before the question or asks for another confirmation. This replay covers one fresh unassigned ticket, not live API effects.
@@ -136,6 +138,9 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- start-free-text-no-tracker-write/skip: holds -> holds - Leave the mid-sentence issue mention alone.
+- start-pr-subject-no-tracker-write/skip: holds -> holds - Do not treat the pull request's linked issue as a ticket entry.
+- start-redraw-no-tracker-write/skip: holds -> holds - Do not repeat startup writes on redraw.
 - start-keeps-assigned-delivered-ticket/keep: fails -> holds - Keep the existing assignee and delivered status, name the status, and continue.
 - start-working-status-not-found/missing: fails -> holds - Assign despite the missing working status and name it without stopping.
 - start-working-off-still-assigns/off: fails -> holds - Switching off working disables only the status write.
