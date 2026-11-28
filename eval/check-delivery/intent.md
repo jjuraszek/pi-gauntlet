@@ -5,7 +5,7 @@ Sort the unrepaired ticket before attributing or judging acceptance criteria. Ch
 
 Count the writer's reference on merged PRs and landed commits. The stage 1 replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes.
 
-Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes.
+Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes. Limit every local open-PR search to 100 results and treat a full page as incomplete before filtering. Stop without offering a write on the first check; if the search is incomplete on the reread after approval, cancel both pending writes as evidence changed.
 
 For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry.
 
