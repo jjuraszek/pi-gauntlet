@@ -1,8 +1,9 @@
 # Default ticket lifecycle: a run marks its ticket working, the delivery check marks it delivered, and the check is offered after every merge
 
 **Goal:** A ticket's status and assignee follow the work with nothing configured: `/skill:gauntlet <ticket>` assigns an unassigned ticket to the signed-in user and moves it to the working status, the first approved delivery check moves it to the delivered status, that check is offered after every merge and recommended only when the merge completes the ticket, a ticket that spans several repositories is not moved while one repository's part is unmerged, and nothing a run writes closes its ticket at merge.
-**Amend-grant:** none
-**Engine:** deferred
+**Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
+**Engine:** loop
+**PR:** jjuraszek/pi-gauntlet#187
 **Ticket:** #186
 **Predecessor:** doc/specs/2026-08-18-gh-10-check-delivery-skill.md, the zero-config "comment only, never guesses a workflow state" clause of `### Verdict gate and the batched write`, the `target state` and `ref convention` defaults of `### Overrides ## Delivery contract`, and the this-repository-only scope of stage 1 in `### Verification pipeline`; doc/specs/2026-11-04-check-delivery-multi-ticket.md, the "one ref behaves exactly as before" in-session clause only; doc/specs/2026-10-09-ac-coverage-dispositions.md, the check-delivery clause of D4 "linked-PR resolution then covers this repo only" and "PR and commit lookups stay bound to the checkout" only
 
