@@ -20,7 +20,9 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(proof, /gh pr list --state open --limit 1000 --json number,title,body,commits,files/);
   assert.match(proof, /messageHeadline.*messageBody[\s\S]*added lines/);
   assert.match(proof, /returning its limit as incomplete before filtering/);
+  assert.match(proof, /100 entries[\s\S]*pulls\/<n>\/commits\?per_page=100" --paginate[^\n]*250 commits[\s\S]*pulls\/<n>\/files\?per_page=100" --paginate[^\n]*3000 files/);
   assert.match(proof, /same open-PR checks/);
+  assert.match(proof, /contents\/<file>\?ref=<default>[\s\S]*blame\(path: "<file>"\)[\s\S]*compare\/<default>\.\.\.<sha>/);
   assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
 });
 

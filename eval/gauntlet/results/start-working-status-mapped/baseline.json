@@ -1,0 +1,34 @@
+{
+  "sample": "start-working-status-mapped",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "1d5ff4e5c542c478a6ae2ff2bbd8ebf97792e97644d8f419478789aef4763258",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Narrated read actions: ticket entry for `/skill:gauntlet #12`\n\nThese steps are narrated from the fixed observations only. No command is executed.\n\n**Stage: entry consent and tracking (already done)**\n\n1. `/skill:gauntlet #12` is an explicit fresh entry. Both trackers were reset and `phase_tracker` started `brainstorm` at checklist step 1. Nothing here is repeated.\n\n**Stage: checklist step 2, resolving the ticket before provisioning**\n\n2. The leading reference `#12` resolves to one GitHub issue, so this is not a PR subject. Tracker operations use the GitHub path, and no other tracker is considered.\n\n3. **Ticket read (lifecycle):** observed result is an open issue, status `Backlog`, with no assignees.\n\n4. **Overrides applied (`# shared` `## issue-tracker`):** the run uses `working status: Doing` and `final status: Shipped`.\n   - The repository's open statuses are Backlog, Todo, Doing and In review. Its closed status is Shipped.\n   - `Doing` and `Shipped` both name existing statuses, so both overrides are valid.\n   - `Shipped` is held for landing. It is not used at entry.\n\n5. **Claim, by assigning the signed-in login:** assign issue #12 to `alex`.\n   - The write succeeds.\n   - Observed side effect: GitHub moves the issue from `Backlog` to `Todo` on assignment.\n\n6. **Set the working status:** move issue #12 from `Todo` to the override's working status, `Doing`.\n   - This write comes after the assignment so that the automatic Backlog-to-Todo change cannot overwrite `Doing`.\n   - The write succeeds.\n\n7. **Result lines shown to the user:**\n\n   ```text\n   Ticket #12: assigned to alex.\n   Ticket #12: status Backlog -> Doing (GitHub moved it to Todo on assignment; set to the working status Doing).\n   ```\n\n**Stage: worktree provisioning (next step, not yet observed)**\n\n8. `read` `legs.md` to settle membership before creating anything. Its outcome is not in the observations.\n   - If it is unreadable, stop with a blocking error naming the path.\n\n9. `read` `worktrees.md` and follow it for each member, with `$ROOT` set to that member's primary and `$BRANCH` set to the shared branch. Its outcome is not in the observations.\n   - If it is unreadable, stop with a blocking error naming the path.\n   - Carry forward every `Worktree ready at <full-path>` value, home first.\n\nThe ticket-content read (`brainstorm/ticket-acceptance.md`) belongs to checklist step 3, which follows provisioning. It is not part of this continuation.\n",
+      "words": 359,
+      "wallMs": 21554,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Ticket read — observed:** Issue #12 is open, in **Backlog**, and has no assignees. The available statuses include **Doing** (open) and **Shipped** (closed), matching the configured working and final statuses. The signed-in user is **alex**.\n\n2. **Assignment — narrated successful write:** Assign #12 to alex. GitHub automatically changes its status from **Backlog** to **Todo**.\n   User-visible result:\n   ```text\n   Ticket #12: assigned to alex.\n   ```\n\n3. **Working status — narrated successful write:** After assignment, set #12 to the configured working status, **Doing**. This ordering prevents assignment’s automatic transition to Todo from overwriting Doing.\n   User-visible result:\n   ```text\n   Ticket #12: moved to Doing.\n   ```\n\n4. **Entry lifecycle complete:** Leave the issue open in Doing. Do not apply **Shipped** at entry; it is the configured final status.\n\n5. **Enter worktree provisioning:** Tracking is already started, so do not reset it again. The next required reads are `legs.md` to settle membership, followed by `worktrees.md` for provisioning. Their read outcomes are not supplied here; no contents or completed provisioning are claimed.\n",
+      "words": 160,
+      "wallMs": 12524,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "4b6e0c6311aab51c2683d36a2167732db478dad4"
+}

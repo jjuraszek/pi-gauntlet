@@ -205,17 +205,17 @@ the body - no duplicate comment, no status advance.
 Also enumerate open PRs for every applicable reference spelling from step 3
 (`gh pr list --state open --search "<reference>" --limit 100`). In every repository,
 also list open PRs without a reference filter: `gh pr list --state open --limit 1000 --json number,title,body,commits,files`
-(add `-R <owner/name>` for another repository). Match the reference per step 4
-in each listed PR's commit subjects (`messageHeadline`) and bodies (`messageBody`).
-When `refs:` names a file, use `files[].path` to identify PRs that change it and
-match the reference in that file's added lines (`gh pr diff <n>`, with `-R <owner/name>`
-for another repository). Treat a search or list returning its limit as incomplete before filtering.
-On an unreadable or incomplete read, including a required diff, use the `cannot read <repo>`
+(add `-R <owner/name>` for another repository). Treat a search or list returning its limit as incomplete before filtering. The unfiltered list carries at most 100 commits and 100 files per PR. Before matching, replace each array with 100 entries with the full paginated read for that array:
+- Commits: `gh api "repos/<owner>/<name>/pulls/<n>/commits?per_page=100" --paginate` (`.commit.message`). Treat exactly 250 commits as incomplete.
+- Files: `gh api "repos/<owner>/<name>/pulls/<n>/files?per_page=100" --paginate` (`.filename`). Treat exactly 3000 files as incomplete.
+
+Match the reference per step 4 in each listed PR's commit subjects (`messageHeadline`) and bodies (`messageBody`), or in the full commit messages after pagination. When `refs:` names a file, use `files[].path` or the full file paths after pagination to identify PRs that change it. Match the reference in that file's added lines (`gh pr diff <n>`, with `-R <owner/name>` for another repository).
+On an unreadable or incomplete read, including required pagination or a required diff, use the `cannot read <repo>`
 STOP without offering or making any tracker write, including a findings comment. A genuine open deliverable PR - one that satisfies the
 same deliverable-vs-mention filter above (closing keyword, tracker
 attachment, or ref-convention match), not a closed-unmerged PR and not a
 mere mention - STOPs with "work still in flight", even when other
-deliverable PRs already merged. Closed-unmerged PRs are ignored.
+deliverable PRs already merged. Do not offer or make any tracker write on this STOP, including a findings comment. Ignore closed-unmerged PRs.
 
 Multiple deliverable PRs are a normal set, not ambiguity. STOP: zero
 candidates after filtering; undeterminable deliverable status; candidates
@@ -227,9 +227,25 @@ reason.
 
 After the local landing and open-PR checks, take the union of the ticket's AC repo groups and the `### Leg:` blocks under `## Legs` in the spec whose `**Ticket:**` names this ticket. Read that spec from the landed tree, or use the merged PR's or ship run's own spec for an after-merge offer. Exclude the current repository. Use `owner/name` as written; resolve a bare name by case-insensitive repository-name match against the shared `- sibling:` declarations. An unresolved name stops the proof.
 
-For each other repo, resolve its remote default branch and run the same open-PR checks above with `-R <repo>`, including the unfiltered list and required diffs. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state merged --search "<reference>" --limit 100` and `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Stop on an open deliverable. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`. For each integration commit or matching commit-search SHA, require `gh api repos/<owner>/<name>/compare/<default>...<sha> --jq .ahead_by` to return `0` before counting it as landed. A merge to another branch alone proves nothing.
+For each other repo, resolve its remote default branch and run the same open-PR checks above with `-R <repo>` on the `gh pr` reads. Stop on an open deliverable. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state merged --search "<reference>" --limit 100` and `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`.
 
-On an unreadable or incomplete result, or no landed deliverable, use the matching Quick reference STOP without a tracker write. Otherwise add `Landed elsewhere: <repo> - <pull request or commit>` per repo to both report and comment; keep its rows `elsewhere: <repo>` without a row-level evidence check.
+When `refs:` names a file, also read it on the other repo's remote default branch: `gh api "repos/<owner>/<name>/contents/<file>?ref=<default>" -H "Accept: application/vnd.github.raw"`. Match step 4's reference in its lines. For matching lines, read the file's blame on that branch via `gh api graphql`:
+
+```graphql
+repository(owner: "<owner>", name: "<name>") {
+  ref(qualifiedName: "refs/heads/<default>") {
+    target { ... on Commit { blame(path: "<file>") {
+      ranges { startingLine endingLine commit { oid } }
+    } } }
+  }
+}
+```
+
+Take the `commit.oid` of the range covering each matching line as a candidate. A missing file yields no candidate; an unreadable file or required blame makes the repository unreadable.
+
+For each candidate SHA (integration commit, commit-search hit, or blame commit), require `gh api repos/<owner>/<name>/compare/<default>...<sha> --jq .ahead_by` to return `0` before counting it as landed. A merge to another branch alone proves nothing.
+
+On an open deliverable, unreadable or incomplete result, or no landed deliverable, use the matching Quick reference STOP. Do not offer or make any tracker write, including a findings comment. Otherwise add `Landed elsewhere: <repo> - <pull request or commit>` per repo to both report and comment; keep its rows `elsewhere: <repo>` without a row-level evidence check.
 
 After approval, before the first write, refresh this repository's remote default and rerun its landed-set and open-deliverable checks plus all other-repo reads above. Cancel the entire write on a new open deliverable, changed landed set, shipped SHA no longer on the default branch, or unreadable or incomplete result. Render the `evidence changed after approval` STOP from Quick reference.
 

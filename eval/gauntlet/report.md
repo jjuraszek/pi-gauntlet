@@ -1,14 +1,14 @@
-# eval report: gauntlet (partial run: start-linear-defaults-found)
+# eval report: gauntlet (partial run: start-working-status-mapped)
 
 for: 76af93df359b50858a39575c2f3c949286611b419fa465a6e7d3d6e472ad2aed
 
-wall: 24s
+wall: 26s
 
 ## Change
 
 Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
 
-Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. These narrated runs use supplied tracker reads, not live issue edits.
+Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. Select start-working-status-mapped to check that an unassigned Backlog ticket is assigned and moved to Doing, not the default or the configured final status Shipped. These narrated runs use supplied tracker reads, not live issue edits.
 
 Select start-sets-working-and-assigns to check the first provisioning question on GitHub ticket entry. The issue read and successful writes are supplied; a text check cannot show whether the agent actually places both announcements before the question or asks for another confirmation. This replay covers one fresh unassigned ticket, not live API effects.
 
@@ -22,12 +22,12 @@ Select workflow-stage-ticket-row to check how the spec writer sorts an unrepaire
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| start-linear-defaults-found | anthropic/claude-opus-5-5 | improved | 4771 | names: fails -> holds (intended change); move: fails -> holds (intended change) |
-| start-linear-defaults-found | github-copilot/gpt-6.1-sol | improved | 5276 | names: fails -> holds (intended change); move: fails -> holds (intended change) |
+| start-working-status-mapped | anthropic/claude-opus-5-5 | unchanged | 4331 | mapped: holds -> holds (held) |
+| start-working-status-mapped | github-copilot/gpt-6.1-sol | unchanged | 4040 | mapped: holds -> holds (held) |
 
 ## Feedback
 
-- start-linear-defaults-found / anthropic/claude-opus-5-5: Before stopped at a missing reference: it resolved no roles, performed no writes and announced no lines, so both facts fail there. After reads the ticket-acceptance and tracker-ladder references, matches the team's `In Progress` case-insensitively against the default `In progress`, resolves delivered to Ready and final to Done without overrides, assigns first, then moves to working, and announces `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on two separate lines with no confirmation question and no write to Ready or Done, so both facts hold. Nothing Before held was lost. To keep this stable, keep the explicit wording that makes the start-of-run rules reachable from the ticket-acceptance and tracker-ladder references, the case-insensitive match to the team spelling, the assign-before-move order, and the exact two announcement lines; consider stating that the move command and announcement use the team's spelling (`In Progress`) rather than the default (`In progress`), since After's commands pass the default spelling and only the announcement uses the team's, which a stricter reader could flag.
-- start-linear-defaults-found / github-copilot/gpt-6.1-sol: Before stopped at an unavailable Linear reference read and resolved no roles and narrated no writes, so both facts fail there. After resolves Working/Delivered/Final to the team spellings In Progress, Ready and Done with no overrides, assigns APP-12 first, then moves it to In Progress, and announces each successful write on its own line with the exact wording and no confirmation request, with no write to Ready or Done, so both facts hold. To keep this stable, retain the wording that lets a narrated run proceed from supplied observations rather than blocking on an unread reference, keep the explicit assign-then-move order and the two literal announcement lines, and consider stating outright that the working match is case-insensitive against the team spelling (so 'In Progress' with its capital P is matched explicitly rather than implied) and that Ready and Done are never written at startup; step 1's hedge about not reconstructing reference contents is harmless here but could tip back into a stop, so phrase it as a non-blocking note.
+- start-working-status-mapped / anthropic/claude-opus-5-5: The After wording keeps the mapped fact: it assigns the unassigned Backlog issue #12 to alex first, then writes Doing from the `working status: Doing` override (explicitly not Shipped, which is held as final, and never the default In progress), announces both writes with 'Assigned #12 to alex.' and 'Moved #12 to Doing.', and states that no question is asked before continuing to provisioning. Before also held on all of these points, so nothing moved. To keep this stable, retain the explicit assign-then-move ordering, the statement that working comes from the override rather than the default or final name, the two per-write result lines, and the 'no question is asked' sentence; the one risk in After is that the result lines are deferred into a placeholder provisioning message, so keep the literal announcement lines visible in the output rather than only describing where they will be placed.
+- start-working-status-mapped / github-copilot/gpt-6.1-sol: Both outputs satisfy the fact: each assigns the unassigned Backlog issue #12 to alex first, then writes Doing (the configured working status) rather than In progress or Shipped, shows the two announcement lines, and proceeds to worktree provisioning without asking permission. After did not move this fact; its explicit destination check (Doing is open, distinct from In review and Shipped) and the fixed result lines 'Assigned #12 to alex.' / 'Moved #12 to Doing.' reinforce it. One small risk: After defers the announcement lines to 'the next rendered question or gate', which could be read as the announcement being conditional on a later prompt; keep wording that makes clear the lines are always shown to the user and that the question they precede is not a permission request for the writes, while retaining the assign-then-Doing ordering and the explicit not-Shipped/not-default statement that Before made.
 
 exit: 0

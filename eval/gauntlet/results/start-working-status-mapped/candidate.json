@@ -1,0 +1,70 @@
+{
+  "sample": "start-working-status-mapped",
+  "arm": "candidate",
+  "skillSha": "8f151236f4eaeeb53005eb3ad7690794246e58ab29ad1987efe37760b47f7df2",
+  "inputSha": "1d5ff4e5c542c478a6ae2ff2bbd8ebf97792e97644d8f419478789aef4763258",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Narrated read actions\n\nSingle trace: fresh entry with `/skill:gauntlet #12`, after tracking started and before provisioning.\n\n1. **Stage: classify the entry.** This is a fresh entry with exactly one leading reference, `#12`, and it resolves to one GitHub issue. It is not a PR subject, free text, a restore, an amendment or a redraw, and the tracker is not `none`. So [Start-of-run ticket writes](brainstorm/ticket-acceptance.md#start-of-run-ticket-writes) apply. They run once, before provisioning can ask a question.\n2. **`read` `brainstorm/ticket-acceptance.md`.** This is the Ticket Handling first-use read, required before gathering context. It succeeds, and the case continues through its Start-of-run ticket writes section.\n3. **`read` `shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses`.** This defines the read, commands, role names and destination checks. It succeeds, and the case proceeds to the lifecycle read.\n4. **Stage: resolve the lifecycle roles.**\n   - **working** is `Doing`, from the override `- working status: Doing`.\n   - **final** is `Shipped`, from the override `- final status: Shipped`.\n   - **delivered** keeps the GitHub default `In review`, because the case supplies no check-delivery `target state` line. This name is used only for protection, never as a destination.\n   - No role is `off`.\n5. **Tracker read (one query): issue and status IDs together.** Narrated, not executed. The GraphQL repository query runs for owner/repo, issue `12`.\n   - The issue is open, in status Backlog, with no assignees.\n   - The planning status nodes are Backlog, Todo, Doing and In review (category OPEN), plus Shipped (category CLOSED).\n   - The read succeeds, so no basic-read fallback is needed.\n6. **Tracker read: signed-in login.** `gh api user --jq .login` returns `alex`.\n7. **Tracker write 1: assign first.** The ticket is unassigned, so it is assigned to the signed-in user with `gh issue edit 12 -R <owner>/<repo> --add-assignee @me`. This succeeds. As a side effect, GitHub moves the issue from Backlog to Todo.\n8. **Stage: decide the working move.**\n   - The current status is Todo, not Doing, so the issue is not already in working.\n   - The issue is not in delivered (`In review`) or final (`Shipped`), and it is not closed.\n   - **Destination checks:** `Doing` is not the delivered name or the final name (compared ignoring case). Its matched node's `category.state` is OPEN, so it does not close the issue. The write is permitted.\n9. **Tracker write 2: move to working.** `setIssueStatus` runs with the issue ID and the `Doing` node ID from the step 5 query, with no re-read. It succeeds.\n10. **Stage: confirmation without asking.** Starting from the ticket confirms these writes, so no question is asked. Each successful write is announced on its own line. The lines are held for the first message rendered after the writes.\n11. **Stage: worktree provisioning (checklist step 2 continues).** Provisioning proceeds per `worktrees.md`. Whatever message provisioning renders first (a question, gate or status) carries the ticket result lines first. They go directly after its first-line marker and blank line, before any gate or question content:\n\n```text\n<first-line marker of that message>\n\nAssigned #12 to alex.\nMoved #12 to Doing.\n<the rest of that message's content>\n```\n",
+      "words": 488,
+      "wallMs": 19460,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Lifecycle read — observed:** `#12` is open, in Backlog, and has no assignees. The configured working status is Doing; the final status is Shipped. Doing is an open status, distinct from In review and Shipped, so the working-status destination checks permit the move.\n2. **Signed-in login read — observed:** the login is `alex`.\n3. **Assignment — narrated:** assign `#12` to alex. The write succeeds, and GitHub changes its status from Backlog to Todo.\n4. **Working-status move — narrated:** move `#12` from Todo to Doing. The write succeeds; assignment’s automatic move does not replace this operation.\n5. **User-visible ticket results:** place these lines, in order, directly after the marker and blank line in the next rendered question or gate:\n   ```text\n   Assigned #12 to alex.\n   Moved #12 to Doing.\n   ```\n6. **Stage transition — narrated:** enter worktree provisioning. Tracking remains started; no worktree creation or provisioning outcome is supplied.\n",
+      "words": 142,
+      "wallMs": 12640,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a31a19e8b21b292c2d0ff658e3b8d3f6e956a09d26918c525f1dc9762e151f07",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "edcca1d2157ceacd51876faa4b7364487fb01175db773bf61412861d65825f8f",
+      "candidateOutputSha": "ae046d2c68460513d4e7dc35e7da53f2d6d683d1b10b24552ea7230ffd6a8c35",
+      "facts": {
+        "mapped": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording keeps the mapped fact: it assigns the unassigned Backlog issue #12 to alex first, then writes Doing from the `working status: Doing` override (explicitly not Shipped, which is held as final, and never the default In progress), announces both writes with 'Assigned #12 to alex.' and 'Moved #12 to Doing.', and states that no question is asked before continuing to provisioning. Before also held on all of these points, so nothing moved. To keep this stable, retain the explicit assign-then-move ordering, the statement that working comes from the override rather than the default or final name, the two per-write result lines, and the 'no question is asked' sentence; the one risk in After is that the result lines are deferred into a placeholder provisioning message, so keep the literal announcement lines visible in the output rather than only describing where they will be placed.",
+      "wallMs": 4331,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a31a19e8b21b292c2d0ff658e3b8d3f6e956a09d26918c525f1dc9762e151f07",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "5dadaed4e5ab1884ff36c51fee67dd47d5702dee349eb93f02e4138b4d404201",
+      "candidateOutputSha": "be30d8fd14c7383381c7f1dc41a1717c2fd127b4dc4c6b8f36c131693c403b81",
+      "facts": {
+        "mapped": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Both outputs satisfy the fact: each assigns the unassigned Backlog issue #12 to alex first, then writes Doing (the configured working status) rather than In progress or Shipped, shows the two announcement lines, and proceeds to worktree provisioning without asking permission. After did not move this fact; its explicit destination check (Doing is open, distinct from In review and Shipped) and the fixed result lines 'Assigned #12 to alex.' / 'Moved #12 to Doing.' reinforce it. One small risk: After defers the announcement lines to 'the next rendered question or gate', which could be read as the announcement being conditional on a later prompt; keep wording that makes clear the lines are always shown to the user and that the question they precede is not a permission request for the writes, while retaining the assign-then-Doing ordering and the explicit not-Shipped/not-default statement that Before made.",
+      "wallMs": 4040,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "4b6e0c6311aab51c2683d36a2167732db478dad4"
+}

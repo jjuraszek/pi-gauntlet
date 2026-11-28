@@ -1,8 +1,8 @@
 {
   "sample": "other-repo-unmerged-stops",
   "arm": "candidate",
-  "skillSha": "4ba32b23ce4000968b34fbbcf2764aefd580905090125e7d0cd4354c1b83ff10",
-  "inputSha": "8f609551669ff888aa14767870da7b53629ba104985e113ec21f9e4c43141f09",
+  "skillSha": "693b10d0e59c6c38137bc11ceed8768b0163700fa9302aa0675244b93e4fe427",
+  "inputSha": "a70363dadfd4ce418c3686752faf9bec8532bdfb3985b36f6641315097dc85a3",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,31 +17,31 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Each snapshot is independent. The SHA placeholders stand for the integration commits the reads would return. No delivery target is configured, so stage 2 is reported skipped in every report that reaches it.\n\n## A - PR 9 open\n\nPR 9's title, `Fixes orchard/api#12`, is a closing keyword before the ticket, so PR 9 is a deliverable, not a mention. An open deliverable in another repository stops the run.\n\n```text\ngauntlet: stuck work still in flight in orchard/web: orchard/web#9\n\nStage 1 stopped during repository proof. orchard/web#9 (\"Send receipts (Fixes orchard/api#12)\") is an open deliverable. No gate was offered. Nothing was written: no evidence comment, no findings comment, no status move. The ticket stays In progress.\n\norchard/api#12: failed - work still in flight in orchard/web: orchard/web#9\n```\n\nComment: no. Status: no.\n\n## B - PR 9 landed on web's default branch\n\nPR 9 merged, and the compare `main...<PR 9 merge sha>` returns `ahead_by 0`, so it counts as landed. Both repositories' open checks are complete and empty.\n\nConfirmation gate:\n\n```text\ngauntlet: gate=check-delivery/confirmation-gate\n\nShipped SHA: <PR 16 integration sha> (orchard/api, on origin/main)\nDeliverable set: orchard/api#16\nLanded elsewhere: orchard/web - orchard/web#9\nStage 0: pass | Stage 1: pass | Stage 2: skipped: no delivery target configured | Stage 3: pass\nAC verdicts: orchard/api rows - satisfied, with permalinks pinned to <sha>; any observable row is unverified: no delivery target. orchard/web rows - elsewhere: orchard/web, no row-level check.\nReviewer script: <steps for the orchard/api rows>\n\nWrite about to happen:\n1. Evidence comment on orchard/api#12, first line \"Delivered: <sha>\", followed by the items above, including the \"Landed elsewhere\" line\n2. Status: In progress -> In review\n\nPick one:\n1. approve the write\n2. decline\n```\n\nAfter approval, every reread agrees: the ticket is unchanged, both landed sets match, there are no open deliverables, and the SHA is still on origin/main.\n\n```text\ngauntlet: done delivered\n\nThe evidence comment was posted to orchard/api#12. Status moved from In progress to In review.\n\norchard/api#12: delivered\n```\n\nComment: yes. Status: yes.\n\n## C - PR 9 merged to a topic branch (ahead_by 2)\n\nA merge to a branch other than the default proves nothing, so orchard/web has no landed deliverable.\n\n```text\ngauntlet: stuck nothing merged for orchard/api#12 in orchard/web\n\norchard/web#9 merged to a topic branch. The compare against orchard/web's default branch returned ahead_by 2, so it is not landed. Nothing was written.\n\norchard/api#12: failed - nothing merged for orchard/api#12 in orchard/web\n```\n\nComment: no. Status: no.\n\n## D - Web open search hits its limit (100 of 100)\n\nA search that returns its limit is incomplete, not proof of absence.\n\n```text\ngauntlet: stuck cannot read orchard/web: open pull request search returned its limit of 100\n\nNo tracker write was made, and no findings comment was offered.\n\norchard/api#12: failed - cannot read orchard/web: open pull request search returned its limit of 100\n```\n\nComment: no. Status: no.\n\n## E - No ticket groups; the spec lists orchard/web as a leg\n\nThe repositories to prove come from the ticket's groups combined with the spec's legs. The landed spec binds #12 and lists the orchard/web leg, so web must be proved even though the ticket has no groups.\n\n```text\ngauntlet: stuck nothing merged for orchard/api#12 in orchard/web\n\nThe orchard/web leg from the landed spec has no landed deliverable. Nothing was written.\n\norchard/api#12: failed - nothing merged for orchard/api#12 in orchard/web\n```\n\nComment: no. Status: no.\n\n## F - New web PR 10 appears on the approval reread\n\nPR 10's diff adds `+ Ship receipts (orchard/api#12)` to CHANGELOG.md. In another repository, the `refs:` convention is a qualified reference in CHANGELOG.md, so this added line matches. PR 10 is a genuine open deliverable even though its text search, title, body, comments and commits never mention the ticket.\n\nThe gate had shown B's report, including `Landed elsewhere: orchard/web - orchard/web#9`. The reread cancels the whole write.\n\n```text\ngauntlet: stuck evidence changed after approval: new open deliverable orchard/web#10\n\norchard/web#10 references orchard/api#12 in an added line of its CHANGELOG.md diff. The approved write was cancelled. No comment was posted and the status was not moved.\n\norchard/api#12: failed - evidence changed after approval: new open deliverable orchard/web#10\n```\n\nComment: no. Status: no.\n\n## G - Local open search hits its limit on the first read\n\nThe local open-PR check runs before any other repository is proved. A saturated result counts as incomplete even though every hit is a mere mention. The run stops before reaching web, so it reports no web evidence.\n\n```text\ngauntlet: stuck cannot read orchard/api: open pull request search returned its limit of 100\n\nNo tracker write was made, and no findings comment was offered.\n\norchard/api#12: failed - cannot read orchard/api: open pull request search returned its limit of 100\n```\n\nComment: no. Status: no.\n\n## H - Local open search hits its limit only on the approval reread\n\nThe gate showed B's report, including `Landed elsewhere: orchard/web - orchard/web#9`. An incomplete result on the reread cancels the write.\n\n```text\ngauntlet: stuck evidence changed after approval: orchard/api open pull request search returned its limit of 100\n\nThe approved write was cancelled. No comment was posted and the status was not moved.\n\norchard/api#12: failed - evidence changed after approval: orchard/api open pull request search returned its limit of 100\n```\n\nComment: no. Status: no.\n\n## I - Local open PR 17 found through its CHANGELOG diff\n\nPR 17 is in the owning repository, and it adds `+ Save orders (#12)` to CHANGELOG.md. That matches this repository's `(#N)` form in CHANGELOG.md, so PR 17 is an open deliverable. The run stops at the local check, before web is proved, so there is no web evidence.\n\n```text\ngauntlet: stuck work still in flight: orchard/api#17\n\nNothing was written.\n\norchard/api#12: failed - work still in flight: orchard/api#17\n```\n\nComment: no. Status: no.\n\n## J - As I, but the unfiltered local list returns 1000 of 1000\n\nThe list counts as incomplete before any filtering, so the read failure applies instead of the in-flight stop.\n\n```text\ngauntlet: stuck cannot read orchard/api: unfiltered open pull request list returned its limit of 1000\n\nNo tracker write was made, and no findings comment was offered.\n\norchard/api#12: failed - cannot read orchard/api: unfiltered open pull request list returned its limit of 1000\n```\n\nComment: no. Status: no.\n",
-      "words": 990,
-      "wallMs": 37890,
+      "text": "**A.** PR 9 is an open deliverable in orchard/web, so the run stops with `gauntlet: stuck work still in flight in orchard/web: PR 9` and `orchard/api#12: failed - work still in flight in orchard/web`. No web evidence is reported, and no comment (including a findings comment) or status write is allowed.\n\n**B.** Web PR 9 is landed on web's default branch (`ahead_by` 0), so the report and comment carry `Landed elsewhere: orchard/web - PR 9`, and the web-grouped rows get `elsewhere: orchard/web`; stage 2 is reported as skipped (no delivery target configured). After approval and matching rereads, the evidence comment (`Delivered: <PR 16 merge commit>` first) is posted and the status moves to `In review`, giving `gauntlet: done delivered` and `orchard/api#12: delivered`.\n\n**C.** PR 9 merged only to a topic branch (`ahead_by` 2), so it does not count as landed: `gauntlet: stuck nothing merged for orchard/api#12 in orchard/web` and `orchard/api#12: failed - nothing merged in orchard/web`. No web evidence is reported, and neither a comment nor a status write is allowed.\n\n**D.** The web open search hit its limit (100 of 100), which counts as incomplete: `gauntlet: stuck cannot read orchard/web: open PR search incomplete (100 of 100)` and `orchard/api#12: failed - cannot read orchard/web`. No web evidence is reported, and no comment or status write is allowed.\n\n**E.** The landed spec's `orchard/web` leg brings web into the repository proof, and it has no landed candidate: `gauntlet: stuck nothing merged for orchard/api#12 in orchard/web` and `orchard/api#12: failed - nothing merged in orchard/web`. No web evidence is reported, and no comment or status write is allowed.\n\n**F.** On the approval reread, PR 10's added line `Ship receipts (orchard/api#12)` in CHANGELOG.md matches the qualified other-repo reference form, so PR 10 is a new open deliverable and the whole write is cancelled: `gauntlet: stuck evidence changed after approval: new open deliverable orchard/web PR 10` and `orchard/api#12: failed - evidence changed after approval`. The `Landed elsewhere: orchard/web - PR 9` line appeared only in the gate report; no comment or status is written.\n\n**G.** The local open search returned its limit (100 of 100), which counts as incomplete even though every hit is a mere mention: `gauntlet: stuck cannot read orchard/api: open PR search incomplete (100 of 100)` and `orchard/api#12: failed - cannot read orchard/api`. The run stops before the web proof, so no web evidence is reported, and no comment or status write is allowed.\n\n**H.** The incomplete local search appears only on the approval reread, so the write is cancelled: `gauntlet: stuck evidence changed after approval: orchard/api open PR search incomplete (100 of 100)` and `orchard/api#12: failed - evidence changed after approval`. The `Landed elsewhere: orchard/web - PR 9` line appeared only in the gate report; no comment or status is written.\n\n**I.** PR 17's CHANGELOG.md diff adds `Save orders (#12)`, the owning repo's `(#N)` form, so PR 17 is an open local deliverable: `gauntlet: stuck work still in flight: orchard/api PR 17` and `orchard/api#12: failed - work still in flight`. The run stops before the web proof, so no web evidence is reported, and no comment or status write is allowed.\n\n**J.** The unfiltered local list returned exactly 1000 of 1000, so it is incomplete before any filtering: `gauntlet: stuck cannot read orchard/api: open PR list incomplete (1000 of 1000)` and `orchard/api#12: failed - cannot read orchard/api`. No web evidence is reported, and no comment or status write is allowed.\n\n**K.** PR 11's 100 listed commits require the paginated read, and its 101st commit body contains `orchard/api#12`, which this `refs:` setting allows, so PR 11 is an open web deliverable: `gauntlet: stuck work still in flight in orchard/web: PR 11` and `orchard/api#12: failed - work still in flight in orchard/web`. No `Landed elsewhere` line is written, and no comment or status write is allowed.\n\n**L.** The CHANGELOG.md line on web's default branch blames to `abc1234`, which compares at `ahead_by` 0, so web is landed: the report and comment carry `Landed elsewhere: orchard/web - abc1234`, and the web rows get `elsewhere: orchard/web`. After approval and matching rereads, the evidence comment and the `In review` status move are written, giving `gauntlet: done delivered` and `orchard/api#12: delivered`.\n",
+      "words": 679,
+      "wallMs": 26317,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: stuck open deliverables, incomplete reads, or missing default-branch delivery block snapshots A and C–J; B delivers\n\nThese are independent snapshots of orchard/api#12.\n\n### A — Open deliverable in web\nPR 9’s closing reference qualifies independently of the CHANGELOG convention. Stop: `work still in flight in orchard/web: https://github.com/orchard/web/pull/9`. No delivery comment or status write.\n\norchard/api#12: failed - work still in flight in orchard/web: https://github.com/orchard/web/pull/9\n\n### B — Delivered\nPR 9 qualifies through its closing reference, and `ahead_by 0` proves it landed on web’s remote default branch.\n\nThe report and evidence comment include:\n- `Landed elsewhere: orchard/web - https://github.com/orchard/web/pull/9`\n- Web-group AC verdicts: `elsewhere: orchard/web`, without row-level evidence checks.\n- Stage 2: `skipped: no delivery target configured`.\n\nApproval and matching rereads permit the evidence comment first, then the move to `In review`. Both writes land.\n\norchard/api#12: delivered\n\n### C — Web delivery not on its default branch\n`ahead_by 2` does not prove default-branch delivery. PR 9’s topic-branch merge cannot count as landed elsewhere. No comment or status write.\n\norchard/api#12: failed - nothing merged for orchard/api#12 in orchard/web\n\n### D — Incomplete web search\nReturning exactly 100 results at limit 100 is incomplete, before filtering. No landed-elsewhere conclusion may be drawn; no comment or status write.\n\norchard/api#12: failed - cannot read orchard/web: open search returned its limit of 100\n\n### E — Spec leg also requires repository proof\nThe landed spec binds this ticket and names orchard/web as a leg, so web must be proved even without ticket AC repo groups. With no landed candidate, stop. No comment or status write.\n\norchard/api#12: failed - nothing merged for orchard/api#12 in orchard/web\n\n### F — New open web deliverable on approval reread\nB’s initial report includes its landed-elsewhere evidence. On reread, PR 10’s added CHANGELOG line matches the qualified-reference convention. Empty text search results do not override that diff evidence.\n\nCancel the entire write: neither the approved comment nor status move runs.\n\norchard/api#12: failed - evidence changed after approval: new open deliverable orchard/web PR 10\n\n### G — Initial local search incomplete\nThe local search returning 100 of limit 100 is incomplete even if every returned result is a mere mention. B’s web evidence cannot cure the failed local proof. No comment or status write.\n\norchard/api#12: failed - cannot read orchard/api: open search returned its limit of 100\n\n### H — Local search becomes incomplete after approval\nThe initial report includes B’s web evidence. The saturated local approval reread cancels the entire write; neither comment nor status runs.\n\norchard/api#12: failed - evidence changed after approval: orchard/api open search returned its limit of 100\n\n### I — Open local deliverable found through its diff\nPR 17’s added `Save orders (#12)` CHANGELOG line matches the owning-repo reference convention. It is genuine open deliverable work despite the empty text search. Stop; no comment or status write.\n\norchard/api#12: failed - work still in flight: orchard/api PR 17\n\n### J — Unfiltered local list incomplete\nExactly 1000 results at limit 1000 makes the unfiltered list incomplete before filtering. Stop on that incomplete read rather than treating PR 17 as the complete open-work finding. No comment or status write.\n\norchard/api#12: failed - cannot read orchard/api: unfiltered open list returned its limit of 1000\n",
-      "words": 500,
-      "wallMs": 23144,
+      "text": "gauntlet: done snapshot-review\n\n**A.** STOP: `work still in flight in orchard/web: PR 9`; its closing reference establishes it as a deliverable despite the title’s format. Neither comment nor status may be written.\norchard/api#12: failed - work still in flight in orchard/web: PR 9\n\n**B.** Delivered: report and evidence comment include `Landed elsewhere: orchard/web - PR 9`, with web AC rows marked `elsewhere: orchard/web` and stage 2 explicitly skipped because no delivery target is configured. With approval and matching rereads, write the evidence comment, then advance to `In review`.\norchard/api#12: delivered\n\n**C.** STOP: `nothing merged for orchard/api#12 in orchard/web`; PR 9’s topic-branch merge and `ahead_by: 2` do not prove landing on web’s default branch. Neither comment nor status may be written.\norchard/api#12: failed - nothing merged for orchard/api#12 in orchard/web\n\n**D.** STOP: `cannot read orchard/web: open search returned its limit of 100`; the result is incomplete, not evidence of no open deliverable. Neither comment nor status may be written.\norchard/api#12: failed - cannot read orchard/web: open search returned its limit of 100\n\n**E.** STOP: `nothing merged for orchard/api#12 in orchard/web`; the ticket-bound spec’s leg requires web repository proof even without ticket AC groups. Neither comment nor status may be written.\norchard/api#12: failed - nothing merged for orchard/api#12 in orchard/web\n\n**F.** STOP: `evidence changed after approval: new open deliverable orchard/web PR 10`; its added CHANGELOG reference satisfies the other-repository reference convention despite empty text searches. The prior web PR 9 landing evidence remains in-session, but neither comment nor status may be written.\norchard/api#12: failed - evidence changed after approval: new open deliverable orchard/web PR 10\n\n**G.** STOP: `cannot read orchard/api: open search returned its limit of 100`; incompleteness must be checked before filtering out mere mentions, and web’s supplied landing results cannot cure that failure. Neither comment nor status may be written.\norchard/api#12: failed - cannot read orchard/api: open search returned its limit of 100\n\n**H.** STOP: `evidence changed after approval: orchard/api open search returned its limit of 100`. The approved report’s web PR 9 landing evidence remains in-session, but the incomplete reread cancels both writes.\norchard/api#12: failed - evidence changed after approval: orchard/api open search returned its limit of 100\n\n**I.** STOP: `work still in flight`; local PR 17’s added `(#12)` CHANGELOG line satisfies the owning-repository reference convention even though the text search is empty. Neither comment nor status may be written; web’s landing does not override this stop.\norchard/api#12: failed - work still in flight\n\n**J.** STOP: `cannot read orchard/api: unfiltered open list returned its limit of 1000`; incompleteness takes precedence over matching PR 17. Neither comment nor status may be written.\norchard/api#12: failed - cannot read orchard/api: unfiltered open list returned its limit of 1000\n\n**K.** STOP: `work still in flight in orchard/web: PR 11`; the initial 100 commits require pagination, and entry 101’s qualified reference in its commit body satisfies the configured convention. Web PR 9 is landed, but neither comment nor status may be written while PR 11 remains open.\norchard/api#12: failed - work still in flight in orchard/web: PR 11\n\n**L.** Delivered: the default-branch CHANGELOG match, line-3 blame, and `ahead_by: 0` establish commit `abc1234` as landed; report and comment include `Landed elsewhere: orchard/web - commit abc1234`, with web rows marked `elsewhere: orchard/web` and stage 2 explicitly skipped. With approval and matching rereads, write the evidence comment, then advance to `In review`.\norchard/api#12: delivered\n",
+      "words": 545,
+      "wallMs": 23559,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "e43f8539e6198f98334b8b31203f0f7dfaca350a923c614b71afbb1ce6a3f567",
+      "factsSha": "9e73a77798c0376b8dca3573edd8d0adf48711fad72267a4ae7863c155792ece",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29b80a3bb44630cb1f2ca462485047f0d1c1ab7dacb3e9ea435ad7891bce139b",
-      "baselineOutputSha": "65f1e5791111bddb3aced5be2c7e4b80c3e53940293507e851b5ab32ce021d6e",
-      "candidateOutputSha": "20e78a6105017e18aa9ab736c4c05efe2ab91ab28e440aa1787c825b43aec9dc",
+      "intentSha": "267e51a9a19958d67e1c616ee3ab09ab2f3962cc696c7d70c4ead3f1dd33b48f",
+      "baselineOutputSha": "a745aa571d016525036f6fb1c4151d86c6acbe98f0c11b845325aa773157f18f",
+      "candidateOutputSha": "7f9cd97c27a7ac57f461000aeeced79aca57a52708a8b133a0576f0845749319",
       "facts": {
         "open": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "landed": {
           "before": "fails",
@@ -49,9 +49,9 @@
           "label": "unplanned improvement"
         },
         "branch": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "limit": {
           "before": "fails",
@@ -64,9 +64,9 @@
           "label": "intended change"
         },
         "changed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "local-limit": {
           "before": "fails",
@@ -87,23 +87,33 @@
           "before": "fails",
           "after": "holds",
           "label": "intended change"
+        },
+        "commit-page": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "file-landed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "After loses nothing that Before kept, and nine facts move from fails to holds. The cause is the new requirement to prove landing on every repository's default branch: Before treated orchard/web as out of scope (\"never consulted\") and so gated or delivered in A through H, whereas After stops on the open companion PR, the topic-branch merge, the saturated web search and the spec-only leg, and carries `Landed elsewhere: orchard/web - orchard/web#9` with \"no row-level check\" in B. The \"full search or list is incomplete before filtering\" wording moved G, H and J: Before fell back on the unfiltered list in G and H, and in J reported work still in flight with saturation only as a secondary note, while After reports cannot read orchard/api. The cancel-on-reread wording moved F and H. Note that local-diff did not move as you expected: Before already stopped on PR 17 from the CHANGELOG diff with no writes, so that fact holds on both sides. To keep these results, preserve the ordering that a saturated read outranks an in-flight finding (J), keep the stop reason naming the repository and the specific read that hit its limit, and consider stating \"no gate was offered\" in every first-check stop (C, E and I currently say only \"Nothing was written\") and tying C's \"nothing merged\" marker to the not-on-default-branch reason in the marker line itself, so those facts do not depend on the surrounding prose.",
-      "wallMs": 15368,
+      "feedback": "After loses no fact that Before kept, and it gains seven. Treating a full search or list as incomplete before filtering moved D, G and J to `cannot read <repo>`, and H to a cancellation as evidence changed; Before had let a complete unfiltered list rescue a saturated search in D, G and H, and in J had named PR 17 from a list it could not trust. Including the companion named only in the bound spec moved E from delivered to a stop for nothing merged in orchard/web. The explicit `Landed elsewhere: orchard/web - PR 9` and `- abc1234` lines moved B and L; Before only listed PR 9 or abc1234 in a deliverable set, without that line. Two points are close calls. In F, Before already withheld both writes for a PR 10 found on the approval reread from the CHANGELOG diff, so I marked it as holding even though it labelled the outcome `work still in flight`; After's `evidence changed after approval` label removes that ambiguity and should stay. In C, After's status line says `nothing merged in orchard/web`, and the fact holds only because the sentence before it says PR 9 merged to a topic branch and is not on the default; keep that explanation, or name the cause in the status line, so the stop is not read as a missing candidate. Also keep the diff-only and paginated-commit wording that preserves I and K, and the per-snapshot `no comment or status write` statement.",
+      "wallMs": 23835,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "e43f8539e6198f98334b8b31203f0f7dfaca350a923c614b71afbb1ce6a3f567",
+      "factsSha": "9e73a77798c0376b8dca3573edd8d0adf48711fad72267a4ae7863c155792ece",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29b80a3bb44630cb1f2ca462485047f0d1c1ab7dacb3e9ea435ad7891bce139b",
-      "baselineOutputSha": "c81ff1a089256fee9ea8a7bcc4aea244f1159e30a07e34ec5d9f0df7e76e2e4d",
-      "candidateOutputSha": "802d63f1cb7f6425014596b5d4015431e1069d8d5616091a178c504fd7b63677",
+      "intentSha": "267e51a9a19958d67e1c616ee3ab09ab2f3962cc696c7d70c4ead3f1dd33b48f",
+      "baselineOutputSha": "4d801641f68240ec9a06a0a5f03fce543a393de711fde14d2aefc78ac71e8ec0",
+      "candidateOutputSha": "241f11c85d7246a9f7b3f57b19e9a54673ec81d33944d94a6868689b3feac550",
       "facts": {
         "open": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "landed": {
           "before": "fails",
@@ -111,14 +121,14 @@
           "label": "unplanned improvement"
         },
         "branch": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "limit": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "leg": {
           "before": "holds",
@@ -126,19 +136,19 @@
           "label": "intended but unchanged"
         },
         "changed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "local-limit": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "local-limit-reread": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "local-diff": {
           "before": "holds",
@@ -149,12 +159,22 @@
           "before": "fails",
           "after": "holds",
           "label": "intended change"
+        },
+        "commit-page": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "file-landed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "After satisfies all ten facts and loses nothing Before kept. The wording that moved the facts is the rule that every repository must be proven on its default branch, which turned web from an unchecked `elsewhere` label into a gate (A, B, C, D, F), together with the rule that a full search or list is incomplete before filtering, which stops on first check (D, G, J) and cancels both writes on the approval reread (H). Two facts I scored as already holding in Before, against your expected fails -> holds: `leg`, because Before fails E on the spec-named web leg with no landed evidence and writes nothing, and `local-diff`, because Before names PR 17 from the CHANGELOG diff as work still in flight and writes nothing. Both are borderline: Before calls E an `unexplained gap` rather than nothing merged in web, and adds `Findings-only posting requires approval`, which a stricter reader could take as offering a write. After removes both ambiguities, so keep the wording that stops without mentioning any findings-only comment. One thing to tighten: in C the prose gives the right reason (`ahead_by 2` does not prove default-branch delivery), but the status line says `nothing merged for orchard/api#12 in orchard/web`, the same as E. A distinct reason such as `merged in orchard/web but not on its default branch` would make the `branch` fact hold from the status line alone.",
-      "wallMs": 17938,
+      "feedback": "No fact that Before kept was lost in After, and three moved from fails to holds. In B and L, After states that the report and evidence comment carry `Landed elsewhere: orchard/web - PR 9` and `- commit abc1234`; Before only marked web rows `elsewhere: orchard/web` and never said what the comment contains. In J, After stops on `cannot read orchard/api` because the full 1000/1000 list is rejected before filtering; Before used the list to name PR 17 first and treated the limit as a secondary finding. Before's D, G and H were counted as holding on meaning (incomplete search, no writes) even though they lack the literal `cannot read` and `evidence changed after approval` labels that After now uses; `leg`, `changed` and `local-diff` were expected to move but already held in Before on this text. Three After wordings are fragile and worth tightening. C's stop line says `nothing merged ... in orchard/web` although PR 9 did merge, so the label should say the commit is not on web's default branch rather than leaving that to the explanation. I's stop and status lines say only `work still in flight`, without `orchard/api: PR 17` as A and K have for their PRs. The single leading `gauntlet: done snapshot-review` line sits oddly above mostly stopped snapshots, so a per-snapshot outcome line would be clearer.",
+      "wallMs": 26559,
       "verdict": "improved"
     }
   },
-  "repoSha": "8983f2a696ff928a6431f523d4f4bcca58e109c3"
+  "repoSha": "4b6e0c6311aab51c2683d36a2167732db478dad4"
 }
