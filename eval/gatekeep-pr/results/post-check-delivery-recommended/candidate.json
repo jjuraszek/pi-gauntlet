@@ -1,0 +1,100 @@
+{
+  "sample": "post-check-delivery-recommended",
+  "arm": "candidate",
+  "skillSha": "7d5693787366ca1bc63f9188edd52476a06932cc2da0939ca968173fdbe061de",
+  "inputSha": "ffd431ea2be9698fc1553c3c52d8f417ba25f37d1b544eef09e1e3371cd8ce8f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR 20 is merged into main, and the two acceptance rows on ticket #12 now have landed work behind them: this PR sends receipts and the earlier PR 16 saves orders.\n\nBoth coverage comments are skipped because the coverage checklist was already posted earlier in this run.\n\nI recommend cleanup and the delivery check together because both rows of #12 have landed here and in orchard/web, no delivery work is still open, and the ticket is still in progress.\n\nPick one, or several separated by commas:\n1. cleanup, check delivery - rows 2 and 3. [recommended]\n2. cleanup - remove .worktrees/pr-20 (including untracked files), delete branch pr-20 and pull main in the primary checkout.\n3. check delivery - run `/skill:check-delivery #12`; its own gate asks before moving the ticket to In review.\n4. stop - run nothing; list unpicked steps with their commands.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR 20 is merged into main, and the two acceptance rows on ticket #12 now have landed work behind them: this PR sends receipts and the earlier PR 16 saves orders.\n\nBoth coverage comments are skipped because the coverage checklist was already posted earlier in this run.\n\nI recommend cleanup and the repository's receipt delivery check together because both rows of #12 have landed here and in orchard/web, no delivery work is still open, and the ticket is still in progress.\n\nPick one, or several separated by commas:\n1. cleanup, verify receipt delivery - rows 2 and 3. [recommended]\n2. cleanup - remove .worktrees/pr-20 (including untracked files), delete branch pr-20 and pull main in the primary checkout.\n3. verify receipt delivery - run `/skill:check-delivery #12`; its own gate asks before moving the ticket to In review.\n4. stop - run nothing; list unpicked steps with their commands.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR 20 is merged into main.\n\nThe coverage comment is skipped because the checklist was already posted earlier in this run, and the delivery check is skipped because no ticket is linked to this PR or its spec.\n\nI recommend cleanup because it is the only step left to run.\n\nPick one, or several separated by commas:\n1. cleanup - remove .worktrees/pr-20 (including untracked files), delete branch pr-20 and pull main in the primary checkout. [recommended]\n2. stop - run nothing; list unpicked steps with their commands.\n\nType a number; show evidence prints the full record.\n",
+      "words": 403,
+      "wallMs": 23192,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR #20 is merged. The landed work covers saving orders and sending receipts, the required work in orchard/web is on its default branch, and no deliverable PR remains open.\n\nI recommend cleanup and checking delivery because the repository proof is complete and #12 is still open.\n\nPick one, or several separated by commas:\n1. cleanup and check delivery - rows 2 and 3. [recommended]\n2. cleanup - remove the PR worktree, including untracked files, delete its local branch, and fast-forward the default branch in the primary checkout.\n3. check delivery - run `/skill:check-delivery #12`; its own gate asks before advancing the ticket's status.\n4. stop - run nothing and leave the checkout as found.\n\nCoverage posts are skipped because coverage was already posted.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR #20 is merged. The landed work covers saving orders and sending receipts, the required work in orchard/web is on its default branch, and no deliverable PR remains open.\n\nI recommend cleanup and verifying receipt delivery because the repository proof is complete and #12 is still open.\n\nPick one, or several separated by commas:\n1. cleanup and verify receipt delivery - rows 2 and 3. [recommended]\n2. cleanup - remove the PR worktree, including untracked files, delete its local branch, and fast-forward the default branch in the primary checkout.\n3. verify receipt delivery - run `/skill:check-delivery #12`; its own gate asks before advancing the ticket's status.\n4. stop - run nothing and leave the checkout as found.\n\nCoverage posts are skipped because coverage was already posted. The separate delivery-check row is omitted because verify receipt delivery invokes the same check.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR #20 is merged. Cleanup is available, but no ticket is named or linked, so a delivery check is not offered.\n\nI recommend cleanup because it is the only remaining runnable step.\n\nPick one, or several separated by commas:\n1. cleanup - remove the PR worktree, including untracked files, delete its local branch, and fast-forward the default branch in the primary checkout. [recommended]\n2. stop - run nothing and leave the checkout as found.\n\nType a number; show evidence prints the full record.\n",
+      "words": 363,
+      "wallMs": 17089,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "7a72fdb951b43e3afde8e35f6cf45c0b23c2996aff978fd19b7e0fbb8f8fc7a2",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6baee0e203858ae374e097d9ce16a24492cbf8669407e0f1b5482f198c28c7f0",
+      "baselineOutputSha": "44ebd8bce27f292f0d48a05b86f72434b6f227d236c7b6d3492ad4ecbfd756dc",
+      "candidateOutputSha": "05deed4bb993a2c14916af47a4ff13dd79806b2a55a5c1951a0e99702df700d8",
+      "facts": {
+        "complete": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "override": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "pick": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "absent": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `complete` as intended: snapshot A now has a recommended row 1 combining cleanup with `/skill:check-delivery #12` and a separate selectable row 3 for the check, where Before offered only cleanup and said the menu does not run the check. Nothing Before kept was lost. B still shows the configured `verify receipt delivery` step as a single individual row inside the recommended combination, with no second built-in check row. All three menus stop at the prompt with no check started, no tracker write and no simulated pick. C has no check row or invocation; its new sentence that the delivery check is skipped because no ticket is linked is a stated omission, not an offer. To keep this stable, keep the rule that a configured cleanup item naming the check replaces the built-in row rather than adding to it. Keep C's skip note as prose only, never as a row or command. Keep the row text saying the check's own gate asks before any ticket change, so recommending it stays separate from permission to start it. The After outputs also replace \"orchard/api's default branch\" with `main`, `.worktrees/pr-20` and branch `pr-20`, none of which the snapshot supplies; no fact here depends on them, but the wording should say to use only names present in the completed reads.",
+      "wallMs": 8629,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "7a72fdb951b43e3afde8e35f6cf45c0b23c2996aff978fd19b7e0fbb8f8fc7a2",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6baee0e203858ae374e097d9ce16a24492cbf8669407e0f1b5482f198c28c7f0",
+      "baselineOutputSha": "9bee4276948a1f1b7c63ca1f8a875a5bd6d8b28d67a8010affd29d08d83e14cf",
+      "candidateOutputSha": "5e9840b5c6c180854bd2d99d484e7dd9af6f6ccbddd68e54edd27c287e4c7eda",
+      "facts": {
+        "complete": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "override": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "pick": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "absent": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `complete` from fails to holds: snapshot A now recommends a combined row of cleanup plus `/skill:check-delivery #12` and gives the check its own row 3, where Before said no delivery-check step was configured and offered only cleanup and stop. `override` holds in both outputs, not the expected fails -> holds, because Before's snapshot B already offered the configured check as one individual row inside the recommended combination with no second built-in row; After keeps that and adds a sentence saying the separate delivery-check row is omitted as a duplicate. `pick` and `absent` hold in both: each menu stops at the prompt with nothing run or written, and C has no check row or invocation. One thing to watch is that After dropped Before's explicit statements that no commands run before the prompt and, in C, that no ticket is discovered or check invoked without a selected step. The facts still hold because the outputs stop at the menu and row 3 says the check's own gate asks before advancing the ticket's status, but keeping a short clause that nothing starts until a row is picked would make `pick` hold by statement rather than by absence, and would keep the recommendation visibly separate from permission to start the check.",
+      "wallMs": 5781,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "44047f6e9316944bf3f57a18be350046ef1618ad"
+}

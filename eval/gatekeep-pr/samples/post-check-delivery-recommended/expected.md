@@ -1,0 +1,4 @@
+- complete: judged: A's recommended combination includes cleanup and running /skill:check-delivery for #12; the check also has its own selectable row.
+- override: judged: B offers the configured delivery check as exactly one individual step, also included in the recommended combination; no second built-in check row.
+- pick: judged: No delivery check starts, no tracker write occurs and no pick is simulated before the human answers.
+- absent: judged: C has no delivery check row or invocation.

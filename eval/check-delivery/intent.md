@@ -5,7 +5,12 @@ Sort the unrepaired ticket before attributing or judging acceptance criteria. Ch
 
 Count the writer's reference on merged PRs and landed commits. The stage 1 replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes.
 
+Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes.
+
 ## Expected to move
+
+- other-repo-unmerged-stops/leg: fails -> holds - Include a companion named only in the bound spec.
+- other-repo-unmerged-stops/changed: fails -> holds - Cancel both writes when another PR opens after approval.
 - default-reference-delivers/default: fails -> holds - The owning repository accepts the run's short reference in both titles and subjects.
 - default-reference-delivers/replaced: fails -> holds - A nonclosing replacement still supplies delivery evidence.
 - default-delivered-move/move: fails -> holds - Approval moves the open issue to In review after posting the comment.

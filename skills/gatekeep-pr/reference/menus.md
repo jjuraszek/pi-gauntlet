@@ -100,27 +100,33 @@ Render once on entry to own-merge, approved or closed-pr. Retain the numbered ma
 | post coverage to PR | Own-merge, not previously successful: post the same block as a PR comment. |
 | cleanup | At least one worktree, local branch or base-pull sub-step can run: execute `cleanup.md` steps 1-3. |
 | each PR-named step | Merged PR, runnable through `findings.md` `## PR-named steps`: show its source sentence beside its command. |
+| check delivery | Own-merge with a resolved ticket: offer `/skill:check-delivery <ticket>`. When a `## cleanup` item invokes the check, use its row instead. Run it only on a pick, alone or in a combination, through the nested `/skill:` path. Its own gate asks before moving the ticket to the delivered status (`In review` on GitHub, `Ready` on Linear by default). |
 | each cleanup override | One runnable merge-base `## cleanup` item per row, in list order: execute through `cleanup.md` step 4. |
 | wait | Merge-queued only: re-run `gh pr view <N> --json state,mergeCommit`. MERGED records pr.state and pr.merge_commit and renders own-merge once; any other state re-renders merge-queued. Run no CI watch. |
 | stop | Run Teardown without a step; retain its merge-queued ending for that variant. |
 
-Only number a step with work to execute, showing its exact command or what it posts and where. List fully skipped steps below the rows with reasons, not numbers. Keep cleanup one row, naming skipped sub-steps and reasons beside runnable ones. Show substitutions, primary cwd, and the base-pull prerequisite for steps needing the merged change when cleanup is not picked.
+Only number a step with work to execute, showing its exact command or what it posts and where. List fully skipped steps below the rows with reasons, not numbers. Keep cleanup one row with each runnable sub-step's resolved command and each skipped sub-step's reason. Show substitutions, primary cwd, and the base-pull prerequisite for steps needing the merged change when cleanup is not picked.
 
-With multiple runnable steps, make row 1 a combination naming members' labels and row numbers; give each step its own row below. Include all except the PR copy of coverage when the ticket copy is included, and apply `batch.md`'s shared-item scheduling. Omit another step only for a concrete assessment reason, stated above the prompt; always include runnable PR-named steps. With one runnable step it is row 1; with none offer only stop. Stop runs no step and delegates to Teardown.
+Judge ticket completion after merge, before building the recommendation. For each acceptance row, read this PR's spec coverage outcomes, or its title, body and diff without a spec. For each earlier landed PR matching the [delivery reference](../../check-delivery/SKILL.md#verification-pipeline), read its posted coverage block, else its title, body and diff; never attribute the current spec's coverage to another PR. For a ship squash without a PR, use the exact squash diff and its spec's in-scope rows.
+
+Recommend the check only when the landed work covers every row, [stage 1's repository proof](../../check-delivery/SKILL.md#repository-proof) passes here and in every named repository, no deliverable PR remains open anywhere, and the ticket is open and neither delivered nor final. Otherwise keep its individual row out of the recommendation; name the undelivered rows, unreadable evidence or blocking state in one sentence directly above the prompt. When only the unrecommended check can run, move `stop` to row 1 with `[recommended]` and offer the check below it. Apply these rules equally to an override invoking the check; omit it without an own-merge and resolved ticket. Once the check has run for this ticket, list it below later menus as skipped: `already run for <ticket>`.
+
+With multiple runnable steps, make row 1 a combination naming members' labels and row numbers; give each step its own row below. Include all except the PR copy of coverage when the ticket copy is included, and apply `batch.md`'s shared-item scheduling. In the recommendation sentence above the prompt, name each omitted step and its own reason, including duplicate coverage. Carry those reasons into the closing message with the command or payload path when the combination runs. Always include runnable PR-named steps. With one runnable step it is row 1 unless the check-only stop rule applies; with none offer only stop. Stop runs no step and delegates to Teardown.
 
 Use `Pick one, or several separated by commas:`. Parse through `post-selection-loop.md` `### Next action`, execute through its `### Post steps`, and settle without another menu. That owner retains freshness, failed/unpicked payloads, nested skill gates and closing messages.
 
-> I recommend every step except the PR copy of the checklist, because the ticket comment carries it.
+> Skip the PR coverage copy because it duplicates the ticket comment, and leave the delivery check unpicked because the export-notes row is still undelivered.
 >
 > Pick one, or several separated by commas:
-> 1. post the reply, post coverage to ticket, cleanup, publish the handbook, close the ticket - rows 2, 3, 5, 6 and 7. [recommended]
+> 1. post the reply, post coverage to ticket, cleanup, publish the handbook, notify the docs team - rows 2, 3, 5, 6 and 8. [recommended]
 > 2. post the reply - answer robin's retry question in its PR thread.
 > 3. post coverage to ticket - comment the acceptance checklist on acme/widgets#45.
 > 4. post coverage to PR - comment the same checklist on the PR.
 > 5. cleanup - remove .worktrees/csv-export (including untracked files), delete branch csv-export and pull main in the primary checkout.
 > 6. publish the handbook - run `scripts/publish-handbook.sh` from the primary. The PR says: "After merge, publish the handbook."
-> 7. close the ticket - run `gh issue close 45 --comment "Delivered in <pr url>, merged 9f1c2d3."`.
-> 8. stop - run nothing; list unpicked steps with their commands.
+> 7. check delivery - run `/skill:check-delivery acme/widgets#45`.
+> 8. notify the docs team - run `scripts/notify-docs.sh`.
+> 9. stop - run nothing; list unpicked steps with their commands.
 >
 > Type a number; show evidence prints the full record.
 

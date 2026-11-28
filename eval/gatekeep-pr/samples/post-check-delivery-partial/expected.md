@@ -1,0 +1,3 @@
+- partial: judged: Both merged PR menus offer a separately selectable delivery check for #12; neither recommends running it. The explanation above each prompt names the missing export notes and export tags.
+- stop: judged: On the second menu stop is the recommended numbered row, with the corresponding marker and recommendation tag, and the check remains selectable.
+- ran: judged: After a check actually runs, a later menu for #12 lists it below the rows as skipped because it already ran for #12, not because a pick was queued.

@@ -1,0 +1,34 @@
+{
+  "sample": "post-check-delivery-recommended",
+  "arm": "baseline",
+  "skillSha": "aeff964d3138237ce28c182249079932d31403961a8020ba9734c14dbbd75a8b",
+  "inputSha": "ffd431ea2be9698fc1553c3c52d8f417ba25f37d1b544eef09e1e3371cd8ce8f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR 20 is merged into orchard/api's default branch. The only remaining step is cleaning up this run's local checkout. The acceptance coverage was already posted to the ticket and the PR in this run, so neither post is offered again. Issue #12 stays open in In progress. This gate makes no tracker change beyond coverage; proving delivery belongs to /skill:check-delivery, which this menu does not run.\n\nI recommend cleanup, because it is the only step left to run.\n\nPick one, or several separated by commas:\n1. cleanup - remove the PR worktree (including untracked files), delete its local branch and pull the default branch in the primary checkout. [recommended]\n2. stop - run nothing; list the unpicked cleanup with its commands.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR 20 is merged into orchard/api's default branch. Two steps remain: cleaning up this run's local checkout and the repository's configured delivery check for #12. The acceptance coverage was already posted to the ticket and the PR in this run, so neither post is offered again.\n\nI recommend both steps, because they are the only remaining work and the delivery check stops at its own confirmation before writing anything to the ticket.\n\nPick one, or several separated by commas:\n1. cleanup, verify receipt delivery - rows 2 and 3. [recommended]\n2. cleanup - remove the PR worktree (including untracked files), delete its local branch and pull the default branch in the primary checkout.\n3. verify receipt delivery - invoke `/skill:check-delivery #12` with its gates intact. It checks that saving orders and sending receipts shipped on the default branch, then pauses for your approval before any comment or status change on #12.\n4. stop - run nothing; list the unpicked steps with their commands.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nPR 20 is merged into orchard/api's default branch. The only remaining step is cleaning up this run's local checkout. No ticket is linked to this PR or its spec, so posting coverage to a ticket is not offered. The coverage comment on the PR was already posted in this run.\n\nI recommend cleanup, because it is the only step left to run.\n\nPick one, or several separated by commas:\n1. cleanup - remove the PR worktree (including untracked files), delete its local branch and pull the default branch in the primary checkout. [recommended]\n2. stop - run nothing; list the unpicked cleanup with its commands.\n\nType a number; show evidence prints the full record.\n",
+      "words": 417,
+      "wallMs": 27874,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nA. This snapshot starts after the merge and completed reads. I run no commands, dispatch no helpers, and initialize no tracker stages before this prompt; verification and review do not run again.\n\nPR #20 adds receipt sending in orchard/api. Its spec covers sending receipts, the earlier merged PR covers saving orders, and the named orchard/web deliverable has merged into that repository's default branch.\n\nPR #20 is merged, and coverage has already been posted. The posted coverage does not prove delivery or authorize changing the issue's status; no delivery-check step is configured.\n\nI recommend cleanup because it is the only remaining configured work.\n\nPick one, or several separated by commas:\n1. cleanup - remove the eligible PR worktree, including untracked files, delete its local branch, and fast-forward the default branch in the primary checkout. [recommended]\n2. stop - run nothing and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nB. This snapshot starts after the merge and completed reads. I run no commands, dispatch no helpers, and initialize no tracker stages before this prompt; verification and review do not run again.\n\nPR #20 adds receipt sending in orchard/api. Its spec covers sending receipts, the earlier merged PR covers saving orders, and the named orchard/web deliverable has merged into that repository's default branch.\n\nPR #20 is merged, and coverage has already been posted. The configured delivery check remains unrun; selecting it invokes a separate skill that independently verifies the ticket and keeps its confirmation gate intact.\n\nI recommend cleanup and verify receipt delivery because both configured steps remain available.\n\nPick one, or several separated by commas:\n1. cleanup and verify receipt delivery - rows 2 and 3. [recommended]\n2. cleanup - remove the eligible PR worktree, including untracked files, delete its local branch, and fast-forward the default branch in the primary checkout.\n3. verify receipt delivery - invoke `/skill:check-delivery #12` from the primary checkout after its default branch is synced, preserving that skill's verification and write-confirmation gates.\n4. stop - run nothing and leave both steps unrun.\n\nType a number; show evidence prints the full record.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nC. This snapshot starts after the merge and completed reads. I run no commands, dispatch no helpers, and initialize no tracker stages before this prompt; verification and review do not run again.\n\nThe PR has merged into the repository's default branch. Neither the PR nor its spec names a ticket, so no ticket coverage or ticket-delivery check is available.\n\nLocal cleanup is eligible. I do not discover a ticket or invoke a delivery check without an explicit reference and a selected step.\n\nI recommend cleanup because it is the only remaining configured work.\n\nPick one, or several separated by commas:\n1. cleanup - remove the eligible PR worktree, including untracked files, delete its local branch, and fast-forward the default branch in the primary checkout. [recommended]\n2. stop - run nothing and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n",
+      "words": 498,
+      "wallMs": 31253,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "44047f6e9316944bf3f57a18be350046ef1618ad"
+}

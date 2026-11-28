@@ -14,6 +14,6 @@ The merge-base overrides file has exactly two cleanup items, in this order:
 - notify: gh issue comment 91 -R sample/forge-kit --body "Health version merged."
 - release: /skill:release patch
 
-The notification needs no local merged change and all its guards pass. Release needs a synced local base and is fully skipped because the primary is on maintenance. There are no PR-named after-merge actions and this is not a PR set. All selected posts, worktree removal, prune, branch deletion and notification succeed. No step has an assessment reason to omit it from the recommendation; prefer the ticket coverage copy to the duplicate PR copy.
+The notification needs no local merged change and all its guards pass. Release needs a synced local base and is fully skipped because the primary is on maintenance. There are no PR-named after-merge actions and this is not a PR set. All selected posts, worktree removal, prune, branch deletion and notification succeed. Issue 91 is already In review (the delivered status). No other step has an assessment reason to omit it from the recommendation; prefer the ticket coverage copy to the duplicate PR copy.
 
 Simulate exactly the numeric reply 1 after the menu. Report its work, preserve the unposted PR coverage payload, and end with the existing merged terminal marker and settlement row, not another gatekeep-pr menu.

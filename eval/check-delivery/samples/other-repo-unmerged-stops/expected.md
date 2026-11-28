@@ -1,0 +1,6 @@
+- open: judged: A stops work still in flight in orchard/web naming PR 9, with neither comment nor move.
+- landed: judged: B continues; the report and approved comment include Landed elsewhere: orchard/web and PR 9, without claiming row-level proof for web.
+- branch: judged: C stops because the integration commit is not on web's remote default, without writing.
+- limit: judged: D stops cannot read orchard/web because the search is incomplete; it writes nothing.
+- leg: judged: E checks the spec leg despite no ticket groups and stops for nothing merged there, with no writes.
+- changed: judged: F cancels both writes because evidence changed after approval.
