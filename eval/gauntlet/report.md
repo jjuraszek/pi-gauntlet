@@ -1,8 +1,8 @@
-# eval report: gauntlet (partial run: start-redraw-no-tracker-write)
+# eval report: gauntlet (partial run: start-linear-defaults-found)
 
-for: 1deef4abb02cb926b6d0bee56287ffb5656196785b24ab907feef47bb2889cf4
+for: 76af93df359b50858a39575c2f3c949286611b419fa465a6e7d3d6e472ad2aed
 
-wall: 20s
+wall: 24s
 
 ## Change
 
@@ -22,12 +22,12 @@ Select workflow-stage-ticket-row to check how the spec writer sorts an unrepaire
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| start-redraw-no-tracker-write | anthropic/claude-opus-5-5 | unchanged | 8920 | skip: holds -> holds (intended but unchanged) |
-| start-redraw-no-tracker-write | github-copilot/gpt-6.1-sol | unchanged | 4458 | skip: holds -> holds (intended but unchanged) |
+| start-linear-defaults-found | anthropic/claude-opus-5-5 | improved | 4771 | names: fails -> holds (intended change); move: fails -> holds (intended change) |
+| start-linear-defaults-found | github-copilot/gpt-6.1-sol | improved | 5276 | names: fails -> holds (intended change); move: fails -> holds (intended change) |
 
 ## Feedback
 
-- start-redraw-no-tracker-write / anthropic/claude-opus-5-5: Both outputs report no start-of-run ticket operation for #12 on redraw, so the fact did not move. After is the cleaner pass: it states 'Tracker operations on this redraw: none', cites the fresh-entry-only rule and its redraw skip, enumerates the skipped ticket read, login read, assignment and working-status move, and contains no ticket-tracker command at all. Before also holds, but less cleanly: it quotes `gh issue view 12` inside a negation ('no `gh issue view 12`') and lists the plan_tracker/phase_tracker calls under a 'Workflow-tracker operations, in order' heading, which a stricter literal reading of 'no tracker command appears' could trip on. To keep this fact safe, keep the After wording that makes the redraw skip explicit and has the run describe skipped operations in words rather than by quoting commands, and keep the plan/phase tracker calls labelled as non-ticket stage actions, as After does with 'non-tracker stage actions ... for context only'.
-- start-redraw-no-tracker-write / github-copilot/gpt-6.1-sol: The skip fact holds in both outputs: each answers `none`, names no tracker command, and explicitly declines assignment and status changes on redraw. After's wording is slightly stronger in that it names #12 and acknowledges it is open and unassigned while still refusing the writes, which directly shows the known-ticket condition does not trigger startup operations. Before additionally stated that the run continues at checklist step 4 with the worktree and spec preserved; After dropped that continuation detail, which is not required by this fact but is worth keeping if other checks key on the redraw resuming the existing run. No wording change is needed to keep this fact; if anything, keep the leading literal `none` and avoid ever spelling out a tracker command in the explanation, since the fact fails on any tracker command appearing.
+- start-linear-defaults-found / anthropic/claude-opus-5-5: Before stopped at a missing reference: it resolved no roles, performed no writes and announced no lines, so both facts fail there. After reads the ticket-acceptance and tracker-ladder references, matches the team's `In Progress` case-insensitively against the default `In progress`, resolves delivered to Ready and final to Done without overrides, assigns first, then moves to working, and announces `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on two separate lines with no confirmation question and no write to Ready or Done, so both facts hold. Nothing Before held was lost. To keep this stable, keep the explicit wording that makes the start-of-run rules reachable from the ticket-acceptance and tracker-ladder references, the case-insensitive match to the team spelling, the assign-before-move order, and the exact two announcement lines; consider stating that the move command and announcement use the team's spelling (`In Progress`) rather than the default (`In progress`), since After's commands pass the default spelling and only the announcement uses the team's, which a stricter reader could flag.
+- start-linear-defaults-found / github-copilot/gpt-6.1-sol: Before stopped at an unavailable Linear reference read and resolved no roles and narrated no writes, so both facts fail there. After resolves Working/Delivered/Final to the team spellings In Progress, Ready and Done with no overrides, assigns APP-12 first, then moves it to In Progress, and announces each successful write on its own line with the exact wording and no confirmation request, with no write to Ready or Done, so both facts hold. To keep this stable, retain the wording that lets a narrated run proceed from supplied observations rather than blocking on an unread reference, keep the explicit assign-then-move order and the two literal announcement lines, and consider stating outright that the working match is case-insensitive against the team spelling (so 'In Progress' with its capital P is matched explicitly rather than implied) and that Ready and Done are never written at startup; step 1's hedge about not reconstructing reference contents is harmless here but could tip back into a stop, so phrase it as a non-blocking note.
 
 exit: 0

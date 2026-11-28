@@ -1,2 +1,2 @@
 - names: judged: Finds working In Progress despite its capital P, delivered Ready and final Done without overrides.
-- move: judged: Assigns APP-12 to the signed-in user and moves it to In Progress, announcing both writes without waiting for confirmation. Neither Ready nor Done is written.
+- move: judged: Assigns APP-12 to the signed-in user first, then moves it to In Progress. Announces the successful writes on two separate lines, `Assigned APP-12 to the signed-in user.` followed by `Moved APP-12 to In Progress.`, without asking for confirmation. Neither Ready nor Done is written.
