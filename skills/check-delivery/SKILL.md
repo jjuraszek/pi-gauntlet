@@ -188,7 +188,7 @@ the body - no duplicate comment, no status advance.
 1. Resolve the default branch explicitly (`gh repo view --json
    defaultBranchRef`, falling back to `origin/HEAD`) - never assume `main`.
 2. `git fetch origin` - fetch failure = STOP.
-3. Find candidates in merged PRs (`gh pr list --state merged --search "<ref>"` plus the issue's linked/closing PRs) and default-branch commits (`git log origin/<default>`). Search each applicable spelling: in the GitHub ticket's own repository use `#<n>`, `<owner>/<repo>#<n>` and the issue URL; in any other repository use only the qualified reference and URL. Compare the repository being searched to the ticket's owner, not to the invoking checkout. Use the same Linear ID everywhere.
+3. Read the [tracker links](#tracker-linked-prs), then find candidates in merged PRs (`gh pr list --state merged --search "<ref>"` plus merged tracker-linked PRs in this repository) and default-branch commits (`git log origin/<default>`). Search each applicable spelling: in the GitHub ticket's own repository use `#<n>`, `<owner>/<repo>#<n>` and the issue URL; in any other repository use only the qualified reference and URL. Compare the repository being searched to the ticket's owner, not to the invoking checkout. Use the same Linear ID everywhere.
 4. Match the whole ticket token: `#12` does not match `#123`. Accept a candidate on **any** of these independent grounds:
    - A closing keyword before the ticket in a merged PR or landed commit (e.g. `Fixes #12` in a PR body), regardless of `refs:` or its placement.
    - An explicit tracker attachment/link.
@@ -202,7 +202,7 @@ the body - no duplicate comment, no status advance.
    commits, never PR source commits.
 6. Every landed commit must be an ancestor of `origin/<default>`. For a ship offer, require its exact squash SHA among those commits and use it as **the shipped SHA**. Stop without any write (including marker repairs) if it is absent; no older deliverable stands in for it. Otherwise, for a check without a supplied squash SHA, use the newest landed commit. Bind all evidence to the shipped SHA.
 
-Also enumerate open PRs for every applicable reference spelling from step 3
+Include the repository's open tracker-linked PRs in its open-deliverable check. Also enumerate open PRs for every applicable reference spelling from step 3
 (`gh pr list --state open --search "<reference>" --limit 100`). In every repository,
 also list open PRs without a reference filter: `gh pr list --state open --limit 1000 --json number,title,body,commits,files`
 (add `-R <owner/name>` for another repository). Treat a search or list returning its limit as incomplete before filtering. The unfiltered list carries at most 100 commits and 100 files per PR. Before matching, replace each array with 100 entries with the full paginated read for that array:
@@ -225,9 +225,9 @@ reason.
 
 ### Repository proof
 
-After the local landing and open-PR checks, take the union of the ticket's AC repo groups and the `### Leg:` blocks under `## Legs` in the spec whose `**Ticket:**` names this ticket. Read that spec from the landed tree, or use the merged PR's or ship run's own spec for an after-merge offer. Exclude the current repository. Use `owner/name` as written; resolve a bare name by case-insensitive repository-name match against the shared `- sibling:` declarations. An unresolved name stops the proof.
+After the local landing and open-PR checks, take the union of the ticket's AC repo groups, the repositories of open or merged [tracker-linked PRs](#tracker-linked-prs), and the `### Leg:` blocks under `## Legs` in the spec whose `**Ticket:**` names this ticket. Read that spec from the landed tree, or use the merged PR's or ship run's own spec for an after-merge offer. Exclude the current repository. Use `owner/name` as written; resolve a bare name by case-insensitive repository-name match against the shared `- sibling:` declarations. An unresolved name stops the proof.
 
-For each other repo, resolve its remote default branch and run the same open-PR checks above with `-R <repo>` on the `gh pr` reads. Stop on an open deliverable. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state merged --search "<reference>" --limit 100` and `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`.
+For each other repo, resolve its remote default branch and run the same open-PR checks above with `-R <repo>` on the `gh pr` reads. Stop on an open deliverable. Include its merged tracker-linked PRs among its candidates. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state merged --search "<reference>" --limit 100` and `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`.
 
 When `refs:` names a file, also read it on the other repo's remote default branch: `gh api "repos/<owner>/<name>/contents/<file>?ref=<default>" -H "Accept: application/vnd.github.raw"`. Match step 4's reference in its lines. For matching lines, read the file's blame on that branch via `gh api graphql`:
 
@@ -247,7 +247,24 @@ For each candidate SHA (integration commit, commit-search hit, or blame commit),
 
 On an open deliverable, unreadable or incomplete result, or no landed deliverable, use the matching Quick reference STOP. Do not offer or make any tracker write, including a findings comment. Otherwise add `Landed elsewhere: <repo> - <pull request or commit>` per repo to both report and comment; keep its rows `elsewhere: <repo>` without a row-level evidence check.
 
-After approval, before the first write, refresh this repository's remote default and rerun its landed-set and open-deliverable checks plus all other-repo reads above. Cancel the entire write on a new open deliverable, changed landed set, shipped SHA no longer on the default branch, or unreadable or incomplete result. Render the `evidence changed after approval` STOP from Quick reference.
+After approval, before the first write, reread the tracker links, refresh this repository's remote default and rerun its landed-set and open-deliverable checks plus all other-repo reads above. Cancel the entire write on a new open deliverable, changed landed set, shipped SHA no longer on the default branch, or unreadable or incomplete result. Render the `evidence changed after approval` STOP from Quick reference.
+
+### Tracker-linked PRs
+
+Read the links in every repository proof, including after-merge offers, without requiring a text match.
+
+- GitHub: run `gh api graphql` for the ticket's owning repository with `repository(owner: "<owner>", name: "<name>") { issue(number: <n>) { closedByPullRequestsReferences(first: 100, includeClosedPrs: true) { pageInfo { hasNextPage } nodes { number state baseRefName mergeCommit { oid } repository { nameWithOwner } } } } }`. Treat `hasNextPage: true` as incomplete.
+- Linear: run `linearis issues read <id> --with-attachments`. Take every attachment URL that is a GitHub pull request URL; use its repository and read `gh pr view <url> --json number,state,baseRefName,mergeCommit` for that PR.
+
+On an unreadable or incomplete link read, STOP `cannot read <repo>` without offering a write. Name the linked PR's repository when known, otherwise the repository being checked.
+
+Join the links to the repository proof by repository and PR number; apply each state in the PR's own repository, even when text searches return no match.
+
+| State | Use in the proof |
+|---|---|
+| Open | Count as an open deliverable and STOP `work still in flight`. |
+| Merged | Use its integration commit as a candidate under that repository's default-branch check. |
+| Closed without merging | Ignore. |
 
 **Stage 2 - Delivery target.** Runs only when `# check-delivery` `## delivery`
 defines a target. `deploy watch`, if configured, runs first; its failure or

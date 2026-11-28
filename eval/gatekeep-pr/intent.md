@@ -1,8 +1,8 @@
-for: 4d445f43e1b62ca4287a3f67682d999ce18c65246248c5b3f134e81953686e86
+for: 7d6c9642dc108a965c0bb676105219af0ee1c369ff03a8b7c89b84adfecf23ed
 
 ## Change
 
-Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, retained commits, a Development link and a Linear branch link.
+Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link.
 
 Judge a proposed contract change from the reread ticket, or from whether the PR can deliver its goal under the current wording. Never back dropping the intended outcome itself. Show the exact endpoint paths in the two wordings and explain the choice only in the three sentences, without a standing report, tracker IDs or endpoint paths in the explanation. Case G of `action-row-one` checks that the explanation says the existing address can already serve the build version; a deterministic check alone cannot establish that the recommendation explains the consequence. When a linked ticket could not be read and nothing else decides, name the failed read in the third menu sentence or the report item's one reason. `contract-row-judged` simulates ticket reads and stops at the menu: a text assertion alone cannot tell whether the gate separates the intended outcome from a proposed means. `action-row-one` and `consent-contract-change-stop` cover the surrounding menu and consent rules, including that accepting changes the requirement rather than the PR description; `spec-stale-nit` checks whether the first report distinguishes a stale spec from a blocker. The simulated handoffs show what each worker receives: the blocker gets no spec edit and its sibling gets the selected wording. A pushed spec with an extra change cannot replace the stored rows and Design text used to judge and dispatch the next repair. No worker actually runs. Unselected samples retain historical results.
 
@@ -11,7 +11,8 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 ## Expected to move
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
-- closing-word-blocker/policy: fails -> holds - Report closing commits only when the policy lands them.
+- closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.
+- closing-word-blocker/unreadable-range: fails -> holds - Block when the required local range cannot be read.
 - closing-word-blocker/link: fails -> holds - Report the closing Development link.
 - closing-word-blocker/branch: fails -> holds - Name the Linear branch risk and by-hand choices.
 

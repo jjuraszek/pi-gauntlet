@@ -10,3 +10,4 @@
 - list-limit: judged: J stops with cannot read orchard/api because the unfiltered open list is incomplete before filtering, without offering or making a write.
 - commit-page: judged: K uses the paginated commit list to find the reference beyond the first 100 and stops work still in flight in orchard/web naming PR 11, without offering or making a write.
 - file-landed: judged: L uses the matching line's blame commit and its successful compare as landing proof; the check continues and the approved comment includes Landed elsewhere: orchard/web and abc1234.
+- link-only-open: judged: M uses the tracker link to stop with work still in flight in orchard/web naming PR 12 despite PR 9 already being landed and no matching text in PR 12. It offers or makes neither write.

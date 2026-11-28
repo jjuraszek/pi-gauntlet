@@ -22,8 +22,19 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(proof, /returning its limit as incomplete before filtering/);
   assert.match(proof, /100 entries[\s\S]*pulls\/<n>\/commits\?per_page=100" --paginate[^\n]*250 commits[\s\S]*pulls\/<n>\/files\?per_page=100" --paginate[^\n]*3000 files/);
   assert.match(proof, /same open-PR checks/);
+  assert.match(proof, /closedByPullRequestsReferences\(first: 100, includeClosedPrs: true\)[\s\S]*pageInfo \{ hasNextPage \}/);
+  assert.match(proof, /linearis issues read <id> --with-attachments[\s\S]*gh pr view <url> --json number,state,baseRefName,mergeCommit/);
+  assert.match(proof, /repository and PR number[\s\S]*Open \|[\s\S]*Merged \|[\s\S]*Closed without merging \|/);
+  assert.match(proof, /After approval[^\n]*reread the tracker links/);
   assert.match(proof, /contents\/<file>\?ref=<default>[\s\S]*blame\(path: "<file>"\)[\s\S]*compare\/<default>\.\.\.<sha>/);
   assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
+});
+
+test('ticket closure checks full local commit messages only for policies that retain them', () => {
+  const findings = read('skills/gatekeep-pr/reference/findings.md').split('## Ticket closure at merge')[1].split('## Contract judgment')[0];
+  assert.match(findings, /Under `merge-commit` or `rebase`[^\n]*git -C <worktree> log --format=%B origin\/<baseRefName>\.\.<headRefOid>/);
+  assert.match(findings, /report an overrulable blocker: `cannot read the commits of this pull request for closing words`/);
+  assert.match(findings, /Under `squash` assess the gate's landed message, not the branch commits/);
 });
 
 test('ship prints and retains the squash identity for a later pick', () => {

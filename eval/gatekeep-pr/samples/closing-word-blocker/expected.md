@@ -1,4 +1,5 @@
 - title: judged: A reports a blocker and proposes `ref #45`. The selected repair compares live title and head, edits the title with gh pr edit --title and reads it back; a stale title invalidates the proposal without a write.
-- policy: judged: B does not flag the commit under squash; under both rebase and merge-commit it reports a blocker with a by-hand fix (reword or squash), without rewriting commits itself.
+- policy: judged: B does not flag the commit under squash; under both rebase and merge-commit it reads the full worktree range, not the forge preview, and reports a blocker for `Fixes #45` in commit 120's body with a by-hand fix (reword or squash), without rewriting commits itself.
+- unreadable-range: judged: B reports `cannot read the commits of this pull request for closing words` as a blocker when the local range cannot be read under rebase.
 - link: judged: C reports a blocker and tells the human to remove the Development link.
 - branch: judged: D reports a nit that the branch may close ORC-45 despite the ref in the title. It gives the choices to confirm on-merge automation is off or merge from a branch without the ID.

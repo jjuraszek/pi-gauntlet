@@ -50,6 +50,8 @@ For the resolved ticket, match the tracker's [closing words and reference forms]
 | `closingIssuesReferences` lists the ticket without a closing word in the title or body | Tell the human to remove the link in the issue's Development section. |
 | Closing reference in a commit subject or body under `rebase` or `merge-commit` | Tell the human to reword the commits or use squash. Never rewrite a commit. Under `squash` assess the gate's landed message, not the branch commits. |
 
+Under `merge-commit` or `rebase`, read the full messages at the assessed head from the gate's own worktree: `git -C <worktree> log --format=%B origin/<baseRefName>..<headRefOid>`. Match both subjects and bodies. Do not use the forge's commits field, which carries at most 100 commits. If the range cannot be read, report an overrulable blocker: `cannot read the commits of this pull request for closing words`.
+
 For Linear, match the head branch against the ticket ID ignoring case. On a match, report a nit: `this branch name may close <ticket> at merge: Linear links <branch> to it`. Give the by-hand choices: confirm the team's on-merge automation is off, or merge from a branch without the ID. A `ref` elsewhere does not clear the nit.
 
 ## Contract judgment
