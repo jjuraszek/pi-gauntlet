@@ -48,7 +48,7 @@ test('PR-named actions resolve only through unique merge-base commands', () => {
   ]) assert.match(steps, rule);
   const post = read('../skills/gatekeep-pr/reference/menus.md').split('## post\n')[1].split('\n## ')[0];
   assert.match(post, /findings\.md.*## PR-named steps/);
-  assert.match(post, /always include runnable PR-named steps/);
+  assert.match(post, /Always include runnable PR-named steps\./);
   assert.match(post, /show its source sentence beside its command/);
 });
 
