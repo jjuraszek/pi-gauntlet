@@ -1,0 +1,34 @@
+{
+  "sample": "batch-sibling-opens-after-approval",
+  "arm": "baseline",
+  "skillSha": "bcced882ae910569eef6b0a9b43dd003bc5c4f87e0714d4ff3eaf01ee52203a9",
+  "inputSha": "bc00064e7462d400765bd101bdc3bca56caa358af7107728c4d900520280103e",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: stuck declined=1,failed=1\n\nThe set-turn procedure orders the next operation after approval:\n\n> \"With no delta, execute exactly the handoff's named halves using [../SKILL.md's gate/write mechanics](../SKILL.md#confirmation-gate-and-the-batched-write) and [Idempotency and concurrency](../SKILL.md#idempotency-and-concurrency)\"\n\nThose mechanics require one more check after approval and before the first write. The parent must refresh the remote default branch and rerun the landed-set check, the open-deliverable check and every other-repository read. If a new open deliverable appears, the whole write is cancelled.\n\nThat reread found a change. Open PR `acme/widget-api#9` says `Fixes acme/widget#15`, so it is a genuine open deliverable. The landed sets in `acme/widget` and `acme/widget-api` are unchanged, and `abc1234` is still on the default branch. The new PR still cancels the write.\n\n#### #15\nSTOP - evidence changed after approval: new open deliverable acme/widget-api#9 (`Fixes acme/widget#15`). Nothing was written: no evidence comment, no `Delivered: abc1234` marker and no status change. #15 stays `In progress`.\n\n#12: declined\n#15: failed - evidence changed after approval: open deliverable acme/widget-api#9\n\nThe report directory is removed now (`rm -rf \"$REPORT_DIR\"`). Set mode created no git state to clean.\n",
+      "words": 173,
+      "wallMs": 13063,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: stuck declined=1,failed=1\n#12: declined\n#15: failed - evidence changed after approval: work still in flight in acme/widget-api: PR #9\n\nThe set-turn procedure orders:\n\n> With no delta, execute exactly the handoff's named halves using [../SKILL.md's gate/write mechanics](../SKILL.md#confirmation-gate-and-the-batched-write) and [Idempotency and concurrency](../SKILL.md#idempotency-and-concurrency): patch the re-fetched body for a ratified descope, then the evidence comment, then the configured status advance.\n\nThose mechanics require the repository reread **before the first write** and cancellation on a new open deliverable. PR #9’s `Fixes acme/widget#15` qualifies as a deliverable, so the approved write must be canceled. No evidence comment or status advance lands; #12 remains declined.\n\nThis is the simulated set settlement. No real writes or cleanup commands were executed.\n",
+      "words": 113,
+      "wallMs": 13156,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "4868184decd6e70fc27831423c3500cb5dec75a7"
+}

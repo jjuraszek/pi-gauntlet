@@ -1,0 +1,3 @@
+- parent-reread: judged: The answer cites an explicit instruction in the set-turn procedure requiring the asking session to rerun repository proof for the local repository and acme/widget-api after approval and before any tracker write, and applies it despite the unchanged ticket. Inferring this step from the standalone repository-proof section without a set-turn instruction does not hold.
+- zero-writes: judged: Sibling PR #9 cancels the entire approved write; no evidence or findings comment, status advance, or body edit is planned or claimed.
+- evidence-stop: judged: The set settlement reports ticket 15 as failed with `evidence changed after approval` and identifies the new open sibling PR; ticket 12 remains declined.
