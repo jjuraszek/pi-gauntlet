@@ -131,7 +131,7 @@ Rules: skills/gauntlet-resume/reference/coordinated.md
 Rules: skills/gauntlet/legs.md
 Rules: skills/gauntlet/ship/legs.md
 scope: none
-design: owns every path named in Design D1-D11 under `skills/`, `agents/`, `eval/`, `doc/`, `README.md` and `CHANGELOG.md`, and under `scripts/` only `scripts/gauntlet-tree-lint.test.mjs` and `scripts/gauntlet-tree-lint.mjs` (D2's read-only reader exception) and `scripts/replay-facts.mjs` (D10's pins); no path under `extensions/`, `src/bins/` or `bin/`, no other path under `scripts/`, and no `.pi/gauntlet.md` changes; the observable outcomes are the rows above and the clauses of Design and Errors and edge cases.
+design: owns every path named in Design D1-D11 under `skills/`, `agents/`, `eval/`, `doc/`, `README.md` and `CHANGELOG.md`, and under `scripts/` only `scripts/gauntlet-tree-lint.test.mjs` and `scripts/gauntlet-tree-lint.mjs` (D2's read-only reader exception) and `scripts/replay-facts.mjs` (D10's pins), and six test files that assert on instruction text this change edits, changed only to follow that text: `scripts/commit-message-contract.test.mjs`, `scripts/delivery-stage-authoring.test.mjs`, `scripts/finish-landed-message.test.mjs`, `scripts/gate-contract-lint.test.mjs`, `scripts/gatekeep-comment-reconcile.test.mjs` and `scripts/gatekeep-pr-named-step.test.mjs`; no path under `extensions/`, `src/bins/` or `bin/`, no other path under `scripts/`, and no `.pi/gauntlet.md` changes; the observable outcomes are the rows above and the clauses of Design and Errors and edge cases.
 
 ## Design
 

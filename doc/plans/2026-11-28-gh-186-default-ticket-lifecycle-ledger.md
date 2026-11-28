@@ -55,3 +55,4 @@ amended | 2 item(s) | Closure evidence kept current up to the merge
 amended | 1 item(s) | Legs read from the home spec in a companion checkout
 amended | 1 item(s) | Changed files of a merged deliverable read against its first parent
 amended | 1 item(s) | Changed files of a merged pull request read from its full file list
+amended | 1 item(s) | Test files that follow the edited instruction text
