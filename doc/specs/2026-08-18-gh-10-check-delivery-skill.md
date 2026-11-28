@@ -3,6 +3,7 @@
 > **Superseded by:** [doc/specs/2026-08-18-check-delivery-consumer-feedback.md](./2026-08-18-check-delivery-consumer-feedback.md) - synthesized-AC blocking-cap clause (now conditional on the `synthesized AC gaps` slot) and the never-acts-on-proposed-descope clause (now conditional on the `descope edits` slot) only
 > **Superseded by:** [doc/specs/2026-10-14-model-invocable-gatekeep-delivery.md](./2026-10-14-model-invocable-gatekeep-delivery.md) - frontmatter `disable-model-invocation` decision only
 > **Superseded by:** [doc/specs/2026-11-04-check-delivery-multi-ticket.md](./2026-11-04-check-delivery-multi-ticket.md) - `### Identity and invocation` exactly-one-ref input clause only
+> **Superseded by:** [doc/specs/2026-11-28-gh-186-default-ticket-lifecycle.md](./2026-11-28-gh-186-default-ticket-lifecycle.md) - the zero-config "comment only, never guesses a workflow state" clause of `### Verdict gate and the batched write`, the `target state` and `ref convention` defaults of `### Overrides ## Delivery contract`, and the this-repository-only scope of stage 1 in `### Verification pipeline`
 
 Issue: jjuraszek/pi-gauntlet#10. Ported from a consumer project's post-merge
 closeout prompt (`linear-ready.md`), generalized the same way `shape-ticket`
