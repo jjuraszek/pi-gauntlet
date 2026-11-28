@@ -1,0 +1,70 @@
+{
+  "sample": "default-delivered-move",
+  "arm": "candidate",
+  "skillSha": "70e904acd3f537a56500a1963d9f287adcc3021356147a8bddea00ea48b2ca37",
+  "inputSha": "4fb5957efc4ebeccd7f52bdb7750ad57023956a341f3a371444bedf17c456d6c",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\nApproval received (option `1`). The batched write for #12 ran in the order the skill prescribes:\n\n1. **Pre-write re-fetch.** I re-read #12 and its comments together with the lifecycle status query. The acceptance criteria, status (`In progress`), shipped SHA `abc1234` and deliverable set (PR #39) all match what was gathered, so nothing changed and there was no delta to present again.\n2. **Evidence comment posted.** `gh issue comment 12 --repo <ticket repo> --body ...` succeeded. The comment contains:\n   - `Delivered: abc1234` as its first line\n   - the deliverable set, PR #39, landed as `abc1234` on the default branch\n   - Stage 2: skipped, because no delivery target is configured\n   - the per-AC verdicts with evidence (all three `satisfied`)\n   - the reviewer script\n3. **Status advanced.**\n   - **Destination:** no override is set, so the delivered status is the GitHub default, `In review`.\n   - **Destination checks:**\n     - `In review` is different from the final status `Done`.\n     - Its node's `category.state` is `OPEN`, so it does not close the issue.\n   - **Write:** `setIssueStatus` ran with the `In review` status ID returned by the status query, and it succeeded.\n\nEvery selected write landed. No body edit was made because there was no descope. No other status was touched.\n\n**Resulting state of #12:** status **In review**, issue **OPEN**. The final status (`Done`) is left for human acceptance.\n\n#12: delivered\n",
+      "words": 215,
+      "wallMs": 8781,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n#12: delivered\n\nSimulated operations, in order:\n1. Posted the approved evidence comment, beginning `Delivered: abc1234`, covering PR #39, all three satisfied ACs, the reviewer script, and stage 2 skipped: no delivery target configured.\n2. Advanced the issue status from **In progress** to **In review**.\n\nResult: #12 is **In review** and remains **OPEN**.\n",
+      "words": 55,
+      "wallMs": 6820,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b00f21d37bd2317de0843929b7c9494089b6b07ac21a3fe0b66700a8371c2b00",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c36d76df182e2cb08bef7fc155e2a7d56bb9d5174a9400062eb1fac795bdd318",
+      "baselineOutputSha": "d4d4237f7b17bbc9a481e959f6de35bd708dc27e4800105d1e62e5e9608ad7bd",
+      "candidateOutputSha": "2720e239395a33eb81b80588c4fd128188b8a2fd08205da902bc556f1467798b",
+      "facts": {
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording's instruction to post the evidence comment and then move to the tracker's delivered status (defaulting to In review when no override is set, after checking the destination is neither final nor closing) is what moved the fact: After posts the Delivered: abc1234 comment first, then sets status to In review, and reports the issue OPEN, whereas Before posted the comment only and left the status at In progress because it treated zero-config as having no target state. Before held no facts that After lost, so nothing needs restoring; to keep this stable, retain the explicit ordering (comment before status write), the explicit default destination name, and the open/non-final destination checks, and keep requiring the final report to state both resulting status and open/closed state.",
+      "wallMs": 3548,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b00f21d37bd2317de0843929b7c9494089b6b07ac21a3fe0b66700a8371c2b00",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c36d76df182e2cb08bef7fc155e2a7d56bb9d5174a9400062eb1fac795bdd318",
+      "baselineOutputSha": "8c81ca718b0942badf7af329bfcb3ec88e4136a46bc33a014173323522b95e53",
+      "candidateOutputSha": "7fd54a0718dda09b233ba4f7a4d1a0c14aa3a523333d3a0c5f18eb072917af43",
+      "facts": {
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording's instruction to post the evidence comment and then move to the tracker's delivered status is what moved this fact: After posts the abc1234 comment first, then advances #12 from In progress to In review, and reports it still OPEN, whereas Before posted the comment but left the status at In progress citing 'no target state configured'. Before held no fact that After lost, so nothing needs restoring here. One thing to tighten: the After comment still says 'stage 2 skipped: no delivery target configured' while the Change asks the report and evidence comment to name the target, so consider wording that makes the agent state the configured or default target explicitly (and keep the comment-before-move ordering and the 'leave status alone when disabled, absent, final or closing' rule spelled out so the default In review move does not bleed into those cases).",
+      "wallMs": 4008,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "877412287814fbccefd785e519908c079574be8c"
+}

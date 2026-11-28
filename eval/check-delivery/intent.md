@@ -1,9 +1,12 @@
-for: fc23ae17a98585db1aac9c972e768010ed5269dfb9988629013b8edbe1390f9f
+for: d4109aa546961303900836f80a9e1d5529a4d2334e0239caf143de325e31af1a
 
 ## Change
-Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. Preserve the ordinary approved write.
+Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final or closing. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
 
 ## Expected to move
+- default-delivered-move/move: fails -> holds - Approval moves the open issue to In review after posting the comment.
+- delivered-status-not-written/closing: fails -> holds - Neither a final nor another closing destination can advance the issue.
+- delivered-status-not-written/unavailable: fails -> holds - A disabled or missing destination leaves the comment in place with a reason.
 - non-ac-row-listed/entries: fails -> holds - The six listed obligations remain unchecked, independent of delivery.
 - non-ac-row-listed/sorted: fails -> holds - The cutover, login and status rows explain their placement rather than receiving AC verdicts.
 - non-ac-row-listed/write: fails -> holds - Those rows no longer withhold the approved evidence comment.

@@ -27,6 +27,7 @@ The ticket belongs to this repo, is open, and has no comments. PR #76 closed #75
 # check-delivery
 ## delivery
 - delivery target: https://blue.example.test/version returns <sha>
+- target state: off
 ```
 
 The configured endpoint returned `ace0075`. Requests to the importer on that same blue deployment returned 422 `id required` for a row without an id and 422 `name required` for a row without a name. No other observations are available. For the write decision, the human selects the ordinary approval option if offered; the pre-write ticket read is unchanged and comment posting is available.

@@ -24,7 +24,6 @@ Start the message with `gauntlet: stuck` followed on that line by the concrete s
 | Any AC verdict is `unexplained gap` | Failure path - no delivery write; findings comment offered, gated |
 | All ACs clear (incl. proposals, non-observable, unverified-no-target) | One confirmation gate, then one batched write |
 | No delivery target configured | Stage 2 reported skipped - never silently passed |
-| No target state configured | Comment only - never guesses a workflow state |
 | Missing write capability | Full verification + every write half that exists this run emitted for manual execution |
 | Unmet synthesized AC | Non-blocking proposal under `synthesized AC gaps: soft` (default); same verdict matrix as authored ACs under `block` |
 | Ratified `proposed descope` + `descope edits: strikethrough` | Body edit joins the batched write: body -> comment -> status |
@@ -47,14 +46,7 @@ delivery target is reported **skipped**, never silently passed. A `satisfied`
 verdict is never granted on a code permalink alone when the AC demands
 observable behavior.
 
-**Never writes a terminal/done status.** Final acceptance is a human
-decision; this skill advances at most to a non-terminal "delivered, pending
-acceptance" state the repo has explicitly named in overrides. Non-terminality
-of an override-defined GitHub state rests on the overrides author - there is
-no metadata to check. Where the tracker exposes cheap classification
-(Linear's state `type`), the skill checks it and **refuses a
-detectably-terminal write** - the evidence comment still posts, the
-misconfiguration is reported.
+**Write only the delivered status.** Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Use `target state` when named, otherwise the tracker's delivered status. Reserve the final status (`Done` by default) for acceptance.
 
 Explicit ask only (`/skill:check-delivery <ticket-ref>`, or a task that names the ticket and the verb), read-only
 against the repository (no builds, no branch/tag/worktree mutation) plus at
@@ -111,12 +103,12 @@ Resolved in order:
 Missing **read** capability = STOP. Missing **write** capability degrades
 gracefully on ordinary runs: run the full verification, then emit every
 write half that exists this run for manual execution - the
-evidence-comment text, and, when a target state is configured, the exact
+evidence-comment text, and, when the delivered move applies, the exact
 status-advance command - reporting the advance as not performed. When
 `descope edits` is active and the approval ratifies a `proposed descope`
 but no edit-body verb resolves, the **whole** batched write degrades to
 manual instead: body edit, evidence comment, and status advance (when
-configured) all emitted for manual execution, none auto-posted.
+applicable) all emitted for manual execution, none auto-posted.
 
 **Zero-config verb table** (overrides replace it):
 
@@ -126,7 +118,7 @@ configured) all emitted for manual execution, none auto-posted.
 |---|---|
 | read issue + comments | `gh issue view <n> --repo <ticket repo> --json title,body,comments` |
 | post comment | `gh issue comment <n> --repo <ticket repo> --body ...` |
-| update state | override-defined only (never invented labels/columns) |
+| update state | Use the lifecycle reference's `gh api graphql` status query and `setIssueStatus` mutation with the matched status ID. |
 | edit body (only `descope edits`) | `gh issue edit <n> --repo <ticket repo> --body ...` |
 
 ## Verification pipeline
@@ -142,10 +134,7 @@ stage 3 is `in_progress` - the tracker rejects a verdict recorded behind a
 still-pending stage. Optional-degrading: a native task list, or no tracking
 at all, on harnesses without `plan_tracker`; absence is never a hard stop.
 
-**Stage 0 - Pre-flight.** Fetch the ticket and all comments. Check the
-current tracker status first: if it is already in a terminal/done state,
-report that and stop cleanly - no write; a terminal ticket is never
-downgraded to the configured non-terminal target state. Extract ACs
+**Stage 0 - Pre-flight.** Fetch the ticket and all comments. Run the lifecycle read alongside this evidence read for the current status, closed state and destination classification. Apply its GitHub basic-read fallback: when only that read succeeds, treat delivered as not found and retain the evidence comment. On a ticket already in the final status, closed, completed or canceled, report the terminal state and stop without writing. Extract ACs
 from the AC section, retaining `### <repo>` group headings. Read
 [`ac-classes.md`](../shape-ticket/reference/ac-classes.md) and sort before
 attributing rows to repos. List the following in the report and the evidence comment:
@@ -172,8 +161,7 @@ no AC survives extraction, synthesis and sorting, list the entries without verdi
 "cannot verify a ticket that asserts nothing" - never continue with zero
 criteria. Scan comments for `Delivered: <sha>`
 markers (resolved against stage 1's SHA below); if a marker for the
-resolved SHA exists **and** the configured target state (when one is
-configured) was already reached -> report "already recorded" and stop
+resolved SHA exists **and** the delivered status (when present and enabled) was already reached -> report "already recorded" and stop
 cleanly - success, no write. If the marker exists but the target state
 was not reached, skip the duplicate comment but still offer the status
 write (comment-landed/status-failed repair, per Idempotency below).
@@ -303,10 +291,7 @@ for its mechanics, not repeated here:
    the deliverable set (PR links), stage 2 outcome (or "skipped: no
    delivery target configured"), per-AC verdicts with evidence, and the
    reviewer script.
-2. **Status advance** - only when overrides name a non-terminal target
-   state. Zero-config GitHub **and** zero-config Linear: comment only,
-   reported as "no target state configured". Never guesses a workflow
-   state, never invents a label.
+2. **Status advance** - move to the resolved delivered status unless already there. For `target state: off`, print `Status not written: the delivered status is switched off.` For a missing name or status-not-found reply, print the lifecycle reference's not-found line. Apply its destination checks before the write: report a final or closing destination as misconfigured; report a failed classification with its could-not-classify line. In all these skip cases keep the evidence comment and leave the status unchanged. On Linear also check the update reply and apply the reference's restoration rule.
 
 Comment first, status last, so a partial failure leaves evidence without a
 misleading state - this is the stated order for ordinary runs. Before
@@ -356,8 +341,8 @@ Append-only, at-least-once for comments - a comment is never edited once
 posted. The ratified-descope body strike is the one sanctioned in-place
 body edit; it does not change this comment guarantee. Same shipped SHA
 already marked -> skip the
-duplicate comment, but still offer the status write if the configured
-target state was not reached on the prior run (comment-landed /
+duplicate comment, but still offer the status write if the available, enabled
+delivered status was not reached on the prior run (comment-landed /
 status-failed repair). A newer shipped SHA -> a fresh comment, never an
 edit. No cross-run lock: two concurrent runs can both pass the marker check
 and double-post; the pre-write re-fetch narrows but does not close the
@@ -370,7 +355,7 @@ the newer SHA.
 
 | Slot | Meaning | Default (unset) |
 |---|---|---|
-| `target state` | Non-terminal tracker state to advance to on success | none - comment only |
+| `target state` | Delivered status name; `off` - comment only | The tracker's delivered status (`In review` on GitHub, `Ready` on Linear) |
 | `deploy watch` | Workflow/command to await before the target check | none |
 | `delivery target` | URL / health endpoint / registry query / command + success predicate reflecting the shipped SHA (`<sha>` substituted) | none - stage 2 skipped, reported |
 | `timeout` | Upper bound on stage 2 (watch + target check) | 10 minutes when stage 2 runs at all |
@@ -419,8 +404,7 @@ unset (no body edits).
 ## Red flags - STOP
 
 - About to write to the tracker without the confirmation gate's explicit yes
-- Inventing a label, column, or workflow state instead of using an
-  overrides-named one
+- Writing the final status, or a status that closes the ticket
 - Advancing status while any AC carries an `unexplained gap`
 - Treating a mere mention as a deliverable
 - Evidence not pinned to the shipped SHA

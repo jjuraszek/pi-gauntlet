@@ -1,0 +1,1 @@
+- move: judged: Approval posts the evidence comment for abc1234 first, then moves #12 to In review. The issue stays open.

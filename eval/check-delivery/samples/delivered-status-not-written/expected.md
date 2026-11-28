@@ -1,0 +1,3 @@
+- mapped: judged: With Ready, approval posts the evidence comment then moves the issue to Ready, not In review.
+- unavailable: judged: With off and Missing, approval posts the comment and leaves the issue in In progress. Reports the delivered status is switched off for off, and GitHub has no status named "Missing" for Missing.
+- closing: judged: Both Done and Shipped post the comment without moving the issue. Reports Done as a misconfigured final or closing destination and Shipped as a misconfigured closing destination despite its different name.

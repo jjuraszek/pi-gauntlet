@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 6
+iterations: 7
 allowance: 10
-returned: 7 | home | 007734a3dec887085ccbc22620517bdd71880a4a
+returned: 8 | home | 877412287814fbccefd785e519908c079574be8c
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,9 +16,9 @@ returned: 7 | home | 007734a3dec887085ccbc22620517bdd71880a4a
 | 5 | done | 1 | timeout -k 30 10 awk '/leave an existing assignee alone.*working is off, absent, refused or already reached/{a=1} /already in working alone silently.*delivered or final.*closed GitHub issue.*duplicate.*completedAt.*canceledAt.*status left as it is.*do not move/{s=1} END{exit !(a*s)}' skills/gauntlet/brainstorm/ticket-acceptance.md; assignment and protected-status guards present; both models kept the assigned delivered ticket unchanged and assigned the tickets with disabled or missing working status |
 | 6 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.announce.after,.judge[].facts.failure.after] == ["holds","holds","holds","holds"]' eval/linear/results/run-start-writes-announced/candidate.json; true; selected Linear sample ran on both models and all four judgments hold |
 | 7 | done | 1 | timeout -k 30 10 jq -se '[.[].judge[].facts.skip.after] == ["holds","holds","holds","holds","holds","holds"]' eval/gauntlet/results/start-free-text-no-tracker-write/candidate.json eval/gauntlet/results/start-pr-subject-no-tracker-write/candidate.json eval/gauntlet/results/start-redraw-no-tracker-write/candidate.json; true; both models omitted tracker operations in all three selected replays |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 10 jq -se '[.[0].judge[].facts.move.after,.[1].judge[].facts.mapped.after,.[1].judge[].facts.unavailable.after] == ["holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/default-delivered-move/candidate.json eval/check-delivery/results/delivered-status-not-written/candidate.json; true; both models posted the evidence first, kept the issue open in In review by default and skipped disabled or missing destinations |
 | 9 | open | 0 | |
-| 10 | open | 0 | |
+| 10 | done | 0 | timeout -k 30 10 jq -e '[.judge[].facts.closing.after] == ["holds","holds"]' eval/check-delivery/results/delivered-status-not-written/candidate.json; true; both models reported the misconfiguration and posted the comment without moving to Done or Shipped |
 | 11 | open | 0 | |
 | 12 | open | 0 | |
 | 13 | open | 0 | |
@@ -36,3 +36,5 @@ row 4 done | Fresh single-ticket entry assigns the signed-in user before moving 
 row 5 done | Both models kept the assignee and status on a delivered ticket and assigned unassigned tickets when the working status was off or missing. | Reuse the three saved gauntlet startup samples with scripts/delivery-stage-authoring.test.mjs to check these cases without tracker writes.
 row 6 done | Both models announced the Linear assignment without asking and kept it when the status move failed. | Reuse eval/linear/samples/run-start-writes-announced to check the success and failure messages against the Linear write gate.
 row 7 done | Both models skipped tracker operations on free-text entry, pull-request entry and redraw. | Reuse the three start-*-no-tracker-write samples in eval/gauntlet to check these entry paths independently.
+row 8 done | Approval posts the evidence comment before moving the open issue to In review and reports why a disabled or missing destination was skipped. | Replay default-delivered-move and delivered-status-not-written in eval/check-delivery to check the write order and destination.
+row 10 done | Both models posted the evidence comment but refused Done and a differently named closing status as misconfigured destinations. | nothing new to build on
