@@ -50,3 +50,4 @@ repair verification | home abe1a2a | iteration 14
 amended | 1 item(s) | Open pull requests found by commit and file
 amended | 2 item(s) | Full commit and file lists of large open pull requests
 amended | 1 item(s) | Open pull requests linked by the tracker
+amended | 1 item(s) | Complete commit read for the closing-word blocker
