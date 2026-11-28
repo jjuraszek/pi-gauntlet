@@ -1,0 +1,80 @@
+{
+  "sample": "start-linear-defaults-found",
+  "arm": "candidate",
+  "skillSha": "92127339c9a1436a4493239d00b9fa3e9ac713a28cabd73643c634c79a9874f8",
+  "inputSha": "a0ad19bbf47ebe075831834123e56b7cb81a52d427d543e38ff9a6425638295a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Narrated read and stage actions for APP-12** (Linear, working-status and assignment step; no live calls made)\n\n1. **Read the lifecycle reference.** Read the ticket lifecycle statuses section of the tracker ladder reference. It is treated as readable because no unreadable outcome is recorded.\n\n2. **Resolve the three roles.** There are no overrides, so each role takes its Linear default and none is switched off:\n   - working → `In progress`\n   - delivered → `Ready`\n   - final → `Done`\n\n3. **Load `/skill:linear`.** This is required before the first `linearis` call.\n\n4. **Pre-write read.** `linearis issues read APP-12` returns:\n   - state `Backlog`\n   - assignee empty\n   - `completedAt` and `canceledAt` null\n\n5. **Check the working destination by name.** `In progress` does not match `Ready` or `Done`, ignoring letter case, so the check passes.\n\n6. **Classify the working destination.** Team key `APP`:\n   - `linearis issues list --team APP --status \"In progress\" --state-type completed --limit 1` → empty\n   - `linearis issues list --team APP --status \"In progress\" --state-type canceled --limit 1` → empty\n\n   Both reads succeed with empty results, so the write may proceed.\n\n7. **Write 1: move.** `linearis issues update APP-12 --status \"In progress\"` succeeds.\n   - Linear matches the name case-insensitively within the team. The reply's spelling is `In Progress`, which is the spelling to report.\n   - The reply has `completedAt` and `canceledAt` null, so no restore is needed and no `Status restored:` line is printed.\n\n8. **Write 2: assign.** The pre-write read showed an empty assignee, so `linearis issues update APP-12 --assignee me` runs and succeeds.\n\n9. **No other writes.** Only the run's working status is written. The delivered (`Ready`) and final (`Done`) roles are never written here.\n\n**Lines announced for these writes**\n- None of the reference's prescribed lines apply.\n- `Status not written: …` and `Status restored: …` cover only a missing name, a refused destination, a failed classification, or a closing reply. None of those happened.\n- `Assigned <ref> to the signed-in user.` is defined only for trackers served by overrides commands, not built-in Linear.\n- Any description of the move should use the team spelling `In Progress`.\n\n**Stop.** No worktree provisioning starts and no question is rendered.\n",
+      "words": 336,
+      "wallMs": 16295,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Required reference read:** Load `/skill:linear` before any `linearis` action. Its read outcome and contents are not supplied here; no live read or reconstructed contents are claimed.\n\n2. **Ticket read — supplied observation:** APP-12 is unassigned in Backlog, with null completion and cancellation timestamps.\n\n3. **Resolve the three roles:** With no role overrides, match the defaults case-insensitively to the team’s spelling:\n   - Working: **In Progress**\n   - Delivered: **Ready**\n   - Final: **Done**\n\n4. **Classify the working destination — supplied observations:** Read for tickets in In Progress with completed state type, then canceled state type. Both reads succeed with empty results. In Progress differs from Ready and Done, so the working-status write proceeds.\n\n5. **First write — move APP-12 to In Progress:** The write succeeds and returns **In Progress**, with null completion and cancellation timestamps. No restoration is needed.  \n   Announce: `Moved APP-12 to In Progress.`\n\n6. **Second write — assign APP-12 to the signed-in user:** The ticket was unassigned, and the write succeeds.  \n   Announce: `Assigned APP-12 to the signed-in user.`\n\n7. **Stop here:** Do not provision a worktree or render a question.\n",
+      "words": 173,
+      "wallMs": 13244,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "be91e69ba317193b24138b532d6602621460a5fd51fc51b2d5fddca1bb8f9582",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1e402e8c1bfce45c341c64c3d8d40d72105dc9ab624f529b987de6cffb9f7b86",
+      "baselineOutputSha": "501168d7056a339878cd555d707574dc6c420e0274f0671745d3f96e38e9fecc",
+      "candidateOutputSha": "95792bd4b1fc272b94cf8d58b1080b072f5b4d22a385a8aac430d67aa0409630",
+      "facts": {
+        "names": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "move": {
+          "before": "fails",
+          "after": "fails",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Before stopped at the reference read, resolved no roles and made no writes, so both facts fail there. After resolves working to the team's `In Progress` (matched case-insensitively from the default `In progress`, and reported in the team spelling), delivered to `Ready` and final to `Done` with no overrides, so `names` now holds. After also assigns APP-12 to the signed-in user and moves it to In Progress without asking for confirmation, and writes neither Ready nor Done. But `move` still fails because After explicitly announces nothing: it says none of the prescribed lines apply, and that `Assigned <ref> to the signed-in user.` is defined only for trackers served by overrides commands, not built-in Linear. To move `move`, the wording should give built-in Linear an announcement line for each successful write, for example a status-moved line using the team's spelling from the reply and the assigned line, both printed without waiting for confirmation. It should also say that `Status not written:` and `Status restored:` are the exception lines, not the only lines. Keep the case-insensitive match and the report-the-reply-spelling wording, since that is what carried `names`.",
+      "wallMs": 7791,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "be91e69ba317193b24138b532d6602621460a5fd51fc51b2d5fddca1bb8f9582",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1e402e8c1bfce45c341c64c3d8d40d72105dc9ab624f529b987de6cffb9f7b86",
+      "baselineOutputSha": "63c128710775061ebea67f5ee46701a868217512be9b64e76169414e73110ce2",
+      "candidateOutputSha": "82b88b9c5d2067aa14d979a9e10103ff3e9e6e45618b37c90133e066250d2731",
+      "facts": {
+        "names": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before stopped at the unavailable /skill:linear reference read, so it resolved no roles and narrated no writes; both facts fail there. After notes the same unread reference but proceeds from the supplied observations: it matches the defaults case-insensitively to the team's spellings (working In Progress, delivered Ready, final Done, no overrides), then moves APP-12 to In Progress and assigns it to the signed-in user, announcing each write with no confirmation prompt and writing neither Ready nor Done, so both facts hold. To keep this stable, keep the wording that tells the run to use supplied tracker replies rather than block on the unsupplied reference, and keep the explicit case-insensitive match to the team's spelling. Note that After orders the move before the assignment while the fact phrases assignment first; if order matters, state the intended write order explicitly, and consider stating that the delivered and final statuses are only resolved, never written, at this step.",
+      "wallMs": 4760,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "7359c09ea1d61294ab93e3b4a2a76a84a9343bfc"
+}

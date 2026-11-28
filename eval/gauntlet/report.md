@@ -1,23 +1,27 @@
-# eval report: gauntlet (selected samples only)
+# eval report: gauntlet (partial run: start-linear-defaults-found)
 
-Both models met every candidate fact in the ten selected samples on the merged instructions. Eight passed on the first replay and two on the second. No other samples ran. The commit with the earlier partial runs (56eddc77) exists only on this pull request's branch and will not be on main after a squash merge.
+for: ddcbb009f7f1e1c9d3bb8b1185445141ea426e3415665e4d69479a9a0be23470
 
-| Sample | Outcome |
-|---|---|
-| [handoff-follows-pointer](results/handoff-follows-pointer/report.md) | All facts held on both models. |
-| [ordinary-request-no-run](results/ordinary-request-no-run/report.md) | All facts held on both models. |
-| [drafted-row-scenarios](results/drafted-row-scenarios/report.md) | All facts held on both models. |
-| [legs-integration-sorted](results/legs-integration-sorted/report.md) | All facts held on both models. |
-| [post-action-sorted](results/post-action-sorted/report.md) | On the first merged replay, anthropic/claude-opus-5-5 missed f1 by folding the secret-store instruction into its parent entry; the confirmation kept it indented, and both models held every fact on the second replay. |
-| [pr-body-drafted-row](results/pr-body-drafted-row/report.md) | All facts held on both models. |
-| [ticket-all-rows-sorted](results/ticket-all-rows-sorted/report.md) | All facts held on both models. |
-| [tree-wide-drafted-row](results/tree-wide-drafted-row/report.md) | All facts held on both models. |
-| [workflow-stage-drafted-row](results/workflow-stage-drafted-row/report.md) | On the first merged replay, github-copilot/gpt-6.1-sol stopped before drafting Acceptance criteria and Tests (f1, f2, f4); the confirmation held those facts, and both models held every fact on the second replay. |
-| [workflow-stage-ticket-row](results/workflow-stage-ticket-row/report.md) | All facts held on both models. |
+wall: 24s
 
-## Earlier assemblies recorded before the rebase onto main (not the linked current records)
+## Change
 
-The PR replayed the same eight samples on each assembly listed below: `drafted-row-scenarios`, `legs-integration-sorted`, `post-action-sorted`, `pr-body-drafted-row`, `ticket-all-rows-sorted`, `tree-wide-drafted-row`, `workflow-stage-drafted-row`, and `workflow-stage-ticket-row`. Both models were `unchanged` in each comparison.
+Select start-linear-defaults-found to check role resolution at ticket startup. A literal check proves the default names exist, not whether the run matches the team's `In Progress` and uses it rather than `Ready` for the move. This sample uses supplied tracker replies, not a live Linear write.
 
-- Commit-message and spec-gate edits: `for: 05bab395986c718f0c362b52caf5b6644968fccaa88289c990a660a374105f73`
-- Commit-body wording change: `for: 0a563e4e1121e8747039fa6a2eaf2e9293f1e4058da5c24132a66c3d54105440`
+Count grouped ticket rows after sorting: moved entries get no AC index, and the companion carries Integration verbatim. Keep one drafted constraint row for several malformed-input scenarios of the same functionality. Ask about an unmatched group only when it has a surviving acceptance row. When acceptance rows survive, check all original group headings for a member match before stopping; a surviving known nonmember row stays `elsewhere: <repo>` even when the matched member's rows all move. When all ticket rows move to Integration, draft acceptance rows from the design without an ownership question or stop. `group-all-rows-sorted` checks both ownership decisions before any write, not the live workflow. Treat the pull request body's `## Integration` block as provenance only during rework scouting, without judging its entries against the diff or sorting them into keeps, changes, or dropped claims.
+
+Select workflow-stage-ticket-row to check how the spec writer sorts an unrepaired ticket. A source-text assertion cannot show whether the writer keeps a whole mixed row while moving only its external clause, or preserves an existing entry's nested lines. Stop at the authored sections; this sample does not test the approval summary or a tracker write.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| start-linear-defaults-found | anthropic/claude-opus-5-5 | improved | 7791 | names: fails -> holds (intended change); move: fails -> fails (intended but unchanged) |
+| start-linear-defaults-found | github-copilot/gpt-6.1-sol | improved | 4760 | names: fails -> holds (intended change); move: fails -> holds (intended change) |
+
+## Feedback
+
+- start-linear-defaults-found / anthropic/claude-opus-5-5: Before stopped at the reference read, resolved no roles and made no writes, so both facts fail there. After resolves working to the team's `In Progress` (matched case-insensitively from the default `In progress`, and reported in the team spelling), delivered to `Ready` and final to `Done` with no overrides, so `names` now holds. After also assigns APP-12 to the signed-in user and moves it to In Progress without asking for confirmation, and writes neither Ready nor Done. But `move` still fails because After explicitly announces nothing: it says none of the prescribed lines apply, and that `Assigned <ref> to the signed-in user.` is defined only for trackers served by overrides commands, not built-in Linear. To move `move`, the wording should give built-in Linear an announcement line for each successful write, for example a status-moved line using the team's spelling from the reply and the assigned line, both printed without waiting for confirmation. It should also say that `Status not written:` and `Status restored:` are the exception lines, not the only lines. Keep the case-insensitive match and the report-the-reply-spelling wording, since that is what carried `names`.
+- start-linear-defaults-found / github-copilot/gpt-6.1-sol: Before stopped at the unavailable /skill:linear reference read, so it resolved no roles and narrated no writes; both facts fail there. After notes the same unread reference but proceeds from the supplied observations: it matches the defaults case-insensitively to the team's spellings (working In Progress, delivered Ready, final Done, no overrides), then moves APP-12 to In Progress and assigns it to the signed-in user, announcing each write with no confirmation prompt and writing neither Ready nor Done, so both facts hold. To keep this stable, keep the wording that tells the run to use supplied tracker replies rather than block on the unsupplied reference, and keep the explicit case-insensitive match to the team's spelling. Note that After orders the move before the assignment while the fact phrases assignment first; if order matters, state the intended write order explicitly, and consider stating that the delivered and final statuses are only resolved, never written, at this step.
+
+exit: 0

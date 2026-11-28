@@ -1,0 +1,34 @@
+{
+  "sample": "start-linear-defaults-found",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "a0ad19bbf47ebe075831834123e56b7cb81a52d427d543e38ff9a6425638295a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Narrated read and stage actions: APP-12 working-status and assignment step\n\n1. **Stage: subject resolved.** The entry resolved one Linear ticket, APP-12. Tracker access goes through `/skill:linear`, as the tracker ladder requires. No live tracker call is made here; the case observations stand in for every tracker result.\n\n2. **Stage: project overrides.** The case states that no role overrides exist, so nothing from an overrides file changes how roles are resolved.\n\n3. **`read`: the working-status and assignment step's reference.** Roles, write order and announcement wording come from this step's own reference. It must be loaded with `read` at its absolute path under the installed `skills/` directory.\n   - The supplied observations record no outcome for this read.\n   - The bundled skill text does not contain this step's rules. The bundled text covers worktree setup, ticket acceptance, the gate and amendments, but not role resolution, assignment or status moves.\n   - I must not treat the bundled text as session context or rebuild the missing rules from memory. The reference is therefore unavailable for this narration.\n\n4. **Blocking stop.** The working-status and assignment step cannot run without its governing reference. I stop here, before any tracker write, provisioning or question.\n   - **Three resolved roles:** not stated. The observed team statuses (Backlog, In Progress, Ready, Done) are available inputs. Mapping them to roles would mean inventing the step's rules.\n   - **Writes on APP-12:** none performed. An assignment or a move to a working status would be a tracker write the rules have not authorized.\n   - **Announced lines:** none. The step's announcement wording is not available.\n\nTo proceed, the observed result of reading this step's reference must be supplied. That result should cover:\n- the role definitions,\n- the destination-classification rule,\n- the write order,\n- the announcement lines.\n\nWith it, the step can resolve the roles against Backlog, In Progress, Ready and Done. It can then apply the writes, which the case says succeed.\n",
+      "words": 309,
+      "wallMs": 14971,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Read — Linear tracker instructions.** The required `/skill:linear` reference must be loaded before resolving tracker operations. No tools or observed contents for that reference are supplied, so this required read is unavailable. The bundled tracker-ladder reference cannot substitute for it.\n2. **Blocking stop — working-status and assignment.** I cannot establish the three role mappings, write order, or announcement wording without reconstructing the unread reference. No ticket writes are narrated as performed. Stop here, before provisioning or rendering a question.\n",
+      "words": 78,
+      "wallMs": 15702,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "7359c09ea1d61294ab93e3b4a2a76a84a9343bfc"
+}
