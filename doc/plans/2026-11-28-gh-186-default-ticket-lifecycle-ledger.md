@@ -48,3 +48,4 @@ row 16 done | Runs replace closing words before ticket references and omit Linea
 row 17 done | The guides and skills explain ticket assignment, status defaults and overrides, after-merge delivery offers, and references that keep tickets open. | Use the Ticket lifecycle table in doc/configuration.md to look up override lines and defaults for both trackers.
 repair verification | home abe1a2a | iteration 14
 amended | 1 item(s) | Open pull requests found by commit and file
+amended | 2 item(s) | Full commit and file lists of large open pull requests
