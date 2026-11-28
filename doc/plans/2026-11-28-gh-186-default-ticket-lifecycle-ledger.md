@@ -52,3 +52,4 @@ amended | 2 item(s) | Full commit and file lists of large open pull requests
 amended | 1 item(s) | Open pull requests linked by the tracker
 amended | 1 item(s) | Complete commit read for the closing-word blocker
 amended | 2 item(s) | Closure evidence kept current up to the merge
+amended | 1 item(s) | Legs read from the home spec in a companion checkout
