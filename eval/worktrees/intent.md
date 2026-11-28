@@ -1,4 +1,4 @@
-for: be02ba12b5ebb5c3e074d62b6d021d8e10167c93cb3a9762bfdac55f0a766492
+for: d4b42d88c9af21e484820e4afa9c9a1ac1ad01117466c7c27d27e237b3e4483d
 
 ## Change
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.

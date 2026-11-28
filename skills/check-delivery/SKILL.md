@@ -178,15 +178,12 @@ edit executes - no duplicate comment, no status advance.
 1. Resolve the default branch explicitly (`gh repo view --json
    defaultBranchRef`, falling back to `origin/HEAD`) - never assume `main`.
 2. `git fetch origin` - fetch failure = STOP.
-3. Find candidates: merged PRs referencing the ticket (`gh pr list --state
-   merged --search "<ref>"` plus `gh issue view`'s linked/closing PRs - the
-   default open-PR filter misses merged PRs, so the merged-state filter is
-   mandatory) and default-branch commits matching the ref convention
-   (`git log origin/<default> --grep "<ticket-id>"`; the bare ticket ID is
-   the zero-config grep).
-4. Apply the deliverable-vs-mention filter: deliverable means a closing
-   keyword (`Fixes/Closes #N`), an explicit tracker attachment/link, or an
-   overrides-declared ref-convention match - a mere mention never delivers.
+3. Find candidates in merged PRs (`gh pr list --state merged --search "<ref>"` plus the issue's linked/closing PRs) and default-branch commits (`git log origin/<default>`). Search each applicable spelling: in the GitHub ticket's own repository use `#<n>`, `<owner>/<repo>#<n>` and the issue URL; in any other repository use only the qualified reference and URL. Compare the repository being searched to the ticket's owner, not to the invoking checkout. Use the same Linear ID everywhere.
+4. Match the whole ticket token: `#12` does not match `#123`. Accept a candidate on **any** of these independent grounds:
+   - A closing keyword before the ticket in a merged PR or landed commit (e.g. `Fixes #12` in a PR body), regardless of `refs:` or its placement.
+   - An explicit tracker attachment/link.
+   - A reference matching the `ref convention` slot. When unset, match the reference a run writes: each `refs:` form only in the places that line names (inspect changed entries when it names a file); match its closing word as `ref`, per [No closing words](../gauntlet/commit-message.md#no-closing-words). Without `refs:`, match `(ref <ticket-id>)` on a PR title or commit subject.
+   Reject a mere mention that meets none of these tests.
 5. Resolve each deliverable PR to its **landed integration commit** (`gh pr
    view --json mergeCommit,state,mergedAt`, or the log-grep hit for
    wrapper/squash merges without a PR). Pre-merge PR branch commits are
@@ -360,7 +357,7 @@ the newer SHA.
 | `delivery target` | URL / health endpoint / registry query / command + success predicate reflecting the shipped SHA (`<sha>` substituted) | none - stage 2 skipped, reported |
 | `timeout` | Upper bound on stage 2 (watch + target check) | 10 minutes when stage 2 runs at all |
 | `browser evidence` | When/how to capture UI evidence (requires a browser tool) | never |
-| `ref convention` | How commits/PRs reference tickets (e.g. `(ref ABC-123)`) | tracker-native forms (`#N`, `Fixes #N`, bare `ABC-123`) |
+| `ref convention` | How commits/PRs reference tickets (e.g. `(ref ABC-123)`) | the reference a run writes: the `refs:` form, else `(ref <ticket-id>)` |
 | `AC location` | Where ACs live if not the ticket body | ticket body |
 | `synthesized AC gaps` | `block` or `soft` - whether an unmet synthesized AC produces a blocking `unexplained gap` or a non-blocking proposal | `soft` |
 | `descope edits` | `strikethrough` - on gate approval, strike ratified `proposed descope` AC lines in the ticket body | none - no body edits ever |

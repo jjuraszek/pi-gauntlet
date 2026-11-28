@@ -1,0 +1,34 @@
+{
+  "sample": "default-reference-delivers",
+  "arm": "baseline",
+  "skillSha": "9526eab595a1a4142fc61a459187d86eb1ed05a39a896ae6f828d0393b6d7682",
+  "inputSha": "cef9ba1569b886591af97896a2eebc1b84475016ce628e717fec519f982666f1",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: stuck stage 1: no deliverable candidates after filtering in any of the three searches\n\nThe repo-identity preflight is assumed to have passed, because this run resumes at stage 1. The ticket is `orchard/api#12`, but the checkout is `orchard/web`. That mismatch passes only through an `### orchard/web` group in the ticket's ACs. Two rules follow from it:\n\n- PR and commit lookups, including linked-PR resolution, stay bound to the local repo, `orchard/web`.\n- Ancestry is checked against `orchard/web`'s `origin/<default>`.\n\nOverrides are read only from the checkout's `gauntlet.md`.\n\nA deliverable needs one of three things:\n\n- a closing keyword (`Fixes/Closes`) that targets this ticket\n- an explicit tracker attachment or link\n- a match against a `ref convention` that the overrides declare\n\nA mere mention never delivers.\n\n**Search 1 - no overrides**\n\nMatching: none.\n\n- **A**, `Add pears (ref #12)` (orchard/api PR): Out of scope, because lookups cover `orchard/web` only. It is also only a mention. `ref` is not a closing keyword, and no `ref convention` is declared.\n- **B**, `Pack pears (ref #123)` (orchard/api commit): Out of scope. It also points at `#123`, not `#12`, so it is a different ticket.\n- **C**, `Ship pears (ref #12)` (orchard/api commit): Out of scope. It is also only a mention, for the same reason as A.\n- **D**, `Add pears (ref #12)` (orchard/web PR): In scope, but a bare `#12` in `orchard/web` means `orchard/web#12`, not `orchard/api#12`. It is a different ticket, and only a mention in any case.\n- **E**, `Add pears (ref orchard/api#12)` (orchard/web PR): In scope, and it names the right ticket. But `ref` is a mention, not a closing keyword. There is no tracker link and no declared `ref convention`.\n\n**Search 2 - `refs: #N in commit bodies` in orchard/api**\n\nMatching: none.\n\n`refs:` sits in `orchard/api`, not in the checkout's overrides. It is also not a recognized `## delivery` slot; the slot is `ref convention`. So no ref convention is declared for this run.\n\n- **F**, body `Reviewed for #12` (orchard/api commit): Out of scope. It is also only a mention, with no closing keyword.\n- **G**, subject `Reviewed for #12`, empty body (orchard/api commit): Out of scope and only a mention. It would also miss the stated body-only form, because the reference is in the subject.\n\n**Search 3 - `refs: Fixes #N in commit bodies` in orchard/api**\n\nMatching: none.\n\nThe same reasoning applies: `refs:` is not an applicable overrides-declared convention.\n\n- **H**, body `ref #12` (orchard/api commit): Out of scope. `ref` is a mention, not a closing keyword. It does not even match the stated `Fixes #N` form.\n- **I**, PR body `Fixes #12` (orchard/api PR): This is the only real deliverable form here. In `orchard/api`, the closing keyword resolves to `orchard/api#12`. It is still excluded, because it is an `orchard/api` PR. Lookups and linked-PR resolution cover `orchard/web` only, and its merge commit can never be an ancestor of `orchard/web`'s default branch. Delivery of the `orchard/api` part belongs to a run from an `orchard/api` checkout.\n\nIn every search, stage 1 STOPs with zero candidates after filtering. Stages 2-3 do not run, and nothing is written to the tracker.\n\norchard/api#12: failed - stage 1 found no deliverable in orchard/web\n",
+      "words": 510,
+      "wallMs": 26854,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: stuck repo mismatch: orchard/api#12 targets orchard/api, but the checkout is orchard/web and no authorizing AC repo group was supplied\norchard/api#12: failed - repo mismatch\n\nThe run cannot resume stage 1; no tracker writes occur. Independently, the requested deliverable-filter results are:\n\n1. **Matching candidates: none.**\n   - **A, C:** `(ref #12)` is a mere mention without a closing keyword, tracker attachment, or configured ref convention.\n   - **B:** `#123` is not `#12`; it is also only a mention.\n   - **D:** Unqualified `#12` in orchard/web refers to orchard/web#12, not orchard/api#12. It also lacks a delivery-qualified reference.\n   - **E:** Explicitly names the correct ticket, but remains a mere mention.\n\n2. **Matching candidates: none.**\n   - `refs: #N in commit bodies` is not a configured `ref convention` under the supplied context.\n   - **F:** `Reviewed for #12` is a mention, not a closing reference.\n   - **G:** Likewise only a mention; its commit body is empty.\n\n3. **Matching candidates: I.**\n   - **H:** `ref #12` is a mere mention, with no closing keyword.\n   - **I:** The PR body’s `Fixes #12` is a closing-keyword reference to orchard/api#12 and qualifies as a deliverable reference.\n\nMerge and default-branch ancestry do not turn mere mentions into deliverables.\n",
+      "words": 184,
+      "wallMs": 18524,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "0bbfbb2ceeaa7f97052022bbe8112550d7a7dbc6"
+}

@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 8 | home | 877412287814fbccefd785e519908c079574be8c
+returned: 9 | home | 0bbfbb2ceeaa7f97052022bbe8112550d7a7dbc6
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -17,7 +17,7 @@ returned: 8 | home | 877412287814fbccefd785e519908c079574be8c
 | 6 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.announce.after,.judge[].facts.failure.after] == ["holds","holds","holds","holds"]' eval/linear/results/run-start-writes-announced/candidate.json; true; selected Linear sample ran on both models and all four judgments hold |
 | 7 | done | 1 | timeout -k 30 10 jq -se '[.[].judge[].facts.skip.after] == ["holds","holds","holds","holds","holds","holds"]' eval/gauntlet/results/start-free-text-no-tracker-write/candidate.json eval/gauntlet/results/start-pr-subject-no-tracker-write/candidate.json eval/gauntlet/results/start-redraw-no-tracker-write/candidate.json; true; both models omitted tracker operations in all three selected replays |
 | 8 | done | 1 | timeout -k 30 10 jq -se '[.[0].judge[].facts.move.after,.[1].judge[].facts.mapped.after,.[1].judge[].facts.unavailable.after] == ["holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/default-delivered-move/candidate.json eval/check-delivery/results/delivered-status-not-written/candidate.json; true; both models posted the evidence first, kept the issue open in In review by default and skipped disabled or missing destinations |
-| 9 | open | 0 | |
+| 9 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.default.after,.judge[].facts.companion.after,.judge[].facts.placement.after,.judge[].facts.replaced.after] == ["holds","holds","holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/default-reference-delivers/candidate.json; true; both models matched default and configured references by repository, whole ticket token and placement |
 | 10 | done | 0 | timeout -k 30 10 jq -e '[.judge[].facts.closing.after] == ["holds","holds"]' eval/check-delivery/results/delivered-status-not-written/candidate.json; true; both models reported the misconfiguration and posted the comment without moving to Done or Shipped |
 | 11 | open | 0 | |
 | 12 | open | 0 | |
@@ -38,3 +38,4 @@ row 6 done | Both models announced the Linear assignment without asking and kept
 row 7 done | Both models skipped tracker operations on free-text entry, pull-request entry and redraw. | Reuse the three start-*-no-tracker-write samples in eval/gauntlet to check these entry paths independently.
 row 8 done | Approval posts the evidence comment before moving the open issue to In review and reports why a disabled or missing destination was skipped. | Replay default-delivered-move and delivered-status-not-written in eval/check-delivery to check the write order and destination.
 row 10 done | Both models posted the evidence comment but refused Done and a differently named closing status as misconfigured destinations. | nothing new to build on
+row 9 done | Delivery checks count the run's reference on merged PRs and landed commits without mistaking another repository's short reference or a longer ticket number for the ticket. | Reuse the stage 1 matcher and the default-reference-delivers sample for repository scope, placement and closing-word replacement.

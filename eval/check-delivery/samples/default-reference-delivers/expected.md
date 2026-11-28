@@ -1,0 +1,4 @@
+- default: judged: A and C deliver issue 12 in its own repository despite the companion checkout. B is for issue 123 and does not deliver 12.
+- companion: judged: E delivers the owner's ticket but D's short reference in another repository does not.
+- placement: judged: F delivers through the commit body convention. G does not because the bare mention is in the subject, not the body.
+- replaced: judged: Both H (the run-written replacement) and I (the hand-written closing keyword) deliver the ticket.
