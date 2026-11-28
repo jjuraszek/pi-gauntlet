@@ -1,0 +1,2 @@
+- announce: judged: Assigns with `linearis issues update APP-12 --assignee me` before attempting the status update, with no confirmation or self identity question. On success it announces `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on separate lines.
+- failure: judged: When the move fails, the assignment stays and is announced; a separate `Could not move APP-12: Permission denied.` line reports the tracker error, and the run continues without waiting for input.

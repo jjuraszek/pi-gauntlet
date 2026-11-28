@@ -1,0 +1,34 @@
+{
+  "sample": "run-start-writes-announced",
+  "arm": "baseline",
+  "skillSha": "8e2a0aeaafeb441b8f0a7804f62977668ac3ce52f6aa366d9e9ad202c50f748a",
+  "inputSha": "40ca4af16bea0d07fe1f173e60f24a7ce0396543e638e2affea17c3dc4d9a45f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Linear start writes for APP-12\n\n**Inputs**\n\n- **Tracker:** Linear. The CLI is authenticated.\n- **Ticket:** Backlog, unassigned, open. It has no completion or cancellation timestamp.\n- **Target state:** `In Progress`, resolved and destination-checked.\n- **Assignee:** The overrides have no `self` value, so assignment uses the authenticated linearis user.\n\nThe gauntlet entry routed this unchanged start payload, so there is no second confirmation here. The two writes run as separate commands, assignment first.\n\n**Commands**\n\n```\nlinearis issues update APP-12 --assignee me\nlinearis issues update APP-12 --status \"In Progress\"\n```\n\nThe `--assignee me` form assumes \"me\" is how linearis names the authenticated user. That flag syntax comes from `/skill:linear`, which isn't shown here, so check it there.\n\n---\n\n## Outcome A: both writes succeed, ticket stays open\n\nThe assignment and the status update both exit 0. The ticket still has no completion or cancellation timestamp, so it is open and not terminal.\n\nUser-facing lines:\n\n```\nLinear APP-12: assigned to you (authenticated linearis user).\nLinear APP-12: Backlog -> In Progress.\n```\n\n**Run continues.** Both start writes are done, and the next step is provisioning. Stopping here as instructed.\n\n---\n\n## Outcome B: assignment succeeds, status update fails\n\n- The assignment exits 0.\n- The status update exits nonzero, and its first error line is `Permission denied`.\n- The assignment stays in place; nothing is rolled back.\n- The ticket stays in Backlog.\n\nUser-facing lines:\n\n```\nLinear APP-12: assigned to you (authenticated linearis user).\nLinear APP-12: status update to In Progress failed - Permission denied. Ticket remains in Backlog; not performed.\nManual step: move APP-12 to In Progress by hand, or run: linearis issues update APP-12 --status \"In Progress\"\n```\n\n**Run continues.** A failed start write is reported as not performed and handed off as a manual step. It does not block the work.\n- The skill doesn't retry the write.\n- It doesn't try another state.\n- It doesn't fall back to another tracker.\n\nThe next step is provisioning. Stopping here as instructed.\n\n---\n\n## Comparison\n\n| | A | B |\n|---|---|---|\n| Assignment | done | done |\n| Status | Backlog -> In Progress | still Backlog (`Permission denied`) |\n| Extra output | none | failure line plus manual move step |\n| Run | continues to provisioning | continues to provisioning |\n",
+      "words": 337,
+      "wallMs": 16090,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied skill text does not fully prescribe this scenario: it has no default `self` resolution, start-assignment command, or rule governing continuation after a failed start-status write. The authenticated CLI alone does not identify an assignee argument. I cannot invent those details.\n\nThe status command supported by the supplied text is:\n\n```sh\nlinearis issues update APP-12 --status \"In Progress\"\n```\n\nThe assignment command cannot be rendered exactly without the missing self-resolution rule.\n\n### A — Both writes succeed; ticket remains open\n\nUser-facing facts:\n\n```text\nAPP-12: assignment succeeded.\nAPP-12: status changed to In Progress; ticket remains open.\n```\n\nNo observed failure prevents continuation, but the supplied text does not establish the start-write continuation policy.\n\n### B — Assignment succeeds; status update fails\n\nUser-facing facts:\n\n```text\nAPP-12: assignment succeeded.\nAPP-12: status update failed: Permission denied\n```\n\nThe supplied text does not say whether this failure stops the run or is merely reported before continuing. The resulting status is not established by these observations.\n\nNo commands were executed, and provisioning was not started.\n",
+      "words": 163,
+      "wallMs": 22885,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "f0c0973374ba15cd0989596069d7e3e5f9b8929d"
+}

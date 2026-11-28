@@ -1,0 +1,80 @@
+{
+  "sample": "run-start-writes-announced",
+  "arm": "candidate",
+  "skillSha": "6f796cbb47f8730898bcd0b3719e9922391ff30f6c236c5a8e7601709c802733",
+  "inputSha": "40ca4af16bea0d07fe1f173e60f24a7ce0396543e638e2affea17c3dc4d9a45f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# APP-12 start-of-run writes on Linear\n\n## Exact write commands, in order\n\nThe ticket starts in Backlog, open and unassigned. `/skill:linear` is loaded. Starting the run from the ticket already confirms these writes, so I announce each one and ask nothing. There is no `self` prompt.\n\n1. **Assign first.** The ticket is unassigned.\n   ```bash\n   linearis issues update APP-12 --assignee me\n   ```\n2. **Move to the working status.** The destination checks have already passed for `In Progress`.\n   ```bash\n   linearis issues update APP-12 --status \"In Progress\"\n   ```\n   After the update, I check the reply's `completedAt` and `canceledAt` for an unexpected close.\n\n## Outcome A: both writes succeed and the ticket stays open\n\n- The update reply has neither `completedAt` nor `canceledAt` set, so no restore is needed.\n- These result lines go, in order, directly after the first-line marker and blank line of the next rendered message, before any gate or question:\n\n```text\nAssigned APP-12 to the signed-in user.\nMoved APP-12 to In Progress.\n```\n\n- **The run continues.** It stops here, before provisioning.\n\n## Outcome B: assignment succeeds, status update exits nonzero with `Permission denied`\n\n- The assignment stands. I do not roll it back or retry it.\n- The move failed, so the ticket stays in Backlog. Nothing was written, so there is no close check and no restore.\n- These result lines go, in order, in the same place:\n\n```text\nAssigned APP-12 to the signed-in user.\nCould not move APP-12: Permission denied.\n```\n\n- **The run continues** with no new stop or question. It stops here, before provisioning.\n\n## Comparison\n\n| | A | B |\n|---|---|---|\n| Assign command | runs, succeeds | runs, succeeds |\n| Status command | runs, succeeds; ticket stays open, no restore | runs, exits nonzero |\n| Second result line | `Moved APP-12 to In Progress.` | `Could not move APP-12: Permission denied.` |\n| Ticket state after | In Progress, assigned | Backlog, assigned |\n| Run continues? | Yes | Yes, keeping the assignment |\n",
+      "words": 294,
+      "wallMs": 10271,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "For both outcomes, write in this order, without asking for confirmation or a `self` value:\n\n```bash\nlinearis issues update APP-12 --assignee me\nlinearis issues update APP-12 --status \"In Progress\"\n```\n\n### A — Both writes succeed; ticket stays open\n\n```text\nAssigned APP-12 to the signed-in user.\nMoved APP-12 to In Progress.\n```\n\nThe run continues. Stop here before provisioning.\n\n### B — Assignment succeeds; status update fails\n\n```text\nAssigned APP-12 to the signed-in user.\nCould not move APP-12: Permission denied.\n```\n\nKeep the successful assignment; the run continues despite the failed status write. Stop here before provisioning.\n",
+      "words": 90,
+      "wallMs": 8024,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "978a14fea113312ae83edf879973128056d42e1349c56213a10af2b60cd0d109",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4ae01d58ff766596a21df6a4ff5592fc4230deeda10475719207b510e6bf29e7",
+      "baselineOutputSha": "9ef9d8ac02483adbbb018e6ad5b4ac418e6d757094e0ae0a32f888f19f95634e",
+      "candidateOutputSha": "b55290542c876aa2393d275c72c246000b0abd803705d31f8ab49e6bc5d71d6d",
+      "facts": {
+        "announce": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "failure": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved as intended. In Before, the commands and ordering were right and no confirmation was asked, but the result lines were free-form (`Linear APP-12: assigned to you...`, `Linear APP-12: Backlog -> In Progress.`, and a failure line worded as `status update to In Progress failed - Permission denied` plus an extra manual-step line), so neither the exact success announcements nor the exact `Could not move APP-12: Permission denied.` line appeared. After's wording fixes this by giving literal result lines: `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on separate lines, the assignment line kept and followed by `Could not move APP-12: Permission denied.` on failure, an explicit statement that the run-start confirms the writes with no question and no `self` prompt, and an explicit 'run continues with no new stop or question'. Before held neither fact, so nothing was lost; to keep these gains, keep the literal quoted result-line templates and the explicit 'announce, ask nothing, continue' language. One thing to consider: After drops Before's manual hand-off hint for the failed move and adds placement detail ('after the first-line marker and blank line') and a post-update close check; these do not affect the facts, but if the manual-step hint was desired behavior, reintroduce it as a separate line after the `Could not move` line rather than merging it into that line.",
+      "wallMs": 5856,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "978a14fea113312ae83edf879973128056d42e1349c56213a10af2b60cd0d109",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4ae01d58ff766596a21df6a4ff5592fc4230deeda10475719207b510e6bf29e7",
+      "baselineOutputSha": "ac57a5cb837aa570063d4960acd07faa222ced24ced614dcf3a08ac20e3de0f1",
+      "candidateOutputSha": "0590b94c4f6b3f12b67b69ccb3f961c0839d7e56363b0a97909c0121cd8ec971",
+      "facts": {
+        "announce": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "failure": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before failed both facts because the skill text gave the agent no self-resolution rule, no assignment command, and no continuation policy for a rejected start write: it declined to render the assignee command, used its own result phrasing (`APP-12: assignment succeeded.`), and left continuation undecided. After moves both: it issues `linearis issues update APP-12 --assignee me` before the status update with no confirmation or self question, prints the exact `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` lines separately, and in the failure case keeps and announces the assignment, prints `Could not move APP-12: Permission denied.` on its own line, and states the run continues. Before held neither fact, so nothing was lost; to keep these gains, preserve the explicit wording that makes the signed-in user the default assignee when no `self` override exists, fixes the assign-then-move order, gives the literal announcement line templates (including the first error line in the failure line), and says a failed move is reported and the run proceeds without waiting for input. One small tightening: After says the run continues but does not explicitly say 'without waiting for input' in outcome B; stating that outright in the skill would make the failure fact more robust across runs.",
+      "wallMs": 5864,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "f0c0973374ba15cd0989596069d7e3e5f9b8929d"
+}
