@@ -6,7 +6,6 @@ checks: commands
 iterations: 14
 allowance: 10
 returned: 17 | home | ff17e2cc5f0c9fb8128df259c34b9b6e3ed9aae6
-pending: verify | home | e67988ef70d4d09482c53ea7d5b96230c506bbad
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -47,3 +46,4 @@ row 14 done | Both the post-merge menu and ship wait for the user's pick before 
 row 15 done | A single-ticket helper verifies delivery when it can read the ticket; the asking session handles conflicts, shows the report and gates every write. | Reuse the single-ticket-helper sample to check dispatch, conflict resolution, missing reports and inline fallback.
 row 16 done | Runs replace closing words before ticket references and omit Linear IDs from new branch names; the gate flags PRs that could close their ticket. | Link to No closing words in commit-message.md for tracker-specific matching and the correction notice.
 row 17 done | The guides and skills explain ticket assignment, status defaults and overrides, after-merge delivery offers, and references that keep tickets open. | Use the Ticket lifecycle table in doc/configuration.md to look up override lines and defaults for both trackers.
+repair verification | home abe1a2a | iteration 14
