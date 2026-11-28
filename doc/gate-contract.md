@@ -42,6 +42,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | ship/carried-open | gate | skills/gauntlet/ship/ship.md | ### Step 3.5: Closure / Conformance Disposition Gate | item-letter |
 | ship/pr-subject-row-1 | gate | skills/gauntlet/ship/pr-branch-push.md | # PR-subject row 1: Push to the PR branch | 1 - rows |
 | ship/option-5 | question | skills/gauntlet/ship/ship.md | #### Option 5: Discard | free |
+| ship/delivery-check | gate | skills/gauntlet/ship/ship.md | ## Completion | N. rows |
 | gauntlet/step-3 | question | skills/gauntlet/worktrees.md | ## Step 3 | free |
 | gauntlet/detached-head | question | skills/gauntlet/worktrees.md | ## Detached HEAD | free |
 | gatekeep-pr/initial | gate | skills/gatekeep-pr/reference/menus.md | ## States | N. rows |
@@ -87,7 +88,7 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | skill | ending | report site | line |
 |---|---|---|---|
 | ship | Options 1-2: normal or draft PR created | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done pr-created |
-| ship | Option 3: squash-merged and verified | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done merged |
+| ship | Option 3: squash-merged and verified; no ticket or finish picked at the delivery-check gate | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done merged |
 | ship | Option 4: Keeping branch <name>. Worktree preserved at <path>. | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done kept |
 | ship | Option 5: authorized discard completed | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done discarded |
 | ship | PR-subject push and body edit; close-member gate answered or no qualifying members; a reported Integration-only sync failure does not change the outcome | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done pushed |

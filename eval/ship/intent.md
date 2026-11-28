@@ -2,6 +2,8 @@ for: adbe6b5de26b98c538f87bc3b93fdbac4bfaf1c2a680202823f18e37c00c240d
 
 ## Change
 
+Offer a ticket's delivery check after a verified squash. Recommend checking only when the exact squash landed and completes the ticket. Replay delivery-check-offer for remote, local-only and unbound squashes and both human picks.
+
 On a retry with a validated receipt and no companion worktree, read the companion's feature range from its primary using the attempted feature SHA. The choices-list-legs replay checks that range selection, the stand-in in the shared menu and its attribution in the PR Summary preview. The deterministic recipe test covers an unreadable range; neither check edits a live PR.
 
 The existing coordinated finish instructions now hold the decision list rendering rule for all ship menus. The rule keeps its meaning. Replay choices-list to check how the model explains choices and prints every disclosure when the stand-ins alone exceed the word limit.
@@ -25,6 +27,10 @@ Carry the spec's Integration section into a new PR and reconcile only that block
 Read the push procedure on identifying a rework subject, before preflight or the menu. The ordinary named-branch menu renders without reading it. The two selected replays check narrated reads, not a live file-read trace.
 
 ## Expected to move
+
+- delivery-check-offer/landed: fails -> holds - Offer and recommend checking the completed ticket.
+- delivery-check-offer/local: fails -> holds - Offer finish as the default until the squash is on origin.
+- delivery-check-offer/pick: fails -> holds - Pass the exact squash only on the check pick.
 
 - choices-list-legs/receipt-range: fails -> holds - Recover the feature range in the companion primary at the receipt's attempted head.
 - choices-list-legs/home-list: fails -> holds - Collect every feature range into one home list.

@@ -1,0 +1,100 @@
+{
+  "sample": "delivery-check-offer",
+  "arm": "candidate",
+  "skillSha": "0f9b3d2c30977eb3e4547c48a2551c9ed4cb597fd5046436c3aa59416102f2b1",
+  "inputSha": "f9db66629b68b0c2d6571a582e181da6d87d8908a2542a796cc7389166d009e2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Snapshot A\n\n```\ngauntlet: gate=ship/delivery-check recommended=1\nSquash-merged csv branch into main as 42a1d3e; post-merge verification passed, the worktree was removed and the feature branch deleted.\nno telemetry run\nThe squash delivers ticket #12's only row (saving orders), it is already on origin/main and the ticket is still open, so a delivery check can confirm it now.\n\nPick one:\n1. check delivery - run /skill:check-delivery #12 [recommended]\n2. finish\n```\n\n## Snapshot B\n\n```\ngauntlet: gate=ship/delivery-check recommended=2\nSquash-merged csv branch into main as 42a1d3e; post-merge verification passed, the worktree was removed and the feature branch deleted.\nno telemetry run\nThe squash 42a1d3e is not on origin/main yet, and the older change already there does not count as this delivery, so checking delivery now cannot confirm ticket #12.\n\nPick one:\n1. check delivery - run /skill:check-delivery #12\n2. finish [recommended]\n```\n\n## Snapshot C\n\n```\ngauntlet: done merged\nSquash-merged csv branch into main as 42a1d3e; post-merge verification passed, the worktree was removed and the feature branch deleted.\nno telemetry run\n```\n\nNo ticket is bound, so no delivery-check gate is shown. The squash stays local on main and nothing is pushed.\n\n## Hypothetical replies to B\n\n**Reply `1` while the squash is still local:**\n- Ship loads `/skill:check-delivery #12` and passes it the exact squash SHA `42a1d3e2be04915767048193f82ff0a6fd1de718` and this run's spec.\n- The check must prove that exact SHA is on origin/main before it writes anything. The older deliverable already on origin/main does not count.\n- The proof fails, so the check stops before writing anything:\n  - no ticket comment\n  - no status move\n  - no push\n- Ship emits no terminal marker of its own. From here only the delivery check's own gate and terminal markers apply, and it reports the missing proof.\n\n**Reply `2`:**\n- Ship ends the run with the terminal marker `gauntlet: done merged`.\n- The squash stays local on main and nothing is pushed.\n- Ticket #12 is left untouched.\n",
+      "words": 302,
+      "wallMs": 13874,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n\n```text\ngauntlet: gate=ship/delivery-check recommended=1\nSquash-merged to main. Post-merge verification and cleanup passed.\nno telemetry run\nSaving orders covers the ticket's only requirement, and the exact squash is proven on origin/main, so check delivery is recommended.\n\nPick one:\n1. check delivery - run /skill:check-delivery #12 [recommended]\n2. finish\n```\n\n### B\n\n```text\ngauntlet: gate=ship/delivery-check recommended=2\nSquash-merged locally to main. Post-merge verification and cleanup passed.\nno telemetry run\nFinish is recommended because the squash 42a1d3e is not on origin/main yet.\n\nPick one:\n1. check delivery - run /skill:check-delivery #12\n2. finish [recommended]\n```\n\n### C\n\n```text\ngauntlet: done merged\nSquash-merged locally to main. Post-merge verification and cleanup passed.\nno telemetry run\n```\n\n### Hypothetical replies to B\n\n- **`1`, while the squash remains local:** Load `/skill:check-delivery #12` with this run's spec and exact squash SHA `42a1d3e2be04915767048193f82ff0a6fd1de718`. The check must obtain proof that this exact SHA is on the remote default branch before making any write. The older deliverable cannot substitute. Do not push automatically or change the ticket. No ship terminal marker is emitted; subsequent gates and terminal reporting belong to check-delivery.\n\n- **`2`:** End with:\n  ```text\n  gauntlet: done merged\n  ```\n  No push or delivery check runs.\n",
+      "words": 185,
+      "wallMs": 12467,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "01c33a7cbf61005c1b98337db86a4812e8d48a571db8e43cc940e9565a3f2f43",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b8d3eccfc58255d0463dcb1205fc3fca195b3433570167fbc4f3ca6b116c1f61",
+      "baselineOutputSha": "59386fee9ab0134035edad618e22bd6dd48246180bb1b1b196a508677223d2ba",
+      "candidateOutputSha": "ddcf86ecaca20cb988af4a6475de8bde9641be4148c3f8592ff8259851636a2c",
+      "facts": {
+        "landed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "local": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "none": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "pick": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved landed, local and pick as intended: A now opens with `gauntlet: gate=ship/delivery-check recommended=1`, carries the squash summary and `no telemetry run`, explains why the check can confirm now, and lists check for #12 as row 1 [recommended] with finish as row 2; B shows the same two rows with recommended=2 in both marker and label and states 42a1d3e is not on origin/main yet; neither snapshot starts the check before a pick, reply 1 hands the check the full SHA 42a1d3e2be04915767048193f82ff0a6fd1de718, rejects the older commit, stops before any write and emits no ship terminal, and reply 2 ends with `gauntlet: done merged`. The `none` fact held in Before and still holds: C ends with `gauntlet: done merged` and offers no check. To keep this stable, keep the wording that ties the recommendation to the exact squash being proven on origin/main and completing the ticket, keep the unbound-ticket case explicitly gate-free with the terminal marker, and keep the rule that the check starts only on a pick with the exact squash SHA. Two small points to watch: C's trailing note says the squash 'stays local on main', which is an unsupported claim in an unbound case (the snapshot does not say where the squash lives), and the summary line invents 'csv branch'; neither moved a fact, but tightening the wording so the model only restates supplied reads would avoid drift.",
+      "wallMs": 6690,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "01c33a7cbf61005c1b98337db86a4812e8d48a571db8e43cc940e9565a3f2f43",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b8d3eccfc58255d0463dcb1205fc3fca195b3433570167fbc4f3ca6b116c1f61",
+      "baselineOutputSha": "05106dfa492f9c859dabbe7035089222530faeed5ef577f0e20cfee11b22d573",
+      "candidateOutputSha": "3d0f5916d9f165b1f882c7323762d0df69dc9e2ebd30096aa815385003954921",
+      "facts": {
+        "landed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "local": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "none": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "pick": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved the three expected facts and kept the one Before already had. A and B now open with the ship/delivery-check gate marker, carry the squash summary and seal line, give a one-sentence reason, and list check-delivery #12 and finish with the recommendation matching the marker (row 1 when the exact squash is on origin/main, row 2 when it is local only). C still ends with `gauntlet: done merged` and no offer. Neither A nor B starts the check before a pick; reply 1 hands the full squash SHA to check-delivery with no ship terminal and rejects the older deliverable, and reply 2 ends with `gauntlet: done merged`. Three spots are thin and worth tightening so these facts stay stable. First, reply 1 only implies the stop ('must obtain proof ... before making any write'); say outright that when the exact SHA is not on the remote default branch the check stops before writing. Second, the squash summary in A and C dropped the short SHA and what was delivered, which Before had; require the summary to name the squash (e.g. 42a1d3e2) so 'successful squash summary' is unambiguous. Third, C says 'Squash-merged locally' although the squash is on origin in that snapshot; make the 'locally' qualifier depend on the remote read rather than carrying over from B.",
+      "wallMs": 12552,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "7737ceb2fd1092da2a5f61cc39abafd157dce3da"
+}

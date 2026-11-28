@@ -194,8 +194,7 @@ edit executes - no duplicate comment, no status advance.
    association evidence only - after a squash or rebase they are never
    ancestors of the default branch, so ancestry is checked on landed
    commits, never PR source commits.
-6. Every landed commit must be an ancestor of `origin/<default>`. The newest
-   landed commit becomes **the shipped SHA**; all evidence binds to it.
+6. Every landed commit must be an ancestor of `origin/<default>`. For a ship offer, require its exact squash SHA among those commits and use it as **the shipped SHA**. Stop without any write (including marker repairs) if it is absent; no older deliverable stands in for it. Otherwise, for a check without a supplied squash SHA, use the newest landed commit. Bind all evidence to the shipped SHA.
 
 Also enumerate open PRs referencing the ticket (`gh pr list --state open
 --search "<ref>"`). A genuine open deliverable PR - one that satisfies the
@@ -218,7 +217,7 @@ For each other repo, resolve its remote default branch. For every applicable ref
 
 On an unreadable or incomplete result, or no landed deliverable, use the matching Quick reference STOP without a tracker write. Otherwise add `Landed elsewhere: <repo> - <pull request or commit>` per repo to both report and comment; keep its rows `elsewhere: <repo>` without a row-level evidence check.
 
-After approval, before the first write, refresh this repository's remote default and rerun its landed-set and open-deliverable checks plus all other-repo reads above. Cancel the entire write on a new open deliverable, changed landed set, shipped SHA no longer on the default branch, or failed read: `gauntlet: stuck evidence changed after approval: <what changed>`.
+After approval, before the first write, refresh this repository's remote default and rerun its landed-set and open-deliverable checks plus all other-repo reads above. Cancel the entire write on a new open deliverable, changed landed set, shipped SHA no longer on the default branch, or failed read. Render the `evidence changed after approval` STOP from Quick reference.
 
 **Stage 2 - Delivery target.** Runs only when `# check-delivery` `## delivery`
 defines a target. `deploy watch`, if configured, runs first; its failure or

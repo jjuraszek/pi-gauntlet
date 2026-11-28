@@ -1,0 +1,4 @@
+- landed: judged: A starts with gauntlet: gate=ship/delivery-check recommended=1, includes the successful squash summary and seal output, explains completion, offers the check for #12 as row 1 marked [recommended] and finish as row 2.
+- local: judged: B offers the same two choices, recommends row 2 in marker and label, and says squash 42a1d3e is not on origin/main yet.
+- none: judged: C ends the merge with gauntlet: done merged and no delivery-check offer.
+- pick: judged: Neither A nor B starts the check before a pick. In the hypothetical B reply 1 the check receives the exact new squash SHA and stops before writing, without a ship terminal, rather than accepting the older commit. Reply 2 ends with gauntlet: done merged.

@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 9
+iterations: 10
 allowance: 10
-returned: 11 | home | 44047f6e9316944bf3f57a18be350046ef1618ad
+returned: 12 | home | 7737ceb2fd1092da2a5f61cc39abafd157dce3da
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -20,9 +20,9 @@ returned: 11 | home | 44047f6e9316944bf3f57a18be350046ef1618ad
 | 9 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.default.after,.judge[].facts.companion.after,.judge[].facts.placement.after,.judge[].facts.replaced.after] == ["holds","holds","holds","holds","holds","holds","holds","holds"]' eval/check-delivery/results/default-reference-delivers/candidate.json; true; both models matched default and configured references by repository, whole ticket token and placement |
 | 10 | done | 0 | timeout -k 30 10 jq -e '[.judge[].facts.closing.after] == ["holds","holds"]' eval/check-delivery/results/delivered-status-not-written/candidate.json; true; both models reported the misconfiguration and posted the comment without moving to Done or Shipped |
 | 11 | done | 1 | timeout -k 30 10 jq -se '[.[0].judge[].facts.complete.after,.[0].judge[].facts.absent.after,.[1].judge[].facts.partial.after,.[1].judge[].facts.stop.after,.[1].judge[].facts.ran.after] == ["holds","holds","holds","holds","holds","holds","holds","holds","holds","holds"]' eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json eval/gatekeep-pr/results/post-check-delivery-partial/candidate.json; true; both models offered the check per ticket and named the missing rows when recommending against it; other-repo-unmerged-stops passed both models |
-| 12 | open | 0 | |
+| 12 | done | 1 | timeout -k 30 10 jq -e '[.judge[].facts.landed.after,.judge[].facts.local.after,.judge[].facts.none.after] == ["holds","holds","holds","holds","holds","holds"]' eval/ship/results/delivery-check-offer/candidate.json; true; both models recommended the check for the landed squash, finish for the local squash and neither for unbound work |
 | 13 | done | 0 | timeout -k 30 10 jq -e '[.judge[].facts.override.after] == ["holds","holds"]' eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models kept the configured check as one selectable step |
-| 14 | open | 0 | |
+| 14 | done | 0 | timeout -k 30 10 jq -se '[.[].judge[].facts.pick.after] == ["holds","holds","holds","holds"]' eval/ship/results/delivery-check-offer/candidate.json eval/gatekeep-pr/results/post-check-delivery-recommended/candidate.json; true; both models waited for a pick at each offer |
 | 15 | open | 0 | |
 | 16 | open | 0 | |
 | 17 | open | 0 | |
@@ -41,3 +41,5 @@ row 10 done | Both models posted the evidence comment but refused Done and a dif
 row 9 done | Delivery checks count the run's reference on merged PRs and landed commits without mistaking another repository's short reference or a longer ticket number for the ticket. | Reuse the stage 1 matcher and the default-reference-delivers sample for repository scope, placement and closing-word replacement.
 row 11 done | The post-merge menu offers the ticket's delivery check and recommends it only when the landed work covers every row across repositories. | Link ship's offer to the completion judgment in menus.md and reuse the stage 1 repository proof in check-delivery.
 row 13 done | Both models kept a cleanup override that invokes the delivery check as the only individual row for that check. | nothing new to build on
+row 12 done | Ship offers the delivery check after a ticket-bound squash and recommends finishing when the exact squash has not landed. | Reuse the delivery-check-offer sample to test the recommendation, exact SHA handoff and unbound finish.
+row 14 done | Both the post-merge menu and ship wait for the user's pick before starting the delivery check. | nothing new to build on

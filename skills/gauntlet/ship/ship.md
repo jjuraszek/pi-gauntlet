@@ -294,6 +294,7 @@ git -C "$PRIMARY" merge --squash "$FEATURE"
 git -C "$PRIMARY" commit -F - <<'EOF'
 <landed message>
 EOF
+SQUASH_SHA=$(git -C "$PRIMARY" rev-parse HEAD)
 # Non-ledger subjects only; for ledgers use the per-pair post-squash recipe below.
 (cd "$PRIMARY" && <the Step 1 set>)
 ```
@@ -408,12 +409,24 @@ A host-owned worktree (Step 6: no `home:` match, or the legacy "Otherwise") keep
 - **Fix:** Let the seal own publication from common-dir metadata; stage no telemetry record in the product checkout.
 
 ## Completion
-Start the final outcome message with exactly one terminal line before summaries. Start the message with `gauntlet: done pr-created` after successful normal or draft PR creation. Start the message with `gauntlet: done merged` after successful squash-merge and post-merge verification. Start the message with `gauntlet: done kept` after Keep. Start the message with `gauntlet: done discarded` only after typed discard authorization and successful discard. Start the message with `gauntlet: done pushed` after successful PR-subject push and body edit, only after the close-member gate is answered or no members qualify. When the push option succeeds except for an Integration copy already reported as not in sync, start the closing message with the same `done` marker as for a successful copy (`gauntlet: done pushed` for a PR-subject push) and omit the warning from the closing summary. Start the message with `gauntlet: stuck` followed on that line by a short concrete reason when the selected option fails, before error evidence or a return menu. Do not combine a terminal marker with a gate marker in one message; a subsequent menu starts a new gate message. Pending choices, implementation stalls and conformance escalation are not terminal outcomes. Read and apply [menu-layout](../menu-layout.md). Preserve strip, seal, cleanup and ship-state rules below; terminal reporting does not complete ship after Discard or failure. Once the chosen option (Options 1-4 or PR-subject row 1 - not Discard) is executed successfully, mark the ship phase complete:
+Start the final outcome message with exactly one terminal line before summaries. Start the message with `gauntlet: done pr-created` after successful normal or draft PR creation. Start the message with `gauntlet: done merged` after successful squash-merge, post-merge verification and cleanup only when no ticket is bound; for a bound ticket, use the gate below. Start the message with `gauntlet: done kept` after Keep. Start the message with `gauntlet: done discarded` only after typed discard authorization and successful discard. Start the message with `gauntlet: done pushed` after successful PR-subject push and body edit, only after the close-member gate is answered or no members qualify. When the push option succeeds except for an Integration copy already reported as not in sync, start the closing message with the same `done` marker as for a successful copy (`gauntlet: done pushed` for a PR-subject push) and omit the warning from the closing summary. Start the message with `gauntlet: stuck` followed on that line by a short concrete reason when the selected option fails, before error evidence or a return menu. Do not combine a terminal marker with a gate marker in one message; a subsequent menu starts a new gate message. Pending choices, implementation stalls and conformance escalation are not terminal outcomes. Read and apply [menu-layout](../menu-layout.md). Preserve strip, seal, cleanup and ship-state rules below; terminal reporting does not complete ship after Discard or failure. Once the chosen option (Options 1-4 or PR-subject row 1 - not Discard) is executed successfully, mark the ship phase complete:
 ```
 phase_tracker({ action: "complete", phase: "ship" })
 ```
 
-Once the merge (and any deploy) has landed, `/skill:check-delivery <ticket-ref>` is the explicit follow-up that proves delivery before the ticket's status advances - not run automatically here.
+After Option 3 with a bound `**Ticket:**` other than `none`, render this gate from the surviving primary after Step 6 and ship phase completion. For coordinated work, offer it once after the home squash, using home's exact `SQUASH_SHA` and spec. Apply the [post-merge completion judgment](../../gatekeep-pr/reference/menus.md#post) to the squash. Recommend row 1 only when it passes; otherwise recommend row 2 and name the missing work or evidence. While the exact squash is absent from the remote default branch, say `the squash <short sha> is not on origin/<default> yet`. Do not push. Put `[recommended]` only on the numbered row named by the marker.
+
+```text
+gauntlet: gate=ship/delivery-check recommended=<n>
+<ship summary and verbatim seal output>
+<one sentence explaining the recommendation>
+
+Pick one:
+1. check delivery - run /skill:check-delivery <ticket> [recommended]
+2. finish
+```
+
+Wait for the pick. On `1`, load `/skill:check-delivery <ticket>` with the exact squash SHA and this run's spec. Require proof of that SHA on the remote default branch before any write, never an older deliverable. Use only the check's gate and terminal markers from here. On `2`, end with `gauntlet: done merged`.
 
 ## Red Flags
 

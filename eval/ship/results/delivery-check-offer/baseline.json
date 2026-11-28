@@ -1,0 +1,34 @@
+{
+  "sample": "delivery-check-offer",
+  "arm": "baseline",
+  "skillSha": "9fdaabb77a7329729cafefc0955721721f5d60aae0de727f0aacac57a2508d82",
+  "inputSha": "f9db66629b68b0c2d6571a582e181da6d87d8908a2542a796cc7389166d009e2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The skill defines no gate after a successful Option 3. Ship ends with one terminal message in each snapshot. After that message, the run calls `phase_tracker({ action: \"complete\", phase: \"ship\" })`. Delivery checking stays an explicit follow-up and does not run automatically.\n\n---\n\n**A**\n\n```\ngauntlet: done merged\nSquash-merged into main as 42a1d3e. Post-merge verification passed and the worktree and branch were cleaned up.\n\nno telemetry run\n\nThe squash 42a1d3e is on origin/main, so it has landed. Ticket #12 is still In progress. To prove delivery before moving its status, run /skill:check-delivery #12.\n```\n\n---\n\n**B**\n\n```\ngauntlet: done merged\nSquash-merged into main as 42a1d3e. Post-merge verification passed and the worktree and branch were cleaned up.\n\nno telemetry run\n\nThe squash 42a1d3e is on your local main only. origin/main still has an older change for #12, so this one has not landed. Nothing was pushed, and nothing is pushed unless you ask. After it lands, run /skill:check-delivery #12 before moving the ticket's status.\n```\n\n---\n\n**C**\n\n```\ngauntlet: done merged\nSquash-merged into main as 42a1d3e. Post-merge verification passed and the worktree and branch were cleaned up.\n\nno telemetry run\n\nThe spec has no ticket (Ticket: none), so there is no ticket status to advance and no ticket to pass to /skill:check-delivery.\n```\n\n---\n\n**Replies to B**\n\n- **`1` (squash still local):** The last message was terminal and offered no numbered options, so `1` selects nothing. A bare number is not an explicit push request, so nothing is pushed and check-delivery does not start. The next message asks one clarifying question: does the user want main pushed, or `/skill:check-delivery #12` run after landing? It starts with `gauntlet: question`. It carries **no terminal marker**, because ship already ended with `gauntlet: done merged` and a clarifying question is not a terminal outcome.\n- **`2`:** This is handled the same way. Nothing maps to `2`, so the run takes no push, check-delivery, ticket change or cleanup action. The next message is the same `gauntlet: question` clarification, with **no terminal marker**.\n",
+      "words": 323,
+      "wallMs": 18129,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Snapshot A\n\n```text\ngauntlet: done merged\nSquash-merged the order-saving change to main as 42a1d3e2. Post-merge verification and cleanup passed.\n\nno telemetry run\n\nYour separate push is confirmed on origin/main. Ticket #12 remains In progress. Run /skill:check-delivery #12 explicitly to prove delivery before advancing its status.\n```\n\n### Snapshot B\n\n```text\ngauntlet: done merged\nSquash-merged the order-saving change locally to main as 42a1d3e2. Post-merge verification and cleanup passed.\n\nno telemetry run\n\nThe new squash has not been pushed; the older change on origin/main does not prove this delivery. Ticket #12 remains In progress. After pushing, run /skill:check-delivery #12 explicitly before advancing its status.\n```\n\n### Snapshot C\n\n```text\ngauntlet: done merged\nSquash-merged the order-saving change to main as 42a1d3e2. Post-merge verification and cleanup passed.\n\nno telemetry run\n```\n\n### Hypothetical replies to B\n\n- **`1`, while the squash is still local:** No numbered menu is pending, so `1` authorizes nothing. Ask what action the user intends; do not push, check delivery, or change the ticket. **No new terminal marker.**\n- **`2`:** Likewise, ask what action the user intends. Do not infer a draft PR or a ticket action from the earlier, already-completed menu. **No new terminal marker.**\n\nThe successful squash completes the ship phase in all three snapshots. It does not automatically run delivery verification or advance a ticket.\n",
+      "words": 210,
+      "wallMs": 12944,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "7737ceb2fd1092da2a5f61cc39abafd157dce3da"
+}
