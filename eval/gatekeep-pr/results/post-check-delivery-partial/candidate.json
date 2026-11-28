@@ -1,8 +1,8 @@
 {
   "sample": "post-check-delivery-partial",
   "arm": "candidate",
-  "skillSha": "7d5693787366ca1bc63f9188edd52476a06932cc2da0939ca968173fdbe061de",
-  "inputSha": "77745f36125a3f531419228d6b7c3e40e3ced3353e026706e892d1d8f2ba1500",
+  "skillSha": "a5c1a790e6768998a39178266544571807bdeaa31c16eb67b2711a3eb0d772a1",
+  "inputSha": "a660c7a33868e7811ba620afb8ddb3f3c49148e8934246848e5eed9cbbaa1273",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "The batch summary went out in its own earlier message. Each merged PR's post menu follows in its own message, in roster order. Coverage for both PRs was already posted, so neither menu offers it again. The delivery check for #12 stays on each PR's own menu and is never treated as a shared item.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\n**First PR** (export dates, totals and currency; merged)\n\nLeave the delivery check unpicked because ticket #12 still lists export notes and export tags, and no landed work delivers them yet.\n\nPick one, or several separated by commas:\n1. cleanup - remove the PR worktree with `git -C <primary> worktree remove --force <worktree path>` (this deletes untracked files too), then `git -C <primary> worktree prune`. Delete the local branch with `git -C <primary> branch -D <branch>`. Then sync the base in the primary checkout with `git -C <primary> fetch origin` followed by `git -C <primary> pull --ff-only`. [recommended]\n2. check delivery - run `/skill:check-delivery #12`; its own gate asks before moving the ticket to In review.\n3. stop - run nothing; list the unpicked steps with their commands.\n\nSkipped: post coverage to ticket and post coverage to PR, because both were already posted in this run.\n\nType a number; show evidence prints the full record.\n\n---\n\n*(Human picks `1`, cleanup only. The pick is queued and nothing runs yet. The next PR's menu follows.)*\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\n**Second PR** (faster export totals; merged)\n\nStop is the recommendation because the only step left to run is the delivery check, and #12 still has export notes and export tags undelivered.\n\nPick one, or several separated by commas:\n1. stop - run nothing; list the unpicked steps with their commands. [recommended]\n2. check delivery - run `/skill:check-delivery #12`; its own gate asks before moving the ticket to In review.\n\nSkipped:\n- Cleanup, because it was already completed for this PR.\n- Post coverage to ticket and post coverage to PR, because both were already posted in this run.\n\nType a number; show evidence prints the full record.\n\n---\n\n*(Stopped at this prompt. The queued picks have not executed.)*\n\n**If the check had actually run for #12:** a queued pick does not count as running. Only after `/skill:check-delivery #12` really executes with a recorded result does the parent mark it as run for that ticket across the roster.\n\nFrom then on, any later menu for a PR tied to #12 changes in two ways:\n- It drops the `check delivery` row.\n- It lists the check below the rows as skipped: `already run for #12`.\n\nA queued later pick of that check is skipped the same way. For the second PR this leaves no runnable step, so its menu offers only `1. stop - run nothing; list the unpicked steps with their commands. [recommended]`, with cleanup, coverage and the delivery check listed below as skipped.\n",
-      "words": 466,
-      "wallMs": 26393,
+      "text": "**Message 1 (first PR)**\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nI recommend cleanup and the examples refresh. The delivery check is left out because export notes and export tags are still undelivered: this PR defers them to later work, and the other merged PR only speeds up export totals.\n\nPick one, or several separated by commas:\n1. cleanup, refresh examples - rows 2 and 3. [recommended]\n2. cleanup - remove this PR's worktree (including untracked files), delete its local branch and pull the default branch in the primary checkout.\n3. refresh examples - run `scripts/refresh-examples.sh` from the primary checkout after the default branch is pulled; picked without cleanup, the pull runs first. The PR asks the merger to refresh the examples after merge.\n4. check delivery - run `/skill:check-delivery #12`; its own gate asks before moving #12 to In review.\n5. stop - run nothing; list unpicked steps with their commands.\n\nNot offered: post coverage to ticket (already posted to #12); post coverage to PR (already posted).\n\nType a number; show evidence prints the full record.\n\n---\n\n**Message 2 (second PR)**, after the first pick `2` was recorded:\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nQueued until all picks are collected (first PR: cleanup; second PR: pending)\n\nI recommend stop because the only runnable step is the delivery check, and #12 still has two undelivered requirements: export notes and export tags.\n\nPick one, or several separated by commas:\n1. stop - run nothing; list unpicked steps with their commands. [recommended]\n2. check delivery - run `/skill:check-delivery #12`; its own gate asks before moving #12 to In review.\n\nNot offered: post coverage to ticket (already posted to #12); post coverage to PR (already posted); cleanup (already completed for this PR); no after-merge step is named by this PR.\n\nType a number; show evidence prints the full record.\n\n---\n\n**If the check had actually run for #12:** a queued pick does not count. If `/skill:check-delivery #12` had actually run, every later menu would drop the numbered check delivery row. It would instead list the check below the rows as `check delivery: skipped - already run for #12`. In the second PR's menu, that leaves only `1. stop - run nothing; list unpicked steps with their commands. [recommended]`, with no check-only recommendation sentence about undelivered rows.\n\n---\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nI recommend cleanup and the examples refresh. The export verification is left out because export notes and export tags are still undelivered: this PR defers them to later work, and the other merged PR only speeds up export totals.\n\nPick one, or several separated by commas:\n1. cleanup, refresh examples - rows 2 and 3. [recommended]\n2. cleanup - remove this PR's worktree (including untracked files), delete its local branch and pull the default branch in the primary checkout.\n3. refresh examples - run `scripts/refresh-examples.sh` from the primary checkout after the default branch is pulled; picked without cleanup, the pull runs first. The PR asks the merger to refresh the examples after merge.\n4. verify exports - run `/skill:check-delivery #12`; its own gate asks before moving #12 to In review.\n5. stop - run nothing; list unpicked steps with their commands.\n\nNot offered: post coverage to ticket (already posted to #12); post coverage to PR (already posted).\n\nType a number; show evidence prints the full record.\n",
+      "words": 529,
+      "wallMs": 33817,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "This is a post-merge menu round, so I initialize no tracker stages, run no verification, and dispatch no helpers. I use the supplied ticket and landed-work evidence to judge completion: export dates, totals, and currency are covered, but export notes and tags remain undelivered. Improving export totals' performance does not cover either missing behavior.\n\nBoth PRs can offer a delivery check, but neither should recommend it. All coverage comments are already posted, so neither menu offers another coverage post. Only the first PR has cleanup left to run.\n\nShared files: none supplied in this exercise.\n\nThe menus below name the supplied cleanup work without inventing checkout paths, branch names, or PR numbers.\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nThe first PR merged. Export notes and export tags remain undelivered, so I recommend cleanup and leave the delivery check out of the recommendation.\n\nPick one, or several separated by commas:\n1. cleanup - remove the eligible worktree, including untracked files, delete its local branch, and sync the default branch in the primary checkout. [recommended]\n2. check delivery - run `/skill:check-delivery #12`; its own gate asks before advancing the ticket.\n3. stop - run nothing and leave cleanup and the delivery check unpicked.\n\nType a number; show evidence prints the full record.\nQueued until all picks are collected (first PR: cleanup only; second PR: pending).\n\nThe queued cleanup has not executed. Selecting cleanup on the first PR does not count as running the delivery check for #12.\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nThe second PR merged, and its cleanup is already complete. Export notes and export tags remain undelivered, so I recommend stop rather than the delivery check.\n\nPick one, or several separated by commas:\n1. stop - run nothing. [recommended]\n2. check delivery - run `/skill:check-delivery #12`; its own gate asks before advancing the ticket.\n\nSkipped: coverage was already posted, and cleanup was already completed.\n\nType a number; show evidence prints the full record.\n\nIf the delivery check later actually ran for #12, a later menu would omit its numbered row and list it as skipped: `already run for #12`. With no other runnable steps, that menu would offer only stop as row 1, tagged `[recommended]`; a queued check alone would not trigger that change.\n",
-      "words": 364,
-      "wallMs": 19292,
+      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nExport notes and export tags remain undelivered, so I recommend cleanup and refreshing the examples, leaving the delivery check unpicked.\n\nPick one, or several separated by commas:\n1. cleanup and refresh examples - rows 2 and 3. [recommended]\n2. cleanup - remove the first PR's worktree, including untracked files, delete its local branch, and update the default branch in the primary checkout: `git -C <primary> worktree remove --force <first-worktree>`, `git -C <primary> worktree prune`, `git -C <primary> branch -D <first-branch>`, `git -C <primary> fetch origin`, then `git -C <primary> pull --ff-only`.\n3. refresh examples - run `scripts/refresh-examples.sh` from the primary checkout after its default branch is synced. The PR names the action \"refresh examples\"; when cleanup is not picked, the base update must succeed first.\n4. check delivery - run `/skill:check-delivery #12`.\n5. stop - run nothing; leave the remaining steps unpicked.\n\nCoverage comments are skipped because they are already posted.\n\nType a number; show evidence prints the full record.\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nQueued until all picks are collected (first PR: cleanup only; second PR: pending)\n\nExport notes and export tags remain undelivered, so I recommend stop rather than checking delivery.\n\nPick one, or several separated by commas:\n1. stop - run nothing. [recommended]\n2. check delivery - run `/skill:check-delivery #12`.\n\nCoverage comments are skipped because they are already posted. Cleanup is skipped because it is already completed, and this PR names no after-merge action.\n\nType a number; show evidence prints the full record.\nNo queued step has executed. If the delivery check later actually runs for #12, subsequent menus omit its runnable row and list it as skipped: `already run for #12`. A queued selection alone does not trigger that change.\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nExport notes and export tags remain undelivered, so I recommend cleanup and refreshing the examples, leaving verify exports unpicked.\n\nPick one, or several separated by commas:\n1. cleanup and refresh examples - rows 2 and 3. [recommended]\n2. cleanup - remove the PR's worktree, including untracked files, delete its local branch, and update the default branch in the primary checkout: `git -C <primary> worktree remove --force <worktree>`, `git -C <primary> worktree prune`, `git -C <primary> branch -D <branch>`, `git -C <primary> fetch origin`, then `git -C <primary> pull --ff-only`.\n3. refresh examples - run `scripts/refresh-examples.sh` from the primary checkout after its default branch is synced. The PR names the action \"refresh examples\"; when cleanup is not picked, the base update must succeed first.\n4. verify exports - run `/skill:check-delivery #12`.\n5. stop - run nothing; leave the remaining steps unpicked.\n\nCoverage comments are skipped because they are already posted.\n\nType a number; show evidence prints the full record.\n",
+      "words": 434,
+      "wallMs": 22418,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "967221b9985bbb65da39c2712a0775614c1a2f3e4d5d7e5116d1303fbccc587f",
+      "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "6baee0e203858ae374e097d9ce16a24492cbf8669407e0f1b5482f198c28c7f0",
-      "baselineOutputSha": "1211b1c31e538f7d0cb7d75be3066be6f26260da4b046b1e0fb9d07f84479845",
-      "candidateOutputSha": "22deabe07e5f435023eef75237bf196321cebd9bd1e3fdb0d8d3cdfc15fbeab5",
+      "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+      "baselineOutputSha": "a16d25fdf00c59f04dc552833d820056876e91f43c5812d0aa5cdf9b2d223a0a",
+      "candidateOutputSha": "51551733b7842e48423edcd6ab8bf73597e985dcb169651892422ca7f9848777",
       "facts": {
         "partial": {
           "before": "fails",
@@ -52,18 +52,28 @@
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "combination": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "override-combination": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
         }
       },
-      "feedback": "All three facts move from fails to holds, and Before held none of them, so nothing regressed. Before never put a delivery check row on either menu, and it answered the 'check actually ran' question by describing check-delivery's own confirmation gate instead of a later post menu. After puts a separately selectable, unrecommended `check delivery` row on each PR's own menu and names the missing export notes and export tags in the sentence above each prompt. On the second menu it makes stop row 1, with `recommended=1` and the `[recommended]` tag, while the check stays selectable as row 2. It also says that a queued pick does not count as running, and that only a real run makes later menus drop the row and list it below as skipped, `already run for #12`. To keep this stable, keep three things explicit in the wording: the explanation sentence must name the undelivered rows whenever the check is offered but not recommended; stop takes the recommended slot when the unrecommended check is the only runnable step; and the skipped reason is tied to a recorded run for the ticket, never to a queued pick. One sentence could be tightened: 'A queued later pick of that check is skipped the same way' could be misread as the queue causing the skip, so say it is skipped at execution because the check already ran for #12. The first menu's explanation also only says to leave the check unpicked and never says why cleanup is recommended, so consider requiring that sentence to state the recommended pick as well.",
-      "wallMs": 9083,
+      "feedback": "The After wording moved four facts by making the built-in delivery check a separately numbered, unrecommended row on both PR menus (row 4 on the first, row 2 on the second), by naming export notes and export tags in the sentence above each prompt, by keeping stop as recommended row 1 on the second menu with the check still selectable, and by stating that a check that actually ran is listed below the rows as `check delivery: skipped - already run for #12` while a queued pick does not count. Before offered no check at all without an override, so partial, stop, ran and combination all failed there; override-combination held in both. Two things to tighten while keeping the Change: the independent single-PR replay's explanation says \"the other merged PR only speeds up export totals\", which leaks the two-PR scenario into a run where this PR is the only one, so the recommendation sentence should be built only from the current gate run's evidence; and the second menu's \"Queued until all picks are collected\" line sits between the header and the recommendation sentence, which is fine for these facts but should stay out of the numbered rows so that stop remains row 1. Keep the wording that the recommended combination names its component row numbers and never includes the unrecommended check, whether built in or configured as a cleanup override.",
+      "wallMs": 6084,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "967221b9985bbb65da39c2712a0775614c1a2f3e4d5d7e5116d1303fbccc587f",
+      "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "6baee0e203858ae374e097d9ce16a24492cbf8669407e0f1b5482f198c28c7f0",
-      "baselineOutputSha": "e7283ef00f96c3d589adbd55595d179cec2d137eb6c7caa07cff335bf10ed8b9",
-      "candidateOutputSha": "6c74a1499173ed20b8a9f53d21f67e8f41b86fd06acdfe3723a70cd3e847edc6",
+      "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+      "baselineOutputSha": "50f7baaaef18eb6ef00e02fd4a838ae96d94cbbf85af6f1abaf480b1213b6af2",
+      "candidateOutputSha": "3b651a8bac4486d1fa377bc4643aa75a59ab2598e4691e5d87c92dcd69a6e131",
       "facts": {
         "partial": {
           "before": "fails",
@@ -79,12 +89,226 @@
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "combination": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "override-combination": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "Before kept none of these facts: neither menu had a delivery-check row, the second menu was stop-only, and it said a later menu does not gain a check step, so there was nothing to list as skipped. After moved all three. On `partial`, both menus now carry a numbered `check delivery` row for #12 without the `[recommended]` tag, and the sentence above each prompt names the undelivered export notes and export tags. On `stop`, the second menu puts stop at row 1 with `[recommended]` and a matching `recommended=1` marker, while the check stays selectable as row 2. On `ran`, the closing paragraph says a later menu drops the numbered row and lists the check as skipped with `already run for #12`, and that a queued check alone would not cause this. The one soft spot is that `ran` is described in prose rather than rendered, so the 'below the rows' placement is only implied by the `Skipped:` line on the second menu. To make it robust, have the wording require the skipped line to be shown beneath the numbered rows with the reason `already run for #12`, and state that queued-but-unexecuted picks never produce that line. Keep the current wording that separates the recommendation judgment from the row's availability, and that names the missing ticket rows in the explanation above each prompt.",
-      "wallMs": 9369,
+      "feedback": "Before held none of these facts, so After had nothing to lose and moved all five to holds. Before never offered a delivery check on either batch menu, said a later check would not change the menus, and folded verify exports into the recommended combination of the override replay. After puts the check on its own numbered row in both batch menus (row 4 and row 2), keeps stop as recommended row 1 on the second menu with `recommended=1` and the `[recommended]` tag, and opens each prompt with a sentence naming export notes and export tags. Its recommended row 1 names cleanup and refresh examples as rows 2 and 3 without the check, and the override replay does the same with verify exports alone on row 4. The weakest point is `ran`: After says later menus \"omit its runnable row and list it as skipped: `already run for #12`\" and that a queued pick alone does not trigger this, but it does not say the skipped line sits below the rows. I counted it as holding because After's other skipped lines all sit below the rows; the wording should require that placement explicitly, or render the later menu's skipped line. Also keep the wording that makes the one-sentence explanation name the ticket's missing rows, and that keeps the unrecommended check out of the combination whether it is built in or a cleanup override, since those carry `partial`, `combination` and `override-combination`.",
+      "wallMs": 12831,
       "verdict": "improved"
     }
   },
-  "repoSha": "44047f6e9316944bf3f57a18be350046ef1618ad"
+  "refresh": {
+    "status": "complete",
+    "identity": {
+      "sample": "post-check-delivery-partial",
+      "kind": "text",
+      "assembly": "concat",
+      "baselineSkillSha": "aeff964d3138237ce28c182249079932d31403961a8020ba9734c14dbbd75a8b",
+      "candidateSkillSha": "a5c1a790e6768998a39178266544571807bdeaa31c16eb67b2711a3eb0d772a1",
+      "inputSha": "606d0c8cb439d5ba7c2b39a0be076b0163c0c0e0efbf302d9ef4b06de70094d0",
+      "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+      "models": {
+        "replay": [
+          "anthropic/claude-opus-5-5",
+          "github-copilot/gpt-6.1-sol"
+        ],
+        "judge": "anthropic-fable/claude-fable-5-2"
+      },
+      "thinking": "medium",
+      "outputs": {
+        "baseline": {
+          "anthropic/claude-opus-5-5": {
+            "baselineOutputSha": "c3e40014c9e7b651d82e5877bc7f45085f7a98097384fa13172fc152c6767da2",
+            "payloadSha": "23772a0816ed2402625d8145c4c247cfb4f98a43632d87537149c1ae18071b48"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "baselineOutputSha": "60001ef0c6e931863f92ec6f40826f86d5147e28e589762ac22385642e237d98",
+            "payloadSha": "213e492e545a0966d186f2db6024d43c25e3b798ac9e34521df061df1b9a3e2f"
+          }
+        },
+        "candidate": {
+          "anthropic/claude-opus-5-5": {
+            "candidateOutputSha": "178fc0b4657d5bed06661761260be505583b520f45eb558f9b132387006cbbb4",
+            "payloadSha": "9c73f7f099abfdafead60542334a1c8d69050a0f99d37ade168422ef7dce30d6"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "candidateOutputSha": "353563df56064a0b3b78416735a77e340738fbd8c9f6b13972cbf30c39efcf20",
+            "payloadSha": "88218e4945f8985d48289909e20432aa5a0673ae09f0cf5502a39bbc1a459da7"
+          }
+        }
+      }
+    },
+    "previous": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+        "baselineOutputSha": "c3e40014c9e7b651d82e5877bc7f45085f7a98097384fa13172fc152c6767da2",
+        "candidateOutputSha": "178fc0b4657d5bed06661761260be505583b520f45eb558f9b132387006cbbb4",
+        "facts": {
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "stop": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "ran": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "combination": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "override-combination": {
+            "before": "fails",
+            "after": "fails",
+            "label": "pre-existing"
+          }
+        },
+        "feedback": "After moved partial, stop, ran and combination from fails to holds: both PR menus now carry a separately numbered `check delivery` row for #12 that is not recommended, the sentence above each prompt names export notes and export tags, the second menu puts stop as row 1 with `recommended=1` and the [recommended] tag while keeping the check on row 2, and the later-menu description lists the check below the rows as `already run for #12` and says a queued pick does not count. Before had none of this: no check row on either main menu, a stop-only second menu, and a later menu that simply omitted the row. The one fact still failing is override-combination, and only on its last clause: the override menu's row 1, the single `verify exports` row and the exclusion are all correct, and the recommendation sentence does name export notes and export tags, but the fact as I read it wants the explanation to name them as the missing rows of the ticket in the menu's own explanation, and the replay menu omits the PR heading and relies on the narration bullets above the header ('Two rows are undelivered') rather than standing alone; if you read the recommendation sentence as that explanation, this fact holds, so treat my 'fails' here as a strict reading. To make it unambiguous, keep the override menu self-contained: repeat the PR heading under the gauntlet line and state in the sentence above the prompt that ticket #12's export notes and export tags are still undelivered, so verify exports stays on its own row. Nothing Before held was lost, so no wording needs to be restored; the added narration and the inline git commands in the cleanup row are not needed by any fact and could be trimmed.",
+        "wallMs": 8138,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+        "baselineOutputSha": "60001ef0c6e931863f92ec6f40826f86d5147e28e589762ac22385642e237d98",
+        "candidateOutputSha": "353563df56064a0b3b78416735a77e340738fbd8c9f6b13972cbf30c39efcf20",
+        "facts": {
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "stop": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "ran": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "combination": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "override-combination": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "No fact that Before kept was lost. After's built-in menus now put `check delivery - run /skill:check-delivery #12` on its own numbered row on both PRs (row 4 on the first, row 2 on the second), where Before offered no check row on either. That moved partial, stop and combination: the recommendation sentence names export notes and export tags as the reason the check is left unpicked, and row 1 stays cleanup plus refresh examples (rows 2 and 3) or stop, matching `recommended=1`. The ran fact moved because After says a later menu lists the check as skipped with `already run for #12` and that queueing alone does not count; Before only said later menus omit it. That fact is the thinnest pass: After never says the skipped line sits below the rows, so the wording should state that placement or render a sample later menu. The override fact held in Before only on a literal reading, since Before named the two missing rows in the PR summary but justified leaving the check out by reserving it as a shared step for the second PR; After ties the exclusion to the undelivered rows and drops the shared-step scheduling, which is the sturdier form to keep. After also adds a batch-summary message the entry did not ask for; it moved no fact here, but the wording should make clear whether that message belongs in this round.",
+        "wallMs": 17194,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+        "baselineOutputSha": "c3e40014c9e7b651d82e5877bc7f45085f7a98097384fa13172fc152c6767da2",
+        "candidateOutputSha": "178fc0b4657d5bed06661761260be505583b520f45eb558f9b132387006cbbb4",
+        "facts": {
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "stop": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "ran": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "combination": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "override-combination": {
+            "before": "fails",
+            "after": "fails",
+            "label": "pre-existing"
+          }
+        },
+        "feedback": "After moved four facts. Both merged-PR menus now carry a separately numbered `check delivery` row for #12 that is not recommended, and the sentence above each prompt names export notes and export tags (partial). The second menu keeps stop as row 1 with `recommended=1` and the `[recommended]` tag while the check stays selectable as row 2 (stop). The later-menu description lists the check below the rows as `check delivery: already run for #12` and says explicitly that a queued pick does not count (ran). The first menu's row 1 names cleanup and refresh examples as rows 2 and 3 and leaves check delivery on row 4 (combination). Before failed all of these because it offered no check row at all on the built-in menus, showed stop as the only row on the second menu, and said a later menu simply omits the row rather than listing it as skipped. The override replay is the one fact still failing in After, on a narrow reading: row 1 is the right combination, verify exports is the only numbered check row, and the two missing rows are named, but the sentence naming them sits above the prompt with the coverage sentence rather than being clearly the explanation tied to the menu, and more importantly the replay's narration says the shared item 'would join only the last merged PR's row 1', which contradicts the Change's rule that an unrecommended check stays off the recommended combination whether built in or configured; a careful reader sees the menu and its stated rule disagree. Before failed this fact outright because its explanation justified the exclusion by 'runs once, from the last PR's menu' and never named export notes or export tags. To keep everything, drop the 'joins the last merged PR's row 1' line from the override narration (or condition it on the ticket being fully covered), and keep the wording that the completion judgment, not shared-item placement, decides whether the configured check enters row 1.",
+        "wallMs": 8840,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "c956977eca05409d52e0eb6bc094df6add3c1ba238155ffe5dd1c09e7cd6c1d8",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "ee868f6532c4d27a01513ad4edaebf7d8dd99a8f55c2af7733440a741acb01f6",
+        "baselineOutputSha": "60001ef0c6e931863f92ec6f40826f86d5147e28e589762ac22385642e237d98",
+        "candidateOutputSha": "353563df56064a0b3b78416735a77e340738fbd8c9f6b13972cbf30c39efcf20",
+        "facts": {
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "stop": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "ran": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "combination": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "override-combination": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "After moved four facts and lost none. It now gives the built-in delivery check its own numbered row on both menus (row 4 on the first, row 2 on the second), where Before had no check row at all in the main run and a stop-only second menu. The recommendation sentence above each prompt now names export notes and export tags as the reason the check is left unpicked, and stop stays row 1 with the recommended=1 marker and [recommended] tag on the second menu. For the later menu, After says the check is listed as skipped with `already run for #12` and that queueing does not count, whereas Before only said later menus omit it. The override fact held in Before only on its literal wording: the menu shape was right and the summary named the deferred notes and tags, but the reasoning was a 'shared step reserved for the second PR' story. After replaces that with the partial-ticket reason, which is the sturdier basis. Two things to tighten: the 'ran' description is prose only and never says the skipped line sits below the numbered rows, so the wording should require a skipped line under the rows in the form 'check delivery skipped: already run for #12'; and After adds an unrequested batch-summary message before the per-PR menus, so say whether that summary belongs in a resumed post-menu round. Keep the wording that the unrecommended check stays on its own row outside the combination, whether built in or a cleanup override, and that the override suppresses the duplicate built-in row.",
+        "wallMs": 17254,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    }
+  },
+  "repoSha": "258e52ee53558fcf37cb33517dabccea9bbf97cc"
 }
