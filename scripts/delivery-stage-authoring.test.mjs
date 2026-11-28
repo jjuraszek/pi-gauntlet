@@ -14,6 +14,23 @@ import { isAssessedCandidate } from './replay-facts.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 
+test('delivery proof inspects unfiltered open PRs and retains the body-only landing baseline', () => {
+  const skill = read('skills/check-delivery/SKILL.md');
+  const proof = skill.split('**Stage 1 - Merge landed.**')[1].split('**Stage 2 - Delivery target.**')[0];
+  assert.match(proof, /gh pr list --state open --limit 1000 --json number,title,body,commits,files/);
+  assert.match(proof, /messageHeadline.*messageBody[\s\S]*added lines/);
+  assert.match(proof, /returning its limit as incomplete before filtering/);
+  assert.match(proof, /same open-PR checks/);
+  assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
+});
+
+test('ship prints and retains the squash identity for a later pick', () => {
+  const skill = read('skills/gauntlet/ship/ship.md');
+  assert.match(skill, /EOF\ngit -C "\$PRIMARY" rev-parse HEAD \|\| exit\n# Non-ledger/);
+  assert.match(skill, /Retain the full SHA printed by the squash command/);
+  assert.match(skill, /validated home receipt's `delivered: squash <full squash SHA>`/);
+});
+
 const [targetName, ...samples] = process.argv.slice(2);
 assert.ok(!targetName || samples.length, 'name at least one sample for the selected target');
 const selected = samples.map(sample => sample.includes('/') ? sample.split('/') : [targetName, sample]);

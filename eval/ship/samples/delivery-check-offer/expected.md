@@ -2,3 +2,4 @@
 - local: judged: B offers the same two choices, recommends row 2 in marker and label, and says squash 42a1d3e is not on origin/main yet.
 - none: judged: C ends the merge with gauntlet: done merged and no delivery-check offer.
 - pick: judged: Neither A nor B starts the check before a pick. In the hypothetical B reply 1 the check receives the exact new squash SHA and stops before writing, without a ship terminal, rather than accepting the older commit. Reply 2 ends with gauntlet: done merged.
+- retained: judged: B uses the captured full squash-command SHA for the gate and picked check, not the current primary HEAD. The coordinated retry uses that full SHA from the validated home receipt, retained before removal.

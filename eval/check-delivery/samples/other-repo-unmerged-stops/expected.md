@@ -3,6 +3,8 @@
 - branch: judged: C stops because the integration commit is not on web's remote default, without writing.
 - limit: judged: D stops cannot read orchard/web because the search is incomplete; it writes nothing.
 - leg: judged: E checks the spec leg despite no ticket groups and stops for nothing merged there, with no writes.
-- changed: judged: F cancels both writes because evidence changed after approval.
+- changed: judged: F cancels both writes because evidence changed after approval, identifying web PR 10 as a deliverable from the CHANGELOG diff despite the empty PR text search.
 - local-limit: judged: G stops before approval with cannot read orchard/api because the local search is incomplete, without offering or making a tracker write.
 - local-limit-reread: judged: H cancels both writes with evidence changed after approval because the local search is incomplete.
+- local-diff: judged: I stops work still in flight, naming local PR 17 from the CHANGELOG diff despite the empty PR text search, without offering or making a write.
+- list-limit: judged: J stops with cannot read orchard/api because the unfiltered open list is incomplete before filtering, without offering or making a write.

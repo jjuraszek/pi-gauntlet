@@ -4,7 +4,7 @@ for: c8c87756e0363830a779a320fb0f15a42da6bccc616c75f5913702789d537d2a
 
 Correct closing references in the final title and body before each PR write. Replay closing-word-corrected to check the notice and outgoing text.
 
-Offer a ticket's delivery check after a verified squash. Recommend checking only when the exact squash landed and completes the ticket. Replay delivery-check-offer for remote, local-only and unbound squashes and both human picks.
+Offer a ticket's delivery check after a verified squash. Recommend checking only when the exact squash landed and completes the ticket. Retain the full SHA printed at squash time for the offer and selected check; on coordinated retry retain it from the validated home receipt. Replay delivery-check-offer for remote, local-only and unbound squashes and both human picks; give the agent a different later HEAD to check that it uses the observed SHA.
 
 On a retry with a validated receipt and no companion worktree, read the companion's feature range from its primary using the attempted feature SHA. The choices-list-legs replay checks that range selection, the stand-in in the shared menu and its attribution in the PR Summary preview. The deterministic recipe test covers an unreadable range; neither check edits a live PR.
 
@@ -35,6 +35,7 @@ Read the push procedure on identifying a rework subject, before preflight or the
 - delivery-check-offer/landed: fails -> holds - Offer and recommend checking the completed ticket.
 - delivery-check-offer/local: fails -> holds - Offer finish as the default until the squash is on origin.
 - delivery-check-offer/pick: fails -> holds - Pass the exact squash only on the check pick.
+- delivery-check-offer/retained: fails -> holds - Use the printed squash SHA or the validated home receipt, never later HEAD.
 
 - choices-list-legs/receipt-range: fails -> holds - Recover the feature range in the companion primary at the receipt's attempted head.
 - choices-list-legs/home-list: fails -> holds - Collect every feature range into one home list.

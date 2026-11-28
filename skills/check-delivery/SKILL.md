@@ -176,10 +176,12 @@ write (comment-landed/status-failed repair, per Idempotency below).
 Exception when `descope edits: strikethrough` is configured: if a prior
 run's evidence comment records a `proposed descope` whose matching AC line
 in the body is still unstruck, the run is **not** "already recorded" - it
-short-circuits to a gated body-only repair: the strike is presented at the
-confirmation gate, resolving only the shipped SHA already recorded in the
-marker (no fresh stage 1-3 re-verification); on approval, only the body
-edit executes - no duplicate comment, no status advance.
+takes the gated body-only repair path. Complete stage 1, including open-PR
+checks and proof in every applicable repository, and resolve the marker SHA
+against that proof. Retain the full landed sets in the handoff or inline
+baseline for the approval reread. Skip stages 2 and 3. Present the strike
+at the confirmation gate. After approval and a matching reread, edit only
+the body - no duplicate comment, no status advance.
 
 **Stage 1 - Merge landed.** One ordered algorithm, not a toolbox:
 
@@ -201,10 +203,15 @@ edit executes - no duplicate comment, no status advance.
 6. Every landed commit must be an ancestor of `origin/<default>`. For a ship offer, require its exact squash SHA among those commits and use it as **the shipped SHA**. Stop without any write (including marker repairs) if it is absent; no older deliverable stands in for it. Otherwise, for a check without a supplied squash SHA, use the newest landed commit. Bind all evidence to the shipped SHA.
 
 Also enumerate open PRs for every applicable reference spelling from step 3
-(`gh pr list --state open --search "<reference>" --limit 100`). Treat a search
-returning its limit as incomplete before filtering. On an unreadable or incomplete
-search, use the `cannot read <repo>` STOP without offering or making any tracker
-write, including a findings comment. A genuine open deliverable PR - one that satisfies the
+(`gh pr list --state open --search "<reference>" --limit 100`). In every repository,
+also list open PRs without a reference filter: `gh pr list --state open --limit 1000 --json number,title,body,commits,files`
+(add `-R <owner/name>` for another repository). Match the reference per step 4
+in each listed PR's commit subjects (`messageHeadline`) and bodies (`messageBody`).
+When `refs:` names a file, use `files[].path` to identify PRs that change it and
+match the reference in that file's added lines (`gh pr diff <n>`, with `-R <owner/name>`
+for another repository). Treat a search or list returning its limit as incomplete before filtering.
+On an unreadable or incomplete read, including a required diff, use the `cannot read <repo>`
+STOP without offering or making any tracker write, including a findings comment. A genuine open deliverable PR - one that satisfies the
 same deliverable-vs-mention filter above (closing keyword, tracker
 attachment, or ref-convention match), not a closed-unmerged PR and not a
 mere mention - STOPs with "work still in flight", even when other
@@ -220,7 +227,7 @@ reason.
 
 After the local landing and open-PR checks, take the union of the ticket's AC repo groups and the `### Leg:` blocks under `## Legs` in the spec whose `**Ticket:**` names this ticket. Read that spec from the landed tree, or use the merged PR's or ship run's own spec for an after-merge offer. Exclude the current repository. Use `owner/name` as written; resolve a bare name by case-insensitive repository-name match against the shared `- sibling:` declarations. An unresolved name stops the proof.
 
-For each other repo, resolve its remote default branch. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state open --search "<reference>" --limit 100`, repeat with `--state merged`, and run `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Stop on an open deliverable. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`. For each integration commit or matching commit-search SHA, require `gh api repos/<owner>/<name>/compare/<default>...<sha> --jq .ahead_by` to return `0` before counting it as landed. A merge to another branch alone proves nothing.
+For each other repo, resolve its remote default branch and run the same open-PR checks above with `-R <repo>`, including the unfiltered list and required diffs. For every applicable reference spelling from step 3 run `gh pr list -R <repo> --state merged --search "<reference>" --limit 100` and `gh search commits "<reference>" --repo <repo> --limit 100`. Apply step 4's deliverable filter. A search returning its limit is incomplete, not evidence of absence. Stop on an open deliverable. Resolve merged hits with `gh pr view <n> -R <repo> --json mergeCommit,baseRefName,state`. For each integration commit or matching commit-search SHA, require `gh api repos/<owner>/<name>/compare/<default>...<sha> --jq .ahead_by` to return `0` before counting it as landed. A merge to another branch alone proves nothing.
 
 On an unreadable or incomplete result, or no landed deliverable, use the matching Quick reference STOP without a tracker write. Otherwise add `Landed elsewhere: <repo> - <pull request or commit>` per repo to both report and comment; keep its rows `elsewhere: <repo>` without a row-level evidence check.
 

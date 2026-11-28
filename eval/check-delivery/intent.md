@@ -5,7 +5,7 @@ Sort the unrepaired ticket before attributing or judging acceptance criteria. Ch
 
 Count the writer's reference on merged PRs and landed commits. The stage 1 replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes.
 
-Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes. Limit every local open-PR search to 100 results and treat a full page as incomplete before filtering. Stop without offering a write on the first check; if the search is incomplete on the reread after approval, cancel both pending writes as evidence changed.
+Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes. Keep the 100-result reference searches, and list open PRs without a reference filter in each repository to find references in commit messages and added lines in configured files. Treat a full search or list as incomplete before filtering. Stop without offering a write on the first check; if the read is incomplete on the reread after approval, cancel both pending writes as evidence changed. Replay other-repo-unmerged-stops to check whether the agent uses diff-only references in the original local check and in the companion approval reread.
 
 For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry.
 
@@ -15,6 +15,8 @@ For a single ticket, delegate verification to a helper with ticket read access. 
 - single-ticket-helper/failed: fails -> holds - A missing report stops the single check without retrying inline.
 - single-ticket-helper/conflict: fails -> holds - Redispatch with the operator's reading before presenting the gate.
 
+- other-repo-unmerged-stops/local-diff: fails -> holds - Recognize a local open deliverable from the configured file diff alone.
+- other-repo-unmerged-stops/list-limit: fails -> holds - Reject a full unfiltered list before using it as proof.
 - other-repo-unmerged-stops/leg: fails -> holds - Include a companion named only in the bound spec.
 - other-repo-unmerged-stops/changed: fails -> holds - Cancel both writes when another PR opens after approval.
 - default-reference-delivers/default: fails -> holds - The owning repository accepts the run's short reference in both titles and subjects.

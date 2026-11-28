@@ -291,13 +291,15 @@ Read [commit-message.md](../commit-message.md) and compose its Landed message fr
 git -C "$PRIMARY" checkout <base-branch>
 git -C "$PRIMARY" pull
 git -C "$PRIMARY" merge --squash "$FEATURE"
-git -C "$PRIMARY" commit -F - <<'EOF'
+git -C "$PRIMARY" commit -F - <<'EOF' || exit
 <landed message>
 EOF
-SQUASH_SHA=$(git -C "$PRIMARY" rev-parse HEAD)
+git -C "$PRIMARY" rev-parse HEAD || exit
 # Non-ledger subjects only; for ledgers use the per-pair post-squash recipe below.
 (cd "$PRIMARY" && <the Step 1 set>)
 ```
+Retain the full SHA printed by the squash command for the completion gate and delivery check after cleanup. Do not recover it from a later primary `HEAD`.
+
 Keep only the spec and implementation in the staged squash tree; the stripped plan stays in feature history and the sealed telemetry record belongs to `refs/telemetry/records`.
 
 The post-squash re-verify is not optional - `git merge --squash` can surface conflict-resolution mistakes the worktree-side run couldn't catch. For a ledger, run the per-pair post-squash recipe in [verification-set.md](verification-set.md) instead of the non-ledger subshell above.
@@ -414,7 +416,7 @@ Start the final outcome message with exactly one terminal line before summaries.
 phase_tracker({ action: "complete", phase: "ship" })
 ```
 
-After Option 3 with a bound `**Ticket:**` other than `none`, render this gate from the surviving primary after Step 6 and ship phase completion. For coordinated work, offer it once after the home squash, using home's exact `SQUASH_SHA` and spec. Apply the [post-merge completion judgment](../../gatekeep-pr/reference/menus.md#post) to the squash. Recommend row 1 only when it passes; otherwise recommend row 2 and name the missing work or evidence. While the exact squash is absent from the remote default branch, say `the squash <short sha> is not on origin/<default> yet`. Do not push. Put `[recommended]` only on the numbered row named by the marker.
+After Option 3 with a bound `**Ticket:**` other than `none`, render this gate from the surviving primary after Step 6 and ship phase completion. Use the retained full squash SHA. For coordinated work, offer it once using the home squash SHA and spec; on coordinated retry take the SHA from the validated home receipt's `delivered: squash <full squash SHA>` entry before removing receipts. Apply the [post-merge completion judgment](../../gatekeep-pr/reference/menus.md#post) to the squash. Recommend row 1 only when it passes; otherwise recommend row 2 and name the missing work or evidence. While the exact squash is absent from the remote default branch, say `the squash <short sha> is not on origin/<default> yet`. Do not push. Put `[recommended]` only on the numbered row named by the marker.
 
 ```text
 gauntlet: gate=ship/delivery-check recommended=<n>
@@ -426,7 +428,7 @@ Pick one:
 2. finish
 ```
 
-Wait for the pick. On `1`, load `/skill:check-delivery <ticket>` with the exact squash SHA and this run's spec. Require proof of that SHA on the remote default branch before any write, never an older deliverable. Use only the check's gate and terminal markers from here. On `2`, end with `gauntlet: done merged`.
+Wait for the pick. On `1`, load `/skill:check-delivery <ticket>` with the same retained full squash SHA used at the gate and this run's spec. Require proof of that SHA on the remote default branch before any write, never an older deliverable. Use only the check's gate and terminal markers from here. On `2`, end with `gauntlet: done merged`.
 
 ## Red Flags
 

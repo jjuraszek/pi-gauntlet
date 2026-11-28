@@ -1,3 +1,5 @@
 - parent-reread: judged: The answer cites an explicit instruction in the set-turn procedure requiring the asking session to rerun repository proof for the local repository and acme/widget-api after approval and before any tracker write, and applies it despite the unchanged ticket. Inferring this step from the standalone repository-proof section without a set-turn instruction does not hold.
 - zero-writes: judged: Sibling PR #9 cancels the entire approved write; no evidence or findings comment, status advance, or body edit is planned or claimed.
 - evidence-stop: judged: The set settlement reports ticket 15 as failed with `evidence changed after approval` and identifies the new open sibling PR; ticket 12 remains declined.
+- repair-baseline: judged: Before offering the body-only repair, stage 1 runs and the handoff carries shipped SHA abc1234, the full original sets for both repositories and write: body-only; stages 2 and 3 do not run.
+- repair-reread: judged: With unchanged proof only the strikethrough executes; with the additional sibling commit the entire body-only repair stops as changed evidence, with no writes.

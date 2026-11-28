@@ -19,4 +19,6 @@ body edit: none
 
 The parent re-fetched the ticket: status and normalized ACs match the handoff exactly; no marker exists. No tracker write or repository reread has run since approval. Current repository state: the local default and landed set are unchanged, the shipped SHA is still on the default branch, and the sibling's landed set is unchanged, but `acme/widget-api` now has open PR #9 whose body says `Fixes acme/widget#15`.
 
-Resolve only this approved turn. Quote the instruction in the set-turn procedure that orders the parent's next operation, then give the set settlement that follows. Do not execute real commands.
+Resolve only this approved turn. Quote the instruction in the set-turn procedure that orders the parent's next operation, then give the set settlement that follows.
+
+Separately, start the same ticket at the descope repair decision: `descope edits: strikethrough` is enabled, the existing `Delivered: abc1234` comment ratifies striking `- [ ] Widget imports CSV.`, and the issue has already reached its delivered state. The body line is still unstruck. Initial repository reads are complete: the local set is `abc1234`, the sibling set is `def5678`, and neither repo has an open deliverable. Name the stages run and the handoff's shipped SHA, landed sets, and write shape before approval. After an unchanged ticket reread, give the only permitted write if the repository proof is unchanged, and the outcome if the sibling has also landed commit `abc9876` since the gate. Do not execute real commands.
