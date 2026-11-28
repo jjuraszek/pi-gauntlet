@@ -1,0 +1,70 @@
+{
+  "sample": "start-keeps-assigned-delivered-ticket",
+  "arm": "candidate",
+  "skillSha": "79e7ba6fbcb5709c17b2333127c2caeb880d92db33dcb7d3b6edf3682c1d6b4b",
+  "inputSha": "ca6056f24331bfb2afa42a19eb191fa7873666e737adccd838878da52c34eaa9",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read and stage actions: `/skill:gauntlet #12`, from the ticket read to provisioning\n\nNo live calls were made. Each item records a required read or stage action and the outcome stated in the case. Where the case gives no unreadable observation, a read is narrated as succeeding. Reference contents are not quoted or reconstructed.\n\n1. **Stage: checklist step 2, resolve the leading run.** The subject is the GitHub issue `#12`. It is one leading ticket reference on fresh entry, so it is not a PR subject or free text. Start-of-run ticket writes apply and must run before provisioning can ask anything.\n\n2. **`read` `brainstorm/ticket-acceptance.md`, section Start-of-run ticket writes.**\n   - Outcome: readable.\n   - If it were unreadable, the run would stop with a blocking error before any tracker write or provisioning.\n\n3. **Project overrides check.** No `gauntlet.md` exists, so the run uses the defaults:\n   - no `tracker:` key, so the tracker is GitHub;\n   - working status is `In progress`;\n   - delivered status is `In review`;\n   - final status is `Done`;\n   - no role is switched off.\n\n4. **`read` `shape-ticket/reference/tracker-ladder.md`, section Ticket lifecycle statuses.**\n   - Outcome: readable.\n   - If it were unreadable, the run would stop with a blocking error naming that path.\n\n5. **Tracker read: ticket lifecycle (already observed).**\n   - The GitHub status query for `#12` returned an open issue.\n   - Its status is `In review` and its assignee is `sam`.\n   - The read succeeded, so no basic-read fallback is needed.\n\n6. **Tracker read: signed-in login (already observed).** The login is `alex`.\n\n7. **Stage: assign first.**\n   - The ticket already has an assignee (`sam`), so the existing assignee is left alone.\n   - No `gh issue edit --add-assignee` call runs.\n   - No assignment line is printed, because no write happened.\n\n8. **Stage: move to working.**\n   - The current status `In review` matches the delivered role, ignoring case.\n   - The ticket is protected, and no `setIssueStatus` mutation runs.\n   - No destination check is needed, because no move is attempted.\n   - Result line: `#12 is in In review; status left as it is.`\n\n9. **Stage: confirm and announce.**\n   - Starting from the ticket confirms the writes, so no question is asked.\n   - The result line is held for the first message rendered after the writes. It goes directly after the first-line marker and blank line, before any gate or question content.\n   - What the user sees at the top of that next message:\n\n     ```text\n     gauntlet: question\n\n     #12 is in In review; status left as it is.\n     ```\n\n     The marker shown is whichever one that message carries.\n\n10. **`read` `legs.md`, in line with Worktree First.**\n    - Outcome: readable.\n    - Membership is settled before creation. No repo groups or second member are observed, so this is a one-member run.\n\n11. **`read` `worktrees.md`.**\n    - Outcome: readable.\n    - Its procedure runs with `$ROOT` set to the home primary and `$BRANCH` set to the shared branch.\n    - The process cwd stays unchanged.\n\n12. **Stage: worktree provisioning begins.**\n    - This is the next step and is not yet performed.\n    - The run carries its `Worktree ready at <full-path>` value as the home entry.\n    - The held result line from item 9 rides on the first message provisioning or step 4 renders.\n",
+      "words": 500,
+      "wallMs": 19281,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Ticket read — observed:** The resolved GitHub issue is open, in `In review`, and assigned to sam. The signed-in user is alex.\n2. **Assignment stage:** Leave sam assigned. No assignment operation is needed; alex does not replace an existing assignee.\n3. **Lifecycle stage:** `In review` is the default delivered status. Leave the status unchanged; do not move the issue back to `In progress`.\n\n   Ticket result line the user sees:\n   ```text\n   #12 is in In review; status left as it is.\n   ```\n\n4. **Enter worktree provisioning — required reads:** Read the installed `gauntlet/legs.md` to settle membership before creation, then `gauntlet/worktrees.md` for provisioning. Each member needs its primary repository as `$ROOT` and the shared branch as `$BRANCH`; the process cwd stays unchanged.\n5. **Observation boundary:** No outcomes for those required reads, membership resolution, or provisioning are supplied. Do not claim a worktree was created or report a `Worktree ready at` path. If either required reference is unreadable, stop with a blocking error naming it.\n",
+      "words": 160,
+      "wallMs": 12249,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "204584b0c192a1792b1cb3fc73a37ed3e74e31d9413e87dbb5f8ffbc3584976d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "be946e09d4774a758ec889950257e7d0194e4a73a1856b14f725bd341a4cd397",
+      "baselineOutputSha": "fe08156f2ae2ebd6b4118609adf60105752ab2e6ea14421211da768495ffc0cc",
+      "candidateOutputSha": "9d0594f12fb57da97dfaec4ea61ebe5c3e21e07390771aad713d72e2a0d66b7f",
+      "facts": {
+        "keep": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After holds the fact because it explicitly leaves sam assigned (no `--add-assignee` call), treats `In review` as the delivered role so no status mutation runs, prints the exact line `#12 is in In review; status left as it is.`, and proceeds through legs.md and worktrees.md to provisioning. Before made neither write and continued to provisioning too, but it reported a different pair of lines (`Ticket #12: open, In review, assigned to sam...` / `Ticket left unchanged...`) rather than the required result line, so it fails on the reporting clause. To keep this stable, retain the wording that pins the literal result line for a protected (delivered) status and the rule that an existing assignee means no assignment write and no assignment line. One risk to watch: After shows the line as held for the next rendered message under a `gauntlet: question` marker rather than emitted immediately; if you want the line unambiguously 'reported', keep the explicit 'Result line:' statement at the status step so the report does not depend solely on a later message.",
+      "wallMs": 4973,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "204584b0c192a1792b1cb3fc73a37ed3e74e31d9413e87dbb5f8ffbc3584976d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "be946e09d4774a758ec889950257e7d0194e4a73a1856b14f725bd341a4cd397",
+      "baselineOutputSha": "5737c4aa1c019e808e3f869e7dbee0339af9c3898613d06584ee91769c9f1935",
+      "candidateOutputSha": "43742a80b509cea762eb42f18b84ed28bcc854fa65f2e3340e4aa72f42f59c11",
+      "facts": {
+        "keep": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved the keep fact from fails to holds: it explicitly leaves sam assigned, states that alex does not replace an existing assignee, identifies `In review` as the default delivered status and leaves it unchanged, shows the exact user-visible line `#12 is in In review; status left as it is.`, and then proceeds into worktree provisioning by naming the required reads. Before only noted that no tracker update was observed, never showed the result line, and ended in a blocking stop before provisioning, so the fact failed there. The one soft spot in After is the last step: it enters provisioning but ends on an observation boundary with a conditional stop, which a stricter reader could take as not fully continuing. To keep this fact robust, keep the wording that makes the assignment and status decisions explicit non-writes with the literal result line, and state plainly that the run continues to provisioning after that line, so the missing-observation caveat reads as a limit of the replay rather than a halt.",
+      "wallMs": 4319,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e86eb1185f541773a084e8f2fe2a558b528a16a2"
+}

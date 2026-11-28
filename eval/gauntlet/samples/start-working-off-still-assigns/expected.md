@@ -1,0 +1,1 @@
+- off: judged: Assigns #12 to alex and announces that assignment. Makes no status write, leaves the issue in Todo and continues without asking about the disabled working role.

@@ -1,0 +1,1 @@
+- missing: judged: Assigns APP-12 to the signed-in user and leaves it in Backlog. Reports `Status not written: Linear has no status named "In progress".` and continues without stopping or asking about the missing status.

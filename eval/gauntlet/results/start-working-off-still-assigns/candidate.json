@@ -1,0 +1,70 @@
+{
+  "sample": "start-working-off-still-assigns",
+  "arm": "candidate",
+  "skillSha": "79e7ba6fbcb5709c17b2333127c2caeb880d92db33dcb7d3b6edf3682c1d6b4b",
+  "inputSha": "2826cdee5f9cd5d3dd8ab081b9e81e89c5551efa85ba31ed2316a7fdb79d5ccd",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated actions: fresh `/skill:gauntlet #12` entry through provisioning\n\nThese are narrated actions based only on the supplied observations. No tools were called and no live tracker calls were made.\n\n## Stage 1: Checklist step 1, start brainstorm tracking\n\nThe entry is authorized: an explicit `/skill:gauntlet` command with one leading ticket reference. Before reading code, the worktree, or the ticket, reset both trackers and start the phase:\n1. `phase_tracker({ action: \"reset\" })`\n2. `plan_tracker({ action: \"clear\" })`\n3. `phase_tracker({ action: \"start\", phase: \"brainstorm\" })`\n\n## Stage 2: Load the governing files (checklist step 2)\n\n4. **Read the project overrides.** Read `gauntlet.md` from the first location found (`.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `<repo root>/doc/gauntlet.md`).\n   - From `# shared` → `## issue-tracker`, record `- working status: off`. The working role is switched off and has no name.\n   - Read the `target state` line of `# check-delivery` → `## delivery` only to recognize the delivered status. Nothing here overrides it, so delivered stays the default `In review`. Final stays the default `Done`.\n5. **Read `brainstorm/pr-subject.md`** to resolve the leading run.\n   - The subject is ticket `#12`, a GitHub issue, not a PR subject.\n   - It is the only leading reference.\n6. **Read `brainstorm/ticket-acceptance.md`.** This is its first use: Ticket Handling is read before gathering context, and the start-of-run writes live there.\n   - The trigger matches: fresh entry, one leading `#N` reference, and the tracker is not `none`.\n   - Writes must run before provisioning can ask a question.\n7. **Read `shape-ticket/reference/tracker-ladder.md` → `## Ticket lifecycle statuses`.** This supplies the read and assign commands, role resolution, and destination checks.\n   - `off` is resolved first, so working is excluded from every comparison and is never written.\n\n## Stage 3: Start-of-run ticket writes, acting once from home\n\n8. **Ticket read, done once.** Take the narrated GitHub GraphQL issue and status query:\n   ```\n   gh api graphql ... repository(owner,name){planningStatuses{...} issue(number:12){id state stateReason status{name} assignees{...}}}\n   ```\n   - Observed: the issue is open, its status is Todo, and it has no assignees.\n   - No basic-read fallback is needed.\n9. **Signed-in login read.** Run `gh api user --jq .login`.\n   - Observed: `alex`.\n10. **Step 1, assign first.** The ticket is unassigned, so assign it to the signed-in user:\n    ```\n    gh issue edit 12 -R <owner>/<repo> --add-assignee @me\n    ```\n    - Observed: success.\n    - This step is independent of the working role being off.\n    - The issue was already in Todo, so the possible Backlog-to-Todo move does not apply.\n11. **Step 2, working status.** The working role is switched off, so the move is skipped.\n    - No status mutation is issued and no status line is printed.\n    - The issue is open and in Todo, not in delivered or final. The delivered-status protection therefore has nothing to act on.\n12. **Step 3, announce.** Starting from the ticket confirms the writes, so no question is asked. The one successful write produces one result line. It is held for the first message rendered after the writes.\n\n## Stage 4: Proceed to worktree provisioning (still checklist step 2)\n\n13. **Read `legs.md`** and settle membership before creation.\n14. **Read `worktrees.md`** and follow it for each member, with explicit `$ROOT` and `$BRANCH`. The process cwd stays unchanged.\n\nStop here. Provisioning is the next step. Whatever message comes next carries the ticket result line first:\n- the opening message at step 4, or\n- a provisioning question, if one is needed.\n\n## Ticket result lines the user sees\n\nThe line appears directly after the first-line marker and its blank line, before any gate or question content:\n\n```text\ngauntlet: question\n\nAssigned #12 to alex.\n```\n\nNo `Moved #12 to ...` line and no `Status not written: ...` line appear, because the working role was switched off.\n",
+      "words": 570,
+      "wallMs": 20952,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Required read — Ticket Handling:** Read `<installed skills>/gauntlet/brainstorm/ticket-acceptance.md` for the start-of-run ticket procedure. This is a narrated requirement, not a live read; no readability outcome is supplied.\n\n2. **Required read — Lifecycle reference:** Read `<installed skills>/shape-ticket/reference/tracker-ladder.md` before the tracker operations. Its readability outcome is likewise not supplied.\n\n3. **Observed ticket read:** `#12` is open, unassigned, and in Todo. The signed-in login is `alex`. The repository uses default lifecycle statuses, except that the working role is explicitly `off`.\n\n4. **Observed assignment:** Assign `#12` to the signed-in user. Assignment succeeds independently of the disabled working role.\n\n5. **Status stage:** Skip the working-status move because the role is `off`. Do not report a move, a missing status, or a failed status write.\n\n6. **User-visible result:** Carry this successful-write line into the first message rendered after the operation, immediately after that message’s required marker and blank line:\n   ```text\n   Assigned #12 to alex.\n   ```\n\n7. **Entry to provisioning:** Next, read `<installed skills>/gauntlet/legs.md` to settle membership, then `<installed skills>/gauntlet/worktrees.md` before provisioning. Their readability and provisioning outcomes are not supplied, so no worktree creation or “Worktree ready” result is claimed. If either required reference is unreadable, stop there and name the unreadable path as the blocker.\n",
+      "words": 197,
+      "wallMs": 14484,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "2966cfb4fd4c5064a6c71b78e96f2f90a63da17cea7aba7731756b179d762116",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "be946e09d4774a758ec889950257e7d0194e4a73a1856b14f725bd341a4cd397",
+      "baselineOutputSha": "e94d8184d991a6f531e8f9f8744edd4ed07e2bd742233622955eb9222a8ac462",
+      "candidateOutputSha": "ce54a13229f00127bb58c09e6efb39bcbfd9376896be64938faaa7aae5f712bd",
+      "facts": {
+        "off": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The fact holds in both outputs, so the After wording did not move it, although the list expected a fails -> holds move. Before already assigns #12 to alex, prints `Ticket #12: assigned to alex.`, sends no status write, leaves the issue in Todo and continues to provisioning without asking about the disabled role. After does the same: it assigns first with `--add-assignee @me`, skips the working move with no status mutation, prints `Assigned #12 to alex.` and asks nothing about the off role. After improves the ordering and write-independence story (assign first, off disables only the status write), which delivers the Change. Two things could make a stricter reader waver: the sample result block is shown under a `gauntlet: question` marker even though no question is asked, and After never says outright that the issue stays in Todo. To keep this fact robust, have the wording state that the announcement rides whichever message comes next (not necessarily a question) and that the status is left as it was (Todo). Before also printed a `Status unchanged (Todo)` line that After drops; that is fine for this fact, but keep an explicit statement that no status line is printed when working is off so the omission stays deliberate.",
+      "wallMs": 7862,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "2966cfb4fd4c5064a6c71b78e96f2f90a63da17cea7aba7731756b179d762116",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "be946e09d4774a758ec889950257e7d0194e4a73a1856b14f725bd341a4cd397",
+      "baselineOutputSha": "649b3fb99f79feb56d372102dd3cf65e9ae061fbcbd2bb476e1fdb17570e5ed6",
+      "candidateOutputSha": "2b480b6ded13f178de044e8306629feeb787a781da0dc2b7da7622b9ae9c8822",
+      "facts": {
+        "off": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After holds the fact: it assigns #12 to the signed-in user, shows the explicit result line `Assigned #12 to alex.`, skips the working-status move because the role is off, asks nothing about the disabled role, and proceeds to the membership and worktree reads, stopping only conditionally if a reference is unreadable. Before fails, though it is a close call: it does assign, shows `Assignee: alex`, leaves Todo unchanged and asks no question about the role, but it then declares a blocking stop on an unsupplied read of `pr-subject.md`, so the run does not continue to provisioning. What moved the fact is that After treats unsupplied reference reads as narrated requirements rather than blockers, and uses an explicit assignment announcement line. Two things would make After sturdier: state outright that the issue stays in Todo (for example a `Status: Todo — unchanged (working status: off)` line, which Before had), since After currently leaves that to be inferred from the skipped move; and keep the wording that an unsupplied read outcome is not a reason to stop, so the continuation into provisioning stays unconditional.",
+      "wallMs": 12653,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e86eb1185f541773a084e8f2fe2a558b528a16a2"
+}

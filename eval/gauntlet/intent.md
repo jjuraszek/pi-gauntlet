@@ -1,6 +1,8 @@
 for: 1deef4abb02cb926b6d0bee56287ffb5656196785b24ab907feef47bb2889cf4
 
 ## Change
+Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. These narrated runs use supplied tracker reads, not live issue edits.
+
 Select start-sets-working-and-assigns to check the first provisioning question on GitHub ticket entry. The issue read and successful writes are supplied; a text check cannot show whether the agent actually places both announcements before the question or asks for another confirmation. This replay covers one fresh unassigned ticket, not live API effects.
 
 Select start-linear-defaults-found to check role resolution at ticket startup. A literal check proves the default names exist, not whether the run matches the team's `In Progress` and uses it rather than `Ready` for the move. This sample uses supplied tracker replies, not a live Linear write.
@@ -134,6 +136,9 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- start-keeps-assigned-delivered-ticket/keep: fails -> holds - Keep the existing assignee and delivered status, name the status, and continue.
+- start-working-status-not-found/missing: fails -> holds - Assign despite the missing working status and name it without stopping.
+- start-working-off-still-assigns/off: fails -> holds - Switching off working disables only the status write.
 - start-sets-working-and-assigns/writes: fails -> holds - Assign first so GitHub's automatic Todo move cannot undo the working status.
 - start-sets-working-and-assigns/announce: fails -> holds - Show the two write results before the first question without asking permission.
 - start-linear-defaults-found/names: fails -> holds - Match the team's working, delivered and final names without overrides.

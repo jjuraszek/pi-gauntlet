@@ -3,9 +3,9 @@
 base: 08501ad4930eb70dfdc075fde9fb54b26462abb7
 verification: npm test
 checks: commands
-iterations: 3
+iterations: 4
 allowance: 10
-returned: 4 | home | c828dc44f90b7f1d510898b1ed3c111d7d936c35
+returned: 5 | home | e86eb1185f541773a084e8f2fe2a558b528a16a2
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -13,7 +13,7 @@ returned: 4 | home | c828dc44f90b7f1d510898b1ed3c111d7d936c35
 | 2 | done | 0 | timeout -k 30 10 awk '/working.*- working status:/{w=1} /delivered.*- target state:/{d=1} /final.*- final status:/{f=1} /switched-off role has no name/{o=1} /never write it/{n=1} END{exit !(w*d*f*o*n)}' skills/shape-ticket/reference/tracker-ladder.md; all three override slots and off rule present |
 | 3 | done | 0 | timeout -k 30 10 awk '/has no status named/{m=1} /Continue without asking/{c=1} /tracker: none.*neither status nor assignee/{n=1} /Use only roles the overrides name/{r=1} /every status is not found/{b=1} /Status not found/{l=1} END{exit !(m*c*n*r*b*l)}' skills/shape-ticket/reference/tracker-ladder.md; missing names, unavailable preview, tracker none and overrides-only roles covered |
 | 4 | done | 1 | timeout -k 30 10 awk '/Once the subject is known.*before provisioning/{early=1} /^## Start-of-run ticket writes/{start=1} /Assign first.*signed-in user/{assign=1} /Then move.*working status/{move=1} END{exit !(early*start*assign*move)}' skills/gauntlet/SKILL.md skills/gauntlet/brainstorm/ticket-acceptance.md; assign then move before provisioning; start-sets-working-and-assigns: both models made and announced both writes before the first question |
-| 5 | open | 0 | |
+| 5 | done | 1 | timeout -k 30 10 awk '/leave an existing assignee alone.*working is off, absent, refused or already reached/{a=1} /already in working alone silently.*delivered or final.*closed GitHub issue.*duplicate.*completedAt.*canceledAt.*status left as it is.*do not move/{s=1} END{exit !(a*s)}' skills/gauntlet/brainstorm/ticket-acceptance.md; assignment and protected-status guards present; both models kept the assigned delivered ticket unchanged and assigned the tickets with disabled or missing working status |
 | 6 | open | 0 | |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
@@ -33,3 +33,4 @@ row 1 done | Defined the working, delivered and final names for GitHub and Linea
 row 2 done | Mapped each role to its overrides line and excluded switched-off roles from comparisons and writes. | Resolve the three override slots from the role table in tracker-ladder.md before comparing statuses.
 row 3 done | Defined nonblocking missing-status handling for built-in trackers and restricted custom tracker writes to explicitly mapped roles. | Use tracker-ladder.md's missing-name and other-tracker rules for both start and delivery.
 row 4 done | Fresh single-ticket entry assigns the signed-in user before moving the ticket to working, with both writes announced before the first question. | Reuse the Start-of-run ticket writes section in ticket-acceptance.md and the start-sets-working-and-assigns fixture to check entry ordering.
+row 5 done | Both models kept the assignee and status on a delivered ticket and assigned unassigned tickets when the working status was off or missing. | Reuse the three saved gauntlet startup samples with scripts/delivery-stage-authoring.test.mjs to check these cases without tracker writes.
