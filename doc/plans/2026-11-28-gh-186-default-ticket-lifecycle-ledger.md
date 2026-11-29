@@ -57,3 +57,4 @@ amended | 1 item(s) | Changed files of a merged deliverable read against its fir
 amended | 1 item(s) | Changed files of a merged pull request read from its full file list
 amended | 1 item(s) | Test files that follow the edited instruction text
 amended | 1 item(s) | PR-named delivery check follows the completion judgment
+amended | 1 item(s) | Stale default branch before the companion identity read left out of scope

@@ -488,6 +488,7 @@ The bar is `documentation-impact.md`.
 - Creating statuses in a tracker that has none, using labels in their place, or deriving a role from a tracker's categories or order.
 - Trackers other than GitHub and Linear beyond the overrides lines of D1.
 - Rewriting commits of a pull request that carry a closing word.
+- Fetching the default branch before D4's companion-checkout identity read. The read uses the local `origin/<default>` as it stands; a check started in a companion checkout whose remote-tracking branch predates the merged companion file stops on the repository mismatch, and runs after a `git fetch origin`.
 
 ## Open questions
 
