@@ -27,7 +27,9 @@ Start the message with `gauntlet: stuck` followed on that line by the concrete s
 | Deliverable set ambiguous, or not on default branch | STOP - abort, no write |
 | Delivery target configured but unreachable / times out / can't bind to the SHA | STOP - abort, no write |
 | Any AC verdict is `unexplained gap` | Failure path - no delivery write; findings comment offered, gated |
-| All ACs clear (incl. proposals, non-observable, unverified-no-target) | One confirmation gate, then one batched write |
+| First pass with all ACs clear (incl. proposals, non-observable, unverified-no-target) | One confirmation gate, then one batched write |
+| `pass: second` | Follow [Second-pass entries](reference/second-pass.md#second-pass-entries) and the [second-pass gate](reference/second-pass.md#second-pass-comment-and-gate) |
+| Final move eligible on the second pass | Use the [final prompt](reference/second-pass.md#final-prompt) for the closing comment and status move |
 | No delivery target configured | Stage 2 reported skipped - never silently passed |
 | Missing write capability | Full verification + every write half that exists this run emitted for manual execution |
 | Unmet synthesized AC | Non-blocking proposal under `synthesized AC gaps: soft` (default); same verdict matrix as authored ACs under `block` |
@@ -475,7 +477,7 @@ unset (no body edits).
 - Running quality/test checks instead of delivery checks
 - Proceeding without tracker read capability
 - Reporting a `satisfied` verdict on an observable AC with stage 2 skipped
-  instead of `unverified: no delivery target`
+  without evidence from a [qualifying second-pass named check](reference/second-pass.md#named-commands)
 - Downgrading an already-terminal ticket to the configured non-terminal
   target state
 - Silently picking a reading when a comment amends or contradicts a body AC
