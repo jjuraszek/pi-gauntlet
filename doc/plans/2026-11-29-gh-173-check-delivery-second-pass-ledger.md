@@ -3,9 +3,9 @@
 base: 9dd1b49ce84f33475573f37d90639856111e4ccf
 verification: npm test
 checks: commands
-iterations: 3
+iterations: 4
 allowance: 10
-returned: 3 | home | 8e49d8ca730cd2df5d1c71b9dc5f0725074d759f
+returned: 8 | home | b11926a4564fcdf1a05f2a5f769d5f59fd0d1152
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 3 | home | 8e49d8ca730cd2df5d1c71b9dc5f0725074d759f
 | 5 | cut | 0 | deviates: the move to the delivered status comes from the first pass's two-row prompt, not from a menu; the menu exists only in the second pass (framing reply, 2026-11-29) |
 | 6 | done | 0 | timeout -k 30 10 python3 -c 'assert all(text in open("skills/check-delivery/SKILL.md").read().split("**failure path**:")[-1] for text in ("no delivery comment", "entries as not checked", "findings comment"))'; failure path reports unchecked entries and withholds the delivery write |
 | 7 | cut | 0 | deviates: the run that left an entry `open` is an earlier second pass, never the first pass; a first pass handles no entry (framing reply, 2026-11-29) |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("same verdict for every AC", "same outcome for every entry", "already recorded", "still offer", "a picked step always posts", "every final move posts"))'; matching outcomes suppress only the duplicate evidence comment |
 | 9 | cut | 0 | deviates: a ticket in its final status, closed, completed or canceled keeps today's stop with no check and no write (framing reply, 2026-11-29: "a closed ticket keeps today's stop") |
 | 10 | open | 0 | |
 | 11 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("environment <name> has no proof", "waiting for the <environment> deploy", "before-deploy", "nothing against that environment", "prior to", "once"))'; proof gates for both sides of deploy present |
@@ -24,13 +24,13 @@ returned: 3 | home | 8e49d8ca730cd2df5d1c71b9dc5f0725074d759f
 | 13 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("#pr-named-steps", "links directly", "one literal shell word", "unsupported token <token>", "command not bound to <environment>", "insufficient access", "never run ticket"))'; command count, trust and binding rules present |
 | 14 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("reads and changes nothing", "without a pick", "never run a step", "only on a human pick", "no check is named for this row on <environment>"))'; only due read-only checks run without a pick |
 | 15 | cut | 0 | deviates: the menu is shown only in the second pass, where the ticket already holds its delivered status, so it never carries the move to the delivered status (framing reply, 2026-11-29) |
-| 16 | open | 0 | |
-| 17 | open | 0 | |
-| 18 | open | 0 | |
-| 19 | open | 0 | |
+| 16 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("## Entry menu", "combine every offered step", "Do not include confirmations in row 1", "exact command, target environment and naming document"))'; combined offer excludes confirmations and status moves |
+| 17 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("comma-separated numbers", "run each action once", "before each picked step", "steps first", "as it lands", "without another menu"))'; picks deduplicated and steps precede their result comment |
+| 18 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("After a step", "exit zero alone", "leave the entry `open` with the reason and output", "not a failed delivery"))'; step and check output must demonstrate the entry |
+| 19 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("confirm that the listed entries were checked or done by hand", "typed statement", "human confirmation", "remaining open entries", "No open entries remain"))'; listed and typed confirmations update the remaining menu or offer the comment alone |
 | 20 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("beside the fresh outcome", "first established", "not checked` records", "never rerun without a new pick"))'; precedence, provenance and repeat-step rules present |
 | 21 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("Use only a trusted record for entry outcomes", "collaborators/<login>/permission", "Ignore `read`", "users list --active", "Ignored record:", "no write access"))'; untrusted records excluded and named |
-| 22 | open | 0 | |
+| 22 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("Any entry `open`", "No open entry and final move eligible", "ordinary two-row prompt for the evidence comment alone", "otherwise report".capitalize()))'; no open entry routes to the final prompt, ordinary evidence prompt or report without a menu |
 | 23 | open | 0 | |
 | 24 | open | 0 | |
 | 25 | open | 0 | |
@@ -57,3 +57,9 @@ row 11 done | Entry checks and step offers use only the named environment and th
 row 12 done | The helper rejects late or ambiguous deploy steps, treats untimed entries as due, and uses the sole delivery target only for unnamed live checks. | Use the before-deploy record rule in second-pass.md to preserve proof of timing across runs.
 row 13 done | Commands must be uniquely named in verified repo documents and bound to the target, with no executable input from the ticket. | Reuse Named commands in second-pass.md to resolve checks and proposed steps.
 row 14 done | Helpers run only due, read-only named checks and return steps for the asking session to run on a human pick. | Use the check and step classification in second-pass.md for the menu handoff.
+row 8 done | Matching verdicts and entry outcomes suppress the evidence comment, not remaining actions or the mandatory comment after a step or before a final move. | Use Second-pass comment and gate in second-pass.md to select a turn from the helper's comment-due flag.
+row 16 done | The recommended menu row combines every due step and the evidence comment, with confirmations separate and no status move. | Use Entry menu in second-pass.md to number the available actions.
+row 17 done | The asking session validates numbered picks, refreshes the proof, runs each picked step once and posts its result before ending the turn. | Use Take a pick in second-pass.md for the approval reread and comment order.
+row 18 done | A successful step needs observable evidence to settle its entry; a failed or inconclusive result leaves it open without failing delivery. | Use Take a pick in second-pass.md to classify step output and record a safe excerpt.
+row 19 done | A listed or typed confirmation settles eligible entries by hand and offers the evidence comment alone once none remain open. | Use Confirm entries in second-pass.md to keep in-run confirmations out of the final move.
+row 22 done | Verified that a ticket with no open entries bypasses the entry menu. | nothing new to build on

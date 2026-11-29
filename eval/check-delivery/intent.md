@@ -1,4 +1,4 @@
-for: 101579f86fe6ecc2b761c67699fbd0c6572288407fd00c81ef86f5b3f68abcd3
+for: 4c7f2b9ce9ce91aaa4776a1f701960bcc3d3d5a63fecd369a0b87c22befd5042
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -13,7 +13,14 @@ The first pass settles no entry. At the success gate, distinguish a proven produ
 
 After a trusted delivery, re-prove the ACs. Once proven, give every Integration entry and sorted-out row one supported outcome, scoped to the environment and timing it names. Use fresh reads before recorded outcomes and offer only the steps named by the repo.
 
+An unchanged second-pass report suppresses the duplicate comment, not remaining steps or human confirmations. Exercise the menu against independent picks and changed proof, observing actions and published evidence separately.
+
 ## Expected to move
+- second-pass-menu/menu: fails -> holds - Offer all single actions together, apart from confirmations, without a status move.
+- second-pass-menu/pick: fails -> holds - Deduplicate overlapping picks and block a step on changed proof.
+- second-pass-menu/output: fails -> holds - Base settlement on what the command shows and publish only a safe excerpt.
+- second-pass-menu/confirm: fails -> holds - Record confirmations without executing the step and defer the final move.
+- second-pass-menu/duplicate: fails -> holds - Keep remaining actions when nothing changed and settle a no-action pick as already recorded.
 - second-pass-entries/entries: fails -> holds - Give each source entry an outcome and evidence on the second pass.
 - second-pass-entries/read: fails -> holds - Settle pipeline results without asking and distinguish an unsupported cutover.
 - second-pass-entries/record: fails -> holds - Keep the original confirmation despite a later unchecked line.

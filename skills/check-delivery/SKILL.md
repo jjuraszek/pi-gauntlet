@@ -333,7 +333,7 @@ deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
 happen.
 
-For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) for the report and comment instead of the first-pass unchecked lists and write. On the first pass, when the verified default branch's overrides name `production`, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
+For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, when the verified default branch's overrides name `production`, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```text
 1. approve the write

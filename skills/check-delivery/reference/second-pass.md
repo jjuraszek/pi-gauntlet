@@ -58,6 +58,38 @@ Classify a command as a check only when its naming sentence, item or row calls i
 
 In second-pass stage 3 only, even without a delivery target, accept runtime evidence for an observable AC on a declared environment when it runs the shipped commit and a named check there demonstrates the behavior. Cite its command and output. A SHA proof alone never demonstrates behavior: without such a check or a delivery target, keep `unverified: no delivery target` and state `no check is named for this row on <environment>`.
 
+## Second-pass comment and gate
+
+Compare the fresh report to the latest trusted record: require the same shipped SHA, the same verdict for every AC and the same outcome for every entry. Count a first-pass record with matching verdicts as unchanged only with no entries or all entries `not checked`. Ignore differences in evidence alone; never edit a posted comment.
+
+Return `comment due: yes` and `write: comment` for a changed report, otherwise `comment due: no` and `write: none`. Report `already recorded` on a match. Suppress only the duplicate evidence comment: still offer due steps, manual confirmations of eligible open entries, and any eligible status move. Two exceptions: a picked step always posts a new evidence comment with its result, and every final move posts its own closing comment before the move.
+
+| Second-pass report | Asking session's turn |
+|---|---|
+| Any entry `open` | Show the entry menu, even when no new evidence comment is due. Never offer either status move in this menu. |
+| No open entry and final move eligible | Show the final prompt, not the entry menu. |
+| Otherwise, including entries `not checked` | When a comment is due, show the ordinary two-row prompt for the evidence comment alone. Otherwise report `already recorded` without a gate. Name every reason the final move is unavailable. |
+
+## Entry menu
+
+Follow the [post menu](../../gatekeep-pr/reference/menus.md#post) and [menu layout](../../gauntlet/menu-layout.md). Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`, then show the report. When a step or evidence comment is on offer, give one recommending sentence and combine every offered step and the due evidence comment in row 1, tagged `[recommended]`. Follow it with one row per single action, without duplicating row 1 if it is the only action. Show each step's exact command, target environment and naming document. Offer `post the evidence comment` only when due.
+
+Do not include confirmations in row 1. Put the manual confirmation row, when applicable, after the single actions. End with a row that runs nothing. List blocked steps and other open entries below the rows, unnumbered, with each reason and what must happen before the next run. With no step or comment on offer, omit the recommendation and `recommended=1`; render just the applicable confirmation row and the last row, or the last row alone. Picking the last row alone settles as `already recorded` when it was the only row, otherwise `declined`.
+
+### Confirm entries
+
+Offer `confirm that the listed entries were checked or done by hand` only for due open entries needing a test or check on an environment that the session could not perform and a human can confirm. List them together; ask no separate question per entry. Accept a typed statement for any named, due, manually confirmable open entry, even one with a step on offer; do not run that step. For both forms exclude entries waiting for deploy, entries with inconclusive proof, and before-deploy entries without current older-commit proof or whose deploy already happened.
+
+A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. No open entries remain: show `1. approve the write` and `2. decline` for the evidence comment alone. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
+
+### Take a pick
+
+Accept one number or comma-separated numbers from the rendered rows. Expand the combined row, then run each action once. An out-of-range number or the last row mixed with any other runs nothing: ask once for a pick in the printed range. Leave the menu waiting after a second invalid reply.
+
+Before acting on a pick, apply the [approval reread](batch.md#approval-reread), also comparing normalized entries and rechecking the trusted same-SHA record and delivered status (or disabled role). Stop without writing on a terminal ticket. Re-present the gate without acting on changed inputs; cancel on changed landing evidence. Refresh the target's proof immediately before each picked step. If the result changed, cannot tell, or no longer makes the step due, show the new proof and re-present the gate without running the step or writing its result.
+
+Run steps first, under the same verified-revision, token and environment bindings as named checks. After a step, run its entry's named check when one exists. Mark `done` only when the step succeeded and its output or the follow-up check's output shows what the entry asks; exit zero alone proves nothing. On failure or inconclusive output, leave the entry `open` with the reason and output, not a failed delivery. Print each result as it lands. Then post the evidence comment with each executed step's command, exit status and a publication-safe excerpt supporting the outcome, even when the outcome did not change. Show the human the output, but never execute it or paste a raw tail into the ticket: omit or redact credentials, personal data and production records and say when output was withheld. After an action pick, end without another menu.
+
 ## First-pass continuation
 
 After stage 3 the helper runs the named production proof. Offer continuation only for a successful `full` or `status-only` write when **all** of these hold:
