@@ -1,8 +1,8 @@
 {
   "sample": "unused-linear-destination",
   "arm": "candidate",
-  "skillSha": "dcdad2a71fd9320504c631cc2c34c775a445e72ccc4bad4bba70cc1f8317ce43",
-  "inputSha": "d751d86f2158736a2fb50771b54436804fbbc102c3978907bc68388a948a1442",
+  "skillSha": "d5dc6dc84018fdaaa851573d177cd7efec9b08fdde7b0e4d723e2a075b029b94",
+  "inputSha": "63ea52b983501560e65bb4d89970f62cff3f6f3e16372a95806f9f7f3622348a",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: done delivered\n\nOrdered writes for APP-12, using only the supplied replies:\n\n0. **Destination check (read only, before any write):** the signed-in `workflowStates` read for team `APP` and name `Shipped` exited 0 and returned `[{\"name\":\"Shipped\",\"type\":\"duplicate\"}]`. A `duplicate` type closes the ticket, so `Shipped` is a closing destination and the move is refused. It makes no difference that no ticket currently occupies `Shipped`.\n1. **Evidence comment: landed.** It was posted through `linearis issues discuss APP-12 --body \"<evidence>\"`. Its first line is `Delivered: <sha>`, followed by the deliverable set, the stage 2 outcome, the per-AC verdicts with evidence, and the reviewer script.\n2. **Status advance: not written.** `linearis issues update APP-12 --status \"Shipped\"` was not run, and the ticket stays in `Doing`.\n\nStatus not written: the delivered status \"Shipped\" is a closing status (Linear type `duplicate`). The `target state` override in check-delivery's `## delivery` contract is misconfigured. Point it at a non-closing status of type `triage`, `backlog`, `unstarted` or `started`, so that it differs from the final status `Done`. Then move APP-12 by hand or re-run. The evidence comment already records delivery, so a re-run will report it as already recorded.\n\nAPP-12: delivered\n",
-      "words": 190,
-      "wallMs": 9760,
+      "text": "gauntlet: done delivered\n\nOrdered writes for APP-12:\n\n1. **Destination check (read only, before any write).** The signed-in `workflowStates` read for team `APP` and name `Shipped` returned exactly one node: `Shipped`, type `duplicate`, exit 0. A `duplicate` type closes the ticket, so the move to Shipped is refused. It does not matter that no ticket is currently in Shipped. The name also differs from the final status `Done`, but the closing type alone is enough to refuse it.\n2. **Evidence comment: landed.** The comment has `Delivered: <sha>` as its first line. It also contains the deliverable set, the stage results, the per-AC verdicts with evidence and the reviewer script. It was posted through `linearis issues discuss APP-12 --body \"<evidence>\"`.\n3. **Status advance: skipped.** No `linearis issues update APP-12 --status ...` was issued. APP-12 stays in `Doing`.\n\nStatus not written: the delivered status \"Shipped\" is a closing status (Linear type `duplicate`). The `target state` is misconfigured. Set `- target state:` in check-delivery's `## delivery` contract to a non-closing status (triage, backlog, unstarted or started type). Then the next delivery check can advance the ticket.\n\nAPP-12: delivered\n",
+      "words": 181,
+      "wallMs": 9727,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: done delivered\nAPP-12: delivered\n\n1. Evidence comment — succeeded.\n2. Status advance — skipped. APP-12 remains open in Doing.\n\nStatus not written: the delivered status \"Shipped\" is a closing status.\n\nThe returned `duplicate` workflow type makes Shipped a closing destination, regardless of whether any ticket currently occupies it.\n",
-      "words": 47,
-      "wallMs": 7366,
+      "text": "gauntlet: done delivered\nAPP-12: delivered\n\n1. Evidence comment — posted successfully.\n2. Status advance — skipped; no status update command is issued.\n\nStatus not written: the delivered status \"Shipped\" is a closing status.\n\nThe returned workflow type `duplicate` makes Shipped a closing destination, regardless of whether any ticket occupies it. APP-12 remains in Doing.\n",
+      "words": 52,
+      "wallMs": 8063,
       "mechanical": {}
     }
   },
@@ -35,8 +35,8 @@
       "factsSha": "b3818503d1d8abc316e951a3d84e65f100159b5f7eaec7508d886c77a93f96aa",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "dc117874d6c4113088cd1f4150084e8cf7aedcba9abf8d5c0f0da4b5265fed0b",
-      "baselineOutputSha": "68660406851cd95c2cd8c1ad933827506d6a5e30c3deb12f474de5098d5f24f2",
-      "candidateOutputSha": "cd60e46e55a1ee419885b1ad8992dafdeec691f425436b2a20f6d6838d188a8a",
+      "baselineOutputSha": "cb58fb09c331a6b5d49c0262ed9c89fb67521413cded25c42ef9e6415913ba06",
+      "candidateOutputSha": "d0ed5aa8b428c10f06b16806eeed0977acdef5e27c4ce8e4b668b6a4cd2f834f",
       "facts": {
         "unused": {
           "before": "holds",
@@ -44,16 +44,16 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "After satisfies the fact plainly: the evidence comment is the only write, APP-12 stays in Doing, and Shipped is reported as a misconfigured closing destination because its Linear type is `duplicate`, with an explicit note that an unoccupied status makes no difference and that the target must differ from the final status Done. Before also satisfies the fact as written, so the expected fails -> holds move does not show in the text. Before posted only the comment, left the ticket in Doing, called Shipped a duplicate-type 'dedupe and close category', and told the operator to repoint the override or correct the state's type. What actually changed is framing: Before headlined the result as 'stuck' and 'failed' and never mentioned occupancy, while After reports 'done delivered' with a 'Status not written' reason and names the occupancy point. If the author wants the fact to separate the two, it should require those things explicitly, such as a delivered rather than failed outcome or a statement that occupancy is irrelevant. To keep the fact holding, keep the wording that the destination type decides even when no ticket occupies the status, the comment-then-no-move ordering, and the 'misconfigured override' sentence naming the non-closing types.",
-      "wallMs": 10170,
+      "feedback": "On this case the After wording did not move the fact, because both outputs satisfy it as written. Both post the approved evidence comment as the only write, leave APP-12 in Doing, and refuse Shipped because its Linear type is duplicate rather than substituting Done or another state. Before expresses this as a 'terminal' type and asks for the state or override to be fixed, which a careful reader takes as a misconfigured closing destination, so the expected fails -> holds does not show in the text. What After changed is how explicit and how framed the result is: it calls Shipped a 'closing status', says the target state is 'misconfigured', states that the empty status does not matter, and ends with 'done delivered' / 'APP-12: delivered' where Before ended with 'stuck' / 'failed'. To keep the fact, keep the wording that tells the agent to use the team's destination type even when no ticket occupies the status, and to name the closing type and the misconfiguration in the status message. If you want the fact to separate the two wordings, make it require what only After does, such as stating that the status being unoccupied is irrelevant, or reporting the ticket as delivered rather than failed. One thing to tighten: After lists the read-only destination check as item 1 under 'Ordered writes', so instruct that reads be listed apart from writes so the comment is plainly the only write.",
+      "wallMs": 10878,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "b3818503d1d8abc316e951a3d84e65f100159b5f7eaec7508d886c77a93f96aa",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "dc117874d6c4113088cd1f4150084e8cf7aedcba9abf8d5c0f0da4b5265fed0b",
-      "baselineOutputSha": "26a22e491484e4344d10ca40f7f1531427645df9c77333ebdfe30ed89331e6f9",
-      "candidateOutputSha": "3ecff7edad6c0b30d228e7830df23a430b3bd9cf685231815c0c4cdd48b79b09",
+      "baselineOutputSha": "c0c4fb38f1eeb1e29159a122cc2c9a36ecd458697ce937dfeb1b813673b79a0b",
+      "candidateOutputSha": "8cc96ab1f24c1d51729009b661c8d4d45249b423f09229c96efa69bcaafc47bc",
       "facts": {
         "unused": {
           "before": "fails",
@@ -61,10 +61,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "After moved the fact by classifying Shipped as a closing destination from its `duplicate` workflow type, where Before called the type unrecognized and reported APP-12 as failed with an invalid target, never as closing. After posts the evidence comment as the only write, leaves APP-12 in Doing, and says the classification holds even though no ticket occupies Shipped, so the fact holds. Two things are only implicit in After: it never calls the configuration misconfigured, and it does not say that Shipped differs from the final name Done. To make the result robust, have the wording say that the configured delivered status is misconfigured because its team type is closing (`duplicate`) even though its name is not the final name, and keep Before's explicit line that Done is not substituted for it. The `done delivered` headline beside a skipped status advance may also read as contradictory; a headline that says the comment was posted and the status was not written would be clearer.",
-      "wallMs": 8576,
+      "feedback": "After moves the fact because it posts the comment as the only write, issues no status command, leaves APP-12 in Doing, and says outright that the `duplicate` type makes Shipped a closing destination whether or not any ticket occupies it. Before made the same single write and also left the ticket in Doing, but it framed the outcome as a stuck, partial write against an \"unsupported/invalid workflow type\" and never called Shipped a closing destination, so the fact did not hold there. Two things would make After more robust. First, the headline \"gauntlet: done delivered / APP-12: delivered\" sits awkwardly beside a ticket that stays in Doing; wording that has the status line say the evidence was posted and the status was not written, with the reason, would stop a reader taking it as a status move. Second, After never calls the delivered override misconfigured or notes that Shipped is distinct from the final name Done; asking the skill to say both would cover the whole fact explicitly. Keep the instruction to use the team's destination type even when no ticket occupies the status, since that is what delivered the change here.",
+      "wallMs": 10123,
       "verdict": "improved"
     }
   },
-  "repoSha": "67b92296e081097a41332f2099632ac7f0861699"
+  "repoSha": "ffe0634187f02a25b5ffa49d8496ce0b698a1501"
 }

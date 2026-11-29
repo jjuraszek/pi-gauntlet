@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { assemble, inputSha, parseCase } from '../eval/lib/replay.mjs';
@@ -66,6 +68,45 @@ test('ship prints and retains the squash identity for a later pick', () => {
   assert.match(skill, /EOF\ngit -C "\$PRIMARY" rev-parse HEAD \|\| exit\n# Non-ledger/);
   assert.match(skill, /Retain the full SHA printed by the squash command/);
   assert.match(skill, /validated home receipt's `delivered: squash <full squash SHA>`/);
+});
+
+test('Linear destination read serves a shim and a symlinked executable, and the move passes the id it returns', () => {
+  const ladder = read('skills/shape-ticket/reference/tracker-ladder.md');
+  const recipe = ladder.match(/```bash\n(JS='[\s\S]*?linearis version)\n```/)[1];
+  const dir = mkdtempSync(join(tmpdir(), 'linear-read-'));
+  try {
+    const pkg = join(dir, 'lib/node_modules/linearis');
+    const main = join(pkg, 'dist/main.js');
+    const other = join(dir, 'other/cli.js');
+    for (const path of [join(pkg, 'dist/common'), join(pkg, 'node_modules/graphql'), dirname(other), ...['shim', 'link', 'other'].map(name => join(dir, 'bin', name))]) mkdirSync(path, { recursive: true });
+    writeFileSync(join(pkg, 'package.json'), '{"type":"module"}');
+    writeFileSync(main, '#!/usr/bin/env node\nconsole.log("2026.8.0");\n');
+    writeFileSync(other, 'console.log("2026.8.0");\n');
+    writeFileSync(join(pkg, 'dist/common/context.js'), `export const createContext = () => ({ gql: { request: async (query, { f }) => {
+      const node = { id: "11111111-2222-4333-8444-555555555555", name: f.name.eqIgnoreCase + "@" + f.team.key.eq, type: "started" };
+      return { workflowStates: { nodes: [Object.fromEntries(query.match(/nodes\\{([^}]*)\\}/)[1].split(" ").map(key => [key, node[key]]))] } };
+    } } });`);
+    writeFileSync(join(pkg, 'node_modules/graphql/package.json'), '{"main":"index.js"}');
+    writeFileSync(join(pkg, 'node_modules/graphql/index.js'), 'exports.parse = (query) => query;\n');
+    chmodSync(main, 0o755);
+    writeFileSync(join(dir, 'bin/shim/linearis'), `#!/bin/sh\nexec node "${main}" "$@"\n`, { mode: 0o755 });
+    symlinkSync(main, join(dir, 'bin/link/linearis'));
+    writeFileSync(join(dir, 'bin/other/linearis'), `#!/bin/sh\nexec node "${other}" "$@"\n`, { mode: 0o755 });
+    const run = (layout) => spawnSync('bash', ['-c', recipe], {
+      encoding: 'utf8',
+      env: { PATH: `${join(dir, 'bin', layout)}:${dirname(process.execPath)}:${process.env.PATH}`, team_key: 'APP', status_name: 'In progress' },
+    });
+    for (const layout of ['shim', 'link']) {
+      const { status, stdout, stderr } = run(layout);
+      assert.equal(status, 0, `${layout}: ${stderr}`);
+      assert.deepEqual(JSON.parse(stdout), [{ id: '11111111-2222-4333-8444-555555555555', name: 'In progress@APP', type: 'started' }], layout);
+    }
+    assert.equal(run('other').stdout, '2026.8.0\n', 'an entry point outside linearis stays unclassified');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.match(ladder, /Move with `linearis issues update <id> --status "<status id>"`[^\n]*Never pass a status name to this write\./);
+  assert.match(ladder, /For exactly one node,[^\n]*pass that node's `id` as the `--status` value and announce its `name`\. Treat more than one node,/);
 });
 
 const [targetName, ...samples] = process.argv.slice(2);
