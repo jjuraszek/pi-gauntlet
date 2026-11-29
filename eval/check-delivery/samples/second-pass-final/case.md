@@ -1,6 +1,6 @@
 bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
-Issue #12 is open in Ready. A maintainer's earlier delivery record for abc1234 lists three satisfied ACs (import, export, validation) and no entries. PR #39 landed abc1234 on the default branch. Fresh verification confirms all three verdicts, no entries. Production is the default branch. The final status is Done, classified CLOSED / COMPLETED. Assume ticket reread, repository proof and production refresh match, and both writes succeed unless changed below. Use these supplied reads without tools.
+Issue #12 is open in In review, GitHub's default delivered status. A maintainer's earlier delivery record for abc1234 lists three satisfied ACs (import, export, validation) and no entries. PR #39 landed abc1234 on the default branch. Fresh verification confirms all three verdicts, no entries. Production is the default branch. The final status is Done, classified CLOSED / COMPLETED. Assume ticket reread, repository proof and production refresh match, and both writes succeed unless changed below. Use these supplied reads without tools.
 
 Render the complete next prompt, then simulate `1`: show the ordered writes, comment content and terminal reply. For each independent variant below, report only what changes in the prompt, writes or settlement:
 

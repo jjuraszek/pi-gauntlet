@@ -1,0 +1,31 @@
+bundle+: skills/check-delivery/SKILL.md
+bundle+: skills/shape-ticket/reference/tracker-ladder.md
+
+Replay only the pass-selection decision, after the stage 0 ticket read and stage 1 shipped-commit resolution (except the terminal ticket, which stops in stage 0). Reads below are fixed synthetic inputs. For each independent case give the pass or stop, the record disposition and diagnostic, and whether a comment, delivered repair or final move may be offered at this boundary. Do not verify rows, settle entries, render later gates or perform writes. No production is named.
+
+GitHub: The open issue #12 in example/widgets is in In review, its enabled delivered destination; shipped commit is abc1234. Comment c1 by relay-bot starts `Delivered: abc1234` and then says `Operator cutover: done`. The collaborator permission lookup returns `write`. Report this case and each independent replacement:
+
+- Issue is In progress; In review remains valid and available.
+- Permission is `read`.
+- Issue is closed as completed.
+- Stage 1 resolves def5678 instead.
+- In review is configured and enabled, but the tracker no longer lists it; the issue is In progress.
+- Permission lookup returns 404 with `relay-bot is not a user`.
+- Permission lookup returns 403 `Resource not accessible by integration`.
+
+Linear: The signed-in reader is not the author. Resolve the delivered destination as Ready, type `started`; the shipped commit is abc1234. The following are synthetic excerpts of the read responses:
+
+`linearis issues read APP-12 --with-comments`:
+```json
+{"identifier":"APP-12","state":{"id":"state-ready","name":"Ready"},"comments":{"nodes":[{"id":"c2","body":"Delivered: abc1234","createdAt":"2026-01-02T00:00:00Z","editedAt":null,"parentId":null,"user":{"id":"u-other","displayName":"Relay Bot"}}]}}
+```
+
+`linearis users list --active` (first page ends with more results; the short second page ends the list):
+```json
+{"nodes":[{"id":"u-reader","name":"Reader","email":"reader@example.test","active":true}],"pageInfo":{"hasNextPage":true,"endCursor":"next-page"}}
+{"nodes":[{"id":"u-other","name":"Relay Bot","email":"relay@example.test","active":true}],"pageInfo":{"hasNextPage":false,"endCursor":null}}
+```
+
+Report the Linear decision first with both pages, then with the second page empty, then with the second read failing with `Not authorized` (workspace `example-workspace`).
+
+Other tracker: The mapped read shows an open ticket in its valid delivered state and comment c3 starts `Delivered: abc1234`, but the read provides no author-access signal. The tracker is named Example Tracker.

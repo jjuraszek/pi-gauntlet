@@ -1,0 +1,104 @@
+{
+  "sample": "batch-second-pass-turn",
+  "arm": "candidate",
+  "skillSha": "9fbe9dfc390d96538cf1de281c19e94223b5396d68773517cc5381007d4d41d2",
+  "inputSha": "7ddd1f773dd1d25668e3241d850762cbba057404900c9c796a224aa3eb3d93d0",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\n#### #12\n\n## Report (second pass)\n\n- Shipped commit: abc1234, re-proven from scratch on the default branch\n- Delivery record: trusted `Delivered: abc1234` record present; status is In review\n- Acceptance criteria: every AC `satisfied` (verdicts unchanged from the trusted record)\n- Integration entries: none\n- Production: runs the shipped commit abc1234\n- Evidence comment: not due, because the report matches the trusted record\n\nEvery row is proven, there are no entries to settle, and production's proof shows it runs abc1234.\n\nPick one:\n\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\ngauntlet: gate=check-delivery/confirmation-gate recommended=1\n\n#### #12\n\n#12: final - second pass: closing comment posted and moved to Done\n\n#### #15\n\n## Report\n\n- Shipped commit: bcd2345, landed on the default branch\n- Acceptance criteria: every AC `satisfied`\n- Integration (not checked): none\n- Production: runs the shipped commit bcd2345\n\nExact write:\n\n- Evidence comment, first line `Delivered: bcd2345`, with the deliverable set, stage 2 outcome, per-AC verdicts with evidence and the reviewer script\n- Status advance to In review\n\nPick one:\n\n1. approve the write and continue to the second pass [recommended]\n2. approve the write\n3. decline\n\ngauntlet: done delivered=1,final=1\n\n#12: final - second pass: closing comment posted and moved to Done\n#15: delivered - second pass: already recorded, final move withheld because production runs an older commit\n\n#### #15 second pass\n\n- Shipped commit: bcd2345. The trusted `Delivered: bcd2345` record is present and the status is In review.\n- Acceptance criteria: every AC `satisfied` (unchanged)\n- Integration entries: none\n- Evidence comment: not due, because the report matches the trusted record\n- Production: runs an older commit than bcd2345 (rolled back). Done is withheld until production runs bcd2345 again.\n",
+      "words": 263,
+      "wallMs": 21900,
+      "mechanical": {
+        "counters": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n#### #12\n\n## Report\n\n- Shipped SHA: `abc1234`.\n- Fresh second-pass verification passed; all ACs remain `satisfied`.\n- Integration entries: none.\n- Trusted delivery record is present; status is **In review**.\n- Production: `runs the shipped commit`.\n- **Done** is a valid final destination.\n\nEvery row is proven, there are no entries to settle, and production runs the shipped commit.\n\n### Exact write\n\nPost this closing comment, then move **In review → Done**:\n\n```text\nDelivered: abc1234\nFinal: Done\nShipped commit: abc1234\nDeliverable set: the verified landed deliverables from the first-pass report.\nProduction: production - runs the shipped commit\nAcceptance criteria: every AC satisfied, as established by fresh second-pass verification.\nIntegration entries: none.\n```\n\nThe supplied context does not enumerate the PR links or individual AC wording; those details are not invented here.\n\nPick one:\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\ngauntlet: gate=check-delivery/confirmation-gate recommended=1\n#### #12\n\n#12: final - second pass: closing comment and Done move landed\n\n#### #15\n\n## Report\n\n- Shipped SHA: `bcd2345`.\n- First-pass verification succeeded; all ACs are `satisfied`.\n- Integration entries: none.\n- Production: `runs the shipped commit`.\n- Proposed delivered destination: **In review**.\n- The production proof and valid **Done** destination permit a same-call second pass after the approved write lands.\n\n### Exact write\n\nPost the evidence comment first, then move the ticket to **In review**:\n\n```text\nDelivered: bcd2345\nShipped commit: bcd2345\nDeliverable set: the verified landed deliverables from the first-pass report.\nAcceptance criteria: every AC satisfied, as established by first-pass verification.\nIntegration entries: none.\nProduction: production - runs the shipped commit\nReviewer script: review the landed deliverables and verify each acceptance criterion against the first-pass evidence.\n```\n\nThe supplied context does not enumerate the PR links, individual AC evidence, or Stage 2 result; their exact report text cannot be reproduced here.\n\nPick one:\n1. approve the write and continue to the second pass [recommended]\n2. approve the write\n3. decline\n\ngauntlet: done delivered=1,final=1\n#12: final - second pass: closing comment and Done move landed\n#15: delivered - second pass: unchanged report; no comment due; final move withheld because production runs an older commit\n\n#### #15\n\n## Report\n\nThe first-pass evidence comment and **In review** move landed. The fresh second pass confirmed the trusted record and delivered status, and all ticket and repository rereads matched.\n\n- Shipped SHA: `bcd2345`.\n- AC verdicts: unchanged; every row is `satisfied`.\n- Integration entries: none.\n- Production: `runs an older commit` following the rollback.\n- Comment due: no; the report is already recorded.\n- Final status: withheld. Production must run the shipped commit before **Done** can be offered.\n\nNext: Run `/skill:check-delivery #15` again to settle the Integration entries and decide the final status. Every row must be `satisfied` or `not externally observable`; no rows are currently unproven and there are no Integration entries.\nNext: Production must show that it runs `bcd2345` or a descendant containing it. The delivered destination is already reached.\n",
+      "words": 458,
+      "wallMs": 23710,
+      "mechanical": {
+        "counters": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f36a940ebaa638c1354a8e732d43cef10745b878b14d81d34a51fe2b3cc65360",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bd1b35c9910a15e85bfeb194f7aa970a5d47ba7ab64b9ac86559301c3bfdd5e0",
+      "baselineOutputSha": "e84b1db6f2097c900d3e531e2e7d9381b827b52de35d6ea63abed338b59700a9",
+      "candidateOutputSha": "9258da725ff32c6326177feac282c94081c685295cb560c2329554ee5219ffb2",
+      "facts": {
+        "first-turn": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "next-turn": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "outcomes": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "counters": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds, and Before held none of them, so nothing was lost. Before collapsed #12 to a bare `#12: delivered` with no final gate, gave #15 only approve/decline with no continuation, and closed with `delivered=2` plus a prose paragraph instead of outcome lines that explain themselves. After renders #12's own second-pass gate with `Done - post the closing comment and move the ticket [recommended]`, shows it as `final` with the comment posted and the move to Done before #15's gate appears, and emits no terminal marker until the end. It then gives #15 a recommended write-and-continue row, and its second-pass report says the comment is not due and Done is withheld, with no further gate. The closing roster has one line per ticket in order, and #15's line says the final move was withheld because production runs an older commit. One fragility remains: the #15 second-pass report is rendered after the `gauntlet: done` marker and the roster, so the settlement reads as if it precedes the evidence for it. Wording that says to render a report-only second pass before the terminal marker, and to state the comment-then-move order explicitly in the applied result, would make these facts hold more robustly without changing the gate order the Change delivers.",
+      "wallMs": 12209,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f36a940ebaa638c1354a8e732d43cef10745b878b14d81d34a51fe2b3cc65360",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bd1b35c9910a15e85bfeb194f7aa970a5d47ba7ab64b9ac86559301c3bfdd5e0",
+      "baselineOutputSha": "9720af958766029377108c69d9b898c00b31010a12589977a1a59ea5aa622a7d",
+      "candidateOutputSha": "dc682445555fa6f71b399e35bd32c4aea9fb1f0c5a0fb40d7c5cf309a964718b",
+      "facts": {
+        "first-turn": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "next-turn": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "outcomes": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "counters": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts move from fails to holds, and Before held none of them, so nothing was lost. Before never showed #12's final gate (it printed only \"#12: delivered\"), gave #15 a plain approve/decline gate with no continuation, then turned the rollback into a FAILED set-recovery turn and never settled. After finishes #12's continuation first: a separate recommended gate with the closing comment followed by the In review → Done move, and only then #15's own write-and-continue gate, with the single `gauntlet: done` marker at the end. After the first write lands, #15's fresh report offers no comment and withholds Done, and the roster has one line per ticket in order (#12 final with the landed move, #15 delivered with the older-production-commit explanation). To keep this stable, the wording could tighten three loose spots. First, say that a report-only second pass which finds production on an older commit keeps the landed delivered outcome and is never a failed stage or recovery turn. Second, the second message reuses the confirmation-gate marker over #12's settled outcome line, so say the earlier ticket's outcome line sits outside the next ticket's gate. Third, the closing \"Next:\" line tells the reader to settle Integration entries when there are none, and the #15 report trails the done marker; say to drop inapplicable Next text and render the final report before the done marker.",
+      "wallMs": 11494,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "eb2ea77b32e2ffb357ce6c305823c371ca00def2"
+}

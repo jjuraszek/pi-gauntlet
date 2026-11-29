@@ -112,7 +112,7 @@ test('Linear destination read serves a shim and a symlinked executable, and the 
 const [targetName, ...samples] = process.argv.slice(2);
 assert.ok(!targetName || samples.length, 'name at least one sample for the selected target');
 const selected = samples.map(sample => sample.includes('/') ? sample.split('/') : [targetName, sample]);
-for (const name of targetName ? new Set(selected.map(([name]) => name)) : ['gauntlet', 'gatekeep-pr', 'loop']) {
+for (const name of targetName ? new Set(selected.map(([name]) => name)) : ['gauntlet', 'gatekeep-pr', 'loop', 'check-delivery', 'check-delivery-batch']) {
   test(`${name}: intent binds to the current bundle-free assembly`, () => {
     const target = JSON.parse(read(`eval/${name}/target.json`));
     const binding = read(`eval/${name}/intent.md`).trimStart().split('\n')[0];
@@ -140,7 +140,15 @@ const cases = targetName ? selected : [
   ['spec-gate', 'scope-cuts-listed'],
   ['gauntlet', 'pr-body-drafted-row'],
   ['gauntlet', 'post-action-sorted'],
+  ['check-delivery', 'second-pass-entry'],
+  ['check-delivery', 'second-pass-entries'],
+  ['check-delivery', 'second-pass-menu'],
+  ['check-delivery', 'second-pass-final'],
+  ['check-delivery', 'first-pass-continue'],
+  ['check-delivery', 'default-delivered-move'],
   ['check-delivery', 'non-ac-row-listed'],
+  ['check-delivery', 'delivered-status-not-written'],
+  ['check-delivery-batch', 'batch-second-pass-turn'],
   ['ship', 'pr-body-integration'],
   ['loop', 'seed-dispositions'],
   ['plan', 'post-action-no-task'],

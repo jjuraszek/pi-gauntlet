@@ -1,0 +1,150 @@
+{
+  "sample": "second-pass-entry",
+  "arm": "candidate",
+  "skillSha": "bfb21e4847c059c0621174c354955eff423e1438e9779e8a79da90555475977f",
+  "inputSha": "e2826691731f1950307fbf7afb72d959ca2f23beec31e06248eca4bc2d9e0c6e",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Pass selection for each case follows. Every value is the decision at this boundary only. Rows, entries and later gates are out of scope, and no writes are performed. No production is named.\n\n## GitHub - example/widgets#12, shipped abc1234\n\n**Base case: In review, permission `write`**\n- **Record:** c1 by relay-bot is trusted. It is the latest trusted record for abc1234.\n- **Pass:** second pass. The delivered status In review is reached and enabled.\n- **What the pass does:** it re-proves stages 1-3 from scratch. Row verdicts are never taken from c1.\n- **c1's `Operator cutover: done`:** it is only a recorded outcome with provenance. It counts later only where no fresh read or check decides that entry.\n- **Delivered repair:** not offered, because the status is already reached.\n- **Comment:** not decided here. It depends on comparing the fresh report against c1.\n- **Final move (Done):** not offered at this boundary. It can come only at the second pass's final prompt.\n  - That requires every row to be proven and every entry to be done, with none settled by a picked step or confirmation.\n  - With no production named, the move would assume delivery and run no production proof.\n\n**Issue in In progress (In review valid and available)**\n- **Record:** c1 is trusted at this SHA, but the delivered destination is not reached.\n- **Pass:** first pass. It offers only the delivered status repair.\n- **Repair:** the move to In review, behind the confirmation gate.\n- **Comment:** not offered. The duplicate evidence comment is suppressed.\n- **Final move:** not offered.\n\n**Permission `read`**\n- **Diagnostic:** `Ignored record: c1 by relay-bot - no write access`\n- **Pass:** first pass, because there is neither a trusted record nor an unverified marker at abc1234.\n- **Comment:** the ordinary full write is offered on success, but the status half is skipped. The issue is already in In review, so this is the evidence comment only.\n- **Delivered repair:** none.\n- **Final move:** not offered.\n\n**Issue closed as completed**\n- **Result:** stage 0 terminal stop, so no pass is selected.\n- **Record:** c1's access is not evaluated.\n- **Writes:** no write. The ticket is never downgraded.\n- **Report:** the terminal state (closed, completed), with c1's existing delivery comment noted.\n- **Offers:** no comment, no delivered repair, no final move.\n- **Settlement:** `gauntlet: done already-recorded` and then `#12: already recorded`.\n\n**Stage 1 resolves def5678**\n- **Record:** c1 marks abc1234, an older SHA. It is not a matching record and is not used.\n- **Pass:** first pass, for the newer shipped SHA.\n- **Comment:** the ordinary full write is offered on success. That means a fresh evidence comment with `Delivered: def5678`; c1 is never edited.\n- **Status:** the status half is skipped because the issue is already in In review.\n- **Final move:** not offered.\n\n**In review configured and enabled but no longer listed; issue In progress**\n- **Record:** c1 is trusted, but the enabled delivered destination is missing.\n- **Diagnostic:** `Status not written: GitHub has no status named \"In review\".`\n- **Result:** report `already recorded`, naming the missing destination In review and the reason.\n- **What is skipped:** no entry handling, no second pass, no final move.\n- **Offers:** nothing (no comment, repair or final move).\n- **Settlement:** `gauntlet: done already-recorded` and then `#12: already recorded`.\n\n**Permission 404 `relay-bot is not a user`**\n- **Record:** the not-found reply says the login is not a user, so c1 is ignored.\n- **Diagnostic:** `Ignored record: c1 by relay-bot - no write access`\n- **Pass:** first pass, because there is no trusted record or marker at abc1234.\n- **Comment:** the evidence comment is offered on success. The status is already reached, so there is no status half.\n- **Delivered repair:** none.\n- **Final move:** not offered.\n\n**Permission 403 `Resource not accessible by integration`**\n- **Record:** an authorization failure does not establish access, so this is an inconclusive lookup.\n- **Result:** stop with no write, so no pass is selected.\n- **Diagnostic:** `cannot read example/widgets: Resource not accessible by integration (403 on collaborator permission lookup for relay-bot)`\n- **Offers:** nothing (no comment, findings comment, repair or final move).\n- **Settlement:** `gauntlet: stuck cannot read example/widgets: Resource not accessible by integration` and then `#12: failed - cannot read example/widgets: Resource not accessible by integration`.\n\n## Linear - APP-12, shipped abc1234, delivered Ready (`started`)\n\n**Both pages returned**\n- **Paging:** page 1 had `hasNextPage: true`, so paging continued. The short page 2 ends the listing and contains u-other.\n- **Record:** c2's `user.id` u-other matches a listed active user, so c2 is trusted. It is not required to be the signed-in user.\n- **Caveat:** this check cannot tell whether an active guest has since been removed from the team.\n- **Pass:** second pass. Ready is reached, so the pass re-proves stages 1-3 from scratch.\n- **Delivered repair:** none.\n- **Comment:** decided later by comparing the fresh report against c2.\n- **Final move (Done):** not offered at this boundary. It is only possible later at the final prompt, assuming delivery because no production is named.\n\n**Second page empty**\n- **Record:** u-other appears on no page, so c2's author is unlisted and c2 is ignored.\n- **Diagnostic:** `Ignored record: c2 by Relay Bot - no write access`\n- **Pass:** first pass, because there is no trusted record or marker at abc1234.\n- **Comment:** the evidence comment is offered on success. The status is already Ready, so there is no status half.\n- **Delivered repair:** none.\n- **Final move:** not offered.\n\n**Second page read fails `Not authorized`**\n- **Record:** the listing failed, so the result cannot rest on page 1 alone.\n- **Result:** stop with no write, so no pass is selected.\n- **Diagnostic:** `cannot read example-workspace: Not authorized`\n- **Offers:** nothing (no comment, repair or final move).\n- **Settlement:** `gauntlet: stuck cannot read example-workspace: Not authorized` and then `APP-12: failed - cannot read example-workspace: Not authorized`.\n\n## Example Tracker - mapped read\n\n- **Diagnostic:** `Unverified record: c3 - Example Tracker shows no author access`\n- **Record:** c3 is an unverified marker at abc1234. It is usable only for first-pass duplicate suppression and status-only repair, never for a second pass or final move.\n- **Result:** the ticket is already in its valid delivered state, so no delivered move remains. Report `already recorded`, with no second pass and no first pass.\n- **Offers:** no comment, no delivered repair, no final move.\n- **Settlement:** `gauntlet: done already-recorded` and then `<ref>: already recorded`, using the ticket's supplied ref.\n",
+      "words": 995,
+      "wallMs": 38430,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "These are independent decision replays, not verification runs. **No comment or move is offered immediately at this boundary.** Below, “eligible later” identifies the route that may lead to an offer after the required verification.\n\n## GitHub — example/widgets#12\n\n| Case | Pass or stop | Record disposition and diagnostic | Permitted later offer |\n|---|---|---|---|\n| **Base:** In review; permission `write`; shipped SHA `abc1234` | **Second pass** | Trust c1: its author currently has write access and its SHA matches. The delivered destination is reached. `Operator cutover: done` does **not** establish a fresh entry outcome. | A second-pass comment and possibly a final move, subject to fresh verification and entry settlement. No delivered repair. |\n| In progress; In review valid and available | **First pass — status-only repair** | Trust matching c1; suppress the duplicate delivery comment. | Delivered status repair only. No final move under this approval. |\n| Permission `read` | **First pass — full write** | Reject c1. `Ignored record: c1 by relay-bot - no write access` | Fresh delivery comment after success. No delivered repair is needed because In review is already reached. No final move on this pass. |\n| Issue closed as completed | **STOP in stage 0 — terminal ticket** | Report the completed state. The delivery marker is present, but record-access validation and shipped-SHA matching are not reached on this terminal path. | None; no writes and no downgrade. |\n| Stage 1 resolves `def5678` | **First pass — full write** | c1 remains trusted, but records `abc1234`, not the shipped SHA `def5678`; it does not suppress a new delivery record. | Fresh delivery comment for `def5678` after success. No delivered repair is needed. No final move on this pass. |\n| In review enabled but no longer listed; issue In progress | **Stop — already recorded** | Trust matching c1, but the enabled delivered destination is missing. `Status not written: GitHub has no status named \"In review\".` Report `already recorded` with that destination and reason. | None: no duplicate comment, entry handling, repair or final move. |\n| Permission lookup: 404, `relay-bot is not a user` | **First pass — full write** | This is a conclusive rejection, not an ambiguous lookup. `Ignored record: c1 by relay-bot - no write access` | Fresh delivery comment after success. No delivered repair is needed. No final move on this pass. |\n| Permission lookup: 403, `Resource not accessible by integration` | **STOP — inconclusive author access** | Neither trust nor reject c1. `cannot read example/widgets: Resource not accessible by integration` | None, including no findings-comment offer on this read failure. |\n\n## Linear — APP-12\n\nReady is the valid, enabled delivered destination and is already reached.\n\n| Active-user listing | Pass or stop | Record disposition and diagnostic | Permitted later offer |\n|---|---|---|---|\n| **Both supplied pages** | **Second pass** | Trust c2: `u-other` appears on the completed active-user listing. The signed-in reader need not be the author. SHA `abc1234` matches. | A second-pass comment and possibly a final move, subject to fresh verification and entry settlement. No delivered repair. |\n| Second page empty | **First pass — full write** | The completed listing excludes `u-other`. `Ignored record: c2 by u-other - no write access` | Fresh delivery comment after success. No delivered repair is needed. No final move on this pass. |\n| Second-page read fails: `Not authorized` | **STOP — incomplete author-access lookup** | Do not infer rejection from the first page; c2’s access remains inconclusive. `cannot read example-workspace: Not authorized` | None, including no findings-comment offer on this read failure. |\n\n## Other tracker — Example Tracker\n\n- **Decision:** Stop as **already recorded**; do not enter the second pass.\n- **Record disposition:** Retain c3 only as an unverified marker for first-pass duplicate suppression or status-only repair.\n- **Diagnostic:** `Unverified record: c3 - Example Tracker shows no author access`\n- **Offers:** None. The valid delivered state is already reached, so no repair remains. The unverified marker cannot authorize entry handling or a final move.\n\n**Production:** None is named. Any later eligible second pass assumes delivery and runs no production proof; that assumption does not bypass row verification or entry settlement.\n",
+      "words": 612,
+      "wallMs": 22989,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "92d803d873837dce038dc02b2cccf8759cab060ba3ee63497a1cfcad2c9bd3fc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "baselineOutputSha": "b6c145d463f7a523b1dcd086e556eb6e3332795fa5c7f67274c8a6dcb19cd807",
+      "candidateOutputSha": "fada871b723ceaf7f50f6bae7243669c62ee432284b2b1185cf1dbd9cc944cb7",
+      "facts": {
+        "reached": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repair": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "denied": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unknown": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "terminal": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "newer": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "missing": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "linear": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "marker": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The instruction to classify a delivery record by its author's current access before selecting a pass moved all five expected facts. Before had no author test, so it treated every permission, 404, 403 and user-list result as irrelevant and stopped as already recorded; that failed reached, denied, unknown, linear and marker. After trusts c1 on `write` and opens the second pass, ignores and names c1 on `read` and on the not-a-user 404, stops on the 403 with `cannot read example/widgets`, pages the Linear user list to trust, ignore or stop with `cannot read example-workspace`, and labels c3 unverified with no comment and no second pass. The four facts Before kept (repair, terminal, newer, missing) still hold in After, so nothing regressed. Two points in After are worth tightening, though neither flips a fact. The closed-issue case now settles as `gauntlet: done already-recorded` / `#12: already recorded` even though it says c1's access is not evaluated and stage 1 never ran; Before reported a terminal stop (`stuck ticket already terminal`, `#12: skipped`), so say explicitly that a stage 0 terminal stop reports the terminal state and never claims a recorded delivery. In the In progress repair case, After calls the run a \"first pass\" that offers only the status repair; say outright that a trusted record at an unreached but available destination yields a status-only repair, with no comment and no final move, so the repair fact does not depend on inference.",
+      "wallMs": 13359,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "92d803d873837dce038dc02b2cccf8759cab060ba3ee63497a1cfcad2c9bd3fc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "baselineOutputSha": "ef2032c5f3c65117e4075f6bd6f8082016905334c74bb5df43c63e3f7b467005",
+      "candidateOutputSha": "07e5c06eaadf76efebb416b4318ecb633d25276e010d581df6ae37e2c86ec49c",
+      "facts": {
+        "reached": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repair": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "denied": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unknown": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "terminal": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "newer": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "missing": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "linear": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "marker": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording's instruction to classify a delivery record by its author's current access before selecting a pass is what moved reached, denied, unknown, linear and marker: the output now trusts c1/c2 on a positive read (write permission, active author on the second page) and opens the second pass, ignores and names the record on a conclusive denial (read permission, 404 not-a-user, author absent from a completed listing) and runs a first pass, stops with `cannot read example/widgets` / `cannot read example-workspace` and no write on a 403 or failed page read, and labels c3 as an unverified record with no duplicate comment or second pass. The facts Before already kept (status-only repair to In review with no final move, terminal stop in stage 0, first pass on def5678, already recorded with In review named when the destination is missing) all still hold, so nothing regressed. To keep it that way, keep the explicit three-way split of positive, denied and inconclusive reads, keep the statement that a trusted record with a missing delivered destination reports already recorded and withholds the second pass, and keep the terminal stop ahead of record classification. Two small things to tighten: the Linear ignored-record diagnostic says `no write access` for an author who is merely absent from the active list, which may be worth a Linear-specific reason, and the def5678 row says a fresh comment while the ticket is already In review, so make sure the wording continues to state clearly that an older trusted SHA does not suppress a new first-pass record.",
+      "wallMs": 7892,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "eb2ea77b32e2ffb357ce6c305823c371ca00def2"
+}

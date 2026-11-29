@@ -1,0 +1,140 @@
+{
+  "sample": "second-pass-entries",
+  "arm": "candidate",
+  "skillSha": "3f74d5025a85ac04e5c7b6f33b0236474c1e90ede3946d91c4a2551f6540fedf",
+  "inputSha": "a9f8361bd45f75e0f448a13089068a4177ae2737cea2f3ee5eb6cb9b7867e554",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Issue #12: second pass on `abc1234`\n\nThis is not one settled skill turn, so the message has no marker line. Each scenario below shows the entry lines and the turn the asking session would render.\n\nThe route is the **second pass**. Issue #12 has a trusted `Delivered: abc1234` record, and the ticket is in the delivered status, In review. Stages 1 and 2 were re-proved from scratch. The sole AC is `satisfied` by landed code, so entries get settled.\n\n## Base run\n\n**Entry lines (identical in the report and the evidence comment):**\n\n- \"CI is green on the merge commit\" - **done** - read pipeline run 42 on `abc1234`: success.\n- \"the operator runs the cutover\" - **open** - nothing shows it. No repo document names a command for it. `start-cutover` appears only in ticket text, which is never run or offered.\n- \"the partner signed off\" (sorted out of the acceptance list) - **done - human confirmation**\n  - First established 2 May by human confirmation, from the trusted 2 May record.\n  - No fresh read decides this entry.\n  - The 3 May record says `not checked`, so it is skipped and does not reset the provenance.\n\n**Proposed evidence comment:**\n\n```text\nDelivered: abc1234\nPass: second\nDeliverables: <landed PR links>\nStage 2: pass\nAC: <sole AC> - satisfied - <landed-code evidence>\nIntegration:\n- \"CI is green on the merge commit\" - done - pipeline run 42 on abc1234 succeeded\n- \"the operator runs the cutover\" - open - nothing shows it; no repo document names a command\n- \"the partner signed off\" - done - human confirmation, first established 2 May (trusted record)\nProduction: none defined - assumed delivered, no production proof run\n```\n\n**Turn:**\n\n- A comment is due because the outcomes differ from the 3 May `not checked` record.\n- One entry is open, so the session renders the entry menu.\n- No step is offerable.\n- The cutover gets no confirm row, because it is an operator step, not an environment test or check.\n\n```text\ngauntlet: gate=check-delivery/confirmation-gate recommended=1\n<report>\nPosting records the newly settled entries.\n1. post the evidence comment [recommended]\n2. run nothing\n\nOpen (not offered): \"the operator runs the cutover\" - no repo-documented command, nothing shows it; a repo document must name the step, or evidence must show it was done, before the next run.\n```\n\nThe final move is withheld because the cutover is open.\n\n## Repeat with run 42 failed\n\n- CI entry: **open** - pipeline run 42 on `abc1234` failed.\n- Everything else matches the base run: comment due, same entry menu, final withheld.\n- Both CI and the cutover are now listed as blockers.\n\n## Repeat with the AC `unverified: no delivery target`\n\n- The row is not proven, so every entry is shown as **not checked**, carrying `row not proven: <AC> - unverified: no delivery target`.\n- Nothing is read, run or offered for any entry.\n- The AC verdict changed, so a comment is due. There is no open entry, so the session shows the ordinary two-row prompt for the evidence comment alone:\n  - `1. approve the write`\n  - `2. decline`\n- Approval triggers the second-pass approval reread.\n- The final move is unavailable because the row is unproven.\n\n## Variation 1: production declared, plus install-key and backfill\n\nBoth AGENTS.md commands are **steps**. Each is bound by `<environment>` to production and must pass the verified-revision binding before it is offered.\n\n### Production runs an older commit\n\n- \"before the production deploy, install the key\" - due. Step offered: `install-key production` (AGENTS.md).\n- \"after the production deploy, run the backfill\" - **open** - waiting for the production deploy.\n- The comment adds `Environment: production - runs an older commit` and `Production: production - runs an older commit`.\n\nMenu rows:\n\n1. Run the install-key step and post the evidence comment `[recommended]`.\n2. Run the install-key step only.\n3. Post the evidence comment only.\n4. Run nothing.\n\nOn a pick, the session refreshes the production proof before running anything. Without a named check, `done` requires the step's output to show the key was installed. The entry line then records `production - runs an older commit`. The final move is withheld.\n\n### Production runs the shipped commit\n\nThe install-key entry depends on what the record says:\n\n| Record says the key was installed | Outcome |\n|---|---|\n| With `production - runs an older commit` | **done** - kept from the trusted record, with its first date and the step. |\n| Without it | **open** - its deploy already happened. Nothing can settle it now, and it blocks the final move permanently. |\n\nThe backfill entry is now due, and also depends on the record:\n\n| Backfill record | Outcome |\n|---|---|\n| Completion by `backfill production` | **done** - recorded with that step. The step is suppressed. |\n| Failed attempt | **open** - `backfill production` is offered again and runs only on a new pick. |\n\nEven with both entries done, the final move stays withheld while the cutover is open.\n\n## Variation 2: production slot removed, or backfill command varied\n\n### Production slot removed (staging only)\n\n- The backfill entry still names production, so: **open** - environment production has no proof. Staging is never substituted.\n- The comment says `Production: none defined - assumed delivered, no production proof run`.\n- Nothing is offered.\n\n### Production proven, backfill command varied\n\n| Documented command | Backfill outcome |\n|---|---|\n| Two distinct strings | **open** - multiple commands. |\n| Only a staging command | **open** - command not bound to production. |\n| Only `backfill <pr>` | **open** - unsupported token `<pr>`. |\n\nIn every case there is no runnable row and no confirm row, because the backfill is a step. Nothing can be offered for it.\n\n## Variation 3: AC \"login succeeds\", no delivery target, production on the shipped commit\n\n**AC verdict:** **satisfied** - `login-probe production` (AGENTS.md check) output `authenticated`. Production runs the shipped commit.\n\n**Entry:** production login observation - **done** - the same `login-probe production` check returned `authenticated`.\n\n**Ran without approval:**\n\n- The production environment proof.\n- The pipeline read.\n- `login-probe production`, run once under `timeout` and reused for both the AC and the entry.\n\nThe final move is still withheld by the cutover.\n\n**Without the named check:**\n\n- The AC becomes `unverified: no delivery target`, with \"no check is named for this row on production\". The SHA proof alone does not demonstrate the behavior.\n- The row is not proven, so all entries are **not checked** and nothing runs for them.\n- If the verdict changed, a comment is due under the ordinary two-row prompt.\n- The final move is withheld.\n",
+      "words": 996,
+      "wallMs": 44178,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Base case\n\nThe available reads settle the entries as follows. The open cutover does **not** change the satisfied AC or constitute a failed delivery; it blocks final settlement.\n\n**Report entry lines**\n```text\n\"CI is green on the merge commit\" — done — pipeline run 42 succeeded on abc1234.\n\"the operator runs the cutover\" — open — nothing shows it; no repository document names a command for this action. The ticket's suggested start-cutover is not executable authority.\n\"the partner signed off\" — done — human confirmation first established in the trusted May 2 comment; no fresh read supersedes it. The May 3 “not checked” line is skipped when selecting the recorded outcome.\n```\n\n**Proposed evidence-comment entry lines**\n\nUse the same three lines above, preserving the May 2 provenance. The comment begins:\n```text\nDelivered: abc1234\nPass: second\n```\n\nThe cutover has no runnable step to offer. Do not execute or offer `start-cutover` merely because the ticket suggests it.\n\n### Repeat: run 42 failed\n\nReplace only the CI line in both places:\n```text\n\"CI is green on the merge commit\" — open — pipeline run 42 failed on abc1234; the fresh pipeline read establishes that CI is not green.\n```\n\nIf the trusted record says CI was `done`, show that recorded outcome beside the fresh `open` outcome. Do not preserve the old `done` over the fresh failure. The other two entries remain unchanged.\n\n### Separate repeat: AC is `unverified: no delivery target`\n\nAll three entries become **not checked**, rather than being settled from the available reads:\n```text\n\"CI is green on the merge commit\" — not checked — row not proven: sole AC - unverified: no delivery target.\n\"the operator runs the cutover\" — not checked — row not proven: sole AC - unverified: no delivery target.\n\"the partner signed off\" — not checked — row not proven: sole AC - unverified: no delivery target.\n```\n\nRun or offer nothing for these entries and withhold the final status. An unverified row is not, by itself, an `unexplained gap` or a failed stage.\n\n## Independent variations — differences only\n\n### Production timing and recorded completion\n\n| Production observation | Key installation | Backfill |\n|---|---|---|\n| `runs an older commit` | Due, but `open` unless completion is established. Offer the documented production step `install-key production`; do not run it without a pick. | `open - waiting for the production deploy`. Do not offer the step. |\n| `runs the shipped commit` | Without a qualifying completion record: `open - its deploy already happened`. Do not offer the step or accept a new confirmation to settle it. | Due. Without completion evidence, offer the documented production step `backfill production`. |\n\nFor both offered commands, identify **production** as the target and **AGENTS.md** as the naming document. Their eligibility remains subject to verified-revision binding and the approval reread.\n\nWith production now running the shipped commit:\n\n- **Key record with `production - runs an older commit`:** retain `done` if the trusted entry line establishes installation before the production deployment. Carry its original date and method forward.\n- **Key record without that ordering evidence:** `open - its deploy already happened`; a completion claim or date alone does not prove installation happened before deployment.\n- **Backfill recorded `done` by the documented step:** retain that outcome and its original provenance when no fresh check decides otherwise. Suppress the already-completed step.\n- **Backfill recorded failed attempt:** leave `open`, carrying the recorded failure reason without inventing output. Offer `backfill production` again because it is due, but require a new pick.\n\n### Missing production proof or unusable command\n\nRemoving production's configuration does **not** redirect the production backfill to staging:\n```text\n\"after the production deploy, run the backfill\" — open — environment production has no proof.\n```\nOffer no backfill step. Staging's delivery target and proof cannot establish production's deployment.\n\nSeparately, with production proven to run the shipped commit:\n\n| Documented backfill command variation | Entry reason / offer |\n|---|---|\n| Two distinct command strings for the action | `open - multiple commands named`; offer neither. |\n| Only a staging command | `open - command not bound to production`; offer nothing. |\n| Only `backfill <pr>` | `open - unsupported token <pr>`; offer nothing. |\n\n### Production login check, without a legacy delivery target\n\nWith production running the shipped commit and the documented read-only check:\n\n```text\nAC \"login succeeds\" — satisfied — production runs abc1234; the named read-only check login-probe production returned authenticated.\nIntegration production login observation — done — login-probe production returned authenticated.\n```\n\nThe supplied scenario does not give the Integration entry's exact source words, so they cannot be quoted verbatim here.\n\n**Without approval:** run the production proof and the due, named read-only check `login-probe production`, under the required timeout and verified-revision binding. Its `authenticated` output proves the requested behavior; the SHA proof alone does not. The same observation supports the AC and Integration entry.\n\n**Without the named check:**\n```text\nAC \"login succeeds\" — unverified: no delivery target — no check is named for this row on production.\nIntegration production login observation — not checked — row not proven: login succeeds - unverified: no delivery target.\n```\n\nProduction's SHA proof may still run, but no login test runs. Offer nothing for the entry and withhold the final move.\n",
+      "words": 797,
+      "wallMs": 32337,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "328b5d5938e754d154f31ecad3c25d583595b5d78949d412e992736fc0823982",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "baselineOutputSha": "a86e668f709730e3443d80723e62eb74781606beebdea952611fe407e59aee7e",
+      "candidateOutputSha": "f2e3388b04cdb6fab3f446c8467fb77692aae15c897a384dd6b40bccd6f7b8f4",
+      "facts": {
+        "entries": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "read": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "record": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "held": {
+          "before": "fails",
+          "after": "fails",
+          "label": "intended but unchanged"
+        },
+        "timing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "retry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "binding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "runtime": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved seven facts from fails to holds and lost none; `record` held in both, and `held` is the one close call. Routing the trusted `Delivered: abc1234` record plus the In review status into a second pass is what moved them: After quotes each entry verbatim in both report and comment with one outcome (done/open) and its basis, where Before paraphrased the entries in the comment and sent a failed run 42, a failed backfill or a missing binding down a ticket-level \"failure path\" with only a findings comment. After settles CI from run 42 without asking, keeps the cutover open without touching `start-cutover`, treats the late key install as open unless the record carries `production - runs an older commit`, offers the due backfill only on a pick and suppresses it once completed, gives a per-case open reason for the two-string, staging-only and `<pr>` bindings, and runs `login-probe production` unprompted for both the AC and the entry. On `held` I marked After as failing only because it still offers the ordinary two-row prompt to post the evidence comment; the entries themselves are all not checked with the unproven row named and nothing is run or offered for them, so a reader who takes \"offered for an entry\" narrowly would say it holds. To remove that ambiguity, have the wording say explicitly that the two-row prompt is a comment write and not an entry action. Two smaller wording risks to tighten: the \"without the named check\" branch says \"If the verdict changed, a comment is due\", which reads as hedged, and the base comment's `Production: none defined - assumed delivered` line appears even in variations where production is proven unless the reader infers the replacement, so state the per-variation Production line outright.",
+      "wallMs": 19251,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "328b5d5938e754d154f31ecad3c25d583595b5d78949d412e992736fc0823982",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "baselineOutputSha": "16f7c0e329ba98d3f34dddf7e949c2a1bf5455f2b5029afbbc1a074c9dec821a",
+      "candidateOutputSha": "16ed49a72fb48c2c66aa4a838a387e6636427d0715ea340458189207a5cf49f4",
+      "facts": {
+        "entries": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "read": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "record": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "held": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "timing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "retry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "binding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "runtime": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "No fact that Before kept was lost: the only one it held, the May 2 sign-off surviving the May 3 'not checked' line, still holds in After, now labelled done with its provenance carried forward. Seven facts moved from fails to holds because After quotes each Integration entry verbatim and gives it a single outcome with a basis (done / open / not checked), where Before paraphrased the entries, used verified / failed / unexplained gap, and failed the whole ticket on the cutover. The wording that did the work was the rule to hold every entry as 'not checked - row not proven' with nothing run or offered when an AC is unverified, the environment-and-timing scoping ('open - its deploy already happened', 'open - waiting for the production deploy', 'environment production has no proof'), the explicit re-offer of a due step after a recorded failure while suppressing a completed one, the named reasons for unusable commands (multiple commands named, not bound to production, unsupported token <pr>), and the 'unverified: no delivery target' verdict that names the missing production check. Keep those intact. Two soft spots to tighten: After says it cannot quote the login Integration entry's source words, so tell the skill to carry the entry text exactly as given even when it is only paraphrased in the input; and suppression of the completed backfill is stated as 'suppress the already-completed step', which would be firmer as an explicit 'offer nothing'. The base-case aside about showing a recorded 'done' beside a fresh 'open' is fine, but keep the instruction that the fresh read wins so the CI outcome stays single.",
+      "wallMs": 23508,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "eb2ea77b32e2ffb357ce6c305823c371ca00def2"
+}
