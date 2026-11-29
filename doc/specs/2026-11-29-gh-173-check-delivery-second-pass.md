@@ -570,4 +570,4 @@ Per `documentation-impact.md`:
 
 ## Open questions
 
-1. Linear end to end: no signed-in read, users listing, status-type lookup or status write was run; the Linear path rests on the lifecycle reference's commands, `linearis users list --active` and `linearis issues read <id> --with-comments` as their usage text and source describe them. The first Linear replay sample (`second-pass-entry`) is written from a signed-in read of those two commands' output shape; a shape that differs from D2 amends D2 through brainstorming's amendment path.
+1. Linear end to end: a signed-in read of `linearis users list --active` and `linearis issues read <id> --with-comments` (`linearis` 2026.8.0) returned the structure D2 relies on - a comment's author at `comments.nodes[].user.id`, users as `nodes[].id` with `nodes[].active`, and pages through `pageInfo.hasNextPage` and `pageInfo.endCursor` - and the `second-pass-entry` sample follows it with synthetic values. Still not run: the status-type lookup, a status write, and a users listing longer than one page; those rest on the lifecycle reference's commands as written.

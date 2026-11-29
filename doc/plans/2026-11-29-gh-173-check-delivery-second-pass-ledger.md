@@ -77,3 +77,4 @@ amended | 1 item(s) | Pin samples of other targets that share the entry definiti
 amended | 1 item(s) | Rerun the council-applier sample on the updated entry definition
 repair verification | home interrupted - non-DONE | iteration 9
 repair verification | home f83acae | iteration 10
+amended | 1 item(s) | Record the signed-in Linear read structure
