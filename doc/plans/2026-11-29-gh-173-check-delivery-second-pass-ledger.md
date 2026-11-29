@@ -3,13 +3,13 @@
 base: 9dd1b49ce84f33475573f37d90639856111e4ccf
 verification: npm test
 checks: commands
-iterations: 0
+iterations: 1
 allowance: 10
-returned: none
+returned: seed | home | 1d2ba2ba6bd116377bae79535daf5ef84733bcc1
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | |
+| 1 | open | 0 | timeout -k 30 10 python3 -c 'assert all(text in open("skills/check-delivery/SKILL.md").read() for text in ("1. approve the write\n2. decline", "Next:")), "Keep the first-pass prompt and add the Next: closing lines"'; first-pass prompt present but Next: closing lines absent |
 | 2 | cut | 0 | deviates: the two-step order holds inside the second pass only; a first pass handles no entry whatever the row verdicts (framing reply, 2026-11-29) |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
@@ -40,8 +40,9 @@ returned: none
 | 29 | open | 0 | |
 | 30 | cut | 0 | deviates: the first pass settles no entry, so its offer rests on proven rows and production's proof alone; the second pass it starts settles the entries and decides the final move (framing reply, 2026-11-29: "make sure second pass is offered if change is already on destination env") |
 | 31 | open | 0 | |
-| 32 | open | 0 | |
+| 32 | open | 0 | timeout -k 30 10 python3 -c 'assert ("# check-delivery\n\n## delivery\n\n- production: default branch" in (s := open(".pi/gauntlet.md").read()) and "close ticket" not in s and "- release: /skill:release" in s), "Expected default-branch production and release without ticket cleanup"'; production is unset and ticket cleanup still closes the issue |
 | 33 | open | 0 | |
 | 34 | cut | 0 | deviates: the pages say a ticket in its final status is stopped and never moved, not "checked and never moved", and that entries are handled in the second pass once every row is proven (framing reply, 2026-11-29) |
 
 ## Decisions
+row 0 done | seeded 2 rows, closed 0 on baseline | row 1
