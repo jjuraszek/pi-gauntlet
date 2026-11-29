@@ -491,7 +491,7 @@ The bar is `documentation-impact.md`.
 - Trackers other than GitHub and Linear beyond the overrides lines of D1.
 - Rewriting commits of a pull request that carry a closing word.
 - Fetching the default branch before D4's companion-checkout identity read. The read uses the local `origin/<default>` as it stands; a check started in a companion checkout whose remote-tracking branch predates the merged companion file stops on the repository mismatch, and runs after a `git fetch origin`.
-- Folding a PR-named step into the built-in delivery-check row when its command comes only from `AGENTS.md` or a document it links. With no `## cleanup` item for the check, the after-merge menu shows both rows for the one check; a repository avoids that by listing the check under `# shared` `## cleanup`, as D7's `README.md` sentence says.
+- Folding a PR-named step into the built-in delivery-check row when its command comes only from `AGENTS.md` or a document it links. With no `## cleanup` item for the check, the after-merge menu shows both rows for the one check. D7's rule that `stop` is recommended when the check is the only runnable step is not extended to that arrangement: when those two rows are the only runnable steps and the check is not recommended, the menu counts two steps and its recommended combination has no members. A repository avoids both by listing the check under `# shared` `## cleanup`, as D7's `README.md` sentence says.
 
 ## Open questions
 
