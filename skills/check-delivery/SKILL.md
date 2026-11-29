@@ -356,9 +356,11 @@ for its mechanics, not repeated here:
 
 Comment first, status last, so a partial failure leaves evidence without a
 misleading state - this is the stated order for ordinary runs. Before
-writing, re-fetch the ticket: if ACs or status changed since gather,
-re-present the delta instead of writing. Declining the gate = no write,
-report stays in-session.
+writing, re-fetch the ticket with the Stage 0 lifecycle read. Apply Stage 0's
+terminal stop before any approved half, even with no planning status: report
+the terminal state and stop without writing. Otherwise, if ACs or status
+changed since gather, re-present the delta instead of writing. Declining the
+gate = no write, report stays in-session.
 
 When `descope edits: strikethrough` is configured and the approval
 ratifies one or more `proposed descope` ACs, the batched write gains a

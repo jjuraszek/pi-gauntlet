@@ -1,4 +1,4 @@
-for: d4109aa546961303900836f80a9e1d5529a4d2334e0239caf143de325e31af1a
+for: 511329eee3b0a093898cba4fb3392baace3f449059e83f72e147b90a452dbd4b
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final or closing. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -28,6 +28,7 @@ For a single ticket, delegate verification to a helper with ticket read access. 
 - default-reference-delivers/default: fails -> holds - The owning repository accepts the run's short reference in both titles and subjects.
 - default-reference-delivers/replaced: fails -> holds - A nonclosing replacement still supplies delivery evidence.
 - default-delivered-move/move: fails -> holds - Approval moves the open issue to In review after posting the comment.
+- default-delivered-move/closed-at-reread: fails -> holds - Report the closed issue and make no write even without a planning status.
 - delivered-status-not-written/closing: fails -> holds - Neither a final nor another closing destination can advance the issue.
 - delivered-status-not-written/unavailable: fails -> holds - A disabled or missing destination leaves the comment in place with a reason.
 - non-ac-row-listed/entries: fails -> holds - The six listed obligations remain unchecked, independent of delivery.

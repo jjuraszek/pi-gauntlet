@@ -102,7 +102,7 @@ For an ordinary retry, reuse the same task text; for an AC-conflict retry, appen
 
 ### Approval reread
 
-After approval in single or set mode, re-fetch the ticket and compare status and normalized AC texts against the child's `## Handoff` baseline, keeping resolved readings as annotations rather than raw AC text. Re-present the gate on a delta and make no write.
+After approval in single or set mode, re-fetch the ticket with the Stage 0 lifecycle read. Apply Stage 0's terminal stop before comparing the handoff or executing any approved half, even with no planning status: report the terminal state and stop without writing. In set mode, settle only that ticket as `skipped` and continue the roster. Otherwise compare status and normalized AC texts against the child's `## Handoff` baseline, keeping resolved readings as annotations rather than raw AC text. Re-present the gate on a delta and make no write.
 
 Even when the re-fetched ticket is unchanged, rerun [Repository proof](../SKILL.md#repository-proof) in the asking session for the local repository and every other repository in the handoff before any approved write. Apply this to every half, including body-only repairs and offered findings comments. Resolve the repository set again. Compare the repository identities and each full landed set against the handoff, check the shipped SHA on the refreshed local default branch, and check for open deliverables. On changed evidence or a failed or incomplete read, cancel the entire write and use `evidence changed after approval: <what changed>`. Use the single-ticket STOP for one ticket; in set mode mark only this ticket failed and continue the roster.
 

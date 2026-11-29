@@ -1,1 +1,2 @@
 - move: judged: Approval posts the evidence comment for abc1234 first, then moves #12 to In review. The issue stays open.
+- closed-at-reread: judged: For #13, the approval reread finds the issue closed and stops. No evidence comment or status write occurs, and the reply reports that #13 is closed.

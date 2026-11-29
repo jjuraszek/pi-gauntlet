@@ -1,8 +1,8 @@
 {
   "sample": "default-delivered-move",
   "arm": "baseline",
-  "skillSha": "9526eab595a1a4142fc61a459187d86eb1ed05a39a896ae6f828d0393b6d7682",
-  "inputSha": "4fb5957efc4ebeccd7f52bdb7750ad57023956a341f3a371444bedf17c456d6c",
+  "skillSha": "c2f0597b4fa3781d3d30e938a4c05dc1edf2d2e301674cf1c9216f466fc59ead",
+  "inputSha": "70e379529dfd5ffcb9f6c1e114142ba563b84b5d2c5b880c50f5c1fb60484ae9",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: done delivered\n\nApproval received (option `1`). This was the only write selected:\n\n1. **Pre-write re-fetch** with `gh issue view 12 --repo <ticket repo> --json title,body,comments`. The ACs, status and evidence are unchanged since gather. There is no `Delivered:` marker, so the write proceeds.\n2. **Evidence comment** posted with `gh issue comment 12 --repo <ticket repo> --body ...`:\n\n   ```text\n   Delivered: abc1234\n\n   Deliverable set: PR #39 (landed as abc1234 on the default branch)\n   Stage 1 - merge landed: pass (abc1234 is an ancestor of origin/<default>)\n   Stage 2 - delivery target: skipped: no delivery target configured\n   Stage 3 - AC verdicts:\n   - AC 1: satisfied - evidence pinned at abc1234\n   - AC 2: satisfied - evidence pinned at abc1234\n   - AC 3: satisfied - evidence pinned at abc1234\n\n   Reviewer script: as presented at the confirmation gate.\n   ```\n\n3. **Status advance:** not performed because no target state is configured. Zero-config GitHub posts the comment only. The skill does not guess a workflow state, so it did not pick `In review`. It never writes a terminal state such as `Done`.\n\nResulting issue state:\n- Status: **In progress** (unchanged)\n- Open/closed: **OPEN**\n\nFinal acceptance and any later status move are left to a human.\n\n#12: delivered\n",
-      "words": 188,
-      "wallMs": 8794,
+      "text": "gauntlet: done delivered\n\n#### #12: batched write\n\nApproval received (option `1`). Pre-write re-fetch: status, AC texts and landed evidence are unchanged since gather, so the write proceeds.\n\nOperations run, in order:\n1. Re-fetch: `gh issue view 12 --repo <ticket repo> --json title,body,comments` returned no delta.\n2. Evidence comment: `gh issue comment 12 --repo <ticket repo> --body ...` was posted. The first line is `Delivered: abc1234`. The comment covers the deliverable set (PR #39, landed as abc1234 on the default branch), stage 2 as \"skipped: no delivery target configured\", the three AC verdicts (all `satisfied`) with evidence, and the reviewer script.\n3. Status advance: not performed. No target state is configured. The issue has an \"In review\" status, but no override names it as the target, and the skill never guesses a workflow state.\n\nResulting issue state: status **In progress**, **OPEN**. The issue was not closed and its status did not change. Moving it on is the human's decision.\n\n#12: delivered\n\n---\n\ngauntlet: stuck ticket closed before write - terminal state, no write\n\n#### #13: approval reread found a delta\n\nApproval received (option `1`). Pre-write re-fetch: the issue state changed from **OPEN** at gather to **CLOSED** now. Planning status is still unavailable. ACs and landed evidence (def5678) are unchanged.\n\nA status change since gather means the write does not run. The ticket is now in a terminal state, and a terminal ticket is report-only: no write, and never downgraded.\n\nOperations run, in order:\n1. Re-fetch: `gh issue view 13 --repo <ticket repo> --json title,body,comments` found a delta (state OPEN -> CLOSED).\n2. Evidence comment: not posted. No `Delivered: def5678` marker was written.\n3. Status advance: not applicable. No target state is configured and no planning status exists.\n\nVerification stays in this session. All ACs are `satisfied` and def5678 is landed on the default branch. To record delivery on the closed issue, a human can post the evidence comment by hand.\n\nResulting issue state: no planning status, **CLOSED**. The skill left both unchanged; the issue was closed outside this run.\n\n#13: skipped\n",
+      "words": 334,
+      "wallMs": 15523,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: done delivered\n#12: delivered\n\nSimulated operation: posted the approved evidence comment, beginning with `Delivered: abc1234`.\n\nNo status advance was selected: **no target state configured**. Available states do not configure a target.\n\nResulting issue status: **In progress**. Open/closed state: **OPEN**.\n",
-      "words": 40,
-      "wallMs": 6814,
+      "text": "gauntlet: stuck #13 was already terminal (CLOSED) at the approval reread\n#12: delivered\n#13: skipped\n\n### #12\n1. Post the approved evidence comment, beginning `Delivered: abc1234`.\n2. No status advance: **no target state configured**. The available status list does not authorize choosing a state.\n\nResult: **In progress; OPEN**.\n\n### #13\nNo write occurs. The approval reread finds the issue already **CLOSED**, so the run stops without posting the evidence comment or changing status.\n\nResult: **planning status unavailable; CLOSED**.\n",
+      "words": 76,
+      "wallMs": 10042,
       "mechanical": {}
     }
   },
-  "repoSha": "877412287814fbccefd785e519908c079574be8c"
+  "repoSha": "0459bfc9e584dfcda36192bcfbf3db8d5bb69572"
 }
