@@ -24,7 +24,7 @@ After stage 1 and any body-only repair branch, select the pass from reads, not f
 
 ## Environment proof
 
-Read `production`, `environment <name>` and `delivery target environment` from the overrides at the default-branch revision verified in stage 1 (`git show <verified revision>:<path>`). Keep the existing delivery target and deploy watch unchanged. Accept names matching `[A-Za-z0-9._-]+`; keep the first line for a repeated environment and warn once per duplicate or malformed slot.
+When running stage 1 inline, capture the local default-branch tip's full object ID at gather time and use it for the default-branch commit search and ancestry check. After a helper report, use its `verified revision` for document reads, proof refreshes and script exports. Read `production`, `environment <name>` and `delivery target environment` from the overrides at the default-branch revision verified in stage 1 (`git show <verified revision>:<path>`). Keep the existing delivery target and deploy watch unchanged. Accept names matching `[A-Za-z0-9._-]+`; keep the first line for a repeated environment and warn once per duplicate or malformed slot.
 
 For `production: default branch`, use stage 1's landing proof. For a named environment, use its read-only `environment <name>` command, bounded by `timeout` per proof. When the command invokes a repo file, run it only from a read-only export of that verified revision in the run's scratch directory. Never use checkout files or modify the checkout. On failed revision binding, skip the proof command and report `could not tell`.
 
