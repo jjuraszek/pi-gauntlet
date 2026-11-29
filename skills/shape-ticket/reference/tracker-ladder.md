@@ -71,7 +71,7 @@ When the status query fails, retry the basic issue read without either preview f
 **Destination checks.** Before writing working, refuse a name that equals delivered or final, or a destination that closes the ticket. Print `Status not written: the working status "<name>" is <the delivered status | the final status | a closing status>.` Before writing delivered, refuse a name that equals final or a destination that closes the ticket, even under another name; report the misconfiguration. Compare names ignoring letter case. Refusing a destination never blocks assignment or the evidence comment.
 
 - GitHub: the matched node closes the issue when `category.state` is `CLOSED`.
-- Linear: before any write, read the destination type through `linearis`'s signed-in client. Set `team_key` to the ticket prefix (`ABC` in `ABC-123`) and `status_name` to the resolved working or delivered name. Load the client relative to the running CLI entry point, with symlinks resolved, so a shell shim and a symlinked executable both work:
+- Linear: before any write, read the destination type through `linearis`'s signed-in client. Set `team_key` to the ticket prefix (`ABC` in `ABC-123`) and `status_name` to the resolved destination name. Load the client relative to the running CLI entry point, with symlinks resolved, so a shell shim and a symlinked executable both work:
 
 ```bash
 JS='const {realpathSync}=await import("node:fs");
@@ -90,7 +90,15 @@ ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],s
   LT="$team_key" LS="$status_name" NODE_OPTIONS="--import=data:text/javascript,$ENC" linearis version
 ```
 
-On exit 0 with `[]`, use the missing-name line. For exactly one node, refuse `completed`, `canceled` or `duplicate` as closing. Permit the move for `triage`, `backlog`, `unstarted` or `started`, even when no ticket occupies the status: pass that node's `id` as the `--status` value and announce its `name`. Treat more than one node, any other type, unexpected output (including a version string), unavailable read or nonzero exit as a failed classification.
+On exit 0 with `[]`, use the missing-name line. For exactly one node, when writing working or delivered, refuse `completed`, `canceled` or `duplicate` as closing. Permit the move for `triage`, `backlog`, `unstarted` or `started`, even when no ticket occupies the status: pass that node's `id` as the `--status` value and announce its `name`. Treat more than one node, any other type, unexpected output (including a version string), unavailable read or nonzero exit as a failed classification.
 
 On either tracker, skip an unclassified destination and print `Status not written: <tracker> could not classify "<name>".` Continue with assignment or the approved evidence comment. Never test a destination by moving the ticket.
+
+**Final destination (delivery check only).** Use the final role from the table above. Withhold it from every prompt and menu when switched off, missing, or equal to an enabled working or delivered name ignoring case. Report the reason. Require one matching destination that closes as completed:
+
+- GitHub: require `category.state` is `CLOSED` and `category.stateReason` is `COMPLETED`. Reject `OPEN`, `NOT_PLANNED` and `DUPLICATE`; a closed node with a missing or unknown reason is not classifiable.
+- Linear: run the destination lookup above for the final name. Require exactly one state of type `completed`. Reject the four open types, `canceled` and `duplicate`.
+- Mapped tracker: require its read output to identify the configured final destination as completed. Do not infer completion from its name.
+
+For a rejected match report `Final status not offered: "<name>" is <reason>.` Use `an open status`, `a canceled status`, `a duplicate status`, `a not-planned status` or `not classifiable` (including ambiguous matches or inconclusive reads).
 

@@ -68,6 +68,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## First-pass continuation | N. rows, recommended=1 |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## Entry menu | N. rows, optional recommended=1 |
+| check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## Final prompt | N. rows, recommended=1 |
 | check-delivery/set-recovery | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
 | check-delivery/ac-conflict-reading | question | skills/check-delivery/reference/batch.md | ## Turns | free |
 | shape-ticket/step-3 | question | skills/shape-ticket/SKILL.md | ### 3 - Interactive questioning | free |
@@ -108,6 +109,7 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | gatekeep-pr | All PRs retired and selected follow-on steps finished; any stuck outcome | skills/gatekeep-pr/reference/batch.md § ## Between batches and retirement | gauntlet: stuck retired |
 | shape-ticket | Ended batch or singleton with no failure contributor; dynamic counters | skills/shape-ticket/reference/repo-audit.md § ## Complete the batch and present gates | gauntlet: done written=1 |
 | shape-ticket | Ended batch with unfetched, close-failed, or close-by-hand contributor | skills/shape-ticket/reference/repo-audit.md § ## Complete the batch and present gates | gauntlet: stuck |
+| check-delivery | Closing comment and final move landed | skills/check-delivery/reference/second-pass.md § ## Final settlement | gauntlet: done final |
 | check-delivery | Batched write landed | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: done delivered |
 | check-delivery | Delivery already recorded | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: done already-recorded |
 | check-delivery | Write halves emitted for manual execution | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: done manual |

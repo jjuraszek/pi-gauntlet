@@ -90,12 +90,39 @@ Before acting on a pick, apply the [approval reread](batch.md#approval-reread), 
 
 Run steps first, under the same verified-revision, token and environment bindings as named checks. After a step, run its entry's named check when one exists. Mark `done` only when the step succeeded and its output or the follow-up check's output shows what the entry asks; exit zero alone proves nothing. On failure or inconclusive output, leave the entry `open` with the reason and output, not a failed delivery. Print each result as it lands. Then post the evidence comment with each executed step's command, exit status and a publication-safe excerpt supporting the outcome, even when the outcome did not change. Show the human the output, but never execute it or paste a raw tail into the ticket: omit or redact credentials, personal data and production records and say when output was withheld. After an action pick, end without another menu.
 
+## Final availability
+
+Resolve the final role by the [ticket lifecycle's final destination check](../../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses). Use `Done` on GitHub and Linear unless overridden. Require an enabled, unique completed destination distinct from the working and delivered roles; otherwise name the reason in the report and offer no final status anywhere.
+
+Offer the move only in a second pass on a nonterminal ticket: every AC is `satisfied` or `not externally observable`, every entry is `done`, and none became `done` by a picked step or human confirmation in this pass. With no entries, apply just the row and production requirements. Require a named production proof to show `runs the shipped commit`.
+
+An unproven row, an `open` or unchecked entry, or named production that runs an older commit or `could not tell`: withhold the final move. In both the report and the evidence comment, name each blocking row and entry with its verdict or reason, and give the production proof result.
+
+When no production is named, assume delivery instead; do not ask whether it is live or run a production proof. Above the final prompt, state the assumption and the missing proof and summarize the shipped SHA, landed pull requests and row verdicts. The pick authorizes the move, not an attestation of liveness. Use `Production: none defined - assumed delivered, no production proof run` in the closing comment.
+
+Before the final write, apply the [approval reread](batch.md#approval-reread): compare the normalized rows, entries and status with the handoff, require the trusted same-SHA record from an earlier pass and the delivered status still reached or switched off, and repeat Repository proof. Stop on a terminal ticket. On changed ticket inputs re-present the gate without writing; on changed landing evidence cancel with `evidence changed after approval: <what changed>`. Refresh named production's proof immediately before the closing comment. If changed or inconclusive, show the result and re-present without either write. Never combine the working-to-delivered and delivered-to-final moves under one approval.
+
+## Final prompt
+
+Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`. Show the report and one sentence stating every row is proven, every entry is done and what production's proof showed. For unnamed production use the delivery summary above instead. Follow [menu layout](../../gauntlet/menu-layout.md):
+
+```text
+1. <final status name> - post the closing comment and move the ticket [recommended]
+2. decline
+```
+
+Only row 1 authorizes the write. Post a new closing comment on every final move, even on unchanged outcomes: first line `Delivered: <sha>`, then `Final: <final status name>`, the shipped commit and deliverable set, the `Production:` line, every row verdict and every entry outcome. It counts as a delivery record. Only after the comment lands, move with the lifecycle command: `setIssueStatus` with the matched node ID on GitHub, the destination ID on Linear, or the mapped `update state` with the configured final name. If the comment fails, do not move. If only the comment lands, report both halves; a later approved final move posts a fresh closing comment. With no write capability, emit both halves for manual use.
+
+## Final settlement
+
+Start the message with `gauntlet: done final` when the single ticket's closing comment and status move both landed. Follow with `<ref>: final`. In a set, settle the ticket as `final` without an intermediate terminal marker.
+
 ## First-pass continuation
 
 After stage 3 the helper runs the named production proof. Offer continuation only for a successful `full` or `status-only` write when **all** of these hold:
 
 - Every row is `satisfied` or `not externally observable`. Keep the first pass's `Integration (not checked):` list regardless of entry text; do not settle entries to decide the offer.
-- Production `runs the shipped commit` and the final destination is available: the configured or default final role is enabled, distinct from working and delivered, and uniquely classifiable as completed (GitHub `category.state` CLOSED and `category.stateReason` COMPLETED; Linear type `completed`).
+- Production `runs the shipped commit` and the final role passes the final availability check above.
 - The write leaves a trusted record for this SHA and reaches the valid delivered status or that role is switched off. Withhold continuation on a tracker without author-access evidence or with a missing, unreadable, refused or unclassified delivered destination.
 
 Otherwise return to the ordinary two-row prompt. For the offer, read [menu layout](../../gauntlet/menu-layout.md). Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`, show the first-pass report and exact write, then offer:

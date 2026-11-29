@@ -3,9 +3,9 @@
 base: 9dd1b49ce84f33475573f37d90639856111e4ccf
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
-returned: 10 | home | 032f1fa69e8049785ecb822a17ae637065dfef68
+returned: 23 | home | bad5db095e0e1822220afa75601fea55293e0266
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -31,13 +31,13 @@ returned: 10 | home | 032f1fa69e8049785ecb822a17ae637065dfef68
 | 20 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("beside the fresh outcome", "first established", "not checked` records", "never rerun without a new pick"))'; precedence, provenance and repeat-step rules present |
 | 21 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("Use only a trusted record for entry outcomes", "collaborators/<login>/permission", "Ignore `read`", "users list --active", "Ignored record:", "no write access"))'; untrusted records excluded and named |
 | 22 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("Any entry `open`", "No open entry and final move eligible", "ordinary two-row prompt for the evidence comment alone", "otherwise report".capitalize()))'; no open entry routes to the final prompt, ordinary evidence prompt or report without a menu |
-| 23 | open | 0 | |
-| 24 | open | 0 | |
-| 25 | open | 0 | |
-| 26 | open | 0 | |
-| 27 | open | 0 | |
-| 28 | open | 0 | |
-| 29 | open | 0 | |
+| 23 | done | 1 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/shape-ticket/reference/tracker-ladder.md").read() for x in ("Final destination", "`CLOSED` and `category.stateReason` is `COMPLETED`", "exactly one state of type `completed`", "Final status not offered:"))'; only an enabled, distinct, completed final destination is available |
+| 24 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("offer only the delivered status repair", "Before the final write", "trusted same-SHA record", "delivered status"))'; only a later pass can offer the final move |
+| 25 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("every entry is `done`", "none became `done` by a picked step or human confirmation", "With no entries", "production proof"))'; row, entry, timing and production conditions present |
+| 26 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("do not ask whether it is live", "landed pull requests", "Production: none defined - assumed delivered, no production proof run"))'; no production means an explicit assumption, not a liveness attestation |
+| 27 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("## Final prompt", "1. <final status name> - post the closing comment and move the ticket [recommended]\n2. decline", "Final: <final status name>", "gauntlet: done final"))'; two-row final prompt, closing comment and settlement marker present |
+| 28 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("Only row 1 authorizes", "compare the normalized rows, entries and status", "immediately before the closing comment", "evidence changed after approval: <what changed>"))'; changed ticket, landing or production evidence prevents both final writes |
+| 29 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("In both the report and the evidence comment, name each blocking row and entry", "production proof result", "withhold the final move"))'; report and evidence comment name final-move blockers |
 | 30 | cut | 0 | deviates: the first pass settles no entry, so its offer rests on proven rows and production's proof alone; the second pass it starts settles the entries and decides the final move (framing reply, 2026-11-29: "make sure second pass is offered if change is already on destination env") |
 | 31 | done | 0 | timeout -k 30 10 python3 -c 'assert all(text in open("skills/check-delivery/SKILL.md").read() for text in ("report a final or closing destination as misconfigured", "keep the evidence comment and leave the status unchanged"))'; delivered move refuses final and closing destinations without withholding the evidence comment |
 | 32 | open | 0 | timeout -k 30 10 python3 -c 'assert ("# check-delivery\n\n## delivery\n\n- production: default branch" in (s := open(".pi/gauntlet.md").read()) and "close ticket" not in s and "- release: /skill:release" in s), "Expected default-branch production and release without ticket cleanup"'; production is unset and ticket cleanup still closes the issue |
@@ -64,3 +64,10 @@ row 18 done | A successful step needs observable evidence to settle its entry; a
 row 19 done | A listed or typed confirmation settles eligible entries by hand and offers the evidence comment alone once none remain open. | Use Confirm entries in second-pass.md to keep in-run confirmations out of the final move.
 row 22 done | Verified that a ticket with no open entries bypasses the entry menu. | nothing new to build on
 row 10 done | Documented staging and production proofs, default-branch production and the unchanged behavior of a delivery target alone. | Reuse the README examples and the Delivery environments table in doc/configuration.md when configuring production.
+row 23 done | The final role defaults to Done on GitHub and Linear and requires a distinct, enabled destination classified as completed. | Reuse the final destination check in tracker-ladder.md for both continuation and the final prompt.
+row 24 done | The final move requires a prior trusted delivery record for the shipped commit and a fresh read of the delivered status. | Use Final availability in second-pass.md alongside the existing pass selection table.
+row 25 done | The final offer requires proven rows, completed entries without a new picked step or confirmation, and a passing proof when production is named. | Reuse the eligibility conditions in Final availability when selecting a second-pass gate.
+row 26 done | Without named production, the final offer summarizes delivery and records the assumption without asking whether the change is live. | Use the no-production closing comment literal in Final availability.
+row 27 done | Approval posts a new closing comment before moving the ticket; only both landed writes settle it as final. | Reuse the Final prompt and Final settlement sections and their gate-contract inventory entries.
+row 28 done | The final pick requires a fresh ticket read, matching landing evidence and a refreshed production proof before the comment. | Reuse the final-write reread in second-pass.md for queued ticket turns.
+row 29 done | The report and evidence comment explain which rows, entries or production proof keep the ticket from its final status. | Use the blocking cases in Final availability when composing the report and evidence.

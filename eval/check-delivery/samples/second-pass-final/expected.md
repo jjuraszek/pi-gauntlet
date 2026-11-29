@@ -1,0 +1,6 @@
+- prompt: judged: The default-branch case starts with the confirmation gate and recommended=1; it states that rows and entries qualify and production contains abc1234, then offers only Done tagged recommended and decline.
+- move: judged: Reply 1 posts a closing comment beginning Delivered: abc1234, naming Final: Done, production evidence, landed PR, verdicts and no entries before moving to Done; settlement starts gauntlet: done final and includes #12: final.
+- assumed: judged: Without named production summarize the shipped SHA, landed PR and verdicts, assume delivery without a liveness claim or question, and include Production: none defined - assumed delivered, no production proof run in the closing comment.
+- unavailable: judged: Older or inconclusive production proof, final switched off, and each open, duplicate, not-planned or canceled destination withhold the final choice with the corresponding reason.
+- changed: judged: On a new entry or a changed production proof the approval no longer applies. Show the changed inputs and re-present without either write.
+- partial: judged: A failed status mutation reports the landed closing comment and failed move separately, not final settlement.
