@@ -1,4 +1,4 @@
-for: e4804c21f61723ba35b57fa8aa8d99b18eec61e39f05d145ca8f634e1673f186
+for: 4dd65478d58d3ea763fa6275bcedbd57c4201d4eac0df8ba240a2e8f36223dba
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
