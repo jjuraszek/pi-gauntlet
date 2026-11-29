@@ -1,5 +1,7 @@
 # Default ticket lifecycle: a run marks its ticket working, the delivery check marks it delivered, and the check is offered after every merge
 
+> **Superseded by:** [doc/specs/2026-11-29-gh-173-check-delivery-second-pass.md](./2026-11-29-gh-173-check-delivery-second-pass.md) - the clauses "The check writes no final status" and "Already recorded means ..." of "D3 - The delivered move", for a ticket's second pass only
+
 **Goal:** A ticket's status and assignee follow the work with nothing configured: `/skill:gauntlet <ticket>` assigns an unassigned ticket to the signed-in user and moves it to the working status, the first approved delivery check moves it to the delivered status, that check is offered after every merge and recommended only when the merge completes the ticket, a ticket that spans several repositories is not moved while one repository's part is unmerged, and nothing a run writes closes its ticket at merge.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

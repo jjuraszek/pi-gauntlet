@@ -1,5 +1,7 @@
 # One definition of an acceptance criterion and a non-blocking Integration section
 
+> **Superseded by:** [doc/specs/2026-11-29-gh-173-check-delivery-second-pass.md](./2026-11-29-gh-173-check-delivery-second-pass.md) - the clause "none is executed and none changes the outcome" of "D6 - the delivery check (last layer)", for a ticket's second pass only
+
 **Goal:** Every step of the flow sorts a requirement the same way. One shipped definition says an acceptance criterion is a functionality or constraint that files deliver and a check in the checkout proves; everything else asked around the change is an `Integration` entry that is carried word for word, never judged and never blocking. The `venue:` disposition, the `Post-deployment housekeeping` section name and each step's own sorting rule are removed.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
