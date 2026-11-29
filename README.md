@@ -393,7 +393,7 @@ Each `#` heading opens a block; each `##` heading belongs to the block above it.
   - `## issue-tracker` - Tracker-facing skills and tracker-reading extensions. Selects the tracker, repo, and commands for ticket work.
   - `## worktrees` - `gauntlet`, `gatekeep-pr`, `housekeeping`, `gauntlet-resume`. Sets the worktree location (`home`), creation command (`create`) and cleanup command (`destroy`).
   - `## verification` - `gauntlet`, `gatekeep-pr`, `chase-bug`, `housekeeping`. Sets `verification command`, `requires credentials`, and instructions for running checks.
-  - `## cleanup` - `gatekeep-pr`, `gauntlet`. Lists ordered post-merge steps as `- <label>: <command or /skill:...>`. Commands can use `<issue>`, `<pr>` and `<merge-sha>`; skill steps keep their own gates.
+  - `## cleanup` - `gatekeep-pr`, `gauntlet`. Lists ordered post-merge steps as `- <label>: <command or /skill:...>`. Commands can use `<issue>`, `<pr>` and `<merge-sha>`; skill steps keep their own gates. A repository whose `AGENTS.md` or a document it links names the delivery check as a post-merge step also lists it under `## cleanup` as `- check delivery: /skill:check-delivery <issue>`, so the after-merge menu shows one row for it.
   - `## siblings` - `shape-ticket`, `gauntlet`, `gauntlet-resume`, and the phase tracker extension. Declares eligible companions with `- sibling: <clone url>`; see the [URL and checkout rules](skills/shape-ticket/reference/repo-audit.md#prepare-the-run).
   - `## deployment` - `shape-ticket`, `gauntlet`. Describes what can deploy independently; without that evidence the work stays one artifact.
   - `## spec-index` - `gauntlet-spec-index`. Replaces the docs include list with `- docs: <glob>` entries; fixed exclusions still apply.
