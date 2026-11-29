@@ -34,6 +34,7 @@ Read the push procedure on identifying a rework subject, before preflight or the
 
 - delivery-check-offer/landed: fails -> holds - Offer and recommend checking the completed ticket.
 - delivery-check-offer/local: fails -> holds - Offer finish as the default until the squash is on origin.
+- delivery-check-offer/closed: fails -> holds - Recommend finish and name ticket closure, preserving the local-squash reason when both apply.
 - delivery-check-offer/pick: fails -> holds - Pass the exact squash only on the check pick.
 - delivery-check-offer/retained: fails -> holds - Use the printed squash SHA or the validated home receipt, never later HEAD.
 
