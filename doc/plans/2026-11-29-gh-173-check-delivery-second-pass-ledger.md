@@ -6,7 +6,6 @@ checks: commands
 iterations: 10
 allowance: 10
 returned: 33 | home | df7bb49d7d8f05bd7b4437983188da4182cbc71a
-pending: verify | home | 016bfa9729e794d92fca3928d10ffad2c7d73ce8
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -77,3 +76,4 @@ row 33 done | Set mode finishes each ticket's second pass before the next gate a
 amended | 1 item(s) | Pin samples of other targets that share the entry definition
 amended | 1 item(s) | Rerun the council-applier sample on the updated entry definition
 repair verification | home interrupted - non-DONE | iteration 9
+repair verification | home f83acae | iteration 10
