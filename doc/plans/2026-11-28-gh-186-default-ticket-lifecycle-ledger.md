@@ -62,3 +62,4 @@ amended | 1 item(s) | Duplicate delivery-check row from a PR-named step left out
 amended | 1 item(s) | Claude Code helper prompt names the skill and its stages
 amended | 1 item(s) | Empty recommended combination of the duplicate rows left out of scope
 amended | 1 item(s) | Terminal stop applied at the re-fetch after approval
+amended | 1 item(s) | Commit-only companion pull request lookup left out of scope
