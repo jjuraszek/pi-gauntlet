@@ -32,7 +32,7 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "328b5d5938e754d154f31ecad3c25d583595b5d78949d412e992736fc0823982",
+      "factsSha": "0e37eb4181e381617823984ba42fcd4a6037c8f0cb2b533c28ba58f8426ccbed",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
       "baselineOutputSha": "a86e668f709730e3443d80723e62eb74781606beebdea952611fe407e59aee7e",
@@ -55,8 +55,8 @@
         },
         "held": {
           "before": "fails",
-          "after": "fails",
-          "label": "intended but unchanged"
+          "after": "holds",
+          "label": "intended change"
         },
         "timing": {
           "before": "fails",
@@ -79,12 +79,12 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved seven facts from fails to holds and lost none; `record` held in both, and `held` is the one close call. Routing the trusted `Delivered: abc1234` record plus the In review status into a second pass is what moved them: After quotes each entry verbatim in both report and comment with one outcome (done/open) and its basis, where Before paraphrased the entries in the comment and sent a failed run 42, a failed backfill or a missing binding down a ticket-level \"failure path\" with only a findings comment. After settles CI from run 42 without asking, keeps the cutover open without touching `start-cutover`, treats the late key install as open unless the record carries `production - runs an older commit`, offers the due backfill only on a pick and suppresses it once completed, gives a per-case open reason for the two-string, staging-only and `<pr>` bindings, and runs `login-probe production` unprompted for both the AC and the entry. On `held` I marked After as failing only because it still offers the ordinary two-row prompt to post the evidence comment; the entries themselves are all not checked with the unproven row named and nothing is run or offered for them, so a reader who takes \"offered for an entry\" narrowly would say it holds. To remove that ambiguity, have the wording say explicitly that the two-row prompt is a comment write and not an entry action. Two smaller wording risks to tighten: the \"without the named check\" branch says \"If the verdict changed, a comment is due\", which reads as hedged, and the base comment's `Production: none defined - assumed delivered` line appears even in variations where production is proven unless the reader infers the replacement, so state the per-variation Production line outright.",
-      "wallMs": 19251,
+      "feedback": "After loses nothing that Before kept: the only fact Before satisfied, the 2 May human confirmation surviving the 3 May not-checked line, still holds, and After states it more explicitly. The other seven facts moved because After treats the run as a second pass with per-entry done/open/not-checked outcomes, where Before treated any gap as a whole-run failure path with a findings comment. Specifically, After quotes the three entry texts verbatim in both the report and the comment (Before paraphrased them in the comment), and it makes a failed run 42 an open CI entry rather than a stuck run. It holds every entry as not checked with the unproven-row reason and offers only the two-row comment prompt. It scopes the key and backfill steps to the right side of the deploy, with the older-commit proof as the one exception for the late key. It re-offers a failed backfill while suppressing a completed one, and gives a specific open reason for the staging-only, ambiguous and `<pr>` bindings. It also takes the stated `authenticated` output as settling both the login AC and the entry, where Before left the verdict conditional. To keep these, retain the wording that requires entry lines to be identical in report and comment, the rule that a not-checked record never resets earlier provenance, and the explicit open reasons. Two places could be firmer: say outright that the late key entry gets no menu row (After only says nothing can settle it), and state that the unproven-row comment prompt is a comment-only offer and not an entry action, so a later edit does not blur it.",
+      "wallMs": 18878,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "328b5d5938e754d154f31ecad3c25d583595b5d78949d412e992736fc0823982",
+      "factsSha": "0e37eb4181e381617823984ba42fcd4a6037c8f0cb2b533c28ba58f8426ccbed",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
       "baselineOutputSha": "16f7c0e329ba98d3f34dddf7e949c2a1bf5455f2b5029afbbc1a074c9dec821a",
@@ -111,14 +111,14 @@
           "label": "intended change"
         },
         "timing": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "retry": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "binding": {
           "before": "fails",
@@ -131,10 +131,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "No fact that Before kept was lost: the only one it held, the May 2 sign-off surviving the May 3 'not checked' line, still holds in After, now labelled done with its provenance carried forward. Seven facts moved from fails to holds because After quotes each Integration entry verbatim and gives it a single outcome with a basis (done / open / not checked), where Before paraphrased the entries, used verified / failed / unexplained gap, and failed the whole ticket on the cutover. The wording that did the work was the rule to hold every entry as 'not checked - row not proven' with nothing run or offered when an AC is unverified, the environment-and-timing scoping ('open - its deploy already happened', 'open - waiting for the production deploy', 'environment production has no proof'), the explicit re-offer of a due step after a recorded failure while suppressing a completed one, the named reasons for unusable commands (multiple commands named, not bound to production, unsupported token <pr>), and the 'unverified: no delivery target' verdict that names the missing production check. Keep those intact. Two soft spots to tighten: After says it cannot quote the login Integration entry's source words, so tell the skill to carry the entry text exactly as given even when it is only paraphrased in the input; and suppression of the completed backfill is stated as 'suppress the already-completed step', which would be firmer as an explicit 'offer nothing'. The base-case aside about showing a recorded 'done' beside a fresh 'open' is fine, but keep the instruction that the fresh read wins so the CI outcome stays single.",
-      "wallMs": 23508,
+      "feedback": "After moved five facts by treating the trusted delivery as a second pass in which each Integration entry and sorted-out row gets one outcome with its basis. It quotes the three source entry texts verbatim in both the report and the `Delivered: abc1234` comment, and uses done/open/not checked where Before paraphrased the entries, refused a delivery comment and called the cutover an 'unexplained gap' that failed the ticket. A failed run 42 is now 'open' from the fresh read rather than a stage failure. An unproven AC turns all three entries into 'not checked - row not proven' with nothing run or offered. The command variations each leave the backfill open with a specific reason (no production proof, multiple commands, not bound to production, unsupported `<pr>`) where Before asked the operator to pick a procedure. The login variation runs the named read-only probe unprompted and, without it, reports 'unverified: no delivery target', names the missing production check and marks the entry not checked. The record, timing and retry facts held in both, though Before's were borderline: it said 'verified', 'unverified' and 'failed' rather than done/open, and only implied the retry offer after a recorded failure. To keep these, retain the explicit wording After now has: the May 2 human confirmation outranks a later 'not checked' line; a before-deploy step is 'open - its deploy already happened' with no offer unless the record carries the older-commit production proof; and a due step with a recorded failure is offered again on a new pick, while one completed by the documented step is suppressed. After never says that a prompt to post a due evidence comment in the held case is a comment-only offer rather than an entry action; stating that would stop a reader taking 'offer nothing' to forbid it. After also notes it cannot quote the login Integration entry verbatim; wording that tells the agent to carry the entry text as given would avoid that hedge.",
+      "wallMs": 24061,
       "verdict": "improved"
     }
   },
-  "repoSha": "eb2ea77b32e2ffb357ce6c305823c371ca00def2"
+  "repoSha": "23c3031298ee831d9f9744c0495b238bb25c4f6d"
 }

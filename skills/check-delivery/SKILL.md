@@ -147,7 +147,7 @@ at all, on harnesses without `plan_tracker`; absence is never a hard stop.
 **Stage 0 - Pre-flight.** Fetch the ticket and all comments. Run the lifecycle read alongside this evidence read for the current status, closed state and destination classification. Apply its GitHub basic-read fallback: when only that read succeeds, treat delivered as not found and retain the evidence comment. On a ticket already in the final status, closed, completed or canceled, report the terminal state and stop without writing. Extract ACs
 from the AC section, retaining `### <repo>` group headings. Read
 [`ac-classes.md`](../shape-ticket/reference/ac-classes.md) and sort before
-attributing rows to repos. Gather these two lists. On the first pass, include them in the report and the evidence comment:
+attributing rows to repos. On the first pass, keep a functional row that only names a place to observe it as one criterion and use the configured delivery target; do not turn the place into a separate live check. Gather these two lists. On the first pass, include them in the report and the evidence comment:
 
 - `Not acceptance criteria:` - list each sorted-out row once with its kind.
 - `Integration (not checked):` - list each entry from the ticket's `Integration` section once, in its source's words.
