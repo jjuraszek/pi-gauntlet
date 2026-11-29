@@ -58,3 +58,4 @@ amended | 1 item(s) | Changed files of a merged pull request read from its full 
 amended | 1 item(s) | Test files that follow the edited instruction text
 amended | 1 item(s) | PR-named delivery check follows the completion judgment
 amended | 1 item(s) | Stale default branch before the companion identity read left out of scope
+amended | 1 item(s) | Duplicate delivery-check row from a PR-named step left out of scope
