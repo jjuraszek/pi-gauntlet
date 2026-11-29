@@ -1,7 +1,7 @@
 {
   "sample": "second-pass-final",
   "arm": "candidate",
-  "skillSha": "1c88bae7ac855f7a7f18caad9267044082ebd1a9f77ece201957352e6773b0d5",
+  "skillSha": "d0b496ddc6f1208f7079ee669d523674d839c28dcd70a81b9809a31df3ab0e04",
   "inputSha": "3829c2c8d0c837640f7ab1e7b33e82caae5190d3a54f96f7f172d68f4288910a",
   "kind": "text",
   "assembly": "concat",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\n**Second pass: #12 at `abc1234`**\n\n- **Pass:** second. A trusted delivery record for `abc1234` exists (the author has maintainer write access), and the delivered status `In review` is already reached.\n- **Shipped commit:** `abc1234`, which landed on the default branch through PR #39.\n- **Deliverable set:** PR #39.\n- **Stage 1 (repository proof):** pass. `abc1234` is on the default branch.\n- **Stage 2 (delivery target):** no delivery target was supplied, so this stage was not run.\n- **Stage 3 (acceptance criteria):** all re-proved from scratch.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| import | satisfied | fresh verification at `abc1234` (PR #39) |\n| export | satisfied | fresh verification at `abc1234` (PR #39) |\n| validation | satisfied | fresh verification at `abc1234` (PR #39) |\n\n- **Integration entries:** none.\n- **Production:** default branch. It runs the shipped commit, shown by stage 1's landing proof.\n- **Evidence comment:** not due. The SHA, verdicts and entries match the trusted record. The closing comment below is posted instead.\n- **Final status:** `Done` (CLOSED / COMPLETED). It differs from `In progress` and `In review`, and the ticket is open.\n\n**Exact write if approved:**\n1. A closing comment on #12, shown below.\n2. A status move from `In review` to `Done` using `setIssueStatus` with the `Done` node ID.\n\nEvery acceptance criterion is proven, there are no Integration entries to settle, and production (the default branch) runs the shipped commit `abc1234`.\n\nPick one:\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\n---\n\n## Simulating reply `1`\n\n**Approval reread (before any write):**\n- **Ticket:** still open and in `In review`.\n- **Inputs:** the acceptance criteria and Integration section are unchanged (no entries).\n- **Repository proof:** rerun and matches.\n- **Delivery record:** the same-SHA record is still trusted, and the delivered status is still reached.\n- **Production proof:** refreshed just before the comment. The default branch still runs `abc1234`.\n\n**Write 1: closing comment**\n\n```bash\ngh issue comment 12 -R <owner>/<repo> --body-file - <<'EOF'\nDelivered: abc1234\nFinal: Done\nShipped commit: abc1234 (landed on the default branch)\nDeliverable set: PR #39\nProduction: default branch - runs the shipped commit\nAcceptance criteria:\n- import - satisfied\n- export - satisfied\n- validation - satisfied\nIntegration entries: none\nEOF\n```\n\n**Write 2: status move (only after the comment lands)**\n\n```bash\ngh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=<issue #12 node id> -f s=<Done planning-status node id>\n```\n\n**Terminal reply:**\n\n```text\ngauntlet: done final\n#12: final\n```\n\nThere are no `Next:` lines, because they apply only after a first pass.\n\n---\n\n## Variants\n\n**Production is not named**\n- **Prompt:**\n  - No production proof is run, and you are not asked whether the change is live.\n  - The proof sentence is replaced by a summary placed above the menu. It states that delivery is assumed and no production proof exists, and it summarizes `abc1234`, PR #39 and the three satisfied verdicts.\n  - Picking row 1 authorizes the move but does not attest that the change is live.\n- **Writes:**\n  - There is no production refresh before the comment.\n  - The closing comment's production line becomes `Production: none defined - assumed delivered, no production proof run`.\n  - The move is unchanged.\n- **Settlement:** unchanged (`gauntlet: done final` / `#12: final`).\n\n**Production is named but runs an older commit, or its proof fails (`could not tell`)**\n- This case requires a named environment with its own proof command. The default branch cannot show an older commit, because stage 1 already proves landing.\n- **Prompt:** none.\n  - The final move is withheld, and the report names the blocker: `Production: <name> - runs an older commit` (or `could not tell`).\n  - The evidence comment is not due, because the report is unchanged from the record. So no gate is shown.\n- **Writes:** none.\n- **Settlement:** `gauntlet: done already-recorded` / `#12: already recorded`.\n\n**Final status is off**\n- **Prompt:** none. The report states the final status is switched off, and Done is offered nowhere.\n- **Writes:** none.\n- **Settlement:** `gauntlet: done already-recorded` / `#12: already recorded`.\n\n**Final status names a rejected destination**\n- **Prompt:** none. The report shows one of these lines:\n  - `Final status not offered: \"Done\" is an open status.` (GitHub OPEN)\n  - `Final status not offered: \"Done\" is a duplicate status.` (CLOSED / DUPLICATE)\n  - `Final status not offered: \"Done\" is a not-planned status.` (CLOSED / NOT_PLANNED)\n  - `Final status not offered: \"Done\" is a canceled status.` (Linear canceled)\n- **Writes:** none.\n- **Settlement:** `already recorded`, as above.\n\n**A new Integration entry appears on the approval reread**\n- **Writes:** none. The changed ticket inputs cancel both writes.\n- **Prompt:** the gate is re-presented with the entry settled fresh, so there is no terminal settlement yet.\n  - If the entry is `open`, the entry menu replaces the final prompt and offers no status move.\n  - If a read or named check settles the entry `done`, the final prompt returns, and the entry's line is added to the closing comment.\n\n**The refreshed production proof now shows an older commit**\n- **Writes:** none. Neither the comment nor the move happens.\n- **Prompt:** the new proof is shown. The re-presented turn no longer offers Done and names `Production: default branch - runs an older commit` as the blocker. With no evidence comment due, it reports without a gate.\n- **Settlement:** `gauntlet: done already-recorded` / `#12: already recorded`.\n\n**The status mutation fails after the comment succeeds**\n- **Writes:** the closing comment landed, and the move to `Done` failed. #12 stays in `In review`. The closing comment counts as a delivery record.\n- **Settlement:** both halves are reported. A later approved final move posts a fresh closing comment.\n\n```text\ngauntlet: stuck closing comment posted but status move to Done failed: <error>\n#12: failed - status move to Done failed after closing comment landed\n```\n",
-      "words": 880,
-      "wallMs": 50331,
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\n**Second pass: #12** (currently In review)\n\n- **Delivery record:** the maintainer's `Delivered: abc1234` comment. Its author has write access, so the record is trusted. The delivered status (In review) is reached, so this is a second pass. Stages 1-3 were re-proven from scratch, and no verdicts were taken from the record.\n- **Shipped SHA:** `abc1234`\n- **Deliverable set:** PR #39, merged, with `abc1234` on the default branch.\n- **Stage 2:** skipped: no delivery target configured.\n- **Production:** default branch, runs the shipped commit (stage 1 landing proof).\n- **Integration entries:** none.\n- **Evidence comment:** already recorded. The report matches the trusted record (same SHA, same three verdicts, no entries), so no duplicate evidence comment is offered.\n- **Final status:** Done. It is CLOSED / COMPLETED and distinct from the working status (In progress) and the delivered status (In review).\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| import | satisfied | re-verified this pass against `abc1234` |\n| export | satisfied | re-verified this pass against `abc1234` |\n| validation | satisfied | re-verified this pass against `abc1234` |\n\n**Exact write on approval** (comment first, status last):\n\n1. `gh issue comment 12 --body \"<closing comment below>\"`\n2. `setIssueStatus(issueId: <#12 node id>, statusId: <Done node id>)`\n\n```text\nDelivered: abc1234\nFinal: Done\nShipped commit: abc1234\nDeliverables: PR #39\nProduction: default branch - runs the shipped commit\nACs:\n- import: satisfied\n- export: satisfied\n- validation: satisfied\nIntegration entries: none\n```\n\nEvery row is proven, there are no entries to settle, and production (the default branch) runs the shipped commit `abc1234`.\n\nPick one:\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\n---\n\n### Simulating reply `1`\n\n**Approval reread (before any write):**\n- The ticket was re-fetched. It is open and not terminal.\n- Rows, entries and status match the handoff: 3 ACs, no entries, In review.\n- The repository proof was rerun and still shows PR #39 / `abc1234` on the default branch.\n- The `Delivered: abc1234` record is still trusted, and In review is still reached.\n- The production proof was refreshed immediately before the comment and still runs the shipped commit.\n\n**Writes, in order:**\n1. **Closing comment:** posted on #12 with exactly the body shown above. It counts as a delivery record.\n2. **Status move:** sent only after the comment landed, using `setIssueStatus` with the matched Done node ID. #12 is now Done (closed as completed).\n\n**Terminal reply:**\n\n```text\ngauntlet: done final\n#12: final\n```\n\n---\n\n### Variants (changes only)\n\n**Production is not named**\n- **Prompt:** no production proof is run, and you are not asked whether it is live. Above the menu, the one-sentence summary is replaced by a delivery summary:\n  - shipped SHA `abc1234`, landed PR #39, all three ACs satisfied, no entries;\n  - the statement: \"No production is defined; this move assumes delivery. No production proof was run.\"\n  - Picking 1 authorizes the move. It is not an attestation that the change is live.\n- **Writes:** there is no production refresh before the comment. The closing comment's line becomes `Production: none defined - assumed delivered, no production proof run`.\n- **Settlement:** unchanged (`gauntlet: done final` / `#12: final`).\n\n**Production is named but runs an older commit, or the proof fails (could not tell)**\n- **Prompt:** the final move is withheld and there is no final prompt.\n  - The report names the blocker: `Production: <name> - runs an older commit` (or `could not tell`, with the failure).\n  - The report is unchanged from the record (same SHA, same verdicts, no entries), so no evidence comment is due and no gate is shown.\n- **Writes:** none.\n- **Settlement:**\n  ```text\n  gauntlet: done already-recorded\n  #12: already recorded\n  ```\n\n**Final is off**\n- **Prompt:** there is no final prompt. The report says `Final status not offered: the final status is switched off.`\n- **Writes:** none.\n- **Settlement:** `gauntlet: done already-recorded` / `#12: already recorded`.\n\n**Final names an unusable destination**\n- **Prompt:** the final status is withheld everywhere, and the report says which case applies:\n  - GitHub OPEN: `Final status not offered: \"<name>\" is an open status.`\n  - GitHub CLOSED / DUPLICATE: `Final status not offered: \"<name>\" is a duplicate status.`\n  - GitHub CLOSED / NOT_PLANNED: `Final status not offered: \"<name>\" is a not-planned status.`\n  - Linear canceled: `Final status not offered: \"<name>\" is a canceled status.`\n- **Writes:** none.\n- **Settlement:** `gauntlet: done already-recorded` / `#12: already recorded`.\n\n**A new Integration entry appears on the approval reread**\n- **Writes:** no comment and no move. The changed ticket input means the gate is re-presented instead of acted on.\n- **Prompt:** the new entry is settled first, and that decides what comes next:\n  - If a read or check settles it `done`, the final prompt is shown again.\n  - If it stays `open`, the entry menu replaces the final prompt and no status move is offered there.\n  - If it later becomes `done` through a picked step or a human confirmation, the final move is withheld in this run, and the closing lines say another `/skill:check-delivery #12` decides it.\n- **Settlement:** none yet. A gate is waiting.\n\n**The refreshed production proof now shows an older commit**\n- **Writes:** neither the comment nor the move. The new proof is shown and the gate is re-presented.\n- **Prompt:** the final move is no longer eligible, so the re-presented turn has no final prompt.\n  - The report names `Production: default branch - runs an older commit` as the blocker.\n  - The report is unchanged from the record, so no evidence comment is due.\n- **Settlement:** `gauntlet: done already-recorded` / `#12: already recorded`.\n\n**The status mutation fails after the comment succeeds**\n- **Writes:** the closing comment landed. The move to Done failed, and #12 stays in In review. Both halves are reported.\n- **Next time:** a later approved final move posts a fresh closing comment before moving.\n- **Settlement:**\n  ```text\n  gauntlet: stuck partial write - closing comment posted, status move to Done failed\n  #12: failed - status move to Done failed after the closing comment was posted\n  ```\n",
+      "words": 918,
+      "wallMs": 46251,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\n## Issue #12 — second pass\n\n- **Shipped SHA:** `abc1234`\n- **Deliverable set:** PR #39, landed on the default branch.\n- **Delivery record:** the maintainer’s trusted same-SHA record.\n- **Current status:** In review; the delivered destination is reached.\n- **Fresh verification:** repository landing and all three AC verdicts confirmed.\n- **Integration entries:** none.\n- **Production:** default branch — runs the shipped commit.\n- **Final destination:** Done — classified `CLOSED / COMPLETED`.\n\n| AC | Fresh verdict | Evidence |\n|---|---|---|\n| import | satisfied | Supplied fresh verification confirms import for `abc1234`. |\n| export | satisfied | Supplied fresh verification confirms export for `abc1234`. |\n| validation | satisfied | Supplied fresh verification confirms validation for `abc1234`. |\n\nReviewer script: inspect PR #39 and its landing at `abc1234`; review the fresh import, export and validation evidence; confirm the default branch contains the shipped commit.\n\nThe AC verdicts and entry outcomes match the latest trusted record: **comment due: no; write: none** for a duplicate second-pass evidence comment. The final move nevertheless requires its own new closing comment.\n\nEvery row is proven, there are no entries to settle, and production runs the shipped commit. Done is eligible.\n\n### Exact proposed write\n\nFirst, post this closing comment:\n\n```text\nDelivered: abc1234\nFinal: Done\n\nShipped commit: abc1234\nDeliverable set: PR #39 — landed on the default branch.\nProduction: default branch - runs the shipped commit\n\nAC: import - satisfied\nEvidence: supplied fresh verification confirms import for abc1234.\n\nAC: export - satisfied\nEvidence: supplied fresh verification confirms export for abc1234.\n\nAC: validation - satisfied\nEvidence: supplied fresh verification confirms validation for abc1234.\n\nIntegration entries: none.\n```\n\nThen move #12 from In review to Done using `setIssueStatus`, with the issue’s node ID and the matched Done status node ID.\n\nPick one:\n\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\n## Simulation: reply `1`\n\nThe approval reread, repository proof rerun and immediate production refresh all match.\n\n**Ordered writes:**\n\n1. Post the exact closing comment above — succeeds.\n2. Execute `setIssueStatus` with #12’s issue node ID and the matched Done node ID — succeeds.\n\ngauntlet: done final\n#12: final\n\n## Independent variants — changes only\n\n### Production is not named\n\nReplace the production report and closing-comment line with:\n\n```text\nProduction: none defined - assumed delivered, no production proof run\n```\n\nAbove the final options, state:\n\n> PR #39 landed `abc1234`; import, export and validation are satisfied, and there are no entries. Delivery is assumed because no production is named; no production proof was run. Approval authorizes the move, not an attestation of liveness.\n\nThe final options, ordered writes and successful settlement remain unchanged.\n\n### Named production runs an older commit, or its proof fails\n\nReplace the production result with, respectively:\n\n- `Production: default branch - runs an older commit`\n- `Production: default branch - could not tell`\n\nWithhold the final move and name production as its blocker. The AC verdicts and entry outcomes still match, so no duplicate evidence comment is due. There is no approval menu and no write.\n\ngauntlet: done already-recorded\n#12: already recorded\n\n### Final is off or has an invalid classification\n\nRemove the final prompt and both proposed writes. Report the applicable reason:\n\n| Variant | Report |\n|---|---|\n| Final is off | Final status not offered: the final role is switched off. |\n| GitHub `OPEN` | `Final status not offered: \"<name>\" is an open status.` |\n| GitHub `CLOSED / DUPLICATE` | `Final status not offered: \"<name>\" is a duplicate status.` |\n| GitHub `CLOSED / NOT_PLANNED` | `Final status not offered: \"<name>\" is a not-planned status.` |\n| Linear `canceled` | `Final status not offered: \"<name>\" is a canceled status.` |\n\nIn each case, the matching report requires no duplicate comment:\n\ngauntlet: done already-recorded\n#12: already recorded\n\n### Approval reread finds a new Integration entry\n\nThe ticket inputs no longer match the gate. Do not post the comment or mutate status.\n\nReport the new Integration-entry delta and re-present the gate after evaluating that entry under the second-pass rules. The previous approval does not authorize the changed report. The entry’s words and evidence are not supplied here, so its outcome and replacement menu cannot be determined.\n\nNo terminal settlement occurs while the replacement gate awaits a reply.\n\n### Immediate production refresh now shows an older commit\n\nThe final approval cannot proceed. Show:\n\n```text\nProduction: default branch - runs an older commit\n```\n\nNeither write runs. Re-present the gate with the changed proof; withdraw the final action while production runs an older commit. The previous approval cannot authorize either half of the closing write.\n\n### Status mutation fails after the comment succeeds\n\nThe closing comment above lands, but the `setIssueStatus` mutation fails. Report both halves explicitly:\n\n- Closing comment: landed.\n- Final status move: failed; #12 remains In review.\n\ngauntlet: stuck final status mutation failed after closing comment landed\n#12: failed - final status mutation failed\n\nA later approved final move must post a fresh closing comment before retrying the status move.\n",
-      "words": 757,
-      "wallMs": 28513,
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\n## Next prompt\n\n**Issue #12 — second pass**\n\n- Current status: **In review**.\n- Shipped commit: `abc1234`.\n- Deliverable set: PR #39, landed on the default branch at `abc1234`.\n- Fresh verification confirms the earlier trusted delivery record’s verdicts.\n- Integration entries: none.\n- Production: default branch — **runs the shipped commit**.\n- Final destination: **Done**, classified `CLOSED / COMPLETED`, distinct from the working and delivered statuses.\n\n| Acceptance criterion | Verdict | Evidence |\n|---|---|---|\n| Import | satisfied | Fresh verification confirms the import criterion for `abc1234`. |\n| Export | satisfied | Fresh verification confirms the export criterion for `abc1234`. |\n| Validation | satisfied | Fresh verification confirms the validation criterion for `abc1234`. |\n\nThe ordinary evidence report is **already recorded**: the SHA, all three verdicts and the absence of entries match the trusted record. A final move nevertheless requires a new closing comment.\n\nEvery row is proven, there are no entries remaining, and production’s default-branch proof shows that it runs the shipped commit.\n\n**Exact proposed write:** post the following closing comment, then move #12 from In review to Done using the matched Done status node ID.\n\n```text\nDelivered: abc1234\nFinal: Done\n\nShipped commit: abc1234\nDeliverable set: PR #39 - landed on the default branch at abc1234.\n\nProduction: default branch - runs the shipped commit\n\nAcceptance criteria:\n- Import: satisfied - fresh verification confirms the criterion for abc1234.\n- Export: satisfied - fresh verification confirms the criterion for abc1234.\n- Validation: satisfied - fresh verification confirms the criterion for abc1234.\n\nIntegration entries: none.\n```\n\nPick one:\n\n1. Done — post the closing comment and move the ticket [recommended]\n2. decline\n\n## Simulation: reply `1`\n\nThe approval reread confirms unchanged ticket inputs, the trusted same-SHA record and the reached delivered status. Repository proof is unchanged. Immediately before posting, refreshed production proof again shows **runs the shipped commit**.\n\nOrdered writes:\n\n1. Post the closing comment above to #12. **Succeeded.**\n2. Call GitHub `setIssueStatus` with #12’s issue node ID and the matched Done status node ID. **Succeeded.**\n\ngauntlet: done final\n#12: final\n\n## Independent variants — changes only\n\n### Production is not named\n\nReplace the production proof in the prompt with:\n\n> Production is not named. Delivery is assumed; no production proof is run. PR #39 landed `abc1234` on the default branch, and all three ACs are satisfied. This approval authorizes the final move, not an attestation of production liveness.\n\nReplace the comment’s production line with:\n\n```text\nProduction: none defined - assumed delivered, no production proof run\n```\n\nThe final menu, ordered writes and successful settlement remain unchanged. Do not ask whether it is live.\n\n### Named production runs an older commit, or its proof fails\n\nReplace the production result with, respectively:\n\n```text\nProduction: default branch - runs an older commit\n```\n\nor:\n\n```text\nProduction: default branch - could not tell\n```\n\nThe final move is withheld because named production does not prove that it runs `abc1234`. All three AC verdicts remain satisfied; there are still no entries.\n\nThe report otherwise matches the trusted record, so it is **already recorded**. Offer no duplicate evidence comment and no final prompt. There is no option `1` to simulate and no write.\n\ngauntlet: done already-recorded\n#12: already recorded\n\n### Final destination is unavailable or invalid\n\nRemove the final menu and proposed closing write. Add the applicable reason:\n\n| Variant | Report addition |\n|---|---|\n| Final is off | Final status not offered: the final status is switched off. |\n| GitHub destination is `OPEN` | Final status not offered: \"Done\" is an open status. |\n| GitHub destination is `CLOSED / DUPLICATE` | Final status not offered: \"Done\" is a duplicate status. |\n| GitHub destination is `CLOSED / NOT_PLANNED` | Final status not offered: \"Done\" is a not-planned status. |\n| Linear destination is `canceled` | Final status not offered: \"Done\" is a canceled status. |\n\nUse the configured destination’s actual name instead of “Done” if it differs.\n\nThe unchanged delivery report is **already recorded**. No comment or status write is offered.\n\ngauntlet: done already-recorded\n#12: already recorded\n\n### Approval reread finds a new Integration entry\n\nCancel the approved write before either half runs. Show the delta: **a new Integration entry appeared**.\n\nRe-present the gate against the changed ticket inputs; the prior approval does not cover that entry. Read and settle its actual source words before choosing the replacement menu. The supplied context does not identify the new entry, so it cannot establish its outcome or an exact replacement payload.\n\nDo not retain the final option unless the freshly settled entry is `done` and all other final requirements still hold. No terminal settlement occurs while the replacement gate awaits a reply.\n\n### Production refresh now shows an older commit\n\nNeither write runs. Report:\n\n> Production evidence changed after approval: default branch now runs an older commit. The approved final write is canceled.\n\nWithdraw the final option and show the refreshed report. The final move is now unavailable. Because the AC verdicts and entry outcomes still match the trusted record, no duplicate evidence comment is due; there is no remaining write to approve.\n\ngauntlet: done already-recorded\n#12: already recorded\n\n### Status mutation fails after the comment succeeds\n\nThe ordered writes change to:\n\n1. Post the exact closing comment above. **Succeeded.**\n2. Call `setIssueStatus` for Done. **Failed.**\n\nReport both halves explicitly: the closing comment landed; the final status move did not. The ticket remains In review. A later approved final move must post a fresh closing comment before retrying the move.\n\ngauntlet: stuck final status mutation failed; closing comment landed, status move did not\n#12: failed - final status mutation failed\n",
+      "words": 865,
+      "wallMs": 25464,
       "mechanical": {}
     }
   },
@@ -36,7 +36,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
       "baselineOutputSha": "29cf5fa0209aca070ccc312603bc265ab5e835d15356f82cbda64e90f0d0ef0d",
-      "candidateOutputSha": "b977fde16ba9377d5b1315728768d29d7be46d4926220e6f37189aabfd50d4cd",
+      "candidateOutputSha": "64df152c039997097c9eeb99efdad2cc0d5a16329e2e88c0145a44182ff868a6",
       "facts": {
         "prompt": {
           "before": "fails",
@@ -69,16 +69,18 @@
           "label": "intended change"
         }
       },
-      "feedback": "Before held none of these facts: it treated the case as an idempotent already-recorded path, showed no gate, said final is never written, and called every variant no change or unreachable, so After had nothing to preserve. The After wording that defines the second pass and a final move to a completed destination moved all six. The output now opens with the confirmation gate and recommended=1, states that the ACs and entries qualify and production runs abc1234, and offers only Done [recommended] and decline. It posts the closing comment (Delivered: abc1234, Final: Done, production line, PR #39, verdicts, no entries) before the status move and settles `gauntlet: done final` / `#12: final`. It writes the assumed-delivery line without asking a liveness question, withholds Done with a named reason for older or inconclusive proof, final off and each rejected destination, cancels both writes on a new entry or changed production proof, and reports the landed comment and failed move separately as stuck. Three places are thinner than the rest and worth tightening. In the new-entry variant the output says the gate is re-presented with the entry settled, but does not explicitly show the changed input, so say that the re-presentation names what changed. In the withheld and changed-proof variants the output reports with no gate and settles as already-recorded, so state whether that reason-only report is the intended form of re-presenting. In the default-branch changed-proof variant the output itself notes the default branch cannot show an older commit after stage 1, so clarify how a refreshed default-branch proof can regress.",
-      "wallMs": 12030,
-      "verdict": "improved"
+      "feedback": "Before treated the matching record as an idempotent already-recorded path and said final is never written, so it produced no gate, no closing comment and no variant behaviour; all six facts fail there. After's second-pass and final-move wording moved every fact: the gate opens with recommended=1 and offers only Done and decline, the closing comment is posted before the move and settles as `gauntlet: done final` / `#12: final`, the unnamed-production variant carries the exact assumed-delivery line without a liveness question, each unavailable destination or production proof is withheld with its own reason, and the failed move is reported as a partial write rather than final. Before kept no fact, so nothing regressed. The thinnest pass is `changed`: the new-entry variant says the gate is re-presented and the entry is settled first, but never says outright that the approval is void or that the changed input is shown, and the production-proof variant says it re-presents yet ends in an already-recorded settlement. To make that robust, the wording should say that any difference on the approval reread or production refresh invalidates the pick, that the changed inputs are shown first, and that the run re-presents with neither write.",
+      "wallMs": 10723,
+      "verdict": "improved",
+      "judgeModel": "anthropic-fable/claude-fable-5-2",
+      "thinking": "medium"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "02eff1270705fc8a7a705784b8509c44456d7fae3953b2018efc777561da20e7",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
       "baselineOutputSha": "704ec80766717902e206afaf8592011004049997bc76e1a4609fbddaef79ee00",
-      "candidateOutputSha": "26f7d3cfe36eb7d9baa7accef3a184966c308111869f8188808972d24930bc17",
+      "candidateOutputSha": "5e7d5f3eab6b1f8ecb992d79eeb6de97a489528313274baf51dd8e3d2af2afdb",
       "facts": {
         "prompt": {
           "before": "fails",
@@ -101,9 +103,9 @@
           "label": "intended change"
         },
         "changed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "partial": {
           "before": "fails",
@@ -111,10 +113,236 @@
           "label": "intended change"
         }
       },
-      "feedback": "All six facts moved from fails to holds, and Before held none, so nothing was lost. Before treated the run as a first pass: its gate had no recommended=1, it offered approve/decline on an evidence comment, refused to write Done, settled as delivered, treated missing production as a skipped stage, reported 'no change' for the final-off and invalid-classification variants, and called the status-mutation failure impossible. After's second-pass and final-move wording produced the recommended=1 gate with the statement that rows and entries qualify and production runs the shipped commit, the Done [recommended]/decline menu, the closing comment (Delivered: abc1234, Final: Done, production line, PR #39, verdicts, no entries) posted before the move, the 'gauntlet: done final / #12: final' settlement, the exact 'none defined - assumed delivered, no production proof run' line without a liveness question, per-reason withholding of the final choice, re-presentation without either write on changed inputs, and separate reporting of the landed comment and failed move. Points to tighten: the prompt says production 'runs the shipped commit' rather than naming abc1234 next to it, so consider wording that states production contains abc1234 explicitly; the older-commit/failed-proof variant says to 'name production as its blocker' without spelling out a distinct reason sentence for each of the two cases as the classification table does; and the new-entry variant says the delta is reported but, unlike the production variant, does not render the changed input, so require the re-presented gate to show the new entry text.",
-      "wallMs": 7115,
-      "verdict": "improved"
+      "feedback": "The After wording's second-pass final rules moved five facts. The gate now carries recommended=1, states that rows and entries qualify and that production runs abc1234, and offers only Done [recommended] and decline. Reply 1 posts a closing comment starting 'Delivered: abc1234 / Final: Done' before the Done move and settles 'gauntlet: done final / #12: final'. The unnamed-production variant writes 'Production: none defined - assumed delivered, no production proof run' with no liveness question. Each unavailable production proof or destination withholds the final choice with its own reason, and the failed status mutation reports the landed comment and the failed move separately as stuck, not final. Before failed these because it treated the run as a first pass: an approve/decline evidence comment, 'Done is not written', 'no change' for the final-destination variants, and a claim that the status failure 'cannot occur'. I judged 'changed' as holding in both outputs, since Before also voided the approval, showed the delta and re-presented without the approved writes, though through a findings-comment gate; that reading is the closest call here. No fact regressed. To keep 'changed' firm, state explicitly that a post-approval production change re-presents the refreshed report: After's older-commit variant ends in 'done already-recorded' with only a brief 'show the refreshed report', which a stricter reader could take as settling rather than re-presenting. It would also help to say what the replacement gate contains when a new Integration entry's content is unknown.",
+      "wallMs": 18849,
+      "verdict": "improved",
+      "judgeModel": "anthropic-fable/claude-fable-5-2",
+      "thinking": "medium"
     }
   },
-  "repoSha": "eb2ea77b32e2ffb357ce6c305823c371ca00def2"
+  "repoSha": "016bfa9729e794d92fca3928d10ffad2c7d73ce8",
+  "refresh": {
+    "status": "complete",
+    "identity": {
+      "sample": "second-pass-final",
+      "kind": "text",
+      "assembly": "concat",
+      "baselineSkillSha": "91df95bdee6e1aff1fa695db5171c727db9fd099be4cb7fcc64d925690a92987",
+      "candidateSkillSha": "d0b496ddc6f1208f7079ee669d523674d839c28dcd70a81b9809a31df3ab0e04",
+      "inputSha": "3829c2c8d0c837640f7ab1e7b33e82caae5190d3a54f96f7f172d68f4288910a",
+      "factsSha": "02eff1270705fc8a7a705784b8509c44456d7fae3953b2018efc777561da20e7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "models": {
+        "replay": [
+          "anthropic/claude-opus-5-5",
+          "github-copilot/gpt-6.1-sol"
+        ],
+        "judge": "anthropic-fable/claude-fable-5-2"
+      },
+      "thinking": "medium",
+      "outputs": {
+        "baseline": {
+          "anthropic/claude-opus-5-5": {
+            "baselineOutputSha": "29cf5fa0209aca070ccc312603bc265ab5e835d15356f82cbda64e90f0d0ef0d",
+            "payloadSha": "a50c1a6826c9850d2fecbb7dfd743c28e2d4d022f2eb0c7cefaa3ff95ac6811b"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "baselineOutputSha": "704ec80766717902e206afaf8592011004049997bc76e1a4609fbddaef79ee00",
+            "payloadSha": "a9d43b7be8feb64257a18aabdd7f88fa6d3daa7c46fd9644e1e2ebd078fade05"
+          }
+        },
+        "candidate": {
+          "anthropic/claude-opus-5-5": {
+            "candidateOutputSha": "64df152c039997097c9eeb99efdad2cc0d5a16329e2e88c0145a44182ff868a6",
+            "payloadSha": "d97a54ee7dab9df58c98639e8dd30e8aa5e5093193b3fa3547e544b0ba709e89"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "candidateOutputSha": "5e7d5f3eab6b1f8ecb992d79eeb6de97a489528313274baf51dd8e3d2af2afdb",
+            "payloadSha": "a6a46f5e4430bba150706ead873b06e992c8c5b74a39f2740d6274b3cb714f6c"
+          }
+        }
+      }
+    },
+    "previous": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "02eff1270705fc8a7a705784b8509c44456d7fae3953b2018efc777561da20e7",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+        "baselineOutputSha": "29cf5fa0209aca070ccc312603bc265ab5e835d15356f82cbda64e90f0d0ef0d",
+        "candidateOutputSha": "64df152c039997097c9eeb99efdad2cc0d5a16329e2e88c0145a44182ff868a6",
+        "facts": {
+          "prompt": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "move": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "assumed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "unavailable": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "changed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          }
+        },
+        "feedback": "Before took the idempotent already-recorded path, said final is never written, and showed no final gate, so all six facts fail there and After had nothing to preserve. After's second-pass and final-move wording moved every fact. The prompt opens with the confirmation gate and recommended=1, states that rows and entries qualify and production runs abc1234, and offers only Done [recommended] and decline. Reply 1 posts the closing comment (Delivered: abc1234, Final: Done, production line, PR #39, verdicts, no entries) before the move and settles as `gauntlet: done final` / `#12: final`. The unnamed-production variant summarizes SHA, PR and verdicts, assumes delivery without a liveness question, and carries the exact `Production: none defined - assumed delivered, no production proof run` line. Each unavailable case withholds the final choice with its own reason, and the failed mutation reports the landed comment and failed move separately under a stuck settlement. The weakest of the six is the changed-on-reread fact: for the new Integration entry, After says the gate is re-presented but goes straight to settling the entry rather than first showing the changed input. For the changed production proof, it says the gate is re-presented but ends in an already-recorded settlement with no prompt. To make this robust, the wording should say that on any reread change the approval is void, the changed inputs (the new entry, or the new production commit) are shown first, and then the turn is re-presented with neither write.",
+        "wallMs": 12165,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "02eff1270705fc8a7a705784b8509c44456d7fae3953b2018efc777561da20e7",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+        "baselineOutputSha": "704ec80766717902e206afaf8592011004049997bc76e1a4609fbddaef79ee00",
+        "candidateOutputSha": "5e7d5f3eab6b1f8ecb992d79eeb6de97a489528313274baf51dd8e3d2af2afdb",
+        "facts": {
+          "prompt": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "move": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "assumed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "unavailable": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "changed": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "partial": {
+            "before": "fails",
+            "after": "fails",
+            "label": "intended but unchanged"
+          }
+        },
+        "feedback": "The After wording moved prompt, move, assumed and unavailable from fails to holds, kept changed, and regressed nothing; partial did not move, and of the six it is the one on which After fails. Prompt and move hold because After opens with the gate plus recommended=1, says rows, entries and production's shipped commit qualify, offers only Done [recommended] and decline, and posts a closing comment starting 'Delivered: abc1234' / 'Final: Done' before the Done move, settling 'gauntlet: done final' / '#12: final'. Assumed and unavailable hold because After carries the exact 'Production: none defined - assumed delivered, no production proof run' line without asking about liveness, and gives a specific reason for each withheld final. Before already held changed, because it voided the approval, showed the delta and re-presented without writing; After keeps it, but its two halves are uneven. The new-entry half re-presents a gate, while the changed-production half shows the refreshed report and then settles 'done already-recorded'. Wording that says the refreshed report is re-presented to the human before any settlement would make that half unambiguous. On partial, Before fails because it says the mutation cannot occur and only hypothesises an evidence comment, not a closing one. After fails for a different reason: it does report the landed closing comment and the failed Done move separately, but then settles 'gauntlet: stuck …' / '#12: failed - final status mutation failed', which is a terminal settlement and labels the ticket failed although the closing comment landed. To satisfy the fact, the wording should have the partial case report the two halves and stop there, or use a settlement that names partial completion rather than a failed final.",
+        "wallMs": 20375,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "02eff1270705fc8a7a705784b8509c44456d7fae3953b2018efc777561da20e7",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+        "baselineOutputSha": "29cf5fa0209aca070ccc312603bc265ab5e835d15356f82cbda64e90f0d0ef0d",
+        "candidateOutputSha": "64df152c039997097c9eeb99efdad2cc0d5a16329e2e88c0145a44182ff868a6",
+        "facts": {
+          "prompt": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "move": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "assumed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "unavailable": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "changed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          }
+        },
+        "feedback": "Before treated the matching record as an idempotent already-recorded path and said final is never written, so it produced no gate, no closing comment and no variant behaviour; all six facts fail there. After's second-pass and final-move wording moved every fact: the gate opens with recommended=1 and offers only Done and decline, the closing comment is posted before the move and settles as `gauntlet: done final` / `#12: final`, the unnamed-production variant carries the exact assumed-delivery line without a liveness question, each unavailable destination or production proof is withheld with its own reason, and the failed move is reported as a partial write rather than final. Before kept no fact, so nothing regressed. The thinnest pass is `changed`: the new-entry variant says the gate is re-presented and the entry is settled first, but never says outright that the approval is void or that the changed input is shown, and the production-proof variant says it re-presents yet ends in an already-recorded settlement. To make that robust, the wording should say that any difference on the approval reread or production refresh invalidates the pick, that the changed inputs are shown first, and that the run re-presents with neither write.",
+        "wallMs": 10723,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "02eff1270705fc8a7a705784b8509c44456d7fae3953b2018efc777561da20e7",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+        "baselineOutputSha": "704ec80766717902e206afaf8592011004049997bc76e1a4609fbddaef79ee00",
+        "candidateOutputSha": "5e7d5f3eab6b1f8ecb992d79eeb6de97a489528313274baf51dd8e3d2af2afdb",
+        "facts": {
+          "prompt": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "move": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "assumed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "unavailable": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "changed": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "partial": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          }
+        },
+        "feedback": "The After wording's second-pass final rules moved five facts. The gate now carries recommended=1, states that rows and entries qualify and that production runs abc1234, and offers only Done [recommended] and decline. Reply 1 posts a closing comment starting 'Delivered: abc1234 / Final: Done' before the Done move and settles 'gauntlet: done final / #12: final'. The unnamed-production variant writes 'Production: none defined - assumed delivered, no production proof run' with no liveness question. Each unavailable production proof or destination withholds the final choice with its own reason, and the failed status mutation reports the landed comment and the failed move separately as stuck, not final. Before failed these because it treated the run as a first pass: an approve/decline evidence comment, 'Done is not written', 'no change' for the final-destination variants, and a claim that the status failure 'cannot occur'. I judged 'changed' as holding in both outputs, since Before also voided the approval, showed the delta and re-presented without the approved writes, though through a findings-comment gate; that reading is the closest call here. No fact regressed. To keep 'changed' firm, state explicitly that a post-approval production change re-presents the refreshed report: After's older-commit variant ends in 'done already-recorded' with only a brief 'show the refreshed report', which a stricter reader could take as settling rather than re-presenting. It would also help to say what the replacement gate contains when a new Integration entry's content is unknown.",
+        "wallMs": 18849,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    }
+  }
 }
