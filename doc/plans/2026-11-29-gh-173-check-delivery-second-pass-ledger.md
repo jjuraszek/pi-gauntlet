@@ -3,9 +3,9 @@
 base: 9dd1b49ce84f33475573f37d90639856111e4ccf
 verification: npm test
 checks: commands
-iterations: 6
+iterations: 7
 allowance: 10
-returned: 23 | home | bad5db095e0e1822220afa75601fea55293e0266
+returned: 32 | home | 4a5876a7268d486e99be3759e49e47d07b07e070
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -40,7 +40,7 @@ returned: 23 | home | bad5db095e0e1822220afa75601fea55293e0266
 | 29 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("In both the report and the evidence comment, name each blocking row and entry", "production proof result", "withhold the final move"))'; report and evidence comment name final-move blockers |
 | 30 | cut | 0 | deviates: the first pass settles no entry, so its offer rests on proven rows and production's proof alone; the second pass it starts settles the entries and decides the final move (framing reply, 2026-11-29: "make sure second pass is offered if change is already on destination env") |
 | 31 | done | 0 | timeout -k 30 10 python3 -c 'assert all(text in open("skills/check-delivery/SKILL.md").read() for text in ("report a final or closing destination as misconfigured", "keep the evidence comment and leave the status unchanged"))'; delivered move refuses final and closing destinations without withholding the evidence comment |
-| 32 | open | 0 | timeout -k 30 10 python3 -c 'assert ("# check-delivery\n\n## delivery\n\n- production: default branch" in (s := open(".pi/gauntlet.md").read()) and "close ticket" not in s and "- release: /skill:release" in s), "Expected default-branch production and release without ticket cleanup"'; production is unset and ticket cleanup still closes the issue |
+| 32 | done | 1 | timeout -k 30 10 python3 -c 'assert ("# check-delivery\n\n## delivery\n\n- production: default branch" in (s := open(".pi/gauntlet.md").read()) and "close ticket" not in s and "- release: /skill:release" in s), "Expected default-branch production and release without ticket cleanup"'; default branch is production and cleanup keeps the release step without closing tickets |
 | 33 | open | 0 | |
 | 34 | cut | 0 | deviates: the pages say a ticket in its final status is stopped and never moved, not "checked and never moved", and that entries are handled in the second pass once every row is proven (framing reply, 2026-11-29) |
 
@@ -71,3 +71,4 @@ row 26 done | Without named production, the final offer summarizes delivery and 
 row 27 done | Approval posts a new closing comment before moving the ticket; only both landed writes settle it as final. | Reuse the Final prompt and Final settlement sections and their gate-contract inventory entries.
 row 28 done | The final pick requires a fresh ticket read, matching landing evidence and a refreshed production proof before the comment. | Reuse the final-write reread in second-pass.md for queued ticket turns.
 row 29 done | The report and evidence comment explain which rows, entries or production proof keep the ticket from its final status. | Use the blocking cases in Final availability when composing the report and evidence.
+row 32 done | This repository uses its default branch as production and keeps the release step without closing tickets at ship. | Use the delivery block in .pi/gauntlet.md as a default-branch production example.
