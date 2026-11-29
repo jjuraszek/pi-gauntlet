@@ -19,6 +19,10 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 test('delivery proof inspects unfiltered open PRs and retains the body-only landing baseline', () => {
   const skill = read('skills/check-delivery/SKILL.md');
   const proof = skill.split('**Stage 1 - Merge landed.**')[1].split('**Stage 2 - Delivery target.**')[0];
+  assert.match(proof, /`git fetch origin`[^\n]*Record the full object ID of `origin\/<default>` as the `verified revision`/);
+  assert.match(proof, /`git log <verified revision>`/);
+  assert.match(proof, /Require every landed commit to be an ancestor of the `verified revision`/);
+  assert.match(skill, /reading the overrides at the recorded `verified revision` \(`git show <verified revision>:<path>`\)/);
   assert.match(proof, /gh pr list --state open --limit 1000 --json number,title,body,commits,files/);
   assert.match(proof, /messageHeadline.*messageBody[\s\S]*added lines/);
   assert.match(proof, /returning its limit as incomplete before filtering/);

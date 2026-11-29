@@ -186,8 +186,8 @@ the body - no duplicate comment, no status advance.
 
 1. Resolve the default branch explicitly (`gh repo view --json
    defaultBranchRef`, falling back to `origin/HEAD`) - never assume `main`.
-2. `git fetch origin` - fetch failure = STOP.
-3. Read the [tracker links](#tracker-linked-prs), then find candidates in merged PRs (`gh pr list --state merged --search "<ref>"` plus merged tracker-linked PRs in this repository) and default-branch commits (`git log origin/<default>`). Search each applicable spelling: in the GitHub ticket's own repository use `#<n>`, `<owner>/<repo>#<n>` and the issue URL; in any other repository use only the qualified reference and URL. Compare the repository being searched to the ticket's owner, not to the invoking checkout. Use the same Linear ID everywhere.
+2. `git fetch origin` - fetch failure = STOP. Record the full object ID of `origin/<default>` as the `verified revision` and keep it for later production and entry reads from the overrides and repo documents.
+3. Read the [tracker links](#tracker-linked-prs), then find candidates in merged PRs (`gh pr list --state merged --search "<ref>"` plus merged tracker-linked PRs in this repository) and default-branch commits (`git log <verified revision>`). Search each applicable spelling: in the GitHub ticket's own repository use `#<n>`, `<owner>/<repo>#<n>` and the issue URL; in any other repository use only the qualified reference and URL. Compare the repository being searched to the ticket's owner, not to the invoking checkout. Use the same Linear ID everywhere.
 4. Match the whole ticket token: `#12` does not match `#123`. Accept a candidate on **any** of these independent grounds:
    - A closing keyword before the ticket in a merged PR or landed commit (e.g. `Fixes #12` in a PR body), regardless of `refs:` or its placement.
    - An explicit tracker attachment/link.
@@ -199,7 +199,7 @@ the body - no duplicate comment, no status advance.
    association evidence only - after a squash or rebase they are never
    ancestors of the default branch, so ancestry is checked on landed
    commits, never PR source commits.
-6. Every landed commit must be an ancestor of `origin/<default>`. For a ship offer, require its exact squash SHA among those commits and use it as **the shipped SHA**. Stop without any write (including marker repairs) if it is absent; no older deliverable stands in for it. Otherwise, for a check without a supplied squash SHA, use the newest landed commit. Bind all evidence to the shipped SHA.
+6. Require every landed commit to be an ancestor of the `verified revision`. For a ship offer, require its exact squash SHA among those commits and use it as **the shipped SHA**. Stop without any write (including marker repairs) if it is absent; no older deliverable stands in for it. Otherwise, for a check without a supplied squash SHA, use the newest landed commit. Bind all evidence to the shipped SHA.
 
 Include the repository's open tracker-linked PRs in its open-deliverable check. Also enumerate open PRs for every applicable reference spelling from step 3
 (`gh pr list --state open --search "<reference>" --limit 100`). In every repository,
@@ -337,7 +337,7 @@ deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
 happen.
 
-For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, check whether `production` is named by reading the overrides at the default-branch revision verified in stage 1 (`git show <verified revision>:<path>`), not the checkout. When named, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
+For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, check whether `production` is named by reading the overrides at the recorded `verified revision` (`git show <verified revision>:<path>`), not the checkout. When named, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```text
 1. approve the write
