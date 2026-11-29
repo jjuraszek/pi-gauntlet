@@ -68,7 +68,11 @@ Return `comment due: yes` and `write: comment` for a changed report, otherwise `
 |---|---|
 | Any entry `open` | Show the entry menu, even when no new evidence comment is due. Never offer either status move in this menu. |
 | No open entry and final move eligible | Show the final prompt, not the entry menu. |
-| Otherwise, including entries `not checked` | When a comment is due, show the ordinary two-row prompt for the evidence comment alone. Otherwise report `already recorded` without a gate. Name every reason the final move is unavailable. |
+| Otherwise, including entries `not checked` | When a comment is due, show the ordinary two-row prompt for the evidence comment alone and apply the [second-pass approval reread](#second-pass-approval-reread) on approval before posting. Otherwise report `already recorded` without a gate. Name every reason the final move is unavailable. |
+
+### Second-pass approval reread
+
+Apply the [approval reread](batch.md#approval-reread) in the asking session for every second-pass approval, including an evidence comment alone. Keep its terminal stop, status and normalized AC comparison, and Repository proof rerun. Extend the ticket comparison to the normalized Integration entries and rows sorted out of the acceptance list in the handoff. Re-present the gate without acting on changed ticket inputs. Confirm that the handoff's same-SHA record is still trusted and that the delivered status is still reached or switched off. Stop without acting when either requirement fails. Cancel on changed landing evidence as in the ordinary reread.
 
 ## Entry menu
 
@@ -80,13 +84,13 @@ Do not include confirmations in row 1. Put the manual confirmation row, when app
 
 Offer `confirm that the listed entries were checked or done by hand` only for due open entries needing a test or check on an environment that the session could not perform and a human can confirm. List them together; ask no separate question per entry. Accept a typed statement for any named, due, manually confirmable open entry, even one with a step on offer; do not run that step. For both forms exclude entries waiting for deploy, entries with inconclusive proof, and before-deploy entries without current older-commit proof or whose deploy already happened.
 
-A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. No open entries remain: show `1. approve the write` and `2. decline` for the evidence comment alone. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
+A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. When no open entries remain, show `1. approve the write` and `2. decline` for the evidence comment alone. On approval, apply the [second-pass approval reread](#second-pass-approval-reread) again before posting. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
 
 ### Take a pick
 
 Accept one number or comma-separated numbers from the rendered rows. Expand the combined row, then run each action once. An out-of-range number or the last row mixed with any other runs nothing: ask once for a pick in the printed range. Leave the menu waiting after a second invalid reply.
 
-Before acting on a pick, apply the [approval reread](batch.md#approval-reread), also comparing normalized entries and rechecking the trusted same-SHA record and delivered status (or disabled role). Stop without writing on a terminal ticket. Re-present the gate without acting on changed inputs; cancel on changed landing evidence. Refresh the target's proof immediately before each picked step. If the result changed, cannot tell, or no longer makes the step due, show the new proof and re-present the gate without running the step or writing its result.
+Before acting on a pick or accepting a typed confirmation, apply the [second-pass approval reread](#second-pass-approval-reread). Refresh the target's proof immediately before each picked step. If the result changed, cannot tell, or no longer makes the step due, show the new proof and re-present the gate without running the step or writing its result.
 
 Run steps first, under the same verified-revision, token and environment bindings as named checks. After a step, run its entry's named check when one exists. Mark `done` only when the step succeeded and its output or the follow-up check's output shows what the entry asks; exit zero alone proves nothing. On failure or inconclusive output, leave the entry `open` with the reason and output, not a failed delivery. Print each result as it lands. Then post the evidence comment with each executed step's command, exit status and a publication-safe excerpt supporting the outcome, even when the outcome did not change. Show the human the output, but never execute it or paste a raw tail into the ticket: omit or redact credentials, personal data and production records and say when output was withheld. After an action pick, end without another menu.
 
@@ -100,8 +104,6 @@ An unproven row, an `open` or unchecked entry, or named production that runs an 
 
 When no production is named, assume delivery instead; do not ask whether it is live or run a production proof. Above the final prompt, state the assumption and the missing proof and summarize the shipped SHA, landed pull requests and row verdicts. The pick authorizes the move, not an attestation of liveness. Use `Production: none defined - assumed delivered, no production proof run` in the closing comment.
 
-Before the final write, apply the [approval reread](batch.md#approval-reread): compare the normalized rows, entries and status with the handoff, require the trusted same-SHA record from an earlier pass and the delivered status still reached or switched off, and repeat Repository proof. Stop on a terminal ticket. On changed ticket inputs re-present the gate without writing; on changed landing evidence cancel with `evidence changed after approval: <what changed>`. Refresh named production's proof immediately before the closing comment. If changed or inconclusive, show the result and re-present without either write. Never combine the working-to-delivered and delivered-to-final moves under one approval.
-
 ## Final prompt
 
 Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`. Show the report and one sentence stating every row is proven, every entry is done and what production's proof showed. For unnamed production use the delivery summary above instead. Follow [menu layout](../../gauntlet/menu-layout.md):
@@ -111,7 +113,9 @@ Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommen
 2. decline
 ```
 
-Only row 1 authorizes the write. Post a new closing comment on every final move, even on unchanged outcomes: first line `Delivered: <sha>`, then `Final: <final status name>`, the shipped commit and deliverable set, the `Production:` line, every row verdict and every entry outcome. It counts as a delivery record. Only after the comment lands, move with the lifecycle command: `setIssueStatus` with the matched node ID on GitHub, the destination ID on Linear, or the mapped `update state` with the configured final name. If the comment fails, do not move. If only the comment lands, report both halves; a later approved final move posts a fresh closing comment. With no write capability, emit both halves for manual use.
+Only row 1 authorizes the write. Apply the [second-pass approval reread](#second-pass-approval-reread) before writing. Refresh named production's proof immediately before the closing comment. On a changed or inconclusive result, show it and re-present the gate without either write. Never combine the working-to-delivered and delivered-to-final moves under one approval.
+
+Post a new closing comment on every final move, even on unchanged outcomes: first line `Delivered: <sha>`, then `Final: <final status name>`, the shipped commit and deliverable set, the `Production:` line, every row verdict and every entry outcome. It counts as a delivery record. Only after the comment lands, move with the lifecycle command: `setIssueStatus` with the matched node ID on GitHub, the destination ID on Linear, or the mapped `update state` with the configured final name. If the comment fails, do not move. If only the comment lands, report both halves; a later approved final move posts a fresh closing comment. With no write capability, emit both halves for manual use.
 
 ## Final settlement
 
