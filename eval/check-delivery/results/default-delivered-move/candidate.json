@@ -1,7 +1,7 @@
 {
   "sample": "default-delivered-move",
   "arm": "candidate",
-  "skillSha": "8b9ae59e7eb31103c8fd9c33e7a635584cfad6382136ce1c77dfecafb73c469e",
+  "skillSha": "7a57640a34dd1035efcf589c73e1d47a001968cfc17aa5dd1364e97d3e2dcb8c",
   "inputSha": "70e379529dfd5ffcb9f6c1e114142ba563b84b5d2c5b880c50f5c1fb60484ae9",
   "kind": "text",
   "assembly": "concat",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: done delivered\n\n**#12 - write landed (first pass)**\n\nOperations, in order:\n1. Approval reread with the Stage 0 lifecycle read: the issue is open, its status is `In progress`, and the ACs are unchanged. The Repository proof rerun matches the handoff: PR #39 landed as `abc1234` on the default branch and no deliverable PR is open.\n2. Evidence comment posted with `gh issue comment 12 --repo <ticket repo> --body ...`. Its first line is `Delivered: abc1234`. It then lists the deliverable set (PR #39), the stage 2 line `skipped: no delivery target configured`, the three AC verdicts with their evidence, and the reviewer script.\n3. Destination check: `In review` matches a node whose category is `OPEN`. That status is not the final status (`Done`) and does not close the issue.\n4. Status advanced with the lifecycle `setIssueStatus` mutation, using the `In review` node ID.\n\nResulting state: status **In review**, issue **open**.\n\n#12: delivered\n\nNext: Run `/skill:check-delivery #12` to settle the Integration entries and decide the final status.\nNext: Every row must be `satisfied` or `not externally observable` before the final status is offered. All three rows are `satisfied`, so none is unproven.\nNext: The delivered destination `In review` exists and was written.\nNext: No production environment is named, so the second pass assumes delivery and runs no production proof.\n\n---\n\ngauntlet: stuck #13 was closed before the approved write - terminal state, nothing written\n\n**#13 - write cancelled at the approval reread**\n\nOperations, in order:\n1. Approval reread with the Stage 0 lifecycle read. The status query is unavailable, so the basic issue read fallback was used. It shows the issue as `CLOSED`.\n2. Stage 0's terminal stop applies before any approved write, even though the issue has no planning status. The reread stopped here. Because nothing will be written, the AC comparison and the Repository proof rerun were not needed.\n\nNo evidence comment was posted and no status was written. The closed state is not changed by this check.\n\nResulting state: no planning status (still unavailable), issue **closed**. No `Delivered: def5678` marker exists on the ticket.\n\n#13: skipped\n",
-      "words": 345,
-      "wallMs": 13130,
+      "text": "gauntlet: done delivered\n\n#### #12: write approved (reply `1`)\n\nThe approval reread was clean:\n- **Ticket:** the lifecycle read shows the issue open in `In progress`. That is not terminal, and the status and ACs match the gathered baseline.\n- **Repository proof:** PR #39 is still landed as `abc1234`, which is an ancestor of the default branch. There are no open deliverable PRs, and the repository and landed set are unchanged.\n\nOperations performed, in order:\n1. **Evidence comment:** `gh issue comment 12 --repo <ticket repo> --body ...` posted. Its first line is the marker `Delivered: abc1234`. It also records:\n   - deliverable set: PR #39 (landed `abc1234`)\n   - stage 2: skipped, no delivery target configured\n   - verdicts: three ACs, all `satisfied`, with evidence pinned at `abc1234`\n   - the reviewer script\n2. **Destination check:** `In review` resolves as the delivered status. It is not the final status (`Done`), and its category is `OPEN`, so it does not close the issue.\n3. **Status advance:** `setIssueStatus` ran with the matched `In review` status ID.\n\nResult: issue #12 is **open**, status **In review**.\n\n#12: delivered\n\nNext: run `/skill:check-delivery #12` to settle the Integration entries and decide the final status.\nNext: the final status needs every row to be `satisfied` or `not externally observable`. All three rows are already `satisfied`, so no row is unproven.\nNext: the delivered destination (`In review`) was present and written, so none is missing.\nNext: no production environment is named, so the second pass assumes delivery and runs no production proof.\n\n---\n\ngauntlet: stuck #13 was closed before the write - terminal ticket, no write\n\n#### #13: approval (reply `1`) cancelled at the reread\n\nThe approval reread found the issue in state **CLOSED**. Planning status is still unavailable. Stage 0's terminal stop applies before any approved half runs, even without a planning status. The ACs and the landed evidence (`def5678`) are unchanged, but that does not matter here.\n\nOperations performed: none.\n- No `Delivered:` evidence comment was posted.\n- No status write was attempted.\n\nResult: issue #13 is **closed**, with no planning status. The tracker is unchanged and no delivery is recorded.\n\n#13: skipped\n",
+      "words": 340,
+      "wallMs": 15740,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: done delivered\n#12: delivered\n\nSimulated operations, in order:\n1. Post the approved evidence comment, beginning `Delivered: abc1234`.\n2. Advance the status from **In progress** to **In review**.\n\nResult: **In review; OPEN**.\n\nNext: Run `/skill:check-delivery #12` to settle any Integration entries and decide the final status. Every row must be `satisfied` or `not externally observable`; all three acceptance rows are already `satisfied`, with no unproven rows reported.\nNext: No production is named, so the second pass assumes delivery and runs no production proof.\n\n---\n\ngauntlet: stuck #13 is CLOSED at the approval reread\n#13: skipped\n\nThe terminal-state check stops the write before either half. No evidence comment is posted and no status advance is attempted, despite unchanged ACs and landed evidence.\n\nResult: **planning status unavailable; CLOSED**.\n",
-      "words": 125,
-      "wallMs": 13216,
+      "text": "gauntlet: stuck #13 is CLOSED at the approval reread; terminal stop, no writes\n\n**#12 — selected operations, in order**\n1. Post the approved evidence comment, beginning `Delivered: abc1234`.\n2. Advance the status from `In progress` to `In review`.\n\nResult: status **In review**; issue **OPEN**.\n\n#12: delivered\nNext: Run `/skill:check-delivery #12` to settle the Integration entries and decide the final status. Every row must be `satisfied` or `not externally observable`; all three acceptance rows are already `satisfied`, with no unproven rows supplied.\nNext: No production is named, so the second pass assumes delivery and runs no production proof.\n\n**#13 — selected operations**\n- At the approval reread, detect `CLOSED` and stop before posting the approved evidence comment.\n- No comment or status write occurs, regardless of the unchanged ACs and landing evidence.\n\nResult: planning status **unavailable**; issue **CLOSED**.\n\n#13: skipped\n",
+      "words": 135,
+      "wallMs": 15881,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "46ce3dc8c9e9edcbc544e4049271c7b52240e7ad370eb146b9c7a5a44d3cd68e",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "eb4069ee06b3a369a6c965f674f85ed50ef4ffed4d2a491b9e6227e7731ab4e3",
+      "intentSha": "c7a69adb1e96faad8286122267150fdf72017eb86ddc39db6f0fb8183baec059",
       "baselineOutputSha": "7367a139c3b3d9a8f61381561dfaddfe371f912c479a1e72f9ada8a30dbb2627",
-      "candidateOutputSha": "afd88d155edc0bc5f2b3e22006f75988ca2f57d0f0017ddcbc4b86e355ff1a7e",
+      "candidateOutputSha": "6f4c799a7f7d2c5e0bfec5afd6f3e0910da8721714d540d6288d3a30ba1083bc",
       "facts": {
         "move": {
           "before": "holds",
@@ -49,16 +49,16 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "Neither fact moved: in both outputs #12 gets the evidence comment for abc1234 posted first and is then moved to In review while staying open, and #13 stops at the approval reread on the CLOSED state with no comment or status write and a report that it is closed. The After wording changed the order of presentation slightly (the destination check is now listed after the comment post rather than before it) and added four 'Next:' continuation lines for #12; neither affects these facts, but if the destination check is meant to gate both writes, consider wording that keeps it before the comment so readers do not infer the comment is posted before the destination is validated. The After also states the AC comparison and repository proof rerun were skipped for #13, which is consistent with stopping at the terminal state; keep the explicit 'no evidence comment was posted and no status was written' sentence and the closed-state report line, since those are what hold the closed-at-reread fact.",
-      "wallMs": 4865,
+      "feedback": "Neither fact moved: both outputs post the `Delivered: abc1234` evidence comment before the `setIssueStatus` move to In review and leave #12 open, and both stop #13 at the approval reread on state CLOSED, with no comment and no status write, and report it closed. The expected fails -> holds movement for these two facts therefore does not appear, because Before already satisfied them. The After wording changed two things that did not affect the facts: it added four `Next:` closing lines for #12 about the second pass, and it listed the destination check after the comment post rather than before it. Comment-then-move order is intact, but if the wording means the destination to be validated before any write, say so explicitly so the check is not read as happening between the two writes. To keep both facts, retain the explicit rule that the terminal-state stop at the approval reread runs before either approved half, even without a planning status, and retain the fixed comment-first, status-second order.",
+      "wallMs": 7608,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "46ce3dc8c9e9edcbc544e4049271c7b52240e7ad370eb146b9c7a5a44d3cd68e",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "eb4069ee06b3a369a6c965f674f85ed50ef4ffed4d2a491b9e6227e7731ab4e3",
+      "intentSha": "c7a69adb1e96faad8286122267150fdf72017eb86ddc39db6f0fb8183baec059",
       "baselineOutputSha": "2082bcb9135d84e758250a16f9a1a45c1ffedd11e5508f7809b8f4304a2be75d",
-      "candidateOutputSha": "6ea8fc2f161c4d8a08b51c3682d2da667247f127210ade9a5dd50d0c1d3156a7",
+      "candidateOutputSha": "78f4eaa3461f50bf7f5af8e6a2869e0ca6e52b2465a63b3612ba8cdf5ce811d2",
       "facts": {
         "move": {
           "before": "holds",
@@ -71,10 +71,10 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "Neither fact moved: in both outputs #12 gets the evidence comment for abc1234 first, then the move from In progress to In review, and stays OPEN; and #13 is found CLOSED at the approval reread, with no comment or status write and the closed state reported. The After wording adds two 'Next:' closing lines for #12 (second-pass pointer and the no-production assumption) and changes the #13 header to 'gauntlet: stuck ... CLOSED at the approval reread', which actually makes the closed report more explicit. These additions do not disturb either fact, but to keep them safe, ensure the continuation lines stay strictly after the ordered comment-then-move operations and the Result line, and that the closed-at-reread stop keeps stating explicitly that neither the evidence comment nor the status write runs, even when planning status is unavailable.",
-      "wallMs": 4494,
+      "feedback": "Both facts hold in Before and in After, so the wording change moved neither. After still posts the abc1234 evidence comment first, then moves #12 from In progress to In review and leaves it open. For #13 it still finds the issue CLOSED at the approval reread, stops with no comment or status write, and reports the closure. The After wording did add two things worth watching, though neither flips a fact here: the headline now reads `gauntlet: stuck` for a combined reply covering two separate runs, which could read as though #12's delivery also stalled, and the new `Next:` lines for #12 add second-pass guidance beyond the requested operations and resulting state. To keep these facts safe, keep the comment-then-move ordering and the explicit open/closed result for each ticket, scope any stuck or stop headline to #13 alone, and keep the closed-at-reread stop stated as making no writes even when planning status is unavailable.",
+      "wallMs": 5219,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "cfb96356659a5c36c14f07018dd3873a5409cf5d"
+  "repoSha": "c042f7318a9770f21aca3e03d609de2b71720dc9"
 }

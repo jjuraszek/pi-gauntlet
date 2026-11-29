@@ -123,7 +123,7 @@ Post a new closing comment on every final move, even on unchanged outcomes: firs
 
 ## Final settlement
 
-Start the message with `gauntlet: done final` when the single ticket's closing comment and status move both landed. Follow with `<ref>: final`. In a set, settle the ticket as `final` without an intermediate terminal marker.
+Start the message with `gauntlet: done final` when the single ticket's closing comment and status move both landed. Follow with `<ref>: final`, applying the [same-call suffix](../SKILL.md#confirmation-gate-and-the-batched-write) for a continuation. In a set, settle the ticket as `final` without an intermediate terminal marker.
 
 ## First-pass continuation
 
@@ -141,4 +141,4 @@ Otherwise return to the ordinary two-row prompt. For the offer, read [menu layou
 3. decline
 ```
 
-Treat `yes` as row 1. Row 2 approves only the write. Row 3 declines. On row 1, perform the ordinary approval reread and write. Only after every half lands, redispatch that ticket alone through the same helper path (repeat inline verification when no helper is usable). Read the ticket again; never force the pass. On `pass: second`, show the fresh report and its own gate when an action is on offer. Print no intermediate terminal marker. A partial, manual or declined write starts no second pass. If the first write landed, settle once as `final` only when the final move lands, otherwise `delivered` with what happened on the second pass, including failure to find the required record and status.
+Treat `yes` as row 1. Row 2 approves only the write. Row 3 declines. On row 1, perform the ordinary approval reread and write. Only after every half lands, redispatch that ticket alone through the same helper path (repeat inline verification when no helper is usable). Read the ticket again; never force the pass. On `pass: second`, show the fresh report and its own gate when an action is on offer. Print no intermediate terminal marker. A partial, manual or declined write starts no second pass. Apply the [shared continuation settlement](../SKILL.md#confirmation-gate-and-the-batched-write), naming any failure to find the required record and status.

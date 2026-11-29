@@ -1,4 +1,4 @@
-for: 4dd65478d58d3ea763fa6275bcedbd57c4201d4eac0df8ba240a2e8f36223dba
+for: afe19913a3b99f9b1ae406d0268a422066258ef9c4b9147bf2393817464fbb38
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -48,6 +48,7 @@ A later pass may offer a final move, but only to a completed destination. The fi
 - second-pass-entries/runtime: fails -> holds - Accept runtime evidence, not a deployed SHA alone, without a legacy delivery target.
 - first-pass-continue/offer: fails -> holds - Offer write and continue only on the proven production landing with a valid destination.
 - first-pass-continue/continue: fails -> holds - Finish the first write before showing a fresh gate for the same ticket.
+- first-pass-continue/settlement: fails -> holds - Retain delivered on the singleton outcome row when the closing comment posts but the final move fails.
 - first-pass-continue/next: fails -> holds - Name what the later run needs without claiming production proof when none is configured.
 
 - single-ticket-helper/success: fails -> holds - Fetch before dispatch and keep the write with the asking session.
