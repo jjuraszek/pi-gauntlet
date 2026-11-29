@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.2.0 - 2026-11-29
 
 - Assign unassigned tickets and set their working status when a run starts. After merge, the PR gate and ship's squash option offer a delivery check; approving its evidence moves the ticket to `In review` on GitHub or `Ready` on Linear by default. Run-written references keep the ticket open for acceptance. (#186)
 
