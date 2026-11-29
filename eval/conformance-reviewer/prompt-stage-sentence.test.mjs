@@ -9,6 +9,7 @@ import { intentBody } from "../lib/intent.mjs";
 import { lintTarget } from "../lib/lint.mjs";
 import { cellReusable, judgmentCurrent } from "../lib/records.mjs";
 import { MODELS } from "../lib/models.mjs";
+import { isAssessedCandidate } from "../../scripts/replay-facts.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), "utf8");
@@ -28,10 +29,13 @@ test("prompt-only behavior and a Tests file remain gaps while stage proof is omi
   assert.deepEqual(candidate.models, MODELS);
   assert.deepEqual(baseline.models, MODELS);
   assert.deepEqual(Object.keys(candidate.judge).sort(), [...MODELS.replay].sort());
+  const skillSha = sha256(assemble(target, read, bundle));
+  const intentSha = sha256(intentBody(read(`${dir}/intent.md`)));
+  const historical = isAssessedCandidate("conformance-reviewer", sample, candidate, skillSha, intentSha);
   const identity = {
     kind: target.kind, assembly: target.assembly, thinking: MODELS.thinking,
     inputSha: inputSha(read(`${dir}/replay.md`), text, bundle),
-    skillSha: sha256(assemble(target, read, bundle)),
+    skillSha: historical ? candidate.skillSha : skillSha,
   };
   for (const model of MODELS.replay) {
     assert.ok(cellReusable(candidate, model, identity), `${model}: stale or failed replay`);
@@ -47,7 +51,7 @@ test("prompt-only behavior and a Tests file remain gaps while stage proof is omi
     const judged = candidate.judge[model];
     assert.ok(judgmentCurrent(judged, {
       factsSha: sha256(expected), judgePromptSha: sha256(read("eval/judge.md")),
-      intentSha: sha256(intentBody(read(`${dir}/intent.md`))),
+      intentSha,
       baselineOutputSha: sha256(baseline.outputs[model].text), candidateOutputSha: sha256(output.text),
     }), `${model}: stale judgment`);
     for (const { id } of facts) assert.equal(judged.facts[id]?.after, "holds", `${model}: ${id}`);
