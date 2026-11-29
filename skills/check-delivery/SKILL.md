@@ -352,7 +352,7 @@ for its mechanics, not repeated here:
    the deliverable set (PR links), stage 2 outcome (or "skipped: no
    delivery target configured"), per-AC verdicts with evidence, and the
    reviewer script.
-2. **Status advance** - move to the resolved delivered status unless already there. For `target state: off`, print `Status not written: the delivered status is switched off.` For a missing name or status-not-found reply, print the lifecycle reference's not-found line. Apply its destination checks before the write: report a final or closing destination as misconfigured; report a failed classification with its could-not-classify line. In all these skip cases keep the evidence comment and leave the status unchanged. On Linear also check the update reply and apply the reference's restoration rule.
+2. **Status advance** - move to the resolved delivered status unless already there. For `target state: off`, print `Status not written: the delivered status is switched off.` For a missing name or status-not-found reply, print the lifecycle reference's not-found line. Apply its destination checks before the write: report a final or closing destination as misconfigured; report an unclassified destination with its could-not-classify line. In all these skip cases keep the evidence comment and leave the status unchanged.
 
 Comment first, status last, so a partial failure leaves evidence without a
 misleading state - this is the stated order for ordinary runs. Before
