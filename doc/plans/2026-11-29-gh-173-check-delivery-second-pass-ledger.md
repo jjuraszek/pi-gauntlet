@@ -3,7 +3,7 @@
 base: 9dd1b49ce84f33475573f37d90639856111e4ccf
 verification: npm test
 checks: commands
-iterations: 8
+iterations: 9
 allowance: 10
 returned: 33 | home | df7bb49d7d8f05bd7b4437983188da4182cbc71a
 
@@ -75,3 +75,4 @@ row 32 done | This repository uses its default branch as production and keeps th
 row 33 done | Set mode finishes each ticket's second pass before the next gate and counts the furthest outcome once, even when the second pass only reports. | Use the batch-second-pass-turn replay to check gate order and mixed delivered and final settlements.
 amended | 1 item(s) | Pin samples of other targets that share the entry definition
 amended | 1 item(s) | Rerun the council-applier sample on the updated entry definition
+repair verification | home interrupted - non-DONE | iteration 9
