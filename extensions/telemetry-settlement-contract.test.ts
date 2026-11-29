@@ -80,13 +80,30 @@ test("gatekeep published gate markers and terminal settlements stay compatible",
   }
 });
 
+test("delivery set counters and rows retain each ticket's furthest outcome", () => {
+  const order = "delivered,final,manual,declined,already-recorded,skipped,failed";
+  const turns = read("skills/check-delivery/reference/batch.md").split("## Turns")[1];
+  assert.ok(turns.includes("second-pass.md#second-pass-comment-and-gate"));
+  assert.ok(turns.includes("including its same-call second pass, before composing the next ticket's gate"));
+  assert.ok(turns.includes(order));
+  assert.ok(read("doc/gate-contract.md").includes(order));
+  assert.deepEqual(settlementItems("check-delivery", [
+    "gauntlet: done delivered=1,final=1",
+    "#12: final - second pass: posted the closing comment and moved to Done",
+    "#15: delivered - second pass: reported unchanged evidence",
+  ].join("\n")), [
+    { kind: "ticket", key: "#12", outcome: "final" },
+    { kind: "ticket", key: "#15", outcome: "delivered" },
+  ]);
+});
+
 test("configuration names the settlement grammar and per-skill tokens", () => {
   const docs = read("doc/configuration.md");
   assert.ok(docs.includes("<ref>: <outcome>[ (<ticket ref>)]"));
   for (const tokens of [
     ["shape-ticket", "written", "closed", "close failed (<operation>: <reason>)", "close by hand", "dropped", "declined", "stopped", "no-op", "unfetched"],
     ["gatekeep-pr", "approved", "merged", "closed-pr", "rejected", "final", "merge-queued", "stuck - <reason>"],
-    ["check-delivery", "delivered", "manual", "declined", "already recorded", "skipped", "failed - <reason>"],
+    ["check-delivery", "delivered", "final", "manual", "declined", "already recorded", "skipped", "failed - <reason>"],
   ]) {
     const row = docs.split("\n").find((line) => line.startsWith(`| ${tokens[0]} |`));
     assert.ok(row, tokens[0]);

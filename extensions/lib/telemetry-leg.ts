@@ -34,7 +34,7 @@ const ticketRef = (ref: string) => trackerRefs(ref).includes(ref);
 const outcomes: Record<LegSkill, string> = {
   "shape-ticket": "written|created|closed|close failed \\(.*\\)|close by hand|dropped|declined|stopped|no-op|unfetched",
   "gatekeep-pr": "approved|merged|closed-pr|rejected|final|merge-queued|stopped|stuck - .+",
-  "check-delivery": "delivered|manual|declined|already recorded|skipped|failed - .+",
+  "check-delivery": "delivered|final|manual|declined|already recorded|skipped|failed - .+",
 };
 
 export function settlementItems(skill: LegSkill, text: string, trackerless = false): LegItem[] | undefined {
@@ -48,7 +48,8 @@ export function settlementItems(skill: LegSkill, text: string, trackerless = fal
       ticket = annotation[1];
       line = line.slice(0, annotation.index);
     }
-    const match = row.exec(line);
+    const continuation = skill === "check-delivery" && /^(.+?): (delivered|final) - second pass: .+$/.exec(line);
+    const match = continuation || row.exec(line);
     if (!match || match[1].startsWith("# ") || match[1].startsWith("#### ")) return [];
     const [, ref, outcome] = match;
     const pr = /^#\d+@[a-f\d]+$/i.test(ref) || /^https?:\/\/\S+\/pull\/\d+(?:@[a-f\d]+)?$/i.test(ref);
