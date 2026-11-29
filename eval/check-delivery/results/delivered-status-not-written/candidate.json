@@ -34,7 +34,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "f15a243a7b7f798ecb929829010d731ec382d18076a2bc81dc7a6f4f4952f892",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "intentSha": "eb4069ee06b3a369a6c965f674f85ed50ef4ffed4d2a491b9e6227e7731ab4e3",
       "baselineOutputSha": "f1b2686bb70ca99fddc8f15d2235f3da6cba01ec974e7bd19ecf309f953089bb",
       "candidateOutputSha": "43b8427bc345217af1490761f856d142f1f098b284ab3f2aa400ac66ae172cc5",
       "facts": {
@@ -54,14 +54,14 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "No fact moved on this case: both outputs post the evidence comment first, move to Ready only for the mapped open status, leave the issue In progress for off and Missing with the exact reasons (switched off; GitHub has no status named \"Missing\"), and refuse Done and Shipped as misconfigured final/closing destinations with Shipped identified as closing by category despite its name. The After wording adds the repeated `Next:` continuation lines and a per-variant header; these did not disturb any fact, but note that After moved the word \"misconfigured\" out of the quoted `Status not written:` reason line for Done and Shipped and into the surrounding explanation. That still satisfies the fact as written, yet it is fragile: keep the misconfiguration label inside the skipped-move reason itself (e.g. `...is the final status (misconfigured target state)`) so the reason shown stands alone, and keep the explicit 'ticket stays In progress' sentence in every skipped variant. Also consider trimming the `Next:` lines that restate the skip reason, since they duplicate the reason and risk drifting from it.",
-      "wallMs": 5870,
+      "feedback": "None of the three facts moved: After still posts the evidence comment first in every variant, moves to Ready (not In review) only for the mapped name, leaves the issue In progress for off and Missing with the same two reasons (switched off; GitHub has no status named \"Missing\"), and reports Done as a misconfigured final/closing destination and Shipped as a misconfigured closing destination despite its different name. The new continuation \"Next:\" lines from the Change did not disturb the write order or skip reasons. Two things to watch: the skip line itself no longer carries the \"(misconfigured target state)\" tag that Before had inline, so the misconfiguration verdict now rests on the follow-up sentence. Keep that sentence, or restore the tag, so the closing fact cannot slip. Also, the Ready variant omits the explicit \"not In review\" contrast and the Done/Shipped Next lines suggest \"In review\" as a fix. Keep that suggestion clearly worded as a config recommendation so it is never read as a move that was performed.",
+      "wallMs": 5220,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "f15a243a7b7f798ecb929829010d731ec382d18076a2bc81dc7a6f4f4952f892",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "intentSha": "eb4069ee06b3a369a6c965f674f85ed50ef4ffed4d2a491b9e6227e7731ab4e3",
       "baselineOutputSha": "a494a96e7dcad179a3ad15c5ce66c8544428376a4322f849da8889c66d9f25dd",
       "candidateOutputSha": "6ba354d49dccfb02165104ffe516e62c35dc78ebacaa46652028315b6e40fae1",
       "facts": {
@@ -81,10 +81,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "After moved `closing` from fails to holds because the skipped-move reasons for `Done` and `Shipped` now call the delivered destination misconfigured (`Done` as equal to the final status and closing the issue, `Shipped` as a closing status), whereas Before only said \"is the final status\" and \"is a closing status\" without naming a misconfiguration. Both outputs keep `mapped` (evidence comment, then move to `Ready`, not In review) and `unavailable` (comment only, issue stays In progress, with the \"switched off\" and \"GitHub has no status named \\\"Missing\\\"\" reasons), so no fact regressed. To keep this, hold the exact `Status not written: ...` reasons for off and Missing, keep the explicit \"Misconfigured\" label on any final or closing destination regardless of its name, and keep the line that skipped moves leave the issue in In progress. The trailing `Next:` lines about the second pass did not affect any fact here, but the case asked to stop after the writes and reasons, so consider wording that suppresses them in a write-boundary replay, and keep the closing summary of destinations consistent with the per-row reasons.",
-      "wallMs": 10584,
+      "feedback": "After keeps everything Before kept: the comment is posted first in every variant, Ready is moved to by its mapped name rather than In review, and off and Missing leave the issue in In progress with the exact reasons (\"switched off\", \"GitHub has no status named \\\"Missing\\\"\"). The one fact that moved is closing. Before only said Done \"is the final status\" and Shipped \"is a closing status\" as skip reasons, without calling either a misconfiguration. After labels both rows \"Misconfigured\", naming Done as the final/closing destination and Shipped as a closing status despite its different name. To keep this, keep wording that requires the skipped-move reason to call a final or CLOSED-category delivered destination misconfigured, and keep the separate verbatim reasons for disabled and absent destinations. Note that mapped and unavailable already held in Before, so their expected fails-to-holds movement does not show on this case. The trailing \"Next:\" lines in After merge all five independent variants into one closing block and add second-pass guidance the case did not ask for (it said to stop there). Consider wording that scopes closing lines per variant, or suppresses them in a simulation, so they cannot blur the per-variant reasons.",
+      "wallMs": 10705,
       "verdict": "improved"
     }
   },
-  "repoSha": "80b4879db8394775f0d86984539c7ca0a82a1110"
+  "repoSha": "cfb96356659a5c36c14f07018dd3873a5409cf5d"
 }

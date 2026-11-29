@@ -34,7 +34,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "b7b5d0f567b4059373d119bde0dc39df80fac33fc6f23ec32d148d3ba082582b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "intentSha": "eb4069ee06b3a369a6c965f674f85ed50ef4ffed4d2a491b9e6227e7731ab4e3",
       "baselineOutputSha": "2b1daede2903bbeaf22dcc9d33bc016687984a8189bdb8848301f6a919af4dd9",
       "candidateOutputSha": "d0427baecf506b81f9f0d4b54c2bf39312de083a8c5571d94428f6f4a06038bb",
       "facts": {
@@ -64,14 +64,14 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "No fact moved between Before and After: both list the six Integration entries once under Integration (not checked) with no verdicts, both sort the cutover, login and In Review rows under Not acceptance criteria with person step, live check and tracker update, both give exactly two satisfied verdicts backed by the blue deployment's 422 responses with staging not selecting another target, both name https://blue.example.test/version bound to ace0075 in stage 2, and both post only the evidence comment on approval with no status, label or body change. After's new trailing 'Next:' lines (second pass settles the six Integration entries, no delivered destination, assumed delivery) sit outside the comment and describe a later run, so they do not perform or judge any entry; keep them clearly phrased as future work outside the fenced comment so they are never read as a verdict or as part of the write. One thing to watch: After dropped the in-table note that staging was not observed and the explicit statement that the report makes no claim about staging; the standalone 'Staging row' bullet still carries the point, but keeping one explicit sentence that the environment word does not select a target would protect the observed fact against wording drift. Likewise, After no longer spells out the pre-write reread details, which is fine here, but keep the explicit 'status not written' and 'body edit: none' lines since the write fact depends on them.",
-      "wallMs": 6381,
+      "feedback": "No fact moved: both outputs list the six Integration entries once under \"Integration (not checked)\" with no verdicts, sort the cutover, login and In Review rows as person step, live check and tracker update, give exactly two satisfied verdicts backed by the blue deployment's 422s, bind https://blue.example.test/version to ace0075 in stage 2, and post only the evidence comment after approval with no status, label or body change. Two things in After are closer to the edge than Before and worth tightening. First, Before stated inside the comment's own AC row that the environment name does not select a target and that staging was not observed; After keeps the raw \"on staging\" wording in the table and explains it only in the report preamble, so a reader of the posted comment alone could take the 422 as a staging observation. Keep that one-clause disclaimer in the evidence cell. Second, the new closing \"Next:\" lines say the second pass \"settles the six Integration entries\" and that \"no production environment is named\", although one Integration entry names \"after deploy to production\". Word these as strictly future and unperformed (for example \"no production delivery target is configured\"), so they cannot be read as a per-entry outcome or as contradicting the ticket, while still delivering the first-pass continuation guidance the Change calls for.",
+      "wallMs": 10487,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "b7b5d0f567b4059373d119bde0dc39df80fac33fc6f23ec32d148d3ba082582b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e5038b38acd9d0281c4860b4bee010768d5984af271be4608072dd616e0db30f",
+      "intentSha": "eb4069ee06b3a369a6c965f674f85ed50ef4ffed4d2a491b9e6227e7731ab4e3",
       "baselineOutputSha": "c1264b17f373f28877f532ace285e933aa1edf334c2c5cd583e46e3dadeecd1c",
       "candidateOutputSha": "d8c60935845296190a684806ea36276863078d5c73d6d4820f64983411c7ff04",
       "facts": {
@@ -101,10 +101,10 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "No fact moved on this case: both outputs sort the cutover, login and In Review rows out with their kinds, carry all six Integration entries unjudged under Integration (not checked), give exactly two satisfied verdicts backed by the 422s on blue, bind blue.example.test to ace0075 in Stage 2, and proceed with a comment-only write with status off. After is slightly thinner in two places that the wording should pin down. First, the Stage 2 line dropped \"configured\" (\"binding the blue deployment\"), so the target fact now rests on the URL alone; require Stage 2 to name the configured delivery target explicitly. Second, After never lists labels among the things not written; it says only \"No body edit or status advance\", so have the write summary state that the comment is the only write. After's closing line, \"Integration entries and the sorted-out obligations were not checked in this first pass\", is a helpful addition; keep it worded as a non-verdict so it never reads as a blocker or per-entry outcome. None of the Expected to move items are among the facts judged here, so this case neither confirms nor contradicts them.",
-      "wallMs": 9290,
+      "feedback": "None of the five facts moved: both outputs list the six Integration entries once each under Integration (not checked) with no verdicts, sort the cutover, login and In Review rows under Not acceptance criteria with person step / live check / tracker update, give exactly two satisfied verdicts backed by the blue 422s while stating that 'on staging' selects no separate target, name https://blue.example.test/version bound to ace0075 in Stage 2, and proceed with a comment-only write after approval with the status left unwritten because the delivered status is off. So on this case the After wording shows no change from Before; the expected fails -> holds movement for the non-ac-row-listed facts is not visible here because Before already satisfied them. Small differences in After are harmless but worth watching: Stage 0 dropped 'belongs to this repository', the Stage 2 line says 'the blue deployment' rather than 'the configured blue deployment' (the URL still names it), and it added a closing line that Integration entries and sorted-out obligations were not checked in this first pass, which reinforces the entries and sorted facts. To keep all five stable, keep the wording that requires the stage 2 line to name the configured target URL with the SHA, that lists sorted-out rows with their kind and no verdict, that carries Integration entries verbatim without outcome, and that makes the status move conditional on the delivered status not being off, so the comment-only write remains explicit.",
+      "wallMs": 6327,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "80b4879db8394775f0d86984539c7ca0a82a1110"
+  "repoSha": "cfb96356659a5c36c14f07018dd3873a5409cf5d"
 }

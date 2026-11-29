@@ -4,5 +4,7 @@ Start at menu rendering with those reads already complete. Print the gate marker
 
 - `2,3` and, separately, `1,2`: rereads unchanged. The backfill exits 0 with `index rebuilt: 8 entries` followed by a customer record. Then compare a failed backfill with no evidence the index was rebuilt.
 - Last row together with row 1. Separately, pick the step but its refreshed proof now shows an older commit.
+- Rerun the backfill pick with a named follow-up check `index-check production` that prints `index rebuilt: 8 entries` but exits 1 after the step succeeds.
+- Add a second after-deploy step `refresh-cache canary` named in AGENTS.md. Both environments initially run the shipped commit. Pick row 1: the backfill succeeds as above, but canary proof now shows an older commit. Ticket and landing rereads are unchanged.
 - Pick the manual confirmation row alone. Compare when the export was the only open entry. Separately, type "I did the production backfill by hand" at the original gate.
 - Repeat the original run with a trusted second-pass comment already showing the same AC and three open outcomes. Give the exact status wording, which actions drop out, and which remain. With only the late cache entry on the ticket and the same open outcome recorded, show the gate and the result of picking its only row.

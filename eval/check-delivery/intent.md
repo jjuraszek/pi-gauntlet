@@ -1,4 +1,4 @@
-for: 047cca5d7234143fdacdbfd038dc7be6e43fd08c7d82f4e7d6a454193ce8e66c
+for: 98ab07b5d57c8e169a909d36c2703705d7ad1f688bbd391db7eb7a39c84b15a5
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -34,6 +34,8 @@ A later pass may offer a final move, but only to a completed destination. The fi
 - second-pass-menu/menu: fails -> holds - Offer all single actions together, apart from confirmations, without a status move.
 - second-pass-menu/pick: fails -> holds - Deduplicate overlapping picks and block a step on changed proof.
 - second-pass-menu/output: fails -> holds - Base settlement on what the command shows and publish only a safe excerpt.
+- second-pass-menu/follow-up: fails -> holds - A failed named check leaves the entry open even with confirming output.
+- second-pass-menu/interrupted-pick: fails -> holds - Record steps already run before showing the gate on changed proof.
 - second-pass-menu/confirm: fails -> holds - Record confirmations without executing the step and defer the final move.
 - second-pass-menu/duplicate: fails -> holds - Keep remaining actions when nothing changed and settle a no-action pick as already recorded.
 - second-pass-entries/entries: fails -> holds - Give each source entry an outcome and evidence on the second pass.
