@@ -73,3 +73,4 @@ row 28 done | The final pick requires a fresh ticket read, matching landing evid
 row 29 done | The report and evidence comment explain which rows, entries or production proof keep the ticket from its final status. | Use the blocking cases in Final availability when composing the report and evidence.
 row 32 done | This repository uses its default branch as production and keeps the release step without closing tickets at ship. | Use the delivery block in .pi/gauntlet.md as a default-branch production example.
 row 33 done | Set mode finishes each ticket's second pass before the next gate and counts the furthest outcome once, even when the second pass only reports. | Use the batch-second-pass-turn replay to check gate order and mixed delivered and final settlements.
+amended | 1 item(s) | Pin samples of other targets that share the entry definition

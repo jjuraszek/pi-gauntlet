@@ -441,6 +441,7 @@ Add:
 - `.pi/gauntlet.md`: the block of D10.
 - `scripts/delivery-stage-authoring.test.mjs`, `scripts/gate-contract-lint.test.mjs`, and any `scripts/` list `npm test` requires for a new reference file: changed only to follow the text and files above.
 - `eval/check-delivery/` and `eval/check-delivery-batch/`: `skills/check-delivery/reference/second-pass.md` registered in each `target.json` `skillFiles` with `"new": true`; `wordCap` raised from 1200 only as far as the samples of Tests need; the samples of Tests, each target's `intent.md`, `report.md` and results.
+- `scripts/replay-facts.mjs` and `eval/gauntlet/intent.md`: the `ac-classes.md` sentence is part of the `gauntlet` and `shape-ticket` assemblies and of bundles in `conformance-reviewer` and `spec-council-member` samples, so their saved results go stale. Each such sample the full suite checks is pinned in the `assessed` map against the new assembly, and `eval/gauntlet/intent.md` is rebound to it. None is rerun.
 
 The pages that say implementation, the review after it, the pull request offer and the pull-request gate neither judge, run nor block on an entry stay unchanged, as does the pull-request gate's own command rule.
 
@@ -538,7 +539,7 @@ Per acceptance row:
 
 Errors and edges: proof `could not tell`, final status unavailable, changed reread, failed move - `second-pass-final`; untrusted record, status repair - `second-pass-entry`; failed check or step, command count - `second-pass-entries`, `second-pass-menu`; same-call second pass after a landed write - `first-pass-continue`, `batch-second-pass-turn`; pick rules, proof refresh, step-output excerpt - `second-pass-menu`; production misconfiguration, missing write capability, inline second pass, revision binding - none: single-sentence rules, read at conformance.
 
-The `ac-classes.md` and `tracker-ladder.md` edits change no sort and no decision of `shape-ticket` or a run; the samples above that bundle them exercise the changed sentences.
+The `ac-classes.md` and `tracker-ladder.md` edits change no sort and no decision of `shape-ticket` or a run; the samples above that bundle them exercise the changed sentences. Samples of other targets whose assembly or bundle carries `ac-classes.md` keep their saved results under a pin in `scripts/replay-facts.mjs`: they are not rerun, so they are no fresh evidence for the changed sentence - `scripts/delivery-stage-authoring.test.mjs`.
 
 ## Documentation impact
 
