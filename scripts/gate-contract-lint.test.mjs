@@ -48,6 +48,47 @@ test("run gate, question and ending inventory matches the renderers and their ca
   assert.match(read("extensions/phase-tracker.ts"), /gauntlet: gate=verify\/step-6"/);
   assert.deepEqual(lintGateContract("."), []);
 });
+test("second-pass delivery markers match their inventory sites", async (t) => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+  const secondPass = "skills/check-delivery/reference/second-pass.md";
+  const source = read(secondPass);
+  const inventory = read("doc/gate-contract.md").split("\n");
+  const rows = inventory.filter((line) => line.includes(`| ${secondPass}`));
+  const cells = rows.map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  const reducedInventory = inventory.filter((line) => !line.startsWith("|") || rows.includes(line) || /^\| (?:gate id|skill|---)/.test(line)).join("\n");
+  const lint = (content) => lintGateContract(fixture({ "doc/gate-contract.md": reducedInventory, [file]: null, [secondPass]: content }));
+  const id = "check-delivery/confirmation-gate";
+  const marker = `gauntlet: gate=${id}`;
+  assert.deepEqual(lint(source), []);
+  const sections = source.split(/^## /m);
+  for (const [heading, literal, layout] of [
+    ["Final settlement", "gauntlet: done final"],
+    ["Final prompt", `${marker} recommended=1`, "N. rows, recommended=1"],
+    ["Entry menu", `${marker} recommended=1`, "N. rows, optional recommended=1"],
+  ]) {
+    await t.test(heading, () => {
+      const site = `## ${heading}`;
+      let diagnostic = `gate ${id}`;
+      if (layout) {
+        assert.deepEqual(cells.filter((row) => row[3] === site), [[id, "gate", secondPass, site, layout]]);
+      } else {
+        const terminal = cells.find(([owner, , report]) => owner === "check-delivery" && report === `${secondPass} § ${site}`);
+        assert.equal(terminal?.[3], literal);
+        diagnostic = `terminal check-delivery/${terminal[1]}`;
+      }
+      const section = sections.find((text) => text.startsWith(`${heading}\n`));
+      const instruction = `Start the message with \`${literal}\``;
+      assert.ok(section?.includes(instruction), `${site}: ${instruction}`);
+      const withInstruction = (replacement) => source.replace(section, section.replace(instruction, replacement));
+      if (layout?.includes("optional")) {
+        assert.match(section, /omit the recommendation and `recommended=1`/);
+        assert.deepEqual(lint(withInstruction(`Start the message with \`${marker}\``)), []);
+      }
+      assert.deepEqual(lint(withInstruction("Start the message with the report")),
+        [`${diagnostic} not found at ${secondPass} ${site}`]);
+    });
+  }
+});
 test("table and site parse failures name the row", () => {
   for (const rows of [row.replace("| N. rows |", "|"), row.replace("demo/review", "demo/bad_id"), row.replace(file, "skills/missing.md"), row.replace("## Review", "## Missing"), row + "\n" + row]) {
     assert.match(lintGateContract(fixture({ "doc/gate-contract.md": contract(rows) })).join("\n"), /doc\/gate-contract.md:\d+.*parse error/);
