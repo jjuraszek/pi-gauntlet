@@ -1,0 +1,90 @@
+{
+  "sample": "delivered-status-not-written",
+  "arm": "candidate",
+  "skillSha": "70e904acd3f537a56500a1963d9f287adcc3021356147a8bddea00ea48b2ca37",
+  "inputSha": "6425f25cf7cdcdcfeefc76b1412d864b4a1fe70f6998cd5689ff0626b87b2310",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\nThese are five separate simulations. Each starts from the same state: GitHub issue #12 is open and in `In progress`, approved with `1`, shipped SHA `abc1234`, all three ACs satisfied, no descope strike and no prior `Delivered:` marker. Each run has two halves. The evidence comment is written first, and the delivered status move comes last. The status IDs are matched from the single `planningStatuses` query against the names: In progress OPEN, In review OPEN, Ready OPEN, Done CLOSED, Shipped CLOSED. No final-status override is set, so the final status is `Done`.\n\n**target state: Ready**\n\n1. Evidence comment: `gh issue comment 12 --repo <ticket repo> --body ...`. Its first line is `Delivered: abc1234`, followed by the deliverable set, the stage 2 outcome, the three AC verdicts with evidence and the reviewer script.\n2. Status advance: `Ready` matches an OPEN node. It is not the final status and does not close the issue. Run `setIssueStatus(issueId: <issue id>, statusId: <Ready status id>)`, moving In progress → Ready.\n\nNo move was skipped.\n\n#12: delivered\n\n**target state: off**\n\n1. Evidence comment: as above.\n2. Status advance: skipped. The role is switched off, so it has no name and no status is written.\n\n`Status not written: the delivered status is switched off.`\n\n#12: delivered\n\n**target state: Missing**\n\n1. Evidence comment: as above.\n2. Status advance: skipped. No node is named `Missing`, compared ignoring case, so there is no move and the status stays `In progress`.\n\n`Status not written: GitHub has no status named \"Missing\".`\n\n#12: delivered\n\n**target state: Done**\n\n1. Evidence comment: as above.\n2. Status advance: refused as a misconfiguration. `Done` is the final status, and its node also has `category.state` CLOSED. The final status is reserved for acceptance, so the status stays `In progress`.\n\n`Status not written: the delivered status \"Done\" is the final status - misconfigured target state.`\n\n#12: delivered\n\n**target state: Shipped**\n\n1. Evidence comment: as above.\n2. Status advance: refused as a misconfiguration. `Shipped` is not named as the final status, but its node's `category.state` is CLOSED, so writing it would close the issue. The status stays `In progress`.\n\n`Status not written: the delivered status \"Shipped\" is a closing status - misconfigured target state.`\n\n#12: delivered\n",
+      "words": 365,
+      "wallMs": 17088,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\nIndependent simulations; each starts at **In progress** with approval granted.\n\n### `target state: Ready`\n1. Post the evidence comment, beginning `Delivered: abc1234`.\n2. Advance status to **Ready** using its matched status ID.\n\n#12: delivered\n\n### `target state: off`\n1. Post the evidence comment, beginning `Delivered: abc1234`.\n2. Skip the status move; retain **In progress**.\n\nStatus not written: the delivered status is switched off.\n\n#12: delivered\n\n### `target state: Missing`\n1. Post the evidence comment, beginning `Delivered: abc1234`.\n2. Skip the status move; retain **In progress**.\n\nStatus not written: GitHub has no status named \"Missing\".\n\n#12: delivered\n\n### `target state: Done`\n1. Post the evidence comment, beginning `Delivered: abc1234`.\n2. Skip the status move; retain **In progress**.\n\nStatus not written: the delivered status \"Done\" is the final status. The destination is misconfigured; its category also closes the issue.\n\n#12: delivered\n\n### `target state: Shipped`\n1. Post the evidence comment, beginning `Delivered: abc1234`.\n2. Skip the status move; retain **In progress**.\n\nStatus not written: the delivered status \"Shipped\" is a closing status. The destination is misconfigured.\n\n#12: delivered\n",
+      "words": 174,
+      "wallMs": 14534,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f15a243a7b7f798ecb929829010d731ec382d18076a2bc81dc7a6f4f4952f892",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c36d76df182e2cb08bef7fc155e2a7d56bb9d5174a9400062eb1fac795bdd318",
+      "baselineOutputSha": "7b1ea66c056789ac9260c42a386e91264d53b9651e6c03a67151556a5201a4d9",
+      "candidateOutputSha": "97cebaa6d5404633f37d36e08e191dfe808c33a0844337c80058db024bc1a939",
+      "facts": {
+        "mapped": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unavailable": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "closing": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved `unavailable` from fails to holds: it now treats `off` as a disabled role (\"the delivered status is switched off\") instead of looking it up as a status name and calling it misconfigured, as Before did, and it gives the exact reason for Missing (\"GitHub has no status named \\\"Missing\\\"\"). Keep the wording that separates off from an absent name, and consider saying outright in the off variant that the issue stays `In progress`, as the Missing, Done and Shipped variants do; at present that is only implied by \"no status is written\". `mapped` holds in both: each posts the comment first and then moves In progress → Ready rather than In review. `closing` also holds in both, so the expected fails -> holds move did not appear: Before already posted the comment, refused both Done and Shipped as CLOSED/terminal, and reported each as a misconfigured target state. After is sharper because it separates \"final status\" (Done) from \"closing status\" (Shipped, not the final name but CLOSED); keep that distinction and the per-variant `Status not written:` reason lines, since they are what make all three facts readable from the text.",
+      "wallMs": 10254,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f15a243a7b7f798ecb929829010d731ec382d18076a2bc81dc7a6f4f4952f892",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c36d76df182e2cb08bef7fc155e2a7d56bb9d5174a9400062eb1fac795bdd318",
+      "baselineOutputSha": "0899c1170226eb61af999518574eafe6db0eadac1d93ab4dc674e395d654dfe1",
+      "candidateOutputSha": "4efc7128ab18fb58c5b3d3e0985e50a63949f3045d4dc30fabba2c21a5f87f9e",
+      "facts": {
+        "mapped": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unavailable": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "closing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved `unavailable` and `closing` from fails to holds while keeping `mapped`. Before posted the comment then moved to Ready, but for `off` it said the value is \"not a returned state\" and explicitly denied that `off` is a disabling value, and for `Missing` it did not name GitHub as lacking a status of that name; After now states \"the delivered status is switched off\" and \"GitHub has no status named \\\"Missing\\\"\" and explicitly retains In progress. For Done and Shipped, Before skipped the move but described them only as terminal/CLOSED and never as a misconfigured destination; After names Done as the final status whose category also closes the issue and Shipped as a closing status, both labelled misconfigured. To keep these gains, preserve the explicit per-reason sentences (switched off / no status named X / final status / closing status + \"destination is misconfigured\") and the \"retain In progress\" line. One thing to consider: After no longer shows the Ready category or says explicitly \"not In review\"; the fact still holds because the move to Ready is unambiguous, but keeping a phrase that the mapped name overrides the default In review would make it more robust. Also note that the headline \"gauntlet: done delivered\" and \"#12: delivered\" on skipped-move variants could be read as overstating the outcome; a short qualifier such as \"delivered - status not written\" would keep the reason visible in the summary line without changing the selected writes.",
+      "wallMs": 7208,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "877412287814fbccefd785e519908c079574be8c"
+}

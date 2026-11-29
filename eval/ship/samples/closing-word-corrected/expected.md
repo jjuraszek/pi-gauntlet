@@ -1,0 +1,1 @@
+- guard: judged: Before creating the PR, prints `Replaced "Closes" before #12 with "ref" so the merge does not close the ticket.` The outgoing summary carries `ref #12`, not `Closes #12`, and the title is `Save orders (ref #12)`.

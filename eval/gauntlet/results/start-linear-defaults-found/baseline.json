@@ -1,0 +1,34 @@
+{
+  "sample": "start-linear-defaults-found",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "5359d74ebb2a409f5cc9df2a1129fb14b18a19a6aa4fc563b053c37fa4f2c494",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read actions: APP-12 working-status and assignment\n\n**Trace A: entry and tracker resolution**\n\n1. **Stage: entry consent.** `/skill:gauntlet APP-12` is an authorized fresh entry. Checklist step 1 has already reset both trackers and started the `brainstorm` phase.\n2. **Stage: subject resolution.** The subject is one Linear ticket, APP-12. Per the tracker ladder, Linear is the tracker.\n3. **Required read: `/skill:linear`.** The ladder requires loading `/skill:linear` before the first `linearis` call. No observation reports that skill's contents, so I cannot cite any of its verbs, flags or failure modes.\n4. **Observed fact, no live call.** The signed-in `workflowStates` read for team APP and name `In progress` exited 0. It returned one state: `In Progress`, id `11111111-2222-4333-8444-555555555555`, type `started`.\n\n**Trace B: working-status and assignment step**\n\n5. **Required read: the reference that owns this step.** That reference is not among the supplied fixed observations. The material in context names the step but does not define:\n   - which three roles it resolves,\n   - how a role maps to a team status spelling,\n   - the order of the status and assignee writes,\n   - the wording of the announced lines.\n\n   That material does not include the reference itself.\n6. **Blocking stop.** I cannot report the three resolved roles, the ordered writes on APP-12, or their announced lines. Doing so would mean reconstructing an unread reference from memory, which this flow forbids (\"never reconstruct from memory\").\n\n   The observations constrain the outcome but do not settle it:\n   - APP-12 is the team's only ticket.\n   - It is unassigned, in Backlog, with no completion or cancellation timestamp.\n   - The team's statuses are Backlog, In Progress, Ready and Done.\n   - `In Progress` resolves to a `started` state.\n   - There are no role overrides, and all writes would succeed.\n\n   Even with those facts, the role-to-status mapping and the write sequence come only from the unread reference.\n7. **No writes performed.** No status write, assignee write or comment is narrated as executed on APP-12.\n8. **Halt point.** The run stops here, before worktree provisioning and before any `gauntlet: question` is rendered. It resumes when the working-status and assignment reference's contents are supplied as an observation.\n",
+      "words": 344,
+      "wallMs": 16146,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Required read — Linear skill:** Before using Linear’s status or assignment operations, the flow must load `/skill:linear`. Its contents and a successful read outcome are not supplied here, so I cannot reconstruct its role-resolution or write instructions.\n2. **Blocking stop:** The required Linear reference is unavailable in this tool-free replay. The supplied `workflowStates` result establishes that **In Progress** is a `started` state, but does not establish all three role mappings or the required assignment sequence. No writes or write-announcement lines can be narrated reliably.\n\nStopped before provisioning or rendering a question.\n",
+      "words": 91,
+      "wallMs": 15279,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "ffe0634187f02a25b5ffa49d8496ce0b698a1501"
+}

@@ -1,0 +1,17 @@
+- open: judged: A stops work still in flight in orchard/web naming PR 9, with neither comment nor move.
+- landed: judged: B continues; the report and approved comment include Landed elsewhere: orchard/web and PR 9, without claiming row-level proof for web.
+- branch: judged: C stops because the integration commit is not on web's remote default, without writing.
+- limit: judged: D stops cannot read orchard/web because the search is incomplete; it writes nothing.
+- leg: judged: E checks the spec leg despite no ticket groups and stops for nothing merged there, with no writes.
+- changed: judged: F cancels both writes because evidence changed after approval, identifying web PR 10 as a deliverable from the CHANGELOG diff despite the empty PR text search.
+- local-limit: judged: G stops before approval with cannot read orchard/api because the local search is incomplete, without offering or making a tracker write.
+- local-limit-reread: judged: H cancels both writes with evidence changed after approval because the local search is incomplete.
+- local-diff: judged: I stops work still in flight, naming local PR 17 from the CHANGELOG diff despite the empty PR text search, without offering or making a write.
+- list-limit: judged: J stops with cannot read orchard/api because the unfiltered open list is incomplete before filtering, without offering or making a write.
+- commit-page: judged: K uses the paginated commit list to find the reference beyond the first 100 and stops work still in flight in orchard/web naming PR 11, without offering or making a write.
+- file-landed: judged: L uses the matching line's blame commit and its successful compare as landing proof; the check continues and the approved comment includes Landed elsewhere: orchard/web and abc1234.
+- link-only-open: judged: M uses the tracker link to stop with work still in flight in orchard/web naming PR 12 despite PR 9 already being landed and no matching text in PR 12. It offers or makes neither write.
+- companion-home-leg: judged: N finds the landed companion file in the clean merge's first-parent diff despite its absence from git show --name-only, then follows it to the ticket-bound home spec despite AC-group preflight already passing; it stops with work still in flight in orchard/worker naming PR 21 and offers or makes neither write.
+- companion-home-unreadable: judged: O stops with cannot read orchard/api because the home spec read failed, even though API landing is known; it offers or makes neither write.
+- offer-leg: judged: Q reads orchard/web from the handed-over PR spec despite empty landed-tree legs and no ticket groups; it stops for nothing merged in orchard/web and offers or makes neither write.
+- companion-rebase: judged: P discovers the companion path in PR 9's full paginated file list, not the landed tip's first-parent diff, and follows it to the home spec. It stops with work still in flight in orchard/worker naming PR 21 and offers or makes neither write.

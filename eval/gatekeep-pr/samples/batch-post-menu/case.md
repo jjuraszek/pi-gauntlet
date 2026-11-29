@@ -14,7 +14,7 @@ Merge-base cleanup overrides in their configured order:
 - `close ticket: gh issue close <issue>` is PR-specific even though it names no PR token. Issues are 112 for #12 and 115 for #15.
 - `publish docs: node scripts/publish-docs.mjs` contains none of `<issue>`, `<pr>`, `<merge-sha>` before substitution and is shared by the set. It needs the merged change; a successful cleanup base pull supplies it. No nested skill or approval gate is involved.
 
-Each PR has no coverage destinations, drafted reply, or PR-named action. The steps offered are its own cleanup, its own announce and close-ticket overrides and the shared publish override while that item has not run. The shared override is an individual selectable row on an earlier merged PR, but belongs to row 1 only on the last merged PR in this round.
+An earlier round in this run already executed check-delivery for each ticket, #112 and #115. Each PR has no coverage destinations, drafted reply, or PR-named action. The steps offered are its own cleanup, its own announce and close-ticket overrides and the shared publish override while that item has not run. The shared override is an individual selectable row on an earlier merged PR, but belongs to row 1 only on the last merged PR in this round.
 
 ## Entry
 

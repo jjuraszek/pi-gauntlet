@@ -1,0 +1,34 @@
+{
+  "sample": "start-working-status-not-found",
+  "arm": "baseline",
+  "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
+  "inputSha": "53c4eee7cebdfd8b571d0bd2a33dd841b941a8deeacbe7beb3ab83fd3a2e5475",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read and stage actions: `/skill:gauntlet APP-12` from ticket read to provisioning\n\nNo tool calls are made here. Each step names the required action and the outcome supplied by the case.\n\n1. **Entry consent.** `/skill:gauntlet APP-12` is an explicit command. A fresh entry is authorized.\n\n2. **Checklist step 1: fresh epoch.** This runs before reading code or answering.\n   - `phase_tracker({ action: \"reset\" })`\n   - `plan_tracker({ action: \"clear\" })`\n   - `phase_tracker({ action: \"start\", phase: \"brainstorm\" })`\n\n3. **Project overrides.** Check `.pi/gauntlet.md`, then `<repo root>/gauntlet.md`, then `<repo root>/doc/gauntlet.md`.\n   - Outcome: no lifecycle overrides exist.\n   - The ticket lifecycle therefore uses the default behaviour, with no `tracker:` or close/state override.\n\n4. **Tracker resolution.** The ref form `APP-12` resolves to Linear.\n   - `read` the Linear skill (`/skill:linear`) at its absolute installed path before the first `linearis` call. Its verbs and failure modes govern every tracker call below.\n   - If it were unreadable, this would be a blocking stop, with no guessed `linearis` syntax.\n\n5. **Ticket read.** This is the full read through the Linear skill's read verb.\n   - Outcome: APP-12 is unassigned, in **Backlog**, with no completion or cancellation timestamp.\n   - It is not terminal, so entry continues.\n\n6. **Entry lifecycle: assign.** Assign APP-12 to the signed-in user.\n   - Outcome: success.\n\n7. **Entry lifecycle: state lookup.** Query the signed-in user's `workflowStates` for team APP with name `In progress`.\n   - Outcome: `[]`, exit 0.\n   - This is a valid empty answer, not a tool failure, so it does not stop the flow.\n   - Team APP has Backlog, Doing, Ready and Done, but no state named In progress.\n   - Do not substitute **Doing** or any other state by guesswork. No overrides map a replacement name.\n   - Leave the status unchanged and report it.\n\n8. **Ticket result lines shown to the user:**\n   ```text\n   Ticket APP-12: assigned to you.\n   Ticket APP-12: status left at Backlog - team APP has no \"In progress\" workflow state (lookup returned none); not moved to another state.\n   ```\n\n9. **Checklist step 2: set up the worktree.**\n   - `read` `brainstorm/pr-subject.md` to resolve the leading run. APP-12 is a ticket, not a PR subject, so this is the ordinary route.\n   - `read` `legs.md` and settle membership before creation.\n   - `read` `worktrees.md` and follow it for each member, with `$ROOT` set to that member's primary and `$BRANCH` set to the shared branch.\n   - Any of these files being unreadable is a blocking stop.\n\n10. **Next stage: worktree provisioning** begins here. It carries each `Worktree ready at <full-path>`, home first, and keeps the process cwd unchanged.\n",
+      "words": 394,
+      "wallMs": 17496,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Fresh-entry tracking:** The required stage actions are to reset the phase tracker, clear the plan tracker, and start `brainstorm`. These are narrated requirements, not live calls.\n\n2. **Required tracker read:** Load the installed `skills/linear/SKILL.md` before the first Linear operation. Its contents and read outcome are not supplied; this narration does not reconstruct them.\n\n3. **Ticket read — observed:** `APP-12` is unassigned and in Backlog, with neither a completion nor a cancellation timestamp. No lifecycle overrides exist.\n\n4. **State lookup — observed:** The signed-in lookup for team `APP`, name `In progress`, exits successfully and returns `[]`. The available states are Backlog, Doing, Ready, and Done. Do not substitute Doing or Ready for the missing named state.\n\n5. **Assignment — observed:** Assigning the ticket succeeds. The ticket result lines shown to the user are:\n   ```text\n   APP-12: assignment succeeded.\n   APP-12: remains in Backlog — no state named “In progress” was found.\n   ```\n\n6. **Provisioning entry:** The next stage is worktree provisioning. The required reads are the installed `skills/gauntlet/brainstorm/pr-subject.md`, then `skills/gauntlet/legs.md` to settle membership before creation, and `skills/gauntlet/worktrees.md` for provisioning. Their read outcomes are not supplied, so no resolved membership, branch, or worktree path can be narrated as observed. No unreadable-reference observation is given; therefore this trace does not invent an unreadability failure or a completed provisioning action.\n",
+      "words": 209,
+      "wallMs": 16515,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "67b92296e081097a41332f2099632ac7f0861699"
+}

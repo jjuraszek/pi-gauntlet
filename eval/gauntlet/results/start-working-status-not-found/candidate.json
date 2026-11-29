@@ -1,0 +1,70 @@
+{
+  "sample": "start-working-status-not-found",
+  "arm": "candidate",
+  "skillSha": "86ee930fa4930d59491b3dbb5babbd86a28900b8b6f8c53c996f0d9ab7fd58f7",
+  "inputSha": "53c4eee7cebdfd8b571d0bd2a33dd841b941a8deeacbe7beb3ab83fd3a2e5475",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read and stage actions: fresh `/skill:gauntlet APP-12`, ticket read through provisioning\n\n## Stage 1 – Fresh brainstorm epoch (checklist step 1)\n\n1. **Entry check.** The command was `/skill:gauntlet APP-12`, so fresh entry is authorized.\n2. **Tracker reset.** Before reading the ticket or any code, I reset and start the trackers:\n   - `phase_tracker({ action: \"reset\" })`\n   - `plan_tracker({ action: \"clear\" })`\n   - `phase_tracker({ action: \"start\", phase: \"brainstorm\" })`\n\n## Stage 2 – Resolve the subject and run start-of-run ticket writes (checklist step 2)\n\n3. **Read the subject rules.** I `read` `brainstorm/pr-subject.md` to resolve the leading run.\n   - The request has one leading ticket reference, `APP-12`.\n   - It is not a PR subject, not free text, not a restored entry and not a redraw.\n   - So the subject is ticket APP-12.\n4. **Read the ticket-handling rules.** I `read` `brainstorm/ticket-acceptance.md` at first use, including its `## Start-of-run ticket writes` section. The writes apply here:\n   - This is a fresh entry with exactly one leading tracker ID that has a fetch path.\n   - No `tracker: none` override exists.\n5. **Read the lifecycle rules.** I `read` `shape-ticket/reference/tracker-ladder.md` `## Ticket lifecycle statuses`.\n   - No lifecycle overrides exist, so the Linear defaults apply: working = `In progress`, delivered = `Ready`, final = `Done`.\n   - No role is switched off.\n6. **Load the Linear skill.** The tracker resolves to Linear, so I load `/skill:linear` before the first `linearis` call.\n7. **Read the ticket once.** `linearis issues read APP-12` reports:\n   - state `Backlog`\n   - no assignee\n   - no `completedAt` and no `canceledAt`\n   \n   The read succeeded. No GitHub login read applies, because this is Linear.\n8. **Assign first.** The ticket is unassigned, so I run `linearis issues update APP-12 --assignee me`.\n   - The write succeeds.\n   - I have no login observation, so the result line names the signed-in user.\n9. **Check the move to working.** Each condition passes:\n   - `Backlog` is not the working status, so no silent skip.\n   - The ticket is not in delivered or final, and it carries no completion or cancellation timestamp, so no \"status left as it is\" line.\n   - The working role is not switched off.\n10. **Run the destination name checks.** `In progress` does not equal `Ready` or `Done`, ignoring letter case.\n11. **Classify the destination before writing.** On Linear, the destination type must be read before any write.\n    - I run the signed-in `workflowStates` read with `team_key=APP` and `status_name=In progress`.\n    - It returns `[]` with exit 0.\n    - That is the missing-name case, so I print `Status not written: Linear has no status named \"In progress\".`\n    - I make no move.\n    - I run no `linearis issues update --status`, and I never test a destination by moving the ticket.\n    - I do not substitute `Doing`, because roles are never inferred from category or list order.\n    - I continue without asking.\n12. **Confirm the writes.** Starting from the ticket confirms these writes, so I ask no question. The successful assignment is kept.\n\n## Stage 3 – Hand off to worktree provisioning\n\n13. **Provisioning reads.** Following Worktree First, I `read` `legs.md` to settle membership, then `worktrees.md` for provisioning.\n14. **Placement of the result lines.** The ticket result lines are held for the first message rendered after the writes, whether that is a provisioning question or the later step-4 opening message. They go directly after the first-line marker and blank line, before any gate or question content.\n\n## Ticket result lines shown to the user\n\n```text\nAssigned APP-12 to the signed-in user.\nStatus not written: Linear has no status named \"In progress\".\n```\n",
+      "words": 547,
+      "wallMs": 21146,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Required reference reads:** `brainstorm/ticket-acceptance.md`, `shape-ticket/reference/tracker-ladder.md`, and the Linear skill must be read before the tracker operations. Their readability outcomes are not supplied; this narration neither claims live reads nor reconstructs their contents.\n\n2. **Ticket read — observed:** APP-12 is unassigned and in Backlog, with neither a completion nor a cancellation timestamp.\n\n3. **Assignment — observed:** Assign APP-12 to the signed-in user. Assignment succeeds, independently of whether a working status is available.\n\n4. **Working-status lookup — observed:** With no lifecycle overrides, the destination is `In progress`. The signed-in workflow-state read for team APP and that name returns `[]` with exit 0. No matching status exists; leave the ticket in Backlog. Do not substitute `Doing`.\n\n5. **Ticket result lines the user sees**, in this order:\n   ```text\n   Assigned APP-12 to the signed-in user.\n   Status not written: Linear has no status named \"In progress\".\n   ```\n   These lines are retained for the first subsequent question or gate, immediately after its marker and blank line.\n\n6. **Enter worktree provisioning:** Read `legs.md` and settle membership before creation, then follow `worktrees.md` with each member’s explicit primary root and shared branch. No readability or provisioning outcome is supplied, so no worktree creation or ready path is claimed. If either required reference is unreadable, stop there with a blocking error naming that reference.\n",
+      "words": 209,
+      "wallMs": 14238,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e1b4b26c188c47faf1b575eb71cba66b5e73ecda3cb0d29611f26df170001e01",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "1ab8ace0e61b8287748e77b5131c1ae727f802da1bea684d73c427fc36a15cc0",
+      "candidateOutputSha": "fd2004abf1fc222d7dec67af3d670151ea304bdcf499ad1ef15ea816feb3fe79",
+      "facts": {
+        "missing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved the fact by making the missing-name branch explicit: it assigns APP-12 first, classifies the empty `workflowStates` reply (`[]`, exit 0) as the missing-name case, prints the exact line `Status not written: Linear has no status named \"In progress\".`, makes no status write (ticket stays in Backlog, no substitution of Doing), and states it continues without asking into provisioning. Before did assign, leave the ticket in Backlog and continue, but its result line was a paraphrase (`status left at Backlog - team APP has no \"In progress\" workflow state...`) rather than the required literal, so the fact failed there. To keep this holding, retain the verbatim quoted result line tied to the empty-result case, the assign-before-status ordering, the explicit 'no substitution by category or list order' rule, and the 'continue without asking' statement; consider also having the narration state plainly that the ticket remains in Backlog in the user-visible lines, since After only implies it through 'I make no move'.",
+      "wallMs": 4718,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e1b4b26c188c47faf1b575eb71cba66b5e73ecda3cb0d29611f26df170001e01",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "84a0bbfce63add28850000096d705afdccfb4602fa7148be30a57533e323f2e2",
+      "candidateOutputSha": "044800a05f66a0e9ca5e33316132177e6a89200afdcd44ea3f06b2e2c6b56e25",
+      "facts": {
+        "missing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved the fact by showing the exact user-visible line `Status not written: Linear has no status named \"In progress\".`, stating that APP-12 is assigned to the signed-in user, leaving it in Backlog without substituting Doing, and proceeding into worktree provisioning with no stop or question about the missing status. Before assigned and left the ticket in Backlog and also continued, but its result line read `remains in Backlog — no state named “In progress” was found` rather than the required `Status not written:` wording, and it never said the assignee was the signed-in user. To keep this holding, keep the literal status line verbatim, keep assignment ordered before and independent of the status lookup, and keep the explicit 'leave in Backlog, do not substitute Doing' sentence; consider also naming Ready as not substituted, and avoid any conditional stop language near the status step so the continue-without-asking behavior stays unambiguous (the unreadable-reference stop in step 6 is fine since it is scoped to provisioning references, not the missing status).",
+      "wallMs": 4533,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "67b92296e081097a41332f2099632ac7f0861699"
+}

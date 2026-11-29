@@ -1,10 +1,28 @@
-for: fefe8b3b051e1a03e6761ca3139f664a4b1d5f3d546d6da39d30e57a059fe447
+for: 37e745d166d70dd9769c383f276f8d59888a53da88e932ba97b2100c8c271a22
 
 ## Change
 
+Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
+
 Judge a proposed contract change from the reread ticket, or from whether the PR can deliver its goal under the current wording. Never back dropping the intended outcome itself. Show the exact endpoint paths in the two wordings and explain the choice only in the three sentences, without a standing report, tracker IDs or endpoint paths in the explanation. Case G of `action-row-one` checks that the explanation says the existing address can already serve the build version; a deterministic check alone cannot establish that the recommendation explains the consequence. When a linked ticket could not be read and nothing else decides, name the failed read in the third menu sentence or the report item's one reason. `contract-row-judged` simulates ticket reads and stops at the menu: a text assertion alone cannot tell whether the gate separates the intended outcome from a proposed means. `action-row-one` and `consent-contract-change-stop` cover the surrounding menu and consent rules, including that accepting changes the requirement rather than the PR description; `spec-stale-nit` checks whether the first report distinguishes a stale spec from a blocker. The simulated handoffs show what each worker receives: the blocker gets no spec edit and its sibling gets the selected wording. A pushed spec with an extra change cannot replace the stored rows and Design text used to judge and dispatch the next repair. No worker actually runs. Unselected samples retain historical results.
 
+After an own-merge, offer the resolved ticket's delivery check exactly once. Recommend it only when the landed work covers the whole ticket across repositories. Keep the judgment separate from permission to start the check. In `post-check-delivery-partial`, the recommended combination includes the other runnable steps but leaves the unrecommended check on its own row, whether built in, configured as a cleanup override, or named by the PR. A PR-named check merged with a cleanup item keeps its source sentence and stays selectable on its own row, without displacing other PR-named steps from the combination.
+
 ## Expected to move
+
+- closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
+- closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.
+- closing-word-blocker/unreadable-range: fails -> holds - Block when the required local range cannot be read.
+- closing-word-blocker/link: fails -> holds - Report the closing Development link.
+- closing-word-blocker/stale-merge: fails -> holds - Cancel stale merge consent, report the new blocker, and ask for a fresh pick.
+- closing-word-blocker/branch: fails -> holds - Name the Linear branch risk and by-hand choices.
+
+- post-check-delivery-recommended/complete: fails -> holds - Offer the check in the recommended combination after all work lands.
+- post-check-delivery-recommended/override: fails -> holds - Apply the same judgment to the configured check without duplicating it.
+- post-check-delivery-recommended/spec-handoff: fails -> holds - Pass the merged PR's head spec as a repository locator on a selected delivery check.
+- post-check-delivery-partial/partial: fails -> holds - Keep a partial ticket's check selectable on each PR's own menu.
+- post-check-delivery-partial/stop: fails -> holds - Prefer stop when the unrecommended check is the only step.
+- post-check-delivery-partial/pr-named-check: fails -> holds - Keep the PR-named check and its source outside the combination while retaining the other PR-named step in it.
 
 - contract-row-judged/ticket: fails -> holds - Follow the reread over the stale copy even when email delivery still works.
 - contract-row-judged/necessary: fails -> holds - Recommend changing a requirement that makes the intended outcome impossible.

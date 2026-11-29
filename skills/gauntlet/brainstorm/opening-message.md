@@ -7,6 +7,8 @@ Use this wording for question one's message at checklist step 4, including fresh
 ```text
 gauntlet: question
 
+<start-of-run ticket result lines, when present>
+
 ## Today
 <how the affected part works now>
 
@@ -36,6 +38,8 @@ Keep the three titles in that order, with a blank line between sections. Give ea
 For a request that is only an unread ticket reference, make `## Today` and `## The change` one sentence each saying their content is not known until the ticket's content is supplied. Infer neither current behavior nor the requested change from the reference or repo recon. Keep the `Not checked:` line, the framing line, and the usual question slot; name the failed ticket fetch among the things checked in `The framing holds: checked ...`.
 
 ## Words and length
+
+Omit the ticket result slot when empty. Its lines are outside the tracker-id rule and the 220-word count.
 
 Name each part by what it does. Use a literal name when the user used it in the request or when it is the finding itself: a missing file, a failing input, a quoted ticket row. Name a lookup by what was looked at, such as `the supplied templates/ directory listing`. Keep file-and-line references, commit ids, tracker ids, and trace counts in the draft. Use a tracker id only inside a command option such as `/skill:shape-ticket <ref>`, even when the user typed it; elsewhere, including an unfetched-ticket line, say `the ticket`, and render a lettered option with an unsupplied destination as a request to name that destination.
 

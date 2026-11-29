@@ -1,5 +1,7 @@
 # check-delivery set mode: one fresh child per ticket, one gate and write per ticket in turn
 
+> **Superseded by:** [doc/specs/2026-11-28-gh-186-default-ticket-lifecycle.md](./2026-11-28-gh-186-default-ticket-lifecycle.md) - the "one ref behaves exactly as before" in-session clause only
+
 **Goal:** `/skill:check-delivery #12 #15 #18` verifies each ticket through today's single-ticket pipeline inside its own fresh child context, in parallel, then shows the human each ticket's unchanged report and confirmation gate in turn, performing that ticket's approved write before the next ticket's turn.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

@@ -15,7 +15,7 @@ Deep reference for the 11 personas in [`agents/`](../agents/), dispatched via [p
 
 - `pr-gatekeeper` - orchestrates one PR's assessment or queued action in a multi-PR `gatekeep-pr` set; returns a result line to the parent, never a human menu. Ships with model and thinking unset, resolved through `subagents.agentOverrides.pr-gatekeeper`, else inherited from the main loop. Not for direct dispatch.
 
-- `delivery-checker` - verifies one check-delivery set ticket through stages 0-3, returning a read-only report for the parent's gate and write. Fresh context; model and thinking unset. Not for direct dispatch.
+- `delivery-checker` - verifies one check-delivery ticket through stages 0-3, returning a read-only report for the parent's gate and write. Fresh context; model and thinking unset. Not for direct dispatch.
 
 ## Where personas land
 
@@ -57,7 +57,7 @@ Body text becomes the child's system prompt (`systemPromptMode: replace`). Front
 
 Why each pin:
 
-- **`delivery-checker` inherits project context, not the parent transcript.** `defaultContext: fresh` isolates each ticket's transcript and plan tracker; `inheritProjectContext: true` supplies consumer AGENTS.md and override routing. `inheritSkills: false` leaves injection to the parent (`check-delivery`, plus `linear` for Linear tickets). `systemPromptMode: replace` makes the persona the whole prompt. Its tools allow reads and scoped CLI observations, not edits or nested `subagent` dispatch. `completionGuard: false` exempts this read-only report from the implementation guard. Model and thinking stay unset for preset overrides. The parent owns fetch, gates, and every tracker write; see the [set contract](../skills/check-delivery/reference/batch.md).
+- **`delivery-checker` inherits project context, not the parent transcript.** `defaultContext: fresh` isolates each ticket's transcript and plan tracker; `inheritProjectContext: true` supplies consumer AGENTS.md and override routing. `inheritSkills: false` leaves injection to the parent (`check-delivery`, plus `linear` for Linear tickets). `systemPromptMode: replace` makes the persona the whole prompt. Its tools allow reads and scoped CLI observations, not edits or nested `subagent` dispatch. `completionGuard: false` exempts this read-only report from the implementation guard. Model and thinking stay unset for preset overrides. The parent owns fetch, gates, and every tracker write; see the [dispatch contract](../skills/check-delivery/reference/batch.md).
 
 - **`pr-gatekeeper` is the first persona combining `subagent` with extension-tool rights for per-PR orchestration.** `plan-writer` already allows the extension tool `plan_check`; the new boundary adds nested dispatch plus `gauntlet_setting` and session-local `plan_tracker`. Each child runs fresh Verify then Review sequentially in its supplied worktree and delegates tracked source edits and commits to `loop-implementer` for file findings and `implementer` for sync helpers. The parent supplies `skill: "gatekeep-pr"`, the batch contract, and an absolute installed procedure root explicitly; `inheritSkills: false` prevents unrelated discovery, not this task-scoped injection. `defaultContext: fresh`, `inheritProjectContext: true`, `systemPromptMode: replace`, and `completionGuard: false` isolate the orchestrator without treating its result-line handoff as implementation completion. Model and thinking stay unset. The parent retains human menus, confirmations, and teardown; see the [batch contract](../skills/gatekeep-pr/reference/batch.md).
 

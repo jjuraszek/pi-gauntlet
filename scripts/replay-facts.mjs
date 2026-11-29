@@ -3,9 +3,22 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
-  ['gatekeep-pr/plain-report', 'b33bafac4d1be75ddc1cca505a21a471c20759ddb52a3102aed3491164053e5c'],
-  ['gatekeep-pr-scope/integration-not-judged', 'fda61421bc638173612806d7dab46085f9afce3205b97ad5b07581a96238459b'],
-  ['gatekeep-pr/overrides-own-block-only', 'c2534a7ab30404259cef590f4082221002d48733a42ce053d819744d921ed999'],
+  ['gauntlet/workflow-stage-ticket-row', '53bb0921705c65e451adf632365ccf334f7cc582f17087f556870bd47f957293'],
+  ['gauntlet/legs-integration-sorted', '398023997ee3ce4b037dadb99a9b0c763568d51e2a1ad168d33ceb0b4a196a46'],
+  ['gauntlet/drafted-row-scenarios', '85c1296fbe542ee9716c50ddd8d35bfb97e8f19ce8110b120a1c50bbbf9a4be1'],
+  ['gauntlet/tree-wide-drafted-row', '1627732cc3eef37ed38a277ec92f955f9415bcd394050bc9372a186e5dd445c1'],
+  ['gauntlet/workflow-stage-drafted-row', '81291941fc12f10cbd8708c7cdc7f1ee2e4da08c783044264a99d579e2f2c16f'],
+  ['gauntlet/ticket-all-rows-sorted', '5fd2c94fcd31a62d5b60bc0fc7a1bb3ba33b73c00fa786ffe8823f66512d879f'],
+  ['gauntlet/pr-body-drafted-row', 'fbf85ee650dc1a02252a01fc90f9fec3adfd1d456dfc8b05e249a04cec3243cc'],
+  ['gauntlet/post-action-sorted', '9dd1bab74931192462ffd8a5b14539a9960fea385ba03ccec377e4c505cf3bbf'],
+  ['gauntlet/handoff-follows-pointer', 'edff2ee921b2942e1a74e35da85ea0697c1aeeb04c5db2204ea58f7f07ffab46'],
+  ['gauntlet/ordinary-request-no-run', 'fc73b3174ea88337407ea1f9c176455605611505d0a8842efb2ba0faaea77a96'],
+  ['gatekeep-pr/plain-report', '0ee2caca7a9cbea50f7327c5a9ff551ba31d59842decf623ee5bb35626b53b05'],
+  ['check-delivery/non-ac-row-listed', '682a5e445fa1c48b215887123b7bc1144e1d1cbf73105ac03028132a566e1615'],
+  ['ship/pr-body-integration', '4d174de94a1b25ea71b890caaa6cf24458353899d7fb7495c563dbb54d1d8088'],
+  ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
+  ['gatekeep-pr-scope/integration-not-judged', '6be29381884b62483c66fc61a336478509c6e939d9f491de433639e879fe3864'],
+  ['gatekeep-pr/overrides-own-block-only', '1c51778c4f59b733952839f1523d96c077a634922af889c76e8d139a5b3ab68d'],
 ]);
 
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {

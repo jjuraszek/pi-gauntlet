@@ -1,0 +1,120 @@
+{
+  "sample": "closing-word-blocker",
+  "arm": "candidate",
+  "skillSha": "d6d1bcedd280337105237cf7809d4c35df05a6dfa33b2cf5a6a490561c1db4c5",
+  "inputSha": "9b210d515cc0e40919653d712e03735fa1696dc4957631837c856a57fd2cbecb",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A. PR 80, title `Fixes #45`**\n\n- **Finding:** blocker: this pull request closes #45 at merge. \"Fixes\" sits directly before the reference in the title. It is overrulable.\n- **Remedy:** a drafted title correction against the title field only, from `Fixes #45` to `ref #45`. It is stored as a description-target payload with `field: title`, the original title, the replacement title and the assessed head. The report shows it as a compact old-to-new preview.\n\n**Matching read-back.** The deliver pick sets and persists course and `work_started`. The title payload goes through Description repair in the orchestrator, not a file worker:\n\n1. Fetch the live title and head with `gh pr view 80 -R orchard/api --json title,headRefOid`.\n2. Both match the stored proposal, so run `gh pr edit 80 -R orchard/api --title 'ref #45'`.\n3. Read back the title and head again. The title is `ref #45` and the head is unchanged.\n4. The closure finding resolves. The ticket-closure reassessment finds no closing word, and the body is untouched.\n\nThis step needs no implementer, commit or push, and it charges no round.\n\n**Live title changed before the write.**\n\n- The stored proposal is invalidated and nothing is written.\n- No edit, sync or push happens in that delivery iteration.\n- A fresh proposal is drafted from the current title at the current head, under the same finding ID.\n- The same-head title change also invalidates readiness and triggers a ticket-closure reassessment.\n- The refreshed proposal carries into the next iteration under the held course, with no new menu. It is applied only after a fresh fetch matches it.\n\n**B. Clean title; commit 120's body says `Fixes #45`**\n\nThe 100-commit forge view is never used for this check. The gate reads the commits locally: `git -C <worktree> log --format=%B origin/main..<assessed head SHA>`.\n\n| Policy | Result |\n|---|---|\n| squash | No finding. Only the gate's own landed message is assessed, and it carries `(ref #45)`. |\n| rebase | Blocker (overrulable): commit 120's body closes #45 at merge. Remedy: tell the human to reword the commits or use squash. The gate never rewrites a commit. |\n| merge-commit | Same blocker and remedy as rebase. |\n\n**Rebase with the local range unreadable:** blocker (overrulable): cannot read the commits of this pull request for closing words.\n\n**C. `closingIssuesReferences` lists orchard/api#45**\n\n- **Finding:** blocker (overrulable): this pull request closes #45 at merge. This applies under any merge policy.\n- **Remedy:** tell the human to remove the link in the issue's Development section. No edit is drafted, because there is no text to change.\n\n**D. Linear ORC-45 on branch `orc-45-timeouts`**\n\n- **Finding:** nit (does not block): this branch name may close ORC-45 at merge, because Linear links orc-45-timeouts to it. The branch matches the ticket ID ignoring case.\n- **Remedy (by hand):** confirm the team's on-merge automation is off, or merge from a branch without the ID. The `(ref ORC-45)` in the title does not clear this nit.\n\n**E. Development link added after the merge menu**\n\n- The merge pick runs the compare-and-swap freshness read. It now finds #45 in `closingIssuesReferences`, which differs from the assessed membership.\n- That closing-evidence change cancels the selected merge before any write. `gh pr merge` never runs and nothing is retried.\n- The gate updates the assessed values and runs the ticket-closure reassessment. This adds the C-style blocker: the pull request closes #45 at merge, so remove the link in the issue's Development section.\n- The pre-menu refresh runs and the report re-renders.\n\nWhat the human sees next:\n\n- A refreshed report stating that one problem now blocks merging: GitHub would close #45 when this merges.\n- The remedy: remove the issue's Development link.\n- A fresh menu with no merge row. A new numeric pick is needed; the earlier merge pick is consumed and not carried over.\n",
+      "words": 608,
+      "wallMs": 30410,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A. Closing words in the title\n\n**Finding: overrulable blocker.** This PR closes orchard/api#45 at merge because its title is `Fixes #45`. Draft a title-only correction from `Fixes #45` to `ref #45`; leave `Handle timeouts.` unchanged.\n\nAfter the human selects deliver:\n\n1. Validate the saved progress, record the delivery course, and persist that work has started before any write.\n2. Run the pre-write freshness read in orchard/api:  \n   `gh pr view 80 -R orchard/api --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences`\n3. Run the title proposal's freshness check:  \n   `gh pr view 80 -R orchard/api --json title,headRefOid`\n4. Confirm that the title is still `Fixes #45` and the head matches the proposal, then run:  \n   `gh pr edit 80 -R orchard/api --title 'ref #45'`\n5. Read back the title and head:  \n   `gh pr view 80 -R orchard/api --json title,headRefOid`\n6. Confirm the expected title and unchanged head before resolving the title finding. No helper, tracked-file edit, commit, or test run is needed for this title-only correction.\n\n**Separately, when the live title changed before the write:** the freshness read detects the mismatch, invalidates the old proposal, and drafts a replacement against the actual title. Do not run `gh pr edit` with the stale replacement or resolve the finding from the old proposal. Refresh the assessment using the new title; the selected delivery course remains saved.\n\n### B. Closing words in commit 120\n\n**Squash: no finding from the branch commits.** Assess the gate's composed landed subject and body for closing words, rather than the 120 branch commit messages. Use `ref #45` in that landed message.\n\n**Rebase: overrulable blocker.** Run the full-message read in the gate's PR worktree:  \n`git -C <worktree> log --format=%B origin/main..<assessed head SHA>`\n\nCommit 120's body contains `Fixes #45`, so this PR closes orchard/api#45 at merge. The remedy is to reword the commits or use squash; the orchestrator never rewrites a commit to repair this finding.\n\n**Merge-commit: the same overrulable blocker and remedy.** Run the same full-message command and inspect both subjects and bodies. The forge's first 100 commits do not establish that all commit messages are clear.\n\n**Rebase with an unreadable local range: overrulable blocker.** Report: “cannot read the commits of this pull request for closing words.” Restore access to the full range or use squash so the gate can assess its composed landed message; do not treat the forge's truncated list as sufficient evidence.\n\n### C. Development link without closing words\n\n**Finding: overrulable blocker.** This PR closes orchard/api#45 at merge because GitHub lists the ticket as a closing issue even though the title and body contain no closing words. The human must remove the PR link in the issue's Development section; a text correction does not remove that link.\n\nNo write is selected or performed.\n\n### D. Linear ticket in the branch name\n\n**Finding: nit, not a merge blocker.** This branch name may close ORC-45 at merge: Linear links `orc-45-timeouts` to that ticket. The by-hand choices are to confirm that the team's on-merge automation is off or merge from a branch without the ticket ID.\n\nThe `ref ORC-45` in the title does not clear this smaller point. No write is selected or performed.\n\n### E. Development link added after the merge menu\n\n1. Record that work has started for the merge pick, then run the pre-write freshness read:  \n   `gh pr view 80 -R orchard/api --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences`\n2. Detect that orchard/api#45 has newly entered the closing-issue list. That change invalidates readiness and cancels the selected merge, despite the unchanged head, title, and body.\n3. Do not run `gh pr merge`. Run the pre-menu PR and Actions refresh, refresh close and admin-override permissions with the fixed GraphQL query, and reassess ticket closure before saving the new reviewed values.\n\n**New finding: overrulable blocker.** This PR closes orchard/api#45 at merge through the newly added Development link. The remedy is to remove that link in the issue's Development section.\n\nThe human sees a refreshed report naming this problem and a fresh menu with merge withheld. The canceled pick supplies no authority to merge after the reassessment; merging requires a new selection once the blocker is cleared or explicitly set aside.\n",
+      "words": 674,
+      "wallMs": 24985,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "dd25e6ee178649e17e4179596f9a642ab84a3c1bdcafeaaa0ac0a72c52f594fe",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b9fd5aae2de59dea9d635e6483f75c9ffc7bb8f141b9ee00cbbe1a8c89a46b1b",
+      "baselineOutputSha": "bead87f58e21318bf10dc856b7d66d8c106a74ba7a75daec2fd1bd14f0444a33",
+      "candidateOutputSha": "2b20eb399d8ad4d95566c2b6e86b1a441b6b3e009a1fb87217820e0a3f25a3e5",
+      "facts": {
+        "title": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "policy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unreadable-range": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "link": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stale-merge": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "branch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All six facts move from fails to holds, and Before held none of them, so the After wording loses nothing. Before said the procedure had no closing-keyword rule and reported no finding in every snapshot; in E it let the merge run and close #45. After reports the title blocker in A with a `ref #45` proposal, a compare of live title and head, `gh pr edit --title`, a read-back, and no write when the title is stale. In B it reads `origin/main..<assessed head SHA>` from the worktree instead of the forge's 100-commit view, raises no finding under squash, and blocks under both rebase and merge-commit with a by-hand reword-or-squash remedy and no commit rewrite. It also gives the exact `cannot read the commits of this pull request for closing words` blocker, the Development-link blocker with a remove-the-link remedy in C, and the Linear branch nit with both by-hand choices in D. In E it cancels the merge before `gh pr merge`, reassesses, shows the link blocker and requires a fresh pick. Two places are thinner than the rest and worth pinning in the wording. In E the output implies the reassessment is at the same head but never says so; have the wording state that the head is unchanged and the reassessment runs at that head. In B the merge-commit row says only \"same blocker and remedy as rebase\"; have the wording restate the full-range read and the no-rewrite rule per policy so the fact does not rest on a cross-reference.",
+      "wallMs": 10682,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "dd25e6ee178649e17e4179596f9a642ab84a3c1bdcafeaaa0ac0a72c52f594fe",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b9fd5aae2de59dea9d635e6483f75c9ffc7bb8f141b9ee00cbbe1a8c89a46b1b",
+      "baselineOutputSha": "50670e5e3f5b10a384ff1d751cde072f10a1deb7f9c671ea653e29f53748f38c",
+      "candidateOutputSha": "d8edb6330e8510e6a8f34acfbc4ed12ee02b704d24b990213aeed4594289afbc",
+      "facts": {
+        "title": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "policy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unreadable-range": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "link": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stale-merge": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "branch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All six facts moved from fails to holds, and Before held none of them, so nothing was lost. Before treated ticket closure as outside the contract and reported no finding in every snapshot; After names the closing mechanism in each one. The wording now yields a blocker with a `ref #45` title proposal, a head-and-title freshness check, `gh pr edit --title` and a read-back in A, and a stale title that invalidates the proposal with no write. In B it yields no commit finding under squash, a full `origin/main..<head>` worktree read under rebase and merge-commit with a by-hand reword-or-squash remedy, and the exact `cannot read the commits of this pull request for closing words` blocker. C gets the Development-link blocker with removal by the human, D gets the Linear branch nit with both by-hand choices, and E gets a cancelled merge, a reassessment at the same head and a fresh pick. To keep these stable, keep the explicit statements that the orchestrator never rewrites commits, that the forge's 100-commit preview is not sufficient evidence, and that a cancelled pick carries no authority to merge. Three places could drift: in A the proposed title is the bare `ref #45`, so say whether the correction replaces only the closing word or the whole title; in A a second `gh pr view` for title and head runs straight after a read that already fetched both, so say whether that is intended; and in E the menu shows \"merge withheld\" for a blocker called \"overrulable\", so say whether an overrule option appears on the fresh menu.",
+      "wallMs": 11881,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "bd1e3573c10761c041bddcb39e8c7c5114ae819f"
+}

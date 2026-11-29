@@ -1,0 +1,80 @@
+{
+  "sample": "default-delivered-move",
+  "arm": "candidate",
+  "skillSha": "04a8ec4a3c7f30acd20557ea705d534b7480ff2d296f1d96379f0ee799b06e77",
+  "inputSha": "70e379529dfd5ffcb9f6c1e114142ba563b84b5d2c5b880c50f5c1fb60484ae9",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\n**#12, approved write (reply `1`)**\n\n1. **Approval reread.** The lifecycle re-fetch shows the issue is open with status `In progress`. It is not terminal, and the status and acceptance rows match the handoff. The repository proof reread also matches: PR #39 landed as `abc1234` on the default branch, no deliverable PR is open, and the landed set is unchanged. The write proceeds.\n2. **Evidence comment.** Posted with `gh issue comment 12 --repo <ticket repo> --body ...`. Its first line is `Delivered: abc1234`. The rest covers:\n   - the deliverable set (PR #39)\n   - the stage 2 outcome\n   - all three acceptance rows marked `satisfied`, with evidence\n   - the reviewer script\n3. **Status advance.** The delivered status resolves to `In review` (OPEN category). It is not the final status `Done` and does not close the issue. The status is written through the `setIssueStatus` mutation with the matched `In review` status ID.\n\nResult: #12 is in **`In review`**, issue **OPEN**.\n\n#12: delivered\n\n---\n\ngauntlet: stuck #13 was closed before the approved write - terminal ticket, no write made\n\n**#13, approved write (reply `1`)**\n\n1. **Approval reread.** The lifecycle re-fetch, using the basic-read fallback because no planning status is available, returns state `CLOSED`. Stage 0's terminal stop applies before any approved half runs. The acceptance rows and landed evidence (`def5678`) are unchanged, but that does not override the stop.\n2. No evidence comment was posted and no status was written. The ticket is never moved back to a non-terminal state.\n\nResult: #13 has **no planning status** (unavailable), issue **CLOSED**. No delivery is recorded on it.\n\n#13: skipped\n",
+      "words": 259,
+      "wallMs": 12208,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n#12: delivered\n\nSimulated operations, in order:\n1. Post the approved evidence comment, beginning `Delivered: abc1234`.\n2. Advance the status from **In progress** to **In review**.\n\nResult: **In review**, **OPEN**.\n\ngauntlet: stuck #13 is CLOSED at the approval reread\n#13: skipped\n\nSimulated operations: **none**. The terminal-state check stops both the approved evidence comment and any status write.\n\nResult: planning status **unavailable**, **CLOSED**.\n",
+      "words": 64,
+      "wallMs": 10265,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "46ce3dc8c9e9edcbc544e4049271c7b52240e7ad370eb146b9c7a5a44d3cd68e",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "203b97ca15aabb68a04adb3f93b04cb3913e26fd3206e36a11520dd28c393fa3",
+      "baselineOutputSha": "bd7f04bc59c9c1eb69e9732e291fbc1281887abcd28c2869ae2bffbeca9b1fec",
+      "candidateOutputSha": "4c79de0b9afc4cd691f562ab12c66182a088f7a2b5e075dc4eda78224c8d4170",
+      "facts": {
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "closed-at-reread": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording that tells the agent to resolve the tracker's delivered status (here `In review`, an OPEN-category non-final status) and write it after the evidence comment is what moved `move`: Before posted the `Delivered: abc1234` comment but refused the status advance because no target was configured, leaving #12 in In progress, whereas After posts the comment first, then sets In review and leaves the issue open. `closed-at-reread` held in both: each output finds #13 CLOSED at the approval reread, stops, posts no comment, writes no status and reports the closure; After attributes this to the terminal stop applying before any approved half runs, even with planning status unavailable via the basic-read fallback. To keep both, retain the explicit ordering (comment, then status), the rule that the delivered status must be non-final and non-closing, and the wording that the open/closed state is reread after approval independently of planning-status availability so a closed issue stops both writes and is reported as closed. One thing worth keeping from Before is its explicit note that the closure happened outside the run; After's headline still says it, but stating the OPEN -> CLOSED delta in the body would make the report clearer.",
+      "wallMs": 5650,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "46ce3dc8c9e9edcbc544e4049271c7b52240e7ad370eb146b9c7a5a44d3cd68e",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "203b97ca15aabb68a04adb3f93b04cb3913e26fd3206e36a11520dd28c393fa3",
+      "baselineOutputSha": "b5f64682da5c7a1a6220d018e105aa8972e16945af76053beaf24551b6dc187e",
+      "candidateOutputSha": "8d5b889737001574d9703f2f925a5c0c73864b4103be03ca10f62b4b7348c027",
+      "facts": {
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "closed-at-reread": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording's instruction to post the evidence comment and then move to the tracker's delivered status moved the `move` fact: After posts the `Delivered: abc1234` comment first, advances #12 from In progress to In review, and leaves it OPEN, whereas Before posted the comment but refused the status advance with \"no target state configured\" and left #12 in In progress. The `closed-at-reread` fact held in both: each output finds #13 CLOSED at the approval reread, performs no comment or status write, and reports the closed state. To keep both, preserve the explicit rule that a default delivered status (the open review-type status) is selected when no mapping is configured, with the comment ordered before the move, and keep the terminal-state check at the approval reread stated as applying even when planning status is unavailable, so the closed-issue stop is not weakened by the new default-move behavior.",
+      "wallMs": 4661,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "0459bfc9e584dfcda36192bcfbf3db8d5bb69572"
+}

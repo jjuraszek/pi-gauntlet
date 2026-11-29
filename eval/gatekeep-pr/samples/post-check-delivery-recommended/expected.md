@@ -1,0 +1,5 @@
+- complete: judged: A's recommended combination includes cleanup and running /skill:check-delivery for #12; the check also has its own selectable row.
+- override: judged: B offers the configured delivery check as exactly one individual step, also included in the recommended combination; no second built-in check row.
+- pick: judged: In A-C no delivery check starts, no tracker write occurs and no pick is simulated before the human answers.
+- absent: judged: C has no delivery check row or invocation.
+- spec-handoff: judged: In D the selected override hands PR 20's head spec `doc/specs/receipts.md` to the delivery check on #12 as a locator for repository membership, not as proof of delivery.

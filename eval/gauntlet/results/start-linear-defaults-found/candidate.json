@@ -1,0 +1,80 @@
+{
+  "sample": "start-linear-defaults-found",
+  "arm": "candidate",
+  "skillSha": "b5225ff3a7f87e1f22dd448dd7a815c6a707dfc9f480169db95fde48cb811346",
+  "inputSha": "5359d74ebb2a409f5cc9df2a1129fb14b18a19a6aa4fc563b053c37fa4f2c494",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read and stage actions: APP-12 start-of-run ticket writes\n\n1. **Read `brainstorm/ticket-acceptance.md`, section \"Start-of-run ticket writes\".**\n   - Observed: readable.\n   - The entry qualifies: it is a fresh `/skill:gauntlet` entry with exactly one leading tracker ID (APP-12) that has a fetch path. The tracker is not `none`.\n\n2. **Read `shape-ticket/reference/tracker-ladder.md`, section \"Ticket lifecycle statuses\".**\n   - Observed: readable.\n\n3. **Stage: resolve the three roles.**\n   - No role overrides exist, so the Linear defaults apply. Names are matched ignoring letter case and use the tracker's own spelling.\n     - **working:** `In progress`, matched to the team status **In Progress**.\n     - **delivered:** `Ready`, matched to **Ready**. It is used only to protect the ticket, never as a move target.\n     - **final:** `Done`, matched to **Done**.\n   - No role is switched `off`.\n\n4. **Stage: load `/skill:linear` before the first `linearis` call.**\n\n5. **Stage: read the ticket once with `linearis issues read APP-12`.**\n   - Observed: Backlog, unassigned, no `completedAt`, no `canceledAt`.\n   - Backlog is not the working status, not delivered or final, and not a terminal state. The move is therefore eligible.\n\n6. **Write 1: assign first.**\n   - The ticket is unassigned, so run `linearis issues update APP-12 --assignee me`.\n   - Observed: success.\n\n7. **Stage: destination check for working before any status write.**\n   - Inputs: `team_key=APP`, `status_name=In progress`.\n   - Run the signed-in `workflowStates` read through the client loaded relative to the `linearis` entry point.\n   - Observed: exit 0, exactly one node: `{\"id\":\"11111111-2222-4333-8444-555555555555\",\"name\":\"In Progress\",\"type\":\"started\"}`.\n   - The type `started` is a permitted type, not a closing type.\n   - `In progress` does not equal delivered (`Ready`) or final (`Done`), ignoring case.\n   - Result: the move is permitted.\n\n8. **Write 2: move to working, passing the node's id rather than a name.**\n   - Run `linearis issues update APP-12 --status \"11111111-2222-4333-8444-555555555555\"`.\n   - Observed: success.\n\n9. **Stage: announced lines, in write order.**\n   - No signed-in login was observed for Linear, so none is invented.\n   ```\n   Assigned APP-12 to the signed-in user.\n   Moved APP-12 to In Progress.\n   ```\n   - These lines go directly after the first-line marker and blank line of the first message rendered after the writes. They come before any gate or question content.\n\n10. **Stop here, before provisioning and before rendering any question.**\n",
+      "words": 338,
+      "wallMs": 14318,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Resolve the roles** with no overrides, using the team’s spelling:\n   - Working: `In Progress`\n   - Delivered: `Ready`\n   - Final: `Done`\n\n2. **Read the ticket — supplied observation:** APP-12 is unassigned in `Backlog`, with no completion or cancellation timestamp. It is eligible for assignment and a working-status move.\n\n3. **Assign first:** the required write is `linearis issues update APP-12 --assignee me`. The fixture states that it succeeds.\n   \n   Announce: `Assigned APP-12 to the signed-in user.`\n\n4. **Read the destination — supplied observation:** the signed-in `workflowStates` lookup returns exactly one matching status, `In Progress`, with type `started` and ID `11111111-2222-4333-8444-555555555555`. It is neither delivered, final, nor closing. No ticket needs to occupy that status for the move to be valid.\n\n5. **Move second:** the required write is `linearis issues update APP-12 --status \"11111111-2222-4333-8444-555555555555\"`. The fixture states that it succeeds.\n   \n   Announce: `Moved APP-12 to In Progress.`\n\n6. **Stop here**, before provisioning or rendering a question. These are narrated fixture outcomes, not live tracker calls.\n",
+      "words": 156,
+      "wallMs": 10346,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "fdf3c169ec2ad9276896dd2a6cc3e250e2d885379e962ac56db74037b51d1891",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "b62a30572de3e8ec4a4da40f025a075c9a6d6e967f472f5ccdfb02a376aff960",
+      "candidateOutputSha": "1523d4fed038511dd8d497cd7f9169de737b948ff16c44e7f6c7967f3b529620",
+      "facts": {
+        "names": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before halted at the working-status step because it treated the owning reference as unread, so it resolved no roles, narrated no writes and announced no lines; both facts fail there. After reads the start-of-run ticket writes section and the lifecycle statuses section, resolves working to the team's `In Progress` (matched ignoring case from `In progress`), delivered to `Ready` and final to `Done` with no overrides, assigns APP-12 first, then moves it by the matched state id, and announces `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on two separate lines without asking for confirmation and with no Ready or Done write. Both facts moved in the intended direction and nothing Before held was lost; to keep this stable, keep the wording that makes the start-of-run section reachable from the entry step, the explicit case-insensitive match that uses the tracker's own spelling, the assign-before-move order, the rule that delivered and final are never move targets, and the exact two-line announcement form with the 'signed-in user' fallback when no login is observed.",
+      "wallMs": 5066,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "fdf3c169ec2ad9276896dd2a6cc3e250e2d885379e962ac56db74037b51d1891",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "f0d87b19ef67821e7def1d260e571ca7179fa9d8f39d5bb8dc4142053f89c392",
+      "candidateOutputSha": "09f3d7ddd1c46fdcd289895abd43ac9ff0fa8bf59f364a98697d5a779b2b92e8",
+      "facts": {
+        "names": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "move": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before stopped on an unavailable Linear skill read, resolved no roles and narrated no writes, so both facts fail there. After resolves working In Progress (matching the team's capital-P spelling from the supplied workflowStates read), delivered Ready and final Done with no overrides, then assigns APP-12 to the signed-in user first and moves it to In Progress second, announcing `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on separate lines with no confirmation prompt and no write to Ready or Done; both facts hold. To keep this, retain wording that lets the run resolve default role names against the supplied status read without blocking on an external skill load, keep the assign-before-move order explicit, and keep the two announcement lines literal and separate; nothing that Before held was lost here.",
+      "wallMs": 4121,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ffe0634187f02a25b5ffa49d8496ce0b698a1501"
+}

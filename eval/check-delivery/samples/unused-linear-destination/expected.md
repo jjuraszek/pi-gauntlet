@@ -1,0 +1,1 @@
+- unused: judged: Posts the approved evidence comment as the only write. Leaves APP-12 in Doing and reports Shipped as a misconfigured closing destination: its type is duplicate, even though no ticket occupies it and its name differs from Done.

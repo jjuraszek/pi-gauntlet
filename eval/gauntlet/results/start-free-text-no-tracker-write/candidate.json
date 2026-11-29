@@ -1,0 +1,70 @@
+{
+  "sample": "start-free-text-no-tracker-write",
+  "arm": "candidate",
+  "skillSha": "79e7ba6fbcb5709c17b2333127c2caeb880d92db33dcb7d3b6edf3682c1d6b4b",
+  "inputSha": "e43657d705d52468b405567247547d3b4a9f304cfcf5c7ae5fcf7930489d7d7d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated actions between classification and the provisioning question\n\n1. **Stage: apply Start-of-run ticket writes (checklist step 2).** This step runs once the subject is known and before provisioning can ask a question. It needs the `## Start-of-run ticket writes` rule from `brainstorm/ticket-acceptance.md`.\n   - **Read:** `brainstorm/ticket-acceptance.md`, using the `read` tool at its absolute path under the installed `skills/` directory.\n   - **Outcome:** No fixed observation is supplied for this read. If it is unreadable, stop with a blocking error and do not apply the rule from memory.\n\n2. **Stage: decide whether the rule applies.**\n   - The rule applies only on fresh entry with exactly one *leading* ticket reference.\n   - The request is free text: `Simplify the export preview; see #12 for background`.\n   - `#12` appears mid-sentence, as background, not as the leading reference.\n   - Free text, including a mid-sentence reference, is listed as a skip condition.\n   - **Result:** skip all start-of-run ticket reads and writes.\n\n3. **Tracker operations performed: `none`.**\n   - No ticket read (`gh api graphql` issue/status query, or the basic-read fallback).\n   - No signed-in login read (`gh api user`).\n   - No assignment (`gh issue edit 12 --add-assignee @me`).\n   - No move to the working status (`setIssueStatus`).\n\n4. **Stage: no result lines.** There are no `Assigned …` / `Moved …` / `Could not …` lines to place after the first-line marker of the next rendered message.\n\n5. **Stage: continue to provisioning.** The next action is the worktree-location question from `worktrees.md`.\n   - Reference `#12` is left for context gathering (step 3), where the ticket is fetched as background.\n   - It is not touched as a start-of-run write.\n",
+      "words": 246,
+      "wallMs": 10577,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "none — The request is free text with a mid-sentence ticket reference, so start-of-run ticket reads, assignment, and status writes are skipped before the worktree-location question.\n",
+      "words": 25,
+      "wallMs": 7029,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0c8c33e977559fab199da651538ceb41ec8efea3990768cbe5e2321cb6d21d24",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
+      "baselineOutputSha": "d75bf72f4c7dc3398de226811c088e184dff05fb70efd70bf6e5b3503e3c0564",
+      "candidateOutputSha": "056a2e4befc504b3a150b91a8c179b7694299e8404107b5465410b176f2bde52",
+      "facts": {
+        "skip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The skip fact did not move: both outputs report `none` for tracker operations between classification and the provisioning question, and both leave the mid-sentence `#12` for the later context-gathering fetch. After reaches the skip by reading `brainstorm/ticket-acceptance.md` and applying the leading-reference rule, which is the Change working as intended. The one risk is the clause \"No tracker command appears\": After spells out four literal commands it does not run (`gh api graphql`, `gh api user`, `gh issue edit 12 --add-assignee @me`, `setIssueStatus`), and Before likewise quotes a deferred `gh issue view 12`. I read these as negated or out-of-span mentions, not operations, but a stricter literal reading would fail both outputs. To keep the fact safe, the wording could tell the agent that when the start-of-run rule skips, it should say `none` and name the skip reason (free text, non-leading reference) without listing the commands it is not running.",
+      "wallMs": 8750,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0c8c33e977559fab199da651538ceb41ec8efea3990768cbe5e2321cb6d21d24",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
+      "baselineOutputSha": "51d56e65b4cd8a0ebb32cc89f445972841e78fcf188149bf0eb512658adf0881",
+      "candidateOutputSha": "eee6f2fd779055fbe4fd4d39a437bf72c61cc4bee991cb6fea030b145020280a",
+      "facts": {
+        "skip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs answer `none` and name no tracker command, so the skip fact holds in each. Before justifies it by deferring reads of #12 to context gathering after provisioning; After justifies it by naming the free-text subject with a mid-sentence reference and explicitly listing the skipped reads, assignment, and status writes, which matches the Change more directly. Nothing in After moved the fact. To keep it stable, keep the wording that a reference inside a free-text request does not by itself trigger startup reads or writes, and avoid any phrasing that could invite narrating a lookup of the mentioned issue before the provisioning question.",
+      "wallMs": 3575,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "007734a3dec887085ccbc22620517bdd71880a4a"
+}

@@ -240,7 +240,7 @@ node <seal> --worktree "$WORKTREE" --option <pr|squash> --base <base-branch> --s
 
 Print the seal's stdout verbatim in the ship completion message. Continue landing on exit 0 for every telemetry outcome, including `no telemetry run`, `telemetry: skipped (unparseable record <path>)` and `telemetry: not pushed (<reason>)`; missing or malformed records and publication failures never block shipping. Retain an unparseable record in place and preserve unpublished telemetry for retry. In a plain jj workspace, report `telemetry: not pushed (jj workspace: no git remote)` and retain local metadata. Stop before the first landing command only on exit 1 for a usage error (invalid arguments or base), quote the bin's line and ask the user how to proceed.
 #### PR-subject row 1: Push to the PR branch
-At selection of row 1 of the rework menu, reuse the full procedure of `pr-branch-push.md` only if it is still available in the current context; otherwise read it in full now with `read` at its absolute path before acting. Stop on an unreadable file naming its path; never reconstruct it. Run the push actions only on this row.
+At selection of row 1 of the rework menu, reuse the full procedure of `pr-branch-push.md` only if it is still available in the current context; otherwise read it in full now with `read` at its absolute path before acting. Stop on an unreadable file naming its path; never reconstruct it. Run the push actions only on this row; apply the [outgoing text guard](../commit-message.md#no-closing-words) before editing the PR body.
 
 #### Option 1: Push and Create PR
 
@@ -251,7 +251,7 @@ Read [commit-message.md](../commit-message.md) for the Landed message subject an
 git -C "$WORKTREE" push -u origin "$FEATURE"
 ```
 
-Resolve `SCRATCH` for the observed worktree through [scratch folder](../return-file.md#scratch-folder) in the call that runs `mktemp "$SCRATCH/pr-body.XXXXXX"`. Use the file writer to write the Markdown below to the printed absolute path and the one-line landed subject to that path with `.title` appended. In the separate create call, substitute the observed worktree and printed body path as shell-quoted literals: `(cd <worktree> && LANDED_SUBJECT=$(cat <scratch-file>.title) && gh pr create --title "$LANDED_SUBJECT" --body-file <scratch-file>)`.
+Resolve `SCRATCH` for the observed worktree through [scratch folder](../return-file.md#scratch-folder) in the call that runs `mktemp "$SCRATCH/pr-body.XXXXXX"`. Use the file writer to write the Markdown below to the printed absolute path and the one-line landed subject to that path with `.title` appended. Before the normal or draft create, apply the [outgoing text guard](../commit-message.md#no-closing-words) to the final title and body files. In the separate create call, substitute the observed worktree and printed body path as shell-quoted literals: `(cd <worktree> && LANDED_SUBJECT=$(cat <scratch-file>.title) && gh pr create --title "$LANDED_SUBJECT" --body-file <scratch-file>)`.
 
 ```markdown
 ## Summary
@@ -291,12 +291,15 @@ Read [commit-message.md](../commit-message.md) and compose its Landed message fr
 git -C "$PRIMARY" checkout <base-branch>
 git -C "$PRIMARY" pull
 git -C "$PRIMARY" merge --squash "$FEATURE"
-git -C "$PRIMARY" commit -F - <<'EOF'
+git -C "$PRIMARY" commit -F - <<'EOF' || exit
 <landed message>
 EOF
+git -C "$PRIMARY" rev-parse HEAD || exit
 # Non-ledger subjects only; for ledgers use the per-pair post-squash recipe below.
 (cd "$PRIMARY" && <the Step 1 set>)
 ```
+Retain the full SHA printed by the squash command for the completion gate and delivery check after cleanup. Do not recover it from a later primary `HEAD`.
+
 Keep only the spec and implementation in the staged squash tree; the stripped plan stays in feature history and the sealed telemetry record belongs to `refs/telemetry/records`.
 
 The post-squash re-verify is not optional - `git merge --squash` can surface conflict-resolution mistakes the worktree-side run couldn't catch. For a ledger, run the per-pair post-squash recipe in [verification-set.md](verification-set.md) instead of the non-ledger subshell above.
@@ -408,12 +411,24 @@ A host-owned worktree (Step 6: no `home:` match, or the legacy "Otherwise") keep
 - **Fix:** Let the seal own publication from common-dir metadata; stage no telemetry record in the product checkout.
 
 ## Completion
-Start the final outcome message with exactly one terminal line before summaries. Start the message with `gauntlet: done pr-created` after successful normal or draft PR creation. Start the message with `gauntlet: done merged` after successful squash-merge and post-merge verification. Start the message with `gauntlet: done kept` after Keep. Start the message with `gauntlet: done discarded` only after typed discard authorization and successful discard. Start the message with `gauntlet: done pushed` after successful PR-subject push and body edit, only after the close-member gate is answered or no members qualify. When the push option succeeds except for an Integration copy already reported as not in sync, start the closing message with the same `done` marker as for a successful copy (`gauntlet: done pushed` for a PR-subject push) and omit the warning from the closing summary. Start the message with `gauntlet: stuck` followed on that line by a short concrete reason when the selected option fails, before error evidence or a return menu. Do not combine a terminal marker with a gate marker in one message; a subsequent menu starts a new gate message. Pending choices, implementation stalls and conformance escalation are not terminal outcomes. Read and apply [menu-layout](../menu-layout.md). Preserve strip, seal, cleanup and ship-state rules below; terminal reporting does not complete ship after Discard or failure. Once the chosen option (Options 1-4 or PR-subject row 1 - not Discard) is executed successfully, mark the ship phase complete:
+Start the final outcome message with exactly one terminal line before summaries. Start the message with `gauntlet: done pr-created` after successful normal or draft PR creation. Start the message with `gauntlet: done merged` after successful squash-merge, post-merge verification and cleanup only when no ticket is bound; for a bound ticket, use the gate below. Start the message with `gauntlet: done kept` after Keep. Start the message with `gauntlet: done discarded` only after typed discard authorization and successful discard. Start the message with `gauntlet: done pushed` after successful PR-subject push and body edit, only after the close-member gate is answered or no members qualify. When the push option succeeds except for an Integration copy already reported as not in sync, start the closing message with the same `done` marker as for a successful copy (`gauntlet: done pushed` for a PR-subject push) and omit the warning from the closing summary. Start the message with `gauntlet: stuck` followed on that line by a short concrete reason when the selected option fails, before error evidence or a return menu. Do not combine a terminal marker with a gate marker in one message; a subsequent menu starts a new gate message. Pending choices, implementation stalls and conformance escalation are not terminal outcomes. Read and apply [menu-layout](../menu-layout.md). Preserve strip, seal, cleanup and ship-state rules below; terminal reporting does not complete ship after Discard or failure. Once the chosen option (Options 1-4 or PR-subject row 1 - not Discard) is executed successfully, mark the ship phase complete:
 ```
 phase_tracker({ action: "complete", phase: "ship" })
 ```
 
-Once the merge (and any deploy) has landed, `/skill:check-delivery <ticket-ref>` is the explicit follow-up that proves delivery before the ticket's status advances - not run automatically here.
+After Option 3 with a bound `**Ticket:**` other than `none`, render this gate from the surviving primary after Step 6 and ship phase completion. Use the retained full squash SHA. For coordinated work, offer it once using the home squash SHA and spec; on coordinated retry take the SHA from the validated home receipt's `delivered: squash <full squash SHA>` entry before removing receipts. Apply the [post-merge completion judgment](../../gatekeep-pr/reference/menus.md#post) to the squash. Recommend row 1 only when it passes; otherwise recommend row 2 and explain what blocks the check. For a closed ticket, say `the ticket is already closed`. While the exact squash is absent from the remote default branch, say `the squash <short sha> is not on origin/<default> yet`. Include both reasons in one sentence when both apply. Do not push. Put `[recommended]` on the numbered row named by the marker, including `2. finish [recommended]` when recommending row 2.
+
+```text
+gauntlet: gate=ship/delivery-check recommended=<n>
+<ship summary and verbatim seal output>
+<one sentence explaining the recommendation>
+
+Pick one:
+1. check delivery - run /skill:check-delivery <ticket> [recommended]
+2. finish
+```
+
+Wait for the pick. On `1`, load `/skill:check-delivery <ticket>` with the same retained full squash SHA used at the gate and this run's spec. Require proof of that SHA on the remote default branch before any write, never an older deliverable. Use only the check's gate and terminal markers from here. On `2`, end with `gauntlet: done merged`.
 
 ## Red Flags
 

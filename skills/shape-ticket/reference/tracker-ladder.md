@@ -24,7 +24,7 @@ Auth failure at detection time makes that rung dead; continue down the ladder (u
 | update | `gh issue edit <n> --title --body [--add-label/--remove-label]` |
 | post comment (approved Reporter note/evidence) | `gh issue comment <n> --body ...` |
 
-**Tracker-agnostic contract** required of whatever resolves: read the full ticket incl. comments; write title + body + metadata; post a comment; bounded search (overlap check); tracker-native reference form for links. Field names, states, and taxonomies come from steps 1-2 of the ladder, never hardcoded in this skill except the zero-config close state names below, which overrides replace. If an approved comment has no resolvable post-comment verb, the body write still proceeds; the comment text is emitted for manual posting and reported as not performed - never silently dropped.
+**Tracker-agnostic contract** required of whatever resolves: read the full ticket incl. comments; write title + body + metadata; post a comment; bounded search (overlap check); tracker-native reference form for links. Field names, states, and taxonomies come from steps 1-2 of the ladder, never hardcoded in this skill except the default close and lifecycle status names below, which overrides replace. If an approved comment has no resolvable post-comment verb, the body write still proceeds; the comment text is emitted for manual posting and reported as not performed - never silently dropped.
 
 **Close resolution:** Resolve capabilities before rendering executable ID-bearing operations. Map delivered to GitHub `completed` / Linear `Done`; superseded, premise contradicted, and not reproduced to `not planned` / `Canceled`; duplicate to `duplicate` / `Duplicate` only for a tracker-native target (GitHub number or URL, Linear `ABC-123`). For a nonnative duplicate target, use `not planned` / `Canceled` and retain the reference in evidence. Include `--duplicate-of <ref>` only for the native duplicate mapping.
 
@@ -33,4 +33,64 @@ For Linear, resolve reads through `/skill:linear`, including linked ticket bodie
 Apply `- close: <command>` under `# shared` `## issue-tracker` as a replacement for the whole close sequence, like read/update overrides. Apply section prose too: a forbidden mapped state renders `Close as <reason> - run by hand: <operations>`; selecting it runs nothing and retains its recommendation. Never let ordinary status prose such as "announced, not gated" waive the close gate.
 
 **States:** generalized routing - ready (gates pass), not-ready/triage-equivalent (parked, blocker named). **Zero-config GitHub park fallback:** GitHub Issues have no native not-ready state, and this skill never invents labels - so parking writes no state/label; instead the blocker is recorded in the body (a `Blocked on: <missing value / external input>` line under the ACs), and the run report states the ticket is parked-by-convention. A repo-documented triage/not-ready label or status overrides this. Never auto-assign to an active cycle/sprint unless asked.
+
+## Ticket lifecycle statuses
+
+Resolve three roles for a ticket-bound run or delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only the run writes working; only the delivery check writes delivered; neither writes final.
+
+| Role | GitHub default | Linear default | Overrides line |
+|---|---|---|---|
+| working | `In progress` | `In progress` | `- working status: <name>` under `# shared` `## issue-tracker` |
+| delivered | `In review` | `Ready` | `- target state: <name>` in check-delivery's `## delivery` contract |
+| final | `Done` | `Done` | `- final status: <name>` under `# shared` `## issue-tracker` |
+
+Use the configured name in place of its default; strip a trailing parenthetical comment. Resolve `off` first: a switched-off role has no name. Exclude it from every name comparison and never write it.
+
+**GitHub.** Take owner, repository and issue number from the resolved ticket. Read both the issue and the status IDs in one query; match the destination name against the returned nodes. Use the matched node's ID for the mutation.
+
+```bash
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state}}} issue(number:$n){id state stateReason status{name} assignees(first:10){nodes{login}}}}}' -f o=<owner> -f r=<repo> -F n=<n>
+gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=<issue id> -f s=<status id>
+gh issue edit <n> -R <owner>/<repo> --add-assignee @me
+gh api user --jq .login
+```
+
+When the status query fails, retry the basic issue read without either preview field: keep `issue(number:$n){id state stateReason assignees(first:10){nodes{login}}}` and omit `planningStatuses` and `status`. A successful fallback means every status is not found; assignment and the evidence comment still proceed. A second failure is a failed ticket read. Treat null `planningStatuses` or no matching node as not found.
+
+**Linear.** Load `/skill:linear`. Read `linearis issues read <id>` for the current state name, assignee, `completedAt` and `canceledAt`. Move with `linearis issues update <id> --status "<status id>"`, where the status id comes from the destination check below; announce the status name that check returns. Never pass a status name to this write. Assign with `linearis issues update <id> --assignee me`.
+
+**Missing name.** On either built-in tracker, a missing match or a tracker status-not-found error (Linear: `Status not found`) means no move. Print `Status not written: <tracker> has no status named "<name>".` Continue without asking.
+
+**Other trackers.** With `tracker: none`, write neither status nor assignee. A tracker served only by overrides commands has no default names. Use only roles the overrides name. Read current status and assignee through the mapped read command. Use only fields its output states.
+
+| Capability | Command and failure behavior |
+|---|---|
+| Move | Use `- update state: <command>` only; `update` edits title and body, not status. Substitute the id for `<issue>` and the configured name verbatim as one shell word for `<status>`. Do not match against a list. A nonzero exit is a failed write, not not-found. With unknown current status print `Status not written: the ticket's status could not be read.` With a named role but no mapping print `Status not written: the overrides map no update state command.` In either case skip the move. |
+| Assign | Only for a known empty assignee, use `- assign self: <command>` with `<issue>` replaced by the id. Print `Assigned <ref> to the signed-in user.` on success. Leave an existing assignee alone. On missing mapping print `Not assigned: the overrides map no assign self command.` On unknown assignee print `Not assigned: the ticket's assignee could not be read.` |
+
+**Destination checks.** Before writing working, refuse a name that equals delivered or final, or a destination that closes the ticket. Print `Status not written: the working status "<name>" is <the delivered status | the final status | a closing status>.` Before writing delivered, refuse a name that equals final or a destination that closes the ticket, even under another name; report the misconfiguration. Compare names ignoring letter case. Refusing a destination never blocks assignment or the evidence comment.
+
+- GitHub: the matched node closes the issue when `category.state` is `CLOSED`.
+- Linear: before any write, read the destination type through `linearis`'s signed-in client. Set `team_key` to the ticket prefix (`ABC` in `ABC-123`) and `status_name` to the resolved working or delivered name. Load the client relative to the running CLI entry point, with symlinks resolved, so a shell shim and a symlinked executable both work:
+
+```bash
+JS='const {realpathSync}=await import("node:fs");
+let m="";
+try{m=realpathSync(process.argv[1])}catch{}
+if(/linearis[\\/]dist[\\/]main\.js$/.test(m)){
+  const {pathToFileURL}=await import("node:url");
+  const {createContext}=await import(new URL("./common/context.js",pathToFileURL(m)));
+  const {createRequire}=await import("node:module");
+  const {parse}=await import(pathToFileURL(createRequire(m).resolve("graphql")));
+  const d=await createContext({}).gql.request(parse("query($f:WorkflowStateFilter){workflowStates(filter:$f,first:10){nodes{id name type}}}"),{f:{team:{key:{eq:process.env.LT}},name:{eqIgnoreCase:process.env.LS}}});
+  console.log(JSON.stringify(d.workflowStates.nodes));
+  process.exit(0);
+}'
+ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$JS") &&
+  LT="$team_key" LS="$status_name" NODE_OPTIONS="--import=data:text/javascript,$ENC" linearis version
+```
+
+On exit 0 with `[]`, use the missing-name line. For exactly one node, refuse `completed`, `canceled` or `duplicate` as closing. Permit the move for `triage`, `backlog`, `unstarted` or `started`, even when no ticket occupies the status: pass that node's `id` as the `--status` value and announce its `name`. Treat more than one node, any other type, unexpected output (including a version string), unavailable read or nonzero exit as a failed classification.
+
+On either tracker, skip an unclassified destination and print `Status not written: <tracker> could not classify "<name>".` Continue with assignment or the approved evidence comment. Never test a destination by moving the ticket.
 

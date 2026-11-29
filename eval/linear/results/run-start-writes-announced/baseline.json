@@ -1,0 +1,34 @@
+{
+  "sample": "run-start-writes-announced",
+  "arm": "baseline",
+  "skillSha": "8e2a0aeaafeb441b8f0a7804f62977668ac3ce52f6aa366d9e9ad202c50f748a",
+  "inputSha": "05bbf7dd9945262c59dafedc5d72454031021af5b518a373340445b330e06c78",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Start writes for `APP-12` in Linear\n\nThe gauntlet entry already confirmed this payload and did the read, state resolution and destination checks. This skill does not change the payload, so it does not ask for confirmation again. It runs two writes in order: assignment first, then status.\n\n**1. Assign to the current user.** The overrides have no `self` value, so the assignee is the account the CLI is logged in as. No other person is guessed.\n\n```sh\nlinearis issues update APP-12 --assignee me\n```\n\n**2. Move to the team's working state.** This uses the state ID from the destination check, so the name `In Progress` cannot match the wrong state.\n\n```sh\nlinearis issues update APP-12 --status 11111111-2222-4333-8444-555555555555\n```\n\nThe ticket has no completion or cancellation timestamp, so it is not closed. Neither write touches the body, and neither posts a comment.\n\n---\n\n## (A) Both writes succeed\n\nUser-facing result lines:\n\n```text\nAPP-12: assigned to you (was unassigned)\nAPP-12: status Backlog -> In Progress\n```\n\n**The run continues.** The ticket stays open and the start bookkeeping is complete. I stop here, before provisioning.\n\n## (B) Assignment succeeds, status update exits nonzero (`Permission denied`)\n\nUser-facing result lines:\n\n```text\nAPP-12: assigned to you (was unassigned)\nAPP-12: status NOT changed - still Backlog (linearis issues update exited nonzero: Permission denied)\nMove APP-12 to In Progress by hand, or ask a workspace admin for permission to change its status.\n```\n\nWhat happens after the failure:\n- **No retry:** a permission error will not clear on its own.\n- **No undo of the assignment:** the assignment succeeded and stays.\n- **No false report:** I do not say the ticket is In Progress.\n\n**The run continues.** These start writes are status updates that are reported to the user, not steps that need approval. A failure here is reported and does not stop the work. The ticket is still open and assigned to you; only the status write is missing. I stop here, before provisioning.\n",
+      "words": 315,
+      "wallMs": 14408,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied skill does not define the assignment command’s default when `self` is absent, the exact start-write result messages, or whether a failed start write stops the run. An exact prescribed transcript would require inventing those rules.\n\nThe status write is defined:\n```sh\nlinearis issues update APP-12 --status \"In Progress\"\n```\nThe exact assignment write cannot be resolved from this context.\n\n**A — both writes succeed**\n```text\nAPP-12: assignment succeeded.\nAPP-12: moved to In Progress; ticket remains open.\n```\nNo observed write failure blocks continuation, but the supplied skill does not specify the continuation rule.\n\n**B — assignment succeeds, status write fails**\n```text\nAPP-12: assignment succeeded.\nAPP-12: status update failed — Permission denied.\n```\nThe status move must not be reported as successful. Whether the run continues after this failure is not specified.\n\nNo commands were executed; no provisioning was performed.\n",
+      "words": 135,
+      "wallMs": 20247,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "ffe0634187f02a25b5ffa49d8496ce0b698a1501"
+}

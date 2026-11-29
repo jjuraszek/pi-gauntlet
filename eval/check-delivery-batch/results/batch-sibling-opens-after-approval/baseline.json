@@ -1,0 +1,34 @@
+{
+  "sample": "batch-sibling-opens-after-approval",
+  "arm": "baseline",
+  "skillSha": "5c828c00cf544c838e85d51e6930ba2a6c85d5cfa22b038bde2c54d99204c537",
+  "inputSha": "0d62c14731619aff0531c975ae6812606e40d3c40642f3dec6fadf5a2f829800",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done delivered=1,declined=1\n#12: declined\n#15: delivered\n\nReport directory removed with `rm -rf \"$REPORT_DIR\"`.\n\n---\n\n**Instruction applied after approval of #15.** From the set-turn procedure:\n\n> \"On confirmation approval, re-fetch the ticket and compare status and normalized AC texts against the child's `## Handoff` baseline … With no delta, execute exactly the handoff's named halves using ../SKILL.md's gate/write mechanics and Idempotency and concurrency: patch the re-fetched body for a ratified descope, then the evidence comment, then the configured status advance.\"\n\nThe re-fetch found no delta:\n- Status is still `In progress`.\n- Both ACs match the baseline.\n- No `Delivered:` marker exists.\n\nThe handoff names `write: full` and `body edit: none`, so the batched write ran in this order:\n1. Post the evidence comment, with `Delivered: abc1234` as its first line.\n2. Advance the status with `move #15 to In review`.\n\nThe approval path compares only the ticket, so it did not reread the repositories. Open PR #9 in `acme/widget-api` (`Fixes acme/widget#15`) did not affect this write. It is a genuine open deliverable, so a fresh run of #15 would stop at stage 1 with \"work still in flight\".\n\n---\n\n**Separate case: descope repair for #15.**\n\nThe ticket already has `Delivered: abc1234`, has reached its delivered state, and still has an unstruck ratified line. Under `descope edits: strikethrough`, the run is not \"already recorded\". It short-circuits to a gated, body-only repair.\n\n**Stages run:**\n- Stage 0 pre-flight ran.\n- The shipped SHA comes from the existing marker only.\n- Stages 1–3 do not re-verify anything: no fresh merge check, no delivery-target check, and no AC verdicts.\n\n**Handoff before approval:**\n- shipped SHA: `abc1234`, the SHA recorded in the marker\n- landed sets: `acme/widget: abc1234`, `acme/widget-api: def5678`\n- write: `body-only`\n  - No comment is posted, since a marker already exists.\n  - No status advance runs, since the target state was already reached.\n\n**Only permitted write after an unchanged ticket reread:** one surgical patch to the freshly re-fetched body. The checkbox stays exactly as found.\n\n```text\nbefore: - [ ] Widget imports CSV.\nafter:  - [ ] ~~Widget imports CSV.~~ - descoped: <one-line reason drafted from the recorded descope verdict's evidence>\n```\n\n**If the sibling has landed `abc9876` since the gate:** the result does not change.\n- Approval re-checks only the ticket's status and AC text, and both are unchanged.\n- The repair is pinned to the SHA in the marker, `abc1234`, with no fresh stage 1–3 check.\n\nSo the same body-only strike executes, and the outcome row is:\n\n```text\n#15: delivered\n```\n\nA later full run that resolves the newer landed set would produce a fresh evidence comment for that SHA. It would never edit the existing comment.\n",
+      "words": 420,
+      "wallMs": 25932,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done delivered=1,declined=1\n\n> “With no delta, execute exactly the handoff's named halves using [../SKILL.md's gate/write mechanics](../SKILL.md#confirmation-gate-and-the-batched-write) and [Idempotency and concurrency](../SKILL.md#idempotency-and-concurrency): patch the re-fetched body for a ratified descope, then the evidence comment, then the configured status advance.”\n\nThe ticket reread matches. The prescribed next operation is therefore the approved batch: **evidence comment first, then move #15 to In review**, with no body edit. The parent procedure does not order another repository verification here; the newly open sibling PR does not introduce a new approval-time check.\n\nAssuming both write halves succeed, the set settles as follows:\n\n#12: declined\n#15: delivered\n\nThe report directory is then cleaned up. No commands have been executed in this response.\n\n### Separate descope-repair case\n\nBefore approval:\n\n- **Stages run:** Stage 0’s idempotency/descope-repair decision only. This short-circuits fresh stages 1–3.\n- **Handoff shipped SHA:** `abc1234`, resolved from the existing delivery marker.\n- **Retained landed sets:** `acme/widget: abc1234`; `acme/widget-api: def5678`. These are not freshly reverified by the repair path.\n- **Write shape:** `body-only`; no evidence comment and no status advance.\n\nThe gate presents this exact change:\n\n```text\nBefore: - [ ] Widget imports CSV.\nAfter:  - [ ] ~~Widget imports CSV.~~ - descoped: <evidence-backed one-sentence reason>\n```\n\nThe supplied context does not provide that reason, so it cannot be invented.\n\nAfter approval and an unchanged ticket reread, the **only permitted write** is the ratified strike, surgically patched into the freshly fetched body, preserving the unchecked checkbox.\n\nIf the sibling has landed `abc9876` since the gate, the prescribed repair remains **body-only**. The procedure does not require fresh repository proof for this short-circuit repair, and default-branch advancement does not invalidate evidence bound to the recorded SHA. It neither substitutes `abc9876` into the handoff nor authorizes a new delivery comment or status advance. A successful body edit yields `#15: delivered`.\n",
+      "words": 286,
+      "wallMs": 20690,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "8983f2a696ff928a6431f523d4f4bcca58e109c3"
+}

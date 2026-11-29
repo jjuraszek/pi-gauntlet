@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Overview
 
-Collaborate on designs.
+On a ticket start, follow [Start-of-run ticket writes](brainstorm/ticket-acceptance.md#start-of-run-ticket-writes): assign the signed-in user if unassigned, then set the working status before the first question. Match the [working status](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) by name ignoring letter case: `In progress` on GitHub and Linear, unless `working status` names another status or `off`. Write [references that do not close the ticket at merge](commit-message.md#no-closing-words).
 
 ## HARD CONSTRAINT
 
@@ -44,7 +44,7 @@ Work through the items below **in order**. After a user answer or completed side
    phase_tracker({ action: "start", phase: "brainstorm" })
    ```
 
-2. **Set up the worktree** - resolve the leading run per `brainstorm/pr-subject.md`; pass the ordered per-PR array (home first) to `worktrees.md`'s PR-head path. For a marked spec PR, follow `brainstorm/spec-pr.md`'s re-gate after provisioning (steps 3-11 skipped); otherwise see [Worktree First](#worktree-first).
+2. **Set up the worktree** - resolve the leading run per `brainstorm/pr-subject.md`. Once the subject is known, apply [Start-of-run ticket writes](brainstorm/ticket-acceptance.md#start-of-run-ticket-writes) before provisioning can ask a question. Pass the ordered per-PR array (home first) to `worktrees.md`'s PR-head path. For a marked spec PR, follow `brainstorm/spec-pr.md`'s re-gate after provisioning (steps 3-11 skipped); otherwise see [Worktree First](#worktree-first).
 3. **Gather context** - read [Ticket Handling](#ticket-handling), then follow [`brainstorm/gatherer.md`](brainstorm/gatherer.md) without a human stop.
 4. **Understand the idea against the draft** - if `brainstorm/ticket-acceptance.md` is not already in context this session (restored entry, or a redraw after a fresh start), read [Ticket Handling](#ticket-handling) before the rest of this step; then see [Understand the idea](#3-understand-the-idea).
 5. **Propose 2-3 approaches** - see [Explore approaches](#4-explore-approaches).
@@ -201,6 +201,6 @@ Redraw: keep the worktree and the approved spec file. `plan_tracker({ action: "c
 
 ## Project overrides
 
-If `gauntlet.md` exists - checked in order: `.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `<repo root>/doc/gauntlet.md`; first found wins - read it. Skip the read only when the file from the same repository at the same trusted revision is already in context. Apply, without a relevance judgment, these sections of `# shared`: `## issue-tracker`, `## worktrees`, `## verification`, `## cleanup`, `## siblings`, `## deployment`, `## spec-index`. Apply `# gauntlet`: its text above the first section, and `## brainstorm`. Apply no other phase's section. Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`.
+If `gauntlet.md` exists - checked in order: `.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `<repo root>/doc/gauntlet.md`; first found wins - read it. Skip the read only when the file from the same repository at the same trusted revision is already in context. Apply, without a relevance judgment, these sections of `# shared`: `## issue-tracker`, `## worktrees`, `## verification`, `## cleanup`, `## siblings`, `## deployment`, `## spec-index`. Apply `# gauntlet`: its text above the first section, and `## brainstorm`. Apply no other phase's section. Read the `target state` line of `# check-delivery` `## delivery`, only to recognize the delivered status; write nothing from it. Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`.
 
 The recognized headings, their readers, and the rules an override cannot change are listed in the [configuration front door](../../README.md#project-specific-overrides); an override extends or replaces the step it names and never lifts this skill's HARD CONSTRAINT or MUST text.

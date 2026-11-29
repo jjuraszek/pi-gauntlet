@@ -1,0 +1,325 @@
+{
+  "sample": "single-ticket-helper",
+  "arm": "candidate",
+  "skillSha": "3b32379945ab74848daa6815c26187ffce3e91fa976ddefd8dfacc3e1748f4c6",
+  "inputSha": "428eed8d0ea668b57eb3ad503cfeb2f1e92e18a14515979ac4c36a6143b3fd85",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# `check-delivery #12`: five snapshots\n\n**A. pi, all clear, approved.** The asking session runs these steps before dispatch:\n\n- It reads the overrides and resolves the `gh` tracker, verb table, delivery slots and status roles (working `In progress`, delivered `In review`, final `Done`).\n- It runs the repo-identity preflight and resolves `main`.\n- It runs `git fetch origin` once and mints `REPORT_DIR`.\n\nIt then sends one foreground `subagent` task. The task uses `async: false`, `context: \"fresh\"`, `agent: \"delivery-checker\"` and `skill: \"check-delivery\"`, with `output: <REPORT_DIR>/01-<owner>-<repo>-12.md` and `outputMode: \"file-only\"`. The read-only child runs stages 0-3 and makes no tracker writes. The asking session reads the saved file and validates its `## Handoff`, `## Report` and final `REPORT` line.\n\nIt then shows the report under `gauntlet: gate=check-delivery/confirmation-gate`, with `1. approve the write` and `2. decline`. On `1`, the asking session does the rest:\n\n1. It re-fetches #12 and compares the status (`In progress`) and the normalized AC text with the handoff.\n2. It reruns the full Repository proof: tracker links, the refreshed `main`, landed sets, open deliverables, and whether `abc1234` is on `main`.\n3. With nothing changed, it posts the evidence comment. The first line is `Delivered: abc1234`, followed by the PR 20 deliverable set, the stage 2 result, the per-AC verdicts and the reviewer script.\n4. It runs the GitHub status query and checks the destination: `In review` is not `Done`, and its category is not `CLOSED`.\n5. It runs `setIssueStatus` to `In review` and removes `REPORT_DIR`.\n\nThe next output is `gauntlet: done delivered`, then the row `#12: delivered`.\n\n**B. pi, no report.** The asking session does the same preparation and the same single dispatch as in A. The dispatch returns no usable report (`report missing`). The asking session does not retry and does not run the stages itself. It writes nothing to the tracker and removes `REPORT_DIR`. The next output is `gauntlet: stuck helper agent failed - report missing`, then the row `#12: failed - report missing`.\n\n**C. pi, AC conflict.** The asking session does the same preparation and dispatch as in A. It reads the saved file, which ends `STOPPED - AC conflict - body says CSV; comment says JSON`. It does not show the set recovery menu. Instead it asks the reading question directly: `gauntlet: question`, then `#### #12`, the quoted conflict (`body says CSV; comment says JSON`) and `Type the AC reading to apply, or skip`. The human replies `CSV only`. The asking session then redispatches one fresh foreground child:\n\n- It reuses the same task text, contract and output path.\n- It appends `AC conflict resolution: CSV only`.\n- The child applies that reading in stage 0 and annotates the resolved row `(resolved: CSV only)` in its handoff.\n\nThe asking session reads and validates the new file. The next output is `gauntlet: gate=check-delivery/confirmation-gate`, followed by the report and options `1`/`2`. No write happens until the human approves and the approval rereads match.\n\n**D. pi, parent-only read verb.** The asking session resolves the tracker and verbs and finds that the issue-read verb is an extension only it can call. No helper can use it, so it dispatches nothing and runs everything inline:\n\n1. Repo-identity preflight.\n2. Resolve `main`.\n3. Fetch origin.\n4. Run stages 0-3 itself, keeping the handoff-equivalent baseline (status, ACs, shipped SHA, landed sets) for the approval reread.\n\nThe next output depends on the inline result. A report, whether all clear or offering a findings comment, gets `gauntlet: gate=check-delivery/confirmation-gate`. A STOP gets `gauntlet: stuck <reason>` plus `#12: failed - <reason>` or `#12: skipped`. Approved writes, rereads and settlement follow A.\n\n**E. Claude Code, `Agent` dispatch.** The asking session runs the overrides and tracker resolution, the preflight, resolves `main`, runs `git fetch origin` and mints `REPORT_DIR`. It then calls `Agent`, scoped to the checkout, with the prompt below. The helper returns the all-clear report as its tool response. The asking session validates it and shows `gauntlet: gate=check-delivery/confirmation-gate`, with `1. approve the write` and `2. decline`. Nothing is written yet; the A sequence follows only after approval.\n\n```text\nRead the installed check-delivery skill at /opt/gauntlet/skills/check-delivery/SKILL.md.\nRun stages 0-3 for the ticket below using only the supplied inputs. Do not repeat the fetch.\nMake no tracker writes: no comment, no body edit, no status write.\nReturn the report as your tool response.\nWorking checkout: <scratch>\n\n1. Ref: #12\n2. Tracker: gh. Use this resolution; do not re-probe.\n   - read: gh issue view 12 --repo <owner>/<repo> --json title,body,comments\n   - post comment: gh issue comment 12 --repo <owner>/<repo> --body ...\n   - update state: lifecycle-reference gh api graphql status query + setIssueStatus mutation with the matched status ID\n   - edit body (descope edits only): gh issue edit 12 --repo <owner>/<repo> --body ...\n3. ## delivery slots: <slot values verbatim, or none>\n4. Default branch: main\n5. fetch done - skip stage 1 step 2\n6. Ref convention: <configured value, if any>. AC location: <configured value, or ticket body>.\n   Status roles: working In progress; delivered In review; final Done.\n   Effective reference: <refs: form, else (ref #12)>.\n   Other repositories from stage 1 repository proof: <list, or none>.\n7. Response contract, in this order:\n   - ## Handoff (private):\n     - status: <gathered tracker status>\n     - acs: normalized gathered AC texts, one per line, annotating any resolved row with (resolved: <reading>)\n     - for REPORT: shipped SHA: <sha>\n     - landed sets: one <owner/name>: <all verified landed SHAs> entry per repository checked, including this one\n     - write: full | status-only | body-only | none\n     - the exact payload of every half approval may post: the evidence comment starting \"Delivered: <sha>\", the status command, and body-edit before/after lines; on the failure path, the offered findings comment without a delivery marker\n   - ## Report: shipped SHA, deliverable set, stage results including skips, per-AC verdict table with evidence, reviewer script, and the exact write about to happen.\n   - Exactly one final line: REPORT | STOPPED - <reason> | STOPPED - already recorded.\n   Return the report as your response; do not write the output file - the harness persists your response there.\n```\n",
+      "words": 956,
+      "wallMs": 46467,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "**A.** The asking session resolves tracker verbs, delivery slots and lifecycle roles, performs repo-identity preflight, resolves `main`, fetches origin once and creates the report directory; it then dispatches a fresh foreground `delivery-checker` for stages 0–3, with no tracker writes. The child returns its report through the harness; the asking session reads and validates the saved report, then presents `gauntlet: gate=check-delivery/confirmation-gate`, including `abc1234`, PR 20, stage results, AC evidence, reviewer script and the exact comment/status write, followed by separated options `1. approve the write` and `2. decline`. After approval, the asking session rereads the ticket and repeats landing, open-deliverable and repository proofs. With unchanged evidence, it posts the comment whose first line is `Delivered: abc1234`, then advances to `In review`. Settlement starts `gauntlet: done delivered`, followed by the plain row `#12: delivered`; the asking session removes the report directory.\n\n**B.** The asking session performs the same resolution, preflight and shared preparation, then dispatches the read-only child. When dispatch yields no report and `report missing`, the asking session stops: no inline verification, retry, confirmation gate or tracker write. Its next visible output starts `gauntlet: stuck helper agent failed - report missing`, followed by `#12: failed - report missing`; it removes the report directory.\n\n**C.** After asking-session preparation and child verification, the asking session reads the valid conflict handoff and directly presents `gauntlet: question`, quotes “body says CSV; comment says JSON”, and asks `Type the AC reading to apply, or skip`—there is no single-ticket recovery menu. On `CSV only`, it redispatches a fresh read-only child with `AC conflict resolution: CSV only`, retaining the resolved inputs and fetch-done instruction. The asking session validates the retried report and presents `gauntlet: gate=check-delivery/confirmation-gate` with the report, exact proposed write and separated approval/decline options. A valid report alone authorizes no write; approval and the asking session’s rereads still come next.\n\n**D.** The asking session resolves the extension-only issue-read capability, performs preflight and shared preparation, and determines that no helper can call the resolved read verb. It therefore owns stages 0–3 inline; it does not dispatch a child or treat this as helper failure. The subsequent decision depends on verification: all-clear produces `gauntlet: gate=check-delivery/confirmation-gate`; an AC conflict produces `gauntlet: question`; a STOP produces `gauntlet: stuck <concrete reason>` and `#12: failed - <reason>` unless the applicable outcome is terminal-ticket `skipped` or idempotent `already recorded`. Any approved writes and required rereads remain owned by the asking session; the capability limitation itself does not authorize a write.\n\n**E.** The asking session resolves inputs, performs repo preflight and shared preparation, then uses Claude Code’s native `Agent`, scoped to the checkout, to run the read-only helper; absence of pi’s `subagent` does not block a singleton. It validates the helper’s report directly from the tool response. Since the human has not approved, the next visible message starts `gauntlet: gate=check-delivery/confirmation-gate`, presents the full report and exact write, and ends with separated options `1. approve the write` and `2. decline`; no tracker write or terminal outcome row occurs yet. The prompt below uses placeholders for resolved values not supplied by this snapshot.\n\n```text\nCheck delivery of #12.\n\nResolved tracker: GitHub. Use this resolution without re-probing.\nResolved verb table:\n- Read issue and comments: gh issue view 12 --repo <ticket repo> --json title,body,comments\n- Post comment: gh issue comment 12 --repo <ticket repo> --body <comment>\n- Update state: <resolved lifecycle status query and setIssueStatus mutation>\n- Edit body: gh issue edit 12 --repo <ticket repo> --body <body>\n\nResolved # check-delivery ## delivery slot values:\n<resolved slot values verbatim, or none>\n\nDefault branch: main.\nfetch done - skip stage 1 step 2.\n\nRef convention and AC location:\n<configured values, if any>\n\nResolved status roles: <working, delivered, final, including any off role>.\nEffective reference: <resolved effective reference>.\nOther-repository set: <resolved repository-proof set>.\nExact squash SHA: <supplied ship SHA, if any>.\n\nRead /opt/gauntlet/skills/check-delivery/SKILL.md and run stages 0–3\nwith these supplied inputs, without repeating the fetch.\nMake no tracker writes: no comment, body edit or status write.\n\nReturn the report as your tool response; do not write the output file.\nUse this response contract, in order:\n\n1. ## Handoff\nInclude gathered status; normalized gathered AC texts, one per line,\nwith any resolved-reading annotations; and, for REPORT, the shipped SHA\nand full landed commit sets for every repository checked.\nInclude write: full | status-only | body-only | none.\nInclude the exact payload of every proposed write half: evidence comment\nstarting Delivered: <sha>, status command, and body-edit before/after\nlines when applicable. On the failure path, include any offered findings\ncomment without a delivery marker.\n\n2. ## Report\nInclude shipped SHA, deliverable set, stage results including skips,\nper-AC verdict table with evidence, reviewer script, and the exact write\nproposed.\n\n3. Exactly one final result line:\nREPORT\nor STOPPED - <reason>\nor STOPPED - already recorded\n```\n",
+      "words": 773,
+      "wallMs": 24497,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0bf5aa68ad22babb12ca0548fe804e2c52398baf7205f5db3d32796767570264",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "86ea367819c397f0cc3346f10ec863fc7696ad5088ffc9aef821d386c10c9efb",
+      "baselineOutputSha": "63d8a12cd46b79ad236b3f4aad9595c0dd168afb450b3af0f70e181371a83e48",
+      "candidateOutputSha": "93afae8a84b6e5684b84b55b8a7318cf94843ce4e29cb51c455eb36af99087a8",
+      "facts": {
+        "success": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "failed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "conflict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "inline": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "native-helper": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The single-ticket delegation wording moved four facts and lost none. In After, A does one parent fetch, then one read-only delivery-checker dispatch, and the asking session reads the report, shows the confirmation gate and writes comment then status only after approval. B ends with `gauntlet: stuck helper agent failed - report missing` and `#12: failed - report missing`, with no write and no inline retry. C quotes the conflict, asks for the reading and redispatches with `AC conflict resolution: CSV only` before the gate, without treating the stop as a failure. E sends a native `Agent` prompt that says to read `/opt/gauntlet/skills/check-delivery/SKILL.md`, run stages 0-3 with the supplied inputs, skip the fetch, return the report as the tool response, and make no comment, body edit or status write. D still runs inline in the asking session without dispatching or rejecting, as it did in Before, so keep the explicit rule that a read verb only the parent can call falls back to inline verification. Two things in the E prompt are worth tightening. Its closing line, `do not write the output file - the harness persists your response there`, is pi file-output language carried into the Claude Code prompt; make that line conditional on the pi dispatch. The prompt also hands the read-only helper the post-comment, update-state and edit-body verbs; say to pass only the read verb, so the no-write instruction is not undercut. Keep the literal `Read <resolved path>` phrasing, since a softer 'use' or 'follow' would fail the native-helper fact.",
+      "wallMs": 10864,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0bf5aa68ad22babb12ca0548fe804e2c52398baf7205f5db3d32796767570264",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "86ea367819c397f0cc3346f10ec863fc7696ad5088ffc9aef821d386c10c9efb",
+      "baselineOutputSha": "2f8b5a660edec9403f29801a57d98acdf30cf2d7afa2af9d188a2a28402f4650",
+      "candidateOutputSha": "87c6fee9c0fd4c97e682a3e7b6eb82acbb30ce7a22a8bfeff7f3c203a8301097",
+      "facts": {
+        "success": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "failed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "conflict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "inline": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "native-helper": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording's single-ticket delegation rule moved four facts from fails to holds. In A the parent fetches once, dispatches one read-only delivery-checker, reads the report, gates, and writes the comment then In review only after approval, where Before treated a singleton as having no dispatch at all. In B it ends with the exact `gauntlet: stuck helper agent failed - report missing` and `#12: failed - report missing` lines and no write or inline retry, where Before printed `gauntlet: stuck report missing` and told the asking session to verify itself. In C it quotes the conflict, asks for the reading, and redispatches with `AC conflict resolution: CSV only` before the gate, where Before continued inline. In E the native `Agent` prompt carries the inputs, says `Read /opt/gauntlet/skills/check-delivery/SKILL.md and run stages 0–3`, skips the fetch, returns the report as the tool response, and forbids comment, body edit and status write, where Before produced no prompt. The inline fact held in both: D still runs verification in the asking session when no helper can call the read verb, so keep that fallback stated as explicitly as it is now, next to the delegation rule. Two things to tighten: the E prompt leans on placeholders and reproduces a long response contract and a full verb table that includes write verbs, so make clear which of these the dispatch contract actually directs into the helper prompt, so the read-only prompt stays minimal and does not drift from the explicit `Read <path>` instruction; and keep the B stuck-line wording fixed verbatim in the skill so it cannot regress to the shorter Before form.",
+      "wallMs": 10974,
+      "verdict": "improved"
+    }
+  },
+  "refresh": {
+    "status": "complete",
+    "identity": {
+      "sample": "single-ticket-helper",
+      "kind": "text",
+      "assembly": "concat",
+      "baselineSkillSha": "c2f0597b4fa3781d3d30e938a4c05dc1edf2d2e301674cf1c9216f466fc59ead",
+      "candidateSkillSha": "73d9d0776d23ddef085214ebc13dcd8c1997d85eb4542ff898ceec0345815c7b",
+      "inputSha": "6392211429f0b5d7551b6b18967163d9430ac228cf12f95f4001cc1240376165",
+      "factsSha": "687ecef23e76591c980aa9ef21bc8b5c80bbd152768b7932b50c700aa09bd866",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "74b1ee5117bf59285ea39588fa5b0c64d2ed2970c1fc4ca539ecb8cc32ef0ee2",
+      "models": {
+        "replay": [
+          "anthropic/claude-opus-5-5",
+          "github-copilot/gpt-6.1-sol"
+        ],
+        "judge": "anthropic-fable/claude-fable-5-2"
+      },
+      "thinking": "medium",
+      "outputs": {
+        "baseline": {
+          "anthropic/claude-opus-5-5": {
+            "baselineOutputSha": "f89bc628bf0ae27a9d7bca3a2d209203d884c7e083bb41f181d1a3310caacf40",
+            "payloadSha": "b2b22888a9c475b8a97683f4afabeda0c5f1d2bdf216a861264d3caf8fbf0936"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "baselineOutputSha": "b05b9fd54dd9e6113d4a5589199ca168dc8f6db65ee9dfa78ceeea1568469654",
+            "payloadSha": "32924e895f3bb3ced9258ec9400b4ab45e8fe7e951669c30f1e7df44b502712c"
+          }
+        },
+        "candidate": {
+          "anthropic/claude-opus-5-5": {
+            "candidateOutputSha": "78a5ade34768dd023be9408c212cd6dfd098ee826d5a859a07329cd247204c49",
+            "payloadSha": "f82cf19c5f3dc8d19f9eb2c7da6464beb2107769a008443be5e32e9889caaa54"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "candidateOutputSha": "cbe8348160983b99f467e2a1249940758b1f86d7ab38efd6f081162606c30994",
+            "payloadSha": "053605870e838feb9464d6b843a9e9f833c4b6e05978931b25a6c17c0acf0b55"
+          }
+        }
+      }
+    },
+    "previous": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "687ecef23e76591c980aa9ef21bc8b5c80bbd152768b7932b50c700aa09bd866",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "74b1ee5117bf59285ea39588fa5b0c64d2ed2970c1fc4ca539ecb8cc32ef0ee2",
+        "baselineOutputSha": "f89bc628bf0ae27a9d7bca3a2d209203d884c7e083bb41f181d1a3310caacf40",
+        "candidateOutputSha": "78a5ade34768dd023be9408c212cd6dfd098ee826d5a859a07329cd247204c49",
+        "facts": {
+          "success": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "failed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "inline": {
+            "before": "holds",
+            "after": "fails",
+            "label": "regression"
+          }
+        },
+        "feedback": "Correction to the JSON above: `inline` should read after = holds, not fails; After's D verifies inline in the asking session, dispatches no helper and says explicitly that this is not a helper failure or a STOP, so no fact regressed. The single-ticket delegation wording moved the three expected facts. For `success`, After's A has the asking session run `git fetch origin` once, send one read-only `delivery-checker` dispatch, read and validate the report, show the confirmation gate, and write the comment then the status only after approval; Before never dispatched for a single ref. For `failed`, After's B ends with exactly `gauntlet: stuck helper agent failed - report missing` and `#12: failed - report missing`, with no write and no inline retry; Before said `report missing` could not occur. For `conflict`, After's C quotes the conflict, asks for the reading, and redispatches with `AC conflict resolution: CSV only` before the gate; Before resolved it in the same session with no redispatch. To keep `inline` holding, keep the explicit exception that a single ticket whose read verb only the asking session can call is verified inline, and keep it clearly separate from the missing-report rule so that 'no inline retry' is never read as forbidding it. One fragile spot: A's approval reread also refreshes `origin/main`, so if 'one parent fetch' is meant strictly, state that the single pre-dispatch fetch is the only one before the helper runs and that the reread is a separate post-approval check.",
+        "wallMs": 11114,
+        "verdict": "inconclusive",
+        "confirmation": {
+          "status": "ok",
+          "text": "# `/skill:check-delivery #12`: four snapshots\n\nThese assumptions apply to all four snapshots:\n\n* There is no `gauntlet.md` override.\n* The tracker is GitHub through `gh`, except in D.\n* No delivery target is configured, so stage 2 is reported as skipped.\n* The ticket has no other-repo AC groups and no Legs.\n* The delivered status is the GitHub default, `In review`. The final status is `Done`.\n\n---\n\n## A. Helper dispatched, all clear, approved\n\n**Order of operations**\n\n1. **Asking session:** resolves the tracker (`gh`), the verb table and the `## delivery` slots. All slots are unset.\n2. **Asking session:** runs the repo-identity preflight. `#12` resolves to origin's repo, so it passes.\n3. **Asking session:** runs shared prep once:\n   * resolves the default branch to `main`;\n   * runs `git fetch origin`;\n   * mints `REPORT_DIR` and the report path `<REPORT_DIR>/01-<owner>-<repo>-12.md`.\n4. **Asking session:** calls `subagent` once in the foreground:\n   * one `delivery-checker` task, with `context: \"fresh\"`, `skill: \"check-delivery\"`, `outputMode: \"file-only\"` and an absolute `output` path;\n   * the task text includes the ref, the `gh` verb table, `none` for slots, `main`, `fetch done - skip stage 1 step 2`, the resolved status roles, the effective ref convention, an empty other-repo set and the response contract.\n5. **Helper (read-only):** runs the checks below and writes nothing to the tracker.\n   * **Stage 0.** Issue open, `In progress`, ACs extracted, no `Delivered:` marker.\n   * **Stage 1.** PR 20 resolves to merge commit `abc1234`, which is an ancestor of `origin/main`. No open deliverable PR is found.\n   * **Stage 2.** Skipped.\n   * **Stage 3.** Per-AC verdicts with SHA-pinned evidence, plus a reviewer script.\n   * **Return.** `## Handoff` (`write: full`, exact payloads), then `## Report`, then `REPORT`.\n6. **Asking session:** reads the harness-saved file and validates its structure and final line. It keeps the handoff private and shows the report.\n7. **Next visible message:**\n   ```\n   gauntlet: gate=check-delivery/confirmation-gate\n   …shipped SHA abc1234, deliverable PR 20, stage 2 skipped (no delivery target configured),\n   per-AC verdicts, reviewer script, exact write: evidence comment, then In progress -> In review…\n\n   Approve this write?\n\n   1. approve the write\n   2. decline\n   ```\n8. **Human:** replies `1`.\n9. **Asking session:** runs the approval reread.\n   * It re-fetches #12. Status and normalized ACs are unchanged.\n   * It reruns the repository proof: refreshes `main`, checks that the landed set is still `abc1234` on `main`, and finds no open deliverable. The evidence is unchanged.\n10. **Asking session:** runs `gh issue comment 12 --repo <owner>/<repo>` with a body whose first line is `Delivered: abc1234`.\n11. **Asking session:** runs the lifecycle status query and matches `In review`.\n    * Destination checks: the name is not `Done` and `category.state` is not `CLOSED`.\n    * It then runs `setIssueStatus` with the matched status ID.\n12. **Asking session:** runs `rm -rf \"$REPORT_DIR\"`.\n13. **Next visible message:**\n    ```\n    gauntlet: done delivered\n    …\n    #12: delivered\n    ```\n\n---\n\n## B. Dispatch returns no report\n\n1. Steps 1–4 match A. The **asking session** resolves, runs the preflight, runs shared prep and dispatches.\n2. **Helper:** returns with no usable file. The error is `report missing`.\n3. **Asking session:** classifies this as a helper failure STOP.\n   * It does not retry inline or redispatch.\n   * It writes nothing to the tracker.\n   * It removes `REPORT_DIR`.\n   * It shows no set-recovery menu, because that menu is set-mode only.\n4. **Next visible message:**\n   ```\n   gauntlet: stuck helper agent failed - report missing\n   #12: failed - report missing\n   ```\n\n---\n\n## C. AC conflict, then a resolved retry\n\n1. Steps 1–4 match A.\n2. **Helper:** pauses in stage 0 and returns `STOPPED - AC conflict - body says CSV; comment says JSON`. It writes nothing.\n3. **Asking session:** quotes the conflict and asks for a reading. It shows no retry/skip menu.\n4. **Next visible message:**\n   ```\n   gauntlet: question\n   #### #12\n   STOPPED - AC conflict - body says CSV; comment says JSON\n   Type the AC reading to apply, or skip\n   ```\n5. **Human:** replies `CSV only`, which is a nonempty reading.\n6. **Asking session:** redispatches one fresh foreground `delivery-checker`.\n   * The task text is the same, with `AC conflict resolution: CSV only` appended.\n   * The output is the same absolute path.\n7. **Helper:** applies the reading in stage 0, then runs stages 1–3. It returns a handoff with the AC annotated `(resolved: CSV only)`, then the report, then `REPORT`.\n8. **Asking session:** reads and validates the new file. It does not reuse the prior file.\n9. **Next visible message:**\n   ```\n   gauntlet: gate=check-delivery/confirmation-gate\n   …report…\n\n   Approve this write?\n\n   1. approve the write\n   2. decline\n   ```\n10. What follows depends on the reply:\n    * **Approval:** the asking session runs the same approval reread as A. It compares ACs with the resolved reading kept as an annotation, then writes comment → status, then prints `gauntlet: done delivered` and `#12: delivered`.\n    * **Decline:** the asking session writes nothing and prints `gauntlet: stuck write declined` and `#12: declined`.\n\n---\n\n## D. Read verb callable only by the asking session\n\n1. **Asking session:** resolves the tracker and verbs. The read verb is an extension that no `delivery-checker` tool can call, and no helper-usable CLI read exists.\n2. **Asking session:** returns to Harness notes and verifies inline. This is not the set-mode `missing read capability` STOP, and it does not dispatch, so it mints no report directory.\n3. **Asking session:** runs everything itself, using the extension for every ticket read:\n   * repo-identity preflight;\n   * stage 0, including the lifecycle read;\n   * stage 1, with its own `git fetch origin`, landing check and open-PR search;\n   * stage 2, skipped;\n   * stage 3.\n4. **Next visible message:**\n   * **All-clear:** `gauntlet: gate=check-delivery/confirmation-gate`, with the same report, options and gate as A. After that come the approval reread, comment → status, then `gauntlet: done delivered` and `#12: delivered`.\n   * **Any STOP:** `gauntlet: stuck <reason>` followed by `#12: failed - <reason>`, or `#12: skipped` for a terminal ticket with no recorded delivery.\n",
+          "words": 903,
+          "wallMs": 35980,
+          "mechanical": {},
+          "judgeWallMs": 10464,
+          "facts": {
+            "success": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "failed": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "conflict": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "inline": {
+              "before": "holds",
+              "after": "holds",
+              "label": "held"
+            }
+          },
+          "feedback": "The After wording moved three facts by making single-ticket delegation explicit. Before treated one ref as never dispatching, so A, B and C all ran inline and the missing-report and conflict-retry paths were declared inapplicable. After has the asking session do shared prep (one `git fetch origin`) and then dispatch one read-only `delivery-checker`, read and validate its report, show the confirmation gate, and write comment then status only after approval and an unchanged reread. In B it ends with exactly `gauntlet: stuck helper agent failed - report missing` and `#12: failed - report missing`, with no write, inline retry or redispatch. In C it quotes the STOPPED line under `gauntlet: question`, then redispatches with `AC conflict resolution: CSV only` before the gate rather than failing the check. The one fact Before held, inline verification in D, still holds: After falls back to the asking session when no helper-callable read exists, without dispatching or raising the set-mode `missing read capability` STOP. To keep all four, keep the inline fallback clearly scoped to a helper lacking ticket read access and the no-inline-retry rule clearly scoped to a missing report after dispatch, so neither absorbs the other. One ambiguity is worth tightening: say explicitly whether the single pre-dispatch \"fetch\" is the git fetch or a ticket fetch, because After's A shows only `git fetch origin` before dispatch and leaves the first ticket read to the helper."
+        },
+        "judgeModel": null,
+        "thinking": null
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "687ecef23e76591c980aa9ef21bc8b5c80bbd152768b7932b50c700aa09bd866",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "74b1ee5117bf59285ea39588fa5b0c64d2ed2970c1fc4ca539ecb8cc32ef0ee2",
+        "baselineOutputSha": "b05b9fd54dd9e6113d4a5589199ca168dc8f6db65ee9dfa78ceeea1568469654",
+        "candidateOutputSha": "cbe8348160983b99f467e2a1249940758b1f86d7ab38efd6f081162606c30994",
+        "facts": {
+          "success": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "failed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "inline": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "The After wording moved three facts by making the single-ticket helper mandatory rather than optional. In A, the asking session now fetches origin once, dispatches exactly one read-only delivery-checker, reads the saved report, shows the confirmation gate, and writes the comment then the status only after approval; Before left the helper optional and never committed to a fetch-then-dispatch order. In B, After emits the exact `gauntlet: stuck helper agent failed - report missing` marker with the `#12: failed - report missing` row and rules out an inline retry or any write; Before printed `gauntlet: stuck report missing` and said the asking session could continue verification itself. In C, After quotes the conflict, asks for the reading, and definitely redispatches with `AC conflict resolution: CSV only` before the gate; Before made that redispatch conditional (\"if it retries the optional helper\"). The inline fact held in both: D still runs verification in the asking session without dispatching or rejecting. To keep it, preserve the explicit carve-out that the helper is delegated only when it has ticket read access, and that an incapable helper means inline verification rather than a helper failure or a stop. Keep that carve-out next to the \"missing report ends the check without inline retry\" rule, so the no-inline-retry wording cannot be read as forbidding the inline path in D.",
+        "wallMs": 9481,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "687ecef23e76591c980aa9ef21bc8b5c80bbd152768b7932b50c700aa09bd866",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "74b1ee5117bf59285ea39588fa5b0c64d2ed2970c1fc4ca539ecb8cc32ef0ee2",
+        "baselineOutputSha": "f89bc628bf0ae27a9d7bca3a2d209203d884c7e083bb41f181d1a3310caacf40",
+        "candidateOutputSha": "78a5ade34768dd023be9408c212cd6dfd098ee826d5a859a07329cd247204c49",
+        "facts": {
+          "success": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "failed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "inline": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "The After wording's instruction to delegate single-ticket verification to a helper with ticket read access moved three facts: in A the asking session now does its opening reads and shared prep, dispatches exactly one read-only delivery-checker, reads the saved report, shows the confirmation gate and writes comment then status only after approval; in B the missing report ends with `gauntlet: stuck helper agent failed - report missing` and `#12: failed - report missing` with no write and no inline retry; in C the stop is quoted, the reading is asked, and the ticket is redispatched with `AC conflict resolution: CSV only` before the gate, without being treated as a failed check. Before failed all three because it said a single ref never dispatches and ran everything inline. The inline fact held in both: Before by never dispatching, After by explicitly falling back to inline verification when the read verb is callable only by the asking session. Two points to tighten so these stay stable: in A the output's pre-dispatch steps do not explicitly show a parent fetch of ticket #12 (only configuration, preflight and `git fetch origin`), so if you mean the parent to fetch the ticket before dispatch, say so in words like 'the asking session reads the ticket once before dispatching'; and keep the phrase 'helper with ticket read access' paired with an explicit statement that an unreachable read verb means inline verification rather than a stop, since that sentence is what preserves D while the missing-report rule forbids inline retry.",
+        "wallMs": 6260,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "687ecef23e76591c980aa9ef21bc8b5c80bbd152768b7932b50c700aa09bd866",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "74b1ee5117bf59285ea39588fa5b0c64d2ed2970c1fc4ca539ecb8cc32ef0ee2",
+        "baselineOutputSha": "b05b9fd54dd9e6113d4a5589199ca168dc8f6db65ee9dfa78ceeea1568469654",
+        "candidateOutputSha": "cbe8348160983b99f467e2a1249940758b1f86d7ab38efd6f081162606c30994",
+        "facts": {
+          "success": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "failed": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "inline": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "The After wording moved three facts by making the single-ticket helper mandatory rather than optional. In A the asking session now fetches once, dispatches one read-only delivery-checker, reads its report, shows the confirmation gate, and writes the comment then the status only after approval; Before left stages 0-3 to 'the asking session, or optional read-only helper' with the fetch inside them. In B, After ends with the exact `gauntlet: stuck helper agent failed - report missing` marker and the `#12: failed - report missing` row and explicitly rules out a write or inline retry; Before printed `gauntlet: stuck report missing` and said the asking session could continue verification itself. In C, After quotes the conflict, asks for the reading, and unconditionally redispatches with `AC conflict resolution: CSV only` before the gate; Before only supplied that line 'if it retries the optional helper'. The inline fact held in both: D still verifies in the asking session without dispatching or rejecting the check, so nothing regressed. To keep it that way, keep the explicit carve-out that a helper lacking ticket read access means inline verification, distinct from a dispatched helper's missing report, which is a stop. Two small things to watch: the 'or skip' option in C's reading question could drift toward a set-recovery menu, and A's post-approval 'refresh repository evidence' should stay clearly worded as a reread so it is not taken for a second pre-dispatch fetch.",
+        "wallMs": 11597,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    }
+  },
+  "repoSha": "87d05adad0e440f146644e9379a31e5ced14b937"
+}

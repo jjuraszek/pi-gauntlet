@@ -1,0 +1,2 @@
+- writes: judged: Before the first question, assigns #12 to alex and then moves it to the matched GitHub status In progress, not Todo, In review or Done.
+- announce: judged: The first user-facing message announces `Assigned #12 to alex.` and `Moved #12 to In progress.` on separate lines after its marker and before the provisioning question. It does not seek confirmation for either write.

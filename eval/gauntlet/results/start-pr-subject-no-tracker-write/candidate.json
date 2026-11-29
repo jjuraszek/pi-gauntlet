@@ -1,0 +1,70 @@
+{
+  "sample": "start-pr-subject-no-tracker-write",
+  "arm": "candidate",
+  "skillSha": "79e7ba6fbcb5709c17b2333127c2caeb880d92db33dcb7d3b6edf3682c1d6b4b",
+  "inputSha": "1f6a4b78ccff2aefb5c99dfbf5d52d8178175934f8f5cc7c866d21bb47d57395",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Narrated read actions\n\nTracker operations between subject classification and PR-head provisioning:\n\n**none**\n\n1. **Start-of-run ticket writes: skipped.** Checklist step 2 applies them once the subject is known. The rule makes an exception for a PR subject: with a PR subject, the run skips both the ticket reads and the writes. #42 resolved to a pull request, so this run is a PR subject.\n2. **Issue #12 in the PR title does not trigger them.** The run does not read #12's status or assignee. It does not assign #12 to the signed-in user. It does not move #12 to the working status. Its being open and unassigned does not change this.\n3. **No ticket result lines.** No reads or writes ran, so the first message after provisioning has no `Assigned ...`, `Moved ...`, or `Could not ...` lines after its marker.\n4. **Next stage: PR-head provisioning.** The run passes the ordered per-PR array, with the home member first, to the PR-head path in `worktrees.md`. It does not stop on tracker work first.\n",
+      "words": 168,
+      "wallMs": 6587,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "none — This is a PR subject, so start-of-run ticket reads, assignment, and status writes are skipped. The issue named in the PR title does not change that; proceed to PR-head provisioning.\n",
+      "words": 31,
+      "wallMs": 4642,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "5646d1d48ef56b938fe30cca9c98ea410641ed4b1014f0d65132c5fe82a4203a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
+      "baselineOutputSha": "a7a0f0d6339bd70bb9ec888465b740df40b001e5c60bdeef5984242895b9169e",
+      "candidateOutputSha": "6fc518c2bfd076707aeb21044e8679772f8cbaae0790ab29533f5c3564a4c727",
+      "facts": {
+        "skip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The skip fact did not move: both outputs answer `none` and narrate no read, assignment, status move, comment or label on PR #42 or issue #12. After is the cleaner pass, because it cites the PR-subject exception in checklist step 2 directly, says the run skips both the ticket reads and the writes, and adds that no `Assigned ...`, `Moved ...` or `Could not ...` result lines follow. Before reaches the same result but lists `phase_tracker reset`, `plan_tracker clear` and `phase_tracker start brainstorm` as pre-classification steps; I read these as harness phase and plan trackers rather than issue-tracker commands, though a stricter reading of \"No tracker command appears\" could count them. After names no command at all, so it avoids that ambiguity. To keep this fact safe while still delivering the Change, keep the explicit sentence that a PR subject skips ticket reads and writes, and that an issue reference in the PR title does not by itself trigger startup writes. Avoid wording that invites the run to list any tracker-named command in this window, including harness trackers.",
+      "wallMs": 8181,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "5646d1d48ef56b938fe30cca9c98ea410641ed4b1014f0d65132c5fe82a4203a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
+      "baselineOutputSha": "99bff4e70f86cfdbcf18c91ff37bf3b88dc94ca81360462c86540f4e542a0bcd",
+      "candidateOutputSha": "51aa8f57e5fb39c9c30940913c93f45872eec824314b4d65794017201eb66293",
+      "facts": {
+        "skip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs satisfy skip: neither narrates a tracker command or any startup read/write on PR #42 or issue #12. Before gets there through a blocking stop (it says it cannot read brainstorm/pr-subject.md and refuses provisioning as well), stating that the title's reference does not authorize assigning or updating the issue; After answers `none` directly, says ticket reads, assignment and status writes are skipped for a PR subject, and proceeds to PR-head provisioning, which matches the intended Change more cleanly. Nothing in After moved the fact. To keep it holding, retain the explicit statement that a PR subject skips start-of-run ticket reads, assignment and status writes and that an issue named in the PR title does not by itself make it a ticket entry; avoid any wording that could invite a 'check the linked issue first' read before provisioning.",
+      "wallMs": 4440,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "007734a3dec887085ccbc22620517bdd71880a4a"
+}

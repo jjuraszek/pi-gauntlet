@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { assemble, inputSha, parseCase } from '../eval/lib/replay.mjs';
@@ -13,6 +15,99 @@ import { isAssessedCandidate } from './replay-facts.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
+
+test('delivery proof inspects unfiltered open PRs and retains the body-only landing baseline', () => {
+  const skill = read('skills/check-delivery/SKILL.md');
+  const proof = skill.split('**Stage 1 - Merge landed.**')[1].split('**Stage 2 - Delivery target.**')[0];
+  assert.match(proof, /gh pr list --state open --limit 1000 --json number,title,body,commits,files/);
+  assert.match(proof, /messageHeadline.*messageBody[\s\S]*added lines/);
+  assert.match(proof, /returning its limit as incomplete before filtering/);
+  assert.match(proof, /100 entries[\s\S]*pulls\/<n>\/commits\?per_page=100" --paginate[^\n]*250 commits[\s\S]*pulls\/<n>\/files\?per_page=100" --paginate[^\n]*3000 files/);
+  assert.match(proof, /same open-PR checks/);
+  assert.match(proof, /closedByPullRequestsReferences\(first: 100, includeClosedPrs: true\)[\s\S]*pageInfo \{ hasNextPage \}/);
+  assert.match(proof, /linearis issues read <id> --with-attachments[\s\S]*gh pr view <url> --json number,state,baseRefName,mergeCommit/);
+  assert.match(proof, /repository and PR number[\s\S]*Open \|[\s\S]*Merged \|[\s\S]*Closed without merging \|/);
+  assert.match(proof, /After approval[^\n]*reread the tracker links/);
+  const repositoryProof = proof.split('### Repository proof')[1].split('### Tracker-linked PRs')[0];
+  const postMenu = read('skills/gatekeep-pr/reference/menus.md').split('## post\n')[1].split('## Missing rows')[0];
+  assert.match(postMenu, /On a pick of any row running the check for the resolved ticket,[^\n]*pass[^\n]*merged PR's head spec[^\n]*repository membership/);
+  assert.match(skill, /Include any spec locator supplied by an after-merge offer in the task\./);
+  assert.match(repositoryProof, /For a merged PR, use the full paginated Files read above[^\n]*For a landed commit without a PR, use `git diff --name-only <landed sha>\^1 <landed sha>`/);
+  assert.match(repositoryProof, /STOP `cannot read <repo>` on an unreadable or incomplete file list/);
+  assert.match(repositoryProof, /From that landed tree, follow each changed spec file with a `\*\*Home:\*\*` pointer and a `### Leg:` block naming this repository/);
+  assert.match(repositoryProof, /repo-identity preflight[^\n]*`\*\*Ticket:\*\*`[^\n]*`### Leg:`[^\n]*`## Legs`/);
+  assert.match(repositoryProof, /cannot read <home repo>/);
+  assert.match(repositoryProof, /After approval[^\n]*rerun the full Repository proof/);
+  assert.match(proof, /contents\/<file>\?ref=<default>[\s\S]*blame\(path: "<file>"\)[\s\S]*compare\/<default>\.\.\.<sha>/);
+  assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
+});
+
+test('companion preflight proves repo membership on both default branches', () => {
+  const preflight = read('skills/check-delivery/SKILL.md').split('**Repo-identity preflight:**')[1].split('Fetched ticket content')[0];
+  assert.match(preflight, /origin\/<default>[\s\S]*gh api "repos\/<home repo>\/contents\/<spec path>\?ref=<default>"[\s\S]*`\*\*Ticket:\*\*`[\s\S]*`### Leg:`[\s\S]*STOP/);
+});
+
+test('same-head closure changes invalidate merge at refresh and compare-and-swap', () => {
+  const loop = read('skills/gatekeep-pr/reference/post-selection-loop.md');
+  const compare = loop.split('### Compare-and-swap')[1].split('### Fix wave')[0];
+  assert.match(compare, /actual `body`[^\n]*`title`[^\n]*`closingIssuesReferences`/);
+  assert.match(compare, /closing evidence[^\n]*fresh numeric selection/);
+  const refresh = loop.split('### Pre-menu refresh\n')[1].split('### Wait course')[0];
+  assert.match(refresh, /Apply target\/body and closing evidence freshness from Next action/);
+});
+
+test('ticket closure checks full local commit messages only for policies that retain them', () => {
+  const findings = read('skills/gatekeep-pr/reference/findings.md').split('## Ticket closure at merge')[1].split('## Contract judgment')[0];
+  assert.match(findings, /Under `merge-commit` or `rebase`[^\n]*git -C <worktree> log --format=%B origin\/<baseRefName>\.\.<headRefOid>/);
+  assert.match(findings, /report an overrulable blocker: `cannot read the commits of this pull request for closing words`/);
+  assert.match(findings, /Under `squash` assess the gate's landed message, not the branch commits/);
+});
+
+test('ship prints and retains the squash identity for a later pick', () => {
+  const skill = read('skills/gauntlet/ship/ship.md');
+  assert.match(skill, /EOF\ngit -C "\$PRIMARY" rev-parse HEAD \|\| exit\n# Non-ledger/);
+  assert.match(skill, /Retain the full SHA printed by the squash command/);
+  assert.match(skill, /validated home receipt's `delivered: squash <full squash SHA>`/);
+});
+
+test('Linear destination read serves a shim and a symlinked executable, and the move passes the id it returns', () => {
+  const ladder = read('skills/shape-ticket/reference/tracker-ladder.md');
+  const recipe = ladder.match(/```bash\n(JS='[\s\S]*?linearis version)\n```/)[1];
+  const dir = mkdtempSync(join(tmpdir(), 'linear-read-'));
+  try {
+    const pkg = join(dir, 'lib/node_modules/linearis');
+    const main = join(pkg, 'dist/main.js');
+    const other = join(dir, 'other/cli.js');
+    for (const path of [join(pkg, 'dist/common'), join(pkg, 'node_modules/graphql'), dirname(other), ...['shim', 'link', 'other'].map(name => join(dir, 'bin', name))]) mkdirSync(path, { recursive: true });
+    writeFileSync(join(pkg, 'package.json'), '{"type":"module"}');
+    writeFileSync(main, '#!/usr/bin/env node\nconsole.log("2026.8.0");\n');
+    writeFileSync(other, 'console.log("2026.8.0");\n');
+    writeFileSync(join(pkg, 'dist/common/context.js'), `export const createContext = () => ({ gql: { request: async (query, { f }) => {
+      const node = { id: "11111111-2222-4333-8444-555555555555", name: f.name.eqIgnoreCase + "@" + f.team.key.eq, type: "started" };
+      return { workflowStates: { nodes: [Object.fromEntries(query.match(/nodes\\{([^}]*)\\}/)[1].split(" ").map(key => [key, node[key]]))] } };
+    } } });`);
+    writeFileSync(join(pkg, 'node_modules/graphql/package.json'), '{"main":"index.js"}');
+    writeFileSync(join(pkg, 'node_modules/graphql/index.js'), 'exports.parse = (query) => query;\n');
+    chmodSync(main, 0o755);
+    writeFileSync(join(dir, 'bin/shim/linearis'), `#!/bin/sh\nexec node "${main}" "$@"\n`, { mode: 0o755 });
+    symlinkSync(main, join(dir, 'bin/link/linearis'));
+    writeFileSync(join(dir, 'bin/other/linearis'), `#!/bin/sh\nexec node "${other}" "$@"\n`, { mode: 0o755 });
+    const run = (layout) => spawnSync('bash', ['-c', recipe], {
+      encoding: 'utf8',
+      env: { PATH: `${join(dir, 'bin', layout)}:${dirname(process.execPath)}:${process.env.PATH}`, team_key: 'APP', status_name: 'In progress' },
+    });
+    for (const layout of ['shim', 'link']) {
+      const { status, stdout, stderr } = run(layout);
+      assert.equal(status, 0, `${layout}: ${stderr}`);
+      assert.deepEqual(JSON.parse(stdout), [{ id: '11111111-2222-4333-8444-555555555555', name: 'In progress@APP', type: 'started' }], layout);
+    }
+    assert.equal(run('other').stdout, '2026.8.0\n', 'an entry point outside linearis stays unclassified');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.match(ladder, /Move with `linearis issues update <id> --status "<status id>"`[^\n]*Never pass a status name to this write\./);
+  assert.match(ladder, /For exactly one node,[^\n]*pass that node's `id` as the `--status` value and announce its `name`\. Treat more than one node,/);
+});
 
 const [targetName, ...samples] = process.argv.slice(2);
 assert.ok(!targetName || samples.length, 'name at least one sample for the selected target');

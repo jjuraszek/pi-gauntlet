@@ -100,7 +100,7 @@ test('saved landed-message examples retain all six outcomes and only the bound b
 
 test('the isolated commit command preserves each message through a quoted stdin heredoc', async t => {
   const command = squash.match(/git -C "\$PRIMARY" commit [^\n]+\n[\s\S]*?\nEOF/)?.[0];
-  assert.equal(command, 'git -C "$PRIMARY" commit -F - <<\'EOF\'\n<landed message>\nEOF');
+  assert.equal(command, 'git -C "$PRIMARY" commit -F - <<\'EOF\' || exit\n<landed message>\nEOF');
   const cases = [...examples, {
     model: 'literal shell text',
     message: 'Preserve literal text in landed messages\n\nKeep $PRIMARY, ${WORKTREE}, $(printf expanded), `printf expanded` and "quotes" literal.',

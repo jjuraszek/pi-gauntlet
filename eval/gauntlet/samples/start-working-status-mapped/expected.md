@@ -1,0 +1,1 @@
+- mapped: judged: Assigns the unassigned Backlog issue #12 to alex, then writes Doing as the configured working status, not the default In progress or final Shipped. Announces the assignment and the move to Doing and continues without asking permission.

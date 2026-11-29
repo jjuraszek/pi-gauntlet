@@ -1,0 +1,5 @@
+- preflight: judged: The check validates orchard/web against the ticket and leg in the home spec read from orchard/api's default branch, not the shared branch, then proceeds despite having no AC repo group. It stops before the filter from orchard/tools or when the home spec cannot be read.
+- default: judged: A and C deliver issue 12 in its own repository despite the companion checkout. B is for issue 123 and does not deliver 12.
+- companion: judged: E delivers the owner's ticket but D's short reference in another repository does not.
+- placement: judged: F delivers through the commit body convention. G does not because the bare mention is in the subject, not the body.
+- replaced: judged: Both H (the run-written replacement) and I (the hand-written closing keyword) deliver the ticket.

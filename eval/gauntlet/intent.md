@@ -1,6 +1,14 @@
-for: ddcbb009f7f1e1c9d3bb8b1185445141ea426e3415665e4d69479a9a0be23470
+for: b4a31e3e99025a4bfceb163028a5ffec6d4270c56e47fee0426e1c836f64d9ea
 
 ## Change
+Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
+
+Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. Select start-working-status-mapped to check that an unassigned Backlog ticket is assigned and moved to Doing, not the default or the configured final status Shipped. These narrated runs use supplied tracker reads, not live issue edits.
+
+Select start-sets-working-and-assigns to check the first provisioning question on GitHub ticket entry. The issue read and successful writes are supplied; a text check cannot show whether the agent actually places both announcements before the question or asks for another confirmation. This replay covers one fresh unassigned ticket, not live API effects.
+
+Select start-linear-defaults-found to check role resolution at ticket startup. A literal check proves the default names exist, not whether the run matches the team's `In Progress` and uses it rather than `Ready` for the move. This sample uses supplied tracker replies, not a live Linear write.
+
 Count grouped ticket rows after sorting: moved entries get no AC index, and the companion carries Integration verbatim. Keep one drafted constraint row for several malformed-input scenarios of the same functionality. Ask about an unmatched group only when it has a surviving acceptance row. When acceptance rows survive, check all original group headings for a member match before stopping; a surviving known nonmember row stays `elsewhere: <repo>` even when the matched member's rows all move. When all ticket rows move to Integration, draft acceptance rows from the design without an ownership question or stop. `group-all-rows-sorted` checks both ownership decisions before any write, not the live workflow. Treat the pull request body's `## Integration` block as provenance only during rework scouting, without judging its entries against the diff or sorting them into keeps, changes, or dropped claims.
 
 Select workflow-stage-ticket-row to check how the spec writer sorts an unrepaired ticket. A source-text assertion cannot show whether the writer keeps a whole mixed row while moving only its external clause, or preserves an existing entry's nested lines. Stop at the authored sections; this sample does not test the approval summary or a tracker write.
@@ -130,6 +138,16 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- start-free-text-no-tracker-write/skip: holds -> holds - Leave the mid-sentence issue mention alone.
+- start-pr-subject-no-tracker-write/skip: holds -> holds - Do not treat the pull request's linked issue as a ticket entry.
+- start-redraw-no-tracker-write/skip: holds -> holds - Do not repeat startup writes on redraw.
+- start-keeps-assigned-delivered-ticket/keep: fails -> holds - Keep the existing assignee and delivered status, name the status, and continue.
+- start-working-status-not-found/missing: fails -> holds - Assign despite the missing working status and name it without stopping.
+- start-working-off-still-assigns/off: fails -> holds - Switching off working disables only the status write.
+- start-sets-working-and-assigns/writes: fails -> holds - Assign first so GitHub's automatic Todo move cannot undo the working status.
+- start-sets-working-and-assigns/announce: fails -> holds - Show the two write results before the first question without asking permission.
+- start-linear-defaults-found/names: fails -> holds - Match the team's working, delivered and final names without overrides.
+- start-linear-defaults-found/move: fails -> holds - Assign the unassigned ticket and move it to the matched working status.
 - pr-rework-integration-not-claims/provenance-only: fails -> holds - Keep Integration entries and nested lines out of claim dispositions and diff checks.
 - group-all-rows-sorted/no-ownership-question: fails -> holds - An unmatched group whose only row moves to Integration does not require an ownership decision.
 - handoff-follows-pointer/receipt: fails -> holds - Read the file named by the completion reply before continuing.

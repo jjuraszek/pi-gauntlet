@@ -178,6 +178,7 @@ test("the overrides outline gives every block its sections and names their reade
   }
 });
 
+const readDelivered = "Read the `target state` line of `# check-delivery` `## delivery`, only to recognize the delivered status; write nothing from it.";
 const trustedReuse = /only when the file from the same repository at the same trusted revision is already in context/;
 
 test("overrides-outline: each caller applies only the seven shared sections and its own scope", () => {
@@ -199,6 +200,11 @@ test("overrides-outline: each caller applies only the seven shared sections and 
     assert.ok(paragraph.includes(own), file);
     assert.ok(paragraph.endsWith("Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`."), file);
     const allowed = new Set(["# shared", `# ${skill}`, ...shared.map(s => `## ${s}`)]);
+    if (file === "gauntlet/SKILL.md") {
+      assert.ok(paragraph.includes(`${readDelivered} Apply nothing else`), file);
+      allowed.add("# check-delivery");
+      allowed.add("## delivery");
+    }
     if (skill === "gauntlet" && phase) allowed.add(`## ${phase}`);
     if (["gauntlet/plan/plan.md", "gauntlet/implement/loop/loop.md", "gauntlet/implement/waves/waves.md"].includes(file)) {
       assert.match(paragraph, /Apply `## happy-path`/, file);
@@ -251,7 +257,8 @@ test("overrides-outline: private settings come from the reader's own block", () 
   const skills = readdirSync(join(root, "skills"));
   for (const file of globSync("skills/**/*.md", { cwd: root })) {
     const owner = file.split("/")[1];
-    for (const [, block] of read(file).matchAll(/`# ([a-z-]+)`/g)) {
+    const text = file === "skills/gauntlet/SKILL.md" ? read(file).replace(readDelivered, "") : read(file);
+    for (const [, block] of text.matchAll(/`# ([a-z-]+)`/g)) {
       if (skills.includes(block)) assert.equal(block, owner, file);
     }
   }
