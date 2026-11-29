@@ -12,7 +12,11 @@ A run started from a ticket assigns the signed-in user if the ticket is unassign
 | `# check-delivery` `## delivery` | `- target state: <name>` | `In review` | `Ready` |
 | `# shared` `## issue-tracker` | `- final status: <name>` | `Done` | `Done` |
 
-After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. Approving the check's evidence moves the ticket to delivered, not final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
+After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
+
+First-pass approval records delivery and advances the ticket to the delivered status when enabled and available. It does not check Integration entries or authorize a final move. The [second pass](../skills/check-delivery/reference/second-pass.md) requires a trusted `Delivered: <sha>` record for the shipped commit and a ticket that has reached the delivered status, unless that status is switched off. Run the check again or pick the same-call continuation when offered.
+
+The second pass verifies delivery again and handles Integration entries. It asks before running a step or posting an evidence comment. It offers the final move only when every acceptance row is `satisfied` or `not externally observable`, every entry is `done`, and the final destination is available. Named production must run the shipped commit; when no production is named, the prompt states that it assumes delivery without production proof. An entry settled by a picked step or human confirmation defers the final move to a later run. A separate approval posts a closing comment, then moves the ticket to the final status only if the comment lands.
 
 ### Delivery environments
 
