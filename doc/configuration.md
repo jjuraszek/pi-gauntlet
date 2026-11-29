@@ -14,6 +14,18 @@ A run started from a ticket assigns the signed-in user if the ticket is unassign
 
 After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. Approving the check's evidence moves the ticket to delivered, not final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
 
+### Delivery environments
+
+Under `# check-delivery` `## delivery`, these optional lines describe where the shipped commit runs. The check reads them at the default-branch revision verified in stage 1.
+
+| Line | Proof |
+|---|---|
+| `- environment <name>: <command>` | A read-only command prints the running commit. Use one line per environment; names match `[A-Za-z0-9._-]+`. The commit proves delivery when it equals or contains the shipped commit. |
+| `- delivery target environment: <name>` | A passing stage 2 proves delivery to this environment unless it has its own proof command, which takes precedence. |
+| `- production: <name>` | Use the named environment's proof for production. Use `- production: default branch` when landing on that branch is the production proof. |
+
+A `delivery target` alone changes neither stage results nor acceptance verdicts and names no production. An entry naming an environment with no proof stays `open`; the check never substitutes the delivery target for it. See the [worked examples](../README.md#project-specific-overrides) and [proof results](../skills/check-delivery/reference/second-pass.md#environment-proof).
+
 ## Conformance gate model
 
 `conformance-reviewer` ships without a `model:` in its frontmatter — like the spec-council personas, its model is supplied per preset so each profile points the last correctness gate at the strongest reasoning model its providers can reach. The verify-step skills resolve `piGauntlet.closureReview.model` **repo-local first** (a repo's `.pi/settings.json` overrides the preset whole-object - defining `closureReview` there replaces the preset's entire block, so set every leaf you need together) and inject it **call-site** on the conformance dispatch (the same mechanism the spec-council chair uses). Add it to each preset's `settings.json` (or a repo's `.pi/settings.json` to override per repo):

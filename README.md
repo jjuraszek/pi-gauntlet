@@ -412,7 +412,7 @@ Each `#` heading opens a block; each `##` heading belongs to the block above it.
 - `# chase-bug` - Instructions for `chase-bug`.
   - `## response-channels` - `chase-bug`. Identifies where to reply to a report.
 - `# check-delivery` - Instructions for `check-delivery`.
-  - `## delivery` - `check-delivery`; `gauntlet` reads only `target state` to recognize the delivered status. Sets the delivery target and its proof command.
+  - `## delivery` - `check-delivery`; `gauntlet` reads only `target state` to recognize the delivered status. Sets the delivery target, optional named environment proofs and production.
 - `# housekeeping` - Text only, read by `housekeeping`; see the [check contract](skills/housekeeping/reference/check.md).
 - `# linear` - Text only, read by `linear`.
 - `# forge-skill` - Text only, read by `forge-skill`.
@@ -576,10 +576,23 @@ One deploy workflow ships the whole system at once - nothing ships independently
 - target state: Ready
 - deploy watch: gh run watch --workflow deploy.yml (run for <sha>)
 - delivery target: curl -fsS https://staging.example.com/version | grep <sha>
+- delivery target environment: staging
+- environment production: curl -fsS https://example.com/version
+- production: production
 - timeout: 15m
 - ref convention: (ref ABC-123)
 - synthesized AC gaps: block
 - descope edits: strikethrough
+```
+
+Here the existing delivery target proves staging; the production endpoint prints the running commit so the check can tell whether it contains the shipped commit. With only `delivery target`, the stages and acceptance verdicts stay the same: no production is named, and a second-pass entry naming an environment without a proof stays open.
+
+For a repo that ships directly from its default branch, landing there proves production. Its whole delivery block can be:
+
+```markdown
+# check-delivery
+## delivery
+- production: default branch
 ```
 
 The Happy path table selects a row by repo-relative path prefix. `cross-cutting` takes precedence when multiple project rows match or only its own paths match. No matching row means no run. Commands run through `bash -c` and must be self-contained, worktree-safe, tear down on `TERM`/`INT`, and leave no residue. Timeout accepts `s`, `m`, or `h` (default `10m`, malformed values fall back); GNU `timeout` or `gtimeout` is required, with `TERM` then `KILL` after 30 seconds. Exit `0` passes; `75` or `126` reports not run; other nonzero exits, timeout, or residue fail.

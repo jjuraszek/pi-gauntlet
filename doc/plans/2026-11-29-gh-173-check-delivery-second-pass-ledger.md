@@ -3,9 +3,9 @@
 base: 9dd1b49ce84f33475573f37d90639856111e4ccf
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 8 | home | b11926a4564fcdf1a05f2a5f769d5f59fd0d1152
+returned: 10 | home | 032f1fa69e8049785ecb822a17ae637065dfef68
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -18,7 +18,7 @@ returned: 8 | home | b11926a4564fcdf1a05f2a5f769d5f59fd0d1152
 | 7 | cut | 0 | deviates: the run that left an entry `open` is an earlier second pass, never the first pass; a first pass handles no entry (framing reply, 2026-11-29) |
 | 8 | done | 1 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("same verdict for every AC", "same outcome for every entry", "already recorded", "still offer", "a picked step always posts", "every final move posts"))'; matching outcomes suppress only the duplicate evidence comment |
 | 9 | cut | 0 | deviates: a ticket in its final status, closed, completed or canceled keeps today's stop with no check and no write (framing reply, 2026-11-29: "a closed ticket keeps today's stop") |
-| 10 | open | 0 | |
+| 10 | done | 1 | timeout -k 30 10 python3 -c 'assert all(s in open("README.md").read() for s in ("- delivery target environment: staging", "- environment production: curl", "- production: production", "- production: default branch")) and all(s in open("doc/configuration.md").read() for s in ("delivery target environment", "production: default branch", "no proof")) and "has no proof" in open("skills/check-delivery/reference/second-pass.md").read()'; both worked examples, environment settings and missing-proof rule present |
 | 11 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("environment <name> has no proof", "waiting for the <environment> deploy", "before-deploy", "nothing against that environment", "prior to", "once"))'; proof gates for both sides of deploy present |
 | 12 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("its deploy already happened", "rollback", "no environment named and no delivery target", "no deploy is due now"))'; late, untimed and unnamed cases present |
 | 13 | done | 0 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/check-delivery/reference/second-pass.md").read() for x in ("#pr-named-steps", "links directly", "one literal shell word", "unsupported token <token>", "command not bound to <environment>", "insufficient access", "never run ticket"))'; command count, trust and binding rules present |
@@ -63,3 +63,4 @@ row 17 done | The asking session validates numbered picks, refreshes the proof, 
 row 18 done | A successful step needs observable evidence to settle its entry; a failed or inconclusive result leaves it open without failing delivery. | Use Take a pick in second-pass.md to classify step output and record a safe excerpt.
 row 19 done | A listed or typed confirmation settles eligible entries by hand and offers the evidence comment alone once none remain open. | Use Confirm entries in second-pass.md to keep in-run confirmations out of the final move.
 row 22 done | Verified that a ticket with no open entries bypasses the entry menu. | nothing new to build on
+row 10 done | Documented staging and production proofs, default-branch production and the unchanged behavior of a delivery target alone. | Reuse the README examples and the Delivery environments table in doc/configuration.md when configuring production.
