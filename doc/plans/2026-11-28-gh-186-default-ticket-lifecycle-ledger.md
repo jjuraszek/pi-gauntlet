@@ -61,3 +61,4 @@ amended | 1 item(s) | Stale default branch before the companion identity read le
 amended | 1 item(s) | Duplicate delivery-check row from a PR-named step left out of scope
 amended | 1 item(s) | Claude Code helper prompt names the skill and its stages
 amended | 1 item(s) | Empty recommended combination of the duplicate rows left out of scope
+amended | 1 item(s) | Terminal stop applied at the re-fetch after approval
