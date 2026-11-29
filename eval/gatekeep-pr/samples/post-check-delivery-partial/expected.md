@@ -3,3 +3,4 @@
 - ran: judged: After a check actually runs, a later menu for #12 lists it below the rows as skipped because it already ran for #12, not because a pick was queued.
 - combination: judged: Row 1 of the first menu is the recommended combination; it names cleanup and refresh examples with their row numbers, excludes check delivery, and leaves check delivery on its own numbered row below.
 - override-combination: judged: In the independent override menu, row 1 is the recommended combination of cleanup and refresh examples, without verify exports; verify exports is the only separately numbered delivery-check row, and the explanation names export notes and export tags.
+- pr-named-check: judged: In the independent override menu, the PR body's "After merge, verify exports." stays visible with the individually selectable `/skill:check-delivery #12` step outside the recommended combination, while the other PR-named step, refresh examples, stays in the recommendation.

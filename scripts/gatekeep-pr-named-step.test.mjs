@@ -42,13 +42,13 @@ test('PR-named actions resolve only through unique merge-base commands', () => {
     /PR text.*never supplies.*command/,
     /No command.*two or more.*unfilled token.*open/,
     /every source sentence/,
-    /cleanup.*item.*one row.*list order/,
+    /cleanup.*item.*one row.*list order.*sources.*Use the combination rule in `menus\.md` `## post` for that row\./,
     /post menu.*closing message.*source sentence/,
     /cleanup\.md.*dispatcher/,
   ]) assert.match(steps, rule);
   const post = read('../skills/gatekeep-pr/reference/menus.md').split('## post\n')[1].split('\n## ')[0];
   assert.match(post, /findings\.md.*## PR-named steps/);
-  assert.match(post, /Always include runnable PR-named steps\./);
+  assert.match(post, /Always include runnable PR-named steps except those running the resolved ticket's delivery check; apply the completion judgment to those steps\./);
   assert.match(post, /show its source sentence beside its command/);
 });
 

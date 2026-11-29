@@ -108,7 +108,7 @@ Resolve commands only from merge-base files: `# gatekeep-pr` and `# shared` `## 
 | Exactly one command with all tokens resolved | Mark runnable; substitute `<issue>`, `<pr>` and `<merge-sha>` through `cleanup.md` step 4. |
 | No command, two or more distinct commands, or any unfilled token | Keep open; execute nothing for it. |
 
-Before numbering, combine sentences naming the same action into one step retaining every source sentence. Match a resolved command against resolved `## cleanup` item text: keep one row at that item's place in list order, retaining the action's sources and mandatory inclusion in row 1. List each open action in the post menu and closing message with its reason and every source sentence, without a runnable row or a command borrowed from the PR.
+Before numbering, combine sentences naming the same action into one step retaining every source sentence. Match a resolved command against resolved `## cleanup` item text: keep one row at that item's place in list order, retaining the action's sources. Use the combination rule in `menus.md` `## post` for that row. List each open action in the post menu and closing message with its reason and every source sentence, without a runnable row or a command borrowed from the PR.
 
 Offer resolved steps through `menus.md` `## post`; execute picked steps through `cleanup.md`'s dispatcher after its base-sync prerequisite succeeds. Keep the resolved command and sources in `post_steps` through settlement.
 
