@@ -71,6 +71,24 @@ When the status query fails, retry the basic issue read without either preview f
 **Destination checks.** Before writing working, refuse a name that equals delivered or final, or a destination that closes the ticket. Print `Status not written: the working status "<name>" is <the delivered status | the final status | a closing status>.` Before writing delivered, refuse a name that equals final or a destination that closes the ticket, even under another name; report the misconfiguration. Compare names ignoring letter case. Refusing a destination never blocks assignment or the evidence comment.
 
 - GitHub: the matched node closes the issue when `category.state` is `CLOSED`.
-- Linear: use the team key before the number (`ABC` in `ABC-123`). Run `linearis issues list --team <team key> --status "<name>" --state-type <type> --limit 1` for each type until a ticket matches the destination name. A match for `started`, `unstarted`, `backlog` or `triage` proves a nonclosing destination; a match for `completed` or `canceled` means it closes the ticket. Permit the move only on a matching nonclosing result. Treat all empty results as unclassified, not as a missing name: no ticket may occupy the status.
-- On `Status not found`, use the missing-name line above. On an unclassified destination or other classification read failure, skip the write, print `Status not written: <tracker> could not classify "<name>".` and continue.
+- Linear: before any write, read the destination type through `linearis`'s signed-in client. Set `team_key` to the ticket prefix (`ABC` in `ABC-123`) and `status_name` to the resolved working or delivered name. Load the client relative to the running CLI entry point so a shell shim works too:
+
+```bash
+JS='const m=process.argv[1];
+if(m&&/linearis[\\/]dist[\\/]main\.js$/.test(m)){
+  const {pathToFileURL}=await import("node:url");
+  const {createContext}=await import(new URL("./common/context.js",pathToFileURL(m)));
+  const {createRequire}=await import("node:module");
+  const {parse}=await import(pathToFileURL(createRequire(m).resolve("graphql")));
+  const d=await createContext({}).gql.request(parse("query($f:WorkflowStateFilter){workflowStates(filter:$f,first:10){nodes{name type}}}"),{f:{team:{key:{eq:process.env.LT}},name:{eqIgnoreCase:process.env.LS}}});
+  console.log(JSON.stringify(d.workflowStates.nodes));
+  process.exit(0);
+}'
+ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$JS") &&
+  LT="$team_key" LS="$status_name" NODE_OPTIONS="--import=data:text/javascript,$ENC" linearis version
+```
+
+On exit 0 with `[]`, use the missing-name line. For one matching node, refuse `completed`, `canceled` or `duplicate` as closing; permit the move to its returned name for `triage`, `backlog`, `unstarted` or `started`, even when no ticket occupies it. Treat any other type, unexpected output (including a version string), unavailable read or nonzero exit as a failed classification.
+
+On either tracker, skip an unclassified destination and print `Status not written: <tracker> could not classify "<name>".` Continue with assignment or the approved evidence comment. Never test a destination by moving the ticket.
 
