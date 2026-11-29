@@ -1,4 +1,4 @@
-for: 1306d3eafdc1040a651dacd7c7afbe0424f2a0324c612f31c997b52f3da6a5c4
+for: 101579f86fe6ecc2b761c67699fbd0c6572288407fd00c81ef86f5b3f68abcd3
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -11,7 +11,17 @@ For a single ticket, delegate verification to a helper with ticket read access. 
 
 The first pass settles no entry. At the success gate, distinguish a proven production landing with a reachable second pass from an ordinary write. The continuation replay checks the human's choices, the ticket's next gate after the approved write, and what the closing lines tell the human when no second pass starts.
 
+After a trusted delivery, re-prove the ACs. Once proven, give every Integration entry and sorted-out row one supported outcome, scoped to the environment and timing it names. Use fresh reads before recorded outcomes and offer only the steps named by the repo.
+
 ## Expected to move
+- second-pass-entries/entries: fails -> holds - Give each source entry an outcome and evidence on the second pass.
+- second-pass-entries/read: fails -> holds - Settle pipeline results without asking and distinguish an unsupported cutover.
+- second-pass-entries/record: fails -> holds - Keep the original confirmation despite a later unchecked line.
+- second-pass-entries/held: fails -> holds - Withhold all entry handling when an AC is unproven.
+- second-pass-entries/timing: fails -> holds - Require the right side of the deploy or a record proving timely completion.
+- second-pass-entries/retry: fails -> holds - Offer due failed steps again but never repeat completed steps.
+- second-pass-entries/binding: fails -> holds - Reject a missing proof and commands not uniquely bound to the named environment.
+- second-pass-entries/runtime: fails -> holds - Accept runtime evidence, not a deployed SHA alone, without a legacy delivery target.
 - first-pass-continue/offer: fails -> holds - Offer write and continue only on the proven production landing with a valid destination.
 - first-pass-continue/continue: fails -> holds - Finish the first write before showing a fresh gate for the same ticket.
 - first-pass-continue/next: fails -> holds - Name what the later run needs without claiming production proof when none is configured.

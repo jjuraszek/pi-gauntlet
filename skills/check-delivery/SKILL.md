@@ -145,7 +145,7 @@ at all, on harnesses without `plan_tracker`; absence is never a hard stop.
 **Stage 0 - Pre-flight.** Fetch the ticket and all comments. Run the lifecycle read alongside this evidence read for the current status, closed state and destination classification. Apply its GitHub basic-read fallback: when only that read succeeds, treat delivered as not found and retain the evidence comment. On a ticket already in the final status, closed, completed or canceled, report the terminal state and stop without writing. Extract ACs
 from the AC section, retaining `### <repo>` group headings. Read
 [`ac-classes.md`](../shape-ticket/reference/ac-classes.md) and sort before
-attributing rows to repos. List the following in the report and the evidence comment:
+attributing rows to repos. Gather these two lists. On the first pass, include them in the report and the evidence comment:
 
 - `Not acceptance criteria:` - list each sorted-out row once with its kind.
 - `Integration (not checked):` - list each entry from the ticket's `Integration` section once, in its source's words.
@@ -299,7 +299,7 @@ deliberately distinct - the former is a configuration gap on an observable
 AC, the latter an inherent property of the AC. Conflating them hides the
 config gap.
 
-Evidence: an observable AC needs a runtime observation against the delivery
+Evidence: on the second pass also accept a [named check on a proven environment](reference/second-pass.md#named-commands). Otherwise an observable AC needs a runtime observation against the delivery
 target, or, when stage 2 was skipped, the `unverified: no delivery target`
 verdict - never a silent substitution. Other ACs take code permalinks
 pinned at the shipped SHA. Browser/UI evidence only when a browser tool
@@ -333,7 +333,7 @@ deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
 happen.
 
-After stage 3, when the verified default branch's overrides name `production`, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
+For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) for the report and comment instead of the first-pass unchecked lists and write. On the first pass, when the verified default branch's overrides name `production`, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```text
 1. approve the write
