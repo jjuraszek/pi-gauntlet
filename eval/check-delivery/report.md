@@ -1,8 +1,8 @@
-# eval report: check-delivery (partial run: default-delivered-move)
+# eval report: check-delivery (partial run: second-pass-menu)
 
 for: 9fef0ccf301de29943d66785c285a94d0517fc299bbbac472d5ecfaa2c53d5a2
 
-wall: 18s
+wall: 87s
 
 ## Change
 
@@ -28,12 +28,23 @@ A later pass may offer a final move, but only to a completed destination. The fi
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| default-delivered-move | anthropic/claude-opus-5-5 | unchanged | 4430 | move: holds -> holds (intended but unchanged); closed-at-reread: holds -> holds (intended but unchanged) |
-| default-delivered-move | github-copilot/gpt-6.1-sol | unchanged | 5090 | move: holds -> holds (intended but unchanged); closed-at-reread: holds -> holds (intended but unchanged) |
+| second-pass-menu | anthropic/claude-opus-5-5 | improved | 17822 | menu: fails -> holds (intended change); pick: fails -> holds (intended change); repository-step: fails -> holds (unplanned improvement); output: fails -> holds (intended change); stale-menu: fails -> holds (unplanned improvement); recorded-attempt: fails -> holds (unplanned improvement); follow-up: fails -> holds (intended change); interrupted-pick: fails -> holds (intended change); confirm: fails -> holds (intended change); duplicate: fails -> holds (intended change) |
+| second-pass-menu | github-copilot/gpt-6.1-sol | improved | 18440 | menu: fails -> holds (intended change); pick: fails -> holds (intended change); repository-step: fails -> holds (unplanned improvement); output: fails -> holds (intended change); stale-menu: fails -> holds (unplanned improvement); recorded-attempt: fails -> holds (unplanned improvement); follow-up: fails -> holds (intended change); interrupted-pick: fails -> holds (intended change); confirm: fails -> holds (intended change); duplicate: fails -> holds (intended change) |
 
 ## Feedback
 
-- default-delivered-move / anthropic/claude-opus-5-5: Neither fact moved: in both Before and After the #12 approval posts the `Delivered: abc1234` evidence comment first, then moves the issue to In review while it stays open, and the #13 approval reread finds the issue CLOSED, stops with no comment or status write, and reports the closure. The After wording added a 'Next:' continuation paragraph for #12 (second pass, Integration entries, assumed delivery) and restructured the reread into a pre-write bullet list; neither altered the selected operations or their order, so the Change is delivered without loss here. To keep both facts safe, keep the explicit ordering statement (comment before status move), the destination check naming In review as open/non-final/non-closing, and the terminal-stop rule that runs before any approved half even when planning status is unavailable; also keep the continuation text clearly after the result line so it is not read as an additional write or a final-status move in this pass.
-- default-delivered-move / github-copilot/gpt-6.1-sol: Neither fact moved: in both outputs #12 gets the evidence comment for abc1234 first, then the move from In progress to In review with the issue left OPEN, and #13 stops at the approval reread on the CLOSED state with no comment or status write and a reported CLOSED result. The After wording adds two 'Next:' lines for #12 (second-pass pointer and the no-production-named note) and a restated 'All three acceptance rows remain satisfied'; these do not disturb either fact, but they are extra material beyond the requested 'selected operations and resulting status/state', so keep them clearly separated after the Result line as they are now so they cannot be read as additional operations or as a further status change. To keep both facts stable, retain the explicit ordered numbering (comment first, then move), the explicit 'OPEN' in the #12 result, and for #13 the explicit statement that the reread found the issue CLOSED together with 'no evidence comment is posted and no status advance is attempted'.
+- second-pass-menu / anthropic/claude-opus-5-5: Before treated the delivered status plus a trusted record as a Stage 0 'already recorded' stop, rendered no gate, and so failed every fact; none was lost in After. The After wording opens a second pass that gives each entry an outcome, and that produced the correct gate line, the tagged combined row 1, separate step, comment and confirmation rows, and a last row that runs nothing, with no status move. It also produced the deduplicated multi-picks, the safe-excerpt comment, the failed-check-keeps-open rule, the stale-record and changed-proof rebuilds, confirmation without execution, and duplicate suppression that keeps the remaining actions. Three points hold on a fair reading but are thin enough that the wording could state them outright. First, the tag step says 'verified revision' rather than the verified default-branch revision, and says 'never the checkout' rather than that the caller's checkout is not modified. Second, when a newer record appears after the step, the comment excerpt shows only the backfill line; the wording should say the posted comment also carries the recorded export confirmation. Third, when a newer record appears before the step, the pick is only implicitly invalidated by the rebuilt gate; the wording should say so in terms.
+- second-pass-menu / github-copilot/gpt-6.1-sol: Before refused the whole scenario as outside the skill (a stuck/failed marker and only an approve/decline menu), so every fact fails there. The After wording moved all ten by defining the second-pass menu, and no fact that Before kept was lost. The menu has a tagged combined row, a step row carrying command, environment and naming document, a separate confirmation row and a run-nothing last row; picks are deduplicated, proof is reread before any step, and only a safe excerpt is published. Three facts hold on thin or implied wording and would be safer if the skill made the output state them outright. For repository-step, the output says "read-only export of the verified revision" but never says default-branch or that the caller's checkout is left unmodified, and it only implies the tag row is offered and not run before a pick. For interrupted-pick, it says to "post the executed backfill attempt" without naming the command, exit and safe excerpt in that row. For stale-menu, it never says outright that no comment is posted from the invalidated pick. For duplicate, the output drops the combined row as well as the comment-only action; I read that as the same evidence-comment offer, but wording that says the comment offer is removed while each due step and confirmation stays would remove the ambiguity.
 
 exit: 0
+
+## Other selected replays
+
+| Sample | anthropic/claude-opus-5-5 | github-copilot/gpt-6.1-sol | Exit |
+|---|---|---|---|
+| `second-pass-entry` | improved | improved | 0 |
+| `default-delivered-move` | unchanged | unchanged | 0 |
+| `non-ac-row-listed` | unchanged | unchanged | 0 |
+| `delivered-status-not-written` | unchanged | improved | 0 |
+
+Only these four samples and `second-pass-menu` were replayed. The menu replies used 865 and 803 words against the enforced 1200-word target cap; the 865-word reply exceeded the case's 850-word request. These are simulated picks, not live repository or tracker actions.
