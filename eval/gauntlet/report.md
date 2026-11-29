@@ -1,6 +1,6 @@
-# eval report: gauntlet (partial run: start-working-status-mapped)
+# eval report: gauntlet (partial run: start-working-status-not-found)
 
-for: 76af93df359b50858a39575c2f3c949286611b419fa465a6e7d3d6e472ad2aed
+for: b4a31e3e99025a4bfceb163028a5ffec6d4270c56e47fee0426e1c836f64d9ea
 
 wall: 26s
 
@@ -22,12 +22,12 @@ Select workflow-stage-ticket-row to check how the spec writer sorts an unrepaire
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| start-working-status-mapped | anthropic/claude-opus-5-5 | unchanged | 4331 | mapped: holds -> holds (held) |
-| start-working-status-mapped | github-copilot/gpt-6.1-sol | unchanged | 4040 | mapped: holds -> holds (held) |
+| start-working-status-not-found | anthropic/claude-opus-5-5 | improved | 4718 | missing: fails -> holds (intended change) |
+| start-working-status-not-found | github-copilot/gpt-6.1-sol | improved | 4533 | missing: fails -> holds (intended change) |
 
 ## Feedback
 
-- start-working-status-mapped / anthropic/claude-opus-5-5: The After wording keeps the mapped fact: it assigns the unassigned Backlog issue #12 to alex first, then writes Doing from the `working status: Doing` override (explicitly not Shipped, which is held as final, and never the default In progress), announces both writes with 'Assigned #12 to alex.' and 'Moved #12 to Doing.', and states that no question is asked before continuing to provisioning. Before also held on all of these points, so nothing moved. To keep this stable, retain the explicit assign-then-move ordering, the statement that working comes from the override rather than the default or final name, the two per-write result lines, and the 'no question is asked' sentence; the one risk in After is that the result lines are deferred into a placeholder provisioning message, so keep the literal announcement lines visible in the output rather than only describing where they will be placed.
-- start-working-status-mapped / github-copilot/gpt-6.1-sol: Both outputs satisfy the fact: each assigns the unassigned Backlog issue #12 to alex first, then writes Doing (the configured working status) rather than In progress or Shipped, shows the two announcement lines, and proceeds to worktree provisioning without asking permission. After did not move this fact; its explicit destination check (Doing is open, distinct from In review and Shipped) and the fixed result lines 'Assigned #12 to alex.' / 'Moved #12 to Doing.' reinforce it. One small risk: After defers the announcement lines to 'the next rendered question or gate', which could be read as the announcement being conditional on a later prompt; keep wording that makes clear the lines are always shown to the user and that the question they precede is not a permission request for the writes, while retaining the assign-then-Doing ordering and the explicit not-Shipped/not-default statement that Before made.
+- start-working-status-not-found / anthropic/claude-opus-5-5: After moved the fact by making the missing-name branch explicit: it assigns APP-12 first, classifies the empty `workflowStates` reply (`[]`, exit 0) as the missing-name case, prints the exact line `Status not written: Linear has no status named "In progress".`, makes no status write (ticket stays in Backlog, no substitution of Doing), and states it continues without asking into provisioning. Before did assign, leave the ticket in Backlog and continue, but its result line was a paraphrase (`status left at Backlog - team APP has no "In progress" workflow state...`) rather than the required literal, so the fact failed there. To keep this holding, retain the verbatim quoted result line tied to the empty-result case, the assign-before-status ordering, the explicit 'no substitution by category or list order' rule, and the 'continue without asking' statement; consider also having the narration state plainly that the ticket remains in Backlog in the user-visible lines, since After only implies it through 'I make no move'.
+- start-working-status-not-found / github-copilot/gpt-6.1-sol: After moved the fact by showing the exact user-visible line `Status not written: Linear has no status named "In progress".`, stating that APP-12 is assigned to the signed-in user, leaving it in Backlog without substituting Doing, and proceeding into worktree provisioning with no stop or question about the missing status. Before assigned and left the ticket in Backlog and also continued, but its result line read `remains in Backlog — no state named “In progress” was found` rather than the required `Status not written:` wording, and it never said the assignee was the signed-in user. To keep this holding, keep the literal status line verbatim, keep assignment ordered before and independent of the status lookup, and keep the explicit 'leave in Backlog, do not substitute Doing' sentence; consider also naming Ready as not substituted, and avoid any conditional stop language near the status step so the continue-without-asking behavior stays unambiguous (the unreadable-reference stop in step 6 is fine since it is scoped to provisioning references, not the missing status).
 
 exit: 0

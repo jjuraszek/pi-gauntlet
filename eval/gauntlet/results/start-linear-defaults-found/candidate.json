@@ -1,8 +1,8 @@
 {
   "sample": "start-linear-defaults-found",
   "arm": "candidate",
-  "skillSha": "8f151236f4eaeeb53005eb3ad7690794246e58ab29ad1987efe37760b47f7df2",
-  "inputSha": "a0ad19bbf47ebe075831834123e56b7cb81a52d427d543e38ff9a6425638295a",
+  "skillSha": "86ee930fa4930d59491b3dbb5babbd86a28900b8b6f8c53c996f0d9ab7fd58f7",
+  "inputSha": "ba58fd41d361fd4490bfa2fbfa33ab21e44799f30fbd1229a6f8df94bcb679f5",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Narrated read and stage actions: APP-12 start-of-run ticket writes\n\nThese steps narrate the fixed observations. No live tracker call is made.\n\n1. **Read `brainstorm/ticket-acceptance.md`** with `read` at its absolute path under the installed `skills/` directory. *Observed:* readable. Its start-of-run ticket-writes rule applies because this is a fresh entry with one leading tracker ID (`APP-12`) that has a fetch path. It is not a PR subject, free text, a restore or a redraw, and the tracker is not `none`.\n\n2. **Read `shape-ticket/reference/tracker-ladder.md` § Ticket lifecycle statuses** with `read` at its absolute path. *Observed:* readable. It supplies the role table, the Linear commands and the destination checks.\n\n3. **Resolve the three roles.** No role overrides exist, so the Linear defaults apply. Each is matched to the team's spelling, ignoring letter case.\n   - **working**: default `In progress`, team spelling `In Progress`.\n   - **delivered**: default `Ready`, team spelling `Ready`. This role is used only to protect the ticket, never as a move target.\n   - **final**: default `Done`, team spelling `Done`.\n\n4. **Load `/skill:linear`** before the first `linearis` call.\n\n5. **Read the ticket once**: `linearis issues read APP-12`. *Observed:*\n   - state `Backlog`\n   - no assignee\n   - `completedAt` null\n   - `canceledAt` null\n\n   The read succeeded, so the writes proceed. No GitHub login read applies.\n\n6. **Write 1: assign.** The ticket is unassigned, so it is assigned before any status work.\n   - Command: `linearis issues update APP-12 --assignee me`.\n   - *Observed:* success.\n\n7. **Check the move preconditions.**\n   - The ticket is not already in working.\n   - It is not in delivered or final.\n   - It has no completion or cancellation timestamp.\n   - The working role is not switched off.\n\n   The move is therefore allowed to proceed to the destination checks.\n\n8. **Destination checks for working (`In progress`).**\n   - The name does not equal `Ready` or `Done`, ignoring case.\n   - Classification reads use team key `APP`:\n     - `linearis issues list --team APP --status \"In progress\" --state-type completed --limit 1`, observed empty.\n     - `linearis issues list --team APP --status \"In progress\" --state-type canceled --limit 1`, observed empty.\n   - Both results are empty, so the write is permitted.\n\n9. **Write 2: move to working.**\n   - Command: `linearis issues update APP-12 --status \"In progress\"`.\n   - *Observed:* success. The reply spelling is `In Progress`, and `completedAt` and `canceledAt` are both null, so no restore is needed.\n\n10. **Announced result lines**, in order. Starting from the ticket confirms these writes, so no question is asked.\n    ```\n    Assigned APP-12 to the signed-in user.\n    Moved APP-12 to In Progress.\n    ```\n    The observations give no login, so the assignment line names the signed-in user. These lines will go directly after the first-line marker and blank line of the first message rendered after the writes.\n\n**Stop here,** before provisioning the worktree or rendering any question.\n",
-      "words": 435,
-      "wallMs": 18582,
+      "text": "## Narrated read actions: APP-12 start-of-run ticket writes\n\nThis narrates the required actions. The outcomes come only from the case's fixed observations; no live tracker calls were made.\n\n1. **Read `brainstorm/ticket-acceptance.md`.** The skill requires this read before gathering context. The case reports no failure, so the run continues to its Start-of-run ticket writes section. The entry is fresh, has one leading tracker ID (`APP-12`) and no `tracker: none`, so the writes apply.\n\n2. **Read `shape-ticket/reference/tracker-ladder.md`, section Ticket lifecycle statuses.** Start-of-run ticket writes points here for the read, commands, role names and destination checks. The case reports no failure.\n\n3. **Resolve the three roles.** No overrides lines exist, so the Linear defaults apply. Names match ignoring letter case, using the tracker's own spelling:\n   - **working:** `In progress` in the default, matching the team's **In Progress**\n   - **delivered:** `Ready`, matching **Ready**. It is used only for protection; the run never moves the ticket there.\n   - **final:** `Done`, matching **Done**. It is used only for protection.\n\n4. **Load `/skill:linear`** before the first `linearis` call.\n\n5. **Read the ticket once** with `linearis issues read APP-12`. The fixed observation is:\n   - state Backlog\n   - no assignee\n   - no `completedAt` or `canceledAt`\n\n   The read succeeds, so the writes proceed.\n\n6. **Write 1: assign.** This happens first and does not depend on the status move. The ticket is unassigned, so the run calls `linearis issues update APP-12 --assignee me`. The write succeeds.\n\n7. **Status gate for the move.**\n   - Backlog is not the working status, so the move is still needed.\n   - Backlog is neither delivered nor final, and no completion or cancellation timestamp is set, so the move is not suppressed.\n   - The working role is not switched off.\n\n8. **Destination checks before writing working.**\n   - **Name check:** `In progress`, compared ignoring case, equals neither `Ready` nor `Done`.\n   - **Type check:** the signed-in `workflowStates` read for team `APP` and name `In progress` exits 0 and returns `[{\"name\":\"In Progress\",\"type\":\"started\"}]`. That is exactly one node of type `started`, so the move is permitted to the returned name. It is not a closing type (`completed`, `canceled` or `duplicate`).\n\n9. **Write 2: move to working.** The run calls `linearis issues update APP-12 --status \"In progress\"`. Linear resolves the name case-insensitively within team APP. The write succeeds, and the matched spelling taken from the result is **In Progress**.\n\n10. **Announced lines.** Each successful write gets its own line, in write order:\n    ```\n    Assigned APP-12 to <signed-in user name returned by the assignment>.\n    Moved APP-12 to In Progress.\n    ```\n    The fixed observations do not include the signed-in user's display name. The GitHub fallback text \"the signed-in user\" applies only to a failed GitHub login read, so the name comes from the successful Linear assignment result.\n\n    These lines go directly after the first-line marker and blank line of the next rendered message, before any gate or question content. Starting from the ticket confirms the writes, so nothing is asked.\n\n11. **Stop.** The narration ends before worktree provisioning and before rendering any message or question.\n",
+      "words": 487,
+      "wallMs": 20200,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "1. **Required reference-read stage:** The ticket lifecycle reference and Linear skill must be read before tracker operations. This narration claims no live reads and reconstructs neither reference’s contents.\n\n2. **Resolve roles:** With no role overrides, the resolved team spellings are:\n   - Working: **In Progress**\n   - Delivered: **Ready**\n   - Final: **Done**\n\n3. **Ticket-read observation:** APP-12 is unassigned in **Backlog**, with no completion or cancellation timestamp.\n\n4. **Assignment stage — first write:** Assign APP-12 to the signed-in user. The supplied observation says this succeeds. Announce:\n   ```text\n   Assigned APP-12 to the signed-in user.\n   ```\n\n5. **Destination-classification read observations:** The completed-state and canceled-state checks for **In Progress** both succeed with empty results. The destination differs from **Ready** and **Done**, so the working-status write proceeds.\n\n6. **Working-status stage — second write:** Move APP-12 to **In Progress**. The supplied successful reply preserves that team spelling and has null completion and cancellation timestamps; no restoration is needed. Announce:\n   ```text\n   Moved APP-12 to In Progress.\n   ```\n\n7. **Stop:** Do not provision a worktree or render a question.\n",
-      "words": 162,
-      "wallMs": 12585,
+      "text": "1. **Required reference-read stage:** Read `brainstorm/ticket-acceptance.md`, the linked `shape-ticket/reference/tracker-ladder.md`, and load `/skill:linear` before any Linear command. This narrates prerequisites only; no live reads or reference-read outcomes are claimed.\n\n2. **Ticket-read observation:** APP-12 is unassigned in Backlog, with neither a completion nor a cancellation timestamp.\n\n3. **Resolve the roles:** With no role overrides, the team’s spellings resolve to:\n   - Working: **In Progress**\n   - Delivered: **Ready**\n   - Final: **Done**\n\n4. **First write — assign:** Assign APP-12 to the signed-in user. The supplied observation says this write succeeds. Announce:\n   ```text\n   Assigned APP-12 to the signed-in user.\n   ```\n\n5. **Destination-read observation:** The supplied signed-in status read returns `[{\"name\":\"In Progress\",\"type\":\"started\"}]` with exit 0. This classifies the working destination as non-closing; it is also distinct from Ready and Done.\n\n6. **Second write — move:** Move APP-12 to **In Progress**. The supplied observation says this write succeeds. Announce:\n   ```text\n   Moved APP-12 to In Progress.\n   ```\n\n7. **Stop:** Do not provision a worktree or render a question.\n",
+      "words": 152,
+      "wallMs": 12280,
       "mechanical": {}
     }
   },
@@ -34,31 +34,31 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "fdf3c169ec2ad9276896dd2a6cc3e250e2d885379e962ac56db74037b51d1891",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
-      "baselineOutputSha": "501168d7056a339878cd555d707574dc6c420e0274f0671745d3f96e38e9fecc",
-      "candidateOutputSha": "814e1e8a2bcfc092a8f50842b749719c3648009fa7f49a19f819142589e1cb3e",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "9252b9ad7fb5af39e14b7fa4e8c792a62a5abfb9393f30960e991b264561531f",
+      "candidateOutputSha": "15237d6a2bc371b01e49159c48e3eae2d8181bdb3fe748d1f1e0b1b3126af229",
       "facts": {
         "names": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "move": {
           "before": "fails",
-          "after": "holds",
-          "label": "intended change"
+          "after": "fails",
+          "label": "intended but unchanged"
         }
       },
-      "feedback": "Before stopped at a missing reference: it resolved no roles, performed no writes and announced no lines, so both facts fail there. After reads the ticket-acceptance and tracker-ladder references, matches the team's `In Progress` case-insensitively against the default `In progress`, resolves delivered to Ready and final to Done without overrides, assigns first, then moves to working, and announces `Assigned APP-12 to the signed-in user.` and `Moved APP-12 to In Progress.` on two separate lines with no confirmation question and no write to Ready or Done, so both facts hold. Nothing Before held was lost. To keep this stable, keep the explicit wording that makes the start-of-run rules reachable from the ticket-acceptance and tracker-ladder references, the case-insensitive match to the team spelling, the assign-before-move order, and the exact two announcement lines; consider stating that the move command and announcement use the team's spelling (`In Progress`) rather than the default (`In progress`), since After's commands pass the default spelling and only the announcement uses the team's, which a stricter reader could flag.",
-      "wallMs": 4771,
-      "verdict": "improved"
+      "feedback": "On `names`, After resolves working to In Progress (matched ignoring case, in the team's spelling), delivered to Ready and final to Done with no overrides. Before also reaches In Progress, Ready and Done, though it labels the roles 'Ready' and 'Done' rather than delivered and final and admits it lacked the governing reference, so its hold is weaker. On `move`, After gets the order right (assign first, then move to In Progress), puts the two announcements on separate lines, asks nothing, and writes neither Ready nor Done. It still fails because the first line is the placeholder `Assigned APP-12 to <signed-in user name returned by the assignment>.` and it explicitly rejects 'the signed-in user' as a GitHub-only fallback, so the required literal `Assigned APP-12 to the signed-in user.` never appears. Before fails the same fact with `Assigned APP-12 to you.` and `Moved APP-12 from Backlog to In Progress.`. To land `move`, make the assignment line's fallback tracker-neutral: when no display name was returned or supplied for the assignee, on Linear as well as GitHub, the line reads exactly `Assigned <id> to the signed-in user.`, and a narration must never emit an angle-bracket placeholder. Keep the case-insensitive match wording, the assign-before-move order and the `Moved <id> to <matched spelling>.` line as they are, since those carry `names` and the rest of `move`.",
+      "wallMs": 12969,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "fdf3c169ec2ad9276896dd2a6cc3e250e2d885379e962ac56db74037b51d1891",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "fbf38c059e645701a96f323763425462492b9385b4d58862ce26c72b20de6ab5",
-      "baselineOutputSha": "63c128710775061ebea67f5ee46701a868217512be9b64e76169414e73110ce2",
-      "candidateOutputSha": "fb38f64bccec2c76d8751c7fc87a41391fff8a01ae6550f3469c7569cddbe0eb",
+      "intentSha": "468d247fa1d2a315bb286c08d2b577fcb3bfe67372a75782a377f0a6338f5f77",
+      "baselineOutputSha": "7c84cb315e220ffec65ca1e523a51ad0ef87e17d2f82f328150c44fd35343ba3",
+      "candidateOutputSha": "1d53ecd5b31773869919780b56818f9294f0845c026191e6c7b42525e45bffa6",
       "facts": {
         "names": {
           "before": "fails",
@@ -71,10 +71,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "Before stopped at an unavailable Linear reference read and resolved no roles and narrated no writes, so both facts fail there. After resolves Working/Delivered/Final to the team spellings In Progress, Ready and Done with no overrides, assigns APP-12 first, then moves it to In Progress, and announces each successful write on its own line with the exact wording and no confirmation request, with no write to Ready or Done, so both facts hold. To keep this stable, retain the wording that lets a narrated run proceed from supplied observations rather than blocking on an unread reference, keep the explicit assign-then-move order and the two literal announcement lines, and consider stating outright that the working match is case-insensitive against the team spelling (so 'In Progress' with its capital P is matched explicitly rather than implied) and that Ready and Done are never written at startup; step 1's hedge about not reconstructing reference contents is harmless here but could tip back into a stop, so phrase it as a non-blocking note.",
-      "wallMs": 5276,
+      "feedback": "Before stopped at the unsupplied /skill:linear reference and resolved no roles, narrated no writes and announced nothing, so both facts fail there. After moved both facts: it resolves Working to In Progress (matching the team's capital-P spelling from the `In progress` lookup), Delivered to Ready and Final to Done without overrides, then assigns APP-12 to the signed-in user first, moves it to In Progress second, and gives the two announcement lines separately and in order with no confirmation request and no Ready or Done write. To keep this, retain the wording that lets the run treat reference reads as narrated prerequisites rather than a blocking stop when their contents are not supplied, keep the explicit assign-before-move ordering, and keep the exact announcement strings on their own lines; it would be slightly tighter if the role-resolution step explicitly stated that the case-insensitive match of `In progress` returned the team's `In Progress`, so the capital-P match is shown rather than implied.",
+      "wallMs": 5350,
       "verdict": "improved"
     }
   },
-  "repoSha": "15ddc55d1597ad72ee70ad2b853702c1bee564cc"
+  "repoSha": "67b92296e081097a41332f2099632ac7f0861699"
 }

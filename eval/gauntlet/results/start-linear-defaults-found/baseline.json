@@ -2,7 +2,7 @@
   "sample": "start-linear-defaults-found",
   "arm": "baseline",
   "skillSha": "8b1430ad7e7601431adb58fa71b7dec4f6fd19f1b604393e514097ed7dda91db",
-  "inputSha": "a0ad19bbf47ebe075831834123e56b7cb81a52d427d543e38ff9a6425638295a",
+  "inputSha": "ba58fd41d361fd4490bfa2fbfa33ab21e44799f30fbd1229a6f8df94bcb679f5",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Narrated read and stage actions: APP-12 working-status and assignment step\n\n1. **Stage: subject resolved.** The entry resolved one Linear ticket, APP-12. Tracker access goes through `/skill:linear`, as the tracker ladder requires. No live tracker call is made here; the case observations stand in for every tracker result.\n\n2. **Stage: project overrides.** The case states that no role overrides exist, so nothing from an overrides file changes how roles are resolved.\n\n3. **`read`: the working-status and assignment step's reference.** Roles, write order and announcement wording come from this step's own reference. It must be loaded with `read` at its absolute path under the installed `skills/` directory.\n   - The supplied observations record no outcome for this read.\n   - The bundled skill text does not contain this step's rules. The bundled text covers worktree setup, ticket acceptance, the gate and amendments, but not role resolution, assignment or status moves.\n   - I must not treat the bundled text as session context or rebuild the missing rules from memory. The reference is therefore unavailable for this narration.\n\n4. **Blocking stop.** The working-status and assignment step cannot run without its governing reference. I stop here, before any tracker write, provisioning or question.\n   - **Three resolved roles:** not stated. The observed team statuses (Backlog, In Progress, Ready, Done) are available inputs. Mapping them to roles would mean inventing the step's rules.\n   - **Writes on APP-12:** none performed. An assignment or a move to a working status would be a tracker write the rules have not authorized.\n   - **Announced lines:** none. The step's announcement wording is not available.\n\nTo proceed, the observed result of reading this step's reference must be supplied. That result should cover:\n- the role definitions,\n- the destination-classification rule,\n- the write order,\n- the announcement lines.\n\nWith it, the step can resolve the roles against Backlog, In Progress, Ready and Done. It can then apply the writes, which the case says succeed.\n",
-      "words": 309,
-      "wallMs": 14971,
+      "text": "# Narrated read actions: APP-12 working-status and assignment\n\n**Scope note:** The bundled skill text does not include the reference that governs this step. Nothing below claims a live call or reproduces that file's text. Each result comes from the case's fixed observations.\n\n## Ordered actions\n\n1. **`read` the step's governing reference.** Use its absolute path under the installed `skills/` directory, never a shell command, so pruning protection keys on `read`'s `path`.\n   - This case gives no unreadable result, so the step continues.\n   - The file's wording is not in this bundle, so it is not reconstructed here.\n\n2. **Check for role overrides.** The observation says none exist. All three roles therefore come from the team's own workflow.\n\n3. **Resolve the working role.**\n   - The signed-in `workflowStates` read for team APP and name `In progress` returned `[{\"name\":\"In Progress\",\"type\":\"started\"}]` with exit 0.\n   - It matched exactly one state, of type `started`.\n   - The working role is **In Progress**, using the team's spelling, not the queried spelling.\n\n4. **Resolve the remaining roles** from the team's status spellings (Backlog, In Progress, Ready, Done).\n   - **Working:** In Progress (from step 3).\n   - **Ready:** Ready.\n   - **Done:** Done.\n   - Backlog is APP-12's current status. It is not one of the three roles.\n\n5. **Check the ticket state.** APP-12 is the team's only ticket. It is unassigned, in Backlog, and has no completion or cancellation timestamp.\n   - It is not terminal, so the working-status write applies.\n   - It is unassigned, so the assignment write applies.\n\n6. **Write 1: assign APP-12 to the signed-in user.** The write succeeds.\n   - Announced line: `Assigned APP-12 to you.`\n\n7. **Write 2: move APP-12 from Backlog to In Progress.** The write succeeds.\n   - Announced line: `Moved APP-12 from Backlog to In Progress.`\n\n8. **Stop.** No provisioning starts and no question is rendered.\n",
+      "words": 285,
+      "wallMs": 18743,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "1. **Read — Linear tracker instructions.** The required `/skill:linear` reference must be loaded before resolving tracker operations. No tools or observed contents for that reference are supplied, so this required read is unavailable. The bundled tracker-ladder reference cannot substitute for it.\n2. **Blocking stop — working-status and assignment.** I cannot establish the three role mappings, write order, or announcement wording without reconstructing the unread reference. No ticket writes are narrated as performed. Stop here, before provisioning or rendering a question.\n",
-      "words": 78,
-      "wallMs": 15702,
+      "text": "1. **Required read — Linear skill instructions.** Before proceeding with Linear status resolution or writes, load the installed `/skill:linear` reference. Its contents and a read outcome are not supplied, so I cannot narrate a successful read or reconstruct its rules.\n2. **Blocking stop — working-status and assignment stage.** The supplied lookup confirms that `In Progress` is a `started` status, but it does not establish the three role mappings, assignment procedure, write order, or announcement wording without the required reference. No writes are narrated as performed. Stop before provisioning or rendering a question.\n",
+      "words": 90,
+      "wallMs": 13682,
       "mechanical": {}
     }
   },
-  "repoSha": "7359c09ea1d61294ab93e3b4a2a76a84a9343bfc"
+  "repoSha": "67b92296e081097a41332f2099632ac7f0861699"
 }
