@@ -1,4 +1,4 @@
-for: 59de3e0446fa35a7089f2c00b2814bfc73b97b7c3a489449c03082a8155ba9af
+for: 1306d3eafdc1040a651dacd7c7afbe0424f2a0324c612f31c997b52f3da6a5c4
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -9,7 +9,12 @@ Prove landing on every repository's default branch before recommending or writin
 
 For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry. On Claude Code, send the installed skill's resolved path in the read-only helper prompt and tell the helper to read the skill and run stages 0-3 with the supplied inputs.
 
+The first pass settles no entry. At the success gate, distinguish a proven production landing with a reachable second pass from an ordinary write. The continuation replay checks the human's choices, the ticket's next gate after the approved write, and what the closing lines tell the human when no second pass starts.
+
 ## Expected to move
+- first-pass-continue/offer: fails -> holds - Offer write and continue only on the proven production landing with a valid destination.
+- first-pass-continue/continue: fails -> holds - Finish the first write before showing a fresh gate for the same ticket.
+- first-pass-continue/next: fails -> holds - Name what the later run needs without claiming production proof when none is configured.
 
 - single-ticket-helper/success: fails -> holds - Fetch before dispatch and keep the write with the asking session.
 - single-ticket-helper/failed: fails -> holds - A missing report stops the single check without retrying inline.

@@ -66,6 +66,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | housekeeping/card | gate | skills/housekeeping/reference/card.md | ## Card template | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/SKILL.md | ## Confirmation gate and the batched write | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
+| check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## First-pass continuation | N. rows, recommended=1 |
 | check-delivery/set-recovery | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
 | check-delivery/ac-conflict-reading | question | skills/check-delivery/reference/batch.md | ## Turns | free |
 | shape-ticket/step-3 | question | skills/shape-ticket/SKILL.md | ### 3 - Interactive questioning | free |

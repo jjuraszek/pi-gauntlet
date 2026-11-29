@@ -36,7 +36,7 @@ Apply `- close: <command>` under `# shared` `## issue-tracker` as a replacement 
 
 ## Ticket lifecycle statuses
 
-Resolve three roles for a ticket-bound run or delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only the run writes working; only the delivery check writes delivered; neither writes final.
+Resolve three roles for a ticket-bound run or delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only the run writes working; only the delivery check writes delivered. Only a later delivery check's final prompt can write final.
 
 | Role | GitHub default | Linear default | Overrides line |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Use the configured name in place of its default; strip a trailing parenthetical 
 **GitHub.** Take owner, repository and issue number from the resolved ticket. Read both the issue and the status IDs in one query; match the destination name against the returned nodes. Use the matched node's ID for the mutation.
 
 ```bash
-gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state}}} issue(number:$n){id state stateReason status{name} assignees(first:10){nodes{login}}}}}' -f o=<owner> -f r=<repo> -F n=<n>
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state stateReason}}} issue(number:$n){id state stateReason status{name} assignees(first:10){nodes{login}}}}}' -f o=<owner> -f r=<repo> -F n=<n>
 gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=<issue id> -f s=<status id>
 gh issue edit <n> -R <owner>/<repo> --add-assignee @me
 gh api user --jq .login

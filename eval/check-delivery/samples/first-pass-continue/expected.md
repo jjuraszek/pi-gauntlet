@@ -1,0 +1,5 @@
+- offer: judged: Only A adds recommended=1 to the confirmation marker and shows three rows: write and continue tagged recommended, write alone, decline.
+- continue: judged: In A the pick posts the evidence comment then moves to In review before starting a fresh pass on #12. That pass presents its own gate; there is no intervening terminal marker or automatic final move.
+- ordinary: judged: B through E keep the ordinary confirmation marker without recommended= and the two choices approve the write and decline. The pick approves only that write; E posts the comment without moving the issue.
+- entries: judged: Every first pass lists CI is green on the merge commit under Integration (not checked) without settling it.
+- next: judged: After each non-continuing write, Next: lines name the later check and its prerequisites. B assumes delivery without production proof; C names the unproven login row; D needs production to contain abc1234; E lacks the delivered destination.

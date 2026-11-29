@@ -23,7 +23,7 @@ Start the message with `gauntlet: stuck` followed on that line by the concrete s
 | No deliverable on another repo's default branch | STOP - `nothing merged for <ref> in <repo>` |
 | Unresolved repo, unreadable/incomplete search or ancestry read | STOP - `cannot read <repo>: <reason>` |
 | Landing or open-work evidence differs on the pre-write reread | STOP - `evidence changed after approval: <what changed>`; no write |
-| Same shipped SHA already recorded (marker + target state reached) | "already recorded" - no write (body-only descope repair excepted - see stage 0) |
+| Delivery marker on the ticket | Apply the stage 0 record and pass rules after resolving the shipped SHA; keep body-only repair first |
 | Deliverable set ambiguous, or not on default branch | STOP - abort, no write |
 | Delivery target configured but unreachable / times out / can't bind to the SHA | STOP - abort, no write |
 | Any AC verdict is `unexplained gap` | Failure path - no delivery write; findings comment offered, gated |
@@ -49,7 +49,7 @@ delivery target is reported **skipped**, never silently passed. A `satisfied`
 verdict is never granted on a code permalink alone when the AC demands
 observable behavior.
 
-**Write only the delivered status.** Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Use `In review` on GitHub and `Ready` on Linear unless `target state` names another status or `off`. Reserve the final status (`Done` by default) for acceptance.
+**First pass: write the delivered status.** Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Use `In review` on GitHub and `Ready` on Linear unless `target state` names another status or `off`. Offer the final status only at the second pass's final prompt.
 
 Run on an explicit request naming the ticket or a delivery-check pick after a [PR gate merge](../gatekeep-pr/reference/menus.md#post) or [ship squash](../gauntlet/ship/ship.md). Both offer the check for a resolved ticket and recommend it only when landed work covers every acceptance row, repository proof passes, no deliverable PR remains open, and the ticket is open and neither delivered nor final. Keep repository access read-only (no builds or branch, tag or worktree mutation); gate the tracker write in the asking session.
 
@@ -150,7 +150,7 @@ attributing rows to repos. List the following in the report and the evidence com
 - `Not acceptance criteria:` - list each sorted-out row once with its kind.
 - `Integration (not checked):` - list each entry from the ticket's `Integration` section once, in its source's words.
 
-Give neither list AC tasks, verdicts or writes; never execute an entry or block on it.
+Give neither list AC tasks or verdicts. In the first pass, settle no entry, run nothing for one and never block on it.
 If no criterion remains, synthesize candidates once from the rest of the body,
 excluding both lists. Label candidates synthesized and sort them the same way.
 A surviving row under another repo's group gets the non-blocking verdict
@@ -167,14 +167,11 @@ body AC, surface the conflict to the operator and get an explicit
 resolution before proceeding - never silently pick a reading. If
 no AC survives extraction, synthesis and sorting, list the entries without verdicts and STOP:
 "cannot verify a ticket that asserts nothing" - never continue with zero
-criteria. Scan comments for `Delivered: <sha>`
-markers (resolved against stage 1's SHA below); if a marker for the
-resolved SHA exists **and** the delivered status (when present and enabled) was already reached -> report "already recorded" and stop
-cleanly - success, no write. If the marker exists but the target state
-was not reached, skip the duplicate comment but still offer the status
-write (comment-landed/status-failed repair, per Idempotency below).
-Exception when `descope edits: strikethrough` is configured: if a prior
-run's evidence comment records a `proposed descope` whose matching AC line
+criteria.
+
+On any comment starting `Delivered:`, read [Records and pass selection](reference/second-pass.md#records-and-pass-selection) regardless of overrides. Match records to the shipped SHA from stage 1. Without a matching record, take the first pass.
+
+Body-only repair takes precedence when `descope edits: strikethrough` is configured: if a trusted record (or an unverified first-pass marker) records a `proposed descope` whose matching AC line
 in the body is still unstruck, the run is **not** "already recorded" - it
 takes the gated body-only repair path. Complete stage 1, including open-PR
 checks and proof in every applicable repository, and resolve the marker SHA
@@ -317,14 +314,16 @@ code evidence - a legitimate outcome, not a failure.
 
 ## Confirmation gate and the batched write
 
-Start the message with `gauntlet: gate=check-delivery/confirmation-gate` before evidence and the exact payload on both the success approval and failure findings-comment ask. Keep this line outside every tracker payload: `Delivered: <sha>` remains the first line of the evidence comment.
+Start the message with `gauntlet: gate=check-delivery/confirmation-gate` before evidence and the exact payload on the ordinary success approval and failure findings-comment ask. Keep this line outside every tracker payload: `Delivered: <sha>` remains the first line of the evidence comment.
 
-Start the message with `gauntlet: done delivered` when the batched write landed. Start the message with `gauntlet: done already-recorded` for idempotent delivery. Start the message with `gauntlet: done manual` when the write halves are emitted for manual execution. Start the message with `gauntlet: stuck` followed on that line by the concrete reason once the findings-comment gate is answered or no comment is offered; use this for any partial write failure too. A declined success write ends with `gauntlet: stuck write declined`.
+Start the message with `gauntlet: done delivered` when the batched write landed and no same-call second pass remains. Start the message with `gauntlet: done already-recorded` for idempotent delivery. Start the message with `gauntlet: done manual` when the write halves are emitted for manual execution. Start the message with `gauntlet: stuck` followed on that line by the concrete reason once the findings-comment gate is answered or no comment is offered; use this for any partial write failure too. A declined success write ends with `gauntlet: stuck write declined`.
 
 After every selected write or follow-on step finishes, put one plain `<ref>: <outcome>` line below the terminal marker, including singleton and early STOP paths. Use the supplied ticket ref and exactly one outcome: `delivered`, `manual`, `declined`, `already recorded`, `skipped`, or `failed - <reason>`. Map a declined success write to `declined`, skipped-no-tracker to `skipped`, and a failed stage, findings-only path or partial write to `failed - <reason>`; report a terminal ticket without recorded delivery as `skipped`. Keep rows outside tracker payloads, without bullets, code fences or emphasis. In set mode use `reference/batch.md`'s one final roster settlement, never a per-ticket terminal marker while siblings continue.
 
+When the first pass ends the call with a landed write or a manual handoff, follow the `<ref>: <outcome>` line with `Next:` lines outside the comment. Name `/skill:check-delivery <ref>` as the next run to settle the Integration entries and decide the final status. Say that every row must be `satisfied` or `not externally observable`; name each unproven row and verdict. Name any missing delivered destination and what production must show about the shipped SHA. With no production named, say that the second pass assumes delivery and runs no production proof.
+
 Any `unexplained gap` or failed stage -> **failure path**: no status
-advance, no delivery comment, no marker. The findings may be offered as a
+advance, no delivery comment, no marker. In either pass report the entries as not checked, naming the failed stage or row. The findings may be offered as a
 **findings comment** (no `Delivered:` line, so it never trips idempotency) -
 a deliberate, narrow exception to write-nothing-on-failure, behind the same
 explicit yes-gate as the success path. Never posted unprompted.
@@ -334,14 +333,14 @@ deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
 happen.
 
-Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
+After stage 3, when the verified default branch's overrides name `production`, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```text
 1. approve the write
 2. decline
 ```
 
-Treat option `1` or typed `yes` as explicit approval; option `2` or any
+At the ordinary prompt, treat option `1` or typed `yes` as explicit approval; option `2` or any
 unrecognized/non-approval reply means no write. On approval, one batched
 write. The numbered steps below are the
 ordinary-run shape; when a ratified descope strike is in play, the
@@ -402,7 +401,7 @@ failure path writes no body edit.
 
 Append-only, at-least-once for comments - a comment is never edited once
 posted. The ratified-descope body strike is the one sanctioned in-place
-body edit; it does not change this comment guarantee. Same shipped SHA
+body edit; it does not change this comment guarantee. In the first pass, same shipped SHA
 already marked -> skip the
 duplicate comment, but still offer the status write if the available, enabled
 delivered status was not reached on the prior run (comment-landed /
@@ -421,7 +420,10 @@ the newer SHA.
 | `target state` | Delivered status name; `off` - comment only | The tracker's delivered status (`In review` on GitHub, `Ready` on Linear) |
 | `deploy watch` | Workflow/command to await before the target check | none |
 | `delivery target` | URL / health endpoint / registry query / command + success predicate reflecting the shipped SHA (`<sha>` substituted) | none - stage 2 skipped, reported |
-| `timeout` | Upper bound on stage 2 (watch + target check) | 10 minutes when stage 2 runs at all |
+| `environment <name>` | Read-only command that prints the revision running on this environment; use the [verified revision and proof rules](reference/second-pass.md#environment-proof) | No proof for this environment |
+| `production` | Environment name, or `default branch` to use stage 1's landing proof | No production named |
+| `delivery target environment` | Environment proved by the existing delivery target when no separate environment proof is named | No named environment for the target |
+| `timeout` | Upper bound on stage 2 (watch + target check), and separately on each environment proof or named check | 10 minutes |
 | `browser evidence` | When/how to capture UI evidence (requires a browser tool) | never |
 | `ref convention` | How commits/PRs reference tickets (e.g. `(ref ABC-123)`) | the reference a run writes: the `refs:` form, else `(ref <ticket-id>)` |
 | `AC location` | Where ACs live if not the ticket body | ticket body |
@@ -460,14 +462,13 @@ unset (no body edits).
 | "The AC is obviously fine from the code" | An observable AC needs a runtime observation, not a permalink |
 | "No target configured, so delivery passed" | Unconfigured is a reported **skip**, never a silent pass |
 | "The ticket says done in a comment" | Ticket narrative is not evidence; only SHA-pinned code or target observations count |
-| "Just move it to Done, the human can reopen" | Never a terminal status - acceptance is the human's move, not this skill's |
 | "The AC was only synthesized, so the gap can't block" | Under `synthesized AC gaps: block`, a synthesized AC runs the same verdict matrix as an authored one - an unexplained gap blocks |
 | "The PR gate already checked this AC" | The gate judged the mechanism pre-merge; this control observes delivery at the shipped SHA from the ticket's own ACs |
 
 ## Red flags - STOP
 
 - About to write to the tracker without the confirmation gate's explicit yes
-- Writing the final status, or a status that closes the ticket
+- Writing the final status outside the second pass's final prompt
 - Advancing status while any AC carries an `unexplained gap`
 - Treating a mere mention as a deliverable
 - Evidence not pinned to the shipped SHA
