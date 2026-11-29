@@ -21,7 +21,7 @@ Normalize `#N` to lowercase `<origin owner>/<origin repo>#N`; normalize a GitHub
 
 ## Shared prep
 
-Resolve the overrides `# check-delivery` `## delivery` and `# shared` `## issue-tracker` sections once. Resolve [../SKILL.md's tracker capability ladder](../SKILL.md#tracker-capability-ladder) per ref. Apply an exclusive `tracker:` override to every ref; otherwise select rung 3 by each ref's form (Linear key or URL -> `linearis`; GitHub forms -> `gh`). Probe each selected tracker's capabilities once and cache its verb table. Pass each ticket its own table, including a mixed-tracker set.
+Resolve `# shared` `## issue-tracker` and only these `# check-delivery` `## delivery` slots once: target state, deploy watch, delivery target, timeout, browser evidence, ref convention, AC location, synthesized AC gaps and descope edits. Resolve [../SKILL.md's tracker capability ladder](../SKILL.md#tracker-capability-ladder) per ref. Apply an exclusive `tracker:` override to every ref; otherwise select rung 3 by each ref's form (Linear key or URL -> `linearis`; GitHub forms -> `gh`). Probe each selected tracker's capabilities once and cache its verb table. Pass each ticket its own table, including a mixed-tracker set.
 
 Require each ticket's read verb to be callable from delivery-checker's tools, such as a CLI through `bash`. For one ticket with a parent-only read verb, return to Harness notes and run inline. For a set, start the message with `gauntlet: stuck` followed by `missing read capability for <ref>: <verb> is not callable from delivery-checker's tools` for an MCP- or extension-only read verb; stop before dispatch. Apply the ladder's own missing-read STOP the same way.
 
@@ -56,7 +56,7 @@ Use `skill: ["check-delivery", "linear"]` for a Linear ticket. Supply each task 
 
 1. The one ref.
 2. That ticket's resolved tracker name and verb table: read, post comment, update state, edit body. Direct the child to use this resolution without re-probing.
-3. The `# check-delivery` `## delivery` slot values verbatim, or `none`.
+3. The delivery slot values resolved in Shared prep verbatim, or `none`. Direct the helper to read the three environment slots from the verified default-branch revision using [Environment proof](second-pass.md#environment-proof).
 4. The default branch name.
 5. `fetch done - skip stage 1 step 2`.
 6. The ref convention and `AC location` when configured. Include the resolved status roles and effective reference for this ticket. Include its other-repository set when known from stage 1's repository proof, and exact squash SHA when supplied by ship.
@@ -73,8 +73,8 @@ Require the child's whole response in this order:
 
 | Stage 0 write shape | Handoff value |
 |---|---|
-| No marker for the shipped SHA | `full` |
-| Marker exists, enabled delivered status available but not reached | `status-only` |
+| Neither a trusted record nor a permitted unverified marker for the shipped SHA (an ignored record counts as absent) | `full` |
+| Trusted record or permitted unverified marker for the shipped SHA, enabled delivered status available but not reached | `status-only` |
 | Unstruck ratified-descope repair | `body-only` |
 | Failure path or STOP | `none` |
 

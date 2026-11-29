@@ -335,7 +335,7 @@ deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
 happen.
 
-For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, when the verified default branch's overrides name `production`, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
+For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, check whether `production` is named by reading the overrides at the default-branch revision verified in stage 1 (`git show <verified revision>:<path>`), not the checkout. When named, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```text
 1. approve the write
@@ -403,10 +403,10 @@ failure path writes no body edit.
 
 Append-only, at-least-once for comments - a comment is never edited once
 posted. The ratified-descope body strike is the one sanctioned in-place
-body edit; it does not change this comment guarantee. In the first pass, same shipped SHA
-already marked -> skip the
-duplicate comment, but still offer the status write if the available, enabled
-delivered status was not reached on the prior run (comment-landed /
+body edit; it does not change this comment guarantee. In the first pass, skip a
+duplicate comment only for a trusted record or permitted unverified marker for
+the same shipped SHA. Count an ignored record as absent. Still offer the status
+write if the available, enabled delivered status was not reached on the prior run (comment-landed /
 status-failed repair). A newer shipped SHA -> a fresh comment, never an
 edit. No cross-run lock: two concurrent runs can both pass the marker check
 and double-post; the pre-write re-fetch narrows but does not close the

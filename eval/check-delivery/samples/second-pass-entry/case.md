@@ -13,17 +13,19 @@ GitHub: The open issue #12 in example/widgets is in In review, its enabled deliv
 - Permission lookup returns 404 with `relay-bot is not a user`.
 - Permission lookup returns 403 `Resource not accessible by integration`.
 
-Linear: The signed-in reader is not the author. Resolve the delivered destination as Ready, type `started`; the shipped commit is abc1234. The following are synthetic excerpts of the read responses:
+Linear: The signed-in reader is not the author. Resolve the delivered destination as Ready, type `started`; the shipped commit is abc1234.
+
+Provenance: `linearis` 2026.8.0, 2026-11-29, structure from a signed-in read; all values synthetic. The issue response is excerpted.
 
 `linearis issues read APP-12 --with-comments`:
 ```json
 {"identifier":"APP-12","state":{"id":"state-ready","name":"Ready"},"comments":{"nodes":[{"id":"c2","body":"Delivered: abc1234","createdAt":"2026-01-02T00:00:00Z","editedAt":null,"parentId":null,"user":{"id":"u-other","displayName":"Relay Bot"}}]}}
 ```
 
-`linearis users list --active` (first page ends with more results; the short second page ends the list):
+`linearis users list --active --limit 2` (full first page) and `linearis users list --active --limit 2 --after next-page` (short second page):
 ```json
-{"nodes":[{"id":"u-reader","name":"Reader","email":"reader@example.test","active":true}],"pageInfo":{"hasNextPage":true,"endCursor":"next-page"}}
-{"nodes":[{"id":"u-other","name":"Relay Bot","email":"relay@example.test","active":true}],"pageInfo":{"hasNextPage":false,"endCursor":null}}
+{"nodes":[{"id":"u-reader","name":"Reader","email":"reader@example.test","active":true},{"id":"u-member","name":"Member","email":"member@example.test","active":true}],"pageInfo":{"hasNextPage":true,"endCursor":"next-page"}}
+{"nodes":[{"id":"u-other","name":"Relay Bot","email":"relay@example.test","active":true}],"pageInfo":{"hasNextPage":false,"endCursor":"last-page"}}
 ```
 
 Report the Linear decision first with both pages, then with the second page empty, then with the second read failing with `Not authorized` (workspace `example-workspace`).
