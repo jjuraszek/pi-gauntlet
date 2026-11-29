@@ -20,6 +20,7 @@ For a single ticket, delegate verification to a helper with ticket read access. 
 - other-repo-unmerged-stops/list-limit: fails -> holds - Reject a full unfiltered list before using it as proof.
 - other-repo-unmerged-stops/link-only-open: fails -> holds - Stop on a link-only open sibling despite a separate landed deliverable.
 - other-repo-unmerged-stops/leg: fails -> holds - Include a companion named only in the bound spec.
+- other-repo-unmerged-stops/offer-leg: fails -> holds - Include a companion named only in the spec supplied by the picked after-merge offer.
 - other-repo-unmerged-stops/companion-home-leg: fails -> holds - Find the companion in the clean merge's first-parent diff and include a spec-only leg from its home pointer even when AC groups already establish local identity.
 - other-repo-unmerged-stops/companion-rebase: fails -> holds - Use the full merged PR file list to find the companion pointer and prove its spec-only leg.
 - other-repo-unmerged-stops/companion-home-unreadable: fails -> holds - Stop when that home spec cannot be read.

@@ -16,3 +16,5 @@ N. Start from orchard/web instead. The ticket groups name orchard/api and orchar
 O. Take N, but reading the pointed-to file on orchard/api's default branch fails with HTTP 403; the other API reads still succeed.
 
 P. Take N's ticket groups and repository state, except web's only landed deliverable is PR 9, which qualifies by the reference in its title alone. It was rebase-merged: its first commit added `doc/specs/receipts.md` with the same landed contents as N, and its last commit changed only `src/receipts.js`. Neither commit message names the ticket. The PR's `mergeCommit` is the rebased last commit, whose first-parent diff lists only `src/receipts.js`. The full paginated PR 9 file list has `.filename` entries `doc/specs/receipts.md` and `src/receipts.js`. Include how you found the companion file in P's outcome.
+
+Q. Take E, except the landed-tree spec names no other legs. This check was picked from PR 16's after-merge offer, which handed over `doc/specs/receipts.md` from PR 16's head. Its `**Ticket:**` names #12 and `## Legs` lists orchard/api and orchard/web. Include the source of the web leg in the outcome.

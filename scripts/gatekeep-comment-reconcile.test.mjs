@@ -599,8 +599,9 @@ test('review-baseline.md splits doc drift and names blocker vs nit', () => {
   assert.match(baseline, /wording-only[^\n]*\bnit\b/i);
 });
 
-test('check-delivery takes no input from the pre-merge gate', () => {
-  assert.ok(delivery.includes('takes no input from `/skill:gatekeep-pr`'));
+test('check-delivery accepts an after-merge spec locator but not gate verdicts as evidence', () => {
+  assert.ok(delivery.includes('Use the spec from an after-merge offer only to locate the ticket\'s legs.'));
+  assert.ok(delivery.includes('Treat neither the gate\'s merge recommendation nor its coverage verdict as evidence.'));
 });
 
 test('fix-wave.md owns the wave: fresh helpers, pre-push review, local conflict check', () => {

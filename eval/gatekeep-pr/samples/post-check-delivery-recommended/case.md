@@ -10,3 +10,5 @@ A. This run merged PR 20 into orchard/api's default branch. Its spec coverage sa
 B. Same snapshot, with a merge-base cleanup item `verify receipt delivery: /skill:check-delivery #12`.
 
 C. Same local cleanup as A, but the merged PR names no ticket, its spec names none, and there is no linked ticket or override.
+
+D. Continue B after the human picks its individual delivery check row. The merged head spec already read for coverage is `doc/specs/receipts.md` at PR 20's head. Show the inputs to the nested check at handoff; do not simulate its approval.

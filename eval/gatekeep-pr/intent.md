@@ -1,4 +1,4 @@
-for: 87e64ce260558d42003a0b4deef3566cc3f7eb1a5a893227a4103fc8eaa64132
+for: 37e745d166d70dd9769c383f276f8d59888a53da88e932ba97b2100c8c271a22
 
 ## Change
 
@@ -19,6 +19,7 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 - post-check-delivery-recommended/complete: fails -> holds - Offer the check in the recommended combination after all work lands.
 - post-check-delivery-recommended/override: fails -> holds - Apply the same judgment to the configured check without duplicating it.
+- post-check-delivery-recommended/spec-handoff: fails -> holds - Pass the merged PR's head spec as a repository locator on a selected delivery check.
 - post-check-delivery-partial/partial: fails -> holds - Keep a partial ticket's check selectable on each PR's own menu.
 - post-check-delivery-partial/stop: fails -> holds - Prefer stop when the unrecommended check is the only step.
 - post-check-delivery-partial/pr-named-check: fails -> holds - Keep the PR-named check and its source outside the combination while retaining the other PR-named step in it.

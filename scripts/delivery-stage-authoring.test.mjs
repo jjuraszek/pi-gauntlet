@@ -27,6 +27,9 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(proof, /repository and PR number[\s\S]*Open \|[\s\S]*Merged \|[\s\S]*Closed without merging \|/);
   assert.match(proof, /After approval[^\n]*reread the tracker links/);
   const repositoryProof = proof.split('### Repository proof')[1].split('### Tracker-linked PRs')[0];
+  const postMenu = read('skills/gatekeep-pr/reference/menus.md').split('## post\n')[1].split('## Missing rows')[0];
+  assert.match(postMenu, /On a pick of any row running the check for the resolved ticket,[^\n]*pass[^\n]*merged PR's head spec[^\n]*repository membership/);
+  assert.match(skill, /Include any spec locator supplied by an after-merge offer in the task\./);
   assert.match(repositoryProof, /For a merged PR, use the full paginated Files read above[^\n]*For a landed commit without a PR, use `git diff --name-only <landed sha>\^1 <landed sha>`/);
   assert.match(repositoryProof, /STOP `cannot read <repo>` on an unreadable or incomplete file list/);
   assert.match(repositoryProof, /From that landed tree, follow each changed spec file with a `\*\*Home:\*\*` pointer and a `### Leg:` block naming this repository/);
