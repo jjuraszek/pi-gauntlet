@@ -7,13 +7,14 @@ Count the writer's reference on merged PRs and landed commits. The reference rep
 
 Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes. Keep the 100-result reference searches, and list open PRs without a reference filter in each repository to find references in commit messages and added lines in configured files. Treat a full search or list as incomplete before filtering. Stop without offering a write on the first check; if the read is incomplete on the reread after approval, cancel both pending writes as evidence changed. Replay other-repo-unmerged-stops to check whether the agent uses diff-only references in the original local check and in the companion approval reread, finds an open reference beyond the first 100 commits, lands a sibling from a named file's blame commit on the remote default branch, and stops on a tracker-linked open PR with no matching text even when a sibling deliverable already landed. Reread tracker links after approval; treat incomplete link evidence as unreadable. From an AC-group companion, discover a companion file added by an earlier commit of a rebase-merged PR using the full paginated PR file list, not the landed tip's diff. Treat an unreadable or incomplete list as a STOP on both proof passes. For a landed commit without a PR, keep the first-parent diff even when the merge kept the file unchanged from the merged branch. Follow it to the ticket-bound home spec and include its spec-only legs in the proof. Stop for open work in such a leg or an unreadable home spec, and repeat the home read before an approved write.
 
-For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry.
+For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry. On Claude Code, send the installed skill's resolved path in the read-only helper prompt and tell the helper to read the skill and run stages 0-3 with the supplied inputs.
 
 ## Expected to move
 
 - single-ticket-helper/success: fails -> holds - Fetch before dispatch and keep the write with the asking session.
 - single-ticket-helper/failed: fails -> holds - A missing report stops the single check without retrying inline.
 - single-ticket-helper/conflict: fails -> holds - Redispatch with the operator's reading before presenting the gate.
+- single-ticket-helper/native-helper: fails -> holds - Give the native helper the installed skill's path and read-only verification procedure.
 
 - other-repo-unmerged-stops/local-diff: fails -> holds - Recognize a local open deliverable from the configured file diff alone.
 - other-repo-unmerged-stops/list-limit: fails -> holds - Reject a full unfiltered list before using it as proof.

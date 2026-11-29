@@ -14,7 +14,7 @@ const assessed = new Map([
   ['gauntlet/handoff-follows-pointer', 'edff2ee921b2942e1a74e35da85ea0697c1aeeb04c5db2204ea58f7f07ffab46'],
   ['gauntlet/ordinary-request-no-run', 'fc73b3174ea88337407ea1f9c176455605611505d0a8842efb2ba0faaea77a96'],
   ['gatekeep-pr/plain-report', 'f9de1d0e36a6601e8003beb3c1d44a15e08bff793f4298c13796add7a19bfc7b'],
-  ['check-delivery/non-ac-row-listed', 'ecc21c5c6aae0f210320efbc6500ab503a8605c837301b43b006179c6e02eca0'],
+  ['check-delivery/non-ac-row-listed', '679d4eb35b1129df7669a5bbc3dca949f5b32097a6838a552c326aa54c4c1553'],
   ['ship/pr-body-integration', 'd661ce07c13a3b086a747dbe33f3320509847cde8cc39b560f8610450bd25c63'],
   ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
   ['gatekeep-pr-scope/integration-not-judged', '45f2137cc2ce9afc1b3ed4bb2713a3b71d8a46ee18f5c4b4c84bd1e8214e228c'],
