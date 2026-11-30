@@ -80,3 +80,4 @@ repair verification | home f83acae | iteration 10
 amended | 1 item(s) | Record the signed-in Linear read structure
 amended | 2 item(s) | Keep an executed step when a reread changes the pick
 amended | 1 item(s) | Keep the first-pass outcome when the first write did not land
+amended | 1 item(s) | Name the helper report replay and the pins it caused

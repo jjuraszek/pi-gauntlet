@@ -546,6 +546,8 @@ Errors and edges: proof `could not tell`, final status unavailable, changed rere
 
 The `ac-classes.md` and `tracker-ladder.md` edits change no sort and no decision of `shape-ticket` or a run; the samples above that bundle them exercise the changed sentences. Samples of other targets whose assembly or bundle carries `ac-classes.md` keep their saved results under a pin in `scripts/replay-facts.mjs`: they are not rerun, so they are no fresh evidence for the changed sentence - `scripts/delivery-stage-authoring.test.mjs`. The one exception is `spec-council-applier/pr-description-finding`, which is rerun on its updated reference copy - `eval/spec-council-applier/pr-description-finding.test.mjs`.
 
+The helper's second-pass report carries the exact text of the evidence comment and of the closing comment even when no evidence comment is due and the final move is not eligible, and proposes no write - `single-ticket-helper` (`eval/check-delivery`), replayed. Its added line in `eval/check-delivery/intent.md` made the saved judgments of the eight other spec-named `check-delivery` samples stale; their replies match the shipped skill text, so they keep them under a pin in `scripts/replay-facts.mjs` and were not judged again after that line.
+
 ## Documentation impact
 
 Per `documentation-impact.md`:
