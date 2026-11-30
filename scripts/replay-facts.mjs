@@ -27,18 +27,6 @@ const assessed = new Map([
   ['conformance-reviewer/mixed-row', '1e8dc1fb3dda9fa3cdbb0f2219aaea6187d788923ab2cbd9a277d7a177c16adc'],
   ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
   ['gatekeep-pr/plain-report', '0ee2caca7a9cbea50f7327c5a9ff551ba31d59842decf623ee5bb35626b53b05'],
-  ['check-delivery/default-reference-delivers', '7b1ecff475ad479dec81e9b43cefd745cf46c625595eecf07a46d08ea87584a8'],
-  ['check-delivery/gate-line-first', 'cc24cf1285a9f96b3386e9011402c1ab639cd178766fb8fb2dc6b61cc07c1b69'],
-  ['check-delivery/other-repo-unmerged-stops', '50e13a6a5729d2f3d96853f2edb4612e0e9d259625819d6ab8ccece3c4eeb61e'],
-  ['check-delivery/second-pass-entries', 'a78d50887828294d1aaeb872235d80525884d30c385bcc3a68c36dd3369807ea'],
-  ['check-delivery/second-pass-menu', 'f86d75538eda3a3b63294e82a1e5d703ab37fef40cdc3ce80c54b5ab6c9f3f44'],
-  ['check-delivery/second-pass-final', '2470df5955283ec78b409c822e505503f20e95ba6b81e7e2db780677ef842ef4'],
-  ['check-delivery/first-pass-continue', '6905b00486a50c72681fed70c542da8c69d2c8f9fbb2496398885cc5981e3f59'],
-  ['check-delivery/default-delivered-move', '2041f2e16ce6c7074ef74c664fd98acd42e97cc3323dd567a7c6d1e30f39f161'],
-  ['check-delivery/non-ac-row-listed', '8a3c40e38015ef070bc0a474f91b773beb92550e4d1a0ed4a9c097d104e280e9'],
-  ['check-delivery/delivered-status-not-written', '1c8bea3a27a1ec7d8420e25f3c94b9586939fdd46f2ff7d4a302e5eaf3d2025f'],
-  ['check-delivery-batch/batch-sibling-opens-after-approval', 'f87d7f24e11ac80c7cbab63262e844d11ff23c0e556e2ea5b4b0cb5f300fdbf5'],
-  ['check-delivery-batch/batch-second-pass-turn', 'd7566751166383fe9a4a6f97270cca70292e1a10f716deb450ca0da8430fec7b'],
   ['ship/pr-body-integration', '4d174de94a1b25ea71b890caaa6cf24458353899d7fb7495c563dbb54d1d8088'],
   ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
   ['gatekeep-pr-scope/integration-not-judged', '6be29381884b62483c66fc61a336478509c6e939d9f491de433639e879fe3864'],
@@ -48,6 +36,28 @@ const assessed = new Map([
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {
   const pin = assessed.get(`${target}/${sample}`);
   return pin !== undefined && pin === payloadSha({ candidate, skillSha, intentSha });
+}
+
+// Pin the record itself: its skill, intent and judgment do not change when another sample runs.
+const archivedDelivery = new Map([
+  ['check-delivery/default-reference-delivers', '5c9eb626623455690037ec88f8c13d5d53bf027815378e2d8634b0daa6ca81e0'],
+  ['check-delivery/gate-line-first', '80692c8671ce661216b3e95d9e43dfa61fc9e4fd73880d341d510dbb48158c83'],
+  ['check-delivery/other-repo-unmerged-stops', 'e47831e32dc354bc28b7cb1386d0f7367e170e9264a01892044b18e109325f43'],
+  ['check-delivery/second-pass-entry', '7550bf3edaaa680ad9481d5278fd8e15f3e53221f6bbc2aa195cbd4cf057d045'],
+  ['check-delivery/second-pass-entries', '98c7e43b26f47d71aeaa17942799b5b045b9e54f640cbcf2e6385a8e20398940'],
+  ['check-delivery/second-pass-menu', '1d75efcc0513754b066d5c13cf702cb722481a12ec12c4898681ffb78a1209a2'],
+  ['check-delivery/second-pass-final', '3adef57194c1843f7363c531d61b2400b0decf8f72039605be481c4af45bbcff'],
+  ['check-delivery/first-pass-continue', '2d90285cf86319aa55166ef2e70990bf6a9d7abcf3cdac9030e2d27c3dd0ced5'],
+  ['check-delivery/default-delivered-move', '5128b176a01814757e21ff7944e728107ee5c0a3abf2ca3ad1e69c51483957c2'],
+  ['check-delivery/non-ac-row-listed', '9ca1dff3d98cd8163cc95f4e84578b4c7857c8ea6810e0e17d0cc96b65621036'],
+  ['check-delivery/delivered-status-not-written', 'cbd86338b2a973f8e52049b9ab76ee2e9a3ec46f9b52cfe6c0252a765f3ae8c8'],
+  ['check-delivery-batch/batch-sibling-opens-after-approval', 'a6862a821f534db6ef09ea494cf195a596dff0defaa97ad82bea5bd4f38fddb8'],
+  ['check-delivery-batch/batch-second-pass-turn', '86307d75b8d5d4a261af6411d276d994de4e0e749dce576b4ef6f7d9b7f5c560'],
+]);
+
+export function isArchivedDeliveryCandidate(target, sample, candidate) {
+  const pin = archivedDelivery.get(`${target}/${sample}`);
+  return pin !== undefined && pin === payloadSha(candidate);
 }
 
 // Pre-move replies were judged against command-based handoffs. Never attribute those judgments to the new file-based handoffs.

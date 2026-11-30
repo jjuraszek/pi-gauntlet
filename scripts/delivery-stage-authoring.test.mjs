@@ -11,7 +11,7 @@ import { intentBody } from '../eval/lib/intent.mjs';
 import { lintTarget } from '../eval/lib/lint.mjs';
 import { cellReusable, judgmentCurrent } from '../eval/lib/records.mjs';
 import { MODELS } from '../eval/lib/models.mjs';
-import { isAssessedCandidate } from './replay-facts.mjs';
+import { isArchivedDeliveryCandidate, isAssessedCandidate } from './replay-facts.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -151,6 +151,10 @@ const cases = targetName ? selected : [
   ['spec-gate', 'scope-cuts-listed'],
   ['gauntlet', 'pr-body-drafted-row'],
   ['gauntlet', 'post-action-sorted'],
+  ['check-delivery', 'default-reference-delivers'],
+  ['check-delivery', 'gate-line-first'],
+  ['check-delivery', 'other-repo-unmerged-stops'],
+  ['check-delivery-batch', 'batch-sibling-opens-after-approval'],
   ['check-delivery', 'second-pass-entry'],
   ['check-delivery', 'second-pass-entries'],
   ['check-delivery', 'second-pass-menu'],
@@ -172,7 +176,7 @@ for (const name of new Set(cases.map(([name]) => name))) {
 }
 
 for (const [name, sample] of cases) {
-  test(`${name}/${sample}: cached authoring facts hold on both models`, async () => {
+  test(`${name}/${sample}: saved authoring facts hold on both models`, async (t) => {
     const dir = `eval/${name}`;
     const target = JSON.parse(read(`${dir}/target.json`));
     const { text, bundle, drop } = parseCase(read(`${dir}/samples/${sample}/case.md`));
@@ -180,15 +184,24 @@ for (const [name, sample] of cases) {
     const { facts } = parseExpected(expected);
     const baseline = JSON.parse(read(`${dir}/results/${sample}/baseline.json`));
     const candidate = JSON.parse(read(`${dir}/results/${sample}/candidate.json`));
-    assert.deepEqual(candidate.models, MODELS);
-    assert.deepEqual(baseline.models, MODELS);
     assert.deepEqual(Object.keys(candidate.judge).sort(), [...MODELS.replay].sort());
     const skillSha = sha256(assemble({ ...target, skillFiles: target.skillFiles.filter((file) => !drop.includes(file.path)) }, read, bundle));
     const intentSha = sha256(intentBody(read(`${dir}/intent.md`)));
-    const historical = isAssessedCandidate(name, sample, candidate, skillSha, intentSha);
+    const input = inputSha(read(`${dir}/replay.md`), text, bundle);
+    const delivery = name === 'check-delivery' || name === 'check-delivery-batch';
+    const historical = candidate.skillSha !== skillSha || candidate.inputSha !== input || candidate.models.judge !== MODELS.judge ||
+      MODELS.replay.some(model => candidate.judge[model].intentSha !== intentSha);
+    if (historical) {
+      assert.ok(delivery ? isArchivedDeliveryCandidate(name, sample, candidate) : isAssessedCandidate(name, sample, candidate, skillSha, intentSha), 'unrecognized historical candidate');
+      t.diagnostic(`Archived judgment for recorded assembly ${candidate.skillSha}; not current replay evidence`);
+    } else {
+      t.diagnostic('Replay and judgment match the current assembly and intent');
+    }
+    if (!historical || !delivery) assert.deepEqual(candidate.models, MODELS);
+    assert.deepEqual(baseline.models, candidate.models);
     const identity = {
       kind: target.kind, assembly: target.assembly, thinking: MODELS.thinking,
-      inputSha: inputSha(read(`${dir}/replay.md`), text, bundle),
+      inputSha: historical && delivery ? candidate.inputSha : input,
       skillSha: historical ? candidate.skillSha : skillSha,
     };
     for (const model of MODELS.replay) {
