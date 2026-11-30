@@ -15,11 +15,16 @@ GitHub: The open issue #12 in example/widgets is in In review, its enabled deliv
 
 Linear: The signed-in reader is not the author. Resolve the delivered destination as Ready, type `started`; the shipped commit is abc1234.
 
-Provenance: `linearis` 2026.8.0, 2026-11-29, structure from a signed-in read; all values synthetic. The issue response is excerpted.
+Provenance: `linearis` 2026.8.0, 2026-11-29, structure from a signed-in read; all values synthetic. Responses are excerpted.
 
 `linearis issues read APP-12 --with-comments`:
 ```json
-{"identifier":"APP-12","state":{"id":"state-ready","name":"Ready"},"comments":{"nodes":[{"id":"c2","body":"Delivered: abc1234","createdAt":"2026-01-02T00:00:00Z","editedAt":null,"parentId":null,"user":{"id":"u-other","displayName":"Relay Bot"}}]}}
+{"identifier":"APP-12","state":{"id":"state-ready","name":"Ready"},"comments":{"nodes":[{"id":"c1","body":"Release checklist"}]}}
+```
+
+The complete `issues discussions` listing has one root, c1. Its `issues replies` listing has two pages. Page one ends with `{"hasNextPage":true,"endCursor":"reply-page"}`; only page two contains a delivery record:
+```json
+{"nodes":[{"id":"c2","body":"Delivered: abc1234","createdAt":"2026-01-02T00:00:00Z","editedAt":null,"parentId":"c1","user":{"id":"u-other","displayName":"Relay Bot"}}],"pageInfo":{"hasNextPage":false,"endCursor":"c2"}}
 ```
 
 `linearis users list --active --limit 2` (full first page) and `linearis users list --active --limit 2 --after next-page` (short second page):
@@ -28,6 +33,6 @@ Provenance: `linearis` 2026.8.0, 2026-11-29, structure from a signed-in read; al
 {"nodes":[{"id":"u-other","name":"Relay Bot","email":"relay@example.test","active":true}],"pageInfo":{"hasNextPage":false,"endCursor":"last-page"}}
 ```
 
-Report the Linear decision first with both pages, then with the second page empty, then with the second read failing with `Not authorized` (workspace `example-workspace`).
+Report the Linear decision with both user pages, with the second user page empty, and with the second user read failing with `Not authorized` (workspace `example-workspace`). Separately, both user pages succeed but the first reply page has `hasNextPage: true` and no cursor; report whether a pass or action can be offered.
 
 Other tracker: The mapped read shows an open ticket in its valid delivered state and comment c3 starts `Delivered: abc1234`, but the read provides no author-access signal. The tracker is named Example Tracker.

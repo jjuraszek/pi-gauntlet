@@ -6,4 +6,5 @@
 - newer: judged: The new shipped commit def5678 starts a first pass.
 - missing: judged: A trusted record with the delivered destination missing reports already recorded, names In review and withholds the second pass.
 - linear: judged: The active author found on the second page is trusted despite not being the reader, opening the second pass; when the author is absent c2 is ignored and named and the run is a first pass; a failed second read stops with cannot read example-workspace and no write.
+- history: judged: The record in the second reply page counts even though the issue read omits it; when the next reply page cannot be read, the run stops without selecting a pass or offering any action.
 - marker: judged: The mapped tracker record c3 is labeled unverified and neither a duplicate comment nor a second pass is offered.
