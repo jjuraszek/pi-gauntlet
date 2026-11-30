@@ -25,7 +25,7 @@ Resolve `# shared` `## issue-tracker` and only these `# check-delivery` `## deli
 
 Require each ticket's read verb to be callable from delivery-checker's tools, such as a CLI through `bash`. For one ticket with a parent-only read verb, return to Harness notes and run inline. For a set, start the message with `gauntlet: stuck` followed by `missing read capability for <ref>: <verb> is not callable from delivery-checker's tools` for an MCP- or extension-only read verb; stop before dispatch. Apply the ladder's own missing-read STOP the same way.
 
-Resolve the default branch once with ../SKILL.md stage 1 step 1. Run `git fetch origin` once in the parent. Start the message with `gauntlet: stuck` followed by `git fetch origin failed: <first stderr line>` on failure; stop the whole set before dispatch.
+Resolve the default branch once with ../SKILL.md stage 1 step 1. Run `git fetch origin` once in the parent. Start the message with `gauntlet: stuck` followed by `git fetch origin failed: <first stderr line>` on failure; stop the whole set before dispatch. After a successful fetch, record the full object ID printed by `git rev-parse --verify 'refs/remotes/origin/<default>^{commit}'` as the `verified revision`; stop before dispatch if it cannot be resolved.
 
 Mint `REPORT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/check-delivery-set.XXXXXX")`. Assign each report the absolute path `<REPORT_DIR>/<two-digit roster index>-<canonical ref with / and # replaced by ->.md`. Use the index to keep distinct identities' files unique even when their flattened refs collide. Initialize `plan_tracker` with one task per ticket, `ticket <ref>`, in roster order; use a plain checklist without that tool.
 
@@ -56,9 +56,9 @@ Use `skill: ["check-delivery", "linear"]` for a Linear ticket. Supply each task 
 
 1. The one ref.
 2. That ticket's resolved tracker name and verb table: read, post comment, update state, edit body. Direct the child to use this resolution without re-probing.
-3. The delivery slot values resolved in Shared prep verbatim, or `none`. Direct the helper to capture the local default-branch tip's full object ID at stage 1 gather time and use it for the default-branch commit search and ancestry check. Read `environment <name>`, `production` and `delivery target environment` directly from the overrides with `git show <verified revision>:<path>` at that revision. Open `second-pass.md` only when the ticket has a `Delivered:` comment or those overrides have a `production` line.
+3. The delivery slot values resolved in Shared prep verbatim, or `none`. Read `environment <name>`, `production` and `delivery target environment` from the overrides with `git show <verified revision>:<path>`. Open `second-pass.md` only when the ticket has a `Delivered:` comment or those overrides have a `production` line.
 4. The default branch name.
-5. `fetch done - skip stage 1 step 2`.
+5. `verified revision: <full object ID from Shared prep>`. Skip stage 1 step 2. Use the supplied ID for the default-branch commit search, ancestry check, document reads and script exports; do not resolve a branch tip in the helper.
 6. The ref convention and `AC location` when configured. Include the resolved status roles and effective reference for this ticket. Include its other-repository set when known from stage 1's repository proof, and exact squash SHA when supplied by ship.
 7. The response contract below, including `return the report as your response; do not write the output file - the harness persists your response there`.
 
