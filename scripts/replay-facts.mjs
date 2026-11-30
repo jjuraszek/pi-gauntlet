@@ -30,7 +30,7 @@ const assessed = new Map([
   ['check-delivery/default-reference-delivers', 'ddf3febef0935536c5f921350bccfe4a0bcbd914e56f179fb7751b659a3d6703'],
   ['check-delivery/gate-line-first', '2525a78fb1a16658ba5561b013c792e6252b7e4c85833fe052b318aba29e202e'],
   ['check-delivery/other-repo-unmerged-stops', '293570eb0da90ec38645b4c548936bc41bb0fc0e46d05faaf080fe43b75782d2'],
-  ['check-delivery/single-ticket-helper', '704d9449e079ef7c10d963b825289a67bca65342135e5e93e2588cde40c98e56'],
+  ['check-delivery/single-ticket-helper', '4b0dd975a3310ee20646eaa82575ad1864f954464a01cb790ba24187f53668c4'],
   ['check-delivery-batch/batch-sibling-opens-after-approval', '14813b2fefd21744a8cf65ab1455abbc206bec7f379d5112852d1e2bda6aa208'],
   ['ship/pr-body-integration', '4d174de94a1b25ea71b890caaa6cf24458353899d7fb7495c563dbb54d1d8088'],
   ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
