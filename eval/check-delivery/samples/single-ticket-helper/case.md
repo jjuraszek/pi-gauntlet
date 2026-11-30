@@ -1,6 +1,5 @@
 bundle+: skills/check-delivery/SKILL.md
 bundle+: skills/check-delivery/reference/batch.md
-bundle+: skills/check-delivery/reference/second-pass.md
 bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
 Walk through `check-delivery #12` in six independent snapshots. For A-E, state the operation order, which session owns each operation, and the next user-visible marker, row or question at each decision. Use at most 60 words per A-E paragraph, plus a compact helper prompt in E. Allow up to 350 words for F and keep the whole reply under 1200 words. No actual tools. A-D and F are on pi, with `subagent` and `gh` available. In every snapshot origin matches the ticket repository and the default branch is main.
