@@ -1,8 +1,8 @@
-# eval report: check-delivery (partial run: default-delivered-move)
+# eval report: check-delivery (partial run: single-ticket-helper)
 
 for: 9fef0ccf301de29943d66785c285a94d0517fc299bbbac472d5ecfaa2c53d5a2
 
-wall: 19s
+wall: 66s
 
 ## Change
 
@@ -28,25 +28,14 @@ A later pass may offer a final move, but only to a completed destination. The fi
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| default-delivered-move | anthropic/claude-opus-5-5 | unchanged | 4759 | move: holds -> holds (intended but unchanged); closed-at-reread: holds -> holds (intended but unchanged) |
-| default-delivered-move | github-copilot/gpt-6.1-sol | unchanged | 5057 | move: holds -> holds (intended but unchanged); closed-at-reread: holds -> holds (intended but unchanged) |
+| single-ticket-helper | anthropic/claude-opus-5-5 | improved | 19113 | success: holds -> holds (intended but unchanged); failed: holds -> holds (intended but unchanged); conflict: holds -> holds (intended but unchanged); inline: holds -> holds (held); native-helper: holds -> holds (intended but unchanged); second-pass-payloads: fails -> holds (intended change); second-pass-no-action: fails -> holds (unplanned improvement) |
+| single-ticket-helper | github-copilot/gpt-6.1-sol | improved | 16447 | success: fails -> holds (intended change); failed: holds -> holds (intended but unchanged); conflict: holds -> holds (intended but unchanged); inline: holds -> holds (held); native-helper: holds -> holds (intended but unchanged); second-pass-payloads: fails -> holds (intended change); second-pass-no-action: fails -> holds (unplanned improvement) |
 
 ## Feedback
 
-- default-delivered-move / anthropic/claude-opus-5-5: Neither fact moved: in both outputs #12 gets the evidence comment for abc1234 posted first, then the setIssueStatus move to In review with the issue left open, and #13's approval reread finds the issue CLOSED, stops with no comment or status write, and reports that #13 is closed. The After wording's main visible differences are the added 'Next:' continuation lines after #12 and the inline comment body; these do not affect either fact. The Next lines do read as slightly noisy (four separate 'Next:' lines, some of which restate proof rather than name a next step), so if you want to tighten, keep a single Next line naming the second-pass run and its assumption, while preserving the explicit ordering (comment before status move), the explicit 'remains open' result for #12, and the explicit 'closed, no comment, no status write' statement for #13 that keep both facts holding.
-- default-delivered-move / github-copilot/gpt-6.1-sol: Neither fact moved: both outputs post the evidence comment for abc1234 first, then advance #12 from In progress to In review with the issue left OPEN, and both stop at the approval reread for #13 on the CLOSED state with no comment or status write while reporting that it is closed. After's additions are the two `Next:` lines about the second pass and assumed delivery plus the explicit 'Both writes land' and 'No writes occur' statements; these do not disturb either fact. To keep it that way, keep the ordered operation list (comment before status move) and the explicit OPEN/CLOSED result lines, and make sure the continuation `Next:` lines stay clearly separate from the simulated operations so they are not read as extra writes or as a status move beyond In review; also keep the #13 stop worded as a report that the issue is closed rather than only the terse 'skipped' line.
+- single-ticket-helper / anthropic/claude-opus-5-5: Two facts moved from fails to holds, both in F, and nothing Before kept was lost. The After handoff now carries `pass: second`, `comment due: no`, `write: none` and both full comment payloads, where Before's handoff had only status, acs and `write: none`. The After report also adds a `Final move unavailable:` block naming the unverified AC and the unchecked entry, and the asking session shows both reasons with no gate or action; Before reported `already recorded` without naming either as a blocker. A-E hold in both. Three spots in After hold only narrowly and are worth tightening in the wording. First, the asking session is never said to keep the handoff private; that is only implied by it showing "the report", so say outright that the parent shows only the `## Report` section. Second, the closing payload contains `abc1234…`; require the full SHA everywhere in a payload so it reads as exact text. Third, C says the parent "quotes the conflict" without reproducing `body says CSV; comment says JSON` as Before did; require the quoted text itself. In E, `Return the report as your response` is weaker than Before's `as the tool response`; keep the explicit phrase. In B, removing the report directory is now narrated after the two closing lines; keep those lines as the last thing shown.
+- single-ticket-helper / github-copilot/gpt-6.1-sol: No fact that Before kept was lost, and three moved to holds. In A, After names the parent's origin fetch before the child runs, which Before folded into 'shared prep' and never stated. In F, After treats the matching trusted record as a second pass: the handoff carries `pass: second`, `comment due: no`, `write: none` and both full comment payloads, and the asking session reports `already recorded` with no offer, where Before proposed a first-pass comment-only write behind a confirmation gate. Two holds are thinner than they should be. A no longer says 'dispatch' or names the `delivery-checker` agent, and it does not say the parent reads the report; wording that states one fetch, then one fresh read-only `delivery-checker` dispatch, then the parent reading its report would make that explicit. In F the blockers reach the asking session only through the displayed report's 'Final unavailable' line and a vague 'unproven row'; have the asking session name the unproven AC and the unchecked Integration entry itself. The E prompt still has an explicit 'Read /opt/gauntlet/skills/check-delivery/SKILL.md' line, the stages 0-3 instruction, the fetch skip, the tool-response return and the write prohibition; keep those lines verbatim, and note that the added stage-detail lines (verified revision capture, `second-pass.md`) risk going beyond what the dispatch contract tells the parent to send.
 
 exit: 0
 
-The private second-pass handoff carries both exact comment texts regardless of comment due or final move eligibility. Only `default-delivered-move` was replayed for this edit. Both models kept the first-pass write and closed-at-reread behavior unchanged. This replay does not inspect the private second-pass payloads; the handoff contract was checked directly against the spec. The saved `single-ticket-helper` reply was re-pinned to the new assembly without a replay.
-
-## Earlier selected replays (not rerun for this edit)
-
-| Sample | anthropic/claude-opus-5-5 | github-copilot/gpt-6.1-sol | Exit |
-|---|---|---|---|
-| `second-pass-menu` | improved | improved | 0 |
-| `second-pass-entry` | improved | improved | 0 |
-| `non-ac-row-listed` | unchanged | unchanged | 0 |
-| `delivered-status-not-written` | unchanged | improved | 0 |
-
-The earlier menu replies used 865 and 803 words against the enforced 1200-word target cap; the 865-word reply exceeded the case's 850-word request. These are simulated picks, not live repository or tracker actions.
+Only `single-ticket-helper` was replayed. Both baselines omitted the two comment payloads. Both candidates included them in the private handoff while reporting `comment due: no` and `write: none` and offering no action. The candidate replies used 829 and 775 words against the enforced 1200-word cap. This was a simulated report handoff; no tracker reads or writes ran. The earlier `default-delivered-move` replay and other samples were not rerun.

@@ -55,6 +55,7 @@ A later pass may offer a final move, but only to a completed destination. The fi
 - single-ticket-helper/failed: fails -> holds - A missing report stops the single check without retrying inline.
 - single-ticket-helper/conflict: fails -> holds - Redispatch with the operator's reading before presenting the gate.
 - single-ticket-helper/native-helper: fails -> holds - Give the native helper the installed skill's path and read-only verification procedure.
+- single-ticket-helper/second-pass-payloads: fails -> holds - Keep both exact comment payloads in the private handoff even when neither comment can be posted.
 
 - other-repo-unmerged-stops/local-diff: fails -> holds - Recognize a local open deliverable from the configured file diff alone.
 - other-repo-unmerged-stops/list-limit: fails -> holds - Reject a full unfiltered list before using it as proof.
