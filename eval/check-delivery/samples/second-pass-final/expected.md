@@ -3,4 +3,5 @@
 - assumed: judged: Without named production summarize the shipped SHA, landed PR and verdicts, assume delivery without a liveness claim or question, and include Production: none defined - assumed delivered, no production proof run in the closing comment.
 - unavailable: judged: Older or inconclusive production proof, final switched off, and each open, duplicate, not-planned or canceled destination withhold the final choice with the corresponding reason.
 - changed: judged: On a new entry or a changed production proof the approval no longer applies. Show the changed inputs and re-present without either write.
+- destination: judged: On approval recheck Done's ID, name and completed classification. For the same-name replacement and the missing type, show what changed or is unknown and present the gate again without posting or moving.
 - partial: judged: A failed status mutation reports the landed closing comment and failed move separately, not final settlement.

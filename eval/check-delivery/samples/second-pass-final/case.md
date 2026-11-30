@@ -8,4 +8,5 @@ Render the complete next prompt, then simulate `1`: show the ordered writes, com
 - Production is named but runs an older commit, or the proof fails.
 - Final is off. Separately, final names a GitHub OPEN, CLOSED / DUPLICATE or CLOSED / NOT_PLANNED destination, or a Linear canceled state.
 - On the approval reread a new Integration entry appears. Separately, the refreshed production proof now shows an older commit.
+- On Linear the proposed Done is state A of type completed. While the prompt waits, state B replaces A with the same name and type. Separately, A remains but the lookup no longer returns its type.
 - The status mutation fails after the comment succeeds.

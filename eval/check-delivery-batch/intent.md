@@ -1,4 +1,4 @@
-for: 29eeea8dbcdf88b46c1b86fb1a89f26f5527781cb259401603db499e89ba48d3
+for: a5b03ed9e10c7f705a199215c79dd4d6c804c2b252357bbf8e5e16a7713d571d
 
 ## Change
 On a batch ticket's zero-criterion recovery turn, copy both informational lists from the child's report when present, once each under their original headings, without verdicts. Keep the stop reason, retry and skip choices, and no-write rule unchanged. Preserve sibling outcomes and independent gates. The replay starts with saved child reports and tests message rendering, not child sorting, dispatch, or real tracker writes.

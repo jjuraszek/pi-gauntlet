@@ -1,4 +1,4 @@
-for: 9fef0ccf301de29943d66785c285a94d0517fc299bbbac472d5ecfaa2c53d5a2
+for: 53196078ef43dd0326efb43e531bffea20e9c7b22a553d5fb75f6b970747a144
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -17,7 +17,7 @@ After a trusted delivery, re-prove the ACs. Once proven, give every Integration 
 
 An unchanged second-pass report suppresses the duplicate comment, not remaining steps or human confirmations. Exercise the menu against independent picks and changed proof, observing actions and published evidence separately.
 
-A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write.
+A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. It tests whether the agent withholds both writes when a same-name replacement or an unknown type invalidates the proposed move.
 
 ## Expected to move
 - second-pass-entry/reached: fails -> holds - Open the second pass only when trusted delivery and the delivered state agree.
