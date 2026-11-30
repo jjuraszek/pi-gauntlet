@@ -56,7 +56,7 @@ Use `skill: ["check-delivery", "linear"]` for a Linear ticket. Supply each task 
 
 1. The one ref.
 2. That ticket's resolved tracker name and verb table: read, post comment, update state, edit body. Direct the child to use this resolution without re-probing.
-3. The delivery slot values resolved in Shared prep verbatim, or `none`. Read `environment <name>`, `production` and `delivery target environment` from the overrides with `git show <verified revision>:<path>`. Open `second-pass.md` only when the ticket has a `Delivered:` comment or those overrides have a `production` line.
+3. The delivery slot values resolved in Shared prep verbatim, or `none`. Read `environment <name>`, `production` and `delivery target environment` from the overrides with `git show <verified revision>:<path>`. On Linear, require the helper to gather [stage 0's complete comment history](../SKILL.md#verification-pipeline) before testing for a marker. Open `second-pass.md` when the comment history contains a `Delivered:` marker or those overrides have a `production` line.
 4. The default branch name.
 5. `verified revision: <full object ID from Shared prep>`. Skip stage 1 step 2. Use the supplied ID for the default-branch commit search, ancestry check, document reads and script exports; do not resolve a branch tip in the helper.
 6. The ref convention and `AC location` when configured. Include the resolved status roles and effective reference for this ticket. Include its other-repository set when known from stage 1's repository proof, and exact squash SHA when supplied by ship.

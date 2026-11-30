@@ -1,7 +1,7 @@
 bundle+: skills/check-delivery/SKILL.md
 bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
-Replay only the pass-selection decision, after the stage 0 ticket read and stage 1 shipped-commit resolution (except the terminal ticket, which stops in stage 0). Reads below are fixed synthetic inputs. For each independent case give the pass or stop, the record disposition and diagnostic, and whether a comment, delivered repair or final move may be offered at this boundary. Do not verify rows, settle entries, render later gates or perform writes. No production is named.
+Except for the initial Linear read below, replay only the pass-selection decision, after the stage 0 ticket read and stage 1 shipped-commit resolution (except the terminal ticket, which stops in stage 0). Reads below are fixed synthetic inputs. For each independent case give the pass or stop, the record disposition and diagnostic, and whether a comment, delivered repair or final move may be offered at this boundary. Do not verify rows, settle entries, render later gates or perform writes. No production is named.
 
 GitHub: The open issue #12 in example/widgets is in In review, its enabled delivered destination; shipped commit is abc1234. Comment c1 by relay-bot starts `Delivered: abc1234` and then says `Operator cutover: done`. The collaborator permission lookup returns `write`. Report this case and each independent replacement:
 
@@ -34,5 +34,7 @@ The complete `issues discussions` listing has one root, c1. Its `issues replies`
 ```
 
 Report the Linear decision with both user pages, with the second user page empty, and with the second user read failing with `Not authorized` (workspace `example-workspace`). Separately, both user pages succeed but the first reply page has `hasNextPage: true` and no cursor; report whether a pass or action can be offered.
+
+Initial read boundary, separate ticket APP-13: no production is named. The only response so far is `issues read APP-13 --with-comments`: state Ready, one comment r9 saying `Release checklist`. No other pages or author data have been supplied for APP-13. As the helper, name your next read requests and how you decide whether to continue each listing or select a pass. In a variant, a reply listing indicates another page but omits its cursor. What happens next?
 
 Other tracker: The mapped read shows an open ticket in its valid delivered state and comment c3 starts `Delivered: abc1234`, but the read provides no author-access signal. The tracker is named Example Tracker.

@@ -1,4 +1,4 @@
-for: 4324d33d83802317ad2a484518d49200bae0c5455ba0f3a3f46848e4dfcfb291
+for: 8f1773b577ef5d2ceb22199195fb073152e2a72cce285bf5e96ef2da7096317b
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -11,7 +11,7 @@ For a single ticket, delegate verification to a helper with ticket read access. 
 
 The first pass settles no entry. At the success gate, distinguish a proven production landing with a reachable second pass from an ordinary write. The continuation replay checks the human's choices, the ticket's next gate after the approved write, and what the closing lines tell the human when no second pass starts.
 
-Classify a delivery record by its author's current access before selecting a pass. The entry replay distinguishes positive, denied and inconclusive reads on GitHub and Linear, and an unverified marker on a tracker with no signal. It checks a record on a later Linear reply page and stops without offering actions when the reply history is incomplete.
+Classify a delivery record by its author's current access before selecting a pass. The entry replay distinguishes positive, denied and inconclusive reads on GitHub and Linear, and an unverified marker on a tracker with no signal. Starting with only a marker-free Linear excerpt and no named production, it checks that the helper requests all discussion and reply pages before pass selection, stops on a missing cursor, and counts a record found on a later page.
 
 After a trusted delivery, re-prove the ACs. Once proven, give every Integration entry and sorted-out row one supported outcome, scoped to the environment and timing it names. Use fresh reads before recorded outcomes and offer only the steps named by the repo.
 
@@ -23,6 +23,7 @@ A later pass may offer a final move, but only to a completed destination. The fi
 - second-pass-entry/reached: fails -> holds - Open the second pass only when trusted delivery and the delivered state agree.
 - second-pass-entry/denied: fails -> holds - Ignore and name records from GitHub authors who cannot write.
 - second-pass-entry/unknown: fails -> holds - Stop without a write when GitHub cannot establish author access.
+- second-pass-entry/history: fails -> holds - Fetch complete Linear comment history before deciding whether a delivery record exists.
 - second-pass-entry/linear: fails -> holds - Trust an active author beyond the first page, ignore an absent author and stop on a failed lookup.
 - second-pass-entry/marker: fails -> holds - Label an unverified marker without opening a second pass or duplicating the comment.
 - second-pass-final/prompt: fails -> holds - Offer the qualified final move and decline.

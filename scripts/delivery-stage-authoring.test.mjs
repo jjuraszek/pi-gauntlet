@@ -46,6 +46,13 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
 });
 
+test('an empty marker search starts with a complete Linear read, inline and in a helper', () => {
+  const stage = read('skills/check-delivery/SKILL.md').split('**Stage 0 - Pre-flight.**')[1].split('On any comment starting `Delivered:`')[0];
+  assert.match(stage, /linearis issues discussions <id>[\s\S]*linearis issues replies <root id>[\s\S]*--after <cursor>[\s\S]*stop without offering any action/);
+  const dispatch = read('skills/check-delivery/reference/batch.md').split('## Dispatch')[1].split('## Turns')[0];
+  assert.match(dispatch, /Linear[^\n]*complete comment history[^\n]*before testing for a marker/);
+});
+
 test('companion preflight proves repo membership on both default branches', () => {
   const preflight = read('skills/check-delivery/SKILL.md').split('**Repo-identity preflight:**')[1].split('Fetched ticket content')[0];
   assert.match(preflight, /origin\/<default>[\s\S]*gh api "repos\/<home repo>\/contents\/<spec path>\?ref=<default>"[\s\S]*`\*\*Ticket:\*\*`[\s\S]*`### Leg:`[\s\S]*STOP/);
