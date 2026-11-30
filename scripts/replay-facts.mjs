@@ -57,7 +57,9 @@ const archivedDelivery = new Map([
 
 export function isArchivedDeliveryCandidate(target, sample, candidate) {
   const pin = archivedDelivery.get(`${target}/${sample}`);
-  return pin !== undefined && pin === payloadSha(candidate);
+  if (pin === undefined) return false;
+  if (pin !== payloadSha(candidate)) throw new Error(`${target}/${sample}: archived candidate changed`);
+  return true;
 }
 
 // Pre-move replies were judged against command-based handoffs. Never attribute those judgments to the new file-based handoffs.

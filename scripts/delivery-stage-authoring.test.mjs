@@ -188,21 +188,26 @@ for (const [name, sample] of cases) {
     assert.deepEqual(Object.keys(candidate.judge).sort(), [...MODELS.replay].sort());
     const skillSha = sha256(assemble({ ...target, skillFiles: target.skillFiles.filter((file) => !drop.includes(file.path)) }, read, bundle));
     const intentSha = sha256(intentBody(read(`${dir}/intent.md`)));
+    const archived = isArchivedDeliveryCandidate(name, sample, candidate);
+    if (archived && Object.values(candidate.judge).some(judgment => judgment.intentSha !== intentSha)) {
+      const relabeled = structuredClone(candidate);
+      for (const judgment of Object.values(relabeled.judge)) judgment.intentSha = intentSha;
+      assert.throws(() => isArchivedDeliveryCandidate(name, sample, relabeled), /archived candidate changed/);
+    }
     const input = inputSha(read(`${dir}/replay.md`), text, bundle);
     const delivery = name === 'check-delivery' || name === 'check-delivery-batch';
-    const historical = candidate.skillSha !== skillSha || candidate.inputSha !== input || candidate.models.judge !== MODELS.judge ||
-      MODELS.replay.some(model => candidate.judge[model].intentSha !== intentSha);
+    const historical = delivery ? archived : isAssessedCandidate(name, sample, candidate, skillSha, intentSha);
     if (historical) {
-      assert.ok(delivery ? isArchivedDeliveryCandidate(name, sample, candidate) : isAssessedCandidate(name, sample, candidate, skillSha, intentSha), 'unrecognized historical candidate');
       t.diagnostic(`Archived judgment for recorded assembly ${candidate.skillSha}; not current replay evidence`);
     } else {
       t.diagnostic('Replay and judgment match the current assembly and intent');
     }
-    if (!historical || !delivery) assert.deepEqual(candidate.models, MODELS);
+    const previousJudge = archived && name === 'check-delivery' && sample === 'gate-line-first';
+    assert.deepEqual(candidate.models, previousJudge ? { ...MODELS, judge: 'anthropic-fable/claude-fable-5-1' } : MODELS);
     assert.deepEqual(baseline.models, candidate.models);
     const identity = {
       kind: target.kind, assembly: target.assembly, thinking: MODELS.thinking,
-      inputSha: historical && delivery ? candidate.inputSha : input,
+      inputSha: archived ? candidate.inputSha : input,
       skillSha: historical ? candidate.skillSha : skillSha,
     };
     for (const model of MODELS.replay) {
