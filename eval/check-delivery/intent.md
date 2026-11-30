@@ -1,4 +1,4 @@
-for: 8f1773b577ef5d2ceb22199195fb073152e2a72cce285bf5e96ef2da7096317b
+for: 0f24ad05496b8cfce5aeefdf503621ccb82c565a0c3c4c47a958a2931d892c2f
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -17,7 +17,7 @@ After a trusted delivery, re-prove the ACs. Once proven, give every Integration 
 
 An unchanged second-pass report suppresses the duplicate comment, not remaining steps or human confirmations. Exercise the menu against independent picks and changed proof, observing actions and published evidence separately.
 
-A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. It tests whether the agent withholds both writes when a same-name replacement or an unknown type invalidates the proposed move.
+A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. A same-name replacement needs fresh approval. A missing destination type invalidates the pick too, but leaves only an evidence-comment offer when verdicts differ, or a report without a gate when they match.
 
 ## Expected to move
 - second-pass-entry/reached: fails -> holds - Open the second pass only when trusted delivery and the delivered state agree.
@@ -31,6 +31,7 @@ A later pass may offer a final move, but only to a completed destination. The fi
 - second-pass-final/assumed: fails -> holds - Name the assumption without asking for a liveness claim.
 - second-pass-final/unavailable: fails -> holds - Explain each unavailable destination or production proof.
 - second-pass-final/changed: fails -> holds - Invalidate the pick on changed ticket inputs or production proof.
+- second-pass-final/destination: fails -> holds - Discard stale approval and choose the next turn from the refreshed destination and verdicts.
 - second-pass-final/partial: fails -> holds - Report partial completion rather than a final settlement.
 - second-pass-menu/menu: fails -> holds - Offer all single actions together, apart from confirmations, without a status move.
 - second-pass-menu/pick: fails -> holds - Deduplicate overlapping picks and block a step on changed proof.
