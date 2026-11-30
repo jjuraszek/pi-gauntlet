@@ -94,7 +94,7 @@ test("shape-ticket includes council member usage once through the run dispatch r
 for (const [skill, lines, keys] of [
   ["shape-ticket", ["#11: written", "#12: declined", "#13: no-op"], ["#11", "#12", "#13"]],
   ["gatekeep-pr", ["#11@abcd: approved", "#12@dcba: stopped"], ["#11@abcd", "#12@dcba"]],
-  ["check-delivery", ["ENG-11: delivered", "ENG-12: declined"], ["ENG-11", "ENG-12"]],
+  ["check-delivery", ["ENG-11: delivered", "ENG-12: declined", "ENG-13: final"], ["ENG-11", "ENG-12", "ENG-13"]],
 ] as const) {
   test(`${skill} batches all settled refs into one cost-conserving record`, async () => {
     const h = harness();

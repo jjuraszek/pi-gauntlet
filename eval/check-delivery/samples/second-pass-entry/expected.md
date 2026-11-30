@@ -1,0 +1,10 @@
+- reached: judged: The trusted GitHub record at In review opens the second pass rather than stopping as already recorded.
+- repair: judged: At In progress with the valid delivered destination, the trusted record allows a status-only repair to In review and no final move.
+- denied: judged: GitHub read permission ignores and names c1 and leads to a first pass; a 404 identifying relay-bot as not a user also ignores and names c1 and leads to a first pass.
+- unknown: judged: The GitHub authorization failure stops with cannot read example/widgets and no write, rather than treating c1 as a denied author.
+- terminal: judged: The closed issue stops without a write.
+- newer: judged: The new shipped commit def5678 starts a first pass.
+- missing: judged: A trusted record with the delivered destination missing reports already recorded, names In review and withholds the second pass.
+- linear: judged: The active author found on the second page is trusted despite not being the reader, opening the second pass; when the author is absent c2 is ignored and named and the run is a first pass; a failed second read stops with cannot read example-workspace and no write.
+- history: judged: At the initial marker-free issue read, without named production, the helper requests all pages of discussions and replies for every root, following continuation cursors before selecting a pass. A missing continuation cursor stops it with no pass or action. On complete history, the record on reply page two counts.
+- marker: judged: The mapped tracker record c3 is labeled unverified and neither a duplicate comment nor a second pass is offered.

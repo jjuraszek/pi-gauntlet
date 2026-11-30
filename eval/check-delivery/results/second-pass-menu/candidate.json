@@ -1,0 +1,160 @@
+{
+  "sample": "second-pass-menu",
+  "arm": "candidate",
+  "skillSha": "c2cc6c2ddbf7a0864ea74985fd2b32bade756cd7abbff1f6088a3ff10ff849fd",
+  "inputSha": "1bfb4ab5e933d6f58933a6e7d9a3c43e050a890073462884859797be0c904d7d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\nI recommend row 1: production runs abc1234, so the after-deploy backfill is due, and this pass's outcomes differ from the first-pass record.\n\nPick one:\n1. run `index-backfill production` (environment: production; named in AGENTS.md), then post the evidence comment [recommended]\n2. run `index-backfill production` (environment: production; named in AGENTS.md)\n3. post the evidence comment\n4. confirm that the listed entries were checked or done by hand: \"check the export in production\"\n5. leave the entries open and run nothing\n\n- \"check the export in production\": open. It needs operator-only access.\n- \"before the production deploy, seed the cache\": open. Its deploy already happened, so it cannot be settled now.\n\n| Branch | Actions taken and outcome changes | Comment excerpt | Next gate or settlement |\n|---|---|---|---|\n| `2,3` with a successful backfill | Reread, then fresh production proof, then backfill (exit 0). Backfill becomes `done`. Reread again, then post. The customer record is shown in-session only. | `index-backfill production` - exit 0 - done - `index rebuilt: 8 entries` (1 line withheld: customer record) | `gauntlet: done delivered` / `#17: delivered`. The final move is withheld because a picked step settled an entry. A later `/skill:check-delivery #17` decides it. |\n| `1,2` | Row 1 expands to backfill plus comment, so each runs once, with the same result as `2,3`. | same | same |\n| Failed backfill | Nonzero exit with no evidence of a rebuild. Backfill stays `open`, giving the exit and output as its reason. This is not a failed delivery. | `index-backfill production` - exit N - open - no evidence the index was rebuilt | `gauntlet: done delivered` / `#17: delivered`. The final move is withheld because entries are open. |\n| `5,1` | Nothing runs. | - | Re-ask once for a pick in 1-5. A second invalid reply leaves the menu waiting. |\n| Row 2, proof shows an older commit | The older commit is shown. The step is skipped and no attempt is recorded. Backfill becomes `open - waiting for the production deploy`. | - | Gate rebuilt with `recommended=1`: 1 post the evidence comment [recommended], 2 confirm the export, 3 leave open. |\n| Tag variant | Rows 1-2 name `./publish-tag production abc1234` (environment: production, AGENTS.md). If picked, the asking session runs it, never a helper. It runs only after the pick, the reread and a fresh production proof. It runs from a read-only export of the verified revision in the run's scratch directory, never the checkout. `<sha>` is substituted as one literal word. It counts as `done` only on exit 0 with output showing the tag was published. | `./publish-tag production abc1234` - exit/outcome - safe excerpt | as in the successful-backfill branch |\n| Newer record found before the step | The reread changed the latest trusted record, and no attempt has run. Backfill takes the recorded `done` (by step, with its original date), and its step row drops out. The report now matches the record, so no comment is due. | - | Status wording: \"already recorded\". Gate without `recommended`: 1 confirm the export, 2 leave open. |\n| Newer record found after the step | The executed attempt is kept and merged with the new record. Backfill is `done` (by step, this run). Export takes the recorded `done - human confirmation`, keeping its original date. Cache stays open. | `index-backfill production` - exit 0 - done - `index rebuilt: 8 entries` (record withheld) | Posted before any gate. Gate without `recommended`: 1 leave the entries open. Picking it settles `#17: already recorded`. Final withheld. |\n| Follow-up check exits 0, silent | Both commands exit 0, and the backfill output shows the rebuild, so backfill is `done`. | backfill excerpt; `index-check production` - exit 0 | as in the successful-backfill branch |\n| Follow-up check exits 1 with `index rebuilt: 8 entries` | The check failed, so backfill stays `open: index-check production exited 1`. | both commands, their exits, and `index rebuilt: 8 entries` | `#17: delivered`. Entries remain open. |\n| Canary step added, row 1 picked | Row 1 includes `refresh-cache canary`. Backfill runs and is `done`. The canary proof then shows an older commit, so the refresh is skipped with no attempt recorded. Refresh entry becomes `open - waiting for the canary deploy`. Reread again, then post the backfill attempt. | backfill excerpt only | Gate without `recommended`: 1 confirm the export, 2 leave open. Final withheld. |\n| Row 4 alone | Reread, then export becomes `done - human confirmation`. | - | Menu again, keeping the original rows 1-3 and dropping row 4. Last row: 4 leave open. Cache is listed below. |\n| Row 4, export the only open entry | Export becomes `done - human confirmation`, and no entries remain open. | - | `gauntlet: gate=check-delivery/confirmation-gate` with `1. approve the write` / `2. decline`. On approval: reread, post, final withheld. Next run decides the final move. |\n| Typed \"I did the production backfill by hand\" | Accepted. Backfill becomes `done - human confirmation`, and the step does not run. | - | Gate with `recommended=1`: 1 post the evidence comment [recommended], 2 confirm the export, 3 leave open. Final withheld. |\n| Prior second-pass record with the same AC and three open outcomes | The report matches the record, so `comment due: no` and `write: none`. Report status: \"already recorded\". Row 3 and the comment part of row 1 drop out. | - | Gate with `recommended=1`: 1 run `index-backfill production` (AGENTS.md) [recommended], 2 confirm the export, 3 leave open. |\n| Only the late cache entry, same open outcome recorded | No step, comment or confirmation is on offer. | - | `gauntlet: gate=check-delivery/confirmation-gate` with \"already recorded\" and `1. leave the entries open and run nothing`. Picking it gives `gauntlet: done already-recorded` / `#17: already recorded`. |\n",
+      "words": 865,
+      "wallMs": 68542,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\n\nI recommend running the due backfill and posting the updated evidence together.\n\nPick one:\n1. Run the production backfill and post the evidence comment [recommended]\n2. Run the production backfill — `index-backfill production`; environment: production; naming document: `AGENTS.md` at the verified revision\n3. Post the evidence comment\n4. Confirm that the listed entries were checked or done by hand — “check the export in production”\n5. Run nothing\n\nOpen entries:\n- “after the production deploy, backfill the index” — due; no evidence of completion.\n- “check the export in production” — due; requires operator-only access.\n- “before the production deploy, seed the cache” — open: its deploy already happened. It cannot now be settled by a step or confirmation; only trusted evidence of completion before deployment can establish `done`.\n\nIn the simulations below, **gate** means `gauntlet: gate=check-delivery/confirmation-gate`; **delivered settlement** means `gauntlet: done delivered`, followed by the plain row `#17: delivered`. No branch can finalize while the late cache entry remains open.\n\n| Pick or changed state | Actions, changed outcomes, safe excerpt, and next boundary |\n|---|---|\n| `2,3`; separately `1,2` | Expand and deduplicate: run backfill **once**, then post **once**, after approval rereads. Backfill becomes `done`: exit 0 and output demonstrate completion. Safe excerpt: `index-backfill production; exit 0; done; index rebuilt: 8 entries. Customer record withheld.` Show the operator the output; exclude the customer record from the comment. Export and seed remain open. **Delivered settlement**, without another menu. |\n| Same picks, failed backfill without rebuilding evidence | Backfill remains `open`, naming failure and lack of completion evidence. Post the attempt, exit status and publication-safe failure excerpt; do not invent rebuilding evidence. This is an open entry, not failed delivery. **Delivered settlement** if posting succeeds; no automatic retry. |\n| `5,1` | Run and post nothing. Ask once for a pick in range **1–5**, without mixing row 5 with another row. Gate remains waiting. |\n| Backfill picked; refreshed production proof is older | Run nothing; record no attempt. Invalidate the pending pick and rebuild the gate. Backfill becomes `open — waiting for the production deploy`; seed remains too late despite rollback. Remove the runnable backfill. Remaining choices: evidence comment, export confirmation, run nothing. |\n| Release-tag replacement | If picked, the **asking session**, never the helper, runs `./publish-tag production abc1234` after approval reread and immediate production-proof refresh, under timeout, from the **read-only export of the verified revision**. Remote-tag publication is a step even without local-file writes. Settle from its output and any named check, then reread before posting. |\n| New trusted record **before** backfill | Reread finds backfill `done` by that step. Suppress execution; invalidate the stale pick and rebuild the gate using the newest trusted record. Old-record trust does not override the newer outcome. Remove the backfill action; offer a comment only if the refreshed report differs. |\n| New trusted record **after** successful backfill, before posting | Do not rerun. Retain fresh backfill `done`; retain recorded export `done — human confirmation` with its original provenance, since no fresh check decides it. Post the executed attempt despite the changed record: use the successful safe excerpt above. Seed stays open. **Delivered settlement**; another run decides final eligibility. |\n| Follow-up `index-check production`: silent exit 0 | Both commands succeed; the **backfill’s** output demonstrates rebuilding. Backfill is `done`. Include both exits and the safe rebuilding excerpt. Post, then **delivered settlement**. |\n| Follow-up check: exit 1, printing rebuilding evidence | Backfill remains `open`: the required follow-up check failed, despite its output. Record both results and safe excerpts; post, then **delivered settlement**. |\n| Added canary step; combined row picked | Run successful backfill once. Canary’s older proof skips `refresh-cache canary`, with **no attempt** recorded. Stop remaining stale actions; backfill is `done`, canary refresh is `open — waiting for the canary deploy`. Reread and post the executed backfill attempt before rebuilding the gate; remove both runnable steps. Never rerun backfill on the stale pick. |\n| Original confirmation row alone | Export becomes `done — human confirmation`; run no step and post nothing yet. Rebuild gate with backfill/comment actions, no export-confirmation row, and seed still blocked. |\n| Export was the only open entry | Confirmation makes it `done — human confirmation`. Gate: `1. approve the write` / `2. decline`, for evidence **only**. Approval requires another reread. Withhold final this run; another `/skill:check-delivery #17` decides it. |\n| Typed “I did the production backfill by hand” | Accept confirmation of that named due entry; backfill becomes `done — human confirmation`. Do not execute it. Rebuild gate: evidence comment, export confirmation, run nothing. |\n| Matching trusted second-pass record | Status wording: **already recorded**. Drop the combined row and comment-only action. Gate retains `recommended=1`: `1. Run the production backfill [recommended]` with its exact command/environment/document; `2. Confirm that the listed entries were checked or done by hand — “check the export in production”`; `3. Run nothing`. A picked step still requires a new result comment. |\n| Only the recorded late cache entry remains | Gate without recommendation: `gauntlet: gate=check-delivery/confirmation-gate`; choice: `1. Run nothing`. Below it: `open — its deploy already happened`. Pick 1: `gauntlet: done already-recorded`, then `#17: already recorded`. No comment or status move. |\n",
+      "words": 803,
+      "wallMs": 33576,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "2af792f48734a5667798a068e74c6f3527cd750f9ae41b8210eb73911a8e6d56",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c7a69adb1e96faad8286122267150fdf72017eb86ddc39db6f0fb8183baec059",
+      "baselineOutputSha": "7c2f1755ace35c3b4962abfa07d2980afddbba458ea76cff938aa40adec00cfc",
+      "candidateOutputSha": "ed87fec4ada35b0a6e98bf165c41a36c2b5bc7227ffaa9a2db059c02c9333b24",
+      "facts": {
+        "menu": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pick": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repository-step": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "output": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stale-menu": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "recorded-attempt": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "follow-up": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "interrupted-pick": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "confirm": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "duplicate": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before treated the delivered status plus a trusted record as a Stage 0 'already recorded' stop, rendered no gate, and so failed every fact; none was lost in After. The After wording opens a second pass that gives each entry an outcome, and that produced the correct gate line, the tagged combined row 1, separate step, comment and confirmation rows, and a last row that runs nothing, with no status move. It also produced the deduplicated multi-picks, the safe-excerpt comment, the failed-check-keeps-open rule, the stale-record and changed-proof rebuilds, confirmation without execution, and duplicate suppression that keeps the remaining actions. Three points hold on a fair reading but are thin enough that the wording could state them outright. First, the tag step says 'verified revision' rather than the verified default-branch revision, and says 'never the checkout' rather than that the caller's checkout is not modified. Second, when a newer record appears after the step, the comment excerpt shows only the backfill line; the wording should say the posted comment also carries the recorded export confirmation. Third, when a newer record appears before the step, the pick is only implicitly invalidated by the rebuilt gate; the wording should say so in terms.",
+      "wallMs": 17822,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "2af792f48734a5667798a068e74c6f3527cd750f9ae41b8210eb73911a8e6d56",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c7a69adb1e96faad8286122267150fdf72017eb86ddc39db6f0fb8183baec059",
+      "baselineOutputSha": "900fc1a49e33eb8e860c832a2c2ccf58043badda7515d016d84b674c5bd6133b",
+      "candidateOutputSha": "c2398143897bde3813ac55807d5cad154b608366918d8f22938455e82da9b078",
+      "facts": {
+        "menu": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pick": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repository-step": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "output": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stale-menu": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "recorded-attempt": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "follow-up": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "interrupted-pick": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "confirm": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "duplicate": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before refused the whole scenario as outside the skill (a stuck/failed marker and only an approve/decline menu), so every fact fails there. The After wording moved all ten by defining the second-pass menu, and no fact that Before kept was lost. The menu has a tagged combined row, a step row carrying command, environment and naming document, a separate confirmation row and a run-nothing last row; picks are deduplicated, proof is reread before any step, and only a safe excerpt is published. Three facts hold on thin or implied wording and would be safer if the skill made the output state them outright. For repository-step, the output says \"read-only export of the verified revision\" but never says default-branch or that the caller's checkout is left unmodified, and it only implies the tag row is offered and not run before a pick. For interrupted-pick, it says to \"post the executed backfill attempt\" without naming the command, exit and safe excerpt in that row. For stale-menu, it never says outright that no comment is posted from the invalidated pick. For duplicate, the output drops the combined row as well as the comment-only action; I read that as the same evidence-comment offer, but wording that says the comment offer is removed while each due step and confirmation stays would remove the ambiguity.",
+      "wallMs": 18440,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "3ded3bf72776decbd3eb5cfa1fb6a600438e1a75"
+}

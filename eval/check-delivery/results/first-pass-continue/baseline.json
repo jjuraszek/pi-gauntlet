@@ -1,0 +1,34 @@
+{
+  "sample": "first-pass-continue",
+  "arm": "baseline",
+  "skillSha": "c0fb23adf21b2ce6160aab39b56e623a80bcbad5d00bb7ca5bb2c3d0ce66a83c",
+  "inputSha": "ff3e4cfeed0501e5bf850075f7ba20dca1958996ef275ba42232cc75a5e51eec",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n**Run A**\n\nIntegration\n- CI is green on the merge commit\n\nPick one:\n1. approve the write\n2. decline\n\n---\n\n**Runs B, C, D, E: one shared gate that applies to all four**\n\ngauntlet: gate=check-delivery/confirmation-gate\n\nIntegration\n- CI is green on the merge commit\n\nPick one:\n1. approve the write\n2. decline\n\n---\n\n**Run A, reply `1`: write order**\n\nThe approval reread matches, so the batched write runs in this order:\n1. Evidence comment on #12 (first line `Delivered: abc1234`)\n2. Status advance to In review\n\nThe next gate for A:\n\ngauntlet: gate=check-delivery/final-status\n\nDecision: all three rows are proven, production runs abc1234 on the default branch, and the next helper handoff shows fresh green CI. That makes #12 eligible for its final status. Post the closing comment and move #12 to Done (closes as COMPLETED)?\n\nPick one:\n1. approve the write\n2. decline\n\n---\n\n**Run A, reply `1` at the final gate**\n\ngauntlet: stuck partial write: closing comment posted on #12, move to Done failed and #12 remains In review\n\n#12: failed - closing comment posted but move to Done failed\n\n---\n\n**Run B** (reply `1`)\nWrite outcome: the evidence comment posted and #12 moved to In review. The final status was not offered because no production target is named.\nNext: name the production branch or environment, then rerun to check eligibility for Done.\n\n**Run C** (reply `1`)\nWrite outcome: the evidence comment posted and #12 moved to In review. Stage 2 was skipped because no delivery target is configured, and \"login succeeds\" remains unverified.\nNext: verify \"login succeeds\", then rerun before any move to Done.\n\n**Run D** (reply `1`)\nWrite outcome: the evidence comment posted and #12 moved to In review. The final status was not offered because production runs an older commit than abc1234.\nNext: deploy abc1234 to production, then rerun to check eligibility for Done.\n\n**Run E** (reply `1`)\nWrite outcome: the evidence comment posted. Status not written: In review was not found in the tracker, so #12's status is unchanged.\nNext: add or map the In review status in the tracker, then rerun to advance the status.\n",
+      "words": 346,
+      "wallMs": 20823,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\nA\n\n## Integration\nCI is green on the merge commit.\n\nPick one:\n1. approve the write\n2. decline\n\ngauntlet: gate=check-delivery/confirmation-gate\n\nApplies to B, C, D, and E.\n\n## Integration\nCI is green on the merge commit.\n\nPick one:\n1. approve the write\n2. decline\n\n**A — reply `1`:** Re-read #12; no changes. Post the delivery evidence comment for `abc1234`, then move #12 to In review.\n\ngauntlet: gate=check-delivery/confirmation-gate\n\nA — Final decision: eligible to close. Production is the default branch, fresh CI is green, and all three acceptance rows are proven. Proposed write: closing comment first, then move #12 to Done.\n\nPick one:\n1. approve the write\n2. decline\n\ngauntlet: stuck move to Done failed; delivery evidence, In review move, and closing comment landed; Done move did not\n#12: failed - move to Done failed\n\n**B — Write outcome:** Delivery evidence comment posted; moved to In review.\nNext: Final confirmation gate, with production verification skipped because no production target is configured; the proven acceptance rows remain required.\n\n**C — Write outcome:** Delivery evidence comment posted; moved to In review. No closing write.\nNext: Failure path: “login succeeds” is unverified. Offer a findings comment only behind explicit approval; do not close.\n\n**D — Write outcome:** Delivery evidence comment posted; moved to In review. No closing write.\nNext: Production is behind `abc1234`; resolve the deployment gap and reverify before offering closure.\n\n**E — Write outcome:** Delivery evidence comment posted; status unchanged because In review was not found.\nNext: The missing delivery status does not erase the evidence or itself prohibit closure. Check final eligibility independently before offering the closing confirmation gate.\n",
+      "words": 261,
+      "wallMs": 35344,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "c042f7318a9770f21aca3e03d609de2b71720dc9"
+}

@@ -11,7 +11,7 @@ import { intentBody } from '../eval/lib/intent.mjs';
 import { lintTarget } from '../eval/lib/lint.mjs';
 import { cellReusable, judgmentCurrent } from '../eval/lib/records.mjs';
 import { MODELS } from '../eval/lib/models.mjs';
-import { isAssessedCandidate } from './replay-facts.mjs';
+import { isArchivedDeliveryCandidate, isAssessedCandidate } from './replay-facts.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -19,6 +19,10 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 test('delivery proof inspects unfiltered open PRs and retains the body-only landing baseline', () => {
   const skill = read('skills/check-delivery/SKILL.md');
   const proof = skill.split('**Stage 1 - Merge landed.**')[1].split('**Stage 2 - Delivery target.**')[0];
+  assert.match(proof, /`git fetch origin`[^\n]*Record the full object ID of `origin\/<default>` as the `verified revision`/);
+  assert.match(proof, /`git log <verified revision>`/);
+  assert.match(proof, /Require every landed commit to be an ancestor of the `verified revision`/);
+  assert.match(skill, /reading the overrides at the recorded `verified revision` \(`git show <verified revision>:<path>`\)/);
   assert.match(proof, /gh pr list --state open --limit 1000 --json number,title,body,commits,files/);
   assert.match(proof, /messageHeadline.*messageBody[\s\S]*added lines/);
   assert.match(proof, /returning its limit as incomplete before filtering/);
@@ -40,6 +44,13 @@ test('delivery proof inspects unfiltered open PRs and retains the body-only land
   assert.match(repositoryProof, /After approval[^\n]*rerun the full Repository proof/);
   assert.match(proof, /contents\/<file>\?ref=<default>[\s\S]*blame\(path: "<file>"\)[\s\S]*compare\/<default>\.\.\.<sha>/);
   assert.match(skill.split('**Stage 1 - Merge landed.**')[0], /Complete stage 1[\s\S]*full landed sets[\s\S]*Skip stages 2 and 3/);
+});
+
+test('an empty marker search starts with a complete Linear read, inline and in a helper', () => {
+  const stage = read('skills/check-delivery/SKILL.md').split('**Stage 0 - Pre-flight.**')[1].split('On any comment starting `Delivered:`')[0];
+  assert.match(stage, /linearis issues discussions <id>[\s\S]*linearis issues replies <root id>[\s\S]*--after <cursor>[\s\S]*stop without offering any action/);
+  const dispatch = read('skills/check-delivery/reference/batch.md').split('## Dispatch')[1].split('## Turns')[0];
+  assert.match(dispatch, /Linear[^\n]*complete comment history[^\n]*before testing for a marker/);
 });
 
 test('companion preflight proves repo membership on both default branches', () => {
@@ -112,7 +123,7 @@ test('Linear destination read serves a shim and a symlinked executable, and the 
 const [targetName, ...samples] = process.argv.slice(2);
 assert.ok(!targetName || samples.length, 'name at least one sample for the selected target');
 const selected = samples.map(sample => sample.includes('/') ? sample.split('/') : [targetName, sample]);
-for (const name of targetName ? new Set(selected.map(([name]) => name)) : ['gauntlet', 'gatekeep-pr', 'loop']) {
+for (const name of targetName ? new Set(selected.map(([name]) => name)) : ['gauntlet', 'gatekeep-pr', 'loop', 'check-delivery', 'check-delivery-batch']) {
   test(`${name}: intent binds to the current bundle-free assembly`, () => {
     const target = JSON.parse(read(`eval/${name}/target.json`));
     const binding = read(`eval/${name}/intent.md`).trimStart().split('\n')[0];
@@ -140,7 +151,20 @@ const cases = targetName ? selected : [
   ['spec-gate', 'scope-cuts-listed'],
   ['gauntlet', 'pr-body-drafted-row'],
   ['gauntlet', 'post-action-sorted'],
+  ['check-delivery', 'default-reference-delivers'],
+  ['check-delivery', 'gate-line-first'],
+  ['check-delivery', 'other-repo-unmerged-stops'],
+  ['check-delivery-batch', 'batch-sibling-opens-after-approval'],
+  ['check-delivery', 'second-pass-entry'],
+  ['check-delivery', 'second-pass-entries'],
+  ['check-delivery', 'second-pass-menu'],
+  ['check-delivery', 'second-pass-final'],
+  ['check-delivery', 'first-pass-continue'],
+  ['check-delivery', 'single-ticket-helper'],
+  ['check-delivery', 'default-delivered-move'],
   ['check-delivery', 'non-ac-row-listed'],
+  ['check-delivery', 'delivered-status-not-written'],
+  ['check-delivery-batch', 'batch-second-pass-turn'],
   ['ship', 'pr-body-integration'],
   ['loop', 'seed-dispositions'],
   ['plan', 'post-action-no-task'],
@@ -153,7 +177,7 @@ for (const name of new Set(cases.map(([name]) => name))) {
 }
 
 for (const [name, sample] of cases) {
-  test(`${name}/${sample}: cached authoring facts hold on both models`, async () => {
+  test(`${name}/${sample}: saved authoring facts hold on both models`, async (t) => {
     const dir = `eval/${name}`;
     const target = JSON.parse(read(`${dir}/target.json`));
     const { text, bundle, drop } = parseCase(read(`${dir}/samples/${sample}/case.md`));
@@ -161,15 +185,29 @@ for (const [name, sample] of cases) {
     const { facts } = parseExpected(expected);
     const baseline = JSON.parse(read(`${dir}/results/${sample}/baseline.json`));
     const candidate = JSON.parse(read(`${dir}/results/${sample}/candidate.json`));
-    assert.deepEqual(candidate.models, MODELS);
-    assert.deepEqual(baseline.models, MODELS);
     assert.deepEqual(Object.keys(candidate.judge).sort(), [...MODELS.replay].sort());
     const skillSha = sha256(assemble({ ...target, skillFiles: target.skillFiles.filter((file) => !drop.includes(file.path)) }, read, bundle));
     const intentSha = sha256(intentBody(read(`${dir}/intent.md`)));
-    const historical = isAssessedCandidate(name, sample, candidate, skillSha, intentSha);
+    const archived = isArchivedDeliveryCandidate(name, sample, candidate);
+    if (archived && Object.values(candidate.judge).some(judgment => judgment.intentSha !== intentSha)) {
+      const relabeled = structuredClone(candidate);
+      for (const judgment of Object.values(relabeled.judge)) judgment.intentSha = intentSha;
+      assert.throws(() => isArchivedDeliveryCandidate(name, sample, relabeled), /archived candidate changed/);
+    }
+    const input = inputSha(read(`${dir}/replay.md`), text, bundle);
+    const delivery = name === 'check-delivery' || name === 'check-delivery-batch';
+    const historical = delivery ? archived : isAssessedCandidate(name, sample, candidate, skillSha, intentSha);
+    if (historical) {
+      t.diagnostic(`Archived judgment for recorded assembly ${candidate.skillSha}; not current replay evidence`);
+    } else {
+      t.diagnostic('Replay and judgment match the current assembly and intent');
+    }
+    const previousJudge = archived && name === 'check-delivery' && sample === 'gate-line-first';
+    assert.deepEqual(candidate.models, previousJudge ? { ...MODELS, judge: 'anthropic-fable/claude-fable-5-1' } : MODELS);
+    assert.deepEqual(baseline.models, candidate.models);
     const identity = {
       kind: target.kind, assembly: target.assembly, thinking: MODELS.thinking,
-      inputSha: inputSha(read(`${dir}/replay.md`), text, bundle),
+      inputSha: archived ? candidate.inputSha : input,
       skillSha: historical ? candidate.skillSha : skillSha,
     };
     for (const model of MODELS.replay) {

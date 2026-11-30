@@ -10,10 +10,13 @@ Write-gate carve-out: a user instruction that names the write ("close #12 with a
 
 ## cleanup
 
-- close ticket: gh issue close <issue> --comment "Delivered in <pr>, merged <merge-sha>."
 - release: /skill:release
 
-`close ticket` runs first so the ticket closes even when the release pauses at its level pick or fails.
+# check-delivery
+
+## delivery
+
+- production: default branch
 
 # gauntlet
 

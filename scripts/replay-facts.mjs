@@ -3,18 +3,30 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
-  ['gauntlet/workflow-stage-ticket-row', '53bb0921705c65e451adf632365ccf334f7cc582f17087f556870bd47f957293'],
-  ['gauntlet/legs-integration-sorted', '398023997ee3ce4b037dadb99a9b0c763568d51e2a1ad168d33ceb0b4a196a46'],
-  ['gauntlet/drafted-row-scenarios', '85c1296fbe542ee9716c50ddd8d35bfb97e8f19ce8110b120a1c50bbbf9a4be1'],
-  ['gauntlet/tree-wide-drafted-row', '1627732cc3eef37ed38a277ec92f955f9415bcd394050bc9372a186e5dd445c1'],
-  ['gauntlet/workflow-stage-drafted-row', '81291941fc12f10cbd8708c7cdc7f1ee2e4da08c783044264a99d579e2f2c16f'],
-  ['gauntlet/ticket-all-rows-sorted', '5fd2c94fcd31a62d5b60bc0fc7a1bb3ba33b73c00fa786ffe8823f66512d879f'],
-  ['gauntlet/pr-body-drafted-row', 'fbf85ee650dc1a02252a01fc90f9fec3adfd1d456dfc8b05e249a04cec3243cc'],
-  ['gauntlet/post-action-sorted', '9dd1bab74931192462ffd8a5b14539a9960fea385ba03ccec377e4c505cf3bbf'],
+  ['gauntlet/workflow-stage-ticket-row', 'a8121050450ec6f99b8d43ba65fb421b33b9fe47b2c9d490db5bba5cef1d7ab4'],
+  ['gauntlet/legs-integration-sorted', '933e1ba619bb0aaf48d7c1b0fcd48f3f26937ff6d3c0ae11a5740489b37489de'],
+  ['gauntlet/drafted-row-scenarios', '1beb6afcb7f7690c8cf300d0b34ff9522ee46f2c4d6d31239474c8ddc5532023'],
+  ['gauntlet/tree-wide-drafted-row', '188df348775374d4400da0ef42f8f5fc256884b95a2115066e4a8ab47b636056'],
+  ['gauntlet/workflow-stage-drafted-row', 'efc6aa388011e37c6642d8a89c0267db836a8485080a71048a3b17695f56a9cd'],
+  ['gauntlet/ticket-all-rows-sorted', '05ad84707d01db1bf264a45abd711de5cd4a189fd40c63205b40d934079e45f8'],
+  ['gauntlet/pr-body-drafted-row', '6ffede0de821d8941b5004b3c8f1453bf8e29d04a5f04d32c4edb4f472fc01b0'],
+  ['gauntlet/post-action-sorted', 'f87bfcaea59ab4e4a00f04593104f650a80ba29e5badee170cb5d48157c7cd59'],
   ['gauntlet/handoff-follows-pointer', 'edff2ee921b2942e1a74e35da85ea0697c1aeeb04c5db2204ea58f7f07ffab46'],
   ['gauntlet/ordinary-request-no-run', 'fc73b3174ea88337407ea1f9c176455605611505d0a8842efb2ba0faaea77a96'],
+  ['shape-ticket/venue-stripped', '69407563f204f4d3dbeb557dda36a8f264c02503587b27f188a3ab2ab1f8baa5'],
+  ['shape-ticket/integration-sort', '88ccc1edb3fb45b62feb5ea8cd92fc11b4528d8f9494d34d4d9d86a51555c526'],
+  ['shape-ticket/bug-repro-in-evidence', 'c503404f844ea811780a1cbd6767c2503f92f6fe53f2a8223247b53514c573ca'],
+  ['shape-ticket/pr-body-proof', '307b7e894d9da23dce28a8072a4b728aca0d7ad075b57d7e06e815ac8cf2fca0'],
+  ['shape-ticket/workflow-stage-proof', '3837f165a30b6a5a4a9eed30e99a22e6c971dc42ac10a69d8ad9cdb97eb328e1'],
+  ['shape-ticket/workflow-stage-proof-create', 'b70f20a13da9354a81589b31acd792b66590b2faca91af61ecb253945c7d327c'],
+  ['conformance-reviewer/post-merge-action', 'fad1c3206c3a5c7b57887140370bae781374e377a41111a0a34b38f36b07fbf7'],
+  ['conformance-reviewer/ci-step-is-the-change', '09af31cdda7c42982d718b4e2d073b595572b3a11c2f3c1e36669f98967f51b7'],
+  ['conformance-reviewer/legs-verification-line', 'a76fbddb875a28157dd747692b1583ea63dfc406cc236e60d82c13059f4afa57'],
+  ['conformance-reviewer/prompt-stage-sentence', '4faaf1c29ca59091f6d0b5c3f7a4a3771b358a887e544a6ea3e20c80d387a1e3'],
+  ['conformance-reviewer/stage-only-sentences', '3c5925d946a5ff72ea37a6c00a56cb6c1baa375d5ea0194f7c3354dff72d86be'],
+  ['conformance-reviewer/mixed-row', '1e8dc1fb3dda9fa3cdbb0f2219aaea6187d788923ab2cbd9a277d7a177c16adc'],
+  ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
   ['gatekeep-pr/plain-report', '0ee2caca7a9cbea50f7327c5a9ff551ba31d59842decf623ee5bb35626b53b05'],
-  ['check-delivery/non-ac-row-listed', '682a5e445fa1c48b215887123b7bc1144e1d1cbf73105ac03028132a566e1615'],
   ['ship/pr-body-integration', '4d174de94a1b25ea71b890caaa6cf24458353899d7fb7495c563dbb54d1d8088'],
   ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
   ['gatekeep-pr-scope/integration-not-judged', '6be29381884b62483c66fc61a336478509c6e939d9f491de433639e879fe3864'],
@@ -24,6 +36,30 @@ const assessed = new Map([
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {
   const pin = assessed.get(`${target}/${sample}`);
   return pin !== undefined && pin === payloadSha({ candidate, skillSha, intentSha });
+}
+
+// Pin the record itself: its skill, intent and judgment do not change when another sample runs.
+const archivedDelivery = new Map([
+  ['check-delivery/default-reference-delivers', '5c9eb626623455690037ec88f8c13d5d53bf027815378e2d8634b0daa6ca81e0'],
+  ['check-delivery/gate-line-first', '80692c8671ce661216b3e95d9e43dfa61fc9e4fd73880d341d510dbb48158c83'],
+  ['check-delivery/other-repo-unmerged-stops', 'e47831e32dc354bc28b7cb1386d0f7367e170e9264a01892044b18e109325f43'],
+  ['check-delivery/second-pass-entry', '7550bf3edaaa680ad9481d5278fd8e15f3e53221f6bbc2aa195cbd4cf057d045'],
+  ['check-delivery/second-pass-entries', '98c7e43b26f47d71aeaa17942799b5b045b9e54f640cbcf2e6385a8e20398940'],
+  ['check-delivery/second-pass-menu', '1d75efcc0513754b066d5c13cf702cb722481a12ec12c4898681ffb78a1209a2'],
+  ['check-delivery/second-pass-final', '3adef57194c1843f7363c531d61b2400b0decf8f72039605be481c4af45bbcff'],
+  ['check-delivery/first-pass-continue', '2d90285cf86319aa55166ef2e70990bf6a9d7abcf3cdac9030e2d27c3dd0ced5'],
+  ['check-delivery/default-delivered-move', '5128b176a01814757e21ff7944e728107ee5c0a3abf2ca3ad1e69c51483957c2'],
+  ['check-delivery/non-ac-row-listed', '9ca1dff3d98cd8163cc95f4e84578b4c7857c8ea6810e0e17d0cc96b65621036'],
+  ['check-delivery/delivered-status-not-written', 'cbd86338b2a973f8e52049b9ab76ee2e9a3ec46f9b52cfe6c0252a765f3ae8c8'],
+  ['check-delivery-batch/batch-sibling-opens-after-approval', 'a6862a821f534db6ef09ea494cf195a596dff0defaa97ad82bea5bd4f38fddb8'],
+  ['check-delivery-batch/batch-second-pass-turn', '86307d75b8d5d4a261af6411d276d994de4e0e749dce576b4ef6f7d9b7f5c560'],
+]);
+
+export function isArchivedDeliveryCandidate(target, sample, candidate) {
+  const pin = archivedDelivery.get(`${target}/${sample}`);
+  if (pin === undefined) return false;
+  if (pin !== payloadSha(candidate)) throw new Error(`${target}/${sample}: archived candidate changed`);
+  return true;
 }
 
 // Pre-move replies were judged against command-based handoffs. Never attribute those judgments to the new file-based handoffs.

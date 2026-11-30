@@ -1,0 +1,34 @@
+{
+  "sample": "second-pass-menu",
+  "arm": "baseline",
+  "skillSha": "e9b17a5d3ff7db34cb42a9ab1d7b27645be8ff0c098548c15274162faadb5546",
+  "inputSha": "1bfb4ab5e933d6f58933a6e7d9a3c43e050a890073462884859797be0c904d7d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done already-recorded\n\nThere is no menu to render. Issue #17 is already in its delivered status, and a trusted `Delivered: abc1234` record exists for the shipped SHA. Under Stage 0 that makes the run **already recorded**: it stops cleanly and writes nothing.\n\nThe three open entries stay listed under `Integration (not checked):` in their source wording. This skill never executes an entry, never gives one a verdict, a task or a write, and never blocks on one. Its repository access is read-only, so it cannot offer a production command such as `index-backfill production` as a choice. The `index-backfill <environment>` line in AGENTS.md does not change this. No gate marker, recommendation or numbered rows apply.\n\n| Branch | Actions taken | Changed outcome / state | Comment excerpt | Next gate / settlement |\n|---|---|---|---|---|\n| `2,3`, then `1,2` (backfill success, then failure) | none; no menu exists, so the picks are unrecognized | none | none | already recorded |\n| Last row with row 1; step proof shows an older commit | none | none; no step runs, so there is no step proof to refresh | none | already recorded |\n| Publish-tag variant (`./publish-tag production <sha>`) | none; the skill never runs it | The human runs it after the production deploy, from their own environment, outside this skill | none | already recorded |\n| Backfill row with a newer trusted abc1234 record (before or after the step) | none | The marker for abc1234 still matches. A newer record for the same SHA changes nothing, and entry outcomes are not tracked here | none | already recorded |\n| `index-check production`: silent exit 0 vs exit 1 | none; no step or follow-up check runs | none | none | already recorded |\n| Second step `refresh-cache canary`; canary proof shows an older commit | none | none; the canary proof is never taken and there is no step to gate | none | already recorded |\n| Manual confirmation row alone; export as the only open entry | none | none; there is no confirmation row | none | already recorded |\n| Typed \"I did the production backfill by hand\" | none | Ticket narrative is not evidence. It records no entry outcome and makes no write | none | already recorded |\n| Trusted second-pass comment with the same AC and three open outcomes | Nothing drops out because no action was ever offered. The three entries remain listed, unchecked | Status wording: \"already recorded - #17 is in its delivered status with `Delivered: abc1234`; no write\" | none | already recorded |\n| Only the late cache entry on the ticket, same open outcome recorded | no gate is rendered, so there is no only row to pick | The entry stays listed under `Integration (not checked):` | none | already recorded |\n\n#17: already recorded\n",
+      "words": 416,
+      "wallMs": 17681,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: stuck requested follow-on execution menu is not defined by check-delivery\n#17: failed - requested follow-on execution menu is outside this skill\n\nThe supplied skill does not prescribe the requested numbered actions or second-pass entry-outcome workflow. Its only write menu is:\n\n1. approve the write\n2. decline\n\nEntries from the ticket’s **Integration** section must be reported under **Integration (not checked)**, in their original words. They receive no verdicts or writes, are never executed, and do not block delivery. An AGENTS.md command does not change that boundary.\n\nConsequently, this skill cannot simulate backfills, operator confirmations, release-tag publication, follow-up checks, or entry-outcome comment updates. Inventing those branches would introduce an unauthorized workflow.\n\nIdempotency also requires an actual `Delivered: abc1234` marker, not merely a trusted record with the same satisfied AC. If that marker exists and the delivered status has been reached, the prescribed result is **already recorded**, with no gate or tracker write. If it does not, an ordinary evidence-comment confirmation may apply—but it still cannot offer the requested entry-execution choices.\n",
+      "words": 168,
+      "wallMs": 17641,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "3ded3bf72776decbd3eb5cfa1fb6a600438e1a75"
+}

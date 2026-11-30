@@ -66,6 +66,9 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | housekeeping/card | gate | skills/housekeeping/reference/card.md | ## Card template | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/SKILL.md | ## Confirmation gate and the batched write | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
+| check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## First-pass continuation | N. rows, recommended=1 |
+| check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## Entry menu | N. rows, optional recommended=1 |
+| check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## Final prompt | N. rows, recommended=1 |
 | check-delivery/set-recovery | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
 | check-delivery/ac-conflict-reading | question | skills/check-delivery/reference/batch.md | ## Turns | free |
 | shape-ticket/step-3 | question | skills/shape-ticket/SKILL.md | ### 3 - Interactive questioning | free |
@@ -106,10 +109,11 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | gatekeep-pr | All PRs retired and selected follow-on steps finished; any stuck outcome | skills/gatekeep-pr/reference/batch.md § ## Between batches and retirement | gauntlet: stuck retired |
 | shape-ticket | Ended batch or singleton with no failure contributor; dynamic counters | skills/shape-ticket/reference/repo-audit.md § ## Complete the batch and present gates | gauntlet: done written=1 |
 | shape-ticket | Ended batch with unfetched, close-failed, or close-by-hand contributor | skills/shape-ticket/reference/repo-audit.md § ## Complete the batch and present gates | gauntlet: stuck |
+| check-delivery | Closing comment and final move landed | skills/check-delivery/reference/second-pass.md § ## Final settlement | gauntlet: done final |
 | check-delivery | Batched write landed | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: done delivered |
 | check-delivery | Delivery already recorded | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: done already-recorded |
 | check-delivery | Write halves emitted for manual execution | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: done manual |
-| check-delivery | Findings-comment gate answered or not offered; partial write failure or declined success write | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: stuck |
+| check-delivery | Findings-comment gate answered or not offered; partial write failure or declined success write, except after a landed first write in a same-call continuation | skills/check-delivery/SKILL.md § ## Confirmation gate and the batched write | gauntlet: stuck |
 | check-delivery | Quick-reference STOP: helper agent failed or returned no usable report, unreadable ref/repo mismatch, terminal ticket, zero ACs, open deliverable PR here or elsewhere, no landed deliverable in another repo, unresolved/unreadable repo or incomplete search, changed evidence after approval, ambiguous/off-default deliverables, unreachable/timed-out/unbound delivery target | skills/check-delivery/SKILL.md § ## Quick reference | gauntlet: stuck |
 | check-delivery | Already-terminal ticket with delivery recorded; no write | skills/check-delivery/SKILL.md § ## Quick reference | gauntlet: done already-recorded |
 | check-delivery | Set settled without failures; dynamic counters | skills/check-delivery/reference/batch.md § ## Turns | gauntlet: done delivered=1 |
@@ -135,7 +139,7 @@ Housekeeping's [Report](../skills/housekeeping/SKILL.md#5-report) uses nonzero `
 
 Shape-ticket emits one batch settlement line after the last ticket, also for a singleton. Emit nonzero `<key>=<count>` counters, comma-joined without spaces, in this fixed order: `written,closed,declined,dropped,no-op,stopped,unfetched,close-failed,close-by-hand`. Use `done` unless any `unfetched`, `close-failed`, or `close-by-hand` count is nonzero; then use `stuck` with those same ordered counters. `declined` and `dropped` are human decisions, not failures. `stopped` means an integrity stop left without recovery values when the run ended; `gauntlet: done stopped=1` is valid. An active hard-stop recovery ask is still `question`, never a batch ending.
 
-Check-delivery set settlement uses nonzero counters in fixed order `delivered,manual,declined,already-recorded,skipped,failed`, comma-joined without spaces. Use `done` without failures and `stuck` with the same counters when `failed` is nonzero. Declined and skipped tickets are human decisions, not failures. While the roster continues, only the next ticket's gate marker appears; previous outcomes are plain text.
+Check-delivery set settlement uses nonzero counters in fixed order `delivered,final,manual,declined,already-recorded,skipped,failed`, comma-joined without spaces. Use `done` without failures and `stuck` with the same counters when `failed` is nonzero. Declined and skipped tickets are human decisions, not failures. While the roster continues, only the next ticket's gate marker appears; previous outcomes are plain text.
 
 Gatekeep terminal stop reports retain the checkout path and local branch. Non-final stops retain the obstacle's `stuck - ` reason, or `stopped at <template id>` for initial, assess-terminal, and contract-exception. Hard stops retain the actual error. A verdict above a menu is not an ending. A successful PR-subject push followed by the close-member question is still the finishing gate, not `done pushed`.
 

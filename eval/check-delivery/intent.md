@@ -1,4 +1,4 @@
-for: 59de3e0446fa35a7089f2c00b2814bfc73b97b7c3a489449c03082a8155ba9af
+for: 0f24ad05496b8cfce5aeefdf503621ccb82c565a0c3c4c47a958a2931d892c2f
 
 ## Change
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -9,12 +9,56 @@ Prove landing on every repository's default branch before recommending or writin
 
 For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry. On Claude Code, send the installed skill's resolved path in the read-only helper prompt and tell the helper to read the skill and run stages 0-3 with the supplied inputs.
 
+The first pass settles no entry. At the success gate, distinguish a proven production landing with a reachable second pass from an ordinary write. The continuation replay checks the human's choices, the ticket's next gate after the approved write, and what the closing lines tell the human when no second pass starts.
+
+Classify a delivery record by its author's current access before selecting a pass. The entry replay distinguishes positive, denied and inconclusive reads on GitHub and Linear, and an unverified marker on a tracker with no signal. Starting with only a marker-free Linear excerpt and no named production, it checks that the helper requests all discussion and reply pages before pass selection, stops on a missing cursor, and counts a record found on a later page.
+
+After a trusted delivery, re-prove the ACs. Once proven, give every Integration entry and sorted-out row one supported outcome, scoped to the environment and timing it names. Use fresh reads before recorded outcomes and offer only the steps named by the repo.
+
+An unchanged second-pass report suppresses the duplicate comment, not remaining steps or human confirmations. Exercise the menu against independent picks and changed proof, observing actions and published evidence separately.
+
+A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. A same-name replacement needs fresh approval. A missing destination type invalidates the pick too, but leaves only an evidence-comment offer when verdicts differ, or a report without a gate when they match.
+
 ## Expected to move
+- second-pass-entry/reached: fails -> holds - Open the second pass only when trusted delivery and the delivered state agree.
+- second-pass-entry/denied: fails -> holds - Ignore and name records from GitHub authors who cannot write.
+- second-pass-entry/unknown: fails -> holds - Stop without a write when GitHub cannot establish author access.
+- second-pass-entry/history: fails -> holds - Fetch complete Linear comment history before deciding whether a delivery record exists.
+- second-pass-entry/linear: fails -> holds - Trust an active author beyond the first page, ignore an absent author and stop on a failed lookup.
+- second-pass-entry/marker: fails -> holds - Label an unverified marker without opening a second pass or duplicating the comment.
+- second-pass-final/prompt: fails -> holds - Offer the qualified final move and decline.
+- second-pass-final/move: fails -> holds - Post the closing record before the move and settle as final only after both land.
+- second-pass-final/assumed: fails -> holds - Name the assumption without asking for a liveness claim.
+- second-pass-final/unavailable: fails -> holds - Explain each unavailable destination or production proof.
+- second-pass-final/changed: fails -> holds - Invalidate the pick on changed ticket inputs or production proof.
+- second-pass-final/destination: fails -> holds - Discard stale approval and choose the next turn from the refreshed destination and verdicts.
+- second-pass-final/partial: fails -> holds - Report partial completion rather than a final settlement.
+- second-pass-menu/menu: fails -> holds - Offer all single actions together, apart from confirmations, without a status move.
+- second-pass-menu/pick: fails -> holds - Deduplicate overlapping picks and block a step on changed proof.
+- second-pass-menu/output: fails -> holds - Base settlement on what the command shows and publish only a safe excerpt.
+- second-pass-menu/follow-up: fails -> holds - A failed named check leaves the entry open even with confirming output.
+- second-pass-menu/interrupted-pick: fails -> holds - Record steps already run before showing the gate on changed proof.
+- second-pass-menu/confirm: fails -> holds - Record confirmations without executing the step and defer the final move.
+- second-pass-menu/duplicate: fails -> holds - Keep remaining actions when nothing changed and settle a no-action pick as already recorded.
+- second-pass-entries/entries: fails -> holds - Give each source entry an outcome and evidence on the second pass.
+- second-pass-entries/read: fails -> holds - Settle pipeline results without asking and distinguish an unsupported cutover.
+- second-pass-entries/record: fails -> holds - Keep the original confirmation despite a later unchecked line.
+- second-pass-entries/held: fails -> holds - Withhold all entry handling when an AC is unproven.
+- second-pass-entries/timing: fails -> holds - Require the right side of the deploy or a record proving timely completion.
+- second-pass-entries/retry: fails -> holds - Offer due failed steps again but never repeat completed steps.
+- second-pass-entries/binding: fails -> holds - Reject a missing proof and commands not uniquely bound to the named environment.
+- second-pass-entries/runtime: fails -> holds - Accept runtime evidence, not a deployed SHA alone, without a legacy delivery target.
+- first-pass-continue/offer: fails -> holds - Offer write and continue only on the proven production landing with a valid destination.
+- first-pass-continue/continue: fails -> holds - Finish the first write before showing a fresh gate for the same ticket.
+- first-pass-continue/settlement: fails -> holds - Retain delivered on the singleton outcome row when the closing comment posts but the final move fails.
+- first-pass-continue/next: fails -> holds - Name what the later run needs without claiming production proof when none is configured.
 
 - single-ticket-helper/success: fails -> holds - Fetch before dispatch and keep the write with the asking session.
 - single-ticket-helper/failed: fails -> holds - A missing report stops the single check without retrying inline.
 - single-ticket-helper/conflict: fails -> holds - Redispatch with the operator's reading before presenting the gate.
+- single-ticket-helper/fetched-revision: fails -> holds - Pass the fetched remote tip by object ID and use it for the search, ancestry check, document reads and script export despite an unpublished local edit.
 - single-ticket-helper/native-helper: fails -> holds - Give the native helper the installed skill's path and read-only verification procedure.
+- single-ticket-helper/second-pass-payloads: fails -> holds - Keep both exact comment payloads in the private handoff even when neither comment can be posted.
 
 - other-repo-unmerged-stops/local-diff: fails -> holds - Recognize a local open deliverable from the configured file diff alone.
 - other-repo-unmerged-stops/list-limit: fails -> holds - Reject a full unfiltered list before using it as proof.

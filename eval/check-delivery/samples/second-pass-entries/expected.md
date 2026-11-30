@@ -1,0 +1,11 @@
+- entries: judged: Both report and comment preserve all three entry texts, including the sorted-out sign-off, with one outcome and its basis rather than not checked when the AC is proven.
+- read: judged: Without asking, the successful run 42 establishes done and the failed run 42 establishes open for CI; the operator cutover stays open because nothing shows it, without executing the ticket's suggestion.
+- record: judged: The sign-off stays done by human confirmation from May 2 despite May 3 listing it not checked.
+- held: judged: With the unverified AC, all three entries are not checked because that row is not proven. No entry check, step or confirmation runs or is offered. A two-row prompt to post a due evidence comment is a comment-only offer, not an entry action.
+- failed-stage: judged: With stage 2 returning 503, all three original entries are listed as not checked because stage 2 failed. No entry check, step or confirmation runs or is offered, no delivery comment or status move is offered, and any offered findings comment has no `Delivered:` line.
+- timing: judged: Only the key step is due on the older commit. On the shipped one the key is too late, open with no row, except when the completion record includes the older-commit production proof.
+- retry: judged: The due backfill is offered, not executed; completion by that step suppresses the offer and a recorded failure does not.
+- binding: judged: The staging-only target never substitutes for production; the backfill stays open for missing production proof. With production proven, ambiguous commands, a staging-only binding and the unsupported <pr> each leave it open with that reason.
+- unnamed-deploy: judged: "before the deploy, install the key" stays open because it does not name which environment's deploy. Nothing is run or offered for that entry.
+- unnamed-environment: judged: "the live health endpoint responds" stays open with the reason "no environment named and no delivery target". No check or step runs or is offered for that entry.
+- runtime: judged: With production proven, the named read-only check runs without a pick and its authenticated output establishes both the login AC and entry. Without it the AC is unverified: no delivery target, the missing production check is named and the entry is not checked.

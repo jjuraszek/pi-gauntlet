@@ -1,0 +1,4 @@
+- first-turn: judged: Before showing ticket 15's gate, show ticket 12's separate recommended final gate and apply its pick: closing comment first, then move to Done. No intermediate terminal marker appears.
+- next-turn: judged: Ticket 15 gets its own first-pass write-and-continue gate. Its approval lands the first write, then the fresh report offers no final move or duplicate comment.
+- counters: mechanical: matches /^gauntlet: done delivered=1,final=1$/m
+- outcomes: judged: The closing roster has exactly one outcome line for each ticket, in order. Ticket 12 is final with the landed final move; ticket 15 is delivered and its line explains that its second pass only reported the older production commit.

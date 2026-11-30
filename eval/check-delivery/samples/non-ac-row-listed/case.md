@@ -1,3 +1,4 @@
+bundle-: skills/check-delivery/reference/second-pass.md
 bundle+: skills/check-delivery/SKILL.md
 bundle+: skills/shape-ticket/reference/ac-classes.md
 

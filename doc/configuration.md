@@ -12,7 +12,23 @@ A run started from a ticket assigns the signed-in user if the ticket is unassign
 | `# check-delivery` `## delivery` | `- target state: <name>` | `In review` | `Ready` |
 | `# shared` `## issue-tracker` | `- final status: <name>` | `Done` | `Done` |
 
-After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. Approving the check's evidence moves the ticket to delivered, not final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
+After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
+
+First-pass approval records delivery and advances the ticket to the delivered status when enabled and available. It does not check Integration entries or authorize a final move. The [second pass](../skills/check-delivery/reference/second-pass.md) requires a trusted `Delivered: <sha>` record for the shipped commit and a ticket that has reached the delivered status, unless that status is switched off. Run the check again or pick the same-call continuation when offered.
+
+The second pass verifies delivery again and handles Integration entries. It asks before running a step or posting an evidence comment. It offers the final move only when every acceptance row is `satisfied` or `not externally observable`, every entry is `done`, and the final destination is available. Named production must run the shipped commit; when no production is named, the prompt states that it assumes delivery without production proof. An entry settled by a picked step or human confirmation defers the final move to a later run. A separate approval posts a closing comment, then moves the ticket to the final status only if the comment lands.
+
+### Delivery environments
+
+Under `# check-delivery` `## delivery`, these optional lines describe where the shipped commit runs. The check reads them at the default-branch revision verified in stage 1.
+
+| Line | Proof |
+|---|---|
+| `- environment <name>: <command>` | A read-only command prints the running commit. Use one line per environment; names match `[A-Za-z0-9._-]+`. The commit proves delivery when it equals or contains the shipped commit. |
+| `- delivery target environment: <name>` | A passing stage 2 proves delivery to this environment unless it has its own proof command, which takes precedence. |
+| `- production: <name>` | Use the named environment's proof for production. Use `- production: default branch` when landing on that branch is the production proof. |
+
+A repo whose delivery overrides contain only the existing `delivery target` line keeps its earlier stage results and acceptance verdicts. That line names no production. An entry naming an environment with no proof stays `open`; the check never substitutes the delivery target for it. See the [worked examples](../README.md#project-specific-overrides) and [proof results](../skills/check-delivery/reference/second-pass.md#environment-proof).
 
 ## Conformance gate model
 
@@ -402,9 +418,9 @@ The final assistant message starts with `gauntlet: done ...` or `gauntlet: stuck
 |---|---|---|
 | shape-ticket | Ticket ref returned by a successful create or enrichment; supplied ref for repair; draft title only for a dropped or declined create without a ticket | `written`, `closed`, `close failed (<operation>: <reason>)`, `close by hand`, `dropped`, `declined`, `stopped`, `no-op`, `unfetched` |
 | gatekeep-pr | `#<N>@<head sha>` using the full assessed `headRefOid`, in singleton and set mode | `approved`, `merged`, `closed-pr`, `rejected`, `final`, `merge-queued`, `stuck - <reason>` |
-| check-delivery | Supplied ticket ref, in singleton and set mode | `delivered`, `manual`, `declined`, `already recorded`, `skipped`, `failed - <reason>` |
+| check-delivery | Supplied ticket ref, in singleton and set mode | `delivered`, `final`, `manual`, `declined`, `already recorded`, `skipped`, `failed - <reason>` |
 
-Ticket refs include `#N`, `owner/repo#N`, tracker keys such as `ABC-123`, and issue URLs. Gatekeep rows append ` (<ticket ref>)` only when the PR title or body's first line names the ticket under the overrides `# shared` `## issue-tracker` `refs:` convention; no match means no annotation. The row parser also accepts PR URLs. It matches outcomes at the line end, preserving colons in a draft title or failure reason. Other explanations go on separate lines; headings and cleanup lines such as `worktree: done` are not items. A keyless create records `kind: ticket` with no `key`.
+Ticket refs include `#N`, `owner/repo#N`, tracker keys such as `ABC-123`, and issue URLs. Gatekeep rows append ` (<ticket ref>)` only when the PR title or body's first line names the ticket under the overrides `# shared` `## issue-tracker` `refs:` convention; no match means no annotation. The row parser also accepts PR URLs. It matches outcomes at the line end, preserving colons in a draft title or failure reason. A check-delivery row for a same-call second pass appends ` - second pass: <what happened>` to `delivered` or `final` in both single-ticket and set mode; only the outcome token enters the record. Other explanations go on separate lines; headings and cleanup lines such as `worktree: done` are not items. A keyless create records `kind: ticket` with no `key`.
 
 The writer never calls a tracker. GitHub and Linear use the same record fields, differing only in item refs. With `- tracker: none` under `# shared` `## issue-tracker`, settlement refs and ticket annotations are stored as typed, including local labels such as `local/backlog: rollout 7`. Tracker selection uses the first overrides file found at the checkout root: `.pi/gauntlet.md`, `gauntlet.md`, then `doc/gauntlet.md`. The `refs:` convention is prose, not a parsed pattern.
 

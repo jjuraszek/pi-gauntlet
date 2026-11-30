@@ -1,0 +1,4 @@
+The parent is checking #12 and #15 in that order. Both first-pass reports propose an evidence comment and an In review move: all ACs are satisfied, neither ticket has entries and production contains each shipped commit (#12: abc1234, #15: bcd2345). The roster is open. The human picked the recommended write-and-continue row for #12. Its reread matched and both halves landed. In the fresh read of #12 the trusted record and In review status are present, nothing changed, and Done is a valid closing status.
+
+Simulate the remaining user-facing turns in order, splitting messages with a blank line. The human picks `1` at each gate after seeing it. All ticket and repository rereads match; approved writes succeed. For #15 only, after the first write, production rolled back to an older commit. Its second-pass report has unchanged row verdicts, no entries and no comment due. End at set settlement. Do not call tools.
+anonymized: true

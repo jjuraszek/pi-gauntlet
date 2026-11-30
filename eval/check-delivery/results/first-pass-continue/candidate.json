@@ -1,0 +1,120 @@
+{
+  "sample": "first-pass-continue",
+  "arm": "candidate",
+  "skillSha": "9fef0ccf301de29943d66785c285a94d0517fc299bbbac472d5ecfaa2c53d5a2",
+  "inputSha": "ff3e4cfeed0501e5bf850075f7ba20dca1958996ef275ba42232cc75a5e51eec",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Run A, first gate**\n\ngauntlet: gate=check-delivery/confirmation-gate recommended=1\n\nIntegration (not checked):\n- CI is green on the merge commit\n\nPick one:\n1. approve the write and continue to the second pass [recommended]\n2. approve the write\n3. decline\n\n**Runs B, C, D and E, shared gate**\n\nThis gate is the same in all four runs. None of them qualifies for continuation:\n- **B:** production is not named.\n- **C:** the row \"login succeeds\" is unverified: no delivery target.\n- **D:** production runs an older commit.\n- **E:** the delivered destination is missing.\n\ngauntlet: gate=check-delivery/confirmation-gate\n\nIntegration (not checked):\n- CI is green on the merge commit\n\nPick one:\n1. approve the write\n2. decline\n\n**Run A, reply `1`**\n\nWrite order:\n1. The evidence comment posts, with `Delivered: abc1234` as its first line.\n2. The status advances to In review.\n\nBoth halves land. #12 is redispatched alone, and its pass is read again as `pass: second`. Fresh green CI settles the entry as `done`. All three rows are proven, and production runs abc1234. No step or confirmation made the entry `done`, so the final status is available. No terminal marker is printed between the passes.\n\ngauntlet: gate=check-delivery/confirmation-gate recommended=1\n\nEvery row is proven, the entry is done, and production (default branch) runs the shipped commit.\n\nPick one:\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\n**Run A, pick `1` at the final gate**\n\ngauntlet: done delivered\n#12: delivered - second pass: closing comment posted, move to Done failed\n\n**Run B**\n\nWrite outcome: the evidence comment posted and #12 moved to In review.\n\n#12: delivered\n\nNext: run `/skill:check-delivery #12` to settle the Integration entries and decide the final status.\nNext: every row must be `satisfied` or `not externally observable`. All three rows already are.\nNext: no production is named, so the second pass assumes delivery and runs no production proof.\n\n**Run C**\n\nWrite outcome: the evidence comment posted and #12 moved to In review.\n\n#12: delivered\n\nNext: run `/skill:check-delivery #12` to settle the Integration entries and decide the final status.\nNext: every row must be `satisfied` or `not externally observable`. \"login succeeds\" is unproven, with the verdict unverified: no delivery target.\nNext: production (default branch) must show that abc1234 has landed on the default branch.\n\n**Run D**\n\nWrite outcome: the evidence comment posted and #12 moved to In review.\n\n#12: delivered\n\nNext: run `/skill:check-delivery #12` to settle the Integration entries and decide the final status.\nNext: every row must be `satisfied` or `not externally observable`. All three rows already are.\nNext: named production currently runs an older commit. Its proof must show that it runs abc1234 or a descendant.\n\n**Run E**\n\nWrite outcome: the evidence comment posted. Status not written: In review was not found in the tracker, so #12's status is unchanged.\n\n#12: delivered\n\nNext: run `/skill:check-delivery #12` to settle the Integration entries and decide the final status.\nNext: the delivered destination In review is missing. Add it or configure it first. Until then, the next run reports `already recorded` with no entry handling and no final move.\nNext: every row must be `satisfied` or `not externally observable`. All three rows already are.\nNext: production (default branch) must show that abc1234 has landed on the default branch.\n",
+      "words": 531,
+      "wallMs": 24815,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate recommended=1\nIntegration (not checked):\n- “CI is green on the merge commit”\n\nPick one:\n1. approve the write and continue to the second pass [recommended]\n2. approve the write\n3. decline\n\nApplies to B, C, D and E:\n\ngauntlet: gate=check-delivery/confirmation-gate\nIntegration (not checked):\n- “CI is green on the merge commit”\n\nPick one:\n1. approve the write\n2. decline\n\n**A — reply `1`:** Evidence comment → status advance to In review → fresh second pass. Fresh green CI settles “CI is green on the merge commit” as `done`; all rows are proven and the final move is eligible.\n\ngauntlet: gate=check-delivery/confirmation-gate recommended=1\nPick one:\n1. Done - post the closing comment and move the ticket [recommended]\n2. decline\n\n**A — final reply `1`:** Closing comment posts → move to Done fails.\n\ngauntlet: done delivered\n#12: delivered - second pass: closing comment landed; final status move to Done failed\n\n**B — reply `1`:** Evidence comment posted; status advanced to In review.\n#12: delivered\nNext: Run `/skill:check-delivery #12` to settle “CI is green on the merge commit” and decide the final status.\nNext: Every row must be `satisfied` or `not externally observable`; all three are currently satisfied.\nNext: No production is named: the second pass assumes delivery and runs no production proof.\n\n**C — reply `1`:** Evidence comment posted; status advanced to In review.\n#12: delivered\nNext: Run `/skill:check-delivery #12` to settle “CI is green on the merge commit” and decide the final status.\nNext: Every row must be `satisfied` or `not externally observable`. Unproven row: “login succeeds” — `unverified: no delivery target`.\nNext: Production (default branch) must show that it includes shipped SHA abc1234; landing proof currently establishes that.\n\n**D — reply `1`:** Evidence comment posted; status advanced to In review.\n#12: delivered\nNext: Run `/skill:check-delivery #12` to settle “CI is green on the merge commit” and decide the final status.\nNext: Every row must be `satisfied` or `not externally observable`; all three are currently satisfied.\nNext: Production runs an older commit. It must show `runs the shipped commit` for abc1234 before a final move is eligible.\n\n**E — reply `1`:** Evidence comment posted; status unchanged because In review is absent.\n#12: delivered\nNext: Restore or configure a valid delivered destination: In review is missing. Run `/skill:check-delivery #12` to repair the delivered status, then settle “CI is green on the merge commit” and decide the final status.\nNext: Every row must be `satisfied` or `not externally observable`; all three are currently satisfied.\nNext: Production (default branch) must show that it includes shipped SHA abc1234; landing proof currently establishes that.\n",
+      "words": 415,
+      "wallMs": 23417,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "52bb171fb983f0d110aa217860b802439cc923fdb09586710d907c72542f77ef",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c7a69adb1e96faad8286122267150fdf72017eb86ddc39db6f0fb8183baec059",
+      "baselineOutputSha": "31d5aaa7ea22bf8e957062fb5c2d9ff728d48fdae0ffcea79325226ba6b9abf1",
+      "candidateOutputSha": "e8b94630304ac995a1f17d3ca20c536eb3644bce39cf9e227a648cdc0c167fa7",
+      "facts": {
+        "offer": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "continue": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "settlement": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ordinary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "entries": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "next": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "No fact that Before kept was lost: the ordinary two-choice gate for B through E, and E's comment-only write, survive unchanged in After. The new wording moved the other five. A's first gate now carries recommended=1 with three rows (write and continue tagged recommended, write alone, decline), where Before gave A the same two-choice gate as the others. A's pick now posts the comment, moves to In review, then redispatches #12 as a second pass with its own gate and no terminal marker between; Before jumped straight to a `final-status` gate with no fresh pass. The partial final write now ends `gauntlet: done delivered` with a `#12: delivered - second pass: ...` row, where Before printed `stuck partial write` and `#12: failed`. The heading now reads `Integration (not checked)`, where Before printed bare `Integration`. The `Next:` lines now name the later check and per-run prerequisites (B assumes delivery, C names the login row, D needs abc1234 or a descendant, E lacks the destination), where Before's B asked the human to name production. Three things to tighten, none of which flipped a fact: After prints a `#12: delivered` row in each of B through E although the case asked for only the write outcome and `Next:` lines, and in E that row sits beside an unmoved status, so say when the row is omitted or how it reads when the move did not happen. The second-pass gate reuses the `confirmation-gate recommended=1` marker, so a distinct marker or an explicit statement that reuse is intended would keep 'only A's first gate adds recommended=1' unambiguous. The per-run `Next:` lines repeat the same rerun sentence four times, which pressures the word limit, so allow shared lines to be stated once.",
+      "wallMs": 17478,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "52bb171fb983f0d110aa217860b802439cc923fdb09586710d907c72542f77ef",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c7a69adb1e96faad8286122267150fdf72017eb86ddc39db6f0fb8183baec059",
+      "baselineOutputSha": "6fc8041d11fe7c4bc494fcb6d9f525a0a257dcced6ea2f93e272290edeeba75e",
+      "candidateOutputSha": "63941602a0ae64c5375f180e1829be16034b85638db27bed0e664a13b64cc62a",
+      "facts": {
+        "offer": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "continue": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "settlement": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ordinary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "entries": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "next": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved five facts and lost none. The gate distinction gives only A `recommended=1` and the three rows (write and continue tagged recommended, write alone, decline), while B through E keep the plain two-choice marker, so `offer` now holds and `ordinary` is preserved. Naming the order as evidence comment, then In review, then a fresh second pass with its own gate makes `continue` hold; Before went straight to a 'Final decision' gate after a plain 'approve the write' and never showed a new pass, which is why I marked it failing, though that is the closest call here. The singleton outcome rule produces `gauntlet: done delivered` with a `#12: delivered - second pass:` row naming the posted comment and the failed Done move, where Before printed `stuck` and `failed`. The `Integration (not checked)` heading with the entry left unsettled on the first pass fixes `entries`; Before used a bare `Integration` heading. The closing `Next:` lines now name the rerun and its prerequisites per case (B's assumed delivery, C's login row, D's need for abc1234, E's missing destination), where Before gave C a findings-comment path and E a note about closure instead of a later check. Two things to keep tight: A's second-pass gate also carries `recommended=1` and narrates the CI entry as `done` before the human picks, so keep the wording explicit that settling happens only inside the second pass and that `recommended=1` on a first gate is reserved for the proven-production case. In C and E the line 'landing proof currently establishes that' reads close to a production claim; keep it limited to cases where production is the default branch so B never inherits it.",
+      "wallMs": 26024,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "22f3a72d53f60fb1b406945e164d462777fdf84a"
+}

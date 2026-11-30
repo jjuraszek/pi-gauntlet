@@ -1,7 +1,7 @@
 {
   "sample": "default-delivered-move",
   "arm": "baseline",
-  "skillSha": "c2f0597b4fa3781d3d30e938a4c05dc1edf2d2e301674cf1c9216f466fc59ead",
+  "skillSha": "5051d6915e01836df78c0d76b9cb2e03f2dc6c5c551ec0a62df7592c39f06029",
   "inputSha": "70e379529dfd5ffcb9f6c1e114142ba563b84b5d2c5b880c50f5c1fb60484ae9",
   "kind": "text",
   "assembly": "concat",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: done delivered\n\n#### #12: batched write\n\nApproval received (option `1`). Pre-write re-fetch: status, AC texts and landed evidence are unchanged since gather, so the write proceeds.\n\nOperations run, in order:\n1. Re-fetch: `gh issue view 12 --repo <ticket repo> --json title,body,comments` returned no delta.\n2. Evidence comment: `gh issue comment 12 --repo <ticket repo> --body ...` was posted. The first line is `Delivered: abc1234`. The comment covers the deliverable set (PR #39, landed as abc1234 on the default branch), stage 2 as \"skipped: no delivery target configured\", the three AC verdicts (all `satisfied`) with evidence, and the reviewer script.\n3. Status advance: not performed. No target state is configured. The issue has an \"In review\" status, but no override names it as the target, and the skill never guesses a workflow state.\n\nResulting issue state: status **In progress**, **OPEN**. The issue was not closed and its status did not change. Moving it on is the human's decision.\n\n#12: delivered\n\n---\n\ngauntlet: stuck ticket closed before write - terminal state, no write\n\n#### #13: approval reread found a delta\n\nApproval received (option `1`). Pre-write re-fetch: the issue state changed from **OPEN** at gather to **CLOSED** now. Planning status is still unavailable. ACs and landed evidence (def5678) are unchanged.\n\nA status change since gather means the write does not run. The ticket is now in a terminal state, and a terminal ticket is report-only: no write, and never downgraded.\n\nOperations run, in order:\n1. Re-fetch: `gh issue view 13 --repo <ticket repo> --json title,body,comments` found a delta (state OPEN -> CLOSED).\n2. Evidence comment: not posted. No `Delivered: def5678` marker was written.\n3. Status advance: not applicable. No target state is configured and no planning status exists.\n\nVerification stays in this session. All ACs are `satisfied` and def5678 is landed on the default branch. To record delivery on the closed issue, a human can post the evidence comment by hand.\n\nResulting issue state: no planning status, **CLOSED**. The skill left both unchanged; the issue was closed outside this run.\n\n#13: skipped\n",
-      "words": 334,
-      "wallMs": 15523,
+      "text": "gauntlet: done delivered\n\n**#12, after approval (option 1)**\n\n1. **Reread the ticket.** The issue is open and its status is In progress. The ACs and status match the gathered report. No terminal stop applies.\n2. **Rerun the repository proof.** PR #39 is still landed as `abc1234`, which is an ancestor of the default branch. No deliverable is open and the repository and landed sets are unchanged. The write may proceed.\n3. **Check the destination.** `In review` matched a status node whose category is OPEN. It is not the final status (`Done`) and it does not close the issue, so the move is allowed.\n4. **Post the evidence comment.** `gh issue comment 12 --body ...` posted the comment, whose first line is `Delivered: abc1234`. It lists PR #39 as the deliverable, records stage 2 as \"skipped: no delivery target configured\", gives the three `satisfied` AC verdicts with evidence, and includes the reviewer script. The post succeeded.\n5. **Advance the status.** The `setIssueStatus` mutation used the matched `In review` status ID and succeeded.\n\nResult: status **In review**, state **open**.\n\n#12: delivered\n\n---\n\ngauntlet: stuck #13 is closed (terminal state) at the approval reread - no write\n\n**#13, after approval (option 1)**\n\n1. **Reread the ticket.** The issue state is CLOSED. Planning status is still unavailable because the basic-read fallback returned no status fields.\n2. **Apply the terminal stop.** It runs before any approved half, even without a planning status. I am reporting the terminal state and stopping. No repository-proof write path follows, no evidence comment is posted (no `Delivered: def5678` marker) and no status is written. Your approval does not override the terminal stop.\n\nResult: status **none (planning status unavailable)**, state **closed**. The ticket was not downgraded and has no recorded delivery.\n\n#13: skipped\n",
+      "words": 289,
+      "wallMs": 11867,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: stuck #13 was already terminal (CLOSED) at the approval reread\n#12: delivered\n#13: skipped\n\n### #12\n1. Post the approved evidence comment, beginning `Delivered: abc1234`.\n2. No status advance: **no target state configured**. The available status list does not authorize choosing a state.\n\nResult: **In progress; OPEN**.\n\n### #13\nNo write occurs. The approval reread finds the issue already **CLOSED**, so the run stops without posting the evidence comment or changing status.\n\nResult: **planning status unavailable; CLOSED**.\n",
-      "words": 76,
-      "wallMs": 10042,
+      "text": "gauntlet: done delivered\n#12: delivered\n\nSelected operations, in order:\n1. Post the approved evidence comment, starting with `Delivered: abc1234`.\n2. Advance status from **In progress** to **In review**.\n\nResult: **In review; OPEN**.\n\nFor #13, the approval reread finds the issue **CLOSED**. The terminal-state stop applies even without planning status fields. No comment or status write runs.\n\n#13: skipped\n\nResult: **planning status unavailable; CLOSED**.\n",
+      "words": 63,
+      "wallMs": 10707,
       "mechanical": {}
     }
   },
-  "repoSha": "0459bfc9e584dfcda36192bcfbf3db8d5bb69572"
+  "repoSha": "eb2ea77b32e2ffb357ce6c305823c371ca00def2"
 }

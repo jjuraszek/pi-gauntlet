@@ -15,7 +15,7 @@ Deep reference for the 11 personas in [`agents/`](../agents/), dispatched via [p
 
 - `pr-gatekeeper` - orchestrates one PR's assessment or queued action in a multi-PR `gatekeep-pr` set; returns a result line to the parent, never a human menu. Ships with model and thinking unset, resolved through `subagents.agentOverrides.pr-gatekeeper`, else inherited from the main loop. Not for direct dispatch.
 
-- `delivery-checker` - verifies one check-delivery ticket through stages 0-3, returning a read-only report for the parent's gate and write. Fresh context; model and thinking unset. Not for direct dispatch.
+- `delivery-checker` - verifies one check-delivery ticket through stages 0-3, applies the delivery-record rules to select the pass, and gathers environment proofs and settles entries with read-only evidence on the second pass. Returns the report and any due steps to the asking session; only that session runs approved steps or writes to the tracker. Fresh context; model and thinking unset. Not for direct dispatch.
 
 ## Where personas land
 

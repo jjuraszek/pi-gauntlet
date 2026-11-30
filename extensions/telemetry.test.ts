@@ -3,6 +3,7 @@
   import { tmpdir } from "node:os";
   import { dirname, join } from "node:path";
   import { after, test } from "node:test";
+  import { parse } from "yaml";
   import registerTelemetry, { realFs, replayBranch, type Deps, type GitResult } from "./telemetry.ts";
   import { DEFAULT_TELEMETRY_BUCKETS, planDirsFor, resolveFlowGuards } from "./lib/gauntlet-settings.ts";
   import { capEvents, emptyAccumulators, EVENT_CAP, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
@@ -21,7 +22,7 @@
 
   type Handler = (event: any, ctx: any) => unknown;
 
-  function harness(o: { branch?: unknown[]; enabled?: boolean; gitFail?: (args: string[], cwd: string) => GitResult | undefined; jjWorkspace?: boolean; jjFail?: (args: string[], cwd: string) => GitResult | undefined; cwdSub?: string; sessionId?: string; model?: { provider: string; id: string }; thinkingLevel?: string; contextTokens?: number | null; telemetryWarning?: string; piVersion?: string } = {}) {
+  function harness(o: { branch?: unknown[]; enabled?: boolean; gitFail?: (args: string[], cwd: string) => GitResult | undefined; jjWorkspace?: boolean; jjFail?: (args: string[], cwd: string) => GitResult | undefined; cwdSub?: string; sessionId?: string; model?: { provider: string; id: string }; thinkingLevel?: string; contextTokens?: number | null; telemetryWarning?: string; piVersion?: string; syncTelemetryBranch?: Deps["syncTelemetryBranch"] } = {}) {
     const root = mkdtempSync(join(tmpdir(), "telemetry-test-"));
     tempDirs.push(root);
     mkdirSync(join(root, "doc/specs"), { recursive: true });
@@ -42,6 +43,7 @@
     let enabled = o.enabled ?? true;
     const deps: Deps = {
       telemetryRepo: () => "test/repo",
+      syncTelemetryBranch: o.syncTelemetryBranch,
       readTelemetryBranch: () => {
         refReads++;
         return { records: [...fetchedRecords].map(([path, bytes]) => ({ path, bytes })) };
@@ -1397,6 +1399,19 @@
     await h.emit("tool_result", { toolName: "plan_check", toolCallId: "pc", input: {}, content: [], isError: false, details: { status: "fail" } });
     await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" });
     assert.equal(existsSync(join(h.root, ".pi/gauntlet/telemetry")), false);
+  });
+
+  test("check-delivery records a final single-ticket settlement", async () => {
+    const writes: string[] = [];
+    const h = harness({ syncTelemetryBranch: (_root, records) => {
+      writes.push(...records.values());
+      return { ok: true, committed: true, pushed: true };
+    } });
+    await h.emit("input", { type: "input", source: "interactive", text: "/skill:check-delivery" });
+    await h.emit("message_end", assistant("gauntlet: done final\n#1: final"));
+    await h.emit("agent_settled", { aborted: false });
+    assert.equal(writes.length, 1);
+    assert.deepEqual(parse(writes[0]).items, [{ kind: "ticket", key: "#1", outcome: "final" }]);
   });
 
   async function boundInPlan(over: Parameters<typeof harness>[0] = {}) {
