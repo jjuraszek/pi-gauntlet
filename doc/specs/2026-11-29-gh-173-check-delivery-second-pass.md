@@ -452,6 +452,8 @@ Implementation and verification run model evals: `node eval/run.mjs check-delive
 
 One more run is named: `node eval/run.mjs spec-council-applier pr-description-finding`, seeded with `--baseline-only` first, run by the implementing session. That sample's test requires its reference copy of `ac-classes.md` to equal the shipped file, and its saved replies were recorded on the old copy, so a pin cannot make it pass. The requester authorized it on 2026-11-29: "authorize paid calls, dont ask!". The same reply authorizes any further model run the flow needs to reach a passing `npm test`, without a prompt; each such run is named here before it starts.
 
+A third run is named: `node eval/run.mjs check-delivery single-ticket-helper`, seeded with `--baseline-only` first, run by the implementing session. It is the tenth `check-delivery` sample replayed in this flow and covers the helper's second-pass report (Tests); the same reply of 2026-11-29 authorizes it.
+
 ## Integration
 
 - After the release that carries this change, pi-cohort, pi-quiver and pi-condense name the default branch as production in their overrides files and no longer close a ticket when its work ships.
