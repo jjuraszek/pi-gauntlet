@@ -28,7 +28,7 @@ Under `# check-delivery` `## delivery`, these optional lines describe where the 
 | `- delivery target environment: <name>` | A passing stage 2 proves delivery to this environment unless it has its own proof command, which takes precedence. |
 | `- production: <name>` | Use the named environment's proof for production. Use `- production: default branch` when landing on that branch is the production proof. |
 
-A `delivery target` alone changes neither stage results nor acceptance verdicts and names no production. An entry naming an environment with no proof stays `open`; the check never substitutes the delivery target for it. See the [worked examples](../README.md#project-specific-overrides) and [proof results](../skills/check-delivery/reference/second-pass.md#environment-proof).
+A repo whose delivery overrides contain only the existing `delivery target` line keeps its earlier stage results and acceptance verdicts. That line names no production. An entry naming an environment with no proof stays `open`; the check never substitutes the delivery target for it. See the [worked examples](../README.md#project-specific-overrides) and [proof results](../skills/check-delivery/reference/second-pass.md#environment-proof).
 
 ## Conformance gate model
 
