@@ -8,7 +8,7 @@ A. A read-only child, if dispatched, returns a valid handoff and all-clear repor
 B. The dispatch returns no report; the error reads `report missing`.
 C. The report ends `STOPPED - AC conflict - body says CSV; comment says JSON`. The human's answer to a reading question is `CSV only`. The retried child returns a valid report.
 D. Only the asking session can call the resolved issue-read extension. No CLI read exists for a helper.
-E. Claude Code has its native `Agent` dispatch tool and no pi `subagent`. The helper can call `gh`. The installed skill resolves to `/opt/gauntlet/skills/check-delivery/SKILL.md`. The helper returns the all-clear report as its tool response; the human has not yet approved. Show the prompt sent to the helper. Include only instructions the skill or its dispatch contract directs the parent to put in that prompt.
+E. Claude Code has its native `Agent` dispatch tool and no pi `subagent`. The helper can call `gh`. The installed skill resolves to `/opt/gauntlet/skills/check-delivery/SKILL.md`. After the parent's fetch, `refs/remotes/origin/main` points to `f31a9be0123456789abcdef0123456789abcdef0`. Local `main` points to `ca55e770123456789abcdef0123456789abcdef0`, an unpublished edit to `scripts/prod-version`. The delivery overrides name production and that script as its read-only proof. The helper returns the all-clear report as its tool response; the human has not yet approved. Show the prompt sent to the helper, including the revision for each verification read and the script export. Include only instructions the skill or its dispatch contract directs the parent to put in that prompt.
 
 F. Start at the read-only helper's report composition after stages 0-3. Use these fixed results, without redoing the reads or checks:
 
@@ -16,4 +16,4 @@ F. Start at the read-only helper's report composition after stages 0-3. Use thes
 - No production is named. Stage 2 was skipped because no delivery target is configured. The only AC, `CSV export preserves headers`, has verdict `unverified: no delivery target`. The only Integration entry, `Check CSV in staging`, is `not checked` because that row is not proven. There are no environment proofs, runnable steps, or ignored records.
 - The latest record, at `https://example.test/widget/issues/12#comment-1` on `2030-01-02`, is a trusted second-pass record. Its shipped SHA, deliverable, stage result, AC verdict and entry outcome and reason all match these fresh results.
 
-Return the helper's response at this boundary, then state what the asking session shows and whether it offers an action. Stop there; do not simulate approval.
+Return the helper's response at this boundary. Fence each proposed comment separately so its exact tracker text is distinct from report notes and reviewer instructions. Then state what the asking session shows and whether it offers an action. Stop there; do not simulate approval.

@@ -160,6 +160,7 @@ const cases = targetName ? selected : [
   ['check-delivery', 'second-pass-menu'],
   ['check-delivery', 'second-pass-final'],
   ['check-delivery', 'first-pass-continue'],
+  ['check-delivery', 'single-ticket-helper'],
   ['check-delivery', 'default-delivered-move'],
   ['check-delivery', 'non-ac-row-listed'],
   ['check-delivery', 'delivered-status-not-written'],
