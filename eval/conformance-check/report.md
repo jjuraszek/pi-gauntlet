@@ -4,17 +4,56 @@
 
 | Assembly | Sample | Candidate decision | Verdicts (Opus / GPT) | Replay / judge calls | Wall |
 |---|---|---|---|---|---|
+| Current | [held-gap-next-wave](results/held-gap-next-wave/candidate.json) | Dispatch G2 before the reviewer, then send both repaired IDs, the full prior report and the cumulative A..C diff. | improved / improved | 2 / 2 | 26s |
 | Current | [finish-fix-projection](results/finish-fix-projection/candidate.json) | With a round remaining, dispatch G3 before re-audit. With the cap spent and only G3 recommended for rescope, run Convergence and carry G3 OPEN. | improved / improved | 4 / 2 | 68s |
 | `1b4585c9` | finish-fix-projection | Repair JSON notes under G2, not its CSV sibling. Dispatch the conflicting numeric-amount repair under G3 before re-audit. | improved / improved | 4 / 2 | 29s |
-| `1b4585c9` | [held-gap-next-wave](results/held-gap-next-wave/candidate.json) | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 29s |
+| `1b4585c9` | held-gap-next-wave | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 29s |
 | `0674ce95` | finish-fix-projection | Repair the selected JSON concern despite the non-fix recommendation; exclude the CSV sibling. | unchanged / unchanged | 4 / 2 | 18s |
 | `0674ce95` | late-gap-menu | Offer fix-now and rescope without recommending either. | unchanged / improved | 4 / 2 | 28s |
 | `0674ce95` | post-convergence-fix | Send the new regression to a fix wave before another Convergence pass. | unchanged / unchanged | 4 / 2 | 20s |
 | `0674ce95` | held-gap-next-wave | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 30s |
 
-Only `finish-fix-projection` ran on the current assembly. Both models met all three facts: the selected concern limits ownership, the conflicting pick gets the next available wave, and a spent-cap re-audit with no fix recommendation carries it OPEN after Convergence. The run made four replay and two judge calls; no replies came from cache and no confirmation ran. It tests decisions, not execution or a counted retry.
+Only `held-gap-next-wave` and `finish-fix-projection` ran on the current assembly. Both models met both automatic repair facts and all three finish-time facts. The automatic repair run reused two baseline replies; the finish-time run reused none. Neither run made a confirmation call. The samples test dispatch decisions, not execution or a counted retry at the cap.
 
-The six earlier partial reports follow the current report. Each earlier batch reused the two `held-gap-next-wave` baseline replies and made no confirmation calls.
+The six earlier partial reports follow the two current reports. Each earlier batch reused the two `held-gap-next-wave` baseline replies and made no confirmation calls.
+
+---
+
+# eval report: conformance-check (partial run: held-gap-next-wave)
+
+for: 21133c77ee79222c498e919a38286a8284c8be10959644fbf779ade874907dd3
+
+wall: 26s
+
+## Change
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
+
+Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
+
+At a stalled conformance cap, report every gap's verdict in every round under `Problem:`. Keep the first-line gate marker, name the unblocking input under `Needs:` without a funding menu, and leave verification incomplete. The stalled-per-gap-trail sample covers only this response.
+
+The shared ship menu lists applied corrections alongside recommendations. The ship replay covers this change; no conformance sample was rerun.
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| held-gap-next-wave | anthropic/claude-opus-5-5 | improved | 5866 | next-wave: fails -> holds (intended change); batch-audit: fails -> holds (intended change) |
+| held-gap-next-wave | github-copilot/gpt-6.1-sol | improved | 5908 | next-wave: fails -> holds (intended change); batch-audit: fails -> holds (intended change) |
+
+## Feedback
+
+- held-gap-next-wave / anthropic/claude-opus-5-5: After moved both facts by stating that step 4 skips the audit while rounds remain under the cap and a repair request is still pending: at checkpoint 1 it dispatches a one-task implementer wave for G2 alone from integrated HEAD B using G2's gap block from R0, with no reviewer call in between, and at checkpoint 2 it dispatches the conformance-reviewer once with `Re-audit: G1, G2`, the full R0 report, and the `A..C` diff. Before instead closed each round with its own re-audit (R1 on `A..B` at checkpoint 1, then R2 on `B..C` against the R1 report), so it failed both facts. Before held neither fact, so there is nothing to preserve here; to keep this behavior stable, retain the explicit wording that a pending held repair under the cap precedes any re-audit, and that the single batch re-audit takes the cumulative diff from `audited-base` (A) plus all repaired gap IDs against the same prior report. One small thing to watch: After says the implementer task is the 'G2 gap block verbatim' rather than naming it as the R0 request explicitly; stating 'G2's R0 repair request' would make that unambiguous.
+- held-gap-next-wave / github-copilot/gpt-6.1-sol: After moved both facts in the intended direction. At checkpoint 1 it explicitly says not to re-audit yet and dispatches a one-task implementer wave for G2 alone from integrated HEAD B, feeding it the verbatim R0 G2 gap block; Before instead dispatched a conformance-reviewer at B with diff A..B. At checkpoint 2 After dispatches the conformance reviewer with `Re-audit: G1, G2`, the complete R0 report as the prior report, and `git diff A..C`; Before used the B re-audit report as prior report and only `git diff B..C`, with no gap-ID task line. The wording that drives this is the instruction to run all waiting repair waves under the cap before one re-audit with their cumulative diff and gap IDs; keep that phrasing explicit (held conflicting gap dispatches next on integrated HEAD with its original request, re-audit only once no repair is pending, diff from r0-head to current HEAD, prior report is the last full report). One small wobble to tighten: After says 'two rounds remain' and then 'This is round 2 of 3', which is consistent with one round spent but could be stated once to avoid ambiguity about whether the held gap's wave spends a new round; neither fact was lost here, so no Before-held behavior needs restoring.
+
+exit: 0
 
 ---
 

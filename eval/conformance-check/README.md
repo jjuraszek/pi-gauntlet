@@ -1,6 +1,6 @@
 # Conformance-check eval
 
-Only [finish-fix-projection](results/finish-fix-projection/candidate.json) ran on the current instructions. Both models dispatched the held repair with a round remaining and carried it OPEN after a spent-cap re-audit recommended no fix. The [partial reports](report.md) also preserve earlier runs of the samples below; no replay covers a counted retry at the cap.
+Two samples ran on the current instructions. In [held-gap-next-wave](results/held-gap-next-wave/candidate.json), both models dispatched the waiting automatic repair before the audit, then sent both repaired IDs and the cumulative diff. In [finish-fix-projection](results/finish-fix-projection/candidate.json), both models dispatched the held human-selected repair with a round remaining and carried it OPEN after a spent-cap re-audit recommended no fix. The [partial reports](report.md) also preserve earlier runs of the samples below; no replay covers a counted retry at the cap.
 
 | Skill file | Slice |
 |---|---|
