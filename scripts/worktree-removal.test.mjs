@@ -175,6 +175,18 @@ for (const [outcome, teardown, keptReason, warning] of [
   });
 }
 
+test('read a warning and final result for a worktree path containing a newline', t => {
+  const f = fixture(t);
+  const tree = join(f.run, 'fix\none');
+  f.git('worktree', 'move', f.tree, tree);
+  f.script('exit 7');
+  const { lines, status, stderr } = f.remove({ RM_TREE: tree });
+  assert.equal(status, 0, stderr);
+  assert.match(lines.at(-1), /^worktree-removal: removed .+$/);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^worktree-removal: warning .+ - teardown hook exited 7$/);
+});
+
 test('keep the applied repair delta and remove the base without a configured hook', t => {
   const f = fixture(t);
   rmSync(f.projectSettings);
