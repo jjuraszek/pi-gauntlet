@@ -152,6 +152,7 @@ run_hook() {
   (cd -- "$RM_TREE" && exec "$executable") <<<"$input" >&2 & pid=$!
   (set +m; sleep "$seconds" && : >"$scratch/expired" && kill -KILL -- "-$pid") </dev/null >/dev/null 2>&1 & watchdog=$!
   wait "$pid"; rc=$?
+  kill -KILL -- "-$pid" 2>/dev/null
   kill -KILL -- "-$watchdog" 2>/dev/null
   wait "$watchdog" 2>/dev/null
   set +m

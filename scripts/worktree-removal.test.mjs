@@ -395,14 +395,26 @@ test('honor explicit provenance even when the command spells the built-in', t =>
   assert.equal(existsSync(f.tree), false);
 });
 
-test('run the checked hook with a deadline on its whole process group', async t => {
-  const f = fixture(t);
-  f.settings(f.projectSettings, { worktreeTeardownHook: f.hook, worktreeTeardownHookTimeoutMs: 1500 });
-  f.script('cat > "$HOME/invoked"\n(sleep 2; touch "$HOME/late") &\nwait');
-  const result = f.remove({ RM_HOOK_CHECK: f.hook });
-  assert.deepEqual(result.lines, [`worktree-removal: warning ${f.tree} - teardown hook timed out after 1500 ms`, `worktree-removal: removed ${f.tree}`]);
-  assert.equal(result.status, 0);
-  assert.ok(existsSync(f.marker));
-  await new Promise(resolve => setTimeout(resolve, 2100));
-  assert.equal(existsSync(join(f.root, 'late')), false);
-});
+for (const [outcome, finish, limit, timesOut] of [
+  ['times out', 'wait', 1500, true],
+  ['exits before the deadline', 'exit 0', 30000, false],
+]) {
+  test(`kill the hook's process group when the leader ${outcome}`, async t => {
+    const f = fixture(t);
+    f.settings(f.projectSettings, { worktreeTeardownHook: f.hook, worktreeTeardownHookTimeoutMs: limit });
+    f.script(`cat > "$HOME/invoked"\nprintf 'hook stderr' >&2\n(sleep 2; touch "$HOME/late"; printf 'child stderr' >&2) &\n${finish}`);
+    const start = performance.now();
+    const result = f.remove({ RM_HOOK_CHECK: f.hook });
+    const elapsed = Math.round(performance.now() - start);
+    assert.deepEqual(result.lines, [
+      ...(timesOut ? [`worktree-removal: warning ${f.tree} - teardown hook timed out after ${limit} ms`] : []),
+      `worktree-removal: removed ${f.tree}`,
+    ]);
+    assert.equal(result.status, 0);
+    assert.match(result.stderr, /hook stderr/);
+    if (!timesOut) assert.ok(elapsed < 1500, `the caller held stderr open for ${elapsed} ms`);
+    assert.ok(existsSync(f.marker));
+    await new Promise(resolve => setTimeout(resolve, 2100));
+    assert.equal(existsSync(join(f.root, 'late')), false);
+  });
+}
