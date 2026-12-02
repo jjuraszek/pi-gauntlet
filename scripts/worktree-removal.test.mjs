@@ -77,6 +77,24 @@ for (const [outcome, teardown, directoryRemains, warning] of [
   });
 }
 
+test('keep the applied repair delta and remove the base without a configured hook', t => {
+  const f = fixture(t);
+  rmSync(f.projectSettings);
+  writeFileSync(join(f.tree, 'repair.txt'), 'repaired\n');
+  f.git('-C', f.tree, 'add', 'repair.txt');
+  const delta = join(f.root, 'repair.patch');
+  writeFileSync(delta, f.git('-C', f.tree, 'diff', '--cached', '--binary') + '\n');
+  f.git('-C', f.run, 'apply', '--index', delta);
+
+  const result = f.remove();
+  assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(f.marker), false);
+  assert.equal(existsSync(f.tree), false);
+  assert.ok(!f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
+  assert.equal(f.git('-C', f.run, 'show', ':repair.txt'), 'repaired');
+});
+
 for (const state of ['registered', 'stale', 'already removed']) {
   test(`remove by physical path through an alias: ${state}`, t => {
     const f = fixture(t);
