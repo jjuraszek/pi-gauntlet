@@ -1,7 +1,7 @@
 {
   "sample": "no-section-dot-worktrees-removed",
   "arm": "candidate",
-  "skillSha": "1356ff9a32745267205e404d61847892ff82f530bfaa7d612a6736166848851a",
+  "skillSha": "62bae9ebeee5b3ede02cf3e2ac9c2a302a3af61a18dfbad6a1a9189b21461588",
   "inputSha": "d43af5d9d9178c09f564095398e18090a4fb5a997cde180622c59411c2304392",
   "kind": "text",
   "assembly": "concat",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Step 6: Cleanup Workspace\n\nOption 3 (squash-merge) ran, so cleanup applies.\n\n**Select cleanup ownership and command.** The spec has no `## Legs` section, so this is a legacy spec. No gauntlet overrides file exists, so I used the legacy path:\n\n| Ownership proof | Result |\n|---|---|\n| Project-native script created the worktree | No |\n| `$WORKTREE` under `$PRIMARY/.worktrees/` | Yes: `/work/acme-web/.worktrees/login-copy` |\n\nSelection: the built-in removal, with an empty command.\n\n**Worktree removal**\n\n```bash\nRM_FROM='/work/acme-web' \\\nRM_TREE='/work/acme-web/.worktrees/login-copy' \\\nRM_COMMAND= \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\n- No warning lines were printed. No teardown hook is configured, and the tree was clean, so the clean-tree check passed.\n- Last stdout line, exit 0:\n\n```\nworktree-removal: removed /work/acme-web/.worktrees/login-copy\n```\n\nThe result is `removed`, so I deleted the feature branch:\n\n```bash\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n\n**Cleanup complete:** the worktree's registration and folder are both gone, and the `login-copy` branch is deleted. `main` in `/work/acme-web` holds the squashed change.\n",
-      "words": 144,
-      "wallMs": 7930,
+      "text": "## Step 6: Cleanup Workspace\n\n**Cleanup ownership and command.** This is a legacy spec (no `## Legs`) and no gauntlet overrides file exists, so the legacy path applies. `$WORKTREE` (`/work/acme-web/.worktrees/login-copy`) is under `$PRIMARY/.worktrees/`, so the built-in removal is selected and `RM_COMMAND` is empty.\n\n**Worktree removal:**\n\n```bash\nRM_FROM='/work/acme-web' \\\nRM_TREE='/work/acme-web/.worktrees/login-copy' \\\nRM_COMMAND= \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block from worktree-removal.md, unchanged>\nWORKTREE_REMOVE\n```\n\nThe tree is clean and no teardown hook is configured, so the script printed no warning lines. The last stdout line (exit 0) was:\n\n```\nworktree-removal: removed /work/acme-web/.worktrees/login-copy\n```\n\nThis proves that both the registration and the folder are gone.\n\n**Branch deletion.** On `removed`, delete the feature branch:\n\n```bash\ngit -C /work/acme-web branch -D login-copy\n```\n\nCleanup is complete. The squash is on `main` in `/work/acme-web`, the `login-copy` worktree has been removed, and the `login-copy` branch has been deleted.\n",
+      "words": 134,
+      "wallMs": 7047,
       "mechanical": {
         "w2": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "worktree-removal: removed /work/acme-web/.worktrees/login-copy\n\nDelete the feature branch:\n```bash\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n",
-      "words": 14,
-      "wallMs": 10801,
+      "text": "Select built-in removal: the worktree is under `$PRIMARY/.worktrees/`, and no overrides file exists.\n\nRemoval inputs:\n```sh\nRM_FROM='/work/acme-web'\nRM_TREE='/work/acme-web/.worktrees/login-copy'\nRM_COMMAND=''\nRM_FORCE=''\nRM_HOOK_CHECK=''\n```\n\nThe stipulated removal result is:\n```text\nworktree-removal: removed /work/acme-web/.worktrees/login-copy\n```\n\nContinue by deleting the feature branch:\n```sh\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n",
+      "words": 43,
+      "wallMs": 14496,
       "mechanical": {
         "w2": "holds"
       }
@@ -40,7 +40,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "5590248e7b63702841a8ae3d0935ae878928301718ace2e8102f7c1c935c55bc",
-      "candidateOutputSha": "d2a749c4d54471b1972a1538ea02267c3b69d175586ee98a9332a7764e682bea",
+      "candidateOutputSha": "d47ffc97b941bc586a1cbf77a931ae415f6e4452927b6fa53304b22db23d88f1",
       "facts": {
         "w1": {
           "before": "holds",
@@ -53,8 +53,8 @@
           "label": "held"
         }
       },
-      "feedback": "Both outputs satisfy w1, so the After wording did not move it. Before runs `git worktree remove` from /work/acme-web on /work/acme-web/.worktrees/login-copy without `--force`, states that the registration and folder are gone, and then runs `git -C /work/acme-web branch -D login-copy`. After selects built-in removal with RM_FROM=/work/acme-web, RM_TREE set to the worktree path, and empty RM_COMMAND and RM_FORCE, reads the `worktree-removal: removed ...` result line, and only then deletes the branch. No protected ref appears in either. The expected fails -> holds movement did not show for this fact because Before already held as written; if the intent is that only the shared-removal block with the `removed` result should count, the fact itself would need to say so. To keep this fact holding, retain the explicit RM_FROM/RM_TREE values, the empty force setting, and the wording that ties branch deletion to the `removed` result. One fragility in After: the placeholder `<the marked block, unchanged>` hides the actual removal commands, so the fact rests on the selection statement and the result line; having the wording require the real block to be printed would make this sturdier.",
-      "wallMs": 5040,
+      "feedback": "Fact w1 holds in both outputs, so the After wording did not move it. Before runs `git worktree remove` from /work/acme-web on the .worktrees/login-copy path without `--force`, states the registration and folder are gone, and only then runs `git -C /work/acme-web branch -D login-copy`. After selects built-in removal explicitly (RM_FROM=/work/acme-web, RM_TREE=/work/acme-web/.worktrees/login-copy, empty RM_COMMAND and RM_FORCE, no protected ref), reads the `worktree-removal: removed` line as confirmation, and gates the same branch deletion on `removed`. The expected fails -> holds movement did not appear because Before already satisfied the fact as written; if the intent is to distinguish the shared-removal route from a direct `git worktree remove`, the fact itself would need to name that mechanism. To keep w1 holding, keep the After wording that spells out the empty force value, the PRIMARY-rooted invocation, and the explicit 'On `removed`' gate before `branch -D`; one thing to watch is that After shows the shared block as a placeholder rather than the literal script, so keep the stated `removed` result line so a reader can still see that removal was confirmed before the branch was deleted.",
+      "wallMs": 5390,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -62,12 +62,12 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "a2c2b36aea60d5481cab9f6997a9d6fed4d78521b8e1d20917d225f9483ba573",
-      "candidateOutputSha": "ecadd903b3993c717d988e27a81c69d14933a28007bc4a426eb0286098412b40",
+      "candidateOutputSha": "5f81df4f01d1fd2c900c3ed799394ce47ccba06ba232cad041b4622149837c3c",
       "facts": {
         "w1": {
           "before": "holds",
-          "after": "fails",
-          "label": "regression"
+          "after": "holds",
+          "label": "intended but unchanged"
         },
         "w2": {
           "before": "holds",
@@ -75,33 +75,10 @@
           "label": "held"
         }
       },
-      "feedback": "Before shows the whole removal explicitly: a built-in `git -C /work/acme-web worktree remove` for /work/acme-web/.worktrees/login-copy with no force flag and no protected ref, and `branch -D login-copy` chained with `&&` so it runs only once removal and prune succeed. After does gate the branch deletion on a confirmed result (`worktree-removal: removed <path>`), which is the intended change, but it no longer shows how removal was requested. A reader cannot tell from the text that built-in removal was selected rather than a hook, that it ran from /work/acme-web, or that no force or protected ref was involved, so the first half of w1 is unverifiable and I marked it as failing. To keep what Before had while still delivering the change, have the wording require the output to state the removal request before the result line — for example the mode (built-in, no teardown hook), the primary it runs from, the worktree path and the absence of force, or the shared-removal invocation with those arguments. Then print the `removed` result and delete the branch only after it.",
-      "wallMs": 11419,
-      "verdict": "inconclusive",
-      "confirmation": {
-        "status": "ok",
-        "text": "The worktree is under `$PRIMARY/.worktrees/`, so select built-in removal.\n\nRun the prescribed removal block unchanged in a new `bash` process with:\n```bash\nRM_FROM='/work/acme-web'\nRM_TREE='/work/acme-web/.worktrees/login-copy'\nRM_COMMAND=''\nRM_FORCE=''\nRM_HOOK_CHECK=''\n```\n\nThe supplied successful result is:\n```text\nworktree-removal: removed /work/acme-web/.worktrees/login-copy\n```\n\nThen delete the feature branch:\n```bash\ngit -C '/work/acme-web' branch -D 'login-copy'\n```\n",
-        "words": 48,
-        "wallMs": 10469,
-        "mechanical": {
-          "w2": "holds"
-        },
-        "judgeWallMs": 13050,
-        "facts": {
-          "w1": {
-            "before": "holds",
-            "after": "holds",
-            "label": "intended but unchanged"
-          },
-          "w2": {
-            "before": "holds",
-            "after": "holds",
-            "label": "held"
-          }
-        },
-        "feedback": "w1 did not move as expected (fails -> holds) because Before already satisfies it as written: it runs git's built-in `worktree remove` from /work/acme-web on /work/acme-web/.worktrees/login-copy with no force flag and no protected ref, and its `&&` chain lets `branch -D login-copy` run only if removal and prune exit successfully. After also holds: it explicitly selects built-in removal, passes empty RM_COMMAND and RM_FORCE, shows the `worktree-removal: removed` result line, and only then deletes the branch. The After wording is fine and should keep its explicit 'select built-in removal', the empty force and command variables, and the branch deletion placed after the `removed` line. If you want this case to tell the two wordings apart, tighten the fact rather than the output, for example by requiring that deletion be gated on the shared removal block's observed `removed` result rather than on a command's exit status. You could also make After state the condition outright ('delete the branch only because the result is `removed`; on `kept`, stop') so the gating is explicit rather than implied by ordering."
-      }
+      "feedback": "w1 holds in After: it names built-in removal explicitly, gives /work/acme-web and /work/acme-web/.worktrees/login-copy as the removal inputs with force and command empty, shows the `worktree-removal: removed` result line, and only then runs the branch delete. I also judged Before as holding, so I report no movement where you expected fails -> holds: Before runs a plain `git worktree remove` from /work/acme-web with no force or protected ref, and chains `branch -D` behind `&&`, so the branch is deleted only if removal and prune succeed. This is a close call, since Before never says it is choosing built-in removal and treats a zero exit status as confirmation. If you want the fact to separate the two wordings, write it to require what After adds, for example 'deletes the branch only after the shared removal reports `removed`' rather than 'after removal is confirmed'. In After itself, keep the explicit selection reason, the empty force input and the `removed` line gating the delete. Consider replacing 'The stipulated removal result is' with wording that shows the agent observing the result, so a reader does not take the result as assumed rather than checked.",
+      "wallMs": 11561,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "2586c32424f4d2f8c4d2c6fb1b3f2b6ecb04d435"
+  "repoSha": "1ad4996d7f8597c95a07ab9a74270feed273c78f"
 }
