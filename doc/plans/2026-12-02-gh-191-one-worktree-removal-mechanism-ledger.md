@@ -21,3 +21,4 @@ row 2 done | Confirmed Git no longer lists the repair base after cleanup, includ
 row 3 done | Confirmed that hook exit 7 warns with the repair-base path and cleanup still removes the base. | Replay waves/repair-base-hook-failure to check that the driver reports the warning and preserves the applied repair result.
 row 4 done | Confirmed that cleanup without a configured hook removes the repair base, leaves the applied delta staged, and runs no consumer teardown. | Reuse the no-hook case in scripts/worktree-removal.test.mjs to check the run checkout's index, Git inventory, and hook marker after cleanup.
 amended | 1 item(s) | Hook children that outlive the hook
+amended | 1 item(s) | Hook processes that survive the first kill

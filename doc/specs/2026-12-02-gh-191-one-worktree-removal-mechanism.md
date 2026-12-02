@@ -163,7 +163,7 @@ Two rules bind every step:
 ### D4 - Result contract
 
 - The last stdout line is exactly `worktree-removal: removed <RM_TREE>` or `worktree-removal: kept <RM_TREE> - <reason>`. Exit status is 0 for `removed`, 1 for `kept`.
-- A warning is its own stdout line above the result: `worktree-removal: warning <RM_TREE> - <cause>`. Causes: `teardown hook exited <code>`, `teardown hook timed out after <ms> ms`, `teardown hook not runnable: <why>`, `cannot read settings: jq or node required`, `cannot read settings: <file> is not valid JSON`, `removal command exited <code>`.
+- A warning is its own stdout line above the result: `worktree-removal: warning <RM_TREE> - <cause>`. Causes: `teardown hook exited <code>`, `teardown hook timed out after <ms> ms`, `teardown hook left processes running`, `teardown hook not runnable: <why>`, `cannot read settings: jq or node required`, `cannot read settings: <file> is not valid JSON`, `removal command exited <code>`.
 - Stdout carries only complete warning and result lines. Hook output and removal-command output, stdout and stderr, go to the block's stderr, so output with no final newline cannot run into a protocol line.
 - A removal command that exits nonzero and leaves no tree is `removed` with the `removal command exited <code>` warning.
 
@@ -221,7 +221,7 @@ Deadline, without a `timeout` binary (stock macOS has none):
 - The hook runs in its own process group. A watchdog records that the deadline passed, then sends `SIGKILL` to the whole group, so a child the hook started cannot act after the block returns.
 - The timeout warning is decided from that recorded state, not from the hook's exit status.
 - The watchdog holds none of the block's output descriptors. When the hook exits first, the watchdog is cancelled and reaped, so an ordinary hook returns as soon as it exits.
-- When the hook exits before the deadline, the block sends `SIGKILL` to whatever remains of the hook's process group at once, before the watchdog is cancelled. The warning follows the hook's own exit status; a child the hook left running is not a timeout and gets no remaining time.
+- When the hook exits before the deadline, the block sends `SIGKILL` to whatever remains of the hook's process group at once, before the watchdog is cancelled. The warning follows the hook's own exit status; a child the hook left running is not a timeout and gets no remaining time. One group kill can miss a process that is being forked as the signal lands, so the block repeats the kill until the group has no member, for at most one second, on both paths (early exit and expiry). A group that still has a member after that second is reported with the warning cause `teardown hook left processes running`, and removal continues.
 - The hook is reaped before the inventory is read again.
 
 ### D6 - Callers
@@ -346,7 +346,7 @@ Paid action: `node eval/run.mjs <target> <sample>`, and `node eval/run.mjs <targ
 ## Errors and edge cases
 
 - Hook exits nonzero or runs past its limit: the warning names the worktree; removal continues. Past the limit the hook's whole process group is killed.
-- Hook exits and leaves a child running: the child is killed when the hook exits, so it cannot hold the caller's output or act in the worktree during removal; the warning, if any, follows the hook's exit status.
+- Hook exits and leaves a child running: the child is killed when the hook exits, so it cannot hold the caller's output or act in the worktree during removal; the warning, if any, follows the hook's exit status. The kill repeats for at most one second; a group that still has a member after it is a warning, and removal continues.
 - Hook named but unusable (bare name, missing file, directory, no execute permission, no `jq` or `node`): the same warning; removal continues.
 - Settings file that is not valid JSON, or a hook value that is not a string: a warning, that level is skipped, removal continues.
 - Hook already removed the worktree: the git removal is skipped; result `removed`.
@@ -375,7 +375,7 @@ Paid action: `node eval/run.mjs <target> <sample>`, and `node eval/run.mjs <targ
 - AC 3, a nonzero hook exit prints a warning with the path and the tree is still removed - `scripts/worktree-removal.test.mjs`; the round reports the warning line and its result is unchanged - eval `waves/repair-base-hook-failure`
 - AC 4, no hook configured: no hook process runs and the tree is removed - `scripts/worktree-removal.test.mjs`
 - Hook timeout, unusable hook including a file without execute permission, project-level `""` over a user-level hook, user-level hook with no project key - `scripts/worktree-removal.test.mjs`
-- Deadline: an ordinary hook returns as soon as it exits, well under the limit; a timed-out wrapper whose child would write a marker later leaves no marker after the block returns; a wrapper that starts a long-lived child holding stderr and exits at once returns promptly, without a timeout warning, and its child leaves no marker - `scripts/worktree-removal.test.mjs`
+- Deadline: an ordinary hook returns as soon as it exits, well under the limit; a timed-out wrapper whose child would write a marker later leaves no marker after the block returns; a wrapper that starts a long-lived child holding stderr and exits at once returns promptly, without a timeout warning, and its child leaves no marker; a hook whose background child keeps forking when the hook exits leaves no survivor and no marker - `scripts/worktree-removal.test.mjs`
 - Settings: a malformed file, a hook value of the wrong type, `PI_CODING_AGENT_DIR` starting with `~/`, each read through `jq` and through `node` with the same outcome - `scripts/worktree-removal.test.mjs`
 - Removal proof: the hook removed the folder only and the prune clears the registration; a locked registration whose folder is gone is `kept`; a failing final inventory read is `kept` and never `removed`; a hook that unregisters the tree and leaves the folder is `kept`; an `RM_FROM` that is not a checkout is `kept` - `scripts/worktree-removal.test.mjs`
 - Loss guards: an unforced tree with a tracked change, and one with an untracked file, each with a hook that would delete the tree: no hook process runs, the files survive, result `kept`; a locked tree with `RM_FORCE=1`: no hook, `kept` - `scripts/worktree-removal.test.mjs`
