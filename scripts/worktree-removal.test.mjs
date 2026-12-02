@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,23 +103,37 @@ function fixture(t) {
   settings(projectSettings, { worktreeTeardownHook: './release' });
   const script = body => writeFileSync(hook, '#!/bin/sh\nset -e\n' + body + '\n', { mode: 0o755 });
   script('cat > "$HOME/invoked"\npwd -P > "$HOME/cwd"\ngit worktree list --porcelain > "$HOME/inventory"');
-  const remove = (inputs = {}) => {
-    const result = spawnSync('/bin/bash', ['-c', block], { encoding: 'utf8', env: { ...env, ...inputs }, timeout: 5000 });
+  const remove = (inputs = {}, input) => {
+    const result = spawnSync('/bin/bash', ['-c', block], { encoding: 'utf8', env: { ...env, ...inputs }, input, timeout: 5000 });
     assert.ifError(result.error);
-    return { status: result.status, lines: result.stdout.trimEnd().split('\n'), stderr: result.stderr };
+    assert.ok(result.stdout.endsWith('\n'), result.stdout);
+    return { status: result.status, lines: result.stdout.slice(0, -1).split('\n'), stderr: result.stderr };
   };
   return { root, primary, run, tree, git, hook, marker, projectSettings, userSettings, settings, script, remove };
 }
 
-test('resolve the hook from the primary and pass the live detached repair base', t => {
+function applyRepairDelta(f) {
+  writeFileSync(join(f.tree, 'repair.txt'), 'repaired\n');
+  f.git('-C', f.tree, 'add', 'repair.txt');
+  const delta = join(f.root, 'repair.patch');
+  writeFileSync(delta, f.git('-C', f.tree, 'diff', '--cached', '--binary') + '\n');
+  f.git('-C', f.run, 'apply', '--index', delta);
+}
+
+test('resolve the hook from the primary and pass the live detached repair base after apply', t => {
   const f = fixture(t);
+  applyRepairDelta(f);
+  appendFileSync(f.hook, 'git -C "${RM_TREE%/*}" show :repair.txt > "$HOME/applied"\n');
   const head = f.git('rev-parse', 'HEAD');
+  // The fixture's 5 s process limit detects a hook that waits out its deadline after exiting.
+  f.settings(f.projectSettings, { worktreeTeardownHook: './release', worktreeTeardownHookTimeoutMs: 30000 });
   const result = f.remove();
   assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(readFileSync(f.marker)), { version: 1, repoRoot: f.primary, worktreePath: f.tree, agentCwd: f.tree, branch: '', index: 0, runId: 'gauntlet', baseCommit: head });
   assert.equal(readFileSync(join(f.root, 'cwd'), 'utf8').trimEnd(), f.tree);
   assert.ok(readFileSync(join(f.root, 'inventory'), 'utf8').split('\n').includes(`worktree ${f.tree}`));
+  assert.equal(readFileSync(join(f.root, 'applied'), 'utf8'), 'repaired\n');
 });
 
 for (const [outcome, teardown, directoryRemains, warning] of [
@@ -151,11 +165,7 @@ for (const [outcome, teardown, directoryRemains, warning] of [
 test('keep the applied repair delta and remove the base without a configured hook', t => {
   const f = fixture(t);
   rmSync(f.projectSettings);
-  writeFileSync(join(f.tree, 'repair.txt'), 'repaired\n');
-  f.git('-C', f.tree, 'add', 'repair.txt');
-  const delta = join(f.root, 'repair.patch');
-  writeFileSync(delta, f.git('-C', f.tree, 'diff', '--cached', '--binary') + '\n');
-  f.git('-C', f.run, 'apply', '--index', delta);
+  applyRepairDelta(f);
 
   const result = f.remove();
   assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
@@ -201,29 +211,76 @@ PATH="$ORIGINAL_PATH" exec git "$@"
   assert.equal(existsSync(f.tree), false);
 });
 
-for (const guard of ['dirty', 'locked', 'locked stale', 'unchecked', 'different hook', 'calling checkout', 'primary alias', 'plain directory']) {
+for (const guard of [
+  'tracked change', 'untracked file', 'locked', 'locked stale', 'unchecked', 'different hook',
+  'empty RM_FROM', 'relative RM_FROM', 'non-checkout RM_FROM', 'calling checkout', 'primary alias',
+  'plain directory without command', 'plain directory with command',
+]) {
   test(`refuse before invoking the hook: ${guard}`, t => {
     const f = fixture(t);
+    f.script('cat > "$HOME/invoked"\ngit -C "$RM_FROM" worktree remove --force "$RM_TREE"');
     let inputs = {};
-    let reason;
+    let reason, file, protectedHead;
     switch (guard) {
-      case 'dirty': writeFileSync(join(f.tree, 'untracked'), 'keep'); inputs.RM_FORCE = ''; reason = 'uncommitted or untracked files'; break;
+      case 'tracked change': case 'untracked file':
+        file = join(f.tree, 'keep.txt');
+        if (guard === 'tracked change') {
+          writeFileSync(file, 'original\n');
+          f.git('-C', f.tree, 'add', 'keep.txt'); f.git('-C', f.tree, 'commit', '-qm', 'Track file');
+        }
+        writeFileSync(file, 'keep\n');
+        inputs.RM_FORCE = ''; reason = 'uncommitted or untracked files'; break;
       case 'locked': case 'locked stale':
         f.git('worktree', 'lock', f.tree);
         if (guard === 'locked stale') rmSync(f.tree, { recursive: true });
         reason = 'worktree is locked'; break;
-      case 'unchecked': case 'different hook': inputs.RM_HOOK_CHECK = guard === 'unchecked' ? 'required' : '/other'; reason = `teardown hook ${f.hook} not checked for ref safety`; break;
+      case 'unchecked': case 'different hook':
+        f.git('-C', f.tree, 'switch', '-qc', 'protected');
+        protectedHead = f.git('rev-parse', 'refs/heads/protected');
+        writeFileSync(join(f.primary, 'destroy'), '#!/bin/sh\nset -e\ngit -C "$RM_FROM" worktree remove --force "$RM_TREE"\ngit -C "$RM_FROM" branch -D protected\n', { mode: 0o755 });
+        f.script('cat > "$HOME/invoked"\nexec "$RM_FROM/destroy"');
+        inputs.RM_HOOK_CHECK = guard === 'unchecked' ? 'required' : join(f.primary, 'other-hook');
+        reason = `teardown hook ${f.hook} not checked for ref safety`; break;
+      case 'empty RM_FROM': case 'relative RM_FROM':
+        inputs.RM_FROM = guard === 'empty RM_FROM' ? '' : '.';
+        reason = 'cannot inspect worktrees: RM_FROM is not absolute'; break;
+      case 'non-checkout RM_FROM':
+        inputs.RM_FROM = f.root;
+        reason = /^cannot inspect worktrees: .+/; break;
       case 'calling checkout': inputs.RM_FROM = f.tree; reason = 'target is the calling checkout'; break;
       case 'primary alias': inputs = { RM_FROM: f.run, RM_TREE: join(f.root, 'alias') }; symlinkSync(f.primary, inputs.RM_TREE); reason = 'target is the primary checkout'; break;
-      case 'plain directory': inputs.RM_TREE = join(f.root, 'plain'); mkdirSync(inputs.RM_TREE); inputs.RM_COMMAND = 'touch "$HOME/invoked"'; reason = 'not a registered worktree'; break;
+      case 'plain directory without command': case 'plain directory with command':
+        inputs.RM_TREE = join(f.root, 'plain'); mkdirSync(inputs.RM_TREE);
+        if (guard === 'plain directory with command') inputs.RM_COMMAND = 'touch "$HOME/invoked"';
+        reason = 'not a registered worktree'; break;
     }
     const result = f.remove(inputs);
-    assert.deepEqual(result.lines, [`worktree-removal: kept ${inputs.RM_TREE ?? f.tree} - ${reason}`]);
+    const prefix = `worktree-removal: kept ${inputs.RM_TREE ?? f.tree} - `;
+    if (typeof reason === 'string') assert.deepEqual(result.lines, [prefix + reason]);
+    else {
+      assert.equal(result.lines.length, 1);
+      assert.ok(result.lines[0].startsWith(prefix), result.lines[0]);
+      assert.match(result.lines[0].slice(prefix.length), reason);
+    }
     assert.equal(result.status, 1);
     assert.equal(existsSync(f.marker), false);
     assert.equal(existsSync(f.tree), guard !== 'locked stale');
     assert.ok(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
+    if (file) assert.equal(readFileSync(file, 'utf8'), 'keep\n');
+    if (protectedHead) assert.equal(f.git('rev-parse', 'refs/heads/protected'), protectedHead);
+    if (guard.startsWith('plain directory')) assert.ok(existsSync(inputs.RM_TREE));
   });
+}
+
+function parserPath(f, parser) {
+  const bin = join(f.root, 'bin');
+  mkdirSync(bin);
+  for (const name of ['git', 'cat', 'rm', 'mkdir', 'mktemp', 'sleep', 'grep', ...(parser ? [parser] : [])]) {
+    const path = process.env.PATH.split(':').map(dir => join(dir, name)).find(existsSync);
+    if (!path && name === 'jq') return undefined;
+    symlinkSync(path, join(bin, name));
+  }
+  return bin;
 }
 
 for (const parser of ['jq', 'node']) {
@@ -238,13 +295,8 @@ for (const parser of ['jq', 'node']) {
       f.settings(f.userSettings, { worktreeTeardownHook: '~/user-hook' });
       symlinkSync(f.hook, join(f.root, 'user-hook'));
       f.settings(f.projectSettings, file);
-      const bin = join(f.root, 'bin');
-      mkdirSync(bin);
-      for (const name of ['git', 'cat', 'rm', 'mkdir', 'mktemp', 'sleep', parser]) {
-        const path = process.env.PATH.split(':').map(dir => join(dir, name)).find(existsSync);
-        if (!path && name === 'jq') return t.skip('jq is not installed');
-        symlinkSync(path, join(bin, name));
-      }
+      const bin = parserPath(f, parser);
+      if (!bin) return t.skip('jq is not installed');
       const result = f.remove({ PATH: bin });
       assert.equal(result.status, 0, result.stderr);
       assert.equal(result.lines.at(-1), `worktree-removal: removed ${f.tree}`);
@@ -254,6 +306,94 @@ for (const parser of ['jq', 'node']) {
     });
   }
 }
+
+for (const [name, hook, warning] of [
+  ['bare name', 'release', /teardown hook not runnable: .*release/],
+  ['missing file', './missing', /teardown hook not runnable: .*missing/],
+  ['directory', './.pi', /teardown hook not runnable: .*\.pi/],
+  ['non-executable file', './release', /teardown hook not runnable: .*release/],
+  ['neither parser', './release', /^cannot read settings: jq or node required$/],
+]) {
+  test(`warn and remove when the hook cannot run: ${name}`, t => {
+    const f = fixture(t);
+    f.settings(f.projectSettings, { worktreeTeardownHook: hook });
+    if (name === 'non-executable file') chmodSync(f.hook, 0o644);
+    const result = f.remove(name === 'neither parser' ? { PATH: parserPath(f) } : {});
+    const prefix = `worktree-removal: warning ${f.tree} - `;
+    assert.equal(result.lines.length, 2);
+    assert.ok(result.lines[0].startsWith(prefix), result.lines[0]);
+    assert.match(result.lines[0].slice(prefix.length), warning);
+    assert.equal(result.lines[1], `worktree-removal: removed ${f.tree}`);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(f.marker), false);
+    assert.equal(existsSync(f.tree), false);
+    assert.ok(!f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
+  });
+}
+
+function gitRemovalCalls(trace) {
+  return Array.from(readFileSync(trace, 'utf8').matchAll(/built-in: git worktree (remove|prune)\b/g), ([, call]) => call);
+}
+
+for (const [name, action, exit, kept, onDisk, arg] of [
+  ['leaves the tree and exits zero', ':', 0, true, true, 'fix-x'],
+  ['leaves a stale registration and exits nonzero', 'rm -rf -- "$RM_TREE"', 7, true, false, 'fix-x'],
+  ['removes the tree and exits nonzero', 'git worktree remove "$RM_TREE"', 7, false, false, 'fix x;!'],
+  ['removes the tree and succeeds', 'git worktree remove "$RM_TREE"', 0, false, false, 'fix-x'],
+]) {
+  test(`run the explicit removal command: ${name}`, t => {
+    const f = fixture(t);
+    const trace = join(f.root, 'trace');
+    const script = join(f.primary, 'script/worktree');
+    mkdirSync(dirname(script));
+    writeFileSync(script, `#!/bin/sh
+set -e
+printf '%s\\n' "$#" "$@" > "$HOME/args"
+pwd -P > "$HOME/command-cwd"
+if IFS= read -r line; then exit 99; fi
+printf 'command stdout'
+printf 'command stderr' >&2
+${action}
+exit ${exit}
+`, { mode: 0o755 });
+    const command = `script/worktree destroy '${arg}'${exit ? '; exit $?' : ''}`;
+    const result = f.remove({ RM_COMMAND: command, GIT_TRACE: trace, RM_FORCE: '' }, 'not command input\n');
+    assert.equal(result.status, kept ? 1 : 0, result.stderr);
+    const last = `worktree-removal: ${kept ? `kept ${f.tree} - removal command left the worktree (exit ${exit})` : `removed ${f.tree}`}`;
+    if (kept && exit) assert.equal(result.lines.at(-1), last);
+    else assert.deepEqual(result.lines, [
+      ...(exit ? [`worktree-removal: warning ${f.tree} - removal command exited ${exit}`] : []),
+      last,
+    ]);
+    assert.equal(result.stderr, 'command stdoutcommand stderr');
+    assert.equal(readFileSync(join(f.root, 'args'), 'utf8'), `2\ndestroy\n${arg}\n`);
+    assert.equal(readFileSync(join(f.root, 'command-cwd'), 'utf8').trimEnd(), f.primary);
+    assert.equal(existsSync(f.marker), false);
+    assert.equal(existsSync(f.tree), onDisk);
+    assert.equal(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`), kept);
+    assert.deepEqual(gitRemovalCalls(trace), kept ? [] : ['remove']);
+  });
+}
+
+test('honor explicit provenance even when the command spells the built-in', t => {
+  const f = fixture(t);
+  const trace = join(f.root, 'trace');
+  const untracked = join(f.tree, 'keep');
+  writeFileSync(untracked, 'keep');
+  const explicit = f.remove({ RM_COMMAND: 'git worktree remove "$RM_TREE" && git worktree prune', GIT_TRACE: trace });
+  assert.equal(explicit.status, 1, explicit.stderr);
+  assert.equal(explicit.lines.at(-1), `worktree-removal: kept ${f.tree} - removal command left the worktree (exit 128)`);
+  assert.match(explicit.stderr, /untracked/);
+  assert.equal(readFileSync(untracked, 'utf8'), 'keep');
+  assert.equal(existsSync(f.marker), false);
+  assert.deepEqual(gitRemovalCalls(trace), ['remove']);
+
+  const builtin = f.remove();
+  assert.equal(builtin.status, 0, builtin.stderr);
+  assert.deepEqual(builtin.lines, [`worktree-removal: removed ${f.tree}`]);
+  assert.equal(JSON.parse(readFileSync(f.marker)).worktreePath, f.tree);
+  assert.equal(existsSync(f.tree), false);
+});
 
 test('run the checked hook with a deadline on its whole process group', async t => {
   const f = fixture(t);
