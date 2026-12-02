@@ -442,6 +442,8 @@ test('honor explicit provenance even when the command spells the built-in', t =>
   assert.equal(existsSync(f.tree), false);
 });
 
+const promptLimitMs = 3500;
+const longChildMs = 6000;
 for (const [outcome, finish, limit, timesOut] of [
   ['times out', 'wait', 1500, true],
   ['exits before the deadline', 'exit 0', 30000, false],
@@ -449,7 +451,8 @@ for (const [outcome, finish, limit, timesOut] of [
   test(`kill the hook's process group when the leader ${outcome}`, async t => {
     const f = fixture(t);
     f.settings(f.projectSettings, { worktreeTeardownHook: f.hook, worktreeTeardownHookTimeoutMs: limit });
-    f.script(`cat > "$HOME/invoked"\nprintf 'hook stderr' >&2\n(sleep 2; touch "$HOME/late"; printf 'child stderr' >&2) &\n${finish}`);
+    const childMs = timesOut ? 2000 : longChildMs;
+    f.script(`cat > "$HOME/invoked"\nprintf 'hook stderr' >&2\n(sleep ${childMs / 1000}; touch "$HOME/late"; printf 'child stderr' >&2) &\n${finish}`);
     const start = performance.now();
     const result = f.remove({ RM_HOOK_CHECK: f.hook });
     const elapsed = Math.round(performance.now() - start);
@@ -459,9 +462,9 @@ for (const [outcome, finish, limit, timesOut] of [
     ]);
     assert.equal(result.status, 0);
     assert.match(result.stderr, /hook stderr/);
-    if (!timesOut) assert.ok(elapsed < 1500, `the caller held stderr open for ${elapsed} ms`);
+    if (!timesOut) assert.ok(elapsed < promptLimitMs, `the caller held stderr open for ${elapsed} ms`);
     assert.ok(existsSync(f.marker));
-    await new Promise(resolve => setTimeout(resolve, 2100));
+    await new Promise(resolve => setTimeout(resolve, childMs + 100));
     assert.equal(existsSync(join(f.root, 'late')), false);
   });
 }
@@ -480,11 +483,11 @@ test('clear the hook group after a first kill misses a child that keeps forking'
 }
 `);
   f.script(`printf '%s\\n' "$$" > "$HOME/hook-pid"
-sleep 3 &
+sleep ${longChildMs / 1000 + 1} &
 printf '%s\\n' "$!" > "$HOME/first-target"
 (
   : > "$HOME/forking"
-  for i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.2; done
+  for i in 1 2 3 4 5 6 7 8 9 10; do sleep ${longChildMs / 1000 / 10}; done
   : > "$HOME/late"
 ) &
 while [ ! -f "$HOME/forking" ]; do sleep 0.01; done`);
@@ -494,9 +497,9 @@ while [ ! -f "$HOME/forking" ]; do sleep 0.01; done`);
   assert.ok(existsSync(join(f.root, 'first-kill')));
   assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(elapsed < 1500, `the caller held stderr open for ${elapsed} ms`);
+  assert.ok(elapsed < promptLimitMs, `the caller held stderr open for ${elapsed} ms`);
   const pgid = Number(readFileSync(join(f.root, 'hook-pid'), 'utf8'));
   assert.throws(() => process.kill(-pgid, 0), { code: 'ESRCH' });
-  await new Promise(resolve => setTimeout(resolve, 2100));
+  await new Promise(resolve => setTimeout(resolve, longChildMs + 100));
   assert.equal(existsSync(join(f.root, 'late')), false);
 });
