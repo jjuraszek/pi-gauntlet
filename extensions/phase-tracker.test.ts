@@ -1994,6 +1994,14 @@ test("gauntlet_setting loopEngine resolves the key", async () => {
   }
 });
 
+test("gauntlet_setting gatekeepPr resolves mergeRow", async () => {
+  for (const [gatekeepPr, mergeRow] of [[undefined, true], [{ mergeRow: false }, false]] as const) {
+    const h = harness({ cwd: tempCwd({ piGauntlet: gatekeepPr === undefined ? {} : { gatekeepPr } }) });
+    const result = await h.tools.find(t => t.name === "gauntlet_setting")!.execute("gk", { key: "gatekeepPr" }, undefined, undefined, h.ctx) as any;
+    assert.deepEqual(result.details, { key: "gatekeepPr", mergeRow, errors: [] });
+  }
+});
+
 test("gauntlet_setting loopEngine composes settings load warnings", async () => {
   const dir = tempCwd({});
   writeFileSync(join(dir, ".pi/settings.json"), "{");

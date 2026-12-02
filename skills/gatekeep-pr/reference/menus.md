@@ -76,7 +76,7 @@ Choose the recommendation through `## Recommendation`; print its `[recommended]`
 
 | Row | Availability | Pick |
 |---|---|---|
-| `merge` | Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold | Read [commit message](../../gauntlet/commit-message.md) and execute `post-selection-loop.md` `### Merge course` with its composed message and policy flags; retain its assessed-head match and append `--admin` only on the bypass path, with every merge precondition satisfied. |
+| `merge` | Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; `gauntlet_setting({ key: "gatekeepPr" })` `mergeRow` true (true without the tool); all `### Merge preconditions` hold | Read [commit message](../../gauntlet/commit-message.md) and execute `post-selection-loop.md` `### Merge course` with its composed message and policy flags; retain its assessed-head match and append `--admin` only on the bypass path, with every merge precondition satisfied. |
 | `approve` | viewer.is_author false, zero blockers, non-draft | Approve; persist approved_head only after success. |
 | `fix nits` | Nits outside the course; helpers and head_pushable true; accounting permits one iteration | Run exactly one delivery iteration, course unchanged; initialize missing accounting through `fix-wave.md` `## Wave`. |
 | `reply` | Unposted drafted reply, source review complete | Post drafted replyable C# replies; exact `reply <n>` selects one. |
@@ -144,6 +144,7 @@ Resolve every unmet prerequisite through `post-selection-loop.md` `### Exit chec
 | draft | Mark the draft ready for review before merging or approval. |
 | below WRITE | Merging needs write access to the repository. |
 | own PR | You cannot approve your own PR. |
+| `gatekeepPr.mergeRow` false | None: omit `merge` silently. |
 | missing helpers, zero cap, head not pushable | Name each reason delivery is unavailable. |
 | other failed prerequisite | Name its actual missing input or unsafe state from Exit check. |
 

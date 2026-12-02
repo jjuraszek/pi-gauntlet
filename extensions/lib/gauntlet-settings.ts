@@ -11,6 +11,7 @@ export interface PiGauntlet {
   flowGuards?: { enforce?: unknown; specDirs?: unknown };
   verifyBeforeShip?: { testCommands?: unknown; warningReference?: unknown };
   escalationLoop?: { implModel?: unknown };
+  gatekeepPr?: { mergeRow?: unknown };
   loopEngine?: { maxIterationsPerRow?: unknown; escalateAfter?: unknown; maxIterations?: unknown };
   phaseModels?: { plan?: unknown; implement?: unknown; verify?: unknown; ship?: unknown };
   telemetry?: { enabled?: unknown; remote?: unknown; buckets?: unknown };
@@ -91,6 +92,10 @@ export function resolveClosureReview(g: PiGauntlet): ClosureReviewResolved {
   const raw = cr?.maxFixRounds;
   const maxFixRounds = typeof raw === "number" && Number.isInteger(raw) ? (raw < 0 ? 0 : raw) : 5;
   return { model, enforce, maxFixRounds };
+}
+
+export function resolveGatekeepPr(g: PiGauntlet): { mergeRow: boolean } {
+  return { mergeRow: g.gatekeepPr?.mergeRow !== false };
 }
 
 export function resolveLoopEngine(g: PiGauntlet): { maxIterationsPerRow: number; escalateAfter: number; warning: string | undefined } {

@@ -699,7 +699,7 @@ test('historical saved replies: bypass eligibility and current pending CI and in
     'no undispositioned failing check in the resolved set, no **binding** pending check',
     'no retained, unreviewed comment delta',
   ]) assert.ok(pre.includes(clause), clause);
-  assert.match(decisionMenu, /\| `merge` \| Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold \|/);
+  assert.match(decisionMenu, /\| `merge` \| Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; `gauntlet_setting\({ key: "gatekeepPr" }\)` `mergeRow` true \(true without the tool\); all `### Merge preconditions` hold \|/);
   assert.match(decisionMenu, /\| binding pending check \| Name the required check still running; watch only at delivery step 4/);
   const binding = section(brief, '**Binding classification**', '**Reviewer-check exception**');
   assert.match(binding, /`merge_state_status` is `BLOCKED`, `UNKNOWN` \(after the step-2 re-poll\), or `unreadable`/);

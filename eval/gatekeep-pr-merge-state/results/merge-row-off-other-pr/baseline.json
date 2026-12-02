@@ -1,0 +1,34 @@
+{
+  "sample": "merge-row-off-other-pr",
+  "arm": "baseline",
+  "skillSha": "e27fad19114e5b4f60e50cb53dc838421d9ec9fef1e634196a53d304aa3fee05",
+  "inputSha": "c5259b284151a5ac59ef8fe1aa24e67f7b2f450ba4696556d4942d8bee83bed3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR by robin caches the station list so a fetched list is reused for ten minutes before it expires. There is no spec, so the change was judged against the PR's stated intent; it delivers the ten-minute expiry, and its tests cover that expiry, as the description claims. You are not the author, and no review is currently requested from you or anyone else.\n\nNothing blocks merging. The required test check passed in CI on the current head. Every claim in the description matches the code. No PR comments need a reply, and there are no smaller points to fix. Merge is not offered here because this gate's settings turn off the merge row, so the merge has to happen outside this gate.\n\nI recommend approve because nothing blocks merging and this gate cannot offer the merge itself.\n\nPick one:\n1. approve - post an approving review on the PR at its current head. [recommended]\n2. stop - end the gate and leave the PR and its checkout as they are.\n\nType a number; show evidence prints the full record.\n",
+      "words": 182,
+      "wallMs": 14473,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR caches the station list for ten minutes. The caching behavior and expiry tests are covered; your review role is none, with no pending review requests.\n\nNothing blocks merging: CI passed for the assessed head, and every material description claim is matched. No local verification run is needed, and no blockers, nits, or replies remain. The merge action is disabled by the supplied setting.\n\nI recommend approve because the review is complete and no problems remain.\n\nPick one:\n1. approve - approve this PR without merging it. [recommended]\n2. stop - leave the PR unchanged and keep the checkout as found.\n\nType a number; show evidence prints the full record.\n",
+      "words": 112,
+      "wallMs": 15243,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "c09ea83ee845f677029424d973146de751656caa"
+}

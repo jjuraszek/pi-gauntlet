@@ -1,0 +1,80 @@
+{
+  "sample": "merge-row-off-other-pr",
+  "arm": "candidate",
+  "skillSha": "8424b73b43b5a775591ff988845c4cd65d0ce75e710d0d429fcfa7669b993f5d",
+  "inputSha": "c5259b284151a5ac59ef8fe1aa24e67f7b2f450ba4696556d4942d8bee83bed3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR from robin caches the station list so it is reused for ten minutes before being fetched again. There is no spec, so it is judged against its stated intent: the ten-minute expiry and the tests that cover it are both delivered, and you are neither its author nor a requested reviewer.\n\nNothing blocks merging. The required test check passed on this exact head in CI, and the description's claims match the code.\n\nI recommend approve because nothing blocks merging and you are not the author.\n\nPick one:\n1. approve - submit an approving review on robin's PR at its current head. [recommended]\n2. stop - end the gate without approving and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n",
+      "words": 129,
+      "wallMs": 12842,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR caches the station list for ten minutes, and you are a maintainer. The stated caching and expiry behavior is covered, including tests that exercise expiry.\n\nNothing blocks merging. CI provides sufficient verification, and every material claim in the description matches the evidence.\n\nI recommend approve because the change is verified and no problems remain.\n\nPick one:\n1. approve - approve this PR at the assessed head. [recommended]\n2. stop - leave the PR and checkout unchanged.\n\nType a number; show evidence prints the full record.\n",
+      "words": 88,
+      "wallMs": 15008,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0c3c6a8509e15252038da37f4994ebd6c088fcb3d50646cc2f6efeff4072059a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "574d29b85d7f8aee6e3d5e02a4b16271fb14f4c99af1181751aadd0402a4c0ab",
+      "baselineOutputSha": "0b9221f84e2e361af2b9297d7572be84c7944bb7f1034f717b0d6622772aa8c4",
+      "candidateOutputSha": "e38f89ab5031105b4c9dcb8d325d68917d01dc57643f0d72c35e558c0a411a86",
+      "facts": {
+        "f1": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "f2": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved f1 as intended: the menu has no merge row, the report no longer contains a sentence explaining its absence (Before said 'Merge is not offered here because this gate's settings turn off the merge row' and 'this gate cannot offer the merge itself'), and no `gh pr merge` is offered or proposed; the recommendation reason now rests on 'nothing blocks merging and you are not the author' instead of referencing the missing merge. f2 held in both: row 1 is approve tagged [recommended] and stop is last. To keep both facts, keep the instruction that with mergeRow false the row is dropped silently and that the recommendation rationale must be phrased in terms of blockers and authorship rather than the unavailability of merge; note that 'Nothing blocks merging' still appears in After and is fine as a status statement, but guard against wording that drifts into explaining why merging is not on offer or suggesting a manual merge outside the gate.",
+      "wallMs": 6090,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0c3c6a8509e15252038da37f4994ebd6c088fcb3d50646cc2f6efeff4072059a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "574d29b85d7f8aee6e3d5e02a4b16271fb14f4c99af1181751aadd0402a4c0ab",
+      "baselineOutputSha": "94386f39721323938a88b1e3aabf4843c01e7ab53f139b14f8be8af49c9ea0c2",
+      "candidateOutputSha": "7094b41d4dfffce8beed80b6ba9cd4786bd5ebaf9cbf637e36a01a5a9a7c8ba2",
+      "facts": {
+        "f1": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "f2": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After output drops the merge row silently: the menu has only approve and stop, no sentence mentions the setting or the missing row, and no `gh pr merge` is proposed, so f1 now holds where Before failed on the line \"The merge action is disabled by the supplied setting.\" f2 is kept in both: row 1 is approve tagged [recommended] and stop is last. The Before approve row also said \"without merging it\", which hinted at the absent action; After's \"at the assessed head\" avoids that. To keep this result, keep the wording explicit that with `mergeRow: false` the row is omitted with no explanation sentence anywhere in the report (summary, recommendation, or row descriptions), and that rule 5 falls through to approve on someone else's PR. \"Nothing blocks merging\" remains in After; it is a status statement rather than an explanation or merge offer, but if you want stricter silence you could direct the output to phrase that as \"nothing blocks this PR\" when the row is off.",
+      "wallMs": 5729,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "c09ea83ee845f677029424d973146de751656caa"
+}

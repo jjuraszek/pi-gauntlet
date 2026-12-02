@@ -22,6 +22,7 @@ import {
   resolveClosureReview,
   resolveEscalationLoop,
   resolveLoopEngine,
+  resolveGatekeepPr,
   resolveFlowGuards,
   resolvePhaseModels,
   type PhaseModelPhase,
@@ -930,7 +931,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   const GauntletSettingParams = Type.Object({
-    key: StringEnum(["specCouncil", "closureReview", "escalationLoop", "flowGuards", "loopEngine"] as const, {
+    key: StringEnum(["specCouncil", "closureReview", "escalationLoop", "flowGuards", "loopEngine", "gatekeepPr"] as const, {
       description: "Which gauntlet setting to resolve (merged repo-over-preset).",
     }),
   });
@@ -948,6 +949,8 @@ export default function (pi: ExtensionAPI) {
       const payload =
         params.key === "loopEngine"
           ? { key: "loopEngine" as const, ...loop, warning: [loop.warning, errors.length ? settingsErrorWarning(errors) : undefined].filter(Boolean).join("; ") || undefined, errors }
+          : params.key === "gatekeepPr"
+          ? { key: "gatekeepPr" as const, ...resolveGatekeepPr(gauntlet), errors }
           : params.key === "specCouncil"
           ? { key: "specCouncil" as const, ...resolveSpecCouncil(gauntlet), errors }
           : params.key === "closureReview"

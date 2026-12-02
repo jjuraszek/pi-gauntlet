@@ -102,6 +102,14 @@ Pin review personas (`wave-reviewer`, `conformance-reviewer`) at least as capabl
 |---|---|---|
 | `loop-implementer` | `subagents.agentOverrides.loop-implementer.model` | Ordinary attempts omit dispatch `model:`; an unset pin inherits the parent model. The loop's escalation-threshold attempt passes resolved `escalationLoop.implModel`; [`skills/chase-bug/hotfix.md`](../skills/chase-bug/hotfix.md) escalates the last permitted dispatch of its row budget and of its repair budget, independent of `escalateAfter`. Model and thinking are unset in persona frontmatter. |
 
+## Gatekeep merge row
+
+`piGauntlet.gatekeepPr.mergeRow: false` drops the `merge` row from every gatekeep-pr menu, so no pick runs `gh pr merge` and the final recommendation falls through to `approve`, else `stop`. Set it in a preset `settings.json` for a user who lands PRs outside GitHub (a local fast-forward that keeps signed commits); teammates without it still see the row. A repo `.pi/settings.json` that defines `gatekeepPr` replaces the preset block whole-object. Unset, any other value, or a harness without `gauntlet_setting` keeps the row.
+
+```jsonc
+{ "piGauntlet": { "gatekeepPr": { "mergeRow": false } } }
+```
+
 ## Loop engine operations
 
 The plan engine (row 1) plans tasks and reviews their implementation. At the brainstorming approval gate, the loop engine (row 2) skips the task plan and iterates fresh workers over acceptance criteria. Both engine rows auto-apply amends by default. Add `--amends-stop` to retain amendment review: factual corrections may clear through the reviewer, while other amendments stop for approval. A redraw always stops. Row 2 appears for both ticket and drafted AC rows. Ticketless specs and specs whose fetched ticket has no AC get design-derived rows, shown verbatim at the gate and ratified by approval; row 2 is omitted exactly when there are zero `- [ ]` rows under `## Acceptance criteria`, regardless of disposition. A text correction to an approved drafted row backed by quoted implementer test, assertion or code evidence in a `BLOCKED`/`NEEDS_CONTEXT` return uses the amendment route. Ticket rows, row add/remove, reviewer-only or taste objections, problem statement changes and component boundary changes still require redraw and full ratification; disposition-only changes keep the amendment route. See [Implement engines](implement-engines.md) for the authoring and lifecycle contract.
@@ -489,6 +497,6 @@ After an old client recreates the branch, or a retirement lease rejection report
 | Extension | Configurable | Settings key |
 |---|---|---|
 | `plan-tracker.ts` | No | - |
-| `phase-tracker.ts` | Yes | `settings.json#piGauntlet.closureReview` (keys: `enforce`, `model`, `maxFixRounds`); `settings.json#piGauntlet.flowGuards` (keys: `enforce`, `specDirs`); `settings.json#piGauntlet.specCouncil` (keys: `members`, `chair`); `settings.json#piGauntlet.escalationLoop` (keys: `implModel`); `settings.json#piGauntlet.phaseModels` (keys: `plan`, `implement`, `verify`, `ship`) |
+| `phase-tracker.ts` | Yes | `settings.json#piGauntlet.closureReview` (keys: `enforce`, `model`, `maxFixRounds`); `settings.json#piGauntlet.flowGuards` (keys: `enforce`, `specDirs`); `settings.json#piGauntlet.specCouncil` (keys: `members`, `chair`); `settings.json#piGauntlet.escalationLoop` (keys: `implModel`); `settings.json#piGauntlet.gatekeepPr` (keys: `mergeRow`); `settings.json#piGauntlet.phaseModels` (keys: `plan`, `implement`, `verify`, `ship`) |
 | `verify-before-ship.ts` | Yes | `settings.json#piGauntlet.verifyBeforeShip` (keys: `testCommands`, `warningReference`) |
 | `telemetry.ts` | Yes | `settings.json#piGauntlet.telemetry` (keys: `enabled`, `remote`, `buckets`) |

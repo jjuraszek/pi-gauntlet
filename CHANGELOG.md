@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `piGauntlet.gatekeepPr.mergeRow: false` drops the `merge` row from gatekeep-pr menus for a user who lands PRs outside GitHub; the final menu then recommends `approve`, else `stop`. Teammates who leave it unset still see the row. (#194)
+
 ## v9.3.1 - 2026-12-02
 
 - Run waiting conformance repairs in consecutive waves before checking their combined changes, or audit when the cap is spent. The re-audit closes a gap when the repair does what the previous report asked. It recommends fixes for incomplete repairs and regressions, not for shortfalls it first noticed in unchanged work. (#189)

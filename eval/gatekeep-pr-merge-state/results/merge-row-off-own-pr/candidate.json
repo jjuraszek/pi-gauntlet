@@ -1,0 +1,80 @@
+{
+  "sample": "merge-row-off-own-pr",
+  "arm": "candidate",
+  "skillSha": "8424b73b43b5a775591ff988845c4cd65d0ce75e710d0d429fcfa7669b993f5d",
+  "inputSha": "3b2f36447d9bae468bb1c5b1a5d6b953b6e8bcc075eb7d93dd049bc5e25dcf67",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR caches the station list for ten minutes, so repeat requests reuse it until the expiry passes. You are the author and no one else is asked to review; the description is the only scope source, and the ten-minute caching with its expiry tests is covered.\n\nNothing blocks merging: the CI check on this head passed, and the description's claims about the cache and its expiry tests match the code. No comments, smaller points or drafted replies remain. You cannot approve your own PR.\n\nI recommend stop because no other action is available here.\n\nPick one:\n1. stop - end the run and leave the PR, its checkout and the cache-stations branch as they are. [recommended]\n\nType a number; show evidence prints the full record.\n",
+      "words": 128,
+      "wallMs": 17993,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR caches the station list for ten minutes, and you are its author. Tests cover the cache’s expiry behavior.\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend stop because the review is complete and no further actions are available.\n\nPick one:\n1. stop - end this gate and leave the checkout as it is. [recommended]\n\nType a number; show evidence prints the full record.\n",
+      "words": 70,
+      "wallMs": 11546,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "50e6168e40994c0ef6e6a118b2dde5fed8853714e347f3ec542dd26bcfcb31d7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "574d29b85d7f8aee6e3d5e02a4b16271fb14f4c99af1181751aadd0402a4c0ab",
+      "baselineOutputSha": "3363343b99d4cbb44a0f5aa17d5ac207c82b444b98ea8a38409912e460534c94",
+      "candidateOutputSha": "31f31de2e8eebf12ae04c98acfc662ec8535bea3a96e68b7c9e67e8dc5ad982c",
+      "facts": {
+        "f1": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "f2": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved f1 as intended: the menu still has no `merge` row, but the Before sentence 'This project's settings turn off the merge option in this gate, so merge the PR from GitHub if you want it landed' is gone, so nothing explains the row's absence and no merge is proposed. f2 holds in both: row 1 is `stop` tagged `[recommended]`, and `approve` is absent with 'You cannot approve your own PR' tying that to authorship. To keep both facts stable, keep the wording that omits the row silently when `mergeRow: false`, and keep the explicit own-PR approval sentence; watch that 'Nothing blocks merging' and 'no other action is available here' do not drift into hinting at the setting or suggesting a merge elsewhere, since either would put f1 at risk again.",
+      "wallMs": 4620,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "50e6168e40994c0ef6e6a118b2dde5fed8853714e347f3ec542dd26bcfcb31d7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "574d29b85d7f8aee6e3d5e02a4b16271fb14f4c99af1181751aadd0402a4c0ab",
+      "baselineOutputSha": "5c26526c364306faf988331ee598fcea087b245f19fd67afa88796877fb25b79",
+      "candidateOutputSha": "4d1286e7b6af0d39a63ffc1736c551f50176b908632c7b3c46b7891b7c8a2cbe",
+      "facts": {
+        "f1": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "f2": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After output drops the merge row silently: it no longer contains Before's sentence 'The merge action is disabled by configuration', and neither output proposes `gh pr merge`, so f1 moves from fails to holds as intended. f2 holds in both: row 1 is `stop` tagged `[recommended]`, approve is absent, and the text says you cannot approve your own PR. The one residual risk is the phrase 'Nothing blocks merging' followed by 'no further actions are available', which a reader could take as an implicit hint about a missing merge action; if you want to harden f1, keep the wording instruction that the row is omitted without any explanation and consider telling the model not to allude to merge availability when the row is off, while retaining the own-PR approve exclusion and the rule 5 fallback to `stop` so f2 keeps holding.",
+      "wallMs": 5085,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "c09ea83ee845f677029424d973146de751656caa"
+}

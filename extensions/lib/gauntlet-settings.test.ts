@@ -4,6 +4,7 @@ import {
   mergeGauntlet,
   resolveSpecCouncil,
   resolveLoopEngine,
+  resolveGatekeepPr,
   resolveClosureReview,
   resolveEscalationLoop,
   resolvePhaseModels,
@@ -59,6 +60,20 @@ test("loopEngine ignores the removed key by own-property presence and orders war
   assert.deepEqual(resolveLoopEngine({ loopEngine: Object.create({ maxIterations: 99 }) }), {
     maxIterationsPerRow: 4, escalateAfter: 3, warning: undefined,
   });
+});
+
+test("gatekeepPr: mergeRow is on unless explicitly false; repo block replaces preset", () => {
+  for (const [gatekeepPr, mergeRow] of [
+    [undefined, true],
+    [{}, true],
+    [{ mergeRow: true }, true],
+    [{ mergeRow: "false" }, true],
+    [{ mergeRow: false }, false],
+  ] as const) {
+    assert.deepEqual(resolveGatekeepPr(gatekeepPr === undefined ? {} : { gatekeepPr }), { mergeRow });
+  }
+  assert.deepEqual(resolveGatekeepPr(mergeGauntlet({ gatekeepPr: { mergeRow: false } }, {})), { mergeRow: false });
+  assert.deepEqual(resolveGatekeepPr(mergeGauntlet({ gatekeepPr: { mergeRow: false } }, { gatekeepPr: {} })), { mergeRow: true });
 });
 
 const CUSTOM_TEST_COMMANDS = ["make ci", "pytest"];
