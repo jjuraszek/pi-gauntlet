@@ -5,7 +5,6 @@ verification: npm test
 checks: commands
 iterations: 5
 allowance: 10
-pending: verify | home | 80ee53f241eaf334a608fdee086d85a379ef1065
 returned: 3 | home | d3ae8abb00f77d16217f1f0a614feb4e90f4b609
 
 | row | status | attempts | evidence |
@@ -22,3 +21,4 @@ row 1 done | The loop runs waiting repairs before one cumulative re-audit, or au
 row 2 done | The reviewer closes a fulfilled repair request instead of assigning the same gap another fix. | Use check-reaudit.mjs with a reviewer sample name to check both models' saved judgments against the current persona and intent.
 row 4 done | Both reviewers recommended a new fix when the repair broke case preservation, separately from the unfinished trim. | Replay the reaudit-repair-broke fixture to check that an incomplete repair and a regression keep distinct gap IDs.
 row 3 done | The loop runs Convergence instead of a repair wave and leaves a newly noticed shortfall in unchanged work open for a human decision. | Replay reaudit-late-gap-carried to check that the verify handoff records no recommendation and explains why.
+repair verification | home a046eaf | iteration 5
