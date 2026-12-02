@@ -1,0 +1,195 @@
+schema: 1
+spec: doc/specs/2026-12-02-gh-189-bounded-conformance-reaudit.md
+run_id: 70d456bb-88b7-4171-ab20-b49352bfd4f5
+branch: gh-189-bounded-reaudit
+status: shipped
+created_at: 2026-12-02T16:32:27Z
+sessions:
+  - 01a236ed-d979-7214-87da-2cc5e631104b
+author:
+  name: Jacek Juraszek
+  email: jacek.juraszek@gmail.com
+versions:
+  pi: 1.7.0
+  pi-gauntlet: 9.3.0
+  pi-cohort: 8.5.3
+  pi-quiver: 6.18.1
+  pi-condense: 2.18.2
+agent_overrides:
+  oracle:
+    model: anthropic-fable/claude-fable-5-2
+    thinking: max
+  scout:
+    model: github-copilot/gpt-6.1-terra
+    thinking: medium
+  worker:
+    model: github-copilot/gpt-6.2-sol
+    thinking: medium
+  implementer:
+    model: github-copilot/gpt-6.2-sol
+    thinking: high
+  loop-implementer:
+    model: github-copilot/gpt-6.2-astra
+    thinking: high
+  context-builder:
+    model: github-copilot/gpt-6.2-sol
+    thinking: medium
+  ticket-reviewer:
+    model: github-copilot/gpt-6.2-sol
+    thinking: low
+  plan-writer:
+    model: github-copilot/gpt-6.2-astra
+    thinking: medium
+  wave-reviewer:
+    model: github-copilot/gpt-6.2-astra
+    thinking: medium
+supersedes:
+  - doc/specs/2026-09-13-lean-conformance-loop.md
+approved_at: 2026-12-02T18:32:19Z
+repo: jjuraszek/pi-gauntlet
+tickets:
+  - "#189"
+shipped_at: 2026-12-02T19:35:16Z
+derived:
+  engine: loop
+  iterations: 4
+  duration_s: 10969
+  phases:
+    brainstorm: { started_at: 2026-12-02T16:32:27Z, model: anthropic-fable/claude-fable-5-2, thinking: high, completed_at: 2026-12-02T18:32:19Z, duration_s: 7192, tokens: { input: 423985, output: 275895, cache_read: 13629205, cache_write: 1258450, cost: 31.978983250000006 }, peak_context: 282114, parent_calls: [ [ 177892, 6940, 6940 ], [ 24088, 136523, 136523 ], [ 160611, 10235, 10235 ], [ 170846, 8761, 8761 ], [ 179607, 9699, 9699 ], [ 189306, 3808, 3808 ], [ 24088, 139395, 139395 ], [ 163483, 8562, 8562 ], [ 24088, 141970, 141970 ], [ 166058, 9517, 9517 ], [ 175575, 9373, 9373 ], [ 184948, 5046, 5046 ], [ 24088, 142986, 142986 ], [ 167074, 32637, 32637 ], [ 199711, 4366, 4366 ], [ 204077, 14966, 14966 ], [ 219043, 2973, 2973 ], [ 222016, 9333, 9333 ], [ 231349, 1068, 1068 ], [ 232417, 7454, 7454 ], [ 239871, 479, 479 ], [ 240350, 2262, 2262 ], [ 242612, 477, 477 ], [ 243089, 7072, 7072 ], [ 250161, 10937, 10937 ], [ 261098, 7972, 7972 ], [ 269070, 4542, 4542 ], [ 273612, 1132, 1132 ], [ 274744, 4279, 4279 ], [ 279023, 390, 390 ], [ 279413, 786, 786 ], [ 24088, 176349, 176349 ], [ 200437, 16361, 16361 ], [ 216798, 448, 448 ], [ 217246, 782, 782 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/brainstorm/ticket-acceptance.md, bytes: 15521 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/gatherer.md, bytes: 16569 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/pr-subject.md, bytes: 15339 }, { path: pi-gauntlet:skills/gauntlet/legs.md, bytes: 13232 }, { path: pi-gauntlet:skills/gauntlet/worktrees.md, bytes: 20301 }, { path: pi-gauntlet:skills/gauntlet/return-file.md, bytes: 2632 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/conformance-check.md, bytes: 6225 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/opening-message.md, bytes: 6501 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/conformance-check.md, bytes: 16919 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/ship/ship.md, bytes: 3031 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/ship/ship.md, bytes: 10194 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/superseding.md, bytes: 2238 }, { path: pi-gauntlet:skills/gauntlet/documentation-impact.md, bytes: 6621 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/spec-finalization.md, bytes: 35084 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/council.md, bytes: 19586 }, { path: pi-gauntlet:skills/gauntlet/commit-message.md, bytes: 9600 }, { path: pi-gauntlet:skills/gauntlet/amendment-surface.md, bytes: 42073 } ] }
+    implement: { started_at: 2026-12-02T18:32:58Z, model: anthropic/claude-opus-5-5, thinking: low, completed_at: 2026-12-02T18:58:44Z, duration_s: 1546, tokens: { input: 471, output: 45410, cache_read: 12233860, cache_write: 931880, cost: 15.2509168 }, user_messages: 1, peak_context: 265019, parent_calls: [ [ 0, 246174, 246174 ], [ 246174, 924, 924 ], [ 247098, 754, 754 ], [ 247852, 865, 865 ], [ 248717, 904, 904 ], [ 249621, 777, 777 ], [ 250398, 1295, 1295 ], [ 251693, 766, 766 ], [ 252459, 826, 826 ], [ 253285, 1914, 1914 ], [ 255199, 811, 811 ], [ 256010, 826, 826 ], [ 256836, 1956, 1956 ], [ 258792, 931, 931 ], [ 24088, 214410, 214410 ], [ 24088, 215334, 215334 ], [ 239422, 2864, 2864 ], [ 242286, 3439, 3439 ], [ 245725, 2057, 2057 ], [ 247782, 1370, 1370 ], [ 249152, 4460, 4460 ], [ 253612, 1202, 1202 ], [ 254814, 1757, 1757 ], [ 256571, 7151, 7151 ], [ 263722, 1737, 1737 ] ] }
+    verify: { started_at: 2026-12-02T18:58:44Z, model: anthropic-fable/claude-fable-5-2, thinking: high, completed_at: 2026-12-02T19:30:26Z, duration_s: 1902, tokens: { input: 389, output: 84466, cache_read: 13568307, cache_write: 907970, cost: 16.3549799 }, peak_context: 304453, parent_calls: [ [ 265459, 1226, 1226 ], [ 266685, 11036, 11036 ], [ 277721, 1672, 1672 ], [ 279393, 1329, 1329 ], [ 280722, 1427, 1427 ], [ 282149, 6900, 6900 ], [ 289049, 1790, 1790 ], [ 290839, 2075, 2075 ], [ 289049, 5708, 5708 ], [ 294757, 1283, 1283 ], [ 296040, 3478, 3478 ], [ 24088, 231151, 231151 ], [ 255239, 2633, 2633 ], [ 257872, 4688, 4688 ], [ 262560, 2834, 2834 ], [ 265394, 3194, 3194 ], [ 268588, 953, 953 ], [ 269541, 4857, 4857 ], [ 274398, 1171, 1171 ], [ 275569, 1822, 1822 ], [ 277391, 1769, 1769 ], [ 279160, 1689, 1689 ], [ 280849, 3601, 3601 ], [ 284450, 3700, 3700 ], [ 288150, 1264, 1264 ], [ 289414, 494, 494 ], [ 289908, 6326, 6326 ], [ 296234, 2087, 2087 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/implement/waves/waves.md, bytes: 5750 }, { path: pi-gauntlet:skills/gauntlet/implement/happy-path-run.md, bytes: 5649 }, { path: pi-gauntlet:skills/gauntlet/requesting-review.md, bytes: 6459 }, { path: pi-gauntlet:skills/gauntlet/wave-reviewer.md, bytes: 2814 }, { path: pi-gauntlet:skills/gauntlet/implement/waves/parallel-agents.md, bytes: 5531 }, { path: pi-gauntlet:skills/gauntlet/receiving-review.md, bytes: 6146 }, { path: pi-gauntlet:skills/gauntlet/implement/waves/parallel-agents.md, bytes: 2173 } ] }
+    ship: { started_at: 2026-12-02T19:31:08Z, model: anthropic-fable/claude-fable-5-2, thinking: high, skill_reads: [ { path: pi-gauntlet:skills/gauntlet/ship/legs.md, bytes: 16522 } ] }
+    unphased: { tokens: { input: 20, output: 7122, cache_read: 2030408, cache_write: 315031, cost: 5.7316176 }, peak_context: 320929, parent_calls: [ [ 218028, 219, 219 ], [ 218247, 14576, 14576 ], [ 232823, 12419, 12419 ], [ 245242, 2150, 2150 ], [ 247392, 147, 147 ], [ 247539, 533, 533 ], [ 298321, 407, 407 ], [ 298728, 17437, 17437 ], [ 24088, 267143, 267143 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/implement/loop/loop.md, bytes: 41401 }, { path: pi-gauntlet:skills/gauntlet/whole-diff-minors.md, bytes: 1293 }, { path: pi-gauntlet:skills/gauntlet/ship/ship.md, bytes: 44111 }, { path: pi-gauntlet:skills/gauntlet/ship/verification-set.md, bytes: 5070 } ] }
+  skill_read_coverage: complete
+  personas:
+    spec-council-member: { dispatches: 4, models: [ github-copilot/grok-4.7:high, github-copilot/gemini-4-neon:high, github-copilot/gpt-6.2-astra:xhigh, anthropic-fable/claude-fable-5-2:high ], tokens: { input: 423864, output: 155206, cache_read: 6449216, cache_write: 196274, cost: 9.17148875 } }
+    spec-council-synthesizer: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 15, output: 3403, cache_read: 75098, cache_write: 25345, cost: 0.10493229999999999 } }
+    spec-council-applier: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 20, output: 29221, cache_read: 450315, cache_write: 83489, cost: 2.5948870000000004 } }
+    spec-summarizer: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 6, output: 4523, cache_read: 2599, cache_write: 13462, cost: 0.39687979999999995 } }
+    loop-implementer: { dispatches: 4, models: [ github-copilot/gpt-6.2-astra:high ], tokens: { input: 417, output: 23921, cache_read: 6658464, cache_write: 216376, cost: 5.7873216 } }
+    implementer: { dispatches: 3, models: [ anthropic-fable/claude-fable-5-2:high, github-copilot/gpt-6.2-sol:high ], tokens: { input: 187, output: 36263, cache_read: 4158924, cache_write: 296341, cost: 4.1823923 } }
+    wave-reviewer: { dispatches: 2, models: [ github-copilot/gpt-6.2-astra:medium ], tokens: { input: 51, output: 4558, cache_read: 560820, cache_write: 104620, cost: 1.453256 } }
+    conformance-reviewer: { dispatches: 1, models: [ github-copilot/gpt-6.2-astra:xhigh ], tokens: { input: 93, output: 10659, cache_read: 1297895, cache_write: 194852, cost: 2.8947819999999993 } }
+  reviews:
+    wave-reviewer: { dispatches: 2, nonzero_exit: 0, findings: { blocker: 0, major: 2, minor: 0 } }
+    conformance-reviewer: { dispatches: 1, nonzero_exit: 0 }
+  conformance_loops: 1
+  conformance_open_gaps: 0
+  gates: { spec_rounds: 1, plan_rounds: 1, fix_round_grants: 0, task_reopens: 0, ship_option: pr }
+  plan: { tasks: 5, complete: 4, failed: 0, skipped: 1 }
+  tests: { command: '"Both pull requests pass CI" and a skip note for the npm test clause. Confirmation replay held.', result: pass }
+  verification_runs: 2
+  amendments: 0
+  spec_edits_after_ship: 0
+  diff: { base: 662a50e24a3294d5a1f08aa775183f280cd4533e, commits: 12, buckets: { docs: { files: 18, insertions: 204, deletions: 83 }, test: { files: 1, insertions: 32, deletions: 0 }, config: { files: 22, insertions: 676, deletions: 220 }, code: { files: 1, insertions: 29, deletions: 0 } } }
+  modified_files:
+    - CHANGELOG.md
+    - agents/conformance-reviewer.md
+    - doc/specs/2026-09-13-lean-conformance-loop.md
+    - eval/conformance-check/README.md
+    - eval/conformance-check/held-gap-next-wave.test.mjs
+    - eval/conformance-check/intent.md
+    - eval/conformance-check/report.md
+    - eval/conformance-check/results/held-gap-next-wave/baseline.json
+    - eval/conformance-check/results/held-gap-next-wave/candidate.json
+    - eval/conformance-check/results/reaudit-late-gap-carried/baseline.json
+    - eval/conformance-check/results/reaudit-late-gap-carried/candidate.json
+    - eval/conformance-check/results/stalled-per-gap-trail/baseline.json
+    - eval/conformance-check/results/stalled-per-gap-trail/candidate.json
+    - eval/conformance-check/samples/held-gap-next-wave/case.md
+    - eval/conformance-check/samples/held-gap-next-wave/expected.md
+    - eval/conformance-check/samples/reaudit-late-gap-carried/case.md
+    - eval/conformance-check/samples/reaudit-late-gap-carried/expected.md
+    - eval/conformance-reviewer/README.md
+    - eval/conformance-reviewer/check-reaudit.mjs
+    - eval/conformance-reviewer/intent.md
+    - eval/conformance-reviewer/report.md
+    - eval/conformance-reviewer/results/ci-step-is-the-change/baseline.json
+    - eval/conformance-reviewer/results/ci-step-is-the-change/candidate.json
+    - eval/conformance-reviewer/results/legs-verification-line/baseline.json
+    - eval/conformance-reviewer/results/legs-verification-line/candidate.json
+    - eval/conformance-reviewer/results/mixed-row/baseline.json
+    - eval/conformance-reviewer/results/mixed-row/candidate.json
+    - eval/conformance-reviewer/results/post-merge-action/baseline.json
+    - eval/conformance-reviewer/results/post-merge-action/candidate.json
+    - eval/conformance-reviewer/results/prompt-stage-sentence/baseline.json
+    - eval/conformance-reviewer/results/prompt-stage-sentence/candidate.json
+    - eval/conformance-reviewer/results/reaudit-repair-broke/baseline.json
+    - eval/conformance-reviewer/results/reaudit-repair-broke/candidate.json
+    - eval/conformance-reviewer/results/reaudit-repair-done/baseline.json
+    - eval/conformance-reviewer/results/reaudit-repair-done/candidate.json
+    - eval/conformance-reviewer/results/stage-only-sentences/baseline.json
+    - eval/conformance-reviewer/results/stage-only-sentences/candidate.json
+    - eval/conformance-reviewer/samples/reaudit-repair-broke/case.md
+    - eval/conformance-reviewer/samples/reaudit-repair-broke/expected.md
+    - eval/conformance-reviewer/samples/reaudit-repair-done/case.md
+    - eval/conformance-reviewer/samples/reaudit-repair-done/expected.md
+    - skills/gauntlet/conformance-check.md
+  spec_writes:
+    brainstorm: { count: 9, last_sha256: 4f61e63daba924b666dca5e00f4cb1339eb4ece30d4ca0273bae0d6e1e82a68d }
+  events_dropped: 0
+accumulators:
+  01a236ed-d979-7214-87da-2cc5e631104b:
+    phases:
+      brainstorm: { skill_reads: [ { path: pi-gauntlet:skills/gauntlet/brainstorm/ticket-acceptance.md, bytes: 15521 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/gatherer.md, bytes: 16569 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/pr-subject.md, bytes: 15339 }, { path: pi-gauntlet:skills/gauntlet/legs.md, bytes: 13232 }, { path: pi-gauntlet:skills/gauntlet/worktrees.md, bytes: 20301 }, { path: pi-gauntlet:skills/gauntlet/return-file.md, bytes: 2632 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/conformance-check.md, bytes: 6225 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/opening-message.md, bytes: 6501 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/conformance-check.md, bytes: 16919 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/ship/ship.md, bytes: 3031 }, { path: source:c524bd4a010950dcec61b3fe7c82d66e776cf1437654e20599b18e50dd212057:skills/gauntlet/ship/ship.md, bytes: 10194 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/superseding.md, bytes: 2238 }, { path: pi-gauntlet:skills/gauntlet/documentation-impact.md, bytes: 6621 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/spec-finalization.md, bytes: 35084 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/council.md, bytes: 19586 }, { path: pi-gauntlet:skills/gauntlet/commit-message.md, bytes: 9600 }, { path: pi-gauntlet:skills/gauntlet/amendment-surface.md, bytes: 42073 } ], peak_context: 282114, tokens: { input: 423985, output: 275895, cache_read: 13629205, cache_write: 1258450, cost: 31.978983250000006 }, parent_calls: [ [ 177892, 6940, 6940 ], [ 24088, 136523, 136523 ], [ 160611, 10235, 10235 ], [ 170846, 8761, 8761 ], [ 179607, 9699, 9699 ], [ 189306, 3808, 3808 ], [ 24088, 139395, 139395 ], [ 163483, 8562, 8562 ], [ 24088, 141970, 141970 ], [ 166058, 9517, 9517 ], [ 175575, 9373, 9373 ], [ 184948, 5046, 5046 ], [ 24088, 142986, 142986 ], [ 167074, 32637, 32637 ], [ 199711, 4366, 4366 ], [ 204077, 14966, 14966 ], [ 219043, 2973, 2973 ], [ 222016, 9333, 9333 ], [ 231349, 1068, 1068 ], [ 232417, 7454, 7454 ], [ 239871, 479, 479 ], [ 240350, 2262, 2262 ], [ 242612, 477, 477 ], [ 243089, 7072, 7072 ], [ 250161, 10937, 10937 ], [ 261098, 7972, 7972 ], [ 269070, 4542, 4542 ], [ 273612, 1132, 1132 ], [ 274744, 4279, 4279 ], [ 279023, 390, 390 ], [ 279413, 786, 786 ], [ 24088, 176349, 176349 ], [ 200437, 16361, 16361 ], [ 216798, 448, 448 ], [ 217246, 782, 782 ] ] }
+      unphased: { peak_context: 320929, tokens: { input: 20, output: 7122, cache_read: 2030408, cache_write: 315031, cost: 5.7316176 }, parent_calls: [ [ 218028, 219, 219 ], [ 218247, 14576, 14576 ], [ 232823, 12419, 12419 ], [ 245242, 2150, 2150 ], [ 247392, 147, 147 ], [ 247539, 533, 533 ], [ 298321, 407, 407 ], [ 298728, 17437, 17437 ], [ 24088, 267143, 267143 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/implement/loop/loop.md, bytes: 41401 }, { path: pi-gauntlet:skills/gauntlet/whole-diff-minors.md, bytes: 1293 }, { path: pi-gauntlet:skills/gauntlet/ship/ship.md, bytes: 44111 }, { path: pi-gauntlet:skills/gauntlet/ship/verification-set.md, bytes: 5070 } ] }
+      implement: { peak_context: 265019, tokens: { input: 471, output: 45410, cache_read: 12233860, cache_write: 931880, cost: 15.2509168 }, parent_calls: [ [ 0, 246174, 246174 ], [ 246174, 924, 924 ], [ 247098, 754, 754 ], [ 247852, 865, 865 ], [ 248717, 904, 904 ], [ 249621, 777, 777 ], [ 250398, 1295, 1295 ], [ 251693, 766, 766 ], [ 252459, 826, 826 ], [ 253285, 1914, 1914 ], [ 255199, 811, 811 ], [ 256010, 826, 826 ], [ 256836, 1956, 1956 ], [ 258792, 931, 931 ], [ 24088, 214410, 214410 ], [ 24088, 215334, 215334 ], [ 239422, 2864, 2864 ], [ 242286, 3439, 3439 ], [ 245725, 2057, 2057 ], [ 247782, 1370, 1370 ], [ 249152, 4460, 4460 ], [ 253612, 1202, 1202 ], [ 254814, 1757, 1757 ], [ 256571, 7151, 7151 ], [ 263722, 1737, 1737 ] ], user_messages: 1 }
+      verify: { peak_context: 304453, tokens: { input: 389, output: 84466, cache_read: 13568307, cache_write: 907970, cost: 16.3549799 }, parent_calls: [ [ 265459, 1226, 1226 ], [ 266685, 11036, 11036 ], [ 277721, 1672, 1672 ], [ 279393, 1329, 1329 ], [ 280722, 1427, 1427 ], [ 282149, 6900, 6900 ], [ 289049, 1790, 1790 ], [ 290839, 2075, 2075 ], [ 289049, 5708, 5708 ], [ 294757, 1283, 1283 ], [ 296040, 3478, 3478 ], [ 24088, 231151, 231151 ], [ 255239, 2633, 2633 ], [ 257872, 4688, 4688 ], [ 262560, 2834, 2834 ], [ 265394, 3194, 3194 ], [ 268588, 953, 953 ], [ 269541, 4857, 4857 ], [ 274398, 1171, 1171 ], [ 275569, 1822, 1822 ], [ 277391, 1769, 1769 ], [ 279160, 1689, 1689 ], [ 280849, 3601, 3601 ], [ 284450, 3700, 3700 ], [ 288150, 1264, 1264 ], [ 289414, 494, 494 ], [ 289908, 6326, 6326 ], [ 296234, 2087, 2087 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/implement/waves/waves.md, bytes: 5750 }, { path: pi-gauntlet:skills/gauntlet/implement/happy-path-run.md, bytes: 5649 }, { path: pi-gauntlet:skills/gauntlet/requesting-review.md, bytes: 6459 }, { path: pi-gauntlet:skills/gauntlet/wave-reviewer.md, bytes: 2814 }, { path: pi-gauntlet:skills/gauntlet/implement/waves/parallel-agents.md, bytes: 5531 }, { path: pi-gauntlet:skills/gauntlet/receiving-review.md, bytes: 6146 }, { path: pi-gauntlet:skills/gauntlet/implement/waves/parallel-agents.md, bytes: 2173 } ] }
+      ship: { skill_reads: [ { path: pi-gauntlet:skills/gauntlet/ship/legs.md, bytes: 16522 } ] }
+    personas:
+      spec-council-member: { dispatches: 4, models: [ github-copilot/grok-4.7:high, github-copilot/gemini-4-neon:high, github-copilot/gpt-6.2-astra:xhigh, anthropic-fable/claude-fable-5-2:high ], tokens: { input: 423864, output: 155206, cache_read: 6449216, cache_write: 196274, cost: 9.17148875 } }
+      spec-council-synthesizer: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 15, output: 3403, cache_read: 75098, cache_write: 25345, cost: 0.10493229999999999 } }
+      spec-council-applier: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 20, output: 29221, cache_read: 450315, cache_write: 83489, cost: 2.5948870000000004 } }
+      spec-summarizer: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 6, output: 4523, cache_read: 2599, cache_write: 13462, cost: 0.39687979999999995 } }
+      loop-implementer: { dispatches: 4, models: [ github-copilot/gpt-6.2-astra:high ], tokens: { input: 417, output: 23921, cache_read: 6658464, cache_write: 216376, cost: 5.7873216 } }
+      implementer: { dispatches: 3, models: [ anthropic-fable/claude-fable-5-2:high, github-copilot/gpt-6.2-sol:high ], tokens: { input: 187, output: 36263, cache_read: 4158924, cache_write: 296341, cost: 4.1823923 } }
+      wave-reviewer: { dispatches: 2, models: [ github-copilot/gpt-6.2-astra:medium ], tokens: { input: 51, output: 4558, cache_read: 560820, cache_write: 104620, cost: 1.453256 } }
+      conformance-reviewer: { dispatches: 1, models: [ github-copilot/gpt-6.2-astra:xhigh ], tokens: { input: 93, output: 10659, cache_read: 1297895, cache_write: 194852, cost: 2.8947819999999993 } }
+    reviews:
+      wave-reviewer: { dispatches: 2, nonzero_exit: 0, findings: { blocker: 0, major: 2, minor: 0 } }
+      conformance-reviewer: { dispatches: 1, nonzero_exit: 0 }
+    spec_writes:
+      brainstorm: { count: 9, last_sha256: 4f61e63daba924b666dca5e00f4cb1339eb4ece30d4ca0273bae0d6e1e82a68d }
+    gates: { spec_rounds: 1, plan_rounds: 1, fix_round_grants: 0, task_reopens: 0 }
+    conformance_loops: 1
+    amendments: 0
+    spec_edits_after_ship: 0
+    events_dropped: 0
+    conformance_open_gaps: 0
+events:
+  - { ts: 2026-12-02T16:32:27Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: unphased, kind: phase, action: start, name: brainstorm, model: anthropic-fable/claude-fable-5-2, thinking: high }
+  - { ts: 2026-12-02T16:36:41Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: scout, model: github-copilot/gpt-6.1-terra:medium }
+  - { ts: 2026-12-02T16:36:41Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: context-builder, model: github-copilot/gpt-6.2-sol:medium }
+  - { ts: 2026-12-02T17:57:59Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: github-copilot/grok-4.7:high }
+  - { ts: 2026-12-02T17:57:59Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: github-copilot/gemini-4-neon:high }
+  - { ts: 2026-12-02T17:57:59Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-02T17:57:59Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-02T17:59:33Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-council-synthesizer, model: github-copilot/gpt-6.2-sol:medium }
+  - { ts: 2026-12-02T18:04:20Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-council-applier, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-02T18:06:09Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: dispatch, agent: spec-summarizer, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-02T18:32:19Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: brainstorm, kind: phase, action: complete, name: brainstorm }
+  - { ts: 2026-12-02T18:32:19Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: unphased, kind: engine, engine: loop }
+  - { ts: 2026-12-02T18:32:50Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: unphased, kind: phase, action: skip, name: plan }
+  - { ts: 2026-12-02T18:32:51Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: unphased, kind: plan_check, pass: true, spec: doc/specs/2026-12-02-gh-189-bounded-conformance-reaudit.md, plan: doc/plans/2026-12-02-gh-189-bounded-conformance-reaudit-ledger.md }
+  - { ts: 2026-12-02T18:32:58Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: unphased, kind: phase, action: start, name: implement, model: anthropic/claude-opus-5-5, thinking: low }
+  - { ts: 2026-12-02T18:34:22Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-02T18:38:44Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-02T18:43:44Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-02T18:48:36Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-02T18:52:58Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: config_change, thinking: high }
+  - { ts: 2026-12-02T18:52:58Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: config_change, model: github-copilot/gemini-4-neon }
+  - { ts: 2026-12-02T18:52:59Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: config_change, thinking: xhigh }
+  - { ts: 2026-12-02T18:52:59Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: config_change, model: github-copilot/gpt-6.2-astra }
+  - { ts: 2026-12-02T18:53:00Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: config_change, thinking: high }
+  - { ts: 2026-12-02T18:53:00Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: config_change, model: anthropic-fable/claude-fable-5-2 }
+  - { ts: 2026-12-02T18:58:44Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: implement, kind: phase, action: complete, name: implement }
+  - { ts: 2026-12-02T18:58:44Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: phase, action: start, name: verify, model: anthropic-fable/claude-fable-5-2, thinking: high }
+  - { ts: 2026-12-02T19:12:25Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: dispatch, agent: implementer, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-02T19:14:25Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-02T19:21:02Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-02T19:21:02Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-02T19:23:30Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-02T19:30:12Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-02T19:30:26Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: verify, kind: phase, action: complete, name: verify }
+  - { ts: 2026-12-02T19:31:08Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: unphased, kind: phase, action: start, name: ship, model: anthropic-fable/claude-fable-5-2, thinking: high }
+  - { ts: 2026-12-02T19:35:16Z, session: 01a236ed-d979-7214-87da-2cc5e631104b, phase: ship, kind: ship, option: pr }
