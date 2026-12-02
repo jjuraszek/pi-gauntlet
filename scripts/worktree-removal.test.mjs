@@ -3,10 +3,81 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { lintWorktreeRemovalScope } from './stage-skill-lint.mjs';
 
-const reference = readFileSync(new URL('../skills/gauntlet/worktree-removal.md', import.meta.url), 'utf8');
+const root = fileURLToPath(new URL('../', import.meta.url));
+const procedure = join(root, 'skills/gauntlet/worktree-removal.md');
+const reference = readFileSync(procedure, 'utf8');
 const block = reference.match(/<!-- worktree-remove-shell -->\s*```bash\n([\s\S]*?)\n```/)[1];
+
+test('only the shared procedure and the named non-executed lines spell worktree remove', () => {
+  const findings = lintWorktreeRemovalScope(root);
+  assert.deepEqual(findings, [], findings.map(({ file, line, text }) => `${file}:${line}: ${text}`).join('\n'));
+});
+
+test('lint direct removals in skill fences and wrapped persona prose, outside the stage scope', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'worktree-removal-lint-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  for (const [file, text] of [
+    ['skills/example/reference/cleanup.md', '```bash\ngit worktree remove tree\n```'],
+    ['agents/example.md', 'Run git worktree\n  \tremove tree.'],
+    ['skills/gauntlet/worktree-removal.md', 'git worktree remove tree'],
+    ['agents/nested/ignored.md', 'git worktree remove tree'],
+    ['doc/ignored.md', 'git worktree remove tree'],
+    ['skills/gauntlet/legs.md', '- destroy: git worktree remove <home> && git worktree prune\nRun git worktree remove tree.'],
+  ]) {
+    const path = join(tmp, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+  }
+  assert.deepEqual(lintWorktreeRemovalScope(tmp).map(({ file, line, rule }) => `${file}:${line}:${rule}`).sort(), [
+    'agents/example.md:1:worktree-remove',
+    'skills/example/reference/cleanup.md:2:worktree-remove',
+    'skills/gauntlet/legs.md:2:worktree-remove',
+  ]);
+});
+
+for (const [file, calls, protectedCall = -1] of [
+  ['gauntlet/implement/waves/waves.md', 1],
+  ['gauntlet/ship/ship.md', 1],
+  ['gauntlet/ship/legs.md', 1],
+  ['gauntlet/brainstorm/spec-pr.md', 1, 0],
+  ['gatekeep-pr/reference/cleanup.md', 2],
+  ['housekeeping/reference/fix.md', 2, 1],
+  ['housekeeping/SKILL.md', 1],
+  ['chase-bug/hotfix.md', 2],
+]) {
+  test(`${file} links the procedure and supplies its inputs for each removal`, () => {
+    const caller = join(root, 'skills', file);
+    const sites = readFileSync(caller, 'utf8').split(/\r?\n[ \t]*\r?\n/).flatMap(paragraph =>
+      [...paragraph.matchAll(/\[[^\]\n]+\]\(([^)\n]*worktree-removal\.md)\)/g)].map(([, href]) => ({ href, paragraph })),
+    );
+    assert.equal(sites.length, calls);
+    sites.forEach(({ href, paragraph }, index) => {
+      assert.equal(resolve(dirname(caller), href), procedure);
+      for (const name of ['RM_FROM', 'RM_TREE', 'RM_COMMAND', 'RM_FORCE', 'RM_HOOK_CHECK']) {
+        assert.ok(paragraph.includes(`\`${name}`), `${file}: missing ${name} on call ${index + 1}`);
+      }
+      assert.equal(paragraph.includes('`RM_HOOK_CHECK=required`'), index === protectedCall, `${file}: check hook safety on call ${index + 1}`);
+    });
+  });
+}
+
+test('record and select removal commands by presence', () => {
+  const readSkill = file => readFileSync(join(root, 'skills/gauntlet', file), 'utf8');
+  const record = readSkill('legs.md');
+  assert.match(record, /\[worktree removal\]\(worktree-removal\.md\)/);
+  assert.match(record, /^\| Owned built-in \|.*with no `destroy:`/m);
+  assert.match(readSkill('ship/legs.md'), /select the recorded cleanup worktree command, else the recorded `destroy:`, else empty/);
+  const ship = readSkill('ship/ship.md');
+  assert.match(ship, /matching legacy spec with `destroy:`, select the command/);
+  assert.match(ship, /matching legacy spec without `destroy:`, select the built-in \(empty command\)/);
+  const gate = readFileSync(join(root, 'skills/gatekeep-pr/reference/cleanup.md'), 'utf8');
+  assert.equal([...gate.matchAll(/`RM_COMMAND` set to the recorded `worktree\.destroy` \(empty when null\)/g)].length, 2);
+  assert.match(reference, /Provenance, not command text, decides/);
+});
 
 function fixture(t) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'removal-')));
