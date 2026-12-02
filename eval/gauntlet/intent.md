@@ -1,4 +1,4 @@
-for: 9c0031ff622be00ca5321f83730e0ec1dcdf618ee2e703dc991bde18bad573c0
+for: 71cd1f0719041cf8951bb17d431827403d041f3421ab752001c14b72eadde8d2
 
 ## Change
 Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.

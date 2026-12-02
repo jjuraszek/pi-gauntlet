@@ -32,7 +32,8 @@ physical() {
   local p=$1 tail=
   while [[ ! -d $p ]]; do
     [[ $p != / && -n $p ]] || return 1
-    tail="/${p##*/}$tail"; p=${p%/*}; p=${p:-/}
+    case ${p##*/} in ''|.) ;; *) tail="/${p##*/}$tail" ;; esac
+    p=${p%/*}; p=${p:-/}
   done
   (cd -P -- "$p" && printf '%s%s\n' "$PWD" "$tail")
 }
@@ -78,8 +79,15 @@ if [[ -n $RM_COMMAND ]]; then
   if [[ -n $listed ]] || on_disk; then kept "removal command left the worktree (exit $rc)"; fi
   removed
 fi
+check_checkout() {
+  local checkout
+  checkout=$(git -C "$RM_TREE" rev-parse --show-toplevel 2>&1) || kept "cannot check worktree: $checkout"
+  checkout=$(physical "$checkout" 2>&1) || kept "cannot check worktree: $checkout"
+  [[ $checkout = "$target" ]] || kept "cannot check worktree: Git resolves target to $checkout"
+}
 [[ -z $locked ]] || kept 'worktree is locked'
 if on_disk && [[ $RM_FORCE != 1 ]]; then
+  check_checkout
   changes=$(git -C "$RM_TREE" status --porcelain --untracked-files=all 2>&1) || kept "cannot check worktree: $changes"
   [[ -z $changes ]] || kept 'uncommitted or untracked files'
 fi
@@ -138,6 +146,7 @@ run_hook() {
   if [[ ! -f $executable || ! -x $executable ]]; then warn "teardown hook not runnable: $executable is not executable"; return; fi
   executable=$(physical "${executable%/*}/")/${executable##*/}
   if [[ -n $RM_HOOK_CHECK && $RM_HOOK_CHECK != "$executable" ]]; then kept "teardown hook $executable not checked for ref safety"; fi
+  [[ $RM_FORCE != 1 ]] || check_checkout
   branch=$(git -C "$RM_TREE" symbolic-ref --quiet --short HEAD) || branch=
   base=$(git -C "$RM_TREE" rev-parse HEAD 2>&1) || kept "cannot check worktree: $base"
   if [[ $parser = jq ]]; then

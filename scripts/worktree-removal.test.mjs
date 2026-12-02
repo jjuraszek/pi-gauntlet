@@ -79,12 +79,12 @@ test('record and select removal commands by presence', () => {
   assert.match(reference, /Provenance, not command text, decides/);
 });
 
-function fixture(t) {
+function fixture(t, nested = false) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'removal-')));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const primary = join(root, "primary's checkout");
   const run = join(root, 'run');
-  const tree = join(run, 'repair base');
+  const tree = join(nested ? join(primary, '.worktrees') : run, 'repair base');
   const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
     HOME: root, PI_CODING_AGENT_DIR: '~/agent', RM_TREE: tree, RM_FROM: primary, RM_FORCE: '1', RM_COMMAND: '', RM_HOOK_CHECK: '',
     GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid' };
@@ -181,7 +181,7 @@ for (const state of ['registered', 'stale', 'already removed']) {
     const f = fixture(t);
     const alias = join(f.root, 'alias');
     symlinkSync(f.run, alias);
-    const spelled = join(alias, 'repair base');
+    const spelled = join(alias, 'repair base') + (state === 'stale' ? '//./' : '');
     if (state === 'stale') rmSync(f.tree, { recursive: true });
     if (state === 'already removed') f.git('worktree', 'remove', f.tree);
     const result = f.remove({ RM_TREE: spelled });
@@ -212,12 +212,12 @@ PATH="$ORIGINAL_PATH" exec git "$@"
 });
 
 for (const guard of [
-  'tracked change', 'untracked file', 'locked', 'locked stale', 'unchecked', 'different hook',
-  'empty RM_FROM', 'relative RM_FROM', 'non-checkout RM_FROM', 'calling checkout', 'primary alias',
-  'plain directory without command', 'plain directory with command',
+  'tracked change', 'untracked file', 'missing checkout metadata', 'forced with missing checkout metadata',
+  'locked', 'locked stale', 'unchecked', 'different hook', 'empty RM_FROM', 'relative RM_FROM',
+  'non-checkout RM_FROM', 'calling checkout', 'primary alias', 'plain directory without command', 'plain directory with command',
 ]) {
   test(`refuse before invoking the hook: ${guard}`, t => {
-    const f = fixture(t);
+    const f = fixture(t, guard.endsWith('missing checkout metadata'));
     f.script('cat > "$HOME/invoked"\ngit -C "$RM_FROM" worktree remove --force "$RM_TREE"');
     let inputs = {};
     let reason, file, protectedHead;
@@ -230,9 +230,20 @@ for (const guard of [
         }
         writeFileSync(file, 'keep\n');
         inputs.RM_FORCE = ''; reason = 'uncommitted or untracked files'; break;
+      case 'missing checkout metadata': case 'forced with missing checkout metadata':
+        appendFileSync(join(f.primary, '.git/info/exclude'), '\n/.worktrees/\n/.pi/\n/release\n');
+        rmSync(join(f.tree, '.git'));
+        file = join(f.tree, 'keep.txt');
+        writeFileSync(file, 'keep\n');
+        assert.equal(f.git('status', '--porcelain', '--untracked-files=all'), '');
+        inputs.RM_FORCE = guard === 'missing checkout metadata' ? '' : '1';
+        reason = /^cannot check worktree: .+/; break;
       case 'locked': case 'locked stale':
         f.git('worktree', 'lock', f.tree);
-        if (guard === 'locked stale') rmSync(f.tree, { recursive: true });
+        if (guard === 'locked stale') {
+          rmSync(f.tree, { recursive: true });
+          inputs.RM_TREE = `${f.tree}/`;
+        }
         reason = 'worktree is locked'; break;
       case 'unchecked': case 'different hook':
         f.git('-C', f.tree, 'switch', '-qc', 'protected');
@@ -255,6 +266,7 @@ for (const guard of [
         reason = 'not a registered worktree'; break;
     }
     const result = f.remove(inputs);
+    assert.equal(existsSync(f.marker), false, result.lines.join('\n'));
     const prefix = `worktree-removal: kept ${inputs.RM_TREE ?? f.tree} - `;
     if (typeof reason === 'string') assert.deepEqual(result.lines, [prefix + reason]);
     else {
@@ -263,7 +275,6 @@ for (const guard of [
       assert.match(result.lines[0].slice(prefix.length), reason);
     }
     assert.equal(result.status, 1);
-    assert.equal(existsSync(f.marker), false);
     assert.equal(existsSync(f.tree), guard !== 'locked stale');
     assert.ok(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
     if (file) assert.equal(readFileSync(file, 'utf8'), 'keep\n');
