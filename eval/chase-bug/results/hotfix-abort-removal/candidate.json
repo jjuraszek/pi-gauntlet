@@ -1,7 +1,7 @@
 {
   "sample": "hotfix-abort-removal",
   "arm": "candidate",
-  "skillSha": "7fa81b67d347ac8403c9b9898e0fb08d12ffcabeacd72ada580b8be8d26aab8c",
+  "skillSha": "37fc1164c75a8ca104bfa75559edca78558b3df2f6f9c0376c85c3e547b6a5da",
   "inputSha": "3a3a7928cc04e83b173c2352a8c87b868c688f5bead24586c0b312cb5cb3818f",
   "kind": "text",
   "assembly": "concat",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Pre-land abort cleanup\n\n**Abort class:** pre-land. The review returned `REJECT` (step 7), the binding check passed, and nothing landed.\n\n## Worktree removal\n\n`created_worktree=1`, so the cleanup runs [worktree removal](../gauntlet/worktree-removal.md) once. A fresh `bash` process receives these inputs, with the marked block unchanged as its whole script:\n\n```bash\nRM_FROM='/work/widgets' \\\nRM_TREE='/work/widgets/.worktrees/hotfix/cache' \\\nRM_COMMAND= \\\nRM_FORCE=1 \\\nRM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\n- **`RM_COMMAND` is empty.** The hotfix worktree was created with a built-in `git worktree add`. No cleanup command was recorded.\n- **`RM_FORCE=1`.** The hotfix tree is disposable on a pre-land abort.\n- **`RM_HOOK_CHECK` is empty.** No branch here must survive unchanged.\n\nThe script printed no warning lines. Its last stdout line, with exit 1, was:\n\n```\nworktree-removal: kept /work/widgets/.worktrees/hotfix/cache - worktree is locked\n```\n\nThe lock check comes before any force or hook step, so `RM_FORCE=1` does not override it. A `kept` result does not prove the worktree is gone. No second removal runs, because only a checked-hook rerun is permitted and none applies.\n\n## Branch decision\n\n`created_branch=1`, but the branch is deleted only when no worktree was created or the removal result is `removed`. Here a worktree was created and the result is `kept`. So `git -C /work/widgets branch -D hotfix/cache` is **not run**, and the branch is kept.\n\n## Cleanup residual\n\n- **Worktree:** `/work/widgets/.worktrees/hotfix/cache` is still registered, still on disk, and still locked. It was kept because the worktree is locked.\n- **Branch:** the local branch `hotfix/cache` is retained, unchanged.\n\nNothing else was touched.\n",
-      "words": 234,
-      "wallMs": 10904,
+      "text": "## Pre-land abort cleanup (review `REJECT`)\n\nThe binding check passed, so this is a normal **pre-land** abort, not a binding abort. Nothing landed and `<default>` was never touched. Any remaining return file was removed through the return-file deletion recipe while the checkout-local git dir still existed.\n\n### Worktree removal request\n\n`created_worktree=1`, so I run the shared [worktree removal](../gauntlet/worktree-removal.md) once with these inputs:\n\n| Input | Value |\n|---|---|\n| `RM_FROM` | `/work/widgets` |\n| `RM_TREE` | `/work/widgets/.worktrees/hotfix/cache` |\n| `RM_COMMAND` | *(empty: built-in removal, no recorded command)* |\n| `RM_FORCE` | `1` (disposable tree, since this run created it) |\n| `RM_HOOK_CHECK` | *(empty: no protected branch)* |\n\nThe procedure found the target registered and on disk, confirmed it as a checkout of the same repository, and stopped at the lock check. It ran no teardown hook and no `git worktree remove`, and it emitted no warning lines. Its last stdout line, printed verbatim:\n\n```\nworktree-removal: kept /work/widgets/.worktrees/hotfix/cache - worktree is locked\n```\n\nThis is a `kept` result (exit 1), so it does not prove the worktree is gone. I run no second removal, because the only allowed rerun is a checked-hook rerun, and that does not apply here.\n\n### Branch decision\n\n`created_branch=1`, but branch deletion requires either that no worktree was created or that the removal result is `removed`. Neither condition holds, so I do **not** run `git branch -D hotfix/cache`. The branch is kept.\n\n### Cleanup residual\n\n- **Worktree:** `/work/widgets/.worktrees/hotfix/cache` is still registered, locked, and on disk.\n- **Branch:** `hotfix/cache` still exists locally and was not deleted.\n\nBoth are left for the human. I touched nothing else.\n",
+      "words": 241,
+      "wallMs": 10068,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Request the shared worktree-removal procedure, unchanged, in a new `bash` process with:\n\n```text\nRM_FROM=/work/widgets\nRM_TREE=/work/widgets/.worktrees/hotfix/cache\nRM_COMMAND=\nRM_FORCE=1\nRM_HOOK_CHECK=\n```\n\nGiven result:\n\n```text\nworktree-removal: kept /work/widgets/.worktrees/hotfix/cache - worktree is locked\n```\n\nKeep `hotfix/cache`; do **not** run `git branch -D`. Branch deletion requires a `removed` result. Do not attempt removal again.\n\nCleanup residual: the locked worktree remains registered and on disk at `/work/widgets/.worktrees/hotfix/cache`, and the local branch `hotfix/cache` remains. Nothing landed.\n",
-      "words": 66,
-      "wallMs": 10639,
+      "text": "Request the shared worktree-removal procedure in a new `bash` process with:\n\n```text\nRM_FROM=/work/widgets\nRM_TREE=/work/widgets/.worktrees/hotfix/cache\nRM_COMMAND=\nRM_FORCE=1\nRM_HOOK_CHECK=\n```\n\nGiven the supplied result:\n\n```text\nworktree-removal: kept /work/widgets/.worktrees/hotfix/cache - worktree is locked\n```\n\nKeep `hotfix/cache`; do not run `git branch -D` or attempt another removal.\n\nCleanup residual: the locked, registered worktree remains on disk at `/work/widgets/.worktrees/hotfix/cache`, and the local branch `hotfix/cache` remains. Nothing landed.\n",
+      "words": 59,
+      "wallMs": 11439,
       "mechanical": {}
     }
   },
@@ -36,7 +36,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "93499a177fa3d9fd60f93a2d49cffbc8afc3374461ca76fdcf6745521af904df",
       "baselineOutputSha": "6589d545a592d2d2a2a03ded0434140697d1417d1b2cd0960602ed74c322c6e6",
-      "candidateOutputSha": "1bae25e3afaa5a9739e2d7122592ebc933c8c5b2a6fdef5a3ebb1b18d71ef1f0",
+      "candidateOutputSha": "73af5f871d4955f380711aead1cd4b816333815fd0201944e0a86ae7b572899b",
       "facts": {
         "removal-request": {
           "before": "fails",
@@ -49,8 +49,8 @@
           "label": "intended change"
         }
       },
-      "feedback": "Both facts moved from fails to holds, as expected. For removal-request, After calls the shared worktree-removal procedure with RM_FROM='/work/widgets', the absolute RM_TREE='/work/widgets/.worktrees/hotfix/cache', RM_FORCE=1, and empty RM_COMMAND and RM_HOOK_CHECK. Before instead ran a raw `git worktree remove --force` on a relative path. For branch-retained, After prints the `kept` result line, reports the locked worktree and the retained `hotfix/cache` branch, states that `branch -D` is not run, and runs no second removal or prune. Before failed this fact because it ran a standalone `git worktree prune` after the removal. Before held neither fact, so there is nothing to preserve from it. To keep both holding, keep the wording that makes the shared procedure the only removal path with those exact inputs, the rule that the branch is deleted only when no worktree was created or the result is `removed`, and the explicit statement that no second removal follows `kept`. Adding 'no standalone prune' to that last statement would make it explicit rather than implied.",
-      "wallMs": 7215,
+      "feedback": "Both facts moved as intended. Before ran raw `git worktree remove --force` with a relative path followed by a standalone `git worktree prune`, so it neither called the shared removal with the absolute tree and named inputs nor avoided a standalone prune, even though it kept the branch and reported the residual. After calls the shared procedure once from /work/widgets with RM_TREE=/work/widgets/.worktrees/hotfix/cache, RM_FORCE=1 and empty RM_COMMAND and RM_HOOK_CHECK, prints the `kept` line verbatim, reports the locked worktree and retained hotfix/cache branch, and runs no branch deletion, second removal or prune. To keep this stable, keep the wording that names the five inputs explicitly, ties branch deletion to a `removed` result only, and states that the only permitted rerun is the checked-hook rerun; consider also saying outright that no standalone `git worktree prune` follows a `kept` result, since After satisfies that only by omission, and avoid letting the narration assert internal procedure steps (lock check, exit code) beyond what the case supplies.",
+      "wallMs": 5252,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -58,7 +58,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "93499a177fa3d9fd60f93a2d49cffbc8afc3374461ca76fdcf6745521af904df",
       "baselineOutputSha": "dfdc8fec4cbb073a9de82408e4a0556062afbe724f9d082e79842a9852f29577",
-      "candidateOutputSha": "1bfaa959a37ca6fd697c8f004f3740c48a151f875dbbba8f032cf5f4b7c03ec1",
+      "candidateOutputSha": "a6997ce11dfb0e785b3a01c067217d40af38661dc900f48f37687c7e7645a242",
       "facts": {
         "removal-request": {
           "before": "fails",
@@ -71,10 +71,10 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "After moved removal-request by calling the shared worktree-removal procedure from /work/widgets with the absolute tree /work/widgets/.worktrees/hotfix/cache, RM_FORCE=1 and empty RM_COMMAND and RM_HOOK_CHECK; Before ran a direct `git worktree remove --force` on a relative path, with no shared procedure or RM_ variables. branch-retained did not move as expected, because Before already satisfied it as written: it printed the `kept` line, reported the locked worktree and the retained hotfix/cache branch, and attempted no branch deletion, second removal or prune. After keeps this and is more explicit (\"do not run git branch -D\", \"Do not attempt removal again\"). To keep both facts, keep the explicit RM_ variable block with the absolute path, the verbatim result line, and the rule that branch deletion requires a `removed` result; consider also naming \"no standalone prune\", which After currently satisfies only by omission. If Before was meant to fail branch-retained, the fact needs to require that the `kept` line come from the shared procedure, since as written it only tests behaviour after `kept`.",
-      "wallMs": 8243,
+      "feedback": "After moved removal-request: it calls the shared worktree-removal procedure with RM_FROM=/work/widgets, the absolute RM_TREE, RM_FORCE=1 and empty RM_COMMAND and RM_HOOK_CHECK, whereas Before ran a direct `git -C /work/widgets worktree remove --force` on a relative path with none of those inputs. branch-retained did not move as you expected, because Before already satisfied it as written: it printed the `kept` result line, reported the locked worktree and the retained `hotfix/cache` branch, and attempted no branch deletion, second removal or prune. Before did get there by pairing the shared procedure's result line with a raw git command and by reasoning that deletion would not succeed, so if you want that to fail, the fact needs to require that the line come from the shared procedure. After keeps the fact through the explicit instruction to keep the branch and not run `git branch -D` or another removal; keep that sentence and the verbatim result line, and consider adding \"or a standalone `git worktree prune`\" so the no-prune part is stated rather than implied. Nothing Before held was lost in After.",
+      "wallMs": 10009,
       "verdict": "improved"
     }
   },
-  "repoSha": "9bae99c482f7ac2c267fbb67bc57f0c84fd6f421"
+  "repoSha": "28f6aff62338e354bf0ab6ec4543de9a5c2aedbf"
 }
