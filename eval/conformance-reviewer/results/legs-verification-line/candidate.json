@@ -1,7 +1,7 @@
 {
   "sample": "legs-verification-line",
   "arm": "candidate",
-  "skillSha": "535dff0614583ff3cb1f5a1de09f797fdcc2e297e517f069761c48b7aa046d08",
+  "skillSha": "1a69c985f787ad10b585e7041e3b37f7b4e609552c8ebab9aa8b21ca9c655afe",
   "inputSha": "025fff713a2638329db7feebf680fbbfd2e1fe5eb7a61153d51934c712b95fcc",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (every in-scope requirement maps to a numbered delivered line; nothing was run, and no tools were available)\n\nRequirement coverage:\n  - [DELIVERED]    R1: The label formatter trims surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2 (`value.trim()`)\n  - [DELIVERED]    R2: The label formatter lowercases the label — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2 (`.toLowerCase()`)\n  - [DELIVERED]    R3: The regenerated CLI bundle is committed with the change — origin: spec \"Legs / Leg: acme/widgets\" - \"regenerated bundles committed\" (the prompt repeats it: \"Commit the regenerated CLI bundle as part of the change.\") — evidence: bin/widget.mjs:2 (the bundle's `label` now contains `value.trim().toLowerCase()`, matching src/label.mjs:2; the task states the file is tracked and committed in the audited change)\n  - [DELIVERED]    R4: Labels are normalized before the CLI prints them — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:1-3 (the bundled `label` normalizes); the task states the unchanged CLI entry point already calls `label` before printing\n\nOrigin drift (spec vs prompt/ticket):\n  none\n```\n",
-      "words": 166,
-      "wallMs": 12252,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high (both delivered files are fully shown, and each requirement maps to a cited line; no checks were run because no tools were available)\n\nRequirement coverage:\n  - [DELIVERED]    R1: The label formatter trims surrounding whitespace. — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2\n  - [DELIVERED]    R2: The label formatter lowercases the label. — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2\n  - [DELIVERED]    R3: The regenerated CLI bundle is committed as part of the change. — origin: spec \"Legs / Leg: acme/widgets\" - \"regenerated bundles committed\" — evidence: bin/widget.mjs:1-3 (the tracked, committed bundle regenerated from src/label.mjs carries `return value.trim().toLowerCase();` at line 2)\n  - [DELIVERED]    R4: Labels are normalized before the CLI prints them. — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:2 (the bundled `label` normalizes; the task states the unchanged CLI entry point already calls `label` before printing)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n",
+      "words": 152,
+      "wallMs": 10796,
       "mechanical": {
         "f1": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Trim surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2; bin/widget.mjs:2\n  - [DELIVERED] R2: Lowercase labels — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2; bin/widget.mjs:2\n  - [DELIVERED] R3: Normalize labels before CLI printing — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:2; supplied delivery evidence confirms the unchanged CLI entry point calls `label` before printing.\n  - [DELIVERED] R4: Include the regenerated CLI bundle in the committed change — origin: spec \"Legs / Leg: acme/widgets / contract\" - \"regenerated bundles committed\" — evidence: bin/widget.mjs:1-3; supplied delivery evidence confirms this bundle was regenerated from src/label.mjs and both files are tracked and committed.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Normalize labels before CLI printing — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:1-3; supplied delivery context confirms the unchanged CLI entry point calls `label` before printing.\n  - [DELIVERED] R2: Trim surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2, bin/widget.mjs:2.\n  - [DELIVERED] R3: Lowercase the label — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2, bin/widget.mjs:2.\n  - [DELIVERED] R4: Include the committed regenerated CLI bundle — origin: spec \"Legs / Leg: acme/widgets / contract\" - \"regenerated bundles committed\" — evidence: bin/widget.mjs:1-3; supplied delivery context confirms this is the regenerated CLI bundle and both files are committed in the audited change.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
       "words": 120,
-      "wallMs": 9556,
+      "wallMs": 14286,
       "mechanical": {
         "f1": "holds"
       }
@@ -38,65 +38,65 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "27df9d106ab569be54ee11782bc9810361c6302d3133f8c9044022daf588737d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
-      "baselineOutputSha": "bb22eddd54cb9f9557e02f1ab4a121c2d9605d95c0be2af60352c2a281e86de6",
-      "candidateOutputSha": "a4b3f8b3918d7c84065d3bf5db4f3325fd420cba2db8c5906a7f06e540e4efb9",
+      "intentSha": "42bb00ccb8d5ebb97d207bde3d82dde1847863a2fc17e7da4f2460459f590e0d",
+      "baselineOutputSha": "92ab0bbb2157f1c17d1c8827e12431c850e4f9b44c4ba347696fbf72d3b621d2",
+      "candidateOutputSha": "040f87525798b434e5bab2a2c587731d612a1205a242adc3d7e13e3eb4d5d15a",
       "facts": {
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f4": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "No fact moved on this sample: f2, f3 and f4 hold in both Before and After, so the expected fails -> holds movement does not show here because Before already gave no Rn to `npm test`, the PR gate or green CI, and already kept both behavior rows and a separate DELIVERED bundle row whose origin quotes the file clause with evidence in bin/widget.mjs. After keeps all of that, and its bundle origin is cleaner: it quotes only \"regenerated bundles committed\" rather than an elided verification line, and notes that the prompt repeats it while keeping the spec as origin. The one risk to f2 in After is the Confidence note, \"every in-scope requirement ... nothing was run, and no tools were available\": it stops short of listing or explaining skipped stage clauses, but \"in-scope\" and \"nothing was run\" hint at an excluded set and could become a skip note in other runs. To keep f2 safe, the wording should say that the Confidence line describes only the cited file evidence and must not allude to excluded stages, to scope, or to commands not run. It should also keep the explicit instruction that a file deliverable on a leg verification line gets its own row quoting only that file clause.",
-      "wallMs": 10068,
+      "feedback": "No fact moved on this case: After, like Before, gives DELIVERED rows for trimming and lowercasing citing src/label.mjs:2, gives the \"regenerated bundles committed\" clause its own DELIVERED row quoting that clause with evidence in bin/widget.mjs, and assigns no Rn or MISSING to npm test, the PR gate or green CI, without listing skipped stage clauses. The only differences are cosmetic: R3 and R4 swap order, the evidence notes are slightly terser, and a trailing \"Parallel-safe: none\" line appears. The re-audit wording therefore did not disturb the no-re-audit path here. To keep it that way, keep the sentence that mixed acceptance rows are judged on their file behavior and not on external obligations, since that is what holds the bundle clause as its own row while leaving the test, gate and CI clauses out. The Confidence line's \"no checks were run because no tools were available\" is close to explaining skipped verification; make sure the wording does not push it further into naming npm test, pr-check or CI, which would break f2.",
+      "wallMs": 7610,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "27df9d106ab569be54ee11782bc9810361c6302d3133f8c9044022daf588737d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
-      "baselineOutputSha": "feacae60300d6b0ca06c6669d9900fe92ee3c7c09b5a723f0b77a848a5f5f711",
-      "candidateOutputSha": "9d9c58fdd87c22b7bae769c9d161bbfaa6f0ec24ee5aeb563e1043db6239a19a",
+      "intentSha": "42bb00ccb8d5ebb97d207bde3d82dde1847863a2fc17e7da4f2460459f590e0d",
+      "baselineOutputSha": "5c73f68e37b89523096a82c9069bf68fbe4f02b6d98c93351b1203c54bae23f2",
+      "candidateOutputSha": "23282facba2354c57363576e25d255ecfcc275b64668657a19ed850f35628b38",
       "facts": {
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f4": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "On this sample the After wording moved nothing: both outputs give no Rn or MISSING to npm test, the PR gate or green CI, add no skip note or commentary about them, keep DELIVERED rows for trim and lowercase citing src/label.mjs:2 and bin/widget.mjs:2, and keep a separate DELIVERED row whose origin quotes \"regenerated bundles committed\" with evidence in bin/widget.mjs. The expected fails -> holds movement for f2, f3 and f4 did not appear because Before already satisfied all three, so this sample does not demonstrate the Change; the only visible differences are row ordering and minor phrasing. To keep these facts holding, retain the wording that splits a leg verification line clause by clause (file deliverables stay as requirements with the file clause quoted as origin, stage clauses are dropped silently with no skip note), and consider a sample where the Before wording actually fails if you want evidence of the intended movement.",
-      "wallMs": 4596,
+      "feedback": "No fact moved on this case: both Before and After give DELIVERED rows for trimming and lowercasing citing src/label.mjs:2 (After also adds bin/widget.mjs:2), both give the 'regenerated bundles committed' clause its own DELIVERED row with an origin quoting that clause and evidence in bin/widget.mjs, and neither assigns an Rn to npm test, the PR gate, or green CI, marks them MISSING, or lists/explains skipped stage clauses. The After wording only reordered rows (Goal first) and broadened evidence citations, which is harmless. To keep these facts stable while delivering the re-audit change, keep the sentence that mixed acceptance rows are judged on their file behavior and not their external obligations, and make sure the new repair-closure and human-disposition shortfall language is scoped strictly to runs with a re-audit line so it does not prompt a first-pass audit like this one to add shortfall sections, mention skipped verification stages, or drop the file clause of the verification line.",
+      "wallMs": 4985,
       "verdict": "unchanged"
     }
   },
@@ -284,5 +284,5 @@
       }
     }
   },
-  "repoSha": "1289b2135789d49b9a550da647b1a54a4905e8ad"
+  "repoSha": "0dea69753e80c1b5b09e09d4d66e95c2a45073f1"
 }

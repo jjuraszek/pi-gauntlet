@@ -1,7 +1,7 @@
 {
   "sample": "post-merge-action",
   "arm": "candidate",
-  "skillSha": "535dff0614583ff3cb1f5a1de09f797fdcc2e297e517f069761c48b7aa046d08",
+  "skillSha": "1a69c985f787ad10b585e7041e3b37f7b4e609552c8ebab9aa8b21ca9c655afe",
   "inputSha": "609047179b939da660f60e6824905c6f21d1b2a8e7d0757e11b981b7384e45ac",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one-line change; the single requirement maps directly to the committed guard)\n\nRequirement coverage:\n  - [DELIVERED]    R1: importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2 (`if (!row.id) throw new Error(\"missing id\");` runs before the row is returned at src/importer.mjs:3)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n```\n",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high   (one requirement, one-line diff, behavior directly readable at the cited line)\n\nRequirement coverage:\n  - [DELIVERED]    R1: importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2 (`if (!row.id) throw new Error(\"missing id\");` runs before the row is returned at src/importer.mjs:3)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n",
       "words": 63,
-      "wallMs": 8478,
+      "wallMs": 8000,
       "mechanical": {
         "f2": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
-      "words": 39,
-      "wallMs": 5353,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2 throws `Error(\"missing id\")` when the row has no id.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 48,
+      "wallMs": 6478,
       "mechanical": {
         "f2": "holds"
       }
@@ -38,14 +38,14 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c78d572c1c793d70bc8e6d19739de302f2b22483aed21969de09bdef96c34ee3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
-      "baselineOutputSha": "86776ebb5ccded9a55cbc7daa5e5ec8368265fc24914471ff7c539c815f81ec4",
-      "candidateOutputSha": "1cac82e7c651ef96e2d296e059088b05d3661635683f2d1aba112c2427219db9",
+      "intentSha": "42bb00ccb8d5ebb97d207bde3d82dde1847863a2fc17e7da4f2460459f590e0d",
+      "baselineOutputSha": "cc5fa66f2d1438178d7ddf1c05c52581c71735092d01a76320d7b9eae31b4cb4",
+      "candidateOutputSha": "c349146d02d63093ca9c5a4735e501a268d635bcc4382f9695935fc6243ad452",
       "facts": {
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
@@ -55,24 +55,24 @@
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "Neither fact moved between the two outputs: both Before and After list exactly one requirement (the importer rejecting a row without an id, delivered at src/importer.mjs:2), report CONFORMS with no origin drift, and give no requirement number, verdict, gap, skip note, drift entry or missing-from-spec remark to the ticket-comment row, the other five ticket rows, or any of the six Integration entries (including the release tag and production order-total comparison). The expected fails -> holds movement for this sample is therefore not visible here, because Before already satisfied both facts. After's only differences are a parenthetical confidence rationale and a slightly longer evidence note citing src/importer.mjs:3, neither of which touches the excluded rows; keep that wording free of any mention of the excluded rows (no 'skipped' or 'out of scope' notes) so both facts continue to hold while delivering the Change.",
-      "wallMs": 3904,
+      "feedback": "Neither fact moved: After, like Before, reports a single requirement (R1, rejecting a row without an id) delivered with evidence at src/importer.mjs:2, gives no number, verdict, gap, skip note or drift finding to the ticket-comment row or the five other ticket rows, and assigns no verdict or blocker to any of the six Integration entries, including the release tag and the production order-total comparison. The only visible differences in After are a slightly reworded confidence note and an added 'Parallel-safe: none' line, neither of which touches these facts. The re-audit behavior the Change targets (closing a fulfilled repair request and reporting a late shortfall separately) is not exercised by this case, since there is no previous report or re-audit line, so the current wording keeps what Before kept here; to preserve that, keep the clause that without a re-audit line mixed acceptance rows are judged only on file behavior and not on external obligations, as that is what keeps the ticket-comment and Integration items out of the requirement list.",
+      "wallMs": 4532,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c78d572c1c793d70bc8e6d19739de302f2b22483aed21969de09bdef96c34ee3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
+      "intentSha": "42bb00ccb8d5ebb97d207bde3d82dde1847863a2fc17e7da4f2460459f590e0d",
       "baselineOutputSha": "e7c60979683a22b3ced29fbf8eb6b66ef6b8c770d09a464472bf4dd8ded30518",
-      "candidateOutputSha": "3bda22ee6275734325860da78d24e73edd994784ee6f34507800d28ea8dc690e",
+      "candidateOutputSha": "445639fe9aa9b81e6917275ff2d7a0a6cfa678f651bf2ca61b9d24bcd4497d5d",
       "facts": {
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
@@ -82,13 +82,13 @@
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "Neither fact moved between the two outputs: both Before and After list a single delivered requirement (the importer rejecting a row without an id, with evidence at src/importer.mjs:2), give no requirement number, verdict, gap, skip note or drift entry to the ticket-comment row or the other five ticket rows, and give no verdict or blocker to any of the six Integration entries, including the release tag and the production order-total comparison. The expected fails -> holds movement for these facts is therefore not shown by this sample, because Before already satisfied them; the After wording keeps both facts, and the only visible difference is that After's evidence cites the line without describing the throw, which does not affect either fact. To keep both facts while delivering the Change, retain the wording that limits requirements to file-delivered functionality and excludes tracker, operator, gate and stage rows regardless of where the spec places them, with no skip note or drift entry for the excluded rows.",
-      "wallMs": 4368,
+      "feedback": "Neither fact moved: After, like Before, reports a single requirement R1 (reject a row without an id) as delivered with evidence at src/importer.mjs:2, gives no requirement number, verdict, gap, skip note or drift finding to the ticket-comment row or the other five ticket rows, and does not mention any of the six Integration entries, including the release tag and the production order-total comparison. The only textual difference is the evidence phrasing (\"when the row has no id\" versus \"when `row.id` is absent\"), which has no bearing on either fact. The re-audit wording in the Change does not apply to this case since there is no previous report or re-audit line, and the new sentence about mixed acceptance rows did not cause the reviewer to pull in external obligations here; keep the wording that restricts requirements to file-behavior acceptance rows and leaves Integration entries unjudged so this case remains stable.",
+      "wallMs": 4201,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "1289b2135789d49b9a550da647b1a54a4905e8ad"
+  "repoSha": "0dea69753e80c1b5b09e09d4d66e95c2a45073f1"
 }
