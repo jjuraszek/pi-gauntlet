@@ -98,7 +98,7 @@ Publish companions in declared order from the preflight observations:
 | Present, different full SHA | Print repo, both full SHAs and already-published members; retain every checkout and list paths; re-present 4 retryable after by-hand resolution. Never force or reconcile. |
 | Push rejected | Print member and git output, already-published members and retained paths; re-present 4 retryable. Retry both passes; equality skips completed companions. |
 
-Then run home's existing push/create recipe. Home push/create failures keep its failure rows and also list published companions; never roll back. After home create failure freeze the published handoff commit: the create-only retry above does not amend or push any member or rerun publication passes. On success print `pushed: <repo> origin/<branch>` for each companion before the single home URL, then complete brainstorm.
+Then run home's existing push/create recipe. Home push/create failures keep its failure rows and also list published companions; never roll back. After home create failure freeze the published handoff commit: the create-only retry above does not amend or push any member or rerun publication passes. On first-time success or a successful create-only retry, print `pushed: <repo> origin/<branch>` for each companion before the single home URL, then complete brainstorm.
 
 Run [Draft-PR cleanup](#draft-pr-cleanup) for companions in declared order, then home, retaining each leg's report even after another leg's refusal. Write no receipt, companion PR, telemetry or brief.
 
