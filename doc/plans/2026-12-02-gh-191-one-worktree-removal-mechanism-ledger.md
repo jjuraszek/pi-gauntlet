@@ -3,17 +3,18 @@
 base: 0bb600070e4b9c9c56821f84041ade82008dd348
 verification: npm test
 checks: commands
-iterations: 2
+iterations: 3
 allowance: 10
-returned: 1 | home | dda65e972b26fbe8e653d1e50d2c871f4743c280
+returned: 2 | home | bf9455ad1473454235629ec467f481a3bb4a7b01
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 120 node --test scripts/wave-review.test.mjs; 19 passed, 0 failed; hook observed the registered repair base and the applied delta |
-| 2 | open | 0 | |
+| 2 | done | 1 | timeout -k 30 120 node --test scripts/worktree-removal.test.mjs; 26 passed, 0 failed; inventory omitted the repair base after both built-in and hook removal |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
 row 1 done | Isolated wave repairs pass the live repair base to the primary checkout's hook after reporting the delta result. | Use the worktree-remove-shell block and extend the linked-checkout fixture in scripts/worktree-removal.test.mjs to check removal outcomes.
+row 2 done | Confirmed Git no longer lists the repair base after cleanup, including when the hook removes the tree or only its directory. | Extend the hook outcome table in scripts/worktree-removal.test.mjs to check the protocol result against the directory and Git inventory.

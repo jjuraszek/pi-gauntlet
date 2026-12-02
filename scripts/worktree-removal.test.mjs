@@ -51,14 +51,74 @@ test('resolve the hook from the primary and pass the live detached repair base',
   assert.ok(readFileSync(join(f.root, 'inventory'), 'utf8').split('\n').includes(`worktree ${f.tree}`));
 });
 
-for (const guard of ['dirty', 'locked', 'unchecked', 'different hook', 'calling checkout', 'primary alias', 'plain directory']) {
+for (const [outcome, teardown, directoryRemains] of [
+  ['hook leaves the tree', ':', false],
+  ['hook removes the tree', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"', false],
+  ['hook removes only the directory', 'rm -rf -- "$RM_TREE"', false],
+  ['hook leaves an unregistered directory', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"\nmkdir "$RM_TREE"', true],
+]) {
+  test(`read back the repair base when the ${outcome}`, t => {
+    const f = fixture(t);
+    f.script(`cat > "$HOME/invoked"\n${teardown}`);
+    const result = f.remove();
+    assert.deepEqual(result.lines, [directoryRemains
+      ? `worktree-removal: kept ${f.tree} - directory remains`
+      : `worktree-removal: removed ${f.tree}`]);
+    assert.equal(result.status, directoryRemains ? 1 : 0, result.stderr);
+    assert.equal(JSON.parse(readFileSync(f.marker)).worktreePath, f.tree);
+    assert.equal(existsSync(f.tree), directoryRemains);
+    const inventory = f.git('worktree', 'list', '--porcelain').split('\n');
+    assert.ok(!inventory.includes(`worktree ${f.tree}`));
+    assert.ok(inventory.includes(`worktree ${f.run}`));
+  });
+}
+
+for (const state of ['registered', 'stale', 'already removed']) {
+  test(`remove by physical path through an alias: ${state}`, t => {
+    const f = fixture(t);
+    const alias = join(f.root, 'alias');
+    symlinkSync(f.run, alias);
+    const spelled = join(alias, 'repair base');
+    if (state === 'stale') rmSync(f.tree, { recursive: true });
+    if (state === 'already removed') f.git('worktree', 'remove', f.tree);
+    const result = f.remove({ RM_TREE: spelled });
+    assert.deepEqual(result.lines, [`worktree-removal: removed ${spelled}`]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(f.marker), state === 'registered');
+    assert.ok(!f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
+    assert.equal(existsSync(f.tree), false);
+  });
+}
+
+test('do not report removal when the inventory fails after the hook', t => {
+  const f = fixture(t);
+  const bin = join(f.root, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'git'), `#!/bin/sh
+if [ "$3 $4" = 'worktree list' ] && [ -f "$HOME/invoked" ]; then
+  echo 'inventory unavailable' >&2
+  exit 1
+fi
+PATH="$ORIGINAL_PATH" exec git "$@"
+`, { mode: 0o755 });
+  f.script('git -C "$RM_FROM" worktree remove --force "$RM_TREE"\ncat > "$HOME/invoked"');
+  const result = f.remove({ ORIGINAL_PATH: process.env.PATH, PATH: `${bin}:${process.env.PATH}` });
+  assert.deepEqual(result.lines, [`worktree-removal: kept ${f.tree} - cannot inspect worktrees: inventory unavailable`]);
+  assert.equal(result.status, 1);
+  assert.equal(existsSync(f.tree), false);
+});
+
+for (const guard of ['dirty', 'locked', 'locked stale', 'unchecked', 'different hook', 'calling checkout', 'primary alias', 'plain directory']) {
   test(`refuse before invoking the hook: ${guard}`, t => {
     const f = fixture(t);
     let inputs = {};
     let reason;
     switch (guard) {
       case 'dirty': writeFileSync(join(f.tree, 'untracked'), 'keep'); inputs.RM_FORCE = ''; reason = 'uncommitted or untracked files'; break;
-      case 'locked': f.git('worktree', 'lock', f.tree); reason = 'worktree is locked'; break;
+      case 'locked': case 'locked stale':
+        f.git('worktree', 'lock', f.tree);
+        if (guard === 'locked stale') rmSync(f.tree, { recursive: true });
+        reason = 'worktree is locked'; break;
       case 'unchecked': case 'different hook': inputs.RM_HOOK_CHECK = guard === 'unchecked' ? 'required' : '/other'; reason = `teardown hook ${f.hook} not checked for ref safety`; break;
       case 'calling checkout': inputs.RM_FROM = f.tree; reason = 'target is the calling checkout'; break;
       case 'primary alias': inputs = { RM_FROM: f.run, RM_TREE: join(f.root, 'alias') }; symlinkSync(f.primary, inputs.RM_TREE); reason = 'target is the primary checkout'; break;
@@ -68,7 +128,8 @@ for (const guard of ['dirty', 'locked', 'unchecked', 'different hook', 'calling 
     assert.deepEqual(result.lines, [`worktree-removal: kept ${inputs.RM_TREE ?? f.tree} - ${reason}`]);
     assert.equal(result.status, 1);
     assert.equal(existsSync(f.marker), false);
-    assert.ok(existsSync(f.tree));
+    assert.equal(existsSync(f.tree), guard !== 'locked stale');
+    assert.ok(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
   });
 }
 
