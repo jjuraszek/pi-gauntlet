@@ -213,7 +213,8 @@ PATH="$ORIGINAL_PATH" exec git "$@"
 
 for (const guard of [
   'tracked change', 'untracked file', 'missing checkout metadata', 'forced with missing checkout metadata',
-  'locked', 'locked stale', 'unchecked', 'different hook', 'empty RM_FROM', 'relative RM_FROM',
+  'replacement clone', 'forced replacement clone', 'replacement clone with command',
+  'locked', 'locked stale', 'locked stale through dangling alias', 'unchecked', 'different hook', 'empty RM_FROM', 'relative RM_FROM',
   'non-checkout RM_FROM', 'calling checkout', 'primary alias', 'plain directory without command', 'plain directory with command',
 ]) {
   test(`refuse before invoking the hook: ${guard}`, t => {
@@ -238,13 +239,28 @@ for (const guard of [
         assert.equal(f.git('status', '--porcelain', '--untracked-files=all'), '');
         inputs.RM_FORCE = guard === 'missing checkout metadata' ? '' : '1';
         reason = /^cannot check worktree: .+/; break;
-      case 'locked': case 'locked stale':
+      case 'replacement clone': case 'forced replacement clone': case 'replacement clone with command':
+        writeFileSync(join(f.primary, 'keep.txt'), 'keep\n');
+        f.git('add', 'keep.txt'); f.git('commit', '-qm', 'Track file');
+        rmSync(f.tree, { recursive: true });
+        f.git('clone', '-q', '--no-local', f.primary, f.tree);
+        file = join(f.tree, 'keep.txt');
+        inputs.RM_FORCE = guard === 'forced replacement clone' ? '1' : '';
+        if (guard.endsWith('with command')) inputs.RM_COMMAND = 'touch "$HOME/invoked"; git worktree remove --force "$RM_TREE"';
+        reason = /^cannot check worktree: .+/; break;
+      case 'locked': case 'locked stale': case 'locked stale through dangling alias':
         f.git('worktree', 'lock', f.tree);
-        if (guard === 'locked stale') {
+        reason = 'worktree is locked';
+        if (guard.startsWith('locked stale')) {
           rmSync(f.tree, { recursive: true });
           inputs.RM_TREE = `${f.tree}/`;
+          if (guard.endsWith('dangling alias')) {
+            inputs.RM_TREE = join(f.root, 'alias');
+            symlinkSync(f.tree, inputs.RM_TREE);
+            reason = /^cannot check worktree: .+/;
+          }
         }
-        reason = 'worktree is locked'; break;
+        break;
       case 'unchecked': case 'different hook':
         f.git('-C', f.tree, 'switch', '-qc', 'protected');
         protectedHead = f.git('rev-parse', 'refs/heads/protected');
@@ -275,7 +291,7 @@ for (const guard of [
       assert.match(result.lines[0].slice(prefix.length), reason);
     }
     assert.equal(result.status, 1);
-    assert.equal(existsSync(f.tree), guard !== 'locked stale');
+    assert.equal(existsSync(f.tree), !guard.startsWith('locked stale'));
     assert.ok(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
     if (file) assert.equal(readFileSync(file, 'utf8'), 'keep\n');
     if (protectedHead) assert.equal(f.git('rev-parse', 'refs/heads/protected'), protectedHead);

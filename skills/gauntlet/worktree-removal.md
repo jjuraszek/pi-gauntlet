@@ -31,7 +31,7 @@ g() { git -C "$RM_FROM" "$@"; }
 physical() {
   local p=$1 tail=
   while [[ ! -d $p ]]; do
-    [[ $p != / && -n $p ]] || return 1
+    [[ $p != / && -n $p && ! -L $p ]] || return 1
     case ${p##*/} in ''|.) ;; *) tail="/${p##*/}$tail" ;; esac
     p=${p%/*}; p=${p:-/}
   done
@@ -45,7 +45,7 @@ mkdir -p "$meta/gauntlet/tmp" || kept 'cannot inspect worktrees: scratch unavail
 scratch=$(mktemp -d "$meta/gauntlet/tmp/removal.XXXXXX") || kept 'cannot inspect worktrees: scratch unavailable'
 trap 'rm -rf -- "$scratch"' EXIT
 [[ $RM_TREE = /* ]] || kept 'target path is not absolute'
-target=$(physical "$RM_TREE") || kept 'cannot inspect worktrees: inaccessible target'
+target=$(physical "$RM_TREE") || kept 'cannot check worktree: cannot resolve target path'
 [[ $target != "$root" ]] || kept 'target is the calling checkout'
 inventory() {
   local field path current= first=1
@@ -71,6 +71,18 @@ if [[ -z $listed ]]; then
   on_disk && kept 'not a registered worktree'
   removed
 fi
+check_checkout() {
+  local checkout common owning
+  checkout=$(git -C "$RM_TREE" rev-parse --show-toplevel 2>&1) || kept "cannot check worktree: $checkout"
+  checkout=$(physical "$checkout" 2>&1) || kept "cannot check worktree: $checkout"
+  [[ $checkout = "$target" ]] || kept "cannot check worktree: Git resolves target to $checkout"
+  common=$(git -C "$RM_TREE" rev-parse --path-format=absolute --git-common-dir 2>&1) || kept "cannot check worktree: $common"
+  common=$(physical "$common") || kept 'cannot check worktree: inaccessible target Git common directory'
+  owning=$(g rev-parse --path-format=absolute --git-common-dir 2>&1) || kept "cannot check worktree: $owning"
+  owning=$(physical "$owning") || kept 'cannot check worktree: inaccessible calling Git common directory'
+  [[ $common = "$owning" ]] || kept "cannot check worktree: target belongs to a different Git common directory: $common"
+}
+if on_disk; then check_checkout; fi
 if [[ -n $RM_COMMAND ]]; then
   (cd -- "$RM_FROM" && bash -c "$RM_COMMAND") </dev/null >&2
   rc=$?
@@ -79,15 +91,8 @@ if [[ -n $RM_COMMAND ]]; then
   if [[ -n $listed ]] || on_disk; then kept "removal command left the worktree (exit $rc)"; fi
   removed
 fi
-check_checkout() {
-  local checkout
-  checkout=$(git -C "$RM_TREE" rev-parse --show-toplevel 2>&1) || kept "cannot check worktree: $checkout"
-  checkout=$(physical "$checkout" 2>&1) || kept "cannot check worktree: $checkout"
-  [[ $checkout = "$target" ]] || kept "cannot check worktree: Git resolves target to $checkout"
-}
 [[ -z $locked ]] || kept 'worktree is locked'
 if on_disk && [[ $RM_FORCE != 1 ]]; then
-  check_checkout
   changes=$(git -C "$RM_TREE" status --porcelain --untracked-files=all 2>&1) || kept "cannot check worktree: $changes"
   [[ -z $changes ]] || kept 'uncommitted or untracked files'
 fi
@@ -146,7 +151,6 @@ run_hook() {
   if [[ ! -f $executable || ! -x $executable ]]; then warn "teardown hook not runnable: $executable is not executable"; return; fi
   executable=$(physical "${executable%/*}/")/${executable##*/}
   if [[ -n $RM_HOOK_CHECK && $RM_HOOK_CHECK != "$executable" ]]; then kept "teardown hook $executable not checked for ref safety"; fi
-  [[ $RM_FORCE != 1 ]] || check_checkout
   branch=$(git -C "$RM_TREE" symbolic-ref --quiet --short HEAD) || branch=
   base=$(git -C "$RM_TREE" rev-parse HEAD 2>&1) || kept "cannot check worktree: $base"
   if [[ $parser = jq ]]; then
@@ -182,6 +186,7 @@ if on_disk; then run_hook; fi
 inventory
 error=
 if [[ -n $listed ]] && on_disk; then
+  check_checkout
   flags=(); [[ $RM_FORCE != 1 ]] || flags+=(--force)
   g worktree remove "${flags[@]}" "$RM_TREE" >&2 2>"$scratch/error" || error=$(<"$scratch/error")
   inventory
