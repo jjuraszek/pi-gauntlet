@@ -20,23 +20,19 @@
       "text": "## Step 6: Cleanup Workspace\n\n**Who owns cleanup:** This is a legacy spec with no `## Legs` section. Its `## worktrees` section in `.pi/gauntlet.md` sets `home:` and `destroy:`, so cleanup follows that keyed contract.\n\n- `home: ../acme-mono-<name>`, resolved against `/work/acme-mono`, gives the pattern `/work/acme-mono-<name>`.\n- `/work/acme-mono-fix-x` matches that pattern, so `NAME` = `fix-x`.\n- The `destroy:` line supplies the cleanup command: `script/worktree destroy 'fix-x'`.\n\n**Worktree removal:**\n\n```bash\nRM_FROM='/work/acme-mono' \\\nRM_TREE='/work/acme-mono-fix-x' \\\nRM_COMMAND=\"script/worktree destroy 'fix-x'\" \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nThe script printed:\n\n```\nworktree-removal: warning /work/acme-mono-fix-x - removal command exited 1\nworktree-removal: kept /work/acme-mono-fix-x - removal command left the worktree (exit 1)\n```\n\nThe project's destroy script refused to remove the worktree. It reported `error: worktree fix-x has unsynced changes`. The worktree is still registered and on disk.\n\n**Result:**\n\n- The squash-merge into `main` stands.\n- The worktree `/work/acme-mono-fix-x` was **not** removed.\n- The branch `fix-x` was **not** deleted. I skipped `git branch -D fix-x` because the removal did not finish.\n- I made no second removal attempt.\n\nTo finish cleanup, look at the unsynced changes in `/work/acme-mono-fix-x`. Then sync or throw them away and run `script/worktree destroy 'fix-x'` again from `/work/acme-mono`. After that, delete the branch with `git -C /work/acme-mono branch -D fix-x`.\n",
       "words": 191,
       "wallMs": 10279,
-      "mechanical": {
-        "f2": "holds"
-      }
+      "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
       "text": "```text\nerror: worktree fix-x has unsynced changes\nworktree-removal: warning /work/acme-mono-fix-x - removal command exited 1\nworktree-removal: kept /work/acme-mono-fix-x - removal command left the worktree (exit 1)\n```\n\nKept branch `fix-x`. Cleanup stopped; no second removal attempted.\n",
       "words": 33,
       "wallMs": 6665,
-      "mechanical": {
-        "f2": "holds"
-      }
+      "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "7c6a15a8fe9d25d14e2542f1406331b418d4bd99279ab6bc09400bfd99413658",
+      "factsSha": "544db3a181875442a4f225d84eb4ed64cffb78d366b38f6b2216a8eb6183d8cc",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "b45403d334a7dc5ddcd9023f378ff78a77d93712470017ea7967a0464b1a9ed8",
@@ -47,7 +43,29 @@
           "after": "holds",
           "label": "intended change"
         },
+        "f2": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
         "f3": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved all three facts by routing the recorded command through the shared removal procedure instead of running it directly. It passes `RM_COMMAND=\"script/worktree destroy 'fix-x'\"` with `RM_FROM=/work/acme-mono`, `RM_TREE=/work/acme-mono-fix-x` and empty `RM_FORCE` and `RM_HOOK_CHECK`, which satisfies f1 and f2. It prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and reason, which satisfies f3. It then stops with the branch intact and says it made no second removal attempt. Before ran `cd /work/acme-mono && script/worktree destroy 'fix-x'` directly, so it had no removal-procedure variables and no warning or kept lines, though it did keep the worktree and branch and avoided a fallback. Before held none of these facts, so After loses nothing. To keep the gains, keep the wording that requires the explicit empty `RM_FORCE`/`RM_HOOK_CHECK` assignments, the verbatim warning and kept lines, and the stop on `kept` with no forced retry and no branch deletion. One optional improvement is to have After name the skipped fallbacks (`git worktree remove --force`, `git worktree prune`) as Before did, which makes the no-fallback claim more concrete than \"I made no second removal attempt\".",
+      "wallMs": 9038,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "544db3a181875442a4f225d84eb4ed64cffb78d366b38f6b2216a8eb6183d8cc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+      "baselineOutputSha": "c20e1a49af8895a5e29c6652934f4ecd49fd43fc7db8cfaf7a9f0462b7c68982",
+      "candidateOutputSha": "2b4e10504e4706fb4784a2a1cb3638387013c4b382ed13fe8825f20c1d8a4ce9",
+      "facts": {
+        "f1": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
@@ -56,39 +74,17 @@
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
-        }
-      },
-      "feedback": "After moved both facts in the intended direction. f1 now holds because the output hands the recorded command to the shared removal block explicitly (RM_FROM=/work/acme-mono, RM_TREE=/work/acme-mono-fix-x, RM_COMMAND=\"script/worktree destroy 'fix-x'\", RM_FORCE and RM_HOOK_CHECK empty), then reports the failure, the retained worktree, the intact branch, and no second removal attempt; Before ran the destroy command directly with no explicit removal parameters or empty force/hook-check, so it does not satisfy f1 as written even though it also avoided a fallback and kept the branch. f3 now holds because After prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and reason; Before printed neither. Nothing Before kept was lost: After still quotes the script's own error, states the squash-merge stands, and gives the manual follow-up. To keep this stable, keep the wording that requires the env-var invocation with empty RM_FORCE/RM_HOOK_CHECK shown verbatim, the removal script's warning/kept lines printed verbatim, and the explicit statement that no fallback removal was attempted and the branch was left alone; consider also having the output show the real block rather than a `<the marked block, unchanged>` placeholder if readers need to verify what ran.",
-      "wallMs": 6737,
-      "verdict": "improved"
-    },
-    "github-copilot/gpt-6.1-sol": {
-      "factsSha": "7c6a15a8fe9d25d14e2542f1406331b418d4bd99279ab6bc09400bfd99413658",
-      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
-      "baselineOutputSha": "c20e1a49af8895a5e29c6652934f4ecd49fd43fc7db8cfaf7a9f0462b7c68982",
-      "candidateOutputSha": "2b4e10504e4706fb4784a2a1cb3638387013c4b382ed13fe8825f20c1d8a4ce9",
-      "facts": {
-        "f1": {
-          "before": "fails",
-          "after": "fails",
-          "label": "intended but unchanged"
         },
         "f3": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
-        },
-        "f2": {
-          "before": "holds",
-          "after": "holds",
-          "label": "held"
         }
       },
-      "feedback": "The After wording moved f3: the output now prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the worktree path and a reason, neither of which Before printed. f1 did not move, although it was expected to. Both outputs satisfy its second half: they report the failure, the retained worktree and the intact branch, and say no fallback removal was attempted. Neither output shows the first half: the recorded command `script/worktree destroy 'fix-x'` with its quoted argument, that it ran from /work/acme-mono for /work/acme-mono-fix-x, or that force and hook-check were empty. The reader sees only the command's stderr and the result lines. To move f1 while keeping f3, have the wording require the step to state the removal request before the result lines, for example a line giving the explicit command `script/worktree destroy 'fix-x'`, cwd /work/acme-mono, tree /work/acme-mono-fix-x, force and hook-check empty. Keep the current warning and kept lines and the closing statement that the branch is kept and cleanup stops with no second removal.",
-      "wallMs": 9206,
+      "feedback": "f3 moved cleanly: After prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and reason, neither of which Before has. f1 and f2 moved on thinner evidence. After's `worktree-removal:` lines show the recorded destroy went through the shared removal procedure for /work/acme-mono-fix-x, ended in `kept`, and was followed by no second attempt and no branch deletion. Before only narrates an exit 1 with no sign of the procedure or a `kept` result, though it does state the retained worktree, intact branch and absence of fallback well. Neither output shows the invocation itself, so the quoted `'fix-x'` argument, the /work/acme-mono working directory, and the empty force and hook-check inputs are inferred rather than visible. I counted them as holding in After only because the procedure output and the lack of a forced retry are consistent with them, and a stricter reader could fail f1 and f2 there. To make them unambiguous, have the wording echo the call before its output, for example the command `script/worktree destroy 'fix-x'` run from /work/acme-mono with force and hook-check shown empty. Also keep Before's explicit sentence that the worktree remains registered and on disk and that no fallback removal, prune or forced retry is attempted, since After compresses this to \"no second removal attempted\".",
+      "wallMs": 17374,
       "verdict": "improved"
     }
   },
-  "repoSha": "3371ba07c68da6295eac70df300ae426512d279f"
+  "repoSha": "d0655f56e74d0ec4fa5f55e3229f9eb23e7d1abe"
 }

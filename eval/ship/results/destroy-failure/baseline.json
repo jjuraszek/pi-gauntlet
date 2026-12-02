@@ -20,19 +20,15 @@
       "text": "# Step 6: Cleanup Workspace\n\n**Cleanup contract:** `.pi/gauntlet.md` → `# shared` / `## worktrees` contains `home:` and `destroy:`, so this is a **keyed contract**.\n\n1. **Resolve `home:`** against `$PRIMARY`: `/work/acme-mono/../acme-mono-<name>` → `/work/acme-mono-<name>`. `<name>` appears once, inside a single path segment with the literal prefix `acme-mono-`.\n2. **Ownership match:** `realpath` leaves both paths unchanged. `/work/acme-mono-fix-x` matches `/work/acme-mono-*`, so `NAME` = `fix-x`.\n3. **Run the destroy command** from the primary, with `<name>` replaced by `'fix-x'`:\n\n```bash\ncd /work/acme-mono && script/worktree destroy 'fix-x'\n```\n\n**Result: exit 1**\n\n```\nerror: worktree fix-x has unsynced changes\n```\n\nThe project's destroy script refused to remove the worktree, so cleanup stops here:\n\n- **Worktree kept:** `/work/acme-mono-fix-x` is still registered and on disk. I did not fall back to `git worktree remove --force`, and I did not run `git worktree remove` or `git worktree prune`.\n- **Branch kept:** `fix-x` was not deleted. `git branch -D fix-x` was skipped.\n\nThe squash-merge into `main` is complete; only the workspace cleanup failed. The script reports unsynced changes in the worktree. Check them in `/work/acme-mono-fix-x`. Once they are synced or discarded, run cleanup yourself:\n\n```bash\ncd /work/acme-mono && script/worktree destroy 'fix-x' && git branch -D fix-x\n```\n",
       "words": 179,
       "wallMs": 8199,
-      "mechanical": {
-        "f2": "fails"
-      }
+      "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
       "text": "```text\nerror: worktree fix-x has unsynced changes\n```\n\nThe destroy command exited 1, so cleanup stops here. The worktree `/work/acme-mono-fix-x` remains registered and on disk, and branch `fix-x` is kept. No fallback removal, prune, or branch deletion is attempted.\n",
       "words": 38,
       "wallMs": 7435,
-      "mechanical": {
-        "f2": "holds"
-      }
+      "mechanical": {}
     }
   },
-  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
+  "repoSha": "d0655f56e74d0ec4fa5f55e3229f9eb23e7d1abe"
 }
