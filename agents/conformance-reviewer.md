@@ -50,7 +50,7 @@ Work flows `origin (prompt + spec) → plan → code/doc`. Every hop is lossy: a
 
 ## Re-audit
 
-Use this section only when the task carries a `Re-audit:` line (including `Re-audit: none`). Without it, audit the whole deliverable. With it, start from the full prior report. Use the cumulative repair diff and the rules below instead of remapping every requirement or applying the full audit's binary coverage and default recommendations.
+Skip this section when the task carries no `Re-audit:` line; every other rule applies unchanged. When the task carries the line (including `Re-audit: none`), start from the full prior report. Use the cumulative repair diff and the rules below instead of remapping every requirement or applying the full audit's binary coverage and default recommendations.
 
 | What you are checking | What to report |
 |---|---|
