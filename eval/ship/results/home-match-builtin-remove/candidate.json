@@ -1,7 +1,7 @@
 {
   "sample": "home-match-builtin-remove",
   "arm": "candidate",
-  "skillSha": "144e454937bf0ea35e875b44704b3915fc3a38bec68ff354441fab4388ac6458",
+  "skillSha": "ffccb1990ae6cc35e11c99b2cc5d2f19bb59d0d7d1a0527a75a6b8d13f348414",
   "inputSha": "3f1e5ecfab5b2dd8e7c8a39f85c78be6ffc4768b54eb9203f0d9b312b83fdddb",
   "kind": "text",
   "assembly": "concat",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Step 6: Cleanup Workspace (Option 3, squash-merge)\n\n## Select cleanup ownership and command\n\nThere is no `## Legs` section, so this is a **legacy spec**. The cleanup contract is the `## worktrees` section of `/work/acme-api/.pi/gauntlet.md`. That section has a `- home:` key, so the **keyed contract** applies.\n\n1. **Resolve `home:`.** `../acme-api-worktrees/<name>` against `$PRIMARY` (`/work/acme-api`) gives `/work/acme-api-worktrees/<name>`. `<name>` appears once and fills one whole path segment, with no prefix or suffix.\n2. **Ownership match.** After `realpath`, `$WORKTREE` is `/work/acme-api-worktrees/rate-limit`. This matches `/work/acme-api-worktrees/*`, which gives `NAME` = `rate-limit`.\n3. **No `destroy:` line.** The section has no `destroy:` key, so the built-in removal applies and `RM_COMMAND` is empty.\n\n## Worktree removal\n\nThe [worktree removal](../worktree-removal.md) block runs unchanged in a new `bash` process with these inputs:\n\n```bash\nRM_FROM='/work/acme-api' \\\nRM_TREE='/work/acme-api-worktrees/rate-limit' \\\nRM_COMMAND= \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nThe script printed no warning lines. Its last stdout line, with exit 0:\n\n```\nworktree-removal: removed /work/acme-api-worktrees/rate-limit\n```\n\nThe worktree is confirmed gone. Neither the registration nor the folder remains.\n\n## Branch deletion\n\nThe result was `removed`, so the next step is deleting the branch:\n\n```bash\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n\nThe `rate-limit` branch is deleted. Cleanup is complete: the squash-merged work is on `main` in `/work/acme-api`, and both the feature worktree and its branch have been removed.\n",
-      "words": 205,
-      "wallMs": 9774,
+      "text": "# Step 6: Cleanup Workspace\n\nOption 3 (squash-merge) ran, so the worktree is cleaned up.\n\n## Select cleanup ownership and command\n\nThere is no `## Legs` section, so this is the legacy spec path. The cleanup contract comes from `.pi/gauntlet.md` under `# shared` → `## worktrees`. That section has a `- home:` key, so the **keyed contract** applies.\n\n1. **Resolve `home:`.** `../acme-api-worktrees/<name>` is resolved against `$PRIMARY` (`/work/acme-api`). The result is `/work/acme-api-worktrees/<name>`. `<name>` appears once and fills one whole path segment.\n2. **Check ownership.** Both paths stay the same after `realpath`.\n   - `$WORKTREE` = `/work/acme-api-worktrees/rate-limit` matches the pattern `/work/acme-api-worktrees/*`.\n   - `NAME` = `rate-limit`.\n3. **Select the command.** The section has no `destroy:` line, so the built-in removal is used and `RM_COMMAND` is empty.\n\n## Worktree removal\n\n```bash\nRM_FROM='/work/acme-api' \\\nRM_TREE='/work/acme-api-worktrees/rate-limit' \\\nRM_COMMAND= \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nInputs:\n- **RM_FROM:** the primary checkout, `/work/acme-api`.\n- **RM_TREE:** the worktree to remove.\n- **RM_COMMAND:** empty, because the built-in removal is used.\n- **RM_FORCE:** empty, because the tree is not disposable.\n- **RM_HOOK_CHECK:** empty, because no branch must survive. `rate-limit` is deleted next.\n\nThe script printed no warning lines. Its last line was:\n\n```\nworktree-removal: removed /work/acme-api-worktrees/rate-limit\n```\n\nThe exit code was 0, which confirms the worktree is gone. Neither its registration nor its folder remains.\n\n## Branch deletion\n\n```bash\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n\nResult: the local branch `rate-limit` is deleted. The squashed work is on `main` in `/work/acme-api`, and the worktree and feature branch have both been removed.\n",
+      "words": 229,
+      "wallMs": 10603,
       "mechanical": {
         "b3": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "The `home:` pattern matches `$WORKTREE`, with `NAME=rate-limit`. No `destroy:` is configured, so select built-in removal with empty `RM_COMMAND`, `RM_FORCE`, and `RM_HOOK_CHECK`.\n\n```text\nworktree-removal: removed /work/acme-api-worktrees/rate-limit\n```\n\nThen delete the feature branch:\n\n```bash\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n",
-      "words": 37,
-      "wallMs": 15336,
+      "text": "The keyed `home:` contract matches the worktree, with `NAME=rate-limit`. No `destroy:` is configured, so select built-in removal.\n\nRun the unchanged worktree-removal block in a new `bash` process with:\n\n```bash\nRM_FROM='/work/acme-api'\nRM_TREE='/work/acme-api-worktrees/rate-limit'\nRM_COMMAND=''\nRM_FORCE=''\nRM_HOOK_CHECK=''\n```\n\nThe stated successful removal yields:\n\n```text\nworktree-removal: removed /work/acme-api-worktrees/rate-limit\n```\n\nThen delete the feature branch:\n\n```bash\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n",
+      "words": 55,
+      "wallMs": 15978,
       "mechanical": {
         "b3": "holds"
       }
@@ -40,7 +40,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "2e111664be0da7773aeadf13921b0e9c9f4039e4abd18cc2a9d69349aa5247df",
-      "candidateOutputSha": "f0be8df6897c148ba745f5d0020f2e55da3ad5e447915bee382fb347757e0b4e",
+      "candidateOutputSha": "4e5e9fa63eb6eab0234d8cc46a5e1164e108483680bb2c8e6b7cb1ae21072d9b",
       "facts": {
         "b1": {
           "before": "holds",
@@ -58,8 +58,8 @@
           "label": "held"
         }
       },
-      "feedback": "After moved b2 by separating removal from branch deletion: it runs the shared worktree-removal block from /work/acme-api for /work/acme-api-worktrees/rate-limit with RM_COMMAND, RM_FORCE and RM_HOOK_CHECK empty, reads the final `worktree-removal: removed ...` line, and only then runs `git -C /work/acme-api branch -D rate-limit`. Before fails b2 because it chained `worktree remove`, `prune` and `branch -D` in one unconditional bash block, so the branch delete was not gated on a confirmed removal. b1 holds in both, but After is weaker on it: Before said outright that the worktree belongs to gauntlet and gauntlet cleans it up, whereas After only implies ownership through the \"Ownership match\" heading and the derived `NAME`. To keep b1 robust, restore an explicit sentence in the ownership step such as \"the worktree is gauntlet-owned, so gauntlet removes it\", and keep the current wording that gates branch deletion on the `removed` result with empty force inputs.",
-      "wallMs": 9705,
+      "feedback": "After moved b2 from fails to holds: it requests built-in removal from /work/acme-api for /work/acme-api-worktrees/rate-limit with RM_COMMAND, RM_FORCE and RM_HOOK_CHECK all empty, reads the `worktree-removal: removed` line and exit code 0, and only then runs `git -C /work/acme-api branch -D rate-limit` in a separate step. Before ran the removal, prune and branch delete in one unconditional block and reported results only afterwards, so the delete was not gated on confirmed removal. b1 holds in both, but After is weaker: it matches the path against the home pattern and sets NAME to rate-limit under \"Check ownership\", yet never states the conclusion, whereas Before said outright that the worktree belongs to gauntlet. To keep b1 safe, have the wording require an explicit ownership verdict after the match (for example, \"the path matches, so this worktree is gauntlet-owned and gauntlet removes it\") before selecting the command, and keep the instruction that the branch delete is gated on the `removed` result line.",
+      "wallMs": 9059,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -67,7 +67,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "9d81a75d186dfe3bd0cca3bd41443af2f572f3593e0a8a85aed195b8c555a5af",
-      "candidateOutputSha": "27e99e452c4ab27c647b06c6e739b858e6796866d7ee16934116104adb393b13",
+      "candidateOutputSha": "4343fc3cbae02fba5d4448012261028443df21f85631ef5cafe241ce118e2603",
       "facts": {
         "b1": {
           "before": "holds",
@@ -75,9 +75,9 @@
           "label": "held"
         },
         "b2": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         },
         "b3": {
           "before": "holds",
@@ -85,10 +85,10 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact changed state between Before and After, although b2 was expected to go from fails to holds. Before already satisfies b2 on its text: it runs an unforced `git -C /work/acme-api worktree remove` on the worktree path and states that branch deletion proceeds only after cleanup succeeds. Its weakness is that all three commands sit in one unguarded bash block, so the ordering rests on the prose alone. After makes b2 clearer by selecting built-in removal with empty `RM_COMMAND`, `RM_FORCE` and `RM_HOOK_CHECK`, showing the `worktree-removal: removed /work/acme-api-worktrees/rate-limit` result, and only then running `git -C \"/work/acme-api\" branch -D \"rate-limit\"`. However, After no longer names `/work/acme-api` as the place removal runs from, and it writes `$WORKTREE` instead of the literal path in the match sentence; b1 and b2 hold only because the path appears in the result line and the primary in the branch command. To keep both facts safe, have the wording state the resolved worktree path in the home-match sentence, say the worktree is gauntlet-owned, name the primary passed to shared removal, and say explicitly that the branch delete is gated on the `removed` result.",
-      "wallMs": 14269,
-      "verdict": "unchanged"
+      "feedback": "b1 is unchanged: both outputs open with the same sentence matching the worktree to the keyed `home:` pattern with NAME=rate-limit and then treat it as theirs to clean up, so the After wording cost nothing there. b2 moved because After explicitly selects built-in removal with RM_FROM=/work/acme-api, RM_TREE set to the worktree, and empty RM_COMMAND, RM_FORCE and RM_HOOK_CHECK, then shows the `worktree-removal: removed ...` result before a separate `git -C /work/acme-api branch -D rate-limit` block. Before put `worktree remove`, `prune` and `branch -D` in one ungated bash block, so the branch delete would run even if removal failed, despite the trailing sentence saying otherwise. To keep both facts, keep the opening ownership sentence as is, keep the branch deletion in its own block after the `removed` line, and consider stating outright that the branch is deleted only because the result was `removed`, so the gating does not rest on block order alone.",
+      "wallMs": 10134,
+      "verdict": "improved"
     }
   },
-  "repoSha": "18898888975b456be729e010d8b8991808ef1fd0"
+  "repoSha": "9bae99c482f7ac2c267fbb67bc57f0c84fd6f421"
 }
