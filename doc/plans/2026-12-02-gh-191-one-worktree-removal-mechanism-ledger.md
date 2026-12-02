@@ -24,3 +24,4 @@ amended | 1 item(s) | Hook children that outlive the hook
 amended | 1 item(s) | Hook processes that survive the first kill
 amended | 1 item(s) | Registered path that holds another checkout
 amended | 2 item(s) | Sibling worktree renamed onto a stale path
+amended | 1 item(s) | Companion lines on a retried draft PR

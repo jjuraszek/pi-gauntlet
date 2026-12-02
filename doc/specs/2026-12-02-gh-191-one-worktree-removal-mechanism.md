@@ -299,6 +299,7 @@ Add a `worktree-remove` rule to `scripts/stage-skill-lint.mjs` with its own scop
 Git behavior and caller wiring are proven by the deterministic tests in Tests. Model evals cover how an agent reads the changed caller steps.
 
 Paid action: `node eval/run.mjs <target> <sample>`, and `node eval/run.mjs <target> <sample> --baseline-only` to seed a new sample or one whose `bundle` lines change, run by the orchestrator from the home worktree; inputs are the sample directories below, and each run makes `pi` model calls. Approving this spec authorizes every run named here for the whole flow, across seed, rows, repairs and finish, with no per-step prompt; no count limits them. No other sample and no target-wide run is authorized.
+Replays of `gauntlet/spec-pr-publish-legs` on the changed prompt dropped the companion `pushed:` lines on the create-only retry path (its `home-failure` fact: regressed once and inconclusive four times in eight runs, on either model), although this change edits only the cleanup step of `skills/gauntlet/brainstorm/spec-pr.md`. Edit: the sentence of that file that prints `pushed: <repo> origin/<branch>` for each companion before the home URL names the create-only retry explicitly, so a retry that succeeds prints the same lines. The rule itself is unchanged. The sample is replayed after the edit, three fresh replays in a row, and the three verdicts are recorded.
 
 | Target | Samples |
 |---|---|
