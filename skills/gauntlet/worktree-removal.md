@@ -65,14 +65,18 @@ inventory() {
     esac
   done <"$scratch/list"
 }
-on_disk() { [[ -e $RM_TREE ]]; }
+read_back() {
+  physical "$RM_TREE" >/dev/null || kept 'cannot check worktree: cannot resolve target path'
+  inventory
+}
+on_disk() { [[ -e $RM_TREE || -L $RM_TREE ]]; }
 inventory
 if [[ -z $listed ]]; then
   on_disk && kept 'not a registered worktree'
   removed
 fi
 check_checkout() {
-  local checkout common owning
+  local checkout common owning admin backlink registered_root
   checkout=$(git -C "$RM_TREE" rev-parse --show-toplevel 2>&1) || kept "cannot check worktree: $checkout"
   checkout=$(physical "$checkout" 2>&1) || kept "cannot check worktree: $checkout"
   [[ $checkout = "$target" ]] || kept "cannot check worktree: Git resolves target to $checkout"
@@ -81,13 +85,18 @@ check_checkout() {
   owning=$(g rev-parse --path-format=absolute --git-common-dir 2>&1) || kept "cannot check worktree: $owning"
   owning=$(physical "$owning") || kept 'cannot check worktree: inaccessible calling Git common directory'
   [[ $common = "$owning" ]] || kept "cannot check worktree: target belongs to a different Git common directory: $common"
+  admin=$(git -C "$RM_TREE" rev-parse --path-format=absolute --git-dir 2>&1) || kept "cannot check worktree: $admin"
+  backlink=$(<"$admin/gitdir") 2>"$scratch/error" || kept "cannot check worktree: $(<"$scratch/error")"
+  [[ $backlink = /* ]] || backlink=$admin/$backlink
+  registered_root=$(physical "${backlink%/*}") || kept 'cannot check worktree: cannot resolve Git registration path'
+  [[ ${backlink##*/} = .git && $registered_root = "$target" ]] || kept "cannot check worktree: Git registration points to $backlink"
 }
 if on_disk; then check_checkout; fi
 if [[ -n $RM_COMMAND ]]; then
   (cd -- "$RM_FROM" && bash -c "$RM_COMMAND") </dev/null >&2
   rc=$?
   (( rc == 0 )) || warn "removal command exited $rc"
-  inventory
+  read_back
   if [[ -n $listed ]] || on_disk; then kept "removal command left the worktree (exit $rc)"; fi
   removed
 fi
@@ -183,15 +192,15 @@ run_hook() {
   fi
 }
 if on_disk; then run_hook; fi
-inventory
+read_back
 error=
 if [[ -n $listed ]] && on_disk; then
   check_checkout
   flags=(); [[ $RM_FORCE != 1 ]] || flags+=(--force)
   g worktree remove "${flags[@]}" "$RM_TREE" >&2 2>"$scratch/error" || error=$(<"$scratch/error")
-  inventory
+  read_back
 fi
-if [[ -n $listed ]]; then g worktree prune >&2; inventory; fi
+if [[ -n $listed ]]; then g worktree prune >&2; read_back; fi
 if [[ -z $listed ]] && ! on_disk; then removed; fi
 [[ -z $error ]] || kept "$error"
 [[ -z $listed ]] || kept 'registration remains'

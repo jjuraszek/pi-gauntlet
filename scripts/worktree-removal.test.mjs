@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -136,26 +136,30 @@ test('resolve the hook from the primary and pass the live detached repair base a
   assert.equal(readFileSync(join(f.root, 'applied'), 'utf8'), 'repaired\n');
 });
 
-for (const [outcome, teardown, directoryRemains, warning] of [
-  ['hook leaves the tree', ':', false],
-  ['hook exits nonzero', 'printf "release failed"; exit 7', false, 'teardown hook exited 7'],
-  ['hook removes the tree', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"', false],
-  ['hook removes only the directory', 'rm -rf -- "$RM_TREE"', false],
-  ['hook leaves an unregistered directory', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"\nmkdir "$RM_TREE"', true],
+const leaveDanglingLink = 'ln -s "$HOME/missing" "$RM_TREE"';
+const unresolvedTarget = 'cannot check worktree: cannot resolve target path';
+for (const [outcome, teardown, keptReason, warning] of [
+  ['hook leaves the tree', ':'],
+  ['hook exits nonzero', 'printf "release failed"; exit 7', null, 'teardown hook exited 7'],
+  ['hook removes the tree', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"'],
+  ['hook removes only the directory', 'rm -rf -- "$RM_TREE"'],
+  ['hook leaves an unregistered directory', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"\nmkdir "$RM_TREE"', 'directory remains'],
+  ['hook leaves a dangling symlink', `git -C "$RM_FROM" worktree remove --force "$RM_TREE"\n${leaveDanglingLink}`, unresolvedTarget],
 ]) {
   test(`read back the repair base when the ${outcome}`, t => {
     const f = fixture(t);
     f.script(`cat > "$HOME/invoked"\n${teardown}`);
     const result = f.remove();
-    const expected = directoryRemains ? `kept ${f.tree} - directory remains` : `removed ${f.tree}`;
+    const expected = keptReason ? `kept ${f.tree} - ${keptReason}` : `removed ${f.tree}`;
     assert.deepEqual(result.lines, [
       ...(warning ? [`worktree-removal: warning ${f.tree} - ${warning}`] : []),
       `worktree-removal: ${expected}`,
     ]);
     if (warning) assert.match(result.stderr, /release failed/);
-    assert.equal(result.status, directoryRemains ? 1 : 0, result.stderr);
+    assert.equal(result.status, keptReason ? 1 : 0, result.stderr);
     assert.equal(JSON.parse(readFileSync(f.marker)).worktreePath, f.tree);
-    assert.equal(existsSync(f.tree), directoryRemains);
+    assert.equal(existsSync(f.tree), keptReason === 'directory remains');
+    if (keptReason === unresolvedTarget) assert.ok(lstatSync(f.tree).isSymbolicLink());
     const inventory = f.git('worktree', 'list', '--porcelain').split('\n');
     assert.ok(!inventory.includes(`worktree ${f.tree}`));
     assert.ok(inventory.includes(`worktree ${f.run}`));
@@ -214,6 +218,7 @@ PATH="$ORIGINAL_PATH" exec git "$@"
 for (const guard of [
   'tracked change', 'untracked file', 'missing checkout metadata', 'forced with missing checkout metadata',
   'replacement clone', 'forced replacement clone', 'replacement clone with command',
+  'moved sibling with command', 'moved sibling with forced hook',
   'locked', 'locked stale', 'locked stale through dangling alias', 'unchecked', 'different hook', 'empty RM_FROM', 'relative RM_FROM',
   'non-checkout RM_FROM', 'calling checkout', 'primary alias', 'plain directory without command', 'plain directory with command',
 ]) {
@@ -248,6 +253,18 @@ for (const guard of [
         inputs.RM_FORCE = guard === 'forced replacement clone' ? '1' : '';
         if (guard.endsWith('with command')) inputs.RM_COMMAND = 'touch "$HOME/invoked"; git worktree remove --force "$RM_TREE"';
         reason = /^cannot check worktree: .+/; break;
+      case 'moved sibling with command': case 'moved sibling with forced hook': {
+        const sibling = join(f.root, 'sibling');
+        f.git('worktree', 'add', '-q', '--detach', sibling);
+        rmSync(f.tree, { recursive: true });
+        renameSync(sibling, f.tree);
+        file = join(f.tree, 'keep.txt');
+        writeFileSync(file, 'keep\n');
+        if (guard.endsWith('with command')) {
+          inputs = { RM_FORCE: '', RM_COMMAND: 'touch "$HOME/invoked"; git worktree remove --force "$RM_TREE"' };
+        }
+        reason = /^cannot check worktree: .+/; break;
+      }
       case 'locked': case 'locked stale': case 'locked stale through dangling alias':
         f.git('worktree', 'lock', f.tree);
         reason = 'worktree is locked';
@@ -362,11 +379,12 @@ function gitRemovalCalls(trace) {
   return Array.from(readFileSync(trace, 'utf8').matchAll(/built-in: git worktree (remove|prune)\b/g), ([, call]) => call);
 }
 
-for (const [name, action, exit, kept, onDisk, arg] of [
+for (const [name, action, exit, registered, onDisk, arg, inspectionError] of [
   ['leaves the tree and exits zero', ':', 0, true, true, 'fix-x'],
   ['leaves a stale registration and exits nonzero', 'rm -rf -- "$RM_TREE"', 7, true, false, 'fix-x'],
   ['removes the tree and exits nonzero', 'git worktree remove "$RM_TREE"', 7, false, false, 'fix x;!'],
   ['removes the tree and succeeds', 'git worktree remove "$RM_TREE"', 0, false, false, 'fix-x'],
+  ['leaves a dangling symlink', `git worktree remove "$RM_TREE"\n${leaveDanglingLink}`, 0, false, false, 'fix-x', unresolvedTarget],
 ]) {
   test(`run the explicit removal command: ${name}`, t => {
     const f = fixture(t);
@@ -385,9 +403,10 @@ exit ${exit}
 `, { mode: 0o755 });
     const command = `script/worktree destroy '${arg}'${exit ? '; exit $?' : ''}`;
     const result = f.remove({ RM_COMMAND: command, GIT_TRACE: trace, RM_FORCE: '' }, 'not command input\n');
-    assert.equal(result.status, kept ? 1 : 0, result.stderr);
-    const last = `worktree-removal: ${kept ? `kept ${f.tree} - removal command left the worktree (exit ${exit})` : `removed ${f.tree}`}`;
-    if (kept && exit) assert.equal(result.lines.at(-1), last);
+    const keptReason = inspectionError || (registered && `removal command left the worktree (exit ${exit})`);
+    assert.equal(result.status, keptReason ? 1 : 0, result.lines.join('\n'));
+    const last = `worktree-removal: ${keptReason ? `kept ${f.tree} - ${keptReason}` : `removed ${f.tree}`}`;
+    if (keptReason && exit) assert.equal(result.lines.at(-1), last);
     else assert.deepEqual(result.lines, [
       ...(exit ? [`worktree-removal: warning ${f.tree} - removal command exited ${exit}`] : []),
       last,
@@ -397,8 +416,9 @@ exit ${exit}
     assert.equal(readFileSync(join(f.root, 'command-cwd'), 'utf8').trimEnd(), f.primary);
     assert.equal(existsSync(f.marker), false);
     assert.equal(existsSync(f.tree), onDisk);
-    assert.equal(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`), kept);
-    assert.deepEqual(gitRemovalCalls(trace), kept ? [] : ['remove']);
+    if (inspectionError) assert.ok(lstatSync(f.tree).isSymbolicLink());
+    assert.equal(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`), registered);
+    assert.deepEqual(gitRemovalCalls(trace), registered ? [] : ['remove']);
   });
 }
 
