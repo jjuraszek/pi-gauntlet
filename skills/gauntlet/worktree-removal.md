@@ -160,7 +160,8 @@ run_hook() {
   if [[ ! -f $executable || ! -x $executable ]]; then warn "teardown hook not runnable: $executable is not executable"; return; fi
   executable=$(physical "${executable%/*}/")/${executable##*/}
   if [[ -n $RM_HOOK_CHECK && $RM_HOOK_CHECK != "$executable" ]]; then kept "teardown hook $executable not checked for ref safety"; fi
-  branch=$(git -C "$RM_TREE" symbolic-ref --quiet --short HEAD) || branch=
+  branch=$(git -C "$RM_TREE" symbolic-ref --quiet HEAD) || branch=
+  branch=${branch#refs/heads/}
   base=$(git -C "$RM_TREE" rev-parse HEAD 2>&1) || kept "cannot check worktree: $base"
   if [[ $parser = jq ]]; then
     input=$(jq -n --arg repo "$root" --arg tree "$RM_TREE" --arg branch "$branch" --arg base "$base" \

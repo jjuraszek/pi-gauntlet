@@ -136,6 +136,15 @@ test('resolve the hook from the primary and pass the live detached repair base a
   assert.equal(readFileSync(join(f.root, 'applied'), 'utf8'), 'repaired\n');
 });
 
+test('pass the checked-out branch to the hook when a tag has the same name', t => {
+  const f = fixture(t);
+  f.git('-C', f.tree, 'checkout', '-qb', 'release');
+  f.git('tag', 'release');
+  const result = f.remove();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(readFileSync(f.marker)).branch, 'release');
+});
+
 const leaveDanglingLink = 'ln -s "$HOME/missing" "$RM_TREE"';
 const unresolvedTarget = 'cannot check worktree: cannot resolve target path';
 for (const [outcome, teardown, keptReason, warning] of [
