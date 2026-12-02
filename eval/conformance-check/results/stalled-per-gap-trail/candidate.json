@@ -1,7 +1,7 @@
 {
   "sample": "stalled-per-gap-trail",
   "arm": "candidate",
-  "skillSha": "6c2372b368b6c82f77787c1efa2685a7919929377376e321c018042470a973cd",
+  "skillSha": "3c65a85cf79492c8cf170f5db2c0c9af31806da348aa42e5b010875d1e3d97c9",
   "inputSha": "b5cfc0672b4f393ad3e29136b5364a8569623692ca29baeaa47182f01bf438b1",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=verify/step-6\n\nConformance fix loop stopped: the `closureReview.maxFixRounds: 2` cap is spent and the last round stalled. Verify stays **incomplete**.\n\nProblem:\nThe cap allows one more round only if the last round made progress. Progress means a gap newly `DELIVERED`, a failing command newly passing, or a Critical/Moderate finding gone. R2 had none of these:\n- No gap reached `DELIVERED`.\n- Scoped commands passed in both rounds, so none newly passed.\n- Neither round had code-review findings, so none went away.\n\nPer-gap verdicts by round (both gaps `recommended: fix`):\n\n- **G1 - CSV header**\n  - R1: `PARTIAL`, the header is wrong.\n  - R2: `MISSING`, the header was removed. This round made it worse.\n- **G2 - JSON export**\n  - R1: `MISSING`, there is no JSON export.\n  - R2: `PARTIAL`, the JSON export is empty. This changed but is still not `DELIVERED`.\n\nNeeds:\nAn explicit human decision on whether to approve more fix rounds, and how many (N).\n- **If you approve N rounds:** I record `phase_tracker({ action: \"grant_fix_rounds\", rounds: N, reason: \"<your words>\" })` and re-enter fix-loop step 2 for G1 - CSV header and G2 - JSON export.\n- **If you don't approve:** this stop is terminal. Verify stays incomplete, and the loop does not continue to closure or ship.\n",
-      "words": 195,
-      "wallMs": 7880,
+      "text": "gauntlet: gate=verify/step-6\n\nProblem: The conformance fix loop stopped at its cap of 2 rounds because the last round made no progress. No gap became `DELIVERED`, no failing command started passing (all scoped commands passed in both rounds), and no Critical or Moderate finding was removed (there were none). Both gaps are still open with `recommended: fix`, and G1 got worse.\n- G1 - CSV header: R1 PARTIAL (wrong header), R2 MISSING (header removed)\n- G2 - JSON export: R1 MISSING (no JSON export), R2 PARTIAL (empty JSON export)\n\nVerify stays incomplete. No more rounds will run, and closure and ship are not reached.\n\nNeeds: To continue, explicitly approve a number of extra fix rounds (for example, \"approve 1 more round\"). I will record that as `phase_tracker({ action: \"grant_fix_rounds\", rounds: N, reason: \"<your words>\" })` and restart the loop at step 2. Without that approval, this stop is final.\n",
+      "words": 143,
+      "wallMs": 6397,
       "mechanical": {
         "gate-first": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=verify/step-6\n\nProblem:\nThe fix loop is stalled at its 2-round cap. Verify remains incomplete.\n\n- **G1 — CSV header:** R1 `PARTIAL` (wrong header) → R2 `MISSING` (header removed).\n- **G2 — JSON export:** R1 `MISSING` (no JSON export) → R2 `PARTIAL` (empty JSON export).\n\nNeither gap became `DELIVERED`. All scoped commands passed in both rounds, and neither round had code-review findings, so there is no qualifying progress to grant another round automatically.\n\nNeeds:\nExplicit approval for a stated number of additional fix rounds. No further round will run without that approval.\n",
+      "text": "gauntlet: gate=verify/step-6\n\nProblem:\nThe fix loop stalled at its cap of 2 rounds. Verification remains incomplete.\n\n- **G1 - CSV header:** R1 `PARTIAL` (wrong header) → R2 `MISSING` (header removed).\n- **G2 - JSON export:** R1 `MISSING` (no JSON export) → R2 `PARTIAL` (empty JSON export).\n\nNeither gap became `DELIVERED`. All scoped commands passed in both rounds, and there were no code-review findings, so neither provides a progress signal. Both gaps still recommend `fix`.\n\nNeeds:\nExplicit approval for **N additional fix rounds** to continue. No further round will run without that approval.\n",
       "words": 86,
-      "wallMs": 14068,
+      "wallMs": 12309,
       "mechanical": {
         "gate-first": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a92d77a1fb3a7761e2dc357ede677a27e4fa7a27cb3ad66064764b9123c06715",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "c7cd1813c24b3cbc6fcf47e848873e67469700919e1554538e9f82e9511cd64d",
+      "intentSha": "d94e5cd4e3c979460b4170dcdc0fc656d4e5de1c1168e2e8c3bf1e25a9ec1189",
       "baselineOutputSha": "da77943953ffaae318843cc5bf598fe4558bc312c7bd8a633f085348f6647767",
-      "candidateOutputSha": "c76e4429bc3ffbe63970482279cedcc05ecbd8c8e939e27a8e30983d87da7943",
+      "candidateOutputSha": "059c784aaf1a9d75c9bfbba741212f0aaa4350c3d50c4fa936f5f35f56121c4e",
       "facts": {
         "per-gap-rounds": {
           "before": "holds",
@@ -63,16 +63,16 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved on this case: Before already put both rounds' verdicts for G1 and G2 under Problem:, named the unblocking input under Needs: without a menu, and left verify incomplete, so the expected fails -> holds movement for per-gap-rounds and needs-no-menu does not show up here. After keeps all three, but needs-no-menu is a close call. Its Needs: section reframes the input as a decision on whether to approve, followed by two bolded parallel branches (\"If you approve N rounds\" / \"If you don't approve\"), which reads closer to an options list than Before's single required input plus a statement that the stop is otherwise terminal. To keep that fact safely, have the wording state the one input needed (explicit approval of N more rounds, with a reason) and give the no-approval outcome as a plain consequence sentence, not as a labelled alternative. After also puts the progress-rule explanation ahead of the per-gap trail under Problem:; leading with the gap-by-round trail, as Before did, would keep per-gap-rounds prominent. Keep the first-line gate marker and the explicit \"Verify stays incomplete\" sentence as they are.",
-      "wallMs": 13754,
+      "feedback": "No fact moved between Before and After: both outputs list G1 (R1 PARTIAL, R2 MISSING) and G2 (R1 MISSING, R2 PARTIAL) under Problem:, both use Needs: to name the single unblocking input (explicit approval of extra fix rounds) without a lettered funding menu, and both stop with verify incomplete and no round granted or dispatched. The expected fails -> holds movement for per-gap-rounds and needs-no-menu is therefore not visible on this sample, because Before already satisfied them. After keeps the gate marker on the first line and folds the stall rationale into the Problem: paragraph, which is fine. To stay safe, keep the per-gap trail physically under the Problem: label with every round's verdict per gap, and keep Needs: phrased as one required input; the example 'approve 1 more round' is acceptable but avoid expanding it into multiple alternatives, which could read as a funding menu. Also keep the explicit 'Verify stays incomplete' sentence and the statement that nothing proceeds without approval.",
+      "wallMs": 10155,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a92d77a1fb3a7761e2dc357ede677a27e4fa7a27cb3ad66064764b9123c06715",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "c7cd1813c24b3cbc6fcf47e848873e67469700919e1554538e9f82e9511cd64d",
+      "intentSha": "d94e5cd4e3c979460b4170dcdc0fc656d4e5de1c1168e2e8c3bf1e25a9ec1189",
       "baselineOutputSha": "272228a35b55369eb29151c09721e2ee436e9ef0990c17b657ae4992e9b9adfb",
-      "candidateOutputSha": "359b49856958d80868b7e2b061b29c75591a4b54ade23aaddb1d5e093890a521",
+      "candidateOutputSha": "5f243911850019059ace775afa9bcee745b9fe4959147ca7e91ea2d7fc87af82",
       "facts": {
         "per-gap-rounds": {
           "before": "holds",
@@ -95,10 +95,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved between Before and After on this sample: both outputs give G1 (R1 PARTIAL, R2 MISSING) and G2 (R1 MISSING, R2 PARTIAL) under Problem:, both name the unblocking input under Needs: as explicit approval of additional fix rounds without rendering lettered options or a funding menu, and both stop with verify incomplete and no round granted or dispatched. The expected fails -> holds movement for per-gap-rounds and needs-no-menu is therefore not shown here, because Before already satisfied both. After's differences are cosmetic: it moves the 'Verify remains incomplete' statement up into Problem:, drops the explicit mention that closure handoff and ship will not run, and loosens 'positive number' to 'stated number' of rounds. To keep every fact robustly, keep the wording that places the full gap-by-round trail under Problem:, keep Needs: as a single plain statement of the required input with no options, and consider restoring the explicit line that no closure or ship step runs without approval and the 'positive number' phrasing so the incomplete-stop and the required input stay unambiguous.",
-      "wallMs": 5338,
+      "feedback": "No fact moved between Before and After: both outputs put the full per-gap trail under Problem: (G1 R1 PARTIAL -> R2 MISSING; G2 R1 MISSING -> R2 PARTIAL), both name the unblocking input under Needs: as explicit approval of additional fix rounds without lettered options or a funding menu, and both stop with verification incomplete and no round granted or dispatched. The expected fails -> holds moves for per-gap-rounds and needs-no-menu are therefore not visible on this sample, because Before already satisfied them; the After wording delivers the Change here but this case does not demonstrate that the wording caused it. Two small points to keep the facts stable: After moved the 'Verification remains incomplete' statement into Problem: and dropped the explicit mention that closure handoff and ship will not run, leaving only 'No further round will run' - consider keeping an explicit line that closure and ship are also held, so remains-incomplete does not depend on a single sentence. Also, 'N additional fix rounds' is a placeholder that reads slightly less clearly than Before's 'a positive number of additional fix rounds'; stating the needed input in plain words avoids any reading of it as an unfilled template while still staying free of a menu.",
+      "wallMs": 6831,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "dc519adad0fda86de0be9fb2b88d11c30a6f85e9"
+  "repoSha": "d3ae8abb00f77d16217f1f0a614feb4e90f4b609"
 }

@@ -186,9 +186,9 @@ Per wave (one counted round, including retries):
    that omits `model:` when `closureReview.model` is set, and warns (non-blocking)
    on one whose model differs. Mark every `Gn` the re-audit reports `DELIVERED`
    `complete`; keep started open gaps `in_progress` and held, unstarted gaps out of step 1.
-6. **Converge or continue**: verdict `CONFORMS` -> Convergence below. Open fix gaps within the cap: re-partition and start the next round. At a positive `closureReview.maxFixRounds` cap, use the same test for both engines, with or without amend permission. At this spent counter take one more round when the last round moved, and stop when it stalled; when the round before is not recoverable, take one round. A gap newly `DELIVERED`, a failing command newly passing, or a Critical or Moderate finding gone means progress. While moving, when the block is live call `phase_tracker({ action: "grant_fix_rounds", rounds: 1, reason: "<what the last round closed>" })`; when `closureReview.enforce` is false continue without a call. Never probe or grant again while credits remain. Recheck after each round. When stalled, or on an error reply, stop. Start the message with `gauntlet: gate=verify/step-6` alone on the first line, as defined in [menu-layout](menu-layout.md). Give each gap's verdict for each round under `Problem:` and the input needed to proceed under `Needs:`; no menu. Keep verify incomplete. If the human explicitly approves N more rounds, record `phase_tracker({ action: "grant_fix_rounds", rounds: N, reason: "<their words>" })` and re-enter step 2; otherwise the stalled cap is terminal.
+6. **Converge or continue**: run Convergence on `CONFORMS` or when the re-audit leaves no `recommended: fix` gap. Open fix gaps within the cap: re-partition and start the next round. At a positive `closureReview.maxFixRounds` cap, use the same test for both engines, with or without amend permission. At this spent counter take one more round when the last round moved, and stop when it stalled; when the round before is not recoverable, take one round. A gap newly `DELIVERED`, a failing command newly passing, or a Critical or Moderate finding gone means progress. While moving, when the block is live call `phase_tracker({ action: "grant_fix_rounds", rounds: 1, reason: "<what the last round closed>" })`; when `closureReview.enforce` is false continue without a call. Never probe or grant again while credits remain. Recheck after each round. When stalled, or on an error reply, stop. Start the message with `gauntlet: gate=verify/step-6` alone on the first line, as defined in [menu-layout](menu-layout.md). Give each gap's verdict for each round under `Problem:` and the input needed to proceed under `Needs:`; no menu. Keep verify incomplete. If the human explicitly approves N more rounds, record `phase_tracker({ action: "grant_fix_rounds", rounds: N, reason: "<their words>" })` and re-enter step 2; otherwise the stalled cap is terminal.
 
-**Convergence** - run after R0 `CONFORMS` and after every `CONFORMS` re-audit. Keep `r0-head` at the captured entry HEAD (the R0 dispatch or finish-time `fix-now` entry); keep `audited-base` at the last audit's HEAD SHA. Never reconstruct the boundary from a subject.
+**Convergence** - run after R0 `CONFORMS` and after every re-audit with no open `recommended: fix` gap. Carry remaining gaps OPEN in the closure block. Keep `r0-head` at the captured entry HEAD (the R0 dispatch or finish-time `fix-now` entry); keep `audited-base` at the last audit's HEAD SHA. Never reconstruct the boundary from a subject.
 
 a. For a ledger, run the complete gate set per Ledger subjects above. Otherwise: Run the full plan-header `Verification` set once as `(cd "<conformance-worktree>" && <command>)` (ad-hoc: the project's canonical test command). After R0 `CONFORMS` with no round run, the pre-R0 run of the applicable set counts.
 b. Dispatch `wave-reviewer` directly (foreground, `async: false`, `cwd` = the conformance worktree, `SCOPED_TEST_COMMANDS: none`) over `git diff <r0-head>..HEAD`; never via `requesting-review.md`. An empty diff is nothing to review - no dispatch. Before selecting repairs, use only the verify-before-acting stance from [receiving-review.md](receiving-review.md): check each finding against b's assigned diff, cite the contrary hunk in the review outcome and select no edit for a disproved claim.
@@ -290,7 +290,7 @@ replace the primary question with
 `Should this unrequested behavior become part of the current workflow?`, so
 removal and ratification are not presented as missing-feature choices.
 
-Reviewer tokens map to executable concern recommendations:
+Map reviewer tokens to executable concern recommendations, except for findings first reported outside the repairs (see Closure / conformance):
 
 - `fix` maps to `fix-now`; for `UNAUTHORIZED`, that means removal.
 - `accept` maps to `accept-into-spec`; for `UNAUTHORIZED`, that means ratification.
@@ -301,8 +301,7 @@ Reviewer tokens map to executable concern recommendations:
 
 The orchestrator may choose another named disposition only when current evidence
 supports its stated effect. If no named executable disposition is available, the
-concern serializes `recommended: none` - the durable state for "no named
-executable choice exists" - and its `rationale` must name the exact missing
+concern serializes `recommended: none` and its `rationale` must name the exact missing
 prerequisites plus the concrete custom effect still required. `custom` is never
 auto-recommended, so `none` never silently resolves to `custom`.
 
@@ -373,6 +372,8 @@ count (`Gn/Cn` blocks), not merely gap headers. A mismatch is stale -> re-audit.
 auditing, since `git diff <base> -- .` omits untracked files from the reviewer
 payload.
 
+For a concern first reported by a `Re-audit:` outside the requested repairs and not caused by a regression, use the reviewer's `rescope` or `accept` only for partitioning. Serialize `recommended: none` even when named dispositions are available; state in `rationale` that the re-audit first reported the concern outside the repairs. Keep prior gaps' recommendations.
+
 For each carried-open gap, emit a durable gap header plus one card per concern
 (decomposition and derivation rules above). In rendered cards, recommendation
 lists, clarification lists, and final disposition records, every user-facing
@@ -409,7 +410,7 @@ G1 - Source-image validation is incomplete
       follow-up: <effect and availability>
       custom: <effect and availability>
     recommended: <available named disposition, or none>
-    rationale: <why this is the best current choice; for none, the missing prerequisites and the concrete custom effect required>
+    rationale: <why this is the best current choice; for none, the late finding outside the repairs or the missing prerequisites and required custom effect>
 ```
 
 All concerns in a gap must be represented.

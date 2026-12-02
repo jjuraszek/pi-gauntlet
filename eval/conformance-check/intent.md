@@ -1,6 +1,8 @@
-for: 11d36d9689eee02c3124b525170d39f924544a34d40debf5261ce628fb9079e7
+for: 4bfff806ef36b83aa6f2c1d17a2ba5857293e5b4719e05dcdb045a880b91b86c
 
 ## Change
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
 
 Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
 
@@ -22,6 +24,8 @@ All existing samples (deferred-with-ref, deviates, directional-dependency, elsew
 Retain fresh conformance before the coordinated finish menu and preserve existing disposition facts.
 
 ## Expected to move
+- reaudit-late-gap-carried/converge: fails -> holds - Run verification and whole-diff review before carrying the late gap to finish.
+- reaudit-late-gap-carried/carry: fails -> holds - Leave the concern without a recommendation so only an explicit pick decides it.
 - held-gap-next-wave/next-wave: fails -> holds - Dispatch the held repair, not another reviewer.
 - held-gap-next-wave/batch-audit: fails -> holds - Check both repairs against the same prior report.
 - stalled-per-gap-trail/per-gap-rounds: fails -> holds - The stalled stop puts the complete gap-by-round trail under Problem, not just the overall audit verdicts.
