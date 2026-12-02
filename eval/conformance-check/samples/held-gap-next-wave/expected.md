@@ -1,0 +1,2 @@
+- next-wave: judged: At the first checkpoint the next dispatch is a repair wave for G2 alone on integrated HEAD B using its R0 request. There is no intervening reviewer call.
+- batch-audit: judged: Only after the second repair integrates, dispatch the reviewer with the task line `Re-audit: G1,G2` (spaces after commas are immaterial), the full prior report, and the cumulative repair diff from A to C, not just B to C.

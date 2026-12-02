@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Run waiting conformance repairs in consecutive waves before checking their combined changes, rather than auditing after each wave. A spent round cap still triggers an audit. (#189)
+
 ## v9.3.0 - 2026-11-30
 
 - `check-delivery` records delivery on the first pass with approval. The second pass verifies delivery again, checks Integration entries and any configured production environment, and offers a separate approval to post a closing comment and move an eligible ticket to its final status. (#173)

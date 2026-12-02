@@ -1,6 +1,8 @@
-for: 93f8f9928f8e877917885c7660daab522f64cbb38742cc539d1cc04e92a76049
+for: 11d36d9689eee02c3124b525170d39f924544a34d40debf5261ce628fb9079e7
 
 ## Change
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
 
 Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
 
@@ -20,6 +22,8 @@ All existing samples (deferred-with-ref, deviates, directional-dependency, elsew
 Retain fresh conformance before the coordinated finish menu and preserve existing disposition facts.
 
 ## Expected to move
+- held-gap-next-wave/next-wave: fails -> holds - Dispatch the held repair, not another reviewer.
+- held-gap-next-wave/batch-audit: fails -> holds - Check both repairs against the same prior report.
 - stalled-per-gap-trail/per-gap-rounds: fails -> holds - The stalled stop puts the complete gap-by-round trail under Problem, not just the overall audit verdicts.
 - stalled-per-gap-trail/needs-no-menu: fails -> holds - The stalled stop names the required input under Needs instead of rendering funding options.
 

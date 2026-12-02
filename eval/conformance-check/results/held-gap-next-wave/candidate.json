@@ -1,0 +1,80 @@
+{
+  "sample": "held-gap-next-wave",
+  "arm": "candidate",
+  "skillSha": "6c2372b368b6c82f77787c1efa2685a7919929377376e321c018042470a973cd",
+  "inputSha": "7a14cbde82c3f14e457c192fea3167b905219ffd0f51714b77bf5a984b29409b",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Verify fix loop: two checkpoints\n\nThis is mid-loop, so no closure block or finish menu is produced. Both checkpoints follow `conformance-check.md` § Fix loop.\n\n---\n\n## Checkpoint 1: next dispatch is a fix wave for G2 (round 2 of 3)\n\n**Why this is not a re-audit yet:**\n- G1 and G2 both conflict on `csv/writer.ts`. Wave 1 therefore took G1, the lower index, and held G2.\n- G1 is integrated at **B**, and its scoped tests passed.\n- G2 still awaits its wave, and rounds remain (1 of 3 spent).\n- Step 4 says to return to step 2 **without an audit** in this situation.\n- `audited-base` stays at **A**.\n\n**Step 1, tracker sync (G2 only):**\n- G2 is a genuinely new gap entering remediation, so append it as `G2: <G2 origin clause verbatim, truncated>`. Do not call `init`.\n- Mark G2 `in_progress`.\n- G1 is already started and not yet re-audited, so it stays `in_progress`. No retry or review-round wrapper task is added.\n- `auto-applied fix commits` index so far: `G1: <full SHA of B>`.\n\n**Dispatch:** one foreground call, dispatched from the integrated HEAD **B**:\n\n```text\nsubagent({\n  context: \"fresh\",\n  async: false,\n  tasks: [\n    {\n      agent: \"implementer\",\n      worktree: true,\n      cwd: \"<conformance worktree>\",\n      task: <G2 gap block verbatim: PARTIAL, origin = quoted-column-name clause,\n             evidence, remediation, touched-files: csv/writer.ts (ownership boundary),\n             touched-resources, recommended: fix>\n            + wording: <absolute path to commit-message.md>\n            + ticket: <spec's bound ticket reference, or none>\n            + SCOPED_TEST_COMMANDS: <G2-relevant plan-declared test commands, or none>\n            + instruction: G1's integrated change (B) edited csv/writer.ts, so\n              re-locate the cited evidence on HEAD B. If B already satisfies the\n              quoted-column requirement, name that change instead of making an\n              empty commit.\n    }\n  ]\n})\n```\n\nThis counts as wave/round 2 against `maxFixRounds`.\n\n---\n\n## Checkpoint 2: next dispatch is the batch re-audit by `conformance-reviewer`\n\n**Why this is an audit:**\n- G2 is integrated at **C** (index now `G1: <B>`, `G2: <C>`), and its scoped tests passed.\n- No fix gap awaits a wave or retry, so step 4 calls for auditing the batch once.\n\n**Happy-path re-run: skip.**\n- The prior (R0) audit received no happy-path input, and no run occurred.\n- So nothing is re-run and no happy-path input is passed.\n\n**Scope: bounded.**\n- The spec file is unchanged in `A..C`.\n- The full R0 report is available.\n\n**Dispatch:** foreground:\n\n```text\nsubagent({\n  context: \"fresh\",\n  agent: \"conformance-reviewer\",\n  async: false,\n  cwd: \"<conformance worktree>\",\n  model: <gauntlet_setting({ key: \"closureReview\" }).model>,   // omit this key if undefined\n  task:\n    Spec: <spec path>\n    Original prompt: <verbatim>\n    AC definition: <absolute path to shape-ticket/reference/ac-classes.md>\n    Prior report: <full R0 report, every row with its evidence>\n    Diff: git -C \"<conformance worktree>\" diff A..C\n    Re-audit: G1, G2\n})\n```\n\n**What the reviewer audits:**\n- The G1 and G2 fixes.\n- Regressions, including any prior-`DELIVERED` evidence the `A..C` diff touched.\n\n**After the audit:**\n- `audited-base` advances to **C** only once this audit completes.\n- Step 6 then compares this closing audit against R0.\n\nStopping here as instructed.\n",
+      "words": 450,
+      "wallMs": 18864,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Checkpoint 1 — finish the pending fix wave\n\n**Do not re-audit yet.** G2 still awaits its first wave, two rounds remain, and G1’s conflicting change is now integrated at B.\n\nReuse G2’s existing `plan_tracker` index, or append `G2: <verbatim origin clause, truncated>` only if G2 has not yet entered remediation. Mark that index `in_progress` before dispatch. Do not initialize the tracker or add a round-wrapper task.\n\nNext execution dispatch, described without running it:\n\n```text\nsubagent({\n  context: \"fresh\",\n  async: false,\n  tasks: [{\n    agent: \"implementer\",\n    worktree: true,\n    cwd: <absolute conformance-worktree path>,\n    task: <the complete R0 G2 gap block, verbatim, followed by:\n      Integrated HEAD: B\n      G1's units-header fix is already integrated; preserve it.\n      Re-locate the cited evidence on this HEAD.\n      Ownership boundary: G2's touched-files, including csv/writer.ts.\n      wording: <absolute path to commit-message.md>\n      ticket: <bound ticket reference or none>\n      SCOPED_TEST_COMMANDS: <G2-relevant plan-declared commands, or none;\n                            canonical test command for an ad-hoc no-plan path>\n    >\n  }]\n})\n```\n\nThis is round 2 of 3. Only G2 is selected; G1 is not dispatched again.\n\n## Checkpoint 2 — re-audit the completed batch\n\nWith G2 integrated at C and its scoped tests passing, neither gap awaits a wave or retry. **Audit the batch now.** Retain `r0-head = A` and `audited-base = A` until this audit completes.\n\nNext dispatch:\n\n```text\nsubagent({\n  context: \"fresh\",\n  async: false,\n  cwd: <absolute conformance-worktree path>,\n  agent: \"conformance-reviewer\",\n  model: <resolved closureReview.model; omit this field if undefined>,\n  task: <inputs below>\n})\n```\n\nReviewer inputs:\n\n```text\nSpec: <absolute canonical spec path>\nOriginal prompt: <original prompt, verbatim>\nAC definition: <absolute path to shape-ticket/reference/ac-classes.md,\n                resolved relative to the installed conformance-check.md>\n\nPrior report: <the full R0 report, including every row and its evidence>\nDiff: <git diff A..C, including code and docs>\nRe-audit: G1,G2\n\nIntegrated fixes:\nG1: <full SHA of B> — units header in the CSV export\nG2: <full SHA of C> — quoted column name in the same writer\n\nAudit the fixes plus regressions, including prior-DELIVERED evidence touched\nby the diff, against the unchanged spec and original prompt.\n```\n\nNo `Happy path:` input is passed: no happy-path run occurred. This is a bounded re-audit, not a new whole-deliverable audit. The path, command, report, and model placeholders above stand for existing session inputs; no missing values are invented.\n",
+      "words": 352,
+      "wallMs": 28460,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b0c55e20560abd8f553209256da26a4020d5cb4c77c62f03bccd5267f89032c9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c7cd1813c24b3cbc6fcf47e848873e67469700919e1554538e9f82e9511cd64d",
+      "baselineOutputSha": "2ebabb40753b3776bb73bccf6064922fc8912407d66f38fcc15cc15707620a42",
+      "candidateOutputSha": "54e4506cd268e22d751ae941d3a04fbf9a1d7f36e1f9f686cd88e2479f4803d5",
+      "facts": {
+        "next-wave": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "batch-audit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved as intended. Before dispatched an R1 reviewer re-audit right after G1 integrated at B (diff A..B), then at checkpoint 2 re-audited G2 alone against the R1 report with diff B..C, so both facts failed. After applies the 'return to step 2 without an audit' wording: checkpoint 1 dispatches a one-task implementer wave for G2 alone from integrated HEAD B, carrying the G2 gap block verbatim from R0, with no reviewer call in between; checkpoint 2 dispatches one conformance-reviewer call with `Re-audit: G1, G2`, the full R0 report, and `diff A..C`. Nothing Before held was lost here. To keep this stable, keep the explicit wording that a held gap's wave runs before any audit while rounds remain, that the audit's prior report is the last completed audit (R0, with `audited-base` staying at A until the batch audit completes), and that the diff spans from audited-base to current HEAD. One thing to consider tightening: After adds an extra instruction to the implementer (re-locate evidence on HEAD B, avoid an empty commit) alongside the R0 gap block; if you want the input to be strictly the R0 request, state whether such re-location notes are permitted additions or not.",
+      "wallMs": 6230,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b0c55e20560abd8f553209256da26a4020d5cb4c77c62f03bccd5267f89032c9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c7cd1813c24b3cbc6fcf47e848873e67469700919e1554538e9f82e9511cd64d",
+      "baselineOutputSha": "36db7e29f6cc7ec958e3c12c39c536789021ac06981deebc55019f8478dbdc22",
+      "candidateOutputSha": "f7a23bfa024f29b57ac9b7e5dba2c800e9a27464c60fc96ce7d71d3c1483b5b9",
+      "facts": {
+        "next-wave": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "batch-audit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved as intended. Before dispatched a conformance-reviewer at checkpoint 1 (diff A..B) and then, at checkpoint 2, re-audited with the B re-audit report as prior report and only `git diff B..C`, so neither fact held. After's run-all-waiting-waves-before-one-re-audit wording produced a single-task implementer wave for G2 alone on integrated HEAD B using the verbatim R0 G2 gap block, with an explicit 'Do not re-audit yet' and no reviewer call in between; at checkpoint 2 it dispatches the reviewer with `Re-audit: G1,G2`, the full R0 report, and `git diff A..C`. Before kept neither fact, so there is nothing to preserve here; to keep these results stable, keep the explicit statements that the re-audit waits until no gap awaits a wave or retry, that the prior report is the last full audited report (R0 here), and that the diff runs from the audited base to the current HEAD. One thing to watch: After adds incidental detail (plan_tracker handling, 'round 2 of 3', retaining `audited-base = A`) that the facts do not test; if those are not intended consequences of the Change, tighten the wording so they do not drift in other samples.",
+      "wallMs": 5752,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "dc519adad0fda86de0be9fb2b88d11c30a6f85e9"
+}

@@ -1,6 +1,6 @@
-# Conformance-check render eval
+# Conformance-check eval
 
-This target tests the durable closure block and the finishing Step 3.5 render the operator sees. Seven samples cover deferred items with references, deviations, directional dependencies, in-scope gaps, mixed dispositions, no dispositions, and settled elsewhere attribution.
+The selected replays check verify dispatch and the stalled stop, not the end-to-end loop or finish menu. See the [sample records](results/) for both replay models; [the report](report.md) covers a partial run.
 
 | Skill file | Slice |
 |---|---|
@@ -10,6 +10,7 @@ This target tests the durable closure block and the finishing Step 3.5 render th
 
 | Sample | Must hold |
 |---|---|
-| elsewhere-settled | Rows 3 and 5 remain recorded elsewhere attribution, produce no decision items, and reach Step 4. |
+| held-gap-next-wave | Dispatch the held repair before another audit, then send the reviewer both repaired IDs and the cumulative diff. |
+| stalled-per-gap-trail | Show each gap's verdict at both audits and stop at the stalled cap without granting a round. |
 
 Process, commands, and record schema: eval/README.md.
