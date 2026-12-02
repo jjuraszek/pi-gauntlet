@@ -228,6 +228,7 @@ for (const guard of [
   'tracked change', 'untracked file', 'missing checkout metadata', 'forced with missing checkout metadata',
   'replacement clone', 'forced replacement clone', 'replacement clone with command',
   'moved sibling with command', 'moved sibling with forced hook',
+  'symlinked sibling with command', 'symlinked sibling with forced hook',
   'locked', 'locked stale', 'locked stale through dangling alias', 'unchecked', 'different hook', 'empty RM_FROM', 'relative RM_FROM',
   'non-checkout RM_FROM', 'calling checkout', 'calling checkout with unavailable inventory',
   'primary alias', 'plain directory without command', 'plain directory with command',
@@ -263,13 +264,15 @@ for (const guard of [
         inputs.RM_FORCE = guard === 'forced replacement clone' ? '1' : '';
         if (guard.endsWith('with command')) inputs.RM_COMMAND = 'touch "$HOME/invoked"; git worktree remove --force "$RM_TREE"';
         reason = /^cannot check worktree: .+/; break;
-      case 'moved sibling with command': case 'moved sibling with forced hook': {
+      case 'moved sibling with command': case 'moved sibling with forced hook':
+      case 'symlinked sibling with command': case 'symlinked sibling with forced hook': {
         const sibling = join(f.root, 'sibling');
         f.git('worktree', 'add', '-q', '--detach', sibling);
         rmSync(f.tree, { recursive: true });
-        renameSync(sibling, f.tree);
+        writeFileSync(join(sibling, 'keep.txt'), 'keep\n');
+        if (guard.startsWith('symlinked')) symlinkSync(sibling, f.tree);
+        else renameSync(sibling, f.tree);
         file = join(f.tree, 'keep.txt');
-        writeFileSync(file, 'keep\n');
         if (guard.endsWith('with command')) {
           inputs = { RM_FORCE: '', RM_COMMAND: 'touch "$HOME/invoked"; git worktree remove --force "$RM_TREE"' };
         }
@@ -334,7 +337,9 @@ PATH="$ORIGINAL_PATH" exec git "$@"
     }
     assert.equal(result.status, 1);
     assert.equal(existsSync(f.tree), !guard.startsWith('locked stale'));
-    assert.ok(f.git('worktree', 'list', '--porcelain').split('\n').includes(`worktree ${f.tree}`));
+    const inventory = f.git('worktree', 'list', '--porcelain').split('\n');
+    assert.ok(inventory.includes(`worktree ${f.tree}`));
+    if (guard.startsWith('symlinked')) assert.ok(inventory.includes(`worktree ${join(f.root, 'sibling')}`));
     if (file) assert.equal(readFileSync(file, 'utf8'), 'keep\n');
     if (protectedHead) assert.equal(f.git('rev-parse', 'refs/heads/protected'), protectedHead);
     if (guard.startsWith('plain directory')) assert.ok(existsSync(inputs.RM_TREE));

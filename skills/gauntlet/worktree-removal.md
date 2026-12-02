@@ -50,9 +50,8 @@ read_inventory() {
 read_inventory
 [[ $RM_TREE = /* ]] || kept 'target path is not absolute'
 target=$(physical "$RM_TREE") || kept 'cannot check worktree: cannot resolve target path'
-[[ $target != "$root" ]] || kept 'target is the calling checkout'
 match_target() {
-  local field path current= first=1
+  local field path current= first=1 primary=
   listed= locked=
   while IFS= read -r -d '' field; do
     case $field in
@@ -60,13 +59,16 @@ match_target() {
         path=$(physical "${field#worktree }") || kept 'cannot inspect worktrees: inaccessible inventory entry'
         current=
         if [[ $path = "$target" ]]; then
-          [[ -z $first ]] || kept 'target is the primary checkout'
+          [[ -z $listed ]] || kept 'cannot check worktree: multiple registrations match the target path'
+          primary=$first
           listed=1; current=1
         fi
         first= ;;
       locked|'locked '*) [[ -z $current ]] || locked=1 ;;
     esac
   done <"$scratch/list"
+  [[ $target != "$root" ]] || kept 'target is the calling checkout'
+  [[ -z $primary ]] || kept 'target is the primary checkout'
 }
 read_back() {
   physical "$RM_TREE" >/dev/null || kept 'cannot check worktree: cannot resolve target path'
