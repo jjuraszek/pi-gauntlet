@@ -78,7 +78,7 @@ Read the gauntlet overrides file under `$ROOT` (ladder in Project overrides) bef
 |---|---|---|
 | `- home: <path pattern>` | Where this repo's worktrees live, relative to the primary checkout (an absolute path is used as-is). `<name>` substitutes and must appear exactly once, inside one path segment that may carry a literal prefix or suffix (`../acme-mono-<name>`). Ownership test for finishing Step 6 and gatekeep cleanup. | `<primary>/.worktrees/<name>` |
 | `- create: <command>` | Shell command run from the primary with `<name>` and `<branch>` substituted. Any other `<token>` stays literal: resolve it from the task context when the plan, ticket, or prompt names exactly one value for it (`<subproject>`: the one top-level directory the change touches); zero or several candidates -> ask once. | Built-in: `git worktree add "<home>" -b "<branch>"`, gitignore-first only when the home is inside the primary |
-| `- destroy: <command>` | Removal command run from the primary, same substitution; read by `ship/ship.md` Step 6 and gatekeep-pr cleanup. | `git worktree remove "<path>" && git worktree prune` when the path matches `home:`; host-owned, keep, when it does not |
+| `- destroy: <command>` | Removal command run from the primary, same substitution; read by `ship/ship.md` Step 6 and gatekeep-pr cleanup. | Use built-in [worktree removal](worktree-removal.md) when the path matches `home:`; otherwise keep it as host-owned. |
 
 The **keyed contract is active** when at least one key is present. A duplicate key: the first wins; name the duplicate. `home:` without a `<name>` segment, or with it twice: stop and name the line.
 

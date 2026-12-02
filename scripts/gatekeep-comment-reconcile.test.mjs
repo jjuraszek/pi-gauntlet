@@ -1009,11 +1009,19 @@ test('non-final stop removes only owned tracked-clean pushed trees without termi
     /repair.wave.pushed_head.*headRefOid/, /realpath/, /home:.*<name>/,
     /unpushed commits <shas>/, /uncommitted changes/, /outside configured home/, /ambiguous home match/,
     /worktree: kept - <reason> at <path>/, /untracked.*deleted/i,
-    /worktree.destroy/, /git -C <primary> worktree remove --force/, /git -C <primary> worktree prune/, /worktree: done/,
-    /failed.*keeps the tree.*never fall back/, /Keep the primary/,
+    /worktree.destroy/, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\)/, /RM_FORCE=1/,
+    /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason>, left at <path>/, /Keep the primary/,
     /Never run terminal steps 2-4/, /branch deletion, base pull, or `## cleanup` overrides/,
     /### Teardown/,
   ]) assert.match(stop, pattern);
+});
+
+test('terminal cleanup takes branch handling from the removal result, not command exit', () => {
+  const terminal = section(cleanup, '1. **Worktree.**', '3. **Base.**');
+  assert.match(terminal, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\).*worktree\.destroy.*null/);
+  assert.match(terminal, /Print every warning line verbatim\..*`removed`.*worktree: done/);
+  assert.match(terminal, /`kept`.*branch: skipped - worktree destroy failed/);
+  assert.doesNotMatch(terminal, /non-zero `worktree\.destroy` exit|worktree\s+(?:remove|prune)/);
 });
 
 test('batch courses preserve two budgets and parent lifecycle ownership', () => {

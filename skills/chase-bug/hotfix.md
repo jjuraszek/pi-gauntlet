@@ -264,9 +264,9 @@ succeeds (it creates both). Every destructive command below is gated on its flag
      || { git reset --hard "$BASE_SHA"; land_abort; }              # proven; never reset after this line
    SHA=$(git rev-parse HEAD)
    [ "$ORIG_BRANCH" = "$DEFAULT" ] || git checkout "$ORIG_BRANCH"  # failure: report, commit stays
-   git worktree remove --force ".worktrees/hotfix/<slug>" && git worktree prune \
-     && git branch -D "hotfix/<slug>"                               # failure: keep commit, report residual
    ```
+
+   Run [worktree removal](../gauntlet/worktree-removal.md) with `RM_FROM=$PRIMARY_ROOT`, `RM_TREE=${WORKTREE:-$PRIMARY_ROOT/.worktrees/hotfix/<slug>}`, `RM_FORCE=1`, and empty `RM_COMMAND` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, run `git -C "$PRIMARY_ROOT" branch -D "hotfix/<slug>"`. On `kept`, print the result line, keep the branch and commit, and report the residual.
 
    `git branch -D` is forced by construction: a squash commit never has the branch
    tip as ancestor, so `-d` always refuses; the proven tree is the loss guard. The
@@ -280,9 +280,10 @@ succeeds (it creates both). Every destructive command below is gated on its flag
    --head hotfix/<slug> --title "<composed subject>" --body-file <temporary body file>` - `gh` missing or failing after one retry -> report the
    pushed branch and compare URL. Worktree and branch preserved; print the closing
    line.
-9. **Cleanup evidence.** Squash exit and pre-land aborts: `git worktree list`
-   without the hotfix entry; `git branch --list hotfix/<slug>` empty; porcelain
-   delta vs baseline none. PR exit and land-stage aborts: both present, plus
+9. **Cleanup evidence.** For squash exit and pre-land aborts, report the actual
+   hotfix entry from `git worktree list`, the ref from `git branch --list hotfix/<slug>`,
+   and the porcelain delta vs baseline. PR exit and land-stage aborts: name both
+   retained items and print this command for the human, without running it:
    `git worktree remove --force .worktrees/hotfix/<slug> && git branch -D hotfix/<slug>`.
    Binding aborts: worktree and `hotfix/<slug>` both present; no removal command
    is run.
@@ -322,11 +323,9 @@ unmet; `NEEDS_CONTEXT`/`BLOCKED` or a concern naming an invariant; red after ret
 unfixable conformance gap; review `REJECT`, invariant violation, or a non-`SHIP`
 re-review.
 
-```bash
-[ "$created_worktree" = 1 ] && git worktree remove --force ".worktrees/hotfix/<slug>"
-git worktree prune
-[ "$created_branch" = 1 ] && git branch -D "hotfix/<slug>"
-```
+When `created_worktree` is `1`, run [worktree removal](../gauntlet/worktree-removal.md) with `RM_FROM=$PRIMARY_ROOT`, `RM_TREE=${WORKTREE:-$PRIMARY_ROOT/.worktrees/hotfix/<slug>}`, `RM_FORCE=1`, and empty `RM_COMMAND` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `kept`, print the result line, keep the branch, and report the residual.
+
+Delete the created branch with `git -C "$PRIMARY_ROOT" branch -D "hotfix/<slug>"` only when `created_branch` is `1` and either no worktree was created or the result is `removed`. Run no removal when `created_worktree` is not `1`.
 
 Nothing else is touched. The re-rendered menu keeps the hotfix row when neither
 flag was set, omits it otherwise.

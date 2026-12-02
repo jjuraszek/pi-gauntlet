@@ -26,13 +26,17 @@ For more than one member, apply the following steps instead of the home-only ver
 
 ## Recorded cleanup ownership
 
-Apply this table to every recorded block, including a one-member spec, before Step 6's keyed path. Keep legacy specs without `## Legs` on the finish-time overrides reread. Use the recorded cleanup worktree command in preference to `destroy:` and retain the configured teardown hook's existing semantics; never replace recorded authority from current overrides.
+Apply this selection table to every recorded block, including a one-member spec. Keep legacy specs without `## Legs` on the finish-time overrides reread. Never replace recorded authority from current overrides.
 
-| Block | Cleanup |
+| Block | Selection |
 |---|---|
-| Has `home:` | Apply Step 6's existing ownership pattern match and recovered `<name>`, then `destroy:` or owned built-in removal; preserve unmatched host-owned trees and branches. |
-| No `home:`, has `destroy:` | Run the recorded command from the leg's primary against the located tree: set `<name>` to its folder basename and `<branch>` to the recorded branch, each as one single-quoted shell word using Step 6's escaping; resolve other tokens from context or ask once. After the command, whatever its exit, read `git -C <primary> worktree list --porcelain`, test the folder's existence, and read `git -C <primary> rev-parse -q --verify refs/heads/<branch>`. Treat the tree as removed only when neither listed nor on disk. After confirmed removal, delete a remaining branch through finish's existing `git -C <primary> branch -D <branch>` step; otherwise keep it. Report the observed tree/ref state and any command failure, not success from exit alone. Run no built-in remove or prune fallback on any outcome. Draft-PR cleanup uses its own gated branch deletion instead. |
+| Has `home:` | Apply [Step 6's keyed ownership match](ship.md#select-cleanup-ownership-and-command), using its recovered `<name>`. Preserve unmatched host-owned trees and branches. |
+| No `home:`, has a recorded command | Use the located tree's folder basename as `<name>`. |
 | Neither | Keep the host-owned tree and branch; run no cleanup command and report ownership. |
+
+For both owned rows, select the recorded cleanup worktree command, else the recorded `destroy:`, else empty. In a command, substitute `<name>` as selected above and `<branch>` as the recorded branch, each as one single-quoted shell word using Step 6's escaping. Resolve other tokens from context or ask once.
+
+For finish, run [worktree removal](../worktree-removal.md) with `RM_FROM` set to the leg's primary, `RM_TREE` to its located tree, `RM_COMMAND` to the selection, and empty `RM_FORCE` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, delete a remaining branch with `git -C <primary> branch -D <branch>`. On `kept`, print the result line, keep the branch, and continue with the remaining legs. Read the branch ref to report its actual state. For draft-PR cleanup, use only the selection above and follow its own removal and branch gates.
 
 ## Durable receipts
 
@@ -95,8 +99,8 @@ A squash with failed post-verification belongs under Not shipped with its create
 
 List every member's branch, commit count, and located worktree path as a resolved absolute path (e.g. `/work/repo-b/trees/fix-x`; never a pattern or placeholder), or the lookup failure reason in place of a path, before one typed `discard` confirmation. Obtain exact confirmation once for the run, then clean every member, home included, through its recorded contract regardless of other members' refusals. Do not strip or seal for discard.
 
-For cleanup, apply [Recorded cleanup ownership](#recorded-cleanup-ownership) from each leg's primary. Retain its read-back rule even after a wrapper failure; a hook refusal leaves the wrapper unrun. Never bypass a wrapper or hook with `git worktree remove`.
+For cleanup, apply [Recorded cleanup ownership](#recorded-cleanup-ownership) from each leg's primary. Run removal only through the linked procedure.
 
-Clean companions in declared order, then home. Report a refusal as that leg's `failed` line with its observed tree/ref state, preserve anything remaining, and continue the remaining cleanup attempts and report lines. After squash, stop only the refused companion's cleanup and attempt every remaining companion's recorded contract from its own primary; on any companion cleanup failure, skip home's cleanup and report `<home repo>: preserved - companion cleanup failed` to retain the home checkout for a fresh-session retry via /skill:gauntlet-resume. Delete a branch only after successful removal of its worktree. Run prune only for successful owned built-in removal, not after a wrapper. Report each repo's actual removed, preserved or failed state.
+Clean companions in declared order, then home. Report a refusal as that leg's `failed` line with its observed tree/ref state, preserve anything remaining, and continue the remaining cleanup attempts and report lines. After squash, stop only the refused companion's cleanup and attempt every remaining companion's recorded contract from its own primary; on any companion cleanup failure, skip home's cleanup and report `<home repo>: preserved - companion cleanup failed` to retain the home checkout for a fresh-session retry via /skill:gauntlet-resume. Report each repo's actual removed, preserved or failed state.
 
 Remove receipts only after home delivery and all required cleanup succeed, and report that removal in one explicit line (`Home delivery and required cleanup succeeded; receipts removed`). Receipts live in the home primary's git dir, so worktree removal never touches them; when any required cleanup failed, report `receipts retained - required cleanup failed` and leave every receipt in place for the retry. PR/draft success has no cleanup requirement and preserves every worktree, so its receipts are removed right after the home PR lands. Keep retains receipts for later validation. Mark ship complete only after the chosen action succeeds for every member; never mark discard as shipped.

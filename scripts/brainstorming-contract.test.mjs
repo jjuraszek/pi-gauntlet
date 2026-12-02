@@ -1127,15 +1127,25 @@ test('rooted creation preserves failed runs without renaming or session fallback
   ]) assert.ok(text.includes(clause), clause);
 });
 
+test('draft PR cleanup checks hook source before retry and gates compare-and-delete on removal', () => {
+  const cleanup = read('skills/gauntlet/brainstorm/spec-pr.md').split('### Draft-PR cleanup')[1].split('### Coordinated publication passes')[0];
+  assert.match(cleanup, /\[worktree removal\]\(\.\.\/worktree-removal\.md\).*`RM_HOOK_CHECK=required`/);
+  assert.match(cleanup, /Read the hook's source and every script it invokes\..*cannot delete or move.*rerun once/);
+  assert.match(cleanup, /`removed`.*pinned SHA.*update-ref -d/);
+  assert.doesNotMatch(cleanup, /worktree list --porcelain/);
+});
+
 test('portable leg grammar owns rules, recorded authority and companion artifacts', () => {
   const text = legContract();
   for (const clause of [
     '### Leg: repo-a', 'branch:', 'contract:', 'Rules:',
-    'planDirsFor', 'flowGuards.specDirs', 'subagents.worktreeTeardownHook',
+    'planDirsFor', 'flowGuards.specDirs', '](worktree-removal.md)',
     '**Home:**', '## Decisions', 'repo-a/pkg-x/AGENTS.md',
     'realpath', 'root only - paths unresolved', 'Rules: missing:',
     'legacy specs without `## Legs`', 'no companion artifact',
   ]) assert.ok(text.includes(clause), clause);
+  const builtIn = text.match(/^\| Owned built-in \|.*$/m)?.[0];
+  assert.match(builtIn, /`home:`.*built-in `create:`.*no `destroy:`/);
   for (const path of ['SKILL.md', 'brainstorm/gatherer.md', 'brainstorm/spec-finalization.md', 'amendment-surface.md', 'brainstorm/ticket-acceptance.md']) {
     assert.match(readFileSync(new URL(`../skills/gauntlet/${path}`, import.meta.url), 'utf8'), /legs\.md/);
   }
