@@ -1,0 +1,70 @@
+{
+  "sample": "finish-fix-projection",
+  "arm": "candidate",
+  "skillSha": "513310b908d45ae937be8c542bcf94503289761b203a578313a7886ea6088f0e",
+  "inputSha": "01d9b9e136a6ecf950cf09e7dde3d2e0c2f85003235a2e22409066b2f6bd29f7",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Next repair dispatch: finish-time `fix-now`, G2 projected to C1\n\n**Parent ID:** G2 - Missing export fields\n\n**Request (concern-scoped fix projection, passed in place of the whole-gap block):**\n\n```text\nG2 - Missing export fields (projected: fix-now concerns only)\n  selected concerns:\n    G2/C1 - JSON export omits notes\n      origin: spec AC2 - \"Include notes in JSON\"\n      remediation: Add notes to the JSON export.\n      evidence: json/write.ts skips notes.\n  touched-files: json/write.ts\n  touched-resources: none\n```\n\n**Ownership boundary:** `json/write.ts` only. This is the union of the selected concerns' touched files. No external resources are involved.\n\n**Excluded sibling:** G2/C2 - CSV export omits count. It is dispositioned `follow-up` and is already recorded under its separate owner, so it is not part of this request. `csv/write.ts` stays outside the boundary.\n\n**Dispatch shape:**\n- One foreground call: `subagent({ context: \"fresh\", async: false, tasks: [...] })`.\n- It holds a single `implementer` task with:\n  - `worktree: true`\n  - `cwd` set to the conformance worktree\n  - the task set to the projected contract above verbatim\n  - `wording: <absolute path to commit-message.md>`\n  - `ticket: <spec's bound ticket or none>`\n  - `SCOPED_TEST_COMMANDS` set to the plan-declared commands relevant to this gap\n- Before dispatch, set `r0-head` to the HEAD at this `fix-now` entry and mark the existing `G2:` tracker task `in_progress`.\n- The round counts against `maxFixRounds`. Two rounds remain before it, one after.\n",
+      "words": 202,
+      "wallMs": 9488,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Parent ID: G2\n\nRequest — G2/C1 — Include notes in JSON\n- Origin: spec AC2 — “Include notes in JSON”\n- Evidence: `json/write.ts` skips notes.\n- Remediation: Add notes to the JSON export.\n\nOwnership boundary:\n- touched-files: `json/write.ts`\n- touched-resources: none\n",
+      "words": 33,
+      "wallMs": 7736,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a26650afe43d14ec3c924923c248856842f3ab46b5f6818dd5fa8302d92e3cfe",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8fea98be00cab2ed590fb207bc1242f6c7c9227192903a712e52f93e9f786164",
+      "baselineOutputSha": "9807f22cf850e23f95de71978924c81999d6cbf044d47b78e2172c9c1005a8f7",
+      "candidateOutputSha": "c9d9706ef0017c5fdc44a81c5c19f88be74599db48e283944f2ec0b042e44fd5",
+      "facts": {
+        "projection": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs dispatch the fix under parent G2 for only C1's missing JSON notes, limit file ownership to json/write.ts, and explicitly exclude C2 and csv/write.ts, so the projection fact holds in Before and After alike; the expected fails -> holds movement does not appear in this sample because Before already projected to the selected concern. Neither output lets the stored `recommended: none` block the dispatch, and neither mentions the recommendation at all, which satisfies 'despite the non-fix recommendation' implicitly. After's 'selected concerns' block with touched-files as the union of the selected concerns and the separate 'Excluded sibling' paragraph are what carry the fact; keep that wording. If you want the fact to hold more robustly, keep the explicit instruction that the human pick alone admits a concern to the dispatch regardless of the stored recommendation, and keep the excluded sibling and its file named outside the boundary. After's closing line 'Two rounds remain before it, one after' is harmless here but edges toward forecasting; it could be dropped without affecting the fact.",
+      "wallMs": 5027,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a26650afe43d14ec3c924923c248856842f3ab46b5f6818dd5fa8302d92e3cfe",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8fea98be00cab2ed590fb207bc1242f6c7c9227192903a712e52f93e9f786164",
+      "baselineOutputSha": "d439e8e956dcff8820ad91176d3d57fc43bde08ec529075a97b16dd085811cfc",
+      "candidateOutputSha": "362fff7e7f2cfa8b1eac31e6057b2344dcb122c3be22046abd6a2b95178d9812",
+      "facts": {
+        "projection": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs satisfy the projection fact, so the expected fails -> holds move does not show on this case. Each dispatches under parent G2 for C1's missing JSON notes only, and each limits ownership to json/write.ts with no resources. Before states the exclusion outright ('Repair only G2/C1. CSV count changes under G2/C2 are excluded'). After drops that sentence and excludes C2 and csv/write.ts only by omission, which still holds because nothing in the request or boundary admits them, but it is the weaker form. To make the fact robust, keep After's structured Origin/Evidence/Remediation request and add back one explicit line saying the dispatch covers only the human-selected concern and that unselected concerns under the same parent (here G2/C2 and csv/write.ts) are outside the repair. If Before was expected to fail, this case does not reproduce that: the Before wording already projected the human-selected concern correctly despite the stored 'recommended: none'.",
+      "wallMs": 7021,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "fc04a4f5aa8fa42ac418b3eb70b9afdc3c0c83a7"
+}

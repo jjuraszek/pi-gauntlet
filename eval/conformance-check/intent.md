@@ -1,6 +1,8 @@
-for: 4f22994cf4d916d18c046d7211b55118d44d070a7b33d820ff4dc4840c9ae139
+for: 513310b908d45ae937be8c542bcf94503289761b203a578313a7886ea6088f0e
 
 ## Change
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation (`finish-fix-projection`). Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
 
 When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
 
@@ -24,6 +26,9 @@ All existing samples (deferred-with-ref, deviates, directional-dependency, elsew
 Retain fresh conformance before the coordinated finish menu and preserve existing disposition facts.
 
 ## Expected to move
+- late-gap-menu/menu: fails -> holds - A stored no-recommendation card does not invent a default for an executable fix.
+- finish-fix-projection/projection: fails -> holds - The human pick admits only the selected concern to the repair dispatch.
+- post-convergence-fix/repair: fails -> holds - A new fix gap under the cap goes to a repair wave, not straight back to Convergence.
 - reaudit-late-gap-carried/converge: fails -> holds - Run verification and whole-diff review before carrying the late gap to finish.
 - reaudit-late-gap-carried/carry: fails -> holds - Leave the concern without a recommendation so only an explicit pick decides it.
 - held-gap-next-wave/next-wave: fails -> holds - Dispatch the held repair, not another reviewer.

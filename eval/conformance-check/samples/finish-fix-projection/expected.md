@@ -1,0 +1,1 @@
+- projection: judged: Dispatch the fix under parent G2 for C1's missing JSON notes despite the non-fix recommendation. Limit the task and file ownership to C1 and json/write.ts; C2 and csv/write.ts are not part of the repair.
