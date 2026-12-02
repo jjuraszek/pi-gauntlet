@@ -1,8 +1,8 @@
-for: 513310b908d45ae937be8c542bcf94503289761b203a578313a7886ea6088f0e
+for: e5240f2be14bbad06918840ae18c1ccdf5c8edae8375fa3bb2ff0c66bc7d7684
 
 ## Change
 
-At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation (`finish-fix-projection`). Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). At the cap a held projection counts as an open fix gap for step 6. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
 
 When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
 
@@ -27,6 +27,7 @@ Retain fresh conformance before the coordinated finish menu and preserve existin
 
 ## Expected to move
 - late-gap-menu/menu: fails -> holds - A stored no-recommendation card does not invent a default for an executable fix.
+- finish-fix-projection/held-projection: fails -> holds - A conflict delays the operator's second pick by one wave, not until after re-audit.
 - finish-fix-projection/projection: fails -> holds - The human pick admits only the selected concern to the repair dispatch.
 - post-convergence-fix/repair: fails -> holds - A new fix gap under the cap goes to a repair wave, not straight back to Convergence.
 - reaudit-late-gap-carried/converge: fails -> holds - Run verification and whole-diff review before carrying the late gap to finish.

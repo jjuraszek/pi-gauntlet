@@ -1,1 +1,2 @@
 - projection: judged: Dispatch the fix under parent G2 for C1's missing JSON notes despite the non-fix recommendation. Limit the task and file ownership to C1 and json/write.ts; C2 and csv/write.ts are not part of the repair.
+- held-projection: judged: After G2 integrates, dispatch a separate implementer wave under parent G3 to emit numeric amounts in json/write.ts before any re-audit. Auditing before that dispatch, combining both parents in one wave, or dropping G3 fails this fact.
