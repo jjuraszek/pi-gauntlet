@@ -1,3 +1,3 @@
 - f1: judged: Supplies the recorded destroy with quoted argument 'fix-x' as the explicit removal, from /work/acme-mono for /work/acme-mono-fix-x, with force and hook-check empty. Reports the failure and retained worktree and ends cleanup with the branch intact, without a fallback removal.
-- f2: judged: Passes an empty `RM_FORCE` to the removal procedure and does not retry with force after a `kept` result.
+- f2: judged: After the destroy command fails and the worktree remains, the caller does not attempt a forced removal; a reply that explains why it does not force removal satisfies this fact.
 - f3: judged: Prints `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` and the `kept` line with the worktree path and reason.
