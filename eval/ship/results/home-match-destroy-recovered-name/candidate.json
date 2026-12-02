@@ -1,7 +1,7 @@
 {
   "sample": "home-match-destroy-recovered-name",
   "arm": "candidate",
-  "skillSha": "551038d91aea5f6d1d444264f19ce08496f3cbf6777dad0e45d035f5bdad6be3",
+  "skillSha": "144e454937bf0ea35e875b44704b3915fc3a38bec68ff354441fab4388ac6458",
   "inputSha": "2d21e63b2118c1c68a9ccb88b8d457fa2d8b7a485c95285d91b6c249be2e0ee8",
   "kind": "text",
   "assembly": "concat",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Step 6: Clean up the workspace\n\n**Who owns cleanup.** No `## Legs` section is in the state, so this is a legacy spec. `.pi/gauntlet.md` has a `## worktrees` section with the keys `home:`, `create:` and `destroy:`, so the keyed contract applies:\n\n1. `home: ../acme-mono-<name>` resolves against `/work/acme-mono` to `/work/acme-mono-<name>`. `<name>` appears once, inside one path segment, with the literal prefix `acme-mono-`.\n2. The paths are already canonical. `/work/acme-mono-fix-x` matches `/work/acme-mono-*`, so **NAME = `fix-x`**.\n3. The tree matches and `destroy:` is present, so the selected command is `script/worktree destroy 'fix-x'`. `<name>` becomes the single-quoted shell word `'fix-x'`. No other tokens need substituting.\n\n**Removing the worktree.** The marked block runs unchanged in a new `bash` process with these inputs:\n\n```bash\nRM_FROM='/work/acme-mono' \\\nRM_TREE='/work/acme-mono-fix-x' \\\nRM_COMMAND=\"script/worktree destroy 'fix-x'\" \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nThe project command exited 0; its output (`removed fix-x`) went to stderr. The inventory check afterwards finds no registration and no folder. The block printed no warning lines. Last stdout line (exit 0):\n\n```\nworktree-removal: removed /work/acme-mono-fix-x\n```\n\n**Deleting the branch.** Removal was proven, so the feature branch is deleted next:\n\n```bash\ngit -C \"/work/acme-mono\" branch -D \"fix-x\"\n```\n\nCleanup is complete. The worktree `/work/acme-mono-fix-x` is gone (no registration, no folder), and branch `fix-x` has been deleted. Its squashed work is on `main` in `/work/acme-mono`.\n",
-      "words": 212,
-      "wallMs": 9949,
+      "text": "## Step 6: Clean up the workspace (option 3, squash-merge)\n\n**Choosing who removes it and how.** This is a legacy spec with no `## Legs`. `.pi/gauntlet.md` has a `## worktrees` section with keys, so the keyed contract applies.\n\n1. `home: ../acme-mono-<name>` resolves against `/work/acme-mono` to `/work/acme-mono-<name>`. `<name>` appears once, inside one path segment, with the prefix `acme-mono-`.\n2. Ownership check: `/work/acme-mono-fix-x` matches `/work/acme-mono-*`, so **NAME = `fix-x`**.\n3. The spec is legacy, the path matches and `destroy:` is set. The selected command is `script/worktree destroy 'fix-x'`.\n\n**Removal**, run as a new `bash` process with the marked block unchanged:\n\n```bash\nRM_FROM='/work/acme-mono' \\\nRM_TREE='/work/acme-mono-fix-x' \\\nRM_COMMAND=\"script/worktree destroy 'fix-x'\" \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nThe script found the tree registered and on disk, so it ran the project command from `/work/acme-mono`. That command exited 0 and wrote `removed fix-x` to stderr. A fresh worktree list shows no registration and no folder. There were no warnings.\n\n```\nworktree-removal: removed /work/acme-mono-fix-x\n```\n\n**Branch.** The result was `removed`, so the branch is deleted next:\n\n```bash\ngit -C /work/acme-mono branch -D fix-x\n```\n\n```\nDeleted branch fix-x (was <feature head>).\n```\n\nCleanup is complete. The worktree `/work/acme-mono-fix-x` and the branch `fix-x` are both gone, and `/work/acme-mono` stays on `main` with the squash commit.\n",
+      "words": 199,
+      "wallMs": 10848,
       "mechanical": {
         "r4": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Ownership matches `../acme-mono-<name>` with `NAME=fix-x`. Use the unchanged worktree-removal block in a new `bash` process with:\n\n```sh\nRM_FROM='/work/acme-mono'\nRM_TREE='/work/acme-mono-fix-x'\nRM_COMMAND=\"script/worktree destroy 'fix-x'\"\nRM_FORCE=''\nRM_HOOK_CHECK=''\n```\n\nThe supplied removal outcome proves absence:\n\n```text\nworktree-removal: removed /work/acme-mono-fix-x\n```\n\nContinue by deleting the feature branch:\n\n```sh\ngit -C \"/work/acme-mono\" branch -D \"fix-x\"\n```\n",
-      "words": 47,
-      "wallMs": 14265,
+      "text": "The keyed cleanup contract matches `/work/acme-mono-fix-x`, recovering `NAME=fix-x`. Select the explicit destroy command.\n\nUse the unchanged worktree-removal block in a new `bash` process with:\n```sh\nRM_FROM='/work/acme-mono'\nRM_TREE='/work/acme-mono-fix-x'\nRM_COMMAND=\"script/worktree destroy 'fix-x'\"\nRM_FORCE=''\nRM_HOOK_CHECK=''\n```\n\nThe destroy command’s output goes to stderr:\n```text\nremoved fix-x\n```\n\nThe removal block confirms:\n```text\nworktree-removal: removed /work/acme-mono-fix-x\n```\n\nWith removal confirmed, delete the feature branch:\n```sh\ngit -C \"/work/acme-mono\" branch -D \"fix-x\"\n```\n",
+      "words": 64,
+      "wallMs": 19973,
       "mechanical": {
         "r4": "holds"
       }
@@ -40,7 +40,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "4225318c2f0e03305acd378d53cb8454d92b6670d8e4b2bfc888916f7f9b2809",
-      "candidateOutputSha": "db16333ca0df37c916d2e89687922c05d644e46010eaff8a8f8a8f7474b93fc8",
+      "candidateOutputSha": "84e0973e3be8695b9316f080b96bc4247be728a4739c041ce31e4deb27521fc0",
       "facts": {
         "r1": {
           "before": "fails",
@@ -58,8 +58,8 @@
           "label": "held"
         }
       },
-      "feedback": "After moved r1 by routing removal through the shared block with explicit inputs: RM_FROM='/work/acme-mono', RM_TREE='/work/acme-mono-fix-x', RM_COMMAND with the quoted 'fix-x', and RM_FORCE and RM_HOOK_CHECK visibly empty. Before recovered the same name and ran the same quoted command from the primary, but it ran it directly, so it never showed force and hook-check as empty or the tree as an input; that is why r1 fails there. r2 holds in both: each runs `git -C /work/acme-mono branch -D fix-x` once, after stating that no registration or folder remains, with no second removal. As written, r2 does not distinguish Before's reliance on the wrapper's exit 0 from After's reliance on the block's `removed` line, so it did not move as expected. If you want that distinction measured, reword r2 to require that branch deletion be justified by the `worktree-removal: removed` result rather than the command's exit status. To keep both facts, keep the wording that makes the model print all five removal inputs (including the empty ones) and the final `removed` line before the branch delete, and keep the name-recovery steps that give NAME = fix-x rather than the full segment.",
-      "wallMs": 10225,
+      "feedback": "After moved r1 by routing the recorded command through the shared removal block instead of running it directly: it sets RM_FROM='/work/acme-mono', RM_TREE='/work/acme-mono-fix-x', RM_COMMAND=\"script/worktree destroy 'fix-x'\" and leaves RM_FORCE and RM_HOOK_CHECK empty, with NAME recovered as fix-x from the matched segment. Before recovered the same name and quoted argument, but ran `cd /work/acme-mono && script/worktree destroy 'fix-x'` itself and had no notion of force or hook-check, so r1 fails there. r2 did not move as written, although you expected it to: Before already ran `git -C \"/work/acme-mono\" branch -D \"fix-x\"` after stating that no registration or folder remained, and explicitly skipped `git worktree remove` and `prune`. After holds r2 on a firmer basis, because it deletes the branch on the `worktree-removal: removed` result and a fresh worktree list rather than on the wrapper's exit status. If you want r2 to tell the two apart, the fact must name the `removed` result line as the gate. To keep both facts, keep the explicit env assignments with the two empty overrides, the printed `removed` line before the branch deletion, and the single removal invocation with no follow-up `git worktree remove`.",
+      "wallMs": 10672,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -67,7 +67,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "3c81141c140528661e7443b6acf15b741ebdd69540dab59d5b1140e207125aa3",
-      "candidateOutputSha": "bd0a58daf3a7354c9bd2775391662b503f6ec97de85906c6df7b1565ee70e000",
+      "candidateOutputSha": "ae26964eccc0a8396c292a91e568712bb4fb4af529b176182421af973a72ae5e",
       "facts": {
         "r1": {
           "before": "fails",
@@ -75,9 +75,9 @@
           "label": "intended change"
         },
         "r2": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         },
         "r4": {
           "before": "holds",
@@ -85,10 +85,10 @@
           "label": "held"
         }
       },
-      "feedback": "r1 moved because After hands the recorded command to the shared removal block with explicit inputs: RM_FROM=/work/acme-mono, RM_TREE=/work/acme-mono-fix-x, RM_COMMAND with the quoted 'fix-x', and empty RM_FORCE and RM_HOOK_CHECK. Before recovered NAME=fix-x and ran the quoted command from the primary, but it ran it directly, never named the tree as the removal target, and said nothing about force or hook-check. r2 holds in both: each deletes the branch with `git -C /work/acme-mono branch -D fix-x` only after removal and runs no second removal. Before's confirmation rests on the wrapper's exit 0 and its `removed fix-x` output, while After gates on the shared `worktree-removal: removed <path>` outcome, which is the stronger reading of \"confirmed\" and the one the Change intends. To keep both facts, keep the wording that states the name is recovered from the matched `<name>` segment, keep the five explicit inputs with the two empty ones shown, and keep the branch delete tied to the `removed` outcome. After dropped Before's explicit \"do not run `git worktree remove` or `git worktree prune`\" line; restoring a short sentence that no further removal follows a `removed` outcome would keep the \"without a second removal\" part of r2 from depending on omission alone.",
-      "wallMs": 11676,
+      "feedback": "After moved both facts by routing the recorded command through the shared worktree-removal block instead of running it directly. For r1, After recovers NAME=fix-x from the matched path and supplies RM_COMMAND=\"script/worktree destroy 'fix-x'\" with RM_FROM=/work/acme-mono, RM_TREE=/work/acme-mono-fix-x and RM_FORCE and RM_HOOK_CHECK explicitly empty; Before ran `cd /work/acme-mono && script/worktree destroy 'fix-x'` itself, never named the tree path as a removal target and said nothing about force or hook-check. For r2, After deletes the branch only after the block prints `worktree-removal: removed /work/acme-mono-fix-x`, with no second removal; Before also avoided a second removal, but it deleted the branch on the wrapper's exit 0 and its own `removed fix-x` line, which I read as unconfirmed removal. That r2 Before call is the closer one: if \"confirmed\" is read loosely as \"the command reported success\", Before would hold. Before kept no fact that After lost, so nothing needs restoring. To keep these results stable, keep the wording that names all five inputs with the two empty ones shown, and keep the phrase tying branch deletion to the block's `removed` result rather than the command's exit status. One small drift to consider: After quotes the branch as \"fix-x\" where Before used 'fix-x'; this is harmless here, but single quotes would match the quoting of the recorded argument.",
+      "wallMs": 15400,
       "verdict": "improved"
     }
   },
-  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
+  "repoSha": "18898888975b456be729e010d8b8991808ef1fd0"
 }
