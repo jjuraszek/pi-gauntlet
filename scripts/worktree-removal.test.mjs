@@ -418,3 +418,38 @@ for (const [outcome, finish, limit, timesOut] of [
     assert.equal(existsSync(join(f.root, 'late')), false);
   });
 }
+
+test('clear the hook group after a first kill misses a child that keeps forking', async t => {
+  const f = fixture(t);
+  const bashEnv = join(f.root, 'bash-env');
+  // Model incomplete delivery without depending on the kernel's fork timing.
+  writeFileSync(bashEnv, `kill() {
+  if [[ $1 = -KILL && $3 = "-$(<"$HOME/hook-pid")" && ! -f $HOME/first-kill ]]; then
+    : > "$HOME/first-kill"
+    builtin kill -KILL -- "$(<"$HOME/first-target")"
+  else
+    builtin kill "$@"
+  fi
+}
+`);
+  f.script(`printf '%s\\n' "$$" > "$HOME/hook-pid"
+sleep 3 &
+printf '%s\\n' "$!" > "$HOME/first-target"
+(
+  : > "$HOME/forking"
+  for i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.2; done
+  : > "$HOME/late"
+) &
+while [ ! -f "$HOME/forking" ]; do sleep 0.01; done`);
+  const start = performance.now();
+  const result = f.remove({ BASH_ENV: bashEnv });
+  const elapsed = Math.round(performance.now() - start);
+  assert.ok(existsSync(join(f.root, 'first-kill')));
+  assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(elapsed < 1500, `the caller held stderr open for ${elapsed} ms`);
+  const pgid = Number(readFileSync(join(f.root, 'hook-pid'), 'utf8'));
+  assert.throws(() => process.kill(-pgid, 0), { code: 'ESRCH' });
+  await new Promise(resolve => setTimeout(resolve, 2100));
+  assert.equal(existsSync(join(f.root, 'late')), false);
+});

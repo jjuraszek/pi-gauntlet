@@ -101,7 +101,7 @@ setting() {
 }
 run_hook() {
   local agent=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent} parser file hook= limit= value executable branch base input
-  local pid watchdog seconds rc
+  local pid watchdog seconds rc budget
   case $agent in '~/'*) agent="$HOME/${agent:2}" ;; esac
   if command -v jq >/dev/null; then parser=jq
   elif command -v node >/dev/null; then parser=node
@@ -158,6 +158,16 @@ run_hook() {
   set +m
   if [[ -f $scratch/expired ]]; then warn "teardown hook timed out after $limit ms"
   elif (( rc != 0 )); then warn "teardown hook exited $rc"; fi
+  # A group kill can miss a process being forked as the signal lands.
+  if kill -0 -- "-$pid" 2>/dev/null; then
+    sleep 1 </dev/null >/dev/null 2>&1 & budget=$!
+    while kill -0 "$budget" 2>/dev/null && kill -KILL -- "-$pid" 2>/dev/null; do
+      sleep 0.01
+    done
+    kill -KILL "$budget" 2>/dev/null
+    wait "$budget" 2>/dev/null
+    if kill -0 -- "-$pid" 2>/dev/null; then warn 'teardown hook left processes running'; fi
+  fi
 }
 if on_disk; then run_hook; fi
 inventory
