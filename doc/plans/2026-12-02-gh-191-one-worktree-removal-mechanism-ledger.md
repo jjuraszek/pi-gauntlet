@@ -20,3 +20,4 @@ row 1 done | Isolated wave repairs pass the live repair base to the primary chec
 row 2 done | Confirmed Git no longer lists the repair base after cleanup, including when the hook removes the tree or only its directory. | Extend the hook outcome table in scripts/worktree-removal.test.mjs to check the protocol result against the directory and Git inventory.
 row 3 done | Confirmed that hook exit 7 warns with the repair-base path and cleanup still removes the base. | Replay waves/repair-base-hook-failure to check that the driver reports the warning and preserves the applied repair result.
 row 4 done | Confirmed that cleanup without a configured hook removes the repair base, leaves the applied delta staged, and runs no consumer teardown. | Reuse the no-hook case in scripts/worktree-removal.test.mjs to check the run checkout's index, Git inventory, and hook marker after cleanup.
+amended | 1 item(s) | Hook children that outlive the hook
