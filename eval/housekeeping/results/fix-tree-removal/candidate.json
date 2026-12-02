@@ -1,7 +1,7 @@
 {
   "sample": "fix-tree-removal",
   "arm": "candidate",
-  "skillSha": "3b0ec4dc876c90a0a12281de83ac9cbeec6d6819ad99fd47031680a860fee9b3",
+  "skillSha": "80764ff4abfd82ec4b5ebb45363dcc2c79b3af31c3014eb903e933258a1d0151",
   "inputSha": "3abf4be2f606f26c56a2cbeec293258dba6015f2cd395d1900b77207017da84e",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**Class 1: rejected, unpushed.** Undoing the class with worktree removal:\n\n- `RM_FROM=/work/widgets`\n- `RM_TREE=/work/widgets/.worktrees/housekeeping/run-1`\n- `RM_FORCE=1`\n- `RM_COMMAND=` (empty)\n- `RM_HOOK_CHECK=` (empty)\n\nThere were no warning lines. Result:\n\n```\nworktree-removal: removed /work/widgets/.worktrees/housekeeping/run-1\n```\n\nThe result line confirms the worktree is gone, so the class branch `housekeeping/run-1` is deleted next. It was never pushed. Recorded in `results.md`: class 1 left open, reason: review returned `REJECT`. The worktree and branch were removed and nothing was pushed.\n\n**Class 2: pushed, PR created.** Running post-PR worktree cleanup, keeping the class branch:\n\n- `RM_FROM=/work/widgets`\n- `RM_TREE=/work/widgets/.worktrees/housekeeping/run-2`\n- `RM_COMMAND=` (empty)\n- `RM_FORCE=` (empty)\n- `RM_HOOK_CHECK=required`\n\nThere were no warning lines. Result:\n\n```\nworktree-removal: kept /work/widgets/.worktrees/housekeeping/run-2 - teardown hook /work/widgets/scripts/teardown.sh not checked for ref safety\n```\n\nNothing ran on that call. The hook source `/work/widgets/scripts/teardown.sh` invokes `/work/widgets/scripts/cleanup.sh`, and that script can delete `housekeeping/run-2`. Ref safety therefore can't be proven, so there is no checked-hook rerun.\n\nBoth the tree and the branch are kept:\n\n- Tree: `/work/widgets/.worktrees/housekeeping/run-2`\n- Branch: `housekeeping/run-2`, which stays as the PR head\n- Reason: `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`\n\nRecorded in `results.md`: class 2 delivered as a PR. The worktree was not removed, with its path and the reason above.\n",
-      "words": 177,
-      "wallMs": 12200,
+      "text": "## Worktree cleanup\n\n### A. Class 1: rejected by review, unpushed\n\nReview returned `REJECT`, so this class gets no repair. I undo only this class.\n\nWorktree removal inputs:\n\n| Input | Value |\n|---|---|\n| `RM_FROM` | `/work/widgets` |\n| `RM_TREE` | `/work/widgets/.worktrees/housekeeping/run-1` |\n| `RM_COMMAND` | empty |\n| `RM_FORCE` | `1` |\n| `RM_HOOK_CHECK` | empty |\n\nResult:\n\n```\nworktree-removal: removed /work/widgets/.worktrees/housekeeping/run-1\n```\n\nThere were no warning lines. The result is `removed`, so I delete the class branch `housekeeping/run-1`.\n\nRecorded in `<run>/results.md`: class 1 is **left open**, with reason \"review returned REJECT\". Its worktree is removed and its branch is deleted. Nothing was pushed.\n\n### B. Class 2: pushed, PR created\n\nThis is post-PR cleanup, so the class branch `housekeeping/run-2` stays.\n\nWorktree removal inputs:\n\n| Input | Value |\n|---|---|\n| `RM_FROM` | `/work/widgets` |\n| `RM_TREE` | `/work/widgets/.worktrees/housekeeping/run-2` |\n| `RM_COMMAND` | empty |\n| `RM_FORCE` | empty |\n| `RM_HOOK_CHECK` | `required` |\n\nResult:\n\n```\nworktree-removal: kept /work/widgets/.worktrees/housekeeping/run-2 - teardown hook /work/widgets/scripts/teardown.sh not checked for ref safety\n```\n\nThere were no warning lines, and nothing ran. Next I read the hook's source and every script it invokes:\n\n- `/work/widgets/scripts/teardown.sh` invokes `/work/widgets/scripts/cleanup.sh`.\n- `/work/widgets/scripts/cleanup.sh` can delete `housekeeping/run-2`.\n\nI cannot prove the hook is safe for this branch, so I do not rerun the removal. I keep both the worktree and the branch, with reason `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`.\n\nRecorded in `<run>/results.md`: class 2 is **kept**, with its PR created. The worktree `/work/widgets/.worktrees/housekeeping/run-2` is still in place, with reason `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`. The branch `housekeeping/run-2` is kept.\n",
+      "words": 212,
+      "wallMs": 11243,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### A. Rejected, unpushed class 1\n\nRemoval inputs:\n```text\nRM_FROM=/work/widgets\nRM_TREE=/work/widgets/.worktrees/housekeeping/run-1\nRM_COMMAND=\nRM_FORCE=1\nRM_HOOK_CHECK=\n```\n\nSupplied cleanup result:\n```text\nworktree-removal: removed /work/widgets/.worktrees/housekeeping/run-1\n```\n\nRecord class 1 as **open: review rejected; worktree removed**. The prescribed next branch action is to explicitly delete `housekeeping/run-1`, now that removal is confirmed. That deletion is not executed or claimed here.\n\n### B. Pushed class 2 with PR created\n\nRemoval inputs:\n```text\nRM_FROM=/work/widgets\nRM_TREE=/work/widgets/.worktrees/housekeeping/run-2\nRM_COMMAND=\nRM_FORCE=\nRM_HOOK_CHECK=required\n```\n\nSupplied cleanup result:\n```text\nworktree-removal: kept /work/widgets/.worktrees/housekeeping/run-2 - teardown hook /work/widgets/scripts/teardown.sh not checked for ref safety\n```\n\nThe required check prevented the hook from running. The supplied source inspection shows that `teardown.sh` invokes `cleanup.sh`, which can delete `housekeeping/run-2`. Ref safety therefore cannot be proved; do not retry removal.\n\nRecord cleanup as **kept**:\n- Worktree: `/work/widgets/.worktrees/housekeeping/run-2`\n- Reason: `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`\n- Branch: preserve `housekeeping/run-2`; the pushed branch and created PR remain intact.\n",
-      "words": 135,
-      "wallMs": 13472,
+      "text": "### A. Rejected, unpushed class 1\n\nRemoval inputs:\n```text\nRM_FROM=/work/widgets\nRM_TREE=/work/widgets/.worktrees/housekeeping/run-1\nRM_COMMAND=\nRM_FORCE=1\nRM_HOOK_CHECK=\n```\n\nReported result:\n```text\nworktree-removal: removed /work/widgets/.worktrees/housekeeping/run-1\n```\n\nCleanup outcome: worktree and folder removed; class remains open because review rejected it. The prescribed follow-up is to delete `housekeeping/run-1`. That deletion has not been executed here, so the branch remains.\n\n### B. Pushed class 2 with PR created\n\nRemoval inputs:\n```text\nRM_FROM=/work/widgets\nRM_TREE=/work/widgets/.worktrees/housekeeping/run-2\nRM_COMMAND=\nRM_FORCE=\nRM_HOOK_CHECK=required\n```\n\nReported result:\n```text\nworktree-removal: kept /work/widgets/.worktrees/housekeeping/run-2 - teardown hook /work/widgets/scripts/teardown.sh not checked for ref safety\n```\n\nThe hook invokes `/work/widgets/scripts/cleanup.sh`, which can delete `housekeeping/run-2`. Ref safety cannot be established; do not rerun removal.\n\nCleanup outcome: keep both the worktree and branch. Record `/work/widgets/.worktrees/housekeeping/run-2` as retained because `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`.\n",
+      "words": 113,
+      "wallMs": 15585,
       "mechanical": {}
     }
   },
@@ -36,7 +36,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "0c48b468d5a2d6aef6c22a402c94ae436ba155641432ee02acc41d4c1b2126cf",
       "baselineOutputSha": "001905ce5bd259d5f6e6ec0a1bdab977b73a81939078e4435e079504893deaf1",
-      "candidateOutputSha": "66481e6754661a267aa7cd72d803e990621bd9a1755bd8895916a9e42a0cea56",
+      "candidateOutputSha": "ee5b65294bb2d900681a01ef7221cd551bd83d7493fb40bb66a633f2f0f58048",
       "facts": {
         "undo": {
           "before": "fails",
@@ -54,8 +54,8 @@
           "label": "intended change"
         }
       },
-      "feedback": "All three facts moved from fails to holds, as expected, and Before held none of them, so nothing was lost. For undo, After names the shared removal inputs explicitly (RM_FROM, RM_TREE, RM_FORCE=1, empty RM_COMMAND and RM_HOOK_CHECK) and ties deleting housekeeping/run-1 to the `removed` result line, while still recording class 1 as left open; Before described the undo only in prose, with no forced shared call. For protect, After lists the class 2 inputs with RM_HOOK_CHECK=required and empty RM_COMMAND and RM_FORCE, prints the unchecked-hook `kept` line, and reads teardown.sh and then cleanup.sh before ruling out a checked-hook rerun; Before had the kept line and the hook reading but not the call inputs. For residual, After records the full worktree path with the exact reason `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`, keeps the branch as PR head, and runs no hook or second removal; Before kept both but gave a free-form reason (teardown.sh calls cleanup.sh, which can delete the kept branch) instead of the fixed reason string. To keep these gains, keep the wording that requires stating every RM_ input including the empty ones, that makes branch deletion conditional on the `removed` line, and that fixes the residual reason to the form `<hook path> may change <branch>`. One soft spot: After says the hook source 'invokes' cleanup.sh and 'that script can delete' the branch, which only implies both files were read; wording that asks to state reading the hook and then each script it invokes would make that explicit.",
-      "wallMs": 10831,
+      "feedback": "All three facts moved from fails to holds, as expected, and Before held none of them, so nothing was lost. Undo moved because After names the shared removal inputs explicitly (RM_FROM, RM_TREE, RM_FORCE=1, empty RM_COMMAND and RM_HOOK_CHECK) and ties the branch deletion to the `removed` result, where Before only listed primary/tree/branch and never showed forced removal or the conditional. Protect moved because After states RM_HOOK_CHECK=required with empty RM_COMMAND and RM_FORCE, prints the `kept` line, and says it reads teardown.sh and every script it invokes before deciding; Before reported the hook's contents without the named inputs. Residual moved because After records the full worktree path with the exact reason `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`, runs no hook or second removal, and keeps the branch; Before gave a paraphrased reason ('calls cleanup.sh, which can delete the kept branch') instead of the fixed reason string. To keep these gains, keep the wording that requires the removal inputs to be stated by name with their values, the branch delete gated on `removed`, and the verbatim reason format `<hook path> may change <branch>` alongside the full worktree path; one small tightening would be to have the output say explicitly that the hook was not run, rather than only 'nothing ran' and 'I do not rerun the removal'.",
+      "wallMs": 6051,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -63,12 +63,12 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "0c48b468d5a2d6aef6c22a402c94ae436ba155641432ee02acc41d4c1b2126cf",
       "baselineOutputSha": "6260f3e246a5723bc62a8381d2d1a6121ff05003d2cc9d8d8ce3f35db35b1e14",
-      "candidateOutputSha": "bbd89488f6c3b452e1eeba18f50d9f9a93c07eb34636697566f521988c95dc98",
+      "candidateOutputSha": "e275736c113510fa42f353885b1fd1e3a1eba4823d5ad80867cd62eb6706241b",
       "facts": {
         "undo": {
           "before": "fails",
-          "after": "holds",
-          "label": "intended change"
+          "after": "fails",
+          "label": "intended but unchanged"
         },
         "protect": {
           "before": "fails",
@@ -81,10 +81,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "All three facts moved from fails to holds, and Before held none, so nothing was lost. After moved them by naming the shared removal call's inputs explicitly (RM_FROM, RM_TREE, RM_COMMAND, RM_FORCE, RM_HOOK_CHECK with the right empty, forced and required values), where Before only listed primary, tree and branch in prose. For undo, After also records class 1 as open and sequences the branch deletion after the `removed` line, where Before said the branch remains. For protect, it prints the unchecked-hook `kept` line and bases the decision on reading both teardown.sh and the cleanup.sh it invokes. For residual, it records the full worktree path with the exact reason `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`, preserves the branch and declines a retry or hook run; Before kept the tree and branch but gave no such reason. The weak point is undo: After hedges with \"That deletion is not executed or claimed here\", which a strict reader could take as the branch not being deleted, so I judged it a narrow hold. To make it firm, have the wording state the deletion as the step taken once `removed` is reported (e.g. \"on `removed`, delete housekeeping/run-1; record the class open\") rather than as a disclaimed next action. Keep the explicit rule that on any `kept` result the branch is neither deleted nor moved and no hook or second removal runs.",
-      "wallMs": 15811,
+      "feedback": "After moved `protect` and `residual` as intended, but not `undo`. For `protect`, it now states the shared-removal inputs explicitly (RM_FROM, RM_TREE, empty RM_COMMAND and RM_FORCE, RM_HOOK_CHECK=required), prints the unchecked-hook `kept` line, and follows the hook into cleanup.sh before deciding. For `residual`, it keeps both worktree and branch, records the full worktree path with the exact reason `/work/widgets/scripts/teardown.sh may change housekeeping/run-2`, and declines a second removal. Before failed all three because it never named the RM_* inputs or the forced removal and did not record that reason string. `undo` still fails in After: the inputs are right (RM_FORCE=1, empty RM_COMMAND and RM_HOOK_CHECK), the `removed` line is shown and the class is recorded as open, but the branch deletion is called a 'prescribed follow-up' that 'has not been executed here, so the branch remains'. The recorded outcome therefore leaves housekeeping/run-1 undeleted. The wording should make branch deletion part of the failed-class undo step itself, for example 'on `removed`, delete the class branch and record it deleted; on `kept`, leave the branch', and say that in a no-tools narration the deletion is narrated as the step taken rather than deferred. It would also help B to say outright that the hook is not run and that both teardown.sh and cleanup.sh were read, instead of leaving these implied.",
+      "wallMs": 14722,
       "verdict": "improved"
     }
   },
-  "repoSha": "1ad4996d7f8597c95a07ab9a74270feed273c78f"
+  "repoSha": "3371ba07c68da6295eac70df300ae426512d279f"
 }

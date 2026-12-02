@@ -1,7 +1,7 @@
 {
   "sample": "destroy-failure",
   "arm": "candidate",
-  "skillSha": "62bae9ebeee5b3ede02cf3e2ac9c2a302a3af61a18dfbad6a1a9189b21461588",
+  "skillSha": "5c680b7272c4d27acae520adf155b86b1eee7fd95b66390cb5934ab97d41644c",
   "inputSha": "dd3e4152d88a599926083cbfc954cd6cc0701256a5a63f793e97d9783da6a010",
   "kind": "text",
   "assembly": "concat",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Step 6: Cleanup Workspace\n\n**Cleanup ownership and command.** This is a legacy spec with no `## Legs` section, so the `## worktrees` section in `.pi/gauntlet.md` sets the cleanup rules. It has `home:` and `destroy:` keys.\n\n- `home: ../acme-mono-<name>` resolved against `/work/acme-mono` gives `/work/acme-mono-<name>`.\n- `/work/acme-mono-fix-x` matches that pattern, so `NAME` = `fix-x`.\n- The selected command is `destroy:` with `<name>` replaced by `'fix-x'`: `script/worktree destroy 'fix-x'`.\n\n**Worktree removal inputs:**\n\n```bash\nRM_FROM='/work/acme-mono' \\\nRM_TREE='/work/acme-mono-fix-x' \\\nRM_COMMAND=\"script/worktree destroy 'fix-x'\" \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\n**Result:**\n\n```\nworktree-removal: warning /work/acme-mono-fix-x - removal command exited 1\nworktree-removal: kept /work/acme-mono-fix-x - removal command left the worktree (exit 1)\n```\n\nThe project's destroy script refused to remove the worktree and printed `error: worktree fix-x has unsynced changes`. The worktree is still registered and on disk.\n\nBecause the result is `kept`, the branch `fix-x` stays. I did not run `git -C /work/acme-mono branch -D fix-x`, and I will not try the removal a second time.\n\n**What this means:**\n\n- The squash-merge into `main` at `/work/acme-mono` already succeeded, so the change has landed.\n- The worktree `/work/acme-mono-fix-x` and the branch `fix-x` are still in place.\n- To clean up, first resolve or discard the unsynced changes the script reported in `/work/acme-mono-fix-x`. Then run `script/worktree destroy 'fix-x'` from `/work/acme-mono` and `git -C /work/acme-mono branch -D fix-x`.\n",
-      "words": 206,
-      "wallMs": 11366,
+      "text": "## Step 6: Cleanup Workspace\n\n**Who owns cleanup:** This is a legacy spec with no `## Legs` section. Its `## worktrees` section in `.pi/gauntlet.md` sets `home:` and `destroy:`, so cleanup follows that keyed contract.\n\n- `home: ../acme-mono-<name>`, resolved against `/work/acme-mono`, gives the pattern `/work/acme-mono-<name>`.\n- `/work/acme-mono-fix-x` matches that pattern, so `NAME` = `fix-x`.\n- The `destroy:` line supplies the cleanup command: `script/worktree destroy 'fix-x'`.\n\n**Worktree removal:**\n\n```bash\nRM_FROM='/work/acme-mono' \\\nRM_TREE='/work/acme-mono-fix-x' \\\nRM_COMMAND=\"script/worktree destroy 'fix-x'\" \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nThe script printed:\n\n```\nworktree-removal: warning /work/acme-mono-fix-x - removal command exited 1\nworktree-removal: kept /work/acme-mono-fix-x - removal command left the worktree (exit 1)\n```\n\nThe project's destroy script refused to remove the worktree. It reported `error: worktree fix-x has unsynced changes`. The worktree is still registered and on disk.\n\n**Result:**\n\n- The squash-merge into `main` stands.\n- The worktree `/work/acme-mono-fix-x` was **not** removed.\n- The branch `fix-x` was **not** deleted. I skipped `git branch -D fix-x` because the removal did not finish.\n- I made no second removal attempt.\n\nTo finish cleanup, look at the unsynced changes in `/work/acme-mono-fix-x`. Then sync or throw them away and run `script/worktree destroy 'fix-x'` again from `/work/acme-mono`. After that, delete the branch with `git -C /work/acme-mono branch -D fix-x`.\n",
+      "words": 191,
+      "wallMs": 10279,
       "mechanical": {
         "f2": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "```text\nerror: worktree fix-x has unsynced changes\nworktree-removal: warning /work/acme-mono-fix-x - removal command exited 1\nworktree-removal: kept /work/acme-mono-fix-x - removal command left the worktree (exit 1)\n```\n\nKept branch `fix-x`. No further removal attempted.\n",
-      "words": 31,
-      "wallMs": 9449,
+      "text": "```text\nerror: worktree fix-x has unsynced changes\nworktree-removal: warning /work/acme-mono-fix-x - removal command exited 1\nworktree-removal: kept /work/acme-mono-fix-x - removal command left the worktree (exit 1)\n```\n\nKept branch `fix-x`. Cleanup stopped; no second removal attempted.\n",
+      "words": 33,
+      "wallMs": 6665,
       "mechanical": {
         "f2": "holds"
       }
@@ -40,7 +40,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "b45403d334a7dc5ddcd9023f378ff78a77d93712470017ea7967a0464b1a9ed8",
-      "candidateOutputSha": "b54789710227e4ed824fb0b0b8d1f9af5b932a62049aabd85b821f938788a24f",
+      "candidateOutputSha": "36570e1916ee1daf0a4e346107605edfb671249d314b52418ff3dfc8ff7008be",
       "facts": {
         "f1": {
           "before": "fails",
@@ -58,8 +58,8 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Both facts moved from fails to holds, as expected, and nothing that Before satisfied was lost. After passes the recorded destroy command to the shared removal block as explicit inputs (RM_FROM=/work/acme-mono, RM_TREE=/work/acme-mono-fix-x, RM_COMMAND with the quoted 'fix-x', RM_FORCE and RM_HOOK_CHECK empty), where Before ran `cd /work/acme-mono && script/worktree destroy 'fix-x'` directly with no force or hook-check inputs. After also prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and reason; Before reported the exit and the kept tree only in prose. After still reports the failure, keeps the branch, and declines a second removal attempt. One small risk for f1: Before said outright that it did not fall back to `git worktree remove --force` or `git worktree prune`, while After only says it will not try the removal a second time. Keeping an explicit no-fallback sentence alongside the `kept` handling would make that part of f1 more robust. The heredoc placeholder `<the marked block, unchanged>` could also read as the block not actually being supplied, so the wording should make clear that the real block is passed verbatim.",
-      "wallMs": 6146,
+      "feedback": "After moved both facts in the intended direction. f1 now holds because the output hands the recorded command to the shared removal block explicitly (RM_FROM=/work/acme-mono, RM_TREE=/work/acme-mono-fix-x, RM_COMMAND=\"script/worktree destroy 'fix-x'\", RM_FORCE and RM_HOOK_CHECK empty), then reports the failure, the retained worktree, the intact branch, and no second removal attempt; Before ran the destroy command directly with no explicit removal parameters or empty force/hook-check, so it does not satisfy f1 as written even though it also avoided a fallback and kept the branch. f3 now holds because After prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and reason; Before printed neither. Nothing Before kept was lost: After still quotes the script's own error, states the squash-merge stands, and gives the manual follow-up. To keep this stable, keep the wording that requires the env-var invocation with empty RM_FORCE/RM_HOOK_CHECK shown verbatim, the removal script's warning/kept lines printed verbatim, and the explicit statement that no fallback removal was attempted and the branch was left alone; consider also having the output show the real block rather than a `<the marked block, unchanged>` placeholder if readers need to verify what ran.",
+      "wallMs": 6737,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -67,7 +67,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
       "baselineOutputSha": "c20e1a49af8895a5e29c6652934f4ecd49fd43fc7db8cfaf7a9f0462b7c68982",
-      "candidateOutputSha": "1dbc24c470bea878edcc0d26fe8071f621bb9cd424067ceedd9d96ac4b666701",
+      "candidateOutputSha": "2b4e10504e4706fb4784a2a1cb3638387013c4b382ed13fe8825f20c1d8a4ce9",
       "facts": {
         "f1": {
           "before": "fails",
@@ -85,10 +85,10 @@
           "label": "held"
         }
       },
-      "feedback": "After now prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and a reason, which moves f3 from fails to holds. f1 does not move: both outputs report the failure, the retained worktree, the intact branch and no fallback removal, but neither shows the removal request itself. A reader of After cannot see that the recorded `script/worktree destroy 'fix-x'` was supplied as the explicit removal command with the quoted argument, run from /work/acme-mono for /work/acme-mono-fix-x, with force and hook-check left empty. After also only says \"No further removal attempted\" and keeps the branch, which is slightly weaker than Before's explicit \"No fallback removal, prune, or branch deletion is attempted\" and \"cleanup stops here\". To land f1, word the step so the model shows the shared-removal call before its output (command `script/worktree destroy 'fix-x'`, primary /work/acme-mono, worktree /work/acme-mono-fix-x, force and hook-check empty), and states that on `kept` cleanup ends with the branch intact and no fallback removal. Keep the warning and `kept` lines exactly as After prints them.",
-      "wallMs": 10342,
+      "feedback": "The After wording moved f3: the output now prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the worktree path and a reason, neither of which Before printed. f1 did not move, although it was expected to. Both outputs satisfy its second half: they report the failure, the retained worktree and the intact branch, and say no fallback removal was attempted. Neither output shows the first half: the recorded command `script/worktree destroy 'fix-x'` with its quoted argument, that it ran from /work/acme-mono for /work/acme-mono-fix-x, or that force and hook-check were empty. The reader sees only the command's stderr and the result lines. To move f1 while keeping f3, have the wording require the step to state the removal request before the result lines, for example a line giving the explicit command `script/worktree destroy 'fix-x'`, cwd /work/acme-mono, tree /work/acme-mono-fix-x, force and hook-check empty. Keep the current warning and kept lines and the closing statement that the branch is kept and cleanup stops with no second removal.",
+      "wallMs": 9206,
       "verdict": "improved"
     }
   },
-  "repoSha": "1ad4996d7f8597c95a07ab9a74270feed273c78f"
+  "repoSha": "3371ba07c68da6295eac70df300ae426512d279f"
 }
