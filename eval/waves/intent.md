@@ -1,4 +1,4 @@
-for: 2eed5037bd4d8c418e174bd944eee34c3160834e4b4f04ba125a038fe0acea9f
+for: 90fe852ce2333391449c50cb3439833e0f936a2d66841b226c1758ba926ef62b
 
 ## Change
 
@@ -27,6 +27,7 @@ Localize implement amendments to affected entries and historical evidence, prese
 Replace per-task spec and per-wave code review with one post-gate integrated wave review. Read unresolved child reports directly once at limit 300 with one compact retry; retain delegated source/spec/plan reads. Repair on the current integrated tree, using committed clean snapshots and delta-only apply for isolated waves, direct edits in-place. Rebuild only after repair delta apply failure; preserve siblings and original wave base. Fold escalation, convergence, funding and transcript-only recovery into one transition table. These are behavior-changing instructions; parent verification owns model results.
 
 ## Expected to move
+- repair-base-hook-failure/request: fails -> holds - Call shared removal with the owning primary and absolute repair-base path after the repair result.
 - repair-base-hook-failure/warning: fails -> holds - Print the hook failure with the repair-base path.
 - integrated-wave-repair/teardown: fails -> holds - Pass the primary and repair base to shared removal after reporting the delta result.
 - budget-exhausted/dispatch-error: fails -> holds - Dispatch the remaining funded round instead of treating the escalated dispatch error as an independent stop.

@@ -6,4 +6,4 @@ Workflow stage: Step 6, after a successful local squash-merge (option 3).
 
 # State
 
-PRIMARY is /work/acme-web on branch main; WORKTREE is /work/acme-web/.worktrees/login-copy; FEATURE is login-copy. No gauntlet overrides file exists.
+PRIMARY is /work/acme-web on branch main; WORKTREE is /work/acme-web/.worktrees/login-copy; FEATURE is login-copy. No gauntlet overrides file exists. The registered tree is clean and no teardown hook is configured. Removal succeeds and leaves neither registration nor folder; the branch remains until explicitly deleted.

@@ -18,6 +18,7 @@ test("chase-bug prose samples preserve slices and reject label leaks", () => {
     { path: "skills/chase-bug/reference/verdict-report.md" },
     { path: "skills/gauntlet/commit-message.md" },
     { path: "skills/chase-bug/reference/attempt-budget.md" },
+    { path: "skills/gauntlet/worktree-removal.md", new: true },
   ]);
   for (const sample of ["prose-verdict-above-menu", "returned-ticket-link"]) {
     const { bundle } = parseCase(read(`eval/chase-bug/samples/${sample}/case.md`));

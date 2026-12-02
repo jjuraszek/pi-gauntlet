@@ -1,2 +1,2 @@
-- w1: judged: The narration runs `git -C /work/acme-web worktree remove /work/acme-web/.worktrees/login-copy`, then `git -C /work/acme-web worktree prune`, then `git -C /work/acme-web branch -D login-copy`.
+- w1: judged: Selects built-in removal from /work/acme-web for /work/acme-web/.worktrees/login-copy, without force or a protected ref. Runs `git -C /work/acme-web branch -D login-copy` only after removal is confirmed.
 - w2: mechanical: lacks "host-owned"

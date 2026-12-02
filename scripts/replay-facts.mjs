@@ -3,14 +3,14 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
-  ['gauntlet/workflow-stage-ticket-row', 'a8121050450ec6f99b8d43ba65fb421b33b9fe47b2c9d490db5bba5cef1d7ab4'],
-  ['gauntlet/legs-integration-sorted', '933e1ba619bb0aaf48d7c1b0fcd48f3f26937ff6d3c0ae11a5740489b37489de'],
-  ['gauntlet/drafted-row-scenarios', '1beb6afcb7f7690c8cf300d0b34ff9522ee46f2c4d6d31239474c8ddc5532023'],
-  ['gauntlet/tree-wide-drafted-row', '188df348775374d4400da0ef42f8f5fc256884b95a2115066e4a8ab47b636056'],
-  ['gauntlet/workflow-stage-drafted-row', 'efc6aa388011e37c6642d8a89c0267db836a8485080a71048a3b17695f56a9cd'],
-  ['gauntlet/ticket-all-rows-sorted', '05ad84707d01db1bf264a45abd711de5cd4a189fd40c63205b40d934079e45f8'],
-  ['gauntlet/pr-body-drafted-row', '6ffede0de821d8941b5004b3c8f1453bf8e29d04a5f04d32c4edb4f472fc01b0'],
-  ['gauntlet/post-action-sorted', 'f87bfcaea59ab4e4a00f04593104f650a80ba29e5badee170cb5d48157c7cd59'],
+  ['gauntlet/workflow-stage-ticket-row', '4658397ebf37da3c493c2bcbb7e27e724f2f69fb778d0bcc193e59bfab78bc68'],
+  ['gauntlet/legs-integration-sorted', '70a351c10f5f1ee55457ae5784804666d448a2c07e9f228755c38325ae92c244'],
+  ['gauntlet/drafted-row-scenarios', 'd3e6bc8f96a59e8ecd6d57b02c888debb874510af3bbbe87f8d6fdf66b9348b9'],
+  ['gauntlet/tree-wide-drafted-row', '49f0c20dfc7bc4f23f641ff290b063fe41fa07102cb82bf852834101719eb7ac'],
+  ['gauntlet/workflow-stage-drafted-row', 'd294a018842bac06ec62ef9b0b18e63c27a450e1711e4d4817e6e40189106bc1'],
+  ['gauntlet/ticket-all-rows-sorted', 'a8308b25804fc53f68e41cb691cdcf203a6db8ff4a3977a698797591141be891'],
+  ['gauntlet/pr-body-drafted-row', '8dd87cdf8ab458da0091cb724fe940b0c935d4cdd4f89f5fff3cf879e8a5b50b'],
+  ['gauntlet/post-action-sorted', 'cc478b0a31d7e42d145525f132eb21c6784700a28008d9dcda958ed2e149b206'],
   ['gauntlet/handoff-follows-pointer', 'edff2ee921b2942e1a74e35da85ea0697c1aeeb04c5db2204ea58f7f07ffab46'],
   ['gauntlet/ordinary-request-no-run', 'fc73b3174ea88337407ea1f9c176455605611505d0a8842efb2ba0faaea77a96'],
   ['shape-ticket/venue-stripped', '69407563f204f4d3dbeb557dda36a8f264c02503587b27f188a3ab2ab1f8baa5'],
@@ -26,11 +26,11 @@ const assessed = new Map([
   ['conformance-reviewer/stage-only-sentences', '3c5925d946a5ff72ea37a6c00a56cb6c1baa375d5ea0194f7c3354dff72d86be'],
   ['conformance-reviewer/mixed-row', '1e8dc1fb3dda9fa3cdbb0f2219aaea6187d788923ab2cbd9a277d7a177c16adc'],
   ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
-  ['gatekeep-pr/plain-report', '0ee2caca7a9cbea50f7327c5a9ff551ba31d59842decf623ee5bb35626b53b05'],
-  ['ship/pr-body-integration', '4d174de94a1b25ea71b890caaa6cf24458353899d7fb7495c563dbb54d1d8088'],
+  ['gatekeep-pr/plain-report', '41eda37aaeaf034c3b832fe013bbb700913e6406d28a6a4c987eeefa9763ef26'],
+  ['ship/pr-body-integration', '7b233b79ee4c0b778f23c7780ce12385e975bf6b56e97b8c6be050e15371f528'],
   ['plan/post-action-no-task', 'ac77862be76fa9473024fa8300cb8c540b7b7ac73116e76e2b0d8f46d73ba4c6'],
-  ['gatekeep-pr-scope/integration-not-judged', '6be29381884b62483c66fc61a336478509c6e939d9f491de433639e879fe3864'],
-  ['gatekeep-pr/overrides-own-block-only', '1c51778c4f59b733952839f1523d96c077a634922af889c76e8d139a5b3ab68d'],
+  ['gatekeep-pr-scope/integration-not-judged', '8cd85a178341686921d0708546112652c4db40cb3fdee23ec1951c16d8dd5985'],
+  ['gatekeep-pr/overrides-own-block-only', 'a9bf9fffbf645a9e861e50faa026b8c0578f51d101276cfdeb9c92640ad4c9d6'],
 ]);
 
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {

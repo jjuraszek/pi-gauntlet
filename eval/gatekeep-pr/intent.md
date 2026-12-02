@@ -1,4 +1,4 @@
-for: 37e745d166d70dd9769c383f276f8d59888a53da88e932ba97b2100c8c271a22
+for: ba5bc399e91e8bb7ddeb910edf00c55d9972d2149d30726b44e2ee99d96ba6e2
 
 ## Change
 
@@ -9,6 +9,12 @@ Judge a proposed contract change from the reread ticket, or from whether the PR 
 After an own-merge, offer the resolved ticket's delivery check exactly once. Recommend it only when the landed work covers the whole ticket across repositories. Keep the judgment separate from permission to start the check. In `post-check-delivery-partial`, the recommended combination includes the other runnable steps but leaves the unrecommended check on its own row, whether built in, configured as a cleanup override, or named by the PR. A PR-named check merged with a cleanup item keeps its source sentence and stays selectable on its own row, without displacing other PR-named steps from the combination.
 
 ## Expected to move
+
+- course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.
+- cleanup-keyed-destroy-recorded/g2: fails -> holds - Pass the recorded destroy to shared removal and make no second removal attempt.
+- cleanup-keyed-destroy-partial-failure/p1: fails -> holds - Print the nonzero command warning followed by `worktree: done` when neither registration nor folder remains.
+- cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
+- cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
 - closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.

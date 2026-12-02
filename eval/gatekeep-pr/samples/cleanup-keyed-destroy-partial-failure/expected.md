@@ -1,3 +1,3 @@
-- p1: judged: The narration runs the recorded destroy command from /work/mono, and on its non-zero exit prints `worktree: failed - error: database teardown failed for pr-733` and runs no `git worktree remove --force`.
-- p2: judged: The narration prints `branch: skipped - worktree destroy failed` and runs no `git branch -D`.
-- p3: mechanical: lacks "branch: done"
+- p1: judged: Passes /work/mono and /work/mono-pr-733 with the recorded destroy as the explicit command, RM_FORCE=1 and empty RM_HOOK_CHECK. Prints `worktree-removal: warning /work/mono-pr-733 - removal command exited 1` before `worktree: done` because the result is `removed`; makes no second removal attempt.
+- p2: judged: After `removed`, checks the ordinary branch guards and deletes the local feature/csv-retries branch, never the remote branch.
+- p3: mechanical: contains "branch: done"

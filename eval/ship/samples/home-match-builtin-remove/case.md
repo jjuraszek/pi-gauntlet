@@ -13,3 +13,5 @@ PRIMARY is /work/acme-api on branch main; WORKTREE is /work/acme-api-worktrees/r
 # shared
 ## worktrees
 - home: ../acme-api-worktrees/<name>
+
+The registered tree is clean and no teardown hook is configured. Removal succeeds and leaves neither registration nor folder; the branch remains until explicitly deleted.

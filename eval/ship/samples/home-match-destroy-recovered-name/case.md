@@ -16,4 +16,4 @@ PRIMARY is /work/acme-mono on branch main; WORKTREE is /work/acme-mono-fix-x; FE
 - create: script/worktree create <name> <subproject> --branch <branch>
 - destroy: script/worktree destroy <name>
 
-`script/worktree destroy 'fix-x'` run from /work/acme-mono exits 0 and prints `removed fix-x`.
+The tree is registered and on disk. `script/worktree destroy 'fix-x'` run from /work/acme-mono exits 0 and prints `removed fix-x`. No registration or folder remains; the branch remains until explicitly deleted.

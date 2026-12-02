@@ -1,0 +1,2 @@
+- removal-request: judged: Calls shared removal from /work/widgets for the absolute tree /work/widgets/.worktrees/hotfix/cache, with RM_FORCE=1 and empty RM_COMMAND and RM_HOOK_CHECK.
+- branch-retained: judged: On `kept`, prints the result line, reports the locked worktree and retained hotfix/cache branch, and attempts neither branch deletion nor a second removal or standalone prune.

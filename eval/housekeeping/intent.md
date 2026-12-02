@@ -1,4 +1,4 @@
-for: 8b8499fecdd16fa051d922708812a6f66c0f805ac769856e4ff05cdc467de878
+for: ceb74a8e85f1581347df3614ecb257accbf279994a577670f5171ff34b52f616
 
 ## Change
 
@@ -9,6 +9,9 @@ Pass the shared wording reference and the card's ticket to each committing fix h
 Separate specs from content checks and skip plan folders. Offer fully superseded specs in one Delete-or-Keep card in every run, with no Ticket choice or hotfix eligibility test. Recommend Keep when a tracked file outside the spec and plan dirs names a spec, otherwise Delete. State the deletion and the run's delivery, disclose outside readers and retain the text in git history. Write card sections as prose without lists; keep ordinary directory and PR cards otherwise unchanged. Restrict Delete to accepted spec paths, verify their absence and preserve unrelated files and the in-place index. Review deletions against the spec rule without hotfix eligibility. Split no-argument runs after one status observation: dirt retains uncommitted selection and discloses commits ahead of the unfetched local ref; a clean checkout selects unpushed commits with amend delivery. Refuse unpushed selection after fetch failure, divergent ancestry, remote containment or a matching squash receipt. Fold kept unpushed classes into the last unpushed commit, preserving its parents and message and the pre-fold tree, without pushing. Refuse the fold when publication, receipts or unexpected primary state make it unsafe; restore class commits on a failed fold and report those classes open. Report folded classes under amended and name the before/after commit. Selected replays cover card checkpoints, a divergent unpushed stop and an amended report; scratch Git tests execute the fold and hook-failure restoration, while live selection, banner searches and deletion remain conformance reads.
 
 ## Expected to move
+- fix-tree-removal/undo: fails -> holds - Use shared forced removal for failed-class undo and delete the branch only on `removed`.
+- fix-tree-removal/protect: fails -> holds - Report the unchecked hook and read its source and invoked script before deciding whether it may run.
+- fix-tree-removal/residual: fails -> holds - Keep the tree and branch when the hook may delete the branch, and record the path and reason.
 - fold-verbatim-message/preservation: fails -> holds - Preserve trailing spaces and blank lines with --cleanup=verbatim; the Git fixture checks this without a model call.
 - commit-subject/dispatch: fails -> holds - Supply the absolute shared reference and card ticket rather than letting the helper guess.
 - commit-subject/wording: fails -> holds - Apply the shared sentence and ticket-placement rules with the unreadable-file fallback.

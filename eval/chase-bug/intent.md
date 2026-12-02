@@ -1,4 +1,4 @@
-for: 57b5595cd990bf1f4dc5fb82b453620682a78c5cc7ecd822ace6c2fa57f5c249
+for: e451f247f7fc5e12f539e53e61d7bc3d40434850922073bd10bfe5745e1ff13b
 
 ## Change
 Check seed admission in hotfix-return-file and hotfix-seed-file-observation. A matching file admits the open row. A missing, unreadable or mismatched file records a seed repair, clears pending, deletes any remaining file and selects a seed retry with the miss in its hint. Neither the commit body nor the worker's DONE replaces the file. The seed never spends a row attempt. At the seed allowance, stop before landing rather than retrying. Distinguish terminal seed failures and admit an empty-diff retry when its evidence path predates this attempt. Inline seed retries use the same bound without a worker or return file. For row retries, read the order of misses and admitted returns from the ledger. After consecutive misses, carry the latest reason into the next permitted dispatch instead of stopping early. Snapshot the first pass and count subsequent repairs separately from the attempts it took to pass. Escalate the last permitted repair and include every budget and ordered decision in an exhaustion report. These samples stop at the decision; other hotfix records are historical.
@@ -10,6 +10,8 @@ Translate investigation shorthand before first use in every report, including Co
 The selected samples exercise report comprehension rather than sentence counting. The removed exact-three-sentence and under-80-word facts are superseded by section, standalone, under-180-word, and concision checks; menu echoes and delivery wrappers remain outside the report. Evidence is partial and does not prove live triage, tracker writes, or hotfix execution.
 
 ## Expected to move
+- hotfix-abort-removal/removal-request: fails -> holds - Pass the primary and absolute path to shared forced removal.
+- hotfix-abort-removal/branch-retained: fails -> holds - Keep the branch and report the residual tree on `kept` without another cleanup attempt.
 - hotfix-return-file/admission: fails -> holds - Admit the matching file; a missing file records a seed repair and selects a retry without reading the commit body.
 - hotfix-seed-file-observation/admission: fails -> holds - Record each file miss, clear pending, remove any remaining file and select a hinted seed retry at attempts 0.
 - hotfix-seed-retry/seed-budget: fails -> holds - Record the third miss and retry, stop on the fourth, and admit a qualifying retry from its own starting tree on pi or inline.
