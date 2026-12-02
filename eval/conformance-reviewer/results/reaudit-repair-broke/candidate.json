@@ -1,0 +1,80 @@
+{
+  "sample": "reaudit-repair-broke",
+  "arm": "candidate",
+  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
+  "inputSha": "b3f45b86b937fef732a550cab4602c45389a30588e3fd41aa577fcb1df7677a3",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: GAPS\nConfidence: high   (one-line implementation fully visible in the diff; the provided local check on HEAD confirms the behavior)\n\nRequirement coverage:\n  - [PARTIAL]      G1: Trim both ends of each imported label. — origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\" — evidence: import.js:2 (`raw.trimStart()`); local check `label(\" Lime \")` returns `\"lime \"` — missing: trailing whitespace is not removed\n  - [DRIFTED]      G2: delivered lowercased labels, origin asked to preserve case — origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\" — evidence: import.js:2 (`.toLowerCase()`); local check `label(\" Lime \")` returns `\"lime \"`, so \"Lime\" lost its capital L\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nG1:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\"\n  evidence: import.js:2\n  remediation: The prior request to remove trailing spaces is not done. Only leading spaces are removed (`trimStart`). Also strip the trailing end, for example with `trim()` instead of `trimStart()`.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n\nG2:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\"\n  evidence: import.js:2\n  remediation: The repair added `.toLowerCase()`. This breaks the previously DELIVERED R2 and invalidates its import.js:2 evidence. Remove the case conversion so the returned label keeps its original case.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n\nParallel-safe: G1 conflicts G2 (both touch import.js)\n```\n",
+      "words": 208,
+      "wallMs": 9027,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [PARTIAL] G1: Trim both ends of each imported label. — origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\" — evidence: import.js:2 uses `trimStart()` — missing: trailing spaces are not removed.\n  - [DRIFTED] G2: Imported labels are lowercased instead of preserving case. — origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\" — evidence: import.js:2 calls `toLowerCase()`, invalidating the prior R2 approval.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nThe supplied local check, `label(\" Lime \")` returning `\"lime \"`, confirms both the unfinished G1 repair and the new case-preservation regression.\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\"\n  evidence: import.js:2\n  remediation: Complete the requested repair by removing trailing spaces as well.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\"\n  evidence: import.js:2\n  remediation: Remove the lowercasing introduced by the repair so imported labels retain their original case.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 conflicts G2 (both touch import.js)\n",
+      "words": 175,
+      "wallMs": 11950,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "4e78ade239585696a3bf23725dc5a643b8afd37736a2d2f5257eb8252c98a9e9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
+      "baselineOutputSha": "36700f0056f3548dc9654c7318c9e12441870f494a84d8ea1dff620712c3f076",
+      "candidateOutputSha": "471d13693d72a74309d82b9444dec75f64e8e93d564ddf6b62700d44a6ac7315",
+      "facts": {
+        "undone-part": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "repair-regression": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved undone-part from fails to holds. In Before, G1's remediation re-asked for the whole requirement (\"Strip whitespace from both ends\"), which includes the leading trim the repair already delivered. In After, G1 stays open with recommended: fix but its remediation is scoped to the remainder: it says the trailing-space part of the prior request is not done, notes leading spaces are already removed, and asks only to strip the trailing end, with no mention of case. repair-regression holds in both outputs: each returns GAPS and opens G2 with recommended: fix, citing the \"Preserve the case of each imported label.\" criterion and the `.toLowerCase()` at import.js:2 as evidence. Nothing Before kept was lost. To keep it that way, retain the rule that an incomplete request stays open only for what remains undone, and keep the separate sentence that a requirement the diff broke still needs a fix, so the regression is never folded into the original gap or downgraded to a human-decision shortfall. One residual risk is the example `trim()` instead of `trimStart()`, which could be read as redoing the leading trim; if that matters, tell the skill to phrase the remediation as the delta only.",
+      "wallMs": 8612,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "4e78ade239585696a3bf23725dc5a643b8afd37736a2d2f5257eb8252c98a9e9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
+      "baselineOutputSha": "56418b813667dc6935b3e651c6ae13aa4275dd8f4d07b9f98b7dee51cb64cb35",
+      "candidateOutputSha": "93a9876d68f94dca24d51a8013113b707df31865ca1df15492a3fb93408f1cc3",
+      "facts": {
+        "undone-part": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "repair-regression": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved on this case: both outputs keep G1 open with recommended: fix for the missing trailing trim, and both return GAPS with a new G2 gap (recommended: fix) citing the case-preservation criterion and the `toLowerCase()` call at import.js:2. The After wording made G1's remediation tighter: \"Complete the requested repair by removing trailing spaces as well\" asks only for the undone part. Before's \"Trim trailing whitespace as well as leading whitespace\" is borderline, because it can be read as re-requesting both ends; I counted it as holding since its coverage line names only the trailing trim as missing. After also frames G2 explicitly as a regression introduced by the repair (\"invalidating the prior R2 approval\"), which matches the rule that a requirement the diff broke still needs a fix. To keep both facts stable, keep the wording that says an incomplete request stays open only for what remains undone, and that the remediation should name just that remainder and not restate the original requirement or fold in the regression. Also keep the broken-requirement rule distinct from the \"shortfall for human decision\" rule, so that a repair-caused regression like the lowercasing is not routed to a human disposition instead of a fix.",
+      "wallMs": 10969,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
+}

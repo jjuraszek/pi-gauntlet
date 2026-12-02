@@ -1,6 +1,12 @@
-for: 93f8f9928f8e877917885c7660daab522f64cbb38742cc539d1cc04e92a76049
+for: 21133c77ee79222c498e919a38286a8284c8be10959644fbf779ade874907dd3
 
 ## Change
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
 
 Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
 
@@ -20,6 +26,15 @@ All existing samples (deferred-with-ref, deviates, directional-dependency, elsew
 Retain fresh conformance before the coordinated finish menu and preserve existing disposition facts.
 
 ## Expected to move
+- late-gap-menu/menu: fails -> holds - A stored no-recommendation card does not invent a default for an executable fix.
+- finish-fix-projection/spent-cap: holds -> holds - Converge with the held non-fix concern OPEN instead of granting a round on the strength of the earlier pick.
+- finish-fix-projection/held-projection: fails -> holds - A conflict delays the operator's second pick by one wave, not until after re-audit.
+- finish-fix-projection/projection: fails -> holds - The human pick admits only the selected concern to the repair dispatch.
+- post-convergence-fix/repair: fails -> holds - A new fix gap under the cap goes to a repair wave, not straight back to Convergence.
+- reaudit-late-gap-carried/converge: fails -> holds - Run verification and whole-diff review before carrying the late gap to finish.
+- reaudit-late-gap-carried/carry: fails -> holds - Leave the concern without a recommendation so only an explicit pick decides it.
+- held-gap-next-wave/next-wave: fails -> holds - Dispatch the held repair, not another reviewer.
+- held-gap-next-wave/batch-audit: fails -> holds - Check both repairs against the same prior report.
 - stalled-per-gap-trail/per-gap-rounds: fails -> holds - The stalled stop puts the complete gap-by-round trail under Problem, not just the overall audit verdicts.
 - stalled-per-gap-trail/needs-no-menu: fails -> holds - The stalled stop names the required input under Needs instead of rendering funding options.
 

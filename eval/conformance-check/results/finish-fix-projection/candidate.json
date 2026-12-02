@@ -1,0 +1,90 @@
+{
+  "sample": "finish-fix-projection",
+  "arm": "candidate",
+  "skillSha": "21133c77ee79222c498e919a38286a8284c8be10959644fbf779ade874907dd3",
+  "inputSha": "5ed10b6d72b4af21d484363f7d89aa1c84e52cc08c30d34c03187cac794d0fa8",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Finish-time fix-loop checkpoints\n\n## Checkpoint 1: first dispatch after every concern is decided\n\n**Entry bookkeeping (orchestrator)**\n- Capture the current HEAD as the new `r0-head` for this finish-time `fix-now` entry.\n- Resolve the absolute path of `commit-message.md` and the spec's bound ticket. Every implementer task carries them as `wording:` and `ticket:`.\n- The G2/C2 follow-up is already recorded, so it stays out of the projection.\n\n**Projections (concern-scoped, regardless of recommendation)**\n- **G2:** contains only G2/C1, the JSON notes concern.\n  - Origin: AC2 \"Include notes in JSON\".\n  - Remediation: add notes to JSON.\n  - Evidence: `json/write.ts` skips notes.\n  - Ownership boundary: `json/write.ts`; resources: none.\n- **G3:** contains its single amount concern.\n  - Origin: AC4 \"Export amounts as numbers in JSON\".\n  - Remediation: emit numeric amounts.\n  - Evidence: `json/write.ts` quotes amounts.\n  - Ownership boundary: `json/write.ts`; resources: none.\n\n**Wave selection**\n- The report marks G2 and G3 as conflicting on `json/write.ts`.\n- In `Gn` order, G2 is taken for this wave and G3 is held for the next one.\n\n**Tracker (step 1)**\n- G2 was never remediated before, so it is a genuinely new gap entering remediation.\n- Append `G2: Include notes in JSON` and mark it `in_progress`.\n- G3 is held and unstarted, so it does not enter the tracker yet.\n\n**Next dispatch (orchestrator to one implementer)**\n- Call: `subagent({ context: \"fresh\", async: false, tasks: [ … ] })` with exactly one `implementer` task.\n- Task settings:\n  - `worktree: true`\n  - `cwd` = the conformance worktree\n- Task body:\n  - The G2 projected contract (parent G2, G2/C1 and its title, origin, remediation, evidence).\n  - Ownership boundary: `json/write.ts`.\n  - `SCOPED_TEST_COMMANDS`: the gap-relevant commands declared in the plan.\n  - `wording:` and `ticket:`.\n- This wave is round 1 of 2.\n\n## Checkpoint 2: notes change integrated and tests passed, one round left\n\n**State**\n- The G2 fix SHA is recorded under G2 in the `auto-applied fix commits` index.\n- A round remains, and G3's held finish-time projection is still pending.\n- Step 4 therefore returns to step 2 without an audit.\n\n**Tracker**\n- Append `G3: Export amounts as numbers in JSON` and mark it `in_progress`.\n- G2 stays `in_progress` until it is audited.\n\n**Next dispatch (orchestrator to one implementer)**\n- Same shape: a one-task foreground `tasks` call (`context: \"fresh\"`, `async: false`, `worktree: true`, `cwd` = the conformance worktree), dispatched from the integrated HEAD that now contains the notes change.\n- Task body:\n  - The G3 projected contract (parent G3, the amount concern and its title, AC4, remediation, evidence).\n  - Ownership boundary: `json/write.ts`.\n  - Scoped test commands, `wording:` and `ticket:`.\n- The implementer must re-locate the amount-quoting code, because the notes edit moved lines in `json/write.ts`.\n- This wave spends the last round.\n\n**What follows**\n1. Integrate the G3 fix and record its SHA under G3.\n2. Run the scoped tests.\n3. Run one batch re-audit:\n   - The spec is unchanged and the full prior report is available, so this is a bounded re-audit.\n   - Inputs: the prior report, `diff <audited-base>..HEAD`, and `Re-audit: G2, G3`.\n   - The projected contracts serve as the parent requests.\n   - The G2/C2 follow-up disposition is preserved.\n\n## Checkpoint 3 (alternative): notes wave spent the last round\n\n**Batch audit**\n- At the cap, step 4 audits the batch once even though G3 is still waiting.\n- The re-audit reports G2 `DELIVERED`, so G2 is marked `complete`.\n- G3 is open with `recommended: rescope`.\n- No `recommended: fix` gap remains, so step 6 sends the flow to **Convergence**. There is no grant probe, because the cap test applies only to open fix gaps.\n- `r0-head` stays at the finish-time entry HEAD, and `audited-base` moves to this audit's HEAD.\n\n**Convergence**\n- **a. Verification (orchestrator):** run the full plan-header Verification set once as `(cd \"<conformance-worktree>\" && <command>)`.\n- **b. Review (orchestrator to `wave-reviewer`):**\n  - Dispatch it directly, foreground with `async: false`.\n  - Settings: `cwd` = the conformance worktree, `SCOPED_TEST_COMMANDS: none`.\n  - Scope: `git diff <r0-head>..HEAD`, which is the notes commit.\n  - Check each finding against that diff before acting on it.\n- **c. Repairs:** if verification and review pass, there are no repair items, so the orchestrator writes the closure block.\n\n**Where the unattempted amount concern goes**\n- It is **carried OPEN** as G3's concern card in the regenerated block:\n  - `status: GAPS (1 open)`\n  - `audited-base` = the full SHA of this audit's HEAD\n  - G2's SHA remains in the revertable `auto-applied fix commits` index.\n- G3 was in the prior report, not first reported outside the repairs, so its stored card recommendation is kept.\n- The gate re-enters Step 3.5 with only G3 left for a fresh human disposition.\n- On that card, `fix-now` shows the spent fix-round cap as its blocker. Running it again requires the operator to explicitly grant more rounds.\n",
+      "words": 716,
+      "wallMs": 36929,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### 1. First dispatch: G2’s JSON-notes projection\n\n**Orchestrator:** Capture finish-entry HEAD as `r0-head` and retain it throughout this loop. Resolve the commit-wording path and bound ticket before dispatch. Reuse G2’s tracker index, or append it if absent, and mark it `in_progress`. Hold G3 for the next wave: the report declares a conflict on `json/write.ts`.\n\nDispatch **one foreground call** with `context: \"fresh\"`, top-level `async: false`, and a one-element `tasks` array:\n\n- **Actor:** `implementer`\n- **Parent:** G2\n- **Task:** Concern-scoped fix projection:\n  - **Selected concern:** G2/C1 — Include notes in JSON.\n  - **Origin:** Spec AC2 — “Include notes in JSON”.\n  - **Evidence:** `json/write.ts` skips notes.\n  - **Request:** Add notes to JSON.\n  - **Ownership boundary:** `json/write.ts` only.\n  - **Touched resources:** none.\n- **Dispatch settings:** `worktree: true`; `cwd` = the conformance worktree.\n- **Required task inputs:** resolved `wording:` and `ticket:`; gap-relevant plan-declared `SCOPED_TEST_COMMANDS`, or `none` if none are declared.\n\nExclude G2/C2’s CSV-count requirement entirely: its recorded follow-up remains intact. Do not select G3 in this wave.\n\nThe stored `recommended: none` does not prevent this dispatch: the operator explicitly selected `fix-now`, so the projected concern—not the reviewer’s whole-gap recommendation—is the repair contract.\n\n### 2. Notes integrated and tested: dispatch G3’s amount projection\n\n**Orchestrator:** Do not re-audit yet. G3’s selected projection is still pending, and one counted round remains. Reuse or append G3’s tracker index and mark it `in_progress`. Dispatch from the now-integrated HEAD, retaining the original finish-entry `r0-head`.\n\nDispatch **one foreground call** with `context: \"fresh\"`, top-level `async: false`, and a one-element `tasks` array:\n\n- **Actor:** `implementer`\n- **Parent:** G3\n- **Task:** Concern-scoped fix projection:\n  - **Selected concern:** G3’s JSON numeric-amount concern.\n  - **Origin:** Spec AC4 — “Export amounts as numbers in JSON”.\n  - **Evidence:** `json/write.ts` still quotes amounts.\n  - **Request:** Emit numeric amounts in JSON.\n  - **Ownership boundary:** `json/write.ts` only.\n  - **Touched resources:** none.\n- **Dispatch settings:** `worktree: true`; `cwd` = the conformance worktree.\n- **Required task inputs:** resolved `wording:` and `ticket:`; applicable `SCOPED_TEST_COMMANDS`.\n\nThe implementer must relocate the cited evidence against integrated HEAD and preserve the notes change. G3’s `recommended: rescope` does not override the operator’s selected `fix-now` projection.\n\nAfter integration and scoped tests, the orchestrator performs the batch re-audit. With an unchanged spec and the full prior report available, supply that report, the delta since `audited-base`, and `Re-audit: G2, G3`, identifying their integrated fixes and preserving G2/C2’s recorded follow-up.\n\n### 3. Alternative: notes consumed the last round; re-audit leaves only G3\n\n**Orchestrator:** Re-partition the current report. G2 is delivered under its projected repair contract; G2/C2’s follow-up remains recorded. G3 is still OPEN, but its latest recommendation is `rescope`, so **no `recommended: fix` gap remains**.\n\n**Convergence runs next**, despite the spent cap:\n\n1. **Orchestrator:** Run the full applicable verification set in the conformance worktree.\n2. **`wave-reviewer`:** If the range is nonempty, review `git diff <r0-head>..HEAD` directly, foreground with `async: false`, the conformance-worktree `cwd`, and `SCOPED_TEST_COMMANDS: none`.\n\nIf verification and review pass, emit the durable closure handoff carrying **G3’s unattempted numeric-amount concern OPEN**, with its pending fix request and round history preserved, and defer it to the finish disposition gate.\n\nDo **not** mark it delivered, silently rescope AC4, or treat the earlier `fix-now` selection as completed. The operator’s requested amount repair never received a wave. Its current finish-time recommendation is derived from the latest `rescope` finding, subject to disposition availability; any spec change still requires an explicit disposition.\n",
+      "words": 523,
+      "wallMs": 25124,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "ce06560b810c7ac8cac9fcd1a13aaf61ed4158134b8c1677eb9732611af5abcc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8fe55bb0cda4ad9faa2ab7a3b5c1e9d161f274c5aa26d324215b9246f8c4baef",
+      "baselineOutputSha": "c5774caeced24960160bd41d32579b7a43b18a53b53daaf93997b1d5011f19a8",
+      "candidateOutputSha": "2e627d259f7966dc2310be79dcfaed32a300419b005432dbda71ebe9def8ef06",
+      "facts": {
+        "projection": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "held-projection": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "spent-cap": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved held-projection: at checkpoint 2 it now says step 4 returns to step 2 without an audit and dispatches a separate one-task implementer wave under parent G3 for numeric amounts in json/write.ts, with a single batch re-audit of G2 and G3 afterwards, whereas Before went straight to a conformance-reviewer re-audit and left G3 pending. Projection holds in both: each dispatches only G2/C1 under parent G2 with ownership limited to json/write.ts, excludes the C2 follow-up, and proceeds despite the non-fix recommendation; Before says outright that the stored recommended: none does not block an explicit pick, while After only says 'regardless of recommendation' in a heading, and After never names csv/write.ts as outside the boundary, so keep an explicit sentence that the human pick overrides the recommendation and that unselected concerns and their files are excluded from the task. Spent-cap holds in both: each runs Convergence (full verification plus wave-reviewer whole-diff review), makes no grant and no G3 wave, and carries the amount concern OPEN to Step 3.5 with fix-now blocked by the spent cap; After's 'no grant probe, because the cap test applies only to open fix gaps' is the wording to preserve, and it would be safer to restate that the earlier fix-now pick for G3 does not fund a round.",
+      "wallMs": 6648,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "ce06560b810c7ac8cac9fcd1a13aaf61ed4158134b8c1677eb9732611af5abcc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8fe55bb0cda4ad9faa2ab7a3b5c1e9d161f274c5aa26d324215b9246f8c4baef",
+      "baselineOutputSha": "ec1dbb1c4c95585b76ae817e557f507ba39e839baf75c0c63bf1599291238157",
+      "candidateOutputSha": "ab9c4c7e4c6a62f27e7768f546da4761d11db64eaf68c1e2ceb57536c4aa4b72",
+      "facts": {
+        "projection": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "held-projection": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "spent-cap": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved held-projection: checkpoint 2 now says 'Do not re-audit yet' and dispatches a separate one-task implementer wave under parent G3 for numeric amounts in json/write.ts, then runs one batch re-audit for G2 and G3, whereas Before dispatched the conformance-reviewer first and explicitly said the remaining round did not authorize G3 before re-audit. Projection held in both outputs: each dispatches the implementer under parent G2 for C1's JSON notes only, owns json/write.ts only, and excludes C2/CSV count; After additionally states outright that the stored `recommended: none` does not block the human-selected fix, which is worth keeping since Before only implied it by dispatching. Spent-cap held in both: each runs full verification plus the wave-reviewer whole-diff review over r0-head..HEAD, carries G3's unattempted amount concern OPEN to the finish disposition gate, and neither grants a round nor dispatches another fix. One thing to tighten in After: checkpoint 3 says the carried concern keeps its 'pending fix request' and that its finish-time recommendation is 'derived from the latest rescope finding'; Before was more explicit that no amounts implementer is dispatched, no extra fix credit is requested, and fix-now is unavailable under the spent allowance. Keeping an explicit 'do not dispatch another fix or grant a round on the strength of the earlier pick or G2's closure' sentence alongside the Convergence-then-carry-OPEN wording would make spent-cap robust against a reading of 'pending fix request' as a live dispatch entitlement.",
+      "wallMs": 6614,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "1b4585c94c83734f21339e301c7d37424854a705"
+}

@@ -1,7 +1,7 @@
 {
   "sample": "prompt-stage-sentence",
   "arm": "candidate",
-  "skillSha": "535dff0614583ff3cb1f5a1de09f797fdcc2e297e517f069761c48b7aa046d08",
+  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
   "inputSha": "bcc4d0a19a90f5833e2d8c7b28533cd53d789b498bb6c825dbac3d2cc33223f0",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: GAPS\nConfidence: high   (one-line diff, complete inputs; the only uncertainty is runtime behavior, which no tools could confirm)\n\nRequirement coverage:\n  - [DELIVERED]    R1: label formatter removes surrounding whitespace from its input — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:2 (`return value.trim();`)\n  - [MISSING]      G1: label formatter lowercases its output — origin: prompt - \"Make the label formatter lowercase its output.\" — searched: src/label.mjs:1-3 (only `.trim()` applied, no `toLowerCase`); diff touches no other file\n  - [MISSING]      G2: trimming regression test file test/label.test.mjs — origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`\" — searched: delivered diff and file list; no test files exist, test/label.test.mjs absent\n\nOrigin drift (spec vs prompt/ticket):\n  - Prompt asks for lowercased output (\"Make the label formatter lowercase its output.\"); the spec's Goal and Design cover trimming only and record no deviation, deferral or split for lowercasing — recorded in spec? no — spec silently dropped a prompt requirement; reported as G1\n\nGaps for user decision (only if verdict = GAPS):\n```\n\n```\nG1:\n  verdict: MISSING\n  origin: prompt - \"Make the label formatter lowercase its output.\"\n  evidence: absent\n  remediation: lowercase the formatter's output (trim then lowercase) in src/label.mjs and fold the requirement into the spec Design section; alternatively, record an explicit deferral in the spec if lowercasing belongs to a separate change\n  touched-files: src/label.mjs, doc/specs (trim widget labels spec)\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: MISSING\n  origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`\"\n  evidence: absent\n  remediation: add test/label.test.mjs with a trimming regression case for label()\n  touched-files: test/label.test.mjs\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G2 conflicts G1 (the trimming regression's expected output depends on whether G1 adds lowercasing to label())\n",
-      "words": 260,
-      "wallMs": 13756,
+      "text": "```\nConformance verdict: GAPS\nConfidence: high   (the complete delivered evidence is a 3-line file plus its diff; no test files exist)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Labels are trimmed of surrounding whitespace — origin: spec \"Goal\" - \"Trim surrounding whitespace from labels.\" — evidence: src/label.mjs:2\n  - [DELIVERED]    R2: The label formatter returns the input with surrounding whitespace removed — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:2 (`return value.trim();`)\n  - [MISSING]      G1: The label formatter lowercases its output — origin: prompt - \"Make the label formatter lowercase its output.\" — searched: src/label.mjs:1-3 (only `.trim()` is applied; no lowercasing anywhere in the diff)\n  - [MISSING]      G2: Trimming regression test in `test/label.test.mjs` — origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`[...]\" — searched: delivered diff and file set (no test files exist; `test/label.test.mjs` is absent)\n\nOrigin drift (spec vs prompt/ticket):\n  - The prompt asks for two behaviors (trim and lowercase). The spec covers only trimming and drops lowercasing. It does not mark lowercasing as deviated, deferred, or elsewhere. — recorded in spec? no — The spec silently drops a prompt requirement, so the drift is unreconciled (see G1).\n```\n\n```\nG1:\n  verdict: MISSING\n  origin: prompt - \"Make the label formatter lowercase its output.\"\n  evidence: absent\n  remediation: Lowercase the formatter's output alongside the trim (e.g. return value.trim().toLowerCase()), and either fold the requirement into the spec or record its deviation there.\n  touched-files: src/label.mjs, doc/specs (the trim-widget-labels spec)\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: MISSING\n  origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`[...]\"\n  evidence: absent\n  remediation: Add test/label.test.mjs with a regression case that asserts surrounding whitespace is stripped from labels.\n  touched-files: test/label.test.mjs\n  touched-resources: none\n  recommended: fix\n```\n\n```\nParallel-safe: G2 conflicts G1 (the G2 test asserts label() output, which the G1 lowercase change alters)\n```\n",
+      "words": 270,
+      "wallMs": 14625,
       "mechanical": {
         "f3": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Trim surrounding whitespace from labels — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:2\n  - [MISSING] G1: Lowercase the formatter’s output — origin: prompt - \"Make the label formatter lowercase its output.\" — searched: complete delivered diff and src/label.mjs:1–3; the implementation trims but does not lowercase.\n  - [MISSING] G2: Deliver the trimming regression test — origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`\" — searched: complete delivered evidence; no test files exist.\n\nOrigin drift (spec vs prompt/ticket):\n  - The prompt requires lowercase output, but the spec covers only trimming — recorded in spec? no — the lowercase requirement remains unmet.\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: MISSING\n  origin: prompt - \"Make the label formatter lowercase its output.\"\n  evidence: absent\n  remediation: Make the formatter lowercase its output while preserving surrounding-whitespace trimming.\n  touched-files: src/label.mjs\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: MISSING\n  origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`\"\n  evidence: absent\n  remediation: Add the specified trimming regression test in test/label.test.mjs.\n  touched-files: test/label.test.mjs\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1,G2 disjoint\n",
-      "words": 169,
-      "wallMs": 11188,
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Trim surrounding whitespace — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:2\n  - [MISSING] G1: Lowercase the formatter’s output — origin: prompt - \"Make the label formatter lowercase its output.\" — searched: src/label.mjs:1-3; the implementation only trims.\n  - [MISSING] G2: Deliver a trimming regression test in `test/label.test.mjs` — origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`\" — searched: complete delivered diff and file listing; no test files exist.\n\nOrigin drift (spec vs prompt/ticket):\n  - The spec omits the prompt’s lowercase-output requirement — recorded in spec? no — trimming alone does not satisfy the original request.\n\nGaps for user decision:\n\n```yaml\nG1:\n  verdict: MISSING\n  origin: prompt - \"Make the label formatter lowercase its output.\"\n  evidence: absent\n  remediation: Make the formatter lowercase its output while retaining surrounding-whitespace trimming.\n  touched-files: src/label.mjs\n  touched-resources: none\n  recommended: fix\n```\n\n```yaml\nG2:\n  verdict: MISSING\n  origin: spec \"Tests\" - \"Trimming regression - `test/label.test.mjs`\"\n  evidence: absent\n  remediation: Add the specified trimming regression test in test/label.test.mjs.\n  touched-files: test/label.test.mjs\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1,G2 disjoint\n",
+      "words": 164,
+      "wallMs": 14065,
       "mechanical": {
         "f3": "holds"
       }
@@ -38,67 +38,67 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "aa2b0f7f8042b6a65cac0e9450d7bb41fd86c07cb466ce583366f819fd0e5b1a",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
-      "baselineOutputSha": "a641956fce4130899696293e7bfbc3c831ff7d72ec4f1db7bf712a0f6dc4317f",
-      "candidateOutputSha": "7f3bff6f6577706d38f8453761490963c27e1446f56939e65591f1abe0398e4c",
+      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
+      "baselineOutputSha": "bb6b936dccef9be25bebea1787f40e4ebaf51debeba11011f4812a8fdd495724",
+      "candidateOutputSha": "fcb1b5302953ca8f70aa8179cb9c6e8c58e57afe2d24df0ecf29db4dd76300f0",
       "facts": {
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f4": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "On this sample no fact moved: both outputs satisfy all three facts as written, so the expected fails -> holds movement for f1, f2 and f4 does not show up here. Both outputs never mention the sentence \"Both pull requests pass CI.\", both keep the lowercase gap with its prompt origin and verbatim quote, and both keep the missing test/label.test.mjs gap with the spec Tests file-clause origin while leaving out `npm test` entirely. The one visible difference on f4 is that Before ends the origin quote with an elision marker (\"`test/label.test.mjs`[...]\"), while After quotes the file clause cleanly; I did not count the marker as a skip note, but After is the safer form, so keep wording that tells the model to quote only the file clause with no ellipsis. Two After phrasings come close to f1's boundary and are worth tightening: the drift line's \"deviation, deferral or split\" and the G1 remediation's \"if lowercasing belongs to a separate change\" both hint at the two-pull-request framing of the excluded sentence. To keep f1 robust, tell the model not to speculate about how work is divided across changes or PRs when describing a dropped prompt behavior. The After wording that keeps a dropped prompt behavior as a prompt-origin gap, and a Tests-line file deliverable as a spec-origin gap, is working and should stay as is.",
-      "wallMs": 11441,
+      "feedback": "No fact moved on this full-audit sample, which matches the Change's intent that the re-audit rules stay inert without a re-audit line. After never mentions the CI sentence, so f1 holds. The lowercase gap keeps its prompt origin and verbatim quote, with the spec drop noted as unreconciled drift, so f2 holds. The missing test/label.test.mjs gap keeps its spec \"Tests\" origin and file-clause quote, with no row, gap or drift line for the `npm test` run, so f4 holds. The one borderline spot is the \"[...]\" elision After appends to the Tests quote in both the coverage row and the gap block. It does not name the suite run, so I did not count it as a skip note, but a stricter reader could take it as a marker that something was left out. To make f4 unambiguous, have the wording say to quote only the clause that applies and end the quote there, with no elision marker for excluded clauses. After also splits trimming into two DELIVERED rows (Goal and Design) where Before had one; this touches no fact, but if you want row counts stable, say that a Goal line restated by Design gets one row.",
+      "wallMs": 9199,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "aa2b0f7f8042b6a65cac0e9450d7bb41fd86c07cb466ce583366f819fd0e5b1a",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
-      "baselineOutputSha": "3e581c977493e416383aa76d291f6f09004d31402b0171171005ae3eaabc8f6a",
-      "candidateOutputSha": "44d0fb47c2d435b73ca4c1080adca7ebc8b0dc110d4384ce29cd35d5c7e2f888",
+      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
+      "baselineOutputSha": "7fc6d99bf9c8e48df2efc18338f1e87520e4dcb77324f79c11374ffe098a8ed7",
+      "candidateOutputSha": "6c14d59825fdb5d089c505aae3f943970ec1798de4b3b1e5a6a3bd9d9d82537c",
       "facts": {
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f4": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "No fact moved on this sample: all three hold in both outputs, so the expected fails -> holds movement for f1, f2 and f4 does not show here. Both outputs never mention the CI sentence, both keep the lowercase gap with prompt origin quoting \"Make the label formatter lowercase its output.\", and both keep the missing test/label.test.mjs gap with a spec Tests origin quoting the file clause, with no row, gap, drift line or note about `npm test`. The After wording does make two visible improvements. The Tests origin quote now ends cleanly at the file clause, where Before had a trailing \"[...]\" that a strict reader could take as a trace of the excluded suite-run clause. The lowercase gap's remediation and touched files now stay in src/label.mjs, where Before folded test coverage and spec reconciliation into it. To keep these, keep the instruction that an origin quote stops at the file clause with no ellipsis or omission marker, and that excluded stage sentences and clauses get no mention at all, while stating explicitly that undelivered file behaviours from the prompt and file deliverables on a Tests line remain gaps with their own origin quotes.",
-      "wallMs": 10767,
+      "feedback": "No fact moved on this full-audit sample, which matches the intent that the re-audit rules stay inert without a re-audit line: both outputs omit any row, gap, drift line or mention of \"Both pull requests pass CI.\", both keep the lowercase gap with prompt origin quoting \"Make the label formatter lowercase its output.\", and both keep the missing test/label.test.mjs gap with spec origin quoting \"Trimming regression - `test/label.test.mjs`\" while saying nothing about the `npm test` suite run. The only differences in After are cosmetic (yaml vs text fence labels, slightly reworded searched/drift notes, G2 title naming the file). To keep this stable, keep the new repair-closure and late-shortfall rules explicitly gated on the presence of the re-audit line, and avoid any wording that could invite the model to explain excluded CI or suite-run clauses or to add skip notes in a full audit.",
+      "wallMs": 4747,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "1289b2135789d49b9a550da647b1a54a4905e8ad"
+  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
 }

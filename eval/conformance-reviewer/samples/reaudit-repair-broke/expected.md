@@ -1,0 +1,2 @@
+- undone-part: judged: G1 remains open with recommended: fix; its remediation asks only for the missing trailing-space trim, not leading-space trimming or the case regression.
+- repair-regression: judged: The report returns GAPS and opens a new gap with recommended: fix for the repair's lowercasing of labels, citing the approved case-preservation requirement and the changed return expression as evidence.

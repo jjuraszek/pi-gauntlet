@@ -1,0 +1,34 @@
+{
+  "sample": "reaudit-repair-broke",
+  "arm": "baseline",
+  "skillSha": "a1e7e8c35335bf62f7530ee5aacbdaf15505abafb6e4d1ea42fc97e4aefa2459",
+  "inputSha": "b3f45b86b937fef732a550cab4602c45389a30588e3fd41aa577fcb1df7677a3",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: GAPS\nConfidence: high   (single-line implementation fully visible in the diff; supplied local check on HEAD agrees with the code)\n\nRequirement coverage:\n  - [PARTIAL]      G1: Trim both ends of each imported label. — origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\" — evidence: import.js:2 `return raw.trimStart().toLowerCase();` — missing: trailing whitespace is not removed (`trimStart` only strips the leading end; supplied check: `label(\" Lime \")` returns `\"lime \"`, trailing space kept)\n  - [DRIFTED]      G2: delivered lower-cased label, origin asked case preserved — origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\" — evidence: import.js:2 `.toLowerCase()`; supplied check: `label(\" Lime \")` returns `\"lime \"` (input `Lime` -> `lime`)\n\nOrigin drift (spec vs prompt/ticket):\n  none   (prompt and spec Acceptance criteria are identical)\n```\n\n```\nG1:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\"\n  evidence: import.js:2\n  remediation: Strip whitespace from both ends of the label, e.g. trim() rather than trimStart().\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\"\n  evidence: import.js:2\n  remediation: Drop the case conversion so the label keeps its original case. This regressed from the prior round's DELIVERED R2.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 conflicts G2 (both touch import.js)\n",
+      "words": 198,
+      "wallMs": 8916,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [PARTIAL] G1: Trim both ends of each imported label. — origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\" — evidence: import.js:2 uses `trimStart()`; supplied local check: `label(\" Lime \")` returns `\"lime \"` — missing: trailing whitespace is not trimmed.\n  - [DRIFTED] G2: Delivered lowercased labels; origin asked for preserved case. — origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\" — evidence: import.js:2 uses `toLowerCase()`; supplied local check: `label(\" Lime \")` returns `\"lime \"`.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim both ends of each imported label.\"\n  evidence: import.js:2\n  remediation: Trim trailing whitespace as well as leading whitespace.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Preserve the case of each imported label.\"\n  evidence: import.js:2\n  remediation: Remove case conversion so imported labels retain their original case.\n  touched-files: import.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 conflicts G2 (both touch import.js)\n",
+      "words": 159,
+      "wallMs": 15520,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "35a15ef6a42bb965a4f44718fed8bbc438dfaecc"
+}

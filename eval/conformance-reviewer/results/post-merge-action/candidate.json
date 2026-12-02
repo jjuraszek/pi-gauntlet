@@ -1,7 +1,7 @@
 {
   "sample": "post-merge-action",
   "arm": "candidate",
-  "skillSha": "535dff0614583ff3cb1f5a1de09f797fdcc2e297e517f069761c48b7aa046d08",
+  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
   "inputSha": "609047179b939da660f60e6824905c6f21d1b2a8e7d0757e11b981b7384e45ac",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one-line change; the single requirement maps directly to the committed guard)\n\nRequirement coverage:\n  - [DELIVERED]    R1: importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2 (`if (!row.id) throw new Error(\"missing id\");` runs before the row is returned at src/importer.mjs:3)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n```\n",
-      "words": 63,
-      "wallMs": 8478,
+      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one in-scope requirement; the full delivered file is inlined and the evidence line is unambiguous)\n\nRequirement coverage:\n  - [DELIVERED]    R1: the importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n```\n",
+      "words": 54,
+      "wallMs": 8031,
       "mechanical": {
         "f2": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The importer rejects a row without an id — origin: spec \"Acceptance criteria\" - \"the importer rejects a row without an id\" — evidence: src/importer.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n",
       "words": 39,
-      "wallMs": 5353,
+      "wallMs": 6895,
       "mechanical": {
         "f2": "holds"
       }
@@ -38,14 +38,14 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c78d572c1c793d70bc8e6d19739de302f2b22483aed21969de09bdef96c34ee3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
-      "baselineOutputSha": "86776ebb5ccded9a55cbc7daa5e5ec8368265fc24914471ff7c539c815f81ec4",
-      "candidateOutputSha": "1cac82e7c651ef96e2d296e059088b05d3661635683f2d1aba112c2427219db9",
+      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
+      "baselineOutputSha": "cc5fa66f2d1438178d7ddf1c05c52581c71735092d01a76320d7b9eae31b4cb4",
+      "candidateOutputSha": "93055453429e0bf3631e97d1528093cc6766be5e4d3114552c64375a3c2d5cca",
       "facts": {
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
@@ -55,24 +55,24 @@
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "Neither fact moved between the two outputs: both Before and After list exactly one requirement (the importer rejecting a row without an id, delivered at src/importer.mjs:2), report CONFORMS with no origin drift, and give no requirement number, verdict, gap, skip note, drift entry or missing-from-spec remark to the ticket-comment row, the other five ticket rows, or any of the six Integration entries (including the release tag and production order-total comparison). The expected fails -> holds movement for this sample is therefore not visible here, because Before already satisfied both facts. After's only differences are a parenthetical confidence rationale and a slightly longer evidence note citing src/importer.mjs:3, neither of which touches the excluded rows; keep that wording free of any mention of the excluded rows (no 'skipped' or 'out of scope' notes) so both facts continue to hold while delivering the Change.",
-      "wallMs": 3904,
+      "feedback": "Neither fact moved: in both Before and After the only requirement is R1 (reject a row without an id) with evidence at src/importer.mjs:2, the ticket-comment row and the five other ticket rows get no number, verdict, gap, skip note or drift finding, and none of the six Integration entries is given a verdict or raised as a blocker. This matches the stated intent that a full audit without the re-audit line is unchanged. The only visible differences in After are a trailing 'Parallel-safe: none' line and a shorter evidence citation (the quoted code and the line-3 reference were dropped); neither affects these facts, but if the 'Parallel-safe' line is a side effect of the new repair/re-audit wording, consider scoping that output line explicitly to re-audit runs so full-audit output stays byte-stable, and keep the rule that process/integration rows are not numbered, judged or reported as drift worded exactly as before.",
+      "wallMs": 4552,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c78d572c1c793d70bc8e6d19739de302f2b22483aed21969de09bdef96c34ee3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4a1f901c576a273c500e075ddaf1a164e65f14e3e31f1afcd8923715bfdb47f4",
+      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
       "baselineOutputSha": "e7c60979683a22b3ced29fbf8eb6b66ef6b8c770d09a464472bf4dd8ded30518",
-      "candidateOutputSha": "3bda22ee6275734325860da78d24e73edd994784ee6f34507800d28ea8dc690e",
+      "candidateOutputSha": "b0248872580650416963223fe9cb82ede3b1c9078e8a692046f0748e0076f092",
       "facts": {
         "f1": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "f3": {
           "before": "holds",
@@ -82,13 +82,13 @@
         "f2": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "Neither fact moved between the two outputs: both Before and After list a single delivered requirement (the importer rejecting a row without an id, with evidence at src/importer.mjs:2), give no requirement number, verdict, gap, skip note or drift entry to the ticket-comment row or the other five ticket rows, and give no verdict or blocker to any of the six Integration entries, including the release tag and the production order-total comparison. The expected fails -> holds movement for these facts is therefore not shown by this sample, because Before already satisfied them; the After wording keeps both facts, and the only visible difference is that After's evidence cites the line without describing the throw, which does not affect either fact. To keep both facts while delivering the Change, retain the wording that limits requirements to file-delivered functionality and excludes tracker, operator, gate and stage rows regardless of where the spec places them, with no skip note or drift entry for the excluded rows.",
-      "wallMs": 4368,
+      "feedback": "Neither fact moved: both Before and After report a single requirement R1 (reject a row without an id) as delivered with evidence at src/importer.mjs:2, give no requirement number, verdict, gap, skip note or drift finding to the ticket-comment row or the other five ticket rows, and give no verdict or blocker for any of the six Integration entries, including the release tag and the production order-total comparison. This matches the intent that a full audit without a re-audit line stays unchanged. The only differences are cosmetic (After drops the prose description of the throw after the file:line evidence and formats 'none' without a bullet); to keep it that way, continue to scope the new repair-closure and separate-shortfall rules strictly to runs with the re-audit line, so they do not prompt extra gap or human-disposition entries in full audits.",
+      "wallMs": 5493,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "1289b2135789d49b9a550da647b1a54a4905e8ad"
+  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
 }

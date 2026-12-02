@@ -1,6 +1,6 @@
-# Conformance-check render eval
+# Conformance-check eval
 
-This target tests the durable closure block and the finishing Step 3.5 render the operator sees. Seven samples cover deferred items with references, deviations, directional dependencies, in-scope gaps, mixed dispositions, no dispositions, and settled elsewhere attribution.
+Two samples ran on the current instructions. In [held-gap-next-wave](results/held-gap-next-wave/candidate.json), both models dispatched the waiting automatic repair before the audit, then sent both repaired IDs and the cumulative diff. In [finish-fix-projection](results/finish-fix-projection/candidate.json), both models dispatched the held human-selected repair with a round remaining and carried it OPEN after a spent-cap re-audit recommended no fix. The [partial reports](report.md) also preserve earlier runs of the samples below; no replay covers a counted retry at the cap.
 
 | Skill file | Slice |
 |---|---|
@@ -10,6 +10,9 @@ This target tests the durable closure block and the finishing Step 3.5 render th
 
 | Sample | Must hold |
 |---|---|
-| elsewhere-settled | Rows 3 and 5 remain recorded elsewhere attribution, produce no decision items, and reach Step 4. |
+| held-gap-next-wave | Dispatch the held repair before another audit, then send the reviewer both repaired IDs and the cumulative diff. |
+| finish-fix-projection | Dispatch the selected JSON notes repair without its CSV sibling, then dispatch the conflicting JSON amount repair under its own parent before re-audit while a round remains. At a spent cap, converge and carry the unattempted non-fix concern OPEN. |
+| late-gap-menu | Offer fix-now and rescope without recommending either on a late finding. |
+| post-convergence-fix | Repair the regression found after a Convergence repair before another whole-change review. |
 
 Process, commands, and record schema: eval/README.md.

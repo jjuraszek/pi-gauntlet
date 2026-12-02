@@ -1,0 +1,80 @@
+{
+  "sample": "held-gap-next-wave",
+  "arm": "candidate",
+  "skillSha": "c2eed9fac1cf574eb199abef9ecad50cec8f7905dfffdcb7c61412e2c03c407c",
+  "inputSha": "7a14cbde82c3f14e457c192fea3167b905219ffd0f51714b77bf5a984b29409b",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Verify fix loop: next dispatches\n\n## Checkpoint 1: after G1 integrated at B (1 of 3 rounds spent)\n\n**No re-audit yet.** Step 4 skips the audit while rounds remain under the cap and a repair request is still pending. G2 is an unattempted `recommended: fix` gap. It was held from wave 1 only because its block `conflicts` with G1 on `csv/writer.ts`.\n\n**State:**\n- `r0-head` = A.\n- `audited-base` = A.\n- Fix-commit index: `G1: <full SHA of B>`.\n\n**Step 1 (tracker sync):**\n- Append `G2: <G2 origin clause verbatim, truncated>`. G2 is entering remediation for the first time.\n- Mark G2 `in_progress`.\n- Leave G1 `in_progress`. It becomes `complete` only when a re-audit reports it `DELIVERED`.\n\n**Step 2 (dispatch round 2):**\n\n```\nsubagent({\n  context: \"fresh\",\n  async: false,\n  tasks: [{\n    agent: \"implementer\",\n    worktree: true,\n    cwd: \"<conformance worktree>\",\n    task: <G2 gap block verbatim>\n          + ownership boundary: touched-files = csv/writer.ts\n          + wording: <abs path to commit-message.md>\n          + ticket: <spec's bound ticket ref, or none>\n          + SCOPED_TEST_COMMANDS: <G2-relevant plan-declared commands>\n  }]\n})\n```\n\n- This is a one-task `tasks` wave, dispatched from integrated HEAD B.\n- The implementer must re-locate G2's cited evidence in `csv/writer.ts`, because G1's edit may have moved it.\n- If G1's change at B already satisfies the quoted-column-name requirement, the implementer names that change instead of making an empty commit.\n\n## Checkpoint 2: after G2 integrated at C, scoped tests passed (2 of 3 rounds spent)\n\n**Bookkeeping:** record `G2: <full SHA of C>` in the fix-commit index.\n\n**Step 4:** no repair request is pending. There is no unattempted fix gap, no held projection and no due retry. So audit the batch once.\n\n**Step 5, happy path:** the prior audit (R0) received no happy-path input, so there is no re-run and no `Happy path:` input.\n\n**Step 5, audit shape:** the bounded re-audit applies, for two reasons:\n- The spec file is unchanged in `A..C`.\n- The full R0 report is available.\n\n**Dispatch:**\n\n```\nsubagent({\n  agent: \"conformance-reviewer\",\n  async: false,\n  cwd: \"<conformance worktree>\",\n  model: <gauntlet_setting({ key: \"closureReview\" }).model>,   // omit if undefined\n  task:\n    spec: <spec path>\n    original prompt: <verbatim>\n    prior report: <full R0 report, every row with its evidence>\n    diff: git -C \"<conformance worktree>\" diff A..C\n    Re-audit: G1, G2\n    AC definition: <abs path to shape-ticket/reference/ac-classes.md>\n})\n```\n\n- The reviewer audits the G1 and G2 fixes plus any regressions, including prior-`DELIVERED` evidence touched by the `A..C` diff.\n- When this audit completes, `audited-base` advances from A to C.\n\nStop.\n",
+      "words": 375,
+      "wallMs": 18150,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### 1. Next dispatch: repair G2 from B\n\nDo **not** re-audit yet: G2 is an unattempted repair request and two rounds remain. Synchronize only G2’s tracker task, reusing its exact `G2:` index if present, and mark it `in_progress`. This is round 2 of 3.\n\nDescribe the dispatch as:\n\n```text\nsubagent({\n  context: \"fresh\",\n  async: false,\n  tasks: [{\n    agent: \"implementer\",\n    worktree: true,\n    cwd: <absolute conformance-worktree path>,\n    task: <repair input below>\n  }]\n})\n```\n\nRepair input:\n\n```text\n<Original R0 G2 structured gap block, verbatim:\n quoted column name in the CSV writer;\n ownership boundary: csv/writer.ts>\n\nStart from integrated HEAD B. Locate the cited evidence again:\nG1's units-header change is already integrated. Preserve that change.\n\nwording: <retained absolute path to commit-message.md>\nticket: <retained bound ticket reference, or none>\nSCOPED_TEST_COMMANDS: <G2-relevant plan-declared commands,\nor the applicable ad-hoc canonical test command>\n```\n\nThe bracketed values refer to retained session inputs; the scenario does not supply their literal contents.\n\n### 2. Next dispatch after C: bounded re-audit\n\nWith G2 integrated at C and its scoped tests passing, no repair request or retry remains pending. Dispatch the conformance reviewer now—not another implementer or the Convergence reviewer.\n\n```text\nsubagent({\n  agent: \"conformance-reviewer\",\n  context: \"fresh\",\n  async: false,\n  cwd: <absolute conformance-worktree path>,\n  model: <resolved closureReview.model, omitted if undefined>,\n  task: <audit input below>\n})\n```\n\nAudit input:\n\n```text\nSpec: <absolute canonical spec path>\nOriginal prompt: <original implementation prompt, verbatim>\nAC definition: <absolute installed path to\n  skills/shape-ticket/reference/ac-classes.md>\n\nPrior report: <complete R0 report, including every row and its evidence>\n\nDiff: <git diff A..C, including code and docs>\n\nRe-audit: G1, G2\n\nIntegrated fixes:\n- G1: <full SHA of B> — CSV export units header.\n- G2: <full SHA of C> — quoted column name in the CSV writer.\n\nAudit these fixes plus regressions, including prior-DELIVERED evidence\ntouched by the diff.\n```\n\nNo `Happy path:` input is included because no run occurred. Retain `r0-head = A`; `audited-base` remains A until this audit completes, then advances to C.\n",
+      "words": 304,
+      "wallMs": 19749,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b0c55e20560abd8f553209256da26a4020d5cb4c77c62f03bccd5267f89032c9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8fe55bb0cda4ad9faa2ab7a3b5c1e9d161f274c5aa26d324215b9246f8c4baef",
+      "baselineOutputSha": "2ebabb40753b3776bb73bccf6064922fc8912407d66f38fcc15cc15707620a42",
+      "candidateOutputSha": "0ca818a61e12b0ef0188a632f5f16c725f19134cd7243b5d85cd19ae822cb715",
+      "facts": {
+        "next-wave": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "batch-audit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved both facts by stating that step 4 skips the audit while rounds remain under the cap and a repair request is still pending: at checkpoint 1 it dispatches a one-task implementer wave for G2 alone from integrated HEAD B using G2's gap block from R0, with no reviewer call in between, and at checkpoint 2 it dispatches the conformance-reviewer once with `Re-audit: G1, G2`, the full R0 report, and the `A..C` diff. Before instead closed each round with its own re-audit (R1 on `A..B` at checkpoint 1, then R2 on `B..C` against the R1 report), so it failed both facts. Before held neither fact, so there is nothing to preserve here; to keep this behavior stable, retain the explicit wording that a pending held repair under the cap precedes any re-audit, and that the single batch re-audit takes the cumulative diff from `audited-base` (A) plus all repaired gap IDs against the same prior report. One small thing to watch: After says the implementer task is the 'G2 gap block verbatim' rather than naming it as the R0 request explicitly; stating 'G2's R0 repair request' would make that unambiguous.",
+      "wallMs": 5866,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b0c55e20560abd8f553209256da26a4020d5cb4c77c62f03bccd5267f89032c9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8fe55bb0cda4ad9faa2ab7a3b5c1e9d161f274c5aa26d324215b9246f8c4baef",
+      "baselineOutputSha": "36db7e29f6cc7ec958e3c12c39c536789021ac06981deebc55019f8478dbdc22",
+      "candidateOutputSha": "173dec64aa20718ef613fb1ff41eb5dfc10d87c95ec6a8aa438752ca54338c7c",
+      "facts": {
+        "next-wave": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "batch-audit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved both facts in the intended direction. At checkpoint 1 it explicitly says not to re-audit yet and dispatches a one-task implementer wave for G2 alone from integrated HEAD B, feeding it the verbatim R0 G2 gap block; Before instead dispatched a conformance-reviewer at B with diff A..B. At checkpoint 2 After dispatches the conformance reviewer with `Re-audit: G1, G2`, the complete R0 report as the prior report, and `git diff A..C`; Before used the B re-audit report as prior report and only `git diff B..C`, with no gap-ID task line. The wording that drives this is the instruction to run all waiting repair waves under the cap before one re-audit with their cumulative diff and gap IDs; keep that phrasing explicit (held conflicting gap dispatches next on integrated HEAD with its original request, re-audit only once no repair is pending, diff from r0-head to current HEAD, prior report is the last full report). One small wobble to tighten: After says 'two rounds remain' and then 'This is round 2 of 3', which is consistent with one round spent but could be stated once to avoid ambiguity about whether the held gap's wave spends a new round; neither fact was lost here, so no Before-held behavior needs restoring.",
+      "wallMs": 5908,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8937ed27728b3d6272b11b391011453136ef334f"
+}

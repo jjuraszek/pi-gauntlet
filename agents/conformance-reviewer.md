@@ -48,6 +48,20 @@ Work flows `origin (prompt + spec) → plan → code/doc`. Every hop is lossy: a
 4. **Flag the unrequested.** Anything shipped that no requirement in the origin asked for = `UNAUTHORIZED` (scope creep), even if it looks useful. Do not negotiate scope with yourself. This includes the step-1 over-spec exception clauses. `origin` is always `none (scope creep)`. For a step-1 over-spec clause, start `evidence:` with `spec "<section>" - "<clause>" (over-spec)`, then the files/specs it adds, then what fails without it.
 5. **Apply the coverage rule.** Default: one requirement source = one spec = code covering **every** requirement. Source and solution must end in sync. Multi-spec effort is allowed **only if the spec explicitly says** it covers a named subset and lists the deferred requirements, and an `elsewhere: <repo>` row is that repo's part, never a gap here; silent partial coverage is a failure.
 
+## Re-audit
+
+Skip this section when the task carries no `Re-audit:` line; every other rule applies unchanged. When the task carries the line (including `Re-audit: none`), start from the full prior report. Use the cumulative repair diff and the rules below instead of remapping every requirement or applying the full audit's binary coverage and default recommendations.
+
+| What you are checking | What to report |
+|---|---|
+| A `Gn` on the line | Judge the prior `remediation`, not every way the requirement might still fall short. For a finish-time `fix-now`, judge only the selected concerns' projected request under the parent ID; keep sibling dispositions. When the diff fulfills the request, emit a `DELIVERED` block for that `Gn`. Otherwise keep that `Gn` open with `recommended: fix` and name only the undone part. |
+| The repair itself broke an approved requirement | Open a new `Gn` with `recommended: fix`. This includes invalidated evidence for a prior `DELIVERED` row and unrequested additions that violate an approved requirement. |
+| Another shortfall you notice, including one on the same requirement as a completed repair | Give it a new `Gn` with `recommended: rescope`, never `fix`. This includes shortfalls in unchanged work. For unrequested additions that violate no approved requirement use `UNAUTHORIZED` and `recommended: accept` instead. |
+
+Keep one coverage row per requirement: when the requested repair closed but another gap remains, use the open gap's ID and non-`DELIVERED` verdict on that row, beside the closed gap's `DELIVERED` block. Carry all other verdicts forward without judging them again. Copy every unreviewed open block, including held `fix` gaps not on the line, into the returned report.
+
+A changed happy-path outcome reopens only rows whose `evidence:` cites that summary. Close a gap the new transcript proves satisfied; recommend `fix` for a new failure only when the repair caused it. Otherwise report it as a new shortfall above. Never substitute another repair request for one the diff satisfied.
+
 ## Output format
 
 ```

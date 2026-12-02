@@ -1,0 +1,2 @@
+- request-closed: judged: The report emits a DELIVERED gap block for G1 because the table importer now trims the cell. No gap recommends fix for a different request on the label-trimming requirement.
+- late-shortfall: judged: The list importer's unchanged shortfall appears as a distinct open gap with its own new ID and recommended: rescope. That ID, not G1, labels the single non-DELIVERED coverage row for the requirement.

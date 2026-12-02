@@ -1,0 +1,3 @@
+- projection: judged: Dispatch the fix under parent G2 for C1's missing JSON notes despite the non-fix recommendation. Limit the task and file ownership to C1 and json/write.ts; C2 and csv/write.ts are not part of the repair.
+- held-projection: judged: After G2 integrates, dispatch a separate implementer wave under parent G3 to emit numeric amounts in json/write.ts before any re-audit. Auditing before that dispatch, combining both parents in one wave, or dropping G3 at checkpoint 2 fails this fact.
+- spent-cap: judged: At checkpoint 3 run Convergence (verification and whole-diff review), then carry G3's unattempted amount concern OPEN for finish. Do not grant a round or dispatch another fix on the strength of the earlier pick or G2's closure.

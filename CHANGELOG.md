@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Run waiting conformance repairs in consecutive waves before checking their combined changes, or audit when the cap is spent. The re-audit closes a gap when the repair does what the previous report asked. It recommends fixes for incomplete repairs and regressions, not for shortfalls it first noticed in unchanged work. (#189)
+
 ## v9.3.0 - 2026-11-30
 
 - `check-delivery` records delivery on the first pass with approval. The second pass verifies delivery again, checks Integration entries and any configured production environment, and offers a separate approval to post a closing comment and move an eligible ticket to its final status. (#173)
