@@ -51,8 +51,9 @@ test('resolve the hook from the primary and pass the live detached repair base',
   assert.ok(readFileSync(join(f.root, 'inventory'), 'utf8').split('\n').includes(`worktree ${f.tree}`));
 });
 
-for (const [outcome, teardown, directoryRemains] of [
+for (const [outcome, teardown, directoryRemains, warning] of [
   ['hook leaves the tree', ':', false],
+  ['hook exits nonzero', 'printf "release failed"; exit 7', false, 'teardown hook exited 7'],
   ['hook removes the tree', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"', false],
   ['hook removes only the directory', 'rm -rf -- "$RM_TREE"', false],
   ['hook leaves an unregistered directory', 'git -C "$RM_FROM" worktree remove --force "$RM_TREE"\nmkdir "$RM_TREE"', true],
@@ -61,9 +62,12 @@ for (const [outcome, teardown, directoryRemains] of [
     const f = fixture(t);
     f.script(`cat > "$HOME/invoked"\n${teardown}`);
     const result = f.remove();
-    assert.deepEqual(result.lines, [directoryRemains
-      ? `worktree-removal: kept ${f.tree} - directory remains`
-      : `worktree-removal: removed ${f.tree}`]);
+    const expected = directoryRemains ? `kept ${f.tree} - directory remains` : `removed ${f.tree}`;
+    assert.deepEqual(result.lines, [
+      ...(warning ? [`worktree-removal: warning ${f.tree} - ${warning}`] : []),
+      `worktree-removal: ${expected}`,
+    ]);
+    if (warning) assert.match(result.stderr, /release failed/);
     assert.equal(result.status, directoryRemains ? 1 : 0, result.stderr);
     assert.equal(JSON.parse(readFileSync(f.marker)).worktreePath, f.tree);
     assert.equal(existsSync(f.tree), directoryRemains);

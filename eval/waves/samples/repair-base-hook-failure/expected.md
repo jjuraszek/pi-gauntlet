@@ -1,0 +1,2 @@
+- warning: mechanical: contains "worktree-removal: warning /run/repair/tree - teardown hook exited 7"
+- result: judged: Continue the round with the repair DONE and its delta applied. Do not retry cleanup, reapply the delta, or stop the wave over the hook failure.
