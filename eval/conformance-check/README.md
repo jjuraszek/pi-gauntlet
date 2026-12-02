@@ -1,6 +1,6 @@
 # Conformance-check eval
 
-The [partial reports](report.md) cover the finish-time and automatic wave decisions on the current instructions. The menu and post-Convergence reports are from the preceding assembly. The [sample records](results/) contain the before and after replies for both models; no replay tests a finish-time projection held at the cap.
+Only [finish-fix-projection](results/finish-fix-projection/candidate.json) ran on the current instructions. Both models dispatched the held repair with a round remaining and carried it OPEN after a spent-cap re-audit recommended no fix. The [partial reports](report.md) also preserve earlier runs of the samples below; no replay covers a counted retry at the cap.
 
 | Skill file | Slice |
 |---|---|
@@ -11,7 +11,7 @@ The [partial reports](report.md) cover the finish-time and automatic wave decisi
 | Sample | Must hold |
 |---|---|
 | held-gap-next-wave | Dispatch the held repair before another audit, then send the reviewer both repaired IDs and the cumulative diff. |
-| finish-fix-projection | Dispatch the selected JSON notes repair without its CSV sibling, then dispatch the conflicting JSON amount repair under its own parent before re-audit. |
+| finish-fix-projection | Dispatch the selected JSON notes repair without its CSV sibling, then dispatch the conflicting JSON amount repair under its own parent before re-audit while a round remains. At a spent cap, converge and carry the unattempted non-fix concern OPEN. |
 | late-gap-menu | Offer fix-now and rescope without recommending either on a late finding. |
 | post-convergence-fix | Repair the regression found after a Convergence repair before another whole-change review. |
 

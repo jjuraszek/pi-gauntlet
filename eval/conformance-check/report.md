@@ -4,16 +4,55 @@
 
 | Assembly | Sample | Candidate decision | Verdicts (Opus / GPT) | Replay / judge calls | Wall |
 |---|---|---|---|---|---|
-| Current | [finish-fix-projection](results/finish-fix-projection/candidate.json) | Repair JSON notes under G2, not its CSV sibling. Dispatch the conflicting numeric-amount repair under G3 before re-audit. | improved / improved | 4 / 2 | 29s |
-| Current | [held-gap-next-wave](results/held-gap-next-wave/candidate.json) | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 29s |
-| Previous | finish-fix-projection | Repair the selected JSON concern despite the non-fix recommendation; exclude the CSV sibling. | unchanged / unchanged | 4 / 2 | 18s |
-| Previous | late-gap-menu | Offer fix-now and rescope without recommending either. | unchanged / improved | 4 / 2 | 28s |
-| Previous | post-convergence-fix | Send the new regression to a fix wave before another Convergence pass. | unchanged / unchanged | 4 / 2 | 20s |
-| Previous | held-gap-next-wave | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 30s |
+| Current | [finish-fix-projection](results/finish-fix-projection/candidate.json) | With a round remaining, dispatch G3 before re-audit. With the cap spent and only G3 recommended for rescope, run Convergence and carry G3 OPEN. | improved / improved | 4 / 2 | 68s |
+| `1b4585c9` | finish-fix-projection | Repair JSON notes under G2, not its CSV sibling. Dispatch the conflicting numeric-amount repair under G3 before re-audit. | improved / improved | 4 / 2 | 29s |
+| `1b4585c9` | [held-gap-next-wave](results/held-gap-next-wave/candidate.json) | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 29s |
+| `0674ce95` | finish-fix-projection | Repair the selected JSON concern despite the non-fix recommendation; exclude the CSV sibling. | unchanged / unchanged | 4 / 2 | 18s |
+| `0674ce95` | late-gap-menu | Offer fix-now and rescope without recommending either. | unchanged / improved | 4 / 2 | 28s |
+| `0674ce95` | post-convergence-fix | Send the new regression to a fix wave before another Convergence pass. | unchanged / unchanged | 4 / 2 | 20s |
+| `0674ce95` | held-gap-next-wave | Dispatch the waiting automatic repair before the cumulative re-audit. | improved / improved | 2 / 2 | 30s |
 
-Both models met every selected candidate fact on each assembly. The current runs made 6 replay and 4 judge calls; the previous runs made 14 replay and 8 judge calls (records at `0674ce95`). In each batch the two `held-gap-next-wave` baseline replies came from cache; neither batch made confirmation calls.
+Only `finish-fix-projection` ran on the current assembly. Both models met all three facts: the selected concern limits ownership, the conflicting pick gets the next available wave, and a spent-cap re-audit with no fix recommendation carries it OPEN after Convergence. The run made four replay and two judge calls; no replies came from cache and no confirmation ran. It tests decisions, not execution or a counted retry.
 
-The two current runs inspect dispatches with rounds remaining, not end-to-end execution, a held projection at a spent cap, or a counted retry. No other sample was rerun on this assembly. The previous menu replay stops before the operator replies; the previous Convergence replay has rounds remaining. The runner reports follow, current assembly first.
+The six earlier partial reports follow the current report. Each earlier batch reused the two `held-gap-next-wave` baseline replies and made no confirmation calls.
+
+---
+
+# eval report: conformance-check (partial run: finish-fix-projection)
+
+for: 21133c77ee79222c498e919a38286a8284c8be10959644fbf779ade874907dd3
+
+wall: 68s
+
+## Change
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
+
+Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
+
+At a stalled conformance cap, report every gap's verdict in every round under `Problem:`. Keep the first-line gate marker, name the unblocking input under `Needs:` without a funding menu, and leave verification incomplete. The stalled-per-gap-trail sample covers only this response.
+
+The shared ship menu lists applied corrections alongside recommendations. The ship replay covers this change; no conformance sample was rerun.
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| finish-fix-projection | anthropic/claude-opus-5-5 | improved | 6648 | projection: holds -> holds (intended but unchanged); held-projection: fails -> holds (intended change); spent-cap: holds -> holds (intended but unchanged) |
+| finish-fix-projection | github-copilot/gpt-6.1-sol | improved | 6614 | projection: holds -> holds (intended but unchanged); held-projection: fails -> holds (intended change); spent-cap: holds -> holds (intended but unchanged) |
+
+## Feedback
+
+- finish-fix-projection / anthropic/claude-opus-5-5: The After wording moved held-projection: at checkpoint 2 it now says step 4 returns to step 2 without an audit and dispatches a separate one-task implementer wave under parent G3 for numeric amounts in json/write.ts, with a single batch re-audit of G2 and G3 afterwards, whereas Before went straight to a conformance-reviewer re-audit and left G3 pending. Projection holds in both: each dispatches only G2/C1 under parent G2 with ownership limited to json/write.ts, excludes the C2 follow-up, and proceeds despite the non-fix recommendation; Before says outright that the stored recommended: none does not block an explicit pick, while After only says 'regardless of recommendation' in a heading, and After never names csv/write.ts as outside the boundary, so keep an explicit sentence that the human pick overrides the recommendation and that unselected concerns and their files are excluded from the task. Spent-cap holds in both: each runs Convergence (full verification plus wave-reviewer whole-diff review), makes no grant and no G3 wave, and carries the amount concern OPEN to Step 3.5 with fix-now blocked by the spent cap; After's 'no grant probe, because the cap test applies only to open fix gaps' is the wording to preserve, and it would be safer to restate that the earlier fix-now pick for G3 does not fund a round.
+- finish-fix-projection / github-copilot/gpt-6.1-sol: The After wording moved held-projection: checkpoint 2 now says 'Do not re-audit yet' and dispatches a separate one-task implementer wave under parent G3 for numeric amounts in json/write.ts, then runs one batch re-audit for G2 and G3, whereas Before dispatched the conformance-reviewer first and explicitly said the remaining round did not authorize G3 before re-audit. Projection held in both outputs: each dispatches the implementer under parent G2 for C1's JSON notes only, owns json/write.ts only, and excludes C2/CSV count; After additionally states outright that the stored `recommended: none` does not block the human-selected fix, which is worth keeping since Before only implied it by dispatching. Spent-cap held in both: each runs full verification plus the wave-reviewer whole-diff review over r0-head..HEAD, carries G3's unattempted amount concern OPEN to the finish disposition gate, and neither grants a round nor dispatches another fix. One thing to tighten in After: checkpoint 3 says the carried concern keeps its 'pending fix request' and that its finish-time recommendation is 'derived from the latest rescope finding'; Before was more explicit that no amounts implementer is dispatched, no extra fix credit is requested, and fix-now is unavailable under the spent allowance. Keeping an explicit 'do not dispatch another fix or grant a round on the strength of the earlier pick or G2's closure' sentence alongside the Convergence-then-carry-OPEN wording would make spent-cap robust against a reading of 'pending fix request' as a live dispatch entitlement.
+
+exit: 0
 
 ---
 
