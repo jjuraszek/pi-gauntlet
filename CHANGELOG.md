@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Run waiting conformance repairs in consecutive waves before checking their combined changes, rather than auditing after each wave. A spent round cap still triggers an audit. (#189)
+- Run waiting conformance repairs in consecutive waves before checking their combined changes, or audit when the cap is spent. The re-audit closes a gap when the repair does what the previous report asked. It recommends fixes for incomplete repairs and regressions, not for shortfalls it first noticed in unchanged work. (#189)
 
 ## v9.3.0 - 2026-11-30
 
