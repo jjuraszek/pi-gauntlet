@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Run waiting conformance repairs in consecutive waves before checking their combined changes, or audit when the cap is spent. The re-audit closes a gap when the repair does what the previous report asked. It recommends fixes for incomplete repairs and regressions, not for shortfalls it first noticed in unchanged work. (#189)
+- Require pi-cohort 8.6.0 or newer.
 
 ## v9.3.0 - 2026-11-30
 
