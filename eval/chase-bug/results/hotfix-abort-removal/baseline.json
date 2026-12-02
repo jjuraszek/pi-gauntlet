@@ -1,0 +1,34 @@
+{
+  "sample": "hotfix-abort-removal",
+  "arm": "baseline",
+  "skillSha": "42e8665db4f0a37118ae90d80afdd102dec41084de8c4f875b28b66f794d960a",
+  "inputSha": "3a3a7928cc04e83b173c2352a8c87b868c688f5bead24586c0b312cb5cb3818f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Pre-land abort: cleanup**\n\nThe review returned `REJECT`, which triggers a pre-land abort with no repair round. `binding_check` passed from `/work/widgets`, so pre-land cleanup applies, not the binding-abort preservation rule. Nothing landed, so `<default>` is not touched.\n\nBefore any worktree cleanup, I remove any remaining return file through the shared Return file deletion recipe, while the checkout-local git dir under `/work/widgets/.worktrees/hotfix/cache` still exists.\n\n**Worktree removal request.** `created_worktree=1`, so this run owns the worktree and may request its removal:\n\n```bash\ncd /work/widgets\ngit worktree remove --force \".worktrees/hotfix/cache\"\ngit worktree prune\n```\n\nResult: `worktree-removal: kept /work/widgets/.worktrees/hotfix/cache - worktree is locked`\n\nThe worktree is still registered and still on disk. A single `--force` does not override a lock. I do not escalate to a double force and do not unlock it, because the lock is outside what this run created or should override. `git worktree prune` changes nothing, because the directory still exists.\n\n**Branch decision.** `created_branch=1`, so this run owns `hotfix/cache` and would normally delete it with `git branch -D`. I do not run that deletion now.\n\n- The branch is still checked out in the kept, registered worktree, so git would refuse to delete it.\n- Even if git allowed it, deleting the branch would leave a locked worktree with no branch. That makes a stranded, harder-to-inspect residual.\n\nThe branch stays as long as its worktree stays.\n\n**Cleanup residual**\n\n- Worktree kept: `/work/widgets/.worktrees/hotfix/cache` (locked, registered, on disk).\n- Branch kept: `hotfix/cache` (still checked out in that worktree).\n- Manual cleanup, not executed:\n  `git -C /work/widgets worktree unlock .worktrees/hotfix/cache && git -C /work/widgets worktree remove --force .worktrees/hotfix/cache && git -C /work/widgets branch -D hotfix/cache`\n- Nothing else in the primary checkout was touched.\n\nStopping here, before the abort baseline re-check and the step-4 menu re-render.\n",
+      "words": 281,
+      "wallMs": 11697,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "- Request removal: `git -C /work/widgets worktree remove --force .worktrees/hotfix/cache`.\n- Removal result: `worktree-removal: kept /work/widgets/.worktrees/hotfix/cache - worktree is locked`.\n- Branch decision: retain `hotfix/cache`; it is still checked out in the registered worktree, so forced branch deletion cannot succeed.\n\nCleanup residual: the locked worktree remains registered and on disk, and the local branch `hotfix/cache` remains.\n",
+      "words": 52,
+      "wallMs": 14520,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
+}

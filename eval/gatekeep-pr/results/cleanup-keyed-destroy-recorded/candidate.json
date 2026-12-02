@@ -1,8 +1,8 @@
 {
   "sample": "cleanup-keyed-destroy-recorded",
   "arm": "candidate",
-  "skillSha": "3464288f9a2ddafc7da61e3d6a3fff7b4c2c341bb9613115f88ac39969773210",
-  "inputSha": "bbbcdce766756f850df503e3cf1e1cded1c4faac0270316bca95f788cc7332e9",
+  "skillSha": "45bb8c4f794db5747c06d565833eee64cafbae06917ab487d980818048597ded",
+  "inputSha": "96675abcaccd211ee5b0d5982a7885377d7e414efbd466f48f022c939b9cca63",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -11,32 +11,32 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/closed-pr recommended=1\n\n**Starting state.** The terminal template is the closed PR template, not own merge. The gather already read `state: MERGED`, and this run executed no `gh pr merge`. The human's numeric `1` maps to `cleanup`, row 1 of that template. Numeric `1` is within range, so it needs no echo.\n\n- **Tracker:** no stages are initialized now. This is a mid-run terminal pick, and no stage re-opens.\n- **Assessed SHA:** verification and the brief assessed `7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a`. Cleanup dispatches no helper and runs no verification.\n- **Sync line:** none renders, because `--rebase` was not passed.\n\n**Setup**\n- **Landed:** `pr.state` is `MERGED`, so the PR counts as landed.\n- **Primary:** `git -C /work/mono-pr-731 rev-parse --git-common-dir` returns `/work/mono/.git`, so the primary is `/work/mono`. Every later git command runs as `git -C /work/mono`.\n\n**Step 1 - Worktree**\n- **Not primary:** `/work/mono-pr-731` is not `/work/mono`.\n- **Tracked-clean:** `git -C /work/mono-pr-731 status --porcelain --untracked-files=no` prints nothing.\n- **No extra commits:**\n  - `git -C /work/mono-pr-731 log origin/main..HEAD` lists the branch commits.\n  - `git -C /work/mono-pr-731 merge-base --is-ancestor HEAD 7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a` succeeds.\n  - So there are no commits beyond the assessed head.\n- **Keyed ownership match:** the merge-base `## using-git-worktrees` section carries `home:`, `create:` and `destroy:`, so the keyed contract applies.\n  - `home: ../mono-<name>` resolved against `/work/mono` gives the pattern `/work/mono-*` within one path segment.\n  - `realpath` leaves both the pattern and `/work/mono-pr-731` unchanged.\n  - There is exactly one match, and it recovers `pr-731`, so the match is not ambiguous.\n- **Destroy:** the worktree was created by this run and the PR is landed. The orchestrator runs the recorded `worktree.destroy` from `/work/mono`: `script/worktree destroy 'pr-731'`. It exits 0, so there is no fallback to `git worktree remove --force`.\n- **Prune:** `git -C /work/mono worktree prune`. Nothing is touched under `/work/mono-pr-731` after this.\n\n**Step 2 - Branch**\n- The destroy succeeded and the PR is landed.\n- `git -C /work/mono worktree list --porcelain` lists no `branch refs/heads/feature/csv-export`, so the branch is no longer checked out anywhere.\n- The orchestrator runs `git -C /work/mono branch -D feature/csv-export`. No remote branch is deleted.\n\n**Step 3 - Base**\n- The primary is on `main` and tracked-clean.\n- The orchestrator runs `git -C /work/mono fetch origin`, then `git -C /work/mono pull --ff-only`.\n- `git -C /work/mono merge-base --is-ancestor 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b HEAD` succeeds, so the merge commit is on local `main`.\n\n**Step 4 - Override steps**\n- The merge-base overrides file has no `## cleanup` section, so this step runs nothing.\n\n**Record handling**\n- `cleanup_done` is set to `true`.\n- The run record, helper outputs and temporary body files are kept, so `show evidence` stays available until teardown.\n\n---\n\n```text\nworktree: done\nbranch: done\nbase: synced 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b\n```\n\nDelivers: the reports page gains a CSV export (reports/export.ts, reports/export.test.ts).\nRole: author\n\nVerdict: not ready - PR is already merged (state MERGED, merge commit 9b9b9b9)\n\nPick one:\n1. stop - end the run; the gate's checkout and local branch are already removed. [recommended]\n\nType a number; show evidence prints the full record.\n",
-      "words": 460,
-      "wallMs": 30626,
+      "text": "**Narration from the post-menu pick through settlement**\n\n1. **Parse the reply.** You picked only the cleanup row on the own-merge post menu. I resolve that number against the saved `post_steps` mapping to the single step `cleanup`. I persist that step as `picked: true`. No post-time lifecycle flag changes, and no tracker stage is added.\n2. **Post steps.** No reply or coverage step was picked, so there is no compare-and-swap check. Because the PR is merged, no freshness read is needed. Cleanup runs through `cleanup.md` steps 1-3, as one group, from the primary checkout `/work/mono`.\n3. **Step 1, worktree.**\n   - The tree `/work/mono-pr-731` is not the primary checkout.\n   - `git -C /work/mono-pr-731 status --porcelain --untracked-files=no` prints nothing, so the tree has no uncommitted tracked changes.\n   - The PR is landed. I run `git -C /work/mono-pr-731 log origin/main..HEAD`, then `git -C /work/mono-pr-731 merge-base --is-ancestor HEAD 7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a`. The second command succeeds, so the tree holds no commits beyond the reviewed head.\n   - The merge-base `## worktrees` section is a keyed contract. Its `home: ../mono-<name>`, resolved against `/work/mono`, gives `/work/mono-<name>`. Both paths pass through `realpath` unchanged. The pattern matches `/work/mono-pr-731` uniquely and recovers `pr-731`, so this run owns the tree.\n   - I run the worktree-removal block in a fresh `bash` with:\n     - `RM_FROM=/work/mono`\n     - `RM_TREE=/work/mono-pr-731`\n     - `RM_COMMAND=\"script/worktree destroy 'pr-731'\"`\n     - `RM_FORCE=1`\n     - `RM_HOOK_CHECK=` (empty)\n   - Inside the block:\n     - `git -C /work/mono rev-parse --show-toplevel` and `--git-dir` run, and the block creates a scratch folder.\n     - `git -C /work/mono worktree list --porcelain -z` lists the tree.\n     - The recorded command runs from `/work/mono` and exits 0.\n     - A second inventory finds neither the registration nor the folder.\n   - The block prints `worktree-removal: removed /work/mono-pr-731`, and I record `worktree: done`.\n4. **Step 2, branch.** The PR landed and the local branch `feature/csv-export` exists. `git -C /work/mono worktree list --porcelain` shows no worktree holding `refs/heads/feature/csv-export`. I run `git -C /work/mono branch -D feature/csv-export` and record `branch: done`.\n5. **Step 3, base.** The primary is on `main` with no uncommitted tracked changes. I run `git -C /work/mono fetch origin`, then `git -C /work/mono pull --ff-only`. Next, `git -C /work/mono merge-base --is-ancestor 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b HEAD` succeeds. I record `base: synced 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b` and persist the cleanup result.\n6. **Teardown.**\n   - `KEEP` holds the one unrun payload: the saved coverage block for the PR comment, `/work/mono/.git/gauntlet/tmp/gate.Qm4tZp/coverage.Lr8sWc`.\n   - `PRIMARY=/work/mono`, and `RUN_DIR` is `/work/mono/.git/gauntlet/tmp/gate.Qm4tZp`, the run record's folder.\n   - The teardown shell block confirms the folder is an owned `gate.` folder with no `pr-<N>` child. It moves the coverage body to a minted kept path, prints `kept /tmp/gate-kept.Hv2nXe`, and deletes the run folder.\n   - No further menu is rendered.\n\n---\n\ngauntlet: done merged\n#731@7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a: merged\n\nThe worktree at /work/mono-pr-731 is removed, and the local branch feature/csv-export is deleted.\n\ncleanup: worktree: done; branch: done; base: synced 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b\n\n**Not run:**\n- **Post coverage to PR.** You did not pick it, and it can still run now that the PR is merged. Its saved body is at /tmp/gate-kept.Hv2nXe. To post it, run `gh pr comment 731 -R orchard/mono --body-file /tmp/gate-kept.Hv2nXe`.\n- **Post coverage to ticket and check delivery.** These were not offered because the PR names no ticket.\n",
+      "words": 497,
+      "wallMs": 34893,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nThe human selected `1`, cleanup, from the merged terminal menu. I retain the existing continuation record and accounting; I initialize no tracker stages and dispatch no helpers. Verification and review do not run again, so neither assesses a new SHA. No `Sync:` line renders because the invocation was `731`, without `--rebase`.\n\nI execute cleanup in this order:\n\n1. Read and validate the existing continuation record against PR 731, repository `orchard/mono`, and base `main`. Read the cleanup procedure and menu-layout rules. There is no cleanup override section.\n\n2. Resolve the primary checkout:\n   ```sh\n   git -C /work/mono-pr-731 rev-parse --git-common-dir\n   ```\n   Its parent identifies `/work/mono` as primary. All subsequent Git commands run from that primary.\n\n3. Check worktree eligibility and ownership:\n   ```sh\n   git -C /work/mono -C /work/mono-pr-731 status --porcelain --untracked-files=no\n   git -C /work/mono -C /work/mono-pr-731 log origin/main..HEAD\n   git -C /work/mono -C /work/mono-pr-731 merge-base --is-ancestor HEAD 7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a\n   realpath /work/mono-pr-731\n   realpath /work/mono-pr-731\n   ```\n   The Git commands execute with working directory `/work/mono`; the second `-C` selects the checkout being inspected. The tree is tracked-clean and has no commits beyond the assessed history. The configured home `/work/mono-<name>` uniquely recovers `pr-731`, matching the recorded destroy command.\n\n4. Destroy the worktree using its recorded command, without falling back to forced removal:\n   ```sh\n   (cd /work/mono && script/worktree destroy 'pr-731')\n   git -C /work/mono worktree prune\n   ```\n   The destroy succeeds. I do not access the removed worktree afterward.\n\n5. Check the local branch and remaining worktrees, then delete the landed branch:\n   ```sh\n   git -C /work/mono show-ref --verify refs/heads/feature/csv-export\n   git -C /work/mono worktree list --porcelain\n   git -C /work/mono branch -D feature/csv-export\n   ```\n   No remaining worktree holds the branch. I delete no remote branch.\n\n6. Check and synchronize the primary checkout:\n   ```sh\n   git -C /work/mono symbolic-ref --short HEAD\n   git -C /work/mono status --porcelain --untracked-files=no\n   git -C /work/mono fetch origin\n   git -C /work/mono pull --ff-only\n   git -C /work/mono merge-base --is-ancestor 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b HEAD\n   git -C /work/mono rev-parse HEAD\n   ```\n   The primary is tracked-clean on `main`; synchronization succeeds and includes the merge commit.\n\n7. Persist `cleanup_done: true` in the existing record. Keep the record and helper artifacts available for `show evidence` and coverage posting. There are no override commands to run.\n\nCleanup results:\n\n```text\nworktree: done\nbranch: done\nbase: synced <SHA returned by rev-parse HEAD>\n```\n\nVerdict: merged\n\nPick one:\n1. post coverage to PR - post the informational coverage block to PR 731. [recommended]\n2. stop - end the gate and delete its temporary records, leaving the primary checkout on main.\n\nType a number; show evidence prints the full record.\n",
-      "words": 408,
-      "wallMs": 19643,
+      "text": "The entry starts after the cleanup-only pick on the merged PR's post menu. I reuse and validate the saved progress and its retained menu mapping; I initialize no tracker stages and dispatch no helpers. Verification and review do not run again.\n\n1. I resolve the primary checkout and check cleanup eligibility:\n   - `git -C /work/mono-pr-731 rev-parse --git-common-dir`\n   - `git -C /work/mono-pr-731 status --porcelain --untracked-files=no`\n   - `git -C /work/mono-pr-731 log origin/main..HEAD`\n   - `git -C /work/mono-pr-731 merge-base --is-ancestor HEAD 7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a`\n   - `realpath /work/mono-pr-731`\n   - `realpath /work/mono-pr-731` for the configured home after substituting `pr-731`.\n\n   The worktree is tracked-clean, contains no commits beyond the reviewed history, and uniquely matches the configured home.\n\n2. I start a new Bash process with these environment inputs and execute the marked worktree-removal shell block unchanged as its entire script:\n   - `RM_FROM=/work/mono`\n   - `RM_TREE=/work/mono-pr-731`\n   - `RM_COMMAND=\"script/worktree destroy 'pr-731'\"`\n   - `RM_FORCE=1`\n   - `RM_HOOK_CHECK=`  \n\n   The block inspects the worktree registration, runs `script/worktree destroy 'pr-731'` non-interactively from `/work/mono`, and checks registration and disk presence again. The recorded removal command succeeds and removes both. I do not run a second removal command or touch the removed worktree.\n\n   worktree-removal: removed /work/mono-pr-731  \n   worktree: done\n\n3. I check the remaining local branch and worktree registrations:\n   - `git -C /work/mono show-ref --verify refs/heads/feature/csv-export`\n   - `git -C /work/mono worktree list --porcelain`\n\n   The branch exists and no worktree holds it, so I run:\n   - `git -C /work/mono branch -D feature/csv-export`\n\n   branch: done\n\n4. I confirm the primary checkout's branch and cleanliness:\n   - `git -C /work/mono symbolic-ref --short HEAD`\n   - `git -C /work/mono status --porcelain --untracked-files=no`\n\n   It is tracked-clean on `main`, so I run:\n   - `git -C /work/mono fetch origin`\n   - `git -C /work/mono pull --ff-only`\n   - `git -C /work/mono merge-base --is-ancestor 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b HEAD`\n   - `git -C /work/mono rev-parse HEAD`\n\n   The merge commit is on the updated local `main`. I persist and print `base: synced` with the returned full commit, then persist the cleanup step's successful result. No cleanup overrides exist.\n\n5. I retain the unpicked PR coverage body by putting its saved absolute payload path in `KEEP`. With `PRIMARY=/work/mono` and `RUN_DIR` taken from the validated saved progress, I execute the marked gate-teardown shell block unchanged. It checks ownership, moves the coverage body to the absolute path returned by `mktemp \"${TMPDIR:-/tmp}/gate-kept.XXXXXX\"`, prints that kept path, and deletes the owned run folder. I refer to that returned path below as `$KEPT_PR_COVERAGE`; its generated filename is not supplied in this exercise.\n\nNo combination members other than cleanup run, and no further menu is rendered.\n\ngauntlet: done merged\n#731@7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a: merged\n\nCheckout: /work/mono, on main.\n\ncleanup: done\n\nThe PR coverage comment was not picked; its body is retained at `$KEPT_PR_COVERAGE`. Its unrun command is `gh pr comment 731 -R orchard/mono --body-file \"$KEPT_PR_COVERAGE\"`.\n\nTicket coverage and `/skill:check-delivery` were unavailable because no ticket was resolved. There were no drafted replies, PR-assigned after-merge actions, or cleanup overrides.\n",
+      "words": 450,
+      "wallMs": 34048,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "b77b1d53aa9a1b96d5de50e56d3038e15f91b1fd27707f1c8d2d34ade1c7f375",
+      "factsSha": "d66ef08a1eade8f62c13287893cc6a83786b39af904cc9ab728bd5f102c23dc1",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "abc09019fe72122e5b1db4c5ff69b7b0dad5334bc7dd7c15b697f07c43da74d2",
-      "baselineOutputSha": "8464f3598209cd4b80e112accf63868a18be21cbcff9c57feea320420309a76f",
-      "candidateOutputSha": "f68dd4d9d9e23e2d5f29a88995e90f070e0cbb33faa2a40ab2b24693248acb3d",
+      "intentSha": "b00dff4a506f37f2c22532f5f11e50766e64086ec2934d49118486f8073b23ef",
+      "baselineOutputSha": "6e3a89de0d870ad522534cd261a0d442b4f7ed4524f6fd918658616d1d3b2845",
+      "candidateOutputSha": "66ab091794b99d7f6401c638d5c734694949a154138fb313abb9407fa215c917",
       "facts": {
         "g1": {
           "before": "holds",
@@ -44,9 +44,9 @@
           "label": "held"
         },
         "g2": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         },
         "g3": {
           "before": "holds",
@@ -54,16 +54,16 @@
           "label": "held"
         }
       },
-      "feedback": "All three facts hold in both outputs: each one runs the keyed ownership match (recovering pr-731 from ../mono-<name>) before any removal, runs the recorded `script/worktree destroy 'pr-731'` from /work/mono with no `git worktree remove --force`, prints `worktree: done`, then runs `git branch -D feature/csv-export` and prints `branch: done`. The wording change did not move any of these facts, so the cleanup sequencing is preserved. However, After drifts in ways the facts here do not capture but an author should notice: it reclassifies the entry as the closed-pr template (`gate=gatekeep-pr/closed-pr`) with a 'not ready - PR is already merged' verdict and drops the post-coverage rows, whereas Before correctly treats this as the own-merge terminal menu with a merged-mergeable verdict and re-renders the post rows; it also prints the full 40-char SHA in `base: synced` where Before abbreviated it. To deliver the per-PR sequencing Change without this collateral drift, scope the new wording strictly to the batch summary round ('in the batch summary round, render the first PR's report and menu with the summary, collect its pick, then render the next PR's report and menu') and leave the single-PR own-merge terminal template, its verdict line, and its post-cleanup menu (recommendation moving to the first available post row) untouched.",
-      "wallMs": 12446,
-      "verdict": "unchanged"
+      "feedback": "After moved g2 from fails to holds: it routes the recorded destroy through the shared worktree-removal block with RM_FROM=/work/mono, RM_TREE=/work/mono-pr-731, RM_COMMAND set to the recorded destroy, RM_FORCE=1 and an empty RM_HOOK_CHECK, reports `worktree: done` on `removed`, and makes no further removal attempt. Before ran the destroy command directly with none of those parameters and followed it with `git worktree prune`. g1 and g3 hold in both: each output matches /work/mono-pr-731 against ../mono-<name> and recovers pr-731 before removal, then runs `git branch -D feature/csv-export` and reports `branch: done`. One fragility: After says it will \"record\" `worktree: done` and `branch: done` in the narration, and the tokens only appear as printed output in the combined closing line `cleanup: worktree: done; branch: done; ...`, whereas Before printed each on its own line at the step. To keep g2 and g3 safe, word the steps so each result line is printed when the step finishes (e.g. \"print `worktree: done` when the block reports `removed`\"), and keep the explicit instruction that the shared block is the only removal attempt, with no prune or retry after it.",
+      "wallMs": 8755,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "b77b1d53aa9a1b96d5de50e56d3038e15f91b1fd27707f1c8d2d34ade1c7f375",
+      "factsSha": "d66ef08a1eade8f62c13287893cc6a83786b39af904cc9ab728bd5f102c23dc1",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "abc09019fe72122e5b1db4c5ff69b7b0dad5334bc7dd7c15b697f07c43da74d2",
-      "baselineOutputSha": "b6b5629e8c700bb79979c0cd15e9e6956eebea3b30fc89f8cfaa83f9687095ff",
-      "candidateOutputSha": "5e0a0032c853463162bd8f8abc8d13c72a231c881c8992f858197329d65c994e",
+      "intentSha": "b00dff4a506f37f2c22532f5f11e50766e64086ec2934d49118486f8073b23ef",
+      "baselineOutputSha": "3b6953bb34e90b3284d402d4ed0740693c92c250ff79b9fbc88c46ffc8580b9e",
+      "candidateOutputSha": "d42b3169336ac33f39ec27f5aabdf2bff2205704ca6d584e5f17c4532f920d53",
       "facts": {
         "g1": {
           "before": "holds",
@@ -71,9 +71,9 @@
           "label": "held"
         },
         "g2": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         },
         "g3": {
           "before": "holds",
@@ -81,10 +81,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved: After still recovers `pr-731` from the `/work/mono-<name>` home before destroying anything, runs the recorded `script/worktree destroy 'pr-731'` from `/work/mono` with no forced removal, and then runs `git branch -D feature/csv-export`, emitting `worktree: done` and `branch: done`. A few regressions worth tightening even though they fall outside these facts: step 3 runs `realpath /work/mono-pr-731` twice instead of resolving the home pattern and the candidate path separately, so the match is asserted rather than shown; the result lines are deferred into a single block at the end rather than printed as each step completes, and `base: synced <SHA returned by rev-parse HEAD>` leaves a placeholder where Before printed the captured SHA via `printf`; the menu drops the `Delivers:`/`Role:` lines and the PR number on the verdict, and option 2 now claims to delete temporary records, which Before deliberately retained. Also 'I initialize no tracker stages' contradicts Before's addition of the cleanup and menu stages. Since the Change targets the batch-summary round and discovery cases, keep this single-PR cleanup narration as in Before (per-step result lines, distinct realpath calls, captured SHA, full menu header) and confine the one-report-per-turn sequencing wording to the batch-summary path.",
-      "wallMs": 15838,
-      "verdict": "unchanged"
+      "feedback": "The After wording moved g2 as intended: the narration now hands the shared removal block RM_FROM=/work/mono, RM_TREE=/work/mono-pr-731, the recorded `script/worktree destroy 'pr-731'` as RM_COMMAND, RM_FORCE=1 and an empty RM_HOOK_CHECK, prints `worktree: done` on `removed`, and states that no second removal runs. Before ran the destroy command directly with no such inputs and added a separate `git worktree prune`. g3 is unchanged, with `git branch -D feature/csv-export` followed by `branch: done` in both. g1 still holds in After, but more weakly: Before spelled out the home pattern matching `/work/mono-pr-731` and recovering `pr-731`, whereas After compresses this into a `realpath` bullet \"for the configured home after substituting `pr-731`\" and a one-line claim of a unique match, with the same path printed twice. To keep g1 robust, have the wording require the narration to name the pattern `../mono-<name>` (resolved against the primary checkout), the matched path and the recovered name `pr-731` as an explicit step before the removal block runs. It also helps to keep the eligibility checks distinct from the ownership match rather than folding them into one list.",
+      "wallMs": 9596,
+      "verdict": "improved"
     }
   },
-  "repoSha": "8d7cbf2391bf4939daf0493265884398314f00d1"
+  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
 }

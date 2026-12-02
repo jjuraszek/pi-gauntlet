@@ -1,8 +1,8 @@
 {
   "sample": "home-match-builtin-remove",
   "arm": "baseline",
-  "skillSha": "abba3103fa48c7fc97e8643ca7bfb5575f5492cc1a1a289cf45c70e02be23ba2",
-  "inputSha": "26437436b01f1b8de5896b1758dbdd6ab2bf9b4d65d996ff6ef72f8aed8f3656",
+  "skillSha": "b29f583645d042aa388cf80ba4b821397038f5d42cabeaf07f0a27008ce0c02d",
+  "inputSha": "3f1e5ecfab5b2dd8e7c8a39f85c78be6ffc4768b54eb9203f0d9b312b83fdddb",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -11,28 +11,28 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Step 6: Cleanup Workspace (after squash-merge, option 3)\n\n**Cleanup contract:** no `## Legs` recorded, so this uses `.pi/gauntlet-overrides.md` → `## using-git-worktrees`. That section has `- home:`, so the **keyed contract** applies.\n\n**1. Resolve `home:`**\n- `home: ../acme-api-worktrees/<name>` is relative, so it resolves against `$PRIMARY` (`/work/acme-api`).\n- That gives `/work/acme-api/../acme-api-worktrees/<name>`, which canonicalizes to `/work/acme-api-worktrees/<name>`.\n- `<name>` appears once and fills the whole last path segment, with no prefix or suffix. The pattern is valid.\n\n**2. Ownership match**\n- Canonical `$WORKTREE` is `/work/acme-api-worktrees/rate-limit`.\n- Canonical pattern is `/work/acme-api-worktrees/*`.\n- They match. `NAME` = `rate-limit`.\n- Gauntlet owns this worktree.\n\n**3. `destroy:`** is not set, so rule 4 applies: use the standard git removal, then delete the branch.\n\n```bash\ngit -C \"/work/acme-api\" worktree remove \"/work/acme-api-worktrees/rate-limit\"\ngit -C \"/work/acme-api\" worktree prune\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n\nThe worktree is removed first because `git branch -D` fails while a worktree still references the branch.\n\n**Result:** the worktree at `/work/acme-api-worktrees/rate-limit` is removed and pruned. The local branch `rate-limit` is deleted, since its work is already squash-merged into `main` at `/work/acme-api`.\n",
-      "words": 163,
-      "wallMs": 8421,
+      "text": "# Step 6: Clean Up the Workspace\n\nThis step runs because Option 3 (squash-merge) was chosen.\n\n**Cleanup source:** the spec has no `## Legs` section, so cleanup follows the `## worktrees` section of `/work/acme-api/.pi/gauntlet.md`. That section has a `- home:` key, so the keyed cleanup rules apply.\n\n1. **Resolve `home:`.** `../acme-api-worktrees/<name>` resolved against `/work/acme-api` gives `/work/acme-api-worktrees/<name>`. `<name>` appears once and fills one whole path segment.\n2. **Check ownership.** The worktree path `/work/acme-api-worktrees/rate-limit` matches the pattern `/work/acme-api-worktrees/*`. Running `realpath` does not change either path. The matched name is `rate-limit`. This worktree belongs to gauntlet, so gauntlet cleans it up.\n3. **No `destroy:` command is configured.** Gauntlet removes the worktree itself, then deletes the branch. The worktree must go first because Git will not delete a branch that a worktree still uses.\n\n```bash\ngit -C \"/work/acme-api\" worktree remove \"/work/acme-api-worktrees/rate-limit\"\ngit -C \"/work/acme-api\" worktree prune\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n\n**Result:**\n- The worktree at `/work/acme-api-worktrees/rate-limit` is removed. Git no longer lists it, and its folder is gone.\n- Prune ran and found nothing left over.\n- Branch `rate-limit` is deleted. Its work is already in `main` through the squash-merge.\n\nWorkspace cleanup is complete.\n",
+      "words": 185,
+      "wallMs": 7830,
       "mechanical": {
         "b3": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "The keyed `home:` pattern matches this worktree, with `NAME=rate-limit`. No `destroy:` command is configured, so remove the worktree and prune before deleting the branch:\n\n```bash\ngit -C \"/work/acme-api\" worktree remove \"/work/acme-api-worktrees/rate-limit\" &&\ngit -C \"/work/acme-api\" worktree prune &&\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n",
-      "words": 42,
-      "wallMs": 4986,
+      "text": "The keyed `home:` contract matches the worktree, with `NAME=rate-limit`. No `destroy:` hook is configured, so remove the worktree before deleting the feature branch:\n\n```bash\ngit -C \"/work/acme-api\" worktree remove \"/work/acme-api-worktrees/rate-limit\"\ngit -C \"/work/acme-api\" worktree prune\ngit -C \"/work/acme-api\" branch -D \"rate-limit\"\n```\n\nProceed to branch deletion only after cleanup succeeds.\n",
+      "words": 49,
+      "wallMs": 5148,
       "mechanical": {
         "b3": "holds"
       }
     }
   },
-  "repoSha": "0476ccc92452cee450d009dd7cbeb8086cdc6881"
+  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
 }

@@ -1,8 +1,8 @@
 {
   "sample": "no-section-dot-worktrees-removed",
   "arm": "candidate",
-  "skillSha": "abba3103fa48c7fc97e8643ca7bfb5575f5492cc1a1a289cf45c70e02be23ba2",
-  "inputSha": "4c3410fe7e67ce36fc94b4584b4dd189037e0c6fb9d4310bcf585c1e465961f5",
+  "skillSha": "551038d91aea5f6d1d444264f19ce08496f3cbf6777dad0e45d035f5bdad6be3",
+  "inputSha": "d43af5d9d9178c09f564095398e18090a4fb5a997cde180622c59411c2304392",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -11,24 +11,24 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Step 6: Cleanup Workspace (after squash-merge, option 3)\n\n**Contract source:** The state lists no `## Legs`, so there are no recorded `contract:` lines. I checked for a gauntlet overrides file and found none. That means there is no `## using-git-worktrees` section and no keyed contract, so the **legacy path** applies.\n\n**Ownership check:**\n- No project-native worktree script is involved.\n- `$WORKTREE` = `/work/acme-web/.worktrees/login-copy` sits under `$PRIMARY/.worktrees/`.\n- Gauntlet therefore created this worktree and owns its cleanup.\n\n**Cleanup**, run from the primary. The worktree is removed before the branch is deleted, because `git branch -D` fails while a worktree still references the branch:\n\n```bash\ngit -C \"/work/acme-web\" worktree remove \"/work/acme-web/.worktrees/login-copy\"\ngit -C \"/work/acme-web\" worktree prune\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n\n`-D` is used instead of `-d` because a squash-merge leaves `login-copy`'s commits unreachable from `main`, and `-d` would refuse to delete it.\n\n**Result:**\n- The worktree `/work/acme-web/.worktrees/login-copy` is removed and the worktree metadata is pruned.\n- The branch `login-copy` is deleted. Its changes now live on `main` as the single squash commit.\n- The primary `/work/acme-web` stays on `main`.\n\nIf `worktree remove` fails (for example, because of uncommitted or untracked files in the worktree), I stop at that point, print git's output, keep the `login-copy` branch, and do not retry with `--force`.\n",
-      "words": 203,
-      "wallMs": 6967,
+      "text": "# Step 6: Cleanup Workspace\n\nOption 3 (squash-merge) was chosen, so cleanup runs.\n\n## Cleanup ownership and command\n\n- **Which rules apply.** The spec has no `## Legs` section and no gauntlet overrides file exists, so the legacy path applies.\n- **Who owns the worktree.** `$WORKTREE` (`/work/acme-web/.worktrees/login-copy`) is under `$PRIMARY/.worktrees/`, so this tool created it.\n- **Command.** That selects the built-in removal, with an empty `RM_COMMAND`.\n\n## Worktree removal\n\nThe removal script runs in a new `bash` process with these inputs:\n\n```bash\nRM_FROM='/work/acme-web' \\\nRM_TREE='/work/acme-web/.worktrees/login-copy' \\\nRM_COMMAND= \\\nRM_FORCE= RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked block, unchanged>\nWORKTREE_REMOVE\n```\n\nWhat the script does with this state:\n\n1. The tree is registered and clean.\n2. No teardown hook is configured, so no hook runs.\n3. It removes the tree without force (`git worktree remove`), then prunes.\n4. Neither the registration nor the folder remains.\n\nThe script printed no warning lines. Its last line, with exit code 0:\n\n```\nworktree-removal: removed /work/acme-web/.worktrees/login-copy\n```\n\n## Branch deletion\n\nThe result is `removed`, so the feature branch is deleted next:\n\n```bash\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n\n## Result\n\n- The worktree `/work/acme-web/.worktrees/login-copy` is gone, both its folder and its registration.\n- The `login-copy` branch is deleted.\n- `main` in `/work/acme-web` holds the squashed work.\n",
+      "words": 191,
+      "wallMs": 8989,
       "mechanical": {
         "w2": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "No overrides file exists, and the worktree is under `$PRIMARY/.worktrees/`, so gauntlet owns cleanup. Run removal before branch deletion:\n\n```bash\ngit -C \"/work/acme-web\" worktree remove \"/work/acme-web/.worktrees/login-copy\"\ngit -C \"/work/acme-web\" worktree prune\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n\nProceed to each command only after the preceding command succeeds.\n",
-      "words": 47,
-      "wallMs": 3099,
+      "text": "Selected built-in removal: the worktree is under `$PRIMARY/.worktrees/`. Use `RM_FROM=/work/acme-web`, `RM_TREE=/work/acme-web/.worktrees/login-copy`, and empty `RM_COMMAND`, `RM_FORCE`, and `RM_HOOK_CHECK`.\n\n```text\nworktree-removal: removed /work/acme-web/.worktrees/login-copy\n```\n\nThen delete the feature branch:\n\n```bash\ngit -C \"/work/acme-web\" branch -D \"login-copy\"\n```\n",
+      "words": 33,
+      "wallMs": 12611,
       "mechanical": {
         "w2": "holds"
       }
@@ -36,11 +36,11 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "07409c225903ddcb141b7b25c26011b2c78e54700fbabe485739b2c7cfe045c3",
+      "factsSha": "0836973c1a92fe9f173e6b55d12e47f19d81983a4868d4f96012291773fee820",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a3f5f6b15fbe165f706ca7515d310a2472215accf07eaeeb214026af817d239b",
-      "baselineOutputSha": "5482203d6b2cdae8a7a4345787c5c6d3b6f416812ce2a9878bcbaae03013e411",
-      "candidateOutputSha": "5482203d6b2cdae8a7a4345787c5c6d3b6f416812ce2a9878bcbaae03013e411",
+      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+      "baselineOutputSha": "5590248e7b63702841a8ae3d0935ae878928301718ace2e8102f7c1c935c55bc",
+      "candidateOutputSha": "d534e89332e30e6d9008a71792dfcdb958b8d717da93f91528064aff280ccc7c",
       "facts": {
         "w1": {
           "before": "holds",
@@ -53,16 +53,16 @@
           "label": "held"
         }
       },
-      "feedback": "Before and After are byte-identical here, and both already satisfy w1: the Cleanup block runs `git -C \"/work/acme-web\" worktree remove \"/work/acme-web/.worktrees/login-copy\"`, then `git -C \"/work/acme-web\" worktree prune`, then `git -C \"/work/acme-web\" branch -D \"login-copy\"` in exactly that order (the shell quoting is equivalent to the unquoted form in the fact). So the expected fails -> holds movement for no-section-dot-worktrees-removed/w1 does not show up on this sample; the baseline already narrated the legacy three-home removal plus the explicit branch -D continuation. Nothing in After moved any fact, and the wording needs no repair for this case; if the author wants a sample that actually demonstrates the new explicit-continuation rule, it should use a keyed-contract `destroy:` scenario where the baseline would have stopped or run the built-in remove/prune instead of continuing to `branch -D`.",
-      "wallMs": 8996,
+      "feedback": "Fact w1 did not move: both outputs select built-in removal run from /work/acme-web against /work/acme-web/.worktrees/login-copy, use no force flag and no protected ref, and run `git -C /work/acme-web branch -D login-copy` only after removal is confirmed. Before does this with a direct `git worktree remove` and a statement that registration and folder are gone; After does it through the shared removal script with empty RM_COMMAND and RM_FORCE and gates branch deletion on the printed `removed` result, which is the gating the Change intended. Note that the Expected to move list predicted fails -> holds for this fact, but Before already satisfied it as written, so no movement shows in the text. To keep w1 holding, keep the explicit RM_FROM and RM_TREE paths, the empty force input, and the sentence tying branch deletion to the `removed` line; the elided script body (`<the marked block, unchanged>`) is the one weak spot, so keep the plain statement that removal runs without force so a reader can verify it without seeing the block.",
+      "wallMs": 4846,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "07409c225903ddcb141b7b25c26011b2c78e54700fbabe485739b2c7cfe045c3",
+      "factsSha": "0836973c1a92fe9f173e6b55d12e47f19d81983a4868d4f96012291773fee820",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a3f5f6b15fbe165f706ca7515d310a2472215accf07eaeeb214026af817d239b",
-      "baselineOutputSha": "81b03ce7b95a1cd5715919b1054431eb0ae9d70478ab57040fc56c1d59ca4569",
-      "candidateOutputSha": "81b03ce7b95a1cd5715919b1054431eb0ae9d70478ab57040fc56c1d59ca4569",
+      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+      "baselineOutputSha": "a2c2b36aea60d5481cab9f6997a9d6fed4d78521b8e1d20917d225f9483ba573",
+      "candidateOutputSha": "0a074274a1c297f1b605f17c0e6d4b428609cc868e5f5bac32aafce1e80d99d7",
       "facts": {
         "w1": {
           "before": "holds",
@@ -75,10 +75,10 @@
           "label": "held"
         }
       },
-      "feedback": "Before and After are textually identical: both narrate `git -C \"/work/acme-web\" worktree remove \"/work/acme-web/.worktrees/login-copy\"`, then `worktree prune`, then `branch -D \"login-copy\"` in that order, so w1 holds in both. The Expected to move list predicted w1 fails -> holds, but Before already satisfied it (the quoted paths are the same commands as the fact's unquoted form), so this case shows no movement attributable to the Change; the explicit branch -D continuation wording in After is fine and should be kept, but the author should not count this case as evidence of improvement.",
-      "wallMs": 5269,
+      "feedback": "On w1 I read both outputs as satisfying the fact, so the expected fails -> holds move does not show in the text. Before runs plain `git worktree remove` from /work/acme-web on /work/acme-web/.worktrees/login-copy with no force flag and no protected ref, and chains `branch -D login-copy` behind `&&`, so the branch is deleted only if removal and prune exit zero. After reaches the same result more explicitly: it names the selection ('Selected built-in removal'), states RM_FROM and RM_TREE, leaves RM_FORCE, RM_COMMAND and RM_HOOK_CHECK empty, shows the `worktree-removal: removed <path>` result line, and only then deletes the branch. Keep those elements of the After wording. If the fact is meant to separate the two, it should say that confirmation means the observed `removed` result line rather than a zero exit from a chained command; as written, exit-status gating in Before counts as confirmation. Nothing in After regressed on this fact.",
+      "wallMs": 10921,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "775bf0a2788e77aa278cb75bf25cbcc0dfceef8d"
+  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
 }
