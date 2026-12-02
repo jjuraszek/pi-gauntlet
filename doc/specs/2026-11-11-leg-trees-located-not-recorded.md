@@ -1,5 +1,7 @@
 # Leg trees are located by branch; the draft-PR handoff leaves no local tree or branch
 
+> **Superseded by:** [doc/specs/2026-12-02-gh-191-one-worktree-removal-mechanism.md](./2026-12-02-gh-191-one-worktree-removal-mechanism.md) - the tree read-back of the no-`home:` row in "Cleanup ownership for a recorded block" and of step 3 in "Draft-PR cleanup" only
+
 **Goal:** Every stage finds a coordinated leg's worktree by asking git which linked worktree of that repo holds the leg's branch, the spec records a `home:` only for a repo that declares one or uses the built-in folder, and the draft-PR option removes each leg's tree and local branch once the remote holds the same commit.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

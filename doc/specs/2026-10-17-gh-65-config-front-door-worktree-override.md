@@ -1,5 +1,7 @@
 # Configuration front door and a worktree contract in the overrides file
 
+> **Superseded by:** [doc/specs/2026-12-02-gh-191-one-worktree-removal-mechanism.md](./2026-12-02-gh-191-one-worktree-removal-mechanism.md) - how a built-in removal and a `destroy:` command are executed in "3. Readers" and the `destroy:` failure bullet of "Errors and edge cases" only
+
 **Goal:** Give a consumer repo one page that lists every `piGauntlet.*` key and every overrides-file heading a shipped skill or bin reads, and let `## using-git-worktrees` in that file drive worktree creation and cleanup end to end.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Ticket:** #65
