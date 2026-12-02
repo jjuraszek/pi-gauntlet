@@ -229,7 +229,8 @@ for (const guard of [
   'replacement clone', 'forced replacement clone', 'replacement clone with command',
   'moved sibling with command', 'moved sibling with forced hook',
   'locked', 'locked stale', 'locked stale through dangling alias', 'unchecked', 'different hook', 'empty RM_FROM', 'relative RM_FROM',
-  'non-checkout RM_FROM', 'calling checkout', 'primary alias', 'plain directory without command', 'plain directory with command',
+  'non-checkout RM_FROM', 'calling checkout', 'calling checkout with unavailable inventory',
+  'primary alias', 'plain directory without command', 'plain directory with command',
 ]) {
   test(`refuse before invoking the hook: ${guard}`, t => {
     const f = fixture(t, guard.endsWith('missing checkout metadata'));
@@ -301,6 +302,21 @@ for (const guard of [
         inputs.RM_FROM = f.root;
         reason = /^cannot inspect worktrees: .+/; break;
       case 'calling checkout': inputs.RM_FROM = f.tree; reason = 'target is the calling checkout'; break;
+      case 'calling checkout with unavailable inventory': {
+        const bin = join(f.root, 'bin');
+        mkdirSync(bin);
+        writeFileSync(join(bin, 'git'), `#!/bin/sh
+case "$3 $4" in
+  'worktree list') echo 'inventory unavailable' >&2; exit 1 ;;
+  'worktree remove'|'worktree prune') touch "$HOME/invoked"; exit 1 ;;
+esac
+PATH="$ORIGINAL_PATH" exec git "$@"
+`, { mode: 0o755 });
+        f.settings(join(f.tree, '.pi', 'settings.json'), { worktreeTeardownHook: f.hook });
+        inputs = { RM_FROM: f.tree, RM_COMMAND: 'touch "$HOME/invoked"',
+          ORIGINAL_PATH: process.env.PATH, PATH: `${bin}:${process.env.PATH}` };
+        reason = 'cannot inspect worktrees: inventory unavailable'; break;
+      }
       case 'primary alias': inputs = { RM_FROM: f.run, RM_TREE: join(f.root, 'alias') }; symlinkSync(f.primary, inputs.RM_TREE); reason = 'target is the primary checkout'; break;
       case 'plain directory without command': case 'plain directory with command':
         inputs.RM_TREE = join(f.root, 'plain'); mkdirSync(inputs.RM_TREE);

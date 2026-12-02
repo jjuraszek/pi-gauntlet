@@ -44,13 +44,16 @@ meta=$(g rev-parse --path-format=absolute --git-dir 2>&1) || kept "cannot inspec
 mkdir -p "$meta/gauntlet/tmp" || kept 'cannot inspect worktrees: scratch unavailable'
 scratch=$(mktemp -d "$meta/gauntlet/tmp/removal.XXXXXX") || kept 'cannot inspect worktrees: scratch unavailable'
 trap 'rm -rf -- "$scratch"' EXIT
+read_inventory() {
+  g worktree list --porcelain -z >"$scratch/list" 2>"$scratch/error" || kept "cannot inspect worktrees: $(<"$scratch/error")"
+}
+read_inventory
 [[ $RM_TREE = /* ]] || kept 'target path is not absolute'
 target=$(physical "$RM_TREE") || kept 'cannot check worktree: cannot resolve target path'
 [[ $target != "$root" ]] || kept 'target is the calling checkout'
-inventory() {
+match_target() {
   local field path current= first=1
   listed= locked=
-  g worktree list --porcelain -z >"$scratch/list" 2>"$scratch/error" || kept "cannot inspect worktrees: $(<"$scratch/error")"
   while IFS= read -r -d '' field; do
     case $field in
       'worktree '*)
@@ -67,10 +70,11 @@ inventory() {
 }
 read_back() {
   physical "$RM_TREE" >/dev/null || kept 'cannot check worktree: cannot resolve target path'
-  inventory
+  read_inventory
+  match_target
 }
 on_disk() { [[ -e $RM_TREE || -L $RM_TREE ]]; }
-inventory
+match_target
 if [[ -z $listed ]]; then
   on_disk && kept 'not a registered worktree'
   removed
