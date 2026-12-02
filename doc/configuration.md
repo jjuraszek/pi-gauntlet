@@ -219,6 +219,12 @@ The tracker projects labels such as `2/5: Verify loop behavior and recovery` (st
 
 Amendments reconcile spec and ledger together: approved disposed rows become cut, requirement-preserving changes preserve rows, and a re-bounded done row reopens with `reopened by amendment`. Preserve attempts, iterations and allowance; no plan writer or plan check runs for this aftermath; the next automatic redraw projects the new statuses. Finish strips the ledger while the spec and telemetry ship.
 
+## Worktree teardown hook
+
+After applying an isolated repair delta or reporting a failed apply, gauntlet calls `subagents.worktreeTeardownHook` before removing the repair base. The [removal procedure](../skills/gauntlet/worktree-removal.md) invokes the hook only for a worktree without its own removal command. Where the caller keeps the branch, the hook must leave its ref unchanged.
+
+Set the executable path in the primary checkout's `.pi/settings.json`, or in `settings.json` under `PI_CODING_AGENT_DIR` (default `~/.pi/agent`). The primary's value wins; `""` disables a user hook. Subdirectory settings do not participate. Use an absolute path, `~/...`, or a repo-relative path containing `/`. The procedure uses `jq` or `node` to read settings and send the hook JSON on stdin. The hook runs in the target checkout; a failure or timeout prints a warning and cleanup continues. Set `subagents.worktreeTeardownHookTimeoutMs` to a positive integer to override the 30000 ms limit.
+
 ## Scratch storage
 
 Gauntlet stage scratch lives at `<checkout git dir>/gauntlet/tmp`, resolved with `git -C "<checkout>" rev-parse --path-format=absolute --git-dir`. Each leg uses its own checkout, including gather and conformance workers. Linked worktrees therefore have distinct scratch directories; Git metadata stays outside tracked source without an ignore entry. Stage scratch lasts until its stage deletes the exact file or directory, or the worktree is removed.

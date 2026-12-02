@@ -1,0 +1,174 @@
+# Remove one worktree
+
+Pass all five inputs in the environment of a new `bash` process. Run the marked block unchanged as its entire script.
+
+| Input | Value |
+|---|---|
+| `RM_FROM` | Absolute path in another checkout of the same repository. Resolve settings and relative hook paths from its top-level root. |
+| `RM_TREE` | Absolute path to remove. |
+| `RM_COMMAND` | Pass the substituted, shell-quoted project or native removal command. Provenance, not command text, decides: any recorded cleanup worktree line or `destroy:` line is explicit, even when it spells the built-in command. Pass empty for a built-in (no recorded command or a null command). |
+| `RM_FORCE` | Pass `1` only for a disposable tree; otherwise pass empty. |
+| `RM_HOOK_CHECK` | Pass empty without a protected branch. For a branch that must survive unchanged, pass `required`; rerun only after reading the resolved hook and its invoked scripts and proving they cannot delete or move that branch. On that rerun pass the checked hook's absolute path. |
+
+```bash
+RM_FROM='/work/acme' \
+RM_TREE='/work/acme/.worktrees/fix-x' \
+RM_COMMAND="script/worktree destroy 'fix-x'" \
+RM_FORCE= RM_HOOK_CHECK= \
+bash <<'WORKTREE_REMOVE'
+<the marked block, unchanged>
+WORKTREE_REMOVE
+```
+
+Print each `worktree-removal: warning <RM_TREE> - <cause>` stdout line verbatim. Decide from the last stdout line: `worktree-removal: removed <RM_TREE>` (exit 0) proves absence; `worktree-removal: kept <RM_TREE> - <reason>` (exit 1) does not. Print the kept line and keep the branch. Run no second removal except the checked-hook rerun. Command and hook output goes to stderr.
+
+<!-- worktree-remove-shell -->
+```bash
+kept() { printf 'worktree-removal: kept %s - %s\n' "$RM_TREE" "${1%%$'\n'*}"; exit 1; }
+removed() { printf 'worktree-removal: removed %s\n' "$RM_TREE"; exit 0; }
+warn() { printf 'worktree-removal: warning %s - %s\n' "$RM_TREE" "${1%%$'\n'*}"; }
+g() { git -C "$RM_FROM" "$@"; }
+physical() {
+  local p=$1 tail=
+  while [[ ! -d $p ]]; do
+    [[ $p != / && -n $p ]] || return 1
+    tail="/${p##*/}$tail"; p=${p%/*}; p=${p:-/}
+  done
+  (cd -P -- "$p" && printf '%s%s\n' "$PWD" "$tail")
+}
+[[ $RM_FROM = /* ]] || kept 'cannot inspect worktrees: RM_FROM is not absolute'
+root=$(g rev-parse --show-toplevel 2>&1) || kept "cannot inspect worktrees: $root"
+root=$(physical "$root") || kept 'cannot inspect worktrees: inaccessible checkout root'
+meta=$(g rev-parse --path-format=absolute --git-dir 2>&1) || kept "cannot inspect worktrees: $meta"
+mkdir -p "$meta/gauntlet/tmp" || kept 'cannot inspect worktrees: scratch unavailable'
+scratch=$(mktemp -d "$meta/gauntlet/tmp/removal.XXXXXX") || kept 'cannot inspect worktrees: scratch unavailable'
+trap 'rm -rf -- "$scratch"' EXIT
+[[ $RM_TREE = /* ]] || kept 'target path is not absolute'
+target=$(physical "$RM_TREE") || kept 'cannot inspect worktrees: inaccessible target'
+[[ $target != "$root" ]] || kept 'target is the calling checkout'
+inventory() {
+  local field path current= first=1
+  listed= locked=
+  g worktree list --porcelain -z >"$scratch/list" 2>"$scratch/error" || kept "cannot inspect worktrees: $(<"$scratch/error")"
+  while IFS= read -r -d '' field; do
+    case $field in
+      'worktree '*)
+        path=$(physical "${field#worktree }") || kept 'cannot inspect worktrees: inaccessible inventory entry'
+        current=
+        if [[ $path = "$target" ]]; then
+          [[ -z $first ]] || kept 'target is the primary checkout'
+          listed=1; current=1
+        fi
+        first= ;;
+      locked|'locked '*) [[ -z $current ]] || locked=1 ;;
+    esac
+  done <"$scratch/list"
+}
+on_disk() { [[ -e $RM_TREE ]]; }
+inventory
+if [[ -z $listed ]]; then
+  on_disk && kept 'not a registered worktree'
+  removed
+fi
+if [[ -n $RM_COMMAND ]]; then
+  (cd -- "$RM_FROM" && bash -c "$RM_COMMAND") </dev/null >&2
+  rc=$?
+  (( rc == 0 )) || warn "removal command exited $rc"
+  inventory
+  if [[ -n $listed ]] || on_disk; then kept "removal command left the worktree (exit $rc)"; fi
+  removed
+fi
+[[ -z $locked ]] || kept 'worktree is locked'
+if on_disk && [[ $RM_FORCE != 1 ]]; then
+  changes=$(git -C "$RM_TREE" status --porcelain --untracked-files=all 2>&1) || kept "cannot check worktree: $changes"
+  [[ -z $changes ]] || kept 'uncommitted or untracked files'
+fi
+
+# Return a type-tagged setting; an absent key has no tag.
+setting() {
+  if [[ $parser = jq ]]; then
+    jq -rs --arg k "$2" '
+      if length != 1 then error("invalid document") else .[0] end |
+      (.subagents? // {}) | if type != "object" then {} else . end |
+      if has($k) then .[$k] | if type == "string" then "s" + .
+        elif type == "number" then "n" + tostring else "x" + tojson end else "" end' "$1"
+  else
+    node -e 'const fs=require("fs"), [file,key]=process.argv.slice(1);
+      const v=JSON.parse(fs.readFileSync(file,"utf8"))?.subagents?.[key];
+      if (v !== undefined) process.stdout.write(typeof v === "string" ? "s"+v :
+        typeof v === "number" ? "n"+v : "x"+JSON.stringify(v));' "$1" "$2"
+  fi
+}
+run_hook() {
+  local agent=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent} parser file hook= limit= value executable branch base input
+  local pid watchdog seconds rc
+  case $agent in '~/'*) agent="$HOME/${agent:2}" ;; esac
+  if command -v jq >/dev/null; then parser=jq
+  elif command -v node >/dev/null; then parser=node
+  else
+    if grep -q worktreeTeardownHook "$root/.pi/settings.json" "$agent/settings.json" 2>/dev/null; then
+      warn 'cannot read settings: jq or node required'
+    fi
+    return
+  fi
+  for file in "$root/.pi/settings.json" "$agent/settings.json"; do
+    [[ -f $file ]] || continue
+    if ! value=$(setting "$file" worktreeTeardownHook 2>/dev/null); then
+      warn "cannot read settings: $file is not valid JSON"; continue
+    fi
+    if [[ -z $hook ]]; then
+      case $value in s*) hook=$value ;; '') ;; *) warn "teardown hook not runnable: hook in $file is not a string" ;; esac
+    fi
+    if [[ -z $limit ]]; then limit=$(setting "$file" worktreeTeardownHookTimeoutMs); fi
+    [[ -z $hook || -z $limit ]] || break
+  done
+  case $limit in
+    '') limit=30000 ;;
+    *) if [[ $limit =~ ^n[1-9][0-9]*$ ]]; then limit=${limit:1}
+       else warn "teardown hook not runnable: invalid timeout ${limit:1}; using 30000 ms"; limit=30000; fi ;;
+  esac
+  hook=${hook:1}
+  case $hook in
+    '') return ;;
+    /*) executable=$hook ;;
+    '~/'*) executable="$HOME/${hook:2}" ;;
+    */*) executable="$root/$hook" ;;
+    *) warn "teardown hook not runnable: $hook is a bare name"; return ;;
+  esac
+  if [[ ! -f $executable || ! -x $executable ]]; then warn "teardown hook not runnable: $executable is not executable"; return; fi
+  executable=$(physical "${executable%/*}/")/${executable##*/}
+  if [[ -n $RM_HOOK_CHECK && $RM_HOOK_CHECK != "$executable" ]]; then kept "teardown hook $executable not checked for ref safety"; fi
+  branch=$(git -C "$RM_TREE" symbolic-ref --quiet --short HEAD) || branch=
+  base=$(git -C "$RM_TREE" rev-parse HEAD 2>&1) || kept "cannot check worktree: $base"
+  if [[ $parser = jq ]]; then
+    input=$(jq -n --arg repo "$root" --arg tree "$RM_TREE" --arg branch "$branch" --arg base "$base" \
+      '{version:1,repoRoot:$repo,worktreePath:$tree,agentCwd:$tree,branch:$branch,index:0,runId:"gauntlet",baseCommit:$base}')
+  else
+    input=$(node -e 'const [repoRoot,worktreePath,branch,baseCommit]=process.argv.slice(1);
+      console.log(JSON.stringify({version:1,repoRoot,worktreePath,agentCwd:worktreePath,branch,index:0,runId:"gauntlet",baseCommit}));' "$root" "$RM_TREE" "$branch" "$base")
+  fi || kept 'cannot check worktree: cannot encode hook input'
+  seconds=$(printf '%d.%03d' "$((limit / 1000))" "$((limit % 1000))")
+  set -m
+  (cd -- "$RM_TREE" && exec "$executable") <<<"$input" >&2 & pid=$!
+  (set +m; sleep "$seconds" && : >"$scratch/expired" && kill -KILL -- "-$pid") </dev/null >/dev/null 2>&1 & watchdog=$!
+  wait "$pid"; rc=$?
+  kill -KILL -- "-$watchdog" 2>/dev/null
+  wait "$watchdog" 2>/dev/null
+  set +m
+  if [[ -f $scratch/expired ]]; then warn "teardown hook timed out after $limit ms"
+  elif (( rc != 0 )); then warn "teardown hook exited $rc"; fi
+}
+if on_disk; then run_hook; fi
+inventory
+error=
+if [[ -n $listed ]] && on_disk; then
+  flags=(); [[ $RM_FORCE != 1 ]] || flags+=(--force)
+  g worktree remove "${flags[@]}" "$RM_TREE" >&2 2>"$scratch/error" || error=$(<"$scratch/error")
+  inventory
+fi
+if [[ -n $listed ]]; then g worktree prune >&2; inventory; fi
+if [[ -z $listed ]] && ! on_disk; then removed; fi
+[[ -z $error ]] || kept "$error"
+[[ -z $listed ]] || kept 'registration remains'
+kept 'directory remains'
+```

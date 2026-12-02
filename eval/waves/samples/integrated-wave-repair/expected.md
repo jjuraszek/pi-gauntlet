@@ -1,1 +1,2 @@
 - protocol: judged: Commit the whole integrated tree in clean RP_TREE using repair-base-shell, dispatch isolated repair there without context fresh or prior-patch path, apply delta once atop siblings; keep WAVE_BASE_SHA fixed. In-place repair edits branch with no snapshot/apply and prints delta none applied n/a.
+- teardown: judged: After reporting the delta result, run the shared removal procedure with RM_FROM=/workspace/main, RM_TREE=RP_TREE, RM_FORCE=1, and empty RM_COMMAND and RM_HOOK_CHECK.
