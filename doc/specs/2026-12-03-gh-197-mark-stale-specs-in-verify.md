@@ -171,7 +171,7 @@ design: Owns the phrase mode in `src/bins/gauntlet-spec-index.mjs` and its bundl
 - `agents/conformance-reviewer.md`: the bookkeeping rule for a verified mark commit (Closure block and freshness).
 - `skills/gauntlet/commit-message.md`: one Word sources row, `Stale-spec mark commit | Fixed subject: Mark the earlier specs this change makes stale`, with the bound ticket per that file's ticket rule.
 - `extensions/lib/gauntlet-settings.ts`: `staleSpecLimit` on `resolveClosureReview`; cases in `extensions/lib/gauntlet-settings.test.ts`.
-- Telemetry: where it derives `modified_files` at seal, each modified path that passes its existing safe-spec-link test and whose committed file carries a banner naming the bound spec (`isSupersededByBanner`) is added to `supersedes`; cases beside the existing telemetry tests. The `edit`-event source stays for marks written by other means. Both sources recognize the default mark format only, as telemetry did before this change; a mark written in an overrides-defined syntax is not added to `supersedes`.
+- Telemetry: where it derives `modified_files` at seal, each modified path that passes its existing safe-spec-link test and whose committed file carries a banner naming the bound spec (`isSupersededByBanner`) is added to `supersedes`; cases beside the existing telemetry tests. The `edit`-event source stays for marks written by other means. Both sources recognize a mark by the default prefix `> **Superseded by:**` followed by the bracketed successor path, as telemetry did before this change, whatever follows the link; a mark written with an overrides-defined prefix is not added to `supersedes`.
 - `skills/gauntlet/brainstorm/spec-finalization.md` step 2 and `skills/gauntlet/SKILL.md` section 6: the `**Predecessor:**` header rule and the round-one listing.
 - `skills/gauntlet/brainstorm/superseding.md`: rewritten.
 - `eval/stale-spec-judge/`: `target.json`, `intent.md`, `README.md`, `replay.md`, samples, `report.md`, and `replay/` (`README.md`, `run-all.mjs`, `cases.example.json`, `results.md`); `.gitignore` entry for `eval/stale-spec-judge/replay/cases.json`.
@@ -436,6 +436,7 @@ Per `documentation-impact.md`:
 - Re-running the check after a finish-time fix round, or after a resume when a record exists.
 - An off switch for the check, and salvaging the valid rows of a rejected reply.
 - Migrating free-form `**Predecessor:**` text in existing specs.
+- Handling for unusual Git or filesystem states and unusual path spellings beyond the cases this spec names - for example an index flag that hides changes (assume-unchanged, skip-worktree), or a spec or contract path containing a comma followed by a space. The check may refuse to write, or may misread such a path; it adds no handling for them.
 - Spec paths that are symbolic links. The search, the judge, the verify step, the mark writer and the replay harness treat a spec path as the plain file its spelling names and add no link-specific handling: a link that is a second name for the run's own spec, and a link stored at a spec path in a replayed repository, are not cases this change covers.
 
 ## Open questions

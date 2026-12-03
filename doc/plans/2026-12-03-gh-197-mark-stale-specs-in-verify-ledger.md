@@ -44,3 +44,4 @@ amended | 1 item(s) | Verify owns the beyond-limit list
 amended | 1 item(s) | Linked spec paths are out of scope
 amended | 1 item(s) | Replay errors are measured by the pass bar
 amended | 2 item(s) | The judge takes a formatter line beside its contract
+amended | 2 item(s) | Unusual Git states and path spellings are out of scope
