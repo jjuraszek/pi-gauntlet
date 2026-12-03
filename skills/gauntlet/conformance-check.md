@@ -55,6 +55,8 @@ frontmatter-pinned at `xhigh` and is not call-site overridable, so the config su
 
 In every reviewer task, including re-audits, pass `AC definition: <absolute path>` resolved from [the acceptance criterion definition](../shape-ticket/reference/ac-classes.md) relative to this installed file.
 
+Before every reviewer dispatch, read the conformance worktree's [stale-spec run record](stale-specs.md#run-record). For a record matching the run spec with `outcome: marked <sha>`, look for that SHA in `git -C "<conformance-worktree>" rev-list <audit-diff-base>..<audit-tip>` using this dispatch's actual diff base and committed tip. For an included mark commit, run the installed mark writer's `check` as in the freshness rule below, with `--base <checked> --commit <sha>` from the record. Pass `Stale-spec marks: <sha>` only on exit 0; otherwise omit the task line and audit the marks as any other change.
+
 Self-checking in the main session is the fallback when delegation isn't possible.
 
 ## Source of truth (priority order)
