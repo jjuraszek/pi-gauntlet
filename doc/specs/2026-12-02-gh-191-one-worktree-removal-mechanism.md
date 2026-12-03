@@ -305,7 +305,7 @@ Replays of `gauntlet/spec-pr-publish-legs` on the changed prompt dropped the com
 |---|---|
 | `waves` | `integrated-wave-repair`; new `repair-base-hook-failure` (a repair round whose hook exits nonzero: the warning is reported with the repair-base path and the round's result is unchanged) |
 | `ship` | `legs-teardown`, `destroy-failure`, `home-match-builtin-remove`, `no-section-dot-worktrees-removed`, `home-match-destroy-recovered-name` |
-| `gatekeep-pr` | `course-stop-cleanup`, `cleanup-keyed-destroy-recorded`, `cleanup-keyed-destroy-partial-failure` |
+| `gatekeep-pr` | `course-stop-cleanup`, `cleanup-keyed-destroy-recorded`, `cleanup-keyed-destroy-partial-failure`; new `cleanup-escaped-path` (a cleanup whose worktree path contains a line break: the caller prints the escaped warning line verbatim and runs the ordinary branch step after the escaped `removed` line) |
 | `gauntlet` | `spec-pr-publish-legs` |
 | `chase-bug` | new `hotfix-abort-removal` (bundles `hotfix.md`; a pre-land abort whose removal is `kept` keeps the branch) |
 | `housekeeping` | new `fix-tree-removal` (bundles `reference/fix.md`; undo of a failed class and removal after a created PR, where a hook the caller has not checked keeps the tree and the branch until its source is read) |
@@ -338,7 +338,7 @@ Replays of `gauntlet/spec-pr-publish-legs` on the changed prompt dropped the com
 - The `worktree-remove` lint rule and its exemption list (D7).
 - `scripts/worktree-removal.test.mjs`, added to `scripts/ci.mjs`'s test list.
 - In `scripts/claude-plugin-smoke.test.mjs`: follow the links of `chase-bug/hotfix.md`, `gatekeep-pr/reference/cleanup.md` and `housekeeping/reference/fix.md` to the procedure, assert it names no pi tool, and execute the `worktree-remove-shell` block with plain `bash`.
-- The three new eval samples and the intent files of D8.
+- The four new eval samples and the intent files of D8.
 - The doc edits of Documentation impact.
 
 ## Integration
