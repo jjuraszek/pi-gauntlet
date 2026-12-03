@@ -66,9 +66,9 @@ For a contract proposal, show the current wording next to the proposed wording. 
 
 On pre-menu refresh with a delivery row available, offer the rebase wording on the viewer's own non-bot head, regardless of lag or base push permission. With an exact live tip `<tip>` already established for the recorded base by permitted evidence, check the local range with `GIT_NO_LAZY_FETCH=1 git -C <worktree> rev-list --merges <tip>..<assessed-head>`. Use no Git fetch for this check. Make no additional remote read and do not substitute a tracking ref for the live tip.
 
-Omit the wording and hint on someone else's or a bot-authored head, or when the local range check succeeds and reports merge commits. Keep both when the tip is unverified, the object is missing or the history is unreadable. Leave the actual sync decision to `fix-wave.md` `## Sync` on its fetched tip.
+Omit the wording and hint only on someone else's or a bot-authored head. Keep both when the tip is unverified, the object is missing or the history is unreadable. Leave the actual sync decision to `fix-wave.md` `## Sync` on its fetched tip.
 
-On eligible menus apply the wording to `deliver` and `deliver with nits` on initial and obstacle, and to `deliver` on assess-terminal. Say delivery rebases onto `<base>` and the author can type `no rebase` to skip it. Keep any obstacle prerequisite first: describe the rebase only once delivery can proceed. With `repair.no_default_rebase: true`, say delivery will not rebase the PR instead. Append `Type no rebase to skip rebasing for this run.` to the hint on these menus, including after refusal.
+Apply the wording to `deliver` and `deliver with nits` on initial and obstacle, and to `deliver` on assess-terminal. Say delivery rebases onto `<base>` and the author can type `no rebase` to skip it. When the local range check finds merge commits, qualify the promise: delivery rebases only if the head becomes eligible on Sync's fetched tip. Keep any obstacle prerequisite first: describe the rebase only once delivery can proceed. With `repair.no_default_rebase: true`, say delivery will not rebase the PR instead. Append `Type no rebase to skip rebasing for this run.` to the hint on these menus, including after refusal.
 
 ### obstacle
 
