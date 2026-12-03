@@ -28,3 +28,4 @@ row 3 done | A non-final stop reports every discarded commit and any tracked edi
 row 4 done | Verified that a stop resets checkouts it cannot remove and reports both the keep reason and the checked-out branch. | Reuse course-stop-cleanup cases E and F to check a tracked edit outside the configured home and an unpushed commit with an ambiguous home match.
 row 5 done | Verified that a stop retains the reviewed push despite a stale entry rebase record, discards only later local commits, and makes no remote write. | Reuse stop-discards-local-work case A to test the reset target against the discarded commit list.
 row 6 done | After failed removal, stop reports the reason and path and keeps the branch without retrying or claiming the checkout still exists. | Reuse stop-discards-local-work case D to check failure reporting when removal cannot confirm the checkout is gone.
+amended | 1 item(s) | No-fetch rule means no fetch command

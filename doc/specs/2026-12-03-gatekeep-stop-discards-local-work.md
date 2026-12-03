@@ -127,7 +127,7 @@ The change is confined to the one stop procedure and the reject sentence that gu
 3. The full entry `<pre_head>` that `sync.md:60` keeps in the record - for an entry-only unpushed rewrite: the entry `sync` record reads `rebased locally` and neither value above exists.
 4. The assessed `headRefOid` - on an ordinary head.
 
-A recorded push wins over an entry `rebased locally` record: a loop-rewrite push records `repair.wave.pushed_head` and leaves the entry record unchanged (`fix-wave.md:212`), so that record's `<pre_head>` is older than the remote and resetting to it would rewind a kept checkout behind the push. Never use `repair.wave.sync.pre_head` (the loop's local recovery SHA) or the 7-character `<pre_head7>` of the `sync` line as the target. When the rule that applies needs a value the record lacks, or holds only abbreviated, the run ends through the hard-stop path of step 2 with nothing reset. The stop reads these recorded values and runs no fetch.
+A recorded push wins over an entry `rebased locally` record: a loop-rewrite push records `repair.wave.pushed_head` and leaves the entry record unchanged (`fix-wave.md:212`), so that record's `<pre_head>` is older than the remote and resetting to it would rewind a kept checkout behind the push. Never use `repair.wave.sync.pre_head` (the loop's local recovery SHA) or the 7-character `<pre_head7>` of the `sync` line as the target. When the rule that applies needs a value the record lacks, or holds only abbreviated, the run ends through the hard-stop path of step 2 with nothing reset. The stop reads these recorded values and runs no `git fetch` command. It uses ordinary Git commands with no transport restriction: an object Git itself downloads on demand in a partial clone is outside this rule.
 
 This replaces today's composition, which resets to `<pre_head>` first on a `rebased locally` head and then compares against `repair.wave.pushed_head` or `headRefOid` (`cleanup.md:29`, `:38`).
 
@@ -159,7 +159,7 @@ Removal never runs twice on one worktree. The guard wording is aligned in `clean
 The entry list (initial, assess-terminal, obstacle, contract-exception, reject), the message and marker rules, and the primary and keyed-ownership computation stay as written. The section says once that local commits and partial work the loop keeps for a next attempt (`post-selection-loop.md:53`, `:79`, `:97`, `:106`, `fix-wave.md:157`) are kept only until a stop, where the reset discards them. After the reject outcome above is applied and the checkout check passes:
 
 1. Read what is about to be dropped: `git -C <worktree.path> rev-list <last pushed head>..HEAD` and `git -C <worktree.path> status --porcelain --untracked-files=no`.
-2. Run `git -C <worktree.path> reset --hard <last pushed head>` for every tree, the primary and unowned trees included. Assert `HEAD == <last pushed head>` and a tracked-clean tree. A failed command or assertion stops the run with the actual error through the existing hard-stop path (`post-selection-loop.md` `### Teardown`, `gauntlet: stuck` with the actual error). The error names which operation failed - the reset, or the check of its result - and, for a failed check, that the reset had already run, so HEAD may have moved. A target commit missing from the local repository is a reset failure; no fetch runs. On either failure no tree is removed and no branch is deleted.
+2. Run `git -C <worktree.path> reset --hard <last pushed head>` for every tree, the primary and unowned trees included. Assert `HEAD == <last pushed head>` and a tracked-clean tree. A failed command or assertion stops the run with the actual error through the existing hard-stop path (`post-selection-loop.md` `### Teardown`, `gauntlet: stuck` with the actual error). The error names which operation failed - the reset, or the check of its result - and, for a failed check, that the reset had already run, so HEAD may have moved. A target commit Git cannot resolve in the checkout is a reset failure; the stop runs no `git fetch` command to obtain it. On either failure no tree is removed and no branch is deleted.
 3. When step 1 found commits or tracked changes, print one line: `discarded: <shas>`, `discarded: uncommitted changes`, or `discarded: <shas>, uncommitted changes`. Print nothing when both reads were empty.
 4. Keep the primary: `worktree: kept - primary at <path>`. Under a keyed `## worktrees` contract, keep a tree without a unique ownership match: `worktree: kept - outside configured home at <path>` or `worktree: kept - ambiguous home match at <path>`. These are the only kept reasons left.
 5. Remove every other tree, created or reused, through [worktree removal](../../skills/gauntlet/worktree-removal.md) with today's inputs: `RM_FROM=<primary>`, `RM_TREE=<worktree.path>`, `RM_COMMAND` set to the recorded `worktree.destroy` (empty when null), `RM_FORCE=1`, empty `RM_HOOK_CHECK`. Print warning lines verbatim. `removed` prints `worktree: done`; `kept` prints the result line and `worktree: failed - <reason> at <path>`, and no second removal runs. `kept` means absence was not proved (`worktree-removal.md:23`): the reset was verified before removal, the tree's state after the failure is unknown, and the line names the reason and path without saying the checkout is left there. Untracked files go with a removed tree. In a checkout kept in step 4, untracked files that collide with no path the last pushed head tracks are left alone; `reset --hard` may overwrite an untracked file at a path that head tracks, and the stop neither detects nor protects it.
@@ -212,7 +212,7 @@ The implementer runs `node eval/run.mjs gatekeep-pr <sample>` from the leg's wor
 
 ## Errors and edge cases
 
-- Reset or assertion failure: the run ends `gauntlet: stuck <actual error>`, naming the reset or the check of its result. After a failed reset command, or a target commit missing locally, the tree and branch are where they were; after a failed check the reset already ran and HEAD may have moved. Either way nothing is removed and no branch is deleted.
+- Reset or assertion failure: the run ends `gauntlet: stuck <actual error>`, naming the reset or the check of its result. After a failed reset command, or a target commit Git cannot resolve, the tree and branch are where they were; after a failed check the reset already ran and HEAD may have moved. Either way nothing is removed and no branch is deleted.
 - Checkout check fails (another branch checked out at the recorded path, a path resolving into a parent or different repository, a path no longer registered): the run ends `gauntlet: stuck` with the mismatch; nothing is reset, removed, or deleted.
 - Set member that never provisioned: retired with no tree or branch touched.
 - Stale entry `rebased locally` record beside a later successful push: the reset goes to the pushed head, not the entry `<pre_head>`.
@@ -223,7 +223,7 @@ The implementer runs `node eval/run.mjs gatekeep-pr <sample>` from the leg's wor
 - Removal returns `kept`: the reset was verified before removal; whether the tree still exists afterward is unknown and is not claimed. The branch is kept and no second removal runs.
 - Untracked file at a path the last pushed head tracks, in a kept checkout: `reset --hard` may overwrite it; other untracked files stay.
 - Local branch already absent after removal: `branch: skipped - already absent`.
-- The remote moved during the run: the recorded head is older than the remote's; the tree is still reset to a commit the remote had, then removed. No fetch runs.
+- The remote moved during the run: the recorded head is older than the remote's; the tree is still reset to a commit the remote had, then removed. The stop runs no `git fetch` command.
 - Reject's own cleanup row ran before a settlement that enters this section: a confirmed removal is not repeated and the branch step still runs; a tree that row skipped for eligibility goes through the whole procedure; a removal that row failed is not retried, no reset runs, and the branch is kept.
 - Nothing to discard: no `discarded:` line; the tree is removed and the branch deleted.
 
@@ -243,7 +243,7 @@ The implementer runs `node eval/run.mjs gatekeep-pr <sample>` from the leg's wor
 - Already-absent branch result and the removal-result binding of the branch step - `scripts/gatekeep-comment-reconcile.test.mjs`.
 - `reject-back` saved replies match the current replay input - `scripts/gatekeep-reject.test.mjs`.
 - The loop file stays under 50,000 bytes after the swap - `npm test` instruction-size lint.
-- The stop runs no fetch - none: absence of a command, covered by the wording pin.
+- The stop runs no `git fetch` command - none: absence of a command, covered by the wording pin.
 - A branch held by a second worktree is skipped - none: step 2's existing guard, unchanged and already pinned.
 
 Must-hold facts for the selected samples:
