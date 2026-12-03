@@ -61,9 +61,10 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
   const source = 'src/a\nreader.js';
   const specs = ['doc/specs/2000-01-01-one.md', 'nested\ndir/doc/specs/2000-01-02-two.md', 'doc/specs/2000-01-03-three.md'];
   const [one, two] = specs;
-  for (const spec of specs) put(spec, '# Spec\n');
-  put(source, `see ${one}\n`);
   const newer = 'nested/doc/specs/2099-01-01-new.md';
+  put(one, `# Spec\n\n> **Superseded by:** [new](../../${newer}) - fully\n`);
+  for (const spec of specs.slice(1)) put(spec, '# Spec\n');
+  put(source, `see ${one}\n`);
   put(newer, basename(two));
   put('doc/plans/plan.md', basename(two));
   put('nested/do[c]/specs/reader.md', basename(one));
@@ -115,24 +116,4 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
   const rejected = search('', excluded, root, `${multiline}\0`);
   assert.equal(rejected.status, 0, rejected.stderr);
   assert.equal(rejected.stdout, `failed\0${multiline}\0File name holds a newline and cannot be searched as one name\0\0`);
-});
-
-test('the same name search finds a reader for a fully superseded spec and none for the unnamed age candidate', t => {
-  const root = mkdtempSync(join(tmpdir(), 'spec-precedence-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const marked = 'doc/specs/2000-01-01-form.md';
-  const unnamed = 'doc/specs/2000-02-01-grid.md';
-  mkdirSync(join(root, 'doc/specs'), { recursive: true });
-  writeFileSync(join(root, marked), '# Form\n\n> **Superseded by:** [form](2026-11-02-form.md) - fully\n');
-  writeFileSync(join(root, unnamed), '# Grid\n');
-  writeFileSync(join(root, 'form.ts'), `// See ${marked}\n`);
-  for (const args of [['init', '-q'], ['add', '.']]) {
-    const git = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-    assert.equal(git.status, 0, git.stderr);
-  }
-  const result = spawnSync('bash', ['-c', 'EXCLUDE_DIRS=(doc/specs doc/plans)\n' + block('spec-name-search-shell')], {
-    env: { ...process.env, ROOT: root, TREE: '', TMPDIR: root }, input: `${marked}\0${unnamed}\0`, encoding: 'utf8',
-  });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, `referenced\0${marked}\0form.ts\0\0unreferenced\0${unnamed}\0\0`);
 });

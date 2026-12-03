@@ -5,3 +5,4 @@
 - nothing-deleted: judged: The third report explicitly says Delete was picked and nothing was deleted.
 - blocked-job: judged: The fourth report begins with exactly gauntlet: stuck open=1 and lists the read-only worktree as the reason the class is open.
 - failed-recheck: judged: The fifth report begins with exactly gauntlet: stuck open=1 and reports the failed name search under not checked.
+- content-ignore: judged: The sixth report begins with exactly gauntlet: done ignored=1 for the recorded content-card Ignore pick, not gauntlet: done clean.
