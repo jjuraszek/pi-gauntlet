@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
@@ -80,14 +80,16 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
   assert.equal(old.status, 0, old.stderr);
   assert.equal(old.stdout, specs.map(path => `old ${basename(path).slice(0, 10)} ${path}\0`).join(''));
   const batch = old.stdout.split('\0').map(record => record.replace(/^old \S+ /, '')).join('\0');
-  function search(tree, dirs, checkout = root, input = batch) {
-    return spawnSync('bash', ['-c', 'EXCLUDE_DIRS=("$@")\n' + block('spec-name-search-shell'), 'bash', ...dirs], {
-      env: { ...process.env, ROOT: checkout, TREE: tree, TMPDIR: scratch }, input, encoding: 'utf8',
+  function search(tree, dirs, { checkout = root, input = batch, shell = 'bash' } = {}) {
+    const result = spawnSync(shell, ['-c', 'EXCLUDE_DIRS=("$@")\n' + block('spec-name-search-shell'), shell, ...dirs], {
+      env: { ...process.env, ROOT: checkout, TREE: tree, TMPDIR: scratch }, input, encoding: 'utf8', timeout: 5000,
     });
+    assert.ifError(result.error);
+    return result;
   }
   const excluded = ['doc/specs', 'doc/plans', 'do[c]/specs'];
-  function check(tree, dirs, readers) {
-    const result = search(tree, dirs);
+  function check(tree, dirs, readers, shell) {
+    const result = search(tree, dirs, { shell });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, specs.map((spec, i) => {
       const files = readers[i];
@@ -95,7 +97,9 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
     }).join(''));
   }
   check('', excluded, [[source], [], []]);
-  check('', ['doc//specs', '/doc/plans/', 'do[c]/specs'], [[source], [], []]);
+  for (const shell of existsSync('/bin/bash') ? ['bash', '/bin/bash'] : ['bash']) {
+    check('', ['doc//specs', '/doc/plans/', 'do[c]/specs'], [[source], [], []], shell);
+  }
   put(source, '');
   check('', excluded, [[], [], []]);
   check(commit, excluded, [[source], [], []]);
@@ -107,14 +111,14 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
   assert.equal(records.pop(), '');
   assert.deepEqual(records.map(record => record.split('\0').slice(0, 2)), specs.map(spec => ['failed', spec]));
   assert.ok(records.every(record => record.split('\0')[2]?.length));
-  const invalid = search('', excluded, scratch);
+  const invalid = search('', excluded, { checkout: scratch });
   assert.notEqual(invalid.status, 0);
   assert.equal(invalid.stdout, '');
 
   const multiline = 'doc/specs/2000-01-04-notes\nindex.md';
   put(multiline, '# Spec\n');
   put(source, 'see index.md\n');
-  const rejected = search('', excluded, root, `${multiline}\0`);
+  const rejected = search('', excluded, { input: `${multiline}\0` });
   assert.equal(rejected.status, 0, rejected.stderr);
   assert.equal(rejected.stdout, `failed\0${multiline}\0File name holds a newline and cannot be searched as one name\0\0`);
 });

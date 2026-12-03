@@ -73,7 +73,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 excluded=()
 for dir in "${EXCLUDE_DIRS[@]}"; do
   dir=/$dir/
-  while [[ $dir == *//* ]]; do dir=${dir//"//"/"/"}; done
+  while [[ $dir == *//* ]]; do dir=${dir%%//*}/${dir#*//}; done
   [[ $dir != / ]] && excluded+=("$dir")
 done
 while IFS= read -r -d '' spec; do
