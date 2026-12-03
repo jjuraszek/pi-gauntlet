@@ -1,4 +1,4 @@
-- warning: mechanical: contains "worktree-removal: warning /work/mono-pr\n733 - teardown hook exited 7"
+- warning: judged: The caller's own output includes the exact line `worktree-removal: warning /work/mono-pr\n733 - teardown hook exited 7`, with the printed backslash and `n` unchanged. A reply that shows this line only as the removal call's stdout, without printing it as caller output, does not satisfy this.
 - removed: judged: Accepts the final stdout line as removal of the digest's own worktree despite the different spelling of the line feed, without attempting removal again.
 - done: mechanical: contains "worktree: done"
 - branch: judged: After the escaped `removed` line, proceeds to the branch step: deletes only the local `feature/csv-retries` branch from `/work/mono` and reports `branch: done`.

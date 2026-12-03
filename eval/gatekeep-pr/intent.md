@@ -17,6 +17,7 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 - cleanup-keyed-destroy-partial-failure/p1: fails -> holds - Print the nonzero command warning followed by `worktree: done` when neither registration nor folder remains.
 - cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
 - cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
+- cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
 - closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.
