@@ -4,7 +4,7 @@ Read at step 6; execute picks through `post-selection-loop.md` `### Next action`
 
 Render every menu in full: the standing sentence (omit it for contract-exception), every available row as `<n>. <verb> - <consequence>`, then the hint. Never narrate or summarize a menu. Quote a numeric pick only after the rendered menu. Move the recommended action to row 1 before numbering every menu, including child and batch menus; tag only it `[recommended]`. Keep non-recommended stop last; other rows follow table order. Append ` recommended=1` to each gate line. Emit one first line per turn: the parent batch-summary marker for combined nonterminal child menus, each terminal post menu's marker in its own message. Keep runtime guard text inside the obstacle body, not a second marker.
 
-Use `Pick one:` except for post combinations. Hint: `Type a number; show evidence prints the full record.` Append `check <name> flaky | real | ci-broken` for failing checks. On initial, obstacle and assess-terminal only, append the literal `overrule <n> sets problem <n> aside for this run` when at least one rendered blocker is eligible under `reject.md` `## Overrule`; print placeholders literally. Never recommend overrule or add a row for it. Keep show evidence hint-only. Omit unavailable rows with a sentence from Missing rows; never suffix a disabled row. Under deliver, render no menu before an exit except contract exception.
+Use `Pick one:` except for post combinations. Hint: `Type a number; show evidence prints the full record.` Append `check <name> flaky | real | ci-broken` for failing checks. On initial, obstacle and assess-terminal only, append the literal `overrule <n> sets problem <n> aside for this run` when at least one rendered blocker is eligible under `reject.md` `## Overrule`; print placeholders literally. Never recommend overrule or add a row for it. Keep show evidence hint-only. Omit unavailable rows as directed by `## Missing rows`; never suffix a disabled row. Under deliver, render no menu before an exit except contract exception.
 
 ## States
 
@@ -170,7 +170,7 @@ For merge-queued, take one number, never a combination; offer only wait and stop
 
 ## Missing rows
 
-Resolve every unmet prerequisite through `post-selection-loop.md` `### Exit check`; permission never turns a repairable gap into readiness. Explain each omission in one plain sentence; invent no named GitHub rule.
+Resolve every unmet prerequisite through `post-selection-loop.md` `### Exit check`; permission never turns a repairable gap into readiness. On a final menu with `permissions.base_pushable` false or unreadable, omit `fast-forward` and `rebase` without mentioning either action or direct base push permission anywhere in the menu. Explain each other omission in one plain sentence; invent no named GitHub rule.
 
 | Observation | Explanation |
 |---|---|

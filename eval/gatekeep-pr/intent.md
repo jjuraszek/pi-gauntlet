@@ -1,4 +1,4 @@
-for: dad47010c77b4da65cb755ce7e49af16f5ae6573b08b2520ea0a7dcf6e781936
+for: 9c230f3e5721381960b8c0f5d4554e54280be5db6d642961a02b630d3cbb9dd6
 
 ## Change
 
@@ -16,7 +16,7 @@ The stop-discards-local-work replay checks which commits the stop actually repor
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
-On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first. `final-fast-forward-rows` checks that the REST path percent-encodes a hash in the recorded base name, so permission comes from that branch rather than an unrestricted branch with the same prefix.
+On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first. `final-fast-forward-rows` checks that denied or unreadable direct base push permission leaves the same numbered choices and recommendation, with no mention of the omitted actions or direct push in the rendered menu. It also checks that the REST path percent-encodes a hash in the recorded base name, so permission comes from that branch rather than an unrestricted branch with the same prefix.
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
 
@@ -79,6 +79,8 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 
 - final-fast-forward-rows/level: fails -> holds - Offer the unchanged commits directly below merge.
 - final-fast-forward-rows/behind: fails -> holds - Offer rebase rather than landing the behind head.
+- final-fast-forward-rows/barred: fails -> holds - Keep the ordinary merge menu and omit direct base push and rebase explanations when push permission is denied.
+- final-fast-forward-rows/unreadable: fails -> holds - Keep the ordinary merge menu and omit direct base push and rebase explanations when push permission cannot be read.
 - final-fast-forward-rows/exact-branch-rules: fails -> holds - Encode the hash in the REST rules request so the exact recorded base's restriction suppresses direct landing.
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
