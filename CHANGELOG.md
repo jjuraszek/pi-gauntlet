@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Housekeeping offers selected specs older than 90 days on a separate Delete-or-Keep card when no tracked file outside the spec and plan folders names them. Set `- spec age: 120` in `# housekeeping` to change the threshold, or `- spec age: off` to disable the age check. (#198)
 - Stopping `gatekeep-pr` before merge on the initial, assess-terminal, obstacle, contract-exception, or reject menu discards unpushed commits and tracked edits. Even after a switch from deliver to assess, the stop removes an eligible worktree and deletes the PR's local branch unless another checkout holds it.
 
 ## v9.3.3 - 2026-12-03

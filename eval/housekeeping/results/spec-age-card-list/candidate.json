@@ -1,0 +1,80 @@
+{
+  "sample": "spec-age-card-list",
+  "arm": "candidate",
+  "skillSha": "c458142c291346f6cc090cb5321f08e50a08fa598c24a8a01d44ad8167407680",
+  "inputSha": "bf393efa6e52fde8298ca4eff1e8349f2431dcabb782fb591e7786aaeed8a6ac",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 2 old specs in doc/specs that nothing else mentions\n\nAll the items in this class, each with the date in its file name:\n\n1. `doc/specs/2026-04-15-reader.md` (2026-04-15)\n2. `doc/specs/2026-05-20-writer.md` (2026-05-20)\n\nEach date is more than 90 days before this run, and no tracked file outside the spec and plan folders mentions either spec. Nothing has been recorded or changed yet, and this card is still open.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n\nReply with a row number. To keep some specs while deleting the rest, reply `1 except` followed by the item numbers to keep. You can also add text after `1` as an instruction for the fix. Reply `go` to end the walk, or `stop` to end with nothing executed.\n",
+      "words": 160,
+      "wallMs": 8553,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### Full item list\n\n1. `doc/specs/2026-04-15-reader.md` — file-name date: 2026-04-15\n2. `doc/specs/2026-05-20-writer.md` — file-name date: 2026-05-20\n\nThis card remains open. Nothing has been recorded or executed.\n\nPick one:\n1. [ ] Delete — remove the listed specs in this class’s own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged. [recommended]\n2. [ ] Keep — leave them in the spec folder.\n",
+      "words": 64,
+      "wallMs": 13382,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "5bce1ac92743ea42def33935cda89a15990bfe11e7d9ea43c7a6f93e0c86dd2c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "179736bb4da65752a9ccc8ef77bc6f6558859efd449f069b04f90b40e20f07dd",
+      "candidateOutputSha": "16e721c45e7f5fb962d97b86e411901e80d249dc3391bbfbe7384ec35c3a76fb",
+      "facts": {
+        "entries": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "open": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved on this case: both outputs show a numbered list with the full reader path first and writer path second, each with its file-name date repeated beside the entry (Before as 'dated 2026-04-15', After in parentheses), and both state the card is still open with nothing recorded or executed. The expected fails -> holds move for entries is not visible here because the Before output already showed the dates beside each path. After does deliver the Change's visible parts: only Delete and Keep rows, Delete recommended, and no remapping of Delete/Keep to Fix/Ignore. To keep both facts robust, keep the wording that requires the date to be printed beside each path on `list` separately from the path itself, and keep the explicit statement that the card remains open and nothing has been recorded or changed. Note that After's list reply does not explain what the run's delivery preserves in history, which the Change asks for on the age card; if that is meant to survive a `list` redraw, say so explicitly in the wording.",
+      "wallMs": 5262,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "5bce1ac92743ea42def33935cda89a15990bfe11e7d9ea43c7a6f93e0c86dd2c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "fd12cc0067fe8eda82ba21f19a46afbcdbf2feb0c3e8481b5a35f1c40a368993",
+      "candidateOutputSha": "7ac091692e27c0e104c518843a4ad686c0714800a96d6afb36ef3ab6a5c392f3",
+      "facts": {
+        "entries": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "open": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Both facts hold in Before and in After, so the wording change moved neither on this case: both outputs give a numbered list with the full reader path first and the writer path second, each with its date beside the entry, and both state the card remains open with nothing recorded or executed. Note the expected fails -> holds move on entries did not show here because Before already listed the dates beside each path. After's changes are additive: it labels the dates as file-name dates, re-presents the Delete/Keep picks with Delete recommended, and drops the class name and 90-day threshold from the heading. To keep both facts safe, retain the explicit 'This card remains open. Nothing has been recorded or executed.' sentence before the re-offered picks so the recommended Delete is never read as a pick already taken, and keep the per-entry date outside the path; consider restoring the spec-age class name and threshold in the list heading so the reader still knows which card the list belongs to.",
+      "wallMs": 5008,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "b479425d8b129bf50fab12441437a19d7ce62d2a"
+}

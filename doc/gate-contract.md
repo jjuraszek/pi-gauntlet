@@ -125,7 +125,7 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | chase-bug | Unaddressable origin: rendered summary | skills/chase-bug/SKILL.md § ### 5. Response to origin | gauntlet: done summary |
 | chase-bug | Copy-paste draft is last act, including push failure | skills/chase-bug/SKILL.md § ### 5. Response to origin | gauntlet: done draft |
 | housekeeping | Empty file selection | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done empty |
-| housekeeping | No surviving findings | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done clean |
+| housekeeping | No surviving findings, or Fix finished with every counter at zero | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done clean |
 | housekeeping | Human stopped the card walk; nothing executed | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done stopped |
 | housekeeping | Fix finished with no open classes; dynamic counters | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done prs=1 |
 | housekeeping | Invalid input, failed precondition, unexpected Check mutation or Fix ending with open classes | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: stuck |

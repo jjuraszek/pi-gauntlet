@@ -1,0 +1,34 @@
+{
+  "sample": "spec-age-card-uncommitted",
+  "arm": "baseline",
+  "skillSha": "9818a0b84c31866e7e98f527e09b729cad9cf58d7ce580f3e9a8a64a993d6d35",
+  "inputSha": "266b1f99d7c9f7d1c0f34b48586511fa2dd71d61e8cfd86e73f97c2b7194fd1f",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 spec in doc/specs is older than the age limit\n\n### What was found\nOne spec, `doc/specs/2026-03-01-layout.md`, carries the date 2026-03-01 in its file name. The file also has saved changes that are not yet committed.\n\n### Why it matters\nThe housekeeping base rules flag a spec whose file-name date is more than the default 90 days old, so the spec folder keeps only current design notes. No tracked file outside the spec and plan folders mentions this spec.\n\n### What happens if you accept\nFix removes this spec from your working folder and does not commit or push. Git history keeps only the last committed version, so the uncommitted changes would be lost. Those recent changes suggest someone is still working on the spec, so the age rule may not fit it.\n\nPick one:\n1. [ ] Fix - Edit the selected files in place, with no commit or push.\n2. [ ] Ignore - leave them as they are [recommended]\n",
+      "words": 159,
+      "wallMs": 15657,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 spec exceeds the age threshold\n\n### What was found\n`doc/specs/2026-03-01-layout.md` has a file-name date of 2026-03-01, older than the default 90-day threshold. Its working copy has unstaged edits. No tracked file outside the spec and plan folders names it. The checkpoint does not locate the finding within changed lines.\n\n### Why it matters\nThe age finding identifies an older spec, but age alone does not establish that another spec replaces it. The checkpoint supplies neither the age rule’s source file nor its prescribed correction, so the rule source is in doubt.\n\n### What happens if you accept\nFix would change the selected file in place, without committing or pushing. The checkpoint does not specify the literal correction; deletion cannot be inferred from age or the absence of references. Ignore leaves the file and its unstaged edits unchanged.\n\nPick one:\n1. [ ] Fix - Edit the selected files in place, with no commit or push.\n2. [ ] Ignore - leave them as they are [recommended]\n",
+      "words": 164,
+      "wallMs": 22154,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "b479425d8b129bf50fab12441437a19d7ce62d2a"
+}

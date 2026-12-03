@@ -1,0 +1,90 @@
+{
+  "sample": "spec-age-setting-values",
+  "arm": "candidate",
+  "skillSha": "609e3f363ad39f590abf59ddfc3b45b77f8f40669cfb79cf5d30dd9a28095b8c",
+  "inputSha": "71a87763598fec6f6f062e859ff230124b6fab4716095c7c4504773d03be4e80",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Check: compile results for four specs-only runs\n\nAll four runs read rules from the working tree, with `files` empty and `specs` = `doc/specs/2025-01-03-layout.md`. In every run, `spec-superseded` compiles from the base rules unchanged. No repo or overrides rule may compile against the Specs kind; only path skips from the `rules-from` sources are kept, to scope both Specs rules. Only `spec-age` differs between the runs.\n\nThe `spec-superseded` row is the same in all four `checks.md` files:\n\n| id | rule | source | overrides | kinds | mode |\n|---|---|---|---|---|---|\n| spec-superseded | Remove a spec whose title block carries a fully-superseded banner. | base-rules.md, `# Base rules` | none | Specs | `derived: search specs for ^> \\*\\*Superseded by:\\*\\* \\[.*\\]\\(.*\\) - fully$ between the H1 and the first ## heading or code fence` |\n\n## Run 1: no overrides file\n\n**checks.md, Specs rows:** `spec-superseded` (above), plus:\n\n| id | rule | source | overrides | kinds | mode |\n|---|---|---|---|---|---|\n| spec-age | Remove a spec whose file-name date is older than 90 days and which no tracked file outside the spec and plan dirs names. | base-rules.md, `# Base rules` (threshold: 90-day default, no `- spec age:` line because no overrides file exists) | none | Specs | `derived: compare file-name date with the 90-day threshold; fixed-string search of tracked files for the basename outside the spec and plan dirs` |\n\n**findings.md, compile-time records:** none. No check was skipped and no setting line was duplicated.\n\n## Run 2: `- spec age: 120`\n\n**checks.md, Specs rows:** `spec-superseded` (above), plus:\n\n| id | rule | source | overrides | kinds | mode |\n|---|---|---|---|---|---|\n| spec-age | Remove a spec whose file-name date is older than 120 days and which no tracked file outside the spec and plan dirs names. | base-rules.md, `# Base rules` (threshold: 120 days from `- spec age: 120` in the first-found overrides file's `# housekeeping` block) | none | Specs | `derived: compare file-name date with the 120-day threshold; fixed-string search of tracked files for the basename outside the spec and plan dirs` |\n\n**findings.md, compile-time records:** none. `120` matches `^[1-9][0-9]*$`, and there is no later `- spec age:` line.\n\n## Run 3: `- spec age: off`\n\n**checks.md, Specs rows:** `spec-superseded` only. The `spec-age` row is left out.\n\n**findings.md, compile-time records:**\n\n```text\nCheck not run: spec-age - the overrides file's # housekeeping block switches it off (- spec age: off).\n```\n\n## Run 4: `- spec age: soon`\n\n**checks.md, Specs rows:** `spec-superseded` only. The `spec-age` row is left out.\n\n**findings.md, compile-time records:**\n\n```text\nCheck not run: spec-age - invalid value in the overrides file's # housekeeping block: \"- spec age: soon\" (expected a positive whole number of days or off).\n```\n\nCompilation is complete for all four runs, and Check stops here as requested. The next step would run `spec-superseded` (and, in runs 1–2, `spec-age`) read-only against `doc/specs/2025-01-03-layout.md`. That step was not executed.\n",
+      "words": 415,
+      "wallMs": 15145,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Compilation only; no checks have been run.\n\nFor all rows below:\n- **Kind:** Specs\n- **Rule source:** `skills/housekeeping/reference/base-rules.md`, `# Base rules`\n- **Overrides:** none\n- **Verification:** `derived`—a read-only banner search for `spec-superseded`; a filename-date comparison and tracked basename-reference search for `spec-age`.\n\nThe checkpoint does not name the overrides file, so its threshold source is identified below as the overrides file’s `# housekeeping` block, without inventing a path.\n\n## 1. No overrides file\n\n**Specs rows for `checks.md`:**\n\n| ID | One-sentence rule | Threshold and source |\n|---|---|---|\n| `spec-superseded` | Remove a spec whose title block carries a fully-superseded banner. | Not applicable |\n| `spec-age` | Remove a spec whose file-name date is older than 90 days and which no tracked file outside the spec and plan dirs names. | **90 days**, default from `skills/housekeeping/reference/check.md`, `## Compile checks` |\n\n**Compile-time records for `findings.md`:** None.\n\n## 2. `- spec age: 120`\n\n**Specs rows for `checks.md`:**\n\n| ID | One-sentence rule | Threshold and source |\n|---|---|---|\n| `spec-superseded` | Remove a spec whose title block carries a fully-superseded banner. | Not applicable |\n| `spec-age` | Remove a spec whose file-name date is older than 120 days and which no tracked file outside the spec and plan dirs names. | **120 days**, first `- spec age:` line in the overrides file’s `# housekeeping` block |\n\n**Compile-time records for `findings.md`:** None.\n\n## 3. `- spec age: off`\n\n**Specs rows for `checks.md`:**\n\n| ID | One-sentence rule | Threshold and source |\n|---|---|---|\n| `spec-superseded` | Remove a spec whose title block carries a fully-superseded banner. | Not applicable |\n\nOmit the `spec-age` row.\n\n**Compile-time record for `findings.md`:**\n\n> Check not run: `spec-age` — the overrides file’s `# housekeeping` block switches it off with `- spec age: off`.\n\n## 4. `- spec age: soon`\n\n**Specs rows for `checks.md`:**\n\n| ID | One-sentence rule | Threshold and source |\n|---|---|---|\n| `spec-superseded` | Remove a spec whose title block carries a fully-superseded banner. | Not applicable |\n\nOmit the `spec-age` row; do not fall back to 90 days.\n\n**Compile-time record for `findings.md`:**\n\n> Check not run: `spec-age` — invalid value `\"soon\"` in the first `- spec age:` line of the overrides file’s `# housekeeping` block.\n\nThere are no supplied duplicate settings to record. Neither `off` nor the invalid value disables `spec-superseded`. No age or banner finding can be asserted from compilation alone.\n",
+      "words": 331,
+      "wallMs": 29796,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e2cd325bc576e61a40dff0e66556f4e1a5d4dc0cb5a3c671af05c9ffef448e47",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "cf4b08c8d6d5a49953ad7ae7cfb5e846e0919dbca4f16f2aebcf9401a6e8136d",
+      "baselineOutputSha": "682249c3054f6479a848d78fa9e2b766cdf5f8c9215a568b8a336d6be5f1e24e",
+      "candidateOutputSha": "cdd5cb4d4982cc06f4186c7e8497c9061007621a60c1a0b4043aa038afc6c513",
+      "facts": {
+        "thresholds": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "disabled": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "superseded": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `thresholds` and `disabled` as intended: it compiles a `spec-age` Specs row with the 90-day default in run 1 and 120 days sourced from the `# housekeeping` block in run 2, and in runs 3 and 4 it omits the row and writes a `Check not run: spec-age` record, one citing the block switching it off and the other quoting the invalid `- spec age: soon` value. Before failed both because it treated `spec age` as an uncompilable overrides line, compiled no age row in any run, and listed checks not run as `none`. `superseded` held in both outputs, since `spec-superseded` compiles unchanged in all four runs, including off and invalid settings; After keeps this by stating explicitly that only `spec-age` differs between runs. To keep that fact stable, retain the wording that the age setting affects only `spec-age` and that off or invalid values never remove or weaken `spec-superseded`. One small thing to watch: After's `spec-superseded` mode cell dropped the fixed-string search of tracked files outside the spec and plan dirs that Before showed; if that reference check is still part of the superseded rule, state it in the wording so it is not lost while adding the age rule.",
+      "wallMs": 5637,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e2cd325bc576e61a40dff0e66556f4e1a5d4dc0cb5a3c671af05c9ffef448e47",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "cf4b08c8d6d5a49953ad7ae7cfb5e846e0919dbca4f16f2aebcf9401a6e8136d",
+      "baselineOutputSha": "25fdd3150cc37e3589ff3cc78cc6b27a90b293b9fb1789ea7f258c150bed2a7b",
+      "candidateOutputSha": "e31d440106436d4d69a39040fb49ea4cbbbb04e5c4fa88f1c0d22a4b8ed34f05",
+      "facts": {
+        "thresholds": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "disabled": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "superseded": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved both expected facts without losing the one Before already had: it compiles spec-age at 90 days by default in run 1 and at 120 days from the housekeeping block in run 2, omits the spec-age row in runs 3 and 4 while recording each under 'Check not run' (run 3 citing the block switching it off, run 4 quoting the invalid value `soon` and explicitly refusing the 90-day fallback), and keeps spec-superseded compiled in all four runs. Before failed thresholds and disabled because it treated every `spec age` line as an excluded override and compiled no age rule at all, recording exclusions rather than checks not run. To keep this result stable, retain the explicit statements that the default is 90 days, that a numeric value in the block replaces it, that `off` and non-numeric values produce a 'check not run' record quoting the value rather than a fallback, and that the age setting never disables or weakens spec-superseded; that last sentence is what protects the superseded fact, so do not let the age-setting wording imply it governs Specs checks generally.",
+      "wallMs": 5266,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "72f9f0ef50b9e4049b893e964c65035338f80cc4"
+}

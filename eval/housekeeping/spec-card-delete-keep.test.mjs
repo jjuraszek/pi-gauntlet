@@ -17,10 +17,10 @@ test("AC 1 conformance: split spec candidates from files and exclude content rul
     "Selection must put a spec-dir candidate in specs rather than the ordinary files list");
   assert.match(selection, /(?:never in|out of|exclude[^\n]*from) `files`/i,
     "Spec candidates must not remain in files");
-  assert.match(check, /`files` against every compiled row except `spec-superseded`/,
+  assert.match(check, /`files` against every compiled row except `spec-superseded` and `spec-age`/,
     "Content checks must operate on files, not specs");
-  assert.match(check, /`specs` against that row alone/,
-    "Specs must receive only the spec-superseded check");
+  assert.match(check, /`specs` against those two rows alone/,
+    "Specs must receive only the two spec checks");
   assert.ok(read("reference/base-rules.md").includes("| spec-superseded | Specs | Remove a spec whose title block carries a fully-superseded banner. |"),
     "The spec-only route must name a defined base rule");
   assert.match(check, /no repo or overrides rule compiles against the Specs kind/i,
@@ -37,22 +37,22 @@ test("AC 1 conformance: split spec candidates from files and exclude content rul
     "Content commands must exclude spec and plan dirs, not just read helpers");
   assert.match(check, /no documented form excludes the spec and plan folders/,
     "An unscopable content command must be listed as not run");
-  assert.match(check, /Drop at validation any finding of a row other than `spec-superseded` whose item sits in a spec or plan dir/,
+  assert.match(check, /Drop at validation any finding of a row other than `spec-superseded` or `spec-age` whose item sits in a spec or plan dir/,
     "Validation must reject content findings that escape the selection fence");
 });
 
 test("AC 4 conformance: one Delete/Keep card overrides every run's picks", () => {
   const card = read("reference/card.md");
   assert.match(card, /Group findings by check id into issue classes, one card per class/);
-  assert.match(card, /For `spec-superseded`, replace the picks in every run with exactly these two rows/);
+  assert.match(card, /For `spec-superseded` and `spec-age`, replace the picks in every run with exactly these two rows/);
   assert.match(card, /1\. \[ \] Delete - remove the listed specs; <delivery from the table below>\n2\. \[ \] Keep - leave them in the spec folder/);
   assert.match(card, /Record Delete as `fix` and Keep as `ignore`/);
-  assert.match(card, /For `spec-superseded`, keep Delete available without evaluating hotfix predicates/);
+  assert.match(card, /For `spec-superseded` and `spec-age`, keep Delete available without evaluating hotfix predicates/);
   assert.match(card, /Fix \(Delete on the spec card\) number followed by text/);
   assert.match(card, /\| `amend` \| Make one commit for this class on the default branch in the primary checkout, fold the kept fixes into the last unpushed commit after the last class, and push nothing\. \|/);
 });
 
-for (const [sample, recommended] of [["spec-card-delete-keep", 1], ["spec-card-named-keep", 2]]) {
+for (const [sample, recommended] of [["spec-card-delete-keep", 1], ["spec-card-named-keep", 2], ["spec-age-card-delete", 1]]) {
   test(`AC 4 replay: ${sample} has only Delete and Keep`, () => {
     const target = JSON.parse(local("target.json"));
     const { text, bundle } = parseCase(local(`samples/${sample}/case.md`));

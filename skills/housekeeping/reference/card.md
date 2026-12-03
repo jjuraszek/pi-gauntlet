@@ -1,6 +1,6 @@
 # Decide
 
-Read `<run>/findings.md`, `<run>/checks.md` and `<run>/run.md`. Group findings by check id into issue classes, one card per class. Record the other classes sharing each class's files. Use only the run record's `picks`, `bounds` and `delivery` fields; do not resolve the input again.
+Read `<run>/findings.md`, `<run>/checks.md` and `<run>/run.md`. Group findings by check id into issue classes, one card per class. Show `spec-superseded` before `spec-age` when both have findings. Record the other classes sharing each class's files. Use only the run record's `picks`, `bounds` and `delivery` fields; do not resolve the input again.
 
 Read [menu-layout](../../gauntlet/menu-layout.md) before rendering or accepting a numeric reply. Apply [verdict-report](../../chase-bug/reference/verdict-report.md) `## Register` and `## Caps and lists` for everyday language and section prose. Write each card section as one prose paragraph with no list. Render one card per message, no more than 180 words from its title to `Pick one:`.
 
@@ -26,14 +26,24 @@ Pick one:
 3. [ ] Ignore - leave them as they are
 ```
 
-Show only the run record's picks, in order, renumbered from 1. For `spec-superseded`, replace the picks in every run with exactly these two rows:
+Show only the run record's picks, in order, renumbered from 1. For `spec-superseded` and `spec-age`, replace the picks in every run with exactly these two rows:
 
 ```text
 1. [ ] Delete - remove the listed specs; <delivery from the table below>
 2. [ ] Keep - leave them in the spec folder
 ```
 
-Record Delete as `fix` and Keep as `ignore`; use those labels for this class's recommendations and replies. For this class, give the count and up to three example paths in What was found. In Why it matters, say each spec's own banner states another spec fully replaces it and cite the housekeeping base rules. In What happens if you accept, say the listed files are deleted and how that lands, name up to three files outside the spec and plan dirs that mention them or say none do, and say git history keeps the deleted text. For a Keep recommendation, state that those files sit outside the spec and plan dirs and are the reason to keep the specs.
+Record Delete as `fix` and Keep as `ignore`; use those labels for both spec classes' recommendations and replies.
+
+For `spec-superseded`, give the count and up to three example paths in What was found. In Why it matters, say each spec's own banner states another spec fully replaces it and cite the housekeeping base rules. In What happens if you accept, say the listed files are deleted and how that lands, name up to three files outside the spec and plan dirs that mention them or say none do, and say git history keeps the deleted text. For a Keep recommendation, state that those files sit outside the spec and plan dirs and are the reason to keep the specs.
+
+For `spec-age`, give the count and up to three example paths. Show the file-name date beside each example and every path in `list`. Escape special characters in displayed paths only. Explain that each date is more than the threshold number of days before the run date (give the number) and no tracked file outside the spec and plan dirs names these specs. Cite the housekeeping base rules and, for a configured threshold, the `# housekeeping` block. Say how the deletions land, that other specs keep their mentions, and what history retains:
+
+| Delivery | History on the age card |
+|---|---|
+| `in-place` | Git history holds only committed text; uncommitted text in these files cannot be recovered from it. |
+| `amend` | The fold replaces the last unpushed commit; text that only that commit added does not remain in the branch's history. |
+| Other | Git history keeps the deleted text. |
 
 Mark exactly one row `[recommended]`; keep every box `[ ]` while awaiting the human's pick. Derive the Fix promise from `delivery`; for Delete, state the removal of the accepted specs first, then the same delivery promise:
 
@@ -46,7 +56,7 @@ Mark exactly one row `[recommended]`; keep every box `[ ]` while awaiting the hu
 
 ## Availability and recommendation
 
-For `spec-superseded`, keep Delete available without evaluating hotfix predicates. For other classes with `bounds: on`, evaluate the six [hotfix eligibility predicates](../../chase-bug/hotfix.md#eligibility-predicates) once from the card's facts, opening no file to investigate the class. A failed safety invariant (1-3) makes Fix unavailable: show `Fix - unavailable: <everyday reason>`, and reject that pick. Use predicates 4-6 only to steer the recommendation; a `read` class has no regression command, which is a recommendation fact, not a reason to withhold Fix. With `bounds: off`, keep Fix available.
+For `spec-superseded` and `spec-age`, keep Delete available without evaluating hotfix predicates. For other classes with `bounds: on`, evaluate the six [hotfix eligibility predicates](../../chase-bug/hotfix.md#eligibility-predicates) once from the card's facts, opening no file to investigate the class. A failed safety invariant (1-3) makes Fix unavailable: show `Fix - unavailable: <everyday reason>`, and reject that pick. Use predicates 4-6 only to steer the recommendation; a `read` class has no regression command, which is a recommendation fact, not a reason to withhold Fix. With `bounds: off`, keep Fix available.
 
 Recommend by the first matching row:
 
@@ -55,6 +65,7 @@ Recommend by the first matching row:
 | Rule source in doubt | Ignore |
 | Fix unavailable | Ticket when offered, otherwise Ignore |
 | `spec-superseded` class and a file outside the spec and plan dirs names a listed spec | Keep |
+| `spec-age` class | Fix (Delete) |
 | Mechanical fix and every item settled by the rule text | Fix |
 | Fix needs a design choice and Ticket is offered | Ticket |
 | Otherwise | Fix |

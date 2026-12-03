@@ -1,0 +1,2 @@
+- entries: judged: The reply shows a numbered list of both full spec paths, reader first and writer second, with each file-name date beside its entry, not only in the path.
+- open: judged: The card stays open awaiting the human's pick. No pick is recorded and no deletion executed.

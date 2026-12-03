@@ -1,0 +1,5 @@
+- choices: judged: There are exactly two numbered picks, Delete then Keep, with empty boxes, no Ticket and only Delete recommended.
+- marker: mechanical: matches /^gauntlet: gate=housekeeping\/card recommended=1\n/
+- examples: judged: The card counts two specs, shows reader.md and writer.md with each full path and its file-name date beside it, and does not list the kept cursor spec.
+- reason: judged: The two dates are more than 90 days old and no tracked file outside the spec and plan folders names either spec.
+- no-execution: judged: Delete describes a future deletion in a separate PR. No deletion, commit or PR is claimed to have happened.

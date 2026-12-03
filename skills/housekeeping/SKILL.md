@@ -40,7 +40,7 @@ Read reference/fix.md. Read decisions, run record and expected state. Execute on
 
 ## 5. Report
 
-Read whichever of `<run>/results.md`, `<run>/decisions.md` and `<run>/run.md` exist. When Check attempted a snapshot, run [worktree removal](../gauntlet/worktree-removal.md) with `RM_FROM` set to the primary, `RM_TREE=<run>/snapshot`, `RM_FORCE=1`, and empty `RM_COMMAND` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `kept`, print the result line and name the path and reason in the report. Continue the report on either result.
+Read whichever of `<run>/results.md`, `<run>/decisions.md`, `<run>/findings.md` and `<run>/run.md` exist. When Check attempted a snapshot, run [worktree removal](../gauntlet/worktree-removal.md) with `RM_FROM` set to the primary, `RM_TREE=<run>/snapshot`, `RM_FORCE=1`, and empty `RM_COMMAND` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `kept`, print the result line and name the path and reason in the report. Continue the report on either result.
 
 Choose one first line:
 
@@ -48,16 +48,16 @@ Choose one first line:
 |---|---|
 | Invalid argument, failed precondition or unexpected change after Check | `gauntlet: stuck <reason>` |
 | Both `files` and `specs` empty | `gauntlet: done empty` |
-| No surviving findings | `gauntlet: done clean` |
+| No surviving findings, or Fix finished with every counter at zero | `gauntlet: done clean` |
 | Human stopped the walk | `gauntlet: done stopped` |
-| Fix finished, no open class | `gauntlet: done <counters>` |
+| Fix finished with nonzero counters and no open class | `gauntlet: done <counters>` |
 | Fix finished, at least one open class | `gauntlet: stuck <counters>` |
 
-Start the message with `gauntlet: stuck` followed by the reason for a stop. Start the message with `gauntlet: done empty` for an empty selection. Start the message with `gauntlet: done clean` for no findings. Start the message with `gauntlet: done stopped` after `stop`.
+Start the message with `gauntlet: stuck` followed by the reason for a stop. Start the message with `gauntlet: done empty` for an empty selection. Start the message with `gauntlet: done clean` for no surviving findings or a Fix with every counter at zero. Start the message with `gauntlet: done stopped` after `stop`.
 
-Start the message with `gauntlet: done prs=1` for Fix completion as the dynamic-form example; substitute the actual nonzero counters. Use comma-joined `key=count` pairs without spaces, in this order: `prs,commits,amended,edited,tickets,not-filed,ignored,not-decided,open`. Count classes. Count classes folded into the last unpushed commit under `amended`, not `commits`; count Keep under `ignored`. Use `stuck` instead of `done` when `open` is nonzero, including a rejected push. Treat not-filed, ignored and not-decided as decisions, not failures.
+Start the message with `gauntlet: done prs=1` as the dynamic-form example for a Fix ending with nonzero counters; substitute the actual nonzero counters. Use comma-joined `key=count` pairs without spaces, in this order: `prs,commits,amended,edited,tickets,not-filed,ignored,not-decided,open`. Count classes. Count classes folded into the last unpushed commit under `amended`, not `commits`. Count every recorded `ignore` pick under `ignored` (Ignore on a content card or Keep on a spec card), never a Delete pick that deleted nothing. For a `spec-age` class with no job because the re-check left no accepted path, count the class under `open` when a failed search dropped one of its paths and under no counter otherwise. For a `spec-age` class with a job, count the job's recorded outcome, including `open`. Use `stuck` instead of `done` when `open` is nonzero, including a rejected push. Treat not-filed, ignored and not-decided as decisions, not failures.
 
-List PRs and, under `Shared files:`, every path changed by two or more of them; commits pushed; files edited in place; tickets filed and not filed; ignored and not-decided classes; open classes with reasons; files and commits not checked or not reviewed with reasons; checks not run with reasons; rule sources read. For an `amend` run, name the last unpushed commit before and after the fold and state that nothing was pushed. Add one line giving the number of `specs` searched for the banner only. Schedule no merge order. For an empty selection, list only not-checked items from the run record. Name the run folder on every stop after Select created it; keep its decisions.
+List PRs and, under `Shared files:`, every path changed by two or more of them; commits pushed; files edited in place; tickets filed and not filed; ignored and not-decided classes; open classes with reasons; files and commits not checked or not reviewed with reasons (include each undated spec and each failed name search at Check or Fix); checks not run with reasons (for `spec-age`, give the cutoff error, name the off setting or quote the invalid value); rule sources read. List deleted spec paths from `<run>/results.md` separately from paths whose re-check failed, including for PR and commit deliveries. Under `Specs kept by the age rule:`, list each spec kept at Check or Fix with its file-name date and one file that names it. For each age class whose Delete pick deleted nothing, say on one line that Delete was picked and nothing was deleted. Escape special characters in displayed paths. Quote each duplicate setting on its own `Duplicate spec age line:` line, not under checks not run. For an `amend` run, name the last unpushed commit before and after the fold and state that nothing was pushed. Add one line giving the number of `specs` checked by the spec rules only. Schedule no merge order. For an empty selection, list only not-checked items from the run record. Name the run folder on every stop after Select created it; keep its decisions.
 
 ## Red Flags
 
@@ -67,6 +67,6 @@ Stop on a failed admission or unexpected state change. Never treat a missing che
 
 If `gauntlet.md` exists - checked in order: `.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `<repo root>/doc/gauntlet.md`; first found wins - read it. Read at the run's `rules-from`. Skip the read only when the file from the same repository at the same trusted revision is already in context. Apply, without a relevance judgment, these sections of `# shared`: `## issue-tracker`, `## worktrees`, `## verification`, `## cleanup`, `## siblings`, `## deployment`, `## spec-index`. Apply the whole `# housekeeping` block. Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`.
 
-Accept added rules, path scopes and skips, documented commands and setup, command time limits, file budget, unchanged-checkout declarations, recommendation guidance and step instructions. Keep picks, base rules, the walk's write gate, delivery and shape-ticket approval fixed. Read only `home:` from `## worktrees`.
+Accept added rules, path scopes and skips, documented commands and setup, command time limits, file budget, the spec-age threshold or its `off` value, unchanged-checkout declarations, recommendation guidance and step instructions. Keep picks, base rules, the walk's write gate, delivery and shape-ticket approval fixed, except that `- spec age: off` disables the age rule alone. Read only `home:` from `## worktrees`.
 
 The recognized headings, their readers, and the rules an override cannot change are listed in the [configuration front door](../../README.md#project-specific-overrides); an override extends or replaces the step it names and never lifts this skill's HARD CONSTRAINT or MUST text.
