@@ -34,6 +34,9 @@ function insertion(text, prefix) {
     while (lines[next] !== void 0 && !lines[next].trim()) next++;
     if (lines[next]?.startsWith(prefix) || lines[next]?.startsWith(">")) end = next;
   }
+  for (let i = end; i < lines.length && !lines[i].startsWith("## "); i++) {
+    if (lines[i].startsWith(prefix)) end = i + 1;
+  }
   const eol = lines[title].endsWith("\r\n") ? "\r\n" : "\n";
   const left = lines.slice(0, end).join("");
   return {
