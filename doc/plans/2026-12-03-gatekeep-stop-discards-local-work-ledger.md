@@ -30,3 +30,4 @@ row 5 done | Verified that a stop retains the reviewed push despite a stale entr
 row 6 done | After failed removal, stop reports the reason and path and keeps the branch without retrying or claiming the checkout still exists. | Reuse stop-discards-local-work case D to check failure reporting when removal cannot confirm the checkout is gone.
 amended | 1 item(s) | No-fetch rule means no fetch command
 amended | 1 item(s) | Stale eval records named by the full check
+amended | 1 item(s) | Loop file size after the base sync
