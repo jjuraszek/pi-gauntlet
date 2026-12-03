@@ -149,6 +149,7 @@ design: Owns the phrase mode in `src/bins/gauntlet-spec-index.mjs` and its bundl
 - Rows 1-3, how often the judge is right: these rows state what a run does with a candidate and its verdict. The synthetic samples and the index and writer tests prove them. How often the judge's verdict or scope is right on real changes is measured by the replay under "Tested against real repos"; a wrong verdict or scope that `results.md` counts and explains while that pass bar holds is not a failure of rows 1-3, and the judge is not tuned again for it.
 - Row 4, "the configured spec folders": the folders the index discovers in the run's home checkout. Companion repos of a coordinated run are not searched (Out of scope). "Already marked `fully`": the default banner with scope `fully`, or under a banner-syntax override the override's stated full-mark pattern.
 - Row 6, "named as replaced or amended": the `**Predecessor:**` lines in the run's committed spec header.
+- Row 8, "append below earlier marks": a mark's place is the title block - the mark lines and blockquote lines directly under the title - as the unchanged rule in `superseding.md` puts it. The writer appends below the last line of that block, and the index's full-mark test, the judge's `already marked` verdict and telemetry's seal read marks from that block only. A mark-shaped line anywhere else in a file - after a header field, inside a code example, in the body - is not a mark for any of them.
 
 ### Remove
 
