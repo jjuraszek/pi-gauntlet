@@ -41,10 +41,22 @@ Count every table row in `judged`. For an empty table keep its header and separa
 set -o pipefail; <Search command with phrases> | awk -F '\t' -v limit=<Limit> -v contracts='<Contract paths>' '
 BEGIN {
   cwd = ENVIRON["PWD"]; sub(/\/$/, "", cwd)
-  for (i = split(contracts, paths, ", "); i > 0; i--) excluded[paths[i]] = 1
+  for (i = split(contracts, paths, ", "); i > 0; i--) seen[pathkey(paths[i])] = 1
+}
+function pathkey(path, parts, stack, len, i, n, key) {
+  if (substr(path, 1, 1) != "/") path = cwd "/" path
+  len = split(path, parts, "/")
+  n = 0
+  for (i = 1; i <= len; i++) {
+    if (parts[i] == "" || parts[i] == ".") continue
+    if (parts[i] == "..") { if (n) n--; continue }
+    stack[++n] = parts[i]
+  }
+  for (i = 1; i <= n; i++) key = key "/" stack[i]
+  return key == "" ? "/" : key
 }
 function add(path) {
-  if (n >= limit || path in excluded || (cwd "/" path) in excluded || seen[path]++) return
+  if (n >= limit || seen[pathkey(path)]++) return
   admitted[++n] = path
 }
 $1 == "corpus" {print}
@@ -60,7 +72,7 @@ END {
 
 Use the counts: above about 5% of the corpus, lengthen the phrase with a qualifier rather than dropping the fact. For a fact with zero hits try its prose name once. On a shell error, compare the submitted command to `Search:`; correct a transcription mismatch and retry with the same phrases. Replace a rejected phrase once; on a second rejection or another nonzero exit from the supplied command return the failed-search line. Use at most three searches total. With no old facts report `Phrases: none` and no search rows; run the command once without phrases only when there are named paths.
 
-5. Freeze the final successful search's formatted result as the only reply template before reading any candidate. The `named` lines come in input order; the ranked paths follow, with duplicates and excluded paths removed by the formatter. Copy `Phrases:`, `Candidates:` and the admitted paths verbatim. Fill in the verdict, scope and reason for each emitted path. Before returning, check that each emitted path appears exactly once and the row total matches `Candidates:`. Read named paths as given (relative to cwd unless absolute); preserve each identity character for character.
+5. Freeze the final successful search's formatted result as the only reply template before reading any candidate. Take `named` lines in input order, then ranked paths. Compare normalized absolute paths to exclude the contracts and keep only the first spelling of each file before applying the limit. For example, a named `./` path wins over a ranked spelling without `./`. Copy `Phrases:`, `Candidates:` and the admitted paths verbatim. Fill in the verdict, scope and reason for each emitted path. Before returning, check that each emitted path appears exactly once and the row total matches `Candidates:`. Read named paths as given (relative to cwd unless absolute); preserve their spelling in the reply.
 6. Read each admitted candidate's title block and every matching section whole. Judge named specs even when no phrase matches. For each matching design statement, identify what the spec actually requires, including any method it explicitly mandates. Trace the post-change behavior in the diff: check whether a replacement route, added prerequisite or unchanged caller still satisfies that same requirement. Distinguish shared procedures from identical inputs, and new callers or wrappers from changes to the required result. Name the surviving route in the reason when the diff shows one. Use these verdicts:
 
 | Observation | Verdict and scope |

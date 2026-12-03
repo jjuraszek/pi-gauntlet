@@ -138,12 +138,19 @@ function score(reply, truth, index, searchArgs, named, spec, tree, contract, nam
   if (!count || !validPhrases || sections[0] !== "| path | verdict | scope | reason |" || !/^\|(?:\s*:?-+:?\s*\|){4}$/.test(sections[1] ?? "") || evidenceAt < 2) issues.push("missing or malformed reply sections");
   if (count && rows.length !== Number(count[1])) issues.push("inconsistent judged count");
   const roster = [];
+  const pathKey = (path) => resolve(tree, path);
   if (first === "Stale-spec check: complete" && validPhrases && (phrases.length || named.length)) {
     try {
       const found = index(...searchArgs, ...phrases.flatMap((phrase) => ["--phrase", phrase])).split("\n");
       const superseded = new Set(found.filter((line) => /^named\t.*\tsuperseded$/.test(line)).map((line) => line.split("\t")[1]));
       const ranked = found.filter((line) => /^\d+\t/.test(line)).map((line) => line.split("\t")[1]);
-      roster.push(...unique([...named.filter((path) => path !== spec && !superseded.has(path)), ...ranked]));
+      const seen = new Set([pathKey(spec)]);
+      for (const path of [...named.filter((path) => !superseded.has(path)), ...ranked]) {
+        const key = pathKey(path);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        roster.push(path);
+      }
     } catch {
       issues.push("could not rebuild the ranked roster");
     }
@@ -193,16 +200,25 @@ function score(reply, truth, index, searchArgs, named, spec, tree, contract, nam
     });
     if (!scope || scope === "-" || !validLocator) issues.push("stale row lacks scope or valid evidence");
   }
-  const missed = [...truth].filter((path) => !admitted.includes(path) || byPath.get(path)?.verdict !== "stale").map((path) => ({
-    path, cause: overflow.includes(path) ? "beyond the limit" : admitted.includes(path) ? byPath.get(path)?.verdict ?? "no verdict" : "never returned",
-    reason: byPath.get(path)?.reason,
-  }));
+  const truthKeys = new Set([...truth].map(pathKey));
+  const rosterByKey = new Map(roster.map((path) => [pathKey(path), path]));
+  const missed = [...truth].flatMap((path) => {
+    const spelling = rosterByKey.get(pathKey(path));
+    const row = byPath.get(spelling);
+    if (admitted.includes(spelling) && row?.verdict === "stale") return [];
+    return [{
+      path: spelling ?? path,
+      cause: overflow.includes(spelling) ? "beyond the limit" : admitted.includes(spelling) ? row?.verdict ?? "no verdict" : "never returned",
+      reason: row?.reason,
+    }];
+  });
+  const matchesTruth = ({ path }) => truthKeys.has(pathKey(path));
   return {
     returned: roster.length, judged: rows.length,
-    matched: stale.filter(({ path }) => truth.has(path)).length,
-    outside: stale.filter(({ path }) => !truth.has(path)).length,
+    matched: stale.filter(matchesTruth).length,
+    outside: stale.filter((row) => !matchesTruth(row)).length,
     lastStaleRank: Math.max(0, ...stale.map(({ path }) => (order.get(path) ?? -1) + 1)),
-    review: stale.filter(({ path, scope }) => !truth.has(path) || scope === "fully"), missed, issues,
+    review: stale.filter((row) => !matchesTruth(row) || row.scope === "fully"), missed, issues,
   };
 }
 

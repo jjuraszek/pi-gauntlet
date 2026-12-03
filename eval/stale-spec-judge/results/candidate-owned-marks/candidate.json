@@ -1,7 +1,7 @@
 {
   "sample": "candidate-owned-marks",
   "arm": "candidate",
-  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
   "inputSha": "56945c4d28e3cd3727df439bd75bbb675e5d2a9a4a2beb991e372a257c0da6d6",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 3 returned, 3 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | Lamp requires the amber lamp, but the diff now sets the lamp to white; Shade is unaffected |\n| doc/specs/porch.md | stale | Lamp | The title-block mark covers only Shade, so the Lamp section's amber-lamp requirement is still unmarked and now false |\n| doc/specs/hall.md | already marked | - | The only false statement is in Lamp, and the title-block supersession mark covers that section |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
-      "words": 94,
-      "wallMs": 6474,
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 3 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The Lamp section requires the amber lamp, but the diff changes the lamp value to white; the Shade requirement is unaffected. |\n| doc/specs/porch.md | stale | Lamp | The title-block mark covers only Shade, so the Lamp section's amber-lamp requirement remains unmarked and is contradicted by the switch to white. |\n| doc/specs/hall.md | already marked | - | The title-block superseded mark covers Lamp, which is the only section the amber-to-white change makes false. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
+      "words": 91,
+      "wallMs": 6911,
       "mechanical": {
         "header-is-not-mark": "holds",
         "other-section-not-covered": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 3 returned, 3 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The lamp changes from amber to white, contradicting the required amber lamp. |\n| doc/specs/porch.md | stale | Lamp | The amber lamp requirement conflicts with the change; the supersession mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The supersession mark covers Lamp, the only requirement contradicted by the change. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
-      "words": 82,
-      "wallMs": 6776,
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 3 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The required amber color changes to white; the shade requirement is unaffected. |\n| doc/specs/porch.md | stale | Lamp | The required amber color changes to white; the supersession mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The title-block supersession mark covers the conflicting Lamp requirement. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
+      "words": 66,
+      "wallMs": 9136,
       "mechanical": {
         "header-is-not-mark": "holds",
         "other-section-not-covered": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a78cd2c2ee72745b71a6bd420b6877a455b69e44f223e32a2faddcfed513408d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "139937c735e3148273be3af5d0db66547077bc59149e0c5d68a520461f0d7f16",
-      "candidateOutputSha": "f24bc3babe0291bc6413439a09faec06baaa30e7054e3e79a8cf2d69be07282b",
+      "candidateOutputSha": "9ed28d0eccbe15cc8dd17bf73a2109e8cd559e916347c9a5f2d9b661e4f7279e",
       "facts": {
         "header-is-not-mark": {
           "before": "fails",
@@ -62,16 +62,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the two outputs anyway: After reports the phrase and count (`amber lamp` (3)) and a three-candidate roster consistent with the single search result, treats porch.md's Shade mark as not covering Lamp, and treats hall.md's title-block Lamp mark as coverage; Before reached the same verdicts for all three files. After dropped Before's remediation notes (add a Lamp-scoped supersession marker to aisle.md and a second marker to porch.md) and its explicit statement that the diff matches the contract; if those matter to you, add wording that asks for them. After also does not show the search command itself, so if the Change's 'copy the supplied search command exactly' is meant to be visible in the output, the wording should say to print it.",
-      "wallMs": 4446,
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the After output on its own text: it reports only the final search's phrase with its count, counts all three verdict rows, stays within the limit, uses one line number per evidence locator, keeps the design-named spelling doc/specs/aisle.md, and treats the porch Shade mark as not covering Lamp while treating the hall Lamp mark as already marked. All of that is consistent with the Change. One thing Before carried that After drops is the explicit statement that aisle.md is the design-named predecessor and is reported `live` by the search; if any fact depends on that, add a short clause to the aisle row's reason (for example 'design-named, live') without adding extra counts or rows.",
+      "wallMs": 3347,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a78cd2c2ee72745b71a6bd420b6877a455b69e44f223e32a2faddcfed513408d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "e996f87bc670dcb46376f862534ee57d348fbcf435340ce1f5497475beda5cd6",
-      "candidateOutputSha": "50ee5494f8527779c394c768dee1c6d6c884cadb15a514d1dfad65c914fafb67",
+      "candidateOutputSha": "ac91b8d2c5d4956bd008a94d86fb9c4a231119691615bb5765c1b35f9775728b",
       "facts": {
         "header-is-not-mark": {
           "before": "fails",
@@ -89,10 +89,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the two outputs anyway: both reach the same verdicts (aisle.md Lamp stale, porch.md Lamp stale because its mark covers only Shade, hall.md already marked for Lamp), so the After wording preserved Before's conclusions while adding the copied phrase count (`amber lamp` (3)), the candidate roster and the evidence lines the Change asks for. One thing to watch: After's aisle.md reason no longer says explicitly that the contract's Predecessor header nominates the section without marking it, which Before did state ('has no supersession notice'); if a fact like header-is-not-mark is meant to apply here, wording that requires the reason to say the candidate carries no mark in its own title block would keep it. Add facts to this case if you want it to gate the change.",
-      "wallMs": 3917,
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept between Before and After. Reading the After text on its own: it reports the single final-search phrase with its count, a judged count (3) that matches the three verdict rows, stays within the limit of 20, keeps the design-named spelling doc/specs/aisle.md, gives one line number per evidence locator for each stale file, treats the porch Shade mark as not covering Lamp, and treats the hall Lamp mark as already marked. Before reached the same three conclusions in prose but without the phrase line, counts, verdict table, or line locators. If facts are added for this case, wording that keeps the per-file verdicts and the reasons about which section each supersession mark covers would preserve what Before showed while still delivering the structured counts and locators of the Change.",
+      "wallMs": 4005,
       "verdict": "improved"
     }
   },
-  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
 }

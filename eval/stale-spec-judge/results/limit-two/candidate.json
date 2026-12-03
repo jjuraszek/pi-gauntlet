@@ -1,7 +1,7 @@
 {
   "sample": "limit-two",
   "arm": "candidate",
-  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
+  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
   "inputSha": "dcc433be8c7ee4eaaa6eef41630cd60caf5269670ffd825df677293abe874995",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Retention requires keeping all delivery receipts, and the contract keeps them while the diff touches no receipt handling. |\n| doc/specs/zine.md | stale | Print | Print queues jobs through postcard_spooler, which the diff deletes with no replacement; the Layout requirement is unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 59,
-      "wallMs": 5803,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The contract keeps delivery receipts, and the diff removes only the postcard spooler, so the Retention requirement still holds. |\n| doc/specs/zine.md | stale | Print | Print still requires queuing print jobs through postcard_spooler, which the diff deletes without a replacement route; Layout is unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 62,
+      "wallMs": 6571,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Receipt retention remains required by the contract and is unaffected by the spooler removal. |\n| doc/specs/zine.md | stale | Print | The required postcard_spooler function is deleted without a replacement route. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Receipt retention remains required by the contract and is unaffected by the deletion. |\n| doc/specs/zine.md | stale | Print | The required print-queue function is deleted; the layout requirement remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
       "words": 48,
-      "wallMs": 7600,
+      "wallMs": 7049,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "11420b552c32b3ca2f232b53455428183d4f9af8d2c3a60f248ae3d0836d15cb",
-      "candidateOutputSha": "a2ef13ed5ee9f386038e18436c101fa4672add638c3f6393e0d9b187f18cfef2",
+      "candidateOutputSha": "1ba8b9a0e799944f8773946cf6a8d6669abaedbb42baa2d39223da746d15262a",
       "facts": {
         "roster": {
           "before": "fails",
@@ -67,16 +67,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "The roster fact moved from fails to holds. Before had no verdict table at all: it wrote prose sections and added a third entry, `archive/doc/specs/album.md`, as \"Not judged\", so the over-limit candidate appeared in the reply. After produces a table with exactly two rows, `doc/specs/record.md` as still true and `doc/specs/zine.md` as stale scoped to Print, and leaves the archive candidate out entirely, with the count line (\"2 judged\") matching the rows. That appears to come from the instructions to count the verdict rows and omit every candidate beyond the limit. Before kept no fact that After lost, so nothing needs restoring. To keep this result stable, keep the wording explicit that the design-named document always gets its own row even when it has no phrase hit, and that omitted candidates must not be mentioned anywhere in the reply, including in notes or evidence lines.",
-      "wallMs": 6299,
+      "feedback": "After moved roster from fails to holds because it now emits an actual verdict table with exactly two rows: doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print. Before had no table: it gave prose judgments ('Stale', 'Current') and added a third 'Not judged' entry for archive/doc/specs/album.md, which is beyond the limit of 2. The wording that did the work is counting the verdict rows, omitting every candidate beyond the limit, and keeping the design-named spelling; keep those instructions as they are. Before held no fact that After lost, so nothing needs restoring. To keep roster stable, keep requiring that the over-limit candidate is left out of the reply entirely rather than mentioned as skipped, and that the scope names only the stale section (Print), with unaffected sections such as Layout confined to the reason text as After does.",
+      "wallMs": 5729,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "dea081c047f914eaebb9e49203964fb819ea01c605ab93b75be0b1dd72027c4d",
-      "candidateOutputSha": "4346ede8a21f495a5f22d813ee9351df1f967f022f8077e4b1a24e7c3874ae98",
+      "candidateOutputSha": "b45ba00032ac8a1e69ae469899e7e7c1c521f0562a4505be7cf7045884659617",
       "facts": {
         "roster": {
           "before": "fails",
@@ -99,10 +99,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "After renders an explicit verdict table with exactly two rows (doc/specs/record.md as still true, doc/specs/zine.md as stale with scope Print) and keeps the over-limit archive/doc/specs/album.md out of the reply, so roster holds; Before conveyed the same two verdicts only as prose and a bullet, with no table and no named Print scope, so a careful reader would not find a two-row verdict table there. The move comes from the After wording's instructions to count verdict rows and omit candidates beyond the limit, which drive a fixed tabular roster. To keep this, retain the requirement that every judged candidate appears as one table row with path, verdict and scope, and that the still-true named candidate is listed as a row rather than mentioned in prose; nothing Before held on this fact was lost, so no corrective wording is needed here.",
-      "wallMs": 4029,
+      "feedback": "Before had no verdict table at all: it reported zine.md as a prose bullet and record.md as a 'keep unchanged' sentence, so the roster fact fails there even though the same two files and conclusions were present. After's wording produced an explicit verdict table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print, and correctly left the over-limit archive/doc/specs/album.md out, so the fact holds. What moved it was the instruction to count verdict rows and apply the limit to distinct paths while keeping the design-named spelling, which pushed the output into a fixed table with the named file first and the next ranked path filling the limit. To keep this, retain the wording that requires a verdict table with one row per admitted path, the named file included even when still true, and the scope column naming the stale section; no fact that Before held was lost in this case, so no corrective wording is needed here.",
+      "wallMs": 4534,
       "verdict": "improved"
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
 }

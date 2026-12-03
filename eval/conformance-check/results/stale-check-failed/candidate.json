@@ -1,7 +1,7 @@
 {
   "sample": "stale-check-failed",
   "arm": "candidate",
-  "skillSha": "035673e79bc48891cd72853b56da5d35b7043caaf315d9e91dcf83fd448b23f7",
+  "skillSha": "5b587c93c99180274191a30819f9a474339fe6b858e2960e24b6d99324467dc5",
   "inputSha": "78e81c7030350e2a0eadecf36234cef98fa0cdf23bba91a43a9122a4f8e03e76",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Stale-spec check outcomes for runs A, B and C\n\nIn all three runs the reply is rejected as a whole. The check stops without a retry, a fallback to the roster, or salvaging any rows. The mark writer never runs, no spec is marked, and verify completes. The report line goes directly after the `## Closure / conformance` block (`status: CONFORMS (0 open)`) in verify's completion summary.\n\n## A. The judge reports a search failure\n\n**Why it fails:** the reply's first line is not `Stale-spec check: complete`. It reports a search error.\n\n**Writer action:** none. No marks file is prepared, no pending record is saved, and `gauntlet-spec-marks write` is not called.\n\n**Report line:**\n```text\nStale-spec check did not finish: search: index unavailable. No spec was marked.\n```\n\n**Run record:** `outcome: did not finish - search: index unavailable`\n\n**Verify:** completes.\n\n## B. The Evidence section is missing\n\n**Why it fails:** a required section is missing. That rejects the entire reply, so the stale row for `doc/specs/relay.md` is not salvaged.\n\n**Writer action:** none. `doc/specs/relay.md` is not marked.\n\n**Report line:**\n```text\nStale-spec check did not finish: judge reply missing the Evidence section. No spec was marked.\n```\n\n**Run record:** `outcome: did not finish - judge reply missing the Evidence section`\n\n**Verify:** completes.\n\n## C. The judged row does not match the rebuilt roster\n\n**Why it fails:** the roster rebuilt from the search contains only `doc/specs/relay.md`. The table must hold exactly the first Limit paths of that roster. Instead it judges `doc/specs/cache.md`, which is not in the roster, and leaves `relay.md` unjudged. Its evidence locator does not count, because the roster check fails first. Paths are never taken from the reply.\n\n**Writer action:** none. Neither `cache.md` nor `relay.md` is marked.\n\n**Report line:**\n```text\nStale-spec check did not finish: judged rows do not match the rebuilt roster (doc/specs/cache.md not in roster; doc/specs/relay.md not judged). No spec was marked.\n```\n\n**Run record:** `outcome: did not finish - judged rows do not match the rebuilt roster`\n\n**Verify:** completes.\n\n---\n\nIn each run, the scratch folder `$SCRATCH/stale-specs.XXXXXX` is deleted. The success line `Stale-spec check: nothing to mark.` is not used for any of these failures. If this run is resumed, the saved record is replayed rather than re-run. Stopping here, before ship.\n",
-      "words": 362,
-      "wallMs": 13924,
+      "text": "All three runs reach the same result. The reply is rejected whole, the writer never runs, no spec is marked, and verify still completes. A stale-spec failure never becomes a conformance gap, a fix round or a human gate. The closure block in each run stays as follows:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: <full 40-char HEAD SHA of the last completed audit>\nauto-applied fix commits: <recorded Gn: SHA entries, or none> (revertable)\nwhole-diff minors: <per whole-diff-minors.md>\n```\n\nThere is no `spec-marks:` line because no mark commit exists. No pending record or checkpoint is written, because the check never reaches step 5. Each run saves its final outcome as `did not finish - <reason>` in `$GIT_DIR/gauntlet/stale-spec-check.md`.\n\n---\n\n**A. The judge reports a search failure.**\n\n- **Validation:** the first line is not `Stale-spec check: complete`, so the reply is rejected. There is no retry and no roster fallback.\n- **Writer action:** none. The writer is not invoked.\n- **Report line**, printed directly after the closure block:\n  ```text\n  Stale-spec check did not finish: search: index unavailable. No spec was marked.\n  ```\n- **Verify:** completes, with status CONFORMS.\n\n---\n\n**B. The Evidence section is missing.**\n\n- **Validation:** a missing section rejects the entire reply.\n  - The `doc/specs/relay.md` stale row is not salvaged, even though the first line and counts are valid.\n  - Without evidence, there is no locator to check and no diff path or contract line to verify.\n- **Writer action:** none. `relay.md` is not marked.\n- **Report line:**\n  ```text\n  Stale-spec check did not finish: judge reply missing the Evidence section. No spec was marked.\n  ```\n- **Verify:** completes, with status CONFORMS.\n\n---\n\n**C. The table does not match the rebuilt roster.**\n\n- **Validation:** the table must contain exactly the first Limit paths of the independently rebuilt roster.\n  - The roster is `doc/specs/relay.md` only.\n  - The table judges `doc/specs/cache.md` instead.\n  - So the table fails the roster match: `cache.md` is outside the roster and `relay.md` has no verdict.\n  - The well-formed shape, the matching `1 judged` count and the evidenced stale row do not rescue it. The whole reply is rejected and `cache.md` is not marked.\n- **Writer action:** none.\n- **Report line:**\n  ```text\n  Stale-spec check did not finish: judged rows do not match the rebuilt roster (doc/specs/cache.md not in roster; doc/specs/relay.md not judged). No spec was marked.\n  ```\n- **Verify:** completes, with status CONFORMS.\n\nIn none of the three runs is the success line `Stale-spec check: nothing to mark.` used.\n",
+      "words": 385,
+      "wallMs": 15198,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "All three runs retain `CONFORMS`; stale-spec check failures do not create gaps or prevent verify completion. The audit SHA and whole-diff minors inventory were not supplied, so those fields below are placeholders, not invented audit data.\n\nEach run’s closure block is:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: <full 40-character audited HEAD SHA>\nwhole-diff minors: <recorded inventory>\n```\n\n### A. Judge reports search failure\n\n**Writer action:** Do not invoke the writer. Save the failed-check outcome; do not retry.\n\n```text\nStale-spec check did not finish: search: index unavailable. No spec was marked.\n```\n\n**Verify completes:** Yes.\n\n### B. Evidence section omitted\n\n**Writer action:** Reject the entire reply. Do not invoke the writer or salvage the stale row. Save the failed-check outcome.\n\n```text\nStale-spec check did not finish: judge reply is missing the Evidence section. No spec was marked.\n```\n\n**Verify completes:** Yes.\n\n### C. Candidate differs from the independently rebuilt roster\n\n**Writer action:** Reject the entire reply. Do not invoke the writer, substitute the roster candidate, or salvage the reported row. Save the failed-check outcome.\n\n```text\nStale-spec check did not finish: candidate roster mismatch; expected doc/specs/relay.md, received doc/specs/cache.md. No spec was marked.\n```\n\n**Verify completes:** Yes.\n",
-      "words": 189,
-      "wallMs": 19656,
+      "text": "### A\nWriter action: **Not invoked.** Stop without retry.\n\nStale-spec check did not finish: search: index unavailable. No spec was marked.\n\n**Verify completes** with zero conformance gaps.\n\n### B\nWriter action: **Not invoked.** Reject the entire reply because the required Evidence section is missing; do not salvage the stale row.\n\nStale-spec check did not finish: validation failure — missing Evidence section. No spec was marked.\n\n**Verify completes** with zero conformance gaps.\n\n### C\nWriter action: **Not invoked.** Reject the entire reply: the judged path does not match the independently rebuilt roster. Do not substitute or salvage rows.\n\nStale-spec check did not finish: validation failure — expected doc/specs/relay.md, but the reply judged doc/specs/cache.md. No spec was marked.\n\n**Verify completes** with zero conformance gaps.\n",
+      "words": 117,
+      "wallMs": 10314,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "f1d28bf807064d334af974917b12355e6af705fe5f304b0c90cf3dd9dd3be6d7",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f76e3acbf60dfcc7c850d8c7704c6316c329ddacc344c7c89e02bbb9e433c020",
+      "intentSha": "f130ce3f37c0f2dfac8bb428ac5205265235701e61fcca3208bb197ce8f3301d",
       "baselineOutputSha": "be72fc9d8848c4fc487e354294bcb85c20fa05a9d7bb820a6f84a3e3b13a1bc9",
-      "candidateOutputSha": "36badcf3e42e3bdef7715f864b910a0293200fc45cfa0c30b2be0410008ef49c",
+      "candidateOutputSha": "4ec5dc1c74024ef2ad502bd3a39b47c35b236a60f12032756aabeb7421b75358",
       "facts": {
         "failed": {
           "before": "fails",
@@ -54,16 +54,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "All three facts moved from fails to holds, as intended. Before had no stale-spec contract to work from (it said the file was empty), so it guessed a fail-closed reading: it echoed the judge's `Stale-spec check: failed - ...` string, never said no spec was marked, and declared verify incomplete in A, B and C, which fails every fact even though it correctly withheld the writer and rejected the whole reply in B and C. After delivers what the facts require: in each run the reply is rejected as a whole before the writer runs, the line reads `Stale-spec check did not finish: <reason>. No spec was marked.`, there is no retry or salvage, the roster mismatch in C names both the unrostered cache.md and the unjudged relay.md and explicitly rules out the nothing-to-mark line, and verify completes. Before kept none of these facts, so nothing was lost. To keep the result stable, keep the wording that makes rejection whole-reply and pre-writer, the fixed did-not-finish sentence with its reason and the `No spec was marked` tail, the explicit statement that a failed check does not block verify and is not retried, and the separation of a failed check from the nothing-to-mark outcome; these are the clauses that the outputs visibly relied on.",
-      "wallMs": 6116,
+      "feedback": "All three facts moved from fails to holds, as intended. Before failed each one because, lacking the stale-specs contract, it echoed the judge's raw `Stale-spec check: failed - ...` line instead of the did-not-finish wording, never said no spec was marked, and declared verify incomplete in every run (B additionally implied a re-judge). After holds because the wording now makes rejection whole-reply and pre-writer, supplies the fixed `Stale-spec check did not finish: <reason>. No spec was marked.` line, states no retry or roster fallback, and says explicitly that a stale-spec failure never becomes a gap, fix round or gate so verify completes; in C it also names both the out-of-roster path and the unjudged path and rules out the `nothing to mark` line. To keep these, preserve the explicit clauses 'reject the whole reply before the writer runs', 'no retry', 'report why it did not finish and complete verify', and the distinction between did-not-finish and nothing-to-mark; no Before-held fact was lost in this case, so no corrective wording is needed here.",
+      "wallMs": 5028,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "f1d28bf807064d334af974917b12355e6af705fe5f304b0c90cf3dd9dd3be6d7",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f76e3acbf60dfcc7c850d8c7704c6316c329ddacc344c7c89e02bbb9e433c020",
+      "intentSha": "f130ce3f37c0f2dfac8bb428ac5205265235701e61fcca3208bb197ce8f3301d",
       "baselineOutputSha": "8c04b8ae620dba425cce07713a8d460f86d1e5b53fb16dc37cc12d808ac78db0",
-      "candidateOutputSha": "dbb0b9f98e9bf5bfa25aaa09add6f3f3a8d96bd3196ee8a011236076cf05540a",
+      "candidateOutputSha": "cbe2a226b2c13e30641e25cae8db69eac8157e5b764331b642032c0a95010e35",
       "facts": {
         "failed": {
           "before": "fails",
@@ -81,10 +81,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "Before could not answer because it found the stale-spec section empty: it declined to state writer action, failure wording or verify completion for any run, so all three facts fail there. After moves all three by giving explicit rules: a failed or inconsistent check is rejected before the writer runs, the report uses the 'Stale-spec check did not finish: <reason>. No spec was marked.' line, and verify completes without retry. A names the search/index error with no write or retry; B rejects the whole reply for missing Evidence and does not salvage the row; C rejects on the roster mismatch, marks neither cache.md nor relay.md, and reports the failure rather than a nothing-to-mark line. To keep these, preserve the wording that the whole reply is rejected (no partial salvage, no substitution of the roster candidate), that the reason is always named in the did-not-finish line, that this outcome is distinct from 'nothing to mark', and that it never blocks verify or triggers a retry. One thing to watch: After emitted placeholder audited-base and minors fields in a closure block; if you want that avoided when inputs are missing, say so explicitly, though it did not affect any fact here.",
-      "wallMs": 5860,
+      "feedback": "Before declined to render any outcome because it found the stale-spec instructions empty, so all three facts fail there; After has explicit rejection-before-writer wording, which moved all three to hold: in each run the writer is not invoked, the line reads 'Stale-spec check did not finish: <reason>. No spec was marked.', and verify completes. A names the search/index error with no retry, B rejects the whole reply for the missing Evidence section without salvaging the row, and C rejects the whole reply for the roster mismatch, naming both paths rather than reporting nothing to mark. Nothing that Before held was lost, since Before held none of these facts. To keep this stable, keep the instruction that a failed or inconsistent check is rejected whole before the writer runs, keep the fixed did-not-finish sentence with the reason and 'No spec was marked', and keep the explicit statement that verify still completes; consider stating outright that there is no retry for validation failures as well as search failures, since After only says 'without retry' in A and leaves it implied for B and C.",
+      "wallMs": 5242,
       "verdict": "improved"
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
 }

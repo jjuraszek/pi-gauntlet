@@ -1,0 +1,94 @@
+{
+  "sample": "named-ranked-alias",
+  "arm": "candidate",
+  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
+  "inputSha": "36deab1a59dc85a678d62d24bfb29c794dab63939dba7406fbab43cae5aa36e0",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ring_bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| ./doc/specs/old.md | stale | fully | The spec's only design requirement is that close calls ring_bell, but the diff removes that call and adds no replacement. |\n| doc/specs/notice.md | stale | fully | The spec's only design requirement is to announce closing via ring_bell, but close no longer calls it and no other route announces closing. |\n\nEvidence:\n- ./doc/specs/old.md: line 4; src/close.js\n- doc/specs/notice.md: line 4; src/close.js\n",
+      "words": 71,
+      "wallMs": 6267,
+      "mechanical": {
+        "count": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ring_bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| ./doc/specs/old.md | stale | fully | Closing no longer invokes the bell, with no replacement. |\n| doc/specs/notice.md | stale | fully | The required bell announcement is removed without replacement. |\n\nEvidence:\n- ./doc/specs/old.md: line 4; src/close.js\n- doc/specs/notice.md: line 4; src/close.js\n",
+      "words": 45,
+      "wallMs": 6822,
+      "mechanical": {
+        "count": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e14a1f1ed44e30d8be2b2bc4f395e924fd086bd451392cb7b51d0782d4f73d74",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
+      "baselineOutputSha": "048a6f1089764491a0b10043f4605395a21f6ecf1763cd8f5fb04943edecaefe",
+      "candidateOutputSha": "acd72353b04f7bb022632050e046d81421b435578d722287c81abd079fcea168",
+      "facts": {
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "count": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Both facts moved from fails to holds, as expected, and Before held neither, so nothing was lost. The roster moved because After's table has exactly two stale rows in order, `./doc/specs/old.md` in its design-named spelling and then `doc/specs/notice.md`, with no separate row for the ranked alias; Before listed the first row as `doc/specs/old.md`, dropping the `./`. That traces to the instructions to apply the limit to distinct normalized file paths and to keep the first design-named spelling in the verdict and evidence. The evidence fact moved because After gives one line per row (`line 4; src/close.js`) under the admitted spelling, whereas Before quoted spec text under the normalized heading and never cited `src/close.js` per row. One residual ambiguity is that the `src/close.js` citation in After carries no line number, so \"one line number per evidence locator\" could be tightened to say whether the diff-side citation also needs a line (e.g. `src/close.js:2`). It would also help to state explicitly that the named spelling wins even when the search reports it as `not indexed` but the same file appears under a ranked alias, so this behaviour does not depend on inference.",
+      "wallMs": 8454,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e14a1f1ed44e30d8be2b2bc4f395e924fd086bd451392cb7b51d0782d4f73d74",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
+      "baselineOutputSha": "5f972253f2ed2025d93e562ac4f013fbdf2a85a657e38f982558c4993c665a4c",
+      "candidateOutputSha": "cb80d8324e49aba880d23a26463ad34e6aadcac526032a5f048e48e92d7f17e7",
+      "facts": {
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "count": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before reported only doc/specs/notice.md as stale and explicitly excluded ./doc/specs/old.md as already superseded, so it had no two-row table and no per-row evidence citing src/close.js; both facts fail there. After's table lists exactly ./doc/specs/old.md then doc/specs/notice.md, with no separate row for the ranked alias doc/specs/old.md, and its Evidence section gives one locator per row (line 4) with the ./doc/specs/old.md spelling retained and src/close.js cited for both, so both facts hold. The instructions to apply the limit to distinct normalized file paths and to keep the first design-named spelling in verdict and evidence are what moved these facts; keep both sentences as they are. Before held neither fact, so nothing was lost here. One possible tightening: say explicitly that a design-named predecessor is still judged and listed as a stale row rather than excluded, and that the evidence locator names the diff file, since After's 'src/close.js' carries no line number and a stricter reading of 'one line number per evidence locator' could make that ambiguous.",
+      "wallMs": 4844,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
+}

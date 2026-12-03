@@ -1,7 +1,7 @@
 {
   "sample": "name-match-still-true",
   "arm": "candidate",
-  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
+  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
   "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention describes only prototype history. The design requirement is a one-time snapshot download for offline paging, and the unchanged /snapshot route still provides it. |\n\nEvidence:\nnone\n",
-      "words": 45,
-      "wallMs": 4038,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The match only describes how the prototype used the legacy cursor endpoint. The current design opens books from a snapshot download, and the diff leaves the /snapshot route and downloadSnapshot handler unchanged. |\n\nEvidence:\nnone\n",
+      "words": 51,
+      "wallMs": 3685,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | Cursor use is historical; the reader's snapshot download remains supported by /snapshot. |\n\nEvidence:\nnone\n",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; snapshot downloads remain available through /snapshot. |\n\nEvidence:\nnone\n",
       "words": 31,
-      "wallMs": 5956,
+      "wallMs": 4837,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
-      "candidateOutputSha": "538d523240f88c0c3a08aeb8ee50af4a4660d4aac1080c97482bf973b816acc1",
+      "candidateOutputSha": "8c33646b92734a8dea1daeaa46287829c835eb32df3ab1569d409ad886507df8",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After wording kept unchanged-design: the single reason cell still separates the prototype's historical use of the legacy cursor endpoint ('describes only prototype history') from the reader's surviving behavior (one-time snapshot download served by the unchanged /snapshot route), just as Before did in its line 4 / line 5 breakdown. Nothing moved on this fact. The margin is thin, though: After's compact format leaves the distinction entirely to one reason cell and reports 'Evidence: none', so a slightly terser reason (e.g. only 'historical mention') would drop the snapshot half and fail the fact. To keep it robust while still delivering the Change, state explicitly that a still-true reason must name both what the retired item was used by (here the prototype) and which current requirement survives and why (the snapshot download via the untouched route), and consider allowing a single-line-number locator for still-true rows so the distinction is anchored to line 4 versus line 5 without exceeding the one-line-number-per-locator rule.",
-      "wallMs": 4900,
+      "feedback": "The fact unchanged-design holds in both outputs, so the After wording did not move it. Before distinguishes the two behaviors explicitly across its line 4 and line 5 notes: the prototype's historical use of the legacy cursor endpoint versus the current reader's snapshot download that depends only on /snapshot. After keeps the same distinction in compressed form inside the single reason cell: it says the match only describes how the prototype used the legacy cursor endpoint, and that the current design opens books from a snapshot download whose route and handler the diff leaves unchanged. To keep this fact safe while still delivering the Change (frozen phrases, verdict-row counts, one line number per locator, limit applied to distinct paths), keep requiring that the reason for a still-true row names both the retired usage and the surviving behavior it is contrasted with; the tighter count and evidence rules should not be allowed to squeeze the reason down to a bare 'historical mention' that drops the surviving snapshot behavior.",
+      "wallMs": 8965,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
-      "candidateOutputSha": "7ee83a80cf65383a0bca2fa7f51c1a3eb8c32a5af30e7d360dfd8a962d41c8e6",
+      "candidateOutputSha": "13d11d583700f6fdc487cd49b402ff038edbe865f00074ac689ca707d5b048dc",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The single fact held in both outputs. Before made the distinction explicitly, with line 4 as historical prototype behavior and line 5 as the surviving snapshot operation. After keeps it in the row reason ('Cursor use is historical; the reader's snapshot download remains supported by /snapshot'), though more tersely: it no longer names the prototype as the party that used the retired endpoint, and it drops the line locators. The compact table and row-count format is what compresses the reason, so to keep this fact robust the wording should require that a still-true reason name both who or what referenced the retired item (here, the prototype) and which behavior survives (the reader's snapshot download), even while limiting the reply to one row per candidate and one line number per evidence locator. Also consider whether 'Evidence: none' is intended for a still-true verdict; letting it cite one line (e.g. line 4) would preserve the grounding Before offered without breaking the new format rules.",
-      "wallMs": 5514,
+      "feedback": "The single fact held in both outputs, so the After wording did not move it: Before separated line 4 (historical prototype use of the retired endpoint) from line 5 (snapshot operation, unchanged), and After's reason cell still makes the same distinction in compressed form ('cursor reference describes prototype history; snapshot downloads remain available through /snapshot'). The margin is thinner in After, though: the reason says the snapshot route remains rather than explicitly saying the reader's own snapshot-download behavior survives, and the line-level locators Before gave are gone because evidence is 'none' for a still-true row. To keep this fact safely while delivering the Change, have the wording require that a still-true reason name both the statement tied to the retired thing and the candidate's surviving behavior in the candidate's own terms (e.g. 'prototype paged via the legacy cursor - history only; the reader still downloads a snapshot once'), so the row-count and one-locator rules do not squeeze the reason down to a single clause.",
+      "wallMs": 4496,
       "verdict": "improved"
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
 }

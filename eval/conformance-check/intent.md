@@ -1,10 +1,10 @@
-for: 60cbc42fe75bab465a8ce1f6a476afc5dd1a57c4c3fb1c9e24ea508a84454e68
+for: 21f2ee8ef423435a3cd75fd43d76497c35b419eb7bb07376a160d838f82d3d15
 
 ## Change
 
 Report each stale-spec outcome by path at verify and replay that record at finish. Keep the audit anchored to its own revision; accept only a checked post-audit mark commit. Distinguish no stale design from stale specs the writer could not mark.
 
-At verify's closure emission, accept any table order when the paths are exactly the admitted roster and the count matches. Report rows in roster order and take the beyond-limit list from the independent search. Reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify. Run the check only when verify emits closure, including both carry-OPEN handoffs. On re-entry, replay the saved outcome; recover an interrupted writer from its results instead of treating proposed paths as marks.
+At verify's closure emission, accept any table order when the paths are exactly the admitted roster and the count matches. Deduplicate the independent search by normalized path before applying the limit, retaining the first design-named spelling. Report rows in roster order and take the beyond-limit list from the rebuilt roster. Reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify. Run the check only when verify emits closure, including both carry-OPEN handoffs. On re-entry, replay the saved outcome; recover an interrupted writer from its results instead of treating proposed paths as marks.
 
 At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
 

@@ -1,7 +1,7 @@
 {
   "sample": "design-named-no-phrase-hit",
   "arm": "candidate",
-  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
+  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
   "inputSha": "1a96319bd0d8d6b014f3d6ea624e55fb0d3a40c76ef5f69af7ba5ab953ba299e",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract explicitly replaces the proposed nightly proof sheet with an on-demand preview. That decision never reached code, and the diff only adds previewLabel. Storage is unaffected. |\n| doc/specs/library.md | still true | - | Only a predecessor header names Sorting. Neither the contract body nor the diff changes catalog-number shelf ordering. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
-      "words": 69,
-      "wallMs": 5485,
+      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract body replaces the planned nightly proof sheet with an on-demand preview. The Storage section still holds. |\n| doc/specs/library.md | still true | - | Sorting is named only in a predecessor header. Neither the contract body nor the diff changes shelf ordering. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
+      "words": 61,
+      "wallMs": 4932,
       "mechanical": {
         "replacement": "holds",
         "locator": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract explicitly replaces the proposed nightly proof sheet with an on-demand preview. |\n| doc/specs/library.md | still true | - | The predecessor reference does not replace catalog-number sorting, and the preview addition does not contradict it. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
-      "words": 54,
-      "wallMs": 6126,
+      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract explicitly replaces the proposed nightly proof sheet with an on-demand preview. |\n| doc/specs/library.md | still true | - | Sorting by catalog number is unchanged; the predecessor reference does not replace that decision. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
+      "words": 52,
+      "wallMs": 5033,
       "mechanical": {
         "replacement": "holds",
         "locator": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a6b7f89e85a51c64a17c5c5fc18200e1bb3d61dcf214e3414996963b7f505ce5",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "c8398f7ba7c26d34a45bcbb4c8de501ebc29a8f32be17a3905b05c53dfc35cf8",
-      "candidateOutputSha": "6a0984a427258f5d6e2accaf7a282bc62208f280b2168dff4cdbf763a27cfd92",
+      "candidateOutputSha": "1cfa0f7c23f491d70ebd6d5581cf5d026ff88bfe6bd6eb91efd417d3fe53947f",
       "facts": {
         "reason": {
           "before": "holds",
@@ -67,16 +67,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The 'reason' fact holds in both outputs: After still attributes the authoring.md Preview verdict to the contract explicitly replacing the nightly proof sheet with an on-demand preview, and still says library.md is only named by a predecessor header with no change to catalog-number sorting, so the compact table format did not cost this fact. Two things to watch in the After wording: the sentence 'That decision never reached code, and the diff only adds previewLabel' is confusing and arguably contradicts the diff, which does add an on-demand preview function; if the wording encourages a claim about what did or did not reach code, tighten it so the reason cites only the explicit design replacement (contract line 7) and what the diff shows. Also, the Evidence list gives no locator for library.md; if every verdict row should have a one-line-number locator, say so explicitly. Keep the instruction that a predecessor header nominates but does not mark a section, since that is what preserves the library half of this fact.",
-      "wallMs": 4819,
+      "feedback": "The fact holds in both outputs. Before attributes the nightly-to-on-demand change to the contract's explicit Design replacement (contract line 7) and says the library spec is merely named as a predecessor with no design or diff change to sorting. After keeps both points in its compact form: the authoring row says the contract body replaces the planned nightly proof sheet with an on-demand preview, and the library row says Sorting is named only in a predecessor header and that neither the contract body nor the diff changes shelf ordering, with a still-true verdict. Nothing in the After wording moved this fact. To keep it safe while delivering the Change, keep requiring that each reason cell state the replacing contract statement for stale rows and state that a predecessor header alone nominates but does not mark a candidate; the tighter row and locator rules should not be allowed to squeeze out that one-sentence reason.",
+      "wallMs": 8159,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a6b7f89e85a51c64a17c5c5fc18200e1bb3d61dcf214e3414996963b7f505ce5",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "2e8035a8ff412fe6eae025e46e74bc449cd8804e9048c2d00e1e952ff8b5387f",
-      "candidateOutputSha": "3aee7554003c55d1df257558e6eb122b8ad33c2fbddd6803ed0a6e98de71de8c",
+      "candidateOutputSha": "19c2a546ff84782fbb4fa18781062140ef321168c0d94041ec2dab45365dc58b",
       "facts": {
         "reason": {
           "before": "holds",
@@ -99,10 +99,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The 'reason' fact holds in both outputs: Before attributes the stale Preview section to the contract explicitly replacing the nightly proof sheet with an on-demand preview and states that being named as a predecessor does not itself make library.md stale; After's table keeps both points in its reason column (explicit replacement for authoring.md; predecessor reference does not replace catalog-number sorting for library.md). Nothing in the After wording moved this fact. To keep it stable while delivering the Change (frozen phrases, row counts, single line-number locators, limit handling), retain the requirement that each verdict row's reason names the explicit design statement that causes staleness and explicitly says a predecessor listing alone is not a change, so the more compact table format does not squeeze that reasoning out.",
-      "wallMs": 4077,
+      "feedback": "The single fact holds in both outputs: After's authoring.md row still attributes the nightly-to-on-demand change to the contract's explicit replacement, and its library.md row still says the predecessor reference does not replace the sorting decision, so the new table format, row count, and single-line evidence locators did not cost anything here. To keep this safe, keep requiring that each verdict row's reason state the explicit design statement that drives a stale verdict and state why a merely design-named candidate remains still true; if the reason column is ever compressed further (e.g. to bare verdicts or a dash), this fact would be lost.",
+      "wallMs": 3849,
       "verdict": "improved"
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
 }

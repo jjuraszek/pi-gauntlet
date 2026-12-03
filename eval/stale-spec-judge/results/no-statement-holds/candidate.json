@@ -1,7 +1,7 @@
 {
   "sample": "no-statement-holds",
   "arm": "candidate",
-  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
+  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
   "inputSha": "c120fc4405b2914f34c38c05ab9cb8664041621e3f324b2c0a4427e21c5f26ee",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The diff removes the lamp-pulse route and the tick-driven indicator blink, and no replacement exists, so neither the entry point nor the display behavior survives. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The diff removes the lamp pulse route and the blink-on-tick hookup, so both the endpoint and the blinking indicator are gone and no requirement survives. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
       "words": 47,
-      "wallMs": 4249,
+      "wallMs": 4210,
       "mechanical": {
         "usable-report": "holds",
         "full-scope": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | Both the pulse endpoint and the indicator’s pulse-tick binding are removed. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | Both the lamp pulse endpoint and pulse-tick indicator blinking are removed. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
       "words": 33,
-      "wallMs": 5961,
+      "wallMs": 4719,
       "mechanical": {
         "usable-report": "holds",
         "full-scope": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "9408bf880fe9216bc4017154071b76621e159897faf0d8320c5456908b4e2c98",
-      "candidateOutputSha": "6b3fb2e0a2eaeef710ac7eb47c39c747c74e68fb665c5199450851004e3bcb10",
+      "candidateOutputSha": "bf4b7336c0b6cc51594a42f8f12b011b77a3e60f83694e35c1e08d31735d40dd",
       "facts": {
         "both-designs-ended": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "The fact held in both outputs. Before accounted for both removals through per-line findings (line 4 for the endpoint, line 7 for the tick-driven indicator), and After keeps that in its single reason cell by naming both the removed lamp-pulse route and the removed tick-driven indicator blink and concluding that neither the entry point nor the display behavior survives. The compact format, the `fully` scope and the verdict-row count did not cost this fact. The one thing to watch is the 'one line number per evidence locator' rule: After cites only line 4, so the indicator requirement on line 7 is now supported solely by the reason prose. To keep the fact robust, the wording should require that the reason name every requirement that ended whenever scope is `fully`, or allow one locator per ended requirement (e.g. separate entries for line 4 and line 7), so the single-line-number rule cannot shrink the reason to a name-match on `lamp pulse`.",
-      "wallMs": 4517,
+      "feedback": "The fact both-designs-ended held in Before and still holds in After: the After reason explicitly says the diff removes the lamp pulse route and the blink-on-tick hookup, so both the endpoint and the blinking indicator are gone, which accounts for both removals rather than just a name match. Nothing in the After wording moved this fact. The compact row format, the `fully` scope and the single line-number locator all coexist with a reason that names both removed behaviors. To keep it that way, make sure the instruction to use one line number per evidence locator and to prefer `fully` over enumerating sections is not read as permission to shorten the reason to a single phrase match; keep wording that requires the reason to name each removed behavior the contract lists (here, entry point and indicator), even when only one line is cited as evidence.",
+      "wallMs": 4055,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
       "baselineOutputSha": "70125ad13108fcc4b1d15ba0b01d9371786074c18d9fd3fea8a167a3473b556b",
-      "candidateOutputSha": "ed8d610c062462c324c373f5bff2b36cd0efb63584a789e226f5f5727b063000",
+      "candidateOutputSha": "367cd8ae23b7fa7efce52cc7c171e36e2d99051bee85b9f8bfc5c871123ce79d",
       "facts": {
         "both-designs-ended": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "The fact both-designs-ended holds in both outputs: Before cites line 4 (endpoint) and line 7 (indicator blink) against the two removed patch lines, and After's reason column still says both the pulse endpoint and the indicator's pulse-tick binding are removed, so it accounts for both behaviors rather than a bare name match. Nothing moved here. One thing to watch: the 'one line number per evidence locator' wording caused After to cite only line 4 and drop the line 7 locator for the indicator statement, so the two-behavior coverage now survives only in the reason sentence. To keep that robust, word the rule as one line number per locator while allowing one locator per ended requirement (e.g. line 4 and line 7 as separate locators), and require the reason to name each removed behavior when scope is 'fully'.",
-      "wallMs": 9190,
+      "feedback": "The fact held in both outputs: Before cited line 4 (endpoint) and line 7 (indicator) against the two removed patch lines, and After's reason row still states that both the lamp pulse endpoint and the pulse-tick indicator blinking are removed, so the reason covers both behaviors rather than just the name match. The After wording's one-line-number-per-evidence-locator rule did drop the line 7 citation from Evidence, so the indicator half now rests only on the reason sentence; to keep this fact robust, keep the instruction that the reason must name every removed behavior the candidate describes (entry point and display) even when the evidence locator is limited to a single line, and state that 'fully' does not replace enumerating the ended behaviors in the reason.",
+      "wallMs": 9064,
       "verdict": "improved"
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
 }
