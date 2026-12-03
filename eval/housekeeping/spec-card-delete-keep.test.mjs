@@ -44,15 +44,15 @@ test("AC 1 conformance: split spec candidates from files and exclude content rul
 test("AC 4 conformance: one Delete/Keep card overrides every run's picks", () => {
   const card = read("reference/card.md");
   assert.match(card, /Group findings by check id into issue classes, one card per class/);
-  assert.match(card, /For `spec-superseded`, replace the picks in every run with exactly these two rows/);
+  assert.match(card, /For `spec-superseded` and `spec-age`, replace the picks in every run with exactly these two rows/);
   assert.match(card, /1\. \[ \] Delete - remove the listed specs; <delivery from the table below>\n2\. \[ \] Keep - leave them in the spec folder/);
   assert.match(card, /Record Delete as `fix` and Keep as `ignore`/);
-  assert.match(card, /For `spec-superseded`, keep Delete available without evaluating hotfix predicates/);
+  assert.match(card, /For `spec-superseded` and `spec-age`, keep Delete available without evaluating hotfix predicates/);
   assert.match(card, /Fix \(Delete on the spec card\) number followed by text/);
   assert.match(card, /\| `amend` \| Make one commit for this class on the default branch in the primary checkout, fold the kept fixes into the last unpushed commit after the last class, and push nothing\. \|/);
 });
 
-for (const [sample, recommended] of [["spec-card-delete-keep", 1], ["spec-card-named-keep", 2]]) {
+for (const [sample, recommended] of [["spec-card-delete-keep", 1], ["spec-card-named-keep", 2], ["spec-age-card-delete", 1]]) {
   test(`AC 4 replay: ${sample} has only Delete and Keep`, () => {
     const target = JSON.parse(local("target.json"));
     const { text, bundle } = parseCase(local(`samples/${sample}/case.md`));

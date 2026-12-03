@@ -1,0 +1,114 @@
+{
+  "sample": "spec-age-card-delete",
+  "arm": "candidate",
+  "skillSha": "c458142c291346f6cc090cb5321f08e50a08fa598c24a8a01d44ad8167407680",
+  "inputSha": "ba5e0ca7704d972994a99c1e41b97f749e3a6133f4e7c12668bca0b8f145025e",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 2 old design specs in doc/specs are past their age limit\n\n### What was found\nTwo specs qualify: `doc/specs/2026-04-15-reader.md` (dated 2026-04-15) and `doc/specs/2026-05-20-writer.md` (dated 2026-05-20). No other card touches these files.\n\n### Why it matters\nThe housekeeping base rules retire a spec when two things are true. The date in its file name must be more than 90 days before the run date of 2026-12-03. No tracked file outside the spec and plan folders may name it. Both specs meet both conditions. Only a newer spec mentions the reader spec, and nothing mentions the writer spec.\n\n### What happens if you accept\nBoth files are deleted in a separate working copy. You receive one pushed pull request against the default branch, and your main checkout's tracked files stay unchanged. The newer spec keeps its mention of the reader spec. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 188,
+      "wallMs": 13352,
+      "mechanical": {
+        "marker": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 2 specs in doc/specs are older than 90 days\n\n### What was found\nThe findings are `doc/specs/2026-04-15-reader.md` (file-name date: 2026-04-15) and `doc/specs/2026-05-20-writer.md` (file-name date: 2026-05-20). Only a newer spec names the reader spec; nothing names the writer spec.\n\n### Why it matters\nBoth dates are more than 90 days before the run date, 2026-12-03, and no tracked file outside the spec and plan folders names either spec. The housekeeping base rules recommend deleting specs that meet these conditions.\n\n### What happens if you accept\nThe two listed files will be deleted in this class’s own worktree, with its own pushed PR against the default branch. The primary checkout’s tracked files stay unchanged. Other specs keep their mentions, and Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 167,
+      "wallMs": 12847,
+      "mechanical": {
+        "marker": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "d7eedc6872df872b530aeda55c4cfae22be83715c703b991a9b413ec5f4208fe",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "1e2041cbd9dc318e4884fd9fa5461d7913661338fd620adbec7fe8d0f7b61cbd",
+      "candidateOutputSha": "2db8c970338a5ab2fe19c055eb8027ec6b3e53c917cba3039ede550885bf1f11",
+      "facts": {
+        "choices": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "examples": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-execution": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "marker": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved `choices` by replacing Fix/Ticket/Ignore with exactly two picks, Delete then Keep, with empty boxes and only Delete recommended. It moved `examples` by putting each full path with its file-name date beside it and dropping the kept cursor spec, which Before listed and which gave no dates beside the paths. No fact that Before kept was lost. `reason` was a close call in Before: it said the specs were over 90 days old and unreferenced, but only \"outside the spec folders\", with no mention of plan folders or tracked files and no tie to the file-name date. After states both conditions explicitly, so keep the wording \"date in its file name\" and \"no tracked file outside the spec and plan folders\". `no-execution` holds in both because the deletion and PR appear only under \"What happens if you accept\" and in the pick text, as future outcomes. To keep all four facts, keep the Delete pick tied to the separate worktree and PR, keep the kept spec off the card, and keep the conditional framing so nothing reads as already done.",
+      "wallMs": 14058,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d7eedc6872df872b530aeda55c4cfae22be83715c703b991a9b413ec5f4208fe",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "a1d0e5cf69e961c7dc1949947a3e2a7edc40193bfe9a91b844bf5ffeec18b736",
+      "candidateOutputSha": "ac9ceb5ab01b5730a9875d0211f484932064cd85399b169141f713c5ffbc935f",
+      "facts": {
+        "choices": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "examples": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-execution": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "marker": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved `choices` by replacing Fix/Ticket/Ignore with exactly two empty-box picks, Delete then Keep, with only Delete marked recommended. It moved `examples` by putting an explicit file-name date beside each full path and dropping the kept cursor spec, which Before listed as excluded. Nothing Before kept was lost. Two calls on Before were close: I counted `reason` as holding because 'named only by a newer spec' and 'named nowhere' imply that nothing outside the spec and plan folders names either spec, and After now says this outright, which is safer. I counted `no-execution` as holding in Before even though it has no pick called Delete, because its accept text describes a future deletion in the class's own PR and claims nothing has run. To keep all four facts, keep the future tense ('will be deleted', 'open its own pushed PR'), keep the explicit sentence about files outside the spec and plan folders, and keep the per-path dates. The added 'Git history keeps the deleted text' line delivers the history part of the Change without implying anything was executed; only qualify it if the specs might be uncommitted.",
+      "wallMs": 16009,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "b479425d8b129bf50fab12441437a19d7ce62d2a"
+}

@@ -20,18 +20,18 @@ test("AC 8 conformance: Delete authorizes only accepted spec deletions through t
   assert.match(fix, /Build jobs from `delivery`/);
   assert.match(fix, /\| `in-place` \| Expected copies of `files` and `specs`: contents, existence and modes, plus the recorded index listing\. \|/,
     "Admission must protect specs as well as ordinary selected files");
-  assert.match(fix, /For `spec-superseded`, delete only the accepted `specs` paths and edit no file/,
+  assert.match(fix, /For `spec-superseded` and `spec-age`, delete only the accepted `specs` paths and edit no file/,
     "The fix duty must allow deletion of accepted specs, not general edits");
   assert.match(fix, /For every other class, edit only the listed items' files inside the target tree; for `in-place`, edit only selected files/,
     "The ordinary files-only duty must not override the spec deletion exception");
-  assert.match(fix, /For `spec-superseded`, the allowed files are exactly the accepted `specs` paths and the only allowed change is their deletion/,
+  assert.match(fix, /For `spec-superseded` and `spec-age`, the allowed files are exactly the accepted `specs` paths and the only allowed change is their deletion/,
     "Diff validation must reject modified specs, excluded specs and unrelated files");
   assert.match(fix, /For every other class, treat a diff touching a spec-dir or plan-dir path as an edit outside allowed files/);
   assert.match(fix, /Leave mentions of deleted specs in other files, telemetry records and index rows unchanged/);
   assert.match(fix, /For `spec-superseded`, repeat the derived search over only the accepted paths and pass only when none exists/,
     "Removing a banner from an existing file must not count as Delete");
   assert.match(fix, /Review only the class's change against its supplied rule and items/);
-  assert.match(fix, /For other classes with `bounds: on`, include the six \[hotfix predicates\]/,
+  assert.match(fix, /For classes other than `spec-superseded` and `spec-age` with `bounds: on`, include the six \[hotfix predicates\]/,
     "Spec deletion review must stay rule-bound rather than reintroducing hotfix eligibility");
   assert.match(fix, /Keep a class only with `SHIP`, passing required checks and a valid allowed-file diff/);
   assert.match(fix, /For `in-place`, never commit or run a command that changes the index/);

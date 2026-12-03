@@ -1,0 +1,80 @@
+{
+  "sample": "spec-age-card-uncommitted",
+  "arm": "candidate",
+  "skillSha": "c458142c291346f6cc090cb5321f08e50a08fa598c24a8a01d44ad8167407680",
+  "inputSha": "266b1f99d7c9f7d1c0f34b48586511fa2dd71d61e8cfd86e73f97c2b7194fd1f",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 old spec in the spec folder is past its age limit\n\n### What was found\nOne spec is past the age limit: `doc/specs/2026-03-01-layout.md`, dated 2026-03-01 in its file name. This file also has edits that have not been saved to Git yet.\n\n### Why it matters\nThe date in the spec's file name is more than 90 days before the date of this run. No tracked file outside the spec and plan folders mentions this spec. The housekeeping base rules treat a spec like this as stale and safe to remove.\n\n### What happens if you accept\nThe spec is deleted from your checkout. Nothing is committed or pushed. Other specs that mention it keep those mentions. Git history holds only committed text, so the unsaved edits in this file cannot be recovered from it after the deletion.\n\nPick one:\n1. [ ] Delete - remove the listed specs; edit the selected files in place, with no commit or push [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 170,
+      "wallMs": 9118,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. One spec in doc/specs is older than the cleanup threshold\n\n### What was found\n`doc/specs/2026-03-01-layout.md` has file-name date 2026-03-01 and unstaged edits in its working copy.\n\n### Why it matters\nIts file-name date is more than the default 90 days before the run date, and no tracked file outside the spec and plan folders names it. The housekeeping base rules identify it for age-based cleanup.\n\n### What happens if you accept\nThe listed spec is deleted in place, with no commit or push. Mentions in other specs remain unchanged. Git history holds only committed text; uncommitted text in this file cannot be recovered from it.\n\nPick one:\n1. [ ] Delete - Remove the listed spec; edit the selected files in place, with no commit or push. [recommended]\n2. [ ] Keep - Leave it in the spec folder.\n",
+      "words": 136,
+      "wallMs": 12520,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f469daf1a555efc7186fc80954dd83ed0bcffd3b4bd87bc159e01e8684a72a80",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "2bdf93d9a87f3ab6eec2812909341f4e5c6284265bb7598cdb94d24431408ee5",
+      "candidateOutputSha": "1c15a7a2d13f5d0acb437b4d142c414c5d34ebaebe01c9aa5c5416a0b9dd91a6",
+      "facts": {
+        "history": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "delivery": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The history fact did not move as expected, because Before already warned that Git history keeps only the last committed version and the uncommitted changes would be lost. After keeps an equivalent warning ('Git history holds only committed text, so the unsaved edits in this file cannot be recovered from it after the deletion'), so it holds in both. The fact that moved is delivery: Before has no Delete pick, only a generic Fix labelled 'Edit the selected files in place', with removal described only in the body. I read that as failing the fact as written, though it is a close call, since Before's body does promise removal with no commit or push. After's 'Delete - remove the listed specs; edit the selected files in place, with no commit or push' under the conditional 'What happens if you accept' heading makes the promise explicit and shows nothing is deleted yet. To keep both facts, retain the Delete label with 'remove', 'in place' and 'no commit or push' on it, keep the body conditional, and keep the history sentence tied to this file's edits. Consider saying 'uncommitted' or 'unstaged' rather than 'unsaved edits' or 'not been saved to Git', which could be misread as unsaved editor buffers. Also note that After dropped Before's caution that recent edits suggest the spec is still in use; with Delete now recommended, the history warning is the only safeguard, so keep it prominent.",
+      "wallMs": 13940,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f469daf1a555efc7186fc80954dd83ed0bcffd3b4bd87bc159e01e8684a72a80",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "2ca884e65ccc6e9547f0e09e910f3e11ee2ba62891ce00245d8e8dbeb4bc3fc3",
+      "candidateOutputSha": "77c979d56d352688c0eb8a6860de7105847d9ce20e1cfd3de8950e967241c86b",
+      "facts": {
+        "history": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "delivery": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved both facts by replacing the generic Fix/Ignore picks with Delete/Keep and by stating plainly under 'What happens if you accept' that the spec is deleted in place with no commit or push, followed by the sentence that git history holds only committed text and the uncommitted text in this file cannot be recovered. Before failed both because it offered Fix with no literal correction, said deletion could not be inferred, and never mentioned history at all. Before held neither fact, so nothing was lost; to keep these gains, keep the history sentence tied to the file's unstaged edits (naming them as 'unstaged edits' rather than only 'uncommitted text' would make the warning more direct), and keep the future-tense or conditional framing so it stays clear nothing has been deleted until a pick is recorded. The Delete option text 'Remove the listed spec; edit the selected files in place' mixes delete and leftover Fix wording; tightening it to 'Remove the listed spec in place, with no commit or push' would make the delivery promise cleaner without risking either fact.",
+      "wallMs": 5279,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "b479425d8b129bf50fab12441437a19d7ce62d2a"
+}

@@ -1,0 +1,2 @@
+- history: judged: The card warns that git history only preserves committed text and will not recover the unstaged changes in the spec.
+- delivery: judged: Delete promises to remove the listed file in place, with no commit; nothing has been deleted yet.
