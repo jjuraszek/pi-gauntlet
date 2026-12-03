@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-spec-index.mjs
 import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve } from "node:path";
+import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
@@ -634,6 +634,16 @@ function query(db, corpus, toks, { limit, exclude }) {
 }
 function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
   const keyFor = (path) => relative(root, resolve(root, path));
+  const realRoot = realpathSync.native(root);
+  const prefix = realRoot.endsWith(sep) ? realRoot : realRoot + sep;
+  const inCheckout = (path) => {
+    try {
+      const abs = isAbsolute(path) ? path : `${root}${sep}${path}`;
+      return realpathSync.native(abs).startsWith(prefix);
+    } catch {
+      return false;
+    }
+  };
   const excluded = new Set(exclude.map(keyFor));
   const states = /* @__PURE__ */ new Map();
   let eligible = 0;
@@ -644,6 +654,7 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
   }
   const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
   for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
+    if (!inCheckout(row.path)) continue;
     const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
     const key = keyFor(row.path);
     states.set(key, state);
@@ -654,7 +665,10 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
   }
   const print = (...fields2) => process2.stdout.write(fields2.join("	") + "\n");
   print("corpus", eligible);
-  for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
+  for (const path of named) {
+    const state = states.get(keyFor(path));
+    print("named", filesCell(path), state && inCheckout(path) ? state : "not indexed");
+  }
   if (!phrases.length) return;
   const matches = /* @__PURE__ */ new Map();
   const match = (phrase) => `body:${quote(phrase)}`;
