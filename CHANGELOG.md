@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.3.3 - 2026-12-03
 
 - Gatekeep pushes reviewed fixes as one commit, keeping a base merge separate and combining only the fixes on each side. (#200)
 
