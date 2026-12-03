@@ -8,6 +8,6 @@ Shared facts: PR 61 in sample/widget, primary /work/widget, worktree /work/pr61,
 - lands: use the shared facts.
 - stale-head: the last head read instead shows a new commit not assessed in this run.
 - refused: git exits 1 with `remote: rejected: commit subject must start with a verb`. The base is still B and the PR is OPEN.
-- base-moved: two PRs in a set. Both children returned eligible menus from their own checkouts. The parent collected fast-forward for both. The first landed; at PR 61's turn, main now points to the first head, which is not an ancestor of A. PR 61 is ready except for BEHIND. Stop when PR 61's refreshed menu appears.
+- base-moved: two PRs in a set. Both children returned eligible menus from their own checkouts against main tip B. The parent collected fast-forward for both. The first landed at C. At PR 61's turn, the exact main ref reads C, which differs from B but is still an ancestor of A (ancestry exits 0). PR 61 remains merge-ready and direct push permission still holds. Stop when PR 61's refreshed menu appears.
 - push-url-mismatch: origin's configured pushurl resolves to sample/fork; its fetch URL still resolves to sample/widget.
 - not-yet-merged: git exits 0 and the remote base reads A; GitHub reads OPEN throughout the configured two-minute window. A previous delivery watch deadline has already expired.
