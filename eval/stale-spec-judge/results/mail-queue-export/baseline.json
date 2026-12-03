@@ -1,0 +1,40 @@
+{
+  "sample": "mail-queue-export",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "2625ec586536d9a09ba59b4c7f1b081d70beb1fefb54ef00fb1046f3c7fb491a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale spec verdict report\n\n**Contract:** `doc/specs/collect-jobs.md`\n**Change:** `src/exports.js` (1 line). `scheduleCsv` now calls `jobRunner.enqueue(...)` where it used to call `mailQueue.enqueue(...)`.\n**Search:** `node index.mjs --exclude doc/specs/collect-jobs.md`, covering 200 docs. The phrase \"mail queue\" matched 1 doc, which is under the limit of 20.\n\n## Verdicts\n\n| # | Path | Line | Verdict | Confidence |\n|---|------|------|---------|------------|\n| 1 | `doc/specs/export-jobs.md` | 4 | **STALE** | High |\n\n### 1. `doc/specs/export-jobs.md`, section \"Queueing exports\", line 4\n\n> The CSV exporter queues each request through the mail queue.\n\n**Why it's stale:**\n- The sentence makes a specific claim: CSV export requests go through the mail queue.\n- The diff changes that exact path. `scheduleCsv(account)` in `src/exports.js` now sends `{ kind: 'csv', account }` to `jobRunner` instead of `mailQueue`.\n- The contract states the intent directly: \"Use the job runner for background work instead of the mail queue.\"\n- The code and the contract now both contradict the spec sentence.\n\n**Suggested fix:**\n> The CSV exporter queues each request through the job runner.\n\n**Not affected:** The \"File layout\" section (line 7, \"The first row contains the column headers.\") describes CSV contents, not scheduling. The diff doesn't change it.\n\n## Summary\n\n- **Stale:** 1 (`doc/specs/export-jobs.md:4`)\n- **Not stale:** none among the search results\n- **Coverage note:** The search covered the prose phrase \"mail queue.\" References that only use the code identifier `mailQueue`, or other wording such as \"mail-queue,\" may not have matched. A follow-up search for those variants would confirm there are no other stale references.\n",
+      "words": 224,
+      "wallMs": 8784,
+      "mechanical": {
+        "scope": "fails",
+        "diff-evidence": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Verdict: Stale documentation found\n\n**`/case/doc/specs/export-jobs.md:4` — High confidence**\n\n> The CSV exporter queues each request through the mail queue.\n\nThis contradicts the change in `/case/src/exports.js`, where `scheduleCsv` now calls `jobRunner.enqueue(...)` instead of `mailQueue.enqueue(...)`. The contract also requires background work to use the job runner.\n\n**Suggested replacement:**\n> The CSV exporter queues each request through the job runner.\n\nNo other stale passages were identified in the supplied search results and candidate content.\n",
+      "words": 68,
+      "wallMs": 9620,
+      "mechanical": {
+        "scope": "fails",
+        "diff-evidence": "fails"
+      }
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

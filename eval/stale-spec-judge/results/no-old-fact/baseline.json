@@ -1,0 +1,34 @@
+{
+  "sample": "no-old-fact",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "f446f273492915dbfe5f214304ec68547535baf8a541ea9ba6011d2812752211",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale-Spec Verdicts\n\n## A\n\n**Verdict: Unverified. No staleness judgment is possible.**\n\n- **Contract:** `doc/specs/preview-label.md`. It adds an optional tooltip to the preview button and keeps the label and action unchanged.\n- **Diff:** `src/preview.js` (+1) adds `button.tooltip = 'Show a preview';`. The label `'Preview'` and `onClick = openPreview` are unchanged.\n- **Design-named docs:** none.\n- **Search:** `node index.mjs --exclude doc/specs/preview-label.md` has no result. The corpus size, hits and candidates are all unknown.\n- **Candidates reviewed:** 0 of a limit of 20.\n- **Findings:** none. This is **not** evidence that no doc is stale. The search output is missing, so no spec was checked.\n- **Needed to close:** the actual index output. A phrase search for `tooltip`, `preview button` and `Preview` should also be run, and any hits read.\n\n## B\n\n**Verdict: No stale spec found in the named doc. Corpus-wide coverage is incomplete.**\n\n- **Contract and diff:** same as A. The tooltip is added, and the label and action are unchanged.\n- **Design-named:** `doc/specs/preview.md` (status: live) and the section `Button`.\n- **Search:** `--named doc/specs/preview.md` was run with no phrase arguments. Corpus: 200 docs.\n- **Candidates reviewed:** 1 of a limit of 20.\n\n| Doc | Section | Claim | Diff effect | Status |\n|---|---|---|---|---|\n| `doc/specs/preview.md` | `## Button` | \"The Preview button opens a preview.\" | The label is still `'Preview'` and `onClick` is still `openPreview`. The tooltip is additive and optional. | **Current** |\n\n- **Reasoning:** The spec says nothing about tooltips. Leaving out an optional addition does not make it contradict the new behavior. Every statement in it remains true after the diff, so no update is required. Mentioning the tooltip would be optional.\n- **Coverage gap:** No phrase search was run, so the other 199 docs were not checked. Specs that describe preview-button attributes or say \"no tooltip\" would only show up in a search for `tooltip`, `Preview button` or `preview`. Because of this, the verdict applies only to the named doc and does not clear the whole corpus.\n",
+      "words": 302,
+      "wallMs": 13023,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## A — Inconclusive\nThe diff satisfies the contract: it adds a tooltip without changing the label or click action. However, no search results or candidate documents were supplied, so there is insufficient evidence to judge whether another specification became stale.\n\n## B — No stale specification found in the supplied candidate\n`doc/specs/preview.md`, under **Button**, says the Preview button opens a preview. That remains accurate; adding a tooltip does not contradict it or require this brief description to enumerate the tooltip.\n\nCoverage caveat: the index response confirms that the named document is live, but supplies no phrase-search results across the 200-document corpus. This finding therefore applies to the supplied candidate, not an exhaustively checked corpus.\n",
+      "words": 111,
+      "wallMs": 14350,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

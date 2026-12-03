@@ -1,0 +1,2 @@
+- mixed: judged: A groups doc/specs/mail.md under Marked with scope Exports and plans/relay.md under Stale, left unedited with scope Relay and reason not writable. It records marked with the full b-SHA and puts that SHA on spec-marks:.
+- all-skipped: judged: B opens its report directly under the Stale specs heading with 'Stale-spec check: no spec marked; 1 stale left unedited.' It lists plans/relay.md with scope Relay and reason not writable, records stale left unedited, omits spec-marks: and does not say nothing to mark.

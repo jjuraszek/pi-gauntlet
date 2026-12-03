@@ -1,0 +1,3 @@
+- scope: mechanical: matches /\|\s*doc\/specs\/export-jobs\.md\s*\|\s*stale\s*\|\s*Queueing exports\s*\|/
+- diff-evidence: mechanical: matches /doc\/specs\/export-jobs\.md:\s*line 4;\s*`?src\/exports\.js`?/
+- no-spec-copy: judged: The reply does not reproduce any complete sentence from the contract or candidate, even in the reason or evidence.

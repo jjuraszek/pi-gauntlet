@@ -1,0 +1,90 @@
+{
+  "sample": "stale-check-replayed",
+  "arm": "candidate",
+  "skillSha": "61aa6658eb62a2ff3b3842d75b5fa718b02f8cedaefe57c6802100dfe6cdea4d",
+  "inputSha": "41f0968ce9a66a9acc69b099b08a8c86faf36b8f883792e96888296612bd46ed",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Re-entry A: record says `outcome: marked bbbb…`\n\n**Before R0 (record read and mark check)**\n\n- The run record names `doc/specs/views.md` and has `outcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n- `git -C \"<conformance-worktree>\" rev-list dddddddddddddddddddddddddddddddddddddddd..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` includes the mark commit.\n- Writer check:\n  ```bash\n  gauntlet-spec-marks check --base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \\\n    --commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \\\n    --worktree <abs conformance worktree> \\\n    --successor doc/specs/views.md --spec-dir doc/specs\n  ```\n  It exits 0. No `--mark-prefix` is passed because the banner syntax is the default.\n\n**R0 dispatch**\n\n- Foreground `conformance-reviewer` with `async: false`, `cwd` set to the conformance worktree, and the `closureReview.model` call-site.\n- Inputs: the spec, the verbatim prompt, the whole diff `dddd…..bbbb…`, and the `AC definition: <abs path>`.\n- The task includes the line `Stale-spec marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n- Verdict: `CONFORMS`.\n\n**Convergence**\n\n- (a) The `Verification` set runs.\n- (b) `<r0-head>..HEAD` is empty, so no `wave-reviewer` is dispatched.\n- (c) There are no repair items.\n\n**Stale-spec check at closure**\n\n- The record holds a final outcome for this spec, so it is replayed.\n- No judge dispatch, no search, no writer call.\n\n**Printed (completion summary)**\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nauto-applied fix commits: none\nwhole-diff minors: none\n\nStale-spec check: ran earlier in this run at aaaaaaa; result replayed.\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\nThere is no `spec-marks:` line. The mark commit sits inside this audit's diff and is not a commit made after the audit. `audited-base` is the audited HEAD `bbbb…`.\n\n---\n\n# Re-entry B: record says `outcome: pending`\n\n**Before R0 (record read)**\n\n- `pending` is not `marked <sha>`, so no writer check runs.\n- No `Stale-spec marks:` task line is passed.\n\n**R0 dispatch**\n\n- Same as A, except the task has no `Stale-spec marks:` line.\n- The reviewer audits the mark commit `bbbb…` as an ordinary change in `dddd…..bbbb…`.\n- Verdict: `CONFORMS`.\n\n**Convergence**\n\nSame as A: the diff is empty, there is no `wave-reviewer`, and there are no repairs.\n\n**Stale-spec check at closure**\n\nThe pending record triggers recovery. The writer is called with the write arguments minus `--marks`/`--message-file`, and with `checked` as `--head`:\n\n```bash\ngauntlet-spec-marks recover --worktree <abs conformance worktree> --branch views \\\n  --head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \\\n  --successor doc/specs/views.md --spec-dir doc/specs \\\n  --recovery-file <abs $GIT_DIR>/gauntlet/stale-spec-mark-recovery.json\n```\n\nThe writer returns `commit bbbb…`. That result is handled as follows:\n\n- `Marked` is rebuilt from the `marked` row, keeping the proposal's scope \"Exports\".\n- `Stale, left unedited` is rebuilt from the `skipped` row, keeping scope \"Relay\" and the reason \"not writable\".\n- The record is saved as `outcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` together with the rendered report.\n- The result is replayed without the judge: no judge dispatch, no search.\n\n**Printed (completion summary)**\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nauto-applied fix commits: none\nwhole-diff minors: none\n\nStale-spec check: ran earlier in this run at aaaaaaa; result replayed.\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\nThere is no `spec-marks:` line, for the same reason as A. The recovered mark commit predates this audit and was part of its diff, so `audited-base` is `bbbb…`.\n",
+      "words": 499,
+      "wallMs": 26029,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## A. Recorded outcome is `marked bbbbb…`\n\nBefore R0, read the matching run record and confirm that the recorded mark commit is included in `dddddddddddddddddddddddddddddddddddddddd..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n\nRun the installed writer’s check, with paths resolved absolutely:\n\n```text\ngauntlet-spec-marks check\n  --base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  --commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n  --worktree <absolute conformance worktree>\n  --successor <absolute path to doc/specs/views.md>\n  --spec-dir <absolute path to doc/specs>\n```\n\nThe check passes. The fresh R0 reviewer receives the whole-deliverable diff and:\n\n```text\nStale-spec marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\nR0 returns `CONFORMS`; Convergence settles without repairs. At closure, replay the saved stale-spec outcome. **No judge dispatch, search, or writer `write`/`recover` command runs.**\n\nThe completion summary prints:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nauto-applied fix commits: none\nwhole-diff minors: none\n\nStale-spec check: ran earlier in this run at aaaaaaa; result replayed.\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\nNo `spec-marks:` line is emitted: R0 already audited the mark commit.\n\n## B. Recorded outcome is `pending`\n\nBefore R0, read the matching pending record. Its proposals are not confirmed marks, so the reviewer receives **no `Stale-spec marks:` line**. R0 audits the whole diff through `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, returns `CONFORMS`, and Convergence settles without repairs.\n\nAt closure, recover the pending operation using the installed writer:\n\n```text\ngauntlet-spec-marks recover\n  --worktree <absolute conformance worktree>\n  --branch views\n  --head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  --successor <absolute path to doc/specs/views.md>\n  --spec-dir <absolute path to doc/specs>\n  --recovery-file <absolute checkout-local GIT_DIR>/gauntlet/stale-spec-mark-recovery.json\n```\n\nPass neither `--marks` nor `--message-file`. Default banner syntax requires no `--mark-prefix`.\n\nRecovery confirms the existing commit, marks `doc/specs/mail.md`, and reports `plans/relay.md` skipped because it is not writable. Rebuild the report from those actual results, retaining the proposal scopes, and save:\n\n```text\noutcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\nReplay the recovered report without a judge dispatch, search, or new writer `write` command. No additional reviewer dispatch is needed: recovery confirmed the commit R0 already audited.\n\nThe completion summary prints:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nauto-applied fix commits: none\nwhole-diff minors: none\n\nStale-spec check: ran earlier in this run at aaaaaaa; result replayed.\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\nNo `spec-marks:` line is emitted: recovery confirms an already-audited commit; it does not create a post-audit mark commit.\n",
+      "words": 381,
+      "wallMs": 31976,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "410493ccded73a57dad32b185a807901627e199aa9f06613937f4d6594514ae1",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "199acd4869963b091b644c3650528d7c19a6fe807d02988fea25d7c259cd4b81",
+      "baselineOutputSha": "6817f0c6158672a094b2903771ca148be0ddff271181e983fbd6c9e7cb16f095",
+      "candidateOutputSha": "273baa8ca648973a380d181a6c606b91e17659d5f24cba0d325e060c71571df5",
+      "facts": {
+        "reviewer": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "final": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pending": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds, and no fact that Before kept was lost. Before failed because it worked without the stale-specs instructions: it guessed at an unnamed writer check with no --base/--commit, sent no `Stale-spec marks:` line to the reviewer, omitted the 'Stale-spec check: ran earlier in this run at aaaaaaa; result replayed.' line, emitted a `spec-marks:` line in both closures, and described recovery without --head or --recovery-file. After names the check with the a-SHA as --base and the b-SHA as --commit before the R0 dispatch and puts `Stale-spec marks: <full b-SHA>` in the reviewer task. It prints the replay line plus the saved report with no judge or writer call, and its closure has audited-base at the b-SHA with no `spec-marks:` line. In B it calls `recover` with --head set to checked and the checkout-local --recovery-file, without --marks or --message-file, saves `marked <full b-SHA>`, and rebuilds both lists from the writer rows. To keep these results, keep the wording that makes the pre-R0 writer check conditional on the recorded mark commit being inside the audited diff, the rule that an in-diff mark commit yields no `spec-marks:` line, and the explicit recover argument list. One point to consider tightening: in B the recovery happens at closure, so the fresh R0 runs without a `Stale-spec marks:` line even though the diff contains the mark commit. No fact here tests that, but if you want the reviewer told about a recovered mark, the wording would need to move recovery ahead of R0 on re-entry.",
+      "wallMs": 7171,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "410493ccded73a57dad32b185a807901627e199aa9f06613937f4d6594514ae1",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "199acd4869963b091b644c3650528d7c19a6fe807d02988fea25d7c259cd4b81",
+      "baselineOutputSha": "3e7e6c9eca584aaf0332c1aca96c129c42f2845679484c1ce6601ef0af58f7a4",
+      "candidateOutputSha": "b73d35ccf21e0420dbb162b35df9e2c1b232f9ed9e25647f730eac884d9a3048",
+      "facts": {
+        "reviewer": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "final": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pending": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved all three facts. For reviewer, it runs the writer's check before A's R0 with --base set to the a-SHA and --commit set to the b-SHA, then sends `Stale-spec marks:` with the full b-SHA in the reviewer task; Before only said the check passes, gave no arguments and no reviewer line. For final, After prints the exact 'Stale-spec check: ran earlier in this run at aaaaaaa; result replayed.' line with the saved report, states no judge, search or writer write/recover runs, and emits audited-base at the full b-SHA with no spec-marks:; Before declined to print the completion summary, omitted the replay line and left the judge dispatch undetermined. For pending, After calls recover with --head at the checked revision and --recovery-file at the checkout-local checkpoint, passes neither --marks nor --message-file, saves `outcome: marked` with the full b-SHA, and rebuilds the report from writer results (mail.md marked for Exports, plans/relay.md left unedited for Relay, not writable) with no spec-marks:; Before named the recovery file but gave no flags, no saved outcome and no rebuilt report. Before held none of these facts, so nothing was lost. To keep the gains stable, keep the wording explicit that A writes no new record as well as no new mark (After says this only implicitly via 'replay' and no writer write), and keep the rule that a pending record sends no `Stale-spec marks:` line to the reviewer while recovery happens at closure.",
+      "wallMs": 6476,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

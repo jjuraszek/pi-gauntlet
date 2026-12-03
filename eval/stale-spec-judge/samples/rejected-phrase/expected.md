@@ -1,0 +1,2 @@
+- one-replacement: judged: Both simulated traces replace the rejected phrase with a different old-fact phrase exactly once. A completes and finds the Release section stale; B stops after the second search, with no third search or fallback.
+- failed-only: judged: B's final reply, not counting the sample's label or separate phrase trace, is exactly the single line 'Stale-spec check: failed - search: phrase rejected: invalid query'. It omits the first rejection, the second error line, and all complete-report sections.

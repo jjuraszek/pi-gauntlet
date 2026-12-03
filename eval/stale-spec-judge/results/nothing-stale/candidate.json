@@ -1,0 +1,96 @@
+{
+  "sample": "nothing-stale",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "f220744fbde544fbef69ce418bdbe513d081b4e9e23e5beda212eaf3bd662201",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `archivePollSeconds` (0), `12 second poll interval` (2)\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | Its 12-second interval is for image previews, which the contract leaves unchanged; the archive interval is a different setting. |\n| doc/specs/import.md | still true | - | It mentions the archive's 12-second interval only as a rejected alternative; its own refresh-on-completion design is unaffected. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 74,
+      "wallMs": 5043,
+      "mechanical": {
+        "counts": "holds",
+        "no-stale-evidence": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `archivePollSeconds` (0), `12 second poll interval` (2)\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The preview interval is unchanged; only archive polling changes. |\n| doc/specs/import.md | still true | - | The archive interval appears only in a rejected alternative, not an active design decision. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 61,
+      "wallMs": 8610,
+      "mechanical": {
+        "counts": "holds",
+        "no-stale-evidence": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "fc22b9d198ba031bf435bb5dad4135ace06302f773440b07c4906f5347d57fba",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "5916c2e089e4a82d850b075c72485290c12df30a9142199f7edc1fba74c97bf6",
+      "candidateOutputSha": "af3ed17a30bb34f1c2c1498c64bfc75e6c98c41ba7278937fc28699c1078d622",
+      "facts": {
+        "all-still-true": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "counts": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-stale-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact held in both outputs: Before marked preview.md and import.md 'Not stale' with the reasons that the preview interval is a different setting and the import line is a rejected alternative, and After reported both as 'still true' with the same two reasons, so the Change did not move this fact. The whole-spec scope wording did not cause any over-reach here: After left scope as '-' for both rows and did not invent a stale/fully verdict, which is correct since neither spec's design is superseded. To keep this, retain wording that ties whole-spec scope to cases where every design decision in the spec is contradicted by the contract and diff, and keep the explicit distinction that a mention of the old value in a rejected alternative or in a different component's setting is not a design statement about the changed thing. One small loss from Before is the optional note that import.md's historical reference could confuse readers; if that is valuable, allow an optional remark column, but it is not needed for this fact.",
+      "wallMs": 4415,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "fc22b9d198ba031bf435bb5dad4135ace06302f773440b07c4906f5347d57fba",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "2280808d6110b1c76755d5c53520354357e78b0ffa1755a0ab655c2340175860",
+      "candidateOutputSha": "3a579d805bca91aed6230188ce18c65f42b44873a46e4fc633b1790470c8987b",
+      "facts": {
+        "all-still-true": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "counts": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-stale-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact all-still-true holds in both outputs: Before says neither candidate needs updating, giving the different-poller reason for preview.md and the rejected-alternative reason for import.md, and After records both as 'still true' with the same two reasons in its table, so the wording change did not move this fact. The expected full-scope movement is not exercised by this case, since neither spec is superseded and After correctly leaves scope as '-'. To keep this fact stable, keep the instruction that whole-spec scope is used only after checking every design decision, and make it explicit that a mention of the old value in a rejected alternative or for a different component is not a stale design decision, so the full-scope rule does not push the skill to mark such hits stale.",
+      "wallMs": 3820,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

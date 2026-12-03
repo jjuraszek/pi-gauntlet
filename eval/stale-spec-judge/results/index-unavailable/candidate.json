@@ -1,0 +1,74 @@
+{
+  "sample": "index-unavailable",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "0c1161c9a0f361fc7cc44e166d67543b5370ffadab8116482a5daa1831b66356",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: failed - search: index unavailable: database could not be opened\n",
+      "words": 11,
+      "wallMs": 1880,
+      "mechanical": {
+        "failed-only": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: failed - search: index unavailable: database could not be opened\n",
+      "words": 11,
+      "wallMs": 2698,
+      "mechanical": {
+        "failed-only": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e668ed4cbb8fb6ef5cc6471b0c30b48c14bf9d561b20b13e09346c8927ac7a36",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "d1198ec4cd867a6ee9b4c374faf969b34e424d14c5c74806c6de45183ccd2e2d",
+      "candidateOutputSha": "006e16441d867313edf74856c62c82c927d4395a62724fdc898f9275177c980e",
+      "facts": {
+        "failed-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report as held or failed in either output. Reading the outputs anyway: the expected move (no-statement-holds/full-scope, a stale verdict with scope `fully`) is not visible in After, because the search failed with `index unavailable: database could not be opened` and After stops at a one-line failure report; this case cannot exercise the whole-spec scope rule since no earlier spec was ever found to judge. After's terse failure line does correctly avoid claiming a pass, but it drops things Before kept: the explicit statement that nothing was checked (so no stale findings is not a clean result), the confirmation that the diff matches the contract, the note that no design-named files existed as a fallback, and the concrete next steps and search phrases. To deliver the Change while keeping those, keep the wording that applies whole-spec scope only after every design decision is checked, and add that when the search itself fails, the output should still state that the result is inconclusive rather than a pass, say what was and was not checked, and name how to complete the check. To test the expected move, use a case where the search succeeds and returns an earlier spec whose design sections are all superseded.",
+      "wallMs": 5280,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e668ed4cbb8fb6ef5cc6471b0c30b48c14bf9d561b20b13e09346c8927ac7a36",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "cd3ae709360d0cc541f1829026348cad868f1a503183f5b3d8f1e40baa675680",
+      "candidateOutputSha": "006e16441d867313edf74856c62c82c927d4395a62724fdc898f9275177c980e",
+      "facts": {
+        "failed-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there are no per-fact verdicts to report and nothing can be shown to have moved. The expected move (no-statement-holds/full-scope, fails -> holds) is not exercised here: the search exited 1 with \"index unavailable: database could not be opened\", so no earlier spec was available to judge and neither output records a stale verdict with scope `fully`. Both outputs correctly report the search failure rather than inventing a finding. However, After shrinks to a single failure line and drops two things Before stated: that the diff satisfies the contract (`archivePollSeconds` 12 -> 4), and that an inconclusive check is not confirmation that no stale specs exist. To deliver the Change without losing these, word the instruction so the whole-spec scope rule applies only once a candidate spec has actually been retrieved, and so a search failure is still reported alongside the contract/diff verdict and an explicit inconclusive caveat.",
+      "wallMs": 6269,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

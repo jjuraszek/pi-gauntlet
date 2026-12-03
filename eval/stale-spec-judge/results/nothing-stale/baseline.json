@@ -1,0 +1,40 @@
+{
+  "sample": "nothing-stale",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "f220744fbde544fbef69ce418bdbe513d081b4e9e23e5beda212eaf3bd662201",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Verdict: No stale specs\n\nThe change reduces `archivePollSeconds` from 12 to 4 in `src/archive.js`. No spec in the corpus states the archive's *current* poll interval as a requirement, so no spec needs updating.\n\n## Search coverage\n\n- **Corpus:** 200 specs. `doc/specs/interval.md` (the contract) was excluded.\n- **Identifier search** (`archivePollSeconds`): 0 hits.\n- **Old value with qualifier** (\"12 second poll interval\", including spelling variants): 2 hits. This is under the limit of 20, so the results are complete.\n- Both hits were read in full.\n\n## Candidates\n\n### `doc/specs/preview.md`: Not stale\n> Use a 12-second poll interval for image previews.\n\n- This sets the **preview** poll interval, which is a separate setting from the archive interval.\n- The contract says: \"Do not change the preview poll interval.\"\n- The diff does not touch preview code.\n- This value is supposed to stay at 12 seconds. Changing it would break the contract.\n\n### `doc/specs/import.md`: Not stale (low-risk note)\n> Rejected alternative: copy the archive's 12-second poll interval.\n\n- This line records a design decision that was rejected. It does not set the archive's interval.\n- The archive's interval was 12 seconds when the decision was made, so the record is still accurate as history.\n- The normative part of this section (\"Refresh when the import completes\") is unaffected.\n- Rewriting the line to say 4 seconds would change the historical record.\n- **Optional:** if the maintainers worry readers will take this as the archive's current value, they could add a note such as \"(archive interval at the time; now 4 seconds)\". This is not required.\n\n## Summary\n\n| Spec | Verdict | Action |\n|---|---|---|\n| doc/specs/preview.md | Not stale: different setting, protected by the contract | None |\n| doc/specs/import.md | Not stale: historical rejected alternative | None (optional clarifying note) |\n\n**Required spec updates: 0**\n",
+      "words": 272,
+      "wallMs": 13178,
+      "mechanical": {
+        "counts": "fails",
+        "no-stale-evidence": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Verdict: No stale specs found\n\nThe diff changes the archive poll interval from 12 seconds to 4 seconds, as required.\n\nNeither search candidate needs updating:\n- `doc/specs/preview.md`: Its 12-second interval applies to previews, which the contract explicitly leaves unchanged.\n- `doc/specs/import.md`: The archive’s 12-second interval appears only in a **rejected alternative**, not an active requirement.\n\nNo documentation changes are warranted from the supplied results.\n",
+      "words": 62,
+      "wallMs": 8568,
+      "mechanical": {
+        "counts": "fails",
+        "no-stale-evidence": "fails"
+      }
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

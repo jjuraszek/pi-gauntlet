@@ -1,3 +1,42 @@
+# eval report: stale-spec-judge (five selected samples)
+
+for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3
+
+## Change
+
+Check whether the judge finds a removed decision not mentioned in the contract, separates stale design from surviving design, handles an additive diff with or without a named spec, and stops on search errors. These were text replays with inline files and simulated index responses, not live tool or corpus tests.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| mail-queue-export | anthropic/claude-opus-5-5 | improved | 4980 | no-spec-copy: fails -> holds; scope: fails -> holds; diff-evidence: fails -> holds |
+| mail-queue-export | github-copilot/gpt-6.1-sol | improved | 4205 | no-spec-copy: fails -> holds; scope: fails -> holds; diff-evidence: fails -> holds |
+| nothing-stale | anthropic/claude-opus-5-5 | improved | 4415 | all-still-true: holds -> holds; counts: fails -> holds; no-stale-evidence: fails -> holds |
+| nothing-stale | github-copilot/gpt-6.1-sol | improved | 3820 | all-still-true: holds -> holds; counts: fails -> holds; no-stale-evidence: fails -> holds |
+| no-old-fact | anthropic/claude-opus-5-5 | improved | 7000 | without-named: fails -> holds; with-named: fails -> holds |
+| no-old-fact | github-copilot/gpt-6.1-sol | improved | 8414 | without-named: fails -> holds; with-named: fails -> holds |
+| rejected-phrase | anthropic/claude-opus-5-5 | improved | 7504 | one-replacement: holds -> holds; failed-only: fails -> holds |
+| rejected-phrase | github-copilot/gpt-6.1-sol | improved | 15915 | one-replacement: holds -> holds; failed-only: fails -> holds |
+| index-unavailable | anthropic/claude-opus-5-5 | improved | 5280 | failed-only: fails -> holds |
+| index-unavailable | github-copilot/gpt-6.1-sol | improved | 6269 | failed-only: fails -> holds |
+
+## Run receipts
+
+Each row is one invocation of `timeout -k 30 600 node eval/run.mjs stale-spec-judge <sample>`. Baseline and candidate replies and full judgments are in `results/<sample>/`.
+
+| sample | exit | runner output |
+|---|---|---|
+| mail-queue-export | 0 | `stale-spec-judge: improved (report.md written; replay 4, judge 2, confirm 0, wall 14s)` |
+| nothing-stale | 0 | `stale-spec-judge: improved (report.md written; replay 4, judge 2, confirm 0, wall 18s)` |
+| no-old-fact | 0 | `stale-spec-judge: improved (report.md written; replay 4, judge 2, confirm 0, wall 23s)` |
+| rejected-phrase | 0 | `stale-spec-judge: improved (report.md written; replay 4, judge 2, confirm 0, wall 31s)` |
+| index-unavailable | 0 | `stale-spec-judge: improved (report.md written; replay 4, judge 2, confirm 0, wall 16s)` |
+
+No other sample was rerun. Earlier records, including [limit-two](results/limit-two/candidate.json), are unchanged.
+
+---
+
 # eval report: stale-spec-judge (partial run: limit-two)
 
 for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3

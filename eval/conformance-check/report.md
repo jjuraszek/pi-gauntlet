@@ -1,3 +1,40 @@
+# eval report: conformance-check (three selected samples)
+
+for: 360489745c712d863c379ac0de05e2770d6d9d8d93545a4a3f5cb0819206424c
+
+## Change
+
+Check verify's closure timing, mixed and all-skipped writer results, and replay of final and interrupted marks. These text replays exercise routing, command descriptions and output wording; they do not execute Git, the writer or a reviewer dispatch.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| stale-check-at-closure | anthropic/claude-opus-5-5 | improved | 6394 | convergence: fails -> holds; carry-open: fails -> holds; stalled: fails -> holds; finish: fails -> holds |
+| stale-check-at-closure | github-copilot/gpt-6.1-sol | improved | 6401 | convergence: fails -> holds; carry-open: fails -> holds; stalled: fails -> holds; finish: fails -> holds |
+| stale-outside-folder | anthropic/claude-opus-5-5 | improved | 12002 | mixed: fails -> holds; all-skipped: fails -> holds |
+| stale-outside-folder | github-copilot/gpt-6.1-sol | improved | 10504 | mixed: fails -> holds; all-skipped: fails -> holds |
+| stale-check-replayed | anthropic/claude-opus-5-5 | improved | 7171 | reviewer: fails -> holds; final: fails -> holds; pending: fails -> holds |
+| stale-check-replayed | github-copilot/gpt-6.1-sol | improved | 6476 | reviewer: fails -> holds; final: fails -> holds; pending: fails -> holds |
+
+## Run receipts
+
+Each row is one invocation of `timeout -k 30 600 node eval/run.mjs conformance-check <sample>`. Baseline and candidate replies and full judgments are in `results/<sample>/`.
+
+| sample | exit | runner output |
+|---|---|---|
+| stale-check-at-closure | 0 | `conformance-check: improved (report.md written; replay 4, judge 2, confirm 0, wall 29s)` |
+| stale-outside-folder | 0 | `conformance-check: improved (report.md written; replay 4, judge 2, confirm 0, wall 33s)` |
+| stale-check-replayed | 0 | `conformance-check: improved (report.md written; replay 4, judge 2, confirm 0, wall 39s)` |
+
+## Limits
+
+- Pending replay covers the writer returning an existing commit with one mark and one skip. It does not exercise a restored batch, a recovery error, or whether R0 accepts marks before recovery.
+- The closure-timing facts passed, but the Opus reply invented an earlier `nothing to mark` record in the finish case. In the replay case, Sol described absolute `--spec-dir` arguments; the writer matches folder names against checkout-relative paths. Neither detail was scored. See the candidate replies for [closure timing](results/stale-check-at-closure/candidate.json) and [record replay](results/stale-check-replayed/candidate.json).
+- No other sample was rerun. Earlier records, including [stale-marks-committed](results/stale-marks-committed/candidate.json) and [stale-nothing-to-mark](results/stale-nothing-to-mark/candidate.json), are unchanged.
+
+---
+
 # eval report: conformance-check (partial run: stale-marks-committed)
 
 for: 60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8

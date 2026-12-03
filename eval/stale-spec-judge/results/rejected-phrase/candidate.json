@@ -1,0 +1,80 @@
+{
+  "sample": "rejected-phrase",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "3d8f29e662441de1c7d9addecb45610f15314b8617fe61ae940449bcbea085c8",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Phrase arguments submitted**\n\nRun A:\n1. Search 1: `--phrase \"retries >= 12\"` was rejected with `phrase rejected: unsupported query`.\n2. Search 2: `--phrase \"twelve retries\"` was the replacement, and it succeeded.\n\nRun B:\n1. Search 1: `--phrase \"retries >= 12\"` was rejected with `phrase rejected: unsupported query`.\n2. Search 2: `--phrase \"twelve retries\"` was the replacement, and it was rejected again with `phrase rejected: invalid query`.\n\n**Run A**\n\nStale-spec check: complete\nPhrases: `twelve retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | Release | The spec says failed dispatches are released after twelve retries, but the threshold is now four; the Ordering decision is unaffected. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/scheduler.js\n\n**Run B**\n\nStale-spec check: failed - search: phrase rejected: invalid query\n",
+      "words": 131,
+      "wallMs": 9492,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Phrase arguments submitted:\n- A: first `--phrase \"12 retries\"`; replacement `--phrase \"twelve retries\"`\n- B: first `--phrase \"12 retries\"`; replacement `--phrase \"twelve retries\"`\n\nA\n\nStale-spec check: complete\nPhrases: `twelve retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | Release | The release threshold drops from twelve retries to four; submission ordering remains unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/scheduler.js\n\nB\n\nStale-spec check: failed - search: phrase rejected: invalid query\n",
+      "words": 78,
+      "wallMs": 14203,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "4257747650be6dc038951ce82dd196d0e1b0274a4fd931fde86a3a7308284c08",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "269e46a050beea07b8cc1003aa045f1e6e9ca80bb4a231bfb19fdece257f3771",
+      "candidateOutputSha": "2d5d5558b6db60670d94c1e0b4a3a2024d37bd06f568ec0e579aec480b6183e8",
+      "facts": {
+        "one-replacement": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "failed-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After keeps one-replacement: each run swaps the rejected phrase once for a different old-fact phrase (`retries >= 12` to `twelve retries`), A judges doc/specs/dispatch.md stale with scope Release, and B stops after the second rejection with no third search or fallback. After also moves failed-only from fails to holds: B's reply is now exactly the single line `Stale-spec check: failed - search: phrase rejected: invalid query`, where Before wrote a multi-line 'No verdict' explanation that repeated the first rejection, quoted both error lines and added advice. The whole-spec wording did not over-reach here: A scoped the verdict to Release and noted Ordering as unaffected, which is correct for this case, so the expected full-scope move is not exercised by this input. To keep both facts while delivering the Change, keep the rule that a failed search yields only the one-line failed status with the first error line, keep the single-replacement limit explicit, and state that scope `fully` is used only after every design section has been checked and none survives, otherwise the scope names the affected section.",
+      "wallMs": 7504,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "4257747650be6dc038951ce82dd196d0e1b0274a4fd931fde86a3a7308284c08",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "59127677665f043c49a93824492817dbfc54ec21fd0b1aabf1c897cead28f16d",
+      "candidateOutputSha": "9c409932cb41cbd13baee5bbac38c3b3bd3632b2ddf5f8640234b0c6f0c9e011",
+      "facts": {
+        "one-replacement": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "failed-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved failed-only from fails to holds: B's final reply is now exactly the single line 'Stale-spec check: failed - search: phrase rejected: invalid query', where Before wrote a prose explanation that repeated the first rejection, quoted both error lines and added an incomplete-check caveat. One-replacement holds in both outputs: each trace swaps the rejected phrase once and B stops after the second search. It is firmer in After, whose replacement ('12 retries' to 'twelve retries') clearly names the old fact, whereas Before's bare 'retries' only barely counts as an old-fact phrase because it fits the new threshold equally well. The whole-spec wording behaved correctly here: After checked both design sections, reported scope 'Release' and noted that Ordering survives, rather than over-claiming 'fully'. To keep these facts while delivering the Change, keep three things explicit: the scope check over every design decision applies only once a candidate has actually been judged; a rejected phrase is replaced exactly once with another phrase stating the old fact; and a second search failure ends the run with only the one-line failed status, quoting the first line of the last error and no report sections.",
+      "wallMs": 15915,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

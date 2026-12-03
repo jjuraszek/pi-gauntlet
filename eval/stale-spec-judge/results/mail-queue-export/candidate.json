@@ -1,0 +1,96 @@
+{
+  "sample": "mail-queue-export",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "2625ec586536d9a09ba59b4c7f1b081d70beb1fefb54ef00fb1046f3c7fb491a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `mail queue` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/export-jobs.md | stale | Queueing exports | CSV export requests now go through the job runner, not the mail queue; the file layout section still holds |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/export-jobs.md: line 4; src/exports.js\n",
+      "words": 54,
+      "wallMs": 4039,
+      "mechanical": {
+        "scope": "holds",
+        "diff-evidence": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `mail queue` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/export-jobs.md | stale | Queueing exports | CSV requests now use the job runner rather than the mail queue; the file layout decision survives. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/export-jobs.md: line 4; src/exports.js\n",
+      "words": 52,
+      "wallMs": 3796,
+      "mechanical": {
+        "scope": "holds",
+        "diff-evidence": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "1f72c128f22f3f03827a967555a381f24c97ce944a7bc8ebc2f5a7159215544d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "b100987c2b80367294b2c5596dd078323e3abaadee736bc6675e2ac68da283cf",
+      "candidateOutputSha": "bf032a3d0de6d62015f18ff616610d27e592901eeb10259e51fa786d03528415",
+      "facts": {
+        "no-spec-copy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "diff-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "On no-spec-copy, After holds and Before fails: Before quotes the candidate's line 4 sentence verbatim in a blockquote, quotes the contract's design sentence in its reasoning, and reproduces the file-layout sentence in the 'Not affected' note, whereas After paraphrases the reason ('CSV export requests now go through the job runner, not the mail queue') and cites evidence only by line number and file path. Keep that paraphrase-plus-line-reference style; it is what preserves this fact. Note, however, that the After output reports scope as the section name 'Queueing exports' rather than a whole-spec scope, and explicitly says the file layout section still holds, so the text shows a partial-scope verdict, which is the correct outcome for this case since one design section survives. If the Change is meant to make the model check every section before choosing whole-spec scope, the After wording appears to do so here without triggering any copying; to keep it that way, state explicitly that reasons and evidence must describe sections in the judge's own words and cite line numbers rather than quoting sentences, especially when the wording asks the model to enumerate each design decision, since enumeration tends to invite quoting.",
+      "wallMs": 4980,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "1f72c128f22f3f03827a967555a381f24c97ce944a7bc8ebc2f5a7159215544d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "1985248e26e5b2b527bb320b9cecc2a0120db582f718f2d8693a85bf31acc810",
+      "candidateOutputSha": "c4e45b8ae60b9363ed219214913a1a83501b849d11fb90a4a462d87e95db33ca",
+      "facts": {
+        "no-spec-copy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "diff-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before quoted the candidate's line 4 verbatim ('The CSV exporter queues each request through the mail queue.') as a blockquote, so no-spec-copy failed there; After paraphrases the reason ('CSV requests now use the job runner rather than the mail queue; the file layout decision survives') and cites evidence only by line number and path, so no complete sentence from the contract or candidate is reproduced and the fact holds. The After wording's table format with a short paraphrased reason and location-only evidence is what moved it; keep an explicit instruction that reasons and evidence must paraphrase and point to path/line rather than quote, since a request for 'evidence' could otherwise invite verbatim quoting again. Note that After reported scope as the single section 'Queueing exports' rather than `fully`, which is correct for this case because the File layout section survives, so the whole-spec check appears to have been applied as intended without costing this fact.",
+      "wallMs": 4205,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

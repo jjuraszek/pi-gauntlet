@@ -1,10 +1,10 @@
-for: 60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8
+for: 360489745c712d863c379ac0de05e2770d6d9d8d93545a4a3f5cb0819206424c
 
 ## Change
 
 Report each stale-spec outcome by path at verify and replay that record at finish. Keep the audit anchored to its own revision; accept only a checked post-audit mark commit. Distinguish no stale design from stale specs the writer could not mark.
 
-At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
+At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify. Run the check only when verify emits closure, including both carry-OPEN handoffs. On re-entry, replay the saved outcome; recover an interrupted writer from its results instead of treating proposed paths as marks.
 
 At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
 
@@ -40,6 +40,15 @@ Retain fresh conformance before the coordinated finish menu and preserve existin
 - stale-check-failed/failed: fails -> holds - Report an unavailable search without blocking verify.
 - stale-check-failed/missing: fails -> holds - Reject a stale verdict with no evidence before marking.
 - stale-check-failed/roster: fails -> holds - Reject a reply that substitutes a different candidate.
+- stale-check-at-closure/convergence: fails -> holds - Use the settled revision, not the initial CONFORMS verdict, to start the check.
+- stale-check-at-closure/carry-open: fails -> holds - Run the check on both verify handoffs that emit closure without a loop.
+- stale-check-at-closure/stalled: holds -> holds - A step-6 stop dispatches nothing and writes no closure or record.
+- stale-check-at-closure/finish: holds -> holds - A finish-time fix-now audit never runs the stale-spec check.
+- stale-outside-folder/mixed: fails -> holds - Report an unedited design-named path beside the mark that was committed.
+- stale-outside-folder/all-skipped: fails -> holds - Distinguish an all-skipped batch from a search with no stale verdict.
+- stale-check-replayed/reviewer: fails -> holds - Attach the verified SHA to the resumed reviewer's task when the diff contains the recorded mark commit.
+- stale-check-replayed/final: fails -> holds - Replay the final report with no new judge or writer and no freshness override on a later audit.
+- stale-check-replayed/pending: fails -> holds - Recover a committed batch and rebuild both lists from the writer results, not the proposals.
 - late-gap-menu/menu: fails -> holds - A stored no-recommendation card does not invent a default for an executable fix.
 - finish-fix-projection/spent-cap: holds -> holds - Converge with the held non-fix concern OPEN instead of granting a round on the strength of the earlier pick.
 - finish-fix-projection/held-projection: fails -> holds - A conflict delays the operator's second pick by one wave, not until after re-audit.
