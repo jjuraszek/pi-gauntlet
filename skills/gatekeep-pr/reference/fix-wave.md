@@ -4,9 +4,9 @@ Read from `post-selection-loop.md` for delivery or a final `fix nits` or `rebase
 
 ## Sync
 
-Run only through `post-selection-loop.md` `### Loop sync`, never re-enter the once-per-invocation `sync.md`. Record pre_wave_head separately before wave work. For a final `rebase` pick use the fresh verified tip OID from Final rebase as `<sync base>` throughout Sync; otherwise fetch the named base and use `origin/<baseRefName>`.
+Run only through `post-selection-loop.md` `### Loop sync`, never re-enter the once-per-invocation `sync.md`. Record pre_wave_head separately before wave work. For a final `rebase` pick use the fresh verified tip OID from Final rebase as `<sync base>` throughout Sync. Otherwise fetch the named base. On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD^{commit}` immediately after the fetch, regardless of refusal or sync slots. For other heads use `origin/<baseRefName>`. Surface fetch or OID read failures as obstacles.
 
-Determine rebase eligibility from the procedure table below using `<sync base>` and current local HEAD. For the delivery default (step 2 of `deliver` or `deliver-nits`, the viewer's non-bot head, a free sync slot and `repair.no_default_rebase` not `true`), capture the OID once with `git -C <worktree> rev-parse --verify FETCH_HEAD^{commit}` immediately after Sync's explicit base fetch succeeds. Test eligibility against that OID and use it as `<sync base>` throughout Sync on an eligible head. Surface fetch or OID read failures as obstacles. Establish eligibility before a rewrite; on a failed history read, surface the actual error rather than inferring empty output.
+Determine rebase eligibility before admission from the procedure table below using `<sync base>` and current local HEAD. On a failed history read, surface the actual error rather than inferring empty output.
 
 Run `git -C <worktree> merge-tree --write-tree <sync base> HEAD` before wave work and again before push. Exit 0 is conflict-free; 1 is a required sync trigger; any other exit is an obstacle naming it. Treat mergeable CONFLICTING and merge_state_status BEHIND as required triggers too. Apply the first matching admission row.
 
@@ -27,7 +27,7 @@ Read `sync.md` `## Permitted orchestrator git writes`, `## Conflict stop`, and `
 | Observed branch | Procedure |
 |---|---|
 | viewer.is_author true, author_is_bot false, `git rev-list --merges <sync base>..HEAD` empty | Rebase onto `<sync base>`. Permit fetch, rebase, `GIT_EDITOR=true git rebase --continue`, rebase --abort, reset --hard pre_head and lease push only; every command runs with git -C worktree. Dispatch one fresh conflict-stop implementer per stop using sync.md's exact task/scoped-test/continue checks; never continue with unmerged paths or residue. Never resolve conflicts in the orchestrator. |
-| Someone else's or bot-authored head, or own head with merge commits | Dispatch one fresh implementer to merge freshly fetched origin/<baseRefName>, resolve conflicts in one commit, restore only its own edits on failure, and preserve earlier wave commits. Own merge-containing history says `sync: merged base - head contains merge commits`. Never rewrite a bot head; use ordinary push. |
+| Someone else's or bot-authored head, or own head with merge commits | Dispatch one fresh implementer to merge `<sync base>`, resolve conflicts in one commit, restore only its own edits on failure, and preserve earlier wave commits. Own merge-containing history says `sync: merged base - head contains merge commits`. Never rewrite a bot head; use ordinary push. |
 
 Pass stored scope baseline to each helper; require `open - contract exception: <why>` without a contract-changing commit. Preserve independent blockers and pause through Contract decision under delivery; for the final `rebase` pick treat an open conflict stop as a sync failure. Apply Wave's unsafe-residue stop.
 

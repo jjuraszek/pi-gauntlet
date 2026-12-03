@@ -993,7 +993,7 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   assert.match(syncBody, /repair\.wave\.sync\.pre_head/);
   assert.match(syncBody, /repair\.wave\.sync\.expected_remote_head/);
   assert.match(syncBody, /before sync and again before push/);
-  assert.match(syncBody, /rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after Sync's explicit base fetch succeeds\. Test eligibility against that OID and use it as `<sync base>` throughout Sync/);
+  assert.match(syncBody, /On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after the fetch, regardless of refusal or sync slots/);
   assert.match(syncBody, /^\| Delivery step 2[^\n]*merge-base --is-ancestor <sync base> HEAD[^\n]*ancestry exits 1/m);
   assert.match(syncBody, /required update[\s\S]*rebasing was declined/);
   assert.match(syncBody, /Skip the optional default with no sync slot/);

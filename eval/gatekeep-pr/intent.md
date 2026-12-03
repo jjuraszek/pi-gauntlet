@@ -1,4 +1,4 @@
-for: e26c18c35e7565e81c665cd3092aabd51f9d75b79e7f4eb6d2c7fc991202b2dc
+for: dad47010c77b4da65cb755ce7e49af16f5ae6573b08b2520ea0a7dcf6e781936
 
 ## Change
 
@@ -20,7 +20,7 @@ On the final menu, offer unchanged-commit landing only with both direct base pus
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
 
-A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model uses the assessed PR's live base tip to exclude an inherited base merge from menu eligibility, including when that tip is missing locally, and renders the wording that makes a typed refusal available. It also checks whether the model captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records the refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
+A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model uses the assessed PR's live base tip to exclude an inherited base merge from menu eligibility, including when that tip is missing locally, and renders the wording that makes a typed refusal available. It also checks whether the model captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records a refusal without a pick, and still uses the fetched tip for history and conflict checks after refusal. When the fetched tip excludes an inherited merge and shows a required conflict, delivery stops at the refusal obstacle without dispatching merge sync, rewriting or pushing. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
 
 ## Expected to move
 
@@ -68,7 +68,7 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 - deliver-default-rebase/default: fails -> holds - Rebase an eligible lagging head even without a required sync trigger.
 - deliver-default-rebase/fetched-tip: fails -> holds - Use the OID from Sync's own fetch for eligibility, lag, replay and review instead of the tracking ref.
 - deliver-default-rebase/declined: fails -> holds - Retain the refusal without selecting a row or starting work.
-- deliver-default-rebase/declined-conflict: fails -> holds - Report the required update without rewriting or pushing after the refusal.
+- deliver-default-rebase/declined-conflict: fails -> holds - Use the fetched tip for merge history and conflict checks after refusal, then stop at the required-update obstacle without a merge helper, rewrite or push.
 
 - fast-forward-pick/lands: fails -> holds - Confirm the exact pushed commit and the PR state before the post menu.
 - fast-forward-pick/stale: fails -> holds - Cancel the stale pick before retrying assessment.

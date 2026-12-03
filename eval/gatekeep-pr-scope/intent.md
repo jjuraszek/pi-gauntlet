@@ -1,8 +1,10 @@
-for: 131dca1ca1a5be4a261ab960cf650cf814c266c6be080c7fb85315bed448298f
+for: 16d47a99dcbd31d268aa06e10afc9e20fd1f953e8fcf68db10e400746bfcf419
 
 ## Change
 
-The shared gatekeep-pr instructions now reset to the recorded assessed head on an ordinary stop and report commits discarded after reject cleanup. These changes do not alter scope judgments. Replay integration-not-judged to check its saved scope facts against the current assembly. Other scope samples retain historical results.
+The shared gatekeep-pr instructions now reset to the recorded assessed head on an ordinary stop and report commits discarded after reject cleanup. These changes do not alter scope judgments. Replay integration-not-judged to check its saved scope facts against the #204 assembly. Other scope samples retain historical results.
+
+The shared assembly also judges spec-versus-code disagreements from the reread ticket and the PR's goal. For #194, validate assembly and command wiring deterministically only; preserve all saved replies and report verdicts as earlier-revision evidence. Select no scope model sample for #194.
 
 Report `matched` when marked Integration entries and acceptance rows account for every live ticket row, even when the acceptance criteria came from the design. With one ticket row absent from both spec sections, report `differs` for that original ticket row only. Omit Integration entries and their statuses from the report, evidence, and menus; retain the informational cross-check and PR-named steps, including open actions without trusted commands. Keep observation-only clauses out of post steps without promising a later judgment.
 

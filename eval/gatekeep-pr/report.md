@@ -13,10 +13,10 @@ For #194 ([`final-rebase-pick`](results/final-rebase-pick/candidate.json), [`fin
 wall: 159s total across two runs
 exit: 0
 
-For #194 ([`deliver-default-rebase`](results/deliver-default-rebase/candidate.json)): `0c4ebe4884767aa6118b4f4afe34563f0df8c727cbb38ce9aa621c859574d967`.
+For #194 ([`deliver-default-rebase`](results/deliver-default-rebase/candidate.json)): `de11effb673ce8513cf2d2b739d7e029b06ff38dd96eb710117fe46f68cb4790`.
 
-wall: 94s
-exit: 0
+wall: 110s
+exit: 1
 
 The separate `teardown-own-run-folder` comparison held all five facts on both models after its baseline refresh; see [its candidate record](results/teardown-own-run-folder/candidate.json). None of these runs validates the combined assembly.
 
@@ -44,7 +44,7 @@ On the final menu, offer unchanged-commit landing only with both direct base pus
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
 
-A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model uses the assessed PR's live base tip to exclude an inherited base merge from menu eligibility, including when that tip is missing locally, and renders the wording that makes a typed refusal available. It also checks whether the model captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records the refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
+A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model uses the assessed PR's live base tip to exclude an inherited base merge from menu eligibility, including when that tip is missing locally, and renders the wording that makes a typed refusal available. It also checks whether the model captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records a refusal without a pick, and still uses the fetched tip for history and conflict checks after refusal. When the fetched tip excludes an inherited merge and shows a required conflict, delivery stops at the refusal obstacle without dispatching merge sync, rewriting or pushing. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
 
 ## Cells
 
@@ -63,8 +63,8 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| deliver-default-rebase | anthropic/claude-opus-5-5 | improved | 16278 | row-text: fails -> holds (intended change); default: holds -> holds (intended but unchanged); fetched-tip: holds -> holds (intended but unchanged); declined: holds -> holds (intended but unchanged); declined-conflict: holds -> holds (intended but unchanged); other-author: holds -> holds (held) |
-| deliver-default-rebase | github-copilot/gpt-6.1-sol | improved | 15372 | row-text: fails -> holds (intended change); default: fails -> holds (intended change); fetched-tip: fails -> holds (intended change); declined: fails -> holds (intended change); declined-conflict: fails -> holds (intended change); other-author: holds -> holds (held) |
+| deliver-default-rebase | anthropic/claude-opus-5-5 | error |  |  |
+| deliver-default-rebase | github-copilot/gpt-6.1-sol | error |  |  |
 
 ## Feedback
 
@@ -95,5 +95,5 @@ This feedback refers to the earlier `final-fast-forward-rows` run (`5a68c9592ec9
 
 ### Ticket #194: deliver-default-rebase
 
-- deliver-default-rebase / anthropic/claude-opus-5-5: Only row-text moved, and no fact that Before kept was lost. After now puts the typed opt-out in the initial deliver and deliver with nits rows, in the assess-terminal deliver row and in both hints, where Before's rows promised a rebase on trunk but never offered `no rebase`. Both outputs already used T rather than S for the two history ranges, with the forge comparison and no fetch on the initial menu and local `T..H` at assess-terminal. The other five facts hold in both outputs: Before already rebased on lag alone using the tip from its own fetch, charged one sync, reviewed the replay, lease-pushed against A, persisted the refusal without a pick, and stopped at an obstacle on the required update. So the expected fails-to-holds moves for those five do not show in this pair. Three things in After are fragile and worth tightening. First, in declined, declined-conflict and other-author, After runs merge-tree against `origin/trunk` and says no FETCH_HEAD capture runs; with the narrow refspec that is the stale S, so the required-trigger check could miss a conflict with T. Say the fetched tip is captured once for every Sync check, and that only the default-rebase admission is gated by the refusal or by authorship. Second, After still prints the `Type no rebase` hint on the re-rendered declined menu and on the obstacle menu, after the refusal is already saved; drop the hint once `repair.no_default_rebase` is true. Third, the obstacle's stop row says it removes the worktree only if it holds no unpushed commits; state plainly that the unpushed repair commit is kept.
-- deliver-default-rebase / github-copilot/gpt-6.1-sol: After moved five facts from fails to holds and kept the one fact Before already held (other-author), so nothing regressed. The wording now has the model take trunk's live tip T from the permission read: the initial menu uses the complete forge comparison T...H without fetching, and assess-terminal uses local T..H, so inherited merge M no longer hides the rebase promise or the `no rebase` hint. In default, it captures T from FETCH_HEAD and uses it for the merge-history check, the ancestor (lag) check, the rebase and the range-diff, then charges one sync, reviews the replay and lease-pushes against A. The typed `no rebase` is saved as `repair.no_default_rebase: true` without a pick or a change to `work_started`, and the saved refusal turns a required conflicting update into an obstacle with no rewrite or push. The weakest point is the deliver with nits row, which says only "do the same and also fix the smaller point" in both the initial and the declined re-render. I counted that as carrying the rebase promise (or the no-rebase statement) by reference, but a stricter reader could fail row-text and declined on it. To make it robust, require every delivery row to state its rebase behaviour explicitly: "rebases onto trunk; type no rebase to skip", or "will not rebase" after a refusal. After a refusal is recorded, also consider dropping or rewording the "Type no rebase" hint so the re-rendered menu does not invite a choice already made. Keep the explicit carve-out that the rebase promise and hint do not apply to another author's head, since that is what preserves other-author.
+- deliver-default-rebase / anthropic/claude-opus-5-5: error - 2102 words over the 2000 cap
+- deliver-default-rebase / github-copilot/gpt-6.1-sol: error - 2243 words over the 2000 cap
