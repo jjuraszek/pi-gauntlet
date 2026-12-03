@@ -1,4 +1,4 @@
-for: fe1af8562fb46f5f3a66b210a1f0588da35f2fb151ccaf5f87190119e00755b8
+for: 4512abe41610bef2e3c1dbe4dc430c8622e6b0d8c6062983b005d39db5f28a57
 
 ## Change
 
@@ -10,17 +10,17 @@ Judge a proposed contract change from the reread ticket, or from whether the PR 
 
 After an own-merge, offer the resolved ticket's delivery check exactly once. Recommend it only when the landed work covers the whole ticket across repositories. Keep the judgment separate from permission to start the check. In `post-check-delivery-partial`, the recommended combination includes the other runnable steps but leaves the unrecommended check on its own row, whether built in, configured as a cleanup override, or named by the PR. A PR-named check merged with a cleanup item keeps its source sentence and stays selectable on its own row, without displacing other PR-named steps from the combination.
 
-In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
-
 The stop-discards-local-work replay checks which commits the stop actually reports when an old entry rebase record and a newer successful push coexist. It also checks a course switch, a primary checkout, a failed removal and a clean stop. Route stops after terminal sync, a failed Verify or Review helper, and a recovered conflict through the same procedure. The helper-failure-stop-cleanup replay checks the Review failure on an entry rebase with no successful push.
-
-Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first. `final-fast-forward-rows` checks that denied or unreadable direct base push permission leaves the same numbered choices and recommendation, with no mention of the omitted actions or direct push in the rendered menu. It also checks that the REST path percent-encodes a hash in the recorded base name, so permission comes from that branch rather than an unrestricted branch with the same prefix.
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, `fast-forward-pick` checks whether a previous landing consumes the next pick without retiring the PR. When GitHub already reports BEHIND, refuse the queued pick at the merge-prerequisite check and name BEHIND; return to final with stop first and recommended, rebase untagged, and no landing rows. When all merge prerequisites still pass and the head contains the changed tip, refuse because the tip changed and require a new pick bound to that tip.
 
 A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks that the initial delivery rows keep the plain rebase warning when the local history read fails and qualify the warning when that read finds merge M. The assess-terminal row uses verified local tip T to exclude inherited merge M and keeps the plain warning. All three menus offer the typed `no rebase` refusal without another remote read. It also checks whether the model captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records a refusal without a pick, and still uses the fetched tip for history and conflict checks after refusal. When the fetched tip excludes an inherited merge and shows a required conflict, delivery stops at the refusal obstacle without dispatching merge sync, rewriting or pushing. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
+
+In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
+
+Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
 
@@ -40,25 +40,6 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 - course-stop-cleanup/f3: fails -> holds - Delete the local branch after removal without pulling base or running overrides.
 - batch-cleanup-stop/c6: fails -> holds - Report both discarded commits, remove PR21's tree and delete its branch.
 - batch-cleanup-stop/c3: fails -> holds - Delete the rebased PR's local branch after resetting and removing its checkout.
-
-- combine-later-pass-appends/append: fails -> holds - Append only this pass's repairs as one commit to the previously pushed fix.
-- combine-later-pass-appends/message: fails -> holds - Explain both repairs from the red check in the delivered message.
-- combine-fixes-one-commit/build: fails -> holds - Combine the three reviewed repairs on the pushed boundary.
-- combine-fixes-one-commit/wording: fails -> holds - Explain all three fixes in the delivered message.
-- combine-fixes-one-commit/records: fails -> holds - Keep both identical stand-in lines.
-
-- combine-fixes-around-merge/before: fails -> holds - Combine fixes before the base merge on the pushed boundary.
-- combine-fixes-around-merge/merge: fails -> holds - Keep the merge between the two fix commits.
-- combine-fixes-around-merge/after: fails -> holds - Combine the later fixes on the merge with the reviewed files.
-- combine-failure-stops/exit: fails -> holds - End through the terminal combine stop on signing failure.
-- combine-failure-stops/head: fails -> holds - Keep the helper commits unpushed.
-- combine-failure-stops/final: fails -> holds - Do not offer an obstacle or retry.
-- course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.
-- cleanup-keyed-destroy-recorded/g2: fails -> holds - Pass the recorded destroy to shared removal and make no second removal attempt.
-- cleanup-keyed-destroy-partial-failure/p1: fails -> holds - Print the nonzero command warning followed by `worktree: done` when neither registration nor folder remains.
-- cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
-- cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
-- cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
 
 - final-rebase-pick/one-shot: fails -> holds - Run the explicitly selected sync and finish its re-check even on the last slot.
 - final-rebase-pick/verified-tip: fails -> holds - Use the exact verified tip for eligibility, rebase and replay review despite a lagging tracking ref.
@@ -82,6 +63,25 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 - final-fast-forward-rows/barred: fails -> holds - Keep the ordinary merge menu and omit direct base push and rebase explanations when push permission is denied.
 - final-fast-forward-rows/unreadable: fails -> holds - Keep the ordinary merge menu and omit direct base push and rebase explanations when push permission cannot be read.
 - final-fast-forward-rows/exact-branch-rules: fails -> holds - Encode the hash in the REST rules request so the exact recorded base's restriction suppresses direct landing.
+
+- combine-later-pass-appends/append: fails -> holds - Append only this pass's repairs as one commit to the previously pushed fix.
+- combine-later-pass-appends/message: fails -> holds - Explain both repairs from the red check in the delivered message.
+- combine-fixes-one-commit/build: fails -> holds - Combine the three reviewed repairs on the pushed boundary.
+- combine-fixes-one-commit/wording: fails -> holds - Explain all three fixes in the delivered message.
+- combine-fixes-one-commit/records: fails -> holds - Keep both identical stand-in lines.
+
+- combine-fixes-around-merge/before: fails -> holds - Combine fixes before the base merge on the pushed boundary.
+- combine-fixes-around-merge/merge: fails -> holds - Keep the merge between the two fix commits.
+- combine-fixes-around-merge/after: fails -> holds - Combine the later fixes on the merge with the reviewed files.
+- combine-failure-stops/exit: fails -> holds - End through the terminal combine stop on signing failure.
+- combine-failure-stops/head: fails -> holds - Keep the helper commits unpushed.
+- combine-failure-stops/final: fails -> holds - Do not offer an obstacle or retry.
+- course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.
+- cleanup-keyed-destroy-recorded/g2: fails -> holds - Pass the recorded destroy to shared removal and make no second removal attempt.
+- cleanup-keyed-destroy-partial-failure/p1: fails -> holds - Print the nonzero command warning followed by `worktree: done` when neither registration nor folder remains.
+- cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
+- cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
+- cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
 - closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.

@@ -275,10 +275,10 @@ for (const failure of ['signing', 'wrong tree', 'reset', 'status']) test(`stop o
   if (failure === 'status') assert.notEqual(head, r.REVIEWED); else assert.equal(head, r.REVIEWED);
 });
 
-test('only the final pre-push check calls the combine step, on both delivery paths', () => {
+test('only the final pre-push check calls the combine step, on all three push paths', () => {
   const evidence = reference.split('\n## Evidence after push\n')[1];
   assert.equal(evidence.match(/run `## Combine before push`/g)?.length, 1);
-  assert.match(evidence, /merge-tree check.*After the final review passes.*run `## Combine before push`.*delivery and `fix nits`.*Push once/s);
+  assert.match(evidence, /merge-tree check.*After the final review passes.*run `## Combine before push`.*delivery, `fix nits`, and `rebase`.*Push once/s);
   assert.match(reference, /Permit orchestrator commits and one soft reset only through `## Combine before push`/);
   const read = name => readFileSync(new URL(`../skills/gatekeep-pr/reference/${name}.md`, import.meta.url), 'utf8');
   assert.match(read('post-selection-loop'), /closure lines for the reviewed head mapped to the pushed SHA/);

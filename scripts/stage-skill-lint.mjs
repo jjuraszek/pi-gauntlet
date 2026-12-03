@@ -122,7 +122,7 @@ const REMOVAL_PROCEDURE = "skills/gauntlet/worktree-removal.md";
 const REMOVAL_EXCEPTIONS = new Map([
   ["skills/gauntlet/legs.md", "- destroy: git worktree remove <home> && git worktree prune"],
   ["skills/chase-bug/hotfix.md", "   `git worktree remove --force .worktrees/hotfix/<slug> && git branch -D hotfix/<slug>`."],
-  ["skills/gatekeep-pr/reference/cleanup.md", "For [Teardown's closing message](post-selection-loop.md#teardown), include each unpicked, skipped or failed cleanup sub-step's command: " +
+  ["skills/gatekeep-pr/reference/cleanup.md", "For [Teardown's closing message](#teardown), include each unpicked, skipped or failed cleanup sub-step's command: " +
     "recorded `worktree.destroy` or `git -C <primary> worktree remove --force <worktree.path>`, `git -C <primary> branch -D <worktree.branch>`, " +
     "`git -C <primary> fetch origin` then `git -C <primary> pull --ff-only`, and each `## cleanup` item's resolved command; " +
     "repeat the executable command literally in each closing sentence, never an alias, reference to earlier text or retained worktree path. " +

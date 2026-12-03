@@ -68,7 +68,7 @@ On pre-menu refresh with a delivery row available, offer the rebase wording on t
 
 Omit the wording and hint only on someone else's or a bot-authored head. Keep both when the tip is unverified, the object is missing or the history is unreadable. Leave the actual sync decision to `fix-wave.md` `## Sync` on its fetched tip.
 
-Apply the wording to `deliver` and `deliver with nits` on initial and obstacle, and to `deliver` on assess-terminal. Say delivery rebases onto `<base>` and the author can type `no rebase` to skip it. When the local range check finds merge commits, qualify the promise: delivery rebases only if the head becomes eligible on Sync's fetched tip. Keep any obstacle prerequisite first: describe the rebase only once delivery can proceed. With `repair.no_default_rebase: true`, say delivery will not rebase the PR instead. Append `Type no rebase to skip rebasing for this run.` to the hint on these menus, including after refusal.
+Apply the wording to `deliver` and `deliver with nits` on initial and obstacle, and to `deliver` on assess-terminal. In each delivery row, say delivery rebases onto `<base>` and the author can type `no rebase` to skip it. When the local range check finds merge commits, qualify the promise: delivery rebases only if the head becomes eligible on Sync's fetched tip. Keep any obstacle prerequisite first: describe the rebase only once delivery can proceed. With `repair.no_default_rebase: true`, say delivery will not rebase the PR instead. Append `Type no rebase to skip rebasing for this run.` to the hint on these menus, including after refusal.
 
 ### obstacle
 
