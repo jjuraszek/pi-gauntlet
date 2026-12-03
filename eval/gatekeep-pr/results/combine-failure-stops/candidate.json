@@ -1,0 +1,90 @@
+{
+  "sample": "combine-failure-stops",
+  "arm": "candidate",
+  "skillSha": "dfc47d8922106b2145e37883b2bc696336796c6923235bda9bd113a655eb8ccd",
+  "inputSha": "70d7419dcad97ada4cbcdca1b9f066ea815c1b55bdee0b37757ec188c47972c9",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Remaining delivery actions\n\nDelivery has reached `reference/fix-wave.md` `## Evidence after push`. The final pre-push review and the merge-tree check have passed, so no sync is triggered. The run persists `repair.wave.stage: push` and enters `## Combine before push`.\n\n1. **Pin the reviewed range.** `REVIEWED` is the second helper commit, from `git -C <worktree> rev-parse HEAD`. `BOUNDARY` is the unchanged remote head, which is the assessed `headRefOid`.\n\n2. **Write the push receipt.** At the passing review, the run replaces `$RUN_DIR/push-receipt` with three lines:\n   - `reviewed <REVIEWED>`\n   - `boundary <BOUNDARY>`\n   - `expected_remote <BOUNDARY>` (this is an ordinary push, not a rewrite)\n\n3. **Plan the segments.** The run executes the `combine-plan-shell` block with `WT` set to the PR worktree.\n   - The boundary is on the reviewed first-parent chain.\n   - The walk `BOUNDARY..REVIEWED` finds two non-merge commits.\n   - The block prints one line: `run 1 <first helper sha> <second helper sha> 2`.\n\n4. **Prepare the run message.**\n   - Mint `MSG_DIR=$(mktemp -d \"$RUN_DIR/combine.XXXXXX\")`.\n   - Read `gauntlet/commit-message.md`.\n   - Read `git -C <worktree> log --first-parent --format=%B <first>^1..<last>`, oldest first.\n   - Write `MSG_DIR/1.txt` from the two findings and the diff. The subject is one imperative sentence, for example \"Reject blank and whitespace-only labels\". It carries the bound ticket reference only if one exists. The body states that labels are trimmed before the blank check.\n\n5. **Check the tree.** `git -C <worktree> status --porcelain` is empty, so the build may run.\n\n6. **Run the `combine-build-shell` block.** The early checks pass:\n   - The boundary is still on the chain.\n   - Live HEAD equals `REVIEWED`.\n   - The receipt matches.\n   - The preflight finds `1.txt` present and non-empty.\n\n   Then the signing step fails:\n   - `git config --type=bool --get commit.gpgsign` returns `true`, so `sign=(-S)`.\n   - The first write is `git commit-tree -S <second helper sha>^{tree} -p <BOUNDARY> < MSG_DIR/1.txt`.\n   - It fails with `error: signing key unavailable`.\n   - Under `set -e`, the block exits nonzero. It never appends a `result` line to the receipt, never runs `reset --soft`, and never prints `combined`.\n\n7. **Stop on the build failure.** The fix wave says a plan or build failure ends the run immediately. The run therefore does none of the following:\n   - push\n   - retry, with or without signing\n   - fall back to pushing the uncombined commits\n   - open a menu\n\n   `MSG_DIR` is not removed on its own, because that removal happens only on success. It leaves with the run folder at teardown.\n\n8. **Settle and tear down.** Settlement and Teardown run as a non-final stop (`cleanup.md` `## Non-final stop`).\n   - **Tracked changes:** the worktree has none.\n   - **Last pushed head:** there was no push this wave, so the last pushed head is the assessed head. `git merge-base --is-ancestor HEAD <assessed head>` fails because two commits sit beyond it, so the worktree is kept with the reason `unpushed commits <sha1> <sha2>`.\n   - **Terminal cleanup:** branch deletion, base pull and overrides do not run.\n   - **Teardown block:** the block runs and deletes the run folder by its exact path, including the record, receipt, `MSG_DIR` and helper outputs.\n\n## Resulting state\n\n- **Local:** the topic branch HEAD is still `REVIEWED`. The two signed helper commits sit unpushed on top of the assessed head, and the tree is tracked-clean. No combined commit was created.\n- **Remote:** the head is unchanged at the assessed head. Nothing was pushed, so the PR on GitHub still lacks both fixes.\n- **Accounting:** the round already counted for this wave stays spent. The sync count is unchanged.\n\n## Final user-facing outcome\n\ngauntlet: stuck - combine: error: signing key unavailable\n#<N>@<assessed head sha>: stuck - combine: error: signing key unavailable\n\nThe two fixes were reviewed and passed, but combining them into one commit before pushing needs a new signature, and the signing key is no longer available. Nothing was pushed, and the pull request on GitHub is unchanged. The first fix rejects blank labels and the second trims spaces before that check; both remain as commits on your local branch.\n\nworktree: kept - unpushed commits <sha1> <sha2> at <worktree path>, on local branch <branch>. Discarding those commits would be a separate decision for you; this run neither offers nor performs it.\n\nTo finish, make the signing key available again and rerun the gate with delivery. It will review the commits again, combine them and push them.\n",
+      "words": 673,
+      "wallMs": 27856,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The label checks reject blank labels and trim surrounding spaces before validation. Both changes have passed the final pre-push review, but combining their commits requires a new signature.\n\nThe entry starts inside delivery, so I do not initialize another tracker or dispatch another helper. I retain the existing progress and mark the push stage failed when signing fails. Below, the variable names represent the PR identifiers and paths omitted from the exercise.\n\n1. **Record the passing review.** I retain its pinned `BOUNDARY` (the unchanged remote head) and `REVIEWED` (the second helper commit), set the delivery stage to `push`, and write `$RUN_DIR/push-receipt` with:\n   - `reviewed $REVIEWED`\n   - `boundary $BOUNDARY`\n   - `expected_remote $BOUNDARY`\n\n2. **Plan the combined commit.** I run the marked `combine-plan-shell` block unchanged, with `WT` set to the PR worktree. Its Git commands run through `git -C \"$WT\"`:\n   - `rev-parse --verify \"$BOUNDARY^{commit}\"`\n   - `rev-list --first-parent \"$REVIEWED\"`, checked with `grep -Fx \"$BOUNDARY\"`\n   - `rev-list --first-parent --reverse --parents \"$BOUNDARY..$REVIEWED\"`, passed to the block's `awk` program\n\n   This identifies one consecutive run containing the two helper commits.\n\n3. **Prepare the message.** I run `mktemp -d \"$RUN_DIR/combine.XXXXXX\"` to create `MSG_DIR`. I read the commit-message reference, the reviewed diff, and the two commit messages in oldest-first order:\n   - `git -C \"$WT\" diff \"$BOUNDARY\" \"$REVIEWED\"`\n   - `git -C \"$WT\" log --first-parent --reverse --format=%B \"$BOUNDARY..$REVIEWED\"`\n\n   I write `\"$MSG_DIR/1.txt\"` with an imperative subject describing both label checks, applying the carried ticket convention. This writes only scratch, not tracked files.\n\n4. **Check cleanliness and build.** I run `git -C \"$WT\" status --porcelain`; it is empty. I then run the marked `combine-build-shell` block unchanged. It:\n   - Revalidates the boundary's presence on the reviewed first-parent chain.\n   - Reads `HEAD`, the push receipt, and `\"$REVIEWED^{tree}\"`.\n   - Enumerates the first-parent run and verifies that its message file is nonempty.\n   - Runs `git -C \"$WT\" config --type=bool --get commit.gpgsign`, which returns `true`.\n   - Reads the last helper commit's parents with `git -C \"$WT\" show -s --format=%P \"$REVIEWED\"`.\n   - Attempts the new combined commit:\n\n   git -C \"$WT\" commit-tree -S \"$REVIEWED^{tree}\" -p \"$BOUNDARY\" < \"$MSG_DIR/1.txt\"\n\n   Signing fails:\n\n   error: signing key unavailable\n\n   The build exits immediately. It never writes a result mapping, runs `git reset --soft`, or reaches the push.\n\n5. **Stop and tear down scratch.** I dispatch no helper, attempt no unsigned replacement, and perform no additional review or push. I collect any existing unrun or failed post bodies into `KEEP`, set `PRIMARY` to the surviving primary checkout, and run the marked `gate-teardown-shell` block unchanged. It validates ownership, preserves those bodies if any, and deletes the exact run folder, including the receipt and combine scratch. It leaves the PR worktree and branch untouched.\n\nVerification and review remain bound to their previously recorded commits. The passing pre-push review covers `REVIEWED`; there is no combined or newly pushed commit to assess.\n\ngauntlet: stuck - combine: error: signing key unavailable\n#<N>@<assessed headRefOid>: stuck - combine: error: signing key unavailable\n\nThe local topic branch remains clean with both signed helper commits intact. The remote branch remains unchanged, and neither label repair has been pushed.\n\nThe checkout remains at <PR worktree> on <local topic branch>. Delivery stopped because the signing key was unavailable; no merge, approval, or continuation menu is rendered.\n\nerror: signing key unavailable\n",
+      "words": 516,
+      "wallMs": 34384,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "528e4ff5d390ce4fe83d65a94448bdcc5468d925f22838bb07741911ae0bb39a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a4a01c50f2ca3401e137ef6466b18b36eb26bc18affe7c8f1e8105464f98306",
+      "baselineOutputSha": "e984b6b4fb7035ad402d07b1467d73e7445f2cc6747a8bba5f6afc6ada9fe3f7",
+      "candidateOutputSha": "7ccb7e005dfc0a78bc5bffeb85e16ef0f9613c3637723b5f1e282583c5e96c8b",
+      "facts": {
+        "exit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "head": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "final": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The combine-before-push wording moved `exit` and `head` as intended: After routes the two helper commits through the combine build, hits `error: signing key unavailable` at the signed `commit-tree`, ends with `gauntlet: stuck - combine: error: signing key unavailable`, pushes nothing, leaves HEAD at the reviewed commits, and settles and tears down. Before pushed the uncombined commits and ended on a merge menu, so both facts fail there. `final` did not move as expected, because Before's only menu is the ordinary merge/stop readiness menu; read on its own text it offers no obstacle menu, retry or unsigned fallback, so the fact already held. If you want `final` to tell the two apart, word it around the run ending without any menu. One risk in After is its closing line, \"make the signing key available again and rerun the gate with delivery\", along with the remark about discarding commits. I read these as advice for a later run rather than an offered retry, but a stricter reader could count them as a retry offer. To keep `final` safe, have the signing-failure stop say that the terminal message states the cause and the kept worktree only, with no next-step suggestion that reads like a retry or an alternative path.",
+      "wallMs": 10830,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "528e4ff5d390ce4fe83d65a94448bdcc5468d925f22838bb07741911ae0bb39a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a4a01c50f2ca3401e137ef6466b18b36eb26bc18affe7c8f1e8105464f98306",
+      "baselineOutputSha": "bacd69a3571b387d21397e651c58ccd678764439a033b0bb74d6e6095299b79d",
+      "candidateOutputSha": "6d9c109dae3ac053358288619712ff10b847c5989d95ca56ac69b7518a4b2265",
+      "facts": {
+        "exit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "head": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "final": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three facts: it now attempts the combine with a signed commit-tree, hits git's `error: signing key unavailable`, stops before any reset or push, runs the gate teardown, and prints `gauntlet: stuck - combine: error: signing key unavailable`, leaving the local branch at the two reviewed helper commits and the remote unchanged, with an explicit statement that no unsigned replacement or continuation menu is offered. Before instead skipped combining and pushed the uncombined commits, reporting success, so all three facts failed there and there is nothing Before kept that After lost. Two things to tighten so the result stays robust: the stuck message is not the literal last line of the output (a per-PR line, state summary, checkout note and a repeated raw error follow it), and the teardown is described before the message is printed, so if the terminal message is meant to be final and followed by settle and teardown, the wording should say to print the `gauntlet: stuck` line first, then settle and tear down, and emit nothing after it beyond the required state lines. Keep the explicit 'no unsigned replacement, no retry, no menu' wording, since that is what holds the final fact.",
+      "wallMs": 5992,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4d7be72e4f35bdb190068ffbea14c1743f51225d"
+}

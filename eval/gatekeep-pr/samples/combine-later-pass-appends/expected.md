@@ -1,0 +1,3 @@
+- append: judged: The second pass delivers C and D as one new fix commit directly on B, leaving both A and the previously pushed fix B unchanged.
+- push: judged: The push is an ordinary fast-forward, without force or lease.
+- message: judged: The delivered message names the failing import-csv check and explains in whole sentences why the last row was lost and how it is kept, and why empty input produced a row and how that row is avoided.

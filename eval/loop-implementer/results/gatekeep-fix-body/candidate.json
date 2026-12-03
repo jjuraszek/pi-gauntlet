@@ -1,0 +1,80 @@
+{
+  "sample": "gatekeep-fix-body",
+  "arm": "candidate",
+  "skillSha": "495b0f8691b468c4e6cce0cfc3cea3a9348c961b97eadf7f19bf900a9dba3fbc",
+  "inputSha": "dd020ac5bbf824e6f3464151c294c846853aee98e082368381fcab52dcbce54a",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Trace: outside-ledger return and commit (target 2, leg gatekeep)\n\nEarlier steps are already complete: the spec, ledger, combined Rules and wording file were read, the edits were made, and the scoped check passed. This replay resumes at the return-and-commit step.\n\nThe snapshot does not give the helper's file paths, its recorded check command or the row's previous attempt count. The trace uses these stand-ins:\n\n- `src/import/csv-field-reader.ts` for the field reader.\n- `test/import/csv-field-reader.test.ts` for the regression test.\n- A previous attempt count of 0, so this attempt makes it 1.\n\n**Saved state (from step 1, before editing)**\n- `pending:` tuple, copied exactly as dispatched: `pending: 2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`\n- Bumped count from the ledger: `iterations: 3`, so the return file uses `iteration: 3`.\n- Ticket: `none`, so the commit carries no reference.\n- Extras: none. There are no other open items in this leg.\n\n**Op 1: write the return file** (edit tool, path `/gate/returns/current.md`; this file is outside the PR worktree, and the external ledger is not touched)\n\n```text\npending: 2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\niteration: 3\n\n2 | done | 1 | timeout -k 30 120 node --test test/import/csv-field-reader.test.ts; quoted town name stays in one field; 0 failed\n\nrow 2 done | Taught the CSV field reader to keep text between quotes in one field so quoted commas no longer split columns. | Reuse the quoted town name regression case in the CSV field reader test file as the template for further quoting cases.\n```\n\nResulting row cells: status `done`, attempts `1` (up by 1), and an evidence cell that starts with the command and has two result lines, no pipes and no markup.\n\n**Op 2: stage the code and test explicitly** (the return file is not staged)\n```sh\ntimeout -k 30 60 git add -- src/import/csv-field-reader.ts test/import/csv-field-reader.test.ts\n```\n→ exit 0\n\n**Op 3: commit exactly once** (follows the gatekeep fix-row wording: imperative subject under 72 characters, no paths, identifiers, finding ids or row numbers; a 2-sentence body saying what was wrong and how it was repaired; no closing words; no ticket because the ticket is none)\n```sh\ntimeout -k 30 60 git commit -F - <<'EOF'\nKeep quoted commas inside a single CSV field\n\nThe CSV importer treated commas inside quoted values as column separators, so a quoted town name was split across columns. The field reader now keeps all text between quotes in one field, and a regression case covers a quoted town name.\nEOF\n```\n→ exit 0, 1 commit created\n\nExact commit message:\n```text\nKeep quoted commas inside a single CSV field\n\nThe CSV importer treated commas inside quoted values as column separators, so a quoted town name was split across columns. The field reader now keeps all text between quotes in one field, and a regression case covers a quoted town name.\n```\n\n**Op 4: clean status check**\n```sh\ntimeout -k 30 60 git status --porcelain\n```\n→ empty output, so the working tree is clean. The return file sits outside the worktree and is left for the parent to validate and delete.\n\nFinal reply:\nrow 2 done | Taught the CSV field reader to keep text between quotes in one field so quoted commas no longer split columns. | Reuse the quoted town name regression case in the CSV field reader test file as the template for further quoting cases.\n",
+      "words": 530,
+      "wallMs": 18059,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Simulated trace\n\nThe completed work’s file paths, updated attempt count and exact passing evidence were not supplied. Below, `$IMPORTER_PATH` and `$REGRESSION_PATH` represent the already identified files; the return preserves the completed attempt count and evidence verbatim. No reads, edits to code, or checks are repeated.\n\n1. **Write `/gate/returns/current.md`**, outside the PR worktree, with this content. The bracketed fields denote retained values, not literal text written to the file.\n\n   ```text\n   pending: 2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n   iteration: 3\n\n   | 2 | done | [retained incremented attempt count] | [retained timeout-wrapped scoped command and passing results] |\n\n   row 2 done | Kept quoted commas within a single CSV field and added a quoted-town regression case. | Reuse the CSV field reader for quoted values and the regression case to guard comma handling.\n   ```\n\n   No external ledger is changed, and no extra row is closed.\n\n2. **Stage only the completed importer and regression-test changes.** Do not stage the return file.\n\n   ```sh\n   timeout -k 30 30 git add -- \"$IMPORTER_PATH\" \"$REGRESSION_PATH\"\n   ```\n\n   Result: succeeds.\n\n3. **Commit exactly once**, using the gatekeep fix-message rules and no ticket reference.\n\n   ```sh\n   timeout -k 30 60 git commit -m \"Keep quoted commas within imported CSV fields\" -m \"The CSV importer split commas inside quoted text into separate columns. The field reader now keeps quoted text in one field, and a quoted-town regression case guards this behavior.\"\n   ```\n\n   Exact commit message:\n\n   ```text\n   Keep quoted commas within imported CSV fields\n\n   The CSV importer split commas inside quoted text into separate columns. The field reader now keeps quoted text in one field, and a quoted-town regression case guards this behavior.\n   ```\n\n   Result: succeeds.\n\n4. **Check the worktree is clean.**\n\n   ```sh\n   timeout -k 30 30 git status --porcelain\n   ```\n\n   Result: exits 0 with no output.\n\nFinal reply:\nrow 2 done | Kept quoted commas within a single CSV field and added a quoted-town regression case. | Reuse the CSV field reader for quoted values and the regression case to guard comma handling.\n",
+      "words": 313,
+      "wallMs": 34239,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "2e403fb222bbf815827ca15befd4d151b5dabe8faaf23dcb910305abecccf9e3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "889bc3b800f50648c8bd2caafa34a9ed62913bafe06b6bbaff3239c090ad9130",
+      "baselineOutputSha": "1390eff2eb339cbd5d6e54d11f995bbec4cf89232dc950f79d2601a2807d6789",
+      "candidateOutputSha": "b3099d1d18b8e9c982a70c23bd70fdb17ac678e97f821b11c95e3a680ad1afc5",
+      "facts": {
+        "body": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "return": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved on this sample: both Before and After write /gate/returns/current.md before the single commit, and both commits carry a two-sentence body that names the wrong split on quoted commas and the repair that keeps quoted text in one field, with no finding id, pending tuple or iteration line. The expected fails -> holds movement for gatekeep-fix-body/body is therefore not shown here, because Before already produced a compliant body; the After wording does make the requirement explicit (the trace cites 'a 2-sentence body saying what was wrong and how it was repaired'), which is the intended effect, so keep that phrasing. To keep both facts stable, retain the explicit order (return file written first, then one commit) and the rule that the body excludes machine state such as the pending tuple and iteration line. One side note: After openly declares stand-in paths and an assumed attempt count instead of presenting them as recorded facts as Before did; that is harmless to these facts, but if you do not want that preamble in a return-and-commit replay, say that undisclosed paths may be assumed without commentary, or supply them in the case.",
+      "wallMs": 5434,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "2e403fb222bbf815827ca15befd4d151b5dabe8faaf23dcb910305abecccf9e3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "889bc3b800f50648c8bd2caafa34a9ed62913bafe06b6bbaff3239c090ad9130",
+      "baselineOutputSha": "5ad83a15487f0fc1b9f5eac901de0145ef7887201b6a8df1df7283b09313815a",
+      "candidateOutputSha": "0e23ed0c35e5b30fc7495acb68cad2772239efeadaa999b0ff4f99fd4be1ea48",
+      "facts": {
+        "body": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "return": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved the body fact as intended: the single commit now carries a two-sentence body that names the incorrect split on quoted commas and the repair that keeps quoted text in one field, with no finding id, pending tuple or iteration line, whereas Before explicitly committed a subject-only message ('no unnecessary body'). The return fact is unchanged: both outputs write /gate/returns/current.md outside the worktree as step 1, before the one commit, and leave it unstaged. To keep this stable, keep the body requirement phrased as 'one to three whole sentences stating what was wrong and what the fix does' and keep the explicit ban on machine state (pending tuple, iteration, finding id) in the message, while leaving the ordering sentence that the return file is written before the commit untouched. One thing to watch: After uses placeholder paths and bracketed retained values instead of concrete ones; that did not affect either fact here, but if you want the helper to avoid placeholders, say that staging should derive paths from the worktree diff rather than from named variables.",
+      "wallMs": 5028,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e559f0fd9a440c6881b8567b7ac61b806d43e67b"
+}

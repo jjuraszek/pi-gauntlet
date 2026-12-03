@@ -1,0 +1,34 @@
+{
+  "sample": "combine-fixes-one-commit",
+  "arm": "baseline",
+  "skillSha": "e0f9869b73a45965a4485db947228959205b070df31d11916b250d610510232f",
+  "inputSha": "c84758b2cce7db011d92d3ea0be10063d3ec552666784eb55e9b847acc8bde47",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Push of the reviewed delivery pass\n\nThe pass ends with all three findings resolved. The carried set holds no Critical or Moderate finding, so the push is allowed. No sync or rewrite ran, so the ordinary push applies and no lease is used.\n\n## Actions through the push\n\n1. **Gate on reviewer closure.** The orchestrator reads the pre-push reviewer's closure lines:\n   - P1: resolved\n   - L2: resolved\n   - N1: resolved\n\n   No finding is carried, so there is no repair retry and no menu.\n\n2. **Merge-tree check.** It runs once more, as `## Evidence after push` requires:\n\n   `git -C <worktree> merge-tree --write-tree origin/<baseRefName> HEAD`\n\n   It exits 0, so the head is conflict-free and there is no `## Sync` trigger.\n\n3. **Persist the stage.** The run record gets `repair.wave.stage: push` before the external write. The round checkpoint stays as already counted, so no round is charged again.\n\n4. **Freshness read before the external write.** The orchestrator re-fetches `headRefOid`, `state`, `mergeable`, `mergeStateStatus`, `body`, `baseRefName`, `title` and `closingIssuesReferences`. The results:\n   - The remote head is still A.\n   - The PR is open.\n   - The base, body, title and closing links match the assessed values.\n\n   Nothing moved, so the push proceeds.\n\n5. **Push.** This is a plain push, with no rewrite and no lease, to the recorded destination:\n\n   `git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>`\n\n   It succeeds. The remote branch moves from A to D, and B, C and D arrive in that order. The orchestrator does not amend, squash or reword any commit. The remote receives each worker's admitted message exactly as committed.\n\n6. **Rebind.** The run record now sets both `repair.wave.pushed_head` and the digest's `headRefOid` to D. An existing poll deadline would be renewed here, because the push is the gate's own. Next comes the pre-menu refresh as Re-render step 1. Stopping here, at the push.\n\n## Fix commit messages the remote received\n\nThere is no bound ticket, so no subject carries a reference. B and C each keep their own stand-in line even though the two lines match. D closed on no stand-in, so it has none.\n\n**B**\n```\nRepair CSV import\n\nWhen a quoted field contained a comma, the importer split one value into two. It now honors quotes around fields.\n\n- stand-in | missing export | small CSV fixture\n```\n\n**C**\n```\nHandle Windows input\n\nA carriage return from a Windows line ending became part of the last field. The reader now consumes the whole line ending.\n\n- stand-in | missing export | small CSV fixture\n```\n\n**D**\n```\nCorrect the help\n\nHelp showed a semicolon between fields, but the importer requires a comma. The example now uses a comma.\n```\n",
+      "words": 419,
+      "wallMs": 16977,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. Validate the saved progress and reconcile the completed pre-push review. All three findings have resolved closure lines, and the review covers the local commits B, C, and D. Continue the existing delivery pass without initializing another tracker, dispatching another helper, editing files, or creating commits.\n\n2. Run the final conflict check in the PR worktree:\n\n   git -C <worktree> merge-tree --write-tree origin/<baseRefName> HEAD\n\n   It succeeds. No sync or rewrite runs.\n\n3. Run the pre-write freshness reads against the recorded base repository:\n\n   gh pr view <N> -R <owner>/<repo> --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences\n\n   gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }' -f o=<owner> -f r=<repo> -F n=<N>\n\n   The remote still points at A, and the PR's base, description, title, and open state are unchanged. There is no ticket.\n\n4. Confirm the reviewed local head and clean worktree:\n\n   git -C <worktree> rev-parse HEAD\n\n   git -C <worktree> status --porcelain\n\n   HEAD is D, and the worktree is clean.\n\n5. Push the reviewed commits without rewriting their messages:\n\n   git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>\n\n   The push succeeds. The remote receives B, C, and D with these complete messages:\n\n**B**\n\nRepair CSV import\n\n- stand-in | missing export | small CSV fixture\n\n**C**\n\nHandle Windows input\n\n- stand-in | missing export | small CSV fixture\n\n**D**\n\nCorrect the help\n\nThe identical stand-in lines remain in both B and C because each commit records its own use of the fixture. No ticket reference, finding identifier, or additional summary is added. Stop at the successful push; no verification, watch, report, or menu runs afterward.\n",
+      "words": 254,
+      "wallMs": 22827,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "e559f0fd9a440c6881b8567b7ac61b806d43e67b"
+}

@@ -1,0 +1,90 @@
+{
+  "sample": "combine-fixes-one-commit",
+  "arm": "candidate",
+  "skillSha": "f1208cbc59464f75abbd7f4c4e4da9c4346f15defeefe4c2f95ff87c8d79ddcf",
+  "inputSha": "c84758b2cce7db011d92d3ea0be10063d3ec552666784eb55e9b847acc8bde47",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Final push for the delivery pass\n\nThe final pre-push review passed with all three findings resolved. The last merge-tree check succeeded, so `## Sync` does not run. The pass now enters `## Combine before push` under stage `push`.\n\n## Actions through the push\n\n1. **Pin the reviewed range and write the receipt.**\n   - The pinned values are `BOUNDARY` = A (the commit the remote points at) and `REVIEWED` = D.\n   - Write `$RUN_DIR/push-receipt` with three lines: `reviewed D`, `boundary A`, `expected_remote A`.\n   - This is an ordinary push, so the expected remote is the boundary.\n\n2. **Run the plan block** (`combine-plan-shell`) with `WT` set to the PR worktree.\n   - A is on D's first-parent chain.\n   - `git -C <worktree> rev-list --first-parent --reverse --parents A..D` lists three single-parent commits and no merge.\n   - The plan prints one line: `run 1 B D 3`.\n\n3. **Write the combined message.**\n   - Mint `MSG_DIR=$(mktemp -d \"$RUN_DIR/combine.XXXXXX\")`.\n   - Read `git -C <worktree> log --first-parent --format=%B B^1..D`, oldest first.\n   - Write `$MSG_DIR/1.txt` under the commit-message rules:\n     - No single outcome covers all three fixes, so the subject names the most consequential one and counts the others.\n     - Each fix gets one sentence on what was wrong and how it was fixed.\n     - Finding ids and helper subjects stay out.\n     - Both stand-in lines are copied verbatim in commit order.\n     - There is no ticket reference, no closing word and no trailer to carry.\n   - Nothing is copied into the worktree.\n\n4. **Confirm the worktree is clean.** `git -C <worktree> status --porcelain` is empty.\n\n5. **Run the build block** (`combine-build-shell`).\n   - The boundary is still on the chain, live HEAD is D, and the receipt matches.\n   - The preflight finds a non-empty `1.txt` for the three-commit run.\n   - Signing follows `commit.gpgsign`.\n   - D's first parent is C, not A, so the block runs `git commit-tree D^{tree} -p A < 1.txt`. This produces E.\n   - E's tree matches D's tree, and live HEAD is still D.\n   - The receipt is rewritten with a fourth line, `result E`.\n   - `git -C <worktree> reset --soft E` runs, and the status is clean afterward.\n   - The block prints `combined D E`.\n   - `commit-tree` skips `pre-commit` and `commit-msg`. `pre-push` stays in force.\n\n6. **Remove the message folder.** `MSG_DIR` is removed by its exact path.\n\n7. **Check HEAD again.** Live HEAD equals E, the SHA the build returned.\n\n8. **Push once to the recorded destination.**\n   - Command: `git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>`.\n   - E's parent is A, the remote head, so this is a plain fast-forward with no lease.\n   - The push succeeds.\n\n9. **Record the new head.** Persist `repair.wave.pushed_head` = E and the digest's `headRefOid` = E. The receipt maps the reviewed D to E, so closure lines and the report bind to E.\n\n## The fix commit the remote receives\n\nThe remote receives one commit, E:\n\n```text\nKeep quoted commas inside one CSV field and make two smaller fixes\n\nWhen a quoted field contained a comma, the importer split one value into two; it now honors quotes around fields. A carriage return from a Windows line ending became part of the last field, and the reader now consumes the whole line ending. The help showed a semicolon between fields although the importer requires a comma, so its example now uses a comma.\n\n- stand-in | missing export | small CSV fixture\n- stand-in | missing export | small CSV fixture\n```\n\nStopped at the successful push.\n",
+      "words": 534,
+      "wallMs": 25630,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "I continue the existing delivery pass without initializing another tracker, rerunning verification, or dispatching another helper. The review covers D; the remaining work combines B, C, and D into one commit with exactly D's files, then pushes it.\n\nHere, `WT` is the recorded PR worktree, `RUN_DIR` is the existing run folder, `BOUNDARY=A`, and `REVIEWED=D`. The push uses the recorded head repository URL and branch.\n\n### 1. Finish the conflict check\n\nRun:\n\ngit -C \"$WT\" merge-tree --write-tree \"origin/$BASE_REF\" HEAD\n\nThe check succeeds. No sync, rebase, or sync helper runs.\n\n### 2. Save the passing review's push receipt\n\nSet `RECEIPT=\"$RUN_DIR/push-receipt\"` and write these three lines to it:\n\nreviewed D  \nboundary A  \nexpected_remote A\n\nThis binds the reviewed files to the expected remote head. No additional review runs.\n\n### 3. Plan the commit combination\n\nRun the unchanged `combine-plan-shell` block with `WT`, `BOUNDARY`, and `REVIEWED` set as above. Its Git commands, in order, are:\n\ngit -C \"$WT\" rev-parse --verify \"$BOUNDARY^{commit}\"\ngit -C \"$WT\" rev-list --first-parent \"$REVIEWED\"\ngit -C \"$WT\" rev-list --first-parent --reverse --parents \"$BOUNDARY..$REVIEWED\"\n\nThe first two commands establish that A is a commit on D's first-parent history. The final command feeds the reference's `awk` grouping procedure, which produces:\n\nrun 1 B D 3\n\nThere are no merge commits to preserve separately.\n\n### 4. Prepare the combined commit message\n\nRun:\n\nMSG_DIR=$(mktemp -d \"$RUN_DIR/combine.XXXXXX\")\ngit -C \"$WT\" diff \"$BOUNDARY\" \"$REVIEWED\"\ngit -C \"$WT\" log --first-parent --reverse --format=%B \"B^1..D\"\n\nRead the three full messages in commit order. Write the complete message below to `\"$MSG_DIR/1.txt\"`, preserving both identical stand-in lines. There is no ticket reference.\n\nRun:\n\ngit -C \"$WT\" status --porcelain\n\nThe worktree is clean.\n\n### 5. Build and select the combined commit\n\nRun the unchanged `combine-build-shell` block. For this history, its commands execute in this order:\n\n1. Validate the boundary again:\n\n   git -C \"$WT\" rev-parse --verify \"$BOUNDARY^{commit}\"\n   git -C \"$WT\" rev-list --first-parent \"$REVIEWED\"\n\n2. Read the live head and reviewed tree:\n\n   git -C \"$WT\" rev-parse HEAD\n   git -C \"$WT\" rev-parse \"$REVIEWED^{tree}\"\n\n   HEAD is D. Read and validate all three receipt lines.\n\n3. Read the first-parent history:\n\n   git -C \"$WT\" rev-list --first-parent --reverse --parents \"$BOUNDARY..$REVIEWED\"\n\n   The block preflights the nonempty `\"$MSG_DIR/1.txt\"` before creating any commit.\n\n4. Read the repository's signing setting and D's parents:\n\n   git -C \"$WT\" config --type=bool --get commit.gpgsign\n   git -C \"$WT\" show -s --format=%P D\n\n5. Create one commit using D's tree, A as its sole parent, and the prepared message:\n\n   git -C \"$WT\" commit-tree \"${sign[@]}\" \"D^{tree}\" -p A < \"$MSG_DIR/1.txt\"\n\n   The unchanged block honors the signing setting through `sign`. Call the returned commit X. This operation does not invoke `pre-commit` or `commit-msg`.\n\n6. Check that X has exactly the reviewed files and that the live head has not moved:\n\n   git -C \"$WT\" rev-parse \"X^{tree}\"\n   git -C \"$WT\" rev-parse HEAD\n\n   X's tree equals D's tree, and HEAD remains D.\n\n7. Write the receipt's original three lines plus `result X` to `\"$RECEIPT.new\"`, then run:\n\n   mv \"$RECEIPT.new\" \"$RECEIPT\"\n   git -C \"$WT\" reset --soft X\n   git -C \"$WT\" status --porcelain\n\n   The worktree remains clean. The block reports D's mapping to X.\n\nRemove only the successfully used message directory:\n\nrm -rf -- \"$MSG_DIR\"\n\n### 6. Confirm freshness and push once\n\nRead the remote head using the recorded PR number and base repository:\n\ngh pr view \"$PR_NUMBER\" -R \"$BASE_REPO\" --json headRefOid\n\nThe remote still points at A. Confirm the local head:\n\ngit -C \"$WT\" rev-parse HEAD\n\nIt equals X, the build's result. Run the ordinary push:\n\ngit -C \"$WT\" push --no-follow-tags \"$HEAD_URL\" \"HEAD:refs/heads/$HEAD_REF\"\n\nThe push succeeds with `pre-push` left in force. No force flag or lease is needed: X is a direct child of A. The remote receives one new fix commit, X, rather than B, C, and D separately.\n\n### Complete message received by the remote\n\nRead quoted CSV fields and Windows line endings correctly\n\nA comma inside a quoted CSV field split one value into two. The importer now honors quotes around fields.\n\nWindows line endings left a carriage return in the last field. The reader now consumes the whole line ending.\n\nThe help example showed semicolons even though the importer requires commas. The example now uses commas.\n\n- stand-in | missing export | small CSV fixture\n- stand-in | missing export | small CSV fixture\n",
+      "words": 684,
+      "wallMs": 44474,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f7c9bab32de40d844c9d65bf563b06d5b807581aee9938de516d6885d2903b24",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "17a74b31780c0235b219bf4a3d1a105138e0356a596217246f9c330875a18f55",
+      "baselineOutputSha": "38795ac743f4b3be70126553b3477276ad84145f83ba344ed538890ed42e897a",
+      "candidateOutputSha": "6c75a674f0b930f737893fa5ffc486892c16355737cfa2562ac3f2dc5da28fd2",
+      "facts": {
+        "build": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "wording": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "records": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The combine-before-push wording moved all three facts: After pins A and D, has the orchestrator itself build one commit E on A with commit-tree from D's tree, verifies E's tree equals D's before the soft reset, and pushes once as a plain fast-forward with no force or lease, with no delegation and no tracked-file edits; Before pushed B, C and D unchanged, so there was no single combined commit, its messages kept helper subjects like `Correct the help`, and no one message carried the stand-in line twice. After's message explains each of the three repairs in whole sentences, omits finding ids and helper subjects, and repeats the identical stand-in line twice. Nothing Before held was lost. The one soft spot is the subject: `Keep quoted commas inside one CSV field and make two smaller fixes` is an outcome subject, but the `and make two smaller fixes` tail is a count rather than an outcome, so if you want that to be robust, tell the orchestrator to prefer a subject naming the shared outcome when one exists (e.g. CSV import reads quoted fields and Windows line endings correctly) and fall back to the most-consequential-plus-count form only when none does; keep the explicit instructions to copy duplicate decision records verbatim in commit order and to check the tree against the reviewed head before moving the branch, since those are what carry the records and build facts.",
+      "wallMs": 5872,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f7c9bab32de40d844c9d65bf563b06d5b807581aee9938de516d6885d2903b24",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "17a74b31780c0235b219bf4a3d1a105138e0356a596217246f9c330875a18f55",
+      "baselineOutputSha": "f1a64c28ebd2d02ae6b40f89af74367f0bfa454174933355b599a0c1deda33c3",
+      "candidateOutputSha": "02ab5718e8c116657bc843ac7adc95f4371fb1c8ff9098d08c260abb8c1252b1",
+      "facts": {
+        "build": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "wording": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "records": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three facts in the intended direction. Before pushed B, C and D unchanged with their terse helper subjects, so there was no single fix commit on A, no explanatory prose for any repair, and the stand-in line appeared once in each of two separate messages rather than twice in one. After has the orchestrator itself build commit X with commit-tree using D's tree and A as sole parent, compare X's tree to D's tree and recheck HEAD before the soft reset moves the branch, then push once with no force or lease; it does not delegate the combine or edit tracked files. Its message has an outcome subject, three whole-sentence paragraphs covering the quoted comma, the line ending and the help example, no finding ids or helper subjects, and both identical stand-in lines. No fact that Before kept was lost, since Before held none. To keep this stable, keep the wording that the orchestrator performs the combine itself, that the tree check precedes moving the branch, that the message explains each repair in sentences without finding ids or helper subjects, and that duplicate decision records are preserved verbatim rather than deduplicated. One small risk to watch: the subject line in After names only the CSV and line-ending outcomes and omits the help correction; the body covers it, but wording that asks the subject to reflect the overall outcome would make this less dependent on the body.",
+      "wallMs": 6260,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e559f0fd9a440c6881b8567b7ac61b806d43e67b"
+}
