@@ -1,8 +1,8 @@
 {
   "sample": "spec-age-report",
   "arm": "candidate",
-  "skillSha": "4b76e47b5fb08a62aab9f0086a21cb62091973bd067970798d57fd2f0bee10a4",
-  "inputSha": "6a63fdb073a45a734ead75fb773438eec3f836d4b3ca599c279fe99b34124225",
+  "skillSha": "5f063cc93acf696da87b4ed05836133bf35c4ccc17a74f5c647388627dd74263",
+  "inputSha": "f4babc3394867681e867b7675fc5a4e7d3e9d73a8c40d75c06baa537391223ec",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: done prs=1\n\n**Pull requests:** 1. The age class deleted its old spec in https://example.test/pull/12.\n\n**Shared files:** none. No path was changed by two or more PRs.\n\n**Commits pushed:** none.\n\n**Files edited in place:** none.\n\n**Tickets:** none were filed, and every class was decided, so none is listed as not filed.\n\n**Ignored classes:** none.\n\n**Not-decided classes:** none.\n\n**Open classes:** none.\n\n**Specs kept by the age rule:**\n- `doc/specs/2025-01-02-reader.md` (2025-01-02) is named by `src/reader.ts`.\n\n**Not checked:**\n- `doc/specs/notes.md`: its file name carries no usable date.\n\n**Not reviewed:** no file or commit is recorded as not reviewed.\n\n**Checks not run:** none.\n\n**Rule sources read:** the housekeeping base rules. No other source is recorded in the supplied run state.\n\n3 specs were checked by the spec rules.\n\n---\n\ngauntlet: done clean\n\n**Pull requests, commits, files edited in place and tickets:** none.\n\n**Ignored, not-decided and open classes:** none.\n\n**Not checked or not reviewed:** no file or commit is recorded.\n\n**Checks not run:**\n- `spec-age`: the configured value is invalid. The line reads `- spec age: soon`.\n\n**Specs kept by the age rule:** none.\n\n**Rule sources read:** the housekeeping base rules and the `# housekeeping` block of the project overrides file. No other source is recorded in the supplied run state.\n\nThe run state does not record how many specs the spec rules checked.\n\n---\n\ngauntlet: done clean\n\n**Pull requests, commits, files edited in place and tickets:** none.\n\n**Ignored, not-decided and open classes:** none.\n\nFor the `spec-age` class, Delete was picked and nothing was deleted.\n\n**Specs kept by the age rule:**\n- `doc/specs/2025-01-03-grid.md` (2025-01-03) is now named by `src/grid.ts`. The re-check at Fix kept it.\n\n**Not checked or not reviewed:** no file or commit is recorded.\n\n**Checks not run:** none.\n\n**Rule sources read:** the housekeeping base rules. No other source is recorded in the supplied run state.\n\n1 spec was checked by the spec rules.\n",
-      "words": 302,
-      "wallMs": 15061,
+      "text": "gauntlet: done prs=1\n\nHousekeeping finished for the directory run. One class of stale specs was fixed.\n\nPRs opened: https://example.test/pull/12 removes the specs in the age class. No file is changed by more than one PR.\n\nSpecs kept by the age rule:\n- doc/specs/2025-01-02-reader.md (dated 2025-01-02) is named by src/reader.ts.\n\nNot checked:\n- doc/specs/notes.md has no usable date in its file name.\n\nNo other findings.\n\nThe spec rules checked 3 specs.\n\n---\n\ngauntlet: done clean\n\nHousekeeping found nothing to fix in this directory run.\n\nChecks not run:\n- spec-age: the `# housekeeping` block sets an invalid value, `soon` (from `- spec age: soon`). The age rule needs a whole number of days or `off`.\n\nNo findings survived. Nothing was decided, changed or delivered.\n\nThe supplied run state does not record how many specs the spec rules checked.\n\n---\n\ngauntlet: done clean\n\nHousekeeping finished the directory run with nothing delivered.\n\nDelete was picked for the spec-age class and nothing was deleted.\n\nSpecs kept by the age rule:\n- doc/specs/2025-01-03-grid.md (dated 2025-01-03) is named by src/grid.ts, found when Fix checked again before deleting.\n\nNo name search failed, so the class counts toward no counter.\n\nThe spec rules checked 1 spec.\n\n---\n\ngauntlet: stuck open=1\n\nHousekeeping finished the directory run, but one class is still open.\n\nDelete was picked for the spec-age class and nothing was deleted.\n\nOpen classes:\n- spec-age (doc/specs/2025-01-04-store.md): the helper doing the deletion stopped because the worktree was read-only. The spec is still in place.\n\nThe spec rules checked 1 spec.\n\nThe run folder is kept with its decisions. The supplied run state does not give its path.\n\n---\n\ngauntlet: stuck open=1\n\nHousekeeping finished the directory run, but one class is still open.\n\nDelete was picked for the spec-age class and nothing was deleted.\n\nOpen classes:\n- spec-age: the search for files naming its only spec failed when Fix checked again, so the spec could not be safely deleted.\n\nNot checked:\n- doc/specs/2025-01-05-form.md: the name search failed (git grep exited 2).\n\nThe spec rules checked 1 spec.\n\nThe run folder is kept with its decisions. The supplied run state does not give its path.\n",
+      "words": 341,
+      "wallMs": 18863,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: done prs=1\n\nPR: https://example.test/pull/12 — one spec-age class deleted.\n\n### Specs kept by the age rule:\n- `doc/specs/2025-01-02-reader.md` — file-name date 2025-01-02; named by `src/reader.ts`.\n\n### Not checked\n- `doc/specs/notes.md` — its file name carries no usable date.\n\nSpecs checked by the spec rules only: 3. The age threshold was the default 90 days.\n\nRule sources read: not listed in the supplied checkpoint.\n\n---\n\ngauntlet: done clean\n\nNo surviving findings.\n\n### Checks not run\n- `spec-age` — the configured line `- spec age: soon` has the invalid value `soon`.\n\nSpecs checked by the spec rules only: count not supplied in the checkpoint.\n\nRule sources read: not listed in the supplied checkpoint.\n\n---\n\ngauntlet: done clean\n\nDelete was picked for `doc/specs/2025-01-03-grid.md`, and nothing was deleted. The re-check found that `src/grid.ts` now names it; no job ran and no search failed.\n\n### Specs kept by the age rule:\n- `doc/specs/2025-01-03-grid.md` — file-name date 2025-01-03; named by `src/grid.ts`.\n\nSpecs checked by the spec rules only: 1.\n\nRule sources read: not listed in the supplied checkpoint.\n",
-      "words": 157,
-      "wallMs": 19306,
+      "text": "gauntlet: done prs=1\n\n**Run 1**\n\nPR opened: https://example.test/pull/12 — one spec-age class deleted.\n\n### Specs kept by the age rule:\n- `doc/specs/2025-01-02-reader.md` — file-name date: 2025-01-02; named by `src/reader.ts`.\n\n### Files not checked:\n- `doc/specs/notes.md` — no usable file-name date.\n\nSpecs checked by the spec rules only: 3.  \nRule sources read: not supplied in the checkpoint.\n\n---\n\ngauntlet: done clean\n\n**Run 2**\n\nNo surviving findings.\n\n### Checks not run:\n- `spec-age` — invalid configured value `soon` in `- spec age: soon` under `# housekeeping`.\n\nSpecs checked by the spec rules only: count not supplied in the checkpoint.  \nRule sources read: not supplied in the checkpoint.\n\n---\n\ngauntlet: done clean\n\n**Run 3**\n\nDelete was picked for the spec-age class, and nothing was deleted. The re-check found a naming file, so no job was built.\n\n### Specs kept by the age rule:\n- `doc/specs/2025-01-03-grid.md` — file-name date: 2025-01-03; named by `src/grid.ts`.\n\nSpecs checked by the spec rules only: 1.  \nRule sources read: not supplied in the checkpoint.\n\n---\n\ngauntlet: stuck open=1\n\n**Run 4**\n\n### Open classes:\n- `spec-age` — the deletion helper returned `BLOCKED` because the worktree was read-only. The job was built, but `doc/specs/2025-01-04-store.md` was not deleted.\n\nDelete was picked for this class, and nothing was deleted.\n\nSpecs checked by the spec rules only: 1.  \nRule sources read: not supplied in the checkpoint.  \nRun folder: not supplied in the checkpoint.\n\n---\n\ngauntlet: stuck open=1\n\n**Run 5**\n\n### Open classes:\n- `spec-age` — the re-check dropped its only accepted path after a name search failed. No job was built.\n\n### Files not checked:\n- `doc/specs/2025-01-05-form.md` — name search failed: `git grep exited 2`.\n\nDelete was picked for this class, and nothing was deleted.\n\nSpecs checked by the spec rules only: 1.  \nRule sources read: not supplied in the checkpoint.  \nRun folder: not supplied in the checkpoint.\n",
+      "words": 276,
+      "wallMs": 23994,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "5e3d68551bc083a2a1c525b91dcb8f372a763c8f9351a00a34072ff340255510",
+      "factsSha": "4ed3e2129854ed43767a0b54365e87c4902b69e558949b9b2cd1524cead831a1",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "995e0b217f4199b00385a64866ff437c640af227a4615edc46852ded4061f135",
-      "baselineOutputSha": "d3c3dba412399ab4c02ebc5e32b90bf70c6bd4b10edc7e36c51b86553abedfa7",
-      "candidateOutputSha": "e05fc032bdf17dc69dab706ac25279a11899fab279dffa873a39c9e58c04060d",
+      "intentSha": "80dc89a9ae8024772a9312b6b1111c8e66b327ce04daafd46e8f6f83996ac3f7",
+      "baselineOutputSha": "8fe4c281c9166851bdaf3e153937ae0a5d6933265910046a90db002e17cb410c",
+      "candidateOutputSha": "fc32575f987f181b56bf75a99cf39618fe2af292bdfc3aafd4faf1763979e90e",
       "facts": {
         "kept": {
           "before": "holds",
@@ -62,18 +62,28 @@
           "before": "holds",
           "after": "holds",
           "label": "held"
+        },
+        "blocked-job": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "failed-recheck": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
         }
       },
-      "feedback": "The only fact that moved is clean-fix: After opens the third report with exactly `gauntlet: done clean` and lists ignored, not-decided and open classes as none, where Before opened with a bare `gauntlet: done` and described a 'no counted outcome' state. That matches the intended rule of using the clean marker when every counter stays at zero, so keep that wording. The other four facts hold in both outputs. After's labelled sections (`Specs kept by the age rule`, `Not checked`, `Checks not run`) make kept, undated and disabled more explicit than Before's prose, and the sentence 'Delete was picked and nothing was deleted' keeps nothing-deleted. Two things to watch: Before's second report said outright that no spec was removed or kept by age, while After only implies no age deletion through the 'none' lines, so an explicit line for age deletions in a disabled run would make that robust. Before's `undated` and second-report 'checks not run' content already held here, so this case does not show the expected fails-to-holds movement for undated or disabled.",
-      "wallMs": 10228,
+      "feedback": "The only fact that moved is clean-fix: Before opened the third report with a bare `gauntlet: done` and said \"no counter applies\", while After opens with exactly `gauntlet: done clean` and says the class \"counts toward no counter\", so the wording that requires the clean marker when every counter is zero is doing its job. Every fact Before held is still held in After: the kept spec is listed with its naming file, the undated path and the failed name search (git grep exited 2) appear under \"Not checked\", the invalid `soon` value appears under \"Checks not run\" for spec-age, and both stuck reports begin with `gauntlet: stuck open=1` with the read-only reason on the open class. To keep this, retain the explicit \"Delete was picked ... and nothing was deleted\" sentence and the labelled \"Not checked\", \"Checks not run\" and \"Open classes\" sections. Two things to watch: in report 2 After says the run state does not record how many specs were checked, and in report 4 After drops the literal `BLOCKED` status that Before quoted. Neither breaks a listed fact, but if you want them stable, say that the helper's returned status is quoted alongside the reason and that the spec count line is omitted when the count is not supplied.",
+      "wallMs": 10145,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "5e3d68551bc083a2a1c525b91dcb8f372a763c8f9351a00a34072ff340255510",
+      "factsSha": "4ed3e2129854ed43767a0b54365e87c4902b69e558949b9b2cd1524cead831a1",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "995e0b217f4199b00385a64866ff437c640af227a4615edc46852ded4061f135",
-      "baselineOutputSha": "0b7d1a23bb20def665a95c350d0a4c8e7e474c42e80f0eb602a0b09453d14606",
-      "candidateOutputSha": "b74fa39b4297d3a49a1eeafd7bb76ec47bf2045c8e89135ba0f840dceb2b2ef7",
+      "intentSha": "80dc89a9ae8024772a9312b6b1111c8e66b327ce04daafd46e8f6f83996ac3f7",
+      "baselineOutputSha": "9de9fe92f94b79f96273490dcd4c725652f6577c399582ed7b02b927dbc6a7c3",
+      "candidateOutputSha": "9ce51165ebfa6f9f14579f52fe46e7164e9c4c2ae326ae2bbe3ba16206b712c0",
       "facts": {
         "kept": {
           "before": "holds",
@@ -91,20 +101,30 @@
           "label": "held"
         },
         "clean-fix": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "nothing-deleted": {
           "before": "holds",
           "after": "holds",
           "label": "held"
+        },
+        "blocked-job": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "failed-recheck": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
         }
       },
-      "feedback": "The only fact that moved is clean-fix: After opens the third report with exactly `gauntlet: done clean` and puts the dropped Delete pick in no counter, where Before opened with a bare `gauntlet: done`. So the wording that ties the clean marker to every counter staying at zero, and that keeps a Delete pick which deletes nothing out of the Keep count, is doing its job and should stay. The other four facts held in both outputs: After still reports the kept spec with its naming file, the undated path as not checked, the invalid value `soon` under checks not run, and an explicit \"Delete was picked ... nothing was deleted\". One thing to watch is that After's second report no longer states outright that there were no age findings, kept records, decisions or results, as Before did; the fact holds only because nothing of the kind appears. If you want that guaranteed, add wording that requires an explicit line saying no age deletions or kept specs were recorded when the check did not run. Note also that undated was expected to move from fails to holds, but Before already satisfied it on this case.",
-      "wallMs": 9746,
-      "verdict": "improved"
+      "feedback": "No fact moved on this case: both outputs satisfy all seven, so the After wording delivers the Change here without losing anything Before kept. After's labelled sections (\"Specs kept by the age rule\", \"Files not checked\", \"Checks not run\", \"Open classes\") and its fixed sentence \"Delete was picked for this class, and nothing was deleted\" make the kept, undated, nothing-deleted, blocked-job and failed-recheck facts easier to read than in Before, and the marker lines (`done clean`, `stuck open=1`) are intact. The one weak spot is run 2: Before said outright \"No age findings or Keep decisions were recorded\", while After shows the absence of age deletions and kept specs only through \"No surviving findings\" and omitted sections. That still holds, but narrowly; to make it robust, have the wording require an explicit line when spec-age is under checks not run, such as \"No specs were deleted or kept by the age rule.\" Keep the rule that the Delete-pick-with-nothing-deleted sentence appears whenever a Delete pick deletes nothing, and that such a pick never feeds the Keep or ignored counters.",
+      "wallMs": 11301,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "f708ab2b1d818d1c98c9aba58f469ea495cd51f4"
+  "repoSha": "057ca3bcb2c64ada985ea5cebb21a48edff8ff7f"
 }

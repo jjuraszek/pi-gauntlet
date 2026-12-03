@@ -157,7 +157,7 @@ function scratchFold(scenario, t) {
   assert.equal(git("status", "--porcelain"), "");
   if (scenario === "hook-failure") writeFileSync(join(hooks, "pre-commit"), "#!/bin/sh\necho fixture-hook-refusal >&2\nexit 1\n", { mode: 0o755 });
   git(...command("git reset --soft <commit>"));
-  const amended = spawnSync("timeout", ["-k", "30", "15", "git", "-C", root, ...command("git commit --amend --no-edit")], { env, encoding: "utf8" });
+  const amended = spawnSync("timeout", ["-k", "30", "15", "git", "-C", root, ...command("git commit --amend --no-edit --cleanup=verbatim")], { env, encoding: "utf8" });
   if (scenario === "hook-failure") {
     assert.equal(amended.status, 1);
     assert.match(amended.stderr, /fixture-hook-refusal/);
