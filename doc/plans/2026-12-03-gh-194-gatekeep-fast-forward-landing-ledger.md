@@ -21,3 +21,4 @@ row 2 done | A fast-forward pick pushes only the assessed commit to the verified
 row 3 done | Verified that fast-forward stays untagged and the final menu still recommends merge when offered, otherwise approve when available, else stop. | Reuse the saved final-row-one replies with gatekeep-final-recommendation.test.mjs to check the recommendation across authorship and permission cases.
 row 4 done | With no overrides, the saved menus offer fast-forward to a viewer allowed to push directly and keep only merge and stop when that permission is denied or unreadable. | nothing new to build on
 amended | 1 item(s) | Delivery rebase warning eligibility
+amended | 1 item(s) | Base move between the last read and the push

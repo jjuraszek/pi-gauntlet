@@ -253,7 +253,7 @@ Sample design, within the four new samples:
 - Base moved between menu and pick: no push, final menu re-rendered with the `rebase` row where it qualifies (D4 step 2).
 - Base tip unreadable, or its object cannot be fetched: neither row at render; a selected `fast-forward` pushes nothing (D3, D4 step 2).
 - Effective push destination is not the recorded base repository, or cannot be resolved: no push (D4 step 3).
-- Base moved between the base-tip read and the push: the non-forced push is refused as a non-fast-forward; D4 step 6.
+- Base moved between the base-tip read and the push: a move that makes the push non-fast-forward is refused by the non-forced push (D4 step 6); a move to another ancestor of the assessed head is still a fast-forward, so the push lands the assessed SHA (D4 step 7). Nothing beyond the assessed commit lands either way.
 - Push permission lost between menu and pick: no push; the re-rendered final menu shows neither row (D4 step 2).
 - A server rule refuses the push (for example a commit-subject pattern or required linear history that nobody bypasses): nothing lands, refusal printed verbatim, no retry (D4 step 6).
 - A local hook fails the push: its output is printed verbatim, no retry; the base-ref read shows nothing landed (D4 step 6).
