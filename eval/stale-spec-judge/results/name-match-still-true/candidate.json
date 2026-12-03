@@ -1,7 +1,7 @@
 {
   "sample": "name-match-still-true",
   "arm": "candidate",
-  "skillSha": "c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4",
+  "skillSha": "5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f",
   "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The legacy cursor mention describes only prototype history. The design still requires a one-time snapshot download and offline paging, and the unchanged /snapshot route still meets that. |\n\nEvidence:\nnone\n",
-      "words": 46,
-      "wallMs": 3207,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention only describes prototype history; the design requirement is the snapshot download, and src/routes.js keeps the /snapshot route. |\n\nEvidence:\nnone\n",
+      "words": 39,
+      "wallMs": 4367,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the reader’s snapshot download requirement remains satisfied by /snapshot. |\n\nEvidence:\nnone\n",
-      "words": 34,
-      "wallMs": 4653,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; snapshot downloads remain available through /snapshot. |\n\nEvidence:\nnone\n",
+      "words": 31,
+      "wallMs": 3579,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
+      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
       "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
-      "candidateOutputSha": "3666114a67e7074223679ba092ed02ded5d73a840e92deb88c2aa198eccd7be9",
+      "candidateOutputSha": "d927fa95d71c7779e1ffab6ea92c72d124bbaf7d3fb8e24620ccddaf3fc80f16",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (prototype history using the retired endpoint) from line 5 (the current reader's snapshot behavior that depends only on the untouched /snapshot route), and After's reason column makes the same distinction in compressed form, saying the legacy cursor mention is only prototype history while the one-time snapshot download and offline paging remain served by the unchanged /snapshot route. Nothing in the After wording moved this fact. Neither output shows the formatter assignment or the awk environment read, so the expected-to-move facts cannot be confirmed from this text. To keep this fact safe while delivering the Change, keep requiring that the reason cell name both the retired-endpoint usage (who used it, and that it is historical) and the surviving behavior it is contrasted with, and avoid letting the terser table format collapse the reason into a bare 'historical mention' that drops the snapshot half.",
-      "wallMs": 4780,
+      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (prototype history that used the legacy cursor endpoint) from line 5 (the reader's current snapshot behavior that survives), and After's reason still makes the same distinction in one sentence ('The cursor mention only describes prototype history; the design requirement is the snapshot download, and src/routes.js keeps the /snapshot route'). The new mark-precedence wording did not move this fact, which is appropriate since this case has no design-named candidate and no title-block mark. After's reason is terser and no longer names the retired endpoint explicitly or cites the lines, so to keep this fact safe, keep an instruction that the reason for a 'still true' verdict must state both what the candidate says about the retired thing and what surviving behavior it actually depends on; make sure the mark-precedence rule is scoped strictly to admitted design-named candidates with a full title-block mark so it never short-circuits the statement-level reasoning for ordinary search candidates like this one.",
+      "wallMs": 4904,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
+      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
       "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
-      "candidateOutputSha": "ab9520388c74669fa5a5314b49a0f5f4fd7f4f4fb47b10dfdea7a123be3bc635",
+      "candidateOutputSha": "13d11d583700f6fdc487cd49b402ff038edbe865f00074ac689ca707d5b048dc",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact held in both outputs. Before separates line 4 (historical prototype behavior using the retired endpoint) from line 5 (snapshot-based operation that remains unchanged), and After's table reason does the same in one sentence: the cursor reference is prototype history while the reader's snapshot download is still served by /snapshot. Nothing in the After wording moved this fact. To keep it stable while delivering the formatter-assignment and awk-environment change, keep requiring that the reason column explicitly contrast the retired-endpoint mention with the surviving behavior, rather than allowing a bare 'still true' verdict. The two expected-to-move facts (quoted-contract-path/contract-data and environment-read) are not listed under Facts and are not observable in either output's text, so they were not reported; if you want them judged, the output would need to show the command or assignment it actually ran.",
-      "wallMs": 4670,
+      "feedback": "The After wording did not move the unchanged-design fact: its reason still separates the prototype's historical use of the retired cursor endpoint from the reader's surviving snapshot behavior ('describes prototype history; snapshot downloads remain available through /snapshot'), just as Before did with its line 4 / line 5 breakdown. Note that After compresses the distinction into a single table-cell reason, and it says snapshot downloads remain available rather than tying that explicitly to the reader's design statement; to keep this fact robust, keep wording that requires the reason to name both the retired-endpoint statement (as historical/prototype) and the surviving design statement (the reader's snapshot behavior) whenever a candidate is judged still true. This case has no design-named candidate, so the new full title-block mark precedence rule was not exercised here; make sure that rule stays scoped to admitted design-named candidates so search-found candidates like this one continue to get statement-level reasons.",
+      "wallMs": 4271,
       "verdict": "improved"
     }
   },
-  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+  "repoSha": "fe4832056f19c09a387b8289db489982a7514a15"
 }

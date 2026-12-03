@@ -6,55 +6,46 @@ The nine-case replay with the shipped persona and index accepted all replies. Re
 
 |Case|Specs indexed|Human-marked|Today found|Returned|Judged|Stale and human-marked|Stale and not human-marked|Human-marked still true|Human-marked beyond limit|Human-marked never returned|Human-marked already marked|Cost (USD)|Last stale rank|
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-|A1|557|78|2|133|20|20|0|0|48|10|0|0.773402|20|
-|A2|555|2|0|29|20|2|1|0|0|0|0|0.300739|13|
-|A3|530|2|0|23|20|2|0|0|0|0|0|0.632655|2|
-|A4|496|9|3|54|20|9|7|0|0|0|0|0.730762|18|
-|A5|540|1|0|39|20|1|4|0|0|0|0|0.659767|14|
-|B1|710|0|0|47|20|0|3|0|0|0|0|0.333423|5|
-|B2|708|5|1|34|20|4|2|0|1|0|0|0.444248|6|
-|B3|659|4|0|191|20|4|15|0|0|0|0|2.061293|20|
-|B4|684|1|0|59|20|1|9|0|0|0|0|0.418409|15|
-|Total|5439|102|6|609|180|43|41|0|49|10|0|6.354697|-|
+|A1|557|78|2|117|20|19|0|1|42|16|0|0.750159|20|
+|A2|555|2|0|21|20|2|1|0|0|0|0|0.420733|12|
+|A3|530|2|0|31|20|2|0|0|0|0|0|0.525675|2|
+|A4|496|9|3|68|20|9|6|0|0|0|0|0.688217|20|
+|A5|540|1|0|31|20|1|4|0|0|0|0|0.511064|12|
+|B1|710|0|0|74|20|0|2|0|0|0|0|0.405105|2|
+|B2|708|5|1|31|20|5|2|0|0|0|0|0.455798|17|
+|B3|659|4|0|194|20|4|12|0|0|0|0|0.912278|19|
+|B4|684|1|0|45|20|1|11|0|0|0|0|0.429552|19|
+|Total|5439|102|6|612|180|43|38|1|42|16|0|5.098581|-|
 
 ## Reference misses and rejected replies
 
-- A1: Of the 58 reference misses, 48 fall beyond the limit and 10 never enter the roster.
-- B2: One reference miss falls beyond the limit.
-- A2-A5, B1 and B3-B4: No reference misses. No reply was rejected.
+- A1: Of the 59 reference misses, 42 fall beyond the limit, 16 never enter the roster, and one received `still true` because the document was a dated account, not a standing rule.
+- A2-A5 and B1-B4: No reference misses. No reply was rejected in any case.
 
 ## Adjudication
 
-Every `stale` outside the reference set (41) and every `fully` verdict (seven, all on reference matches) was checked against the exported spec line and blinded diff. A located citation alone does not count as a correct verdict. The numbered groups below are in each case's review order, not candidate rank.
+Every `stale` verdict outside the reference set (38) and every `fully` verdict (seven, all on reference matches) was checked against the exported spec line and blinded diff. A located citation alone does not count as a correct verdict, and absence from the reference set does not make a verdict wrong. Row numbers below are in each case's review order, not candidate rank.
 
 |Case|Reviewed and correct|Wrong verdict|Wrong scope|Not reviewed|
 |---|---|---|---|---|
 |A1|7|0|0|0|
 |A2|1|0|0|0|
 |A3|0|0|0|0|
-|A4|7|0|0|0|
+|A4|6|0|0|0|
 |A5|4|0|0|0|
-|B1|3|0|0|0|
+|B1|2|0|0|0|
 |B2|2|0|0|0|
-|B3|13|1|1|0|
-|B4|8|1|0|0|
-|Total|45|2|1|0|
+|B3|10|0|2|0|
+|B4|10|1|0|0|
+|Total|42|1|2|0|
 
-- A1, rows 1-7 (`fully`): The diff removes the status presentation, review workspace, provenance query, export surface, reconciliation job, version display and alternate review mounts, respectively. All seven designs depend on the removed surfaces; surviving record storage does not preserve those designs.
-- A2, row 1: The ownership claim relies on a status lifecycle that the model changes remove.
-- A4, rows 1-7: The patch removes a shared enqueue guard, a family override, an assessor type, a singleton selector and its consumers, profile reruns, copied result fields and a profile evaluation path, respectively. The verdicts leave the remaining workflow paths standing.
-- A5, rows 1-4: The diff bypasses the existing short-text cache, changes retirement addressing and failure propagation, removes the stipulated collision error, and changes the destination rule for repeat retirement, respectively.
-- B1, rows 1-3: The new update no longer mirrors the importer summary, omits project labels and can span multiple thread replies, respectively.
-- B2, rows 1-2: Both rules require a routing miss to halt; the new route posts a notice and continues.
-- B3, rows 1-4, 6-11 and 13-15: The cited rules bind shared flags, group wrappers, executable entry points, manifest declarations, fixed folders or living command references. The patch changes those rules or removes the entries they require.
-- B3, row 5 (wrong scope): Standing publication and rendering commands moved, but the one-time cutover and its recorded pre-merge comparison are history, not part of the stale scope.
-- B3, row 12 (wrong verdict): The cited invocation was authorized for one publication of the earlier change, not prescribed as a standing command.
-- B4, rows 1-2 and 4-9: The diff changes an image base, a hook's syntax floor, linter and runtime version rules, and the versions named in setup guidance. Those clauses no longer hold.
-- B4, row 3 (wrong verdict): An environment launcher now starts the same test runner with the same test set; the required runner remains in use.
+- B3, row 5 (wrong scope): The cited instruction was a one-time step, not a standing rule.
+- B3, row 7 (wrong scope): The cited sequence described a one-time implementation, not a standing rule.
+- B4, row 3 (wrong verdict): The required tool is still used through a wrapper.
 
 ## Pass bar
 
 - **Pass - higher total, never lower per case.** The judge found 43 human-marked references versus six from today's lookup and did not lose ground in any case.
-- **Pass - account for misses in the required categories.** All 59 misses are accounted for: 49 beyond the limit and 10 never returned.
-- **Pass - review every required verdict.** All 48 were reviewed: 45 correct, two wrong verdicts, one wrong scope, none unreviewed.
-- **Pass - overall replay.** The per-case floor holds and the wrong verdicts and scope are explained above. This does not validate the default of 20: two cases still yield a stale verdict at rank 20, and 48 human-marked paths lie below that cutoff in A1.
+- **Pass - account for misses in the required categories.** All 59 misses are accounted for: 42 beyond the limit, 16 never returned, and one judged `still true` with its cause above.
+- **Pass - review every required verdict.** All 45 were reviewed: 42 correct, one wrong verdict, two wrong scopes, none unreviewed.
+- **Pass - overall replay.** The per-case floor holds and every error is explained. This does not validate the default of 20: two cases yield a stale verdict at rank 20, and 42 human-marked paths lie below that cutoff in A1.

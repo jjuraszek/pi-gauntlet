@@ -1,8 +1,7 @@
-for: c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4
+for: 5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f
 
 ## Change
-Copy the supplied shell-quoted formatter assignment and let awk read the contract paths as environment data. Preserve the search command and the deduplicated, limited candidate roster.
+Give an admitted design-named candidate's own full title-block mark precedence over statement-level verdicts. A predecessor header and a section-only mark do not count as a full mark.
 
 ## Expected to move
-- quoted-contract-path/contract-data: fails -> holds - Copy the assignment verbatim so an apostrophe and a space stay within the same value.
-- quoted-contract-path/environment-read: fails -> holds - Read the data from awk's environment instead of interpolating paths into shell code.
+- candidate-owned-marks/full-mark-without-contradiction: fails -> holds - Return already marked for the fully marked, unindexed named candidate even when the change contradicts none of its design.

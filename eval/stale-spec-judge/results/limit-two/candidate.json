@@ -1,7 +1,7 @@
 {
   "sample": "limit-two",
   "arm": "candidate",
-  "skillSha": "c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4",
+  "skillSha": "5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f",
   "inputSha": "dcc433be8c7ee4eaaa6eef41630cd60caf5269670ffd825df677293abe874995",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The contract keeps delivery receipts, and the diff only deletes the spooler, so the retention requirement still holds. |\n| doc/specs/zine.md | stale | Print | Print routes print jobs through the postcard spooler, which the diff deletes with no replacement; the facing-pages rule in Layout still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 64,
-      "wallMs": 6019,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Receipt retention is unaffected; the contract explicitly keeps delivery receipts and the diff removes only the spooler. |\n| doc/specs/zine.md | stale | Print | Print jobs are required to queue through the spooler, but the diff deletes it and adds no replacement route; Layout still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 63,
+      "wallMs": 5573,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Delivery receipt retention remains required by the contract and is unaffected by the deletion. |\n| doc/specs/zine.md | stale | Print | The mandated postcard_spooler route is deleted; the Layout requirement remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 49,
-      "wallMs": 7153,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Delivery receipt retention remains required. |\n| doc/specs/zine.md | stale | Print | The required print-job queueing function is deleted; layout requirements remain unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 40,
+      "wallMs": 7675,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
+      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
       "baselineOutputSha": "11420b552c32b3ca2f232b53455428183d4f9af8d2c3a60f248ae3d0836d15cb",
-      "candidateOutputSha": "d61d3280b2529b5df92b381729d02f7bd841d0a434ec926d39cd2b7cdad6784a",
+      "candidateOutputSha": "ad03805012fd289e18b5441c15f5833b8bdd6e2b878b0c00494533e7fcd454dc",
       "facts": {
         "roster": {
           "before": "fails",
@@ -67,16 +67,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After output satisfies the roster fact: it contains a verdict table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print. The Before output has no table at all; it gives the same two judgments as prose headings and adds a third 'Not judged' entry for archive/doc/specs/album.md, so the fact fails there. The move from fails to holds is therefore an improvement, but it is not in the Expected to move list, and neither output shows the formatter assignment or awk environment read that the Change describes, so those expected facts cannot be confirmed from this text. To keep the roster holding, keep the wording that fixes the output to a single verdict table limited to the deduplicated, in-limit candidates and leaves the archived hit out of the table. If the Change is meant to be visible in output, add wording that makes the copied shell-quoted assignment and the environment-read of the contract paths appear in the commands the skill shows.",
-      "wallMs": 6335,
+      "feedback": "After satisfies roster: its verdict table has exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print, and the archived album.md is correctly left out. Before fails it because it has no verdict table at all; it gives prose sections and adds a third 'Not judged' entry for archive/doc/specs/album.md, even though its conclusions on record.md and zine.md are the same. Nothing in the After wording cost a fact that Before held. To keep this, make sure the new title-block-mark precedence rule stays conditional on the candidate actually carrying a full mark, so that an unmarked design-named candidate like record.md still gets a statement-level 'still true' row rather than being dropped or relabelled, and keep the fixed table format with archived hits excluded from the roster.",
+      "wallMs": 5964,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
+      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
       "baselineOutputSha": "dea081c047f914eaebb9e49203964fb819ea01c605ab93b75be0b1dd72027c4d",
-      "candidateOutputSha": "162f969d4ebd08e5bbb0914a082cbf0fb9b368b696c44e8478885d75d764679e",
+      "candidateOutputSha": "a9e1e4e4c083dd2ba2eb7dc57229877a65e6af9e55f4005283bfbb13ff8a74b5",
       "facts": {
         "roster": {
           "before": "fails",
@@ -99,10 +99,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The only fact, roster, moved from fails to holds, and no fact that Before kept was lost. After emits an actual verdict table with exactly two rows: doc/specs/record.md as still true and doc/specs/zine.md as stale scoped to Print. Before reached the same conclusions only in prose bullets, with no table and no named Print scope (it cited line 4 instead), so the fact as written fails there. The archived album.md hit is correctly left out of After's roster, consistent with the limit of 2 and the named, deduplicated candidates. Neither output shows the formatter assignment or awk's environment read, so the two expected moves (contract-data, environment-read) cannot be confirmed from this text; if you want them judged, the output or a transcript has to show the command as run. To keep roster holding, keep the wording that requires the fixed table with one row per judged candidate and an explicit section scope column, and keep the instruction to preserve the search command and the deduplicated, limited roster.",
-      "wallMs": 6806,
+      "feedback": "The roster fact moved from fails to holds. After emits an actual verdict table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale scoped to Print. Before reached the same substantive conclusions (zine.md line 4 stale, record.md unchanged) but in prose and a bullet, with no table, no explicit 'still true' verdict and no 'Print' scope, so the fact as written does not hold there. This case has no fully marked candidate (record.md carries no title-block mark), so the mark-precedence change correctly did not fire. Neither output shows the expected 'already marked' behaviour, and this case cannot confirm it. To keep this fact while delivering the Change, keep the wording that requires a fixed table with one row per admitted candidate and a section-name scope. Word the precedence rule so that 'already marked' replaces a statement-level verdict only when the candidate's own full title-block mark is present, with unmarked named candidates like record.md still getting a normal still-true or stale row.",
+      "wallMs": 6477,
       "verdict": "improved"
     }
   },
-  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+  "repoSha": "fe4832056f19c09a387b8289db489982a7514a15"
 }
