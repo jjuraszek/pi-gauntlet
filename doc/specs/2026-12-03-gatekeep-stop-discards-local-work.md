@@ -224,6 +224,8 @@ Three more `stop` offers end through `cleanup.md` `## Non-final stop`, with the 
 
 Add: the three stops to the entry sentence of `cleanup.md` `## Non-final stop` and to the delegation sentence of `post-selection-loop.md` `### Teardown`, which stays under 50,000 bytes; a `stopped at <reason>` first-line reason for each; the three stops in the stop row of `doc/gate-contract.md`; pins for both sentences in `scripts/gatekeep-comment-reconcile.test.mjs`; one eval sample, `helper-failure-stop-cleanup`, where a Review helper fails on a locally rebased head and `stop` resets the checkout to the entry head, removes the tree and deletes the branch. The acceptance rows keep their wording; this clause extends the same outcome to the three stops. A hard stop that renders no menu still runs no cleanup.
 
+Reset target for these stops: the existing order applies unchanged. A sync terminal stop without a `rebased locally` record takes the ordinary row, whose `headRefOid` is the digest value provisioning verified against the checkout. The baseline check's fresh `gh pr view` read is a comparison only and never becomes the reset target, so a remote that moved before sync started resets the checkout to the head it was provisioned at.
+
 Tests: the three stops enter the stop procedure - `scripts/gatekeep-comment-reconcile.test.mjs`; a stop after a failed Review helper leaves no rebased local head - eval sample `helper-failure-stop-cleanup`.
 
 Paid action: the implementer runs `node eval/run.mjs gatekeep-pr helper-failure-stop-cleanup`, preceded by `--baseline-only`, under the same authorization as the samples in `### Paid action`.
