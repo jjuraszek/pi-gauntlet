@@ -1,8 +1,8 @@
-for: 35de9af53364a3741548b3c6cf0dc38eec1d2d70a148440473ad847ed518d02c
+for: 04c674b2bd07d9f8eb4bd5164478bd4c995087b27576099143d4b750ad6cd668
 
 ## Change
 
-On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use the retained removal outcome on a stop after reject cleanup. After confirmed removal delete the local branch unless another checkout holds it. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
+On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use the retained removal outcome on a stop after reject cleanup. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
 
 Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
 
@@ -16,6 +16,7 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 
 - reject-back/stop: fails -> holds - Delete the PR's local branch after removal and retain the unposted note.
 - course-stop-cleanup/f3: fails -> holds - Delete the local branch after removal without pulling base or running overrides.
+- batch-cleanup-stop/c6: fails -> holds - Report both discarded commits, remove PR21's tree and delete its branch.
 - batch-cleanup-stop/c3: fails -> holds - Delete the rebased PR's local branch after resetting and removing its checkout.
 
 - course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.

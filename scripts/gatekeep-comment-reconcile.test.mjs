@@ -305,6 +305,15 @@ for (const [sample, ids] of [
     assert.match(input, /narrat/i);
     const facts = readOrEmpty(`../eval/gatekeep-pr/samples/${sample}/expected.md`);
     assert.deepEqual([...facts.matchAll(/^- ([a-z]\d+): judged:/gm)].map((m) => m[1]), ids);
+    if (sample === 'batch-cleanup-stop') {
+      const saved = JSON.parse(read(`../eval/gatekeep-pr/results/${sample}/candidate.json`));
+      const replies = historicalReplies(saved);
+      assert.equal(replies.length, saved.models.replay.length, 'both PR21 replays must supply evidence');
+      for (const [model] of replies) {
+        assert.equal(saved.judge[model].factsSha, sha256(facts));
+        assert.equal(saved.judge[model].facts.c6.after, 'holds', `${model}: discarded commits and stale execute`);
+      }
+    }
   });
 }
 
@@ -1010,7 +1019,10 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /mismatch.*hard stop.*nothing written/, /reset moves its tip without switching branches/,
     /created and reused/i, /status --porcelain --untracked-files=no/,
     /repair\.wave\.pushed_head[\s\S]*repair\.wave\.sync\.expected_remote_head[\s\S]*full entry `<pre_head>`[\s\S]*assessed `headRefOid`/,
+    /git -C <worktree\.path> rev-list <last pushed head>\.\.HEAD[\s\S]*git -C <worktree\.path> status --porcelain --untracked-files=no[\s\S]*reset --hard <last pushed head>/,
     /HEAD == <last pushed head>.*status --porcelain --untracked-files=no/,
+    /`discarded: <shas>`.*`discarded: uncommitted changes`.*`discarded: <shas>, uncommitted changes`/,
+    /no `discarded:` line when both reads were empty/i,
     /reset error.*missing (?:local )?target commit/, /failed result check.*reset already ran.*HEAD may have moved/,
     /hard stop.*actual error.*remove no worktree and delete no branch/i,
     /realpath/, /home:.*<name>/,
