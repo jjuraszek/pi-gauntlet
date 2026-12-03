@@ -45,7 +45,7 @@ Choose the last pushed head from the first applicable record below. Require its 
 | Entry sync reads `rebased locally` | The full entry `<pre_head>` |
 | Ordinary head | The assessed `headRefOid` |
 
-Never substitute the loop's local recovery `repair.wave.sync.pre_head` or the displayed `<pre_head7>`. Verify the local target with `git --no-lazy-fetch -C <worktree.path> rev-parse --verify '<last pushed head>^{commit}'`. On failure, take Teardown's hard stop for a reset-target failure with the actual Git error before running reset; state that no reset ran.
+Never substitute the loop's local recovery `repair.wave.sync.pre_head` or the displayed `<pre_head7>`. Verify the local target with `git -C <worktree.path> rev-parse --verify '<last pushed head>^{commit}'`. On failure, take Teardown's hard stop for a reset-target failure with the actual Git error before running reset; state that no reset ran.
 
 For the discard receipt, save the full ids from `git -C <worktree.path> rev-list <last pushed head>..HEAD` and the tracked changes from `git -C <worktree.path> status --porcelain --untracked-files=no`. Hard stop on a failed receipt read with its actual error without changing the checkout.
 
