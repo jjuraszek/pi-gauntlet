@@ -135,6 +135,10 @@ function run() {
       branchHead();
     } catch { fail(`restoration not confirmed: ${paths.join(', ')}`); }
   };
+  const requireBatchCommit = (commit, batch) => {
+    const changes = checkedChanges(opt.head, commit);
+    if (changes.size !== batch.length || !batch.every(({ key, oid }) => changes.get(key) === oid)) fail('commit does not match the mark batch');
+  };
   const writeResult = (commit, batch, skipped) => {
     if (commit) console.log(`commit\t${commit}`);
     for (const { path } of batch) console.log(`marked\t${path}`);
@@ -155,8 +159,7 @@ function run() {
     if (saved?.identity !== identity) fail('recovery record does not match this run');
     const { batch, skipped } = saved;
     if (head !== opt.head) {
-      const changes = checkedChanges(opt.head, head);
-      if (changes.size !== batch.length || !batch.every(({ key, oid }) => changes.get(key) === oid)) fail('commit does not match the mark batch');
+      requireBatchCommit(head, batch);
       writeResult(head, batch, skipped);
       return;
     }
@@ -205,6 +208,7 @@ function run() {
       linkSync(temp, recovery);
     } finally { unlinkSync(temp); }
   }
+  let commit;
   if (batch.length) {
     const paths = batch.map(item => item.key);
     const written = new Set();
@@ -248,8 +252,12 @@ function run() {
       if (unconfirmed.length) fail(`restoration not confirmed: ${unconfirmed.join(', ')}`);
       fail(`${error.code ?? error.message}; batch restored`);
     }
+    try {
+      commit = currentHead();
+      requireBatchCommit(commit, batch);
+    } catch { fail(`commit not confirmed: ${batch.map(item => item.path).join(', ')}`); }
   }
-  writeResult(batch.length && currentHead(), batch, skipped);
+  writeResult(commit, batch, skipped);
 }
 
 try { run(); } catch (error) { console.error(error.code ?? error.message); process.exitCode = 1; }

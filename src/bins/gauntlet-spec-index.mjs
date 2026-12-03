@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lexical search over spec and docs corpora (FTS5, bm25, shared confidence rule); telemetry joined for specs only.
 import { readFileSync, appendFileSync, existsSync, statSync, lstatSync, readdirSync, mkdirSync, rmSync, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join, dirname, basename, isAbsolute, matchesGlob } from "node:path";
+import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
@@ -363,26 +363,38 @@ function query(db, corpus, toks, { limit, exclude }) {
   return { rows: cut.slice(0, limit), n };
 }
 
-function phraseSearch(db, { phrases, named, exclude, limit, fullMark }) {
+function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
+  const keyFor = (path) => relative(root, resolve(root, path));
+  const excluded = new Set(exclude.map(keyFor));
   const states = new Map();
-  const eligible = new Set();
-  for (const row of db.prepare(`SELECT path, state${fullMark ? ", body" : ""} FROM specs`).iterate()) {
+  let eligible = 0;
+  let insert;
+  if (phrases.length) {
+    // BM25 uses table-wide statistics, so index only eligible bodies for phrase mode.
+    db.exec("CREATE VIRTUAL TABLE temp.phrase_specs USING fts5(path UNINDEXED, title UNINDEXED, body, tokenize = 'porter unicode61')");
+    insert = db.prepare("INSERT INTO phrase_specs (path, title, body) VALUES (?, ?, ?)");
+  }
+  const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
+  for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
     const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
-    states.set(row.path, state);
-    if (state === "live" && !exclude.includes(row.path)) eligible.add(row.path);
+    const key = keyFor(row.path);
+    states.set(key, state);
+    if (state === "live" && !excluded.has(key)) {
+      eligible++;
+      insert?.run(row.path, row.title, row.body);
+    }
   }
   const print = (...fields) => process.stdout.write(fields.join("\t") + "\n");
-  print("corpus", eligible.size);
-  for (const path of named) print("named", filesCell(path), states.get(path) ?? "not indexed");
+  print("corpus", eligible);
+  for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
   if (!phrases.length) return;
 
   const matches = new Map();
   const match = (phrase) => `body:${quote(phrase)}`;
-  const hits = db.prepare("SELECT path, highlight(specs, 5, char(1), char(2)) AS marked FROM specs WHERE specs MATCH ?");
+  const hits = db.prepare("SELECT path, highlight(phrase_specs, 2, char(1), char(2)) AS marked FROM phrase_specs WHERE phrase_specs MATCH ?");
   for (const phrase of phrases) {
     let count = 0;
     for (const row of hits.iterate(match(phrase))) {
-      if (!eligible.has(row.path)) continue;
       count++;
       if (!matches.has(row.path)) {
         const line = row.marked.split("\n").find((l) => l.includes("\u0001"));
@@ -393,12 +405,11 @@ function phraseSearch(db, { phrases, named, exclude, limit, fullMark }) {
     print("phrase", filesCell(phrase), count);
   }
   print("rank", "path", "title", "phrases", "snippet");
-  const ranked = db.prepare("SELECT path, title FROM specs WHERE specs MATCH ? ORDER BY bm25(specs), path");
+  const ranked = db.prepare("SELECT path, title FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
   let rank = 0;
   for (const { path, title } of ranked.iterate(phrases.map(match).join(" OR "))) {
-    const hit = matches.get(path);
-    if (!hit) continue;
     if (rank === limit) break;
+    const hit = matches.get(path);
     print(++rank, filesCell(path), cell(title), filesCell(hit.phrases.join(";")), hit.snippet);
   }
   if (limit !== undefined) print("more", matches.size - rank);
@@ -492,7 +503,7 @@ async function main() {
   const db = await openDb(root);
   refresh(db, root, corpus);
   if (!toks) {
-    phraseSearch(db, args);
+    phraseSearch(db, root, args);
     db.close();
     return;
   }

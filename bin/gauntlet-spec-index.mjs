@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-spec-index.mjs
 import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob } from "node:path";
+import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
@@ -201,17 +201,17 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     fetchWarning = result.ok ? void 0 : `fetch failed: ${result.stderr}`;
     return result;
   };
-  const resolve = (ref) => {
+  const resolve2 = (ref) => {
     const result = gitRun(["rev-parse", "--verify", ref], root);
     return result.ok ? result.stdout : void 0;
   };
   const commit = (tree, parent, message) => git2(["-c", "commit.gpgsign=false", "commit-tree", tree, ...parent ? ["-p", parent] : [], "-m", message]);
   let committed = false;
   try {
-    let tip = resolve(TELEMETRY_REF);
+    let tip = resolve2(TELEMETRY_REF);
     committed = records.size === 0 && !!tip;
     fetch();
-    let upstream = resolve(tracking);
+    let upstream = resolve2(tracking);
     if (records.size) {
       const parent = tip ?? upstream;
       git2(parent ? ["read-tree", parent] : ["read-tree", "--empty"]);
@@ -232,7 +232,7 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     if (first.ok) return { ok: true, committed, pushed: true, warning: fetchWarning };
     const fetched = fetch();
     if (!fetched.ok) throw new Error(`${first.stderr}; refresh failed: ${fetched.stderr}`);
-    upstream = resolve(tracking);
+    upstream = resolve2(tracking);
     let replayed = upstream;
     for (const sha of pending()) {
       git2(replayed ? ["read-tree", replayed] : ["read-tree", "--empty"]);
@@ -632,25 +632,36 @@ function query(db, corpus, toks, { limit, exclude }) {
   const cut = best ? kept.filter((r) => Math.abs(r.score) >= SCORE_RATIO * Math.abs(best.score)) : kept;
   return { rows: cut.slice(0, limit), n };
 }
-function phraseSearch(db, { phrases, named, exclude, limit, fullMark }) {
+function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
+  const keyFor = (path) => relative(root, resolve(root, path));
+  const excluded = new Set(exclude.map(keyFor));
   const states = /* @__PURE__ */ new Map();
-  const eligible = /* @__PURE__ */ new Set();
-  for (const row of db.prepare(`SELECT path, state${fullMark ? ", body" : ""} FROM specs`).iterate()) {
-    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
-    states.set(row.path, state);
-    if (state === "live" && !exclude.includes(row.path)) eligible.add(row.path);
+  let eligible = 0;
+  let insert;
+  if (phrases.length) {
+    db.exec("CREATE VIRTUAL TABLE temp.phrase_specs USING fts5(path UNINDEXED, title UNINDEXED, body, tokenize = 'porter unicode61')");
+    insert = db.prepare("INSERT INTO phrase_specs (path, title, body) VALUES (?, ?, ?)");
   }
-  const print = (...fields) => process2.stdout.write(fields.join("	") + "\n");
-  print("corpus", eligible.size);
-  for (const path of named) print("named", filesCell(path), states.get(path) ?? "not indexed");
+  const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
+  for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
+    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
+    const key = keyFor(row.path);
+    states.set(key, state);
+    if (state === "live" && !excluded.has(key)) {
+      eligible++;
+      insert?.run(row.path, row.title, row.body);
+    }
+  }
+  const print = (...fields2) => process2.stdout.write(fields2.join("	") + "\n");
+  print("corpus", eligible);
+  for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
   if (!phrases.length) return;
   const matches = /* @__PURE__ */ new Map();
   const match = (phrase) => `body:${quote(phrase)}`;
-  const hits = db.prepare("SELECT path, highlight(specs, 5, char(1), char(2)) AS marked FROM specs WHERE specs MATCH ?");
+  const hits = db.prepare("SELECT path, highlight(phrase_specs, 2, char(1), char(2)) AS marked FROM phrase_specs WHERE phrase_specs MATCH ?");
   for (const phrase of phrases) {
     let count = 0;
     for (const row of hits.iterate(match(phrase))) {
-      if (!eligible.has(row.path)) continue;
       count++;
       if (!matches.has(row.path)) {
         const line = row.marked.split("\n").find((l) => l.includes(""));
@@ -661,12 +672,11 @@ function phraseSearch(db, { phrases, named, exclude, limit, fullMark }) {
     print("phrase", filesCell(phrase), count);
   }
   print("rank", "path", "title", "phrases", "snippet");
-  const ranked = db.prepare("SELECT path, title FROM specs WHERE specs MATCH ? ORDER BY bm25(specs), path");
+  const ranked = db.prepare("SELECT path, title FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
   let rank = 0;
   for (const { path, title } of ranked.iterate(phrases.map(match).join(" OR "))) {
-    const hit = matches.get(path);
-    if (!hit) continue;
     if (rank === limit) break;
+    const hit = matches.get(path);
     print(++rank, filesCell(path), cell(title), filesCell(hit.phrases.join(";")), hit.snippet);
   }
   if (limit !== void 0) print("more", matches.size - rank);
@@ -754,7 +764,7 @@ async function main() {
   const db = await openDb(root);
   refresh(db, root, corpus);
   if (!toks) {
-    phraseSearch(db, args);
+    phraseSearch(db, root, args);
     db.close();
     return;
   }

@@ -122,13 +122,14 @@ test("phrase search returns the old threshold under an unrelated title in a serv
   ]) write(root, path, `# Dispatch\n\n${banner}## Design\n\n${line}\n`);
   write(root, "doc/specs/decoy.md", "# Routing\n\nAllow 12 attempts before any retries.\n");
   commit(root);
-  const common = ["--exclude", self, "--full-mark", "^> Retired in full$"];
-  const r = run(root, ["--phrase", "12 retries", ...common]);
+  const common = ["--exclude", `./${self}`, "--full-mark", "^> Retired in full$"];
+  const retiredAlias = `./${retired}`;
+  const r = run(root, ["--phrase", "12 retries", "--limit", "1", "--named", retiredAlias, ...common]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual([r.header, ...r.rows], [
-    ["corpus", "2"], ["phrase", "12 retries", "1"],
+    ["corpus", "2"], ["named", retiredAlias, "superseded"], ["phrase", "12 retries", "1"],
     ["rank", "path", "title", "phrases", "snippet"],
-    ["1", hit, "Dispatch", "12 retries", line],
+    ["1", hit, "Dispatch", "12 retries", line], ["more", "0"],
   ]);
   const missing = "../old/not indexed.md";
   const named = run(root, [...common, ...[hit, retired, custom, missing].flatMap((p) => ["--named", p])]);
@@ -152,6 +153,28 @@ test("phrase search returns the old threshold under an unrelated title in a serv
   const invalid = run(root, ["--phrase", "!?"]);
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /!\?/);
+});
+
+test("phrase ranking ignores fully marked and excluded specs", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const first = "doc/specs/a.md", second = "doc/specs/b.md", ineligible = "doc/specs/c.md";
+  write(root, first, "# Dispatch\n\nred heron\n");
+  write(root, second, "# Dispatch\n\nblue ibis\n");
+  const args = ["--phrase", "red heron", "--phrase", "blue ibis", "--limit", "1"];
+  const baseline = run(root, args);
+  assert.equal(baseline.status, 0, baseline.stderr);
+  assert.deepEqual(baseline.rows.slice(-2), [["1", first, "Dispatch", "red heron", "red heron"], ["more", "1"]]);
+
+  for (const [kind, banner, exclude] of [
+    ["fully marked", `> **Superseded by:** [${first}](./a.md) - fully\n\n`, []],
+    ["excluded", "", ["--exclude", ineligible]],
+  ]) {
+    write(root, ineligible, `# Dispatch\n\n${banner}red heron\n`);
+    const result = run(root, [...args, ...exclude]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, baseline.stdout, kind);
+  }
 });
 
 test("a warm phrase search reads indexed bodies and named states without opening spec files", (t) => {

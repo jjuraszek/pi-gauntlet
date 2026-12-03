@@ -200,6 +200,25 @@ test('write restores only the owned changes after a failing hook', (t) => {
   assert.equal(git('status', '--porcelain'), `MM ${target}`);
 });
 
+test('write does not report a mark batch changed by a successful hook', (t) => {
+  const { root, git, head, write, scratch } = fixture(t);
+  git('config', 'core.hooksPath', scratch);
+  const hookEdit = 'doc/plans/notes.md';
+  writeFileSync(join(scratch, 'pre-commit'), `#!/bin/sh
+set -e
+git restore --source=HEAD --staged --worktree -- '${nested}'
+printf 'hook edit\\n' >> '${hookEdit}'
+`, { mode: 0o755 });
+  const result = write(`${target}\t${mark}\n${nested}\t${nestedMark}`, { checkpoint: true });
+  assert.equal(git('rev-parse', 'HEAD^'), head);
+  assert.equal(git('diff', '--name-only', head, 'HEAD'), target);
+  assert.equal(git('show', `HEAD:${target}`), before.replace(existing, `${existing}\n${mark}`).trimEnd());
+  assert.equal(readFileSync(join(root, hookEdit), 'utf8'), `${before}hook edit\n`);
+  assert.equal(result.status, 1, result.stdout);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, `commit not confirmed: ${target}, ${nested}\n`);
+});
+
 test('write preserves the original bytes of the earlier spec', (t) => {
   const { root, git, write } = fixture(t);
   const path = 'doc/specs/invalid.md';

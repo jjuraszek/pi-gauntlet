@@ -88,10 +88,10 @@ function run() {
     const start = `${prefix} [${successor}](${href.startsWith("../") ? href : `./${href}`}) - `;
     return line.startsWith(start) && line.slice(start.length).trim() !== "";
   };
-  const checkedChanges = (base, commit) => {
+  const checkedChanges = (base, commit2) => {
     const reject = () => fail("not a mark-only commit");
-    if (git("show", "-s", "--format=%P", commit).trimEnd() !== base) reject();
-    const fields = git("diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames", base, commit).split("\0");
+    if (git("show", "-s", "--format=%P", commit2).trimEnd() !== base) reject();
+    const fields = git("diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames", base, commit2).split("\0");
     fields.pop();
     if (!fields.length) reject();
     const changes = /* @__PURE__ */ new Map();
@@ -145,8 +145,12 @@ function run() {
       fail(`restoration not confirmed: ${paths.join(", ")}`);
     }
   };
-  const writeResult = (commit, batch2, skipped2) => {
-    if (commit) console.log(`commit	${commit}`);
+  const requireBatchCommit = (commit2, batch2) => {
+    const changes = checkedChanges(opt.head, commit2);
+    if (changes.size !== batch2.length || !batch2.every(({ key, oid }) => changes.get(key) === oid)) fail("commit does not match the mark batch");
+  };
+  const writeResult = (commit2, batch2, skipped2) => {
+    if (commit2) console.log(`commit	${commit2}`);
     for (const { path } of batch2) console.log(`marked	${path}`);
     for (const line of skipped2) console.log(line);
   };
@@ -168,8 +172,7 @@ function run() {
     if (saved?.identity !== identity) fail("recovery record does not match this run");
     const { batch: batch2, skipped: skipped2 } = saved;
     if (head !== opt.head) {
-      const changes = checkedChanges(opt.head, head);
-      if (changes.size !== batch2.length || !batch2.every(({ key, oid }) => changes.get(key) === oid)) fail("commit does not match the mark batch");
+      requireBatchCommit(head, batch2);
       writeResult(head, batch2, skipped2);
       return;
     }
@@ -234,6 +237,7 @@ function run() {
       unlinkSync(temp);
     }
   }
+  let commit;
   if (batch.length) {
     const paths = batch.map((item) => item.key);
     const written = /* @__PURE__ */ new Set();
@@ -280,8 +284,14 @@ function run() {
       if (unconfirmed.length) fail(`restoration not confirmed: ${unconfirmed.join(", ")}`);
       fail(`${error.code ?? error.message}; batch restored`);
     }
+    try {
+      commit = currentHead();
+      requireBatchCommit(commit, batch);
+    } catch {
+      fail(`commit not confirmed: ${batch.map((item) => item.path).join(", ")}`);
+    }
   }
-  writeResult(batch.length && currentHead(), batch, skipped);
+  writeResult(commit, batch, skipped);
 }
 try {
   run();
