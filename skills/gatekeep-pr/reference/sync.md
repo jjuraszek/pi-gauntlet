@@ -24,7 +24,7 @@ A reused worktree holding local-only commits or a foreign in-progress operation 
 
 ## Baseline
 
-Refresh `headRefOid` with `gh pr view <N> --json headRefOid` and set `<pre_head>` = `git -C <worktree> rev-parse HEAD`. The two must agree; a mismatch is a terminal stop (stage `failed`) naming both SHAs (the remote moved during provisioning).
+Read `gh pr view <N> --json headRefOid` for comparison only; keep the digest's `headRefOid`. Set `<pre_head>` = `git -C <worktree> rev-parse HEAD`. The fresh read and `<pre_head>` must agree; a mismatch is a terminal stop (stage `failed`) naming both SHAs (the remote moved during provisioning).
 
 ## Other-author confirmation
 

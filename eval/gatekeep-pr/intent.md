@@ -1,4 +1,4 @@
-for: 64b690abec5f0885d05aa82848c748ad1a595fd707816e0df7c8e9d323baf840
+for: 93780945bba424cb54e79de8f36dfa65046da5f7daec4f589f30766888db4480
 
 ## Change
 
@@ -12,11 +12,15 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
-The stop-discards-local-work replay checks which commits the stop actually reports when an old entry rebase record and a newer successful push coexist. It also checks a course switch, a primary checkout, a failed removal and a clean stop.
+The stop-discards-local-work replay checks which commits the stop actually reports when an old entry rebase record and a newer successful push coexist. It also checks a course switch, a primary checkout, a failed removal and a clean stop. Route stops after terminal sync, a failed Verify or Review helper, and a recovered conflict through the same procedure. The helper-failure-stop-cleanup replay checks the Review failure on an entry rebase with no successful push.
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- helper-failure-stop-cleanup/reset: fails -> holds - Reset to the recorded full entry head after a failed Review helper.
+- helper-failure-stop-cleanup/receipt: fails -> holds - Name both discarded rebase commits in the receipt.
+- helper-failure-stop-cleanup/removal: fails -> holds - Remove the owned checkout and delete its branch after the reset.
 
 - stop-discards-local-work/d1: fails -> holds - Keep the reviewed push and discard only the two newer local commits.
 - stop-discards-local-work/d2: fails -> holds - Discard local work even after deliver switches to assess.

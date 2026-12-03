@@ -24,9 +24,9 @@ For [Teardown's closing message](post-selection-loop.md#teardown), include each 
 
 Follow the [shared layout](../../gauntlet/menu-layout.md).
 
-Finish the stop consequences below before the final message. Start the message with `gauntlet: stuck` followed on that line by the reason: use the obstacle's `stuck - ` text as the reason, or `stopped at <template id>` for initial, assess-terminal, contract-exception, and reject. For reject use `reject.md`'s settlement table: a failed picked note or close supplies its first failure reason; cleanup alone or stop uses `stopped at reject`. On a failed reset/assertion use the actual error instead. Print the PR row from `post-selection-loop.md` `### Settlement rows` with `stuck - <reason>` below the marker, then cleanup results. In set mode use `batch.md`'s per-PR retirement marker and retain the row for the final roster settlement.
+Finish the stop consequences below before the final message. Start the message with `gauntlet: stuck` followed on that line by the reason: use the obstacle's `stuck - ` text, `stopped at <template id>` for initial, assess-terminal, contract-exception, and reject, or `stopped at <reason>` with the printed sync failure reason, quoted helper failure, or recovered conflict's `sync` record, respectively. For reject use `reject.md`'s settlement table: a failed picked note or close supplies its first failure reason; cleanup alone or stop uses `stopped at reject`. On a failed reset/assertion use the actual error instead. Print the PR row from `post-selection-loop.md` `### Settlement rows` with `stuck - <reason>` below the marker, then cleanup results. In set mode use `batch.md`'s per-PR retirement marker and retain the row for the final roster settlement.
 
-Enter here for `stop` on the initial, assess-terminal, obstacle, contract-exception, or reject menu, regardless of course. Keep local commits and partial work for another loop attempt only until stop. Retire a set member marked `failed - provisioning` without reading or changing any checkout or branch. Require the admitted `worktree` block for every other member.
+Enter here for `stop` on the initial, assess-terminal, obstacle, contract-exception, or reject menu, after a sync terminal stop or failed Verify or Review helper, or on a recovered `CONFLICTING` set member at parent retirement, regardless of course. Keep local commits and partial work for another loop attempt only until stop. Retire a set member marked `failed - provisioning` without reading or changing any checkout or branch. Require the admitted `worktree` block for every other member.
 
 | Reject cleanup's recorded `post_steps` worktree result | Worktree action |
 |---|---|
@@ -43,7 +43,7 @@ Choose the last pushed head from the first applicable record below. Require its 
 | Successful push recorded | `repair.wave.pushed_head`, even with a stale entry rebase record |
 | Active loop checkpoint (`repair.wave.sync` non-null) | `repair.wave.sync.expected_remote_head` |
 | Entry sync reads `rebased locally` | The full entry `<pre_head>` |
-| Ordinary head | The assessed `headRefOid` |
+| Ordinary head | The assessed `headRefOid` as provisioning verified it, never sync's baseline comparison read |
 
 Never substitute the loop's local recovery `repair.wave.sync.pre_head` or the displayed `<pre_head7>`. Verify the local target with `git -C <worktree.path> rev-parse --verify '<last pushed head>^{commit}'`. On failure, take Teardown's hard stop for a reset-target failure with the actual Git error before running reset; state that no reset ran.
 
