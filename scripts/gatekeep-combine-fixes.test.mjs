@@ -178,20 +178,26 @@ for (const [name, count] of [['keep one signed fix', 1], ['combine two signed fi
   });
 }
 
-test('a later delivery fast-forwards the remote from its previously pushed fix', t => {
+for (const rewrite of [false, true]) test(`push only the built commit after HEAD advances (${rewrite ? 'lease' : 'fast-forward'})`, t => {
   const f = fixture(t), remote = join(dirname(f.WT), 'remote.git');
   git(f.WT, 'init', '--bare', remote);
-  const push = () => git(f.WT, 'push', '--no-follow-tags', remote, 'HEAD:refs/heads/topic');
   const original = f.commit('original');
-  const earlierFix = f.commit('earlier-fix');
-  push();
+  const pushed = f.commit('earlier-fix');
+  git(f.WT, 'push', remote, 'topic');
+  if (rewrite) git(f.WT, 'commit', '--amend', '-qm', 'Replayed fix');
+  const boundary = git(f.WT, 'rev-parse', 'HEAD');
   f.commit('ci-fix-one'); f.commit('ci-fix-two');
-  const r = reviewed(f, earlierFix);
+  const r = reviewed(f, boundary, pushed);
   writeFileSync(join(f.MSG_DIR, '1.txt'), 'Repair the failing import check.\n');
-  r.invoke('build');
-  const head = git(f.WT, 'rev-parse', 'HEAD');
-  push();
-  assert.deepEqual(git(remote, 'rev-list', 'topic').split('\n'), [head, earlierFix, original]);
+  const result = r.invoke('build').split(' ').at(-1);
+  assert.equal(git(f.WT, 'rev-parse', 'HEAD'), result);
+  f.commit('unreviewed');
+
+  const section = reference.split(rewrite ? '\n## Sync\n' : '\n## Evidence after push\n')[1];
+  const args = section.match(/`git (?:-C <worktree> )?(push [^`]+)`/)[1].split(' ');
+  git(f.WT, ...args.map(arg => arg.replaceAll('<head_ref>', 'topic').replace('<head_url>', remote)
+    .replace('<expected_remote_head>', pushed).replace('<build_result>', result)));
+  assert.deepEqual(git(remote, 'rev-list', 'topic').split('\n'), [result, boundary, original]);
   assert.equal(git(remote, 'rev-parse', 'topic^{tree}'), git(f.WT, 'rev-parse', `${r.REVIEWED}^{tree}`));
 });
 
