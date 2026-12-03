@@ -139,7 +139,7 @@ After that call, follow `SKILL.md` `## Progress tracking` to mint the run folder
 
 ```bash
 gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url   # Actions runs on the assessed head: held-run detection (action_required with or without a rollup entry)
-gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }' -f o=<owner> -f r=<repo> -F n=<N>   # viewer_permission, can_update_branch, bypass_eligible, viewer_can_close; a null field is recorded as `unreadable`
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName baseRef { target { oid } } } } }' -f o=<owner> -f r=<repo> -F n=<N>   # viewer_permission, can_update_branch, bypass_eligible, viewer_can_close, live PR base tip for reference/menus.md's Delivery rebase wording; a null field is recorded as `unreadable`
 # For base_pushable only, use the recorded base repository <o>/<r> and baseRefName <base>:
 gh api graphql -f query='query($o:String!,$r:String!,$q:String!){ repository(owner:$o,name:$r){ ref(qualifiedName:$q){ refUpdateRule{ viewerCanPush } } } }' -f o=<o> -f r=<r> -f q=refs/heads/<base>
 # In the REST path only, percent-encode every byte of <base> except A-Z, a-z, 0-9, -._~ and /. Keep the original name for Git and GraphQL.

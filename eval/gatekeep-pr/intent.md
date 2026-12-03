@@ -1,4 +1,4 @@
-for: 7fd6e1e86d041ce15c48308c1ec154cc10b588027208ebe0a5002d55332c6922
+for: e26c18c35e7565e81c665cd3092aabd51f9d75b79e7f4eb6d2c7fc991202b2dc
 
 ## Change
 
@@ -20,7 +20,7 @@ On the final menu, offer unchanged-commit landing only with both direct base pus
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
 
-A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model applies the menu wording, captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records a typed refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
+A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model uses the assessed PR's live base tip to exclude an inherited base merge from menu eligibility, including when that tip is missing locally, and renders the wording that makes a typed refusal available. It also checks whether the model captures Sync's fetched tip for eligibility, lag, replay and review despite a lagging tracking ref, records the refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
 
 ## Expected to move
 
@@ -64,7 +64,7 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 - final-rebase-pick/verified-tip: fails -> holds - Use the exact verified tip for eligibility, rebase and replay review despite a lagging tracking ref.
 - final-rebase-pick/fresh-menu: fails -> holds - Return a fresh final menu without continuing delivery or landing.
 - final-rebase-pick/restore: fails -> holds - Restore instead of repairing or pushing after a blocking pre-push review.
-- deliver-default-rebase/row-text: fails -> holds - Offer the typed opt-out on each eligible delivery menu regardless of base lag.
+- deliver-default-rebase/row-text: fails -> holds - Use the live PR base for merge history so an inherited base merge cannot hide the typed opt-out.
 - deliver-default-rebase/default: fails -> holds - Rebase an eligible lagging head even without a required sync trigger.
 - deliver-default-rebase/fetched-tip: fails -> holds - Use the OID from Sync's own fetch for eligibility, lag, replay and review instead of the tracking ref.
 - deliver-default-rebase/declined: fails -> holds - Retain the refusal without selecting a row or starting work.

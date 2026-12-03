@@ -64,7 +64,14 @@ For a contract proposal, show the current wording next to the proposed wording. 
 
 ### Delivery rebase wording
 
-On pre-menu refresh with a delivery row available, check own-head rebase eligibility from Sync's author and bot predicates and `git -C <worktree> rev-list --merges origin/<baseRefName>..<assessed head>`. Use the fetched base already in the worktree; require a successful empty result, not a new fetch or base push permission. Apply the result regardless of current base lag.
+On pre-menu refresh with a delivery row available, apply Sync's author and bot predicates. Take `<tip>` from `baseRef.target.oid` in Section A's refreshed PR permission read; require a successful response matching the assessed head and recorded base name. Test that exact base-to-head range for merges, regardless of lag or base push permission:
+
+| Base object | History check |
+|---|---|
+| `git -C <worktree> cat-file -e <tip>^{commit}` succeeds | Require `git -C <worktree> rev-list --merges <tip>..<assessed-head>` to succeed with empty output. |
+| The object is missing | Read the same PR range with `gh api --paginate 'repos/<base-owner>/<base-repo>/compare/<tip>...<assessed-head>?per_page=100'`. Require a successful, complete comparison for `<tip>` (`base_commit.sha`, `total_commits`, all `commits[]`), with readable `parents` arrays and no commit with multiple parents. |
+
+Use no Git fetch for this check. Omit the wording on unreadable evidence.
 
 On eligible menus apply the wording to `deliver` and `deliver with nits` on initial and obstacle, and to `deliver` on assess-terminal. Say delivery rebases onto `<base>` and the author can type `no rebase` to skip it. Keep any obstacle prerequisite first: describe the rebase only once delivery can proceed. With `repair.no_default_rebase: true`, say delivery will not rebase the PR instead. Append `Type no rebase to skip rebasing for this run.` to the hint on these menus, including after refusal.
 

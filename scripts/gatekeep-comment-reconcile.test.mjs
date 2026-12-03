@@ -596,7 +596,7 @@ test('verification-brief.md drops the merge-proof rule and the ticket fetch', ()
 test('verification-brief.md gathers permissions, treats held runs as pending, and hands the orchestrator log paths', () => {
   const sectionA = section(brief, '## Section A', '## Section B');
   assert.ok(!sectionA.includes('--jq .viewerPermission'), 'REST viewerPermission read must go');
-  assert.ok(sectionA.includes("gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }'"));
+  assert.ok(sectionA.includes("gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName baseRef { target { oid } } } } }'"));
   assert.match(sectionA, /headRepository,maintainerCanModify,mergeStateStatus/);
   assert.match(sectionA, /head_pushable/);
   const sectionB = section(brief, '## Section B', '## Section C');
