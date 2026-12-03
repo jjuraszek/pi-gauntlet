@@ -33,13 +33,14 @@ warn() { printf 'worktree-removal: warning %s - %s\n' "$printed_tree" "${1%%$'\n
 g() { git -C "$RM_FROM" "$@"; }
 # Protect trailing newlines in path output; discard only the command's line terminator.
 read_path() {
-  local value
-  value=$("${@:2}" 2>/dev/null && printf .) || {
-    # These reads can run before scratch exists. Repeat a failed read for its diagnostic.
-    value=$("${@:2}" 2>&1 >/dev/null)
-    printf -v "$1" '%s' "$value"
-    return 1
-  }
+  local value fd=3
+  # Return stdout on a descriptor the caller has closed; the command runs once with it closed again.
+  while { : >&"$fd"; } 2>/dev/null; do fd=$((fd + 1)); done
+  value=$(
+    eval "exec $fd>&1"
+    error=$({ value=$(eval "exec $fd>&-"; "${@:2}" && printf .) || exit; } 2>&1; printf '%s' "$value" >&"$fd") ||
+      { printf '%s' "$error"; exit 1; }
+  ) || { printf -v "$1" '%s' "$value"; return 1; }
   value=${value%.}
   printf -v "$1" '%s' "${value%$'\n'}"
 }

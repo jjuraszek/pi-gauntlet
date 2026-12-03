@@ -248,8 +248,12 @@ test('keep Git traces on the caller\'s descriptor when reading the target Git di
   const f = fixture(t);
   const bashEnv = join(f.root, 'bash-env');
   writeFileSync(bashEnv, `exec 3>>"$HOME/trace"
+descriptors() { local fd; for fd in 3 4 5 6 7 8 9; do { : >&$fd; } 2>/dev/null && printf ' %s' $fd; done; }
+inherited=$(descriptors)
 git() {
-  if [[ $2 = "$RM_TREE" && \${!#} = --git-dir ]]; then GIT_TRACE=3 command git "$@"
+  if [[ $2 = "$RM_TREE" && \${!#} = --git-dir ]]; then
+    [[ $(descriptors) = "$inherited" ]] || { echo "open descriptors changed to$(descriptors)" >&2; return 1; }
+    GIT_TRACE=3 command git "$@"
   else command git "$@"; fi
 }
 `);
@@ -263,9 +267,11 @@ for (const fails of [false, true]) {
   test(`separate backlink diagnostics from path bytes on ${fails ? 'failure' : 'success'}`, t => {
     const f = fixture(t);
     const bashEnv = join(f.root, 'bash-env');
+    // Only the first failing read explains itself; a repeated read would succeed silently.
     writeFileSync(bashEnv, `cat() {
   command cat "$@" || return
-  if [[ $1 = */gitdir ]]; then
+  if [[ $1 = */gitdir && ! -e $HOME/explained ]]; then
+    ${fails ? ': >"$HOME/explained"' : ':'}
     printf 'backlink diagnostic\\nsecond line\\n' >&2
     return ${fails ? 1 : 0}
   fi
