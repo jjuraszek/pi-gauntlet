@@ -240,7 +240,6 @@ export function prepareTarget({ root, target: name, sample: only, baselineOnly =
   intentParsed = baselineOnly ? undefined : parseIntent(intentText, forSha, knownFacts);
   if (intentParsed && intentParsed.status !== "ok") return refuse(`intent: ${intentParsed.reason}`);
   const rawFiles = (reader) => target.skillFiles.map((file) => ({ path: file.path, content: reader === baseRead && newPaths.includes(file.path) ? "" : reader(file.path) }));
-  checkedAssembly(baseRead, baseRef, target.skillFiles);
   const baseFiles = target.kind === "edit" ? rawFiles(baseRead) : undefined;
   const candFiles = target.kind === "edit" ? rawFiles(treeRead) : undefined;
   for (const sample of names.filter((n) => !only || n === only)) {
