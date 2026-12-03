@@ -79,9 +79,9 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
   assert.equal(old.status, 0, old.stderr);
   assert.equal(old.stdout, specs.map(path => `old ${basename(path).slice(0, 10)} ${path}\0`).join(''));
   const batch = old.stdout.split('\0').map(record => record.replace(/^old \S+ /, '')).join('\0');
-  function search(tree, dirs, checkout = root) {
+  function search(tree, dirs, checkout = root, input = batch) {
     return spawnSync('bash', ['-c', 'EXCLUDE_DIRS=("$@")\n' + block('spec-name-search-shell'), 'bash', ...dirs], {
-      env: { ...process.env, ROOT: checkout, TREE: tree, TMPDIR: scratch }, input: batch, encoding: 'utf8',
+      env: { ...process.env, ROOT: checkout, TREE: tree, TMPDIR: scratch }, input, encoding: 'utf8',
     });
   }
   const excluded = ['doc/specs', 'doc/plans', 'do[c]/specs'];
@@ -108,6 +108,13 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
   const invalid = search('', excluded, scratch);
   assert.notEqual(invalid.status, 0);
   assert.equal(invalid.stdout, '');
+
+  const multiline = 'doc/specs/2000-01-04-notes\nindex.md';
+  put(multiline, '# Spec\n');
+  put(source, 'see index.md\n');
+  const rejected = search('', excluded, root, `${multiline}\0`);
+  assert.equal(rejected.status, 0, rejected.stderr);
+  assert.equal(rejected.stdout, `failed\0${multiline}\0File name holds a newline and cannot be searched as one name\0\0`);
 });
 
 test('the same name search finds a reader for a fully superseded spec and none for the unnamed age candidate', t => {

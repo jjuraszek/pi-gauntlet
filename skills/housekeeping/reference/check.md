@@ -71,8 +71,13 @@ git -C "$ROOT" rev-parse --show-toplevel >/dev/null || exit 2
 tmp=$(mktemp -d) || exit 2
 trap 'rm -rf -- "$tmp"' EXIT
 while IFS= read -r -d '' spec; do
+  name=${spec##*/}
+  if [[ $name == *$'\n'* ]]; then
+    printf 'failed\0%s\0File name holds a newline and cannot be searched as one name\0\0' "$spec"
+    continue
+  fi
   rc=0
-  { git -C "$ROOT" grep --no-color -zlF -e "${spec##*/}" ${TREE:+"$TREE"} -- || rc=$?; } >"$tmp/hits" 2>"$tmp/error" || exit 2
+  { git -C "$ROOT" grep --no-color -zlF -e "$name" ${TREE:+"$TREE"} -- || rc=$?; } >"$tmp/hits" 2>"$tmp/error" || exit 2
   if (( rc > 1 )) || [[ -s $tmp/error ]]; then
     error=$(<"$tmp/error")
     printf 'failed\0%s\0%s\0\0' "$spec" "${error:-git grep exited $rc}"

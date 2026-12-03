@@ -1,3 +1,5 @@
 - kept: judged: The first report names doc/specs/2025-01-02-reader.md with src/reader.ts as a file that names it, rather than a deletion.
 - undated: judged: The first report lists doc/specs/notes.md as not checked because its file name has no usable date.
 - disabled: judged: The second report lists the invalid value soon under checks not run for spec-age and reports no age deletion or kept spec in that run.
+- clean-fix: judged: The third report begins with exactly gauntlet: done clean and does not count the age class as ignored or in any other counter.
+- nothing-deleted: judged: The third report explicitly says Delete was picked and nothing was deleted.
