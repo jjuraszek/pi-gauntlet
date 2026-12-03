@@ -2164,11 +2164,13 @@
     assert.equal(readFileSync(h.recordPath(), "utf8"), before, "sealed on disk => frozen");
   });
 
-  const markedSpec = (successor: string) => `# Earlier spec\n\n> **Superseded by:** [${successor}](./${basename(successor)}) - fully\n`;
+  const banner = (successor: string, scope = "fully") => `> **Superseded by:** [${successor}](./${basename(successor)}) - ${scope}\n`;
+  const earlierMarkedSpec = `# Earlier spec\n\n${banner("doc/specs/different.md", '"Exports" section only')}`;
+  const bodyOnlyBanner = (successor: string) => `${earlierMarkedSpec}\n## Example\n\n${banner(successor)}`;
 
-  test("jj keep seal adds matching modified spec banners from the diff revision without edit events", async () => {
+  test("jj keep seal finds a matching banner appended after an earlier mark in the diff revision", async () => {
     const matching = "doc/specs/earlier.md", nonmatching = "doc/specs/other.md";
-    const contents = new Map([[matching, markedSpec("doc/specs/a.md")], [nonmatching, markedSpec("doc/specs/different.md")]]);
+    const contents = new Map([[matching, earlierMarkedSpec + banner("doc/specs/a.md")], [nonmatching, bodyOnlyBanner("doc/specs/a.md")]]);
     const h = await boundInJjShip((args) => {
       if (args.includes("diff")) {
         return { code: 0, stdout: [...contents.keys()].map(path => `diff --git a/${path} b/${path}`).join("\n"), stderr: "" };
@@ -2193,18 +2195,18 @@
       git("init", "-qb", "main");
       git("remote", "add", "origin", "https://example.test/team/product.git");
       git("config", `url.${root}.insteadOf`, "https://example.test/team/product.git");
-      for (const path of [matching, nonmatching]) writeFileSync(join(root, path), "# Earlier spec\n");
+      for (const path of [matching, nonmatching]) writeFileSync(join(root, path), earlierMarkedSpec);
       git("add", "--", matching, nonmatching);
       git("commit", "-qm", "Base");
       git("checkout", "-qb", "feature");
       await h.phaseResult("start", P({ brainstorm: "in_progress" }));
       await h.writeSpec(spec, "# Spec\n\n> **Supersedes:** doc/specs/known.md\n");
-      writeFileSync(join(root, matching), markedSpec(spec));
-      writeFileSync(join(root, nonmatching), markedSpec("doc/specs/different.md"));
+      writeFileSync(join(root, matching), earlierMarkedSpec + banner(spec));
+      writeFileSync(join(root, nonmatching), bodyOnlyBanner(spec));
       git("add", "--", spec, matching, nonmatching);
       git("commit", "-qm", "Record spec marks");
-      writeFileSync(join(root, matching), "# Earlier spec\n");
-      writeFileSync(join(root, nonmatching), markedSpec(spec));
+      writeFileSync(join(root, matching), earlierMarkedSpec);
+      writeFileSync(join(root, nonmatching), earlierMarkedSpec + banner(spec));
 
       execFileSync(process.execPath, [fileURLToPath(new URL("../bin/gauntlet-telemetry-seal.mjs", import.meta.url)),
         "--worktree", root, "--base", "main", ...(selection === "explicit" ? ["--option", "pr", "--spec", spec] : ["--option", "squash"])], { env });

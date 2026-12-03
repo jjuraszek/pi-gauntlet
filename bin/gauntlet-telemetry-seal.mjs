@@ -129,9 +129,26 @@ function parsePatchNumstat(patch) {
   }
   return rows;
 }
-function isSupersededByBanner(inserted, successor) {
-  const m = /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/m.exec(inserted);
-  return m?.[1]?.trim() === successor;
+function isSupersededByBanner(text, successor) {
+  const lines = text.split("\n");
+  let fence;
+  const title = lines.findIndex((line) => {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (marker?.startsWith(fence) && line.trim() === marker) fence = void 0;
+      return false;
+    }
+    if (marker) fence = marker;
+    return /^# \S/.test(line);
+  });
+  for (let i = title + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (!line.startsWith(">")) break;
+    const m = /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line);
+    if (m?.[1]?.trim() === successor) return true;
+  }
+  return false;
 }
 
 // extensions/lib/vcs.ts
