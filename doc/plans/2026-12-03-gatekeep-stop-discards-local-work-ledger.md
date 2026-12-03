@@ -33,3 +33,4 @@ amended | 1 item(s) | Stale eval records named by the full check
 amended | 1 item(s) | Loop file size after the base sync
 amended | 2 item(s) | Three other stops before merge
 amended | 1 item(s) | Reset target for a sync stop
+amended | 1 item(s) | Reset target on a reused checkout
