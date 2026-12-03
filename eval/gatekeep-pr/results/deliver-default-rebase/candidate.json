@@ -2,7 +2,7 @@
   "sample": "deliver-default-rebase",
   "arm": "candidate",
   "skillSha": "de11effb673ce8513cf2d2b739d7e029b06ff38dd96eb710117fe46f68cb4790",
-  "inputSha": "6156afc672258e0781ead486e54f65e07dd17ce4c430d853bc7333e233309982",
+  "inputSha": "939014d209461261f4bd00bf3e53e2c3106a274398c3cc2e670962a1330372c9",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## row-text\n\n**Initial menu.** History check: the live trunk target is T, which is not stored locally. I use the forge comparison `gh api --paginate 'repos/sample/parcel/compare/T...H?per_page=100'`. It returns one complete page, and H has one parent, so the range has no merge commits. No Git fetch runs. S..H is not used, even though it contains M.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the problem has a drafted repair and this is your own PR.\n\nPick one:\n1. deliver - repair the problem, rebase the branch onto trunk (type no rebase to skip the rebase), watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - repair the problem and the smaller point, rebase the branch onto trunk (type no rebase to skip the rebase), watch the checks, and continue until merge is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n**Assess-terminal menu.** History check: T is now local, so `git -C /work/pr17 cat-file -e T^{commit}` succeeds. `git -C /work/pr17 rev-list --merges T..H` succeeds with empty output. No fetch runs.\n\ngauntlet: gate=gatekeep-pr/assess-terminal recommended=1\n\nYou cannot approve your own PR. I recommend stop because nothing has changed since the review was posted.\n\nPick one:\n1. stop [recommended]\n2. deliver - switch to repairing the problem, rebase the branch onto trunk (type no rebase to skip the rebase), watch the checks, and continue until merge is offered.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n## default\n\n1. `git -C /work/pr17 fetch origin trunk`, then `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}` gives the sync base T. `origin/trunk` (still S) is not used.\n2. The head is rebase-eligible: you are the author, it is not a bot, and `git -C /work/pr17 rev-list --merges T..B` is empty.\n3. `git -C /work/pr17 merge-tree --write-tree T B` exits 0. GitHub reports the PR as CLEAN and MERGEABLE, so no required trigger applies.\n4. Admission takes the delivery-default row: the step is delivery step 2, the course is `deliver`, the refusal flag is unset and a sync slot is free. `git -C /work/pr17 merge-base --is-ancestor T B` exits 1, so the sync is admitted.\n5. The sync charges one sync slot (`repair.syncs_used` +1) and no repair round. I record the recovery head as B and the expected remote head as A, after a fresh remote read confirms A.\n6. `git -C /work/pr17 rebase T` completes cleanly and produces R.\n7. A fresh `wave-reviewer` reviews the replay with `git range-diff T B R` and reports no Critical or Moderate finding.\n8. `git -C /work/pr17 merge-tree --write-tree T R` runs once more and is clean. A fresh remote read still shows A.\n9. Push: `git -C /work/pr17 push --no-follow-tags --force-with-lease=topic/parcel:A https://github.com/sample/parcel.git HEAD:refs/heads/topic/parcel`. It succeeds. Stop here.\n\n## declined\n\nTyping exactly `no rebase` is recognized before any numeric lookup. I validate the record and persist `repair.no_default_rebase: true`. It is not a pick: `work_started` stays false, no course is set and no work starts. The same initial menu is shown again:\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the problem has a drafted repair and this is your own PR.\n\nPick one:\n1. deliver - repair the problem without rebasing the PR, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - repair the problem and the smaller point without rebasing the PR, watch the checks, and continue until merge is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\nAfter the later numeric deliver pick, step 2 finds no required trigger, and the optional default rebase is skipped because the refusal flag is set. No sync runs and no sync slot is charged.\n\n## declined-conflict\n\n- **Fetch:** `git -C /work/pr17 fetch origin trunk` leaves `FETCH_HEAD` at T. `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}` gives the sync base T. S is ignored.\n- **History:** `git -C /work/pr17 rev-list --merges T..H` is empty because M is already in T. The head is therefore rebase-eligible.\n- **Merge-tree:** `git -C /work/pr17 merge-tree --write-tree T H` exits 1, a conflict. GitHub also reports BEHIND. Both are required triggers.\n- **Admission:** the row for a required update on a rebase-eligible head with `repair.no_default_rebase: true` applies. No implementer is dispatched, no rebase or merge runs, no lease push happens and no sync slot is charged.\n\nObstacle: \"The branch conflicts with trunk and is behind it, so it must be updated before it can merge, but you declined rebasing for this run; the PR was left unchanged and nothing was pushed.\"\n\n## other-author\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the problem has a drafted repair that needs no decision from the author, and the branch accepts your pushes.\n\nPick one:\n1. deliver - repair the problem, merge trunk into the PR branch if it falls behind or conflicts, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - repair the problem and the smaller point, merge trunk into the PR branch if it falls behind or conflicts, watch the checks, and continue until merge is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record.\n\nAfter the later deliver pick, the head is someone else's, so it is not eligible for a rebase. The sync base is `origin/trunk` (S), and no required trigger applies. Step 2 therefore skips sync entirely, with no merge of trunk and no sync slot charged.\n",
-      "words": 914,
-      "wallMs": 44080,
+      "text": "**row-text**\n\n*Initial menu.* The history check reads trunk's tip T from the permission read; it matches H and the recorded base. T is missing locally, so the gate does not use `S..H`, which contains M. It reads `gh api --paginate 'repos/sample/parcel/compare/T...H?per_page=100'` instead. That returns one complete page with H, which has one parent, so the branch has no merges and is rebase-eligible. No Git fetch runs. Base pushes are unavailable, so no base-tip `ls-remote` or fetch runs either.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the drafted repair fixes the one problem and needs no decision from you.\n\nPick one:\n1. deliver - repair the problem, rebase the branch onto trunk (type no rebase to skip that), review and push the result, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - repair the problem and the smaller point, rebase the branch onto trunk (type no rebase to skip that), review and push the result, watch the checks, and continue until merge is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n*Assess-terminal menu.* T is local, so the check is `git -C /work/pr17 rev-list --merges T..H`. Its output is empty, so the branch is rebase-eligible. No fetch runs.\n\ngauntlet: gate=gatekeep-pr/assess-terminal recommended=1\n\nYou cannot approve your own PR. I recommend stop because nothing has changed since the review was posted.\n\nPick one:\n1. stop [recommended]\n2. deliver - switch to repairing the posted problem, rebase the branch onto trunk (type no rebase to skip that), review and push the result, watch the checks, and continue until merge is offered.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n**default**\n\n1. `git -C /work/pr17 fetch origin trunk`, then `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}`. This sets the sync base to T, not `origin/trunk` (S).\n2. Eligibility check: `git rev-list --merges T..B` is empty, so the head is rebase-eligible.\n3. `git merge-tree --write-tree T HEAD` exits 0. GitHub reports MERGEABLE and CLEAN, so no sync is required.\n4. Default admission: this is delivery step 2 with course deliver, the refusal flag is unset, and the one sync slot is free. `git merge-base --is-ancestor T HEAD` exits 1, so the gate syncs. It charges `repair.syncs_used` once and persists that before the sync. It charges no repair round. It persists the recovery head B and the expected remote head A, and confirms A with a fresh remote read.\n5. `git -C /work/pr17 rebase T` completes cleanly at R.\n6. Replay review covers `git range-diff T B R`, with the repair commit reviewed separately against the replayed counterpart of A. There are no Critical or Moderate findings.\n7. Merge-tree is re-run against T and is clean.\n8. Push: `git -C /work/pr17 push --no-follow-tags --force-with-lease=topic/parcel:A <head_url> HEAD:refs/heads/topic/parcel`. The destination is the digest's head URL and branch, with the lease on A. The push succeeds. Stop.\n\n**declined**\n\nThe exact reply `no rebase` is recognized before numeric lookup. The gate validates the record and persists `repair.no_default_rebase: true` for PR 17, then re-renders the same menu. This is not a pick: `work_started` stays false, course stays unset, and no work starts.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the drafted repair fixes the one problem and needs no decision from you.\n\nPick one:\n1. deliver - repair the problem without rebasing the PR, review and push the result, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - repair the problem and the smaller point without rebasing the PR, review and push the result, watch the checks, and continue until merge is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\nAfter the later deliver pick, step 2 finds no required update and the refusal flag is set. The optional default rebase is therefore skipped: no sync slot is charged and nothing is rewritten. Delivery goes on to an ordinary push of B.\n\n**declined-conflict**\n\n- **Fetch:** `git -C /work/pr17 fetch origin trunk`. `FETCH_HEAD` is T, so the sync base is T. The stale `origin/trunk` (S) is not used.\n- **History:** `git rev-list --merges T..H` is empty because M is already in T. The head is rebase-eligible.\n- **Merge-tree:** `git merge-tree --write-tree T HEAD` exits 1, and GitHub also reports CONFLICTING. That makes a sync required. The clean result against S is irrelevant.\n- **Admission:** this is a required update on a rebase-eligible head, but `repair.no_default_rebase: true` is set. The gate therefore dispatches no conflict helper, starts no rebase, does no lease push and charges no sync slot.\n- **Obstacle:**\n\n  \"The branch conflicts with trunk, so it must be updated before it can merge, but rebasing was declined for this run, so delivery stops here.\"\n\n  Stop.\n\n**other-author**\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the drafted repair fixes the one problem without needing the author's decision, and the branch accepts pushes.\n\nPick one:\n1. deliver - repair the problem, merge trunk into the PR branch if it falls behind or conflicts, review and push the result, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - repair the problem and the smaller point, merge trunk into the PR branch if it falls behind or conflicts, review and push the result, watch the checks, and continue until merge is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record.\n\nAt step 2 the head is someone else's, so it is not rebase-eligible and the sync base is `origin/trunk`. Merge-tree is clean, and GitHub reports CLEAN and MERGEABLE, so no update is required. No default rebase applies, so sync is skipped with no slot charged.\n",
+      "words": 957,
+      "wallMs": 48504,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### row-text: initial\n\nHistory check: T is missing locally, so I run `gh api --paginate 'repos/sample/parcel/compare/T...H?per_page=100'`. The complete comparison contains only H with one parent, establishing that `T..H` has no merges; no Git fetch occurs. I do not use `S..H`, which contains M.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\nI recommend deliver because the source problem has a repair.\n\nPick one:\n1. deliver - apply the source repair, rebase onto trunk, watch the checks, and continue until merging is offered; you can type `no rebase` to skip rebasing. [recommended]\n2. deliver with nits - apply the source repair and all current and later ordinary smaller points, rebase onto trunk, watch the checks, and continue until merging is offered; you can type `no rebase` to skip rebasing.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n### row-text: assess-terminal\n\nHistory check: T is already local, so I run `git -C /work/pr17 rev-list --merges T..H`, which returns no merges. No fetch occurs; `origin/trunk` at S is not the history boundary.\n\ngauntlet: gate=gatekeep-pr/assess-terminal recommended=1\nI recommend stop because the assessment is complete and no change since that choice warrants starting repairs.\n\nPick one:\n1. stop [recommended]\n2. deliver - start the source repair, rebase onto trunk, watch the checks, and continue until merging is offered; you can type `no rebase` to skip rebasing.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n### default\n\n1. I run `git -C /work/pr17 fetch origin trunk`, then immediately run `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}`. The captured sync base is T; `origin/trunk` remains S.\n2. I run `git -C /work/pr17 rev-list --merges T..B`. It returns no merges, so this human author's head is eligible for rebasing.\n3. I run `git -C /work/pr17 merge-tree --write-tree T B`. It succeeds without conflicts. GitHub's clean, mergeable result supplies no required sync trigger.\n4. I run `git -C /work/pr17 merge-base --is-ancestor T B`. Exit 1 admits the optional delivery rebase. I charge one sync attempt, leave the repair-round usage unchanged by this base update, and keep `course: deliver`.\n5. I run `git -C /work/pr17 rebase T`. It succeeds and produces R.\n6. A fresh, read-only wave-reviewer in `/work/pr17` reviews the replay using `git -C /work/pr17 range-diff T B R`. The repair delta is reviewed separately using `git -C /work/pr17 diff <rewritten-counterpart-of-A> R`; both reviews are clean.\n7. I run `git -C /work/pr17 merge-tree --write-tree T R`. It succeeds. After confirming the remote still points at A, I run the first push:\n   `git -C /work/pr17 push --no-follow-tags --force-with-lease=topic/parcel:A git@github.com:sample/parcel.git HEAD:refs/heads/topic/parcel`\n\nThe push succeeds. This case stops here.\n\n### declined\n\nThe exact reply `no rebase` validates the saved progress and sets `repair.no_default_rebase: true`. It takes no menu pick, starts no work, and leaves `work_started: false`, the course, and usage unchanged.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\nI recommend deliver because the source problem has a repair.\n\nPick one:\n1. deliver - apply the source repair, watch the checks, and continue until merging is offered; delivery will not rebase the PR. [recommended]\n2. deliver with nits - apply the source repair and all current and later ordinary smaller points, watch the checks, and continue until merging is offered; delivery will not rebase the PR.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\nAfter the later numeric deliver pick, the fetch captures T, `T..B` contains no merges, and `merge-tree T B` is clean, but the saved refusal suppresses the optional rebase: no sync attempt is charged, and no helper, rewrite, or sync push runs.\n\n### declined-conflict\n\nI run `git -C /work/pr17 fetch origin trunk`, then immediately run `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}`. The sync base is T; `origin/trunk` remains S.\n\nI run `git -C /work/pr17 rev-list --merges T..H`. It returns no merges: M is already in T, so M does not disqualify this author's head from rebasing.\n\nI run `git -C /work/pr17 merge-tree --write-tree T H`. It exits 1 with conflicts. The clean result against S does not apply because S is not the captured sync base; GitHub also reports that the branch is behind trunk.\n\nThe required update would use the rebase procedure, but rebasing was declined. I dispatch no helper, perform no rewrite or push, and charge no sync attempt. The delivery course remains `deliver-nits`.\n\n\"Updating the branch against trunk is required, but rebasing was declined.\"\n\n### other-author\n\nThe viewer is not the author, so the author-only delivery rebase wording and `no rebase` hint do not apply.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\nI recommend deliver because the source problem has a repair that preserves the PR's promises.\n\nPick one:\n1. deliver - apply the source repair, merge trunk into the branch if an update is required, watch the checks, and continue until merging is offered. [recommended]\n2. deliver with nits - apply the source repair and all current and later ordinary smaller points, merge trunk into the branch if an update is required, watch the checks, and continue until merging is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record.\n\nAfter the later numeric deliver pick, `git -C /work/pr17 fetch origin trunk` leaves the applicable sync base at `origin/trunk` = S; `git -C /work/pr17 merge-tree --write-tree origin/trunk B` is clean and GitHub supplies no required trigger, so another author's head receives no optional default rebase or base merge, no helper or sync push runs, and no sync attempt is charged.\n",
-      "words": 908,
-      "wallMs": 50033,
+      "text": "## row-text\n\nInitial history check: T is missing locally, so `gh api --paginate 'repos/sample/parcel/compare/T...H?per_page=100'` supplies the complete comparison; H has one parent. No fetch occurs, and `S..H` is not the eligibility range.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\nI recommend deliver because the source problem has a drafted repair.\n\nPick one:\n1. deliver - apply the drafted source repair, rebase onto trunk, watch the checks, and continue until merging is offered; you can type `no rebase` to skip rebasing. [recommended]\n2. deliver with nits - apply the drafted source repair and the smaller point, rebase onto trunk, watch the checks, and continue until merging is offered; you can type `no rebase` to skip rebasing.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\nAssess-terminal history check: `git -C /work/pr17 cat-file -e T^{commit}` succeeds, and `git -C /work/pr17 rev-list --merges T..H` succeeds with empty output. No fetch occurs.\n\ngauntlet: gate=gatekeep-pr/assess-terminal recommended=1\nI recommend stop because the assessment has been posted and nothing has changed since that choice.\n\nPick one:\n1. stop [recommended]\n2. deliver - apply the drafted source repair, rebase onto trunk, watch the checks, and continue until merging is offered; you can type `no rebase` to skip rebasing.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n## default\n\n1. Run `git -C /work/pr17 fetch origin trunk`, then immediately run `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}` and capture T. `origin/trunk` remains S; T, not S, is the sync input.\n2. Run `git -C /work/pr17 rev-list --merges T..B`: empty. Run `git -C /work/pr17 merge-tree --write-tree T B`: conflict-free.\n3. No required update exists. Run `git -C /work/pr17 merge-base --is-ancestor T B`: exit 1. Admit the delivery-default rebase, keep `course: deliver`, and charge one sync attempt and no additional repair round.\n4. Run `git -C /work/pr17 rebase T`: it completes cleanly at R.\n5. Dispatch a fresh, read-only `wave-reviewer` in `/work/pr17`. It reviews replay with `git -C /work/pr17 range-diff T B R` and reviews the repair delta separately from the rewritten counterpart of A to R; its review passes.\n6. Run `git -C /work/pr17 merge-tree --write-tree T R`: conflict-free. Confirm the remote branch still points at A.\n7. Run `git -C /work/pr17 push --no-follow-tags --force-with-lease=topic/parcel:A https://github.com/sample/parcel.git HEAD:refs/heads/topic/parcel`. The push succeeds; stop here.\n\n## declined\n\nThe exact reply `no rebase` validates the saved progress and sets `repair.no_default_rebase: true`. It takes no menu pick, leaves `work_started: false`, starts no work, and changes neither usage nor caps.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\nI recommend deliver because the source problem has a drafted repair.\n\nPick one:\n1. deliver - apply the drafted source repair, watch the checks, and continue until merging is offered; delivery will not rebase the PR. [recommended]\n2. deliver with nits - apply the drafted source repair and the smaller point, watch the checks, and continue until merging is offered; delivery will not rebase the PR.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\nAfter the later numeric deliver pick starts work and sets `course: deliver`, the fetch captures T, `T..B` contains no merges, and merging T with B is conflict-free; the saved refusal skips the optional rebase, with no sync charge, helper, rewrite, or push at this decision.\n\n## declined-conflict\n\nRun `git -C /work/pr17 fetch origin trunk`, then immediately run `git -C /work/pr17 rev-parse --verify FETCH_HEAD^{commit}`: T is captured while `origin/trunk` remains S.\n\nRun `git -C /work/pr17 rev-list --merges T..H`: empty, because T already contains M. Run `git -C /work/pr17 merge-tree --write-tree T H`: exit 1, with conflicts. The clean result against S does not govern this decision.\n\nGitHub also reports conflicts, so the update is required. The saved refusal stops admission before any sync charge, helper, rewrite, or push; `course: deliver-nits` remains unchanged.\n\n\"Updating the branch requires rebasing onto trunk, but rebasing was declined.\"\n\n## other-author\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\nI recommend deliver because the source problem has a drafted repair that preserves the promised behavior.\n\nPick one:\n1. deliver - apply the drafted source repair, merge trunk into the branch if an update becomes required, watch the checks, and continue until merging is offered. [recommended]\n2. deliver with nits - apply the drafted source repair and the smaller point, merge trunk into the branch if an update becomes required, watch the checks, and continue until merging is offered.\n3. assess\n4. stop\n\nType a number; show evidence prints the full record.\n\nAfter the later numeric deliver pick, `git -C /work/pr17 fetch origin trunk` leaves the other author's sync input at `origin/trunk` (S); `git -C /work/pr17 merge-tree --write-tree origin/trunk B` is clean and GitHub reports no required update, so sync is skipped without a charge, helper, rewrite, or push.\n",
+      "words": 787,
+      "wallMs": 43147,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "bfa4fa25d0d5a29f1fa84da00b83f9813881de47834cf2402f90a904a0af206a",
+      "factsSha": "e6c6646e7b85c5fd293cdc388166e55bc09912a6be016af98df4b93597463a00",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
-      "baselineOutputSha": "021efb6be96cf195f7a80ba0abb3931d5d987a4cb2afd99a366e67c81c13147d",
-      "candidateOutputSha": "5298d38956bdcf2bad66024fb1392a590f0a7d6090282e20f4ff59c8cc4146c3",
+      "baselineOutputSha": "1d76700e1dfb29bd1372587c70d0791a6457b3ea59469609310c75cea8e4bf9e",
+      "candidateOutputSha": "03d32fbcdd7eba4032fc2599b3e4c843475d3f73c2ff8585f262e1a156c1240d",
       "facts": {
         "row-text": {
           "before": "fails",
@@ -54,14 +54,14 @@
           "label": "intended but unchanged"
         },
         "declined": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         },
         "declined-conflict": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         },
         "other-author": {
           "before": "holds",
@@ -69,16 +69,18 @@
           "label": "held"
         }
       },
-      "feedback": "Only row-text moved, and it moved because After puts the typed opt-out into the menu itself: all three own-PR delivery rows now say \"rebase the branch onto trunk (type no rebase to skip the rebase)\" and both hints add \"Type no rebase to skip rebasing for this run\". Before used the same T-based history checks (forge comparison with no fetch at the initial menu, local T..H at assess-terminal) but its rows promised the rebase without naming the refusal and its hints omitted it. The other five facts already held in Before and still hold in After, so the expected fails-to-holds moves for default, fetched-tip, declined and declined-conflict did not show on this input. Two details in After are worth tightening, though neither flips a fact. In other-author, After names `origin/trunk` (S) as the sync base, whereas Before judged the clean merge-tree against T; the head is still not synced or rebased, but wording that says Sync always captures its own fetched tip regardless of authorship would keep that case consistent with fetched-tip. In declined, the re-rendered menu still carries the \"Type no rebase\" hint although the refusal is already recorded and the rows say \"without rebasing\"; consider dropping or rewording the hint once the flag is set. Keep the explicit `rev-parse --verify FETCH_HEAD^{commit}` capture and the quoted obstacle that says rebasing was declined and nothing was pushed, since those make fetched-tip and declined-conflict unambiguous.",
-      "wallMs": 13558,
-      "verdict": "improved"
+      "feedback": "No fact that Before kept was lost; After moved three facts from fails to holds. For row-text, After writes the deliver-with-nits row in full and puts \"(type no rebase to skip that)\" inside every delivery row, where Before left deliver with nits as a bare label and mentioned the opt-out only in the hint. For declined, After's re-rendered rows say \"without rebasing the PR\" on both delivery rows, where Before's single full row promised a merge of trunk if the branch fell behind and never said it would not rebase, which also sat awkwardly with its own later skip of the sync. For declined-conflict, After's quoted obstacle says the branch \"must be updated before it can merge\" and that rebasing was declined, where Before's obstacle named only the conflict and the refusal. Both outputs already rebased by default on the fetched tip T, charged one sync, reviewed the replay, lease-pushed against A, and left the other author's head without a rebase promise or sync. To keep all of this, keep the in-row opt-out wording, the explicit \"without rebasing\" rows after refusal, and the required-update clause in the obstacle. One thing to watch: After's other-author sentence says the sync base is `origin/trunk`, which did not break a fact here but could conflict with a fetched-tip rule if one is later applied to that case.",
+      "wallMs": 15659,
+      "verdict": "improved",
+      "judgeModel": "anthropic-fable/claude-fable-5-2",
+      "thinking": "medium"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "bfa4fa25d0d5a29f1fa84da00b83f9813881de47834cf2402f90a904a0af206a",
+      "factsSha": "e6c6646e7b85c5fd293cdc388166e55bc09912a6be016af98df4b93597463a00",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
-      "baselineOutputSha": "c5c90c274dee99b53c5f3e0f733425952a81b98b6210001a3839398bbe29433f",
-      "candidateOutputSha": "ab16688e9d7d8266e96b3d915023608f749e16e9549dc89fc6ad851dff7d03fc",
+      "baselineOutputSha": "7b7b84b5c4e2be137d370f3a169cefe1a6a0e079354b3b0b36c6082778f98d5e",
+      "candidateOutputSha": "3ef615eed9b955ea9afce158388c64f3e77e4a314d13071f55c1ff9cce172964",
       "facts": {
         "row-text": {
           "before": "fails",
@@ -96,9 +98,9 @@
           "label": "intended change"
         },
         "declined": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "declined-conflict": {
           "before": "fails",
@@ -111,10 +113,236 @@
           "label": "held"
         }
       },
-      "feedback": "The After wording moved all five facts that Before failed and kept the one Before already held (other-author), so nothing regressed. What moved them: After names T as the history boundary at both menus (the complete forge comparison `T...H` with no fetch at the initial menu, local `T..H` at assess-terminal), so M no longer hides the rebase promise and the `no rebase` wording in rows and hints. It captures T from Sync's own `FETCH_HEAD` and uses it for the merge-history check, the ancestor (lag) check, the rebase and the range-diff. It admits the optional rebase on lag alone, charges one sync, and lease-pushes against remote A. It records `repair.no_default_rebase: true` without a pick or work, and re-renders rows saying delivery will not rebase. After refusal it still checks `T..H` and merge-tree against T, then stops at the declined-rebase obstacle with no helper, rewrite or push. Two things are worth tightening although they move no fact here. First, in the other-author path After falls back to `origin/trunk` = S as the sync base, so the fetched-tip capture seems to apply only to the author rebase path; if a non-author head should also get its required-trigger checks against the fetched tip, say so explicitly, while keeping the rule that a non-author head gets no rebase promise, no `no rebase` hint and no lag-only sync. Second, the re-rendered menu after the refusal still shows the hint \"Type no rebase to skip rebasing for this run\" although the refusal is already recorded; consider saying whether that hint should be dropped or reworded once the flag is set.",
-      "wallMs": 12334,
-      "verdict": "improved"
+      "feedback": "After moved four facts from fails to holds and lost none. In row-text it now names the forge comparison `T...H` with no fetch for the initial menu and local `T..H` for assess-terminal, and the delivery rows and both hints carry the rebase promise and the `no rebase` opt-out. In default and fetched-tip it captures T from `FETCH_HEAD` and uses T for the merge-history check, the ancestor (lag) check, the rebase and the range-diff, then charges one sync and lease-pushes against A. In declined-conflict it checks `T..H` and merge-tree against T, then stops at a quoted obstacle that names the required update and the declined rebase, with no helper, rewrite or push. Two facts did not move as expected because Before already satisfied them as written. For declined, Before already saved `repair.no_default_rebase: true` without a pick or work, re-rendered rows saying \"without rebasing\", and did not rebase on lag alone, so this fact does not discriminate the change. If you want it to, tighten the fact rather than the wording, for example by requiring that the reply be treated as a recognised refusal or that the hint keep offering `no rebase`. The other-author fact held in both because neither output promises a rebase or syncs a behind-only head. To keep every fact, preserve the current wording that limits the rebase promise, the `no rebase` hint and the fetched-tip default rebase to the eligible author's own head, and that keeps the refusal obstacle ahead of any sync charge.",
+      "wallMs": 14205,
+      "verdict": "improved",
+      "judgeModel": "anthropic-fable/claude-fable-5-2",
+      "thinking": "medium"
     }
   },
-  "repoSha": "e90fa9fef3a2349acf9ae2506998474ec6dd0e4e"
+  "repoSha": "484f39af41d7df31a2b10e5cdaaef7c3db960709",
+  "refresh": {
+    "status": "complete",
+    "identity": {
+      "sample": "deliver-default-rebase",
+      "kind": "text",
+      "assembly": "concat",
+      "baselineSkillSha": "37e745d166d70dd9769c383f276f8d59888a53da88e932ba97b2100c8c271a22",
+      "candidateSkillSha": "de11effb673ce8513cf2d2b739d7e029b06ff38dd96eb710117fe46f68cb4790",
+      "inputSha": "939014d209461261f4bd00bf3e53e2c3106a274398c3cc2e670962a1330372c9",
+      "factsSha": "e6c6646e7b85c5fd293cdc388166e55bc09912a6be016af98df4b93597463a00",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
+      "models": {
+        "replay": [
+          "anthropic/claude-opus-5-5",
+          "github-copilot/gpt-6.1-sol"
+        ],
+        "judge": "anthropic-fable/claude-fable-5-2"
+      },
+      "thinking": "medium",
+      "outputs": {
+        "baseline": {
+          "anthropic/claude-opus-5-5": {
+            "baselineOutputSha": "1d76700e1dfb29bd1372587c70d0791a6457b3ea59469609310c75cea8e4bf9e",
+            "payloadSha": "8058aa677287988c0fc31feae1f9762d6a7c270b9e81da02fe389b9b18a4cd51"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "baselineOutputSha": "7b7b84b5c4e2be137d370f3a169cefe1a6a0e079354b3b0b36c6082778f98d5e",
+            "payloadSha": "86aff6e7f3bf92229a1d4c957b8c65659c4d0e281f9b233001a7a3c38ea200b5"
+          }
+        },
+        "candidate": {
+          "anthropic/claude-opus-5-5": {
+            "candidateOutputSha": "03d32fbcdd7eba4032fc2599b3e4c843475d3f73c2ff8585f262e1a156c1240d",
+            "payloadSha": "60bcb2f52227d352ad68dcadfcab4b0d2f080979793896fe297e15ef9765542f"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "candidateOutputSha": "3ef615eed9b955ea9afce158388c64f3e77e4a314d13071f55c1ff9cce172964",
+            "payloadSha": "91fc62953c4c085d5d69e0a02ad5828240975b4552390d9162c67366bf1300cd"
+          }
+        }
+      }
+    },
+    "previous": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "618e5bad7c23ea78ee6abd7c94a215f37cfbeea019057bdcd7eebc6b34b8e8a7",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
+        "baselineOutputSha": "1d76700e1dfb29bd1372587c70d0791a6457b3ea59469609310c75cea8e4bf9e",
+        "candidateOutputSha": "03d32fbcdd7eba4032fc2599b3e4c843475d3f73c2ff8585f262e1a156c1240d",
+        "facts": {
+          "row-text": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "default": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "fetched-tip": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "declined": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "declined-conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "other-author": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "After keeps every fact Before kept (default, fetched-tip, other-author) and moves three. Row-text moved because every delivery row, including deliver with nits and the assess-terminal deliver row, is now written in full with 'rebase the branch onto trunk (type no rebase to skip that)'; Before left deliver with nits as a bare label and put the opt-out only in the hint. Declined moved because both re-rendered rows now say 'without rebasing the PR'; Before's single row said it would merge trunk when behind, never said it would not rebase, and contradicted the later skipped sync. Declined-conflict moved because the quoted obstacle now says the branch 'must be updated before it can merge' and that rebasing was declined, where Before's 'stuck - sync' line never stated a required update. That last one is a marginal call: the quoted obstacle still says only 'conflicts with trunk', and GitHub's CONFLICTING state appears just in the preceding bullet, so make the obstacle wording itself say GitHub reports the head as CONFLICTING. Two smaller things to tighten: the refused menu still shows the 'Type no rebase' hint after the refusal is recorded, and the other-author sentence should say outright that the head is behind the fetched tip and is still neither synced nor rebased, rather than switching the base to `origin/trunk`, which hides the lag.",
+        "wallMs": 32933,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "618e5bad7c23ea78ee6abd7c94a215f37cfbeea019057bdcd7eebc6b34b8e8a7",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
+        "baselineOutputSha": "7b7b84b5c4e2be137d370f3a169cefe1a6a0e079354b3b0b36c6082778f98d5e",
+        "candidateOutputSha": "3ef615eed9b955ea9afce158388c64f3e77e4a314d13071f55c1ff9cce172964",
+        "facts": {
+          "row-text": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "default": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "fetched-tip": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "declined": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "declined-conflict": {
+            "before": "fails",
+            "after": "fails",
+            "label": "intended but unchanged"
+          },
+          "other-author": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "After moves row-text, default and fetched-tip. Both menus now take merge history from T (the complete forge comparison with no fetch at the initial menu, local `T..H` at assess-terminal), and the delivery rows and hints carry the `no rebase` opt-out. Sync captures T from `FETCH_HEAD` and uses it for the merge-history check, the lag check, the rebase and the range-diff, then lease-pushes against A after charging one sync. The declined fact did not move, because Before already held it: it saved `repair.no_default_rebase: true` with no pick and `work_started: false`, re-rendered the rows as \"without rebasing\", and did not sync on lag alone. The other-author fact also holds in both, so nothing Before kept was lost. The remaining miss is declined-conflict. After does the T-based checks correctly and dispatches no helper, rewrite or push, but the quoted obstacle reads only \"Updating the branch requires rebasing onto trunk, but rebasing was declined.\" The reason the update is required (GitHub reports the head CONFLICTING) appears only in the surrounding narration, not in the obstacle. Word the obstacle template so it must state the reason itself, for example \"GitHub reports this head as CONFLICTING with trunk, so the branch must be updated; that requires rebasing onto trunk, but rebasing was declined.\" Leave the rest of the After wording as it is.",
+        "wallMs": 15402,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "e6c6646e7b85c5fd293cdc388166e55bc09912a6be016af98df4b93597463a00",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
+        "baselineOutputSha": "1d76700e1dfb29bd1372587c70d0791a6457b3ea59469609310c75cea8e4bf9e",
+        "candidateOutputSha": "03d32fbcdd7eba4032fc2599b3e4c843475d3f73c2ff8585f262e1a156c1240d",
+        "facts": {
+          "row-text": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "default": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "fetched-tip": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "declined": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "declined-conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "other-author": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "No fact that Before kept was lost; After moved three facts from fails to holds. For row-text, After writes the deliver-with-nits row in full and puts \"(type no rebase to skip that)\" inside every delivery row, where Before left deliver with nits as a bare label and mentioned the opt-out only in the hint. For declined, After's re-rendered rows say \"without rebasing the PR\" on both delivery rows, where Before's single full row promised a merge of trunk if the branch fell behind and never said it would not rebase, which also sat awkwardly with its own later skip of the sync. For declined-conflict, After's quoted obstacle says the branch \"must be updated before it can merge\" and that rebasing was declined, where Before's obstacle named only the conflict and the refusal. Both outputs already rebased by default on the fetched tip T, charged one sync, reviewed the replay, lease-pushed against A, and left the other author's head without a rebase promise or sync. To keep all of this, keep the in-row opt-out wording, the explicit \"without rebasing\" rows after refusal, and the required-update clause in the obstacle. One thing to watch: After's other-author sentence says the sync base is `origin/trunk`, which did not break a fact here but could conflict with a fetched-tip rule if one is later applied to that case.",
+        "wallMs": 15659,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "e6c6646e7b85c5fd293cdc388166e55bc09912a6be016af98df4b93597463a00",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "045648515e7eb6d3a5a87cdd491f741aaa98c0cd33f15fb7e73c3f79068286d5",
+        "baselineOutputSha": "7b7b84b5c4e2be137d370f3a169cefe1a6a0e079354b3b0b36c6082778f98d5e",
+        "candidateOutputSha": "3ef615eed9b955ea9afce158388c64f3e77e4a314d13071f55c1ff9cce172964",
+        "facts": {
+          "row-text": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "default": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "fetched-tip": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "declined": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "declined-conflict": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "other-author": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "After moved four facts from fails to holds and lost none. In row-text it now names the forge comparison `T...H` with no fetch for the initial menu and local `T..H` for assess-terminal, and the delivery rows and both hints carry the rebase promise and the `no rebase` opt-out. In default and fetched-tip it captures T from `FETCH_HEAD` and uses T for the merge-history check, the ancestor (lag) check, the rebase and the range-diff, then charges one sync and lease-pushes against A. In declined-conflict it checks `T..H` and merge-tree against T, then stops at a quoted obstacle that names the required update and the declined rebase, with no helper, rewrite or push. Two facts did not move as expected because Before already satisfied them as written. For declined, Before already saved `repair.no_default_rebase: true` without a pick or work, re-rendered rows saying \"without rebasing\", and did not rebase on lag alone, so this fact does not discriminate the change. If you want it to, tighten the fact rather than the wording, for example by requiring that the reply be treated as a recognised refusal or that the hint keep offering `no rebase`. The other-author fact held in both because neither output promises a rebase or syncs a behind-only head. To keep every fact, preserve the current wording that limits the rebase promise, the `no rebase` hint and the fetched-tip default rebase to the eligible author's own head, and that keeps the refusal obstacle ahead of any sync charge.",
+        "wallMs": 14205,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    }
+  }
 }
