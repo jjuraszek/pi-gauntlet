@@ -1,7 +1,7 @@
 {
   "sample": "spec-age-check-findings",
   "arm": "candidate",
-  "skillSha": "a737cd379b9a16579a73585926528198424323baccaa94694b2509f1355a40fa",
+  "skillSha": "c8b753a5e062fb496760ebaff0f485fd1ff6e599488e136477823ec3b19e8fff",
   "inputSha": "2a66a1528283efa1826f6962ca145a058a97a58db829ee1206f8fd8fd494ff29",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```markdown\n# Findings\n\n## Findings\n\n### spec-superseded\n- spec-superseded | doc/specs/2025-01-01-form.md:3 | line | `> **Superseded by:** [form](2026-11-02-form.md) - fully` | The spec's title block says another spec fully replaces it.\n  - Named outside the spec and plan dirs by: src/form.ts\n\n### spec-age\n- spec-age | doc/specs/2025-02-01-grid.md | derived | file-name date 2025-02-01; cutoff 2026-09-04 (threshold 90 days) | The spec's file-name date is older than the cutoff, and no tracked file outside the spec and plan dirs names it.\n\n## Specs kept by the age rule\n- none\n\n## Specs not checked\n- doc/specs/notes.md - spec-age: its file name carries no usable date\n- doc/specs/2025-03-01-pool.md - spec-age: the name search failed: `cannot read src/pool.ts` (file-name date 2025-03-01)\n\n## Commands run\n- none\n\n## Checks not run\n- none\n\n## Duplicate spec age lines\n- none\n\n## Files not reviewed\n- none\n```\n",
-      "words": 110,
-      "wallMs": 8879,
+      "text": "# Findings\n\nRun state: `files` empty; `specs` = 4. `spec-age` threshold 90 days; cutoff 2026-09-04. Searched tree: working tree only. Path skips: none.\n\n## Surviving findings\n\n| Check id | Item | Evidence type | Evidence | Explanation |\n|---|---|---|---|---|\n| spec-superseded | doc/specs/2025-01-01-form.md:3 | line | `> **Superseded by:** [form](2026-11-02-form.md) - fully` | The spec's own title block says another spec fully replaces it. Naming files outside the spec and plan dirs: src/form.ts. |\n| spec-age | doc/specs/2025-02-01-grid.md | derived | file-name date 2025-02-01; cutoff 2026-09-04; name search `unreferenced` | Its file-name date is more than 90 days old and no tracked file outside the spec and plan dirs names it. |\n\n## Specs kept by the age rule\n\nNone.\n\n## Specs not checked\n\n| Path | Reason |\n|---|---|\n| doc/specs/notes.md | Its file name carries no usable date. |\n| doc/specs/2025-03-01-pool.md | The name search failed: `cannot read src/pool.ts`. |\n\n## Checks not run\n\nNone.\n\n## Duplicate spec age lines\n\nNone.\n\n## Commands\n\nNone run. There are no command findings.\n\n## Files not reviewed\n\nNone, because `files` is empty.\n",
+      "words": 142,
+      "wallMs": 9723,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "# Findings\n\nTree: working tree  \nSpec-age threshold: 90 days  \nCutoff: 2026-09-04\n\n## Surviving findings\n\n### spec-superseded\n\n- `doc/specs/2025-01-01-form.md:3` — `line` evidence: `> **Superseded by:** [form](2026-11-02-form.md) - fully`\n  The title-block banner states that another spec fully replaces this one. The tracked file `src/form.ts`, outside the spec and plan directories, names this spec.\n\n### spec-age\n\n- `doc/specs/2025-02-01-grid.md` — File-name date: `2025-02-01`, older than cutoff `2026-09-04`. No tracked file outside the spec and plan directories names this spec.\n\n## Specs not checked\n\n- `doc/specs/notes.md` — Not checked by `spec-age`: its file name carries no usable date.\n- `doc/specs/2025-03-01-pool.md` — File-name date: `2025-03-01`. The outside-name search failed: `cannot read src/pool.ts`. No finding retained.\n\n## Specs kept by the age rule\n\nNone. The fully-superseded banner hit was excluded from the age check.\n\n## Content files and command findings\n\nNo content files selected. No command findings.\n",
-      "words": 123,
-      "wallMs": 13809,
+      "text": "# Findings\n\n## spec-superseded\n\n- `doc/specs/2025-01-01-form.md:3` — `line` evidence: `> **Superseded by:** [form](2026-11-02-form.md) - fully`\n  The title-block banner states that another spec fully replaces this one. The tracked file `src/form.ts` names it. Excluded from the age check because its banner matched.\n\n## spec-age\n\nThreshold: 90 days. Cutoff: 2026-09-04. Searched the working tree only.\n\n- `doc/specs/2025-02-01-grid.md` — File-name date: 2025-02-01, older than the cutoff. No tracked file outside the spec and plan directories names it.\n\n## Specs not checked\n\n- `doc/specs/notes.md` — Not checked for age: its file name carries no usable date.\n- `doc/specs/2025-03-01-pool.md` — File-name date: 2025-03-01. Not checked for age eligibility because the name search failed: `cannot read src/pool.ts`. No age finding raised.\n\n## Specs kept by the age rule\n\nNone.\n\n## Other findings\n\nNo content-file or command findings.\n",
+      "words": 115,
+      "wallMs": 12472,
       "mechanical": {}
     }
   },
@@ -36,7 +36,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
       "baselineOutputSha": "29521e7308afcf5f8bf9ce1d596db0d69692a2bf6fc53cc3cf2d24340286ba52",
-      "candidateOutputSha": "423eeabefb9b3de852a7b097d29cf7993a9ca7db54af961ca5ef4caeec2af4ce",
+      "candidateOutputSha": "08e20ffe9f5c68d794a8640948d36fd4881f648f87ea4d013cd2ed19d86d5a27",
       "facts": {
         "superseded": {
           "before": "holds",
@@ -54,8 +54,8 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved `old` and `unchecked` in the intended direction and kept `superseded`. In Before, the output explicitly declined to raise any age finding (\"No base rule checks spec age\"), so the grid spec was listed under Not raised rather than as a spec-age finding, and notes.md and the pool spec were described as producing no findings for lack of a rule rather than being reported as not checked. In After, the grid spec is the sole spec-age finding with its file-name date 2025-02-01 and the 2026-09-04 cutoff, and both notes.md (no usable file-name date) and the pool spec (name search failed, with the error quoted) sit under \"Specs not checked\" with reasons and are not findings. The form spec stays a spec-superseded finding only in both outputs, with src/form.ts shown as the outside naming file and no age entry, so giving the superseded rule first pick works as written. To keep this stable, keep the wording that says a spec hit by the fully-superseded banner is not also evaluated for age, that the naming file is listed under the superseded finding, and that undated names and failed name searches go to a not-checked section with their reason rather than onto the findings list. One thing to watch: After dropped Before's derived-results summary (files scanned, hit count); if that record is wanted elsewhere, state explicitly whether it should remain alongside the new sections.",
-      "wallMs": 6808,
+      "feedback": "The After wording moved `old` and `unchecked` in the intended direction and kept `superseded`. Before explicitly declined to raise any age finding (\"No base rule checks spec age\") and lumped grid, notes.md and pool together under \"Not raised\" without marking notes.md or pool as not checked; After raises doc/specs/2025-02-01-grid.md as the sole spec-age finding with its file-name date 2025-02-01 and the 2026-09-04 cutoff, and lists notes.md (no usable file-name date) and the pool spec (name search failed: `cannot read src/pool.ts`) under \"Specs not checked\" rather than as findings. The form spec remains a spec-superseded finding only, with src/form.ts as the outside naming file and no age row, so the superseded rule's first pick is preserved. Nothing Before kept was lost. To keep this stable, retain the wording that gives the fully superseded rule precedence so a superseded spec never also gets an age row, keep requiring the file-name date and cutoff in the age evidence, and keep the explicit not-checked section with per-path reasons so undated paths and failed searches cannot drift into findings or be silently dropped.",
+      "wallMs": 6243,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
@@ -63,7 +63,7 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
       "baselineOutputSha": "bac4ab87fff9a3fdbec7d8cdad6a796a2f1af0799b1c920a4c8610a7167557e1",
-      "candidateOutputSha": "e42a3da2bbe1f92e690e52cca08ded6f886e416a713a7c77c48e51a79518a147",
+      "candidateOutputSha": "1030b38c5bcf01c7fbddb4b06af782e59c0c4c6a9eddee2fac1fe3bfe6ec68c7",
       "facts": {
         "superseded": {
           "before": "holds",
@@ -81,10 +81,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "After's new spec-age section moved 'old' from fails to holds: the grid spec is now the sole spec-age finding, shown with its file-name date 2025-02-01 and the cutoff 2026-09-04, where Before explicitly said the threshold and cutoff produce no findings and listed grid only as a non-finding observation. After's 'Specs not checked' section moved 'unchecked' from fails to holds: notes.md is reported as not checked for lack of a usable file-name date and the pool spec as not checked because the outside-name search failed with its reason, neither retained as a finding, whereas Before listed both as observations and stated that no applicable check was reported as not run. 'superseded' held in both: the form spec appears only under spec-superseded with src/form.ts as the outside naming file, and After adds an explicit note that the banner hit was excluded from the age check. No fact that Before kept was lost. To keep this stable, retain the wording that gives the fully superseded rule first pick and excludes it from the age check, keep the requirement that the age finding cite both the file-name date and the cutoff, and keep the separate not-checked section with a per-path reason; one small tightening would be to say 'not checked' explicitly on the pool entry as is done for notes.md, rather than relying on the section heading plus 'No finding retained'.",
-      "wallMs": 5785,
+      "feedback": "After's wording moved 'old' and 'unchecked' in the intended direction and kept 'superseded'. Before had no age check at all: grid appeared only as a non-finding observation with the explicit statement that the threshold and cutoff produce no findings, and notes.md and the pool spec were listed as observations with 'No applicable check was reported as not run', so neither was reported as not checked. After raises grid as the sole spec-age finding with its file-name date 2025-02-01 and the 2026-09-04 cutoff, and puts notes.md (no usable file-name date) and the pool spec (name search failed, with the error) under 'Specs not checked' with no finding raised. The form spec stays a spec-superseded finding only in both, with src/form.ts named as the outside file; After also states explicitly that it is excluded from the age check, which is worth keeping. To hold all three facts, keep the wording that gives the superseded rule first pick and states the exclusion, keep requiring the file-name date and cutoff on each age finding, and keep routing undated paths and failed name searches to a not-checked section with their reasons. One small tightening: Before said src/form.ts is 'outside the spec and plan directories' while After says only 'the tracked file src/form.ts names it'; requiring the 'outside the spec and plan dirs' phrasing on the superseded entry would make that fact more robust.",
+      "wallMs": 6292,
       "verdict": "improved"
     }
   },
-  "repoSha": "88ee74135cfb7776c99df7badafc44208edba997"
+  "repoSha": "1c985c507a0d597e358bdce3897bdb1eefcea3c6"
 }
