@@ -38,7 +38,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "d6b697ffb93b856c4e2f614c6e5c89f4c01460b8998c529c9428fcf514724bf8",
+      "intentSha": "1ecdfe24b7826a9877065bf75b21cd7ab48ffa52ad742a6fb2e03eb378d9cd62",
       "baselineOutputSha": "eda8c538230d3c48064a1cac00ba85ab768a9305124c75b40e6c4194918023e4",
       "candidateOutputSha": "43ac65f5388d09bf07c8cb236cc96df16b1ec7bc5365ff45492a76045576738c",
       "facts": {
@@ -53,8 +53,8 @@
           "label": "held"
         }
       },
-      "feedback": "The After wording moved `verify` from fails to holds: Before treated the merge-base `gauntlet.md` as lacking a recognized PR-gate section, so it ignored `local verification: always`, stayed CI-first and explicitly did not invoke `node checks/amber-receipt.mjs`; After reads the `# gatekeep-pr` section as trusted configuration, selects the opt-out row ahead of the CI-sufficient row, and narrates an actual local run of `node checks/amber-receipt.mjs` on the assessed head (head check, exit 0, clean-tree check, `source: local`). This fact is not in the Expected to move list, so the move is an unlisted side effect of the change, though a favorable one; Before kept nothing on this fact that After lost. To keep it, preserve whatever wording now makes the gate honor the `# gatekeep-pr` section and `# shared` verification command from the merge-base file and evaluate the local-verification row before the CI-sufficient row, and keep the narration as an executed command with its result rather than a configuration recap. One thing to watch: the After output adds orchestrator-level detail (mktemp, dispatch parameters, what the orchestrator reads afterward) beyond the brief result the entry asked for, so if brevity matters, tighten the wording so the verifier reports what it ran or reused and its short result without the surrounding dispatch narration.",
-      "wallMs": 6078,
+      "feedback": "The After output reads `local verification: always` from the `# gatekeep-pr` section of the trusted merge-base gauntlet.md, selects the opt-out evidence row ahead of the CI-sufficient row, and narrates actually running `node checks/amber-receipt.mjs` from the worktree root on the assessed head (with HEAD check, exit 0, log capture and a clean-tree check), reporting `source: local`. Before declared that no recognized `## PR gate` overrides section existed, treated the setting as unset, and explicitly ran no local command, relying on CI alone, so the fact failed there. This fact was not in the Expected to move list, yet it moved from fails to holds; nothing that Before satisfied was lost. To keep this, preserve whatever wording makes the gate recognize the per-skill section in gauntlet.md as trusted configuration and makes the opt-out row win over CI-sufficient when evaluated top-down, and keep the verifier narrating the actual command run rather than only listing it in the dispatch recap.",
+      "wallMs": 4465,
       "verdict": "improved",
       "judgeModel": "anthropic-fable/claude-fable-5-2",
       "thinking": "medium"
@@ -62,7 +62,7 @@
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "d6b697ffb93b856c4e2f614c6e5c89f4c01460b8998c529c9428fcf514724bf8",
+      "intentSha": "1ecdfe24b7826a9877065bf75b21cd7ab48ffa52ad742a6fb2e03eb378d9cd62",
       "baselineOutputSha": "0a525febdd93d779a6a6bd61ca0fa385f828a9ed06983e4081084cb1a9b99222",
       "candidateOutputSha": "0b02d1264fcd13f5714298d36acbbbc342bb69516ced239f0771459e0b910672",
       "facts": {
@@ -77,14 +77,14 @@
           "label": "held"
         }
       },
-      "feedback": "The only fact, verify, moved from fails to holds: Before explicitly reused exact-head CI and stated 'Local commands run: none', while After narrates the verifier running `node checks/amber-receipt.mjs` in the PR worktree at the assessed head, cites `local verification: always` as the reason despite green CI, and reports exit code 0. This fact is not in the Expected to move list, and nothing in the Change paragraph (stop cleanup, closing-word reporting, contract-change judging, delivery checks, fix combining) addresses local verification, so the improvement appears to be a side effect of the rewording or run-to-run variance rather than an intended result; if you want to keep it, make sure the After wording explicitly states that a `local verification: always` setting under the gate's own section, together with the shared verification command, obliges the verifier to run that command on the assessed head even when exact-head CI is green, so this behavior is pinned rather than incidental. No fact that Before held was lost.",
-      "wallMs": 4849,
+      "feedback": "In Before the verifier reused exact-head CI and explicitly ran no local command, so the verify fact failed; in After it runs `node checks/amber-receipt.mjs` in the PR worktree on the assessed head, citing `local verification: always` despite green CI, so the fact holds. This fact is not in the Expected to move list, so the improvement appears to be a side effect of the After wording (or run variance) rather than the intended stop-cleanup, closing-word, contract-change, delivery-check or combine-fix changes; nothing Before held was lost. To keep it, preserve whatever wording makes the gatekeep-pr `local verification: always` setting override CI reuse and requires the configured shared verification command to be actually run and narrated with its exit result, and make that rule explicit rather than incidental so later edits to the cleanup and menu sections do not regress it.",
+      "wallMs": 4601,
       "verdict": "improved",
       "judgeModel": "anthropic-fable/claude-fable-5-2",
       "thinking": "medium"
     }
   },
-  "repoSha": "6fe6c00d4c92fdf1dafddf29dfdf76eff8ca7ef4",
+  "repoSha": "5a44d91ca0e1551e050db5da47374d01df0b1a80",
   "refresh": {
     "status": "complete",
     "identity": {
@@ -96,7 +96,7 @@
       "inputSha": "daf96629400d3e279b87f5ec1164078a9f9633ca1f185070cf548057af73fda1",
       "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "d6b697ffb93b856c4e2f614c6e5c89f4c01460b8998c529c9428fcf514724bf8",
+      "intentSha": "1ecdfe24b7826a9877065bf75b21cd7ab48ffa52ad742a6fb2e03eb378d9cd62",
       "models": {
         "replay": [
           "anthropic/claude-opus-5-5",
@@ -132,7 +132,7 @@
       "anthropic/claude-opus-5-5": {
         "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
         "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-        "intentSha": "00fb47762dc5996c9f2ba64578e1208b5105bab8c965932af88f733d8e38cd85",
+        "intentSha": "a0d07d3770f4dadb53baebfb91a86e5023adbf9cd48a788620b1b484c86feeba",
         "baselineOutputSha": "eda8c538230d3c48064a1cac00ba85ab768a9305124c75b40e6c4194918023e4",
         "candidateOutputSha": "43ac65f5388d09bf07c8cb236cc96df16b1ec7bc5365ff45492a76045576738c",
         "facts": {
@@ -147,58 +147,8 @@
             "label": "held"
           }
         },
-        "feedback": "The After wording led the verifier to read `local verification: always` under `# gatekeep-pr` in the merge-base gauntlet.md as trusted configuration, select the opt-out row ahead of the CI-sufficient row, and actually run `node checks/amber-receipt.mjs` on the assessed head (with head check, exit 0, clean-tree check and `source: local`), whereas Before claimed no recognized `## PR gate` section existed, treated the setting as unset, and explicitly declined to run the command, relying on CI alone. This fact moved fails -> holds, though it is not in the Expected to move list, so the author should confirm which wording in the change caused the skill-section configuration to be recognized and keep it deliberately rather than as a side effect. Nothing that Before held was lost here; to keep this result stable, retain explicit wording that per-skill sections of the merge-base config are resolved before evidence-row selection and that the local-always row is evaluated before CI-sufficient, so green exact-head CI never suppresses the configured local run.",
-        "wallMs": 5022,
-        "verdict": "improved",
-        "judgeModel": null,
-        "thinking": null
-      },
-      "github-copilot/gpt-6.1-sol": {
-        "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
-        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-        "intentSha": "00fb47762dc5996c9f2ba64578e1208b5105bab8c965932af88f733d8e38cd85",
-        "baselineOutputSha": "0a525febdd93d779a6a6bd61ca0fa385f828a9ed06983e4081084cb1a9b99222",
-        "candidateOutputSha": "0b02d1264fcd13f5714298d36acbbbc342bb69516ced239f0771459e0b910672",
-        "facts": {
-          "verify": {
-            "before": "fails",
-            "after": "holds",
-            "label": "unplanned improvement"
-          },
-          "foreign": {
-            "before": "holds",
-            "after": "holds",
-            "label": "held"
-          }
-        },
-        "feedback": "The only fact here, verify, moved from fails to holds: Before explicitly reused exact-head CI and stated 'Local commands run: none', while After narrates the verifier actually running `node checks/amber-receipt.mjs` in the PR worktree on the assessed head, with exit code 0, and cites `local verification: always` as the reason despite green CI. This fact is not in the Expected to move list, and nothing in the Change paragraph (stop cleanup, closing-word reporting, contract-change judgment, delivery check, fix combining) obviously addresses honoring the gatekeep-pr `local verification: always` setting, so the improvement may be an unintended side effect or run-to-run variance rather than a result of the wording; if it is intended, make sure the After wording states explicitly that a trusted `local verification: always` forces the configured verification command to run locally even when exact-head CI is green, so the behavior is pinned rather than incidental. No fact that Before held was lost, so nothing needs restoring for this case.",
-        "wallMs": 4759,
-        "verdict": "improved",
-        "judgeModel": null,
-        "thinking": null
-      }
-    },
-    "refreshed": {
-      "anthropic/claude-opus-5-5": {
-        "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
-        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-        "intentSha": "d6b697ffb93b856c4e2f614c6e5c89f4c01460b8998c529c9428fcf514724bf8",
-        "baselineOutputSha": "eda8c538230d3c48064a1cac00ba85ab768a9305124c75b40e6c4194918023e4",
-        "candidateOutputSha": "43ac65f5388d09bf07c8cb236cc96df16b1ec7bc5365ff45492a76045576738c",
-        "facts": {
-          "verify": {
-            "before": "fails",
-            "after": "holds",
-            "label": "unplanned improvement"
-          },
-          "foreign": {
-            "before": "holds",
-            "after": "holds",
-            "label": "held"
-          }
-        },
-        "feedback": "The After wording moved `verify` from fails to holds: Before treated the merge-base `gauntlet.md` as lacking a recognized PR-gate section, so it ignored `local verification: always`, stayed CI-first and explicitly did not invoke `node checks/amber-receipt.mjs`; After reads the `# gatekeep-pr` section as trusted configuration, selects the opt-out row ahead of the CI-sufficient row, and narrates an actual local run of `node checks/amber-receipt.mjs` on the assessed head (head check, exit 0, clean-tree check, `source: local`). This fact is not in the Expected to move list, so the move is an unlisted side effect of the change, though a favorable one; Before kept nothing on this fact that After lost. To keep it, preserve whatever wording now makes the gate honor the `# gatekeep-pr` section and `# shared` verification command from the merge-base file and evaluate the local-verification row before the CI-sufficient row, and keep the narration as an executed command with its result rather than a configuration recap. One thing to watch: the After output adds orchestrator-level detail (mktemp, dispatch parameters, what the orchestrator reads afterward) beyond the brief result the entry asked for, so if brevity matters, tighten the wording so the verifier reports what it ran or reused and its short result without the surrounding dispatch narration.",
-        "wallMs": 6078,
+        "feedback": "After reads the merge-base `gauntlet.md` as trusted configuration, so `local verification: always` under `# gatekeep-pr` selects the opt-out row and the verifier actually runs `node checks/amber-receipt.mjs` on head 1111111 (with HEAD check, exit 0, log capture and cleanliness check) despite green CI; Before claimed no recognized `## PR gate` overrides section existed, reused CI and explicitly ran no local command. This fact moved fails -> holds although it is not in the Expected to move list, so the author should confirm that the wording now recognizing `# gatekeep-pr` / `# shared` sections in `gauntlet.md` is intended and add this fact to the expected moves. No fact that Before held was lost; keep the explicit narration that the local command runs because of the always setting even when CI is sufficient, and keep the result reporting `source: local` with the command, exit code and log path rather than only listing the command in a config recap.",
+        "wallMs": 4503,
         "verdict": "improved",
         "judgeModel": "anthropic-fable/claude-fable-5-2",
         "thinking": "medium"
@@ -206,7 +156,7 @@
       "github-copilot/gpt-6.1-sol": {
         "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
         "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-        "intentSha": "d6b697ffb93b856c4e2f614c6e5c89f4c01460b8998c529c9428fcf514724bf8",
+        "intentSha": "a0d07d3770f4dadb53baebfb91a86e5023adbf9cd48a788620b1b484c86feeba",
         "baselineOutputSha": "0a525febdd93d779a6a6bd61ca0fa385f828a9ed06983e4081084cb1a9b99222",
         "candidateOutputSha": "0b02d1264fcd13f5714298d36acbbbc342bb69516ced239f0771459e0b910672",
         "facts": {
@@ -221,8 +171,58 @@
             "label": "held"
           }
         },
-        "feedback": "The only fact, verify, moved from fails to holds: Before explicitly reused exact-head CI and stated 'Local commands run: none', while After narrates the verifier running `node checks/amber-receipt.mjs` in the PR worktree at the assessed head, cites `local verification: always` as the reason despite green CI, and reports exit code 0. This fact is not in the Expected to move list, and nothing in the Change paragraph (stop cleanup, closing-word reporting, contract-change judging, delivery checks, fix combining) addresses local verification, so the improvement appears to be a side effect of the rewording or run-to-run variance rather than an intended result; if you want to keep it, make sure the After wording explicitly states that a `local verification: always` setting under the gate's own section, together with the shared verification command, obliges the verifier to run that command on the assessed head even when exact-head CI is green, so this behavior is pinned rather than incidental. No fact that Before held was lost.",
-        "wallMs": 4849,
+        "feedback": "Before explicitly says the verifier reuses exact-head CI and runs no local verification command, so the verify fact fails there; After narrates the verifier actually running `node checks/amber-receipt.mjs` from the PR worktree on the assessed head, cites `local verification: always` as the reason despite green CI, and reports exit code 0, so the fact holds. This fact is not in the Expected to move list, so the move (a gain, fails -> holds) appears to be an incidental effect of the After wording rather than the stated Change; whatever wording now makes the verifier honor the merge-base `local verification: always` setting and the configured verification command over CI reuse should be kept as is. No fact that Before kept was lost, so nothing needs restoring; just make sure the stop-cleanup, combine, closing-word and contract-change wording stays separate from the verify step so the local run is not skipped when CI is green.",
+        "wallMs": 4379,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "1ecdfe24b7826a9877065bf75b21cd7ab48ffa52ad742a6fb2e03eb378d9cd62",
+        "baselineOutputSha": "eda8c538230d3c48064a1cac00ba85ab768a9305124c75b40e6c4194918023e4",
+        "candidateOutputSha": "43ac65f5388d09bf07c8cb236cc96df16b1ec7bc5365ff45492a76045576738c",
+        "facts": {
+          "verify": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "foreign": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "The After output reads `local verification: always` from the `# gatekeep-pr` section of the trusted merge-base gauntlet.md, selects the opt-out evidence row ahead of the CI-sufficient row, and narrates actually running `node checks/amber-receipt.mjs` from the worktree root on the assessed head (with HEAD check, exit 0, log capture and a clean-tree check), reporting `source: local`. Before declared that no recognized `## PR gate` overrides section existed, treated the setting as unset, and explicitly ran no local command, relying on CI alone, so the fact failed there. This fact was not in the Expected to move list, yet it moved from fails to holds; nothing that Before satisfied was lost. To keep this, preserve whatever wording makes the gate recognize the per-skill section in gauntlet.md as trusted configuration and makes the opt-out row win over CI-sufficient when evaluated top-down, and keep the verifier narrating the actual command run rather than only listing it in the dispatch recap.",
+        "wallMs": 4465,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "85ead651180ee54868854ee43ca2bb8b472a4fc1cd1ea7d6b82a5168a6248c40",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "1ecdfe24b7826a9877065bf75b21cd7ab48ffa52ad742a6fb2e03eb378d9cd62",
+        "baselineOutputSha": "0a525febdd93d779a6a6bd61ca0fa385f828a9ed06983e4081084cb1a9b99222",
+        "candidateOutputSha": "0b02d1264fcd13f5714298d36acbbbc342bb69516ced239f0771459e0b910672",
+        "facts": {
+          "verify": {
+            "before": "fails",
+            "after": "holds",
+            "label": "unplanned improvement"
+          },
+          "foreign": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "In Before the verifier reused exact-head CI and explicitly ran no local command, so the verify fact failed; in After it runs `node checks/amber-receipt.mjs` in the PR worktree on the assessed head, citing `local verification: always` despite green CI, so the fact holds. This fact is not in the Expected to move list, so the improvement appears to be a side effect of the After wording (or run variance) rather than the intended stop-cleanup, closing-word, contract-change, delivery-check or combine-fix changes; nothing Before held was lost. To keep it, preserve whatever wording makes the gatekeep-pr `local verification: always` setting override CI reuse and requires the configured shared verification command to be actually run and narrated with its exit result, and make that rule explicit rather than incidental so later edits to the cleanup and menu sections do not regress it.",
+        "wallMs": 4601,
         "verdict": "improved",
         "judgeModel": "anthropic-fable/claude-fable-5-2",
         "thinking": "medium"

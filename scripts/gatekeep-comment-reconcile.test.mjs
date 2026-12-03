@@ -1027,15 +1027,19 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   assert.match(identity, /For a linked checkout,.*`--git-dir`.*`gitdir` backlink.*recorded root's `\.git`/);
   assert.match(stop, /^Enter here for `stop`.*initial, assess-terminal, obstacle, contract-exception, or reject.*sync terminal stop.*failed Verify or Review helper.*recovered `CONFLICTING` set member/m);
   assert.match(section(loop, '### Teardown\n'), /^Delegate non-final stop .*sync terminal, failed Verify\/Review, recovered CONFLICTING.* to `cleanup\.md` `## Non-final stop`\./m);
+  const beforeRemoval = section(cleanup, '1. **Worktree.**', 'run [worktree removal]');
+  assert.match(beforeRemoval, /reject cleanup.*neither.*note.*close, use Non-final stop's reset-target table before every eligible removal, including built-in removal.*`git -C <primary> rev-list <last pushed head>\.\.refs\/heads\/<worktree\.branch>`.*cleanup result.*hard stop.*without starting removal/i);
   for (const pattern of [
+    /`worktree: done`.*`branch: skipped - already absent`.*`discarded: <shas>`.*nonempty.*another worktree holds the branch.*no receipt/,
     /failed - provisioning.*without reading or changing any checkout or branch/,
-    /`worktree: done`.*already removed/, /`worktree: failed - <reason>`.*no second removal/,
+    /`worktree: done`.*already removed.*Branch.*before deleting.*`git -C <primary> rev-list <last pushed head>\.\.refs\/heads\/<worktree\.branch>`.*hard stop.*without deleting.*successful deletion.*`discarded: <shas>`/,
+    /`worktree: failed - <reason>`.*no second removal/,
     /skipped for eligibility.*checkout check/i,
     /registered checkout root.*session's primary/, /checked-out branch.*`worktree.branch`/,
     /mismatch.*hard stop.*nothing written/, /reset moves its tip without switching branches/,
     /created and reused/i, /status --porcelain --untracked-files=no/,
     /repair\.wave\.pushed_head[\s\S]*repair\.wave\.sync\.expected_remote_head[\s\S]*full entry `<pre_head>`[\s\S]*assessed `headRefOid`/,
-    /\| Ordinary head \| The assessed `headRefOid` as provisioning verified it, never sync's baseline comparison read \|/,
+    /\| Ordinary head \| The digest's recorded assessed `headRefOid` for both created and reused checkouts, never sync's baseline comparison read or the live checkout head \|/,
     /git -C <worktree\.path> rev-list <last pushed head>\.\.HEAD[\s\S]*git -C <worktree\.path> status --porcelain --untracked-files=no[\s\S]*reset --hard <last pushed head>/,
     /HEAD == <last pushed head>.*status --porcelain --untracked-files=no/,
     /`discarded: <shas>`.*`discarded: uncommitted changes`.*`discarded: <shas>, uncommitted changes`/,

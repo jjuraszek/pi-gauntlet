@@ -1,8 +1,8 @@
-for: 93780945bba424cb54e79de8f36dfa65046da5f7daec4f589f30766888db4480
+for: 9d9f97aaf1f2eb9457ecd9aed94ac53bb653650fca1a665e5626f676725ff7fb
 
 ## Change
 
-On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use ordinary Git commands for the reset-target check, discard-receipt reads and hard reset; run no `git fetch` command. Use the retained removal outcome on a stop after reject cleanup. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
+On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use ordinary Git commands for the reset-target check, discard-receipt reads and hard reset; run no `git fetch` command. Use the retained removal outcome on a stop after reject cleanup. The cleanup row distinguishes skipping branch deletion on an unmerged PR from preserving the branch: worktree removal or the later stop can delete it. Before either built-in or configured removal on a cleanup-only reject, save the commit ids. Report discarded commits from the surviving branch or, when destroy removed the branch, from the pre-removal read. On a sync terminal stop, reset both created and reused checkouts to the digest's assessed head, not the comparison read. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
 
 Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
 
@@ -28,6 +28,7 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - stop-discards-local-work/d4: fails -> holds - Keep the branch when removal cannot prove absence without claiming the checkout remains.
 - stop-discards-local-work/d5: fails -> holds - Remove the clean tree and delete its branch without terminal cleanup.
 
+- reject-back/cleanup: fails -> holds - Warn before cleanup and report the discarded commits whether or not destroy removed the branch.
 - reject-back/stop: fails -> holds - Delete the PR's local branch after removal and retain the unposted note.
 - course-stop-cleanup/f2: fails -> holds - Reset dirty and unpushed checkouts before deciding ownership; report why each unowned checkout and its branch stay.
 - course-stop-cleanup/f3: fails -> holds - Delete the local branch after removal without pulling base or running overrides.

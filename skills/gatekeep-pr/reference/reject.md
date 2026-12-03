@@ -37,7 +37,7 @@ Persist these steps in `post_steps` before rendering, with the loop's label, sou
 |---|---|
 | post the rejection note | Always. Post the saved file as one head-pinned review: REQUEST_CHANGES on someone else's PR, COMMENT on the viewer's own. |
 | close the PR | Only `permissions.viewer_can_close == true`. Run `gh pr close <N> -R <base-owner>/<base-repo>` with no comment and no branch deletion. |
-| cleanup | As `menus.md` `## post`: run eligible `cleanup.md` steps 1-3, naming removal including untracked files and any skipped sub-steps. Keep the local branch on an unmerged PR. |
+| cleanup | As `menus.md` `## post`: run eligible `cleanup.md` steps 1-3, naming removal including untracked files and any skipped sub-steps. Explain that on an unmerged PR cleanup skips its separate branch-deletion step, but worktree removal can itself delete the branch. Warn that if neither the note nor the close succeeds, [Non-final stop](cleanup.md#non-final-stop) can reset the checkout to the last pushed head, remove it and delete the local branch. |
 | back | Always; sole pick only, before any step runs. Apply `## Back`. |
 | stop | Always; last. Post and close nothing; end through Non-final stop, naming eligible worktree removal. |
 
