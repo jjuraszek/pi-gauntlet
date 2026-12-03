@@ -49,7 +49,7 @@ test("git seal adds matching committed banners without edit events and retains e
       git("commit", "-qm", "Base");
       git("checkout", "-qb", "feature");
       writeFileSync(join(root, spec), "# Spec\n");
-      writeFileSync(join(root, matching), earlier + mark);
+      writeFileSync(join(root, matching), `${earlier}\n**Goal:** Replace the old behavior.\n\n${mark}`);
       writeFileSync(join(root, nonmatching), `${earlier}\n## Example\n\n${mark}`);
       git("add", "--", spec, matching, nonmatching);
       git("commit", "-qm", "Record spec marks");

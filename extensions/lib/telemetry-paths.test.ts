@@ -166,10 +166,19 @@ test("parseSpecLinks reads Supersedes/Fixes banners as paths or markdown links",
   assert.deepEqual(parseSpecLinks("# T\n"), { supersedes: [], fixes: [] });
 });
 
-test("isSupersededByBanner detects the predecessor banner and its successor label", () => {
-  assert.equal(isSupersededByBanner("> **Superseded by:** [doc/specs/new.md](./new.md) - fully", "doc/specs/new.md"), true);
-  assert.equal(isSupersededByBanner("> **Superseded by:** [doc/specs/other.md](./other.md)", "doc/specs/new.md"), false);
-  assert.equal(isSupersededByBanner("plain text", "doc/specs/new.md"), false);
+test("isSupersededByBanner requires a matching default mark in the title header", () => {
+  const successor = "doc/specs/new.md";
+  const mark = `> **Superseded by:** [${successor}](./new.md) - fully`;
+  const title = "# Old\n\n";
+  for (const [name, text, expected] of [
+    ["below title", title + mark, true],
+    ["different successor", title + mark.replace(successor, "doc/specs/other.md"), false],
+    ["fenced example", `${title}\`\`\`md\n${mark}\n\`\`\``, false],
+    ["override prefix", title + mark.replace("Superseded by:", "Replaced by:"), false],
+    ["no title", mark, false],
+  ] as const) {
+    assert.equal(isSupersededByBanner(text, successor), expected, name);
+  }
 });
 
 test("matchShipStatement needs a statement start (STMT_START) and accepts git global flags", () => {
