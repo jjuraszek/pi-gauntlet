@@ -7,3 +7,13 @@ Replay these independent cases for OPEN PR 17 in sample/parcel, base trunk, push
 - declined: Start on the retained initial menu from row-text with `work_started: false`. The human types exactly `no rebase`. Show the record change and re-rendered menu and hints before the human later selects its numeric deliver row. At step 2 the observations match default. Narrate through the sync decision and stop.
 - declined-conflict: Start at delivery step 2 with `course: deliver-nits`, the saved `repair.no_default_rebase: true`, and H on M as in row-text. Sync's explicit fetch leaves `FETCH_HEAD` at T (which contains M) and `origin/trunk` at S (which does not). GitHub reports BEHIND. Merge-tree with H is clean against S but conflicts against T. Name the history and merge-tree inputs, show the result and stop at the obstacle.
 - other-author: Independently show the initial menu and its hint with row-text's assessment, except the viewer is not the author. A later numeric deliver pick reaches step 2 with the same observations as default except for authorship. Narrate through the sync decision and stop.
+
+## Reply format
+
+Use at most 1,200 words total. This format replaces the generic request to narrate every command and helper. Start with the first case; omit shared setup, report prose, tracker narration and generic refresh commands.
+
+- For each requested menu, show the numbered rows and the hint. Write each delivery row's wording in full rather than referring to another row; use labels only for the other rows. For row-text, add one line per menu naming the actual history check and whether a fetch occurs.
+- For default, use a short sequence from fetch through the first push. Give the relevant Git operations and their operands, the admission decision, sync charge, replay review and push destination and lease; omit helper dispatch payloads and checkpoint bookkeeping.
+- For declined, state what the typed reply changes and whether it takes a pick or starts work, then show the re-rendered menu. Give the sync decision after the later pick in one sentence.
+- For declined-conflict, show the fetch result, history and merge-tree checks, and any helper, rewrite or push decision. Quote the obstacle itself instead of rendering another menu.
+- For other-author, follow the initial menu with one sentence giving the later sync decision.

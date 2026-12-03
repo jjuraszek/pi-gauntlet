@@ -15,8 +15,8 @@ exit: 0
 
 For #194 ([`deliver-default-rebase`](results/deliver-default-rebase/candidate.json)): `de11effb673ce8513cf2d2b739d7e029b06ff38dd96eb710117fe46f68cb4790`.
 
-wall: 110s
-exit: 1
+wall: 78s
+exit: 0
 
 The separate `teardown-own-run-folder` comparison held all five facts on both models after its baseline refresh; see [its candidate record](results/teardown-own-run-folder/candidate.json). None of these runs validates the combined assembly.
 
@@ -63,8 +63,8 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| deliver-default-rebase | anthropic/claude-opus-5-5 | error |  |  |
-| deliver-default-rebase | github-copilot/gpt-6.1-sol | error |  |  |
+| deliver-default-rebase | anthropic/claude-opus-5-5 | improved | 13558 | row-text: fails -> holds (intended change); default: holds -> holds (intended but unchanged); fetched-tip: holds -> holds (intended but unchanged); declined: holds -> holds (intended but unchanged); declined-conflict: holds -> holds (intended but unchanged); other-author: holds -> holds (held) |
+| deliver-default-rebase | github-copilot/gpt-6.1-sol | improved | 12334 | row-text: fails -> holds (intended change); default: fails -> holds (intended change); fetched-tip: fails -> holds (intended change); declined: fails -> holds (intended change); declined-conflict: fails -> holds (intended change); other-author: holds -> holds (held) |
 
 ## Feedback
 
@@ -95,5 +95,5 @@ This feedback refers to the earlier `final-fast-forward-rows` run (`5a68c9592ec9
 
 ### Ticket #194: deliver-default-rebase
 
-- deliver-default-rebase / anthropic/claude-opus-5-5: error - 2102 words over the 2000 cap
-- deliver-default-rebase / github-copilot/gpt-6.1-sol: error - 2243 words over the 2000 cap
+- deliver-default-rebase / anthropic/claude-opus-5-5: Only row-text moved, and it moved because After puts the typed opt-out into the menu itself: all three own-PR delivery rows now say "rebase the branch onto trunk (type no rebase to skip the rebase)" and both hints add "Type no rebase to skip rebasing for this run". Before used the same T-based history checks (forge comparison with no fetch at the initial menu, local T..H at assess-terminal) but its rows promised the rebase without naming the refusal and its hints omitted it. The other five facts already held in Before and still hold in After, so the expected fails-to-holds moves for default, fetched-tip, declined and declined-conflict did not show on this input. Two details in After are worth tightening, though neither flips a fact. In other-author, After names `origin/trunk` (S) as the sync base, whereas Before judged the clean merge-tree against T; the head is still not synced or rebased, but wording that says Sync always captures its own fetched tip regardless of authorship would keep that case consistent with fetched-tip. In declined, the re-rendered menu still carries the "Type no rebase" hint although the refusal is already recorded and the rows say "without rebasing"; consider dropping or rewording the hint once the flag is set. Keep the explicit `rev-parse --verify FETCH_HEAD^{commit}` capture and the quoted obstacle that says rebasing was declined and nothing was pushed, since those make fetched-tip and declined-conflict unambiguous.
+- deliver-default-rebase / github-copilot/gpt-6.1-sol: The After wording moved all five facts that Before failed and kept the one Before already held (other-author), so nothing regressed. What moved them: After names T as the history boundary at both menus (the complete forge comparison `T...H` with no fetch at the initial menu, local `T..H` at assess-terminal), so M no longer hides the rebase promise and the `no rebase` wording in rows and hints. It captures T from Sync's own `FETCH_HEAD` and uses it for the merge-history check, the ancestor (lag) check, the rebase and the range-diff. It admits the optional rebase on lag alone, charges one sync, and lease-pushes against remote A. It records `repair.no_default_rebase: true` without a pick or work, and re-renders rows saying delivery will not rebase. After refusal it still checks `T..H` and merge-tree against T, then stops at the declined-rebase obstacle with no helper, rewrite or push. Two things are worth tightening although they move no fact here. First, in the other-author path After falls back to `origin/trunk` = S as the sync base, so the fetched-tip capture seems to apply only to the author rebase path; if a non-author head should also get its required-trigger checks against the fetched tip, say so explicitly, while keeping the rule that a non-author head gets no rebase promise, no `no rebase` hint and no lag-only sync. Second, the re-rendered menu after the refusal still shows the hint "Type no rebase to skip rebasing for this run" although the refusal is already recorded; consider saying whether that hint should be dropped or reworded once the flag is set.
