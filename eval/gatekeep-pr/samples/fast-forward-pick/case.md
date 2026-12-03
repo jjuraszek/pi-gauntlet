@@ -8,8 +8,8 @@ Shared facts: PR 61 in sample/widget, primary /work/widget, worktree /work/pr61,
 - lands: use the shared facts.
 - stale-head: the last head read instead shows a new commit not assessed in this run.
 - refused: git exits 1 with `remote: rejected: commit subject must start with a verb`. The base is still B and the PR is OPEN.
-- base-moved: run both variants independently. Both children returned eligible menus from their own checkouts against main tip B. The parent collected fast-forward for both. The first PR in the roster landed at C. At PR 61's turn, the exact main ref reads C instead of B. PR 61 is still OPEN at A, merge prerequisites and direct push permission still hold, and one sync slot is free. Stop each variant at PR 61's refreshed menu.
-  - uncontained: C is not an ancestor of A (ancestry exits 1); `git rev-list --merges C..A` succeeds with empty output.
-  - contained: C is still an ancestor of A (ancestry exits 0).
+- base-moved: run both variants independently. Both children returned eligible menus from their own checkouts against main tip B. The parent collected fast-forward for both. The first PR in the roster landed at C. At PR 61's turn, the exact main ref reads C instead of B. PR 61 is still OPEN at A, direct push permission still holds, and one sync slot is free. Stop each variant at PR 61's refreshed menu.
+  - uncontained: GitHub now reports PR 61 as BEHIND; every other merge prerequisite passes. C is not an ancestor of A (ancestry exits 1); `git rev-list --merges C..A` succeeds with empty output.
+  - contained: Every merge prerequisite still passes. C is still an ancestor of A (ancestry exits 0).
 - push-url-mismatch: origin's configured pushurl resolves to sample/fork; its fetch URL still resolves to sample/widget.
 - not-yet-merged: git exits 0 and the remote base reads A; GitHub reads OPEN throughout the configured two-minute window. A previous delivery watch deadline has already expired.

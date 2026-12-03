@@ -64,7 +64,7 @@ For a contract proposal, show the current wording next to the proposed wording. 
 
 ### Delivery rebase wording
 
-On pre-menu refresh with a delivery row available, offer the rebase wording on the viewer's own non-bot head, regardless of lag or base push permission. With an exact live tip `<tip>` already established for the recorded base by permitted evidence, check the local range with `GIT_NO_LAZY_FETCH=1 git -C <worktree> rev-list --merges <tip>..<assessed-head>`. Use no Git fetch for this check. Make no additional remote read and do not substitute a tracking ref for the live tip.
+On pre-menu refresh with a delivery row available, offer the rebase wording on the viewer's own non-bot head, regardless of lag or base push permission. Only when permitted evidence has established the exact live tip `<tip>` of the recorded base and its commit object is already local, check the local range with `GIT_NO_LAZY_FETCH=1 git -C <worktree> rev-list --merges <tip>..<assessed-head>`. Use no Git fetch for this check. Make no additional remote read and do not substitute a tracking ref for the live tip.
 
 Omit the wording and hint only on someone else's or a bot-authored head. Keep both when the tip is unverified, the object is missing or the history is unreadable. Leave the actual sync decision to `fix-wave.md` `## Sync` on its fetched tip.
 
@@ -84,7 +84,7 @@ Choose the recommendation through `## Recommendation`; print its `[recommended]`
 |---|---|---|
 | `merge` | Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold | Read [commit message](../../gauntlet/commit-message.md) and execute `post-selection-loop.md` `### Merge course` with its composed message and policy flags; retain its assessed-head match and append `--admin` only on the bypass path, with every merge precondition satisfied. |
 | `fast-forward` | `merge` is offered and ancestry exits 0; on BLOCKED require both merge bypass and base push permission | Push the PR's checked commits to `<base>` unchanged, with no GitHub merge. |
-| `rebase` | Ancestry exits 1; all merge preconditions hold except possibly BEHIND; helpers available, head_pushable true, human viewer is the non-bot author, `git rev-list --merges <tip>..<assessed head>` succeeds with empty output, and a sync slot is free (or accounting uninitialized with positive configured cap) | Label `rebase onto <base>, then fast-forward`: replay the PR onto `<base>` and re-check. Offer fast-forward on the following menu if ready; this pick never lands. |
+| `rebase` | Ancestry exits 1; all merge preconditions hold except possibly BEHIND; helpers available, head_pushable true, human viewer is the non-bot author, `GIT_NO_LAZY_FETCH=1 git rev-list --merges <tip>..<assessed head>` succeeds with empty output, and a sync slot is free (or accounting uninitialized with positive configured cap) | Label `rebase onto <base>, then fast-forward`: replay the PR onto `<base>` and re-check. Offer fast-forward on the following menu if ready; this pick never lands. |
 | `approve` | viewer.is_author false, zero blockers, non-draft | Approve; persist approved_head only after success. |
 | `fix nits` | Nits outside the course; helpers and head_pushable true; accounting permits one iteration | Run exactly one delivery iteration, course unchanged; initialize missing accounting through `fix-wave.md` `## Wave`. |
 | `reply` | Unposted drafted reply, source review complete | Post drafted replyable C# replies; exact `reply <n>` selects one. |
