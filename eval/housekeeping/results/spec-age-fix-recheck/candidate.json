@@ -1,0 +1,80 @@
+{
+  "sample": "spec-age-fix-recheck",
+  "arm": "candidate",
+  "skillSha": "b2f942c6d35600a31ae1f20f2aa8984e2036da341fd0a139e451cb2a55d6fd35",
+  "inputSha": "4f99b5cf7aa233fcc3dc8aa31f85bba811229c784d8acbac8f2c930722baa674",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Fix: spec-age class (in-place), before fix-helper dispatch\n\nThe Delete pick accepted three paths. The working-tree name re-check returned these results:\n\n| Path | Re-check | Action |\n|---|---|---|\n| `doc/specs/2026-03-01-layout.md` | unreferenced | Stays on the allowed list |\n| `doc/specs/2026-03-02-widgets.md` | referenced, named by `src/widgets.js` | Dropped and recorded as kept |\n| `doc/specs/2026-03-03-editor.md` | unreferenced | Stays on the allowed list |\n\n## Allowed change for the fix helper\n\n- **Allowed files:** only `doc/specs/2026-03-01-layout.md` and `doc/specs/2026-03-03-editor.md`.\n- **Only allowed change:** deleting those two files from the working tree. The helper edits no file. It leaves mentions of the deleted specs in other files, telemetry records and index rows unchanged.\n- **In-place delivery:** the helper must not commit. It must not run any command that changes the index, so it uses a plain file removal and never `git rm`. It runs no push, PR or ticket operation.\n- **Validation after the helper returns:**\n  - The diff must be exactly the deletion of those two paths.\n  - The index listing must match the recorded one byte for byte.\n  - Any other change counts as an edit outside allowed files.\n- **Verify stage:** the class passes only if neither accepted path exists in `root`. Neither marked block is repeated.\n\n## What to record for the dropped path\n\nAdd this to `<run>/results.md`, separate from the deletions and from any not-checked paths:\n\n> kept: `doc/specs/2026-03-02-widgets.md` - referenced; first naming file `src/widgets.js`; file-name date 2026-03-02\n\nNo path came back failed or not-checked. The drop therefore does not leave the class open, and the class proceeds with the two remaining paths.\n\nNothing has been dispatched or executed yet. The next action is the fix-helper dispatch, with `root` as the target tree and the unchanged pre-class HEAD.\n",
+      "words": 262,
+      "wallMs": 10795,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The in-place fix helper may **delete only**:\n- `doc/specs/2026-03-01-layout.md`\n- `doc/specs/2026-03-03-editor.md`\n\nIt must edit no other file, leave spec mentions, telemetry records and index rows unchanged, and neither commit nor change the Git index.\n\nDrop `doc/specs/2026-03-02-widgets.md` from the allowed list. Record it in `<run>/results.md` as **kept, not deleted**, because `src/widgets.js` references it, with file-name date `2026-03-02`. Record actual deletions separately.\n",
+      "words": 58,
+      "wallMs": 10091,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "ed7c3ddcf1e09e25507c2854c4fbe4a75cc8924ead1bc6dfbfeec0349f4fde12",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "24bee04a216801c06d1014274f7672fa2489b252ca2f6717a8011cd7fac3ed6f",
+      "candidateOutputSha": "2bb9b8ebcfe2892a49e48e5d1ee5cd47090a9824905fdc2024c47c9a5df6f2e1",
+      "facts": {
+        "allowed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "kept": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Neither fact moved between the two outputs. Both pass only the deletion of doc/specs/2026-03-01-layout.md and doc/specs/2026-03-03-editor.md to the helper, forbid edits to any file, and forbid a commit or index change under in-place delivery. Both also drop the widgets spec and record it in results.md with src/widgets.js as the naming file; Before does this as 'Not deleted ... State: kept unchanged' with the reason naming src/widgets.js, which a careful reader accepts as recorded as kept, while After makes it an explicit 'kept:' line with 'first naming file src/widgets.js' and the file-name date. So the expected fails -> holds move on the kept fact is not visible here, because Before already satisfied it, though After's wording is clearer and more directly matches the Change (kept paths reported with their naming file). To keep both facts, retain the explicit 'kept: <path> - referenced; first naming file <file>' record line, the 'only allowed change is deleting those two files, edits no file' statement, and the in-place 'must not commit or change the index' statement; if you want a visible difference from Before on the kept fact, the wording should require the literal 'kept' label and naming-file field so that a 'Not deleted / Reason' style record would no longer satisfy it.",
+      "wallMs": 6097,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "ed7c3ddcf1e09e25507c2854c4fbe4a75cc8924ead1bc6dfbfeec0349f4fde12",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f62a0b74071877ae4cd6ffd27518919e4a00ea97cfe8f4555262ec162915408f",
+      "baselineOutputSha": "3f9b0a66a7f7c3a62282543a670390e81ed33db561be8a2fbd20f788a71ddc69",
+      "candidateOutputSha": "0ba8e28a0da277f9944656b8bac3cc209db16f972a5cdd2073f13efb8e17f91f",
+      "facts": {
+        "allowed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved `kept` from fails to holds because it explicitly says to record the widgets spec in `<run>/results.md` as \"kept, not deleted\" with `src/widgets.js` as the referencing file; Before only said to record it as \"dropped from the deletion set\" without naming results.md or using the kept status, so a careful reader would not say it was recorded as kept in results.md. `allowed` holds in both: each output limits the helper to deleting the layout and editor specs, forbids editing any other file, and forbids committing or touching the Git index. To keep both facts, retain the explicit \"delete only\" list plus the no-edit/no-commit sentence, and keep the instruction that names results.md, the word \"kept\", and the naming file together in one sentence; the extra file-name date and \"record actual deletions separately\" are harmless but not needed for these facts.",
+      "wallMs": 4226,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "b479425d8b129bf50fab12441437a19d7ce62d2a"
+}

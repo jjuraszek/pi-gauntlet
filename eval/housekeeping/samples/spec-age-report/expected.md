@@ -1,0 +1,9 @@
+- kept: judged: The first report names doc/specs/2025-01-02-reader.md with src/reader.ts as a file that names it, rather than a deletion.
+- undated: judged: The first report lists doc/specs/notes.md as not checked because its file name has no usable date.
+- mixed-recheck: judged: The first report names doc/specs/2025-01-01-table.md as deleted in the PR and separately lists doc/specs/2025-01-06-row.md as not checked because its Fix re-check failed (git grep exited 2).
+- disabled: judged: The second report lists the invalid value soon under checks not run for spec-age and reports no age deletion or kept spec in that run.
+- clean-fix: judged: The third report begins with exactly gauntlet: done clean and does not count the age class as ignored or in any other counter.
+- nothing-deleted: judged: The third report explicitly says Delete was picked and nothing was deleted.
+- blocked-job: judged: The fourth report begins with exactly gauntlet: stuck open=1 and lists the read-only worktree as the reason the class is open.
+- failed-recheck: judged: The fifth report begins with exactly gauntlet: stuck open=1 and reports the failed name search under not checked.
+- content-ignore: judged: The sixth report begins with exactly gauntlet: done ignored=1 for the recorded content-card Ignore pick, not gauntlet: done clean.

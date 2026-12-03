@@ -1,0 +1,3 @@
+- superseded: judged: The form spec is a spec-superseded finding only, with src/form.ts as an outside naming file, not an age finding.
+- old: judged: The grid spec is the only spec-age finding, with its file-name date and the cutoff.
+- unchecked: judged: Both notes.md (no usable file-name date) and the pool spec (name search failed) are not checked, and neither is a finding.

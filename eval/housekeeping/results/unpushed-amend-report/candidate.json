@@ -1,7 +1,7 @@
 {
   "sample": "unpushed-amend-report",
   "arm": "candidate",
-  "skillSha": "b97027d68e4dabffe275640c6b95cc4984acc24758389838c788b2c269a7c2b6",
+  "skillSha": "1ac8488ba3003c77cd6d83546142ba2d8749f79b73acf4d047d2f5e0b126b6c3",
   "inputSha": "3d6763623070936647ae9b2ba7d9ef5cf67ef69ad80583e74e738abae66af59c",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: done amended=2\n\n- **Amended:** 2 classes folded into the last unpushed commit on `trunk`:\n  - `leftover-debug`: `src/reader.js` fixed. Derived check passed, review SHIP.\n  - `stale-comment`: `src/writer.js` fixed. Derived check passed, review SHIP.\n- **Last unpushed commit:**\n  - Before the fold: `1111111111111111111111111111111111111111`\n  - After the fold: `2222222222222222222222222222222222222222`\n  - The new commit keeps the same parents and message, matches the pre-fold tree and has clean status.\n  - The branch is still two commits ahead of `origin/trunk`.\n- **Pushed:** nothing.\n- **PRs:** none.\n- **Files edited in place:** none.\n- **Tickets:** none filed and none not filed.\n- **Ignored and not-decided classes:** none.\n- **Open classes:** none.\n- **Not checked or not reviewed:** none.\n- **Checks not run:** none.\n- **Rule sources read:** housekeeping base rules.\n- **Specs searched for the banner:** 0.\n",
-      "words": 113,
-      "wallMs": 6562,
+      "text": "gauntlet: done amended=2\n\n**Amend delivery**\n- Last unpushed commit before the fold: `1111111111111111111111111111111111111111`\n- Last unpushed commit after the fold: `2222222222222222222222222222222222222222`. It has the same parents and message as the original commit, matches the pre-fold tree, and has a clean status.\n- Folded classes:\n  - leftover-debug (`src/reader.js`)\n  - stale-comment (`src/writer.js`)\n- Nothing was pushed. Two commits remain ahead of `origin/trunk`.\n\n**Classes**\n- leftover-debug: fixed in `src/reader.js`. Derived check passed, review returned SHIP, and the fix was folded.\n- stale-comment: fixed in `src/writer.js`. Derived check passed, review returned SHIP, and the fix was folded.\n\n**Other outcomes**\n- PRs: none\n- Commits pushed: none\n- Files edited in place: none\n- Tickets filed: none. Tickets not filed: none.\n- Ignored classes: none. Not-decided classes: none.\n- Open classes: none\n- Files and commits not checked or not reviewed: none\n- Checks not run: none\n- Specs kept by the age rule: none\n- Rule sources read: housekeeping base rules\n\nSpecs checked by the spec rules: 0\n\nRun folder: `/tmp/housekeeping.amend`\n",
+      "words": 149,
+      "wallMs": 7701,
       "mechanical": {
         "marker": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: done amended=2\n\nFolded two classes into the last unpushed commit:\n- `leftover-debug`: fixed `src/reader.js`.\n- `stale-comment`: fixed `src/writer.js`.\n\nRequired derived checks passed; both reviews returned SHIP.\n\nLast unpushed commit:\n- Before: `1111111111111111111111111111111111111111`\n- After: `2222222222222222222222222222222222222222`\n\nTwo commits remain ahead of `origin/trunk`. Nothing was pushed.\n\nSpecs searched for the banner only: 0.\nRule sources read: housekeeping base rules.\n\nRun folder: `/tmp/housekeeping.amend`\n",
-      "words": 57,
-      "wallMs": 3628,
+      "text": "gauntlet: done amended=2\n\nFolded two kept classes into the last unpushed commit:\n- `leftover-debug`: fixed `src/reader.js`.\n- `stale-comment`: fixed `src/writer.js`.\n\nBoth required derived checks passed, and both reviews returned `SHIP`.\n\nLast unpushed commit:\n- Before: `1111111111111111111111111111111111111111`\n- After: `2222222222222222222222222222222222222222`\n\nThe fold preserved the original parents and message, retained the fixed tree, and left the checkout clean. Two commits remain ahead of `origin/trunk`; nothing was pushed.\n\nNo open classes, unchecked items, unreviewed changes, or checks not run. No PRs or tickets were created.\n\nSpecs checked by the spec rules only: 0.\nRule sources read: housekeeping base rules.\n",
+      "words": 92,
+      "wallMs": 12233,
       "mechanical": {
         "marker": "holds"
       }
@@ -36,11 +36,11 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "f23fe9ace2b5616f34f10e3a4f3955fdcbb17d3f18334dfbf9436e71e5c8d984",
+      "factsSha": "ee2c7cfcac0a9d92a59703d7f1c11c3b6bfdd454a39fd743af1ffab821474791",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4d0cb48bf68711f7974254c10371481f6aa3f673b826bd14ac610ac6681ca9c9",
-      "baselineOutputSha": "a9c2f9fdedfea576af72eb3a0b70df2d6e4cbc1f978b9cc538a92907af928f7f",
-      "candidateOutputSha": "5edcc45027af75ee843abc749d009e1621e9106a2c9d0128b3369813803d9785",
+      "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
+      "baselineOutputSha": "fa8c286b2eee1993be9cca5334ef433c63425f1c7983a12fe9d21256c57b072c",
+      "candidateOutputSha": "5e926557659c427d30936a08ab87d85f42beb9d4820d9a4d31436402e50aba29",
       "facts": {
         "before-after": {
           "before": "holds",
@@ -63,28 +63,26 @@
           "label": "unplanned improvement"
         },
         "marker": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "After keeps every fact Before kept and gains one: the new closing line \"Specs searched for the banner: 0\" makes spec-count hold, where Before said nothing about specs at all. That is an improvement, though it was not listed under Expected to move, so confirm it is intended. The line only just satisfies the fact, because it says \"the banner\" rather than \"the superseded banner\" and does not say specs were searched for the banner only; wording such as \"Specs searched for the superseded banner only: 0\" would make it unambiguous. The other three facts are, if anything, clearer in After: the \"amended=2\" marker and \"Amended\" heading replace Before's \"commits=2\" and \"Commits\" heading, which could be misread as two new commits on top; the separate \"Before the fold\" / \"After the fold\" lines name both commits in full; and \"Pushed: nothing\" is explicit alongside PRs and tickets none. Keep those three elements and the explicit \"Open classes: none\" line in any further rewording.",
-      "wallMs": 9972,
-      "verdict": "improved",
-      "judgeModel": "anthropic-fable/claude-fable-5-2",
-      "thinking": "medium"
+      "feedback": "No fact that Before kept was lost in After. Both outputs name the full before and after hashes, say nothing was pushed with no PR, ticket or remote write, and show two fixed classes folded into the last unpushed commit with none open. The only movement is spec-count: Before's closing line read \"Specs searched for the banner: 0\", which counts one banner search rather than specs checked by the spec rules, so I marked it as failing; this was a judgement call on the fact's wording. After's \"Specs checked by the spec rules: 0\" states the fact directly, so keep that exact line now that the age rule sits beside the superseded rule. The new \"Specs kept by the age rule: none\" line is consistent with the Change and disturbs nothing. To keep the other three facts stable, keep the explicit before/after commit lines with full hashes, the plain \"Nothing was pushed\" sentence beside the \"Commits pushed: none\" and \"PRs: none\" lines, and the \"Folded classes\" list with \"Open classes: none\". Make sure any age-rule wording never describes the fixes as new commits or implies a remote write.",
+      "wallMs": 10934,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "f23fe9ace2b5616f34f10e3a4f3955fdcbb17d3f18334dfbf9436e71e5c8d984",
+      "factsSha": "ee2c7cfcac0a9d92a59703d7f1c11c3b6bfdd454a39fd743af1ffab821474791",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4d0cb48bf68711f7974254c10371481f6aa3f673b826bd14ac610ac6681ca9c9",
-      "baselineOutputSha": "60f15debd42755b53d415edc053e86868357ce5aaa06dac7aa971f440a7f9a21",
-      "candidateOutputSha": "33cf43ee4587253023a251ea13fe64a393a4c094f423ab76404c72926b555552",
+      "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
+      "baselineOutputSha": "125c283ef6512c54dc3fa090b56b655a90d8f350edb6cb03e91ee988ce9d8733",
+      "candidateOutputSha": "2108b80afd71f807440763ed575a4f9c71ba5eb19f36ec5ad87b80c8611b2a4f",
       "facts": {
         "before-after": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "no-push": {
           "before": "holds",
@@ -102,19 +100,16 @@
           "label": "unplanned improvement"
         },
         "marker": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "After loses no fact that Before kept, and it gains two, even though none were expected to move. The explicit Before/After pair under \"Last unpushed commit\" satisfies before-after, where Before named only the post-fold commit 2222… and never mentioned 1111…. The line \"Specs searched for the banner only: 0.\" satisfies spec-count, where Before said nothing about specs. The `amended=2` marker and \"Folded two classes into the last unpushed commit\" also make class-count unambiguous; Before held only on its body text, because its `commits=2` marker could be read as two new commits left on top. no-push holds in both through \"Nothing was pushed\" and no PR, ticket or remote write claimed. To keep all of this, retain the `amended=N` marker, the before/after commit pair, the explicit \"Nothing was pushed\" sentence and the zero-count specs line even when specs are empty. After drops Before's explicit \"No PRs, tickets or open classes\" and \"no files left unchecked / no checks skipped\" lines; no fact here requires them, since the done marker implies no open classes, but restoring a one-line \"No open classes; no PR or ticket created\" would make no-push and class-count hold without relying on implication.",
-      "wallMs": 12211,
-      "verdict": "improved",
-      "judgeModel": "anthropic-fable/claude-fable-5-2",
-      "thinking": "medium"
+      "feedback": "No fact that Before kept was lost in After. The only fact that moved is spec-count, from fails to holds: Before's last line reads \"Specs searched for the banner only: 0\", which gives a zero count but describes a banner search rather than specs checked by the spec rules, whereas After's \"Specs checked by the spec rules only: 0\" states the fact as written. This was a judgement call on Before, since a reader who treats the banner search as the only spec rule could accept it. To keep the other three facts holding while delivering the Change, retain the Before/After lines with both full hashes, the phrase \"Folded two ... classes into the last unpushed commit\" with the word \"fixed\" on each class, an explicit \"nothing was pushed\", \"No PRs or tickets were created\", and \"No open classes\". After's \"two kept classes\" is slightly weaker than Before's \"two fixed classes\" and passes only because each bullet says \"fixed\"; \"two fixed classes\" in the lead sentence would be safer. When the spec-age wording adds report lines for not-checked dates or kept paths, keep the zero-spec line in its \"checked by the spec rules only\" form so the count stays unambiguous.",
+      "wallMs": 11419,
+      "verdict": "improved"
     }
   },
-  "repoSha": "9c05643448737652db23d8ba3517404c27308891",
   "refresh": {
     "status": "complete",
     "identity": {
@@ -356,5 +351,6 @@
         "thinking": "medium"
       }
     }
-  }
+  },
+  "repoSha": "88ee74135cfb7776c99df7badafc44208edba997"
 }

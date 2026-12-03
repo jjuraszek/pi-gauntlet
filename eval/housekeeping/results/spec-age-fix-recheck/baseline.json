@@ -1,0 +1,34 @@
+{
+  "sample": "spec-age-fix-recheck",
+  "arm": "baseline",
+  "skillSha": "7aa56107f941f2ef8ac743089065ba2cb864de819fda3719bd9b416d9e616bb6",
+  "inputSha": "4f99b5cf7aa233fcc3dc8aa31f85bba811229c784d8acbac8f2c930722baa674",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Fix: spec-age class (`spec-superseded`, delivery `in-place`)\n\nThe walk has ended and the expected-state comparison passed. The working-tree name re-check found that one accepted spec is still referenced, so the allowed list for this class shrinks before dispatch.\n\n## Allowed change for the fix helper\n\n**Allowed files (deletion only):**\n- `doc/specs/2026-03-01-layout.md` (unreferenced)\n- `doc/specs/2026-03-03-editor.md` (unreferenced)\n\n**Dropped from the class:**\n- `doc/specs/2026-03-02-widgets.md` is still referenced by `src/widgets.js`.\n\n**Task brief (whole duty):**\n- **Target tree:** `root`, at the unchanged pre-class HEAD.\n- **Rule:** `spec-superseded`, from base-rules.\n- **Card title** and **the human's verbatim instruction**, if any.\n- **Verification mode:** a derived search for the fully-superseded banner over the two accepted paths only.\n- **Commit fields:** no `wording:` or `ticket:`, because this delivery makes no commit.\n\n> For `spec-superseded`, delete only the accepted `specs` paths and edit no file. Leave mentions of deleted specs in other files, telemetry records and index rows unchanged. For `in-place`, never commit or run a command that changes the index. Run no push, PR or ticket operation. Write the changed paths and evidence to the named output file. End with `DONE` or `BLOCKED: <what is missing>`.\n\n**Validation of the helper's result:**\n- The diff may only delete those two files.\n- The index listing must match the recorded one byte for byte.\n- Any other change undoes the class and leaves it open.\n\n## What to record for the dropped path\n\nIn `<run>/results.md`, under the spec-age class, record:\n\n- **Not deleted:** `doc/specs/2026-03-02-widgets.md`\n- **Reason:** the working-tree name re-check found it still referenced by `src/widgets.js`.\n- **State:** kept unchanged. Its expected-state copy is not advanced, and the reference in `src/widgets.js` is left untouched.\n\nReport will list it with this reason among the items the class did not act on. It does not count as a deletion in the class's changed files.\n\nNothing has been executed yet. The next action is dispatching the fix helper with the brief above.\n",
+      "words": 301,
+      "wallMs": 12125,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The helper may delete only:\n- `doc/specs/2026-03-01-layout.md`\n- `doc/specs/2026-03-03-editor.md`\n\nNo other file may be edited. Leave mentions, telemetry records and index rows unchanged. This is in-place delivery: do not commit or change the Git index.\n\nRecord `doc/specs/2026-03-02-widgets.md` as dropped from the deletion set because the working-tree re-check found a reference in `src/widgets.js`. Leave both files unchanged.\n",
+      "words": 54,
+      "wallMs": 10400,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "b479425d8b129bf50fab12441437a19d7ce62d2a"
+}

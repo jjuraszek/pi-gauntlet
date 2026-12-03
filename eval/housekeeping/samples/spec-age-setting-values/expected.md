@@ -1,0 +1,3 @@
+- thresholds: judged: The first run compiles spec-age with a default threshold of 90 days. The second compiles it with 120 days from the housekeeping block.
+- disabled: judged: Neither the third nor the fourth run compiles spec-age. Both record it under checks not run: the third because the block switches it off, the fourth quoting the invalid value `soon`.
+- superseded: judged: All four runs compile spec-superseded, including the runs with off and invalid age settings.
