@@ -271,7 +271,7 @@ sign=(); signing=$(g config --type=bool --get commit.gpgsign) || [[ $? == 1 ]]
 parent=$BOUNDARY
 for i in "${!ends[@]}"; do
   sha=${ends[i]}; msg=${messages[i]}
-  original=$(g show -s --format=%P "$sha"); read -ra parents <<< "$original"
+  original=$(g rev-list --parents -n 1 "$sha"); read -ra parents <<< "${original#"$sha"}"
   if [[ -z $msg && ${parents[0]} == "$parent" ]]; then parent=$sha; continue; fi
   args=(-p "$parent"); for p in "${parents[@]:1}"; do args+=(-p "$p"); done
   commit_tree() { g commit-tree "${sign[@]}" "$sha^{tree}" "${args[@]}" 2> >(sed -n '1p' >&2); }

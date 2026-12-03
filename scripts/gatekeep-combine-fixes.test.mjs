@@ -148,6 +148,36 @@ for (const count of [0, 1]) test(`keep a reviewed range of ${count} fixes unchan
   assert.equal(git(f.WT, 'rev-parse', 'HEAD'), r.REVIEWED);
 });
 
+for (const [name, count] of [['keep one signed fix', 1], ['combine two signed fixes', 2]]) {
+  test(`${name} with signature display enabled`, t => {
+    const f = fixture(t), g = (...args) => git(f.WT, ...args);
+    const boundary = f.commit('original');
+    const key = join(dirname(f.WT), 'signing-key');
+    run('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', key]);
+    const signers = join(dirname(f.WT), 'allowed-signers');
+    writeFileSync(signers, `${env.GIT_COMMITTER_EMAIL} ${readFileSync(`${key}.pub`, 'utf8')}`);
+    g('config', 'gpg.format', 'ssh');
+    g('config', 'gpg.ssh.allowedSignersFile', signers);
+    g('config', 'user.signingKey', key);
+    g('config', 'commit.gpgsign', 'true');
+    g('config', 'log.showSignature', 'true');
+    const first = f.commit('fix-one');
+    if (count > 1) {
+      f.commit('fix-two');
+      writeFileSync(join(f.MSG_DIR, '1.txt'), 'Keep both repairs.\n');
+    }
+    const r = reviewed(f, boundary);
+
+    assert.equal(r.invoke('plan'), `run 1 ${first} ${r.REVIEWED} ${count}`);
+    const output = r.invoke('build');
+    const head = g('rev-parse', 'HEAD');
+    assert.equal(output, count === 1 ? `unchanged ${r.REVIEWED}` : `combined ${r.REVIEWED} ${head}`);
+    if (count === 1) assert.equal(head, r.REVIEWED);
+    assert.equal(g('rev-parse', 'HEAD^'), boundary);
+    g('verify-commit', head);
+  });
+}
+
 test('a later delivery fast-forwards the remote from its previously pushed fix', t => {
   const f = fixture(t), remote = join(dirname(f.WT), 'remote.git');
   git(f.WT, 'init', '--bare', remote);
