@@ -22,11 +22,12 @@ Use the supplied record and report paths only. Never re-initialize a supplied re
 
 ## Recovery and output
 
-Apply the injected batch-only outcome adapter without changing single-PR behavior. On sync failure first run the existing recovery to restore pre_head and assert exact HEAD and a clean tree. Never retry unsafe checkout or continue after a failed recovery assertion.
+Apply the injected batch-only outcome adapter without changing single-PR behavior. On sync failure first run the existing recovery to restore pre_head and assert exact HEAD and a clean tree. Never retry unsafe checkout or continue after a failed recovery assertion. Classify by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
 
 | Event | Result |
 |---|---|
-| Unresolved stop, implementer open, residue, or sync reviewer finding | After recovery record sync failure; no rendered report; CONFLICTING |
+| Critical or Moderate pre-push review finding on a final `rebase` | After verified restoration, write the rendered review obstacle to the supplied report path and return REPORT. |
+| Unresolved stop, implementer open, residue, or sync reviewer finding except for the final rebase review above | After recovery record sync failure; no rendered report; CONFLICTING |
 | Rebase command or server push rejection | After recovery FAILED with sync reason |
 | Terminal sync precondition, baseline mismatch, lease refusal | FAILED with sync reason, never conflict |
 | Without rebase, false/unreadable pushability | FAILED before Verify, naming head destination |

@@ -61,11 +61,12 @@ Await all children before rendering or running consequences; never overlap batch
 
 ## Recovery-first outcome adapter
 
-Apply only in multi-PR mode at existing decision points. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue.
+Apply only in multi-PR mode at existing decision points. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue. Classify by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
 
 | Event | Child result after required recovery |
 |---|---|
-| `unresolved stop in <commit7>`, `implementer returned open`, `residue outside conflicted files`, `reviewer: <top finding>` | Record `sync: failed - <reason>`; no rendered report; `CONFLICTING <report path> - <sync record>` |
+| Critical or Moderate pre-push review finding on a final `rebase` | Render the [Final rebase](fix-wave.md#final-rebase) review obstacle to the supplied report path and return `REPORT <report path>`. |
+| `unresolved stop in <commit7>`, `implementer returned open`, `residue outside conflicted files`, or `reviewer: <top finding>` except for the final rebase review above | Record `sync: failed - <reason>`; no rendered report; `CONFLICTING <report path> - <sync record>` |
 | `rebase failed: <first line>` or `push rejected: <first server line>` | `FAILED - sync: <reason>` |
 | Sync terminal preconditions, baseline mismatch, lease refusal | `FAILED - sync: <reason>`; never conflict rows |
 | Without rebase, head pushability false or unreadable | `FAILED - head not pushable: <head_url>:<head_ref>` before Verify |
