@@ -29,3 +29,4 @@ row 4 done | Verified that a stop resets checkouts it cannot remove and reports 
 row 5 done | Verified that a stop retains the reviewed push despite a stale entry rebase record, discards only later local commits, and makes no remote write. | Reuse stop-discards-local-work case A to test the reset target against the discarded commit list.
 row 6 done | After failed removal, stop reports the reason and path and keeps the branch without retrying or claiming the checkout still exists. | Reuse stop-discards-local-work case D to check failure reporting when removal cannot confirm the checkout is gone.
 amended | 1 item(s) | No-fetch rule means no fetch command
+amended | 1 item(s) | Stale eval records named by the full check
