@@ -3,20 +3,22 @@
 base: 7220ae5fbc7ed2a5b3b5530af1b97c4f4e26259c
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 735215f59b2c91c77949fe4b86ce31b420c267c6
+returned: 1 | home | 279957fa90e7a018ccf8129602e4177d8604f7ad
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 88 passed, 1 failed; non-final stop resets only a locally rebased checkout, not every admitted checkout to the last pushed head |
+| 1 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; non-final stop verifies and resets the recorded checkout before shared removal |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
 | 7 | open | 0 | |
-| 8 | open | 0 | |
+| 8 | done | 0 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; reset and readback errors stop removal and branch deletion |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
+row 1 done | Non-final stop now verifies the PR checkout and removes eligible worktrees even with unpushed commits or tracked edits. | Reuse the reset target and checkout checks in cleanup.md and the owned checkout fixtures in course-stop-cleanup/case.md.
+row 8 done | Reset and readback failures now report which operation failed and stop before removing the worktree or deleting its branch. | Use the verified reset in cleanup.md as the prerequisite for removal and branch handling.

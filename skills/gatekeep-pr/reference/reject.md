@@ -59,7 +59,7 @@ Settle once all picked steps finish, or stop declines them:
 | Neither succeeded, and picked note or close failed or was skipped | Non-final stop with the first such step's reason in execution order. |
 | Neither note nor close picked, including cleanup alone, or stop | Non-final stop with `stopped at reject`. |
 
-Apply Draft note's retention rule at teardown. A result showing cleanup already ran prevents Non-final stop from inspecting or removing that worktree again; use its retained result and path. In set mode let the parent retain the settlement row and not-run sentences before retiring the PR.
+Apply Draft note's retention rule at teardown. Pass the recorded cleanup outcome to Non-final stop: reuse a confirmed removal or failed removal without resetting or removing again; an eligibility skip goes through the full stop procedure. In set mode let the parent retain the settlement row and not-run sentences before retiring the PR.
 
 ## Overrule
 

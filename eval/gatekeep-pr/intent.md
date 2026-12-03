@@ -1,6 +1,8 @@
-for: b051fbd5dab0c54b21561191807dc528ecf40ddcb2cd4dc412b9edd7f1b7d6c7
+for: 246737dcb71ed5e677594af3d68232ca4a9406c5469b47e4f5f9c526a1cd1acd
 
 ## Change
+
+On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use the retained removal outcome on a stop after reject cleanup.
 
 Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
 

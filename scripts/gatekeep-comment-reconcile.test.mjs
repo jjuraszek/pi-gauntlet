@@ -1003,9 +1003,17 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   assert.doesNotMatch(stop, /Keep: `(?:unpushed commits|uncommitted changes)|discarding those commits is a separate explicit human decision/);
   for (const pattern of [
     /initial, assess-terminal, obstacle, contract-exception, or reject/,
-    /cleanup already ran.*skip all worktree inspection and removal/,
+    /failed - provisioning.*without reading or changing any checkout or branch/,
+    /`worktree: done`.*already removed/, /`worktree: failed - <reason>`.*no second removal/,
+    /skipped for eligibility.*checkout check/i,
+    /registered checkout root.*session's primary/, /checked-out branch.*`worktree.branch`/,
+    /mismatch.*hard stop.*nothing written/, /reset moves its tip without switching branches/,
     /created and reused/i, /status --porcelain --untracked-files=no/,
-    /repair.wave.pushed_head.*headRefOid/, /realpath/, /home:.*<name>/,
+    /repair\.wave\.pushed_head[\s\S]*repair\.wave\.sync\.expected_remote_head[\s\S]*full entry `<pre_head>`[\s\S]*assessed `headRefOid`/,
+    /HEAD == <last pushed head>.*status --porcelain --untracked-files=no/,
+    /reset error.*missing (?:local )?target commit/, /failed result check.*reset already ran.*HEAD may have moved/,
+    /hard stop.*actual error.*remove no worktree and delete no branch/i,
+    /realpath/, /home:.*<name>/,
     /outside configured home/, /ambiguous home match/,
     /worktree: kept - <reason> at <path>/, /untracked.*deleted/i,
     /worktree.destroy/, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\)/, /RM_FORCE=1/,
@@ -1013,6 +1021,7 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /Never run terminal steps 2-4/, /branch deletion, base pull, or `## cleanup` overrides/,
     /### Teardown/,
   ]) assert.match(stop, pattern);
+  assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);
 });
 
 test('terminal cleanup takes branch handling from the removal result, not command exit', () => {

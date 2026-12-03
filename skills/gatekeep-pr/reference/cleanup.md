@@ -26,18 +26,29 @@ Follow the [shared layout](../../gauntlet/menu-layout.md).
 
 Finish the stop consequences below before the final message. Start the message with `gauntlet: stuck` followed on that line by the reason: use the obstacle's `stuck - ` text as the reason, or `stopped at <template id>` for initial, assess-terminal, contract-exception, and reject. For reject use `reject.md`'s settlement table: a failed picked note or close supplies its first failure reason; cleanup alone or stop uses `stopped at reject`. On a failed reset/assertion use the actual error instead. Print the PR row from `post-selection-loop.md` `### Settlement rows` with `stuck - <reason>` below the marker, then cleanup results. In set mode use `batch.md`'s per-PR retirement marker and retain the row for the final roster settlement.
 
-Enter here for `stop` on the initial, assess-terminal, obstacle, contract-exception, or reject menu. When reject's cleanup `post_steps` result records that cleanup already ran, skip all worktree inspection and removal below, print the retained result and path as already handled (already removed when removal succeeded), and proceed directly to teardown. Never handle the same worktree twice. On a `rebased locally` head, run `git -C <worktree.path> reset --hard <pre_head>` first; assert `HEAD == <pre_head>` and a clean tree. Stop on a failed assertion.
+Enter here for `stop` on the initial, assess-terminal, obstacle, contract-exception, or reject menu, regardless of course. Keep local commits and partial work for another loop attempt only until stop. Retire a set member marked `failed - provisioning` without reading or changing any checkout or branch. Require the admitted `worktree` block for every other member.
 
-Reuse step 1's primary and keyed ownership computation: resolve `home:` and the `<name>` pattern against `$PRIMARY`, and pass both the pattern and `worktree.path` through `realpath`. Keep the primary even when clean; print `worktree: kept - primary at <path>`.
-
-For a path that is not the primary, apply these checks in order; created and reused trees are both eligible:
-
-| Check | On failure |
+| Reject cleanup's recorded `post_steps` worktree result | Worktree action |
 |---|---|
-| `git -C <worktree.path> status --porcelain --untracked-files=no` is empty | Keep: `uncommitted changes` |
-| `git -C <worktree.path> merge-base --is-ancestor HEAD <last pushed head>` succeeds; use `repair.wave.pushed_head` when set, else the assessed `headRefOid` | Keep: `unpushed commits <shas>`; list commits from `<last pushed head>..HEAD` |
-| Under a keyed `## worktrees` contract, step 1's ownership match is unique | Keep: `outside configured home` for no match, or `ambiguous home match` for multiple matches |
+| `worktree: done` | Print the retained result and path as already removed; skip inspection, reset and removal. |
+| `worktree: failed - <reason>` | Print the retained failure and path; run no reset and no second removal. |
+| Skipped for eligibility, or cleanup did not run | Start at the checkout check below. |
 
-For a failed check print `worktree: kept - <reason> at <path>` and leave the tree. For `unpushed commits <shas>` also state that discarding those commits is a separate explicit human decision - never a consequence of `stop` - and that the run neither offers nor performs it. Untracked residue alone does not block removal and is deleted. For an eligible tree, run [worktree removal](../../gauntlet/worktree-removal.md) with `RM_FROM=<primary>`, `RM_TREE=<worktree.path>`, `RM_COMMAND` set to the recorded `worktree.destroy` (empty when null), `RM_FORCE=1`, and empty `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, print `worktree: done`; on `kept`, print the result line and `worktree: failed - <reason>, left at <path>`. Touch nothing under the removed path.
+Before any write, verify with read-only git commands that `worktree.path` resolves to a registered checkout root of the session's primary repository. Match the root reported from that path against `git -C <primary> worktree list --porcelain` and the recorded path; require the live checked-out branch there to equal `worktree.branch`. On any read error or mismatch, take Teardown's hard stop with the actual error or mismatch and nothing written.
+
+Choose the last pushed head from the first applicable record below. Require its full commit id; hard stop on a missing or abbreviated value rather than falling through.
+
+| Record state | Reset target |
+|---|---|
+| Successful push recorded | `repair.wave.pushed_head`, even with a stale entry rebase record |
+| Active loop checkpoint (`repair.wave.sync` non-null) | `repair.wave.sync.expected_remote_head` |
+| Entry sync reads `rebased locally` | The full entry `<pre_head>` |
+| Ordinary head | The assessed `headRefOid` |
+
+Never substitute the loop's local recovery `repair.wave.sync.pre_head` or the displayed `<pre_head7>`. Run `git -C <worktree.path> reset --hard <last pushed head>` in every verified checkout. At the primary this reset moves its tip without switching branches or removing it. Assert `HEAD == <last pushed head>` and an empty `git -C <worktree.path> status --porcelain --untracked-files=no`. On a reset error, including a missing local target commit, name the reset as the failed operation. On a failed result check, name the check and report that the reset already ran and HEAD may have moved. In either case take Teardown's hard stop with the actual error; remove no worktree and delete no branch.
+
+Keep the primary: print `worktree: kept - primary at <path>`. For other paths reuse step 1's keyed ownership match: resolve `home:` and the `<name>` pattern against `$PRIMARY` and pass both the pattern and `worktree.path` through `realpath`. Without a unique match under a keyed contract, print `worktree: kept - <reason> at <path>` with `outside configured home` or `ambiguous home match`. In a kept tree the reset may overwrite untracked files at paths the target tracks; other untracked files stay.
+
+Remove every other tree, created and reused alike; its untracked residue is deleted. Run [worktree removal](../../gauntlet/worktree-removal.md) with `RM_FROM=<primary>`, `RM_TREE=<worktree.path>`, `RM_COMMAND` set to the recorded `worktree.destroy` (empty when null), `RM_FORCE=1`, and empty `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, print `worktree: done`; on `kept`, print the result line and `worktree: failed - <reason>, left at <path>`. Touch nothing under the removed path.
 
 Never run terminal steps 2-4 here: no branch deletion, base pull, or `## cleanup` overrides. Delegate record, helper-output, and temporary body-file deletion to `post-selection-loop.md` `### Teardown`.
