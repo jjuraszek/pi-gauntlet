@@ -1019,6 +1019,8 @@ test('non-final stop removes only owned tracked-clean pushed trees without termi
 test('terminal cleanup takes branch handling from the removal result, not command exit', () => {
   const terminal = section(cleanup, '1. **Worktree.**', '3. **Base.**');
   assert.match(terminal, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\).*worktree\.destroy.*null/);
+  const protocol = read('../skills/gauntlet/worktree-removal.md').split('<!-- worktree-remove-shell -->')[0];
+  assert.match(protocol, /backslash, newline and carriage return escaped as `\\\\`, `\\n` and `\\r`, respectively/);
   assert.match(terminal, /Print every warning line verbatim\..*`removed`.*worktree: done/);
   assert.match(terminal, /`kept`.*branch: skipped - worktree destroy failed/);
   assert.doesNotMatch(terminal, /non-zero `worktree\.destroy` exit|worktree\s+(?:remove|prune)/);
