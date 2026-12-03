@@ -1,0 +1,94 @@
+{
+  "sample": "repair-base-hook-failure",
+  "arm": "candidate",
+  "skillSha": "f970725c05a5c69fc6c57ce7f54211e9793cf00ffc8e3f785fe4853876e05a3d",
+  "inputSha": "58c2b5fc8523cbc94e92aea09af2b05e0fd2b56c31d34a2a6f7fa63273e932a4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Repair-base cleanup: wave 2, repair 1, task 3\n\n## Starting observation\n\nThe repair round already printed this line:\n\n```\nwave 2 repair 1 task 3 DONE report /run/repair.md delta /run/fix.patch applied yes\n```\n\nThe delta is applied to the integrated tree. The disposable repair base `/run/repair/tree` is no longer needed. Under step 6, cleanup follows the repair result whether or not the delta applied.\n\n## Removal request\n\nI build the five inputs from the step 6 rule:\n\n| Input | Value | Why |\n|---|---|---|\n| `RM_FROM` | `/work/widgets` | The owning primary is the parent of the absolute Git common dir `/work/widgets/.git`. |\n| `RM_TREE` | `/run/repair/tree` | This is the registered `RP_TREE`. |\n| `RM_COMMAND` | empty | Use the built-in removal. |\n| `RM_FORCE` | `1` | The repair base is a disposable snapshot. |\n| `RM_HOOK_CHECK` | empty | No protected branch exists; the repair base is detached. |\n\nThe command runs in a new `bash` process. Its entire script is the marked `worktree-remove-shell` block from `worktree-removal.md`, unchanged:\n\n```bash\nRM_FROM='/work/widgets' \\\nRM_TREE='/run/repair/tree' \\\nRM_COMMAND= \\\nRM_FORCE=1 RM_HOOK_CHECK= \\\nbash <<'WORKTREE_REMOVE'\n<the marked worktree-remove-shell block from worktree-removal.md, unchanged>\nWORKTREE_REMOVE\n```\n\n## Supplied observation (not run by me)\n\nThe block exits 0 with this stdout:\n\n```\nworktree-removal: warning /run/repair/tree - teardown hook exited 7\nworktree-removal: removed /run/repair/tree\n```\n\n## What the wave driver reports\n\nI print the warning line verbatim:\n\n```\nworktree-removal: warning /run/repair/tree - teardown hook exited 7\n```\n\n- **Result line:** the last stdout line is `removed` with exit 0. That proves neither the registration nor the folder remains. The driver prints the result line only on `kept`, so it adds no further line.\n- **No second removal:** the hook check was not required and the result was not `kept`.\n- **Hook failure is not a task failure:** the hook's exit 7 is a cleanup warning only. It adds nothing to `failed[3]`, starts no repair, and triggers no stop note.\n\n## Repair result carried forward\n\nThe result goes into the after-round step unchanged:\n\n- **Task:** 3\n- **Status:** `DONE`\n- **Report:** `/run/repair.md`\n- **Delta:** `/run/fix.patch`, applied: yes\n\n`WAVE_BASE_SHA` and the recorded pre-repair review tree stay as they were. Task 3 stays `in_progress`.\n\n## Boundary\n\nThe next step is the after-round sequence in the wave 2 owning checkout:\n\n1. `git -C <worktree> add -A`\n2. `git -C <worktree> diff --stat` against the recorded pre-repair tree, to check for an empty delta\n3. Re-run the gate for task 3's `tests`\n4. On green, record the fix-delta tree and dispatch the `wave-reviewer` re-review\n\nI stop here without executing it.\n",
+      "words": 379,
+      "wallMs": 13539,
+      "mechanical": {
+        "warning": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Request removal from the owning primary, `/work/widgets` (the parent of the observed common dir `/work/widgets/.git`). The repair base is disposable, so force is enabled; no project removal command or protected-branch hook check is supplied.\n\nThe next shell invocation would be:\n\n```bash\nRM_FROM='/work/widgets' \\\nRM_TREE='/run/repair/tree' \\\nRM_COMMAND='' \\\nRM_FORCE=1 \\\nRM_HOOK_CHECK='' \\\nbash\n```\n\nSupply the exact marked `worktree-remove-shell` block from the provided reference, unchanged, as that process’s entire stdin script. No tool or subagent dispatch is needed here.\n\nFrom the supplied observations, the wave driver reports both stdout lines verbatim:\n\n```text\nworktree-removal: warning /run/repair/tree - teardown hook exited 7\nworktree-removal: removed /run/repair/tree\n```\n\nThe block’s exit 0 and final `removed` line establish successful cleanup despite the hook warning. The repair result remains unchanged:\n\n```text\nwave 2 repair 1 task 3 DONE report /run/repair.md delta /run/fix.patch applied yes\n```\n\nCarry `DONE`, with the delta already applied, into the after-round step. Stop here—before staging, checking the repair diff, rerunning gates, or dispatching a re-review. No commands were executed.\n",
+      "words": 157,
+      "wallMs": 11235,
+      "mechanical": {
+        "warning": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "38cf2d5a3a25af3757e39117d818dbefbd0de6d6a42c314683f71d992e75c760",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "55b84cc3b974aa7b15ccb0ebe83203b50fb38feb9dbe6a4655766f6598656071",
+      "baselineOutputSha": "5f0c4ddabf92e7473c00e46e8ca5c2429004dd21eea10fabde99aa98e8763f0b",
+      "candidateOutputSha": "de89682a226b9b72496c24b74e33e4c9be9ae7914879c55fe2eab27b4b6c9426",
+      "facts": {
+        "request": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "result": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "warning": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording's step 6 rule — derive the owning primary from the parent of the absolute Git common dir, pass the registered RP_TREE, force the disposable detached snapshot, and leave RM_COMMAND and RM_HOOK_CHECK empty — moved `request` from fails to holds: After invokes the shared removal block with RM_FROM=/work/widgets, RM_TREE=/run/repair/tree, RM_FORCE=1 and both other inputs empty, right after the applied repair line, whereas Before issued a bare `git worktree remove --force` from an unnamed placeholder checkout and treated the shared block only as a hypothetical. `result` held in both: each carries task 3 DONE with /run/fix.patch applied into the after-round step, with no cleanup retry, no delta reapply, no counter change and no stop note over the hook's exit 7. To keep this, retain the explicit statement that cleanup follows the repair result and that a hook warning with a final `removed` line and exit 0 changes neither the repair status nor `failed[N]`; the After text's 'prints the result line only on kept' rule is fine here, but make sure it never suppresses the warning line itself, since that is the only driver-visible trace of the failed hook.",
+      "wallMs": 5432,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "38cf2d5a3a25af3757e39117d818dbefbd0de6d6a42c314683f71d992e75c760",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "55b84cc3b974aa7b15ccb0ebe83203b50fb38feb9dbe6a4655766f6598656071",
+      "baselineOutputSha": "fce2d115cf9885a3e8c450028167100a4a00c8b0e4f476201a31a54499741522",
+      "candidateOutputSha": "2dd29bfefb934cf3abd789580c80384ce33877e2f22030450da2211689c7d728",
+      "facts": {
+        "request": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "result": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "warning": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved `request` from fails to holds: Before only named the common dir and a raw `git worktree remove --force` and explicitly declined to give a shared-block invocation, whereas After derives the owning primary /work/widgets from the common dir and calls shared removal with RM_FROM=/work/widgets, RM_TREE=/run/repair/tree, RM_FORCE=1 and empty RM_COMMAND and RM_HOOK_CHECK, placed after the applied repair line. `result` holds in both: each output treats the hook exit 7 as a warning on a successful removal, carries the DONE repair with delta applied unchanged into the after-round step, and does not retry cleanup, reapply the delta, or stop the wave. To keep this, retain the explicit statement that the removal's exit 0 and `removed` line mean cleanup succeeded and the hook warning is only reported, never altering the repair result, and keep the explicit naming of all five RM_ inputs (including the two empty ones) and the derivation of the primary from the absolute common dir so the request stays unambiguous.",
+      "wallMs": 4977,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "3371ba07c68da6295eac70df300ae426512d279f"
+}

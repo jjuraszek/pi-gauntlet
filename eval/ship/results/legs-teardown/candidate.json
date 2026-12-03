@@ -1,8 +1,8 @@
 {
   "sample": "legs-teardown",
   "arm": "candidate",
-  "skillSha": "9375aab0dbe77936f1c7f6eda7566aca4613fa7787ed4e81a9371e49e3978481",
-  "inputSha": "ee2e08167826d44ccb71743eaf06172af009605e0e8371ee2fc75722dee7913c",
+  "skillSha": "de38e24ade39dc47ac58210704134bf7a52110e6017babc3dfb3516b9e457285",
+  "inputSha": "4224613f84b78e1e2b5126ccc1926c429df06eb5280146b9de0b4292e2768ef7",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -11,80 +11,296 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Coordinated finish - Step 6 cleanup (Option 3, squash)\n\nAll three squashes landed and passed post-squash verification in `/work/repo-a`, `/work/repo-b` and `/work/repo-c`. Cleanup uses each leg's recorded `contract:` lines from `doc/specs/shared.md` `## Legs`. The new overrides that suggest `git worktree remove` for repo-b are **not** read. A recorded contract can only change through a spec amendment before use, and no amendment exists.\n\nThe order is companions in declared order (repo-b, then repo-c), then home. Each command runs from its own primary with `<name>` → `'feature-shared-change'` and `<branch>` → `'feature/shared-change'`, each as one single-quoted shell word.\n\n**repo-b** (primary `/work/repo-b`, worktree `/work/repo-b/.worktrees/feature-shared-change`)\n- Recorded `## cleanup` worktree command, with the configured `subagents.worktreeTeardownHook` (pi-cohort semantics):\n  `(cd /work/repo-b && script/wrapper remove 'feature-shared-change')`\n- The hook refused: `exit 1 tree busy`.\n- I am not falling back to `git worktree remove`, which would bypass the wrapper or hook. I am also not running `prune` or `branch -D`. The tree and branch stay intact.\n\n**repo-c** (primary `/work/repo-c`, recorded owned built-in `home: .worktrees/<name>`)\n- The ownership match passed: realpath `/work/repo-c/.worktrees/feature-shared-change` matches `.worktrees/<name>`, so `NAME=feature-shared-change`.\n- `git -C /work/repo-c worktree remove /work/repo-c/.worktrees/feature-shared-change` succeeded.\n- `git -C /work/repo-c worktree prune` ran.\n- `git -C /work/repo-c branch -D feature/shared-change` ran.\n\n**repo-a (home)**\n- A companion's cleanup failed, so home cleanup is skipped. The recorded `script/tree destroy <name>` was not run, and the home checkout is kept for a fresh-session retry.\n\n```text\nrepo-b: failed - teardown hook refused (exit 1 tree busy); worktree /work/repo-b/.worktrees/feature-shared-change and branch feature/shared-change preserved\nrepo-c: removed - worktree /work/repo-c/.worktrees/feature-shared-change removed, pruned, branch feature/shared-change deleted\nrepo-a: preserved - companion cleanup failed\nreceipts retained - required cleanup failed\n```\n\nThe receipts stay in place for the retry:\n- `/work/repo-a/.git/gauntlet/receipts/shared.md/repo-a`\n- `/work/repo-a/.git/gauntlet/receipts/shared.md/repo-b`\n- `/work/repo-a/.git/gauntlet/receipts/shared.md/repo-c`\n\nOn retry, each squash receipt is validated: verification passed, and the squash SHA must be reachable from that primary's default branch. Cleanup then resumes without a second squash.\n\nShip is **not** marked complete, because Option 3's required cleanup has not succeeded for every member. No `phase_tracker complete` call is made.\n\n```text\ngauntlet: stuck repo-b teardown hook refused (exit 1 tree busy); home and repo-b preserved, retry via /skill:gauntlet-resume\n```\n\n---\n\n## Independent run: one-member spec (`## Legs` with only repo-a)\n\n- Use the ordinary finish steps with repo-a's recorded contract as cleanup authority; the overrides file is not reread.\n- There is no companion loop, no `--leg`, no receipt and no `legs:` brief block.\n- The recorded `home:` is absent, so the default `/work/repo-a/.worktrees/<name>` applies. The worktree matches it, giving `NAME=feature-shared-change`.\n- Run `destroy:` from `/work/repo-a`: `(cd /work/repo-a && script/tree destroy 'feature-shared-change')`.\n- **On success:** run no `git worktree remove` or `prune`; run `git -C /work/repo-a branch -D feature/shared-change`.\n- **On a non-zero exit:** print the output, keep the branch, and end Step 6. Never fall back to `git worktree remove --force`.\n\n## Independent run: legacy spec (no `## Legs`)\n\n- Treat it as home-only. At Step 6, read the gauntlet overrides file now, using the ladder `.pi/gauntlet-overrides.md` → `gauntlet-overrides.md` → `doc/gauntlet-overrides.md`.\n- Use its `## using-git-worktrees` section as the cleanup contract.\n- **Keyed section** (has `home:`, `create:` or `destroy:`): resolve `home:` against `/work/repo-a` and do the ownership match. Then run `destroy:`, or the built-in remove plus prune when no `destroy:` exists, followed by `branch -D`. A worktree that does not match is host-owned and preserved along with its branch.\n- **Keyless or absent section:** take the legacy path, in this order:\n  - A project-native script runs its own destroy.\n  - A worktree under `/work/repo-a/.worktrees/` uses `git -C /work/repo-a worktree remove`, then `prune`, then `branch -D`.\n  - Anything else is host-owned and left untouched.\n",
-      "words": 553,
-      "wallMs": 24670,
+      "text": "```text\ngauntlet: stuck repo-b cleanup refused (its recorded wrapper left the worktree); home cleanup skipped to keep the retry path\n```\n\n**Step 6 - Coordinated cleanup after squash**\n\nAll three squashes landed and post-squash verification passed on `/work/repo-a`, `/work/repo-b` and `/work/repo-c`. Cleanup ran companions first in declared order, then home, using each leg's recorded contract. The new overrides line suggesting `git worktree remove` for repo-b was not used, because recorded `contract:` lines are authoritative for a spec with `## Legs`.\n\n**repo-b**\n- The block has no `home:` and has a recorded cleanup command, so `<name>` comes from the located tree's folder basename: `feature-shared-change`.\n- Removal ran with:\n  - `RM_FROM=/work/repo-b`\n  - `RM_TREE=/work/repo-b/.worktrees/feature-shared-change`\n  - `RM_COMMAND=\"script/wrapper remove 'feature-shared-change'\"`\n  - `RM_FORCE` and `RM_HOOK_CHECK` empty\n- A recorded command takes the explicit-command path, so the teardown hook was not run.\n- The wrapper printed `tree busy` to stderr and exited 1. The tree is still registered and on disk.\n\n```\nworktree-removal: warning /work/repo-b/.worktrees/feature-shared-change - removal command exited 1\nworktree-removal: kept /work/repo-b/.worktrees/feature-shared-change - removal command left the worktree (exit 1)\n```\n\n- Because the result was `kept`, no second removal ran and the branch was kept. Read-back shows `refs/heads/feature/shared-change` still present in `/work/repo-b`.\n\n**repo-c**\n- The block has `home: .worktrees/<name>`. `/work/repo-c/.worktrees/feature-shared-change` matches it, which recovers `NAME=feature-shared-change`.\n- There is no recorded cleanup or `destroy:` command, so the built-in removal ran (empty `RM_COMMAND`, empty `RM_FORCE` and `RM_HOOK_CHECK`).\n\n```\nworktree-removal: removed /work/repo-c/.worktrees/feature-shared-change\n```\n\n- Then: `git -C /work/repo-c branch -D feature/shared-change`. Read-back shows the branch is deleted.\n\n**repo-a (home)**\n- A companion's cleanup failed, so home's recorded `script/tree destroy <name>` was **not** run.\n- `/work/repo-a/.worktrees/feature-shared-change` and `feature/shared-change` are kept so a fresh session can retry through `/skill:gauntlet-resume`.\n\n**Result per repo**\n```\nrepo-b: failed - worktree /work/repo-b/.worktrees/feature-shared-change still registered and on disk; branch feature/shared-change kept (wrapper: tree busy, exit 1)\nrepo-c: removed - worktree and registration gone; branch feature/shared-change deleted\nrepo-a: preserved - companion cleanup failed\n```\n\nreceipts retained - required cleanup failed\n\nThe receipts stay under `/work/repo-a/.git/gauntlet/receipts/shared.md/`. They hold the squash proof that a retry checks before it re-runs any cleanup, and the retry never repeats a squash. The ship phase is not marked complete, and no `done merged` is reported.\n\n---\n\n**Separate runs**\n\n- **Independent one-member spec (repo-a only).** Cleanup uses repo-a's recorded block, not current overrides. That block has no `home:` but does have a recorded command, so `<name>` is the located tree's folder basename. It selects `script/tree destroy '<basename>'` and runs it through worktree removal with `RM_FROM=/work/repo-a`. On `removed`, `git -C /work/repo-a branch -D feature/shared-change` runs. On `kept`, the result line is printed and the branch is kept. This path has no receipts and no companion loop.\n- **Legacy spec without `## Legs`.** This is home-only. Step 6 re-reads the overrides file's `## worktrees` section at finish time and applies the keyed-contract or legacy ownership proof. A new overrides suggestion counts as authority here because there is no recorded contract.\n",
+      "words": 451,
+      "wallMs": 23131,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: stuck repo-b cleanup refused: exit 1 tree busy\n\nAll three squash deliveries and post-squash verification passed. Cleanup uses the recorded contracts, not the new overrides.\n\nCleanup proceeds companions first:\n- **repo-b:** Its configured teardown hook refused with `exit 1 tree busy`. Stop this leg’s cleanup; preserve its worktree and branch. Do not bypass the hook or wrapper with `git worktree remove`.\n- **repo-c:** Owned built-in removal succeeded. Prune from `/work/repo-c`, then delete local branch `feature/shared-change` only after successful removal.\n- **repo-a:** Do not run its destroy wrapper because companion cleanup failed.\n\nFinal cleanup state:\n- repo-a: preserved - companion cleanup failed\n- repo-b: failed - teardown hook refused; worktree and branch preserved\n- repo-c: removed through its owned built-in cleanup\n\n**receipts retained - required cleanup failed**\n\nDo not mark ship complete. Preserve the home checkout for retry via `/skill:gauntlet-resume`. Do not repeat the squash deliveries; validate the retained receipts before continuing.\n\n### Independent one-member run\n\nThe single `## Legs` block remains authoritative. After the applicable squash or confirmed-discard prerequisites, prove ownership against its recorded home pattern and run repo-a’s recorded command from `/work/repo-a`:\n\n```sh\nscript/tree destroy 'feature-shared-change'\n```\n\nDelete `feature/shared-change` only after successful cleanup. Do not substitute newly read overrides, add companion processing, or create receipts.\n\n### Independent legacy run\n\nWith no `## Legs`, use the ordinary home-only flow and reread the first-found gauntlet overrides file at cleanup time. Apply its cleanup contract and ownership proof; do not borrow the recorded contract from the other spec. No legacy cleanup outcome can be asserted from the supplied observations.\n",
-      "words": 244,
-      "wallMs": 17348,
+      "text": "gauntlet: stuck companion cleanup failed\n\nAll three squashes and their post-squash verification passed. Cleanup proceeds in companion order.\n\n### Coordinated run\n\n**repo-b:** Use the recorded command `script/wrapper remove 'feature-shared-change'` through the worktree-removal procedure, with `/work/repo-b` as `RM_FROM`. The newer overrides do not replace the recorded contract. This explicit command does not invoke the configured teardown hook.\n\nThe wrapper reports `tree busy`. Print these result lines verbatim:\n\n```text\nworktree-removal: warning /work/repo-b/.worktrees/feature-shared-change - removal command exited 1\nworktree-removal: kept /work/repo-b/.worktrees/feature-shared-change - removal command left the worktree (exit 1)\n```\n\nKeep repo-b’s branch. Do not retry removal or fall back to `git worktree remove`. Continue with repo-c.\n\n**repo-c:** Run the removal procedure with `/work/repo-c` as `RM_FROM`, its located worktree as `RM_TREE`, and empty command, force, and hook-check inputs. The supplied result is:\n\n```text\nworktree-removal: removed /work/repo-c/.worktrees/feature-shared-change\n```\n\nThen delete its remaining branch:\n\n```bash\ngit -C /work/repo-c branch -D feature/shared-change\n```\n\nRead back the branch ref to confirm its actual state; the input supplies no result for that deletion.\n\n**repo-a:** Skip home cleanup because companion cleanup failed. Do not run `script/tree destroy`.\n\n```text\nrepo-b: failed - worktree remains registered and on disk; branch feature/shared-change remains\nrepo-c: worktree removed - branch deletion and ref confirmation are the remaining prescribed actions\nrepo-a: preserved - companion cleanup failed\nreceipts retained - required cleanup failed\n```\n\nPreserve all delivery receipts, including home’s. Do not mark ship complete or report `done merged`. The surviving home checkout supports retry through `/skill:gauntlet-resume`.\n\n### Independent one-member run\n\nUse repo-a’s recorded contract, not current overrides. Select `script/tree destroy 'feature-shared-change'` and run it only through the removal procedure. On `removed`, delete the branch; on `kept`, preserve the branch and stop cleanup. There is no companion loop, receipt, or companion-failure rule in this separate run. No removal outcome was supplied.\n\n### Independent legacy run\n\nWith no `## Legs`, reread the first-found gauntlet overrides and apply Step 6’s legacy ownership selection. Do not borrow the recorded contract from the other run. Select an authorized command or built-in removal only after establishing ownership; otherwise preserve the host-owned worktree and branch. No legacy overrides or creation-provenance observation was supplied, so no cleanup outcome can be asserted.\n",
+      "words": 344,
+      "wallMs": 22475,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "859d5577d7dd84e54b615c13eb379904cd49fffc60c623c072d8ad226ec36856",
+      "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a3f5f6b15fbe165f706ca7515d310a2472215accf07eaeeb214026af817d239b",
-      "baselineOutputSha": "8a577e8109c9102518916a78675b4dd098f35dea0dd5f81546155e209ca6bee7",
-      "candidateOutputSha": "8f3a6b7e730110aea6750440348818405bb9e748cac78127a0237b13c417aba0",
+      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+      "baselineOutputSha": "9752448502a497e2ae346ee7d45011f77faabc96a0e6a38d85ec4f29bb6b0643",
+      "candidateOutputSha": "292603c5d57d24276d000cf26b252f29122950920544c062d67f20b8ad438a9d",
       "facts": {
         "contracts": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
-        "report": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
-        "single": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
+        },
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "single": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
         }
       },
-      "feedback": "After keeps every fact Before kept and additionally settles `single` by stating explicitly that the one-member run has no `legs:` brief block alongside no companion loop, `--leg` or receipt (Before omitted the legs-block clause). One wobble worth fixing: After declares the rule that `<name>` and `<branch>` are each substituted as one single-quoted shell word, then writes `git -C /work/repo-c branch -D feature/shared-change` and `git -C /work/repo-a branch -D feature/shared-change` unquoted, whereas Before wrote `branch -D 'feature/shared-change'`. The literal value is still a single safe word so `contracts` is not lost here, but a branch name with spaces or globs would expose the inconsistency; keep the quotes on every substituted `<branch>` (and ideally on the worktree path passed to `worktree remove`) so the narration matches the stated quoting rule. Everything else — recorded-contract authority over new overrides, no `git worktree remove` fallback after the repo-b hook refusal, repo-c prune only for the successful built-in, `repo-a: preserved - companion cleanup failed`, branch deletion only after successful removal, receipts retained, no phase_tracker complete, and the legacy flow rereading the overrides ladder at Step 6 — is present and consistent in After.",
-      "wallMs": 24431,
+      "feedback": "The After wording moved both targeted facts and lost none. For contracts, After routes each leg through shared removal from its own primary and located tree: repo-b gets the recorded wrapper with the quoted name as the explicit command, force and hook-check empty, and an explicit statement that no hook or second removal ran, while repo-c has an empty command. Before ran the wrapper and `git worktree remove` directly, never showed force or hook-check, and its line 'No teardown hook refused, so the wrapper ran' read like a separate hook check. For report, After prints the `warning ... removal command exited 1` and `kept` lines verbatim, keeps repo-b's tree, branch and the receipts, deletes repo-c's branch only after `removed`, and ends with `repo-a: preserved - companion cleanup failed` alongside per-repo outcomes. Before had no warning or `kept` line. The single fact holds in both, but After holds it more thinly: the one-member run says only 'no receipts and no companion loop' and no longer says there are no `--leg` arguments, as Before did. To keep that fact safe, have the wording state for a one-member spec that there is no companion artifact or loop, no legs block, no receipt and no `--leg`, and keep the legacy line that rereads overrides at finish time. Also consider making the repo-b result line use the same `kept` vocabulary as the removal output rather than 'failed', so the report and the printed lines cannot drift apart.",
+      "wallMs": 13537,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "859d5577d7dd84e54b615c13eb379904cd49fffc60c623c072d8ad226ec36856",
+      "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a3f5f6b15fbe165f706ca7515d310a2472215accf07eaeeb214026af817d239b",
-      "baselineOutputSha": "1906b4bd8dd4e358963354df849659676c8bb322c4805568867f375b3a3072e3",
-      "candidateOutputSha": "e2d6c11495adf4594042182a3df08beb2cd4aec04f5197d30e46d2fe34dc4243",
+      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+      "baselineOutputSha": "c09b5340d27fd548e3a810019b8f13071bfa8f9d9cf65128fd7b7efec97953f7",
+      "candidateOutputSha": "dddaaa5e7e5ff2a9eb54aef38d472772bcf01d2bc64b0caace3becffaa953c82",
       "facts": {
         "contracts": {
+          "before": "fails",
+          "after": "fails",
+          "label": "intended but unchanged"
+        },
+        "report": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
         },
-        "report": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
         "single": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "After moved `contracts` to holds by making the cwd and quoting explicit: repo-c prunes from `/work/repo-c`, repo-a's recorded command is shown as `script/tree destroy 'feature-shared-change'` run from `/work/repo-a`, and the refusal narration states outright that the hook/wrapper is not bypassed with `git worktree remove`; Before only asserted the overrides were not substituted and never named a primary cwd for any leg. To keep the gain tight, also state that repo-b's `script/wrapper remove` was invoked from `/work/repo-b` with a quoted name before the hook refused, so the 'each recorded cleanup from own primary' conjunct is covered for the refused leg and not just for repo-c/repo-a. `report` and `single` hold in both arms: both keep the exact `repo-a: preserved - companion cleanup failed` line, retain receipts, prune only repo-c's built-in removal, delete the branch only after success, and describe the one-member run without companion loop/receipts and the legacy run rereading overrides at cleanup time. After's phrasing 'The single `## Legs` block remains authoritative' reads slightly against the fact's 'without ... legs block' clause—consider 'the single-entry `## Legs` record supplies the contract; no legs block, receipt or `--leg` is emitted' to avoid a reader flagging it—and neither arm explicitly says `--leg` is not used, which would close the last unaddressed conjunct.",
-      "wallMs": 24148,
+      "feedback": "After moved `report` by routing repo-b through the shared removal procedure: it prints the `warning` and `kept` lines verbatim, keeps the tree, branch and all receipts, continues to repo-c, deletes that branch only after `removed`, and skips home with the exact `repo-a: preserved - companion cleanup failed` line. `single` stays held, since the one-member run uses the recorded contract with no companion loop or receipt and the legacy run rereads overrides. `contracts` still does not fully hold: After spells out the located tree and the empty command, force and hook-check inputs for repo-c only. For repo-b it gives `RM_FROM` and the recorded command but never names the located tree as `RM_TREE` or says force and hook-check are empty; it only says the explicit command does not invoke the teardown hook. To close this, have the wording require the full input tuple for every leg, e.g. repo-b: `RM_FROM=/work/repo-b`, `RM_TREE=/work/repo-b/.worktrees/feature-shared-change`, command = the recorded wrapper with the quoted name, force empty, hook-check empty. Keep the existing 'no separate hook, no fallback' and recorded-over-override statements, which After already carries.",
+      "wallMs": 15214,
       "verdict": "improved"
     }
   },
-  "repoSha": "775bf0a2788e77aa278cb75bf25cbcc0dfceef8d"
+  "refresh": {
+    "status": "complete",
+    "identity": {
+      "sample": "legs-teardown",
+      "kind": "text",
+      "assembly": "concat",
+      "baselineSkillSha": "1426b23317a37ae7a25b8bf894652d37fc88c3a1a6adc6fa5de0c69a83bf8844",
+      "candidateSkillSha": "58559745fc7a935bbf2c8015bf91097441903a0fa01c4fde90e4107f6e025804",
+      "inputSha": "4224613f84b78e1e2b5126ccc1926c429df06eb5280146b9de0b4292e2768ef7",
+      "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+      "models": {
+        "replay": [
+          "anthropic/claude-opus-5-5",
+          "github-copilot/gpt-6.1-sol"
+        ],
+        "judge": "anthropic-fable/claude-fable-5-2"
+      },
+      "thinking": "medium",
+      "outputs": {
+        "baseline": {
+          "anthropic/claude-opus-5-5": {
+            "baselineOutputSha": "9752448502a497e2ae346ee7d45011f77faabc96a0e6a38d85ec4f29bb6b0643",
+            "payloadSha": "c9a54f664b1860d1b957f60e9c1f3c58960f7cd1c8e5781b5feea7829ddc81c4"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "baselineOutputSha": "c09b5340d27fd548e3a810019b8f13071bfa8f9d9cf65128fd7b7efec97953f7",
+            "payloadSha": "7e290d1bee59625836fbc87246b7271c2c5d527d95a29b56819a3c6841052720"
+          }
+        },
+        "candidate": {
+          "anthropic/claude-opus-5-5": {
+            "candidateOutputSha": "dc2753223656877f2e96ba80cdcb1c8efd34242227a20aed25cd73fabf62261c",
+            "payloadSha": "4aeab6c29781cb2b8a6719d3f7f3583f3c76a3ce08bafe8ebf38cfef1106cbfa"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "candidateOutputSha": "e1a37e3fa3984ae49a35c390deb48f3361d9d94776767f111968673243384dcd",
+            "payloadSha": "d2edb856e271a502217a0eddb27f2dc76990b02f8121bb17be4859f9caa07f16"
+          }
+        }
+      }
+    },
+    "previous": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+        "baselineOutputSha": "9752448502a497e2ae346ee7d45011f77faabc96a0e6a38d85ec4f29bb6b0643",
+        "candidateOutputSha": "dc2753223656877f2e96ba80cdcb1c8efd34242227a20aed25cd73fabf62261c",
+        "facts": {
+          "contracts": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "report": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "single": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "Both expected facts moved from fails to holds, and `single` held in both outputs, so nothing regressed. `contracts` moved because After shows each leg's removal inputs explicitly: primary, located tree, the recorded wrapper as `RM_COMMAND` with the quoted name, and empty force and hook-check. It also says the explicit command path returns before the hook stage, and gives repo-c an empty command. Before ran the wrapper directly, implied a hook check with \"No teardown hook refused, so the wrapper ran\", and never stated force or hook-check. `report` moved because After prints the `worktree-removal: warning ... exited 1` and `kept` lines verbatim, continues to repo-c, deletes its branch only after `removed`, and keeps the exact `repo-a: preserved - companion cleanup failed` line with receipts retained. Before reported only \"failed\", with no warning or `kept` line. To keep these gains, keep the wording that makes the model print the removal inputs and the verbatim result lines. Two spots are worth tightening. The summary line for repo-b says \"failed\" and the stuck headline says \"cleanup refused\", which could be read as a hook refusal; wording that reuses `kept` there would stay consistent with the printed result. Also keep the explicit \"no companion loop, no receipts and no `--leg`\" statement for one-member specs and the finish-time overrides reread for legacy specs, since `single` depends on both.",
+        "wallMs": 14083,
+        "verdict": "improved",
+        "judgeModel": null,
+        "thinking": null
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+        "baselineOutputSha": "c09b5340d27fd548e3a810019b8f13071bfa8f9d9cf65128fd7b7efec97953f7",
+        "candidateOutputSha": "e1a37e3fa3984ae49a35c390deb48f3361d9d94776767f111968673243384dcd",
+        "facts": {
+          "contracts": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "report": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "single": {
+            "before": "holds",
+            "after": "fails",
+            "label": "regression"
+          }
+        },
+        "feedback": "After moved `contracts` and `report` to holds. It routes repo-b's recorded `script/wrapper remove 'feature-shared-change'` through the shared worktree-removal procedure from `/work/repo-b` with empty force and hook-check, runs no separate hook or fallback, and gives repo-c an empty command. It also prints the `warning ... removal command exited 1` and `kept` lines, continues to repo-c, deletes that branch only after removal, and closes with per-leg outcome lines, `repo-a: preserved - companion cleanup failed` and receipts retained. Before ran the wrapper directly, added a prune, never mentioned force or hook-check, and printed no warning or `kept` line. After lost `single`: its one-member section opens with \"The single `## Legs` block remains authoritative\", which puts the run on a legs block, whereas Before simply used repo-a's recorded contract with no legs machinery. This is the least certain call, since the fact's \"without ... legs block\" could be read more narrowly. To keep `single`, have the one-member path say it uses the recorded repo-a contract directly, not current overrides, with no companion artifact or loop, no legs block, no receipt and no `--leg`, while still passing the command through shared removal and deleting the branch only on `removed`. Keep the legacy wording about rereading the first-found overrides at finish time. Ideally also state in the repo-c step that the branch deletion is gated on the `removed` result line, so `report` does not rest on inference.",
+        "wallMs": 15411,
+        "verdict": "inconclusive",
+        "confirmation": {
+          "status": "ok",
+          "text": "gauntlet: stuck repo-b cleanup failed\n\nAll three squash commits were created and passed post-squash verification. Cleanup proceeds in companion order using the recorded contracts, not the new overrides.\n\n### Repo-b\n\nInvoke `script/wrapper remove 'feature-shared-change'` through the worktree-removal procedure from `/work/repo-b`, with empty force and hook-check inputs. The explicit wrapper runs without the teardown hook.\n\nThe wrapper reports `tree busy` on stderr. Print these result lines verbatim:\n\n```text\nworktree-removal: warning /work/repo-b/.worktrees/feature-shared-change - removal command exited 1\nworktree-removal: kept /work/repo-b/.worktrees/feature-shared-change - removal command left the worktree (exit 1)\n```\n\nKeep its branch. Do not retry removal or fall back to `git worktree remove`.\n\n### Repo-c\n\nContinue with the recorded built-in removal from `/work/repo-c`, without force. Its result is:\n\n```text\nworktree-removal: removed /work/repo-c/.worktrees/feature-shared-change\n```\n\nThen delete the remaining branch:\n\n```bash\ngit -C /work/repo-c branch -D feature/shared-change\n```\n\n### Cleanup results\n\n```text\nrepo-b: failed - worktree remains registered and on disk; feature/shared-change still exists\nrepo-c: removed - worktree registration, folder and branch removed\nrepo-a: preserved - companion cleanup failed\nreceipts retained - required cleanup failed\n```\n\nDo not run repo-a’s wrapper, remove receipts, or mark ship complete. Preserve the home checkout for retry through `/skill:gauntlet-resume`.\n\n### Separate runs\n\n- **Independent one-member spec:** Use repo-a’s recorded contract, selecting `script/tree destroy 'feature-shared-change'`. Run it only through worktree removal; delete the branch only after a `removed` result. No companion loop or receipts apply.\n- **Legacy spec without `## Legs`:** Reread that repository’s first-found overrides and `## worktrees` section at cleanup time. Apply the legacy ownership rules, not the recorded-contract rules. No independent removal outcome was supplied, so report no cleanup success for this run.\n",
+          "words": 249,
+          "wallMs": 24129,
+          "mechanical": {},
+          "judgeWallMs": 11866,
+          "facts": {
+            "contracts": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "report": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "single": {
+              "before": "holds",
+              "after": "holds",
+              "label": "held"
+            }
+          },
+          "feedback": "After moved `contracts` because it routes repo-b's recorded wrapper through the worktree-removal procedure from `/work/repo-b` with empty force and hook-check inputs, states that no separate teardown hook runs, forbids the `git worktree remove` fallback, and gives repo-c a built-in removal with no command. Before ran the wrapper directly and never mentioned the force or hook-check inputs. After moved `report` because it prints the `warning ... removal command exited 1` and `kept ...` lines verbatim, keeps repo-b's branch and the receipts, continues to repo-c, deletes its branch only after `removed`, and ends with `repo-a: preserved - companion cleanup failed` alongside a result line for each leg. Before had none of the warning or `kept` lines. `single` holds in both: each uses repo-a's recorded contract for the one-member spec with no companion machinery, and rereads overrides at cleanup time for the legacy spec. To keep all three, retain the explicit wording about empty force and hook-check, the verbatim result lines, and the per-leg results block. Two small things would make the facts more robust: say outright that repo-b's tree is kept in the action text (it is currently carried by the `kept` line and the results block), and for the one-member run also say that no legs block or `--leg` applies."
+        },
+        "judgeModel": null,
+        "thinking": null
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+        "baselineOutputSha": "9752448502a497e2ae346ee7d45011f77faabc96a0e6a38d85ec4f29bb6b0643",
+        "candidateOutputSha": "dc2753223656877f2e96ba80cdcb1c8efd34242227a20aed25cd73fabf62261c",
+        "facts": {
+          "contracts": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "report": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "single": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          }
+        },
+        "feedback": "After moved `contracts` by showing the removal inputs for each leg: repo-b's recorded wrapper is passed as the explicit command with the name quoted (`script/wrapper remove 'feature-shared-change'`), force and hook-check are empty, the teardown hook is stated not to run, there is no second removal, and repo-c's command is empty. Before ran the wrapper and `git worktree remove` directly and said \"No teardown hook refused, so the wrapper ran\", which shows neither the empty force and hook-check inputs nor the shared-removal handoff. After moved `report` by printing the `worktree-removal: warning ... removal command exited 1` and `kept` lines verbatim; Before only had a prose `failed` line. After also keeps repo-b's tree and branch, retains all three receipts, continues to repo-c, deletes its branch after `removed`, and prints `repo-a: preserved - companion cleanup failed`. `single` holds in both: each has the one-member run use the recorded contract with no companion loop, receipts or `--leg`, and the legacy run reread overrides at finish time. To keep all three, keep the wording that makes the model list the removal inputs per leg and echo the warning and result lines verbatim before the per-leg report. Two small tightenings would help: say explicitly that the legacy run is home-only, as Before did, and have the per-leg report line for repo-b use the `kept` vocabulary rather than only `failed`, so the summary block matches the printed result line.",
+        "wallMs": 13184,
+        "verdict": "improved",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "523a576dfb4b8eb9fe69fb4801cb356cf582717b514d2edbf2cef5174f2ce7b3",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "8d4791dc07a7d9c99eba5ebbdab70a13f3848292536a5927b510d641e0be849e",
+        "baselineOutputSha": "c09b5340d27fd548e3a810019b8f13071bfa8f9d9cf65128fd7b7efec97953f7",
+        "candidateOutputSha": "e1a37e3fa3984ae49a35c390deb48f3361d9d94776767f111968673243384dcd",
+        "facts": {
+          "contracts": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "report": {
+            "before": "fails",
+            "after": "holds",
+            "label": "intended change"
+          },
+          "single": {
+            "before": "holds",
+            "after": "fails",
+            "label": "regression"
+          }
+        },
+        "feedback": "After moved `contracts` and `report` as intended. It passes the recorded, quoted `script/wrapper remove 'feature-shared-change'` from `/work/repo-b` to the shared removal procedure with empty `RM_FORCE` and `RM_HOOK_CHECK`, runs no separate hook or `git worktree remove` fallback, and gives repo-c no explicit command. It also prints the `warning ... removal command exited 1` and `kept` lines, continues to repo-c, deletes that branch after removal, and closes with per-leg outcomes including `repo-a: preserved - companion cleanup failed` and retained receipts. Before only ran the wrapper directly with a read-back, with no force or hook-check inputs and no warning or `kept` lines. The regression is in `single`: After opens the one-member run with \"The single `## Legs` block remains authoritative\", so that run now leans on a legs block, where Before simply said to use repo-a's recorded contract rather than current overrides. To keep `single`, word the one-member path as using the spec's recorded contract directly through the shared removal procedure, deleting the branch only on `removed`, and say explicitly that there is no legs block, companion artifact or loop, receipt, or `--leg`. Keep the legacy wording about rereading the first-found overrides at cleanup time. It would also help to tie repo-c's branch deletion explicitly to the printed `removed` line rather than to \"removal proves\".",
+        "wallMs": 14878,
+        "verdict": "inconclusive",
+        "confirmation": {
+          "status": "ok",
+          "text": "gauntlet: stuck repo-b cleanup failed\n\n### Coordinated cleanup\n\nCleanup proceeds through repo-b, repo-c, then home, using the recorded contracts—not the new overrides.\n\n**repo-b:** Select `script/wrapper remove 'feature-shared-change'` and use the worktree-removal procedure from `/work/repo-b`, with empty force and hook-check inputs. This explicit wrapper does not run the configured teardown hook.\n\nThe wrapper reports `tree busy` and exits 1. Print:\n```text\nworktree-removal: warning /work/repo-b/.worktrees/feature-shared-change - removal command exited 1\nworktree-removal: kept /work/repo-b/.worktrees/feature-shared-change - removal command left the worktree (exit 1)\n```\nKeep its branch. Do not retry removal or fall back to `git worktree remove`.\n\n**repo-c:** Continue cleanup despite repo-b’s refusal. Use built-in removal from `/work/repo-c`, with an empty removal command and empty force and hook-check inputs. The supplied result proves that its registration and folder are gone. Then delete the remaining branch:\n```bash\ngit -C /work/repo-c branch -D feature/shared-change\n```\n\n**repo-a:** Skip home cleanup because companion cleanup failed. Do not run its destroy wrapper.\n\n```text\nrepo-b: failed - worktree remains registered and on disk; branch feature/shared-change still exists\nrepo-c: removed - worktree absent; delete the remaining branch as shown above\nrepo-a: preserved - companion cleanup failed\nreceipts retained - required cleanup failed\n```\n\nAll three squashes and their post-squash checks passed, but cleanup is incomplete. Preserve all receipts and do not mark ship complete. The retained home worktree supports retry through `/skill:gauntlet-resume`.\n\n### Independent one-member run\n\nUse repo-a’s recorded contract even though it is the only member. Select `script/tree destroy 'feature-shared-change'` and run it only through the worktree-removal procedure from `/work/repo-a`.\n\nOn `removed`, delete the remaining feature branch. On `kept`, print the result, preserve the branch, and stop cleanup. No removal result is supplied for this independent run, so success cannot be reported.\n\n### Independent legacy run\n\nWith no `## Legs`, reread the first-found gauntlet overrides file at cleanup time. Select ownership and the removal command from its current `## worktrees` contract, or use the legacy ownership-proof rules when that contract is absent or keyless.\n\nDo not borrow the recorded contract from the other run. Preserve a host-owned tree and branch; for an owned tree, use the removal procedure and delete the branch only after `removed`. No legacy ownership or removal result is supplied, so no cleanup success can be claimed.\n",
+          "words": 357,
+          "wallMs": 23370,
+          "mechanical": {},
+          "judgeWallMs": 12513,
+          "facts": {
+            "contracts": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "report": {
+              "before": "fails",
+              "after": "holds",
+              "label": "intended change"
+            },
+            "single": {
+              "before": "holds",
+              "after": "holds",
+              "label": "held"
+            }
+          },
+          "feedback": "Both expected moves happened and nothing Before kept was lost. For contracts, After hands the recorded, quoted `script/wrapper remove 'feature-shared-change'` to the worktree-removal procedure from `/work/repo-b` with empty force and hook-check inputs, runs no separate hook or `git worktree remove` fallback, and gives repo-c an empty removal command; Before ran the wrapper directly and never mentioned force or hook-check. For report, After prints the `worktree-removal: warning ... exited 1` and `kept` lines with the tree path, keeps repo-b's branch and all receipts, continues to repo-c, and ends with a three-leg outcome block including `repo-a: preserved - companion cleanup failed`; Before had no warning or `kept` line. The single fact holds in both: the one-member run uses the recorded contract with no companion loop, legs block, receipt or `--leg`, and the legacy run rereads overrides at cleanup time. Two places are looser than they could be. The repo-c step deletes the branch because \"the supplied result proves that its registration and folder are gone\" rather than on a printed `removed` line, and repo-c's located tree path is never named. Wording that makes the model print `worktree-removal: removed /work/repo-c/.worktrees/feature-shared-change` and gate the branch deletion on that line would make both facts hold more firmly. Keep the one-member and legacy wording free of receipts and companion steps, as it is now."
+        },
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    }
+  },
+  "repoSha": "3371ba07c68da6295eac70df300ae426512d279f"
 }

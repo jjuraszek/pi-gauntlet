@@ -117,3 +117,40 @@ export function lintTempPathScope(root, scope = TEMP_PATH_SCOPE) {
 export function lintStageFiles(root, scope = STAGE_FILES) {
   return lintScope(root, scope, lintStageSkill);
 }
+
+const REMOVAL_PROCEDURE = "skills/gauntlet/worktree-removal.md";
+const REMOVAL_EXCEPTIONS = new Map([
+  ["skills/gauntlet/legs.md", "- destroy: git worktree remove <home> && git worktree prune"],
+  ["skills/chase-bug/hotfix.md", "   `git worktree remove --force .worktrees/hotfix/<slug> && git branch -D hotfix/<slug>`."],
+  ["skills/gatekeep-pr/reference/cleanup.md", "For [Teardown's closing message](post-selection-loop.md#teardown), include each unpicked, skipped or failed cleanup sub-step's command: " +
+    "recorded `worktree.destroy` or `git -C <primary> worktree remove --force <worktree.path>`, `git -C <primary> branch -D <worktree.branch>`, " +
+    "`git -C <primary> fetch origin` then `git -C <primary> pull --ff-only`, and each `## cleanup` item's resolved command; " +
+    "repeat the executable command literally in each closing sentence, never an alias, reference to earlier text or retained worktree path. " +
+    "List a skipped sub-step even when its group was picked and all other steps ran."],
+]);
+
+function lintWorktreeRemoval(text, file) {
+  if (file === REMOVAL_PROCEDURE) return [];
+  const lines = text.split(/\r?\n/);
+  const findings = [];
+  let exception = REMOVAL_EXCEPTIONS.get(file);
+  for (const match of text.matchAll(/\bworktree\s+remove\b/g)) {
+    const line = text.slice(0, match.index).split("\n").length;
+    const raw = lines[line - 1];
+    if (!match[0].includes("\n") && raw === exception) {
+      exception = undefined;
+      continue;
+    }
+    findings.push({ line, rule: "worktree-remove", text: raw.trim() });
+  }
+  return findings;
+}
+
+export function lintWorktreeRemovalScope(root) {
+  const agents = join(root, "agents");
+  const personas = existsSync(agents)
+    ? readdirSync(agents, { withFileTypes: true }).filter(entry => entry.isFile() && entry.name.endsWith(".md"))
+      .map(entry => join("agents", entry.name))
+    : [];
+  return lintScope(root, ["skills", ...personas], lintWorktreeRemoval);
+}

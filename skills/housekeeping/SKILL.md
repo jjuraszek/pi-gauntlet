@@ -40,7 +40,9 @@ Read reference/fix.md. Read decisions, run record and expected state. Execute on
 
 ## 5. Report
 
-Read whichever of `<run>/results.md`, `<run>/decisions.md` and `<run>/run.md` exist. Remove the Check snapshot. Choose one first line:
+Read whichever of `<run>/results.md`, `<run>/decisions.md` and `<run>/run.md` exist. When Check attempted a snapshot, run [worktree removal](../gauntlet/worktree-removal.md) with `RM_FROM` set to the primary, `RM_TREE=<run>/snapshot`, `RM_FORCE=1`, and empty `RM_COMMAND` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `kept`, print the result line and name the path and reason in the report. Continue the report on either result.
+
+Choose one first line:
 
 | Ending | First line |
 |---|---|

@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/worktree-removal.md
 bundle-: skills/gauntlet/amendment-surface.md
 bundle-: skills/gauntlet/brainstorm/opening-message.md
 bundle-: skills/gauntlet/brainstorm/ticket-acceptance.md

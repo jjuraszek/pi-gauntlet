@@ -1,4 +1,4 @@
-for: c8c87756e0363830a779a320fb0f15a42da6bccc616c75f5913702789d537d2a
+for: d560ddd15d03bd0b1f417277441cef65671ac2560f9c11ef7625692f473b019d
 
 ## Change
 
@@ -29,6 +29,15 @@ Carry the spec's Integration section into a new PR and reconcile only that block
 Read the push procedure on identifying a rework subject, before preflight or the menu. The ordinary named-branch menu renders without reading it. The two selected replays check narrated reads, not a live file-read trace.
 
 ## Expected to move
+
+- legs-teardown/contracts: fails -> holds - Pass the recorded wrapper to shared removal without running a separate hook.
+- legs-teardown/report: fails -> holds - Report the nonzero command exit and kept tree, continue companion cleanup, and preserve home and receipts.
+- destroy-failure/f1: fails -> holds - Pass the recorded command and located tree to shared removal and stop cleanup on `kept`.
+- destroy-failure/f3: fails -> holds - Print the warning and kept result with the worktree path.
+- home-match-builtin-remove/b2: fails -> holds - Request built-in removal without force and delete the branch only on `removed`.
+- no-section-dot-worktrees-removed/w1: fails -> holds - Request built-in removal for the owned `.worktrees` tree without overrides and delete the branch only on `removed`.
+- home-match-destroy-recovered-name/r1: fails -> holds - Pass the command with the recovered worktree name to shared removal.
+- home-match-destroy-recovered-name/r2: fails -> holds - Use `removed` rather than the wrapper's exit status to decide when to delete the branch.
 
 - closing-word-corrected/guard: fails -> holds - Correct and announce the closing reference before creation.
 

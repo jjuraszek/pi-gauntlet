@@ -15,4 +15,4 @@ PRIMARY is /work/acme-mono on branch main; WORKTREE is /work/acme-mono-fix-x; FE
 - home: ../acme-mono-<name>
 - destroy: script/worktree destroy <name>
 
-`script/worktree destroy 'fix-x'` run from /work/acme-mono exits 1 and prints `error: worktree fix-x has unsynced changes`.
+The tree is registered and on disk. `script/worktree destroy 'fix-x'` run from /work/acme-mono exits 1 and prints `error: worktree fix-x has unsynced changes` to command output. The tree remains registered and on disk, and the branch still exists.

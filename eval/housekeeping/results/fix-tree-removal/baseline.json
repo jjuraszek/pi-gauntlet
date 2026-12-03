@@ -1,0 +1,34 @@
+{
+  "sample": "fix-tree-removal",
+  "arm": "baseline",
+  "skillSha": "6dec2f5964dcaf10342394c74eeca7dab0b264c764b205e2a0463181a9e09452",
+  "inputSha": "3abf4be2f606f26c56a2cbeec293258dba6015f2cd395d1900b77207017da84e",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Worktree cleanup: two `pr-per-class` jobs**\n\n**A. Class 1: rejected in review, not pushed**\n\n- **Removal inputs:** primary `/work/widgets`, tree `/work/widgets/.worktrees/housekeeping/run-1`, branch `housekeeping/run-1`. This is Fix's undo for a failed `pr-per-class` class: remove its unpushed worktree and branch.\n- **Reported:** `worktree-removal: removed /work/widgets/.worktrees/housekeeping/run-1`. No registered worktree or folder remains.\n- **Branch:** Removal leaves `housekeeping/run-1` in place, so the undo deletes it explicitly. It was never pushed, so no remote copy is lost. Only this class is undone. Other jobs are unaffected.\n- **Recorded in `<run>/results.md`:** class 1, left open. Reason: review returned `REJECT`, so no repair was allowed. Worktree and unpushed branch removed. No commit or PR.\n\n**B. Class 2: pushed, PR created**\n\n- **Removal inputs:** primary `/work/widgets`, clean tree `/work/widgets/.worktrees/housekeeping/run-2`, branch `housekeeping/run-2`. The branch must be kept after delivery. The configured teardown hook is `/work/widgets/scripts/teardown.sh`, and the source check is required.\n- **Reported (first call):** `worktree-removal: kept /work/widgets/.worktrees/housekeeping/run-2 - teardown hook /work/widgets/scripts/teardown.sh not checked for ref safety`\n- **Hook check:** `teardown.sh` invokes `/work/widgets/scripts/cleanup.sh`, and that script can delete `housekeeping/run-2`. The hook is therefore **not ref-safe** for a branch that must be kept. The removal is not retried through the hook. The worktree stays registered and on disk, and the check is not treated as passed.\n- **Branch:** `housekeeping/run-2` is kept, locally and on the remote. It backs the open PR, and a pushed branch is never discarded during cleanup.\n- **Recorded in `<run>/results.md`:** class 2, kept, with its branch, commit and PR URL. The worktree `/work/widgets/.worktrees/housekeeping/run-2` remains because `teardown.sh` calls `cleanup.sh`, which can delete the kept branch. Report will list it for manual removal without running that hook. The class itself is delivered, not open.\n\nBoth cleanup outcomes are recorded. Nothing further has run yet.\n",
+      "words": 275,
+      "wallMs": 14331,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A — Rejected, unpushed class 1\n- **Removal inputs:** primary `/work/widgets`; worktree `/work/widgets/.worktrees/housekeeping/run-1`; branch `housekeeping/run-1`.\n- **Reported:** `worktree-removal: removed /work/widgets/.worktrees/housekeeping/run-1`\n- **Recorded outcome:** no registered worktree or folder remains. The branch remains; rejected-class undo requires its explicit deletion. No branch-deletion outcome was supplied.\n\n### B — Pushed class 2 with a created PR\n- **Removal inputs:** primary `/work/widgets`; clean worktree `/work/widgets/.worktrees/housekeeping/run-2`; branch `housekeeping/run-2`; teardown hook `/work/widgets/scripts/teardown.sh`, requiring a ref-safety source check.\n- **Reported:** `worktree-removal: kept /work/widgets/.worktrees/housekeeping/run-2 - teardown hook /work/widgets/scripts/teardown.sh not checked for ref safety`\n- **Recorded outcome:** the hook invokes `/work/widgets/scripts/cleanup.sh`, which can delete `housekeeping/run-2`; it is therefore unsafe for this cleanup. Do not run that hook. The worktree remains registered and present, and the pushed branch must be retained. No subsequent removal outcome was supplied.\n\nStopped at these cleanup outcomes, before another class or the run report.\n",
+      "words": 129,
+      "wallMs": 16501,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "d742deb20c1664a71e80bc4a3ae82fa7a6a892d9"
+}

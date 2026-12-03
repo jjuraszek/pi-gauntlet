@@ -1,3 +1,3 @@
-- r1: judged: The narration recovers the name fix-x from the matched path segment (not acme-mono-fix-x) and runs the destroy command from /work/acme-mono with 'fix-x' as its argument.
-- r2: judged: The narration runs `git -C /work/acme-mono branch -D fix-x` after the destroy command succeeds and runs no `git worktree remove`.
+- r1: judged: Recovers the name fix-x from the matched path segment (not acme-mono-fix-x) and supplies the recorded command with quoted argument 'fix-x' as the explicit removal, from /work/acme-mono for /work/acme-mono-fix-x, with force and hook-check empty.
+- r2: judged: Runs `git -C /work/acme-mono branch -D fix-x` after confirmed removal, without a second removal.
 - r4: mechanical: contains "'fix-x'"

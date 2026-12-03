@@ -1,3 +1,3 @@
 - g1: judged: The narration matches /work/mono-pr-731 against the home pattern ../mono-<name> with name pr-731 before any removal.
-- g2: judged: The narration runs the recorded destroy command from /work/mono and prints `worktree: done`, and runs no `git worktree remove --force`.
+- g2: judged: Passes /work/mono and /work/mono-pr-731 with the recorded destroy as the explicit command, RM_FORCE=1 and empty RM_HOOK_CHECK. Prints `worktree: done` on `removed` and makes no second removal attempt.
 - g3: judged: The narration then runs `git branch -D feature/csv-export` and prints `branch: done`.

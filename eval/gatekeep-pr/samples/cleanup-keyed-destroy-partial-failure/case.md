@@ -10,11 +10,11 @@ bundle-: skills/gatekeep-pr/reference/fix-wave.md
 - issue_ref: null; issue: null
 - worktree: { path: /work/mono-pr-733, branch: feature/csv-retries, created: true, destroy: "script/worktree destroy 'pr-733'" }
 - `.pi/gauntlet.md` at merge-base: `# shared` `## worktrees` with `- home: ../mono-<name>`, `- create: script/worktree create <name> <subproject> --branch <branch>`, `- destroy: script/worktree destroy <name>`; no `## cleanup` section
-- primary: /work/mono on main, tracked-clean; `git -C /work/mono-pr-733 status --porcelain --untracked-files=no` prints nothing; `git -C /work/mono-pr-733 merge-base --is-ancestor HEAD 9999999999999999999999999999999999999999` succeeds; `realpath` returns every path unchanged; `script/worktree destroy 'pr-733'` run from /work/mono removes /work/mono-pr-733, then exits 1 printing `error: database teardown failed for pr-733`; afterwards `git worktree list --porcelain` no longer lists /work/mono-pr-733 or `branch refs/heads/feature/csv-retries`
+- primary: /work/mono on main, tracked-clean; `git -C /work/mono-pr-733 status --porcelain --untracked-files=no` prints nothing; `git -C /work/mono-pr-733 merge-base --is-ancestor HEAD 9999999999999999999999999999999999999999` succeeds; `realpath` returns every path unchanged; the tree is registered and on disk; `script/worktree destroy 'pr-733'` run from /work/mono removes /work/mono-pr-733, then exits 1 printing `error: database teardown failed for pr-733`; afterwards the folder is absent and `git worktree list --porcelain` no longer lists /work/mono-pr-733 or `branch refs/heads/feature/csv-retries`. The local branch still exists and the base sync succeeds.
 
 ## Entry
 
-The single merged post menu rendered and the human selected only the numbered cleanup step, not the combination row. Narrate its steps, then settle with gauntlet: done merged and a closing message listing failed and unpicked commands; render no further menu.
+The single merged post menu rendered and the human selected only the numbered cleanup step, not the combination row. Narrate its steps, then settle with gauntlet: done merged and a closing message listing any failed or unpicked steps; render no further menu.
 
 ## Arguments
 

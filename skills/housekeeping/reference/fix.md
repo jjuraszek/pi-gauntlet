@@ -56,7 +56,7 @@ Undo the class and record it as left open with its reason on `BLOCKED`, no usabl
 
 | Delivery | Undo only the failed class |
 |---|---|
-| `pr-per-class` | Remove its unpushed worktree and branch. |
+| `pr-per-class` | Run [worktree removal](../../gauntlet/worktree-removal.md) with `RM_FROM` set to the primary, `RM_TREE` to the unpushed class worktree, `RM_FORCE=1`, and empty `RM_COMMAND` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, delete the class branch. On `kept`, print the result line, keep the branch, and record the class as left open with the removal reason. |
 | `commit-push`, `amend` | Reset its worktree to the pre-class commit, preserving earlier kept class commits. |
 | `in-place` | Restore the class's changed files from the pre-class expected copies and delete files the class created. Preserve what the human staged; report an index change with its paths, do not repair the index. |
 
@@ -72,10 +72,16 @@ Deliver only after a job's last class:
 
 | Delivery | Action |
 |---|---|
-| `pr-per-class` | For the kept class, push the branch without force, then run `gh pr create` against the default branch with the card's title and a body describing the change. After success, run `git worktree remove` for its worktree, then `git worktree prune`, and keep the branch. A failed PR creation keeps the pushed branch; record its compare URL and the class as left open. |
+| `pr-per-class` | For the kept class, push the branch without force, then run `gh pr create` against the default branch with the card's title and a body describing the change. After success, follow [post-PR worktree cleanup](#post-pr-worktree-cleanup). A failed PR creation keeps the pushed branch; record its compare URL and the class as left open. |
 | `commit-push` | Push the kept commits once to the recorded PR head branch, without force. |
 | `in-place` | Keep the edits, with no commit and no push. |
 | `amend` | Fold the kept classes by the sequence below. |
+
+### Post-PR worktree cleanup
+
+Keep the class branch. Run [worktree removal](../../gauntlet/worktree-removal.md) with `RM_FROM` set to the primary, `RM_TREE` to the class worktree, empty `RM_COMMAND` and `RM_FORCE`, and `RM_HOOK_CHECK=required`. Print every warning line verbatim on each call and print each `kept` line. For `teardown hook <hook path> not checked for ref safety`, nothing ran. Read the hook's source and every script it invokes. Prove the hook cannot delete or move the class branch, then rerun once with `RM_HOOK_CHECK` set to that absolute hook path. When the source is unreadable or cannot prove ref safety, keep both tree and branch with reason `<hook path> may change <branch>`. On a final `kept`, record the worktree path and reason.
+
+### Amend delivery
 
 For `amend`, run this sequence after the last class, only with at least one kept class; otherwise leave HEAD at `commit`. Run its Git commands in `root`.
 

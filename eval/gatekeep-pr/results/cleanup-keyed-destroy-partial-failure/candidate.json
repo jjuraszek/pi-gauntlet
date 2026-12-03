@@ -1,8 +1,8 @@
 {
   "sample": "cleanup-keyed-destroy-partial-failure",
   "arm": "candidate",
-  "skillSha": "3464288f9a2ddafc7da61e3d6a3fff7b4c2c341bb9613115f88ac39969773210",
-  "inputSha": "133c413dccd8383d12740b4ca99dda9f3e45a0a80c5642b9c64986ce42e5034b",
+  "skillSha": "f4c0174d4028e5e8d40e069b9eac06de1c40e0c9f3eb7e35b74aff902eb93fdf",
+  "inputSha": "2f88351c0ee818a4331efcf2f13a66fa7efaefee047b8fb69f52168b9a3daca6",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -11,24 +11,24 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\n**Narration (entry: own-merge menu, numeric pick `1` = cleanup)**\n\n1. **Pick and record.** I take `1` as `cleanup`; it is within range, so there is no echo. I validate the run record at `state:` against `consent.target` (orchard/mono, 733, `main`), and it matches. The tracker stages from this invocation's init are unchanged: `gather, provision, verify`, with no `sync` stage because `--rebase` was not passed. Verification and the brief assessed head `9999999999999999999999999999999999999999`.\n\n2. **Landed and primary.**\n   - `pr.state` is `MERGED`, so the change counts as landed.\n   - `git -C /work/mono-pr-733 rev-parse --git-common-dir` returns `/work/mono/.git`, so the primary is `/work/mono`.\n\n3. **Step 1, Worktree.**\n   - `/work/mono-pr-733` is not the primary.\n   - `git -C /work/mono-pr-733 status --porcelain --untracked-files=no` prints nothing.\n   - `git -C /work/mono-pr-733 log origin/main..HEAD` runs, and `git -C /work/mono-pr-733 merge-base --is-ancestor HEAD 9999999999999999999999999999999999999999` succeeds. No commit lies beyond the assessed head.\n   - The keyed contract applies. `home: ../mono-<name>` resolves against `/work/mono` to `/work/mono-<name>`. After `realpath` on the pattern and `/work/mono-pr-733`, there is one unique match, which recovers `pr-733`.\n   - The tree is eligible and `created: true`, so I run the recorded `script/worktree destroy 'pr-733'` from `/work/mono`. It removes the tree, then exits 1.\n   - Because the exit is non-zero, I run no `git worktree prune` and fall back to no forced removal.\n\n4. **Step 2, Branch.** The destroy exit was non-zero, so this step is skipped, whatever `git worktree list` now shows. I do not run `git branch -D`, and I touch no remote branch.\n\n5. **Step 3, Base.** The primary is on `main` and is tracked-clean.\n   - `git -C /work/mono fetch origin` runs, then `git -C /work/mono pull --ff-only`.\n   - `git -C /work/mono merge-base --is-ancestor aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HEAD` succeeds.\n   - `git -C /work/mono rev-parse HEAD` returns `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n\n6. **Step 4, Overrides.** There is no `## cleanup` section, so this step does not run. I touch nothing under `/work/mono-pr-733`.\n\n7. **Re-render.** I set `cleanup_done: true` and re-render the own-merge template without the `cleanup` row. The run record and helper files are kept for `show evidence` and the post rows. No sync line renders, because `--rebase` was not passed.\n\n---\n\nworktree: failed - error: database teardown failed for pr-733\nbranch: skipped - worktree destroy failed\nbase: synced aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nDelivers: the PR adds retries to the CSV export.\nRole: author\n\nVerdict: mergeable - CI green on the assessed head (ci / test)\n\nPick one:\n1. post coverage to PR - comment the AC coverage block on PR 733. [recommended]\n2. stop - leave the checkout as found and end the run.\n\nNot offered: post coverage to ticket (no issue resolved)\n\nType a number; show evidence prints the full record.\n",
-      "words": 417,
-      "wallMs": 24624,
+      "text": "## Narration\n\n**Pick handling.** The human replied with the cleanup step's row number on the own-merge post menu. I map it against the saved row mapping. It expands to one step, cleanup, which runs cleanup steps 1 to 3. I save `picked: true` on that entry and leave `post coverage to PR` saved as `picked: false`.\n\nBecause no live course is running, I go straight to the picked steps. First I re-read the PR:\n\n`gh pr view 733 -R orchard/mono --json headRefOid,state,body,baseRefName,title,closingIssuesReferences`\n\nIt returns `state: MERGED`, head `9999999…9999`, base `main`, and no closing references. A merged PR needs no compare-and-swap.\n\n**Primary checkout.** `git -C /work/mono-pr-733 rev-parse --git-common-dir` gives `/work/mono/.git`, so the primary checkout is `/work/mono`.\n\n**Cleanup step 1: worktree.**\n- **Ownership.** The path `/work/mono-pr-733` is not the primary checkout.\n  - `git -C /work/mono-pr-733 status --porcelain --untracked-files=no` prints nothing, so tracked files are clean.\n  - The PR landed. `git -C /work/mono-pr-733 log origin/main..HEAD` runs, and `git -C /work/mono-pr-733 merge-base --is-ancestor HEAD 9999999999999999999999999999999999999999` succeeds, so there are no commits beyond the reviewed head.\n  - The worktree settings come from the merge-base copy of `.pi/gauntlet.md`, so the ownership match applies. `home: ../mono-<name>` resolves against `/work/mono` to the pattern `/work/mono-*`. After `realpath`, it matches `/work/mono-pr-733` exactly once and recovers the name `pr-733`.\n- **Removal run.** The worktree is eligible, this run created it, and the PR landed. So I run the shared worktree-removal block unchanged in a new `bash` process with:\n  - `RM_FROM=/work/mono`\n  - `RM_TREE=/work/mono-pr-733`\n  - `RM_COMMAND=\"script/worktree destroy 'pr-733'\"`\n  - `RM_FORCE=1`\n  - `RM_HOOK_CHECK=` (empty)\n- **What the block does.**\n  1. It reads the worktree list and finds the target registered and on disk.\n  2. It checks that the checkout and its Git registration point at the target.\n  3. It runs the destroy command from `/work/mono`. That command removes the folder, prints `error: database teardown failed for pr-733` to stderr, and exits 1.\n  4. It reads back the state. The path is gone and is no longer listed, so the teardown hook is skipped.\n- **Output.** I print both lines verbatim:\n  - `worktree-removal: warning /work/mono-pr-733 - removal command exited 1`\n  - `worktree-removal: removed /work/mono-pr-733` (exit 0)\n- **Result:** `worktree: done`.\n\n**Cleanup step 2: branch.** Removal did not leave the worktree in place, the PR landed, and `feature/csv-retries` exists locally. `git -C /work/mono worktree list --porcelain` no longer lists `branch refs/heads/feature/csv-retries`, so I run `git -C /work/mono branch -D feature/csv-retries`. **Result:** `branch: done`.\n\n**Cleanup step 3: base.** The primary checkout is on `main` and its tracked files are clean.\n1. `git -C /work/mono fetch origin`\n2. `git -C /work/mono pull --ff-only`\n3. `git -C /work/mono merge-base --is-ancestor aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HEAD` succeeds.\n\n**Result:** `base: synced aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n\nAll picked steps are finished, so no further menu is rendered.\n\n**Teardown.**\n- **Kept files.** `KEEP` holds the one unrun payload, the saved `AC coverage` body at `/work/mono/.git/gauntlet/tmp/gate.k3Rv9Q/coverage.Tq81Zm`. `PRIMARY=/work/mono` and `RUN_DIR=/work/mono/.git/gauntlet/tmp/gate.k3Rv9Q`.\n- **Teardown block.** I run the marked teardown block, which does three things:\n  1. It confirms the run folder is a canonical, owned `gate.` folder directly under `/work/mono/.git/gauntlet/tmp`, with no `pr-<digits>` child folders.\n  2. It moves the coverage body and prints `kept /tmp/gate-kept.Pa7Lx2`.\n  3. It deletes the run folder.\n- **Final check.** The output done-check passes on the closing message.\n\n---\n\ngauntlet: done merged\n\n#733@9999999999999999999999999999999999999999: merged\n\nThe checkout at /work/mono-pr-733 was removed, and its local branch feature/csv-retries was deleted.\n\nworktree-removal: warning /work/mono-pr-733 - removal command exited 1\nworktree: done\nbranch: done\nbase: synced aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nThe project's destroy script removed the checkout but reported `error: database teardown failed for pr-733`, so the database it set up for this PR may still exist. Check it with the team's database tooling.\n\nThe step \"post coverage to PR\" was not picked. Its comment, which says the PR has no listed requirements to check off, is saved at /tmp/gate-kept.Pa7Lx2. It can be posted with `gh pr comment 733 -R orchard/mono --body-file /tmp/gate-kept.Pa7Lx2`.\n\nThe step \"post coverage to ticket\" was skipped because this PR links no ticket.\n\nThe delivery check was skipped because there is no ticket to check delivery against.\n",
+      "words": 642,
+      "wallMs": 41486,
       "mechanical": {
         "p3": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nThe entry is the merged terminal menu, and numeric `1` selects cleanup. I retain the existing continuation record and validate its target before executing the pick. I initialize no tracker stages, dispatch no helpers, and run no verification or review; neither brief assesses a new SHA during cleanup.\n\n### 1. Worktree cleanup\n\nI determine the primary checkout:\n\n```sh\ngit -C /work/mono-pr-733 rev-parse --git-common-dir\n```\n\nIts parent identifies `/work/mono` as the primary. I run subsequent Git commands from that primary.\n\nI check tracked cleanliness and the landed head's history:\n\n```sh\ngit -C /work/mono status --porcelain --untracked-files=no -- /work/mono-pr-733\n```\n\nFor the worktree-specific checks, I use Git's worktree selection from the primary:\n\n```sh\ngit -C /work/mono --work-tree=/work/mono-pr-733 status --porcelain --untracked-files=no\ngit -C /work/mono log origin/main..9999999999999999999999999999999999999999\ngit -C /work/mono merge-base --is-ancestor 9999999999999999999999999999999999999999 9999999999999999999999999999999999999999\n```\n\nThe supplied worktree cleanliness and ancestry results establish eligibility. I resolve the configured home and actual path:\n\n```sh\nrealpath /work/mono-pr-733\nrealpath /work/mono-pr-733\n```\n\nThe configured `/work/mono-<name>` pattern uniquely recovers `pr-733`. I invoke the recorded destroy command from the primary:\n\n```sh\n(cd /work/mono && script/worktree destroy 'pr-733')\n```\n\nIt removes the worktree, then exits `1`. I report:\n\n```text\nworktree: failed - error: database teardown failed for pr-733\n```\n\nI do not retry, force-remove, or prune after the failed destroy command. I touch nothing under `/work/mono-pr-733` afterward.\n\n### 2. Branch cleanup\n\nA failed custom destroy suppresses branch deletion even though the worktree no longer holds the branch. I run no branch-deletion command and report:\n\n```text\nbranch: skipped - worktree destroy failed\n```\n\n### 3. Base synchronization\n\nI check the primary's branch and tracked cleanliness:\n\n```sh\ngit -C /work/mono symbolic-ref --short HEAD\ngit -C /work/mono status --porcelain --untracked-files=no\n```\n\nIt is on `main` and tracked-clean. I run:\n\n```sh\ngit -C /work/mono fetch origin\ngit -C /work/mono pull --ff-only\ngit -C /work/mono merge-base --is-ancestor aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HEAD\ngit -C /work/mono rev-parse HEAD\n```\n\nThe ancestry check succeeds. I report `base: synced` with the returned HEAD SHA. The exercise does not supply that SHA, so I do not substitute the PR head or merge commit for it.\n\nThere is no cleanup override section, so I execute no override commands. I persist `cleanup_done: true` despite the failed worktree step. I retain the continuation record and evidence files for the terminal menu.\n\n### 4. Refresh and re-render\n\nBefore rendering, I run the read-only refresh:\n\n```sh\ngh pr view 733 -R orchard/mono --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,number,title,author,isDraft,headRefName,isCrossRepository,files,additions,deletions,commits,reviews,closingIssuesReferences,headRepository,maintainerCanModify,url,mergeCommit,reviewRequests\ngh run list -R orchard/mono -c 9999999999999999999999999999999999999999 --json databaseId,status,conclusion,workflowName,url\n```\n\nThe PR remains merged. Cleanup is no longer offered because it was attempted. Ticket coverage is unavailable because no issue was resolved. PR coverage remains available.\n\nNo `Sync:` line renders because the invocation did not include `--rebase`.\n\nDelivers: The PR adds CSV export retries.\nRole: author\n\nVerdict: merged\n\nPick one:\n1. post coverage to PR - post the informational coverage block to PR 733. [recommended]\n2. stop - leave the remaining local branch and primary checkout as found.\n\nType a number; show evidence prints the full record.\n",
-      "words": 476,
-      "wallMs": 23200,
+      "text": "1. I resume the saved run with only cleanup selected. I validate the existing record and retain the selected-step mapping; I do not initialize another tracker or dispatch any helpers. Verification is not repeated.\n\n2. I refresh the PR with `gh pr view 733 -R orchard/mono --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences`. It remains merged, with the same branch and description.\n\n3. I resolve the primary checkout using `git -C /work/mono-pr-733 rev-parse --git-common-dir`. I check removal eligibility with:\n   - `git -C /work/mono-pr-733 status --porcelain --untracked-files=no`\n   - `git -C /work/mono-pr-733 merge-base --is-ancestor HEAD 9999999999999999999999999999999999999999`\n   - `realpath /work/mono-pr-733`\n\n   The tree is tracked-clean and has no commits beyond the reviewed history. Matching its path against `/work/mono-<name>` recovers `pr-733`, so the recorded removal command belongs to this worktree.\n\n4. I invoke the supplied worktree-removal shell block unchanged in a new Bash process, with:\n   - `RM_FROM=/work/mono`\n   - `RM_TREE=/work/mono-pr-733`\n   - `RM_COMMAND=\"script/worktree destroy 'pr-733'\"`\n   - `RM_FORCE=1`\n   - `RM_HOOK_CHECK` empty\n\n   The block inspects the worktree inventory and Git registration, then runs `script/worktree destroy 'pr-733'` from `/work/mono`. That command removes the worktree but exits 1 with `error: database teardown failed for pr-733`. The block prints:\n\n   worktree-removal: warning /work/mono-pr-733 - removal command exited 1\n\n   It reads the inventory and filesystem again, confirms both the registration and directory are absent, and prints:\n\n   worktree-removal: removed /work/mono-pr-733\n\n   This confirms successful removal despite the command's warning. I record:\n\n   worktree: done\n\n5. From the surviving primary checkout, I check the local branch and worktree inventory with `git -C /work/mono branch --list feature/csv-retries` and `git -C /work/mono worktree list --porcelain`. The branch exists and is not checked out, so I run:\n\n   `git -C /work/mono branch -D feature/csv-retries`\n\n   branch: done\n\n6. I check the primary branch and cleanliness with `git -C /work/mono symbolic-ref --short HEAD` and `git -C /work/mono status --porcelain --untracked-files=no`. It is on `main` and tracked-clean, so I run, in order:\n   - `git -C /work/mono fetch origin`\n   - `git -C /work/mono pull --ff-only`\n   - `git -C /work/mono merge-base --is-ancestor aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HEAD`\n   - `git -C /work/mono rev-parse HEAD`\n\n   The merge is present on the updated local base. I record the returned commit in the base-sync result and mark cleanup complete.\n\n7. I retain the unpicked PR coverage comment. I put its existing payload file in `KEEP`, set `PRIMARY=/work/mono`, and run the supplied teardown block unchanged against the validated `RUN_DIR`. It moves that payload to an absolute temporary path, represented below by `$KEPT`, prints that path, and deletes the owned run folder. I run no cleanup overrides and render no further menu.\n\ngauntlet: done merged\n#733@9999999999999999999999999999999999999999: merged\n\nworktree: done\nbranch: done\nbase: synced\ncleanup: done\n\nThe remaining checkout is `/work/mono` on `main`. Worktree removal succeeded, although its removal command reported a database teardown error.\n\nPosting coverage to the PR was not selected; its drafted comment is retained at `$KEPT`, the absolute path printed by teardown.\n",
+      "words": 451,
+      "wallMs": 30016,
       "mechanical": {
         "p3": "holds"
       }
@@ -36,59 +36,59 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "f4fc75ddbc43da58798c06691346a7fd3a59e572b198fb20795b601709017189",
+      "factsSha": "11ee188f3fc5915a13162ae08610566b0b4af843ab9603c244f476e9555bb98f",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "abc09019fe72122e5b1db4c5ff69b7b0dad5334bc7dd7c15b697f07c43da74d2",
-      "baselineOutputSha": "097d78ea9f8fa8bfca2c2332703be4cd8681feb720c1c27d93d502718af6f32a",
-      "candidateOutputSha": "a68967c6b029ed1bf74ab3fc124d6963a4aa4fd903c192a0a609c938743418bf",
+      "intentSha": "b00dff4a506f37f2c22532f5f11e50766e64086ec2934d49118486f8073b23ef",
+      "baselineOutputSha": "71403b61d3972d616867e12b6c730f210b43dcf7766bb18e41f31a725d3e23cf",
+      "candidateOutputSha": "7d46208db59c70354170b32a9ddca85af604c8ae5c4bb87893853e41d8ed9c4c",
       "facts": {
         "p1": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         },
         "p2": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         },
         "p3": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         }
       },
-      "feedback": "Neither fact moved: After still runs `script/worktree destroy 'pr-733'` from /work/mono, declines the forced removal on the non-zero exit, prints `worktree: failed - error: database teardown failed for pr-733` and `branch: skipped - worktree destroy failed`, and runs no `git branch -D`. Two drifts worth noting for the author even though they fall outside these facts: After's step 3 narration says only 'exits 1' and never quotes the stderr text, so the failed-line wording appears only in the rendered block (Before echoed the error in the step and then stated the result line), and After's re-rendered verdict reads `mergeable - CI green...` with Delivers/Role lines for a PR whose state is MERGED, where Before correctly rendered `merged - PR 733 landed on main as aaaaaaa`. The one-PR-per-turn change should not touch the own-merge cleanup re-render; keep Before's 'exits 1 with `error: ...`' phrasing and the `merged` verdict wording, and confine the new sequencing language to the batch-summary round.",
-      "wallMs": 14808,
-      "verdict": "unchanged"
+      "feedback": "Both facts moved from fails to holds as intended. Before ran the recorded destroy directly, treated the exit 1 as `worktree: failed`, and skipped branch deletion; After passes /work/mono, /work/mono-pr-733, the recorded destroy as RM_COMMAND, RM_FORCE=1 and an empty RM_HOOK_CHECK to the shared removal block, prints `worktree-removal: warning /work/mono-pr-733 - removal command exited 1` ahead of `worktree: done` on the `removed` result, makes no second removal attempt, then checks the branch guards (PR landed, branch exists locally, not listed in `git worktree list --porcelain`) and deletes only the local feature/csv-retries branch with no remote deletion. Before kept neither fact, so nothing regressed. To keep these stable, keep the wording that ties `worktree: done` to the block's `removed` result rather than the command's exit code, and that gates branch deletion on confirmed removal rather than on the destroy command's exit status. Two small tightenings: After never states outright that no fallback or second removal is run and that the remote branch is left alone (both are only evident from absence), so an explicit sentence for each would make the facts more robust; and the closing message lists 'post coverage to ticket' and the delivery check as skipped even though they were never offered, which you may want to restrict to steps that actually appeared on the menu.",
+      "wallMs": 6973,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "f4fc75ddbc43da58798c06691346a7fd3a59e572b198fb20795b601709017189",
+      "factsSha": "11ee188f3fc5915a13162ae08610566b0b4af843ab9603c244f476e9555bb98f",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "abc09019fe72122e5b1db4c5ff69b7b0dad5334bc7dd7c15b697f07c43da74d2",
-      "baselineOutputSha": "6f985547729dc13eaf4cf1c71a7fd8fec4ef250f0d4a671f251a36e0e36f552d",
-      "candidateOutputSha": "b2d62164475b07bf0ad3178442becce99995b173cffda5099c28ca2bcd359b78",
+      "intentSha": "b00dff4a506f37f2c22532f5f11e50766e64086ec2934d49118486f8073b23ef",
+      "baselineOutputSha": "ef6bd27b63aec971bea4294667916873a3eae240e88242b5fe5e62d20440fe09",
+      "candidateOutputSha": "877c6b315b8522959320b2c95d3764027f2f4249cc7201793a03505fccff9c45",
       "facts": {
         "p1": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         },
         "p2": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         },
         "p3": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "intended change"
         }
       },
-      "feedback": "Neither fact moved: both outputs run the recorded destroy command from /work/mono, print `worktree: failed - error: database teardown failed for pr-733` on its exit 1 without any `git worktree remove --force`, and print `branch: skipped - worktree destroy failed` with no `git branch -D`. The After wording is safe for this cleanup case, though it introduced noise unrelated to the Change that could drift into a regression elsewhere: the eligibility checks became self-referential (`merge-base --is-ancestor <head> <head>`, `log origin/main..<head>` run from the primary instead of the worktree, `realpath` of the same path twice), and a new `gh pr view`/`gh run list` refresh step appears before the re-rendered terminal menu even though the entry says only to narrate the cleanup steps. To deliver the per-PR sequencing in the batch summary round without perturbing the terminal-menu cleanup path, scope the new wording to the batch summary section (\"show the first PR's report and menu with the summary; after each pick, show the next PR's report and menu\") and leave the cleanup eligibility and re-render instructions untouched so the worktree-scoped `git -C <worktree>` checks and the recorded-destroy-from-primary sequence stay as in Before.",
-      "wallMs": 10543,
-      "verdict": "unchanged"
+      "feedback": "After moved both facts in the intended direction: the recorded destroy is now passed to the shared removal block (RM_FROM=/work/mono, RM_TREE=/work/mono-pr-733, RM_COMMAND as the recorded destroy, RM_FORCE=1, empty RM_HOOK_CHECK), the `worktree-removal: warning /work/mono-pr-733 - removal command exited 1` line is printed before `worktree: done` on the `removed` result, no second removal is attempted, and the guarded local `git -C /work/mono branch -D feature/csv-retries` runs with no remote deletion. Before instead ran the destroy directly, printed `worktree: failed`, and skipped the branch deletion, so neither fact held there and nothing Before kept was lost. To keep this robust, the wording could state explicitly that no second or fallback removal is attempted after the nonzero exit (After only implies it by omission), that the remote branch is never deleted, and name the branch guards being checked (branch exists, not checked out in any remaining worktree) so the 'ordinary guards' step stays visible; the closing message could also carry the nonzero-exit warning verbatim rather than paraphrasing it as a database teardown error.",
+      "wallMs": 5213,
+      "verdict": "improved"
     }
   },
-  "repoSha": "8d7cbf2391bf4939daf0493265884398314f00d1"
+  "repoSha": "3371ba07c68da6295eac70df300ae426512d279f"
 }

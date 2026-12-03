@@ -193,7 +193,7 @@ for (const [name, pattern] of [
   ["complete home seal", /complete companion results[\s\S]*strip[\s\S]*--leg[\s\S]*Never seal partial/],
   ["stripped-plan retry", /stripped plan[\s\S]*every companion has a receipt/],
   ["one discard confirmation", /branch, commit count, and located worktree path[\s\S]*one typed `discard`/],
-  ["recorded cleanup", /recorded cleanup worktree command in preference to `destroy:`[\s\S]*configured teardown hook[\s\S]*owned built-in/],
+  ["recorded cleanup", /recorded cleanup worktree command, else the recorded `destroy:`, else empty[\s\S]*\[worktree removal\]\(\.\.\/worktree-removal\.md\)[\s\S]*`removed`[\s\S]*`kept`/],
   ["cleanup refusal", /`failed`[\s\S]*preserve anything remaining, and continue the remaining cleanup attempts and report lines/],
   ["failure reporting", /Shipped: <repo> <sha\|pr>[\s\S]*Not shipped: <repo>/],
 ]) {
@@ -226,7 +226,11 @@ test("coordinated retry verifies and delivers unlanded home without the removed 
 
 test("finish routes coordinated mechanics once and retains legacy cleanup", () => {
   assert.equal((skill.match(/\]\(legs\.md\)/g) ?? []).length, 1);
-  assert.match(skill, /recorded `contract:` lines[\s\S]*legacy spec without `## Legs`/);
+  const step = skill.split("### Step 6: Cleanup Workspace")[1].split("## Quick Reference")[0];
+  assert.match(step, /recorded `contract:` lines[\s\S]*legacy spec without `## Legs`/);
+  assert.match(step, /\[worktree removal\]\(\.\.\/worktree-removal\.md\).*`RM_FROM=\$PRIMARY`.*`RM_TREE=\$WORKTREE`/);
+  assert.match(step, /`removed`.*branch -D.*`kept`.*keep the branch/);
+  assert.doesNotMatch(step, /worktree\s+(?:remove|prune)/);
 });
 for (const [name, pattern, owner = pushRules] of [
   ["ordered record pairs", /every top-level `PR:`\/`Pre-rework head:` pair, home first/, skill],

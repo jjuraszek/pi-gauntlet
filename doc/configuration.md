@@ -219,6 +219,16 @@ The tracker projects labels such as `2/5: Verify loop behavior and recovery` (st
 
 Amendments reconcile spec and ledger together: approved disposed rows become cut, requirement-preserving changes preserve rows, and a re-bounded done row reopens with `reopened by amendment`. Preserve attempts, iterations and allowance; no plan writer or plan check runs for this aftermath; the next automatic redraw projects the new statuses. Finish strips the ledger while the spec and telemetry ship.
 
+## Worktree teardown hook
+
+Gauntlet uses one [worktree removal procedure](../skills/gauntlet/worktree-removal.md) for isolated wave repair bases after a successful or failed apply, finish cleanup for home and companion legs, draft-PR cleanup, `gatekeep-pr` cleanup on terminal and non-final stops, `chase-bug` hotfix cleanup after squash or when an aborted hotfix created its worktree, and `housekeeping` cleanup of class worktrees after a failed fix or a created PR and of the detached Check snapshot.
+
+Only built-in removal runs `subagents.worktreeTeardownHook`. A project or native-tool removal command runs on its own, without the hook or a built-in fallback. For built-in removal, a new `## Legs` record includes `home:` but omits `destroy:` and the cleanup worktree command. An older record with `destroy: git worktree remove <home> && git worktree prune` still counts as an explicit command and does not run the hook.
+
+Set the executable path in the primary checkout's root `.pi/settings.json`, or in `settings.json` under `PI_CODING_AGENT_DIR` (default `~/.pi/agent`). The primary's value wins; `""` disables a user hook. Subdirectory settings do not participate. Use an absolute path, `~/...`, or a repo-relative path containing `/`. The procedure uses `jq` on `PATH`, or `node` if `jq` is unavailable, to read settings and send JSON to the hook on stdin. Without either parser, it skips the hook and warns when a settings file mentions `worktreeTeardownHook`.
+
+The hook runs in the target worktree. A failure or timeout prints a warning and cleanup continues. Set `subagents.worktreeTeardownHookTimeoutMs` to a positive integer to override the 30000 ms limit. Draft-PR cleanup and housekeeping after creating a PR must leave the branch ref unchanged during teardown. These callers check the hook source before running it and keep the worktree and branch if they cannot establish that the hook leaves the ref alone.
+
 ## Scratch storage
 
 Gauntlet stage scratch lives at `<checkout git dir>/gauntlet/tmp`, resolved with `git -C "<checkout>" rev-parse --path-format=absolute --git-dir`. Each leg uses its own checkout, including gather and conformance workers. Linked worktrees therefore have distinct scratch directories; Git metadata stays outside tracked source without an ignore entry. Stage scratch lasts until its stage deletes the exact file or directory, or the worktree is removed.

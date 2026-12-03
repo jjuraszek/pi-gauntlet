@@ -114,7 +114,7 @@ function fixture(name) {
     assert.ok(init, `Claude emitted no init event: ${stderr}\n${stdout}`);
     return init;
   }
-  return { configure, install, installed, inventory, run, source };
+  return { configure, install, installed, inventory, run, source, work };
 }
 
 function assertPortable(init) {
@@ -136,23 +136,24 @@ const portableFiles = candidateMarketplace.plugins[0].skills.map(dir => `${dir.r
 assert.deepEqual(lintReferences(cache, portableFiles), [], "broken file references in installed skills");
 console.log("PASS: fresh Git-marketplace install loads zero pi agents and exactly seven portable skills with working file references");
 
+function readInstalledLink(file, label) {
+  const caller = join(cache, "skills", file);
+  const text = readFileSync(caller, "utf8");
+  const href = text.match(new RegExp(`\\[${label}\\]\\(([^)#]+)\\)`))?.[1];
+  assert.ok(href, `${file}: missing ${label} link`);
+  const instructions = readFileSync(join(dirname(caller), href), "utf8");
+  assert.doesNotMatch(instructions, /\bphase_tracker\s*\(/, `${file}: ${label} requires pi`);
+  return instructions;
+}
+
 for (const [file, wordSource, cleanup] of [
   ["chase-bug/hotfix.md", "Hotfix landing and hotfix pull request", "Return file deletion recipe"],
   ["gatekeep-pr/reference/fix-wave.md", "Gatekeep fix row or helper", "Return file recipes"],
   ["housekeeping/reference/fix.md", "Housekeeping class commit"],
 ]) {
-  const caller = join(cache, "skills", file);
-  const text = readFileSync(caller, "utf8");
-  function readLink(label) {
-    const href = text.match(new RegExp(`\\[${label}\\]\\(([^)#]+)\\)`))?.[1];
-    assert.ok(href, `${file}: missing ${label} link`);
-    const instructions = readFileSync(join(dirname(caller), href), "utf8");
-    assert.doesNotMatch(instructions, /\bphase_tracker\s*\(/, `${file}: ${label} requires pi`);
-    return instructions;
-  }
-  assert.ok(readLink("commit message").includes(`| ${wordSource} |`), `${file}: missing ${wordSource} recipe`);
+  assert.ok(readInstalledLink(file, "commit message").includes(`| ${wordSource} |`), `${file}: missing ${wordSource} recipe`);
   if (cleanup) {
-    const shell = readLink(cleanup).match(/<!-- return-delete-shell -->\s*```bash\n([\s\S]*?)\n```/)?.[1];
+    const shell = readInstalledLink(file, cleanup).match(/<!-- return-delete-shell -->\s*```bash\n([\s\S]*?)\n```/)?.[1];
     assert.ok(shell, `${file}: missing deletion recipe`);
     const returnFile = join(scratch, "worker return.md");
     writeFileSync(returnFile, "result\n");
@@ -161,6 +162,20 @@ for (const [file, wordSource, cleanup] of [
   }
 }
 console.log("PASS: all three installed callers read their commit rules, and both cleanup links delete a return file without pi");
+
+fresh.run("git", ["-c", "user.name=smoke", "-c", "user.email=smoke@example.invalid", "commit", "--allow-empty", "-qm", "fixture"]);
+const tree = join(scratch, "disposable linked worktree");
+for (const file of ["chase-bug/hotfix.md", "gatekeep-pr/reference/cleanup.md", "housekeeping/reference/fix.md"]) {
+  const instructions = readInstalledLink(file, "worktree removal");
+  assert.doesNotMatch(instructions, /\b(?:subagent|gauntlet_setting|phase_tracker|plan_tracker)\b/, `${file}: worktree removal requires pi`);
+  const shell = instructions.match(/<!-- worktree-remove-shell -->\s*```bash\n([\s\S]*?)\n```/)?.[1];
+  assert.ok(shell, `${file}: missing worktree removal block`);
+  fresh.run("git", ["worktree", "add", "-q", "--detach", tree]);
+  const result = fresh.run("env", [`RM_FROM=${fresh.work}`, `RM_TREE=${tree}`, "RM_COMMAND=", "RM_FORCE=1", "RM_HOOK_CHECK=", "bash", "-c", shell]);
+  assert.equal(result.trimEnd(), `worktree-removal: removed ${tree}`, file);
+  assert.ok(!existsSync(tree), `${file}: linked worktree survived cleanup`);
+}
+console.log("PASS: all three installed worktree removal links remove a linked worktree with plain bash and no pi tools");
 
 const caller = "skills/chase-bug/hotfix.md";
 appendFileSync(join(cache, caller), "\n[Missing diagram](../gauntlet/missing.svg)\n");

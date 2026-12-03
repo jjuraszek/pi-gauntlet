@@ -304,7 +304,7 @@ Keep only the spec and implementation in the staged squash tree; the stripped pl
 
 The post-squash re-verify is not optional - `git merge --squash` can surface conflict-resolution mistakes the worktree-side run couldn't catch. For a ledger, run the per-pair post-squash recipe in [verification-set.md](verification-set.md) instead of the non-ledger subshell above.
 
-Cleanup worktree (Step 6), then, if Step 6 removed the worktree, `git -C "$PRIMARY" branch -D "$FEATURE"`.
+Run Step 6 for worktree and branch cleanup.
 
 **No push. No PR.** The squashed commit stays local on `<base-branch>` unless the user explicitly asks to push.
 
@@ -328,36 +328,33 @@ Type 'discard' to confirm.
 
 Wait for exact confirmation.
 
-If confirmed: Cleanup worktree (Step 6), then, if Step 6 removed the worktree, `git -C "$PRIMARY" branch -D "$FEATURE"`. Publish no telemetry for Discard; leave common-dir metadata outside worktree cleanup.
+On confirmation, run Step 6 for worktree and branch cleanup. Publish no telemetry for Discard; leave common-dir metadata outside worktree cleanup.
 
 ### Step 6: Cleanup Workspace
 
 **Only runs for the Squash-merge and Discard options (3 and 5).** The PR, draft PR, and Keep options always preserve the worktree.
 
-Use recorded `contract:` lines when the spec carries `## Legs`, including one member; apply [recorded cleanup ownership](legs.md#recorded-cleanup-ownership) before the keyed path below. For a legacy spec without `## Legs`, read the gauntlet overrides file now (ladder in Project overrides) and its `## worktrees` section as the cleanup contract (keys written like `## cleanup` items: `../worktrees.md` Step 1a).
+Select cleanup ownership and command below. For a recorded leg, use [Recorded cleanup ownership](legs.md#recorded-cleanup-ownership)'s removal and branch step. For an owned legacy tree, run [worktree removal](../worktree-removal.md) with `RM_FROM=$PRIMARY`, `RM_TREE=$WORKTREE`, `RM_COMMAND` set to the selected command or empty, and empty `RM_FORCE` and `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, continue to `git -C "$PRIMARY" branch -D "$FEATURE"`; on `kept`, print the result line, keep the branch, and end this step.
+
+#### Select cleanup ownership and command
+
+For a spec with `## Legs`, including one member, use recorded `contract:` lines and [recorded cleanup ownership](legs.md#recorded-cleanup-ownership)'s selection table. For a legacy spec without `## Legs`, read the gauntlet overrides file now (ladder in Project overrides) and its `## worktrees` section as the cleanup contract (keys written like `## cleanup` items: `../worktrees.md` Step 1a). Select the command without running it here.
 
 **Keyed contract** - the section has at least one of `- home:`, `- create:`, `- destroy:`:
 
 1. Resolve `home:` against `$PRIMARY` (absent in legacy overrides only -> `$PRIMARY/.worktrees/<name>`; an absolute value is used as-is). `<name>` must appear exactly once, inside one path segment that may carry a literal prefix or suffix; otherwise stop and name the line.
 2. Ownership match: canonicalize both sides (`realpath`) and compare `$WORKTREE` to the resolved pattern, treating the `<name>` segment as `<prefix>*<suffix>` where `*` matches the remainder of that one segment. The text `*` matched is `NAME` - the creation identifier (`jacek/fix-x` was created as `jacek-fix-x`; `home: ../acme-mono-<name>` recovers `fix-x` from `acme-mono-fix-x`). A pattern that cannot isolate one segment -> stop and report.
-3. Match and `destroy:` set -> run it from `$PRIMARY` with `<name>` -> `'NAME'` and `<branch>` -> `'$FEATURE'`, each value one single-quoted shell word (`'...'`, an embedded `'` escaped), any other `<token>` resolved from context or asked once, never executed raw. Non-zero exit -> print its output, keep the branch, end this step; never fall back to `git worktree remove --force`. On success, run no `git worktree remove` or `prune`; continue to `git -C "$PRIMARY" branch -D "$FEATURE"`.
-4. Match and no `destroy:` -> `git -C "$PRIMARY" worktree remove "$WORKTREE"` then `git -C "$PRIMARY" worktree prune`; after success, continue to `git -C "$PRIMARY" branch -D "$FEATURE"`.
-5. No match -> the host environment owns this workspace: remove nothing, skip the branch deletion that follows, report that the host-owned worktree still holds `$FEATURE`.
+3. For a matching legacy spec with `destroy:`, select the command with `<name>` -> `'NAME'` and `<branch>` -> `'$FEATURE'`, each value one single-quoted shell word (`'...'`, an embedded `'` escaped), any other `<token>` resolved from context or asked once, never substituted raw.
+4. For a matching legacy spec without `destroy:`, select the built-in (empty command).
+5. No match -> keep the worktree and branch, and report that the host-owned worktree still holds `$FEATURE`.
 
-**Legacy path** - no overrides file, no section, or a keyless section:
+**Legacy path** - no overrides file, no section, or a keyless section. Use the first match:
 
-**If the worktree was created by a project-native script** (e.g. `script/worktree create`, `bin/worktree`): defer to its destroy command, run against the primary: `"$PRIMARY/script/worktree" destroy "${WORKTREE##*/}"`.
-
-**If `$WORKTREE` is under `$PRIMARY/.worktrees/` or `~/.worktrees/<project>/`:** gauntlet created it - we own cleanup:
-
-```bash
-git -C "$PRIMARY" worktree remove "$WORKTREE"
-git -C "$PRIMARY" worktree prune
-```
-
-Removal precedes branch deletion in both options; `git branch -d`/`-D` fails while the worktree still references the branch.
-
-**Otherwise:** the host environment owns this workspace. Do NOT remove it, and skip the branch deletion that follows - report that the host-owned worktree still holds `$FEATURE`.
+| Ownership proof | Selection |
+|---|---|
+| Project-native script created the worktree | Select its destroy invocation with shell-quoted arguments (e.g. `script/worktree destroy '<worktree folder basename>'`). |
+| `$WORKTREE` under `$PRIMARY/.worktrees/` or `~/.worktrees/<project>/` | Select the built-in (empty command). |
+| Neither | Keep the worktree and branch, and report that the host-owned worktree still holds `$FEATURE`. |
 
 ## Quick Reference
 
@@ -370,7 +367,7 @@ Removal precedes branch deletion in both options; `git branch -d`/`-D` fails whi
 | 4. Keep as-is | - | - | yes | - | - |
 | 5. Discard | - | - | - | yes (force, after Step 6 removal) | - |
 
-A host-owned worktree (Step 6: no `home:` match, or the legacy "Otherwise") keeps both the worktree and the branch.
+Keep both the worktree and the branch when Step 6 identifies the tree as host-owned.
 
 ## Common Mistakes
 
@@ -389,10 +386,6 @@ A host-owned worktree (Step 6: no `home:` match, or the legacy "Otherwise") keep
 **Deleting branch before removing worktree**
 - **Problem:** `git branch -d` fails because worktree still references the branch
 - **Fix:** Merge first, remove worktree, then delete branch
-
-**Removing the worktree with the wrong `-C`**
-- **Problem:** `git worktree remove` run against the worktree itself fails
-- **Fix:** `git -C "$PRIMARY" worktree remove "$WORKTREE"`
 
 **Cleaning up harness-owned worktrees**
 - **Problem:** Removing a worktree the harness created causes phantom state
@@ -440,7 +433,7 @@ Wait for the pick. On `1`, load `/skill:check-delivery <ticket>` with the same r
 - Force-push a PR-subject rework without `--force-with-lease=<headRefName>:<PRE_REWORK_HEAD>`, or retry after a refused lease
 - Remove a worktree before confirming merge success
 - Clean up worktrees you didn't create (provenance check)
-- Retry a failed `destroy:` with `git worktree remove --force`
+- Run a second removal after a `kept` result
 - Run any step without the retained or restored worktree path
 - Auto-proceed past an undispositioned carried-open gap
 - Skip the strip-and-seal block before the Option 3 squash or the Option 1/2 push
@@ -453,8 +446,7 @@ Wait for the pick. On `1`, load `/skill:check-delivery <ticket>` with the same r
 - Use the Step 4 subject-specific menu
 - Get typed confirmation for Option 5 (Discard)
 - Clean up worktree for Options 3 & 5 (Squash-merge, Discard) only
-- Target `$PRIMARY` with `git -C` for merge, worktree removal, and branch deletion
-- Run `git -C "$PRIMARY" worktree prune` only after owned built-in removal
+- Target `$PRIMARY` with `git -C` for merge and branch deletion; use it as `RM_FROM` for removal
 - Match `$WORKTREE` against `home:` for recorded blocks that have it; apply Step 6's default only to legacy overrides
 - Surface the closure / conformance verdict as its own section before the options menu
 

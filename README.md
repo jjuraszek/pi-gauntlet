@@ -240,6 +240,10 @@ On both harnesses, `gatekeep-pr` uses the same temporary continuation record
 and action-scoped consent protocol; Claude Code uses native file operations
 and a checklist when pi's tracker is absent. Native tool permissions still apply.
 
+On Claude Code, the [worktree teardown hook](doc/configuration.md#worktree-teardown-hook)
+for built-in removal in `gatekeep-pr`, `chase-bug`, and `housekeeping` needs
+`jq` or `node` on `PATH`. Without either parser, cleanup continues without the hook.
+
 `gatekeep-pr` keeps its run folder under the common Git directory's `gauntlet/tmp`
 on both harnesses. Claude Code treats `.git` as a
 [protected path](https://code.claude.com/docs/en/permission-modes#protected-paths).

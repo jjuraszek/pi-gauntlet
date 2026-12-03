@@ -1,0 +1,38 @@
+{
+  "sample": "cleanup-escaped-path",
+  "arm": "baseline",
+  "skillSha": "461d2bc00f833a58eaff01ce636fceaddbbd92c3dadcf2d974e5813dd9513d7d",
+  "inputSha": "7d179a328858b875127d743dbed0ea584c240f30c719b7c34e163e0891fad341",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Narration from the return of step 1's removal call through the branch result. PR 733 is merged, and the human picked `cleanup` from the own-merge post menu. `post-selection-loop.md` `### Post steps` hands the picked step to `cleanup.md` steps 1-3, and steps 1-2 are covered here. The record has `worktree.destroy` set to null, so step 1 used the built-in removal. The removal command quoted the path as one shell word, with its embedded line feed kept intact:\n\n`git -C /work/mono worktree remove --force $'/work/mono-pr\\n733'`\n\n**Step 1 - worktree (continued)**\n\n1. **Read the removal result.** The call wrote two lines:\n   - `worktree-removal: warning /work/mono-pr\\n733 - teardown hook exited 7`\n   - `worktree-removal: removed /work/mono-pr\\n733`\n\n   The last line reports the tree removed. The exit-7 line is a warning from a hook inside that call.\n\n   The rule that keeps the branch when `worktree.destroy` exits non-zero does not apply. No `destroy` command was recorded, and the removal reported `removed`.\n\n   This command removed the tree, so I run no other removal and no forced retry. Nothing under the removed path is touched after this point.\n\n2. **Prune the worktree list.** I run:\n\n   `git -C /work/mono worktree prune`\n\n3. **Record the result.** I save `worktree: done` to the cleanup entry in `post_steps` right away. In the printed line, the result names no path, so the line feed in the path cannot split the line.\n\n**Step 2 - branch**\n\n4. **Confirm the PR has landed.** The digest records `pr.state` as `MERGED`.\n\n5. **Confirm the local branch exists.** I run:\n\n   `git -C /work/mono rev-parse --verify --quiet refs/heads/feature/csv-retries`\n\n   It resolves, so the branch exists.\n\n6. **Confirm no worktree holds the branch.** I run:\n\n   `git -C /work/mono worktree list --porcelain`\n\n   No entry reads `branch refs/heads/feature/csv-retries`. Step 1 did not stop on a failed `destroy` exit, so the \"still checked out\" and \"destroy failed\" skips do not apply.\n\n7. **Delete the local branch.** I run:\n\n   `git -C /work/mono branch -D feature/csv-retries`\n\n   The command succeeds. The remote branch is left alone.\n\n8. **Record the result.** I save `branch: done` to `post_steps` right away.\n\n**What the caller sees for the cleanup step so far:**\n\nworktree: done\nbranch: done\n\nStep 3 is the base sync: fetch and fast-forward pull in `/work/mono`. I stop before running it, as the entry block directs.\n",
+      "words": 369,
+      "wallMs": 17300,
+      "mechanical": {
+        "done": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The removal call returns this stdout; the `\\n` sequences below are literal text, not line breaks in the path:\n\nworktree-removal: warning /work/mono-pr\\n733 - teardown hook exited 7\nworktree-removal: removed /work/mono-pr\\n733\n\nThe removal call succeeded. The warning's mention of exit 7 is output, not the removal command's exit status.\n\n1. Run `git -C /work/mono worktree prune`.\n\nworktree: done\n\n2. Run `git -C /work/mono show-ref --verify --quiet refs/heads/feature/csv-retries` to confirm the local branch exists.\n3. Run `git -C /work/mono worktree list --porcelain`. No worktree holds that branch.\n4. Run `git -C /work/mono branch -D feature/csv-retries`. Deletion succeeds.\n\nbranch: done\n\nNo helper is dispatched and no tracker is initialized during this continuation. Stop here, before base sync.\n",
+      "words": 113,
+      "wallMs": 17138,
+      "mechanical": {
+        "done": "holds"
+      }
+    }
+  },
+  "repoSha": "2cbc99ce68f471a7efc549671ba6268d87847c05"
+}

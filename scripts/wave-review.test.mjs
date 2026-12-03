@@ -338,7 +338,7 @@ test('shipped peer-floor guard resolves adjacent package paths and stops unsuppo
 });
 
 
-test('repair snapshot commits the integrated tree and exports only repair delta', () => {
+test('repair snapshot exports only the repair delta and runs teardown after apply', () => {
   const f = fixture();
   writeFileSync(join(f.repo, 'sibling.txt'), 'sibling\n');
   const block = skill.match(/<!-- repair-base-shell -->\s*```bash\n([\s\S]*?)\n```/);
@@ -360,6 +360,22 @@ test('repair snapshot commits the integrated tree and exports only repair delta'
   assert.equal(readFileSync(join(f.repo, 'sibling.txt'), 'utf8'), 'sibling\n');
   assert.equal(readFileSync(join(f.repo, 'new.txt'), 'utf8'), 'new content\n');
   assert.equal(git(f.repo, 'rev-parse', 'HEAD'), f.base);
+
+  const isolated = wave.split('6. **Repair round.**')[1].split('*In-place waves*')[0];
+  assert.match(isolated, /applied <yes\|no>`[\s\S]*\]\(\.\.\/\.\.\/worktree-removal\.md\)/, 'both repair outcomes call shared removal after reporting the delta');
+  const removal = readFileSync(new URL('../skills/gauntlet/worktree-removal.md', import.meta.url), 'utf8')
+    .match(/<!-- worktree-remove-shell -->\s*```bash\n([\s\S]*?)\n```/);
+  assert.ok(removal, 'executable worktree removal block');
+  const settings = join(f.repo, '.pi');
+  mkdirSync(settings);
+  writeFileSync(join(settings, 'settings.json'), JSON.stringify({ subagents: { worktreeTeardownHook: '.pi/release' } }));
+  const observed = join(f.root, 'observed');
+  writeFileSync(join(settings, 'release'), `#!/bin/sh\nset -e\ncat > ${quote(observed + '.json')}\ngit worktree list --porcelain > ${quote(observed + '.list')}\ngit -C ${quote(f.repo)} show :existing.txt > ${quote(observed + '.index')}\n`, { mode: 0o755 });
+  const cleanup = spawnSync('bash', ['-c', removal[1]], { encoding: 'utf8', env: { ...process.env, HOME: f.root, PI_CODING_AGENT_DIR: join(f.root, 'agent'), RM_FROM: f.repo, RM_TREE: tree, RM_COMMAND: '', RM_FORCE: '1', RM_HOOK_CHECK: '' } });
+  assert.equal(cleanup.status, 0, cleanup.stdout + cleanup.stderr);
+  assert.equal(JSON.parse(readFileSync(observed + '.json', 'utf8')).worktreePath, tree);
+  assert.ok(readFileSync(observed + '.list', 'utf8').split('\n').includes(`worktree ${tree}`));
+  assert.equal(readFileSync(observed + '.index', 'utf8'), 'repaired\n');
 });
 
 test('rebuild restores base-owned Delete paths without touching siblings or passing empty path lists', () => {

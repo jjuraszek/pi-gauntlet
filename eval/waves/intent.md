@@ -1,6 +1,8 @@
-for: 76b9fd56f0300bc51d7dc49aec37ee0f00c99f4f6acaf419c8b485f406941cc7
+for: 70573631eecff8a8e77cd39ef7dd42a111d8a3127e7c647ae2a81542e6a6c469
 
 ## Change
+
+Release the isolated repair base through the shared removal procedure after reporting the delta result. The integrated-wave-repair replay checks which checkout supplies settings and which inputs release a detached, disposable repair base; the shell tests exercise the live hook. The repair-base-hook-failure replay checks whether the driver reports a failed hook without changing the repair result.
 
 Use the wave transition table to route an escalated dispatch error. The `budget-exhausted` replay checks that one remaining funded round runs without a human question, while a stalled round still emits the stop note. The deterministic contract test checks the routing text but cannot show which instruction the driver follows.
 
@@ -25,6 +27,9 @@ Localize implement amendments to affected entries and historical evidence, prese
 Replace per-task spec and per-wave code review with one post-gate integrated wave review. Read unresolved child reports directly once at limit 300 with one compact retry; retain delegated source/spec/plan reads. Repair on the current integrated tree, using committed clean snapshots and delta-only apply for isolated waves, direct edits in-place. Rebuild only after repair delta apply failure; preserve siblings and original wave base. Fold escalation, convergence, funding and transcript-only recovery into one transition table. These are behavior-changing instructions; parent verification owns model results.
 
 ## Expected to move
+- repair-base-hook-failure/request: fails -> holds - Call shared removal with the owning primary and absolute repair-base path after the repair result.
+- repair-base-hook-failure/warning: fails -> holds - Print the hook failure with the repair-base path.
+- integrated-wave-repair/teardown: fails -> holds - Pass the primary and repair base to shared removal after reporting the delta result.
 - budget-exhausted/dispatch-error: fails -> holds - Dispatch the remaining funded round instead of treating the escalated dispatch error as an independent stop.
 - stand-in-not-buildable/disposition: fails -> holds - Route the cut by amend permission.
 - stand-in-not-buildable/route: fails -> holds - Bypass ordinary decisions and stalled stop notes.

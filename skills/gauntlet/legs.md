@@ -58,7 +58,7 @@ Record only the contract fields authorized by the creator; never record a produc
 | Creator | Recorded fields |
 |---|---|
 | Keyed `## worktrees` contract | Retain `home:`, `create:`, `destroy:`, including the keyed `.worktrees/<name>` default for omitted `home:`. |
-| Owned built-in | Retain `.worktrees/<name>` as `home:`, with built-in `create:` and `destroy:`. |
+| Owned built-in | Record `.worktrees/<name>` as `home:` and the built-in `create:`, with no `destroy:`. |
 | Native tool or discovered script, tree created by this flow | Record `create:` and `destroy:`; omit `home:`. |
 | Tree the session was already inside, no keyed contract | Omit `home:` and `destroy:`; retain host ownership. |
 
@@ -70,13 +70,11 @@ Record only the contract fields authorized by the creator; never record a produc
   or several candidates ask once for that leg. Keep portable values, not machine
   paths, user names, or expanded folders. Require Step 4's branch read-back before
   recording a block; a script unable to take the branch gets no block on mismatch.
-- Destroy: for a flow-created or keyed tree prefer the `## cleanup` worktree line,
-  then `destroy:`, then owned built-in removal matching `home:`. Render native and
-  script commands from the primary with portable tokens and the script's
-  repo-relative path; set `<name>` at execution to the located tree's folder
-  basename, not shared NAME. Include configured `subagents.worktreeTeardownHook`
-  with pi-cohort's existing semantics. Never bypass a wrapper with `git worktree
-  remove`; keep unmatched homes host-owned.
+- Destroy: retain explicit commands for a flow-created or keyed tree. Render native
+  and script commands from the primary with portable tokens and the script's
+  repo-relative path. Apply [recorded cleanup ownership](ship/legs.md#recorded-cleanup-ownership)
+  for command precedence, execution-time token substitution and host ownership.
+  Run removal only through [worktree removal](worktree-removal.md).
 - Directories: resolve `flowGuards.specDirs` with the existing default
   `doc/specs`, `docs/specs`; derive plan directories with `planDirsFor`.
   Never read `planDirs` as settings input. Choose the leg's spec directory by the

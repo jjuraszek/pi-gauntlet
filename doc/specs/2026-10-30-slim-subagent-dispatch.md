@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-10-31-implement-failure-path-recovery.md](./2026-10-31-implement-failure-path-recovery.md) - "Chain stopped or failed" under The wave loop, and the report-carried original inventory under Implement-local plan maintenance
 > **Superseded by:** [doc/specs/2026-11-11-gh-140-plan-check-delete-entries.md](./2026-11-11-gh-140-plan-check-delete-entries.md) - path-partition sentence of "Rebuild (the one automatic path)" only
+> **Superseded by:** [doc/specs/2026-12-02-gh-191-one-worktree-removal-mechanism.md](./2026-12-02-gh-191-one-worktree-removal-mechanism.md) - the repair-base removal command that ends the isolated-wave clause of "The wave loop (rewritten)" only
 
 **Goal:** Cut implement-phase dispatch count by replacing the per-task spec-review chain plus per-wave code review with one `wave-reviewer` dispatch per wave, letting the orchestrator read child reports directly, and making repair-on-top the re-dispatch default - while keeping execution escalation to `escalationLoop.implModel` working.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

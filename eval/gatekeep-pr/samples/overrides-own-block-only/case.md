@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/worktree-removal.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/menus.md
 bundle-: skills/gatekeep-pr/reference/findings.md
