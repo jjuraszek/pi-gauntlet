@@ -1,6 +1,8 @@
-for: 183b17dcb3e6fee49fc43676f091aa3cb1d0376fe6219952fb4e376c87537757
+for: 4a1f6b2a9cb313e6c855f14278cc58481db8d793ed6d9a6d7f8dd50802562342
 
 ## Change
+Replay drafted-rows-block: neither gate lists new predecessor candidates because spec-writing no longer searches for them.
+
 
 The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
 
@@ -25,6 +27,7 @@ Refresh only spec-gate/recommended-row for Design 7: align the single-outcome re
 Accept row-free approval prose with no amendment, grant, or budget wording through the same recommended-row mapping and literal echo as bare approve. Extend flag-replies with "approved, go ahead" and the contrasting "approved, apply every amend" rejection. Run only spec-gate/flag-replies against base c94a93b6aafb72f059dbd4870cfde2de4f42fc38; preserve the other sample records and partial-report evidence. This tool-free replay checks narrated default approval and rejected worded intent, not live persistence.
 
 ## Expected to move
+- drafted-rows-block/briefing: fails -> holds - Keep the briefing and council counts but omit the new predecessor candidates line.
 - option-6-handoff/publication: fails -> holds - Pass the committed title and body as data rather than shell source.
 - scope-cuts-listed/moved: fails -> holds - Read the four marked rows and their kinds from Integration rather than treating them as scope cuts.
 - flag-replies/plain-prose: fails -> holds - Plain approval prose takes the just-rendered recommendation with the literal approve echo and default grant.

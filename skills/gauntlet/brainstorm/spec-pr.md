@@ -131,7 +131,7 @@ Reuse [pr-head](../pr-head.md)'s checkout, base merge, and Step 4 report, not it
 
 For observed N>1 carried Legs, finish [coordinated marked settlement](#coordinated-marked-settlement) after home's Step 4 report and before rendering the gate. For zero/one block keep the home-only route unchanged.
 
-Skip ticket binding, context-builder, review threads, gather, questionary, spec-writing, inline lint, council, worker, and the second predecessor pass. Carry trailing intent as `Intent carried from the command: <text>` beside the gate.
+Skip ticket binding, context-builder, review threads, gather, questionary, spec-writing, inline lint, council, and worker. Carry trailing intent as `Intent carried from the command: <text>` beside the gate.
 
 Pin the originating audit once on the PR branch:
 
@@ -144,6 +144,6 @@ Recognize an audit only with all `Applied:`, `Deferred:`, and `Rejected:` labels
 
 Reuse [User Review Gate](spec-finalization.md#user-review-gate)'s summarizer dispatch, fresh temp path, settings/context lookup, recommendation, last content-producing Read, verbatim render, degraded path, and unconditional temp cleanup, but skip its unconditional initial spec commit. Reuse its full acceptance-criteria and Integration disclosure from the carried spec. Offer 1/2 and optional 3; with zero AC rows omit 2 and its flags and explain `Loop engine unavailable: this spec has no acceptance-criteria rows.` Withhold 4 with `Withheld: draft PR - #N already exists`; clarify a 4 reply by naming rendered choices.
 
-For a change request, revise and stage the spec and reconciled banners; make a new commit without the old audit body (no new council ran). Apply the [carried-part rewrite rule](../legs.md#home-block-and-companion-files) before re-dispatching the summarizer with a fresh temp path and re-presenting. Complete the amendment only when carried parts agree; infer no second council or approval.
+For a change request, revise and stage the spec; make a new commit without the old audit body (no new council ran). Apply the [carried-part rewrite rule](../legs.md#home-block-and-companion-files) before re-dispatching the summarizer with a fresh temp path and re-presenting. Complete the amendment only when carried parts agree; infer no second council or approval.
 
 For approval 1/2 with their accepted flags, persist on home only; leave companion files untouched. Apply the ordinary gate's rejected-reply checks and accepted mapping before any write. Replace deferred with `waves` for 1 or `loop` for 2, write the decoded `**Amend-grant:**`, and write exactly one `**PR:** <owner/repo#N>` directly below Engine, lowercasing owner/repo parsed from the admitted PR URL. Stage and make a new commit `spec: select engine and grant for PR #N`; never amend a published commit. Verify all three fields through `git show HEAD:<spec path>` before completing brainstorm with the selected engine. For an accepted `--allowance=N`, print `run allowance: N` on its own line before reading the file named by `Instructions:`, even in a narrated approval trace; do not put the carrier in a table or replace it with a promise to print it. Keep the allowance out of the spec and settings. Stop on persistence or verification failure. Apply this same new-commit persistence to the unmarked route's gate approval (1/2 with their accepted flags), never `--amend`.

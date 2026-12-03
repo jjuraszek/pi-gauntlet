@@ -258,7 +258,7 @@ const tokenChecks = [
   ["skills/gauntlet/SKILL.md", "## Marking superseded specs", false],
   ["skills/gauntlet/SKILL.md", "#marking-superseded-specs", false],
   ["skills/gauntlet/brainstorm/gatherer.md", "node <SPEC_INDEX> --query", true],
-  ["skills/gauntlet/SKILL.md", "brainstorm/superseding.md", true],
+  ["skills/gauntlet/brainstorm/spec-finalization.md", "node <SPEC_INDEX>", false],
   ["skills/gauntlet/plan/plan.md", "the spec is frozen once planning starts", false],
   // #52 scout predecessor anchors
   ["skills/gauntlet/brainstorm/gatherer.md", "Predecessor anchors", true],

@@ -3,9 +3,9 @@
 base: 996a62a60a96ccf58399ab38b285afc46f20d577
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 7 | home | e23359b3593db9fbce55119e4fe943a98279d768
+returned: 8 | home | cbcfd19d682374df6ad1abbd007754a905e38f96
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,13 +16,13 @@ returned: 7 | home | e23359b3593db9fbce55119e4fe943a98279d768
 | 5 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 41 passed; the warm query returned identical hits and named states with both spec files unreadable; no-corpus-walk passed on both replay models |
 | 6 | done | 1 | timeout -k 30 20 node eval/stale-spec-judge/check-sample.mjs design-named-no-phrase-hit; both replay models judged both named paths without a phrase hit and cited the contract only for the replaced decision |
 | 7 | done | 1 | timeout -k 30 20 node eval/stale-spec-judge/check-sample.mjs limit-two; both replay models judged the named spec and first hit, listing the second hit as beyond the limit; 34 settings tests passed, including default 20 and minimum 1 |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 30 node --test scripts/brainstorming-contract.test.mjs; 71 passed; design-writes-no-mark improved on both replay models, which staged only the run spec without a second lookup; spec-pr-regate and drafted-rows-block both omitted the candidates line on both models |
 | 9 | done | 0 | timeout -k 30 60 node --test bin/gauntlet-spec-marks.test.mjs; 20 passed; wrong branch rejected and out-of-scope paths skipped alongside eligible specs |
 | 10 | open | 0 | |
 | 11 | open | 0 | |
 | 12 | open | 0 | |
 | 13 | done | 0 | timeout -k 30 20 python3 -c 'assert [[j["facts"][f]["after"] for f in ("failed", "missing", "roster")] for j in __import__("json").load(open("eval/conformance-check/results/stale-check-failed/candidate.json"))["judge"].values()] == [["holds"] * 3] * 2'; both replay models rejected all three failed checks without marking or blocking verify |
-| 14 | open | 0 | |
+| 14 | done | 0 | timeout -k 30 10 python3 -c 'assert all(all(term in text for term in ("staleSpecLimit", "20", "Unmarked does not mean current")) and "brainstorming marks the predecessor" not in text for text in map(lambda p: open(p).read(), ("README.md", "skills/gauntlet/brainstorm/superseding.md")))'; both documents describe verify-time marking, the default cap and coverage limits |
 
 ## Decisions
 row 0 done | seeded 2 rows, closed 0 on baseline | row 1
@@ -35,3 +35,5 @@ row 4 done | Phrase search finds the old retry threshold under an unrelated titl
 row 5 done | The warm index returned identical hits and named states with unreadable spec files, and the judge accepted an empty search without walking the spec folders. | Reuse the warm-index fixture for cache-only queries and replay no-corpus-walk to check the judge's empty-search behavior.
 row 6 done | The spec header carries named predecessors to verify; both replay models judged them without a phrase hit and marked only the explicitly replaced decision stale. | Replay design-named-no-phrase-hit to check contract-line evidence against a predecessor named only in the header.
 row 7 done | Verify defaults to 20 candidates; at a limit of two, both replay models judged the named spec and first hit and listed the second hit as not judged. | Set closureReview.staleSpecLimit to change the cap and replay limit-two to check ordering and overflow reporting.
+row 8 done | Brainstorming names earlier specs as context and commits only the run spec, without marking predecessors or searching again after the write. | Replay design-writes-no-mark to check round-one approval, the predecessor header and the paths staged at finalization.
+row 14 done | The README and banner guide describe verify-time marking, the default limit of 20 and why an unmarked spec may still be stale. | Use the coverage limits in superseding.md when explaining candidates the check misses.

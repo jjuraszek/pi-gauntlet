@@ -22,7 +22,6 @@ Drafted from the design, no ticket rows:
   in-scope
 - [ ] While an export is pending, users see its pending status rather than a download link.
   in-scope
-New predecessor candidates at spec-writing: none.
 
 ## Ticket applied spec
 Path: doc/specs/42-export.md
@@ -33,7 +32,6 @@ Ticket #42, Acceptance criteria, rows verbatim:
   in-scope
 - [ ] While an export is pending, users see its pending status rather than a download link.
   in-scope
-New predecessor candidates at spec-writing: none.
 
 ## User reply
 For each independent gate: 1

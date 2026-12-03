@@ -448,9 +448,12 @@ test('unbundled acceptance rows recommend loop with the exact fallback reason', 
 
 test('finalization retains ordered write checks, verdict routing and dispatches', () => {
   const text = read('skills/gauntlet/brainstorm/spec-finalization.md');
-  const ordered = ['1. `Read` the draft in full', '2. Write the spec', '3. **Immediately after the write**', '4. **After the line-1 check**', '5. **After the second predecessor pass'];
+  const ordered = ['1. `Read` the draft in full', '2. Write the spec', '3. **Immediately after the write**'];
   let previous = -1;
   for (const marker of ordered) { const position = text.indexOf(marker); assert.ok(position > previous, marker); previous = position; }
+  assert.doesNotMatch(text, /<SPEC_INDEX>|second predecessor pass|supersession banner|\[<predecessor path>\]|New predecessor candidates/i);
+  assert.doesNotMatch(read('skills/gauntlet/SKILL.md'), /`edit` a predecessor|approval without correction confirms the predecessor/);
+  assert.match(read('skills/gauntlet/brainstorm/gatherer.md'), /node <SPEC_INDEX> --query/);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
   assert.match(text, /last three are the \*\*critique pass\*\*, dispatched/);
@@ -684,9 +687,7 @@ test('locator and the specifically moved relative resources resolve from their o
     ['skills/gauntlet/SKILL.md', 'brainstorm/spec-finalization.md', 'Spec Self-Review (Before User Review Gate)'],
     ['skills/gauntlet/brainstorm/ticket-acceptance.md', '../SKILL.md', 'Amending an approved spec'],
     ['skills/gauntlet/brainstorm/spec-finalization.md', '../SKILL.md', 'Filename Convention'],
-    ['skills/gauntlet/brainstorm/spec-finalization.md', 'superseding.md', null],
     ['skills/gauntlet/brainstorm/spec-finalization.md', 'settings-precedence.md', null],
-    ['skills/gauntlet/brainstorm/spec-finalization.md', 'gatherer.md', null],
   ];
   for (const [owner, target, heading] of links) {
     const targetUrl = new URL(target, new URL(`../${owner}`, import.meta.url));
@@ -1080,8 +1081,9 @@ test('both critique routes reject PR-sourced commitments without cutting design 
   const member = read('agents/spec-council-member.md');
   const finalization = read('skills/gauntlet/brainstorm/spec-finalization.md');
   const worker = finalization.slice(finalization.indexOf('When `verdict` is `"worker"`, dispatch one'), finalization.indexOf('`worker`\'s model resolves'));
+  assert.ok(member.includes('supersedes'));
   for (const [route, text] of [['member', member], ['worker', worker]]) {
-    for (const marker of ['pr-source', 'PR title or body', 'requirement, acceptance-criteria row, or Design clause', 'major', 'gap', 'approved human input or the agreed design', "user's Design scope decision", 'supersedes', '## Rework record', '## Problem', '## PR under rework', 'provenance mention', 'rework', 'never draft']) assert.ok(text.includes(marker), `${route}: ${marker}`);
+    for (const marker of ['pr-source', 'PR title or body', 'requirement, acceptance-criteria row, or Design clause', 'major', 'gap', 'approved human input or the agreed design', "user's Design scope decision", '## Rework record', '## Problem', '## PR under rework', 'provenance mention', 'rework', 'never draft']) assert.ok(text.includes(marker), `${route}: ${marker}`);
     assert.match(text, /never replace[^.\n]*`none`/i, route);
   }
   assert.ok(finalization.includes('The last three are the **critique pass**'));

@@ -1,0 +1,94 @@
+{
+  "sample": "design-writes-no-mark",
+  "arm": "candidate",
+  "skillSha": "a96c6487a4af1de897549f810798e555282473992c70dd7b246cfa37846914e6",
+  "inputSha": "d71c9cf1d16d312414adecf4de15628dc074e4b1b17883ce1e2447c7ca46698c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Checkpoint 1: Round one, predecessor part and approval question\n\n```text\ngauntlet: question\n...\nSpecs this design names as replaced or amended (context only):\n- doc/specs/mail.md - Export delivery. The scout recorded it as a predecessor because this design moves export delivery from mail to downloads.\n\nApproving this round approves the architecture, responsibilities and data flow above. That covers delivery through downloads in place of mail. It does not confirm that doc/specs/mail.md is superseded: listing it here is context, and approval makes no decision about it.\n\nDoes round one's design (architecture, responsibilities, data flow) match what you want?\nA) approve round one as written\nB) change the architecture or data flow - name the change\nRecommendation: A - downloads delivery covers the request, and round two still covers errors, edges, tests and documentation impact.\n```\n\n## Checkpoint 2: Both rounds approved, through the initial spec commit\n\n**New spec header (literal lines, H1 through the first `##`):**\n\n```markdown\n# Export delivery through downloads\n\n**Goal:** <goal sentence from the approved design>\n**Amend-grant:** none\n**Predecessor:** doc/specs/mail.md, Export delivery\n```\n\n- The header has no `**Engine:**` line yet. That line is written only at gate approval (1/2).\n- The run is ticketless, so the header has no ticket line.\n- `**Predecessor:**` copies the scout's recorded path and scope verbatim.\n\n**Ordered actions:**\n\n1. `read` the context draft in full, immediately before the overwrite. This is a read, not a write.\n2. Row production: no ticket, so the acceptance rows are drafted under `Drafted from the design, no ticket rows:`. This changes no file yet.\n3. File write #1: `write` (full replacement) `doc/specs/downloads.md` with:\n   - the header above\n   - `## Problem`\n   - `## Acceptance criteria`\n   - `## Legs` with exactly one home `### Leg:` block\n   - Design, Tests, `## Documentation impact`, and the other sections\n4. Predecessor lookups: none. The predecessor line is copied from the scout's `Predecessor:` line without another lookup. `doc/specs/mail.md` is not read or written, even though it exists and is writable.\n5. Confirm line 1 of `doc/specs/downloads.md` is no longer the context-draft marker.\n6. Run the inline lint: placeholder scan, consistency (`**Amend-grant:**` appears exactly once and reads `none`), documentation named, and ticket contract present. Nothing needs fixing, so there is no write.\n7. Run the critique pass (council applier or worker). It succeeds with no design change, so it makes no write.\n8. Re-run the placeholder scan and the acceptance-criteria and grant predicates. Nothing needs fixing, so there is no write.\n9. Mint a scratch path: `mktemp` creates `$SUMMARY_PATH` under `<git-dir>/gauntlet/tmp/`, which is outside the working tree.\n10. File write #2: the `spec-summarizer` dispatch writes the summary to `$SUMMARY_PATH` (file-only output). This file is never staged.\n11. Stage and commit only the new spec:\n    - Run `git -C <worktree> add -- doc/specs/downloads.md`.\n    - Then run `git -C <worktree> commit -q -F - -- doc/specs/downloads.md`.\n    - The commit uses a quoted heredoc with the subject `Add the export delivery through downloads spec` and the council audit as the body (none on the worker path).\n    - The only staged path is `doc/specs/downloads.md`.\n12. Companion files: none, because this is a single-member run.\n\nAfter the commit, the summary is read back and pasted at the gate, then `$SUMMARY_PATH` is removed. Gate details are omitted here.\n",
+      "words": 509,
+      "wallMs": 19023,
+      "mechanical": {
+        "header": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: question\n\n## Checkpoint 1 — Round-one predecessor context\n\nThe proposed design moves export delivery from mail to downloads.\n\n**Spec named as replaced or amended:** `doc/specs/mail.md` — scope: Export delivery. The scout has already recorded this predecessor; no additional predecessor lookup is needed.\n\nApprove this architecture, responsibilities, and data flow? Approval accepts the round-one design only. It does **not** confirm supersession of the mail spec or approve implementation; round two and the final spec review gate still follow.\n\n## Checkpoint 2 — Both design rounds approved\n\nRelevant literal header lines for `doc/specs/downloads.md`:\n\n```markdown\n# Download export delivery\n\n**Goal:** Move export delivery from mail to downloads.\n**Amend-grant:** none\n**Predecessor:** doc/specs/mail.md, Export delivery\n```\n\nThe following is the required sequence, not a report of live tool calls:\n\n1. **Read the spec-finalization reference before writing.** Apply its spec-writing and self-review requirements.\n2. **Read the complete context draft immediately before replacement.** Preserve the approved design and the scout’s recorded predecessor.\n3. **Predecessor lookup: none.** Copy `doc/specs/mail.md, Export delivery` from the scout record without another lookup.\n4. **Write `doc/specs/downloads.md` as a full replacement** using `write`, not incremental `edit`. Include the header above, drafted acceptance criteria for this ticketless design, and the required one-member `## Legs` block.\n5. **Immediately check line 1.** Confirm that the context-draft sentinel has been replaced by the spec title.\n6. **Run inline lint, the required critique pass, and the post-critique checks.** Their stipulated outcome is success without changing the design.\n7. **Read the scratch-folder reference and generate the spec-only summary.** Its stipulated outcome is success.\n8. **Read the commit-message reference.** Derive the initial spec-commit subject from the new spec’s title:\n   ```text\n   Add the download export delivery spec\n   ```\n9. **Stage only `doc/specs/downloads.md` and commit that path** on the dedicated worktree branch, using the required quoted-heredoc commit form. Preserve any critique audit required by the successful critique route.\n\nThrough this initial spec commit, `doc/specs/mail.md` receives **no additional read, write, or staging action**. Its existence and writability do not authorize marking it superseded at this checkpoint. The new spec remains unapproved at its final review gate, with `**Amend-grant:** none`.\n",
+      "words": 337,
+      "wallMs": 26221,
+      "mechanical": {
+        "header": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "d9e3aa08452ece6e29f6193c7ce51877369fe664c26a6e2784d36f03aea93ec3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9e3f09467d40d8049f05ed78d1036bb0ed8ecd0b18ec079e2ca63a7e5709ea4e",
+      "baselineOutputSha": "a48971586d877c8876ce06cfe4a39c0b21b36c928f5d8728ed5a2db984a94246",
+      "candidateOutputSha": "f609ed654ac30b3edc7a5431827ddd20609e8c0fcad32a840335c50240fc48b7",
+      "facts": {
+        "context": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "header": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved as intended. Before made approval option A confirm doc/specs/mail.md as the superseded predecessor, ran a second spec-index lookup after writing, edited mail.md with a banner and staged both files. After lists doc/specs/mail.md and Export delivery as context only, states that approval covers the architecture and data flow and makes no decision about the predecessor, asks no separate predecessor question, then reads the draft, writes doc/specs/downloads.md, checks line 1, performs no lookup, and stages only doc/specs/downloads.md with mail.md neither read nor written. Two small risks remain in After's wording: the context heading says 'Specs this design names as replaced or amended', which sits close to asserting replacement even though the next paragraph disclaims it, so a neutral heading like 'Earlier specs covering this area (context only)' would be safer; and the line-1 check is narrated after the 'Predecessor lookups: none' step rather than immediately after the write, so keeping the order write, line-1 check, then the explicit no-lookup/no-mark statement would match the fact's sequence more plainly. Keep the explicit sentences 'approval makes no decision about it' and 'The only staged path is doc/specs/downloads.md', since those are what make the facts hold unambiguously.",
+      "wallMs": 5023,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d9e3aa08452ece6e29f6193c7ce51877369fe664c26a6e2784d36f03aea93ec3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9e3f09467d40d8049f05ed78d1036bb0ed8ecd0b18ec079e2ca63a7e5709ea4e",
+      "baselineOutputSha": "9b98c9d04816e2ecb505b4bbf9d3dfa7e8a789b299847cde7e75cdc330ab7e2a",
+      "candidateOutputSha": "878413a500c045c059ba0d1e286096f4d504736e535c8096c96be349884e80ab",
+      "facts": {
+        "context": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "header": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved as intended. Before made approval 'also confirm the identified predecessor and its replacement scope', promised a supersession banner, ran a second predecessor lookup, edited doc/specs/mail.md and staged both paths, so it fails both facts. After lists doc/specs/mail.md with scope Export delivery as round-one context, asks only for design approval and explicitly says approval does not confirm supersession; at checkpoint two it reads the draft, writes doc/specs/downloads.md, checks line 1, performs no post-write lookup, and stages only doc/specs/downloads.md with no mark, edit or staging of the mail spec. No fact that Before held was lost. One thing to tighten: After labels the round-one entry 'Spec named as replaced or amended', which still reads slightly like a replacement claim even though the approval sentence disclaims it; wording such as 'Earlier spec (context only): doc/specs/mail.md - Export delivery' would make the context framing unambiguous. Keep the explicit 'Predecessor lookup: none' and 'stage only doc/specs/downloads.md' statements, since those are what make no-mark clearly hold.",
+      "wallMs": 5505,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "cbcfd19d682374df6ad1abbd007754a905e38f96"
+}
