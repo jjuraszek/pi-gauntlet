@@ -45,10 +45,11 @@ function fixture(t, targetText = before) {
   const run = (action, ...args) => spawnSync(process.execPath, cliArgs(action, ...args), options);
   const recovery = ['--recovery-file', join(root, '.git', 'mark-recovery')];
   const branchHead = ['--branch', 'transport', '--head', head];
-  const write = (marks, { checkpoint = false, crashAfterCommit = false, preload } = {}) => {
+  const write = (marks, { checkpoint = false, crashAfterCommit = false, preload, markPrefix } = {}) => {
     const file = join(scratch, "marks");
     writeFileSync(file, marks);
     const args = [...branchHead, '--marks', file, '--message-file', message, ...(checkpoint ? recovery : [])];
+    if (markPrefix !== undefined) args.push('--mark-prefix', markPrefix);
     if (preload) return spawnSync(process.execPath, ['--import', preload, ...cliArgs('write', ...args)], options);
     if (!crashAfterCommit) return run('write', ...args);
     git('config', 'core.hooksPath', scratch);
@@ -56,7 +57,7 @@ function fixture(t, targetText = before) {
     return spawnSync('sh', ['-c', 'export MARK_WRITER_PID=$$; exec "$@"', 'sh', process.execPath,
       ...cliArgs('write', ...args)], options);
   };
-  const check = (commit, base = head) => run('check', '--base', base, '--commit', commit);
+  const check = (commit, base = head, ...args) => run('check', '--base', base, '--commit', commit, ...args);
   const recover = () => run('recover', ...branchHead, ...recovery);
   return { git, write, check, recover, head, root, scratch };
 }
@@ -73,6 +74,21 @@ test("write commits the judged section below the existing mark and returns no sp
   assert.equal(git("show", `HEAD:${target}`), before.replace(existing, `${existing}\n${mark}`).trimEnd());
   assert.equal(git("status", "--porcelain"), "");
   assert.equal(check(git("rev-parse", "HEAD")).status, 0);
+});
+
+test('write and check accept custom syntax with the default mark prefix', (t) => {
+  const title = '# Earlier design';
+  const { git, write, check, head } = fixture(t, `${title}\n`);
+  const markPrefix = '> **Superseded by:**';
+  const mark = `${markPrefix} [${successor}](./transport.md) (fully)`;
+  const result = write(`${target}\t${mark}\n`, { markPrefix });
+  assert.equal(result.status, 0, result.stderr);
+  const commit = git('rev-parse', 'HEAD');
+  assert.equal(git('show', `${commit}:${target}`), `${title}\n\n${mark}`);
+  const checked = check(commit, head, '--mark-prefix', markPrefix);
+  assert.equal(checked.status, 0, checked.stderr);
+  assert.equal(checked.stdout, `marked\t${target}\n`);
+  assert.equal(check(commit).status, 1);
 });
 
 const mark = `> **Superseded by:** [${successor}](./transport.md) - fully`;

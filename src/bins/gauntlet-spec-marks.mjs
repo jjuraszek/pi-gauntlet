@@ -73,7 +73,7 @@ function run() {
     });
   const validMark = (line, path) => {
     if (!line.startsWith(prefix) || /[\r\n\0]/.test(line)) return false;
-    if (prefix !== defaultPrefix) return line.split(/[^\w./-]+/).includes(successor) || line.includes(`[${successor}]`);
+    if (opt['mark-prefix'] !== undefined) return line.split(/[^\w./-]+/).includes(successor) || line.includes(`[${successor}]`);
     const href = relative(dirname(path), successor);
     const start = `${prefix} [${successor}](${href.startsWith('../') ? href : `./${href}`}) - `;
     return line.startsWith(start) && line.slice(start.length).trim() !== '';
