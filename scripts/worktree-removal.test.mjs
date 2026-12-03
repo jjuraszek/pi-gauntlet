@@ -376,6 +376,20 @@ function parserPath(f, parser) {
 }
 
 for (const parser of ['jq', 'node']) {
+  test(`${parser}: warn and run the teardown hook with the default timeout when configured with zero`, t => {
+    const f = fixture(t);
+    const bin = parserPath(f, parser);
+    if (!bin) return t.skip('jq is not installed');
+    f.settings(f.projectSettings, { worktreeTeardownHook: './release', worktreeTeardownHookTimeoutMs: 0 });
+    const result = f.remove({ PATH: bin });
+    assert.deepEqual(result.lines, [
+      `worktree-removal: warning ${f.tree} - teardown hook not runnable: invalid timeout 0; using 30000 ms`,
+      `worktree-removal: removed ${f.tree}`,
+    ]);
+    assert.ok(existsSync(f.marker));
+    assert.equal(result.status, 0, result.stderr);
+  });
+
   for (const [file, warning, invoked] of [
     ['{', 'not valid JSON', true],
     [{ worktreeTeardownHook: false }, 'is not a string', true],
