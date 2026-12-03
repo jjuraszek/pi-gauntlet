@@ -38,8 +38,11 @@ read_path() {
   while { : >&"$fd"; } 2>/dev/null; do fd=$((fd + 1)); done
   value=$(
     eval "exec $fd>&1"
-    error=$({ value=$(eval "exec $fd>&-"; "${@:2}" && printf .) || exit; } 2>&1; printf '%s' "$value" >&"$fd") ||
-      { printf '%s' "$error"; exit 1; }
+    error=$(
+      exec 2>&1
+      value=$(eval "exec $fd>&-"; "${@:2}" && printf .) || exit
+      printf '%s' "$value" >&"$fd"
+    ) || { printf '%s' "$error"; exit 1; }
   ) || { printf -v "$1" '%s' "$value"; return 1; }
   value=${value%.}
   printf -v "$1" '%s' "${value%$'\n'}"

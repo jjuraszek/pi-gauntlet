@@ -244,11 +244,12 @@ for (const state of ['registered', 'stale', 'already removed']) {
   });
 }
 
-test('keep Git traces on the caller\'s descriptor when reading the target Git directory', t => {
-  const f = fixture(t);
-  const bashEnv = join(f.root, 'bash-env');
-  writeFileSync(bashEnv, `exec 3>>"$HOME/trace"
-descriptors() { local fd; for fd in 3 4 5 6 7 8 9; do { : >&$fd; } 2>/dev/null && printf ' %s' $fd; done; }
+for (const fds of ['3', '3 and 4']) {
+  test(`keep Git traces on the caller's descriptor when reading the target Git directory with ${fds} open`, t => {
+    const f = fixture(t);
+    const bashEnv = join(f.root, 'bash-env');
+    writeFileSync(bashEnv, `exec 3>>"$HOME/trace"${fds === '3' ? '' : ' 4>/dev/null'}
+descriptors() { local fd; for fd in {3..20}; do [[ -e /dev/fd/$fd ]] && printf ' %s' "$fd"; done; }
 inherited=$(descriptors)
 git() {
   if [[ $2 = "$RM_TREE" && \${!#} = --git-dir ]]; then
@@ -257,11 +258,12 @@ git() {
   else command git "$@"; fi
 }
 `);
-  const result = f.remove({ BASH_ENV: bashEnv });
-  assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(readFileSync(join(f.root, 'trace'), 'utf8'), /rev-parse .*--git-dir/);
-});
+    const result = f.remove({ BASH_ENV: bashEnv });
+    assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(readFileSync(join(f.root, 'trace'), 'utf8'), /rev-parse .*--git-dir/);
+  });
+}
 
 for (const fails of [false, true]) {
   test(`separate backlink diagnostics from path bytes on ${fails ? 'failure' : 'success'}`, t => {
