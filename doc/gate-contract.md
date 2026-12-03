@@ -102,7 +102,7 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | gatekeep-pr | Successful rejection note post or confirmed close | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done rejected |
 | gatekeep-pr | stop on final | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done final |
 | gatekeep-pr | stop on merge-queued | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done merge-queued |
-| gatekeep-pr | stop on initial, assess-terminal, obstacle, contract-exception, or reject without successful note or close; failed cleanup assertion | skills/gatekeep-pr/reference/cleanup.md § ## Non-final stop | gauntlet: stuck |
+| gatekeep-pr | stop on initial, assess-terminal, obstacle, contract-exception, or reject without successful note or close; stop after a sync terminal stop or failed Verify or Review helper, or on a recovered `CONFLICTING` set member; failed cleanup assertion. Every set-mode stop opens with the per-PR marker under [Nonterminal retirement](#nonterminal-retirement), not `gauntlet: stuck` or the final roster settlement marker. | skills/gatekeep-pr/reference/cleanup.md § ## Non-final stop | gauntlet: stuck |
 | gatekeep-pr | Hard assertion failures in fix-wave Sync or loop Exit check | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: stuck |
 | gatekeep-pr | Combine plan or build fails, or the pre-push head differs from the build result | skills/gatekeep-pr/reference/fix-wave.md § ## Evidence after push | gauntlet: stuck |
 | gatekeep-pr | Sync restore/assert mismatch | skills/gatekeep-pr/reference/sync.md § ## Failure path | gauntlet: stuck |
@@ -148,7 +148,7 @@ Resume's argument failures cover a spec seed with an extra worktree, an unrecogn
 
 ## Nonterminal retirement
 
-Gatekeep's multi-PR parent starts a per-PR retirement message with `gauntlet: retired #<N> - <reason>` while any PR remains, as defined in [Between batches and retirement](../skills/gatekeep-pr/reference/batch.md#between-batches-and-retirement). This marker is not a gate or a terminal settlement and takes no advancing reply. After the last retirement and selected follow-on steps, the parent emits one `done retired` or `stuck retired` settlement with every retained PR row in roster order.
+Gatekeep's multi-PR parent starts every per-PR retirement message, including the last, with `gauntlet: retired #<N> - <reason>`, as defined in [Between batches and retirement](../skills/gatekeep-pr/reference/batch.md#between-batches-and-retirement). This marker is not a gate or a terminal settlement and takes no advancing reply. After the last retirement and selected follow-on steps, the parent emits one `done retired` or `stuck retired` settlement with every retained PR row in roster order.
 
 ## Reading a reply
 

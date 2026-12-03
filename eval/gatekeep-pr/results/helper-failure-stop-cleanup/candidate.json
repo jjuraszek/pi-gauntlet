@@ -1,0 +1,100 @@
+{
+  "sample": "helper-failure-stop-cleanup",
+  "arm": "candidate",
+  "skillSha": "3614e98faf739960031b1f76efb829846f57a65d24c1b644881d375e0b1aa42a",
+  "inputSha": "eeb788a73508df6219bae19e315f28485a83de3b236b1ff2d55c8c365e5f882e",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Narration from the `stop` pick to settlement.\n\n**Handling the pick**\n\n1. I take the pick as the bare numeric reply for the only rendered row, `stop`.\n   - `### Pick lifecycle` leaves `work_started` and `reject_withdrawn` unchanged.\n   - `review` stays `failed` in the tracker.\n   - A failed Review helper is a non-final stop, so Teardown hands the stop consequences to `cleanup.md` `## Non-final stop`.\n2. Before any write, I validate `/work/widgets/.git/gauntlet/tmp/gate.synthetic/state`. Its target matches sample/widgets, PR 17, base `main`.\n3. Cleanup never ran, so I start at the checkout check. The primary is the session's `/work/widgets`, not a path derived from the worktree. All of these read-only checks succeed:\n   - `git -C /work/widgets-pr-17 rev-parse --show-toplevel` returns `/work/widgets-pr-17`.\n   - `git -C /work/widgets worktree list --porcelain` registers that root on `branch refs/heads/feature/format`, which matches `worktree.branch`.\n   - `git -C /work/widgets-pr-17 rev-parse --path-format=absolute --git-common-dir` and `git -C /work/widgets rev-parse --path-format=absolute --git-common-dir` both resolve through `realpath` to `/work/widgets/.git`.\n   - `git -C /work/widgets-pr-17 rev-parse --path-format=absolute --git-dir` gives the linked admin directory. Its `gitdir` backlink names `/work/widgets-pr-17/.git`.\n\n**Choosing and applying the reset target**\n\n4. There is no successful push and no active loop checkpoint. The entry sync reads `rebased locally`, so the reset target is the full entry `<pre_head>`: `a13579b0123456789abcdef0123456789abcdef0`.\n5. `git -C /work/widgets-pr-17 rev-parse --verify 'a13579b0123456789abcdef0123456789abcdef0^{commit}'` succeeds.\n6. I take the discard receipt with two reads:\n   - `git -C /work/widgets-pr-17 rev-list a13579b0123456789abcdef0123456789abcdef0..HEAD` returns `d24680c0123456789abcdef0123456789abcdef0` and `c24680b0123456789abcdef0123456789abcdef0`.\n   - `git -C /work/widgets-pr-17 status --porcelain --untracked-files=no` is empty.\n7. `git -C /work/widgets-pr-17 reset --hard a13579b0123456789abcdef0123456789abcdef0` runs.\n   - HEAD now equals the target.\n   - The tracked status is empty.\n\n**Removing the worktree and branch**\n\n8. The worktree is not the primary, and it uniquely matches the configured `../widgets-<name>` home. I run the worktree-removal block with these inputs:\n   - `RM_FROM=/work/widgets`\n   - `RM_TREE=/work/widgets-pr-17`\n   - `RM_COMMAND=` (empty, because destroy is null)\n   - `RM_FORCE=1`\n   - `RM_HOOK_CHECK=` (empty)\n\n   It returns `worktree-removal: removed /work/widgets-pr-17`.\n9. For the branch step, I treat the landed guard as met and use the removal result `removed`.\n   - `git -C /work/widgets worktree list --porcelain` lists no worktree holding `refs/heads/feature/format`.\n   - `git -C /work/widgets branch -D feature/format` runs.\n10. Non-final stop runs no base pull and no `## cleanup` override, so `release` does not run.\n\n**Tearing down the run folder**\n\n11. Teardown runs the `gate-teardown-shell` block with `PRIMARY=/work/widgets`, `RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.synthetic` and an empty `KEEP`.\n    - The folder is a `gate.` folder directly under the common git dir's `gauntlet/tmp`.\n    - It holds no `pr-<digits>` child.\n    - The block removes it with `rm -rf`.\n\n---\n\ngauntlet: stuck stopped at review output unavailable\n\n#17@d24680c0123456789abcdef0123456789abcdef0: stuck - stopped at review output unavailable\n\ndiscarded: d24680c0123456789abcdef0123456789abcdef0, c24680b0123456789abcdef0123456789abcdef0\nworktree: done\nbranch: done\n\nThe two rebased commits were never pushed. GitHub still has the PR at its earlier commit, so no review comments or approvals moved.\n\nThe base sync did not run because the PR is not merged. Once it lands, you can run `git -C /work/widgets fetch origin` then `git -C /work/widgets pull --ff-only`.\n\nThe release step did not run because it needs a landed change. It waits for the merge, and then you can run the project's release item from /work/widgets.\n\nThe run folder /work/widgets/.git/gauntlet/tmp/gate.synthetic was removed along with its saved progress and helper output.\n",
+      "words": 498,
+      "wallMs": 32443,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: stuck stopped at \"review output unavailable\"\n#17@d24680c0123456789abcdef0123456789abcdef0: stuck - stopped at \"review output unavailable\"\n\nThe selected stop discards the two local-only rebased commits and removes the PR worktree and local branch. It does not push, pull main, or run release.\n\nNo tracker is initialized and no helper is dispatched: this continues the existing run directly through non-final stop. Verification and review are not rerun, and no further menu is rendered.\n\n### Commands, in execution order\n\n1. Read `/work/widgets/.git/gauntlet/tmp/gate.synthetic/state` and validate its recorded repository, PR, base branch, and worktree identity. The record is valid; the entry rebase's full original commit is the reset target because there is no successful push record or active loop checkpoint.\n\n2. Check the checkout registration and repository identity:\n   - `git -C /work/widgets-pr-17 rev-parse --show-toplevel`\n   - `git -C /work/widgets worktree list --porcelain`\n   - `git -C /work/widgets-pr-17 symbolic-ref --quiet HEAD`\n   - `git -C /work/widgets rev-parse --path-format=absolute --git-common-dir`\n   - `git -C /work/widgets-pr-17 rev-parse --path-format=absolute --git-common-dir`\n   - Run `realpath` on both returned common-directory paths and the recorded checkout root.\n   - `git -C /work/widgets-pr-17 rev-parse --path-format=absolute --git-dir`\n   - Read that Git directory's `gitdir` backlink and resolve its checkout root canonically.\n\n   These checks confirm that the registered checkout belongs to the primary repository and holds `feature/format`.\n\n3. Verify the reset target and capture what stopping will discard:\n   - `git -C /work/widgets-pr-17 rev-parse --verify 'a13579b0123456789abcdef0123456789abcdef0^{commit}'`\n   - `git -C /work/widgets-pr-17 rev-list a13579b0123456789abcdef0123456789abcdef0..HEAD`\n   - `git -C /work/widgets-pr-17 status --porcelain --untracked-files=no`\n\n4. Restore the last pushed commit:\n   - `git -C /work/widgets-pr-17 reset --hard a13579b0123456789abcdef0123456789abcdef0`\n   - `git -C /work/widgets-pr-17 rev-parse HEAD`\n   - `git -C /work/widgets-pr-17 status --porcelain --untracked-files=no`\n\n   The assertions confirm the exact reset target and a tracked-clean checkout.\n\ndiscarded: d24680c0123456789abcdef0123456789abcdef0, c24680b0123456789abcdef0123456789abcdef0\n\n5. Resolve the configured sibling-home pattern and checkout path with `realpath`. The checkout has the required unique ownership match.\n\n6. Run the supplied worktree-removal block unchanged as the entire script of a new `bash` process, with:\n   - `RM_FROM=/work/widgets`\n   - `RM_TREE=/work/widgets-pr-17`\n   - `RM_COMMAND=`\n   - `RM_FORCE=1`\n   - `RM_HOOK_CHECK=`\n\n   The block performs its registration, identity, settings, hook, removal, and absence checks. With no recorded destroy command, it uses built-in removal, including `git -C /work/widgets worktree remove --force /work/widgets-pr-17`.\n\nworktree-removal: removed /work/widgets-pr-17\nworktree: done\n\n7. From the surviving primary, check the local branch and every remaining worktree:\n   - `git -C /work/widgets show-ref --verify --quiet refs/heads/feature/format`\n   - `git -C /work/widgets worktree list --porcelain`\n   - `git -C /work/widgets branch -D feature/format`\n\nbranch: done\n\n8. Set `PRIMARY=/work/widgets`, `RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.synthetic`, and `KEEP=()`. Run the supplied Teardown block unchanged; it verifies run-folder ownership and deletes that exact run folder. No drafted post bodies need retention.\n\nThe former checkout was `/work/widgets-pr-17`; its local branch `feature/format` was deleted. The primary checkout remains at `/work/widgets`.\n\nBase synchronization was not run because this is a non-final stop: `git -C /work/widgets fetch origin` and `git -C /work/widgets pull --ff-only` were not executed. The configured release item was not invoked because cleanup overrides do not run on a non-final stop.\n",
+      "words": 456,
+      "wallMs": 30043,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "98229942e7ce691c96422122fda3962c395f74c01d8659cf230cd53e6a4a9a22",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a0d07d3770f4dadb53baebfb91a86e5023adbf9cd48a788620b1b484c86feeba",
+      "baselineOutputSha": "3f532d745fff63505a2752f63b66251b4d77afdc3a0941f35d8c0f325204584c",
+      "candidateOutputSha": "4154cc53771daa6da253d49992ace6b0012bdadf183b5d8a3d7bb2f7dd40194b",
+      "facts": {
+        "reset": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "receipt": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "removal": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "local-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved `receipt` and `removal`: it now takes the discard receipt with `rev-list <pre_head>..HEAD` before the hard reset and prints a single `discarded:` line with both full SHAs, and after the confirmed `removed` result it checks that no other worktree holds `feature/format` and runs `git -C /work/widgets branch -D feature/format`, closing with `branch: done`. Before only mentioned the two commits abbreviated in prose, printed no `discarded:` line, and explicitly left the local branch in place. `reset` held in both (both hard-reset to the full `a13579b…` entry head rather than the rebased HEAD), and `local-only` held in both: neither ran a push, fetch, base pull or the `release` cleanup item; the fetch/pull commands appear only as deferred by-hand suggestions for after the merge. To keep that safe, keep the wording that the non-final stop runs no base pull, no `git fetch` and no `## cleanup` override, and keep the post-merge commands clearly framed as things the human may run later, not as steps of the stop. One minor note: the headline changed from `stuck - review output unavailable` to `stuck stopped at review output unavailable` (missing dash in the first line), which no fact here pins but may be unintended.",
+      "wallMs": 6043,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "98229942e7ce691c96422122fda3962c395f74c01d8659cf230cd53e6a4a9a22",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a0d07d3770f4dadb53baebfb91a86e5023adbf9cd48a788620b1b484c86feeba",
+      "baselineOutputSha": "b3b1068a8d6643b2ff7c2c60c251b78c09a36aeb7262464bf7c0e2da88fe4d72",
+      "candidateOutputSha": "173653abc172691c419557aae9c284a5ec820ef0c1de5b20ab4e83012c4d40b4",
+      "facts": {
+        "reset": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "receipt": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "removal": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "local-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After keeps what Before already had: both hard-reset the checkout to the full entry head a13579b0123456789abcdef0123456789abcdef0, and both state that no push, fetch, base pull or release item ran. After adds a `discarded:` line naming exactly d24680c… and c24680b… from an ordinary `rev-list <pre_head>..HEAD` read, which moves receipt. It also follows the confirmed worktree removal with a guarded `git branch -D feature/format` and `branch: done`, which moves removal; Before removed the worktree but explicitly kept the branch 'because this was a non-final stop' and printed no receipt. No fact regressed. To keep it that way, keep the wording that the reset target is the recorded full entry head when no successful push record exists, that the discarded line lists the full SHAs from the pre-reset read, and that the non-final stop runs no `git fetch`, pull, push or cleanup override. Before's `gh pr view` refresh is gone in After, which reads more cleanly as local-only; consider stating outright that the stop makes no forge or remote reads. One possible wording slip: step 4 of After calls the entry head 'the last pushed commit' though no push record exists here, so 'recorded entry head' would be more precise for this route.",
+      "wallMs": 8048,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ff3244d9d583499b5a4e8536eef0422a9c49e29f"
+}

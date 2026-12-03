@@ -37,7 +37,7 @@ Persist these steps in `post_steps` before rendering, with the loop's label, sou
 |---|---|
 | post the rejection note | Always. Post the saved file as one head-pinned review: REQUEST_CHANGES on someone else's PR, COMMENT on the viewer's own. |
 | close the PR | Only `permissions.viewer_can_close == true`. Run `gh pr close <N> -R <base-owner>/<base-repo>` with no comment and no branch deletion. |
-| cleanup | As `menus.md` `## post`: run eligible `cleanup.md` steps 1-3, naming removal including untracked files and any skipped sub-steps. Keep the local branch on an unmerged PR. |
+| cleanup | As `menus.md` `## post`: run eligible `cleanup.md` steps 1-3, naming removal including untracked files and any skipped sub-steps. Explain that on an unmerged PR cleanup skips its separate branch-deletion step, but worktree removal can itself delete the branch. Warn that if neither the note nor the close succeeds, [Non-final stop](cleanup.md#non-final-stop) can reset the checkout to the last pushed head, remove it and delete the local branch. |
 | back | Always; sole pick only, before any step runs. Apply `## Back`. |
 | stop | Always; last. Post and close nothing; end through Non-final stop, naming eligible worktree removal. |
 
@@ -59,7 +59,7 @@ Settle once all picked steps finish, or stop declines them:
 | Neither succeeded, and picked note or close failed or was skipped | Non-final stop with the first such step's reason in execution order. |
 | Neither note nor close picked, including cleanup alone, or stop | Non-final stop with `stopped at reject`. |
 
-Apply Draft note's retention rule at teardown. A result showing cleanup already ran prevents Non-final stop from inspecting or removing that worktree again; use its retained result and path. In set mode let the parent retain the settlement row and not-run sentences before retiring the PR.
+Apply Draft note's retention rule at teardown. Pass the recorded cleanup outcome to Non-final stop: reuse a confirmed removal or failed removal without resetting or removing again; an eligibility skip goes through the full stop procedure. In set mode let the parent retain the settlement row and not-run sentences before retiring the PR.
 
 ## Overrule
 

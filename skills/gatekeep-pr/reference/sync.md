@@ -10,7 +10,7 @@ Read from ../SKILL.md step 2b, only when `--rebase` was passed. Input: the step-
 
 Start the message with `gauntlet: gate=gatekeep-pr/sync-preconditions` for the stop-only menu below. Render numbered `stop` with `show evidence` hint-only through [menu-layout](../../gauntlet/menu-layout.md).
 
-Check in order after step 2. A terminal stop - here, at `## Baseline`, or at `## Push` - closes the `sync` stage `failed`, prints the reason, offers `stop` and `show evidence` only, and runs no step 3; on such a stop `show evidence` prints the digest's head-dependent fields and the `sync` record.
+Check in order after step 2. A terminal stop - here, at `## Baseline`, or at `## Push` - closes the `sync` stage `failed`, prints the reason, offers `stop` and `show evidence` only, and runs no step 3; `show evidence` prints the digest's head-dependent fields and the `sync` record. On `stop`, follow [Non-final stop](cleanup.md#non-final-stop) to discard unpushed commits and tracked edits.
 
 1. The harness has a helper facility (../SKILL.md `## Harness notes`); none -> terminal stop before any write: `sync: stopped - no helper facility for conflict resolution and review`.
 2. `permissions.head_pushable` is `true`; `false` or `unreadable` -> terminal stop naming the reason; no rebase, no push.
@@ -24,7 +24,7 @@ A reused worktree holding local-only commits or a foreign in-progress operation 
 
 ## Baseline
 
-Refresh `headRefOid` with `gh pr view <N> --json headRefOid` and set `<pre_head>` = `git -C <worktree> rev-parse HEAD`. The two must agree; a mismatch is a terminal stop (stage `failed`) naming both SHAs (the remote moved during provisioning).
+Read `gh pr view <N> --json headRefOid` for comparison only; keep the digest's `headRefOid`. Set `<pre_head>` = `git -C <worktree> rev-parse HEAD`. The fresh read and `<pre_head>` must agree; a mismatch is a terminal stop (stage `failed`) naming both SHAs (the remote moved during provisioning).
 
 ## Other-author confirmation
 

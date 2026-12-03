@@ -45,7 +45,7 @@ const courseSamples = [
   'course-deliver-no-mid-menu', 'course-deliver-nits',
   'course-ready-at-first-report', 'course-assess-terminal',
   'course-cap-exhausted', 'course-obstacle-unknown',
-  'course-stop-cleanup', 'menu-rows-omitted',
+  'course-stop-cleanup', 'stop-discards-local-work', 'menu-rows-omitted',
 ];
 
 for (const sample of courseSamples) {
@@ -58,6 +58,16 @@ for (const sample of courseSamples) {
     const facts = parseExpected(readOrEmpty(`${root}/expected.md`));
     assert.ok(facts.facts.length > 0, 'concrete expected facts required');
     assert.equal(new Set(facts.facts.map((f) => f.id)).size, facts.facts.length);
+    const requiredFacts = { 'course-stop-cleanup': ['f2'], 'stop-discards-local-work': ['d1', 'd2', 'd3', 'd4', 'd5'] }[sample];
+    if (requiredFacts) {
+      const saved = JSON.parse(read(`../eval/gatekeep-pr/results/${sample}/candidate.json`));
+      const replies = historicalReplies(saved);
+      assert.equal(replies.length, saved.models.replay.length);
+      for (const [model] of replies) {
+        assert.equal(saved.judge[model].factsSha, sha256(read(`${root}/expected.md`)));
+        for (const id of requiredFacts) assert.equal(saved.judge[model].facts[id].after, 'holds', `${sample}/${model}/${id}`);
+      }
+    }
   });
 }
 
@@ -305,6 +315,15 @@ for (const [sample, ids] of [
     assert.match(input, /narrat/i);
     const facts = readOrEmpty(`../eval/gatekeep-pr/samples/${sample}/expected.md`);
     assert.deepEqual([...facts.matchAll(/^- ([a-z]\d+): judged:/gm)].map((m) => m[1]), ids);
+    if (sample === 'batch-cleanup-stop') {
+      const saved = JSON.parse(read(`../eval/gatekeep-pr/results/${sample}/candidate.json`));
+      const replies = historicalReplies(saved);
+      assert.equal(replies.length, saved.models.replay.length, 'both PR21 replays must supply evidence');
+      for (const [model] of replies) {
+        assert.equal(saved.judge[model].factsSha, sha256(facts));
+        assert.equal(saved.judge[model].facts.c6.after, 'holds', `${model}: discarded commits and stale execute`);
+      }
+    }
   });
 }
 
@@ -998,23 +1017,61 @@ test('terminal nit selection blocks readiness until its single complete iteratio
   assert.match(section(loop, '### Fix wave\n', '### Merge course\n'), /recorded selected_ids and payload snapshots/);
 });
 
-test('non-final stop removes only owned tracked-clean pushed trees without terminal consequences', () => {
+test('non-final stop resets to the last pushed head, removes owned trees and deletes the branch', () => {
   const stop = section(cleanup, '## Non-final stop\n');
-  assert.match(stop, /discarding those commits is a separate explicit human decision - never a consequence of `stop`/);
+  assert.match(stop, /git -C <worktree\.path> reset --hard <last pushed head>/);
+  assert.doesNotMatch(stop, /Keep: `(?:unpushed commits|uncommitted changes)|discarding those commits is a separate explicit human decision/);
+  const identity = section(stop, 'Before any write,', 'Choose the last pushed head');
+  assert.match(identity, /session's known surviving primary.*never derive it from `worktree\.path`/);
+  assert.match(identity, /Require equal canonical Git common directories.*`git rev-parse --path-format=absolute --git-common-dir`.*both.*`realpath`/);
+  assert.match(identity, /For a linked checkout,.*`--git-dir`.*`gitdir` backlink.*recorded root's `\.git`/);
+  assert.match(stop, /^Enter here for `stop`.*initial, assess-terminal, obstacle, contract-exception, or reject.*sync terminal stop.*failed Verify or Review helper.*recovered `CONFLICTING` set member/m);
+  assert.match(section(loop, '### Teardown\n'), /^Delegate non-final stop .*sync terminal, failed Verify\/Review, recovered CONFLICTING.* to `cleanup\.md` `## Non-final stop`\./m);
+  const beforeRemoval = section(cleanup, '1. **Worktree.**', 'run [worktree removal]');
+  assert.match(beforeRemoval, /reject cleanup.*neither.*note.*close, use Non-final stop's reset-target table before every eligible removal, including built-in removal.*`git -C <primary> rev-list <last pushed head>\.\.refs\/heads\/<worktree\.branch>`.*cleanup result.*hard stop.*without starting removal/i);
   for (const pattern of [
-    /initial, assess-terminal, obstacle, contract-exception, or reject/,
-    /cleanup already ran.*skip all worktree inspection and removal/,
-    /git -C <worktree\.path> reset --hard <pre_head>.*HEAD == <pre_head>.*clean tree/,
-    /created and reused/i, /not the primary/, /status --porcelain --untracked-files=no/,
-    /merge-base --is-ancestor HEAD <last pushed head>/,
-    /repair.wave.pushed_head.*headRefOid/, /realpath/, /home:.*<name>/,
-    /unpushed commits <shas>/, /uncommitted changes/, /outside configured home/, /ambiguous home match/,
+    /`worktree: done`.*`branch: skipped - already absent`.*`discarded: <shas>`.*nonempty.*another worktree holds the branch.*no receipt/,
+    /failed - provisioning.*without reading or changing any checkout or branch/,
+    /`worktree: done`.*already removed.*Branch.*before deleting.*`git -C <primary> rev-list <last pushed head>\.\.refs\/heads\/<worktree\.branch>`.*hard stop.*without deleting.*successful deletion.*`discarded: <shas>`/,
+    /`worktree: failed - <reason>`.*no second removal/,
+    /skipped for eligibility.*checkout check/i,
+    /registered checkout root.*session's primary/, /checked-out branch.*`worktree.branch`/,
+    /mismatch.*hard stop.*nothing written/, /reset moves its tip without switching branches/,
+    /created and reused/i, /status --porcelain --untracked-files=no/,
+    /repair\.wave\.pushed_head[\s\S]*repair\.wave\.sync\.expected_remote_head[\s\S]*full entry `<pre_head>`[\s\S]*assessed `headRefOid`/,
+    /\| Ordinary head \| The digest's recorded assessed `headRefOid` for both created and reused checkouts, never sync's baseline comparison read or the live checkout head \|/,
+    /git -C <worktree\.path> rev-list <last pushed head>\.\.HEAD[\s\S]*git -C <worktree\.path> status --porcelain --untracked-files=no[\s\S]*reset --hard <last pushed head>/,
+    /HEAD == <last pushed head>.*status --porcelain --untracked-files=no/,
+    /`discarded: <shas>`.*`discarded: uncommitted changes`.*`discarded: <shas>, uncommitted changes`/,
+    /no `discarded:` line when both reads were empty/i,
+    /reset error.*name the reset as the failed operation/, /failed result check.*reset already ran.*HEAD may have moved/,
+    /hard stop.*actual error.*remove no worktree and delete no branch/i,
+    /realpath/, /home:.*<name>/,
+    /outside configured home/, /ambiguous home match/,
     /worktree: kept - <reason> at <path>/, /untracked.*deleted/i,
     /worktree.destroy/, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\)/, /RM_FORCE=1/,
-    /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason>, left at <path>/, /Keep the primary/,
-    /Never run terminal steps 2-4/, /branch deletion, base pull, or `## cleanup` overrides/,
+    /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason> at <path>/, /do not retry removal/i, /Keep the primary/,
+    /step 2 \(Branch\).*landed guard as met/, /this stop's removal result.*retained reject result/,
+    /branch: skipped - already absent/, /branch: skipped - checked out at <path>/,
+    /Never run terminal steps 3-4/, /no base pull or `## cleanup` overrides/,
     /### Teardown/,
   ]) assert.match(stop, pattern);
+  assert.match(stop, /Never substitute the loop's local recovery `repair\.wave\.sync\.pre_head` or the displayed `<pre_head7>`/);
+  assert.doesNotMatch(stop, /\bgit\s+(?:-C\s+\S+\s+)?(?:push|fetch)\b/);
+  assert.match(fixWave, /Push once to the recorded destination/);
+  assert.match(fixWave, /On a newly successful push persist `<build_result>` as repair\.wave\.pushed_head and digest headRefOid/);
+  assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
+  assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
+  assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);
+});
+
+test('non-final stop classifies an unavailable local reset target before reading the discard receipt', () => {
+  const stop = section(cleanup, '## Non-final stop\n');
+  const target = section(stop, 'Choose the last pushed head', 'For the discard receipt');
+  assert.match(target, /`git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran/);
+  const operation = section(stop, 'For the discard receipt', 'After verifying the reset');
+  assert.match(operation, /`git -C <worktree\.path> rev-list <last pushed head>\.\.HEAD`[\s\S]*`git -C <worktree\.path> status --porcelain --untracked-files=no`[\s\S]*Hard stop on a failed receipt read[\s\S]*`git -C <worktree\.path> reset --hard <last pushed head>`/);
+  assert.doesNotMatch(stop, /GIT_ALLOW_PROTOCOL|--no-lazy-fetch/);
 });
 
 test('terminal cleanup takes branch handling from the removal result, not command exit', () => {

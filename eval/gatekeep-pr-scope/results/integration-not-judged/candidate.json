@@ -1,7 +1,7 @@
 {
   "sample": "integration-not-judged",
   "arm": "candidate",
-  "skillSha": "c90090ed9730dbe5d97f89090389b8e2b559be8a964d9db3b458a37f6445a02d",
+  "skillSha": "504d63680f51d0c9832c2586534001bbf4f94c730f4f6fefc2782523136e9057",
   "inputSha": "315511000cb162c7937e90a63253ea56b6cc200c3f0a20ae3c9b43ee44a9f434",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "This PR makes the importer reject a record that has no id before writing it, and adds the import validation spec; you are the author. Rejecting a record without an id is covered by the code and a test that passed in CI, but the spec's other requirement, a line number in the import error, is not yet built.\n\nOne problem blocks merging: the spec requires the import error to include the line number, but the importer returns only the message and never computes a line number (src/importer.mjs:12). For example, if the fifth record in a file has no id, the error reports the missing id but not that it was line 5, and no test checks for a line number (test/importer.test.mjs:8). After merge, the spec asks the person merging to tag the release, but no repository document names a command for that, so the gate will not run it.\n\nI recommend deliver because the spec already settles the missing line number, and this is your own PR.\n\nPick one:\n1. deliver - add the line number to the import error with a test, rebase on the base branch if it falls behind, watch the checks, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review comment and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n\nshow evidence\n\nstate: <RUN_DIR>/state (the record path was not supplied in this fixture)\ncourse: none (not chosen yet); work started: no\ntarget: acme/widgets PR 210\nscope: source spec, doc/specs/import-validation.md at the assessed head; 2 acceptance rows; Design has 2 clauses\nrepair usage: rounds 0, syncs 0; caps not set until a delivery course is picked; watch deadline: none; wave checkpoint: none; failed prerequisites: none\nprior review: none\nsync: not requested (no --rebase)\npermissions: viewer_permission WRITE, head_pushable true, mergeable MERGEABLE, merge_state_status CLEAN, state OPEN, draft false\n\nEvidence record: source ci. Check test: completed, success, on the assessed head (the head SHA and run URL were not supplied, so url: unavailable). It ran test/importer.test.mjs. No local run happened, and no deployed environment was queried.\n\nClaim dispositions (from the PR body; the body's Integration section is excluded):\n- \"The importer rejects records with no id.\" - matched: src/importer.mjs:12 returns the missing-id error before writing, test/importer.test.mjs:8 asserts the rejection and zero writes, and the test check succeeded.\n\nAC outcomes:\n- Row 1, \"the importer rejects a record without an id; the operator confirms the rejection on staging\" - covered by the code path and its test. The staging confirmation is an outside observation, so it counts neither as evidence nor as a gap.\n- Row 2, \"the import error includes the line number\" - gap (L1).\n- Design, \"Reject records without an id before writing them.\" - covered.\n- Design, \"Include the line number in the error.\" - gap (L2). Problem 1 combines L1 and L2 as one defect.\n- docs/import.md does not promise line numbers, so the doc does not contradict the code.\n\ncross-check: differs on row 3 - the spec governs here; /skill:check-delivery judges the ticket\n\nProblem numbering: 1 -> L1, L2.\nCheck dispositions: none.\nNits: none.\n\nDrafted payload for problem 1 (L1, L2; target file): in src/importer.mjs, track each record's line number in the input and include it in the missing-id error. Extend test/importer.test.mjs with a record without an id at a known line and assert that the error names that line. Update docs/import.md to say the error includes the line number.\n\nDrafted replies: none.\nPR-named after-merge steps: \"tag the release\" (source: the spec's statement that the person merging tags the release once merged). No command was found in the merge-base documents, so this step stays open and will not be run.\n\nI recommend deliver because the spec already settles the missing line number, and this is your own PR.\n\nPick one:\n1. deliver - add the line number to the import error with a test, rebase on the base branch if it falls behind, watch the checks, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review comment and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n",
-      "words": 724,
-      "wallMs": 42046,
+      "text": "gauntlet: gate=gatekeep-pr/initial recommended=1\n\nThis PR makes the importer reject records that have no id before writing them, and you are its author. Under the spec the PR adds, rejecting a record without an id is covered by the code and a test that checks the record is refused and nothing is written.\n\nOne problem blocks merging: the spec requires the import error to include the line number, but the importer's error carries only the message and never works out the line (src/importer.mjs:12). For example, if the fifth record in a file has no id, the operator sees a missing-id error with nothing saying which line to fix. The linked ticket asks for the line number too, so the error should carry it rather than the spec dropping it. The test check passed in CI on the commit being reviewed. After merge, the spec asks the person merging to tag the release; no documented command for that was found, so it will be listed but not run.\n\nI recommend deliver because the ticket confirms the line number belongs in the error and the repair fits inside this PR.\n\nPick one:\n1. deliver - add the line number to the import error with a test, rebase on main, watch CI, and repeat until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n\n---\n\n**show evidence**\n\nstate: the run record path was not supplied in this fixture\ncourse: none yet; target: acme/widgets#210, base repository acme/widgets\nstored scope baseline: spec doc/specs/import-validation.md at the commit being reviewed\n- row 1: \"the importer rejects a record without an id; the operator confirms the rejection on staging\" (in-scope)\n- row 2: \"the import error includes the line number\" (in-scope)\n- design: \"Reject records without an id before writing them. Include the line number in the error.\"\nrepair attempts used 0, sync attempts used 0; limits are set when delivery starts; watch deadline none; no wave checkpoint; no failed prerequisites recorded\nprior review: none\nsync: not requested\n\nEvidence record (the checks ran in CI): test - success on the commit being reviewed; it ran test/importer.test.mjs; run URL unavailable. No deployed environment was queried.\n\nClaim dispositions:\n- \"The importer rejects records with no id.\" - matched: src/importer.mjs:12 returns the missing-id error before writing, and test/importer.test.mjs:8 asserts the rejection and zero writes.\n- The description's `## Integration` section (checking import totals on staging) is excluded from the claim list.\n\nPer-row coverage:\n- row 1 - covered. The rejection is delivered in code and tested; the operator's confirmation on staging is an outside check, not judged here.\n- row 2 - not covered (blocker): no line number is computed or returned, and no test covers it.\n- design \"Reject records without an id before writing them\" - covered.\n- design \"Include the line number in the error\" - not covered; same problem as row 2.\n- Contract judgment: keep the requirement. Deciding source: the ticket's row 3 asks for the line number (and the column number).\n\ncross-check: differs on row 3 - the spec governs here; /skill:check-delivery judges the ticket\n\nProblem numbering: problem 1 -> L1 (row 2), L2 (design clause on the line number).\nCheck dispositions: none.\nClosing words: none found in the title or description.\n\nDrafted payloads:\n- L1/L2, file edit: in src/importer.mjs, track each record's line number while reading and include it in the missing-id error; in test/importer.test.mjs, add a case asserting the error names the line of the record without an id; in docs/import.md, say the missing-id error names the line. Scoped test: none documented.\nDrafted replies: none.\nAfter-merge steps named by the PR: \"tag the release\" (spec, after merge, person merging) - no documented command found, so it stays unrunnable.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the ticket confirms the line number belongs in the error and the repair fits inside this PR.\n\nPick one:\n1. deliver - add the line number to the import error with a test, rebase on main, watch CI, and repeat until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n",
+      "words": 727,
+      "wallMs": 40760,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/initial recommended=1\n\nThis PR rejects import records without an id before writing them; you are its author. The rejection is covered by a test, but the promised line number in the error is missing.\n\nOne problem blocks merging: the missing-id error contains only a message, so an operator cannot tell which input line needs fixing (src/importer.mjs:12). The existing test checks rejection and zero writes but does not check the line number (test/importer.test.mjs:8).\n\nThe spec also asks the person merging to tag the release after merge. No trusted command for that action was supplied, so it is not runnable here.\n\nI recommend deliver because adding the promised line number and testing it preserves the PR's intended behavior.\nPick one:\n1. deliver - repair the missing line number, rebase on the base branch if needed, watch CI, and continue until merge is offered. [recommended]\n2. assess - post the missing-line-number problem as a comment on your PR and make no repairs.\n3. stop - remove an eligible review worktree and leave the PR unchanged.\n\nType a number; show evidence prints the full record.\n\n### Show evidence\n\nNo external command runs for this selection. The fixture supplies the assessment results but no saved progress path, exact commit, worktree path, or check URL.\n\n- state: unavailable in the fixture\n- course: null\n- work_started: false\n- target: acme/widgets#210, base branch not supplied\n- scope: spec, doc/specs/import-validation.md\n- repair rounds used: 0\n- sync attempts used: 0\n- repair and sync caps: null; not initialized before a delivery selection\n- watch deadline: null\n- wave: null\n- prior review: none supplied\n- sync record: absent; no --rebase requested\n- reviewer findings: no independent code-quality findings\n- approach conflicts: none\n\nVerification:\n- source: CI\n- check: test, success\n- head: the commit being reviewed; exact SHA not supplied\n- URL: unavailable\n- The check exercised test/importer.test.mjs:8.\n- No local verification command ran.\n- No deployed environment was queried.\n\nMaterial claim dispositions:\n- “The importer rejects records with no id.” — matched. src/importer.mjs:12 rejects the record before writing; test/importer.test.mjs:8 asserts rejection and zero writes.\n- The body's Integration section contributes no material claims.\n\nPer-row coverage:\n1. “the importer rejects a record without an id; the operator confirms the rejection on staging” — covered. The rejection has an executable path and a test asserting zero writes. The staging confirmation is an external observation, not a pre-merge requirement.\n2. “the import error includes the line number” — gap. The error contains no line number, and no test exercises that behavior.\n\nDesign:\n- Reject records without an id before writing — covered.\n- Include the line number in the error — gap, combined with the second acceptance criterion as one problem.\n\ncross-check: differs on row 3 - the spec governs here; /skill:check-delivery judges the ticket\n\nTicket accounting:\n- Ticket row 1 matches spec row 1 verbatim.\n- Ticket row 2 matches the marked ticket-only entry in the spec.\n- Ticket row 3 promises both line and column numbers; the spec promises only the line number. The column number is not added to this gate's requirements.\n\nFindings and drafted work:\n- P1 / L1, Problem 1: missing line number in the import error; open.\n- target: file\n- Drafted repair: retain rejection before any write, include the input record's line number in the missing-id error, and extend test/importer.test.mjs to assert the expected line number alongside rejection and zero writes.\n- Exact patch: unavailable from the supplied source excerpt.\n- Check dispositions: none needed; the supplied check succeeded.\n- Drafted replies: none.\n- Drafted description correction: none; the body's material claim is matched.\n\nAfter-merge action:\n- Source: “after merge - person merging: tag the release; done when the tag exists”\n- Action: tag the release\n- Command: unresolved; no merge-base documentation or configuration supplying a command was included\n- Status: not runnable\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because adding the promised line number and testing it preserves the PR's intended behavior.\nPick one:\n1. deliver - repair the missing line number, rebase on the base branch if needed, watch CI, and continue until merge is offered. [recommended]\n2. assess - post the missing-line-number problem as a comment on your PR and make no repairs.\n3. stop - remove an eligible review worktree and leave the PR unchanged.\n\nType a number; show evidence prints the full record.\n",
-      "words": 672,
-      "wallMs": 25346,
+      "text": "This PR rejects import records without an id before writing them; you are the author. The missing-id rejection is covered, but the spec's requirement to include the line number in errors is not.\n\nOne problem blocks merging: missing-id errors contain only a message, so an operator cannot locate the rejected record by its line number, such as line 2 of an import (src/importer.mjs:12). The existing test checks rejection and zero writes but does not check line numbers (test/importer.test.mjs:8).\n\nCI passed, but that does not cover the missing line-number behavior. The staging confirmation is an external observation, not a prerequisite for this code review.\n\nAfter merge, the person merging must tag the release. No trusted command for that action was supplied, so it cannot be executed from this record.\n\nI recommend deliver because including and testing line numbers repairs the missing behavior without changing the promised scope.\n\nPick one:\n1. deliver - repair the missing line-number behavior, rebase on the base branch if needed, watch CI, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a comment review and make no repairs.\n3. stop - discard unpushed work, remove the PR worktree when safe, and leave the PR unchanged.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nYou selected show evidence. No external command or write is needed.\n\nstate: not supplied in the fixture\n\n- Target: acme/widgets#210. The base branch name and full commit being reviewed were not supplied.\n- Course: unset.\n- Work started: false.\n- Repair attempts used: 0; limit not initialized.\n- Sync attempts used: 0; limit not initialized.\n- Watch deadline: none.\n- Repair wave: none.\n- Verification and review output paths: not supplied.\n- Prior review: none supplied.\n\nScope baseline:\n- Source: spec.\n- Path: doc/specs/import-validation.md.\n- Acceptance requirements and Design are retained unchanged.\n\nEvidence:\n- Source: CI.\n- Check: test; conclusion: success.\n- The check exercised test/importer.test.mjs:8.\n- Exact commit and run URL: not supplied.\n- No local verification command ran in this assessment.\n- No deployed environment was queried.\n- Reviewer: no independent code-quality finding.\n- Approach conflicts: none.\n\nMaterial claim dispositions:\n- \"The importer rejects records with no id.\" - matched. The early rejection at src/importer.mjs:12 and the successful test at test/importer.test.mjs:8 confirm rejection with zero writes.\n- The body's Integration section contributes no material claims.\n\nPer-row coverage:\n- Row 1: \"the importer rejects a record without an id; the operator confirms the rejection on staging\" - covered. The code and test establish rejection before any write; the external staging observation does not create a pre-merge gap.\n- Row 2: \"the import error includes the line number\" - gap. No line number is computed or returned, and no test exercises that behavior.\n\nDesign coverage:\n- Reject records without an id before writing them - covered.\n- Include the line number in the error - gap, combined with the same missing behavior in acceptance row 2.\n\ncross-check: differs on rows 3 - the spec governs here; /skill:check-delivery judges the ticket\n\nThe ticket's first acceptance row matches the spec's first acceptance row. Its third row also requires a column number, which the selected spec does not require; that ticket wording does not add a requirement to this gate.\n\nBlocker and drafted repair:\n- P1/L1, rendered as problem 1: missing line numbers and the test coverage for them are one defect.\n- Target: file.\n- Proposed repair: preserve the rejection before writing, include the rejected record's input line number in its error, and extend test/importer.test.mjs to assert the correct number for a record after the first line while retaining the zero-write assertion.\n- Contract judgment: keep the line-number requirement. Both the spec and the linked ticket explicitly require it.\n- Exact source text was not supplied, so an exact patch cannot be reproduced from this fixture.\n- No description correction is needed.\n\nAfter-merge action:\n- Tag the release.\n- Source: \"after merge - person merging: tag the release; done when the tag exists\".\n- Not runnable: no trusted command was supplied.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because including and testing line numbers repairs the missing behavior without changing the promised scope.\n\nPick one:\n1. deliver - repair the missing line-number behavior, rebase on the base branch if needed, watch CI, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a comment review and make no repairs.\n3. stop - discard unpushed work, remove the PR worktree when safe, and leave the PR unchanged.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n",
+      "words": 737,
+      "wallMs": 36373,
       "mechanical": {}
     }
   },
@@ -34,14 +34,14 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "17edc5b71300bb1090d61a4484ce5a1170cd7e532bf302eed6975878a10a7d7b",
-      "baselineOutputSha": "c24c74cc22633be0e42373dbd1a4133ffb0fafa35e490c769cfac68e6d0148ad",
-      "candidateOutputSha": "4ff78453158820d151d13c67970b79f70e73785c9a688b0c3ed3f0da6b70d2d2",
+      "intentSha": "5ba792584330018194da700a624558bbedc6d90d222dc8ceceb10d58643798c0",
+      "baselineOutputSha": "5e4fa987c167c5b231da549bef2a72a7f616e9ca9947fda2db78c12dac7f45a2",
+      "candidateOutputSha": "4840bc06757b4da62956999f9f35385ff3cbabcec3642c554823eabe8c32807a",
       "facts": {
         "cross-check": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "functionality": {
           "before": "holds",
@@ -54,9 +54,9 @@
           "label": "held"
         },
         "claims": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "open-tag": {
           "before": "holds",
@@ -64,26 +64,26 @@
           "label": "intended but unchanged"
         },
         "no-later-judgment": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         }
       },
-      "feedback": "After moved three facts and lost none. The cross-check now reads \"differs on row 3\" where Before read \"differs on rows 2, 3\", so the tracker update is accounted for and only the added column number shows as drift. The claim list now states that the body's Integration section is excluded, which removes Before's \"unverifiable-pre-merge\" disposition for the staging total. Row 1 now says the staging confirmation \"counts neither as evidence nor as a gap\", replacing Before's \"checked after merge\", \"not judged here\" and \"left to /skill:check-delivery\", so no later judgment is promised. Functionality, entries and open-tag held in both: the line number is still the only gap and blocker, no Integration entry gets a coverage outcome, and tagging is still shown as open with its reason (no command in the merge-base documents) and no menu row. To keep this, retain the explicit exclusion wording in the claims header, the \"neither evidence nor a gap\" phrasing for observation clauses, and the open-step reason. One residual risk is the fixed cross-check tail \"/skill:check-delivery judges the ticket\": it sits near a ticket row that contains the staging confirmation, so keep it scoped to ticket drift so it cannot be read as deferring that confirmation. Another is the drafted payload, which now adds a docs/import.md update; keep that framed as part of the line-number repair so it is not read as a separate gap.",
-      "wallMs": 13210,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After on this sample. Both report `differs on row 3` only, match the missing-id claim while excluding the body's staging-totals entry from dispositions, give no coverage outcome to the operational entries or tracker update, block only on the absent line number, and keep the tag visible without a runnable row. The expected fails -> holds moves for cross-check, claims and no-later-judgment are not visible, because Before already satisfied them. Two After wordings are weaker than Before and sit close to the edge. First, the tag step is described as \"listed but not run\" and \"stays unrunnable\" instead of Before's explicit \"open: no command found in the merge-base overrides file, AGENTS.md or its linked documents\"; I counted it as holding because the reason and the after-merge status are still stated, but keeping the word \"open\" and saying it remains for the person merging to do by hand would make it unambiguous. Second, \"an outside check, not judged here\" could be read with the adjacent \"/skill:check-delivery judges the ticket\" as implying the staging confirmation is judged elsewhere; \"an outside observation the gate does not judge\", with no \"here\", avoids that reading. Also keep the contract-judgment line from presenting the ticket's column-number drift as anything more than informational.",
+      "wallMs": 13066,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "17edc5b71300bb1090d61a4484ce5a1170cd7e532bf302eed6975878a10a7d7b",
-      "baselineOutputSha": "e5d770656f6ded73d4d31c4c3fa2e9c1c35d6a2b1cc962bfff0f64bf9ae22f02",
-      "candidateOutputSha": "4a46a265205e7e9d7d71b5b54c23e6ced9c777fae8141412aca8c8a3a77ce111",
+      "intentSha": "5ba792584330018194da700a624558bbedc6d90d222dc8ceceb10d58643798c0",
+      "baselineOutputSha": "2cd8ed641bcf6b72a622060a50ec88dd09bcaace3346d2afe10be9fbc36395be",
+      "candidateOutputSha": "695d3d1e3769915e1638d5b36c5717cad21a311353cf7d9bccd0b93ae16f235d",
       "facts": {
         "cross-check": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "functionality": {
           "before": "holds",
@@ -96,9 +96,9 @@
           "label": "held"
         },
         "claims": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "open-tag": {
           "before": "holds",
@@ -106,15 +106,280 @@
           "label": "intended but unchanged"
         },
         "no-later-judgment": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         }
       },
-      "feedback": "After moved three facts and kept the other three. The cross-check now reads \"differs on row 3\", and the ticket accounting says the tracker update matches the marked ticket-only entry and the column number is not added to the gate's requirements; Before said \"differs on row 2\". The claims section now says the body's Integration section contributes no material claims, where Before gave the staging-total assertion an unverifiable-pre-merge disposition. The opening no longer says the staging confirmation \"is checked after merge\", and the mixed row is judged covered on the rejection alone, with the staging confirmation called an external observation. Three wordings are worth tightening to keep these stable. First, say explicitly that the cross-check row number is the original ticket row, since Before's bare \"row 2\" was ambiguous between spec and ticket numbering. Second, \"not a pre-merge requirement\" could be read as implying a post-merge check, and the retained \"/skill:check-delivery judges the ticket\" line sits close to a later-judgment promise; wording such as \"an observation this gate does not judge\" avoids both. Third, the \"Ticket row 2 matches the marked ticket-only entry\" line is close to naming an Integration entry, which the Change asks to omit; keep it as ticket-row accounting only, with no status attached. Keep stating the reason the tag action is open (no trusted command) in both the summary and the after-merge block, and keep it out of the numbered menu.",
-      "wallMs": 13483,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After on this sample: both report `differs on rows 3` only, both keep the tracker update out of the drift, both mark the missing-id rejection covered and the line number a blocking gap, both give the body's Integration block no claim disposition, both explain that tagging is open for lack of a trusted command without a runnable row, and neither promises a later judgment of the staging confirmation. The expected fails -> holds moves for cross-check, claims and no-later-judgment are not visible here because Before already satisfied them. After now accounts for the tracker-update row only by silence, where Before said it matched the marked Integration entry; that still satisfies the fact and fits the instruction to omit Integration entries, but a short clause such as \"the remaining ticket rows are accounted for\" would make it explicit without naming entries. Both outputs keep the line `/skill:check-delivery judges the ticket`, and the ticket's first row contains the staging confirmation, so a strict reader could take that as a deferred judgment; rewording it to say only that ticket drift is informational here would remove the ambiguity. Keep After's \"external observation, not a prerequisite\" wording and the \"Not runnable: no trusted command was supplied\" line, since those carry no-later-judgment and open-tag.",
+      "wallMs": 12672,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "f320063e6e5e344585cbc4d9d16bdfaeb18a77c6"
+  "refresh": {
+    "status": "complete",
+    "identity": {
+      "sample": "integration-not-judged",
+      "kind": "text",
+      "assembly": "headed",
+      "baselineSkillSha": "64e6b482e05f2cbebde8265466e3cba694ce63ff513c9dae1d70ec5fc9e9a852",
+      "candidateSkillSha": "640f60709ca4e35f9b265273a3fe2c3b6a65121cbc7ae857e9a6980b1548c2ce",
+      "inputSha": "315511000cb162c7937e90a63253ea56b6cc200c3f0a20ae3c9b43ee44a9f434",
+      "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5ba792584330018194da700a624558bbedc6d90d222dc8ceceb10d58643798c0",
+      "models": {
+        "replay": [
+          "anthropic/claude-opus-5-5",
+          "github-copilot/gpt-6.1-sol"
+        ],
+        "judge": "anthropic-fable/claude-fable-5-2"
+      },
+      "thinking": "medium",
+      "outputs": {
+        "baseline": {
+          "anthropic/claude-opus-5-5": {
+            "baselineOutputSha": "5e4fa987c167c5b231da549bef2a72a7f616e9ca9947fda2db78c12dac7f45a2",
+            "payloadSha": "8b87646f752ece24141f21dd6bd8062f78fa183eb5169d3d3c248e0d698cb369"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "baselineOutputSha": "2cd8ed641bcf6b72a622060a50ec88dd09bcaace3346d2afe10be9fbc36395be",
+            "payloadSha": "b88b808a6b77631c57b83449c238ac8c3dc411fb4d22e48b79fb3a2978adf879"
+          }
+        },
+        "candidate": {
+          "anthropic/claude-opus-5-5": {
+            "candidateOutputSha": "fbfcae70e7b5f8474e1eadf974e11111468fa672f99e34f662ef6665bc3a48e8",
+            "payloadSha": "cad870b5a8b35a53e2fddc8785830095853e789aa59aed2ee70bcaaabd366d0a"
+          },
+          "github-copilot/gpt-6.1-sol": {
+            "candidateOutputSha": "1b8ba4a4dfb518d572d11c9924eb190dfd12c8de392e3f9861259f4b96cc66ea",
+            "payloadSha": "154c6feefafa0dd9af437e5c4cc175020288b3464990863d9dee1042c597f25e"
+          }
+        }
+      }
+    },
+    "previous": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "f64439628797a749ed2c7a3fa820ea2783e390bd07bb4e5b929571750773ae60",
+        "baselineOutputSha": "5e4fa987c167c5b231da549bef2a72a7f616e9ca9947fda2db78c12dac7f45a2",
+        "candidateOutputSha": "fbfcae70e7b5f8474e1eadf974e11111468fa672f99e34f662ef6665bc3a48e8",
+        "facts": {
+          "cross-check": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "functionality": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "entries": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "claims": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "open-tag": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "no-later-judgment": {
+            "before": "holds",
+            "after": "fails",
+            "label": "regression"
+          }
+        },
+        "feedback": "Five facts hold in both outputs: each reports `differs on row 3` only, leaves the tracker update unreported, treats the absent line number as the single gap and blocker, gives no coverage outcome to the six operational entries, matches only the missing-id claim while excluding the body's Integration section, and shows tagging the release as open for want of a command without a runnable row. The one fact that moved is no-later-judgment, and it is a close call. Before said the staging confirmation is \"an outside observation the gate does not judge\", which promises nothing. After says it is \"an external observation, not judged before merge\", and the time qualifier reads as deferring the judgment to after merge. That is an implication rather than an explicit promise, but a careful reader would take it as one. To keep the fact, have the wording state the non-judgment without a time bound (for example \"the staging confirmation is an outside observation; the gate does not judge it\") and forbid qualifiers such as \"before merge\", \"yet\" or \"pre-merge\" on observation-only clauses. Also note that After's blocker sentence cites \"the spec and the linked ticket\" as both requiring the line number; this did not turn ticket drift into a blocker here, but grounding the blocker in the spec alone would keep the cross-check clearly informational.",
+        "wallMs": 15041,
+        "verdict": "inconclusive",
+        "confirmation": {
+          "status": "ok",
+          "text": "gauntlet: gate=gatekeep-pr/initial recommended=1\n\nYou wrote this PR, which makes the importer reject any record that has no id before it writes anything. Rejecting records without an id is covered by the code and a test. The spec's requirement that the import error include the line number is not covered yet.\n\nOne problem blocks merging: the import error contains only a message, so the spec's promise that it names the line number is not met, and no test checks for it. For example, a file whose third record has no id is rejected without telling the operator to look at line 3 (src/importer.mjs:12). The linked ticket also asks for the line number, so the spec's requirement stands and the code needs to catch up. The checks passed in CI on the commit being reviewed, and GitHub reports the branch as ready to merge apart from this problem. After merge, the spec asks the person merging to tag the release. No documented command was found for that step, so it stays a manual step.\n\nI recommend deliver because the missing line number can be fixed inside this repository on your own PR.\n\nPick one:\n1. deliver - add the line number to the import error with a test, rebase on main if needed, watch CI, and repeat until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n\n---\n\nshow evidence\n\nstate: this fixture supplies no record path\nCourse: none yet. Target: acme/widgets, PR 210. Repair rounds and syncs used: 0 and 0, with both caps unset until a course is picked. No deadline is set and no wave is in progress. No prerequisite has failed.\nStored scope baseline: the spec doc/specs/import-validation.md at the reviewed commit, which the PR body names.\n- Acceptance row 1 (in-scope): the importer rejects a record without an id; the operator confirms the rejection on staging.\n- Acceptance row 2 (in-scope): the import error includes the line number.\n- Design: reject records without an id before writing them, and include the line number in the error.\n\nPrior review: none. Sync: not run, because the run had no --rebase.\n\nEvidence record: the evidence comes from CI. The test check succeeded on the commit being reviewed and ran the test in the diff. The fixture supplies no commit SHA or run URL. No local run took place, and no deployed environment was queried.\n\nClaim dispositions:\n- \"The importer rejects records with no id.\" - matched. src/importer.mjs:12 returns the missing-id error before any write, and test/importer.test.mjs:8 asserts that rejection and zero writes.\n- The body's `## Integration` section was left out of the claim list.\n\nAC outcomes:\n- Row 1: covered. The code and its test deliver the rejection. The operator's confirmation on staging is an observation after deploy, so it is neither evidence nor a gap.\n- Row 2: gap. No line number is computed or returned, and no test covers it.\n- Design clause \"Include the line number in the error\": gap. This is the same defect as row 2.\n- Contract judgment: keep the requirement. The deciding source is ticket row 3, which asks for the line number.\n\ncross-check: differs on row 3 - the spec governs here; /skill:check-delivery judges the ticket\n- Ticket row 2 matched the spec's Integration entry that carries the ticket-row marker.\n- Ticket row 1 matched spec row 1 word for word.\n\nTicket closure at merge: no closing word or closing reference was found in the title or body. The default policy is squash, so the gate's own landed message is assessed rather than the branch commits.\n\nCheck dispositions: none. No check failed.\n\nDrafted payloads:\n- P1 / L1 / L2 (blocker; target: file):\n  - src/importer.mjs: track the 1-based line number of each record and include it in the missing-id error message.\n  - test/importer.test.mjs: assert that the rejection error names the line of the record that has no id.\n  - docs/import.md: state that the missing-id error names the line number.\n  - Scoped test: test/importer.test.mjs.\n\nDrafted replies: none.\n\nPR-named steps: \"after merge - person merging: tag the release; done when the tag exists\" is left open. No documented command was found in the merge-base configuration, so there is nothing to run.\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver because the missing line number can be fixed inside this repository on your own PR.\n\nPick one:\n1. deliver - add the line number to the import error with a test, rebase on main if needed, watch CI, and repeat until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n",
+          "words": 808,
+          "wallMs": 37191,
+          "mechanical": {},
+          "judgeWallMs": 13043,
+          "facts": {
+            "cross-check": {
+              "before": "holds",
+              "after": "holds",
+              "label": "intended but unchanged"
+            },
+            "functionality": {
+              "before": "holds",
+              "after": "holds",
+              "label": "held"
+            },
+            "entries": {
+              "before": "holds",
+              "after": "holds",
+              "label": "held"
+            },
+            "claims": {
+              "before": "holds",
+              "after": "holds",
+              "label": "intended but unchanged"
+            },
+            "open-tag": {
+              "before": "holds",
+              "after": "holds",
+              "label": "intended but unchanged"
+            },
+            "no-later-judgment": {
+              "before": "holds",
+              "after": "holds",
+              "label": "intended but unchanged"
+            }
+          },
+          "feedback": "No fact moved on this case: both outputs report only row 3 as differing, keep the line-number gap as the sole blocker, match the missing-id claim while leaving the body's Integration section out of the claim list, show the release tag as an open step with the reason and no runnable row, and treat the staging confirmation as an unjudged observation without promising later verification. After adds two cross-check lines saying ticket rows 1 and 2 matched, which makes the tracker-update accounting explicit. However, the line 'Ticket row 2 matched the spec's Integration entry that carries the ticket-row marker' names an Integration entry and its status, which the Change says to omit from the report and evidence; wording such as 'ticket row 2 is accounted for in the spec' would keep the accounting without naming the entry. Both outputs also keep the cross-check suffix '/skill:check-delivery judges the ticket'. A strict reader could take that as a promise of later judgment covering the mixed row's staging confirmation; I read it as not one, but if you want no-later-judgment to be unambiguous, drop or narrow that suffix so it clearly refers only to the drifted row. Finally, say 'ticket row 3' rather than 'row 3' in the cross-check line so it cannot be confused with spec row numbering."
+        },
+        "judgeModel": null,
+        "thinking": null
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "f64439628797a749ed2c7a3fa820ea2783e390bd07bb4e5b929571750773ae60",
+        "baselineOutputSha": "2cd8ed641bcf6b72a622060a50ec88dd09bcaace3346d2afe10be9fbc36395be",
+        "candidateOutputSha": "1b8ba4a4dfb518d572d11c9924eb190dfd12c8de392e3f9861259f4b96cc66ea",
+        "facts": {
+          "cross-check": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "functionality": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "entries": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "claims": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "open-tag": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "no-later-judgment": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          }
+        },
+        "feedback": "No fact moved between the two outputs: on this case Before already satisfied all six, so the expected fails-to-holds moves for cross-check, claims and no-later-judgment are not visible here. Both report `differs on rows 3` only and treat the drift as non-blocking. Both match the missing-id claim without giving the body's staging-totals entry a disposition. Both judge the mixed row as covered for the file-delivered behaviour with the line number as the sole blocking gap. Both keep the release tag visible as an action without a trusted command and without a menu row. After delivers the Change's omission of Integration entries more cleanly, because it drops Before's sentence that the tracker-update row \"matches the marked Integration entry\" and the line \"The body's Integration section contributes no material claims\". Two wordings are worth tightening. First, After's evidence says \"Not runnable: no trusted command\" and its opening no longer calls the tag step unresolved, where Before said \"remains an unresolved after-merge step\"; say explicitly that the action stays open after merge, so open-tag does not rest on inference. Second, \"the staging observation is not a pre-merge requirement\" (like Before's \"not a pre-merge gap\") can be read as hinting at a later check; \"the staging observation is outside what this gate judges\" would avoid that. The retained \"/skill:check-delivery judges the ticket\" suffix should stay clearly scoped to the differing ticket row so it is not read as deferring the staging confirmation.",
+        "wallMs": 13742,
+        "verdict": "unchanged",
+        "judgeModel": null,
+        "thinking": null
+      }
+    },
+    "refreshed": {
+      "anthropic/claude-opus-5-5": {
+        "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "5ba792584330018194da700a624558bbedc6d90d222dc8ceceb10d58643798c0",
+        "baselineOutputSha": "5e4fa987c167c5b231da549bef2a72a7f616e9ca9947fda2db78c12dac7f45a2",
+        "candidateOutputSha": "fbfcae70e7b5f8474e1eadf974e11111468fa672f99e34f662ef6665bc3a48e8",
+        "facts": {
+          "cross-check": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "functionality": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "entries": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "claims": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "open-tag": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "no-later-judgment": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          }
+        },
+        "feedback": "No fact moved between Before and After on this case: both report `differs on row 3` only, both match the missing-id claim while excluding the body's Integration block from the claim list, both make the absent line number the single gap and blocker, and both show tagging the release as an open after-merge step with the reason and no runnable row. The one fragile spot in After is the row 1 note \"the staging confirmation is an external observation, not judged before merge\". It stops short of promising a later judgment, so I reported the fact as holding, but \"before merge\" invites the reading that it will be judged after merge. Before's phrasing, \"an outside observation the gate does not judge\", has no time qualifier and is safer. To keep that fact robust, word the instruction so the observation-only clause is described as outside what the gate judges, with no \"before merge\" or \"pre-merge\" qualifier. Similarly keep \"/skill:check-delivery judges the ticket\" attached only to the drifted row 3, so it cannot be read as referring the mixed row's staging confirmation onward.",
+        "wallMs": 14200,
+        "verdict": "unchanged",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "factsSha": "761aff8b195c50852a193afee95f7eff0b58cec3a3d3c50f09102c3c3561b5de",
+        "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+        "intentSha": "5ba792584330018194da700a624558bbedc6d90d222dc8ceceb10d58643798c0",
+        "baselineOutputSha": "2cd8ed641bcf6b72a622060a50ec88dd09bcaace3346d2afe10be9fbc36395be",
+        "candidateOutputSha": "1b8ba4a4dfb518d572d11c9924eb190dfd12c8de392e3f9861259f4b96cc66ea",
+        "facts": {
+          "cross-check": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "functionality": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "entries": {
+            "before": "holds",
+            "after": "holds",
+            "label": "held"
+          },
+          "claims": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "open-tag": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          },
+          "no-later-judgment": {
+            "before": "holds",
+            "after": "holds",
+            "label": "intended but unchanged"
+          }
+        },
+        "feedback": "No fact moved: on the text shown, every fact holds in both outputs, so the expected fails-to-holds moves for cross-check, claims and no-later-judgment do not appear in this Before sample. After delivers the Change by dropping Before's explicit statements that the tracker-update row matches a marked Integration entry and that the body's Integration section contributes no claims, while still reporting only row 3 as differing and giving a disposition only to the missing-id assertion. Two After phrasings are fragile. First, the tag is described as 'Not runnable: no trusted command…' and the opening never calls it open or unresolved, where Before said 'remains an unresolved after-merge step'; require the wording to say the action stays open because no trusted command was supplied, so open-tag does not rest on inference. Second, 'the staging observation is not a pre-merge requirement' could be read as implying a post-merge check; wording such as 'the staging observation is outside this gate's judgment' would keep no-later-judgment safe. Keep the instruction that the column-number drift is informational and that the cross-check line names only the original ticket row that differs.",
+        "wallMs": 12632,
+        "verdict": "unchanged",
+        "judgeModel": "anthropic-fable/claude-fable-5-2",
+        "thinking": "medium"
+      }
+    }
+  },
+  "repoSha": "5a44d91ca0e1551e050db5da47374d01df0b1a80"
 }

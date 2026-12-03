@@ -269,7 +269,7 @@ for (const sample of ['approach-conflict-report', 'approach-local-instance', 're
     const candidate = JSON.parse(read(`${root}results/${sample}/candidate.json`));
     const baseline = JSON.parse(read(`${root}results/${sample}/baseline.json`));
     const { text, bundle } = parseCase(read(`${root}samples/${sample}/case.md`));
-    const prompt = sample === 'typed-list-note' ? 'replay.md' : 'replay-before-typed-list.md';
+    const prompt = ['typed-list-note', 'reject-back'].includes(sample) ? 'replay.md' : 'replay-before-typed-list.md';
     assert.equal(candidate.inputSha, inputSha(read(`${root}${prompt}`), text, bundle));
     assert.equal(baseline.inputSha, candidate.inputSha);
     assert.match(candidate.skillSha, /^[a-f0-9]{64}$/);
