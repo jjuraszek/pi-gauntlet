@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Offer fast-forward below merge when the viewer can push to the base branch and the checked PR head contains its tip. An eligible author's ready-but-behind PR gets a rebase choice instead. Neither choice replaces the recommended action. (#194)
+- Offer fast-forward below merge when the viewer can push to the base branch and the checked PR head contains its tip. An eligible author's ready-but-behind PR gets a rebase choice instead. Neither choice replaces the recommended action. Delivery rebases your own eligible PR onto the base by default; type `no rebase` to decline for that run. (#194)
 
 ## v9.3.5 - 2026-12-03
 
