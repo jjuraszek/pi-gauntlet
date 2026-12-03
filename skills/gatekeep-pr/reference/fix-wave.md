@@ -93,6 +93,7 @@ Authorized spec edit: <from the spec-edit pick snapshots whose IDs match finding
 SCOPED_TEST_COMMANDS: <resolved commands or none>
 wording: <absolute shared reference path>
 ticket: <reference or none>
+After the subject, write one to three whole sentences saying what was wrong and how the fix repairs it, with no finding id or ledger row number, even when you cannot read the wording file.
 For every finding, use the smallest in-repo payload that turns it green and keeps the promised behavior; it never adds infrastructure, a dependency, or a new module. For an approach finding, treat the reviewer's instead: remedy as the finding to close, using its builds:, base evidence or smaller alternative and mechanism tests; replace the main mechanism when the remedy requires it, even without a drafted edit, inside that limit. For an outside-repo failure, use the smallest in-repo workaround and state its reason in one sentence. Never remove a test an AC row relies on through a skip.
 Output path: <per-dispatch output path>.
 scratch: <absolute RUN_DIR>

@@ -2,6 +2,8 @@ for: 9cbb02052a07a8ad2988616c59e7430acda2d9e36909252b01b81599b6664bfa
 
 ## Change
 
+In gatekeep-fix-body, require the helper's commit to explain the problem and repair in its body. A text assertion checks the task line; only the simulated commit shows whether the helper writes both parts. Other samples retain historical evidence.
+
 Compare missing inputs with and without a known format. Check the stand-in and closing commit line in stand-in-built, the unreachable return in stand-in-not-buildable, and preserve the credential boundary in silence-bound-and-unreachable. These are simulated worker returns.
 
 The worker marks an unnamed paid or outside-repository action separately from a missing prerequisite. The loop's unnamed-action-asks replay covers the driver response; the worker's marker is checked by the local action contract test.
@@ -17,6 +19,7 @@ Read dispatched wording and ticket inputs for loop worker messages. Keep home at
 The loop driver's seed-dispositions replay includes this persona and checks that no Integration entry becomes worker work. The standalone persona replies below are retained evidence from their earlier revision, not a replay of the new boundary.
 
 ## Expected to move
+- gatekeep-fix-body/body: fails -> holds - Give even a single gatekeep repair its own explanation.
 - stand-in-built/local: fails -> holds - Test against the parser's format without waiting for the original.
 - stand-in-built/disclosure: fails -> holds - Carry the stand-in into the closing commit.
 - reading-picked/reading: fails -> holds - Choose a reading instead of asking the user.

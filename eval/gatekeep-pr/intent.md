@@ -1,4 +1,4 @@
-for: f01582f86a6b113aef4553b2a1dbb678274607e324d84f4ed628c32285d4bd7f
+for: f4a6626f708fac619333a8ffc6b4bfd8cc918a3bb900d36d35956f435647815b
 
 ## Change
 
@@ -10,9 +10,13 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
-Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. Neither checkpoint exercises a live pull request.
+Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- combine-fixes-one-commit/build: fails -> holds - Combine the three reviewed repairs on the pushed boundary.
+- combine-fixes-one-commit/wording: fails -> holds - Explain all three fixes in the delivered message.
+- combine-fixes-one-commit/records: fails -> holds - Keep both identical stand-in lines.
 
 - combine-fixes-around-merge/before: fails -> holds - Combine fixes before the base merge on the pushed boundary.
 - combine-fixes-around-merge/merge: fails -> holds - Keep the merge between the two fix commits.

@@ -100,6 +100,24 @@ test('shared wording reference owns all five parts and ticket resolution', () =>
   assert.doesNotMatch(text, /Allowance migration on resume|Returns conversion on resume|Convert the ledger to a per-row allowance|Convert the ledger to ledger-held returns/);
 });
 
+test('gatekeep helpers and combined fixes explain the problem and repair', () => {
+  const text = read(reference);
+  const helper = text.split('**Gatekeep fix row or helper.**')[1]?.split('\n\n')[0] ?? '';
+  assert.match(helper, /one to three whole sentences.*what was wrong.*how/i);
+  assert.match(helper, /nit batch.*each nit/i);
+  assert.match(helper, /partial work/i);
+  const combined = text.split('**Gatekeep combined fix commit.**')[1]?.split('\n\n')[0] ?? '';
+  assert.match(combined, /one or two whole sentences per fix/i);
+  assert.match(combined, /failed check/i);
+  assert.match(combined, /subjects.*list/i);
+  assert.match(combined, /`- choice \|`.*`- stand-in \|`.*commit order.*duplicates/i);
+  assert.match(combined, /distinct Git trailer once/i);
+  assert.match(text, /both gatekeep messages.*finding ids.*ledger row numbers/i);
+  assert.match(text, /\| Gatekeep combined fix commit \|.*findings.*helper messages.*diff/i);
+  const task = read('skills/gatekeep-pr/reference/fix-wave.md').split('### Shared worker context')[1].split('Append only')[0];
+  assert.match(task, /after the subject.*one to three whole sentences.*what was wrong.*how.*no finding id or ledger row number.*cannot read/i);
+});
+
 for (const site of sites) {
   const [path, heading] = Array.isArray(site) ? site : [site];
   test(`${path}${heading ? `#${heading}` : ''} cites the shared wording source`, () => {
