@@ -171,7 +171,7 @@ design: Owns the phrase mode in `src/bins/gauntlet-spec-index.mjs` and its bundl
 - `agents/conformance-reviewer.md`: the bookkeeping rule for a verified mark commit (Closure block and freshness).
 - `skills/gauntlet/commit-message.md`: one Word sources row, `Stale-spec mark commit | Fixed subject: Mark the earlier specs this change makes stale`, with the bound ticket per that file's ticket rule.
 - `extensions/lib/gauntlet-settings.ts`: `staleSpecLimit` on `resolveClosureReview`; cases in `extensions/lib/gauntlet-settings.test.ts`.
-- Telemetry: where it derives `modified_files` at seal, each modified path that passes its existing safe-spec-link test and whose committed file carries a banner naming the bound spec (`isSupersededByBanner`) is added to `supersedes`; cases beside the existing telemetry tests. The `edit`-event source stays for marks written by other means.
+- Telemetry: where it derives `modified_files` at seal, each modified path that passes its existing safe-spec-link test and whose committed file carries a banner naming the bound spec (`isSupersededByBanner`) is added to `supersedes`; cases beside the existing telemetry tests. The `edit`-event source stays for marks written by other means. Both sources recognize the default mark format only, as telemetry did before this change; a mark written in an overrides-defined syntax is not added to `supersedes`.
 - `skills/gauntlet/brainstorm/spec-finalization.md` step 2 and `skills/gauntlet/SKILL.md` section 6: the `**Predecessor:**` header rule and the round-one listing.
 - `skills/gauntlet/brainstorm/superseding.md`: rewritten.
 - `eval/stale-spec-judge/`: `target.json`, `intent.md`, `README.md`, `replay.md`, samples, `report.md`, and `replay/` (`README.md`, `run-all.mjs`, `cases.example.json`, `results.md`); `.gitignore` entry for `eval/stale-spec-judge/replay/cases.json`.
@@ -223,6 +223,7 @@ Task inputs:
 - `Design-named: <path>, <scope>` lines, or `Design-named: none`. The path as written is that candidate's identity: it is read from that path, relative to the task's cwd when not absolute, and returned in the table character for character.
 - `Limit: <n>`.
 - `Search: <command>` - the phrase-mode command without its `--phrase` arguments, run from the task's cwd. It already carries one `--named` argument per design-named path.
+- `Formatter: CONTRACTS=<shell-quoted absolute contract path(s)>` - an environment assignment the judge copies verbatim in front of its roster formatter, so a contract path reaches the formatter as data and is left out of the roster before the limit applies. Every caller supplies it beside `Contract:`.
 
 Procedure the body states, in this order:
 
