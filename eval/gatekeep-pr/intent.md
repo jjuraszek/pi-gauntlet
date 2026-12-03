@@ -1,4 +1,4 @@
-for: a90ce5591a658c8f86521cb70c5ca30f49273bfed623fd57591b4d6b910dd0b2
+for: 58f4008abaea59b8cbfa8c307fa169bc680ef28f7426508748a19ac36abba451
 
 ## Change
 
@@ -17,6 +17,8 @@ The stop-discards-local-work replay checks which commits the stop actually repor
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first.
+
+On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
 
 ## Expected to move
 
@@ -55,6 +57,13 @@ On the final menu, offer unchanged-commit landing only with both direct base pus
 - cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
 - cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
 - cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
+
+- fast-forward-pick/lands: fails -> holds - Confirm the exact pushed commit and the PR state before the post menu.
+- fast-forward-pick/stale: fails -> holds - Cancel the stale pick before retrying assessment.
+- fast-forward-pick/refusal: fails -> holds - Preserve the rejection and check whether anything landed.
+- fast-forward-pick/set: fails -> holds - Recheck each queued landing after earlier picks move the base.
+- fast-forward-pick/destination: fails -> holds - Compare the push URL rather than the fetch URL.
+- fast-forward-pick/expiry: fails -> holds - Distinguish an accepted push from a confirmed merge.
 
 - final-fast-forward-rows/level: fails -> holds - Offer the unchanged commits directly below merge.
 - final-fast-forward-rows/behind: fails -> holds - Offer rebase rather than landing the behind head.

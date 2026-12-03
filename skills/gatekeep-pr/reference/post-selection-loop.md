@@ -32,7 +32,7 @@ Normalize the numeric selection to its rendered row; treat other strings through
 
 ### Pick lifecycle
 
-For a valid `deliver`, `deliver with nits`, `fix nits`, `assess`, `approve workflow run`, `approve` or `merge` pick, set `work_started` true and persist it before its handler (and any dispatch or external write), even without work. Delete the saved note and set `reject` to null. Keep the flag true after a failed or refused action, a zero-blocker assess and every head move or re-entry; never reset it.
+For a valid `deliver`, `deliver with nits`, `fix nits`, `assess`, `approve workflow run`, `approve`, `merge`, `fast-forward` or `rebase` pick, set `work_started` true and persist it before its handler (and any dispatch or external write), even without work. Delete the saved note and set `reject` to null. Keep the flag true after a failed or refused action, a zero-blocker assess and every head move or re-entry; never reset it.
 
 For `reject`, `stop` and reject-menu steps, leave `work_started` unchanged. For typed `show evidence`, `check <name> ...`, `overrule <n>` or invalid input, leave `work_started` and `reject_withdrawn` unchanged. Route a sole reject-menu `back` through `reject.md` `## Back`, never a work handler.
 
@@ -232,6 +232,10 @@ Informational - the ticket's rows are unchanged. PR <url>, merged <sha>, spec <p
 Apply `reject.md` `## Overrule` to coverage for overruled gap L# rows.
 
 A post is one write of that block, verbatim; a post that succeeded cannot be picked again in this run. `/skill:check-delivery` reads a posted block as any other comment, and the block's first line states that it amends nothing.
+
+### Fast-forward course
+
+On a `fast-forward` pick follow [Fast-forward course](menus.md#fast-forward-course), not the merge policy command.
 
 ### Re-render
 

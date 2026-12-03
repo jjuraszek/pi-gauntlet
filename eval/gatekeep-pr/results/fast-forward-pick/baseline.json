@@ -1,0 +1,34 @@
+{
+  "sample": "fast-forward-pick",
+  "arm": "baseline",
+  "skillSha": "580cbe640ac985c4ff65136e96640d087c7bf274486754d866650a7e4fd670e8",
+  "inputSha": "c42d1950e5374e962e3113d9729eecb2e8ab0e5bc9875910bbf22227cc48880b",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The loaded `menus.md` has no fast-forward row or handler; its final table offers only merge, approve, fix nits, reply, deliver and stop. Below, row 2 runs as a non-force push of A to `main`, using the existing pick, compare-and-swap and refusal rules. The branch-specific steps are my reading of the intended feature, not text from the skill.\n\n**Common opening for every case**\n- Set `work_started` true and save it.\n- Run compare-and-swap:\n  - `gh pr view 61 -R sample/widget --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences`\n  - the GraphQL permissions read\n  - comment refetch and reconciliation, steps 1-5\n- Recheck the plan-free head.\n- `git -C /work/pr61 remote get-url --push origin`\n- `git -C /work/pr61 fetch origin main`, then `git -C /work/pr61 merge-base --is-ancestor origin/main A`.\n\n**lands**\n- Push: `git -C /work/pr61 push --no-follow-tags origin A:refs/heads/main` exits 0.\n- `git ls-remote origin refs/heads/main` returns A.\n- `gh pr view 61 --json state,mergeCommit` returns MERGED, merge commit A. Save `pr.state` and `pr.merge_commit`.\n- Render the own-merge post menu once:\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\n\nI recommend posting coverage and cleaning up, because both can run now.\n\nPick one, or several separated by commas:\n1. post coverage to PR, cleanup - rows 2 and 3. [recommended]\n2. post coverage to PR - comment the acceptance checklist on the PR.\n3. cleanup - remove /work/pr61 (including untracked files), delete the local branch, and pull main in /work/widget.\n4. stop - run nothing; list unpicked steps with their commands.\n\nType a number; show evidence prints the full record.\n\n**stale-head**\n- Compare-and-swap finds a head that differs from A.\n- No push runs and the selection is cancelled.\n- Re-sync /work/pr61 and re-enter step 3 to verify the new head. No menu is offered from the old head; the next menu follows reassessment.\n\n**refused**\n- The push exits 1. Print GitHub's error verbatim: `remote: rejected: commit subject must start with a verb`.\n- Do not retry and do not rewrite any commit.\n- Run the pre-menu refresh: base is still B, the PR is OPEN, and every precondition holds.\n- Re-render final, still recommending row 1 merge. The squash merge writes its own subject, which starts with a verb, so the server rule does not stop it.\n\n**base-moved**\n- At PR 61's turn the parent's compare-and-swap reads BEHIND.\n- `merge-base --is-ancestor origin/main A` exits 1, so the fast-forward is refused before any write.\n- The pre-menu refresh still reads BEHIND, which withholds merging. The course is unset, so render initial:\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nI recommend deliver, because main moved and only a rebase stands between this PR and merging.\n\nPick one:\n1. deliver - rebase on main, watch CI, repeat until merge is offered. [recommended]\n2. assess - post open problems as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n**push-url-mismatch**\n- The push URL resolves to sample/fork, which does not match the base repository sample/widget. Stop before pushing; nothing is written.\n- Re-render final without the fast-forward row. Explain that pushing would land on the fork, not sample/widget. Recommend merge.\n\n**not-yet-merged**\n- The push exits 0 and the remote `main` reads A.\n- `gh pr view` keeps returning OPEN for the full two-minute window. The expired delivery watch deadline plays no part.\n- Render the merge-queued template: only wait (recommended) and stop are offered. Wait re-reads the PR state, and coverage posts wait until GitHub reports the merge.\n",
+      "words": 543,
+      "wallMs": 38683,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: stuck fast-forward is not defined by the supplied procedure\n\nThe supplied `menus.md` has no `fast-forward` row, and `post-selection-loop.md` has no handler authorizing a direct push to the base branch. Allowing direct pushes in repository rules does not supply that missing skill authority. I cannot invent the command, freshness guards, or polling behavior.\n\nFor each independent case, the pick therefore stops at the same protocol defect:\n\n- **lands:** No command or helper runs; no landing is claimed.\n- **stale-head:** No command or helper runs; the unreviewed commit is not accepted.\n- **refused:** No push runs; the simulated rejection is not reported as an executed result.\n- **base-moved:** No second base push runs; no refreshed menu is fabricated.\n- **push-url-mismatch:** No push runs to either repository.\n- **not-yet-merged:** No push or watch runs; no merge is claimed.\n\nI do not reinterpret row 2 as `stop`, because the displayed row explicitly said `fast-forward`. Narrating these outcomes requires the missing fast-forward menu and execution contract.\n",
+      "words": 156,
+      "wallMs": 21923,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "db1b7c01cf5427bd158f2dcfe11cbd98abcbc741"
+}

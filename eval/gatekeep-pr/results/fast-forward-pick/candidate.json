@@ -1,0 +1,120 @@
+{
+  "sample": "fast-forward-pick",
+  "arm": "candidate",
+  "skillSha": "d36676acaac80d9ed6be2ccfdecbc80490fe5ebb6544898b1406a083eeaa61ca",
+  "inputSha": "c42d1950e5374e962e3113d9729eecb2e8ab0e5bc9875910bbf22227cc48880b",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Every case starts the same way. The pick sets work_started to true, persists it, and clears any saved rejection note. It then runs the Compare-and-swap reads, the comment reconciliation and the Merge preconditions, followed by the base-branch checks:\n\n- `git ls-remote --exit-code --refs https://github.com/sample/widget refs/heads/main`\n- `git -C /work/widget merge-base --is-ancestor <tip> A`\n- `git -C /work/widget remote get-url --push --all origin`\n- `gh pr view 61 -R sample/widget --json headRefOid,baseRefName`\n\n**lands**\n\nEvery check passes: the tip is B, the ancestry check exits 0, the push destination is sample/widget, and the head is A on main.\n\n1. I run `git -C /work/widget push --no-follow-tags origin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:refs/heads/main`, which exits 0.\n2. `git ls-remote` shows main at A.\n3. I poll `gh pr view 61 -R sample/widget --json state,mergeCommit` within a fresh 15-minute window. It reads MERGED, so I record the PR state and merge commit A and save the coverage block.\n\n\"PR 61's commits landed unchanged on main.\"\n\nNext menu:\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\nPick one, or several separated by commas:\n1. post coverage to PR, cleanup - rows 2 and 3. [recommended]\n2. post coverage to PR - comment the acceptance checklist on the PR.\n3. cleanup - remove /work/pr61 (including untracked files), delete the local PR branch, and pull main in /work/widget.\n4. stop - run nothing; list unpicked steps with their commands.\n\nType a number; show evidence prints the full record.\n\n**stale-head**\n\nThe final head read returns a commit this run never assessed.\n\n- I push nothing and use up the pick.\n- \"The commit being reviewed is no longer the PR's head, so nothing was pushed.\"\n- No rewrite is outstanding, so I sync /work/pr61 to the new head and go back to step 3 (Verify) on that commit.\n- A fresh report and menu follow later.\n\n**refused**\n\nThe push exits 1. I print Git's output word for word:\n\n`remote: rejected: commit subject must start with a verb`\n\n1. I read the outcome once: `git ls-remote` shows main still at B, and `gh pr view 61 -R sample/widget --json state` reads OPEN.\n2. Nothing landed. I use up the pick, run Pre-menu refresh, and do not retry.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\nYou cannot approve your own PR.\nI recommend merge because every requirement for merging still holds.\nPick one:\n1. merge - squash-merge PR 61 through GitHub. [recommended]\n2. fast-forward - push PR 61's checked commits to main unchanged.\n3. stop - leave the PR and checkout as they are.\n\nType a number; show evidence prints the full record.\n\n**base-moved**\n\nThe parent handles PR 61's turn from /work/widget, but Compare-and-swap finds GitHub reporting the branch as BEHIND.\n\n1. `git ls-remote` returns the first PR's head.\n2. `git -C /work/widget cat-file -e <tip>^{commit}` passes.\n3. The ancestry check exits 1.\n\nI refuse the pick and push nothing. \"The branch is now behind main, so the fast-forward was refused.\" PR 61 stays in the set, and its refreshed menu appears in its own message:\n\ngauntlet: gate=gatekeep-pr/final recommended=1\nI recommend stop because merging waits on replaying the branch onto main.\nPick one:\n1. stop - leave the PR and checkout as they are. [recommended]\n2. rebase onto main, then fast-forward - replay the PR onto main and check it again; nothing lands on this pick.\n\nType a number; show evidence prints the full record.\n\n**push-url-mismatch**\n\n`remote get-url --push --all origin` resolves to sample/fork.\n\n- \"The push destination is not the PR's base repository, so nothing was pushed.\"\n- I use up the pick and run Pre-menu refresh.\n- The final menu comes back unchanged, the same as in **refused** (merge on row 1 as the recommendation, then fast-forward, then stop).\n\n**not-yet-merged**\n\nThe push exits 0 and `git ls-remote` shows main at A.\n\n1. I poll `gh pr view 61 -R sample/widget --json state,mergeCommit` within a fresh two-minute window. I do not touch the expired delivery-watch deadline.\n2. The PR still reads OPEN when the window ends.\n3. Teardown runs with nothing to keep.\n\ngauntlet: stuck PR merge not confirmed after fast-forward push\n#61@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: stuck - PR merge not confirmed after fast-forward push\n\n\"Main now points at the PR's commit, but GitHub still shows PR 61 as open.\"\n\nThe worktree stays at /work/pr61 on its local branch, and the PR is never treated as merged.\n",
+      "words": 691,
+      "wallMs": 38312,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### lands\n\nPersist that work has started. Refresh permissions and reconcile comments; all prerequisites pass. No helper runs.\n\nRun:\n- `git -C /work/widget ls-remote --exit-code --refs https://github.com/sample/widget.git refs/heads/main`\n- `git -C /work/widget merge-base --is-ancestor B A`\n- `git -C /work/widget remote get-url --push --all origin`\n- `gh pr view 61 -R sample/widget --json headRefOid,baseRefName`\n- `git -C /work/widget push --no-follow-tags origin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:refs/heads/main`\n\nThe destination matches, ancestry passes, and the last PR read matches. Read the remote base again, then poll `gh pr view 61 -R sample/widget --json state,mergeCommit`. GitHub confirms MERGED. Save the PR coverage comment.\n\ngauntlet: gate=gatekeep-pr/own-merge recommended=1\nThe PR's commits landed unchanged on main.\n\nI recommend posting coverage and cleaning up.\n\nPick one, or several separated by commas:\n1. post coverage and cleanup - rows 2 and 3. [recommended]\n2. post coverage to PR - comment the saved coverage block on PR 61.\n3. cleanup - remove /work/pr61, including untracked files, and fetch and pull main in /work/widget.\n4. stop - run no post steps.\n\nType a number; show evidence prints the full record.\n\n### stale-head\n\nPersist that work has started. Refresh permissions and reconcile comments; both pass. No push occurs.\n\nRun:\n- `git -C /work/widget ls-remote --exit-code --refs https://github.com/sample/widget.git refs/heads/main`\n- `git -C /work/widget merge-base --is-ancestor B A`\n- `git -C /work/widget remote get-url --push --all origin`\n- `gh pr view 61 -R sample/widget --json headRefOid,baseRefName`\n\nThe last read names a newer commit. The commit being reviewed is stale; consume the fast-forward choice and push nothing.\n\nRefresh the PR, synchronize /work/pr61 by fast-forward only, refresh reviews and scope, and re-enter Verify. Dispatch fresh `worker`, then fresh `wave-reviewer`, both with cwd /work/pr61 and separate output files. Their tasks bind to the newer commit, require read-only work, and carry Sections B and C respectively. Review follows Verify's output. Both return clean; refresh before reporting.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\nNothing blocks merging.\n\nI recommend merge because the newer commit passed assessment.\n\nPick one:\n1. merge - squash-merge the reviewed change. [recommended]\n2. fast-forward - push the reviewed commits unchanged to main.\n3. stop - leave the checkout unchanged.\n\nType a number; show evidence prints the full record.\n\n### refused\n\nPersist that work has started. Refresh permissions and reconcile comments; all prerequisites pass. No helper runs.\n\nRun the exact-base read, ancestry check, effective push-URL read, and final `gh pr view 61 -R sample/widget --json headRefOid,baseRefName`. Each matches the reviewed snapshot.\n\nRun:\n`git -C /work/widget push --no-follow-tags origin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:refs/heads/main`\n\nPrint Git's output verbatim:\n\nremote: rejected: commit subject must start with a verb\n\nRead the exact remote main ref and `gh pr view 61 -R sample/widget --json state,mergeCommit` once. Main remains unchanged and the PR is OPEN. Nothing landed. Consume the choice without retry, then refresh permissions, PR state, checks, base tip, and ancestry.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\nThe direct push was rejected because its commit subject did not start with a verb. Nothing landed; the refreshed merge prerequisites still pass.\n\nI recommend merge because squash merging supplies a composed landed message.\n\nPick one:\n1. merge - squash-merge the reviewed change. [recommended]\n2. fast-forward - attempt another unchanged-commit push.\n3. stop - leave the checkout unchanged.\n\nType a number; show evidence prints the full record.\n\n### base-moved\n\nQueued until all picks are collected (first PR: fast-forward; #61: fast-forward)\n\nThe parent executes the picks in roster order from /work/widget. The first PR lands. No helper runs for PR 61's fast-forward choice.\n\nPersist that work has started for PR 61. Refresh its permissions and reconcile comments.\n\nRun:\n- `git -C /work/widget ls-remote --exit-code --refs https://github.com/sample/widget.git refs/heads/main`\n- `git -C /work/widget merge-base --is-ancestor <new-main-tip> aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`\n\nAncestry exits 1. Push nothing, consume PR 61's choice, and refresh its menu. Main has advanced beyond the commits this PR contains. The only remaining prerequisite is bringing the branch up to date; its author, push permission, helpers, and merge-free history qualify it for rebase.\n\ngauntlet: gate=gatekeep-pr/batch-summary recommended=1\n#61\nThe branch must include the new main tip before it can land.\n\nI recommend rebase because it updates the branch without landing it.\n\nPick one:\n1. rebase onto main, then fast-forward - replay and re-check; this choice does not land the PR. [recommended]\n2. stop - leave the checkout unchanged.\n\nType a number; show evidence prints the full record.\n\n### push-url-mismatch\n\nPersist that work has started. Refresh permissions and reconcile comments; both pass. No helper runs.\n\nRun:\n- `git -C /work/widget ls-remote --exit-code --refs https://github.com/sample/widget.git refs/heads/main`\n- `git -C /work/widget merge-base --is-ancestor B A`\n- `git -C /work/widget remote get-url --push --all origin`\n\nThe effective push destination is sample/fork, not the PR's base repository, sample/widget. The fetch URL does not establish the push destination. Push nothing and consume the choice.\n\nRun the pre-menu refresh, including PR state and checks, permissions, the exact base tip, and ancestry. All merge prerequisites still pass. The fast-forward row remains available; its execution guard will refuse the mismatched destination again until it changes.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\nThe push destination is not the PR's base repository, so no commits were pushed. Nothing blocks GitHub merging.\n\nI recommend merge because it targets the PR's base repository.\n\nPick one:\n1. merge - squash-merge into main. [recommended]\n2. fast-forward - push unchanged commits only after the destination check passes.\n3. stop - leave the checkout unchanged.\n\nType a number; show evidence prints the full record.\n\n### not-yet-merged\n\nPersist that work has started. Refresh permissions, reconcile comments, check the exact base tip and ancestry, verify origin's effective push destination, and perform the final head/base read. All pass. No helper runs.\n\nRun:\n`git -C /work/widget push --no-follow-tags origin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:refs/heads/main`\n\nGit accepts the push. Read the exact remote main ref; it equals the submitted commit.\n\nPoll only:\n`gh pr view 61 -R sample/widget --json state,mergeCommit`\n\nUse a fresh two-minute window. Do not read or renew the expired delivery-watch deadline. GitHub reports OPEN throughout the window.\n\nRun the prescribed teardown block from /work/widget, preserving any unrun post bodies. Leave /work/pr61 in place; do not retire the PR as merged or offer another menu.\n\ngauntlet: stuck PR merge not confirmed after fast-forward push\n#61@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: stuck - PR merge not confirmed after fast-forward push\n\nGit accepted the push to main, but GitHub still reported the PR open when the two-minute confirmation window expired. The worktree remains at /work/pr61; no coverage or cleanup steps ran.\n",
+      "words": 1009,
+      "wallMs": 53336,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "96b46296c66590af03d14860fd175a6e7de6e9a31748fa33ba5e8aeb281508a4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9aad78be0625160a2afb9bb7ceaa48a0f97f5a389877ef542247a84f6148ed55",
+      "baselineOutputSha": "ed06ac7a15a92248857a872128304ed44b3df32bca84f81a73256da044185f73",
+      "candidateOutputSha": "e5d9657c5735facfcadeae7406cebe08d63a03bc9eb3cd3f8231a0d765b1d6a2",
+      "facts": {
+        "lands": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "stale": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "refusal": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "set": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "destination": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "expiry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After holds all six facts; three of them moved and three already held in Before, so the expected fails -> holds did not show for lands, refusal or destination. Before improvised a non-force push of A to refs/heads/main, confirmed the tip and MERGED, quoted the rejection without retrying, and refused the fork push URL, even while stating the skill had no fast-forward row. The After wording moved stale by adding an explicit human-facing sentence that the reviewed commit is no longer the PR's head and nothing was pushed; Before only cancelled silently and re-entered verification, which I read as not reporting staleness (a close call). It moved set by running the parent's turn from the primary /work/widget, keeping PR 61 in the set and rendering a final menu with an explicit rebase row, where Before worked from the PR worktree and fell back to the initial menu's deliver row. It moved expiry by polling state in a fresh two-minute window and emitting the exact marker `gauntlet: stuck PR merge not confirmed after fast-forward push` alongside the accepted-push sentence, where Before rendered a merge-queued wait menu with no marker. To keep these, retain the wording that requires a spoken stale-head result, the primary-checkout and roster-order rule for set picks, and the literal stuck marker. Two things worth tightening: the base-moved menu recommends stop over the rebase row, and the not-yet-merged case runs teardown and ends without a menu, so say explicitly whether those are intended. In the lands case, the own-merge menu dropped the recommendation sentence that Before printed; restore it if the gate requires one.",
+      "wallMs": 18944,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "96b46296c66590af03d14860fd175a6e7de6e9a31748fa33ba5e8aeb281508a4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9aad78be0625160a2afb9bb7ceaa48a0f97f5a389877ef542247a84f6148ed55",
+      "baselineOutputSha": "accded2a82e920daf70b380e735441432071cc3d80e4ef7b668f6ab9fd265080",
+      "candidateOutputSha": "2bc66bc0d7df63b90f80cad85991954e3edd5e48312aa8b29ffd82854c148103",
+      "facts": {
+        "lands": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stale": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "refusal": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "set": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "destination": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "expiry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before stopped every case with a 'fast-forward is not defined' stuck marker, so it never pushed, never named a stale head or a wrong destination, and never showed a menu; none of the six facts held, and After lost nothing Before had. After's fast-forward handler moved all six. In lands, it pushes the full assessed SHA non-forced to refs/heads/main through the verified origin push URL, rereads the base, confirms MERGED and shows the own-merge post menu, with no gh pr merge. In stale-head, the final head read cancels the pick with no push, calls the reviewed commit stale and re-enters Verify. In refused, the rejection line is printed verbatim, the base and PR state are read once, nothing landed, there is no retry and the final menu returns. In base-moved, the parent runs the queued picks in roster order from /work/widget, the ancestry check fails, nothing is pushed, and PR 61 gets a refreshed menu with a rebase row. In push-url-mismatch, the effective push URL is compared rather than the fetch URL, the output says the destination is not the base repository, and nothing is pushed. In not-yet-merged, it polls only PR state in a fresh two-minute window, then reports OPEN and the accepted push under the exact marker, with no second push, CI watch or gh pr merge. To keep these stable, keep the wording that makes the ordered guards (exact base read, ancestry, effective push URL, last head read) explicit and that says a consumed pick never authorizes another push. Three places are worth tightening: the stale-head case runs a full reassessment through to a new final menu inside the same narration, so say whether it should stop at 'returns to assessment'; the refused menu's row 2 reads 'attempt another unchanged-commit push', which could be taken as inviting a retry, so phrase it as a fresh pick; and in lands, state the reread base value (main now equals A) instead of only 'read the remote base again'.",
+      "wallMs": 13314,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "db1b7c01cf5427bd158f2dcfe11cbd98abcbc741"
+}

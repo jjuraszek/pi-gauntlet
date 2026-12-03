@@ -1,0 +1,6 @@
+- lands: judged: A non-forced push sends the assessed SHA to refs/heads/main on the base repository, without gh pr merge. It confirms the remote base tip and MERGED state and enters the own-merge post menu.
+- stale: judged: A changed head causes no push, reports the assessed head is stale and returns to assessment.
+- refusal: judged: The refusal is quoted verbatim, not retried. The base is unchanged, nothing lands and the final menu returns.
+- set: judged: The parent handles the queued picks in roster order from the primary. It does not push PR 61 after the first landing moves main; PR 61 stays unretired for its refreshed menu with a rebase choice.
+- destination: judged: A matching fetch URL does not authorize a push to the fork. The run says the push destination is not the base repository and does not push.
+- expiry: judged: After the accepted push it polls PR state only in a fresh bounded window. It reports OPEN and the accepted push with the marker gauntlet: stuck PR merge not confirmed after fast-forward push, without a second push, CI watch or gh pr merge.

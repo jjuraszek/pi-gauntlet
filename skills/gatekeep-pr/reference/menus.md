@@ -12,7 +12,7 @@ Take the first matching row. Resolve BLOCKED through `post-selection-loop.md` `#
 
 | State | Entry | Archetype | Rows switched off | Marker |
 |---|---|---|---|---|
-| own-merge | This run's merge returned MERGED | post | wait | Start the message with `gauntlet: gate=gatekeep-pr/own-merge` |
+| own-merge | GitHub reports MERGED after this run's merge or fast-forward push | post | wait | Start the message with `gauntlet: gate=gatekeep-pr/own-merge` |
 | merge-queued | This run's merge returned another state | post | All except wait and stop | Start the message with `gauntlet: gate=gatekeep-pr/merge-queued` |
 | approved | approved_head equals assessed head | post | Coverage, PR-named steps, wait | Start the message with `gauntlet: gate=gatekeep-pr/approved` |
 | closed-pr | PR no longer OPEN | post | Own-merge coverage, wait; mark merge-dependent steps skipped on closed-unmerged | Start the message with `gauntlet: gate=gatekeep-pr/closed-pr` |
@@ -86,6 +86,29 @@ Choose the recommendation through `## Recommendation`; print its `[recommended]`
 | `stop` | Always | Run `cleanup.md` `## Teardown`; keep final stop distinct from non-final assess-terminal stop. |
 
 For eligible BLOCKED readiness, explain that GitHub requires an admin override and required checks passed. Render `merge - <policy>-merge using your admin override.` Keep one merge row, no bypass row. Use merge policy solely as the command flag selector, never approval or sync strategy; spec approval history configures no menu. Keep the resolved source, head, check results and merge state under show evidence, not a report line or hint parenthetical.
+
+### Fast-forward course
+
+1. Apply `post-selection-loop.md` `### Pick lifecycle`, `### Compare-and-swap` (including pre-merge comment reconciliation) and every `### Merge preconditions` row as for `merge`. Refuse a failed prerequisite by name and refresh the menu. Every change that cancels merge cancels this pick too. On a changed head push nothing, say the assessed head is stale, and follow Compare-and-swap: restore and exit `stuck - remote head moved` under an outstanding rewrite; otherwise re-sync and re-enter step 3.
+2. Repeat `### Pre-menu refresh`'s base push permission, exact base tip and ancestry checks on the recorded base repository. Require `true`, a readable tip and ancestry exit 0. Otherwise push nothing, name the failed check, consume the pick and recompute the menu.
+3. From the checkout that will push, read `git -C <checkout> remote get-url --push --all <remote>` (effective URLs after pushurl and URL rewrites). Require a single destination matching the base repository in `consent.target`: use argument-resolution discovery's GitHub URL normalization, not the fetch URL. On mismatch or an unresolved destination say the push destination is not the PR's base repository, consume the pick and refresh the menu without pushing.
+4. After every other read, re-read `gh pr view <N> -R <base-repo> --json headRefOid,baseRefName`. Require the assessed SHA and recorded base; on mismatch or read failure push nothing and apply step 1's freshness handling. This read is not atomic with the push: a newer PR commit cannot land on this pick, but the PR may then extend beyond the landed commits.
+5. Run exactly one orchestrator push: `git -C <checkout> push --no-follow-tags <remote> <ASSESSED_SHA>:refs/heads/<base>`. Use the explicit assessed SHA, not a local branch. Run local hooks normally. Never force, use a lease, add a `+` refspec or run `gh pr merge` (no policy flags or admin override).
+6. On nonzero exit print Git's output verbatim, then read the exact remote base ref and the PR state once. Never retry the push. Use the first matching result:
+
+   | Observation | Result |
+   |---|---|
+   | Either read failed | Say the push outcome is unknown, name what was read, consume the pick and re-run Pre-menu refresh. |
+   | Base tip equals the assessed SHA or PR is MERGED | Treat the push as landed; continue below with the observed tip and state. |
+   | Otherwise | Nothing landed. Consume the pick, refresh and re-render the menu. |
+
+7. On exit 0 read the exact remote base ref before reporting its tip. Distinguish the submitted commit from a different or unreadable tip. Poll only `gh pr view <N> -R <base-repo> --json state,mergeCommit` in a fresh window of the configured `timeout minutes` (default 15); retry failed reads inside the window. Neither read nor renew `repair.poll_deadline`; this is not a CI watch. Report the GitHub state:
+
+   | State | Result |
+   |---|---|
+   | MERGED | Say the PR's commits landed unchanged on the named base; keep the SHA under `show evidence`, not in that sentence. Follow `### Merge course`'s MERGED branch for state, merge commit, AC coverage, cleanup inputs and the own-merge post menu. |
+   | CLOSED | Enter the existing closed-pr state. |
+   | Still OPEN or unreadable at expiry | Start the message with `gauntlet: stuck PR merge not confirmed after fast-forward push`. Report the accepted push and last known PR state, and print the `stuck - PR merge not confirmed after fast-forward push` settlement row. Keep unrun payloads through `cleanup.md` `## Teardown`; leave the worktree in place and never retire the PR as merged. |
 
 ## reject
 
