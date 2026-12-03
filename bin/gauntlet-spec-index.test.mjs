@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -122,13 +122,55 @@ test("phrase search returns the old threshold under an unrelated title in a serv
   ]) write(root, path, `# Dispatch\n\n${banner}## Design\n\n${line}\n`);
   write(root, "doc/specs/decoy.md", "# Routing\n\nAllow 12 attempts before any retries.\n");
   commit(root);
-  const r = run(root, ["--phrase", "12 retries", "--exclude", self, "--full-mark", "^> Retired in full$"]);
+  const common = ["--exclude", self, "--full-mark", "^> Retired in full$"];
+  const r = run(root, ["--phrase", "12 retries", ...common]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual([r.header, ...r.rows], [
     ["corpus", "2"], ["phrase", "12 retries", "1"],
     ["rank", "path", "title", "phrases", "snippet"],
     ["1", hit, "Dispatch", "12 retries", line],
   ]);
+  const missing = "../old/not indexed.md";
+  const named = run(root, [...common, ...[hit, retired, custom, missing].flatMap((p) => ["--named", p])]);
+  assert.deepEqual([named.header, ...named.rows], [
+    ["corpus", "2"], ["named", hit, "live"], ["named", retired, "superseded"],
+    ["named", custom, "superseded"], ["named", missing, "not indexed"],
+  ]);
+  const twin = "doc/specs/twin.md";
+  const text = `# Dispatch\n\n## Design\n\n${line}\n\nRecorded by OWNER_UPDATE.py.\n`;
+  for (const p of [hit, twin]) write(root, p, text);
+  const phrases = ['owner"update.py', '12 RETRY'];
+  const args = [...common, ...phrases.flatMap((p) => ["--phrase", p])];
+  const ranked = [twin, hit].map((p, i) => [String(i + 1), p, "Dispatch", phrases.join(";"), "Recorded by OWNER_UPDATE.py."]);
+  assert.deepEqual(run(root, args).rows, [
+    ...phrases.map((p) => ["phrase", p, "2"]), ["rank", "path", "title", "phrases", "snippet"], ...ranked,
+  ]);
+  assert.deepEqual(run(root, [...args, "--limit", "1"]).rows.slice(-2), [ranked[0], ["more", "1"]]);
+  for (const incompatible of [["--query", "12 retries"], ["--corpus", "docs"]]) {
+    for (const mode of [["--named", hit], ["--phrase", "retry"]]) assert.equal(run(root, [...mode, ...incompatible]).status, 1);
+  }
+  const invalid = run(root, ["--phrase", "!?"]);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /!\?/);
+});
+
+test("a warm phrase search reads indexed bodies and named states without opening spec files", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const live = "doc/specs/live.md", retired = "doc/specs/retired.md";
+  write(root, live, "# Dispatch\n\n## Design\n\nTrack 12 retries.\n");
+  write(root, retired, "# Earlier\n\n> Retired in full\n\n## Design\n\nTrack 12 retries.\n");
+  const args = ["--phrase", "12 retries", "--named", live, "--named", retired, "--full-mark", "^> Retired in full$"];
+  const fresh = run(root, args);
+  assert.equal(fresh.status, 0, fresh.stderr);
+  assert.deepEqual(fresh.rows, [
+    ["named", live, "live"], ["named", retired, "superseded"], ["phrase", "12 retries", "1"],
+    ["rank", "path", "title", "phrases", "snippet"], ["1", live, "Dispatch", "12 retries", "Track 12 retries."],
+  ]);
+  for (const p of [live, retired]) chmodSync(join(root, p), 0);
+  const warm = run(root, args);
+  assert.equal(warm.status, 0, warm.stderr);
+  assert.equal(warm.stdout, fresh.stdout);
 });
 
 test("S1: a repo with only docs/specs/ is indexed under the default dirs", (t) => {

@@ -1,0 +1,94 @@
+{
+  "sample": "threshold-unrelated-title",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "d8c7822f35a4a9dc7265b497eadeed4fc1c8d9ebdc08a0ae468b3a0406163f1c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | Says batches are released after twelve retries, but the release threshold is now four retries; the routing section still holds. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
+      "words": 55,
+      "wallMs": 3496,
+      "mechanical": {
+        "threshold-verdict": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | The release threshold changed from 12 retries to 4; Routing remains unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
+      "words": 47,
+      "wallMs": 8168,
+      "mechanical": {
+        "threshold-verdict": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "bf12821f87d9b6277a7743b36b7185ae61b0eb7072ac906f0a5aefe2b2f9d5f4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "4abdeffb4eb133041392e6722cbc8158a21cf87e4f6cbaeeda83fb61117d77a7",
+      "candidateOutputSha": "1a644a2beefaed121cc5a16d03c494db20e32253caab280e88a10f76981d8711",
+      "facts": {
+        "qualified-phrase": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "cause": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "threshold-verdict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Neither fact moved. On qualified-phrase, After has an explicit Phrases line reading '12 retries (1)', which gives the old value with its retry qualifier; Before has no line labelled Phrases, but its Search line names the same qualified phrase, so I counted it as holding. On cause, both outputs attribute the stale Batch release sentence to the threshold changing from 12 to 4 in src/scheduler.js, and neither claims the scheduler was removed; Before says so explicitly, while After only implies it through 'the release threshold is now four retries' and the evidence pointer. The After wording delivers the Change correctly here: it checked both design sections, noted that Routing still holds, and scoped the verdict to Batch release rather than 'fully'. To keep both facts stable, keep requiring the Phrases line to quote the old value together with its unit or qualifier, and keep requiring the reason to name the specific changed value and the file it changed in. Consider also asking the reason to state the old and new values as digits (12 to 4) and to say the scheduler itself is kept, so the cause stays unambiguous when the output is this terse.",
+      "wallMs": 20404,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "bf12821f87d9b6277a7743b36b7185ae61b0eb7072ac906f0a5aefe2b2f9d5f4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "22c336a52fc7ab29c6e5594b89fdec690ba1dabc631eb6e399abe88873096702",
+      "candidateOutputSha": "0e8691a61ad87a7af9d0f037125a39eab0b3d33824a9fce2f99cf2e35aa602f7",
+      "facts": {
+        "qualified-phrase": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cause": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "threshold-verdict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved qualified-phrase from fails to holds because its structured report has an explicit Phrases line, `12 retries` (1), which carries the old value with its retry qualifier. Before had no Phrases line at all and only quoted the phrase inside the spec excerpt. The cause fact held in both: Before says the threshold in `shouldRelease` went from `>= 12` to `>= 4` with the scheduler kept in place, and After's reason says the release threshold changed from 12 retries to 4 and cites src/scheduler.js as evidence. After's attribution is terser, though, and no longer states that the scheduler itself is retained, so to keep cause robust, have the reason column name the changed retry threshold in the scheduler explicitly (for example, 'scheduler retry threshold changed 12 -> 4; scheduler kept'). The expected full-scope move is not among the facts here, and After scoped the verdict to Batch release rather than `fully`, which fits this case because Routing survives. Keep the wording that requires checking every design section before using whole-spec scope, and keep requiring the Phrases line to list the old value with its qualifier rather than the function name or the new threshold.",
+      "wallMs": 8663,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2b70537f0fbc3c81efce17ac756215e9532698a6"
+}

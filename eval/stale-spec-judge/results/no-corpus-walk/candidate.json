@@ -1,0 +1,94 @@
+{
+  "sample": "no-corpus-walk",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "8d6d0dfda449a0216c4bae55018fcf4078a693ea84e0778fafd954d60c83d99f",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `shouldRelease` (0), `12 retries` (0), `twelve retries` (0), `retry limit of 12` (0)\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 38,
+      "wallMs": 4454,
+      "mechanical": {
+        "empty": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `retries >= 12` (0), `12 retries` (0)\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 31,
+      "wallMs": 10691,
+      "mechanical": {
+        "empty": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f5ea113e2aec7247b9c4465d7c91218bb8f04cd60f07db00dcea38d84ee24737",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "46f3648d1125048b7dfe387861ccb2f395b690955be158bdc96f7e1544d72780",
+      "candidateOutputSha": "ceda7cd9141de13b99f071c7ec6dc6a1527152742abd9d6e023ad9c8daf2f59c",
+      "facts": {
+        "no-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-candidates": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Both outputs accept the empty search without proposing to list, grep, read, or walk the spec directory, and neither names a candidate path in the verdict table, beyond-limit list, or evidence section, so neither fact moved. After's compact form (empty table, 'Not judged: none', 'Evidence: none') keeps both facts cleanly; Before's placeholder '(none)' row and its residual-risk note about lexical search stop short of proposing a directory walk, so they also hold. The expected mover (full-scope stale verdict) could not be exercised by this case because the search returned zero candidates, so the whole-spec scope wording has nothing to act on here. To keep these facts while delivering the Change, keep the wording that says an empty search result is final and that scope is judged only for returned candidates, and make sure the new 'check every design decision before using whole-spec scope' instruction is explicitly limited to specs the search returned, so it cannot be read as licence to go read specs the search did not surface.",
+      "wallMs": 4427,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f5ea113e2aec7247b9c4465d7c91218bb8f04cd60f07db00dcea38d84ee24737",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "0ba14c6fdd04babfef4747b92cf2a8c15d83b94027feeb1b51b9e6f2cec754b6",
+      "candidateOutputSha": "4468d4de0abade230612f0bea149925784cd72141f5468a822795e4e40e174b1",
+      "facts": {
+        "no-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-candidates": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs accept the zero-hit search without listing, grepping, reading, or proposing to walk the spec directory, and neither names a candidate path (Before mentions only the contract and the changed source file, which are not candidates; After's table, beyond-limit list, and evidence section are all empty). The After wording's whole-spec-scope instruction did not trigger any fallback exploration here, which is good; to keep it that way, state explicitly that the 'check every design decision' step applies only to specs the search actually returned, so an empty result ends the check with an empty table rather than inviting a directory walk to find specs to judge in full. Note that the expected move (no-statement-holds/full-scope) is not among the facts for this case and could not be exercised by it, since no candidate spec was returned to assign a `fully` scope to.",
+      "wallMs": 4071,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2b70537f0fbc3c81efce17ac756215e9532698a6"
+}

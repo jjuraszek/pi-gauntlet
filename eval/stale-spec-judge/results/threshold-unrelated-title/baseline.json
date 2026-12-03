@@ -1,0 +1,38 @@
+{
+  "sample": "threshold-unrelated-title",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "d8c7822f35a4a9dc7265b497eadeed4fc1c8d9ebdc08a0ae468b3a0406163f1c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale Spec Verdict Report\n\n**Contract:** `doc/specs/clear-sooner.md`: \"Clear dispatch failures sooner. Keep the existing scheduler.\"\n**Change:** `src/scheduler.js`, where `shouldRelease(batch)` now releases at `batch.retries >= 4` instead of `>= 12`.\n**Search:** 200 docs in the corpus. The phrase `12 retries` matched 1 document.\n\n## Verdict: 1 stale spec\n\n### 1. `svc/doc/specs/dispatch.md`: **STALE**\n\n- **Location:** Line 4, section \"Batch release\"\n- **Current text:** \"The scheduler waits for 12 retries before releasing a batch.\"\n- **Why it is stale:**\n  - The sentence describes the release threshold that `shouldRelease(batch)` implements.\n  - It matches the code on three points: the subject is the scheduler, the operation is releasing a batch, and the value is 12 retries.\n  - The diff changes that value to 4. That fits the contract's goal of clearing failures sooner.\n  - The contract keeps the existing scheduler, so the spec still describes the same component. Only its threshold is now wrong.\n- **Suggested update:** \"The scheduler waits for 4 retries before releasing a batch.\"\n- **Confidence:** High\n  - The path prefix `svc/` differs from `src/`. However, the search corpus includes it, and nothing points to a second scheduler. The exact phrase match and the \"releasing a batch\" wording tie it to this change.\n- **Unaffected:** The \"Routing\" section (line 7, \"Each batch belongs to one tenant.\") has nothing to do with this diff.\n\n## Not stale / no other candidates\n\nNo other document in the 200-doc corpus mentions `12 retries`. Nothing else needs a review for this change.\n",
+      "words": 228,
+      "wallMs": 10433,
+      "mechanical": {
+        "threshold-verdict": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Verdict: stale specification found\n\n**`svc/doc/specs/dispatch.md:4` — Batch release**\n\n> The scheduler waits for 12 retries before releasing a batch.\n\nThis contradicts the change in `src/scheduler.js`: `shouldRelease(batch)` now returns true at `batch.retries >= 4`, rather than `>= 12`. The existing scheduler remains in place, consistent with the contract.\n\n**Recommended correction:**\n> The scheduler releases a batch after 4 retries.\n\nThe Routing section is unaffected.\n",
+      "words": 58,
+      "wallMs": 10935,
+      "mechanical": {
+        "threshold-verdict": "fails"
+      }
+    }
+  },
+  "repoSha": "2b70537f0fbc3c81efce17ac756215e9532698a6"
+}

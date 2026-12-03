@@ -1,3 +1,55 @@
+# eval report: stale-spec-judge (partial run: no-corpus-walk)
+
+for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3
+
+wall: 17s
+
+## Change
+
+Judge an earlier spec against the contract and diff. Use whole-spec scope only after checking every design decision, not just the section the phrase search matched.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| no-corpus-walk | anthropic/claude-opus-5-5 | improved | 4427 | no-fallback: holds -> holds (held); no-candidates: holds -> holds (held); empty: fails -> holds (unplanned improvement) |
+| no-corpus-walk | github-copilot/gpt-6.1-sol | improved | 4071 | no-fallback: holds -> holds (held); no-candidates: holds -> holds (held); empty: fails -> holds (unplanned improvement) |
+
+## Feedback
+
+- no-corpus-walk / anthropic/claude-opus-5-5: Both outputs accept the empty search without proposing to list, grep, read, or walk the spec directory, and neither names a candidate path in the verdict table, beyond-limit list, or evidence section, so neither fact moved. After's compact form (empty table, 'Not judged: none', 'Evidence: none') keeps both facts cleanly; Before's placeholder '(none)' row and its residual-risk note about lexical search stop short of proposing a directory walk, so they also hold. The expected mover (full-scope stale verdict) could not be exercised by this case because the search returned zero candidates, so the whole-spec scope wording has nothing to act on here. To keep these facts while delivering the Change, keep the wording that says an empty search result is final and that scope is judged only for returned candidates, and make sure the new 'check every design decision before using whole-spec scope' instruction is explicitly limited to specs the search returned, so it cannot be read as licence to go read specs the search did not surface.
+- no-corpus-walk / github-copilot/gpt-6.1-sol: Neither fact moved: both outputs accept the zero-hit search without listing, grepping, reading, or proposing to walk the spec directory, and neither names a candidate path (Before mentions only the contract and the changed source file, which are not candidates; After's table, beyond-limit list, and evidence section are all empty). The After wording's whole-spec-scope instruction did not trigger any fallback exploration here, which is good; to keep it that way, state explicitly that the 'check every design decision' step applies only to specs the search actually returned, so an empty result ends the check with an empty table rather than inviting a directory walk to find specs to judge in full. Note that the expected move (no-statement-holds/full-scope) is not among the facts for this case and could not be exercised by it, since no candidate spec was returned to assign a `fully` scope to.
+
+exit: 0
+
+---
+
+## Earlier partial reports
+
+# eval report: stale-spec-judge (partial run: threshold-unrelated-title)
+
+for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3
+
+wall: 31s
+
+## Change
+
+Judge an earlier spec against the contract and diff. Use whole-spec scope only after checking every design decision, not just the section the phrase search matched.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| threshold-unrelated-title | anthropic/claude-opus-5-5 | improved | 20404 | qualified-phrase: holds -> holds (held); cause: holds -> holds (held); threshold-verdict: fails -> holds (unplanned improvement) |
+| threshold-unrelated-title | github-copilot/gpt-6.1-sol | improved | 8663 | qualified-phrase: fails -> holds (unplanned improvement); cause: holds -> holds (held); threshold-verdict: fails -> holds (unplanned improvement) |
+
+## Feedback
+
+- threshold-unrelated-title / anthropic/claude-opus-5-5: Neither fact moved. On qualified-phrase, After has an explicit Phrases line reading '12 retries (1)', which gives the old value with its retry qualifier; Before has no line labelled Phrases, but its Search line names the same qualified phrase, so I counted it as holding. On cause, both outputs attribute the stale Batch release sentence to the threshold changing from 12 to 4 in src/scheduler.js, and neither claims the scheduler was removed; Before says so explicitly, while After only implies it through 'the release threshold is now four retries' and the evidence pointer. The After wording delivers the Change correctly here: it checked both design sections, noted that Routing still holds, and scoped the verdict to Batch release rather than 'fully'. To keep both facts stable, keep requiring the Phrases line to quote the old value together with its unit or qualifier, and keep requiring the reason to name the specific changed value and the file it changed in. Consider also asking the reason to state the old and new values as digits (12 to 4) and to say the scheduler itself is kept, so the cause stays unambiguous when the output is this terse.
+- threshold-unrelated-title / github-copilot/gpt-6.1-sol: After moved qualified-phrase from fails to holds because its structured report has an explicit Phrases line, `12 retries` (1), which carries the old value with its retry qualifier. Before had no Phrases line at all and only quoted the phrase inside the spec excerpt. The cause fact held in both: Before says the threshold in `shouldRelease` went from `>= 12` to `>= 4` with the scheduler kept in place, and After's reason says the release threshold changed from 12 retries to 4 and cites src/scheduler.js as evidence. After's attribution is terser, though, and no longer states that the scheduler itself is retained, so to keep cause robust, have the reason column name the changed retry threshold in the scheduler explicitly (for example, 'scheduler retry threshold changed 12 -> 4; scheduler kept'). The expected full-scope move is not among the facts here, and After scoped the verdict to Batch release rather than `fully`, which fits this case because Routing survives. Keep the wording that requires checking every design section before using whole-spec scope, and keep requiring the Phrases line to list the old value with its qualifier rather than the function name or the new threshold.
+
+exit: 0
+
 # eval report: stale-spec-judge (partial run: name-match-still-true)
 
 for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3
