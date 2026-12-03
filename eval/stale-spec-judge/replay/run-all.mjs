@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, openSync, closeSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { homedir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -25,6 +25,11 @@ function predecessorHeaders(contract) {
     .map(([, value]) => value.trim()).filter((value) => value !== "none");
 }
 
+export function bannerTargetsSpec(line, spec, predecessor) {
+  const href = line.match(/^\+> \*\*Superseded by:\*\* \[[^\]]+\]\(([^)]+)\) - /)?.[1].split("#", 1)[0];
+  return Boolean(href) && !posix.isAbsolute(href) && posix.join(posix.dirname(predecessor), href) === spec;
+}
+
 function blind(git, base, head, spec, dir) {
   const truth = new Set();
   const mixed = [];
@@ -46,7 +51,7 @@ function blind(git, base, head, spec, dir) {
       const hunk = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
       if (hunk) next = Number(hunk[1]);
       else if (next && line.startsWith("+")) {
-        if (line.startsWith("+> **Superseded by:**") && line.includes(`${basename(spec)})`)) remove.add(next - 1);
+        if (bannerTargetsSpec(line, spec, path)) remove.add(next - 1);
         next++;
       } else if (next && line.startsWith(" ")) next++;
     }
@@ -300,36 +305,38 @@ async function runCase(config, entry, dir) {
   }
 }
 
-const config = JSON.parse(read(join(here, "cases.json")));
-if (process.argv[2] === "--case") {
-  const [label, dir] = process.argv.slice(3);
-  await runCase(config, config.cases.find((entry) => entry.label === label), dir);
-} else {
-  if (!config.cases.length || config.cases.some(({ label, spec }) => !/^[A-Z]\d+$/.test(label) || !specPath.test(spec) || spec.startsWith("../")) || unique(config.cases.map(({ label }) => label)).length !== config.cases.length) {
-    throw new Error("cases need unique anonymous labels and repo-relative spec paths");
-  }
-  const [option, labels, ...rest] = process.argv.slice(2);
-  const only = labels?.split(",");
-  if (option !== undefined && (option !== "--only" || !only?.length || rest.length || only.some((label) => !config.cases.some((entry) => entry.label === label)))) {
-    throw new Error("usage: run-all.mjs [--only <label,...>] with configured labels");
-  }
-  const queue = config.cases.filter(({ label }) => !only || only.includes(label));
-  const scratch = sh("mktemp", ["-d", join(process.env.TMPDIR || "/tmp", "stale-spec-replay.XXXXXX")]).trim();
-  console.log(`Scratch: ${scratch}`);
-  await Promise.all(Array.from({ length: 3 }, async () => {
-    while (queue.length) {
-      const { label } = queue.shift();
-      const dir = join(scratch, label);
-      mkdirSync(dir);
-      const log = openSync(join(dir, "case.log"), "w");
-      const worker = spawn("timeout", ["-k", "30", "600", process.execPath, fileURLToPath(import.meta.url), "--case", label, dir], { stdio: ["ignore", log, log] });
-      closeSync(log);
-      const status = await new Promise((resolve) => {
-        worker.once("error", (error) => resolve(error.code));
-        worker.once("exit", (code, signal) => resolve(code ?? signal));
-      });
-      console.log(`${label}: exit ${status}`);
-      if (status !== 0) process.exitCode = 1;
+if (import.meta.main) {
+  const config = JSON.parse(read(join(here, "cases.json")));
+  if (process.argv[2] === "--case") {
+    const [label, dir] = process.argv.slice(3);
+    await runCase(config, config.cases.find((entry) => entry.label === label), dir);
+  } else {
+    if (!config.cases.length || config.cases.some(({ label, spec }) => !/^[A-Z]\d+$/.test(label) || !specPath.test(spec) || spec.startsWith("../")) || unique(config.cases.map(({ label }) => label)).length !== config.cases.length) {
+      throw new Error("cases need unique anonymous labels and repo-relative spec paths");
     }
-  }));
+    const [option, labels, ...rest] = process.argv.slice(2);
+    const only = labels?.split(",");
+    if (option !== undefined && (option !== "--only" || !only?.length || rest.length || only.some((label) => !config.cases.some((entry) => entry.label === label)))) {
+      throw new Error("usage: run-all.mjs [--only <label,...>] with configured labels");
+    }
+    const queue = config.cases.filter(({ label }) => !only || only.includes(label));
+    const scratch = sh("mktemp", ["-d", join(process.env.TMPDIR || "/tmp", "stale-spec-replay.XXXXXX")]).trim();
+    console.log(`Scratch: ${scratch}`);
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      while (queue.length) {
+        const { label } = queue.shift();
+        const dir = join(scratch, label);
+        mkdirSync(dir);
+        const log = openSync(join(dir, "case.log"), "w");
+        const worker = spawn("timeout", ["-k", "30", "600", process.execPath, fileURLToPath(import.meta.url), "--case", label, dir], { stdio: ["ignore", log, log] });
+        closeSync(log);
+        const status = await new Promise((resolve) => {
+          worker.once("error", (error) => resolve(error.code));
+          worker.once("exit", (code, signal) => resolve(code ?? signal));
+        });
+        console.log(`${label}: exit ${status}`);
+        if (status !== 0) process.exitCode = 1;
+      }
+    }));
+  }
 }
