@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lexical search over spec and docs corpora (FTS5, bm25, shared confidence rule); telemetry joined for specs only.
 import { readFileSync, appendFileSync, existsSync, statSync, lstatSync, readdirSync, mkdirSync, rmSync, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve } from "node:path";
+import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
@@ -376,8 +376,9 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
   }
   const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
   for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
-    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
     const key = keyFor(row.path);
+    if (isAbsolute(row.path) || key.startsWith(`..${sep}`)) continue;
+    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
     states.set(key, state);
     if (state === "live" && !excluded.has(key)) {
       eligible++;

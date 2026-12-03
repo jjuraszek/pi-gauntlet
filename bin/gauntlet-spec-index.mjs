@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-spec-index.mjs
 import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve } from "node:path";
+import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
@@ -644,8 +644,9 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
   }
   const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
   for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
-    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
     const key = keyFor(row.path);
+    if (isAbsolute(row.path) || key.startsWith(`..${sep}`)) continue;
+    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
     states.set(key, state);
     if (state === "live" && !excluded.has(key)) {
       eligible++;

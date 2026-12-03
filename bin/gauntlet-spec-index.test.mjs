@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -175,6 +175,27 @@ test("phrase ranking ignores fully marked and excluded specs", (t) => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, baseline.stdout, kind);
   }
+});
+
+test("phrase search ignores specs in a parent-relative configured directory", (t) => {
+  const root = gitRepo();
+  const sibling = mkdtempSync(join(dirname(root), "gsi-companion-"));
+  t.after(() => {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(sibling, { recursive: true, force: true });
+  });
+  const folder = `../${basename(sibling)}`;
+  const local = "doc/specs/local.md", external = `${folder}/external.md`;
+  const phrase = "mail queue";
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["doc/specs", folder] } } }));
+  write(root, local, `# Local\n\n${phrase}\n`);
+  write(sibling, "external.md", `# External\n\n${phrase}\n`);
+  const result = run(root, ["--phrase", phrase, "--named", external]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual([result.header, ...result.rows], [
+    ["corpus", "1"], ["named", external, "not indexed"], ["phrase", phrase, "1"],
+    ["rank", "path", "title", "phrases", "snippet"], ["1", local, "Local", phrase, phrase],
+  ]);
 });
 
 test("a warm phrase search reads indexed bodies and named states without opening spec files", (t) => {
