@@ -1,7 +1,10 @@
-for: 5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f
+for: 597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49
 
 ## Change
-Give an admitted design-named candidate's own full title-block mark precedence over statement-level verdicts. A predecessor header and a section-only mark do not count as a full mark.
+Limit stale scope and evidence to contradicted standing design requirements. Treat a one-time cutover step or one-off authorization for the earlier change as history, even when it names the same obsolete command.
 
 ## Expected to move
-- candidate-owned-marks/full-mark-without-contradiction: fails -> holds - Return already marked for the fully marked, unindexed named candidate even when the change contradicts none of its design.
+- standing-command-scope/cutover-scope: fails -> holds - Name the recurring sync requirement, not the one-time cutover.
+- standing-command-scope/cutover-evidence: fails -> holds - Cite the recurring sync requirement rather than the cutover step.
+- standing-command-scope/invocation-scope: fails -> holds - Name the recurring audit requirement, not the one-off authorization.
+- standing-command-scope/invocation-evidence: fails -> holds - Cite the recurring audit requirement rather than the authorization.

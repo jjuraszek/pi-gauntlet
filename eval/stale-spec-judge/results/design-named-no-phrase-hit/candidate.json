@@ -1,7 +1,7 @@
 {
   "sample": "design-named-no-phrase-hit",
   "arm": "candidate",
-  "skillSha": "5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f",
+  "skillSha": "597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49",
   "inputSha": "1a96319bd0d8d6b014f3d6ea624e55fb0d3a40c76ef5f69af7ba5ab953ba299e",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract replaces the planned nightly proof sheet with an on-demand preview; Storage still holds. |\n| doc/specs/library.md | still true | - | The predecessor header is only a pointer; nothing in the diff or contract changes shelf sorting by catalog number. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
-      "words": 59,
-      "wallMs": 4646,
+      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract replaces the planned nightly proof sheet with an on-demand preview, and the diff shows no code for that sheet. Storage still holds. |\n| doc/specs/library.md | still true | - | Listed only as a predecessor header. The contract and diff leave shelf sorting by catalog number unchanged. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
+      "words": 66,
+      "wallMs": 4619,
       "mechanical": {
         "replacement": "holds",
         "locator": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract explicitly replaces the scheduled proof artifact with an on-demand preview; Storage remains unaffected. |\n| doc/specs/library.md | still true | - | Catalog-based shelf ordering is unchanged; the predecessor header does not replace that decision. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
-      "words": 53,
-      "wallMs": 5975,
+      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract explicitly replaces the scheduled editorial proof with an on-demand preview. |\n| doc/specs/library.md | still true | - | Catalog-number ordering is unchanged; the predecessor header does not replace that decision. |\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
+      "words": 49,
+      "wallMs": 7106,
       "mechanical": {
         "replacement": "holds",
         "locator": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a6b7f89e85a51c64a17c5c5fc18200e1bb3d61dcf214e3414996963b7f505ce5",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
+      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
       "baselineOutputSha": "c8398f7ba7c26d34a45bcbb4c8de501ebc29a8f32be17a3905b05c53dfc35cf8",
-      "candidateOutputSha": "ad37fe1f46c0c6193f16096dd670c24c89ce29446f6c35111d645e6834a9300d",
+      "candidateOutputSha": "a3916ad070790d1663c56ca27c6a271c5622aacfbf29c3c33a1d69ff5dccb985",
       "facts": {
         "reason": {
           "before": "holds",
@@ -67,16 +67,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After wording did not move the 'reason' fact: both outputs attribute the nightly-proof to on-demand change to the contract's explicit Design replacement (Before cites contract line 7 and says the contract 'explicitly replaces' the behaviour; After says 'The contract replaces the planned nightly proof sheet with an on-demand preview' and cites contract line 7), and both decline to treat the library spec's predecessor listing as a change to Sorting (Before: 'Named as a predecessor, but no design or diff change touches sorting'; After: 'The predecessor header is only a pointer; nothing in the diff or contract changes shelf sorting'). The new rule that a predecessor header and a section-only mark are not full marks is consistent with this case, since neither candidate carries a full title-block mark and the output correctly fell through to statement-level verdicts. To keep this fact safe while delivering the Change, keep the precedence rule scoped strictly to a candidate's own full title-block mark, and keep requiring that a stale verdict's reason name the explicit design statement that replaces the text, so the terser After table format does not drop the attribution; this case does not exercise the expected-to-move fact, so it gives no evidence about the already-marked path.",
-      "wallMs": 5158,
+      "feedback": "The single fact held in both outputs: After still attributes the nightly-to-on-demand shift to the contract's explicit replacement (\"The contract replaces the planned nightly proof sheet with an on-demand preview\", citing contract line 7) and still treats the library spec as merely listed (\"Listed only as a predecessor header... leave shelf sorting by catalog number unchanged\"), so the wording change did not move it. This case contains no one-time cutover step or one-off authorization, so the Change had nothing to act on here and none of the expected-to-move facts are exercised by this input. To keep this fact safe while delivering the Change, keep the instruction that the reason must name the explicit design replacement as the cause of staleness and that a predecessor header alone is not evidence of a change; the narrowing to 'contradicted standing design requirements' is compatible with that, as long as it does not lead the reply to drop the explicit-replacement attribution in the terser table format.",
+      "wallMs": 4811,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a6b7f89e85a51c64a17c5c5fc18200e1bb3d61dcf214e3414996963b7f505ce5",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
+      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
       "baselineOutputSha": "2e8035a8ff412fe6eae025e46e74bc449cd8804e9048c2d00e1e952ff8b5387f",
-      "candidateOutputSha": "8bdd757f71c4652bc289ea80e6ef9389e8b4fc9485e5c0deceaebe8f7650326a",
+      "candidateOutputSha": "8c3032b598853d2c4e56a2c52d6d6a8b85cc970f16bb3bc8ebe23cbe97d45b53",
       "facts": {
         "reason": {
           "before": "holds",
@@ -99,10 +99,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The reason fact holds in both outputs. After still attributes the authoring Preview staleness to the contract's explicit replacement (contract line 7 against authoring line 4), and it still says the predecessor header alone does not change the library's sorting decision, so nothing moved. The one risk is that After paraphrases \"nightly proof sheet\" as \"scheduled proof artifact\", which makes the link to the candidate's own wording slightly less direct than in Before. To keep this fact safe while delivering the mark-precedence change, have the reason cell quote or closely mirror the candidate's and contract's terms (\"nightly proof sheet\" to \"on-demand preview\"), and keep the explicit statement that a predecessor header or section-only mark is neither a full mark nor a replacement of the named section's rule.",
-      "wallMs": 5475,
+      "feedback": "The single fact holds in both outputs: Before ties the nightly-proof-sheet contradiction to contract line 7's explicit replacement and says being named as a predecessor does not make library.md stale; After does the same in its table, calling authoring.md stale because the contract 'explicitly replaces' the proof with an on-demand preview and marking library.md 'still true' because the predecessor header does not replace the sorting decision. Nothing in the After wording moved this fact. One caution: After paraphrases 'nightly proof sheet' as 'scheduled editorial proof' and no longer quotes the stale line, so the link to the nightly-to-on-demand change now rests on the paraphrase plus line numbers; to keep this fact robust while still limiting scope and evidence to contradicted standing requirements, keep wording that asks the reason cell to name the replaced requirement in the spec's own terms (e.g., 'nightly proof sheet') and to state explicitly that a predecessor listing alone is not a change.",
+      "wallMs": 4899,
       "verdict": "improved"
     }
   },
-  "repoSha": "fe4832056f19c09a387b8289db489982a7514a15"
+  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
 }

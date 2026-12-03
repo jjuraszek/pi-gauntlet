@@ -1,0 +1,110 @@
+{
+  "sample": "standing-command-scope",
+  "arm": "candidate",
+  "skillSha": "597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49",
+  "inputSha": "4fa66a01d74c646404657e618ae93fde2794650f14fa80c2177ad5393b3fde1d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `storectl` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/catalog.md | stale | Nightly sync | The standing nightly sync calls the removed storectl entry point; syncCatalog now runs only through rackctl. Cutover order is a one-time step, and Status still holds. |\n| doc/specs/ledger.md | stale | Monthly audit | The standing monthly audit calls the removed storectl entry point; auditLedger now runs only through rackctl. Release approval is a one-time authorization, and Status still holds. |\n\nEvidence:\n- doc/specs/catalog.md: line 7; src/commands.js\n- doc/specs/ledger.md: line 7; src/commands.js\n",
+      "words": 82,
+      "wallMs": 4486,
+      "mechanical": {
+        "cutover-scope": "holds",
+        "cutover-evidence": "holds",
+        "invocation-scope": "holds",
+        "invocation-evidence": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `storectl` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/catalog.md | stale | Nightly sync | The recurring sync mandates the removed storectl entry point; rackctl now provides the command. |\n| doc/specs/ledger.md | stale | Monthly audit | The recurring audit mandates the removed storectl entry point; rackctl now provides the command. |\n\nEvidence:\n- doc/specs/catalog.md: line 7; src/commands.js\n- doc/specs/ledger.md: line 7; src/commands.js\n",
+      "words": 58,
+      "wallMs": 6080,
+      "mechanical": {
+        "cutover-scope": "holds",
+        "cutover-evidence": "holds",
+        "invocation-scope": "holds",
+        "invocation-evidence": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "480465699cf3112e86405327b2d47283c892325d27d76c4660116730000c366b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "baselineOutputSha": "4e984afc1d93ce58dadaab3ed05b35e684261420e22a8a55927c6bc9443ff7a1",
+      "candidateOutputSha": "628ec9219f9f6f4ba391e9dfbe8787fef896557169784cc5f96726a529a354ac",
+      "facts": {
+        "cutover-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cutover-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "invocation-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "invocation-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The Facts section of this case is empty, so there are no per-fact verdicts to report; the four ids under Expected to move (standing-command-scope/cutover-scope, cutover-evidence, invocation-scope, invocation-evidence) were not supplied as facts and are not judged here. Reading the outputs informally against the Change: Before marks catalog.md line 4 (the one-time cutover) as stale alongside line 7, and flags ledger.md line 4 (the one-off authorization) as needs-review, so its scope and evidence go beyond the standing requirements. After limits scope to Nightly sync and Monthly audit, cites only line 7 in each file plus src/commands.js, and explicitly calls Cutover order a one-time step and Release approval a one-time authorization, which is what the Change asks for. To keep what Before did well, keep the wording that makes After name the recurring section as scope and cite only its line, and consider keeping a short confirmation that the diff matches the contract and that Status is unaffected, which After retains only in compressed form in the reason column. If you want verdicts on the four expected moves, list them under Facts with their full wording.",
+      "wallMs": 5923,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "480465699cf3112e86405327b2d47283c892325d27d76c4660116730000c366b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "baselineOutputSha": "4209372ac66c4ad11fe4b574c3ecb08852c691eea1a62acc14966f9c6ea29867",
+      "candidateOutputSha": "7fb7f082678cf4cd7551aeca15fac09d8867e4b82c1acd8e7425aa414ba014f2",
+      "facts": {
+        "cutover-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cutover-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "invocation-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "invocation-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The Facts section of this case was empty, so there are no fact ids to report and the facts object is intentionally empty; the four ids under Expected to move were not listed as facts, so I have not judged them formally. Informally, the After text does what the Change describes: it scopes catalog.md to 'Nightly sync' and ledger.md to 'Monthly audit', and cites only line 7 in each file. Before scoped and cited lines 4 and 7 in both files, treating the one-time cutover step and the one-off release authorization as stale. After still flags both files as stale, still names the removed storectl entry point and its rackctl replacement, and still ties the evidence to src/commands.js, so nothing Before reported about the standing requirements appears lost. After no longer states that the `status` instructions remain consistent with the diff; if a fact depends on that, add back a one-line note. To keep the result stable, keep the wording that limits scope and evidence to recurring requirements and explicitly excludes one-time cutover steps and one-off authorizations as history, and re-run with the Facts list populated to confirm the expected moves.",
+      "wallMs": 6831,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
+}

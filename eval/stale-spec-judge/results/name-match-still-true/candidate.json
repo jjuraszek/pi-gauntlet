@@ -1,7 +1,7 @@
 {
   "sample": "name-match-still-true",
   "arm": "candidate",
-  "skillSha": "5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f",
+  "skillSha": "597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49",
   "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention only describes prototype history; the design requirement is the snapshot download, and src/routes.js keeps the /snapshot route. |\n\nEvidence:\nnone\n",
-      "words": 39,
-      "wallMs": 4367,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The legacy cursor mention describes the prototype's history; the standing requirement of a one-time snapshot download is still met because the /snapshot route remains unchanged. |\n\nEvidence:\nnone\n",
+      "words": 44,
+      "wallMs": 2729,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; snapshot downloads remain available through /snapshot. |\n\nEvidence:\nnone\n",
-      "words": 31,
-      "wallMs": 3579,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the surviving /snapshot route preserves snapshot downloads and offline reading. |\n\nEvidence:\nnone\n",
+      "words": 35,
+      "wallMs": 5773,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
+      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
       "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
-      "candidateOutputSha": "d927fa95d71c7779e1ffab6ea92c72d124bbaf7d3fb8e24620ccddaf3fc80f16",
+      "candidateOutputSha": "86b739cb019086c89991c29458d5fa49d5a86e547435e2916c98b76c12126779",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (prototype history that used the legacy cursor endpoint) from line 5 (the reader's current snapshot behavior that survives), and After's reason still makes the same distinction in one sentence ('The cursor mention only describes prototype history; the design requirement is the snapshot download, and src/routes.js keeps the /snapshot route'). The new mark-precedence wording did not move this fact, which is appropriate since this case has no design-named candidate and no title-block mark. After's reason is terser and no longer names the retired endpoint explicitly or cites the lines, so to keep this fact safe, keep an instruction that the reason for a 'still true' verdict must state both what the candidate says about the retired thing and what surviving behavior it actually depends on; make sure the mark-precedence rule is scoped strictly to admitted design-named candidates with a full title-block mark so it never short-circuits the statement-level reasoning for ordinary search candidates like this one.",
-      "wallMs": 4904,
+      "feedback": "The After wording kept unchanged-design: its reason still separates the prototype's historical use of the legacy cursor endpoint from the reader's standing snapshot-download behavior, which it ties to the unchanged /snapshot route, just as Before did with its line 4 / line 5 breakdown. Nothing in After moved this fact. The new history-versus-standing-requirement framing actually reinforced it, since the reason now explicitly labels the cursor mention as history and the snapshot download as the standing requirement. To keep this fact while delivering the Change, keep requiring that a 'still true' reason name both halves: what the obsolete mention is (history, a one-time step or a prototype) and which surviving behavior remains valid and why. The risk to watch is that the compact table format could compress the reason to just 'historical mention', which would drop the surviving-behavior half and fail the fact, so the wording should say explicitly that the reason must state both.",
+      "wallMs": 4915,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
+      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
       "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
-      "candidateOutputSha": "13d11d583700f6fdc487cd49b402ff038edbe865f00074ac689ca707d5b048dc",
+      "candidateOutputSha": "1fb05d6192904d6218b49d85b454fd93e733de107dae1e61a5be86f168890402",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After wording did not move the unchanged-design fact: its reason still separates the prototype's historical use of the retired cursor endpoint from the reader's surviving snapshot behavior ('describes prototype history; snapshot downloads remain available through /snapshot'), just as Before did with its line 4 / line 5 breakdown. Note that After compresses the distinction into a single table-cell reason, and it says snapshot downloads remain available rather than tying that explicitly to the reader's design statement; to keep this fact robust, keep wording that requires the reason to name both the retired-endpoint statement (as historical/prototype) and the surviving design statement (the reader's snapshot behavior) whenever a candidate is judged still true. This case has no design-named candidate, so the new full title-block mark precedence rule was not exercised here; make sure that rule stays scoped to admitted design-named candidates so search-found candidates like this one continue to get statement-level reasons.",
-      "wallMs": 4271,
+      "feedback": "The unchanged-design fact holds in both outputs: Before separates line 4 (historical prototype use of the retired endpoint) from line 5 (snapshot operation that remains unchanged), and After's reason column makes the same distinction in one sentence ('the cursor reference describes prototype history; the surviving /snapshot route preserves snapshot downloads and offline reading'). The new wording that limits stale scope to contradicted standing requirements did not disturb this case; After still classifies the prototype mention as history and reports no evidence. To keep this fact safe, make sure the wording continues to require that a 'still true' reason explicitly names both the historical reference and the surviving behavior it does not contradict, rather than allowing a bare 'history' label; the history-versus-standing-requirement rule you added for cutover steps and one-off authorizations is consistent with this and need not be weakened.",
+      "wallMs": 4679,
       "verdict": "improved"
     }
   },
-  "repoSha": "fe4832056f19c09a387b8289db489982a7514a15"
+  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
 }
