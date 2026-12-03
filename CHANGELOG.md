@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Housekeeping offers selected specs older than 90 days on a separate Delete-or-Keep card when no tracked file outside the spec and plan folders names them. Set `- spec age: 120` in `# housekeeping` to change the threshold, or `- spec age: off` to disable the age check. (#198)
+
 ## v9.3.3 - 2026-12-03
 
 - Gatekeep pushes reviewed fixes as one commit, keeping a base merge separate and combining only the fixes on each side. (#200)

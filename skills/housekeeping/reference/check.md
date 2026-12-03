@@ -13,7 +13,16 @@ Compile `<run>/checks.md` with one row per check: id, one-sentence rule, source 
 5. Local Markdown files named by sources 2-4 as links or plain or backticked repo paths, whose rules apply to a selected file kind. Follow these references one hop only; discover by reference, not by filename.
 6. The first-found overrides file's `# housekeeping` block.
 
-Read every source at `rules-from`: for a commit, use `git -C <root> show <merge-base>:<path>`, never the head version. Record sources read. With no repo sources, run base rules alone. A repo rule may add checks, scope a rule to paths or skip paths; it cannot remove or weaken a base rule. Ensure no repo or overrides rule compiles against the Specs kind; retain path skips to scope the base rule. Compare each repo rule with base rules for the same kind. When it permits what a base rule forbids, retain the base rule and record the repo rule's file and heading in that row's `overrides` cell.
+Read every source at `rules-from`: for a commit, use `git -C <root> show <merge-base>:<path>`, never the head version. Record sources read. With no repo sources, run base rules alone. A repo rule may add checks, scope a rule to paths or skip paths; it cannot remove or weaken a base rule except through `- spec age: off`. Ensure no repo or overrides rule compiles against the Specs kind; retain path skips to scope both base rules. Compare each repo rule with base rules for the same kind. When it permits what a base rule forbids, retain the base rule and record the repo rule's file and heading in that row's `overrides` cell.
+
+Use the first `- spec age:` line in the `# housekeeping` block for `spec-age`. Quote each later line in `<run>/findings.md` as a duplicate setting line, not a check not run. Record the threshold and its source in the compiled row. For a check not run, omit its row from `<run>/checks.md` and write the reason to `<run>/findings.md`; continue compiling the other checks.
+
+| First setting | Action for `spec-age` |
+|---|---|
+| No line | Compile with 90 days (default). |
+| `- spec age: <n>` with `<n>` matching `^[1-9][0-9]*$` | Compile with `<n>` days from the block. |
+| `- spec age: off` | Record a check not run: the block switches it off. |
+| Any other value, including empty | Record a check not run: quote the invalid value. |
 
 | Mode | Evidence | Runner |
 |---|---|---|
@@ -46,4 +55,4 @@ A helper returning nothing usable gets one more dispatch; after a second unusabl
 | `secret` | Read the location and confirm the kind; write the value to no run file, card, PR or ticket. |
 | `command` | Retain the main session's recorded command failure. |
 
-Drop unvalidated helper findings. Drop at validation any finding of a row other than `spec-superseded` whose item sits in a spec or plan dir; list no such path as an item in another class. Write survivors, derived results, command results, commands not run and files not reviewed to `<run>/findings.md`. Compare `root` with expected contents, modes, missing paths, HEAD, status and index. On a difference, stop per Report, show changed paths and revert nothing.
+Drop unvalidated helper findings. Drop at validation any finding of a row other than `spec-superseded` whose item sits in a spec or plan dir; list no such path as an item in another class. Write survivors, derived results, command results, commands not run and files not reviewed to `<run>/findings.md`, preserving compile-time checks not run and duplicate setting lines. Compare `root` with expected contents, modes, missing paths, HEAD, status and index. On a difference, stop per Report, show changed paths and revert nothing.

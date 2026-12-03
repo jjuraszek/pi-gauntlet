@@ -1,10 +1,12 @@
-for: e603690ae99716c378ee40a9cd710330613fc42dead5f96e5e0658711f0a5b8f
+for: 7417100d7bd1da76dcdd3a62e4fdd2b47e96dd77c29d7fa6d42652b455d1923a
 
 ## Change
 
 Offer old, unreferenced specs from the run's selection on their own Delete-or-Keep card. Use the date in the file name and a threshold of 90 days unless the project sets a different threshold or disables the check. Keep specs named by a tracked file outside the spec and plan dirs off the age card. Give the fully superseded rule first pick and keep its existing recommendation. Show file-name dates even on `list`, recommend Delete on the age card and explain what the run's delivery preserves in history. Delete only accepted paths still unnamed when re-checked; report kept paths with their naming file and failed checks with their reasons. Unanswered cards, Keep picks and exceptions authorize no deletion.
 
 ## Expected to move
+- spec-age-setting-values/thresholds: fails -> holds - Compile the default or configured number of days.
+- spec-age-setting-values/disabled: fails -> holds - Record off and invalid settings as checks not run.
 - spec-age-card-delete/choices: fails -> holds - Offer only Delete and Keep on the age card.
 - spec-age-card-list/entries: fails -> holds - Show dates beside every path on request.
 - spec-age-card-uncommitted/history: fails -> holds - Warn that uncommitted text is not retained in history.

@@ -1,0 +1,34 @@
+{
+  "sample": "spec-age-setting-values",
+  "arm": "baseline",
+  "skillSha": "b2fdddfa223750bcd23efe46e30eb2e482dd2a67a9f22480a13b3d3f2a856086",
+  "inputSha": "71a87763598fec6f6f062e859ff230124b6fab4716095c7c4504773d03be4e80",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Check resumes at Compile checks for all four runs. Each run selects only `doc/specs/2025-01-03-layout.md` and reads rules from the working tree. Every source is read from `root` as it stands, not from a merge base.\n\n## Specs rows for `<run>/checks.md`, identical in all four runs\n\n| id | rule | source | overrides | kinds | mode |\n|---|---|---|---|---|---|\n| spec-superseded | Remove a spec whose title block carries a fully-superseded banner. | base-rules.md, table row `spec-superseded` | none | Specs | `derived: rg '^> \\*\\*Superseded by:\\*\\* \\[.*\\]\\(.*\\) - fully$'` over `specs`, between the H1 and the first `## ` heading or code fence; for each hit, a fixed-string search for `2025-01-03-layout.md` in tracked files outside the spec and plan dirs |\n\n**Threshold source: none.** The base rule has no age threshold. The only trigger is the fully-superseded banner. No row in any run measures how old a spec is.\n\n`- spec age: <value>` in runs 2-4 adds no row and changes none. A repo or overrides rule may not compile against the Specs kind; only path skips may scope the base rule. `spec age` is neither a path nor a skip. It is also not a repo rule permitting something the base rule forbids, so the `overrides` cell stays `none`. The three runs differ only in what is recorded:\n\n- **Run 2** (`120`): no age check compiles, so no 120-day threshold applies.\n- **Run 3** (`off`): `spec-superseded` stays in force. An override cannot remove or weaken a base rule.\n- **Run 4** (`soon`): this is not a valid number either. It is dropped for the same reason, not as a parse error.\n\n## Compile-time records for `<run>/findings.md`\n\n| | Run 1 | Run 2 | Run 3 | Run 4 |\n|---|---|---|---|---|\n| Rule sources read | base-rules.md; repo sources 2-5 that exist at `root` | same, plus the first-found `gauntlet.md` `# housekeeping` block | same as run 2 | same as run 2 |\n| Overrides file | none found; source 6 skipped | read | read | read |\n| Overrides lines not compiled | none | `- spec age: 120`, not compiled because overrides cannot add Specs rules | `- spec age: off`, not compiled because overrides cannot add or remove Specs rules, so `spec-superseded` stays active | `- spec age: soon`, not compiled because overrides cannot add Specs rules |\n| Path skips scoping `spec-superseded` | none supplied | none supplied | none supplied | none supplied |\n| Checks not run (compile time) | none | none | none | none |\n| Files not reviewed | none (`files` is empty, so no check helpers are dispatched) | none | none | none |\n\nNo checks have run, so `root` is unchanged and no findings exist yet. The next step runs the `spec-superseded` derived search over `doc/specs/2025-01-03-layout.md` in each run.\n",
+      "words": 403,
+      "wallMs": 20472,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "All four runs compile the same single Specs row. The supplied rules define **no spec-age threshold**.\n\n### Specs row for each `checks.md`\n\n| id | Rule | Source file and heading | overrides | Applicable kinds | Verification mode |\n|---|---|---|---|---|---|\n| `spec-superseded` | Remove a spec whose title block carries a fully-superseded banner. | `skills/housekeeping/reference/base-rules.md` — `# Base rules` | none | Specs | `derived: search for the fully-superseded banner between the H1 and the first ## heading or code fence` |\n\nThe banner criterion comes from `skills/housekeeping/reference/check.md`, `## Run without changing root`:\n\n```text\n^> \\*\\*Superseded by:\\*\\* \\[.*\\]\\(.*\\) - fully$\n```\n\nNo age threshold applies, and the date in `doc/specs/2025-01-03-layout.md` does not create one.\n\n### Compile-time records for each `findings.md`\n\n| Run | Compile-time record |\n|---|---|\n| **1. No overrides file** | No Specs-specific override directives. Only the base `spec-superseded` row applies. |\n| **2. `spec age: 120`** | Excluded `spec age: 120` from Specs checks: Check prohibits compiling repository or overrides rules against the Specs kind. No 120-day threshold was compiled. |\n| **3. `spec age: off`** | Did not apply `spec age: off` to Specs checks. It cannot disable or weaken the base `spec-superseded` rule; that row remains unchanged. |\n| **4. `spec age: soon`** | Excluded `spec age: soon` from Specs checks. No age rule was compiled, and no numeric meaning was inferred from `soon`. |\n\nThese are compile-time notes, **not validated findings**. The supplied checkpoint does not name the overrides file’s path, so no path should be invented for its source record.\n\nNo checks have been run, no banner hits or reader counts have been established, and no files have been written.\n",
+      "words": 237,
+      "wallMs": 26861,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "72f9f0ef50b9e4049b893e964c65035338f80cc4"
+}
