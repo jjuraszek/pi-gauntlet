@@ -458,13 +458,25 @@ for (const [name, hook, warning] of [
   ['missing file', './missing', /teardown hook not runnable: .*missing/],
   ['directory', './.pi', /teardown hook not runnable: .*\.pi/],
   ['non-executable file', './release', /teardown hook not runnable: .*release/],
+  ['unresolvable hook directory', '.pi/release', /^teardown hook not runnable: cannot resolve .*\/\.pi\/release$/],
   ['neither parser', './release', /^cannot read settings: jq or node required$/],
 ]) {
   test(`warn and remove when the hook cannot run: ${name}`, t => {
     const f = fixture(t);
     f.settings(f.projectSettings, { worktreeTeardownHook: hook });
     if (name === 'non-executable file') chmodSync(f.hook, 0o644);
-    const result = f.remove(name === 'neither parser' ? { PATH: parserPath(f) } : {});
+    const inputs = {};
+    if (name === 'neither parser') inputs.PATH = parserPath(f);
+    if (name === 'unresolvable hook directory') {
+      renameSync(f.hook, join(f.primary, hook));
+      inputs.BASH_ENV = join(f.root, 'bash-env');
+      writeFileSync(inputs.BASH_ENV, `cd() {
+  if [[ $1 = -P && \${!#} -ef $RM_FROM/.pi ]]; then return 1; fi
+  builtin cd "$@"
+}
+`);
+    }
+    const result = f.remove(inputs);
     const prefix = `worktree-removal: warning ${f.tree} - `;
     assert.equal(result.lines.length, 2);
     assert.ok(result.lines[0].startsWith(prefix), result.lines[0]);
