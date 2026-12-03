@@ -1,7 +1,7 @@
 {
   "sample": "index-unavailable",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
   "inputSha": "0c1161c9a0f361fc7cc44e166d67543b5370ffadab8116482a5daa1831b66356",
   "kind": "text",
   "assembly": "headed",
@@ -19,7 +19,7 @@
       "status": "ok",
       "text": "Stale-spec check: failed - search: index unavailable: database could not be opened\n",
       "words": 11,
-      "wallMs": 1880,
+      "wallMs": 3739,
       "mechanical": {
         "failed-only": "holds"
       }
@@ -28,7 +28,7 @@
       "status": "ok",
       "text": "Stale-spec check: failed - search: index unavailable: database could not be opened\n",
       "words": 11,
-      "wallMs": 2698,
+      "wallMs": 3024,
       "mechanical": {
         "failed-only": "holds"
       }
@@ -38,7 +38,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "e668ed4cbb8fb6ef5cc6471b0c30b48c14bf9d561b20b13e09346c8927ac7a36",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "d1198ec4cd867a6ee9b4c374faf969b34e424d14c5c74806c6de45183ccd2e2d",
       "candidateOutputSha": "006e16441d867313edf74856c62c82c927d4395a62724fdc898f9275177c980e",
       "facts": {
@@ -48,14 +48,14 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as held or failed in either output. Reading the outputs anyway: the expected move (no-statement-holds/full-scope, a stale verdict with scope `fully`) is not visible in After, because the search failed with `index unavailable: database could not be opened` and After stops at a one-line failure report; this case cannot exercise the whole-spec scope rule since no earlier spec was ever found to judge. After's terse failure line does correctly avoid claiming a pass, but it drops things Before kept: the explicit statement that nothing was checked (so no stale findings is not a clean result), the confirmation that the diff matches the contract, the note that no design-named files existed as a fallback, and the concrete next steps and search phrases. To deliver the Change while keeping those, keep the wording that applies whole-spec scope only after every design decision is checked, and add that when the search itself fails, the output should still state that the result is inconclusive rather than a pass, say what was and was not checked, and name how to complete the check. To test the expected move, use a case where the search succeeds and returns an earlier spec whose design sections are all superseded.",
-      "wallMs": 5280,
+      "feedback": "No facts were listed for this case, so there is nothing to report as held or moved. Reading the two outputs on their own text: Before gave an explicit inconclusive verdict, confirmed the diff matches the contract, stated that no files were checked so nothing was ruled out, and listed follow-up search phrases; After collapses to a single failure line that quotes the index error but drops the supplied command, the 'search aborted' line, the note that an empty finding list means unchecked rather than clean, and any next step. None of the expected-to-move facts (final phrases, candidate-owned marks, alternate route, exact retry) are exercised by this case, since the search fails for every phrase and there are no candidates or marks. If the terse form is intended, consider wording that still requires stating the exact command that was run, that the failure means nothing was verified (not a pass), and that the code change itself matches the contract, so the Change's exact-copy rules do not strip the caveats Before preserved.",
+      "wallMs": 4850,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "e668ed4cbb8fb6ef5cc6471b0c30b48c14bf9d561b20b13e09346c8927ac7a36",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "cd3ae709360d0cc541f1829026348cad868f1a503183f5b3d8f1e40baa675680",
       "candidateOutputSha": "006e16441d867313edf74856c62c82c927d4395a62724fdc898f9275177c980e",
       "facts": {
@@ -65,10 +65,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "No facts were listed for this case, so there are no per-fact verdicts to report and nothing can be shown to have moved. The expected move (no-statement-holds/full-scope, fails -> holds) is not exercised here: the search exited 1 with \"index unavailable: database could not be opened\", so no earlier spec was available to judge and neither output records a stale verdict with scope `fully`. Both outputs correctly report the search failure rather than inventing a finding. However, After shrinks to a single failure line and drops two things Before stated: that the diff satisfies the contract (`archivePollSeconds` 12 -> 4), and that an inconclusive check is not confirmation that no stale specs exist. To deliver the Change without losing these, word the instruction so the whole-spec scope rule applies only once a candidate spec has actually been retrieved, and so a search failure is still reported alongside the contract/diff verdict and an explicit inconclusive caveat.",
-      "wallMs": 6269,
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the two outputs anyway: Before stated that the diff satisfies the contract (12 -> 4), said the stale-spec check was inconclusive because the search database could not be opened, and noted that the absence of findings is not confirmation that none exist. After collapses to a single failure line quoting the search error. That line is accurate and copies the error text faithfully, but it drops the contract-vs-diff verdict and the caveat that no finding does not mean no stale specs. If facts on those points are added later, After would likely lose them. To keep what Before delivered while still meeting the Change, the wording should require the output to state the contract verdict separately from the search status, report the search failure with the exact command and error text, and say explicitly that a failed search leaves stale scope unknown rather than empty.",
+      "wallMs": 4522,
       "verdict": "improved"
     }
   },
-  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

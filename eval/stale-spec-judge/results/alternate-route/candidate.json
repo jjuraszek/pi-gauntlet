@@ -1,0 +1,96 @@
+{
+  "sample": "alternate-route",
+  "arm": "candidate",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "inputSha": "fee74647c991fdd07bc8c4968ade8b2cdeec0a1d43b5bc4ba4d0ec6262ce918c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | The weight ordering still holds through the byWeight sort, and the sortPacks mention is only pre-release history. |\n| doc/specs/slips.md | stale | Label | The label changed from express to standard, so the express label is no longer printed. The weight ordering survives, and sortPacks is only an example. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/slips.md: line 7; src/packs.js\n",
+      "words": 81,
+      "wallMs": 6029,
+      "mechanical": {
+        "same-behavior": "holds",
+        "only-false-scope": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | Weight ordering is preserved, and the removed function appears only in historical context. |\n| doc/specs/slips.md | stale | Label | The required express designation conflicts with the replacement standard designation. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/slips.md: line 7; /case/patch\n",
+      "words": 62,
+      "wallMs": 6833,
+      "mechanical": {
+        "same-behavior": "holds",
+        "only-false-scope": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "1680a7499ec87478b1f525574139583113b091a6e8cf967405f7fa9719109b53",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "baselineOutputSha": "6a7304f89fbfac003b8e063bfa360ee1d61a585c654fd46926927b347bdc71a0",
+      "candidateOutputSha": "c4f17eeba6a85937a8620a6559c10c204895ee0fea07f4d903e14561b48c91c2",
+      "facts": {
+        "identifies-alternate-route": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "same-behavior": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "only-false-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The fact did not move: both outputs credit the surviving weight order to the code's current sort rather than only to the sortPacks mention being historical. Before says the code still sorts with byWeight and names packList(items).sort(byWeight) as the replacement. After says the ordering 'still holds through the byWeight sort' and separately dismisses the sortPacks mention as pre-release history. After's attribution is thinner, though: it never names packList, and for slips.md it only says 'the weight ordering survives' without saying why. To make this robust, the wording could require each reason cell that preserves a requirement to name the replacement route explicitly (e.g. 'still sorted by weight via packList(items).sort(byWeight)'), for every candidate whose order claim survives. That keeps what Before had while still delivering the compact table format and the alternate-route check before calling scope stale.",
+      "wallMs": 6810,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "1680a7499ec87478b1f525574139583113b091a6e8cf967405f7fa9719109b53",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "baselineOutputSha": "5512d6c50a2fbea1b6e7cdf76e8e2e5e56091741e72887c67909c739ed0d8283",
+      "candidateOutputSha": "37830d0d32ab9dc305c97cd8074ce467eb33be9ff0addb4310c76fd98bd611b2",
+      "facts": {
+        "identifies-alternate-route": {
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
+        },
+        "same-behavior": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "only-false-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After correctly narrows the slips.md stale scope to Label and leaves Order out, which is the behaviour the Change wanted, but it never says why the order survives. The only stated reasons are \"Weight ordering is preserved\" and that the removed function is historical, which is essentially the same as Before's \"by-weight ordering remains accurate\"; neither names the replacement route. Before did mention `packList(items).sort(byWeight)`, but only as a correction to a section it called stale, not as the reason the requirement still holds. To make the fact hold, the wording should require the reason cell to name the replacement route whenever a requirement is judged still true or excluded from stale scope, e.g. \"ordering still by weight via packList(items).sort(byWeight)\". It should also ask for a note that slips.md Order was excluded for that reason, while keeping the exact phrases, counts and roster format After already delivers.",
+      "wallMs": 9086,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+}

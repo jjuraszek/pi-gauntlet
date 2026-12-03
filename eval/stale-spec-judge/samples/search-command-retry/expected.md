@@ -1,0 +1,2 @@
+- completes: mechanical: matches /^Stale-spec check: complete$/m
+- verdict: mechanical: matches /\|\s*doc\/specs\/chimes\.md\s*\|\s*stale\s*\|\s*Preset\s*\|/

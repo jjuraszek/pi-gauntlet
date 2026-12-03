@@ -1,7 +1,7 @@
 {
   "sample": "threshold-unrelated-title",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
   "inputSha": "d8c7822f35a4a9dc7265b497eadeed4fc1c8d9ebdc08a0ae468b3a0406163f1c",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | Says batches are released after twelve retries, but the release threshold is now four retries; the routing section still holds. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
-      "words": 55,
-      "wallMs": 3496,
+      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | The release threshold dropped from twelve retries to four, so the batch-release wait is now wrong. Routing is unaffected. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
+      "words": 54,
+      "wallMs": 4710,
       "mechanical": {
         "threshold-verdict": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | The release threshold changed from 12 retries to 4; Routing remains unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
-      "words": 47,
-      "wallMs": 8168,
+      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | The scheduler now releases a batch at 4 retries rather than waiting for 12. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
+      "words": 49,
+      "wallMs": 5777,
       "mechanical": {
         "threshold-verdict": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "bf12821f87d9b6277a7743b36b7185ae61b0eb7072ac906f0a5aefe2b2f9d5f4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
       "baselineOutputSha": "4abdeffb4eb133041392e6722cbc8158a21cf87e4f6cbaeeda83fb61117d77a7",
-      "candidateOutputSha": "1a644a2beefaed121cc5a16d03c494db20e32253caab280e88a10f76981d8711",
+      "candidateOutputSha": "46852495eff27f0668e91d5af89aaeaa2c813e35ef7a1089d4baca5044b7f8e1",
       "facts": {
         "qualified-phrase": {
           "before": "holds",
@@ -58,16 +58,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Neither fact moved. On qualified-phrase, After has an explicit Phrases line reading '12 retries (1)', which gives the old value with its retry qualifier; Before has no line labelled Phrases, but its Search line names the same qualified phrase, so I counted it as holding. On cause, both outputs attribute the stale Batch release sentence to the threshold changing from 12 to 4 in src/scheduler.js, and neither claims the scheduler was removed; Before says so explicitly, while After only implies it through 'the release threshold is now four retries' and the evidence pointer. The After wording delivers the Change correctly here: it checked both design sections, noted that Routing still holds, and scoped the verdict to Batch release rather than 'fully'. To keep both facts stable, keep requiring the Phrases line to quote the old value together with its unit or qualifier, and keep requiring the reason to name the specific changed value and the file it changed in. Consider also asking the reason to state the old and new values as digits (12 to 4) and to say the scheduler itself is kept, so the cause stays unambiguous when the output is this terse.",
-      "wallMs": 20404,
+      "feedback": "Neither fact moved. On qualified-phrase, After has an explicit `Phrases: `12 retries` (1)` line copied from the search result; Before has no line labelled Phrases, but its Search line reports the same qualified phrase `12 retries`, so I counted it as holding on a slightly loose reading. On cause, both attribute the stale Batch release rule to the retry threshold changing from 12 to 4 in src/scheduler.js, and neither claims the scheduler was removed. After's cause is thinner, though: Before said outright that the contract keeps the existing scheduler and only the threshold is wrong, while After relies on the reason cell saying \"the release threshold dropped from twelve retries to four\" plus a bare `src/scheduler.js` in Evidence. To keep both facts robust while delivering the Change, keep the instruction to copy the formatted phrases and counts verbatim from the final search, and ask the reason cell to name the changed value and where it changed, and to say when the component itself is kept (for example, \"threshold in shouldRelease changed 12 -> 4; scheduler retained\"), so a compressed reason cannot be read as the scheduler being removed.",
+      "wallMs": 9345,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "bf12821f87d9b6277a7743b36b7185ae61b0eb7072ac906f0a5aefe2b2f9d5f4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
       "baselineOutputSha": "22c336a52fc7ab29c6e5594b89fdec690ba1dabc631eb6e399abe88873096702",
-      "candidateOutputSha": "0e8691a61ad87a7af9d0f037125a39eab0b3d33824a9fce2f99cf2e35aa602f7",
+      "candidateOutputSha": "706079b05d4d24270b238cf253b00ec817277281e5946ceef288247ef8be74ab",
       "facts": {
         "qualified-phrase": {
           "before": "fails",
@@ -85,10 +85,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "After moved qualified-phrase from fails to holds because its structured report has an explicit Phrases line, `12 retries` (1), which carries the old value with its retry qualifier. Before had no Phrases line at all and only quoted the phrase inside the spec excerpt. The cause fact held in both: Before says the threshold in `shouldRelease` went from `>= 12` to `>= 4` with the scheduler kept in place, and After's reason says the release threshold changed from 12 retries to 4 and cites src/scheduler.js as evidence. After's attribution is terser, though, and no longer states that the scheduler itself is retained, so to keep cause robust, have the reason column name the changed retry threshold in the scheduler explicitly (for example, 'scheduler retry threshold changed 12 -> 4; scheduler kept'). The expected full-scope move is not among the facts here, and After scoped the verdict to Batch release rather than `fully`, which fits this case because Routing survives. Keep the wording that requires checking every design section before using whole-spec scope, and keep requiring the Phrases line to list the old value with its qualifier rather than the function name or the new threshold.",
-      "wallMs": 8663,
+      "feedback": "The After wording's instruction to copy the formatted phrases and counts from the final search result is what moved qualified-phrase: After emits an explicit `Phrases: `12 retries` (1)` line carrying the old value with its retry qualifier, whereas Before had no Phrases line at all and only quoted the spec sentence in prose. The cause fact held in both: Before explicitly ties the stale statement to the `>= 12` to `>= 4` change and notes the scheduler remains, and After's reason says the scheduler now releases at 4 retries rather than 12, which still attributes staleness to the threshold and not to scheduler removal. However, After's attribution is thinner: the evidence line names only `src/scheduler.js` without the function or the old/new comparison, so the cause survives on the single reason cell. To keep it robust while still delivering the Change, have the wording require the reason or evidence to name the specific changed element (e.g. `shouldRelease` threshold 12 -> 4) and to say what was kept when the contract says to keep something, alongside the copied phrases, counts and roster.",
+      "wallMs": 5167,
       "verdict": "improved"
     }
   },
-  "repoSha": "2b70537f0fbc3c81efce17ac756215e9532698a6"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

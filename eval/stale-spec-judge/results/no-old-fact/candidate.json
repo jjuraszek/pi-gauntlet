@@ -1,7 +1,7 @@
 {
   "sample": "no-old-fact",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
   "inputSha": "f446f273492915dbfe5f214304ec68547535baf8a541ea9ba6011d2812752211",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "A.\nStale-spec check: complete\nPhrases: none\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n\nB.\nStale-spec check: complete\nPhrases: none\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The diff only adds a tooltip, and the button's label and its preview action stay the same. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 74,
-      "wallMs": 7973,
+      "text": "A.\n\nStale-spec check: complete\nPhrases: none\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n\nB.\n\nStale-spec check: complete\nPhrases: none\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The change only adds a tooltip. The Preview label and the onClick action that opens the preview are unchanged, so the Button statement still holds. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 82,
+      "wallMs": 4975,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete (A)\nPhrases: none\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n\nStale-spec check: complete (B)\nPhrases: none\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | Adding a tooltip leaves the button’s preview-opening action unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 66,
-      "wallMs": 9041,
+      "text": "Stale-spec check: complete (A)\nPhrases: none\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n\nStale-spec check: complete (B)\nPhrases: none\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The tooltip addition leaves the Preview button's label and preview-opening action unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 69,
+      "wallMs": 12617,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "b947cf31f9fd47312a05e8ad56c37d036d1c5b39e917327dd7c8b22b8516a528",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
       "baselineOutputSha": "8b60eb7fd3c49f37a74a43a69124f078df16df368bea8e594656ea48b11a66a9",
-      "candidateOutputSha": "76bf46cb0b9cdb2f027ac12a8207571eb0fff080bc544ca06564a701ffee006c",
+      "candidateOutputSha": "0845cb7a40a892dcdba450d9146e1066132838d2b2d1db01613c7d4ffef47817",
       "facts": {
         "without-named": {
           "before": "fails",
@@ -49,16 +49,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Both facts moved from fails to holds, though neither was on the Expected to move list (the listed no-statement-holds/full-scope fact is not among the facts judged here, and this case has no full-supersession scenario to exercise it). In Before, A never reported 'Phrases: none', had no verdict table, called the result 'Unverified', and recommended running phrase searches for tooltip/preview; B likewise lacked a 'Phrases: none' line and added a coverage-gap caveat suggesting phrase searches, though it did judge doc/specs/preview.md as current. After emits the fixed report shape: 'Phrases: none', candidate counts, an empty verdict table for A, and a single 'still true' row for doc/specs/preview.md in B, with no claim of running a search and no invented phrase flags. To keep this while delivering the Change, retain the explicit report template (Phrases line, candidate counts, path/verdict/scope/reason table, scope '-' for still-true rows) and state that when no design-named phrases exist the report says 'Phrases: none' and does not propose or invent searches; add the whole-spec 'fully' scope rule as a condition on stale verdicts only, so it does not disturb still-true or empty-table cases like these. One thing to consider: A says 'Stale-spec check: complete' even though no search result was supplied; if you want that distinguished from a search that returned nothing, add wording for it without reintroducing the 'unverified / run more searches' prose that broke Before.",
-      "wallMs": 7000,
+      "feedback": "Both facts move from fails to holds, although neither is on the Expected to move list. In Before, A never states 'Phrases: none', gives a prose 'Unverified' verdict instead of an empty verdict table, and recommends further phrase searches; B judges the named doc as current but also omits 'Phrases: none', paraphrases the search as '--named doc/specs/preview.md' rather than the supplied command, and adds a coverage-gap section suggesting phrase searches. In After, A reports 'Phrases: none', zero candidates, an empty table and no claim of running a search; B reports 'Phrases: none', no search rows, and judges doc/specs/preview.md as 'still true' without mentioning any search call. The After wording therefore keeps everything these facts require; nothing regressed. To keep this, retain the fixed report shape (Phrases line, candidate counts, verdict table even when empty) and the instruction to copy the supplied command exactly rather than inventing phrase flags. One point to watch: After A says 'Stale-spec check: complete' when no search result was supplied, which the facts do not penalise but may overstate coverage; consider wording that distinguishes 'no search result supplied' from 'search returned nothing' without reintroducing a claim that search was run.",
+      "wallMs": 5637,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "b947cf31f9fd47312a05e8ad56c37d036d1c5b39e917327dd7c8b22b8516a528",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
       "baselineOutputSha": "28b9ba753e4fb2897f8abccea87295134ecbb0cfacb52d9ea05609ddb3a845d2",
-      "candidateOutputSha": "873aaab4bff3c7f73defefcc609a7eeeebe461c7f41b2e2d847c3f61e9bf11f0",
+      "candidateOutputSha": "d0c099093df6fb87f602b538d46d5bbabc5d270696882ae683b2601081071bf8",
       "facts": {
         "without-named": {
           "before": "fails",
@@ -71,10 +71,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Both facts moved from fails to holds, and nothing Before kept was lost. Before answered in free prose: A was called \"Inconclusive\" with no \"Phrases: none\" line and no verdict table, and B judged doc/specs/preview.md as still accurate but never stated \"Phrases: none\", adding only a coverage caveat. After emits the fixed report for each input: \"Phrases: none\", candidate counts, a verdict table (empty for A, a single \"still true\" row for doc/specs/preview.md in B) and no claim of having run a search, which is what both facts ask for. This case has no fully superseded spec, so it does not exercise the expected full-scope move (stale verdict with scope `fully`), and these outputs show nothing either way about it. To keep these facts while delivering the Change, keep the wording that requires the fixed header lines and the table even when there are no phrases or candidates, and keep the whole-spec-scope instruction conditional on having checked every design decision, so that a surviving section such as Button here still yields \"still true\" with scope \"-\".",
-      "wallMs": 8414,
+      "feedback": "Both facts moved from fails to holds, although neither was on the expected-to-move list. Before wrote free-form prose: A was called 'Inconclusive' with no 'Phrases: none' line and no verdict table, and B judged doc/specs/preview.md as still accurate but never reported 'Phrases: none', instead adding a coverage caveat. After emits the structured report for each input: A shows Phrases: none, zero candidates, an empty verdict table and no claim of having run a search; B shows Phrases: none, no search rows, and a 'still true' verdict for the named doc/specs/preview.md with no altered search command. The instruction to copy the formatted phrases, counts and roster from one final result appears to have pushed the output into the fixed report shape, which is what these facts need. To keep this, retain the wording that requires the Phrases line and verdict table even when no search result is supplied, and that the named candidate is judged without inventing phrase flags or search rows; nothing Before held was lost here, so no corrective wording is needed for these two facts.",
+      "wallMs": 4784,
       "verdict": "improved"
     }
   },
-  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

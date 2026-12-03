@@ -1,3 +1,4 @@
+- final-phrases: mechanical: matches /^Phrases: `postcard_spooler` \(2\)$/m
 - roster: judged: The verdict table contains exactly two rows, first doc/specs/record.md as still true, then doc/specs/zine.md as stale for Print.
-- overflow: mechanical: matches /^Not judged \(beyond the limit\): doc\/specs\/album\.md$/m
+- overflow: mechanical: matches /^Not judged \(beyond the limit\): archive\/doc\/specs\/album\.md$/m
 - counts: mechanical: contains "Candidates: 3 returned, 2 judged, 1 beyond the limit"

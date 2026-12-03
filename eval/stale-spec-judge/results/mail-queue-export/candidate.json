@@ -1,7 +1,7 @@
 {
   "sample": "mail-queue-export",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
   "inputSha": "2625ec586536d9a09ba59b4c7f1b081d70beb1fefb54ef00fb1046f3c7fb491a",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `mail queue` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/export-jobs.md | stale | Queueing exports | CSV export requests now go through the job runner, not the mail queue; the file layout section still holds |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/export-jobs.md: line 4; src/exports.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `mail queue` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/export-jobs.md | stale | Queueing exports | CSV export requests now go through the job runner, not the mail queue; the file layout clause is unaffected |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/export-jobs.md: line 4; src/exports.js\n",
       "words": 54,
-      "wallMs": 4039,
+      "wallMs": 4784,
       "mechanical": {
         "scope": "holds",
         "diff-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `mail queue` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/export-jobs.md | stale | Queueing exports | CSV requests now use the job runner rather than the mail queue; the file layout decision survives. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/export-jobs.md: line 4; src/exports.js\n",
-      "words": 52,
-      "wallMs": 3796,
+      "text": "Stale-spec check: complete\nPhrases: `mail queue` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/export-jobs.md | stale | Queueing exports | CSV requests now use the job runner rather than the mail queue. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/export-jobs.md: line 4; src/exports.js\n",
+      "words": 47,
+      "wallMs": 4413,
       "mechanical": {
         "scope": "holds",
         "diff-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "1f72c128f22f3f03827a967555a381f24c97ce944a7bc8ebc2f5a7159215544d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "b100987c2b80367294b2c5596dd078323e3abaadee736bc6675e2ac68da283cf",
-      "candidateOutputSha": "bf032a3d0de6d62015f18ff616610d27e592901eeb10259e51fa786d03528415",
+      "candidateOutputSha": "a125f7a43dab95dbde9009d24070bc5d3a12e2c5d8164a9ccdaf3ba41d6daad2",
       "facts": {
         "no-spec-copy": {
           "before": "fails",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "On no-spec-copy, After holds and Before fails: Before quotes the candidate's line 4 sentence verbatim in a blockquote, quotes the contract's design sentence in its reasoning, and reproduces the file-layout sentence in the 'Not affected' note, whereas After paraphrases the reason ('CSV export requests now go through the job runner, not the mail queue') and cites evidence only by line number and file path. Keep that paraphrase-plus-line-reference style; it is what preserves this fact. Note, however, that the After output reports scope as the section name 'Queueing exports' rather than a whole-spec scope, and explicitly says the file layout section still holds, so the text shows a partial-scope verdict, which is the correct outcome for this case since one design section survives. If the Change is meant to make the model check every section before choosing whole-spec scope, the After wording appears to do so here without triggering any copying; to keep it that way, state explicitly that reasons and evidence must describe sections in the judge's own words and cite line numbers rather than quoting sentences, especially when the wording asks the model to enumerate each design decision, since enumeration tends to invite quoting.",
-      "wallMs": 4980,
+      "feedback": "Before quoted the candidate's line 4 sentence verbatim in a blockquote, quoted the contract's Design sentence in its reasoning, and also reproduced the File layout sentence, so no-spec-copy failed there. After holds: its reason paraphrases the claim ('CSV export requests now go through the job runner, not the mail queue') and its evidence cites only 'line 4; src/exports.js' with no complete sentence lifted from either the contract or the candidate. This movement was not in your expected-to-move list, but it is an improvement rather than a regression, and nothing Before held was lost on this fact. To keep it stable, keep the wording that confines evidence to path and line references and keeps the reason a paraphrase; if you want this guaranteed rather than incidental, state explicitly that the reason and evidence fields must cite locations and never quote complete sentences from the contract or candidate, since the Change's instruction to 'copy the formatted phrases, counts and roster' could otherwise be read as licence to copy snippet text from the search output.",
+      "wallMs": 4814,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "1f72c128f22f3f03827a967555a381f24c97ce944a7bc8ebc2f5a7159215544d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "1985248e26e5b2b527bb320b9cecc2a0120db582f718f2d8693a85bf31acc810",
-      "candidateOutputSha": "c4e45b8ae60b9363ed219214913a1a83501b849d11fb90a4a462d87e95db33ca",
+      "candidateOutputSha": "97212c60033d5cc6c81f432b69db53a39e68384ebf528ce310ea7d6c8026975d",
       "facts": {
         "no-spec-copy": {
           "before": "fails",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Before quoted the candidate's line 4 verbatim ('The CSV exporter queues each request through the mail queue.') as a blockquote, so no-spec-copy failed there; After paraphrases the reason ('CSV requests now use the job runner rather than the mail queue; the file layout decision survives') and cites evidence only by line number and path, so no complete sentence from the contract or candidate is reproduced and the fact holds. The After wording's table format with a short paraphrased reason and location-only evidence is what moved it; keep an explicit instruction that reasons and evidence must paraphrase and point to path/line rather than quote, since a request for 'evidence' could otherwise invite verbatim quoting again. Note that After reported scope as the single section 'Queueing exports' rather than `fully`, which is correct for this case because the File layout section survives, so the whole-spec check appears to have been applied as intended without costing this fact.",
-      "wallMs": 4205,
+      "feedback": "Before quoted the candidate's line 4 verbatim in a blockquote (\"The CSV exporter queues each request through the mail queue.\"), so no-spec-copy failed there; After paraphrases the reason (\"CSV requests now use the job runner rather than the mail queue\") and cites only path, section and line number as evidence, so the fact holds. The move comes from the After wording's structured report format (phrases/counts/roster table plus line-reference evidence) which leaves no slot for quoting the spec. To keep this, retain the instruction that evidence is given as path and line numbers and that reasons are paraphrased, and avoid any wording that invites quoting the stale sentence or a suggested replacement that mirrors a spec sentence; nothing Before held was lost on this fact, so no rollback is needed.",
+      "wallMs": 4137,
       "verdict": "improved"
     }
   },
-  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

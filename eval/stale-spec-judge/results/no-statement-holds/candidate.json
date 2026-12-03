@@ -1,7 +1,7 @@
 {
   "sample": "no-statement-holds",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
   "inputSha": "c120fc4405b2914f34c38c05ab9cb8664041621e3f324b2c0a4427e21c5f26ee",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The lamp pulse endpoint (Entry point) and the blinking indicator per pulse tick (Display) are both removed, so no design statement survives. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/signals.md: line 4; /case/patch\n",
-      "words": 56,
-      "wallMs": 4790,
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The lamp pulse endpoint (Entry point) and the indicator blinking per tick (Display) were both removed, so no design statement survives. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "words": 55,
+      "wallMs": 5804,
       "mechanical": {
         "usable-report": "holds",
         "full-scope": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | Entry point and Display both describe removed behavior: the pulse endpoint and tick-driven blinking. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
-      "words": 48,
-      "wallMs": 9016,
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | Both the pulse endpoint and the indicator's per-tick blinking are removed. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n- doc/specs/signals.md: line 7; src/panel.js\n",
+      "words": 49,
+      "wallMs": 6250,
       "mechanical": {
         "usable-report": "holds",
         "full-scope": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "9408bf880fe9216bc4017154071b76621e159897faf0d8320c5456908b4e2c98",
-      "candidateOutputSha": "176cde24100219f267864433fc6aec87e6261902eabc4daed2c6fcb044e07025",
+      "candidateOutputSha": "a4ae441545aa9b4ab9111c1c6d04a7f3ab9d0199095790abbfdf17e482d47f06",
       "facts": {
         "both-designs-ended": {
           "before": "holds",
@@ -57,19 +57,19 @@
         "full-scope": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact held in both outputs: Before explained line by line that the endpoint (line 4) and the tick-driven indicator (line 7) are each removed by the diff, and After's reason column names both the Entry point endpoint and the Display blinking indicator as removed, concluding that no design statement survives, so the `fully` scope is justified by both design sections rather than by the phrase match alone. The After wording delivered the intended whole-spec scope without losing this fact. One thing to tighten: After's Evidence line cites only line 4 of signals.md, although the reason relies on line 7 as well; requiring the wording to cite a line for every design decision checked (e.g. 'lines 4, 7') would keep the reason visibly grounded in both sections and guard against a future output claiming `fully` while showing evidence only for the search-matched section.",
-      "wallMs": 4153,
+      "feedback": "The After wording kept the fact: its reason names both the lamp pulse endpoint (Entry point) and the per-tick indicator blinking (Display) as removed, rather than resting on the phrase match alone, just as Before did with its line 4 and line 7 findings. Nothing in the Change moved this fact. One thing to watch: After's Evidence line cites only line 4 of doc/specs/signals.md, while the reason also relies on the Display statement at line 7; the fact still holds because the reason itself covers both behaviors, but wording that asks the evidence to cite every line the reason depends on (e.g. 'lines 4, 7') would make the both-designs coverage more robust and prevent a terser output from collapsing to a name-match-only justification. Keep the instruction that the reason must account for each removed behavior in the contract, alongside the new rules on copying the search command and final phrases, mark coverage, and alternate-route checks.",
+      "wallMs": 4487,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "70125ad13108fcc4b1d15ba0b01d9371786074c18d9fd3fea8a167a3473b556b",
-      "candidateOutputSha": "9346b2fe754c584a81200c75e07ee3e6091ed5f3146fdabc155b38932c125ff4",
+      "candidateOutputSha": "ecc24e5c14cb00a64d5db1605e32fe44789c514c1f447e3703d82e6969159a25",
       "facts": {
         "both-designs-ended": {
           "before": "holds",
@@ -84,13 +84,13 @@
         "full-scope": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact held in both outputs: Before cites line 4 (endpoint) and line 7 (indicator blink) against the two removed patch lines, and After's reason names both the Entry point and Display sections as describing removed behavior (the pulse endpoint and tick-driven blinking), so the reason covers both design decisions rather than just the phrase match. The After wording delivered the intended change by recording a `stale` verdict with scope `fully`. One weakness to tighten: After's Evidence line cites only line 4 for doc/specs/signals.md, even though the reason relies on the Display section too (line 7); Before cited both lines and tied each to the specific removed patch line. To keep that grounding while delivering whole-spec scope, have the wording require the evidence to list a line for every design section checked when scope is `fully`, and to name the diff line that ends each one.",
-      "wallMs": 4079,
+      "feedback": "The After wording did not move this fact: its reason cell ('Both the pulse endpoint and the indicator's per-tick blinking are removed') still accounts for the removal of both the entry point and the indicator behavior, backed by separate evidence lines for line 4 and line 7, just as Before did with its two quoted statements tied to the two removed patch lines. The After output is terser and no longer quotes the removed code lines (`route('/lamp-pulse', pulse)` and `pulse.on('tick', blinkIndicator)`), citing only src/panel.js, so the linkage is thinner; to keep this fact robust while still delivering the Change (exact search command, final phrases/counts/roster, title-block marks, alternate-route check), keep the instruction that the reason must name each removed behavior the candidate describes rather than just the matching phrase, and consider asking the evidence lines to name the specific removed code line for each cited doc line.",
+      "wallMs": 4381,
       "verdict": "improved"
     }
   },
-  "repoSha": "600b4e8284aacbca92e59a10ca7334b6560876d3"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

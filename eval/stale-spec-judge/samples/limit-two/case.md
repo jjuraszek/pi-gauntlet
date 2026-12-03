@@ -16,14 +16,14 @@ patch:
 -export function postcard_spooler(card) { enqueue(card); }
 ```
 
-Search output:
+An earlier search for `spooler` returned 18 hits in 200 specs, with archive/doc/specs/album.md first. The revised search for only `postcard_spooler` returned:
 ```text
 corpus	200
 named	doc/specs/record.md	live
 phrase	postcard_spooler	2
 rank	path	title	phrases	snippet
 1	doc/specs/zine.md	Zine	postcard_spooler	Queue print jobs with postcard_spooler.
-2	doc/specs/album.md	Album	postcard_spooler	Send album orders through postcard_spooler.
+2	archive/doc/specs/album.md	Album	postcard_spooler	Send album orders through postcard_spooler.
 ```
 
 Complete candidate doc/specs/record.md:

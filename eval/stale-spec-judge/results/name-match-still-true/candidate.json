@@ -1,7 +1,7 @@
 {
   "sample": "name-match-still-true",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
   "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | Mentions the cursor endpoint only as prototype history; the current design relies on snapshot downloads, which the change leaves unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 51,
-      "wallMs": 4667,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention only records how the prototype paged, and the snapshot download the reader relies on is unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 50,
+      "wallMs": 4244,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the current snapshot-based reader design remains unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the current snapshot-based reader requirement remains unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
       "words": 44,
-      "wallMs": 6807,
+      "wallMs": 4152,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
-      "candidateOutputSha": "eafafce71d1f74589c54eb63154d68edab283058e5be622bd6ee8d4c2dc39caa",
+      "candidateOutputSha": "b6e0fc3930b5dda7669700666f504d126b77764b13443d870b346509269e925b",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (prototype history, legacy cursor endpoint) from line 5 (current reader behavior depending only on /snapshot), and After's reason column compresses the same distinction into one sentence ('only as prototype history' versus 'the current design relies on snapshot downloads, which the change leaves unchanged'). Nothing in the After wording moved this fact. Note that the expected move toward a stale verdict with scope `fully` did not appear in After, which still reports 'still true' with no scope; that is correct for this case, because the snapshot design section survives, so the whole-spec instruction should not fire here. To keep this fact safe while delivering the Change, keep requiring the reason to name each design decision checked and state which ones survive and which are superseded, so that the terser table format continues to carry the prototype-versus-reader distinction rather than collapsing to a bare verdict; also make explicit that scope `fully` applies only when no design decision survives, and that a historical mention of a retired thing is not by itself a superseded decision.",
-      "wallMs": 5008,
+      "feedback": "The fact held in both outputs: Before spelled out line by line that line 4 is a historical statement about the prototype while line 5 describes the reader's current snapshot behavior, and After compressed the same distinction into a single reason cell ('The cursor mention only records how the prototype paged, and the snapshot download the reader relies on is unchanged'). The new wording's terse report format did not lose the fact, but the margin is thin: the distinction now lives in one sentence, and After's reason does not explicitly say the endpoint was retired or that the prototype statement is historical rather than current. To keep this fact safe while still delivering the exact-command, final-result phrases, title-block marks and alternate-route checks, require that the reason for a 'still true' verdict name both sides: which statement refers to the retired or changed thing and why it is not a current claim, and which surviving behavior the doc actually depends on.",
+      "wallMs": 4468,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
       "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
-      "candidateOutputSha": "22504a216cb8a5aa01f1bdf4d8fd6aa99adc593f8fffce36ca704c95edf6bc31",
+      "candidateOutputSha": "17d4681e4ab2ecdab7e0e71a8bdfc513ca0e23bf64b34a3f8229d9bf52f63a42",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (historical prototype use of the retired endpoint) from line 5 (snapshot operation that remains unchanged), and After's reason column does the same in one sentence ('cursor reference describes prototype history; the current snapshot-based reader design remains unchanged'). The After wording did not move this fact. Note that the expected move toward a stale verdict with scope `fully` did not appear in this case, and correctly so: the snapshot design section survives, so a full-supersession verdict would have been wrong here and would likely have broken this fact. To keep it safe, keep the instruction that whole-spec scope is used only after every design decision has been checked, and require the reason to name both the retired-endpoint reference and whatever surviving design decision keeps the spec from being fully superseded, so the distinction stays explicit even in the compact table format.",
-      "wallMs": 4091,
+      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (historical prototype use of the retired endpoint) from line 5 (snapshot operation, unchanged), and After's reason cell does the same in one sentence ('The cursor reference describes prototype history; the current snapshot-based reader requirement remains unchanged'). The After wording did not move this fact; the new structured format (phrases, counts, roster table) compresses the reasoning but keeps the distinction. To keep it safe, make sure the wording continues to require that the reason column name both what the stale-looking phrase refers to (the prototype's use of the retired endpoint) and what surviving behavior makes the statement still true (the reader's snapshot download), so that the table format does not shrink the reason to a bare 'historical reference' without the surviving-behavior half.",
+      "wallMs": 4150,
       "verdict": "improved"
     }
   },
-  "repoSha": "01a71a73e64db25492057ab165733b1355722b72"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

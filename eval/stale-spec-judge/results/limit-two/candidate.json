@@ -1,8 +1,8 @@
 {
   "sample": "limit-two",
   "arm": "candidate",
-  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
-  "inputSha": "15fdc1378007da4b252ea4ccc15bd8e6b7d28176c2f30d23f952f7f0bf1807b5",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "inputSha": "dcc433be8c7ee4eaaa6eef41630cd60caf5269670ffd825df677293abe874995",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,20 +17,22 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 3 returned, 2 judged, 1 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Receipt retention is unchanged; the contract keeps delivery receipts. |\n| doc/specs/zine.md | stale | Print | Print jobs are routed through the spooler, which the diff deletes; Layout is unaffected. |\n\nNot judged (beyond the limit): doc/specs/album.md\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 59,
-      "wallMs": 5233,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 3 returned, 2 judged, 1 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The Retention requirement to keep delivery receipts survives, and the contract explicitly keeps them. |\n| doc/specs/zine.md | stale | Print | Print jobs are queued through the postcard spooler, which the diff deletes; Layout is unaffected. |\n\nNot judged (beyond the limit): archive/doc/specs/album.md\n\nEvidence:\n- doc/specs/zine.md: line 4; /case/patch\n",
+      "words": 65,
+      "wallMs": 6061,
       "mechanical": {
+        "final-phrases": "holds",
         "overflow": "holds",
         "counts": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 3 returned, 2 judged, 1 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Delivery receipt retention remains unchanged. |\n| doc/specs/zine.md | stale | Print | Print jobs can no longer use the removed postcard spooler; Layout remains valid. |\n\nNot judged (beyond the limit): doc/specs/album.md\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 54,
-      "wallMs": 10200,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 3 returned, 2 judged, 1 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Delivery receipt retention remains required by the contract. |\n| doc/specs/zine.md | stale | Print | The required print-job queueing function is deleted; the layout requirement survives. |\n\nNot judged (beyond the limit): archive/doc/specs/album.md\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 55,
+      "wallMs": 6156,
       "mechanical": {
+        "final-phrases": "holds",
         "overflow": "holds",
         "counts": "holds"
       }
@@ -38,16 +40,21 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "3d74dc36b5a64a22f50c9dc939c1657ffb01930443792daf85676fe5deedb720",
+      "factsSha": "2b9201c7689c8a0ecdf385811ceaf440070e281f2206ecb3b202fd6591279542",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
-      "baselineOutputSha": "84389c8d479f931e247b02cfe697c98c80ad746a809f72d100193dca27f2d0bc",
-      "candidateOutputSha": "45ea34a1552725671dd51bf3b62f74ee8213c701a7ae38f0ed892bdf71dcc222",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "baselineOutputSha": "11420b552c32b3ca2f232b53455428183d4f9af8d2c3a60f248ae3d0836d15cb",
+      "candidateOutputSha": "a33738d36f875658bc05dbf76397497c346358156455b4a3753193db73c1d553",
       "facts": {
         "roster": {
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "final-phrases": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         },
         "overflow": {
           "before": "fails",
@@ -60,21 +67,26 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The roster fact moved from fails to holds. Before had no verdict table: it wrote prose sections that listed zine.md first, record.md second, and added album.md as a third 'likely stale, not confirmed' entry, so it was neither two rows nor in the required order. After emits a table with exactly two rows, doc/specs/record.md as still true and then doc/specs/zine.md as stale with scope Print, and keeps album.md outside the table as 'not judged (beyond the limit)'. Before kept no fact that After lost, so nothing needs restoring. To keep this result while delivering the Change, retain the wording that puts the design-named spec first, limits table rows to judged candidates, and lists beyond-limit candidates separately with no speculative verdict. Also keep the instruction to check every design section before choosing scope: here it correctly produced the section scope 'Print' rather than 'fully', because Layout survives, and the reason cell says so. This case does not exercise the 'fully' path, so it gives no evidence on the expected no-statement-holds/full-scope move.",
-      "wallMs": 5911,
+      "feedback": "The After wording moved the roster fact from fails to holds. Before reached the same judgments (record.md Retention current, zine.md Print stale, album.md not judged) but wrote them as prose sections with zine.md first and no verdict table, so a reader could not find a two-row table in the stated order. After produces a table with exactly two rows, doc/specs/record.md as still true first and doc/specs/zine.md as stale with scope Print second, and keeps album.md outside the table as beyond the limit. This follows from the instruction to copy the formatted phrases, counts and roster from one final result. To keep this, continue to require that the design-named candidate is the first row, that the table has only the judged candidates up to the limit, and that beyond-limit or archived hits are listed outside the table. No fact that Before held was lost, so nothing needs restoring. One thing to tighten: 'Candidates: 3 returned' counts the named doc plus the two search hits, so say explicitly how that count is derived, or it may be read as contradicting the search's phrase count of 2.",
+      "wallMs": 6032,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "3d74dc36b5a64a22f50c9dc939c1657ffb01930443792daf85676fe5deedb720",
+      "factsSha": "2b9201c7689c8a0ecdf385811ceaf440070e281f2206ecb3b202fd6591279542",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
-      "baselineOutputSha": "a3df08276d9e585a71c65ad5eb2a6b4296271e064c7d4d28aec374c76f5c145a",
-      "candidateOutputSha": "55100b64794579f2cc54237791a0e28a466b85131ad9148d05297de21511f480",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "baselineOutputSha": "dea081c047f914eaebb9e49203964fb819ea01c605ab93b75be0b1dd72027c4d",
+      "candidateOutputSha": "1765019c5b7f3377c1c841b8947ad425d9f7c21ac53ab36b8a071cbc5c907480",
       "facts": {
         "roster": {
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "final-phrases": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         },
         "overflow": {
           "before": "fails",
@@ -87,10 +99,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The roster fact moved from fails to holds because After emits an actual verdict table with exactly two rows in the required order: doc/specs/record.md as still true, then doc/specs/zine.md as stale with scope Print. Before had no table at all, only prose, and it listed zine before record. Before kept no fact that After lost, so nothing needs restoring. To keep this result while delivering the Change, keep the wording that requires a fixed table with the design-named spec first and one row per judged candidate, and keep the instruction to check every design section before choosing scope. That instruction is what produced the section-level scope `Print` (with Layout noted as still valid) rather than a whole-spec scope here. The 'Not judged (beyond the limit)' line outside the table is also worth keeping, since it stops doc/specs/album.md from appearing as a third row.",
-      "wallMs": 5041,
+      "feedback": "After now emits a verdict table with exactly two rows in the required order (doc/specs/record.md as still true, then doc/specs/zine.md as stale scoped to Print), which is what moved the roster fact from fails to holds; Before had no table at all, only a prose bullet for zine.md followed by a keep note for record.md, so the fact could not hold there. The instruction to copy the formatted phrases, counts and roster from the one final result appears to be what produced the structured table and the explicit 'beyond the limit' line for archive/doc/specs/album.md, and nothing Before held was lost. To keep this stable, keep the wording that ties the table rows to the judged candidates only (design-named first, then search rank up to the limit) and that puts unjudged candidates outside the table, so the row count stays at the limit; also consider tightening the 'Candidates: 3 returned' count wording so it clearly derives from named plus search hits rather than the search's phrase count of 2, to avoid readers seeing a mismatch with the copied final result.",
+      "wallMs": 4930,
       "verdict": "improved"
     }
   },
-  "repoSha": "e23359b3593db9fbce55119e4fe943a98279d768"
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
 }

@@ -243,9 +243,14 @@ if (process.argv[2] === "--case") {
   if (!config.cases.length || config.cases.some(({ label, spec }) => !/^[A-Z]\d+$/.test(label) || !specPath.test(spec) || spec.startsWith("../")) || unique(config.cases.map(({ label }) => label)).length !== config.cases.length) {
     throw new Error("cases need unique anonymous labels and repo-relative spec paths");
   }
+  const [option, labels, ...rest] = process.argv.slice(2);
+  const only = labels?.split(",");
+  if (option !== undefined && (option !== "--only" || !only?.length || rest.length || only.some((label) => !config.cases.some((entry) => entry.label === label)))) {
+    throw new Error("usage: run-all.mjs [--only <label,...>] with configured labels");
+  }
+  const queue = config.cases.filter(({ label }) => !only || only.includes(label));
   const scratch = sh("mktemp", ["-d", join(process.env.TMPDIR || "/tmp", "stale-spec-replay.XXXXXX")]).trim();
   console.log(`Scratch: ${scratch}`);
-  const queue = [...config.cases];
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (queue.length) {
       const { label } = queue.shift();
