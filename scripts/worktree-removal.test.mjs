@@ -244,6 +244,21 @@ for (const state of ['registered', 'stale', 'already removed']) {
   });
 }
 
+test('keep Git traces on the caller\'s descriptor when reading the target Git directory', t => {
+  const f = fixture(t);
+  const bashEnv = join(f.root, 'bash-env');
+  writeFileSync(bashEnv, `exec 3>>"$HOME/trace"
+git() {
+  if [[ $2 = "$RM_TREE" && \${!#} = --git-dir ]]; then GIT_TRACE=3 command git "$@"
+  else command git "$@"; fi
+}
+`);
+  const result = f.remove({ BASH_ENV: bashEnv });
+  assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}`]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(readFileSync(join(f.root, 'trace'), 'utf8'), /rev-parse .*--git-dir/);
+});
+
 for (const fails of [false, true]) {
   test(`separate backlink diagnostics from path bytes on ${fails ? 'failure' : 'success'}`, t => {
     const f = fixture(t);
