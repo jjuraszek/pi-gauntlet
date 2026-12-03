@@ -15,29 +15,23 @@ const digest = text => createHash('sha256').update(text).digest('hex');
 function insertion(text, prefix) {
   const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   let fence;
-  const outsideFence = line => {
+  const title = lines.findIndex(line => {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (fence) {
       if (marker?.startsWith(fence) && line.trim() === marker) fence = undefined;
       return false;
     }
     if (marker) fence = marker;
-    return !marker;
-  };
-  const title = lines.findIndex(line => outsideFence(line) && /^# \S/.test(line));
+    return /^# \S/.test(line);
+  });
   if (title < 0) return;
   let end = title + 1;
   while (lines[end] !== undefined && !lines[end].trim()) end++;
-  let titleQuote = true;
-  for (let i = end; i < lines.length; i++) {
-    const line = lines[i];
-    if (!outsideFence(line)) {
-      titleQuote = false;
-      continue;
-    }
-    if (line.startsWith('## ')) break;
-    if (line.startsWith(prefix) || (titleQuote && line.startsWith('>'))) end = i + 1;
-    else if (line.trim()) titleQuote = false;
+  while (lines[end]?.startsWith(prefix) || lines[end]?.startsWith('>')) {
+    end++;
+    let next = end;
+    while (lines[next] !== undefined && !lines[next].trim()) next++;
+    if (lines[next]?.startsWith(prefix) || lines[next]?.startsWith('>')) end = next;
   }
   const eol = lines[title].endsWith('\r\n') ? '\r\n' : '\n';
   const left = lines.slice(0, end).join('');

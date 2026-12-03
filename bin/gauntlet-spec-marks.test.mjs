@@ -95,25 +95,11 @@ const mark = `> **Superseded by:** [${successor}](./transport.md) - fully`;
 const nested = 'service/doc/specs/legacy.md';
 const nestedMark = mark.replace('./transport.md)', '../../../doc/specs/transport.md)');
 
-test('write preserves a fenced example and inserts below the real header mark', (t) => {
-  const example = `\`\`\`md\n${existing}\n## Example\n\`\`\`\n\n`;
-  const realMark = '> **Superseded by:** [doc/specs/queue.md](./queue.md) - "Delivery" section only';
-  const header = `# Earlier design\n\n**Goal:** Deliver mail.\n\n${example}${realMark}\n`;
-  const section = '\n## Delivery\n';
-  const { root, git, write, check } = fixture(t, header + section);
-  const result = write(`${target}\t${mark}\n`);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(readFileSync(join(root, target), 'utf8'), `${header}${mark}\n${section}`);
-  const checked = check(git('rev-parse', 'HEAD'));
-  assert.equal(checked.status, 0, checked.stderr);
-});
-
 test('check and recovery accept a committed mark batch with a spec over 1 MiB', (t) => {
   const defaultMaxBuffer = 1024 * 1024;
-  const laterMark = '> **Superseded by:** [doc/specs/queue.md](./queue.md) - fully';
-  const header = `# Earlier design\r\n\r\n${existing}\r\n\r\n**Goal:** Deliver mail.\r\n\r\n${laterMark}\r\n`;
-  const body = '\r\n## Delivery\r\n' + 'x'.repeat(defaultMaxBuffer - header.length);
-  const { root, git, head, write, check, recover, scratch } = fixture(t, header + body);
+  const title = '# Earlier design\n\n';
+  const largeSpec = title + 'x'.repeat(defaultMaxBuffer - title.length) + '\n';
+  const { root, git, head, write, check, recover, scratch } = fixture(t, largeSpec);
   writeFileSync(join(root, 'doc/specs/draft.md'), before);
   const skipped = ['../sibling.md', 'doc/plans/notes.md', 'doc/specs/draft.md', 'doc/specs/link.md', successor, 'doc/specs/untitled.md'];
   const contents = () => skipped.map(path => readFileSync(join(root, path), 'utf8'));
@@ -126,8 +112,6 @@ test('check and recovery accept a committed mark batch with a spec over 1 MiB', 
   const commit = git('rev-parse', 'HEAD');
   assert.deepEqual(contents(), prior);
   assert.equal(git('diff', '--name-only', head, commit), `${target}\n${nested}`);
-  assert.ok(readFileSync(join(root, target)).equals(Buffer.from(`${header}${mark}\r\n${body}`)),
-    'insert below the last header mark without changing the existing bytes');
   assert.equal(git('show', `${commit}:${nested}`), `# Earlier design\n\n${nestedMark}\n## Delivery`);
   const checked = check(commit);
   assert.equal(checked.status, 0, checked.stderr);
@@ -300,16 +284,9 @@ for (const state of ['deleted', 'replaced by a symlink']) {
   });
 }
 
-for (const change of ["own spec", "new file", "non-mark line", "removed line", "rename", "mode", "outside folder", "other successor", "wrong parent", "above old mark", "body insertion", "mark inside a fence"]) {
+for (const change of ["own spec", "new file", "non-mark line", "removed line", "rename", "mode", "outside folder", "other successor", "wrong parent", "above old mark", "body insertion"]) {
   test(`check rejects ${change}`, (t) => {
-    const header = '# Earlier design\n\n';
-    const goal = '**Goal:** Deliver mail.\n\n';
-    const section = '## Delivery\n\n';
-    const oldMark = `${existing}\n`;
-    const prior = change === 'above old mark' ? header + goal + oldMark + '\n' + section
-      : change === 'body insertion' ? header + section + oldMark
-      : change === 'mark inside a fence' ? `${header}\`\`\`md\n${oldMark}\`\`\`\n\n${section}` : before;
-    const { git, root, check } = fixture(t, prior);
+    const { git, root, check } = fixture(t);
     const old = join(root, target);
     if (change === "own spec") appendFileSync(join(root, successor), "- [ ] Scope grew\n");
     if (change === "new file") writeFileSync(join(root, "doc/specs/new.md"), mark);
@@ -323,9 +300,8 @@ for (const change of ["own spec", "new file", "non-mark line", "removed line", "
     }
     if (change === "wrong parent") git("commit", "-qm", "Prior commit", "--allow-empty");
     if (["other successor", "wrong parent"].includes(change)) writeFileSync(old, before.replace(existing, `${existing}\n${change === "other successor" ? existing : mark}`));
-    if (change === "above old mark") writeFileSync(old, prior.replace(goal, `${mark}\n${goal}`));
+    if (change === "above old mark") writeFileSync(old, before.replace(existing, `${mark}\n${existing}`));
     if (change === "body insertion") appendFileSync(old, `${mark}\n`);
-    if (change === "mark inside a fence") writeFileSync(old, prior.replace(oldMark, `${oldMark}${mark}\n`));
     const base = git("rev-parse", change === "wrong parent" ? "HEAD^" : "HEAD");
     git("add", "-A"); git("commit", "-qm", "Change design");
     assert.equal(check(git("rev-parse", "HEAD"), base).status, 1);

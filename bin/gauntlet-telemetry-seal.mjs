@@ -134,19 +134,20 @@ function isSupersededByBanner(text, successor, source = "file") {
   const lines = text.split("\n");
   if (source === "edit") return lines.some((line) => namesSuccessor(line, successor));
   let fence;
-  let hasTitle = false;
-  for (const line of lines) {
-    if (hasTitle && line.startsWith("## ")) break;
+  const title = lines.findIndex((line) => {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (fence) {
       if (marker?.startsWith(fence) && line.trim() === marker) fence = void 0;
-    } else if (marker) {
-      fence = marker;
-    } else if (!hasTitle) {
-      hasTitle = /^# \S/.test(line);
-    } else if (namesSuccessor(line, successor)) {
-      return true;
+      return false;
     }
+    if (marker) fence = marker;
+    return /^# \S/.test(line);
+  });
+  for (let i = title + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (!line.startsWith(">")) break;
+    if (namesSuccessor(line, successor)) return true;
   }
   return false;
 }
