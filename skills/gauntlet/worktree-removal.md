@@ -31,6 +31,13 @@ kept() { printf 'worktree-removal: kept %s - %s\n' "$printed_tree" "${1%%$'\n'*}
 removed() { printf 'worktree-removal: removed %s\n' "$printed_tree"; exit 0; }
 warn() { printf 'worktree-removal: warning %s - %s\n' "$printed_tree" "${1%%$'\n'*}"; }
 g() { git -C "$RM_FROM" "$@"; }
+# Protect trailing newlines in path output; discard only the command's line terminator.
+read_path() {
+  local value
+  value=$("${@:2}" 2>&1 && printf .) || { printf -v "$1" '%s' "$value"; return 1; }
+  value=${value%.}
+  printf -v "$1" '%s' "${value%$'\n'}"
+}
 physical() {
   local p=$1 tail=
   while [[ ! -d $p ]]; do
@@ -41,9 +48,9 @@ physical() {
   (cd -P -- "$p" && printf '%s%s\n' "$PWD" "$tail")
 }
 [[ $RM_FROM = /* ]] || kept 'cannot inspect worktrees: RM_FROM is not absolute'
-root=$(g rev-parse --show-toplevel 2>&1) || kept "cannot inspect worktrees: $root"
-root=$(physical "$root") || kept 'cannot inspect worktrees: inaccessible checkout root'
-meta=$(g rev-parse --path-format=absolute --git-dir 2>&1) || kept "cannot inspect worktrees: $meta"
+read_path root g rev-parse --show-toplevel || kept "cannot inspect worktrees: $root"
+read_path root physical "$root" || kept 'cannot inspect worktrees: inaccessible checkout root'
+read_path meta g rev-parse --path-format=absolute --git-dir || kept "cannot inspect worktrees: $meta"
 mkdir -p "$meta/gauntlet/tmp" || kept 'cannot inspect worktrees: scratch unavailable'
 scratch=$(mktemp -d "$meta/gauntlet/tmp/removal.XXXXXX") || kept 'cannot inspect worktrees: scratch unavailable'
 trap 'rm -rf -- "$scratch"' EXIT
@@ -52,14 +59,14 @@ read_inventory() {
 }
 read_inventory
 [[ $RM_TREE = /* ]] || kept 'target path is not absolute'
-target=$(physical "$RM_TREE") || kept 'cannot check worktree: cannot resolve target path'
+read_path target physical "$RM_TREE" || kept 'cannot check worktree: cannot resolve target path'
 match_target() {
   local field path current= first=1 primary=
   listed= locked=
   while IFS= read -r -d '' field; do
     case $field in
       'worktree '*)
-        path=$(physical "${field#worktree }") || kept 'cannot inspect worktrees: inaccessible inventory entry'
+        read_path path physical "${field#worktree }" || kept 'cannot inspect worktrees: inaccessible inventory entry'
         current=
         if [[ $path = "$target" ]]; then
           [[ -z $listed ]] || kept 'cannot check worktree: multiple registrations match the target path'
@@ -86,18 +93,18 @@ if [[ -z $listed ]]; then
 fi
 check_checkout() {
   local checkout common owning admin backlink registered_root
-  checkout=$(git -C "$RM_TREE" rev-parse --show-toplevel 2>&1) || kept "cannot check worktree: $checkout"
-  checkout=$(physical "$checkout" 2>&1) || kept "cannot check worktree: $checkout"
+  read_path checkout git -C "$RM_TREE" rev-parse --show-toplevel || kept "cannot check worktree: $checkout"
+  read_path checkout physical "$checkout" || kept "cannot check worktree: $checkout"
   [[ $checkout = "$target" ]] || kept "cannot check worktree: Git resolves target to $checkout"
-  common=$(git -C "$RM_TREE" rev-parse --path-format=absolute --git-common-dir 2>&1) || kept "cannot check worktree: $common"
-  common=$(physical "$common") || kept 'cannot check worktree: inaccessible target Git common directory'
-  owning=$(g rev-parse --path-format=absolute --git-common-dir 2>&1) || kept "cannot check worktree: $owning"
-  owning=$(physical "$owning") || kept 'cannot check worktree: inaccessible calling Git common directory'
+  read_path common git -C "$RM_TREE" rev-parse --path-format=absolute --git-common-dir || kept "cannot check worktree: $common"
+  read_path common physical "$common" || kept 'cannot check worktree: inaccessible target Git common directory'
+  read_path owning g rev-parse --path-format=absolute --git-common-dir || kept "cannot check worktree: $owning"
+  read_path owning physical "$owning" || kept 'cannot check worktree: inaccessible calling Git common directory'
   [[ $common = "$owning" ]] || kept "cannot check worktree: target belongs to a different Git common directory: $common"
-  admin=$(git -C "$RM_TREE" rev-parse --path-format=absolute --git-dir 2>&1) || kept "cannot check worktree: $admin"
-  backlink=$(<"$admin/gitdir") 2>"$scratch/error" || kept "cannot check worktree: $(<"$scratch/error")"
+  read_path admin git -C "$RM_TREE" rev-parse --path-format=absolute --git-dir || kept "cannot check worktree: $admin"
+  read_path backlink cat "$admin/gitdir" || kept "cannot check worktree: $backlink"
   [[ $backlink = /* ]] || backlink=$admin/$backlink
-  registered_root=$(physical "${backlink%/*}") || kept 'cannot check worktree: cannot resolve Git registration path'
+  read_path registered_root physical "${backlink%/*}" || kept 'cannot check worktree: cannot resolve Git registration path'
   [[ ${backlink##*/} = .git && $registered_root = "$target" ]] || kept "cannot check worktree: Git registration points to $backlink"
 }
 if on_disk; then check_checkout; fi
@@ -132,7 +139,7 @@ setting() {
 }
 run_hook() {
   local agent=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent} parser file hook= limit= value executable branch base input
-  local pid watchdog seconds rc budget
+  local pid watchdog seconds rc budget hook_dir
   case $agent in '~/'*) agent="$HOME/${agent:2}" ;; esac
   if command -v jq >/dev/null; then parser=jq
   elif command -v node >/dev/null; then parser=node
@@ -167,7 +174,8 @@ run_hook() {
     *) warn "teardown hook not runnable: $hook is a bare name"; return ;;
   esac
   if [[ ! -f $executable || ! -x $executable ]]; then warn "teardown hook not runnable: $executable is not executable"; return; fi
-  executable=$(physical "${executable%/*}/")/${executable##*/}
+  read_path hook_dir physical "${executable%/*}/" || { warn "teardown hook not runnable: cannot resolve $executable"; return; }
+  executable=$hook_dir/${executable##*/}
   if [[ -n $RM_HOOK_CHECK && $RM_HOOK_CHECK != "$executable" ]]; then kept "teardown hook $executable not checked for ref safety"; fi
   branch=$(git -C "$RM_TREE" symbolic-ref --quiet HEAD) || branch=
   branch=${branch#refs/heads/}

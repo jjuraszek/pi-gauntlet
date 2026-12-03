@@ -193,6 +193,26 @@ test('read a warning and final result for a worktree path containing a newline',
   ]);
 });
 
+for (const suffix of ['', '\n\n']) {
+  test(`distinguish registered worktrees when removing the name ending in ${JSON.stringify(suffix)}`, t => {
+    const f = fixture(t);
+    const withNewlines = `${f.tree}\n\n`;
+    f.git('worktree', 'add', '-q', '--detach', withNewlines);
+    const tree = f.tree + suffix;
+    const sibling = suffix ? f.tree : withNewlines;
+    writeFileSync(join(sibling, 'keep.txt'), 'keep\n');
+
+    const result = f.remove({ RM_TREE: tree });
+    assert.deepEqual(result.lines, [`worktree-removal: removed ${f.tree}${suffix ? '\\n\\n' : ''}`]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(tree), false);
+    assert.equal(readFileSync(join(sibling, 'keep.txt'), 'utf8'), 'keep\n');
+    const inventory = f.git('worktree', 'list', '--porcelain', '-z').split('\0');
+    assert.ok(inventory.includes(`worktree ${sibling}`));
+    assert.ok(!inventory.includes(`worktree ${tree}`));
+  });
+}
+
 test('keep the applied repair delta and remove the base without a configured hook', t => {
   const f = fixture(t);
   rmSync(f.projectSettings);
