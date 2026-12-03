@@ -4,16 +4,18 @@ Read from `post-selection-loop.md` for delivery or a final `fix nits` or `rebase
 
 ## Sync
 
-Run only through `post-selection-loop.md` `### Loop sync`, never re-enter the once-per-invocation `sync.md`. Record pre_wave_head separately before wave work. For a final `rebase` pick use the fresh verified tip OID from Final rebase as `<sync base>` throughout Sync; otherwise fetch base and use `origin/<baseRefName>`. Run `git -C <worktree> merge-tree --write-tree <sync base> HEAD` before wave work and again before push. Exit 0 is conflict-free; 1 is a required sync trigger; any other exit is an obstacle naming it. Treat mergeable CONFLICTING and merge_state_status BEHIND as required triggers too.
+Run only through `post-selection-loop.md` `### Loop sync`, never re-enter the once-per-invocation `sync.md`. Record pre_wave_head separately before wave work. For a final `rebase` pick use the fresh verified tip OID from Final rebase as `<sync base>` throughout Sync; otherwise fetch the named base and use `origin/<baseRefName>`.
 
-Apply the first matching admission row. Determine rebase eligibility from the procedure table below, using `<sync base>` and current local HEAD. Establish eligibility before a rewrite; on a failed history read, surface the actual error rather than inferring empty output.
+Determine rebase eligibility from the procedure table below using `<sync base>` and current local HEAD. For the delivery default (step 2 of `deliver` or `deliver-nits`, the viewer's non-bot head, a free sync slot and `repair.no_default_rebase` not `true`), capture the OID once with `git -C <worktree> rev-parse --verify FETCH_HEAD^{commit}` immediately after Sync's explicit base fetch succeeds. Test eligibility against that OID and use it as `<sync base>` throughout Sync on an eligible head. Surface fetch or OID read failures as obstacles. Establish eligibility before a rewrite; on a failed history read, surface the actual error rather than inferring empty output.
+
+Run `git -C <worktree> merge-tree --write-tree <sync base> HEAD` before wave work and again before push. Exit 0 is conflict-free; 1 is a required sync trigger; any other exit is an obstacle naming it. Treat mergeable CONFLICTING and merge_state_status BEHIND as required triggers too. Apply the first matching admission row.
 
 | Observed admission | Action |
 |---|---|
 | `repair.wave.action: rebase` | Admit the explicit pick on a rebase-eligible head even without a required trigger. Use Final rebase's prerequisite checks; ignore the refusal flag. |
 | Required update on a rebase-eligible head with `repair.no_default_rebase: true` | Return an obstacle naming the required update and saying rebasing was declined. Do not start a rewrite or lease-push. |
 | Required update | Use the applicable procedure below. |
-| Delivery step 2 with course `deliver` or `deliver-nits`, a rebase-eligible head and `repair.no_default_rebase` not `true` | Skip the optional default with no sync slot. Otherwise run `git -C <worktree> merge-base --is-ancestor <fetched base tip> HEAD` using the fetched base tip (independent of `base_pushable`). Sync when ancestry exits 1; skip on 0 and report an obstacle for any other exit. |
+| Delivery step 2 with course `deliver` or `deliver-nits`, a rebase-eligible head and `repair.no_default_rebase` not `true` | Skip the optional default with no sync slot. Otherwise run `git -C <worktree> merge-base --is-ancestor <sync base> HEAD` (independent of `base_pushable`). Sync when ancestry exits 1; skip on 0 and report an obstacle for any other exit. |
 | Otherwise | Skip sync, including on current conflict-free heads without an admitted trigger. |
 
 For an admitted sync without a free slot, render `sync cap reached: <used> of <cap>` through Exit check, keeping local commits. Otherwise increment only `repair.syncs_used` once and persist before sync; spend no round for base-only conflict commits. Finish review, push, watch and re-review even on the last slot; do not loop back to sync admission before they finish.
