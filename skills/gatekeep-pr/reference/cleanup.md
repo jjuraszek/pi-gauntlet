@@ -30,8 +30,8 @@ Enter here for `stop` on the initial, assess-terminal, obstacle, contract-except
 
 | Reject cleanup's recorded `post_steps` worktree result | Worktree action |
 |---|---|
-| `worktree: done` | Print the retained result and path as already removed; skip inspection, reset and removal. |
-| `worktree: failed - <reason>` | Print the retained failure and path; run no reset and no second removal. |
+| `worktree: done` | Print the retained result and path as already removed; skip inspection, reset and removal and continue at Branch. |
+| `worktree: failed - <reason>` | Print the retained failure and path; run no reset and no second removal and continue at Branch. |
 | Skipped for eligibility, or cleanup did not run | Start at the checkout check below. |
 
 Before any write, verify with read-only git commands that `worktree.path` resolves to a registered checkout root of the session's primary repository. Match the root reported from that path against `git -C <primary> worktree list --porcelain` and the recorded path; require the live checked-out branch there to equal `worktree.branch`. On any read error or mismatch, take Teardown's hard stop with the actual error or mismatch and nothing written.
@@ -51,4 +51,6 @@ Keep the primary: print `worktree: kept - primary at <path>`. For other paths re
 
 Remove every other tree, created and reused alike; its untracked residue is deleted. Run [worktree removal](../../gauntlet/worktree-removal.md) with `RM_FROM=<primary>`, `RM_TREE=<worktree.path>`, `RM_COMMAND` set to the recorded `worktree.destroy` (empty when null), `RM_FORCE=1`, and empty `RM_HOOK_CHECK`. Print every warning line verbatim. On `removed`, print `worktree: done`; on `kept`, print the result line and `worktree: failed - <reason>, left at <path>`. Touch nothing under the removed path.
 
-Never run terminal steps 2-4 here: no branch deletion, base pull, or `## cleanup` overrides. Delegate record, helper-output, and temporary body-file deletion to `post-selection-loop.md` `### Teardown`.
+Run step 2 (Branch) from the primary with its landed guard as met. Use this stop's removal result, including a retained reject result, for step 2's `kept` guard. A checkout kept for primary or ownership reports `branch: skipped - checked out at <path>`. After confirmed removal, check the actual local `worktree.branch` (`pr-<N>` for a fork). If it no longer exists, print `branch: skipped - already absent`; otherwise step 2 checks every worktree before deleting the branch.
+
+Never run terminal steps 3-4 here: no base pull or `## cleanup` overrides. Delegate record, helper-output, and temporary body-file deletion to `post-selection-loop.md` `### Teardown`.

@@ -1018,9 +1018,13 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /worktree: kept - <reason> at <path>/, /untracked.*deleted/i,
     /worktree.destroy/, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\)/, /RM_FORCE=1/,
     /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason>, left at <path>/, /Keep the primary/,
-    /Never run terminal steps 2-4/, /branch deletion, base pull, or `## cleanup` overrides/,
+    /step 2 \(Branch\).*landed guard as met/, /this stop's removal result.*retained reject result/,
+    /branch: skipped - already absent/, /branch: skipped - checked out at <path>/,
+    /Never run terminal steps 3-4/, /no base pull or `## cleanup` overrides/,
     /### Teardown/,
   ]) assert.match(stop, pattern);
+  assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
+  assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
   assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);
 });
 

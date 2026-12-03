@@ -1,8 +1,8 @@
-for: 246737dcb71ed5e677594af3d68232ca4a9406c5469b47e4f5f9c526a1cd1acd
+for: 35de9af53364a3741548b3c6cf0dc38eec1d2d70a148440473ad847ed518d02c
 
 ## Change
 
-On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use the retained removal outcome on a stop after reject cleanup.
+On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use the retained removal outcome on a stop after reject cleanup. After confirmed removal delete the local branch unless another checkout holds it. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
 
 Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
 
@@ -13,6 +13,10 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
 ## Expected to move
+
+- reject-back/stop: fails -> holds - Delete the PR's local branch after removal and retain the unposted note.
+- course-stop-cleanup/f3: fails -> holds - Delete the local branch after removal without pulling base or running overrides.
+- batch-cleanup-stop/c3: fails -> holds - Delete the rebased PR's local branch after resetting and removing its checkout.
 
 - course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.
 - cleanup-keyed-destroy-recorded/g2: fails -> holds - Pass the recorded destroy to shared removal and make no second removal attempt.
