@@ -79,7 +79,7 @@ test("AC 12/13 conformance: amend is a sequential commit delivery with checked f
   assert.match(spine, /Count classes\./);
   assert.match(spine, /Use `stuck` instead of `done` when `open` is nonzero/);
   assert.match(spine, /last unpushed commit before and after the fold and state that nothing was pushed/);
-  assert.match(spine, /number of `specs` searched for the banner only/);
+  assert.match(spine, /number of `specs` checked by the spec rules only/);
 });
 
 const bounded = (command, args, options = {}) => execFileSync("timeout", ["-k", "30", "15", command, ...args], {

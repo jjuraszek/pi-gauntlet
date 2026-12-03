@@ -17,10 +17,10 @@ test("AC 1 conformance: split spec candidates from files and exclude content rul
     "Selection must put a spec-dir candidate in specs rather than the ordinary files list");
   assert.match(selection, /(?:never in|out of|exclude[^\n]*from) `files`/i,
     "Spec candidates must not remain in files");
-  assert.match(check, /`files` against every compiled row except `spec-superseded`/,
+  assert.match(check, /`files` against every compiled row except `spec-superseded` and `spec-age`/,
     "Content checks must operate on files, not specs");
-  assert.match(check, /`specs` against that row alone/,
-    "Specs must receive only the spec-superseded check");
+  assert.match(check, /`specs` against those two rows alone/,
+    "Specs must receive only the two spec checks");
   assert.ok(read("reference/base-rules.md").includes("| spec-superseded | Specs | Remove a spec whose title block carries a fully-superseded banner. |"),
     "The spec-only route must name a defined base rule");
   assert.match(check, /no repo or overrides rule compiles against the Specs kind/i,
@@ -37,7 +37,7 @@ test("AC 1 conformance: split spec candidates from files and exclude content rul
     "Content commands must exclude spec and plan dirs, not just read helpers");
   assert.match(check, /no documented form excludes the spec and plan folders/,
     "An unscopable content command must be listed as not run");
-  assert.match(check, /Drop at validation any finding of a row other than `spec-superseded` whose item sits in a spec or plan dir/,
+  assert.match(check, /Drop at validation any finding of a row other than `spec-superseded` or `spec-age` whose item sits in a spec or plan dir/,
     "Validation must reject content findings that escape the selection fence");
 });
 
