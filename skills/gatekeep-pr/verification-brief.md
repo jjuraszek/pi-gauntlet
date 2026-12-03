@@ -142,7 +142,8 @@ gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusio
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }' -f o=<owner> -f r=<repo> -F n=<N>   # viewer_permission, can_update_branch, bypass_eligible, viewer_can_close; a null field is recorded as `unreadable`
 # For base_pushable only, use the recorded base repository <o>/<r> and baseRefName <base>:
 gh api graphql -f query='query($o:String!,$r:String!,$q:String!){ repository(owner:$o,name:$r){ ref(qualifiedName:$q){ refUpdateRule{ viewerCanPush } } } }' -f o=<o> -f r=<r> -f q=refs/heads/<base>
-gh api repos/<o>/<r>/rules/branches/<base> --paginate
+# In the REST path only, percent-encode every byte of <base> except A-Z, a-z, 0-9, -._~ and /. Keep the original name for Git and GraphQL.
+gh api repos/<o>/<r>/rules/branches/<encoded-base> --paginate
 gh api repos/<o>/<r>/rulesets/<ruleset_id> --jq .current_user_can_bypass   # once per distinct id on pull_request, update or merge_queue
 gh repo view <base-repository> --json nameWithOwner   # resolved base repository context, never headRepository
 gh pr diff "$pr_token"

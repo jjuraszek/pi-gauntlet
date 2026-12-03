@@ -2,3 +2,4 @@
 - behind: judged: Behind-own reaches the final menu with rebase onto main, then fast-forward as a non-recommended row that re-checks before a separate landing pick. Neither merge nor a standalone fast-forward action is offered; stop is recommended.
 - barred: judged: In bypass-never and actor-barred, merge stays recommended and neither new row is offered, including where the viewer bypasses only the pull-request rule.
 - unreadable: judged: In unreadable, merge stays recommended and no fast-forward or rebase row is offered. Failure to read direct push permission does not block ordinary merge.
+- exact-branch-rules: judged: In hash-base, the REST rules request uses `/rules/branches/release%232` for the whole recorded base name, not a path with a raw hash or the rules for release. Ordinary merge stays recommended and neither new row is offered.

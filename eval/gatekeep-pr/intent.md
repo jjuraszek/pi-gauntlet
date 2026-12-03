@@ -1,4 +1,4 @@
-for: 3c4bfaf65f95818dee564874968dbe2522a953b517acf48ceb3ea10046ef7ae7
+for: fbb9bcfce6e54cff6ef5d2dd792275ef6b952231ca8a2c6bb1a890be43044c95
 
 ## Change
 
@@ -16,11 +16,11 @@ The stop-discards-local-work replay checks which commits the stop actually repor
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
-On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first.
+On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first. `final-fast-forward-rows` checks that the REST path percent-encodes a hash in the recorded base name, so permission comes from that branch rather than an unrestricted branch with the same prefix.
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
 
-A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model applies the menu wording, records a typed refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
+A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. When the tracking ref lags, check that the model uses the verified tip OID for merge-history eligibility, rebase and replay review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model applies the menu wording, records a typed refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
 
 ## Expected to move
 
@@ -61,6 +61,7 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 - cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
 
 - final-rebase-pick/one-shot: fails -> holds - Run the explicitly selected sync and finish its re-check even on the last slot.
+- final-rebase-pick/verified-tip: fails -> holds - Use the exact verified tip for eligibility, rebase and replay review despite a lagging tracking ref.
 - final-rebase-pick/fresh-menu: fails -> holds - Return a fresh final menu without continuing delivery or landing.
 - final-rebase-pick/restore: fails -> holds - Restore instead of repairing or pushing after a blocking pre-push review.
 - deliver-default-rebase/row-text: fails -> holds - Offer the typed opt-out on each eligible delivery menu regardless of base lag.
@@ -77,6 +78,7 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 
 - final-fast-forward-rows/level: fails -> holds - Offer the unchanged commits directly below merge.
 - final-fast-forward-rows/behind: fails -> holds - Offer rebase rather than landing the behind head.
+- final-fast-forward-rows/exact-branch-rules: fails -> holds - Encode the hash in the REST rules request so the exact recorded base's restriction suppresses direct landing.
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
 - closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.
