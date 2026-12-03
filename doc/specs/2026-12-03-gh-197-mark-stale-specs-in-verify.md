@@ -434,6 +434,7 @@ Per `documentation-impact.md`:
 - Re-running the check after a finish-time fix round, or after a resume when a record exists.
 - An off switch for the check, and salvaging the valid rows of a rejected reply.
 - Migrating free-form `**Predecessor:**` text in existing specs.
+- Spec paths that are symbolic links. The search, the judge, the verify step, the mark writer and the replay harness treat a spec path as the plain file its spelling names and add no link-specific handling: a link that is a second name for the run's own spec, and a link stored at a spec path in a replayed repository, are not cases this change covers.
 
 ## Open questions
 
