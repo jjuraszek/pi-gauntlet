@@ -57,8 +57,12 @@ function run() {
   const successor = opt.successor;
   if (!prefix || /[\r\n\t]/.test(prefix) || !(action === 'check' ? [opt.base, opt.commit] : [opt.head]).every(s => /^[a-f0-9]{40}$/.test(s))) fail(usage);
   const gitInput = (input, ...argv) => {
-    try { return utf8.decode(execFileSync('git', ['--literal-pathspecs', ...argv], { cwd: root, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] })); }
-    catch { fail(`git ${argv[0]} failed`); }
+    try {
+      return utf8.decode(execFileSync('git', ['--literal-pathspecs', ...argv], {
+        cwd: root, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
+        ...(argv[0] === 'cat-file' ? { maxBuffer: Infinity } : {}),
+      }));
+    } catch { fail(`git ${argv[0]} failed`); }
   };
   const git = (...argv) => gitInput(undefined, ...argv);
   if (realpathSync(git('rev-parse', '--show-toplevel').trimEnd()) !== root) fail('not a worktree root');

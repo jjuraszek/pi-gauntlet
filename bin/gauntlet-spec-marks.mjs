@@ -65,7 +65,12 @@ function run() {
   if (!prefix || /[\r\n\t]/.test(prefix) || !(action === "check" ? [opt.base, opt.commit] : [opt.head]).every((s) => /^[a-f0-9]{40}$/.test(s))) fail(usage);
   const gitInput = (input2, ...argv) => {
     try {
-      return utf8.decode(execFileSync("git", ["--literal-pathspecs", ...argv], { cwd: root, input: input2, stdio: [input2 === void 0 ? "ignore" : "pipe", "pipe", "pipe"] }));
+      return utf8.decode(execFileSync("git", ["--literal-pathspecs", ...argv], {
+        cwd: root,
+        input: input2,
+        stdio: [input2 === void 0 ? "ignore" : "pipe", "pipe", "pipe"],
+        ...argv[0] === "cat-file" ? { maxBuffer: Infinity } : {}
+      }));
     } catch {
       fail(`git ${argv[0]} failed`);
     }

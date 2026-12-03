@@ -13,7 +13,7 @@ const target = "doc/specs/scheduled-delivery.md";
 const existing = '> **Superseded by:** [doc/specs/routes.md](./routes.md) - "Routing" section only';
 const before = `# Scheduled delivery\n\n${existing}\n\n## Exports\n\nExports are sent through the mail queue.\n\n## Receipts\n\nSave a receipt after delivery.\n`;
 
-function fixture(t) {
+function fixture(t, targetText = before) {
   const scratch = mkdtempSync(join(tmpdir(), "spec-marks-"));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const root = join(scratch, "checkout");
@@ -26,7 +26,7 @@ function fixture(t) {
   };
   git("init", "-qb", "transport");
   writeFileSync(join(root, successor), "# Change transport\n\nRemove the mail queue.\n");
-  writeFileSync(join(root, target), before);
+  writeFileSync(join(root, target), targetText);
   mkdirSync(join(root, 'service/doc/specs'), { recursive: true });
   writeFileSync(join(root, 'service/doc/specs/legacy.md'), '# Earlier design\n## Delivery\n');
   writeFileSync(join(root, 'doc/specs/untitled.md'), '```md\n# example\n```\n');
@@ -78,8 +78,11 @@ const mark = `> **Superseded by:** [${successor}](./transport.md) - fully`;
 const nested = 'service/doc/specs/legacy.md';
 const nestedMark = mark.replace('./transport.md)', '../../../doc/specs/transport.md)');
 
-test('recover reports the committed paths and saved skip reasons when verify stops before final save', (t) => {
-  const { root, git, head, write, check, recover, scratch } = fixture(t);
+test('check and recovery accept a committed mark batch with a spec over 1 MiB', (t) => {
+  const defaultMaxBuffer = 1024 * 1024;
+  const title = '# Earlier design\n\n';
+  const largeSpec = title + 'x'.repeat(defaultMaxBuffer - title.length) + '\n';
+  const { root, git, head, write, check, recover, scratch } = fixture(t, largeSpec);
   writeFileSync(join(root, 'doc/specs/draft.md'), before);
   const skipped = ['../sibling.md', 'doc/plans/notes.md', 'doc/specs/draft.md', 'doc/specs/link.md', successor, 'doc/specs/untitled.md'];
   const contents = () => skipped.map(path => readFileSync(join(root, path), 'utf8'));
