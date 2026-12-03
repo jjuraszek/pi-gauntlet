@@ -1106,7 +1106,7 @@ test('batch courses preserve two budgets and parent lifecycle ownership', () => 
   assert.doesNotMatch(batch, /mode `assess`|assess and execute task|`assess` with ordinary|grant grammar|Retained fix\/merge-base grants/);
   assert.match(batch, /Only the first course pick may resolve.*initial D4 allowance/);
   assert.match(batch, /re-dispatch never reinitializes usage or caps/);
-  assert.match(batch, /Record direct picks as the child's `course` or terminal selection/);
+  assert.match(batch, /Record direct picks other than final `rebase` as the child's `course` or terminal selection/);
   assert.match(batch, /under `deliver`.*readiness, obstacle, or cap.*`REPORT`/);
   assert.match(batch, /child's template from `menus.md`/);
   assert.match(batch, /after all children finish, never on a live child's tree/);

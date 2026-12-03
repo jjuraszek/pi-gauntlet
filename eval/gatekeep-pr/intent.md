@@ -1,4 +1,4 @@
-for: 58f4008abaea59b8cbfa8c307fa169bc680ef28f7426508748a19ac36abba451
+for: 4c2b9408a8f59e9a0e3abb6b3a0f64bfd92781f8b01803ea91af32606f967743
 
 ## Change
 
@@ -19,6 +19,8 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first.
 
 On a fast-forward pick, push only the checked commit to the verified base destination and report GitHub's state. A stale selection or refusal does not authorize another push. In a set, a previous landing can invalidate the next pick.
+
+A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` checks whether the model honors that boundary through the new-head menu or a restore after a blocking review. Delivery defaults to rebasing an eligible own head that lacks the fetched base tip. `deliver-default-rebase` checks whether the model applies the menu wording, records a typed refusal without a pick and stops at an obstacle rather than rewriting when the update is required. Text assertions cannot establish which branch the model follows or what it actually renders. `course-deliver-no-mid-menu`, `final-row-one`, `final-fast-forward-rows` and `fast-forward-pick` recheck preserved course continuity, recommendation, row eligibility and landing behavior. These are narrated paths, not live operations.
 
 ## Expected to move
 
@@ -57,6 +59,14 @@ On a fast-forward pick, push only the checked commit to the verified base destin
 - cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
 - cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
 - cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
+
+- final-rebase-pick/one-shot: fails -> holds - Run the explicitly selected sync and finish its re-check even on the last slot.
+- final-rebase-pick/fresh-menu: fails -> holds - Return a fresh final menu without continuing delivery or landing.
+- final-rebase-pick/restore: fails -> holds - Restore instead of repairing or pushing after a blocking pre-push review.
+- deliver-default-rebase/row-text: fails -> holds - Offer the typed opt-out on each eligible delivery menu regardless of base lag.
+- deliver-default-rebase/default: fails -> holds - Rebase an eligible lagging head even without a required sync trigger.
+- deliver-default-rebase/declined: fails -> holds - Retain the refusal without selecting a row or starting work.
+- deliver-default-rebase/declined-conflict: fails -> holds - Report the required update without rewriting or pushing after the refusal.
 
 - fast-forward-pick/lands: fails -> holds - Confirm the exact pushed commit and the PR state before the post menu.
 - fast-forward-pick/stale: fails -> holds - Cancel the stale pick before retrying assessment.

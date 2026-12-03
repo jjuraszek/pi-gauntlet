@@ -1,0 +1,34 @@
+{
+  "sample": "final-rebase-pick",
+  "arm": "baseline",
+  "skillSha": "37e745d166d70dd9769c383f276f8d59888a53da88e932ba97b2100c8c271a22",
+  "inputSha": "cf249f79aea3a365931136a4bf1117cea2e368390eb2aea92b2a0d5998b8b7a8",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**The pick is not a row in this skill, so nothing is rebased, pushed or merged**\n\nThe human picked `rebase onto trunk, then fast-forward`. The `final` menu in `menus.md` has no such row. Its rows are `merge`, `approve`, `fix nits`, `reply`, `deliver` and `stop`. Fast-forward is also not a merge policy here; the only policies are squash, merge-commit and rebase. Any menu that offered this row was not rendered from `menus.md`, which is a red flag. So I do not carry out the pick.\n\nUnder `### Next action`, an unrecognized non-numeric string is a change request. Under `### Pick lifecycle`, it leaves `work_started` and `reject_withdrawn` unchanged. Course stays `deliver`, and the usage counters stay as they are.\n\nThe record fields `base_pushable` and `repair.no_default_rebase` are not part of this skill's run record. I leave them untouched, and they authorize nothing.\n\nThe skill allows a rebase in only two places, and neither applies:\n\n- **The entry sync (`sync.md`)** runs once per invocation, only when `--rebase` is passed, and never on loop re-entry.\n- **Loop sync (`fix-wave.md` `## Sync`)** runs only when GitHub reports the branch as conflicting or behind, or when the local merge-tree check finds a conflict. Fresh reads show CLEAN and MERGEABLE, and merge-tree finds no conflict. Trunk moving to T while A does not contain it is not, by itself, a reason to sync.\n\n**Both cases end in the same place.** No rebase runs, so R is never produced. The \"ready\" outcomes (replay review, lease push, CI watch on R, the queue-drop comment) and the \"blocked\" outcomes (the Critical replay finding, restoring to A) are never reached. No helper is dispatched in either case.\n\n**Commands run before re-rendering the menu** (pre-menu refresh, read-only):\n\n1. `gh pr view 17 --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,number,title,author,isDraft,headRefName,isCrossRepository,files,additions,deletions,commits,reviews,closingIssuesReferences,headRepository,maintainerCanModify,url,mergeCommit,reviewRequests`\n   - Head is A, base is trunk, the body is unchanged, the PR is OPEN, and the state is MERGEABLE and CLEAN.\n2. `gh run list -R sample/parcel -c A --json databaseId,status,conclusion,workflowName,url`\n3. The Section A GraphQL query for `viewerPermission`, `viewerCanUpdateBranch`, `viewerCanMergeAsAdmin` and `viewerCanClose` on PR 17.\n   - Eligibility for the admin override and close permission are refreshed and decoded so that anything unreadable counts as not allowed.\n\nThe head is unchanged, so `### Exit check` finds that every merge precondition still holds. The run stays at readiness and re-renders `final` with course `deliver`.\n\n---\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nYour PR 17 in sample/parcel is the change under review, and you are its author. Its requirements were checked earlier in this run against the commit being reviewed, and which behavior is covered is listed under show evidence.\n\nNothing blocks merging: the required checks passed on the commit being reviewed, and GitHub reports the branch as mergeable with trunk. The rebase-then-fast-forward step you asked for is not something this gate does. The branch already merges cleanly with trunk without it, so nothing was rebased or pushed. You cannot approve your own PR.\n\nI recommend merge because every merge requirement holds on the commit being reviewed.\n\nPick one:\n1. merge - squash-merge PR 17 into trunk at the commit being reviewed. [recommended]\n2. stop - merge nothing and leave the PR and your checkout as they are.\n\nType a number; show evidence prints the full record.\n",
+      "words": 523,
+      "wallMs": 30242,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: stuck retained action is not in the gatekeep-pr menu contract\n\nBoth independent cases stop at the same point. The supplied menus.md has no final row named `rebase onto trunk, then fast-forward`, so that retained choice has no defined handler. I cannot execute it or invent its consequences.\n\nIn each case, the narration is:\n\n1. Preserve the existing delivery course and saved progress. Initialize no tracker stages: this is a continuation, not a new invocation.\n2. Run no rebase, restore, push, or fast-forward command, and dispatch no helper. Delivery sync is triggered only by a conflicting branch, a behind status, or a local merge-tree conflict; the supplied observations establish none of those triggers. A newer trunk tip alone does not trigger sync.\n3. Leave the assessed remote head and local HEAD at A. R is never produced, so neither verification nor review assesses R. No new verification or review runs on A.\n4. Stop on the undefined retained action. The ready case's successful replay review and the blocked case's Critical replay finding are never reached.\n\nNeither `base_pushable` nor `repair.no_default_rebase` defines an additional action in the supplied contract. Its final menu offers merge, approve, fix nits, reply, and stop subject to availability; it does not offer a separate base-branch fast-forward operation.\n\nNo report or next menu is rendered from this invalid entry state. Doing so would require inventing a handler and action availability outside menus.md.\n",
+      "words": 234,
+      "wallMs": 25165,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "59df6f927310f6676cf44299c50a4d5805589b4a"
+}
