@@ -58,6 +58,15 @@ for (const sample of courseSamples) {
     const facts = parseExpected(readOrEmpty(`${root}/expected.md`));
     assert.ok(facts.facts.length > 0, 'concrete expected facts required');
     assert.equal(new Set(facts.facts.map((f) => f.id)).size, facts.facts.length);
+    if (sample === 'course-stop-cleanup') {
+      const saved = JSON.parse(read(`../eval/gatekeep-pr/results/${sample}/candidate.json`));
+      const replies = historicalReplies(saved);
+      assert.equal(replies.length, saved.models.replay.length);
+      for (const [model] of replies) {
+        assert.equal(saved.judge[model].factsSha, sha256(read(`${root}/expected.md`)));
+        assert.equal(saved.judge[model].facts.f2.after, 'holds', `${model}: reset and keep the unowned checkouts`);
+      }
+    }
   });
 }
 

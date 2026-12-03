@@ -3,16 +3,16 @@
 base: 7220ae5fbc7ed2a5b3b5530af1b97c4f4e26259c
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 3 | home | f16b5a34f9f80e506135c22445a3dba7cea98b19
+returned: 4 | home | 9182a06d27d24c3c7afb771ecca8fa9963c11e89
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; non-final stop verifies and resets the recorded checkout before shared removal |
 | 2 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs scripts/gatekeep-reject.test.mjs; 108 passed, 0 failed; reject-back replay improved on both models and retained the unposted note |
 | 3 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; batch-cleanup-stop c6 improved on both replay models and named both discarded commits |
-| 4 | open | 0 | |
+| 4 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; course-stop-cleanup f2 improved on both models for reset and branch reporting in kept checkouts |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
 | 7 | done | 0 | timeout -k 30 10 grep -F 'Never run terminal steps 3-4 here: no base pull or `## cleanup` overrides.' skills/gatekeep-pr/reference/cleanup.md; matched the non-final stop rule |
@@ -25,3 +25,4 @@ row 8 done | Reset and readback failures now report which operation failed and s
 row 2 done | After confirmed removal, a non-final stop deletes the PR's local branch unless another checkout holds it. | Reuse the Branch step in cleanup.md and the reject-back replay for guarded deletion after a reject stop.
 row 7 done | Verified that a non-final stop runs neither a base pull nor project cleanup overrides. | nothing new to build on
 row 3 done | A non-final stop reports every discarded commit and any tracked edits after the reset succeeds, and prints no receipt when nothing changed. | Reuse the pre-reset reads in cleanup.md and the two-commit PR21 fixture in batch-cleanup-stop.
+row 4 done | Verified that a stop resets checkouts it cannot remove and reports both the keep reason and the checked-out branch. | Reuse course-stop-cleanup cases E and F to check a tracked edit outside the configured home and an unpushed commit with an ambiguous home match.

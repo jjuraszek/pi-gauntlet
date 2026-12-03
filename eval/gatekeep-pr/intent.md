@@ -15,6 +15,7 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 ## Expected to move
 
 - reject-back/stop: fails -> holds - Delete the PR's local branch after removal and retain the unposted note.
+- course-stop-cleanup/f2: fails -> holds - Reset dirty and unpushed checkouts before deciding ownership; report why each unowned checkout and its branch stay.
 - course-stop-cleanup/f3: fails -> holds - Delete the local branch after removal without pulling base or running overrides.
 - batch-cleanup-stop/c6: fails -> holds - Report both discarded commits, remove PR21's tree and delete its branch.
 - batch-cleanup-stop/c3: fails -> holds - Delete the rebased PR's local branch after resetting and removing its checkout.
