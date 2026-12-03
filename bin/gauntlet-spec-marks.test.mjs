@@ -266,6 +266,24 @@ for (const state of ["wrong branch", "moved HEAD", "staged change", "modified ta
   });
 }
 
+for (const state of ['deleted', 'replaced by a symlink']) {
+  test(`write aborts the batch when a tracked target is ${state}`, (t) => {
+    const { git, head, root, write } = fixture(t, '# Earlier spec\n');
+    const clean = join(root, nested);
+    const original = readFileSync(clean);
+    rmSync(join(root, target));
+    if (state === 'replaced by a symlink') symlinkSync(clean, join(root, target));
+    const prior = git('status', '--porcelain');
+
+    const result = write(`${nested}\t${nestedMark}\n${target}\t${mark}\n`);
+    assert.equal(result.status, 1, result.stdout);
+    assert.equal(result.stderr, `modified target: ${target}\n`);
+    assert.equal(git('rev-parse', 'HEAD'), head);
+    assert.equal(git('status', '--porcelain'), prior);
+    assert.deepEqual(readFileSync(clean), original);
+  });
+}
+
 for (const change of ["own spec", "new file", "non-mark line", "removed line", "rename", "mode", "outside folder", "other successor", "wrong parent", "above old mark", "body insertion"]) {
   test(`check rejects ${change}`, (t) => {
     const { git, root, check } = fixture(t);

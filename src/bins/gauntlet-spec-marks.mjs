@@ -184,11 +184,11 @@ function run() {
     const abs = resolve(root, path);
     const key = relative(root, abs);
     const entry = allowed(path) && /^(100(?:644|755)) blob ([a-f0-9]+)\t/.exec(git('ls-tree', '-z', opt.head, '--', key));
+    if (entry && (!tracked(key) || git('diff', '--name-only', '-z', opt.head, '--', key))) fail(`modified target: ${path}`);
     const stat = entry && file(path, abs);
     if (!stat) { skipped.push(`skipped\t${path}\tnot writable`); continue; }
     if (seen.has(key) || !validMark(mark, key)) fail('invalid mark');
     seen.add(key);
-    if (!tracked(key) || git('diff', '--name-only', '-z', opt.head, '--', key)) fail(`modified target: ${path}`);
     const original = readFileSync(abs);
     const objectId = bytes => gitInput(bytes, 'hash-object', '--stdin', `--path=${key}`).trimEnd();
     const [, mode, baseOid] = entry;
