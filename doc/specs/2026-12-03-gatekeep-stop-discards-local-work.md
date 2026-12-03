@@ -214,6 +214,20 @@ The implementer also refreshes every saved eval record that `npm test` reports s
 
 No target-wide or cross-target sweep runs.
 
+### Other stops before merge
+
+Three more `stop` offers end through `cleanup.md` `## Non-final stop`, with the same checkout check, reset target, removal and branch step as the five menus:
+
+- the `stop` offered after sync's terminal stop (`sync.md` `## Baseline` and `## Push`, a refused lease included);
+- the `stop` offered after a failed Verify or Review helper (`assessment.md`);
+- the `stop` on a recovered `CONFLICTING` set member (`menus.md` `## batch summary`), run by the parent at retirement.
+
+Add: the three stops to the entry sentence of `cleanup.md` `## Non-final stop` and to the delegation sentence of `post-selection-loop.md` `### Teardown`, which stays under 50,000 bytes; a `stopped at <reason>` first-line reason for each; the three stops in the stop row of `doc/gate-contract.md`; pins for both sentences in `scripts/gatekeep-comment-reconcile.test.mjs`; one eval sample, `helper-failure-stop-cleanup`, where a Review helper fails on a locally rebased head and `stop` resets the checkout to the entry head, removes the tree and deletes the branch. The acceptance rows keep their wording; this clause extends the same outcome to the three stops. A hard stop that renders no menu still runs no cleanup.
+
+Tests: the three stops enter the stop procedure - `scripts/gatekeep-comment-reconcile.test.mjs`; a stop after a failed Review helper leaves no rebased local head - eval sample `helper-failure-stop-cleanup`.
+
+Paid action: the implementer runs `node eval/run.mjs gatekeep-pr helper-failure-stop-cleanup`, preceded by `--baseline-only`, under the same authorization as the samples in `### Paid action`.
+
 ## Errors and edge cases
 
 - Reset or assertion failure: the run ends `gauntlet: stuck <actual error>`, naming the reset or the check of its result. After a failed reset command, or a target commit Git cannot resolve, the tree and branch are where they were; after a failed check the reset already ran and HEAD may have moved. Either way nothing is removed and no branch is deleted.
@@ -288,10 +302,4 @@ The materiality bar is `documentation-impact.md`. The gathered candidates `doc/c
 
 ## Open questions
 
-- Routing of three pre-merge `stop` offers outside the five named menus: sync's terminal stop (`sync.md:13`, `:64`), a failed Verify or Review helper (`assessment.md:158`), and a recovered `CONFLICTING` set child (`menus.md:154`).
-  - Probe: `timeout 30 rg -n --max-count 8 'Non-final stop' skills/gatekeep-pr doc/gate-contract.md README.md scripts`, then one `rg` for `terminal stop|sync-preconditions|Teardown|recovered .CONFLICTING|hard.stop` over `sync.md`, `post-selection-loop.md`, `batch.md`, `menus.md`, and `SKILL.md` of `skills/gatekeep-pr`.
-  - Outcome: inconclusive. The three offers exist, and every entry list (`cleanup.md:29`, `post-selection-loop.md:325`, `doc/gate-contract.md:105`) names only initial, assess-terminal, obstacle, contract-exception, and reject. No line read states where `stop` on those three menus ends: `sync.md` calls its exit a "terminal stop" and names no teardown path, and `batch.md:103` sends set-mode "non-final stop" to `cleanup.md` without saying whether a recovered `CONFLICTING` child counts.
-  - Obtain-hint: read `sync.md:11-18` and `:64`, `assessment.md:158`, `menus.md:152-154`, and `batch.md:89-105` end to end beside `post-selection-loop.md` `### Teardown`.
-  - Settles: the entry list in `cleanup.md` `## Non-final stop`, the menu list in AC 1, the Problem's scope decision, and the Out of scope line on hard stops. Each of the three either sends an admitted, verified PR checkout through `## Non-final stop` when the human picks `stop`, or is listed in Out of scope; hard stops that render no menu and never-provisioned retirement stay as designed either way.
-  - Settlement: the user states at the gate which of the three belong to "every stop before merge", or the first plan task that reads those sections settles it through brainstorming's amendment path.
-- Scope decision for the user: cut the `discarded:` receipt? The council found that no request item asks for it and that it protects none of the reset target, remote preservation, worktree removal, or branch deletion. Cutting it removes Design steps 1 and 3 (the pre-reset `rev-list` and `status` reads and the three line forms), AC 3, the `discarded:` pins in `scripts/gatekeep-comment-reconcile.test.mjs`, and the `discarded:` clauses of d1, d2, d5, f2, and c6; the tracked-clean assertion and the `worktree:` and `branch:` result lines stay. If the receipt stays, its range still needs a definition for a rewritten head, where `<last pushed head>..HEAD` also lists the base commits a rebase or base merge brought in (`sync.md:60`, `:70`, `fix-wave.md:10-15`), and its id form (full or abbreviated, separator) is unset. Nothing is cut until the user decides.
+None. Settled at the finish gate: the three other pre-merge stops are routed through the stop procedure (Design, "Other stops before merge"). Settled at approval: the `discarded:` receipt stays - the acceptance row was ratified with the cut question shown; it lists the full commit ids of `<last pushed head>..HEAD`, joined by a comma and a space.

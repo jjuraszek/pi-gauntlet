@@ -31,3 +31,4 @@ row 6 done | After failed removal, stop reports the reason and path and keeps th
 amended | 1 item(s) | No-fetch rule means no fetch command
 amended | 1 item(s) | Stale eval records named by the full check
 amended | 1 item(s) | Loop file size after the base sync
+amended | 2 item(s) | Three other stops before merge
