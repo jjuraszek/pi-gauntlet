@@ -258,7 +258,7 @@ Per class, after the re-check:
 | Accepted paths left | Job | Record and counter |
 |---|---|---|
 | At least one | Built for those paths only. | The class takes its delivery's outcome. `<run>/results.md` names the deleted paths, the kept paths and the not-checked paths separately. |
-| None, and every drop is `referenced` | None: no worktree, helper, commit or PR. | Delete picked, nothing deleted. The class adds to no counter; `ignored` stays the count of Keep picks. |
+| None, and every drop is `referenced` | None: no worktree, helper, commit or PR. | Delete picked, nothing deleted. The class adds to no counter; `ignored` stays the count of recorded `ignore` picks (Ignore on a content card, Keep on a spec card). |
 | None, and at least one drop is not checked | None. | The class is left `open` with the error, so the run ends `gauntlet: stuck`. |
 
 ### 6. Report (`SKILL.md` `## 5. Report`, `## Project overrides`)
@@ -271,7 +271,7 @@ Report also reads `<run>/findings.md` when it exists. Add to its list:
 - on its own `Duplicate spec age line:` line, not under checks not run, each duplicate setting line, quoted;
 - for an age class whose Delete pick deleted nothing, one line saying Delete was picked and nothing was deleted.
 
-Add to the counter sentence: an age class for which the re-check left no accepted path, so no job was built, counts under `open` when a failed search dropped one of its paths, and under no counter otherwise; an age class whose job was built takes that job's recorded outcome, `open` included; `ignored` keeps counting Keep picks alone. When Fix finishes with every counter at zero, the first line is `gauntlet: done clean`; add that ending to the `done clean` row of Report's first-line table and of `doc/gate-contract.md`.
+Add to the counter sentence: an age class for which the re-check left no accepted path, so no job was built, counts under `open` when a failed search dropped one of its paths, and under no counter otherwise; an age class whose job was built takes that job's recorded outcome, `open` included; `ignored` keeps counting every recorded `ignore` pick as before - Ignore on a content card, Keep on a spec card - and never a Delete pick that deleted nothing. When Fix finishes with every counter at zero, the first line is `gauntlet: done clean`; add that ending to the `done clean` row of Report's first-line table and of `doc/gate-contract.md`.
 
 Reword the spec-count line: it gives the number of `specs` checked by the spec rules only. In `## Project overrides`, add the spec-age threshold and its off value to the sentence listing what an override may supply, and name `- spec age: off` as the exception in the sentence that keeps base rules fixed.
 
