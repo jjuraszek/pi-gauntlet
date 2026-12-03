@@ -1216,7 +1216,7 @@
 
     onOtherSpecEdit = (rel, event, specDirs) => {
       if (!record || !boundSpec || !isSafeSpecLink(rel, specDirs)) return;
-      if (!isSupersededByBanner(insertedText(event.input), boundSpec)) return;
+      if (!isSupersededByBanner(insertedText(event.input), boundSpec, "edit")) return;
       predecessorLinks.add(rel);
       refreshLinks();
     };

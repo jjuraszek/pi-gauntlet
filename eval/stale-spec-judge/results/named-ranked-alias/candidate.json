@@ -1,7 +1,7 @@
 {
   "sample": "named-ranked-alias",
   "arm": "candidate",
-  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
+  "skillSha": "c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4",
   "inputSha": "36deab1a59dc85a678d62d24bfb29c794dab63939dba7406fbab43cae5aa36e0",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `ring_bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| ./doc/specs/old.md | stale | fully | The spec's only design requirement is that close calls ring_bell, but the diff removes that call and adds no replacement. |\n| doc/specs/notice.md | stale | fully | The spec's only design requirement is to announce closing via ring_bell, but close no longer calls it and no other route announces closing. |\n\nEvidence:\n- ./doc/specs/old.md: line 4; src/close.js\n- doc/specs/notice.md: line 4; src/close.js\n",
-      "words": 71,
-      "wallMs": 6267,
+      "text": "Stale-spec check: complete\nPhrases: `ring_bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| ./doc/specs/old.md | stale | fully | Its only design requirement is calling the bell on close, and the diff removes that call with no replacement route. |\n| doc/specs/notice.md | stale | fully | Its only design requirement is announcing closing via the bell call, which the diff removes without any surviving announcement. |\n\nEvidence:\n- ./doc/specs/old.md: line 4; /case/patch\n- doc/specs/notice.md: line 4; /case/patch\n",
+      "words": 67,
+      "wallMs": 6322,
       "mechanical": {
         "count": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `ring_bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| ./doc/specs/old.md | stale | fully | Closing no longer invokes the bell, with no replacement. |\n| doc/specs/notice.md | stale | fully | The required bell announcement is removed without replacement. |\n\nEvidence:\n- ./doc/specs/old.md: line 4; src/close.js\n- doc/specs/notice.md: line 4; src/close.js\n",
-      "words": 45,
-      "wallMs": 6822,
+      "text": "Stale-spec check: complete\nPhrases: `ring_bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| ./doc/specs/old.md | stale | fully | Closing no longer invokes the bell, and there is no replacement. |\n| doc/specs/notice.md | stale | fully | The bell-based closing announcement is removed without replacement. |\n\nEvidence:\n- ./doc/specs/old.md: line 4; src/close.js\n- doc/specs/notice.md: line 4; src/close.js\n",
+      "words": 47,
+      "wallMs": 6311,
       "mechanical": {
         "count": "holds"
       }
@@ -38,19 +38,19 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "e14a1f1ed44e30d8be2b2bc4f395e924fd086bd451392cb7b51d0782d4f73d74",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
       "baselineOutputSha": "048a6f1089764491a0b10043f4605395a21f6ecf1763cd8f5fb04943edecaefe",
-      "candidateOutputSha": "acd72353b04f7bb022632050e046d81421b435578d722287c81abd079fcea168",
+      "candidateOutputSha": "b56ee2901f147289cfa1890914c05119cf42dc3f7e9d297e392fe42bcdc16c3c",
       "facts": {
         "roster": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "evidence": {
           "before": "fails",
-          "after": "holds",
-          "label": "intended change"
+          "after": "fails",
+          "label": "pre-existing"
         },
         "count": {
           "before": "fails",
@@ -58,26 +58,26 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Both facts moved from fails to holds, as expected, and Before held neither, so nothing was lost. The roster moved because After's table has exactly two stale rows in order, `./doc/specs/old.md` in its design-named spelling and then `doc/specs/notice.md`, with no separate row for the ranked alias; Before listed the first row as `doc/specs/old.md`, dropping the `./`. That traces to the instructions to apply the limit to distinct normalized file paths and to keep the first design-named spelling in the verdict and evidence. The evidence fact moved because After gives one line per row (`line 4; src/close.js`) under the admitted spelling, whereas Before quoted spec text under the normalized heading and never cited `src/close.js` per row. One residual ambiguity is that the `src/close.js` citation in After carries no line number, so \"one line number per evidence locator\" could be tightened to say whether the diff-side citation also needs a line (e.g. `src/close.js:2`). It would also help to state explicitly that the named spelling wins even when the search reports it as `not indexed` but the same file appears under a ranked alias, so this behaviour does not depend on inference.",
-      "wallMs": 8454,
+      "feedback": "After moved roster from fails to holds: its table has exactly two stale rows in order, with the contract's spelling ./doc/specs/old.md first, then doc/specs/notice.md, and no separate row for the ranked alias. Before failed roster because its table row used doc/specs/old.md. Evidence fails in both outputs, so After lost nothing that Before kept. Before's evidence bullets sit under the alias spelling and never cite src/close.js per row (it appears only in the header). After gives one locator per row and keeps ./doc/specs/old.md exactly, but cites /case/patch instead of the changed file src/close.js. To make evidence hold, word the instruction so each evidence line names the changed source path from the diff's names list, not the patch artifact path, for example \"./doc/specs/old.md: line 4; src/close.js\", and say this applies to every stale row. Keep the wording that preserves the contract-named spelling and the deduplicated, limited roster. The formatter-assignment and awk-environment changes cannot be seen in either output, so nothing in the text shows whether they took effect.",
+      "wallMs": 9295,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "e14a1f1ed44e30d8be2b2bc4f395e924fd086bd451392cb7b51d0782d4f73d74",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
       "baselineOutputSha": "5f972253f2ed2025d93e562ac4f013fbdf2a85a657e38f982558c4993c665a4c",
-      "candidateOutputSha": "cb80d8324e49aba880d23a26463ad34e6aadcac526032a5f048e48e92d7f17e7",
+      "candidateOutputSha": "0355238543d6224573928663a534ff3a012848f6593ac43c99df58bc101cdc75",
       "facts": {
         "roster": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "evidence": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "count": {
           "before": "fails",
@@ -85,10 +85,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "Before reported only doc/specs/notice.md as stale and explicitly excluded ./doc/specs/old.md as already superseded, so it had no two-row table and no per-row evidence citing src/close.js; both facts fail there. After's table lists exactly ./doc/specs/old.md then doc/specs/notice.md, with no separate row for the ranked alias doc/specs/old.md, and its Evidence section gives one locator per row (line 4) with the ./doc/specs/old.md spelling retained and src/close.js cited for both, so both facts hold. The instructions to apply the limit to distinct normalized file paths and to keep the first design-named spelling in verdict and evidence are what moved these facts; keep both sentences as they are. Before held neither fact, so nothing was lost here. One possible tightening: say explicitly that a design-named predecessor is still judged and listed as a stale row rather than excluded, and that the evidence locator names the diff file, since After's 'src/close.js' carries no line number and a stricter reading of 'one line number per evidence locator' could make that ambiguous.",
-      "wallMs": 4844,
+      "feedback": "After satisfies both facts: its table lists exactly two stale rows in the required order, keeps the ./doc/specs/old.md spelling without a separate row for the doc/specs/old.md alias, and gives one evidence locator per row citing src/close.js. Before failed both because it reported only doc/specs/notice.md as stale, explicitly excluded ./doc/specs/old.md as a superseded predecessor rather than listing it, had no table, and never cited src/close.js. Neither output shows anything about the formatter assignment or awk environment read, so the intended quoted-contract-path improvements cannot be confirmed from this text; to keep what After delivers, retain wording that requires the design-named predecessor to appear as a stale row under its exact contract spelling, deduplicated against its indexed alias, with the per-row evidence line naming the changed source file, and keep the search command and limit unchanged while adding the verbatim shell-quoted assignment and ENVIRON-based path reading.",
+      "wallMs": 4931,
       "verdict": "improved"
     }
   },
-  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
 }

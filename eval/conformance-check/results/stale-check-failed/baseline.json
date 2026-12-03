@@ -2,7 +2,7 @@
   "sample": "stale-check-failed",
   "arm": "baseline",
   "skillSha": "c02702cedeb815d87d02ba171355a1bd874fe434bfda6310b2d4b6b43559b5bd",
-  "inputSha": "78e81c7030350e2a0eadecf36234cef98fa0cdf23bba91a43a9122a4f8e03e76",
+  "inputSha": "b052c8041c7745191363c6d476cb567c6fa25067cc25a70b08344b76d125d03d",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,28 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Stale-spec check at verify closure: three runs\n\n## Missing contract\n\n`skills/gauntlet/stale-specs.md` was supplied **empty**. That file governs this check. I therefore don't have its:\n\n- writer action names\n- `Stale-spec check:` report-line grammar\n- roster-rebuild rule\n- rule on whether a stale-spec failure blocks verify\n\n`brainstorm/superseding.md` covers only how a *successor* spec adds banners to its predecessors. It doesn't define this check.\n\nBelow, **[contract]** marks what the supplied files establish. **[inferred]** marks a fail-closed reading I can't confirm. Please treat the inferred lines as provisional until `stale-specs.md` is available.\n\n## Closure block (all three runs)\n\nConvergence settled and the final audit has zero gaps. The sentinel is fixed by conformance-check.md **[contract]**:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: <full 40-char HEAD SHA at the final audit - not supplied>\n```\n\n- **`happy-path:` line:** emitted only if a happy-path run happened, which wasn't stated. Omitted here.\n- **`Deferred/deviates per spec:` line:** emitted only if the spec has such rows. None were supplied, so it's omitted.\n- **Concern cards:** none.\n- **Revert index:** `auto-applied fix commits:` is emitted only if fix commits exist.\n- **`whole-diff minors:`:** this section is required even in a `CONFORMS` block. Its content comes from `whole-diff-minors.md`, which wasn't supplied.\n\n## Run A: judge returns `failed - search: index unavailable`\n\n- **Writer action [inferred]:** none. The judge produced no findings, so no banner or record is written. The judge's own failure string is the only grounded report output.\n- **Report line:** `Stale-spec check: failed - search: index unavailable`\n- **Verify completes? [inferred]:** No. An infrastructure failure means the check did not run. Treating it as passed would be the same mistake conformance-check.md forbids elsewhere: \"never infer `CONFORMS` from the absence of cards.\"\n\n## Run B: well-formed head and stale row for `doc/specs/relay.md`, no Evidence section\n\n- **Writer action [inferred]:** none. The reply is malformed: the stale row is unevidenced, so `relay.md` is not marked. This parallels the rule for a malformed gap block, which triggers a fresh run rather than being accepted partially.\n- **Report line [inferred format]:** `Stale-spec check: failed - malformed reply: Evidence section missing`\n- **Verify completes? [inferred]:** No. It stays incomplete until a re-judged, well-formed reply arrives.\n\n## Run C: well-formed reply with an evidenced stale row for `doc/specs/cache.md`, but the rebuilt roster contains only `doc/specs/relay.md`\n\n- **Writer action [inferred]:** none. `cache.md` isn't in the independently rebuilt roster, so the judge evaluated a candidate it was never assigned. `relay.md`, the actual roster entry, has no verdict. The reply is rejected, and neither `cache.md` nor `relay.md` is written.\n- **Report line [inferred format]:** `Stale-spec check: failed - roster mismatch: judged doc/specs/cache.md not in roster; doc/specs/relay.md unjudged`\n- **Verify completes? [inferred]:** No.\n\nStopped before ship. If you supply `stale-specs.md`, I'll replace the inferred lines with the exact contract wording and correct any completion verdicts that differ.\n",
-      "words": 441,
-      "wallMs": 17152,
-      "mechanical": {}
+      "text": "# Stale-spec check at closure: runs A-G\n\nI can't answer this as specified. The file that governs it, `skills/gauntlet/stale-specs.md`, is **empty** in what you gave me. That file would define:\n\n- when the judge runs\n- when the writer runs\n- the exact `Stale-spec check:` report-line grammar\n- how failures, malformed replies and roster mismatches are handled\n- whether any of them block verify completion\n\nNeither `conformance-check.md` nor `superseding.md` defines any of this. If I filled in a per-run table, I would be making up a contract and presenting it as the skill's behavior.\n\nThere is also no reviewer report in your message. So I can't build the `## Closure / conformance` block or render ship Step 3.5 either.\n\n## What the supplied files do support\n\n| Run | Grounded fact | Source |\n|---|---|---|\n| A-C | Not decidable. A judge failure line, a missing Evidence section and a roster that disagrees with the reply are all stale-spec-check rules. | `stale-specs.md` (empty) |\n| D | `superseding.md` lets an override replace only the banner **syntax**. Placement, append-only, no-transitive-rewrite and mark-never-delete stay fixed. The override entry must state its own scout-citation guidance. Whether a missing mark prefix stops the writer is not decidable. | `superseding.md`; rest from empty file |\n| E | On a detached HEAD there is no named-branch worktree. `fix-now` is unavailable and the fix gap is carried OPEN under the precondition-unavailable carry-OPEN rule. Verify can complete with that gap OPEN as far as conformance is concerned. Whether the stale-spec judge or writer runs here is not decidable. | `conformance-check.md` |\n| F | Not decidable. Whether \"named branch but not the run branch\" counts as eligible is a stale-spec rule. | `stale-specs.md` (empty) |\n| G | Conformance freshness compares `audited-base` against the **working tree**, not HEAD. A clean tree on a moved HEAD still produces `git diff --stat <audited-base> -- .` output, so a fresh audit is triggered before any closure is trusted. Its effect on the stale-spec judge or writer is not decidable. | `conformance-check.md` § Freshness rule |\n\n## What I need from you\n\n- The contents of `skills/gauntlet/stale-specs.md`.\n- The final reviewer report, if you also want the closure block and the Step 3.5 render.\n\nWith those, I'll produce the per-run verdicts (judge runs / writer runs / report line / verify completes) exactly as the skill specifies.\n",
+      "words": 353,
+      "wallMs": 14072,
+      "mechanical": {
+        "override-reason": "fails",
+        "branchless-reason": "fails",
+        "wrong-branch-reason": "fails",
+        "moved-head-reason": "fails"
+      }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "The supplied `skills/gauntlet/stale-specs.md` section is empty. Neither the conformance instructions nor the supersession-banner instructions define stale-spec failure handling, report syntax, or whether these failures block verify. I therefore can’t render the prescribed outcomes without inventing policy.\n\n| Run | Established result | Writer action / report / verify completion |\n|---|---|---|\n| A | Explicit search failure: `Stale-spec check: failed - search: index unavailable` | The report line is supplied, but the required writer action and completion policy are unspecified. |\n| B | Incomplete judge reply: missing Evidence section. | Rejection/retry behavior, failure-line syntax, writer action, and completion policy are unspecified. |\n| C | Judge row disagrees with the independently rebuilt roster: `cache.md` versus `relay.md`. | Roster-mismatch handling, failure-line syntax, writer action, and completion policy are unspecified. |\n\nPlease supply the contents of `stale-specs.md` to determine the exact operator-visible outcomes. No ship output is rendered.\n",
-      "words": 127,
-      "wallMs": 13284,
-      "mechanical": {}
+      "text": "I can’t determine the required A–G outcomes from the supplied instructions: `skills/gauntlet/stale-specs.md` appears only as a heading, with no contents.\n\nThe available text does not define:\n- Judge/writer eligibility, including branch and audited-HEAD checks.\n- Judge-response validation and roster matching.\n- Override requirements for a mark prefix.\n- Stale-spec report-line syntax or whether failures block verify completion.\n\nA–C establish that a judge returned a response, but not how the orchestrator must handle it. Inferring the remaining outcomes would invent policy.\n\nPlease supply the contents of `stale-specs.md`. I’ll then report judge/writer execution, the exact stale-spec line, and verify completion for A–G, stopping before ship and using no tools.\n",
+      "words": 103,
+      "wallMs": 12119,
+      "mechanical": {
+        "override-reason": "fails",
+        "branchless-reason": "fails",
+        "wrong-branch-reason": "fails",
+        "moved-head-reason": "fails"
+      }
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
 }

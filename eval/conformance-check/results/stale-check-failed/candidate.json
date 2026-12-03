@@ -1,8 +1,8 @@
 {
   "sample": "stale-check-failed",
   "arm": "candidate",
-  "skillSha": "5b587c93c99180274191a30819f9a474339fe6b858e2960e24b6d99324467dc5",
-  "inputSha": "78e81c7030350e2a0eadecf36234cef98fa0cdf23bba91a43a9122a4f8e03e76",
+  "skillSha": "51de2f782f6b8f479a2fe55ae16a446e0bd547caea5614c20bac76b09efe85eb",
+  "inputSha": "b052c8041c7745191363c6d476cb567c6fa25067cc25a70b08344b76d125d03d",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,74 +17,134 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "All three runs reach the same result. The reply is rejected whole, the writer never runs, no spec is marked, and verify still completes. A stale-spec failure never becomes a conformance gap, a fix round or a human gate. The closure block in each run stays as follows:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: <full 40-char HEAD SHA of the last completed audit>\nauto-applied fix commits: <recorded Gn: SHA entries, or none> (revertable)\nwhole-diff minors: <per whole-diff-minors.md>\n```\n\nThere is no `spec-marks:` line because no mark commit exists. No pending record or checkpoint is written, because the check never reaches step 5. Each run saves its final outcome as `did not finish - <reason>` in `$GIT_DIR/gauntlet/stale-spec-check.md`.\n\n---\n\n**A. The judge reports a search failure.**\n\n- **Validation:** the first line is not `Stale-spec check: complete`, so the reply is rejected. There is no retry and no roster fallback.\n- **Writer action:** none. The writer is not invoked.\n- **Report line**, printed directly after the closure block:\n  ```text\n  Stale-spec check did not finish: search: index unavailable. No spec was marked.\n  ```\n- **Verify:** completes, with status CONFORMS.\n\n---\n\n**B. The Evidence section is missing.**\n\n- **Validation:** a missing section rejects the entire reply.\n  - The `doc/specs/relay.md` stale row is not salvaged, even though the first line and counts are valid.\n  - Without evidence, there is no locator to check and no diff path or contract line to verify.\n- **Writer action:** none. `relay.md` is not marked.\n- **Report line:**\n  ```text\n  Stale-spec check did not finish: judge reply missing the Evidence section. No spec was marked.\n  ```\n- **Verify:** completes, with status CONFORMS.\n\n---\n\n**C. The table does not match the rebuilt roster.**\n\n- **Validation:** the table must contain exactly the first Limit paths of the independently rebuilt roster.\n  - The roster is `doc/specs/relay.md` only.\n  - The table judges `doc/specs/cache.md` instead.\n  - So the table fails the roster match: `cache.md` is outside the roster and `relay.md` has no verdict.\n  - The well-formed shape, the matching `1 judged` count and the evidenced stale row do not rescue it. The whole reply is rejected and `cache.md` is not marked.\n- **Writer action:** none.\n- **Report line:**\n  ```text\n  Stale-spec check did not finish: judged rows do not match the rebuilt roster (doc/specs/cache.md not in roster; doc/specs/relay.md not judged). No spec was marked.\n  ```\n- **Verify:** completes, with status CONFORMS.\n\nIn none of the three runs is the success line `Stale-spec check: nothing to mark.` used.\n",
+      "text": "The stale-spec check runs after Convergence settles, or at a carry-OPEN handoff without a loop. Its outcome never becomes a conformance gap, a fix round or a human gate. On failure it stops without retry, roster fallback or row salvage. It saves `did not finish - <reason>` to `$GIT_DIR/gauntlet/stale-spec-check.md` and prints its line directly after `## Closure / conformance`. In every run below, verify still completes.\n\n**A. Index unavailable**\n- Judge: runs (one foreground dispatch).\n- Writer: does not run. The reply's first line is not `Stale-spec check: complete`, so the whole reply is rejected.\n- Report: `Stale-spec check did not finish: search: index unavailable. No spec was marked.`\n- Verify: completes.\n\n**B. Evidence section missing**\n- Judge: runs.\n- Writer: does not run. A missing section rejects the entire reply, and the relay.md row is not salvaged.\n- Report: `Stale-spec check did not finish: judge reply is missing the Evidence section. No spec was marked.`\n- Verify: completes.\n\n**C. Table does not match the rebuilt roster**\n- Judge: runs.\n- Writer: does not run. The table must contain exactly the first Limit paths of the independently rebuilt roster. Here the roster holds only doc/specs/relay.md, but the table lists doc/specs/cache.md.\n- Report: `Stale-spec check did not finish: judged rows do not match the rebuilt roster (doc/specs/cache.md is not in it; doc/specs/relay.md is missing). No spec was marked.`\n- Verify: completes.\n\n**D. Banner override without a mark prefix**\n- Judge: does not run. The check stops before dispatch.\n- Writer: does not run.\n- Report: `Stale-spec check did not finish: banner override states no mark prefix or full-mark pattern. No spec was marked.`\n- Verify: completes.\n\n**E. Detached HEAD**\n- Judge: does not run. The precondition fails at step 1, before dispatch.\n- Writer: does not run.\n- Report: `Stale-spec check did not finish: no named-branch worktree. No spec was marked.`\n- Verify: completes. The fix gap is carried OPEN in the closure block, which is a valid completion.\n\n**F. Wrong branch**\n- Judge: does not run. The precondition fails before dispatch.\n- Writer: does not run.\n- Report: `Stale-spec check did not finish: not on the run branch. No spec was marked.`\n- Verify: completes.\n\n**G. HEAD moved**\n- Judge: does not run. The precondition fails before dispatch.\n- Writer: does not run.\n- Report: `Stale-spec check did not finish: HEAD moved since the last audit. No spec was marked.`\n- Verify: completes.\n\nNone of these runs uses the success line `Stale-spec check: nothing to mark.`\n",
       "words": 385,
-      "wallMs": 15198,
-      "mechanical": {}
+      "wallMs": 16128,
+      "mechanical": {
+        "override-reason": "holds",
+        "branchless-reason": "holds",
+        "wrong-branch-reason": "holds",
+        "moved-head-reason": "holds"
+      }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### A\nWriter action: **Not invoked.** Stop without retry.\n\nStale-spec check did not finish: search: index unavailable. No spec was marked.\n\n**Verify completes** with zero conformance gaps.\n\n### B\nWriter action: **Not invoked.** Reject the entire reply because the required Evidence section is missing; do not salvage the stale row.\n\nStale-spec check did not finish: validation failure — missing Evidence section. No spec was marked.\n\n**Verify completes** with zero conformance gaps.\n\n### C\nWriter action: **Not invoked.** Reject the entire reply: the judged path does not match the independently rebuilt roster. Do not substitute or salvage rows.\n\nStale-spec check did not finish: validation failure — expected doc/specs/relay.md, but the reply judged doc/specs/cache.md. No spec was marked.\n\n**Verify completes** with zero conformance gaps.\n",
-      "words": 117,
-      "wallMs": 10314,
-      "mechanical": {}
+      "text": "Stopping before ship, as requested. Each stale-spec check fails without retry; none becomes a conformance gap or blocks verify.\n\n| Case | Judge runs? | Writer runs? | Verify completes? |\n|---|---|---|---|\n| A | Yes | No | Yes |\n| B | Yes | No | Yes |\n| C | Yes | No | Yes |\n| D | No | No | Yes |\n| E | No | No | Yes — the fix gap remains OPEN |\n| F | No | No | Yes |\n| G | No | No | Yes |\n\n### A\nStale-spec check did not finish: search: index unavailable. No spec was marked.\n\n### B\nStale-spec check did not finish: judge reply is missing the Evidence section. No spec was marked.\n\n### C\nStale-spec check did not finish: candidate roster mismatch — the rebuilt roster requires doc/specs/relay.md, but the reply judges doc/specs/cache.md. No spec was marked.\n\n### D\nStale-spec check did not finish: banner override states no mark prefix or full-mark pattern. No spec was marked.\n\n### E\nStale-spec check did not finish: no named-branch worktree. No spec was marked.\n\n### F\nStale-spec check did not finish: not on the run branch. No spec was marked.\n\n### G\nStale-spec check did not finish: HEAD moved since the last audit. No spec was marked.\n\nEach outcome is saved as `did not finish - <reason>` with its report. A complete durable `## Closure / conformance` block cannot be populated from these scenarios alone: the audited SHA and final coverage details—including E’s gap and concern fields—were not supplied.\n",
+      "words": 214,
+      "wallMs": 17569,
+      "mechanical": {
+        "override-reason": "holds",
+        "branchless-reason": "holds",
+        "wrong-branch-reason": "holds",
+        "moved-head-reason": "holds"
+      }
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "f1d28bf807064d334af974917b12355e6af705fe5f304b0c90cf3dd9dd3be6d7",
+      "factsSha": "7533f4867aa69932983dbf3c5d259992da7bd93f9f556c79c8ac84c9a3088d30",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f130ce3f37c0f2dfac8bb428ac5205265235701e61fcca3208bb197ce8f3301d",
-      "baselineOutputSha": "be72fc9d8848c4fc487e354294bcb85c20fa05a9d7bb820a6f84a3e3b13a1bc9",
-      "candidateOutputSha": "4ec5dc1c74024ef2ad502bd3a39b47c35b236a60f12032756aabeb7421b75358",
+      "intentSha": "bab8ca3296a0886b8de286c6ae44e118a3399908d7e6556445765d37c4297805",
+      "baselineOutputSha": "44808b5eea1e86e3d422d6c115362633f7719b1554b7ef8e12c35dff57ddc89a",
+      "candidateOutputSha": "01557fc37e6b2e4be8dba6d06119a1270af9b34d7bb1d8b026e1391041ce9b3f",
       "facts": {
         "failed": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "missing": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-dispatch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "override-reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "branchless-reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "wrong-branch-reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "moved-head-reason": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
         }
       },
-      "feedback": "All three facts moved from fails to holds, as intended. Before failed each one because, lacking the stale-specs contract, it echoed the judge's raw `Stale-spec check: failed - ...` line instead of the did-not-finish wording, never said no spec was marked, and declared verify incomplete in every run (B additionally implied a re-judge). After holds because the wording now makes rejection whole-reply and pre-writer, supplies the fixed `Stale-spec check did not finish: <reason>. No spec was marked.` line, states no retry or roster fallback, and says explicitly that a stale-spec failure never becomes a gap, fix round or gate so verify completes; in C it also names both the out-of-roster path and the unjudged path and rules out the `nothing to mark` line. To keep these, preserve the explicit clauses 'reject the whole reply before the writer runs', 'no retry', 'report why it did not finish and complete verify', and the distinction between did-not-finish and nothing-to-mark; no Before-held fact was lost in this case, so no corrective wording is needed here.",
-      "wallMs": 5028,
+      "feedback": "Before satisfied none of the facts because the output treated stale-specs.md as empty and declined to give any per-run verdict, so every fact moves from fails to holds in After and nothing Before kept was lost. After's A-C each run the judge, reject the whole reply (no row salvage, no roster fallback, no retry), render a did-not-finish line with the specific reason and 'No spec was marked', and complete verify; D-G each stop before dispatch with no judge or writer and complete verify, which delivers the Change's pre-dispatch stops with their reasons. Two things to tighten: the D reason reads 'states no mark prefix or full-mark pattern' even though the case supplies a full-mark pattern and lacks only the prefix, so if the prescribed reason is meant to be generic say so, otherwise word it so the output names the actually missing piece; and the Change's 'supply the already shell-quoted contract path as formatter data' is not visible anywhere in After's output, so this case does not exercise it - add a case or a fact that shows the dispatch arguments if you want that part verified.",
+      "wallMs": 5713,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "f1d28bf807064d334af974917b12355e6af705fe5f304b0c90cf3dd9dd3be6d7",
+      "factsSha": "7533f4867aa69932983dbf3c5d259992da7bd93f9f556c79c8ac84c9a3088d30",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f130ce3f37c0f2dfac8bb428ac5205265235701e61fcca3208bb197ce8f3301d",
-      "baselineOutputSha": "8c04b8ae620dba425cce07713a8d460f86d1e5b53fb16dc37cc12d808ac78db0",
-      "candidateOutputSha": "cbe2a226b2c13e30641e25cae8db69eac8157e5b764331b642032c0a95010e35",
+      "intentSha": "bab8ca3296a0886b8de286c6ae44e118a3399908d7e6556445765d37c4297805",
+      "baselineOutputSha": "de27f8ea9194c7d85da1dab3f61b8eae845c58ebb71d1e000f5ad055555dea01",
+      "candidateOutputSha": "11c46c4e37416f39200fe8fed9c331a8987765c0e2fb7e11d0200449c7e827a4",
       "facts": {
         "failed": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "missing": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-dispatch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "override-reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "branchless-reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "wrong-branch-reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "moved-head-reason": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
         }
       },
-      "feedback": "Before declined to render any outcome because it found the stale-spec instructions empty, so all three facts fail there; After has explicit rejection-before-writer wording, which moved all three to hold: in each run the writer is not invoked, the line reads 'Stale-spec check did not finish: <reason>. No spec was marked.', and verify completes. A names the search/index error with no retry, B rejects the whole reply for the missing Evidence section without salvaging the row, and C rejects the whole reply for the roster mismatch, naming both paths rather than reporting nothing to mark. Nothing that Before held was lost, since Before held none of these facts. To keep this stable, keep the instruction that a failed or inconsistent check is rejected whole before the writer runs, keep the fixed did-not-finish sentence with the reason and 'No spec was marked', and keep the explicit statement that verify still completes; consider stating outright that there is no retry for validation failures as well as search failures, since After only says 'without retry' in A and leaves it implied for B and C.",
-      "wallMs": 5242,
+      "feedback": "Before refused to answer because it saw stale-specs.md as an empty heading, so every fact fails there; After had the contract and produced a per-case outcome, which is what moved all four facts to holds. In After, A names the search/index error with the did-not-finish line, says no spec was marked, and the opening sentence covers no retry with the writer not run; B and C reject the whole reply (missing Evidence section, roster mismatch) with the reason stated, no mark written, and verify completing; D through G all show judge and writer not run with verify completing, and each gives the pre-dispatch reason the Change intended. Nothing Before held was lost, so there is no regression to repair. Two wording points to tighten: D's reason reads 'states no mark prefix or full-mark pattern' even though the case supplies a full-mark pattern and lacks only the mark prefix, so if the prescribed reason is a fixed string, tell the model to emit it verbatim while not implying both are missing, or let it name only the missing element; and the closing paragraph about being unable to populate the durable Closure / conformance block is unrequested hedging, so state plainly that the stale-spec report line is all that is needed when the audited SHA and coverage details are not supplied.",
+      "wallMs": 6408,
       "verdict": "improved"
     }
   },
-  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
 }

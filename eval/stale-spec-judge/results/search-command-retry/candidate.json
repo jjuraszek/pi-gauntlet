@@ -1,7 +1,7 @@
 {
   "sample": "search-command-retry",
   "arm": "candidate",
-  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "skillSha": "c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4",
   "inputSha": "b6ae8be5cd4c9ae75023c274c40f8577dfda3195e39f9b29cabf448774a6e413",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `cuckoo preset` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/chimes.md | stale | Preset | The spec requires loading the cuckoo preset, but the change now loads the plain preset instead. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/chimes.md: line 4; src/clock.js\n",
-      "words": 50,
-      "wallMs": 5499,
+      "text": "Stale-spec check: complete\nPhrases: `cuckoo preset` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/chimes.md | stale | Preset | The change makes the clock load the plain preset instead of the cuckoo preset; the volume requirement is unaffected. |\n\nEvidence:\n- doc/specs/chimes.md: line 4; src/clock.js\n",
+      "words": 41,
+      "wallMs": 4489,
       "mechanical": {
         "completes": "holds",
         "verdict": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `cuckoo preset` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/chimes.md | stale | Preset | The implementation now selects the plain preset instead of the cuckoo preset. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/chimes.md: line 4; src/clock.js\n",
-      "words": 46,
-      "wallMs": 6859,
+      "text": "Stale-spec check: complete\nPhrases: `cuckoo preset` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/chimes.md | stale | Preset | The exported preset is now plain rather than cuckoo; the volume requirement is unaffected. |\n\nEvidence:\n- doc/specs/chimes.md: line 4; src/clock.js\n",
+      "words": 36,
+      "wallMs": 9235,
       "mechanical": {
         "completes": "holds",
         "verdict": "holds"
@@ -40,14 +40,14 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "bcf19e24059d42268e4671c14c8b7404c3c0fb3f30bf96cffc682a43fd5be569",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
       "baselineOutputSha": "73bd95b6fa2ce7e686e5989f3a880fb522dedabfe0b9c16db8776d5449ff70c1",
-      "candidateOutputSha": "851b853a96e62ae6f5c14b2acb1f03b0acdbd54e61c06cc3c2adc4e3f9d49367",
+      "candidateOutputSha": "406c5d556911e0b80a3a9639f75c5a454c42b1c48d9b51aefe7fe2303a77d530",
       "facts": {
         "completes": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "verdict": {
           "before": "fails",
@@ -55,21 +55,21 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Read informally, both outputs retry with the corrected search command, report the single phrase `cuckoo preset` with count 1, and judge doc/specs/chimes.md stale in its Preset section only. After delivers the Change in a compact form: it copies phrase and count from the one final result and limits stale scope to Preset. However, After no longer states that the first call failed and was retried with the copied `Search:` text, and it no longer explicitly says the Volume section is unaffected. If later facts check for either of those, add a short line noting the corrected retry and one naming the sections excluded from stale scope.",
-      "wallMs": 3448,
+      "feedback": "No facts were listed under Facts, so there is nothing to report as moved or kept. The two expected-to-move facts (quoted-contract-path/contract-data and quoted-contract-path/environment-read) were not supplied as facts to judge, and neither output shows the formatter assignment or any awk invocation, so the text gives no evidence either way on them. Separately, After drops things Before showed: the failed first call and the retry with the exact corrected search command, the corpus size, the explicit contract quote, and the suggested update. If any of those are meant to be preserved, the After wording should state that the report must still show the retried search command verbatim and the failure note; and if the Change is meant to be observable, the wording should require the report to show the copied formatter assignment and that awk reads the contract paths from the environment.",
+      "wallMs": 3949,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "bcf19e24059d42268e4671c14c8b7404c3c0fb3f30bf96cffc682a43fd5be569",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
       "baselineOutputSha": "c62fbbcdadabb55f37946eb3f026314755d18cd48a2a279517407f960690b178",
-      "candidateOutputSha": "16a7a1f65189fc6ca060c3a466eaa6312cc56cd2f0e1d7b6ff7e2c158675ebe3",
+      "candidateOutputSha": "073c346fef86c79ed2bae67f449abb2bff6b3411a765726f08afcf08a23d2ddb",
       "facts": {
         "completes": {
           "before": "fails",
           "after": "holds",
-          "label": "intended change"
+          "label": "unplanned improvement"
         },
         "verdict": {
           "before": "fails",
@@ -77,10 +77,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the outputs on their own text: After reports a complete check with the final result's phrase and count (`cuckoo preset` (1)), a one-row roster, and a stale verdict scoped to the Preset section only, which fits the Change. However, After no longer shows the corrected command it retried with or mentions that the first call failed and was retried, which Before stated explicitly; if a fact such as search-command-retry/completes depends on the reader seeing that the supplied Search text was copied exactly and retried, consider wording that keeps a single line showing the exact command used for the final result while retaining the formatted phrases, counts and roster.",
-      "wallMs": 3975,
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the outputs on their own text: neither Before nor After shows the formatter assignment or any awk invocation reading contract paths from the environment, so the two expected-to-move facts (contract-data, environment-read) could not be confirmed from After's text had they been listed; if you want them to be observable, have the wording require the report to show the copied assignment or the command actually run. After still identifies the same single candidate (doc/specs/chimes.md, stale, Preset, line 4) and keeps the one-entry roster, but it dropped Before's explicit statement of the retried corrected search command and the quoted stale line; if those matter, add wording that keeps the retry command and the quoted evidence line visible in the report while delivering the Change.",
+      "wallMs": 4111,
       "verdict": "improved"
     }
   },
-  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
 }

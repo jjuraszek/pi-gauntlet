@@ -35,13 +35,13 @@ Count every table row in `judged`. For an empty table keep its header and separa
 1. Read each `Contract:` path in full (never a candidate). Read the names and stat files of `Diff: <names file> <stat file> <patch file>`. Inspect the patch; over about 200 KB, select relevant hunks with `rg` instead of reading it whole.
 2. List the old facts the change ends. Include removed or renamed identifiers, routes, files, jobs, flags and messages. For kept names identify changed values, thresholds, defaults, order, format, wording, actors, timing, storage and refusals. Use the contract to distinguish the point of a hunk from fallout; a fact need not appear in the contract.
 3. For each old fact choose one to three phrases an earlier spec would use: the identifier, deleted filename, table or column, old value with its qualifier, or old label. Use plain phrase text without Markdown backticks. Omit additions, bare everyday words, fixture, test and helper names, and names whose behavior stays the same.
-4. From the task cwd copy the supplied `Search:` command verbatim every time; append one shell-quoted `--phrase` argument per phrase. Use this read-only formatter on its stdout instead of exposing snippets or rebuilding long path lists. Substitute the `Limit:` number and the comma-separated absolute `Contract:` paths. Keep the command between `set -o pipefail;` and the pipe intact apart from the appended phrases.
+4. From the task cwd copy the supplied `Search:` command verbatim every time; append one shell-quoted `--phrase` argument per phrase. Use this read-only formatter on its stdout instead of exposing snippets or rebuilding long path lists. Substitute the `Limit:` number. Copy the supplied `Formatter:` assignment verbatim after the pipe, without adding quotes or interpolating `Contract:` into shell code.
 
 ```sh
-set -o pipefail; <Search command with phrases> | awk -F '\t' -v limit=<Limit> -v contracts='<Contract paths>' '
+set -o pipefail; <Search command with phrases> | <Formatter assignment> awk -F '\t' -v limit=<Limit> '
 BEGIN {
   cwd = ENVIRON["PWD"]; sub(/\/$/, "", cwd)
-  for (i = split(contracts, paths, ", "); i > 0; i--) seen[pathkey(paths[i])] = 1
+  for (i = split(ENVIRON["CONTRACTS"], paths, ", "); i > 0; i--) seen[pathkey(paths[i])] = 1
 }
 function pathkey(path, parts, stack, len, i, n, key) {
   if (substr(path, 1, 1) != "/") path = cwd "/" path

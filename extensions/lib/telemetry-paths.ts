@@ -221,8 +221,12 @@ export function parseSpecLinks(body: string): { supersedes: string[]; fixes: str
 
 export const SUPERSEDED_BY_RE = /^> \*\*Superseded by:\*\*/m;
 
-export function isSupersededByBanner(text: string, successor: string): boolean {
+const namesSuccessor = (line: string, successor: string): boolean =>
+  /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line)?.[1]?.trim() === successor;
+
+export function isSupersededByBanner(text: string, successor: string, source: "file" | "edit" = "file"): boolean {
   const lines = text.split("\n");
+  if (source === "edit") return lines.some(line => namesSuccessor(line, successor));
   let fence: string | undefined;
   const title = lines.findIndex(line => {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
@@ -233,13 +237,11 @@ export function isSupersededByBanner(text: string, successor: string): boolean {
     if (marker) fence = marker;
     return /^# \S/.test(line);
   });
-  // An edit can supply the banner block without its title.
   for (let i = title + 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim()) continue;
     if (!line.startsWith(">")) break;
-    const m = /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line);
-    if (m?.[1]?.trim() === successor) return true;
+    if (namesSuccessor(line, successor)) return true;
   }
   return false;
 }

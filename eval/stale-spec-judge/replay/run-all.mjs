@@ -258,6 +258,7 @@ async function runCase(config, entry, dir) {
   const task = [
     `Contract: ${contractFile}`,
     `Diff: ${Object.keys(diffModes).map((mode) => join(dir, `diff.${mode}`)).join(" ")}`,
+    `Formatter: CONTRACTS=${quote(contractFile)}`,
     ...((design.length ? design : ["none"]).map((value) => `Design-named: ${value}`)),
     `Limit: ${limit}`,
     `Search: ${["node", bin, ...searchArgs].map(quote).join(" ")}`,

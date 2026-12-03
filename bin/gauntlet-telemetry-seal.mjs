@@ -129,8 +129,10 @@ function parsePatchNumstat(patch) {
   }
   return rows;
 }
-function isSupersededByBanner(text, successor) {
+var namesSuccessor = (line, successor) => /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line)?.[1]?.trim() === successor;
+function isSupersededByBanner(text, successor, source = "file") {
   const lines = text.split("\n");
+  if (source === "edit") return lines.some((line) => namesSuccessor(line, successor));
   let fence;
   const title = lines.findIndex((line) => {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
@@ -145,8 +147,7 @@ function isSupersededByBanner(text, successor) {
     const line = lines[i];
     if (!line.trim()) continue;
     if (!line.startsWith(">")) break;
-    const m = /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line);
-    if (m?.[1]?.trim() === successor) return true;
+    if (namesSuccessor(line, successor)) return true;
   }
   return false;
 }

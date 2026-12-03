@@ -1,7 +1,7 @@
 {
   "sample": "name-match-still-true",
   "arm": "candidate",
-  "skillSha": "2cc2b150c216ca267586481951da39ec0838bccac76088929f9da8761cd701a9",
+  "skillSha": "c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4",
   "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The match only describes how the prototype used the legacy cursor endpoint. The current design opens books from a snapshot download, and the diff leaves the /snapshot route and downloadSnapshot handler unchanged. |\n\nEvidence:\nnone\n",
-      "words": 51,
-      "wallMs": 3685,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The legacy cursor mention describes only prototype history. The design still requires a one-time snapshot download and offline paging, and the unchanged /snapshot route still meets that. |\n\nEvidence:\nnone\n",
+      "words": 46,
+      "wallMs": 3207,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; snapshot downloads remain available through /snapshot. |\n\nEvidence:\nnone\n",
-      "words": 31,
-      "wallMs": 4837,
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the reader’s snapshot download requirement remains satisfied by /snapshot. |\n\nEvidence:\nnone\n",
+      "words": 34,
+      "wallMs": 4653,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
       "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
-      "candidateOutputSha": "8c33646b92734a8dea1daeaa46287829c835eb32df3ab1569d409ad886507df8",
+      "candidateOutputSha": "3666114a67e7074223679ba092ed02ded5d73a840e92deb88c2aa198eccd7be9",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact unchanged-design holds in both outputs, so the After wording did not move it. Before distinguishes the two behaviors explicitly across its line 4 and line 5 notes: the prototype's historical use of the legacy cursor endpoint versus the current reader's snapshot download that depends only on /snapshot. After keeps the same distinction in compressed form inside the single reason cell: it says the match only describes how the prototype used the legacy cursor endpoint, and that the current design opens books from a snapshot download whose route and handler the diff leaves unchanged. To keep this fact safe while still delivering the Change (frozen phrases, verdict-row counts, one line number per locator, limit applied to distinct paths), keep requiring that the reason for a still-true row names both the retired usage and the surviving behavior it is contrasted with; the tighter count and evidence rules should not be allowed to squeeze the reason down to a bare 'historical mention' that drops the surviving snapshot behavior.",
-      "wallMs": 8965,
+      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (prototype history using the retired endpoint) from line 5 (the current reader's snapshot behavior that depends only on the untouched /snapshot route), and After's reason column makes the same distinction in compressed form, saying the legacy cursor mention is only prototype history while the one-time snapshot download and offline paging remain served by the unchanged /snapshot route. Nothing in the After wording moved this fact. Neither output shows the formatter assignment or the awk environment read, so the expected-to-move facts cannot be confirmed from this text. To keep this fact safe while delivering the Change, keep requiring that the reason cell name both the retired-endpoint usage (who used it, and that it is historical) and the surviving behavior it is contrasted with, and avoid letting the terser table format collapse the reason into a bare 'historical mention' that drops the snapshot half.",
+      "wallMs": 4780,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "f68e0478659bb665c37a5f5617900bbadfbec92a168a834d95a5abf6a4b017fc",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
       "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
-      "candidateOutputSha": "13d11d583700f6fdc487cd49b402ff038edbe865f00074ac689ca707d5b048dc",
+      "candidateOutputSha": "ab9520388c74669fa5a5314b49a0f5f4fd7f4f4fb47b10dfdea7a123be3bc635",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The single fact held in both outputs, so the After wording did not move it: Before separated line 4 (historical prototype use of the retired endpoint) from line 5 (snapshot operation, unchanged), and After's reason cell still makes the same distinction in compressed form ('cursor reference describes prototype history; snapshot downloads remain available through /snapshot'). The margin is thinner in After, though: the reason says the snapshot route remains rather than explicitly saying the reader's own snapshot-download behavior survives, and the line-level locators Before gave are gone because evidence is 'none' for a still-true row. To keep this fact safely while delivering the Change, have the wording require that a still-true reason name both the statement tied to the retired thing and the candidate's surviving behavior in the candidate's own terms (e.g. 'prototype paged via the legacy cursor - history only; the reader still downloads a snapshot once'), so the row-count and one-locator rules do not squeeze the reason down to a single clause.",
-      "wallMs": 4496,
+      "feedback": "The fact held in both outputs. Before separates line 4 (historical prototype behavior using the retired endpoint) from line 5 (snapshot-based operation that remains unchanged), and After's table reason does the same in one sentence: the cursor reference is prototype history while the reader's snapshot download is still served by /snapshot. Nothing in the After wording moved this fact. To keep it stable while delivering the formatter-assignment and awk-environment change, keep requiring that the reason column explicitly contrast the retired-endpoint mention with the surviving behavior, rather than allowing a bare 'still true' verdict. The two expected-to-move facts (quoted-contract-path/contract-data and environment-read) are not listed under Facts and are not observable in either output's text, so they were not reported; if you want them judged, the output would need to show the command or assignment it actually ran.",
+      "wallMs": 4670,
       "verdict": "improved"
     }
   },
-  "repoSha": "668b577101e0d76a51e6077bcd1b7a896c574786"
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
 }

@@ -2,14 +2,22 @@
 
 Run once on the run's home branch. Without a run spec, skip the check. Never turn its outcome into a conformance gap, a fix round or a human gate.
 
-1. Read the run record below. Replay a final outcome for this spec instead of searching or marking again. For a new check, require a clean, named-branch conformance worktree on the home leg's `branch:` (without legs, the branch captured at R0) at the last completed audit's HEAD. On a failed precondition, record why the check did not finish.
-2. Resolve `SCRATCH` for that checkout per [scratch folder](return-file.md#scratch-folder). Mint `mktemp -d "$SCRATCH/stale-specs.XXXXXX"`. Redirect `git diff` from the saved `diff-base` to the settled HEAD into three files there: `--name-status`, `--stat`, and patch. Delete this exact folder when done.
+1. Read the run record below. Replay a final outcome for this spec instead of searching or marking again. For a new check, require a clean, named-branch conformance worktree on the home leg's `branch:` (without legs, the branch captured at R0) at the last completed audit's HEAD. Stop before dispatch on a failed precondition. Use the first applicable reason below; for a dirty tree, report why the precondition failed.
+
+   | Failed precondition | Reason |
+   |---|---|
+   | No named-branch worktree | `no named-branch worktree` |
+   | Named branch differs from the run branch | `not on the run branch` |
+   | HEAD differs from the last completed audit's HEAD | `HEAD moved since the last audit` |
+
+2. For a banner syntax override, require a mark prefix and a full-mark pattern before dispatch. Stop with `banner override states no mark prefix or full-mark pattern` when either is missing. Resolve `SCRATCH` for the checkout per [scratch folder](return-file.md#scratch-folder). Mint `mktemp -d "$SCRATCH/stale-specs.XXXXXX"`. Redirect `git diff` from the saved `diff-base` to the settled HEAD into three files there: `--name-status`, `--stat`, and patch. Delete this exact folder when done.
 3. Dispatch `subagent({ agent: "stale-spec-judge", context: "fresh", async: false, cwd: "<conformance worktree>", task })` once. Supply:
 
    - `Contract: <absolute run spec path>` and `Diff: <absolute names file> <absolute stat file> <absolute patch file>`.
+   - `Formatter: CONTRACTS=<shell-quoted absolute run spec path>`. Enclose the path in single quotes and replace each literal apostrophe with `'\''`; the whole assignment is copied verbatim into the formatter.
    - One `Design-named: <path>, <scope>` per `**Predecessor:**` value in the committed spec header, verbatim and in order. With `**Predecessor:** none` or no such header, pass `Design-named: none` and no `--named` argument.
    - `Limit:` from `gauntlet_setting({ key: "closureReview" }).staleSpecLimit`.
-   - `Search: node <absolute installed gauntlet-spec-index.mjs> --exclude <run spec path>` plus `--named <path>` per named path. Shell-quote arguments as data. For an override, add `--full-mark <regex>`; without both a full-mark pattern and mark prefix, fail the check.
+   - `Search: node <absolute installed gauntlet-spec-index.mjs> --exclude <run spec path>` plus `--named <path>` per named path. Shell-quote arguments as data. For an override, add `--full-mark <regex>`.
 
 4. Treat phrase hits as nominations only. Require the judge's verdict on every admitted candidate before preparing any mark. Reject the entire reply on a dispatch error, a first line other than `Stale-spec check: complete`, a missing section, or any of these validation failures:
 

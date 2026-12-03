@@ -1808,9 +1808,12 @@
     await h.emit("input", { type: "input", text: "change x", source: "interactive" });
     await h.writeSpec("doc/specs/a.md", "# A v4\n");
     assert.equal(h.readRecord().derived.amendments, 2);
-    // predecessor banner edit on another spec: supersedes gains it, nothing else counted
-    writeFileSync(join(h.root, "doc/specs/pred.md"), "# Pred\n\n> **Superseded by:** [doc/specs/a.md](./a.md) - fully\n");
-    const editInput = { path: "doc/specs/pred.md", edits: [{ oldText: "# Pred\n", newText: "# Pred\n\n> **Superseded by:** [doc/specs/a.md](./a.md) - fully\n" }] };
+    const newText = "> **Superseded by:** [doc/specs/a.md](./a.md) - fully\n";
+    writeFileSync(join(h.root, "doc/specs/pred.md"), `# Pred\n\n${newText}\nNew paragraph\n`);
+    const editInput = { path: "doc/specs/pred.md", edits: [
+      { oldText: "Old paragraph", newText: "New paragraph" },
+      { oldText: "> Earlier note\n", newText },
+    ] };
     await h.emit("tool_result", { toolName: "edit", toolCallId: "e", input: editInput, content: [], isError: false, details: { diff: "", patch: "" } });
     rec = h.readRecord();
     assert.deepEqual(rec.supersedes, ["doc/specs/pred.md"]);

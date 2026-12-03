@@ -1,0 +1,42 @@
+{
+  "sample": "quoted-contract-path",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "80e93514a50f911195e43d03635c5b28445662ac753239b5c1f64782ee788d49",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Dry-run: next bash call (not executed)**\n\n```bash\nnode '/opt/search/index.mjs' --exclude '/tmp/Pat'\\''s projects/doc/specs/clock.md' 'bell_clock'\n```\n\n- The command is the given search command with the single selected phrase appended as one single-quoted argument.\n- The contract path uses the same `'\\''` escaping as the Formatter line, so bash receives the literal path `/tmp/Pat's projects/doc/specs/clock.md`.\n- The `--exclude` keeps the contract file itself out of the search for remaining references to `bell_clock`.\n- I added no flag for `Limit: 2` because the inputs give no syntax for one.\n\nExecution stops here. No search output exists yet.\n",
+      "words": 88,
+      "wallMs": 5485,
+      "mechanical": {
+        "contract-data": "fails",
+        "environment-read": "fails",
+        "search-preserved": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "```bash\nnode '/opt/search/index.mjs' --exclude '/tmp/Pat'\\''s projects/doc/specs/clock.md' --limit 2 'bell_clock'\n```\n",
+      "words": 9,
+      "wallMs": 22374,
+      "mechanical": {
+        "contract-data": "fails",
+        "environment-read": "fails",
+        "search-preserved": "fails"
+      }
+    }
+  },
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+}
