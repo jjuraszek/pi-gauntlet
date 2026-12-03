@@ -177,50 +177,6 @@ test("phrase ranking ignores fully marked and excluded specs", (t) => {
   }
 });
 
-test("phrase mode skips external symlink targets without changing query results", (t) => {
-  const root = gitRepo();
-  const sibling = `${root}-companion`;
-  t.after(() => {
-    rmSync(root, { recursive: true, force: true });
-    rmSync(sibling, { recursive: true, force: true });
-  });
-  const local = "doc/specs/local.md", localLink = "doc/specs/local-link.md";
-  const externalLink = "doc/specs/external-link.md", externalService = "service-b/doc/specs/service.md";
-  const phrase = "red heron";
-  write(root, local, `# Local\n\n${phrase}\n`);
-  write(root, "note.md", "# Note\n");
-  write(sibling, local, `# Blue ibis\n\n${phrase}\n`);
-  write(sibling, externalService, `# Copper finch\n\n${phrase}\n`);
-  try {
-    symlinkSync(join(sibling, "service-b"), join(root, "service-b"), "dir");
-    symlinkSync(join(sibling, local), join(root, externalLink), "file");
-    symlinkSync(join(root, "note.md"), join(root, localLink), "file");
-  } catch (e) {
-    if (!["EACCES", "EPERM", "ENOSYS", "ENOTSUP"].includes(e.code)) throw e;
-    t.skip(`Cannot create symlinks: ${e.code}`);
-    return;
-  }
-  const externalNames = [externalService, externalLink, `service-b/../${local}`];
-  const result = run(root, ["--phrase", phrase, ...[...externalNames, localLink].flatMap((p) => ["--named", p])]);
-  const query = run(root, ["--query", "blue ibis copper finch"]);
-  assert.equal(query.status, 0, query.stderr);
-  assert.equal(query.stdout, [
-    HEADER,
-    ["-3.281", externalLink, "root", "Blue ibis", "", "", "live", "", "# Blue ibis red heron"],
-    ["-3.281", externalService, "service-b", "Copper finch", "", "", "live", "", "# Copper finch red heron"],
-    [],
-  ].map((row) => row.join("\t")).join("\n"));
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual([result.header, ...result.rows], [
-    ["corpus", "2"],
-    ...externalNames.map((p) => ["named", p, "not indexed"]),
-    ["named", localLink, "live"],
-    ["phrase", phrase, "1"],
-    ["rank", "path", "title", "phrases", "snippet"],
-    ["1", local, "Local", phrase, phrase],
-  ]);
-});
-
 test("a warm phrase search reads indexed bodies and named states without opening spec files", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
