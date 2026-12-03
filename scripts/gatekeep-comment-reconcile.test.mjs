@@ -1061,7 +1061,8 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
 test('non-final stop classifies an unavailable local reset target before reading the discard receipt', () => {
   const stop = section(cleanup, '## Non-final stop\n');
   const preReset = section(stop, 'Choose the last pushed head', 'Run `git -C <worktree.path> reset --hard');
-  assert.match(preReset, /`git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran[\s\S]*rev-list <last pushed head>\.\.HEAD[^\n]*Hard stop on a failed receipt read/);
+  assert.match(preReset, /`GIT_ALLOW_PROTOCOL= git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran[\s\S]*rev-list <last pushed head>\.\.HEAD[^\n]*Hard stop on a failed receipt read/);
+  assert.equal([...stop.matchAll(/\bGIT_ALLOW_PROTOCOL\b/g)].length, 1);
   assert.doesNotMatch(stop, /--no-lazy-fetch/);
 });
 
