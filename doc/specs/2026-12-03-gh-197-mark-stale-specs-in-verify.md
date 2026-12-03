@@ -229,7 +229,7 @@ Procedure the body states, in this order:
 2. List every old fact the change ended, not what it adds: a removed or renamed class, module, function, job, table, column, route, command, flag, setting, file, page or message; and, where the name stayed, a changed value, threshold, default, limit, order, format or wording, who performs a step, when it runs, what it stores, what it refuses. The contract says which hunks are the point and which are fallout; a fact counts whether or not the contract mentions it.
 3. Turn each old fact into one to three phrases an earlier spec would have used: the identifier as written, a deleted file's name, a table or column name; for a changed value or rule, the old value together with the word that qualifies it, because the bare name also appears in specs the change leaves true; a removed or reworded user-facing label. Leave out names the change only adds, bare everyday words, test, fixture and helper names, and names of code the diff touches without changing what it does.
 4. Run the search and read the per-phrase counts. Replace a phrase that matches more than about 5% of the corpus with a longer phrase that carries its qualifier; never drop an old fact because its first phrase was broad. For an old fact whose phrases match nothing, try once the prose name a design document would use. At most three search runs. When the search rejects a phrase, replace that phrase once within the same three runs; a second rejection is a failed check. When step 2 lists no old fact (a purely additive change), there is no phrase: the search rows are empty, the `Phrases:` line is `none`, and the search command runs once with no `--phrase` only to read the `named` lines when there are design-named specs, otherwise not at all.
-5. Candidates are the design-named specs in the order given, then the final search's rows in rank order, each spec once. A design-named spec that is the contract, or that its `named` line reports `superseded`, is not a candidate. Take the first Limit; list every later one by path as not judged and read none of it.
+5. Candidates are the design-named specs in the order given, then the final search's rows in rank order, each spec once. A design-named spec that is the contract, or that its `named` line reports `superseded`, is not a candidate. Take the first Limit; read none of a later one and do not list it: verify names the candidates beyond the limit from its own run of the search.
 6. Judge each candidate: locate the matching lines and the headings, read the title block, read every matching section whole. A design statement is `stale` when the spec states as its design something the diff removed or changed, and the judge can point at the spec line and the diff file that makes it false. It is `still true` when the mention is history, a rejected alternative, an example, a pointer to another spec, a different thing with the same name, or a statement the change leaves standing. A statement that an existing superseded mark already covers is not a new finding; when nothing else is stale the verdict is `already marked`. A design-named spec is judged on the same rule against the contract and the diff even when no phrase matched it. For a design-named spec only, a design statement is also `stale` when a line of the contract's body explicitly replaces that decision and the diff does not contradict the replacement, although no diff file removed it (a decision that never reached code); the evidence is then the contract line. The spec's name appearing in the contract, or its `**Predecessor:**` header line, is not such a line. A candidate that cannot be read, or not read enough to decide, is `not judged` with the reason (a missing design-named path: `file not found`), never `still true`.
 7. Scope: the sections or clauses that no longer hold, in the spec's own heading words, on one line. `fully` only after reading every design section of the spec and finding no design statement that still holds; a spec with one surviving decision is not `fully`.
 
@@ -238,7 +238,7 @@ Reply, nothing before it and no text copied from any spec. Every section is pres
 ```text
 Stale-spec check: complete
 Phrases: `<phrase>` (<spec count>), ... | none
-Candidates: <returned> returned, <judged> judged, <not judged beyond the limit> beyond the limit
+Candidates: <judged> judged
 
 | path | verdict | scope | reason |
 |---|---|---|---|
@@ -247,14 +247,12 @@ Candidates: <returned> returned, <judged> judged, <not judged beyond the limit> 
 | <path> | already marked | - | <one line> |
 | <path> | not judged | - | <one line> |
 
-Not judged (beyond the limit): <path>, <path>, ... | none
-
 Evidence:
 - <path of a stale row>: line <n>; <diff file>
 - <path of a design-named stale row>: line <n>; contract line <m>
 ```
 
-`<returned>` counts the candidates of step 5 (eligible design-named specs plus search rows, each once), `<judged>` the table rows, which appear in candidate order; `Evidence:` is followed by `none` when no row is `stale`.
+`<judged>` counts the table rows; the reply carries no list and no count of the candidates beyond the limit; `Evidence:` is followed by `none` when no row is `stale`.
 
 When the search command exits non-zero, other than the one replaceable phrase rejection of step 4, the whole reply is the single line `Stale-spec check: failed - search: <first error line>`.
 
@@ -270,7 +268,7 @@ It does not run, and nothing is dispatched: on a step-6 stop at the fix-loop cap
 4. Validate the whole reply before any write; one inconsistency rejects the whole reply, and no row is salvaged. The check did not finish when:
    - the dispatch failed, or line 1 is not `Stale-spec check: complete` (a `failed - ...` line supplies the reason);
    - a section of the reply format is missing, a row has other than four cells or an unknown verdict, or a path repeats or is the run's spec;
-   - a path does not match the candidate roster. Verify rebuilds the roster itself: it runs the search command with the reply's phrases (no `--phrase` when `Phrases:` is `none`; no command at all when there is also no design-named path, the roster then being empty), sends the output to a scratch file and reads from it only the `named` lines and the path column, so no title or snippet reaches the session. The roster is the design-named paths in header order, without the run's spec and without those reported `superseded`, then the search paths in rank order. The table's paths must be the first Limit entries of the roster in that order, the beyond-the-limit list the rest, and the three counts of the `Candidates:` line must equal the roster size, the row count and the list length;
+   - a path does not match the candidate roster. Verify rebuilds the roster itself: it runs the search command with the reply's phrases (no `--phrase` when `Phrases:` is `none`; no command at all when there is also no design-named path, the roster then being empty), sends the output to a scratch file and reads from it only the `named` lines and the path column, so no title or snippet reaches the session. The roster is the design-named paths in header order, without the run's spec and without those reported `superseded`, then the search paths in rank order. The table's paths must be exactly the first Limit entries of the roster, in any order, and the count on the `Candidates:` line must equal the row count. The rest of the roster is the beyond-the-limit list: verify takes it from this run of the search, never from the reply, and reports rows and list in roster order;
    - a row that is not a design-named identity has an absolute path or one containing `..`. A design-named row keeps the path exactly as the header wrote it, whatever its form; that identity serves reading and reporting only;
    - a `stale`, `still true` or `already marked` row names a file that does not exist;
    - a `stale` row has an empty scope, or lacks an `Evidence:` line whose line number is within the file and whose second part is either a diff file in the name-status list (either side of a rename or copy line counts) or, for a design-named row only, `contract line <m>` with `<m>` inside the run spec and below its header block.

@@ -40,3 +40,4 @@ row 14 done | The README and banner guide describe verify-time marking, the defa
 row 10 done | Verify groups candidate paths by outcome, names each mark's scope and states what was not checked; finish repeats the saved report. | Use the report in the stale-spec run record for both finish paths.
 row 11 done | The judge paraphrases candidate verdicts, and verify keeps spec text out of roster validation, locator checks and mark writing. | nothing new to build on
 row 12 done | Verify reports nothing to mark in one line when no verdict is stale, and keeps still-true and already-marked paths in the report. | Replay stale-nothing-to-mark to check the no-write outcome and absence of a mark commit in the closure.
+amended | 1 item(s) | Verify owns the beyond-limit list
