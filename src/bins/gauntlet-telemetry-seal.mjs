@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import process from "node:process";
 import { DEFAULT_TELEMETRY_DIR, mergeGauntlet, planDirsFor, resolveFlowGuards, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
-import { isSpecPath, recordPathFor, repoRelativeToolPath, toPosix } from "../../extensions/lib/telemetry-paths.ts";
+import { isSpecPath, isSupersededByBanner, recordPathFor, repoRelativeToolPath, toPosix } from "../../extensions/lib/telemetry-paths.ts";
 import { changedNames, computeShipDiff, gitRun, validateBase, vcsFor } from "../../extensions/lib/vcs.ts";
 import { compareRecords, syncTelemetryBranch, TELEMETRY_REF, telemetryDir, telemetryRepo, trackerRefs, trackingRef } from "../../extensions/lib/telemetry-branch.ts";
 import { derive, parseRecord, serializeRecord, validLegs } from "../../extensions/lib/telemetry-record.ts";
@@ -261,6 +261,13 @@ async function seal(vcs, rec, o) {
     if (out.warning) parsed.events.push({ ts: now, session: parsed.sessions.at(-1) ?? "seal", phase: "ship", kind: "warning", message: out.warning });
     parsed.derived.diff = out.diff;
     parsed.derived.modified_files = out.modified_files;
+    const marked = [];
+    for (const path of out.modified_files ?? []) {
+      if (!isSpecPath(path, o.specDirs) || repoRelativeToolPath(vcs.root, vcs.root, path) !== path) continue;
+      const file = gitRun(["cat-file", "blob", `HEAD:${path}`], vcs.root, undefined, { raw: true });
+      if (file.ok && isSupersededByBanner(file.stdout, parsed.spec)) marked.push(path);
+    }
+    if (marked.length) parsed.supersedes = [...new Set([...(Array.isArray(parsed.supersedes) ? parsed.supersedes : []), ...marked])];
     parsed.derived = derive(parsed, now); // derive(rec, shipped_at): duration_s and gates.ship_option consistent at seal time
     writeFileSync(abs, serializeRecord(parsed));
   }
@@ -303,7 +310,7 @@ async function main() {
     return;
   }
   if (opts.migrate !== undefined) return migrate(root, resolve(opts.worktree, opts.migrate), repo, telemetry.remote);
-  const o = { legs: opts.legs, option: opts.option, base: opts.base, dir, buckets: telemetry.buckets, planDirs, repo, remote: telemetry.remote, store };
+  const o = { legs: opts.legs, option: opts.option, base: opts.base, dir, buckets: telemetry.buckets, planDirs, specDirs, repo, remote: telemetry.remote, store };
   if (opts.spec) return seal(vcs, recordPathFor(store, rel), o);
   const diff = changedNames(vcs, opts.base);
   if (!diff.ok) fail(1, `${vcs.kind} diff failed: ${diff.stderr}`);

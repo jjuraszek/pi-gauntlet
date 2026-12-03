@@ -1,13 +1,16 @@
   import assert from "node:assert/strict";
+  import { execFileSync } from "node:child_process";
   import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
   import { tmpdir } from "node:os";
-  import { dirname, join } from "node:path";
+  import { basename, dirname, join } from "node:path";
   import { after, test } from "node:test";
+  import { fileURLToPath } from "node:url";
   import { parse } from "yaml";
   import registerTelemetry, { realFs, replayBranch, type Deps, type GitResult } from "./telemetry.ts";
   import { DEFAULT_TELEMETRY_BUCKETS, planDirsFor, resolveFlowGuards } from "./lib/gauntlet-settings.ts";
   import { capEvents, emptyAccumulators, EVENT_CAP, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
   import { guardReason } from "./lib/telemetry-ship.ts";
+  import { isolatedGitEnv } from "./test-support/git-env.mjs";
   import { mergeToolResult } from "./test-support/merge-tool-result.mjs";
 
 
@@ -2159,6 +2162,56 @@
     await h.emit("session_compact", { type: "session_compact", reason: "manual" });
     await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" });
     assert.equal(readFileSync(h.recordPath(), "utf8"), before, "sealed on disk => frozen");
+  });
+
+  const markedSpec = (successor: string) => `# Earlier spec\n\n> **Superseded by:** [${successor}](./${basename(successor)}) - fully\n`;
+
+  test("jj keep seal adds matching modified spec banners from the diff revision without edit events", async () => {
+    const matching = "doc/specs/earlier.md", nonmatching = "doc/specs/other.md";
+    const contents = new Map([[matching, markedSpec("doc/specs/a.md")], [nonmatching, markedSpec("doc/specs/different.md")]]);
+    const h = await boundInJjShip((args) => {
+      if (args.includes("diff")) {
+        return { code: 0, stdout: [...contents.keys()].map(path => `diff --git a/${path} b/${path}`).join("\n"), stderr: "" };
+      }
+      if (args.includes("show") && args.includes("@") && args.includes("--ignore-working-copy")) {
+        const body = [...contents].find(([path]) => args.includes(`root-file:${JSON.stringify(path)}`))?.[1];
+        if (body) return { code: 0, stdout: body, stderr: "" };
+      }
+    });
+    const rec = h.readRecord();
+    assert.deepEqual(rec.derived.modified_files, [matching, nonmatching]);
+    assert.deepEqual(rec.supersedes, [matching]);
+  });
+
+  test("git seal adds matching committed banners without edit events and retains existing links", async (t) => {
+    for (const selection of ["explicit", "discovered"]) await t.test(selection, async () => {
+      const h = harness();
+      const { root } = h;
+      const spec = "doc/specs/a.md", matching = "doc/specs/earlier.md", nonmatching = "doc/specs/other.md";
+      const env = { ...process.env, ...isolatedGitEnv(root), PI_CODING_AGENT_DIR: join(root, ".git") };
+      const git = (...args: string[]) => execFileSync("git", args, { cwd: root, env, encoding: "utf8" });
+      git("init", "-qb", "main");
+      git("remote", "add", "origin", "https://example.test/team/product.git");
+      git("config", `url.${root}.insteadOf`, "https://example.test/team/product.git");
+      for (const path of [matching, nonmatching]) writeFileSync(join(root, path), "# Earlier spec\n");
+      git("add", "--", matching, nonmatching);
+      git("commit", "-qm", "Base");
+      git("checkout", "-qb", "feature");
+      await h.phaseResult("start", P({ brainstorm: "in_progress" }));
+      await h.writeSpec(spec, "# Spec\n\n> **Supersedes:** doc/specs/known.md\n");
+      writeFileSync(join(root, matching), markedSpec(spec));
+      writeFileSync(join(root, nonmatching), markedSpec("doc/specs/different.md"));
+      git("add", "--", spec, matching, nonmatching);
+      git("commit", "-qm", "Record spec marks");
+      writeFileSync(join(root, matching), "# Earlier spec\n");
+      writeFileSync(join(root, nonmatching), markedSpec(spec));
+
+      execFileSync(process.execPath, [fileURLToPath(new URL("../bin/gauntlet-telemetry-seal.mjs", import.meta.url)),
+        "--worktree", root, "--base", "main", ...(selection === "explicit" ? ["--option", "pr", "--spec", spec] : ["--option", "squash"])], { env });
+      const rec = parseRecord(git("show", "refs/telemetry/records:team/product/gauntlet/doc/specs/a.yaml"))!;
+      assert.deepEqual(rec.derived.modified_files, [matching, nonmatching]);
+      assert.deepEqual(rec.supersedes, ["doc/specs/known.md", matching]);
+    });
   });
 
   test("jj ship (AC 2): empty mainline -> jj-named warning, both derived fields absent, record written", async () => {

@@ -1061,10 +1061,18 @@
       if (!record || !toplevel || liveShipEvent(record.events)) return;
       record.status = "shipped";
       record.shipped_at = deps.now();
-      const out = await computeJjDiff({ jj: deps.jj ?? realJj, cwd: toplevel, spec: record.spec, dir: DEFAULT_TELEMETRY_DIR, buckets: snap.telemetry.buckets, planDirs: snap.planDirs });
+      const jj = deps.jj ?? realJj;
+      const out = await computeJjDiff({ jj, cwd: toplevel, spec: record.spec, dir: DEFAULT_TELEMETRY_DIR, buckets: snap.telemetry.buckets, planDirs: snap.planDirs });
       if (out.warning) warn(out.warning);
       record.derived.modified_files = out.modified_files;
       record.derived.diff = out.diff;
+      const marked: string[] = [];
+      for (const path of out.modified_files ?? []) {
+        if (!isSafeSpecLink(path, snap.specDirs)) continue;
+        const file = await jj(["--color=never", "--ignore-working-copy", "--config", 'templates.file_show=""', "file", "show", "-r", "@", `root-file:${JSON.stringify(path)}`], toplevel);
+        if (file.code === 0 && isSupersededByBanner(file.stdout, record.spec)) marked.push(path);
+      }
+      if (marked.length) record.supersedes = [...new Set([...(record.supersedes ?? []), ...marked])];
       pushEvent({ kind: "ship", option: "keep" });
     };
 
