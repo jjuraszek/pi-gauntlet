@@ -2,8 +2,8 @@
 
 // src/bins/gauntlet-spec-marks.mjs
 import { execFileSync } from "node:child_process";
-import { chmodSync, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { chmodSync, linkSync, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 var utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
@@ -11,7 +11,8 @@ var defaultPrefix = "> **Superseded by:**";
 var fail = (message) => {
   throw new Error(message);
 };
-var usage = "usage: gauntlet-spec-marks write|check --worktree <abs> --successor <path> --spec-dir <dir> ...";
+var usage = "usage: gauntlet-spec-marks write|check|recover --worktree <abs> --successor <path> --spec-dir <dir> ...";
+var digest = (text) => createHash("sha256").update(text).digest("hex");
 function insertion(text, prefix) {
   const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
   let fence;
@@ -44,28 +45,32 @@ function insertion(text, prefix) {
 }
 function run() {
   const [action, ...args] = process.argv.slice(2);
-  const keys = action === "write" ? ["branch", "head", "marks", "message-file"] : action === "check" ? ["base", "commit"] : fail(usage);
+  const keys = { write: ["branch", "head", "marks", "message-file"], check: ["base", "commit"], recover: ["branch", "head", "recovery-file"] }[action];
+  if (!Array.isArray(keys)) fail(usage);
+  const optional = action === "write" ? ["recovery-file"] : [];
   let opt;
   try {
     opt = parseArgs({ args, options: {
-      ...Object.fromEntries([...keys, "worktree", "successor", "mark-prefix"].map((k) => [k, { type: "string" }])),
+      ...Object.fromEntries([...keys, ...optional, "worktree", "successor", "mark-prefix"].map((k) => [k, { type: "string" }])),
       "spec-dir": { type: "string", multiple: true }
     } }).values;
   } catch {
     fail(usage);
   }
-  if (![...keys, "worktree", "successor", "spec-dir"].every((k) => opt[k]) || !isAbsolute(opt.worktree)) fail(usage);
+  const recovery = opt["recovery-file"];
+  if (![...keys, "worktree", "successor", "spec-dir"].every((k) => opt[k]) || !isAbsolute(opt.worktree) || recovery !== void 0 && !isAbsolute(recovery)) fail(usage);
   const root = realpathSync(opt.worktree);
   const prefix = opt["mark-prefix"] ?? defaultPrefix;
   const successor = opt.successor;
-  if (!prefix || /[\r\n\t]/.test(prefix) || !(action === "write" ? [opt.head] : [opt.base, opt.commit]).every((s) => /^[a-f0-9]{40}$/.test(s))) fail(usage);
-  const git = (...argv) => {
+  if (!prefix || /[\r\n\t]/.test(prefix) || !(action === "check" ? [opt.base, opt.commit] : [opt.head]).every((s) => /^[a-f0-9]{40}$/.test(s))) fail(usage);
+  const gitInput = (input2, ...argv) => {
     try {
-      return utf8.decode(execFileSync("git", ["--literal-pathspecs", ...argv], { cwd: root, stdio: ["ignore", "pipe", "pipe"] }));
+      return utf8.decode(execFileSync("git", ["--literal-pathspecs", ...argv], { cwd: root, input: input2, stdio: [input2 === void 0 ? "ignore" : "pipe", "pipe", "pipe"] }));
     } catch {
       fail(`git ${argv[0]} failed`);
     }
   };
+  const git = (...argv) => gitInput(void 0, ...argv);
   if (realpathSync(git("rev-parse", "--show-toplevel").trimEnd()) !== root) fail("not a worktree root");
   const allowed = (path) => path && !isAbsolute(path) && resolve(root, path).startsWith(`${root}/`) && !/[\x00-\x1f]/.test(path) && resolve(root, path) !== resolve(root, successor) && opt["spec-dir"].some((dir) => {
     const folder = dir.split("/").filter(Boolean).join("/");
@@ -78,12 +83,13 @@ function run() {
     const start = `${prefix} [${successor}](${href.startsWith("../") ? href : `./${href}`}) - `;
     return line.startsWith(start) && line.slice(start.length).trim() !== "";
   };
-  if (action === "check") {
+  const checkedChanges = (base, commit) => {
     const reject = () => fail("not a mark-only commit");
-    if (git("show", "-s", "--format=%P", opt.commit).trimEnd() !== opt.base) reject();
-    const fields = git("diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames", opt.base, opt.commit).split("\0");
+    if (git("show", "-s", "--format=%P", commit).trimEnd() !== base) reject();
+    const fields = git("diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames", base, commit).split("\0");
     fields.pop();
     if (!fields.length) reject();
+    const changes = /* @__PURE__ */ new Map();
     for (let i = 0; i < fields.length; i += 2) {
       const [oldMode, newMode, before, after, status] = fields[i].slice(1).split(" ");
       const path = fields[i + 1];
@@ -95,13 +101,82 @@ function run() {
       if (!addition.endsWith("\n") || !addition.startsWith(block.separator)) reject();
       const marks = addition.split(/\r?\n/).filter(Boolean);
       if (!marks.length || !marks.every((line) => validMark(line, path))) reject();
+      changes.set(path, after);
     }
+    return changes;
+  };
+  if (action === "check") {
+    for (const path of checkedChanges(opt.base, opt.commit).keys()) console.log(`marked	${path}`);
     return;
   }
-  const branchHead = () => {
+  const requireBranch = () => {
     if (git("branch", "--show-current").trimEnd() !== opt.branch) fail("not on the run branch");
-    if (git("rev-parse", "HEAD").trimEnd() !== opt.head) fail("HEAD moved");
   };
+  const currentHead = () => git("rev-parse", "HEAD").trimEnd();
+  const branchHead = () => {
+    requireBranch();
+    if (currentHead() !== opt.head) fail("HEAD moved");
+  };
+  const tracked = (key) => git("ls-files", "-v", "-z", "--", key).startsWith("H ");
+  const file = (path, abs) => {
+    const stat = lstatSync(`${root}/${path}`, { throwIfNoEntry: false });
+    return stat?.isFile() && realpathSync.native(`${root}/${path}`) === abs ? stat : void 0;
+  };
+  const restore = (paths) => {
+    try {
+      branchHead();
+      git("restore", "--source", opt.head, "--staged", "--worktree", "--", ...paths);
+      if (git("status", "--porcelain", "-z", "--", ...paths)) fail("dirty");
+      branchHead();
+    } catch {
+      fail(`restoration not confirmed: ${paths.join(", ")}`);
+    }
+  };
+  const writeResult = (commit, batch2, skipped2) => {
+    if (commit) console.log(`commit	${commit}`);
+    for (const { path } of batch2) console.log(`marked	${path}`);
+    for (const line of skipped2) console.log(line);
+  };
+  const identity = JSON.stringify([root, opt.branch, opt.head, successor, prefix, opt["spec-dir"]]);
+  if (action === "recover") {
+    requireBranch();
+    const head = currentHead();
+    if (!lstatSync(recovery, { throwIfNoEntry: false })) {
+      if (head !== opt.head || git("status", "--porcelain", "-z")) fail("missing recovery record");
+      console.log("restored");
+      return;
+    }
+    let saved;
+    try {
+      saved = JSON.parse(readFileSync(recovery, "utf8"));
+    } catch {
+      fail("invalid recovery record");
+    }
+    if (saved?.identity !== identity) fail("recovery record does not match this run");
+    const { batch: batch2, skipped: skipped2 } = saved;
+    if (head !== opt.head) {
+      const changes = checkedChanges(opt.head, head);
+      if (changes.size !== batch2.length || !batch2.every(({ key, oid }) => changes.get(key) === oid)) fail("commit does not match the mark batch");
+      writeResult(head, batch2, skipped2);
+      return;
+    }
+    const paths = [];
+    for (const { key, prior, next, mode, permissions, baseOid, oid } of batch2) {
+      const abs = resolve(root, key);
+      const stat = allowed(key) && file(key, abs);
+      const ambiguous = () => fail(`ambiguous local changes: ${key}`);
+      if (!stat || !tracked(key)) ambiguous();
+      const hash = digest(readFileSync(abs));
+      const indexed = git("ls-files", "--stage", "-z", "--", key);
+      const indexAtBase = indexed === `${mode} ${baseOid} 0	${key}\0`;
+      if (hash === prior && (stat.mode & 4095) === permissions && indexAtBase) continue;
+      if (hash !== next || (stat.mode & 4095) !== (permissions & 511) || !(indexAtBase || indexed === `${mode} ${oid} 0	${key}\0`)) ambiguous();
+      paths.push(key);
+    }
+    if (paths.length) restore(paths);
+    console.log(["restored", ...paths].join("	"));
+    return;
+  }
   branchHead();
   if (git("diff", "--cached", "--name-only", "-z")) fail("index has staged changes");
   const batch = [], skipped = [], seen = /* @__PURE__ */ new Set();
@@ -111,19 +186,41 @@ function run() {
     if (!path || !mark || extra !== void 0) fail("invalid marks file");
     const abs = resolve(root, path);
     const key = relative(root, abs);
-    if (!allowed(path) || !/^100(644|755) blob /.test(git("ls-tree", "-z", opt.head, "--", key)) || !lstatSync(`${root}/${path}`, { throwIfNoEntry: false })?.isFile() || realpathSync.native(`${root}/${path}`) !== abs) {
+    const entry = allowed(path) && /^(100(?:644|755)) blob ([a-f0-9]+)\t/.exec(git("ls-tree", "-z", opt.head, "--", key));
+    const stat = entry && file(path, abs);
+    if (!stat) {
       skipped.push(`skipped	${path}	not writable`);
       continue;
     }
     if (seen.has(key) || !validMark(mark, key)) fail("invalid mark");
     seen.add(key);
-    if (!git("ls-files", "-v", "-z", "--", key).startsWith("H ") || git("diff", "--name-only", "-z", opt.head, "--", key)) fail(`modified target: ${path}`);
-    const block = insertion(utf8.decode(readFileSync(abs)), prefix);
+    if (!tracked(key) || git("diff", "--name-only", "-z", opt.head, "--", key)) fail(`modified target: ${path}`);
+    const original = readFileSync(abs);
+    const block = insertion(utf8.decode(original), prefix);
     if (!block) {
       skipped.push(`skipped	${path}	no title line`);
       continue;
     }
-    batch.push({ path, key, abs, text: block.left + block.separator + mark + block.eol + block.right });
+    const text = block.left + block.separator + mark + block.eol + block.right;
+    const evidence = recovery && {
+      prior: digest(original),
+      next: digest(text),
+      permissions: stat.mode & 4095,
+      mode: entry[1],
+      baseOid: entry[2],
+      oid: gitInput(text, "hash-object", "--stdin", `--path=${key}`).trimEnd()
+    };
+    batch.push({ path, key, abs, text, evidence });
+  }
+  if (recovery) {
+    const temp = `${recovery}.${randomUUID()}`;
+    writeFileSync(temp, "", { flag: "wx", mode: 384 });
+    try {
+      writeFileSync(temp, JSON.stringify({ identity, batch: batch.map(({ path, key, evidence }) => ({ path, key, ...evidence })), skipped }));
+      linkSync(temp, recovery);
+    } finally {
+      unlinkSync(temp);
+    }
   }
   if (batch.length) {
     const paths = batch.map((item) => item.key);
@@ -143,20 +240,11 @@ function run() {
       branchHead();
       git("commit", "--only", "-F", opt["message-file"], "--", ...paths);
     } catch (error) {
-      try {
-        branchHead();
-        git("restore", "--source", opt.head, "--staged", "--worktree", "--", ...paths);
-        if (git("status", "--porcelain", "-z", "--", ...paths)) fail("dirty");
-        branchHead();
-      } catch {
-        fail(`restoration not confirmed: ${paths.join(", ")}`);
-      }
+      restore(paths);
       fail(`${error.code ?? error.message}; batch restored`);
     }
-    console.log(`commit	${git("rev-parse", "HEAD").trimEnd()}`);
-    for (const { path } of batch) console.log(`marked	${path}`);
   }
-  for (const line of skipped) console.log(line);
+  writeResult(batch.length && currentHead(), batch, skipped);
 }
 try {
   run();

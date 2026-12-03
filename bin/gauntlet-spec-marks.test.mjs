@@ -40,15 +40,24 @@ function fixture(t) {
   const head = git("rev-parse", "HEAD");
   const message = join(scratch, "message");
   writeFileSync(message, "Mark the earlier specs this change makes stale\n");
-  const write = (marks) => {
+  const cliArgs = (action, ...args) => [cli, action, '--worktree', root,
+    '--successor', successor, '--spec-dir', 'doc/specs', ...args];
+  const run = (action, ...args) => spawnSync(process.execPath, cliArgs(action, ...args), options);
+  const recovery = ['--recovery-file', join(root, '.git', 'mark-recovery')];
+  const branchHead = ['--branch', 'transport', '--head', head];
+  const write = (marks, { checkpoint = false, crashAfterCommit = false } = {}) => {
     const file = join(scratch, "marks");
     writeFileSync(file, marks);
-    return spawnSync(process.execPath, [cli, "write", "--worktree", root, "--branch", "transport", "--head", head,
-      "--successor", successor, "--spec-dir", "doc/specs", "--marks", file, "--message-file", message], options);
+    const args = [...branchHead, '--marks', file, '--message-file', message, ...(checkpoint ? recovery : [])];
+    if (!crashAfterCommit) return run('write', ...args);
+    git('config', 'core.hooksPath', scratch);
+    writeFileSync(join(scratch, 'post-commit'), '#!/bin/sh\nkill -KILL "$MARK_WRITER_PID"\n', { mode: 0o755 });
+    return spawnSync('sh', ['-c', 'export MARK_WRITER_PID=$$; exec "$@"', 'sh', process.execPath,
+      ...cliArgs('write', ...args)], options);
   };
-  const check = (commit, base = head) => spawnSync(process.execPath, [cli, 'check', '--worktree', root,
-    '--base', base, '--commit', commit, '--successor', successor, '--spec-dir', 'doc/specs'], options);
-  return { git, write, check, head, root, scratch };
+  const check = (commit, base = head) => run('check', '--base', base, '--commit', commit);
+  const recover = () => run('recover', ...branchHead, ...recovery);
+  return { git, write, check, recover, head, root, scratch };
 }
 
 test("write commits the judged section below the existing mark and returns no spec text", (t) => {
@@ -69,24 +78,66 @@ const mark = `> **Superseded by:** [${successor}](./transport.md) - fully`;
 const nested = 'service/doc/specs/legacy.md';
 const nestedMark = mark.replace('./transport.md)', '../../../doc/specs/transport.md)');
 
-test('write commits only eligible specs, including a nested spec folder', (t) => {
-  const { root, git, head, write, check } = fixture(t);
+test('recover reports the committed paths and saved skip reasons when verify stops before final save', (t) => {
+  const { root, git, head, write, check, recover, scratch } = fixture(t);
   writeFileSync(join(root, 'doc/specs/draft.md'), before);
   const skipped = ['../sibling.md', 'doc/plans/notes.md', 'doc/specs/draft.md', 'doc/specs/link.md', successor, 'doc/specs/untitled.md'];
   const contents = () => skipped.map(path => readFileSync(join(root, path), 'utf8'));
   const prior = contents();
   const identity = `doc/../${nested}`;
   const batch = [[target, mark], ...skipped.map(path => [path, mark]), [identity, nestedMark]];
-  const result = write(batch.map(row => row.join('\t')).join('\n'));
-  assert.equal(result.status, 0, result.stderr);
+  const result = write(batch.map(row => row.join('\t')).join('\n'), { checkpoint: true, crashAfterCommit: true });
+  assert.equal(result.signal, 'SIGKILL', result.stderr);
+  assert.equal(result.stdout, '');
   const commit = git('rev-parse', 'HEAD');
-  assert.equal(result.stdout.trimEnd(), [`commit\t${commit}`, `marked\t${target}`, `marked\t${identity}`,
-    ...skipped.map(path => `skipped\t${path}\t${path.endsWith('untitled.md') ? 'no title line' : 'not writable'}`)].join('\n'));
   assert.deepEqual(contents(), prior);
   assert.equal(git('diff', '--name-only', head, commit), `${target}\n${nested}`);
   assert.equal(git('show', `${commit}:${nested}`), `# Earlier design\n\n${nestedMark}\n## Delivery`);
-  assert.equal(check(commit).status, 0);
+  const checked = check(commit);
+  assert.equal(checked.status, 0, checked.stderr);
+  assert.equal(checked.stdout, `marked\t${target}\nmarked\t${nested}\n`);
+
+  // Resume without the writer's stdout or the transient marks input.
+  rmSync(join(scratch, 'marks'));
+  writeFileSync(join(root, 'doc/specs/untitled.md'), '# Title added after the crash\n');
+  const recovered = recover();
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.equal(recovered.stdout, [`commit\t${commit}`, `marked\t${target}`, `marked\t${identity}`,
+    ...skipped.map(path => `skipped\t${path}\t${path.endsWith('untitled.md') ? 'no title line' : 'not writable'}`), ''].join('\n'));
 });
+
+for (const state of ['unstaged writer edit', 'staged writer edit', 'later working-tree edit', 'later staged edit']) {
+  test(`pre-commit recovery distinguishes writer changes from local edits: ${state}`, (t) => {
+    const { root, git, head, write, recover } = fixture(t);
+    const plan = 'doc/plans/notes.md';
+    const result = write(`${target}\t${mark}\n${plan}\t${mark}`, { checkpoint: true });
+    assert.equal(result.status, 0, result.stderr);
+    // Recreate the index and worktree at the pre-commit interruption boundary.
+    git('reset', '--soft', head);
+    if (state === 'unstaged writer edit') git('restore', '--staged', '--', target);
+    if (state.startsWith('later')) appendFileSync(join(root, target), 'other edit\n');
+    if (state === 'later staged edit') {
+      git('add', '--', target);
+      writeFileSync(join(root, target), before.replace(existing, `${existing}\n${mark}`));
+    }
+    appendFileSync(join(root, plan), 'plan edit\n');
+    const snapshot = () => [git('ls-files', '--stage', '--', target), readFileSync(join(root, target), 'utf8')];
+    const prior = snapshot();
+    const recovered = recover();
+    assert.equal(git('rev-parse', 'HEAD'), head);
+    assert.equal(readFileSync(join(root, plan), 'utf8'), `${before}plan edit\n`);
+    if (state.startsWith('later')) {
+      assert.equal(recovered.status, 1);
+      assert.equal(recovered.stderr, `ambiguous local changes: ${target}\n`);
+      assert.deepEqual(snapshot(), prior);
+    } else {
+      assert.equal(recovered.status, 0, recovered.stderr);
+      assert.equal(recovered.stdout, `restored\t${target}\n`);
+      assert.equal(git('status', '--porcelain', '--', target), '');
+      assert.equal(readFileSync(join(root, target), 'utf8'), before);
+    }
+  });
+}
 
 test('write restores the batch on a write error in the second directory', { skip: process.getuid?.() === 0 }, (t) => {
   const { root, git, head, write } = fixture(t);
