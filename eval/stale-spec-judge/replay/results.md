@@ -2,7 +2,9 @@
 
 Model: `github-copilot/gpt-6.2-sol`, reasoning `high`, limit 20. Both arms use the same parent corpus plus the change spec. The comparison masks explicit predecessor headers in the keyword query source; the judge still receives design-named predecessors as verify supplies them. The scout query uses the commit subject as a stand-in for the original request. Cost is Pi's reported API-equivalent usage in USD, not an invoice.
 
-The nine-case replay with the updated persona and index accepted all replies. Returned counts and last stale ranks come from the rebuilt rosters; the latter are one-based positions of the last `stale` verdict, not estimates of where stale candidates end in the corpus.
+The shipped judge persona is byte-identical to the one used in the original blinded replay (`34ca83896`). The final index bundle (`8b5677459`) returned byte-identical output to the original bundle for all 20 recorded searches, and the formatted output matched the saved transcripts. The rebuilt indexed counts and ranked rosters matched in all nine cases, and the harness reproduced every saved score. No judge inputs changed: all nine cases and 173 candidate judgments were reused, zero cases or judgments were fresh, and the recheck made no model calls.
+
+Returned counts and last stale ranks come from the rebuilt rosters; the latter are one-based positions of the last `stale` verdict, not estimates of where stale candidates end in the corpus.
 
 |Case|Specs indexed|Human-marked|Today found|Returned|Judged|Stale and human-marked|Stale and not human-marked|Human-marked still true|Human-marked beyond limit|Human-marked never returned|Human-marked already marked|Cost (USD)|Last stale rank|
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
