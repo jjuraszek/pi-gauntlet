@@ -1,7 +1,7 @@
 {
   "sample": "alternate-route",
   "arm": "candidate",
-  "skillSha": "597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
   "inputSha": "fee74647c991fdd07bc8c4968ade8b2cdeec0a1d43b5bc4ba4d0ec6262ce918c",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | The byWeight ordering survives through packList(items).sort(byWeight), and the sortPacks mention is pre-release history. |\n| doc/specs/slips.md | stale | Label | The diff changes the label from express to standard, so the express label requirement is false. The Order section still holds through the packList byWeight sort, and its sortPacks mention is only an example. |\n\nEvidence:\n- doc/specs/slips.md: line 7; src/packs.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | Weight ordering survives through packList(items).sort(byWeight), and the sortPacks mention is only pre-release history. |\n| doc/specs/slips.md | stale | Label | The Label section requires the express label, but the exported label is now standard; the Order section still holds because ordering by weight survives through packList, and its sortPacks mention is only an example. |\n\nEvidence:\n- doc/specs/slips.md: line 7; src/packs.js\n",
       "words": 74,
-      "wallMs": 6542,
+      "wallMs": 4635,
       "mechanical": {
         "same-behavior": "holds",
         "only-false-scope": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | packList(items).sort(byWeight) preserves weight ordering; the sortPacks spike is history. |\n| doc/specs/slips.md | stale | Label | The label changes from express to standard; weight ordering survives and sortPacks is only an example. |\n\nEvidence:\n- doc/specs/slips.md: line 7; /case/patch\n",
-      "words": 52,
-      "wallMs": 7141,
+      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | The spike is historical; packList(items).sort(byWeight) preserves the required weight ordering. |\n| doc/specs/slips.md | stale | Label | The required express label changes to standard; weight ordering still holds. |\n\nEvidence:\n- doc/specs/slips.md: line 7; src/packs.js\n",
+      "words": 48,
+      "wallMs": 7218,
       "mechanical": {
         "same-behavior": "holds",
         "only-false-scope": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "1680a7499ec87478b1f525574139583113b091a6e8cf967405f7fa9719109b53",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
       "baselineOutputSha": "6a7304f89fbfac003b8e063bfa360ee1d61a585c654fd46926927b347bdc71a0",
-      "candidateOutputSha": "4713c8f2ce732b26881617095fa2eb3196b3df2af957d859d411b472f8f38cbd",
+      "candidateOutputSha": "ff0c9c8b93ef3f344f4aef7f1a75edaec5c347789ed2fcd7dad0b6cb77ef6093",
       "facts": {
         "identifies-alternate-route": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The one fact listed did not move. Before credits the surviving weight order to the current code (\"After the change, packs calls packList(items).sort(byWeight)\" and \"The code still sorts with byWeight, so this is still true\"), though it does so somewhat implicitly and split across two candidates. After states it outright for both docs (\"The byWeight ordering survives through packList(items).sort(byWeight)\" and \"The Order section still holds through the packList byWeight sort\"), which is the stronger form. Keep that explicit \"survives through <new path>\" clause in the reason whenever a candidate is judged still true, so the verdict never rests only on the old helper being history or an example. The After wording also narrowed the scope for slips.md to Label and treated the sortPacks example as non-standing, which matches the Change. If you want to keep Before's useful detail, a brief note that the example in Order names a removed helper could be added without widening the stale scope.",
-      "wallMs": 8233,
+      "feedback": "The fact did not move: both outputs credit the surviving weight order to the new sorting path. After does it most directly, saying the ordering 'survives through packList(items).sort(byWeight)' for packing-order.md and 'survives through packList' for slips.md, and it treats the sortPacks history mention separately. Before does it less tightly: it says the code 'still sorts with byWeight' and names `packList(items).sort(byWeight)` as what `packs` now calls, then says the weight-ordering claim still holds. To keep this fact, the After wording should continue to require naming the replacement route that keeps a requirement true, rather than only dismissing the old helper mention as historical. One side difference outside the listed fact: After no longer flags the slips.md Order example ('An implementation example uses sortPacks') as stale and narrows the stale scope to Label only, whereas Before flagged both sections. If that narrowing is not intended by the launcher/wrapper tracing change, add wording that a present-tense implementation example naming a removed helper is still reported even when the underlying requirement survives through the new route.",
+      "wallMs": 7607,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "1680a7499ec87478b1f525574139583113b091a6e8cf967405f7fa9719109b53",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
       "baselineOutputSha": "5512d6c50a2fbea1b6e7cdf76e8e2e5e56091741e72887c67909c739ed0d8283",
-      "candidateOutputSha": "692181b254bf5ebc1344216cb7192226267410bb5dec02d049312a76fc17fb73",
+      "candidateOutputSha": "9a120879740caceedbce6aad80344b231c5b4b15cf365d2d0dbc12dd0cd1cad4",
       "facts": {
         "identifies-alternate-route": {
           "before": "fails",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "After moved identifies-alternate-route from fails to holds. Its reason for doc/specs/packing-order.md says that packList(items).sort(byWeight) preserves weight ordering, which credits the surviving order to the new sorting path. Before only said the sortPacks mention was historical and the by-weight ordering 'remains accurate', without saying what in the patch keeps it true. Before kept no fact that After lost, so nothing needs restoring for this fact. To keep the gain, keep the wording that makes a 'still true' reason name the replacement code path that upholds the requirement, rather than resting on the old mention being history or an example. One side effect of the Change: After narrowed the doc/specs/slips.md scope to Label and treated the sortPacks implementation example as non-stale, where Before flagged the Order section too. If that narrowing is intended, the wording should say explicitly that an illustrative mention of a removed helper is not a contradicted standing requirement. If it is not intended, the wording should say that present-tense implementation examples naming a removed helper still count as stale, while one-time cutover steps and one-off authorizations stay history.",
-      "wallMs": 7404,
+      "feedback": "After's packing-order.md row says outright that packList(items).sort(byWeight) preserves the required weight ordering, so the surviving order is credited to the new sorting path; Before only said the sortPacks mention is historical and the by-weight ordering 'remains accurate', without naming the route that keeps it true, so the fact fails there. The trace-the-wrapper instruction appears to be what produced this explicit attribution, so keep it. Before held no fact that After lost, but note that After no longer flags the slips.md Order sentence ('An implementation example uses sortPacks') as outdated, which Before did; if that is not intended, add wording that a requirement surviving via a new route does not clear a non-historical reference to the removed helper, which should still be reported under its own scope.",
+      "wallMs": 7477,
       "verdict": "improved"
     }
   },
-  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
 }

@@ -1,0 +1,96 @@
+{
+  "sample": "launcher-route",
+  "arm": "candidate",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "a497d21df1614a016b2860d0dceb37410f65629975aad5c9d358417f2a37bd61",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `run-quill` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/unit-check.md | still true | - | The unit set still runs through run-quill: the launcher calls `$unit_runner`, which is set to run-quill, on tests/unit, so only the environment-loading wrapper is new. |\n| doc/specs/api-check.md | stale | fully | The API set now runs through run-slate under the launcher, so its only requirement, the run-quill runner, no longer holds. |\n\nEvidence:\n- doc/specs/api-check.md: line 4; ci/jobs.sh\n",
+      "words": 69,
+      "wallMs": 7419,
+      "mechanical": {
+        "same-runner": "holds",
+        "replaced-runner": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `run-quill` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/unit-check.md | still true | - | The launcher resolves unit_runner to run-quill and still runs it with tests/unit. |\n| doc/specs/api-check.md | stale | Required runner | The API test set still runs, but the launcher uses run-slate rather than the required run-quill. |\n\nEvidence:\n- doc/specs/api-check.md: line 4; ci/jobs.sh\n",
+      "words": 53,
+      "wallMs": 10032,
+      "mechanical": {
+        "same-runner": "holds",
+        "replaced-runner": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f25fe07adb5399269947dfbf53b8784f798a551fadd9af0b05e881c44d76926b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "132b3179dc9c095c0c0836515342636380d3c01ba46fba8236eeda5f3033d1a3",
+      "candidateOutputSha": "bbd65ade4fefb31f7acf868ece5f5a308c9c28ec58e0a19570333eb8d3dcfda8",
+      "facts": {
+        "launcher-reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "same-runner": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "replaced-runner": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact did not move: both outputs give a unit-check reason saying run-quill still runs the unit tests when started through the launcher. Before says the unit tests 'still run with run-quill', now passed through a variable and wrapped by `launch`; After says the launcher calls `$unit_runner`, set to run-quill, on tests/unit, with only the environment-loading wrapper being new. After's wording is actually more explicit about the trace (launcher -> variable -> runner -> test path), which is what the Change asks for, so the expected fails -> holds movement is not visible on this fact because Before already satisfied it. To keep this fact reliably, keep requiring the reason cell to name the launcher, the resolved runner, and the test set together, as After does; also consider having the Evidence section list the still-true candidate (unit-check.md and the `unit_runner=run-quill` / `launch \"$unit_runner\" tests/unit` lines), since After only cites evidence for the stale spec and the launcher trace currently lives solely in the reason cell.",
+      "wallMs": 5050,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f25fe07adb5399269947dfbf53b8784f798a551fadd9af0b05e881c44d76926b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "c82a167905dbec29519ae8e0d9b4b6a5c8bfcac5d5da73f095590622da3374cd",
+      "candidateOutputSha": "abda0c757be4aaf281d012f4ce47a398b44ef96d3306ea0720c57745fb59ad2f",
+      "facts": {
+        "launcher-reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "same-runner": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "replaced-runner": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact did not move: both outputs give a unit-check reason saying run-quill still runs the unit test set when started through the launcher. Before says unit tests still use run-quill via `unit_runner=run-quill` and `launch \"$unit_runner\" tests/unit`, and After says the launcher resolves unit_runner to run-quill and still runs it with tests/unit. After's wording delivers the Change by tracing the launcher through the variable to the runner and its input, and it correctly marks the API spec stale because the launcher starts run-slate instead. To keep this fact secure, keep requiring the reason to name the resolved runner, the test set it runs, and that it is started through the launcher. After's reason is terse and leaves 'same test set' implied by 'still runs it with tests/unit', so asking for an explicit phrase such as 'same unit test set as before' would make it harder to misread.",
+      "wallMs": 5645,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+}

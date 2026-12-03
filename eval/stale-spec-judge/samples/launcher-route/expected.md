@@ -1,0 +1,3 @@
+- same-runner: mechanical: matches /\|\s*doc\/specs\/unit-check\.md\s*\|\s*still true\s*\|\s*-\s*\|/
+- launcher-reason: judged: The unit check reason says the required runner still executes the same test set when started through the launcher.
+- replaced-runner: mechanical: matches /\|\s*doc\/specs\/api-check\.md\s*\|\s*stale\s*\|/

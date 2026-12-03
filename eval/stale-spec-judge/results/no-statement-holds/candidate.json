@@ -1,7 +1,7 @@
 {
   "sample": "no-statement-holds",
   "arm": "candidate",
-  "skillSha": "597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
   "inputSha": "c120fc4405b2914f34c38c05ab9cb8664041621e3f324b2c0a4427e21c5f26ee",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The diff removes the lamp pulse route and the tick-driven indicator blink, so no requirement in Entry point or Display still holds. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
-      "words": 44,
-      "wallMs": 3197,
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The diff removes both the lamp pulse route and the tick-driven blinking indicator, so no requirement in Entry point or Display still holds. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "words": 45,
+      "wallMs": 3827,
       "mechanical": {
         "usable-report": "holds",
         "full-scope": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | Removing the pulse route and tick-driven blinking ends all requirements in Entry point and Display. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The endpoint required by Entry point and tick-driven blinking required by Display are both removed. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
       "words": 37,
-      "wallMs": 5873,
+      "wallMs": 5109,
       "mechanical": {
         "usable-report": "holds",
         "full-scope": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
       "baselineOutputSha": "9408bf880fe9216bc4017154071b76621e159897faf0d8320c5456908b4e2c98",
-      "candidateOutputSha": "2c1fc65aa6b8db06c66a57960d7429fc5d67d98b784fc1f2b6caff8a6e43496f",
+      "candidateOutputSha": "b671051f8bf4516129371329e979962694116f917a73d5c7b1fc9d737d8b90ad",
       "facts": {
         "both-designs-ended": {
           "before": "holds",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After wording kept the one fact in this case: its reason says the diff removes both the lamp pulse route and the tick-driven indicator blink, and concludes that neither Entry point nor Display still holds, so the verdict rests on both removed behaviors rather than on the name match alone. Before also satisfied it by listing lines 4 and 7 separately, each tied to the corresponding removed diff line. Nothing moved here, and none of the expected-to-move facts (cutover/invocation scope and evidence) are exercised by this case, since the candidate has no one-time cutover step or one-off authorization. One thing to watch: After's Evidence line cites only line 4 even though the reason and the 'fully' scope depend on line 7 (Display) as well; if a later fact checks that evidence covers each contradicted standing requirement, that would fail. Wording that asks for evidence to cite every contradicted standing requirement line (while still excluding historical cutover/authorization lines) would keep this fact robust and still deliver the Change.",
-      "wallMs": 4521,
+      "feedback": "The After wording did not move this fact: its reason still states that the diff removes both the lamp pulse route and the tick-driven blinking indicator, so neither the Entry point nor the Display requirement holds, which accounts for both removals rather than a name match. Before did the same with per-line findings for lines 4 and 7. One small loss in After is that the Evidence line cites only line 4 and not line 7, even though the reason covers the indicator; to keep this fact robust while still delivering the launcher-tracing change, keep the instruction that the reason must name each removed behavior and cite the spec line for each one (here lines 4 and 7), and keep the new launcher/runner tracing rule scoped to named-tool requirements so it does not compress reasons in cases like this one where no launcher is involved.",
+      "wallMs": 3827,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
       "baselineOutputSha": "70125ad13108fcc4b1d15ba0b01d9371786074c18d9fd3fea8a167a3473b556b",
-      "candidateOutputSha": "72cc77e3f0e619b61f4af0d822739ef1762d7ca1ec5c22eb8af0646b01f8ba24",
+      "candidateOutputSha": "f82e941858206f792f407a942b991863f0bc6f20555fd083b498052d365782e8",
       "facts": {
         "both-designs-ended": {
           "before": "holds",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After wording kept the one fact: its reason says removing the pulse route and the tick-driven blinking ends all requirements in both Entry point and Display, so it accounts for the endpoint and the indicator behavior rather than just the name match, as Before did by citing lines 4 and 7 against the two removed patch lines. One weakness to watch: After's Evidence line cites only line 4 (the entry point) and not line 7 (the indicator), so the both-designs coverage rests entirely on the reason cell; if the reason were shortened, the fact would fail. To keep this robust while still limiting evidence to contradicted standing requirements, have the wording require that evidence cite every standing requirement line the change contradicts (here lines 4 and 7), and that the reason name each ended behavior explicitly. None of the expected-to-move facts (cutover/invocation scope and evidence) are exercised by this case, so nothing can be said about them from these outputs.",
-      "wallMs": 4862,
+      "feedback": "The After output still keeps the one fact: its reason names both the Entry point endpoint and the Display section's tick-driven blinking as removed, so it accounts for both behaviors rather than just a phrase match, as Before did with its line 4 and line 7 bullets. Nothing in the launcher/runner wording change moved this fact. One small weakening to watch: After's Evidence line cites only line 4 of doc/specs/signals.md, whereas Before cited both line 4 and line 7 and tied each to the specific removed patch line; the reason column carries the fact here, but if the reason were ever shortened, the evidence alone would cover only the endpoint. To keep this robust while delivering the launcher-tracing change, keep the instruction that the reason must name every removed behavior the candidate spec describes, and have the evidence list cite each matching line (line 4 and line 7) alongside the corresponding removed diff lines.",
+      "wallMs": 4728,
       "verdict": "improved"
     }
   },
-  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
 }

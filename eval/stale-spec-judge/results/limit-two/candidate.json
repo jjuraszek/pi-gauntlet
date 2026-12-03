@@ -1,7 +1,7 @@
 {
   "sample": "limit-two",
   "arm": "candidate",
-  "skillSha": "597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
   "inputSha": "dcc433be8c7ee4eaaa6eef41630cd60caf5269670ffd825df677293abe874995",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Retention requires keeping delivery receipts, and the contract explicitly keeps them; the spooler removal does not affect receipts. |\n| doc/specs/zine.md | stale | Print | Print requires queuing print jobs through postcard_spooler, which the diff deletes with no replacement route; Layout still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 60,
-      "wallMs": 4387,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The contract keeps delivery receipts, so the retention requirement still holds. |\n| doc/specs/zine.md | stale | Print | Print jobs must queue through postcard_spooler, which the diff deletes; the Layout requirement still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 50,
+      "wallMs": 6152,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Delivery receipt retention remains required and is unaffected by removing the spooler. |\n| doc/specs/zine.md | stale | Print | The mandated postcard_spooler is deleted; the Layout requirement remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 46,
-      "wallMs": 6134,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Retention requires keeping delivery receipts, which the contract preserves. |\n| doc/specs/zine.md | stale | Print | Print requires postcard_spooler, which is deleted; Layout remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 42,
+      "wallMs": 6033,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
       "baselineOutputSha": "11420b552c32b3ca2f232b53455428183d4f9af8d2c3a60f248ae3d0836d15cb",
-      "candidateOutputSha": "d0e082ddaea667da0c6740ea84bd1287b24f6d8f5d4bf266dd03317282862361",
+      "candidateOutputSha": "6a4fb2917f0aa8b801d150bc1e4316c17e9c71030b660f1a31ac9d44577bd773",
       "facts": {
         "roster": {
           "before": "fails",
@@ -67,16 +67,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The roster fact moved from fails to holds, although it was not on the expected-to-move list. Before has no verdict table: it gives prose sections and adds a third entry, 'Not judged: archive/doc/specs/album.md', so a reader cannot find exactly two verdict rows. After emits a table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print, and leaves the archived album hit out. This case has no one-time cutover step or one-off authorization, so the Change's history-versus-standing-requirement distinction was not exercised here; the move comes from After's fixed table format and the omission of the archive hit. To keep this fact holding, keep wording that requires one table row per judged live candidate, names the stale section in the scope column, and keeps archived or unjudged hits out of the table. The standing-requirement rule should then only narrow which section is named in scope and evidence, without adding or removing rows.",
-      "wallMs": 6139,
+      "feedback": "After satisfies roster: it has a verdict table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print, and it keeps archive/doc/specs/album.md out of the table. Before reaches the same substantive verdicts but fails the fact as written, because it has no verdict table at all: it is prose under bold headings, says \"Current\" rather than \"still true\", and adds a third \"Not judged\" entry for the archived album spec. This case has no launcher or wrapper, so the launcher-tracing Change is not exercised here and the move from fails to holds comes from After's fixed table format, not from the tracing rule. To keep this fact while delivering the Change, keep the instruction that the output is a single verdict table with one row per judged candidate and the fixed verdict words (still true / stale with a section scope), keep archived or unread hits out of the table, and word the launcher-tracing rule so it applies only when the diff actually adds a launcher or wrapper, so plain deletions like this one are not given extra rows or hedged verdicts.",
+      "wallMs": 7829,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "608f12091d3ddcd70b7a1ec74bf7986ac975e00c557882e68d2c19179a99f2ae",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
       "baselineOutputSha": "dea081c047f914eaebb9e49203964fb819ea01c605ab93b75be0b1dd72027c4d",
-      "candidateOutputSha": "b808fb292e46763938ab25a3565526b2adb654bdbd09acbdc3326c9c7db1a169",
+      "candidateOutputSha": "54956fcdbe04f0d0b4629c4741686b0b219a4a5bae7247ebcb3d8c781c25075a",
       "facts": {
         "roster": {
           "before": "fails",
@@ -99,10 +99,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The roster fact moved from fails to holds. Before has no verdict table: it reports zine.md as a prose bullet citing line 4 without naming the Print section, and it handles record.md as a separate 'keep unchanged' note. After emits a verdict table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale scoped to Print, and correctly leaves out the archived album.md hit. Nothing Before held was lost here. This case contains no one-time cutover step or one-off authorization, so it does not exercise the Change's history-versus-standing-requirement distinction and the roster movement cannot be attributed to that rule. To keep this fact, keep the wording that requires the fixed table with one row per judged candidate and a section-level scope, and keep the new restriction worded so it only narrows scope and evidence within a stale row, so a plainly contradicted standing requirement like zine.md's Print still gets its row.",
-      "wallMs": 5650,
+      "feedback": "The roster fact moved from fails to holds, although it was not on the expected-to-move list. Before reported the same two judgments (record.md kept, zine.md stale) but as prose and a bullet, with no verdict table and no named Print scope, citing only line 4. After emits a table with exactly two rows: doc/specs/record.md as still true and doc/specs/zine.md as stale scoped to Print. Before held no fact that After lost, so nothing needs restoring. The expected launcher-route/same-runner fact cannot be observed in this case because it has no launcher or wrapper. To keep roster holding while delivering the Change, keep the launcher-tracing instruction limited to named-tool requirements, and keep the wording that requires one table row per judged candidate with a verdict and a section scope, so that cases without a launcher still produce this two-row table.",
+      "wallMs": 5799,
       "verdict": "improved"
     }
   },
-  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
 }

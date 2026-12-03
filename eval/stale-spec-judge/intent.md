@@ -1,10 +1,7 @@
-for: 597bea1edfa6bf56b7227c04d452789b7fd310606695352fbc88f83e14399b49
+for: ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b
 
 ## Change
-Limit stale scope and evidence to contradicted standing design requirements. Treat a one-time cutover step or one-off authorization for the earlier change as history, even when it names the same obsolete command.
+Trace a new launcher or wrapper to the tool and inputs it runs before judging a named-tool requirement. Leave the earlier spec unmarked when the required runner still runs the same test set, but call the requirement stale when the launcher starts a different runner instead.
 
 ## Expected to move
-- standing-command-scope/cutover-scope: fails -> holds - Name the recurring sync requirement, not the one-time cutover.
-- standing-command-scope/cutover-evidence: fails -> holds - Cite the recurring sync requirement rather than the cutover step.
-- standing-command-scope/invocation-scope: fails -> holds - Name the recurring audit requirement, not the one-off authorization.
-- standing-command-scope/invocation-evidence: fails -> holds - Cite the recurring audit requirement rather than the authorization.
+- launcher-route/same-runner: fails -> holds - Return still true when the launcher starts the required runner on the same test set.
