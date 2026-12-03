@@ -27,3 +27,4 @@ row 3 done | Housekeeping checks the date in each selected spec's name, lists on
 row 4 done | Housekeeping keeps old specs named by tracked files outside spec and plan dirs off the age card and reports one naming file for each. | Reuse spec-name-search-shell in check.md for banner hits and pre-delete checks, passing one NUL-ended path batch per tree.
 row 6 done | Verified that an old, fully superseded spec named by source appears only on the superseded card with Keep recommended, while an unnamed, unmarked old spec goes on the age card. | Reuse the marked and unmarked Git fixture in scripts/housekeeping-spec-age.test.mjs and the spec-age-check-findings replay to check card precedence.
 amended | 2 item(s) | A Delete pick that removes nothing
+amended | 2 item(s) | Counter for an age class whose job was built

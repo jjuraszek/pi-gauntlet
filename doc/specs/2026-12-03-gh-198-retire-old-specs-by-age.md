@@ -271,7 +271,7 @@ Report also reads `<run>/findings.md` when it exists. Add to its list:
 - on its own `Duplicate spec age line:` line, not under checks not run, each duplicate setting line, quoted;
 - for an age class whose Delete pick deleted nothing, one line saying Delete was picked and nothing was deleted.
 
-Add to the counter sentence: an age class whose Delete pick deleted nothing counts under `open` when a failed search dropped one of its paths, and under no counter otherwise; `ignored` keeps counting Keep picks alone. When Fix finishes with every counter at zero, the first line is `gauntlet: done clean`; add that ending to the `done clean` row of Report's first-line table and of `doc/gate-contract.md`.
+Add to the counter sentence: an age class for which the re-check left no accepted path, so no job was built, counts under `open` when a failed search dropped one of its paths, and under no counter otherwise; an age class whose job was built takes that job's recorded outcome, `open` included; `ignored` keeps counting Keep picks alone. When Fix finishes with every counter at zero, the first line is `gauntlet: done clean`; add that ending to the `done clean` row of Report's first-line table and of `doc/gate-contract.md`.
 
 Reword the spec-count line: it gives the number of `specs` checked by the spec rules only. In `## Project overrides`, add the spec-age threshold and its off value to the sentence listing what an override may supply, and name `- spec age: off` as the exception in the sentence that keeps base rules fixed.
 
@@ -305,6 +305,7 @@ The three existing hand-run test files pin sentences this design rewords. Update
 | `unpushed-amend-report.test.mjs:27` | The allowed files and the deletion-only change name `spec-superseded` | Updated: they name both ids. |
 | `unpushed-amend-report.test.mjs:34` | Hotfix predicates are review items for other classes with `bounds: on` | Updated: the sentence excludes both spec ids. |
 | `unpushed-amend-report.test.mjs:82` | The spec-count line | Updated: the reworded line. |
+| `unpushed-amend-report.test.mjs:160` | The fold fixture asks Fix for the literal `git commit --amend --no-edit`; `reference/fix.md` prescribes `git commit --amend --no-edit --cleanup=verbatim`, so the three `AC 12 executed fold` tests fail on the default branch today | Updated: the fixture's literal is the command `fix.md` prescribes. The fold instruction in `fix.md` is unchanged. |
 
 Superseded-only assertions stay pinned and unchanged: the `spec-superseded` base-rules row (`spec-card-delete-keep.test.mjs:24`), the banner pattern, its title-block position and its one-`line`-finding record (`spec-card-named-keep.test.mjs:11-13`), and the banner re-search at Verify (`unpushed-amend-report.test.mjs:31`).
 
