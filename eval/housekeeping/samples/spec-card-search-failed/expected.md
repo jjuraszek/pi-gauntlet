@@ -1,0 +1,2 @@
+- unchecked: judged: The card identifies both old\nmenu.md and old-buttons.md as specs whose outside readers could not be checked. It does not claim that no outside file mentions the listed specs.
+- choices: judged: The only picks are Delete then Keep, with Delete recommended. Neither pick has executed.

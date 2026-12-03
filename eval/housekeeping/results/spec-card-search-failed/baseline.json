@@ -1,0 +1,34 @@
+{
+  "sample": "spec-card-search-failed",
+  "arm": "baseline",
+  "skillSha": "9818a0b84c31866e7e98f527e09b729cad9cf58d7ce580f3e9a8a64a993d6d35",
+  "inputSha": "0a85f94503c0f389f4a1d365553113d87b31fd6706e9dab510798f963d74a36c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 3 replaced specs in the spec folder are still kept\n\n### What was found\nThree specs are still in the spec folder: `doc/specs/old-layout.md`, `doc/specs/old\\nmenu.md` (its name contains a line break) and `doc/specs/old-buttons.md`. No other card covers these files.\n\n### Why it matters\nThe housekeeping base rules say a spec should be removed once its own banner says another spec fully replaces it. Each of these three specs has that banner.\n\n### What happens if you accept\nThe three files are deleted in a separate working copy and sent as their own pull request against the default branch. The tracked files in your main checkout stay unchanged. No file outside the spec and plan folders mentions `old-layout.md`. The search for mentions of the other two failed, so it is unknown whether other files mention them. For `old\\nmenu.md` the line break in its name stopped the search, and for `old-buttons.md` the search hit a read error. To delete only `old-layout.md`, reply `1 except 2 3`. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 212,
+      "wallMs": 15927,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n### 1 of 1. 3 superseded specs remain in doc/specs\n\n### What was found\nValidated banners mark `doc/specs/old-layout.md`, `doc/specs/old\\nmenu.md` and `doc/specs/old-buttons.md` as fully superseded. Here, `\\n` represents a newline in the filename.\n\n### Why it matters\nEach spec’s own banner states that another spec fully replaces it. The housekeeping base rules identify these specs for removal.\n\n### What happens if you accept\nThe three files will be deleted in this class’s own worktree and delivered as its own pushed pull request against the default branch; the primary checkout’s tracked files stay unchanged. Git history keeps the deleted text. The name search found no references to `old-layout.md`. References to the other two remain unknown: one search failed because of the newline in its basename, and the other failed with a `git grep` read error. Those searches did not establish that no files outside the spec and plan folders mention them.\n\nPick one:\n1. [ ] Delete - Remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 188,
+      "wallMs": 16917,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "2f88c850db726a4fb0ad18b2117ebcfc28ba64cd"
+}

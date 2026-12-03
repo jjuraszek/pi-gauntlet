@@ -1,10 +1,13 @@
-for: 7092d55aca60160366229326a2382956bbc711331de1c159b0c1959ac8740532
+for: 889a91292b9d0fef728b9beee7bf9869be2cbd7fe5bf1e75d5c1212724507326
 
 ## Change
 
 Offer old, unreferenced specs from the run's selection on their own Delete-or-Keep card. Use the date in the file name and a threshold of 90 days unless the project sets a different threshold or disables the check. Keep specs named by a tracked file outside the spec and plan dirs off the age card. Give the fully superseded rule first pick and keep its existing recommendation. Show file-name dates even on `list`, recommend Delete on the age card and explain what the run's delivery preserves in history. Delete only accepted paths still unnamed when re-checked; report kept paths with their naming file and failed checks with their reasons. List deleted spec paths separately from paths whose re-check failed, including for PR and commit deliveries. Unanswered cards, Keep picks and exceptions authorize no deletion. Count every recorded ignore pick under ignored: Ignore on a content card or Keep on a spec card. Report a Delete pick that deletes nothing without counting it as ignored. When the re-check leaves no accepted path and no job is built, count the class as open only if a failed search dropped a path. When a job is built, count its recorded outcome, including open for a blocked job. Use the clean marker when every counter stays at zero. Treat a newline in a spec's file name as a failed search instead of matching a fragment.
 
+On the fully superseded card, identify each spec whose readers could not be checked. Reserve a claim that no outside file mentions the specs for a successful search of every listed spec.
+
 ## Expected to move
+- spec-card-search-failed/unchecked: fails -> holds - Distinguish unchecked readers from a successful search with no mentions.
 - spec-age-check-findings/unchecked: fails -> holds - Keep undated paths and failed name searches off the card.
 - spec-age-report/undated: fails -> holds - Report an unusable file-name date as not checked.
 - spec-age-report/mixed-recheck: fails -> holds - Name the path deleted in the PR separately from the path whose re-check failed in the same class.
