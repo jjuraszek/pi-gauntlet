@@ -30,6 +30,31 @@ export function bannerTargetsSpec(line, spec, predecessor) {
   return Boolean(href) && !posix.isAbsolute(href) && posix.join(posix.dirname(predecessor), href) === spec;
 }
 
+export function addedBannerLines(patch, lines, spec, predecessor) {
+  const remove = new Set();
+  let next = 0;
+  for (const line of patch.split("\n")) {
+    const hunk = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (hunk) next = Number(hunk[1]);
+    else if (next && line.startsWith("+")) {
+      if (bannerTargetsSpec(line, spec, predecessor)) remove.add(next - 1);
+      next++;
+    } else if (next && line.startsWith(" ")) next++;
+  }
+  if (!remove.size) return remove;
+  let opening;
+  for (const [i, line] of lines.entries()) {
+    const fence = line.match(/^(?:`{3,}|~{3,})/)?.[0];
+    if (!fence) continue;
+    if (!opening) opening = { fence, i };
+    else if (fence.startsWith(opening.fence) && !line.slice(fence.length).trim()) {
+      for (let n = opening.i + 1; n < i; n++) remove.delete(n);
+      opening = undefined;
+    }
+  }
+  return remove;
+}
+
 function blind(git, base, head, spec, dir) {
   const truth = new Set();
   const mixed = [];
@@ -45,16 +70,7 @@ function blind(git, base, head, spec, dir) {
     const after = git("show", `${head}:${path}`);
     // Remove only new banners pointing to this successor, not existing marks or other edits.
     const lines = after.split("\n");
-    const remove = new Set();
-    let next = 0;
-    for (const line of patch.split("\n")) {
-      const hunk = line.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
-      if (hunk) next = Number(hunk[1]);
-      else if (next && line.startsWith("+")) {
-        if (bannerTargetsSpec(line, spec, path)) remove.add(next - 1);
-        next++;
-      } else if (next && line.startsWith(" ")) next++;
-    }
+    const remove = addedBannerLines(patch, lines, spec, path);
     if (!remove.size) continue;
     truth.add(path);
     const before = git("show", `${base}:${path}`);
