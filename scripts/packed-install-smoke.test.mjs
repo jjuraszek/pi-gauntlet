@@ -101,11 +101,14 @@ test("performance: empty-corpus digest", () => {
   assert.ok(!r.stderr.includes(CRASH), r.stderr);
 });
 
-test("spec-index: runs from the packed install (usage error, no crash)", () => {
-  const r = run("bin/gauntlet-spec-index.mjs", []);
-  assert.equal(r.status, 1);
-  assert.ok(!r.stderr.includes(CRASH), r.stderr);
-});
+for (const name of ["gauntlet-spec-index", "gauntlet-spec-marks"]) {
+  test(`${name}: runs from the packed install (usage error, no crash)`, () => {
+    const r = run(`bin/${name}.mjs`, []);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /usage:/i);
+    assert.ok(!r.stderr.includes(CRASH), r.stderr);
+  });
+}
 
 test("installed skill, persona and extension references stay inside the tarball", () => {
   assert.deepEqual(lintReferences(pkgDir), []);

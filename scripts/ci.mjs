@@ -56,6 +56,7 @@ if (!/^\d+\.\d+\.\d+/.test(pkg.version || "")) fail(`package.json: bad version "
 if (pkg.private) fail("package.json: private:true would block publish");
 if (!pkg.license) fail("package.json: missing license field");
 if (pkg.engines?.node !== ">=24.15.0") fail('package.json: engines.node must equal ">=24.15.0"');
+if (pkg.bin?.["gauntlet-spec-marks"] !== "bin/gauntlet-spec-marks.mjs") fail("package.json: bin.gauntlet-spec-marks must point at bin/gauntlet-spec-marks.mjs");
 if (pkg.bin?.["gauntlet-spec-index"] !== "bin/gauntlet-spec-index.mjs") fail("package.json: bin.gauntlet-spec-index must point at bin/gauntlet-spec-index.mjs");
 if (pkg.bin?.["gauntlet-telemetry-seal"] !== "bin/gauntlet-telemetry-seal.mjs") fail("package.json: bin.gauntlet-telemetry-seal must point at bin/gauntlet-telemetry-seal.mjs");
 if (pkg.bin?.["gauntlet-performance"] !== "bin/gauntlet-performance.mjs") fail("package.json: bin.gauntlet-performance must point at bin/gauntlet-performance.mjs");
@@ -515,6 +516,7 @@ try {
       R("extensions/telemetry-settlement-contract.test.ts"),
       R("extensions/lib/telemetry-branch.test.ts"),
       R("bin/gauntlet-spec-index.test.mjs"),
+      R("bin/gauntlet-spec-marks.test.mjs"),
       R("bin/gauntlet-telemetry-seal.test.mjs"),
       R("src/bins/gauntlet-telemetry-seal.test.mjs"),
       R("src/bins/gauntlet-telemetry-seal-branch.test.mjs"),
@@ -757,6 +759,7 @@ try {
     "extensions/lib/gauntlet-settings.ts",
     "extensions/lib/gauntlet-settings-loader.ts",
     "bin/gauntlet-spec-index.mjs",
+    "bin/gauntlet-spec-marks.mjs",
     "bin/gauntlet-telemetry-seal.mjs",
     "bin/gauntlet-performance.mjs",
     "extensions/lib/telemetry-record.ts",
@@ -778,7 +781,7 @@ try {
 }
 
 // ---- bin bundles: no runtime .ts imports, shebang intact (gh-39) -----------
-for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs"]) {
+for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs", "bin/gauntlet-spec-marks.mjs"]) {
   const firstLine = readFileSync(R(b), "utf8").split("\n", 1)[0];
   if (firstLine !== "#!/usr/bin/env node") fail(`${b}: first line must be #!/usr/bin/env node`);
 }
