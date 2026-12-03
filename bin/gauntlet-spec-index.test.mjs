@@ -107,6 +107,30 @@ const withDb = (root, fn) => {
   }
 };
 
+test("phrase search returns the old threshold under an unrelated title in a service's spec folder", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const hit = "svc/doc/specs/dispatch.md";
+  const self = "doc/specs/current.md";
+  const retired = "doc/specs/retired.md";
+  const custom = "doc/specs/custom.md";
+  const line = "The scheduler waits for 12 retries before releasing a batch.";
+  for (const [path, banner] of [
+    [hit, ""], [self, ""],
+    [retired, `> **Superseded by:** [${self}](./current.md) - fully\n\n`],
+    [custom, "> Retired in full\n\n"],
+  ]) write(root, path, `# Dispatch\n\n${banner}## Design\n\n${line}\n`);
+  write(root, "doc/specs/decoy.md", "# Routing\n\nAllow 12 attempts before any retries.\n");
+  commit(root);
+  const r = run(root, ["--phrase", "12 retries", "--exclude", self, "--full-mark", "^> Retired in full$"]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual([r.header, ...r.rows], [
+    ["corpus", "2"], ["phrase", "12 retries", "1"],
+    ["rank", "path", "title", "phrases", "snippet"],
+    ["1", hit, "Dispatch", "12 retries", line],
+  ]);
+});
+
 test("S1: a repo with only docs/specs/ is indexed under the default dirs", (t) => {
   const root = gitRepo(); t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "docs/specs/a.md", "# Alpha zephyr widget\n\n**Goal:** rank the widget.\n");
