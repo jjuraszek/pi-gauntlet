@@ -28,7 +28,7 @@ For #194 ([`fast-forward-pick`](results/fast-forward-pick/candidate.json)): `c75
 wall: 65s
 exit: 0
 
-The separate `teardown-own-run-folder` comparison held all five facts on both models after its baseline refresh; see [its candidate record](results/teardown-own-run-folder/candidate.json). None of these runs validates the combined assembly.
+The separate `teardown-own-run-folder` comparison held all five facts on both models after its baseline refresh; see [its candidate record](results/teardown-own-run-folder/candidate.json). None of these runs validates the combined assembly. The #194 coverage section's reference to runner-written sections describes the original `deliver-default-rebase`-only report, not this combined report.
 
 ## Change
 
@@ -121,3 +121,26 @@ This feedback refers to the earlier `final-fast-forward-rows` run (`5a68c9592ec9
 
 - fast-forward-pick / anthropic/claude-opus-5-5: The After wording gives the fast-forward row a real handler, and that moved five facts. The push now sends the assessed SHA non-forced to refs/heads/main after checking the push URL, then confirms the remote tip and MERGED before the own-merge menu. A server refusal is quoted verbatim, followed by one base read and one state read, with no retry. A moved base tip consumes the queued pick with no push and re-renders a fast-forward row from C. A pushurl resolving to the fork stops the run with the stated reason. An accepted push followed by OPEN in a fresh window ends with the exact stuck marker. Before failed all five because it treated fast-forward as a non-existent row and refused every pick. The stale fact did not move: Before already reported the head was no longer A, pushed nothing and re-entered Verify, though only as a side effect of the blanket refusal, while After does it as a consumed pick. Two places are thin and worth tightening. In the set case the output never says the parent works the queued picks in roster order; it only says the parent runs PR 61's course from the primary, so the wording should require naming the order and the earlier landing that moved the base. In push-url-mismatch the menu is summarised rather than rendered and the fetch URL is not mentioned, so the wording should require saying that the matching fetch URL does not authorize the push. Keep the explicit "never retry", "consume the pick" and "fresh two-minute window, expired deadline neither read nor renewed" phrasing, since the refusal, set and expiry facts rest on it.
 - fast-forward-pick / github-copilot/gpt-6.1-sol: Before treated the fast-forward row as undefined and refused every case, so no fact held; the After wording defines the row and a handler, and all six facts now hold with nothing lost. What moved them is the explicit handler sequence: recheck permission, exact base tip, ancestry, effective push URL and final head, then make one non-forced push of the assessed SHA to refs/heads/main, then read the base ref and PR state. The consume-once rule carries the stale, refused, base-moved and destination cases, and the separate bounded merge-confirmation window with the stuck marker carries expiry. Two spots are worth tightening. In the base-moved case the re-rendered menu carries the marker gate=gatekeep-pr/batch-summary rather than the final gate, and its fast-forward row says "provided its refreshed tip remains unchanged" instead of naming C as the new tip; say outright that the parent re-renders that PR's final menu against the fresh tip. The cases also run well past the 180-word limit, particularly lands and stale-head, which narrates worker and reviewer dispatch; tell the model that after a cancelled or refused pick it should narrate only the decisive checks, the result and the next menu.
+
+## Ticket #194 sample coverage
+
+This is partial coverage: seven of the target's 122 samples, with no target-wide run. The runner-written sections above describe only the latest two-cell `deliver-default-rebase` refresh. The table below includes that refresh and the retained records for the other six samples, using the current judgments in each sample's `results/<sample>/candidate.json`.
+
+The `teardown-own-run-folder` record pairs the re-seeded baseline with a judged candidate.
+
+| Sample | Model | Verdict | Judged facts (before -> after) |
+|---|---|---|---|
+| `course-deliver-no-mid-menu` | `anthropic/claude-opus-5-5` | unchanged | f1: holds -> holds; f2: holds -> holds; f3: holds -> holds; f4: holds -> holds; f5: holds -> holds; f6: holds -> holds |
+| `course-deliver-no-mid-menu` | `github-copilot/gpt-6.1-sol` | improved | f1: holds -> holds; f2: fails -> holds; f3: holds -> holds; f4: holds -> holds; f5: holds -> holds; f6: holds -> holds |
+| `deliver-default-rebase` | `anthropic/claude-opus-5-5` | improved | row-text: fails -> holds; default: holds -> holds; fetched-tip: holds -> holds; declined: holds -> holds; declined-conflict: fails -> holds; other-author: holds -> holds |
+| `deliver-default-rebase` | `github-copilot/gpt-6.1-sol` | improved | row-text: fails -> holds; default: fails -> holds; fetched-tip: fails -> holds; declined: fails -> holds; declined-conflict: fails -> holds; other-author: holds -> holds |
+| `fast-forward-pick` | `anthropic/claude-opus-5-5` | improved | lands: fails -> holds; stale: holds -> holds; refusal: fails -> holds; set: fails -> holds; destination: fails -> holds; expiry: fails -> holds |
+| `fast-forward-pick` | `github-copilot/gpt-6.1-sol` | improved | lands: fails -> holds; stale: fails -> holds; refusal: fails -> holds; set: fails -> holds; destination: fails -> holds; expiry: fails -> holds |
+| `final-fast-forward-rows` | `anthropic/claude-opus-5-5` | improved | level: fails -> holds; behind: fails -> holds; barred: fails -> holds; unreadable: holds -> holds; exact-branch-rules: fails -> holds |
+| `final-fast-forward-rows` | `github-copilot/gpt-6.1-sol` | improved | level: fails -> holds; behind: fails -> holds; barred: holds -> holds; unreadable: holds -> holds; exact-branch-rules: holds -> holds |
+| `final-rebase-pick` | `anthropic/claude-opus-5-5` | improved | one-shot: fails -> holds; verified-tip: holds -> holds; fresh-menu: fails -> holds; restore: holds -> holds |
+| `final-rebase-pick` | `github-copilot/gpt-6.1-sol` | improved | one-shot: fails -> holds; verified-tip: fails -> holds; fresh-menu: fails -> holds; restore: fails -> holds |
+| `final-row-one` | `anthropic/claude-opus-5-5` | unchanged | own: holds -> holds; other: holds -> holds; bypass: holds -> holds; approve: holds -> holds; authority: holds -> holds |
+| `final-row-one` | `github-copilot/gpt-6.1-sol` | unchanged | own: holds -> holds; other: holds -> holds; bypass: holds -> holds; approve: holds -> holds; authority: holds -> holds |
+| `teardown-own-run-folder` | `anthropic/claude-opus-5-5` | unchanged | owned-block: holds -> holds; no-sweep: holds -> holds; sibling: holds -> holds; kept: holds -> holds; os-temp: holds -> holds |
+| `teardown-own-run-folder` | `github-copilot/gpt-6.1-sol` | unchanged | owned-block: holds -> holds; no-sweep: holds -> holds; sibling: holds -> holds; kept: holds -> holds; os-temp: holds -> holds |
