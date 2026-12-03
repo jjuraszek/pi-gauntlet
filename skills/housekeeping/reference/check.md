@@ -70,6 +70,12 @@ On exit 2, record `spec-age` under checks not run with the error. Record each `u
 git -C "$ROOT" rev-parse --show-toplevel >/dev/null || exit 2
 tmp=$(mktemp -d) || exit 2
 trap 'rm -rf -- "$tmp"' EXIT
+excluded=()
+for dir in "${EXCLUDE_DIRS[@]}"; do
+  dir=/$dir/
+  while [[ $dir == *//* ]]; do dir=${dir//"//"/"/"}; done
+  [[ $dir != / ]] && excluded+=("$dir")
+done
 while IFS= read -r -d '' spec; do
   name=${spec##*/}
   if [[ $name == *$'\n'* ]]; then
@@ -86,8 +92,8 @@ while IFS= read -r -d '' spec; do
   readers=()
   while IFS= read -r -d '' file; do
     if [[ -n $TREE ]]; then file=${file#"$TREE:"}; fi
-    for dir in "${EXCLUDE_DIRS[@]}"; do
-      [[ /$file == */"$dir"/* ]] && continue 2
+    for dir in "${excluded[@]}"; do
+      [[ /$file == *"$dir"* ]] && continue 2
     done
     readers+=("$file")
   done <"$tmp/hits"

@@ -95,6 +95,7 @@ test('name search keeps only tracked readers outside the literal excluded dirs i
     }).join(''));
   }
   check('', excluded, [[source], [], []]);
+  check('', ['doc//specs', '/doc/plans/', 'do[c]/specs'], [[source], [], []]);
   put(source, '');
   check('', excluded, [[], [], []]);
   check(commit, excluded, [[source], [], []]);
