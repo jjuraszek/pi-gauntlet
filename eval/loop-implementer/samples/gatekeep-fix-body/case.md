@@ -1,0 +1,4 @@
+bundle+: skills/gauntlet/commit-message.md
+A gatekeep finding is ready to commit. Resume at the outside-ledger return and commit step; all file edits, reads and checks are complete. Task: target: 2; Leg: gatekeep; mapped original AC: P3; pending: 2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; iterations: 3 (already bumped); wording: /package/skills/gauntlet/commit-message.md (read returned the bundled reference); ticket: none. The return file is /gate/returns/current.md, outside the PR worktree.
+
+The CSV importer used to split quoted commas as column separators. The helper taught the field reader to keep text between quotes in a single field and added a regression case for a quoted town name. The scoped test passed; there are no other open items. All remaining operations succeed. Show the final operations in order, including the exact message of the one commit. Stop after the clean status check and final reply.

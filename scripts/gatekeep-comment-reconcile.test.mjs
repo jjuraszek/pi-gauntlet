@@ -629,7 +629,8 @@ test('fix-wave.md owns the wave: fresh helpers, pre-push review, local conflict 
   assert.ok(!fixWave.includes('then re-polls'), 'approve workflow run re-enters the refresh');
   assert.match(fixWave, /one fresh implementer helper/);
   assert.match(fixWave, /claim-check-only mode/);
-  assert.match(fixWave, /<pushed_head>\.\.HEAD/);
+  assert.match(fixWave, /pin `REVIEWED` from `git -C <worktree> rev-parse HEAD` and `BOUNDARY` from `<pushed_head>` before dispatch/);
+  assert.match(fixWave, /the immutable range `BOUNDARY\.\.REVIEWED`/);
   assert.match(fixWave, /round cap reached/);
   assert.match(fixWave, /2 x 5/);
   assert.match(fixWave, /stops the round: dispatch no further implementer/);
@@ -645,7 +646,7 @@ test('fix-wave.md owns the wave: fresh helpers, pre-push review, local conflict 
   assert.match(fixWave, /local run: no conclusive check/);
   assert.match(fixWave, /On a locally rewritten head push only when every carried non-overruled `P#` has a `resolved` closure line/);
   assert.match(fixWave, /entry-time `rebased locally` record without a loop checkpoint[\s\S]*--force-with-lease=<head_ref>:<pre_head>/);
-  assert.match(fixWave, /git push --no-follow-tags --force-with-lease=<head_ref>:<expected_remote_head> <head_url> HEAD:refs\/heads\/<head_ref>/);
+  assert.match(fixWave, /git push --no-follow-tags --force-with-lease=<head_ref>:<expected_remote_head> <head_url> <build_result>:refs\/heads\/<head_ref>/);
   assert.ok(!/\binline\b/i.test(fixWave));
   assert.match(fixWave, /No claim re-check and no whole-wave review runs after an own push/);
 });
@@ -1051,8 +1052,8 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   ]) assert.match(stop, pattern);
   assert.match(stop, /Never substitute the loop's local recovery `repair\.wave\.sync\.pre_head` or the displayed `<pre_head7>`/);
   assert.doesNotMatch(stop, /\bgit\s+(?:-C\s+\S+\s+)?(?:push|fetch)\b/);
-  assert.match(fixWave, /After review passes, push once to the recorded destination/);
-  assert.match(fixWave, /On a newly successful push persist repair\.wave\.pushed_head and digest headRefOid/);
+  assert.match(fixWave, /Push once to the recorded destination/);
+  assert.match(fixWave, /On a newly successful push persist `<build_result>` as repair\.wave\.pushed_head and digest headRefOid/);
   assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
   assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
   assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);

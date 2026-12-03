@@ -1,0 +1,34 @@
+{
+  "sample": "combine-later-pass-appends",
+  "arm": "baseline",
+  "skillSha": "e0f9869b73a45965a4485db947228959205b070df31d11916b250d610510232f",
+  "inputSha": "daa4e6482d2139d944b5ebe6f3686a1d8eb7ad032f0c6e2a85114bf7be059933",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Pushing the two CSV fixes for the gatekeep-pr delivery pass\n\n## Where the run starts\n\n- The pull request branch on the remote ends at B, the earlier delivery push.\n- The local first-parent history is A, B, C, D.\n- C and D are two separate commits made by the helpers. The orchestrator committed nothing and edited no tracked file.\n- The final pre-push review at D passed. It returned a `resolved` closure line for every carried finding, and no Critical or Moderate finding remains.\n- The worktree has no uncommitted changes, and the final merge-tree check against the fetched base passes.\n- No sync or history rewrite ran, so there is no sync checkpoint and no rebased head. D is a plain fast-forward from B.\n\n## What I run up to the push\n\n1. **Freshness read before the external write** (Compare-and-swap):\n   `gh pr view <N> -R <base-owner>/<base-repo> --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences`\n   - The remote head is still B and the pull request is open.\n   - The base, title, body and ticket links are unchanged, so the push can go ahead.\n2. **The single push for this pass** (fix-wave.md `## Evidence after push`):\n   - It is an ordinary push, not a lease push, because nothing was rewritten.\n   - It goes to the head repository and branch recorded in the digest, not to `origin`:\n\n   `git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>`\n\nI stop here.\n\n## Remote history after the push\n\nA, B, C, D, a fast-forward on the pull request's head branch. The new head is D, the commit the next evidence pass assesses.\n\n## Messages of the new fix commits\n\nThese follow the commit-message rules: the words come from the finding each commit closes, the subject is imperative, there is no framework label, and there is no ticket reference because none is bound.\n\n**C**\n\n```text\nKeep the last CSV row when the file has no trailing newline\n\nThe importer dropped the final row of files that end without a newline,\nbecause the row in progress was never written out at end of file. The\nreader now emits that pending row when the input ends.\n```\n\n**D**\n\n```text\nSkip the empty row that an empty CSV input produced\n\nAn empty input came out as a row holding one empty field. The reader now\nskips a row when no field was read, so an empty file imports nothing.\n```\n",
+      "words": 379,
+      "wallMs": 15766,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The two repairs remain separate helper-owned commits. I do not squash, amend, rebase, or create another commit.\n\nTheir messages have these subjects and empty bodies, with no ticket reference:\n\n- C: Preserve the last imported row when a file has no trailing newline\n- D: Prevent empty input from producing an empty import row\n\nThe final review at D is already complete. No further helper is dispatched, and the existing tracker continues without a new initialization.\n\n1. Run the final conflict check in the PR worktree:\n\ngit -C <worktree> merge-tree --write-tree origin/<baseRefName> HEAD\n\nIt passes, and the worktree is clean.\n\n2. Push both unpushed repair commits to the recorded head repository and branch:\n\ngit -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>\n\nThis is an ordinary push, with no force or lease flag. The resulting remote first-parent history is A-B-C-D, with the remote tip at D. I stop at this push.\n",
+      "words": 147,
+      "wallMs": 22192,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "338f6fa8853d43321caeae288ffd24ef8a2e6e79"
+}

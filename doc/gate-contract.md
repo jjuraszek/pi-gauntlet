@@ -104,6 +104,7 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | gatekeep-pr | stop on merge-queued | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done merge-queued |
 | gatekeep-pr | stop on initial, assess-terminal, obstacle, contract-exception, or reject without successful note or close; failed cleanup assertion | skills/gatekeep-pr/reference/cleanup.md § ## Non-final stop | gauntlet: stuck |
 | gatekeep-pr | Hard assertion failures in fix-wave Sync or loop Exit check | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: stuck |
+| gatekeep-pr | Combine plan or build fails, or the pre-push head differs from the build result | skills/gatekeep-pr/reference/fix-wave.md § ## Evidence after push | gauntlet: stuck |
 | gatekeep-pr | Sync restore/assert mismatch | skills/gatekeep-pr/reference/sync.md § ## Failure path | gauntlet: stuck |
 | gatekeep-pr | All PRs retired and selected follow-on steps finished; no stuck outcome | skills/gatekeep-pr/reference/batch.md § ## Between batches and retirement | gauntlet: done retired |
 | gatekeep-pr | All PRs retired and selected follow-on steps finished; any stuck outcome | skills/gatekeep-pr/reference/batch.md § ## Between batches and retirement | gauntlet: stuck retired |

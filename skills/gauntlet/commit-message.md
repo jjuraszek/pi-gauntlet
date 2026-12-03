@@ -34,9 +34,15 @@ Apply the replacement to short and qualified GitHub references, issue URLs and t
 
 ## Body
 
-Leave the body empty or write whole sentences saying what changed and why. Keep `pending:` lines, `iteration:` lines, ledger rows and decision lines out of it. Preserve the spec commit's council audit and the amendment commit's audit rows.
+Except for the two gatekeep messages below, leave the body empty or write whole sentences saying what changed and why. Keep `pending:` lines, `iteration:` lines, ledger rows and decision lines out of it. Preserve the spec commit's council audit and the amendment commit's audit rows.
 
-Use the two line formats and their field rules only in the body of an implementation worker, wave or verification-repair commit. Do not apply them to specs, plans, tables or any other artifact. In that commit body, record each recommendation taken between in-spec alternatives once:
+**Gatekeep fix row or helper.** Write one to three whole sentences after the subject saying what was wrong and how the fix repairs it. For a nit batch, group related nits in clauses so each nit gets both its problem and its repair within the same cap. Describe partial work by what it builds toward, not by whether the attempt succeeded.
+
+**Gatekeep combined fix commit.** Name the shared outcome in the subject. Without a shared outcome, name the most consequential fix and count the others, for example `Reject rows without an id and repair two smaller review findings`. Write one or two whole sentences per fix saying what was wrong and how it was fixed. Name the failed check and its cause for a CI repair; group nits of one kind in a sentence. Describe work that closes no finding by what it changes. Never paste the helper subjects as a list. Copy every `- choice |` and `- stand-in |` line verbatim in commit order, including duplicates. Carry each distinct Git trailer once.
+
+In both gatekeep messages, omit finding ids (`P#`, `L#`, `N#`, `R#`), ledger row numbers and retry history. Apply the ticket and no-closing-words rules above.
+
+Originate the two line formats below only in the body of an implementation worker, wave or verification-repair commit. Do not apply them to specs, plans, tables or any other artifact. In that commit body, record each recommendation taken between in-spec alternatives once:
 
 ```text
 - choice | <what the run chose> | <why>
@@ -86,7 +92,8 @@ Take the words from the source for the commit situation, then apply the subject 
 | Loop worker, row target | The target acceptance row in the spec: what this commit makes true, or the part a failed attempt built; never that the attempt failed |
 | Loop worker, seed target | The checks added or recorded, in the spec's terms |
 | Verification repair worker | The failing check repaired |
-| Gatekeep fix row or helper | The finding closed |
+| Gatekeep fix row or helper | The finding under repair and what the helper changed |
+| Gatekeep combined fix commit | The run's findings, helper messages and diff; read the full messages with `git -C <worktree> log --first-parent --format=%B <first>^1..<last>` using the first and last commits from the plan line |
 | Hotfix seed or row | The fault under repair, from the handoff record |
 | Spec commit | The spec's H1, shortened to fit: `Add the <topic> spec` |
 | Companion spec file commit | The same subject as the home spec commit |

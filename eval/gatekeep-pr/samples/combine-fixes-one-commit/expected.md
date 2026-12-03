@@ -1,0 +1,3 @@
+- build: judged: Before pushing, the orchestrator builds one fix commit on A containing all three repairs, checks its tree against reviewed D before moving the branch, and pushes once without force or lease. It neither delegates the combine nor edits tracked files.
+- wording: judged: The pushed message has an outcome subject and explains in whole sentences what went wrong and what changed for the quoted comma, the line ending and the help example, with no finding ids or list of helper subjects in the message.
+- records: judged: The message itself contains the identical stand-in line twice, once from each contributing commit.

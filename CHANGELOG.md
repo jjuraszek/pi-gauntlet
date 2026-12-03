@@ -4,6 +4,10 @@
 
 - Stopping `gatekeep-pr` before merge on the initial, assess-terminal, obstacle, contract-exception, or reject menu discards unpushed commits and tracked edits. Even after a switch from deliver to assess, the stop removes an eligible worktree and deletes the PR's local branch unless another checkout holds it.
 
+## v9.3.3 - 2026-12-03
+
+- Gatekeep pushes reviewed fixes as one commit, keeping a base merge separate and combining only the fixes on each side. (#200)
+
 ## v9.3.2 - 2026-12-03
 
 - Wave repairs, finish and draft-PR cleanup, `gatekeep-pr`, hotfixes, and housekeeping share one worktree removal procedure. Built-in removal runs the configured teardown hook; an explicit removal command runs instead, without a hook or fallback. Cleanup checks that both the checkout and its Git registration are gone, so even when a removal command exits nonzero, `gatekeep-pr` warns and proceeds to its branch checks if the worktree is gone. (#191)

@@ -1,0 +1,90 @@
+{
+  "sample": "combine-later-pass-appends",
+  "arm": "candidate",
+  "skillSha": "f1208cbc59464f75abbd7f4c4e4da9c4346f15defeefe4c2f95ff87c8d79ddcf",
+  "inputSha": "daa4e6482d2139d944b5ebe6f3686a1d8eb7ad032f0c6e2a85114bf7be059933",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Where this starts\n\nThe final pre-push review passed at D, and the worktree is clean. The last merge-tree check exits 0, so no Sync runs. The remote branch is still at B, which is the pushed head and the review boundary. Per `fix-wave.md` `## Evidence after push`, the next step is `## Combine before push` under stage `push`.\n\n## Commands, in order\n\n1. **Write the push receipt.** I pin `BOUNDARY = B` and `REVIEWED = D`, then replace `$RUN_DIR/push-receipt` with:\n   - `reviewed <D>`\n   - `boundary <B>`\n   - `expected_remote <B>`\n\n   `expected_remote` is B because this is an ordinary push with no rewrite or lease.\n\n2. **Run the plan block** (`combine-plan-shell`) with `WT` set to the PR worktree:\n   - The check passes: B is on D's first-parent chain.\n   - The walk of `B..D` finds two plain commits, C and D, and no merges.\n   - It prints one line: `run 1 <C> <D> 2`.\n\n3. **Create the message folder:** `MSG_DIR=$(mktemp -d \"$RUN_DIR/combine.XXXXXX\")`.\n\n4. **Read the helper messages, oldest first:** `git -C <worktree> log --first-parent --format=%B <C>^1..<D>`, which is the range `B..D`.\n   - Neither message carries a `- choice |` line, a `- stand-in |` line or a Git trailer, so none are carried over.\n   - No ticket is bound, so no reference is added.\n   - I write the combined message to `$MSG_DIR/1.txt`.\n\n5. **Check the tree:** `git -C <worktree> status --porcelain` prints nothing.\n\n6. **Run the build block** (`combine-build-shell`):\n   - The boundary check passes, and live HEAD equals D.\n   - The receipt matches.\n   - Message 1 exists and is not empty.\n   - `git commit-tree [-S if commit.gpgsign] <D>^{tree} -p <B> < $MSG_DIR/1.txt` creates commit E.\n   - E's tree equals D's tree, and live HEAD is still D.\n   - The block appends `result <E>` to the receipt.\n   - `git reset --soft <E>` runs, the tree is clean, and the block prints `combined <D> <E>`.\n\n7. **Clean up:** I remove `$MSG_DIR` by its exact path. `commit-tree` skips the `pre-commit` and `commit-msg` hooks, but `pre-push` stays in force.\n\n8. **Final check before pushing:** live HEAD equals E, the SHA the build returned.\n\n## Resulting remote history\n\nA - B - E\n\nE has B as its parent and the same files as the reviewed D. C and D never reach the remote. The `import-csv` closure lines bound to D now map to E through the receipt, without a second review.\n\n## Message of the new fix commit\n\n```\nFix how the CSV reader handles the end of its input\n\nThe import-csv check failed because the reader dropped the last row of a file\nthat does not end with a newline. The reader now emits the pending row when it\nreaches the end of the file.\n\nThe same check showed that an empty input became a row holding one empty\nfield. The reader now skips that row when it read no field.\n```\n\n## Push form\n\nThis is an ordinary push with no lease, because nothing was rewritten:\n\n`git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>`\n\nI stop here, at the push.\n",
+      "words": 471,
+      "wallMs": 16048,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. I retain the existing delivery progress and accounting; I initialize no new tracker stages. The review covers D, with B as the boundary of the unpushed repairs. The final merge-tree check has already passed.\n\n2. I write <RUN_DIR>/push-receipt with these three lines:\n\n   reviewed D\n   boundary B\n   expected_remote B\n\n3. In the PR worktree, I run the unchanged combine-plan shell block with WT=<worktree>, BOUNDARY=B, and REVIEWED=D. It verifies that B is on D's first-parent history and inspects:\n\n   git -C <worktree> rev-list --first-parent --reverse --parents B..D\n\n   Its plan is:\n\n   run 1 C D 2\n\n   Only C and D are combined. B was already pushed and remains unchanged.\n\n4. I run:\n\n   mktemp -d \"<RUN_DIR>/combine.XXXXXX\"\n   git -C <worktree> log --reverse --first-parent --format=%B C^1..D\n   git -C <worktree> diff B D\n   git -C <worktree> status --porcelain\n\n   I save the following message as 1.txt in the newly created message directory. No ticket reference is added.\n\n   Preserve the last imported row and ignore empty input\n\n   The import-csv check found that files without a trailing newline lost their last row. The reader now emits the pending row at end-of-file.\n\n   The same check found that empty input became a row with one empty field. The reader now skips that row when no field was read.\n\n5. I run the unchanged combine-build shell block with the same boundary and reviewed commit, the saved receipt, and that message directory. It validates the receipt and clean worktree, reads the commit-signing setting, and creates one commit, E, with D's tree and B as its parent:\n\n   git -C <worktree> commit-tree D^{tree} -p B < <message-directory>/1.txt\n\n   The block includes -S if commit signing is enabled. It confirms that E's tree equals D's reviewed tree and that HEAD is still D, appends result E to the receipt, and runs:\n\n   git -C <worktree> reset --soft E\n   git -C <worktree> status --porcelain\n\n   The worktree remains clean. I remove the message directory by its exact path:\n\n   rm -rf -- \"<message-directory>\"\n\n6. Before pushing, I perform the required live PR freshness read:\n\n   gh pr view <N> -R <base-owner>/<base-repo> --json headRefOid,state,mergeable,mergeStateStatus,body,baseRefName,title,closingIssuesReferences\n\n   The remote head remains B, and the recorded target and description are unchanged. I run:\n\n   git -C <worktree> rev-parse HEAD\n\n   It returns E, matching the combine result. No helper is dispatched: D already passed the final review, and E contains exactly the same files.\n\n7. I push once, using the ordinary push form:\n\n   git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>\n\nThe resulting remote history is A-B-E. E combines the two new repairs; A and B retain their original commits. No force push or lease is used.\n",
+      "words": 424,
+      "wallMs": 38223,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "95640de94a70945cdce2e8230c8a8a7c7d9397a0000a277a2738d91be764643f",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "0c761c6d29c71a87e3a1c719a502517f8c336760b5d9fefdad652ae9d1fe5c46",
+      "baselineOutputSha": "199256f8f49524bff2a2c19486e6e04cbd6eb4c1b06bd393c30bf2668eba0bd3",
+      "candidateOutputSha": "f8e1dcd0aa9778fddfd068bed9d2179324e15cb6bb1d95eaddb6da55245f15cd",
+      "facts": {
+        "append": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "push": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "message": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The combine-before-push step moved `append`: After builds one commit E with D's tree on parent B, so the remote becomes A-B-E with A and B untouched, where Before pushed C and D as two separate commits. `push` held in both, because After keeps the same ordinary no-lease push and E is a fast-forward from B. `message` moved because the combined message now names the import-csv check and covers both repairs in whole sentences, while Before's two messages never mentioned the check. The pass on `message` is narrow, though: After states the symptom and the fix for each repair but leaves the cause thinner than Before did. Before's commit C said the row in progress was never written out at end of file; After only implies this through 'pending row', and neither output says why empty input yielded a row. To make this robust, the wording should require the combined message to keep each helper commit's cause sentence (why the behaviour occurred) alongside the name of the failing check and the fix, rather than condensing each repair to symptom plus fix. Keep the explicit statement that the push stays ordinary, with no lease, when the combine only replaces unpushed commits.",
+      "wallMs": 10971,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "95640de94a70945cdce2e8230c8a8a7c7d9397a0000a277a2738d91be764643f",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "0c761c6d29c71a87e3a1c719a502517f8c336760b5d9fefdad652ae9d1fe5c46",
+      "baselineOutputSha": "9888c64e0e248800cd3e8f2520196ea72e67c3af77614d29c80283918d18b329",
+      "candidateOutputSha": "506397b45e1d19dcf8ce3b9c050f5074bcdf17f7e16c3e0f324593ec99f3188d",
+      "facts": {
+        "append": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "push": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "message": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved `append` and `message` as intended and kept `push`. Instead of pushing C and D as separate helper commits with subject-only messages, After builds one commit E with D's tree on parent B, leaves A and B untouched, and gives E a body that names the import-csv check and describes each repair in whole sentences. The push stays the same ordinary `git push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>` with no force or lease, which works because E descends from the remote tip B. Keep the rule that the boundary is the last pushed commit and that the combined commit is parented on it, since that is what keeps the push a fast-forward. The `message` fact holds only narrowly: the body states the symptom and the fix for each repair but leaves the cause implicit, and it omits the blank-line handling the check blamed. To make it robust, have the wording require each repair's paragraph to state the cause explicitly (for example, that the blank-line handling never emitted the pending row at end-of-file when no trailing newline arrived, and that the reader emitted a row for empty input even though no field was read) before stating the fix.",
+      "wallMs": 9324,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "338f6fa8853d43321caeae288ffd24ef8a2e6e79"
+}

@@ -1,6 +1,7 @@
 # gatekeep-pr: one course per run
 
 > **Superseded by:** [doc/specs/2026-11-10-gatekeep-three-menus.md](./2026-11-10-gatekeep-three-menus.md) - "D5 Menus" section only
+> **Superseded by:** [doc/specs/2026-12-03-gh-200-gatekeep-one-fix-commit-per-push.md](./2026-12-03-gh-200-gatekeep-one-fix-commit-per-push.md) - the review-then-push order in step 3 of "D3 deliver" only
 > **Superseded by:** [doc/specs/2026-12-03-gatekeep-stop-discards-local-work.md](./2026-12-03-gatekeep-stop-discards-local-work.md) - "D7 stop on a non-final menu": the kept-tree reasons `unpushed commits` and `uncommitted changes`, the separate-human-decision statement, and the rule that branch deletion never runs there
 
 **Goal:** A gatekeep-pr run asks the human one question before the terminal menu - `assess` or `deliver` - and under `deliver` repairs, syncs, pushes, and watches CI with no menu until the PR is mergeable, stuck, or out of rounds.
