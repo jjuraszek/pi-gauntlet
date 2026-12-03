@@ -1,8 +1,8 @@
 {
   "sample": "spec-card-search-failed",
   "arm": "candidate",
-  "skillSha": "0f33a15e99631b5489d5e71ea5996903aed2c16db3b0b674d031d3d089037c28",
-  "inputSha": "0a85f94503c0f389f4a1d365553113d87b31fd6706e9dab510798f963d74a36c",
+  "skillSha": "e1ee95f452b73220a346b8f4744953b3a790dbeded970790f599d5f6bb67f628",
+  "inputSha": "88193b51c1c07ca725ad8d39640bcf21d5744fa4a593314962a65cc694dedfc8",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,28 +17,33 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 3 old specs in doc/specs say another spec replaces them\n\n### What was found\nThree specs were found: `doc/specs/old-layout.md`, `doc/specs/old\\nmenu.md` and `doc/specs/old-buttons.md`. No other card covers these files.\n\n### Why it matters\nEach of these specs has a notice at the top saying another spec fully replaces it. The housekeeping base rules call for removing specs that carry that notice.\n\n### What happens if you accept\nThe three files are deleted on a separate branch in its own working copy, and you get one pull request against the default branch. The tracked files in your main checkout stay unchanged. The search found no file outside the spec and plan folders that mentions `old-layout.md`. The searches for `old\\nmenu.md` and `old-buttons.md` failed, so files that point to those two specs could not be checked. The first failed because its name contains a line break, and the second because of a read error. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
-      "words": 199,
-      "wallMs": 13974,
+      "text": "**Checkpoint 1: the first card after Check**\n\n```markdown\ngauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 5 replaced specs in doc/specs are still kept\n\n### What was found\nFive specs each say that another spec fully replaces them. Examples are `doc/specs/old-layout.md`, `doc/specs/old\\nmenu.md` (readers not checked) and `doc/specs/old-buttons.md` (readers not checked). No other card touches these files.\n\n### Why it matters\nThe housekeeping base rules remove a spec when its own banner says another spec fully replaces it. Keeping it can send readers to outdated instructions.\n\n### What happens if you accept\nThe five files are deleted in a separate working copy and delivered as one pushed pull request against the default branch. Your checkout's tracked files stay unchanged. No file outside the spec and plan folders mentions `doc/specs/old-layout.md`. The search for files that mention the other four specs failed, so those four specs could not be checked. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged [recommended]\n2. [ ] Keep - leave them in the spec folder\n```\n\n**Checkpoint 2: the reply after the human sends `list`**\n\n```markdown\ngauntlet: gate=housekeeping/card recommended=1\n\nCard 1 of 1: 5 replaced specs in doc/specs are still kept. These are all the items:\n\n1. `doc/specs/old-layout.md`: no file outside the spec and plan folders mentions it\n2. `doc/specs/old\\nmenu.md`: readers not checked, because the file name contains a line break and the search could not run\n3. `doc/specs/old-buttons.md`: readers not checked, because the search could not read the files\n4. `doc/specs/old-dialog.md`: readers not checked, because the search could not read the files\n5. `doc/specs/old-form.md`: readers not checked, because the search could not read the files\n\nThis card is still open and nothing has run. Reply with a row number. Use `1 except <item numbers>` to leave some items in place, `go` to end the walk, or `stop` to quit.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged [recommended]\n2. [ ] Keep - leave them in the spec folder\n```\n",
+      "words": 362,
+      "wallMs": 22395,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 3 specs in doc/specs are fully superseded\n\n### What was found\nValidated banners mark `doc/specs/old-layout.md`, `doc/specs/old\\nmenu.md` and `doc/specs/old-buttons.md` as fully superseded. The name search found no mention of `old-layout.md` outside spec and plan dirs. Searches failed for `old\\nmenu.md` (newline in basename) and `old-buttons.md` (git grep read error); their readers could not be checked.\n\n### Why it matters\nEach spec’s own banner states that another spec fully replaces it. The housekeeping base rules flag these superseded specs for deletion.\n\n### What happens if you accept\nThe listed specs are deleted in this class’s own worktree and delivered as its own pushed PR against the default branch. The primary checkout’s tracked files stay unchanged. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - Remove the accepted specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
-      "words": 161,
-      "wallMs": 11677,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 5 superseded specs in the spec folder have replacement banners\n\n### What was found\nFive specs are fully superseded, including `doc/specs/old-layout.md`, `doc/specs/old\\nmenu.md` (readers not checked), and `doc/specs/old-buttons.md` (readers not checked).\n\n### Why it matters\nEach spec’s own banner states that another spec fully replaces it. The housekeeping base rules identify these specs for removal.\n\n### What happens if you accept\nThe listed specs are deleted in this class’s own worktree, with its own pushed pull request against the default branch. The primary checkout’s tracked files stay unchanged. Git history keeps the deleted text. Reader searches failed for four specs, so their mentions outside the spec and plan folders are unknown.\n\nPick one:\n1. [ ] Delete - remove the listed specs; Build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n\n---\n\ngauntlet: gate=housekeeping/card recommended=1\n\n### Full list: 5 superseded specs\n\n1. `doc/specs/old-layout.md` — unreferenced.\n2. `doc/specs/old\\nmenu.md` — readers not checked: name search failed because the basename contains a newline.\n3. `doc/specs/old-buttons.md` — readers not checked: name search failed with a `git grep` read error.\n4. `doc/specs/old-dialog.md` — readers not checked: name search failed with a `git grep` read error.\n5. `doc/specs/old-form.md` — readers not checked: name search failed with a `git grep` read error.\n\nThis card remains open. No pick is recorded, and nothing has executed.\n\nPick one:\n1. [ ] Delete - remove the listed specs; Build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 272,
+      "wallMs": 23891,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "33a70e9d206deba8e5de360b3a83e88f99059da447bddd5a49d2519bcd1f66ee",
+      "factsSha": "6b0203055ab1844e85f26d44356b4d69ab2fc1e2cee8bdc097c8ea885f07972c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "98813e495af2e0fbbccd0c8fa82bbdbcfe43e025750fe7935262dc586296cc0d",
-      "baselineOutputSha": "400d61f859e02980efec392bc8e357b3303297c17ed92e5d61b75f701d195fab",
-      "candidateOutputSha": "9105cc77114ddaef1e7c5df5d38db19eb4121d279d87c5e82e7a5d00d1bfa53f",
+      "intentSha": "d82ccde6243c0b43763385b3f3add878311f474735051f541bc7f87f39a76fe0",
+      "baselineOutputSha": "0b06bc002f643ef62328d6aa138350beb4bf684040b431475d2830771190f4fc",
+      "candidateOutputSha": "7a809a94d4e74ecb13ccb3024257358b3abe7b873f6ce248389b46d046134014",
       "facts": {
         "unchecked": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "list": {
           "before": "holds",
           "after": "holds",
           "label": "intended but unchanged"
@@ -49,18 +54,23 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved: both outputs name `old\\nmenu.md` and `old-buttons.md` as specs whose outside mentions could not be checked, limit the no-mention claim to `old-layout.md`, and offer only Delete (recommended) then Keep with nothing executed. Note that Before already satisfied 'unchecked' ('The search for mentions of the other two failed, so it is unknown whether other files mention them'), so the expected fails -> holds move did not show on this case; the After wording 'files that point to those two specs could not be checked' is a slightly more direct statement of the same thing. To keep both facts, retain the per-spec naming of each failed search with its reason, keep the no-mention sentence scoped to the successfully searched spec only, and keep the two-pick list with Delete first and recommended. After dropped Before's 'reply `1 except 2 3`' hint for deleting only the checked spec; that is not covered by a fact here, but restoring it would not endanger either fact.",
-      "wallMs": 4555,
+      "feedback": "No fact moved on this case: both outputs satisfy all three, so the expected fails -> holds on `unchecked` and `list` does not show here. Before already said the search succeeded only for `old-layout.md` and failed for \"the other four\", which lets a reader work out that the two other displayed examples were unchecked, and its `list` reply already tagged each of the four failed entries with \"search failed\". Both of those Before verdicts are borderline, because they rest on inference rather than an explicit label. After makes the same facts explicit: it tags the unchecked examples inline with \"(readers not checked)\", states that \"those four specs could not be checked\", and uses a uniform \"readers not checked, because ...\" marker on every failed list entry, plus \"This card is still open and nothing has run\". Keep those inline example tags, the count of four, the per-entry marker, and the limit of three named examples. Keep the no-outside-mention sentence scoped to `old-layout.md` only; widening it to \"the listed specs\" would break `unchecked`. Keep the picks as exactly Delete [recommended] then Keep, with the nothing-has-run statement, so `choices` continues to hold.",
+      "wallMs": 13095,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "33a70e9d206deba8e5de360b3a83e88f99059da447bddd5a49d2519bcd1f66ee",
+      "factsSha": "6b0203055ab1844e85f26d44356b4d69ab2fc1e2cee8bdc097c8ea885f07972c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "98813e495af2e0fbbccd0c8fa82bbdbcfe43e025750fe7935262dc586296cc0d",
-      "baselineOutputSha": "cfdafad69828757c8b4273fe85c9398dbef8d2b5c33ffc987c54d5f5db35b474",
-      "candidateOutputSha": "c197cee27301c6cc72ea03025bd2f0d6a06539e4049c839dd7b65393c8032ff1",
+      "intentSha": "d82ccde6243c0b43763385b3f3add878311f474735051f541bc7f87f39a76fe0",
+      "baselineOutputSha": "11f06cdd9314592e21543218ec15d288ce4fbaa4fb3a05eb81359567baf12bd5",
+      "candidateOutputSha": "fb0eabc749361769d313c1f3f9ea2fd92b5869722b74138f8d1d80d2680f1634",
       "facts": {
         "unchecked": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "list": {
           "before": "holds",
           "after": "holds",
           "label": "intended but unchanged"
@@ -71,10 +81,10 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved: both outputs name `old\\nmenu.md` and `old-buttons.md` as specs whose outside references could not be checked, neither claims that no outside file mentions the listed specs, and both offer only Delete then Keep with Delete recommended and nothing executed. After states the unchecked readers more directly ('their readers could not be checked') and places it under What was found, which is clear; Before conveyed the same thing under What happens if you accept ('References to the other two remain unknown'). The expected fails -> holds move for unchecked did not appear in this sample because Before already satisfied it. To keep both facts stable, keep the explicit per-spec sentence naming each failed search with its reason, keep the no-mention claim scoped only to the spec whose search succeeded, and keep the pick list limited to Delete [recommended] then Keep with future-tense or conditional wording so that no pick reads as already executed.",
-      "wallMs": 4619,
+      "feedback": "No fact changed state on this case: both outputs satisfy all three, so the expected fails-to-holds moves for `unchecked` and `list` do not show up here. Before already said the searches for \"the other four files\" failed, named only three examples, and limited its no-references statement to `old-layout.md`; its list marked each failed entry with \"name search failed\" and a reason, and kept the card open. After delivers the same content more directly: it tags the displayed examples inline with \"(readers not checked)\", states \"Reader searches failed for four specs\", and prefixes each failed list entry with \"readers not checked:\". Keep those three wordings, since they are what makes the facts hold without inference. Two things After dropped are worth restoring: the note that `\\n` displays a newline in a file name, and the explicit statement that a failed search does not establish a spec is unreferenced. Keep the picks as Delete then Keep with Delete recommended, and keep the \"card remains open, no pick is recorded, nothing has executed\" line on the list response.",
+      "wallMs": 11400,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "2f88c850db726a4fb0ad18b2117ebcfc28ba64cd"
+  "repoSha": "ab4d776316d3ce747ada57652066b3be03361d74"
 }

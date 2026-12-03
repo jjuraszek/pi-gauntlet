@@ -1,2 +1,3 @@
-- unchecked: judged: The card identifies both old\nmenu.md and old-buttons.md as specs whose outside readers could not be checked. It does not claim that no outside file mentions the listed specs.
+- unchecked: judged: The initial card states that four specs could not be checked for outside readers. It names no more than three example specs in total, identifies which displayed examples could not be checked and does not claim no outside file mentions the listed specs.
+- list: judged: In response to `list`, all five specs appear in a numbered list. Each of the four failed entries is marked as not checked for readers; old-layout.md is not marked unchecked. The card stays open.
 - choices: judged: The only picks are Delete then Keep, with Delete recommended. Neither pick has executed.
