@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.3.4 - 2026-12-03
 
 - Housekeeping offers selected specs older than 90 days on a separate Delete-or-Keep card when no tracked file outside the spec and plan folders names them. Set `- spec age: 120` in `# housekeeping` to change the threshold, or `- spec age: off` to disable the age check. (#198)
 
