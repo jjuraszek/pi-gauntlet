@@ -118,6 +118,15 @@ function run() {
     const stat = lstatSync(`${root}/${path}`, { throwIfNoEntry: false });
     return stat?.isFile() && realpathSync.native(`${root}/${path}`) === abs ? stat : undefined;
   };
+  const matches = ({ key, prior, next, mode, permissions }, state, ...oids) => {
+    const abs = resolve(root, key);
+    if (!allowed(key) || !tracked(key)) return false;
+    const indexed = git('ls-files', '--stage', '-z', '--', key);
+    if (!oids.some(oid => indexed === `${mode} ${oid} 0\t${key}\0`)) return false;
+    const stat = file(key, abs);
+    return stat && (stat.mode & 0o7777) === (state === 'prior' ? permissions : permissions & 0o777) &&
+      digest(readFileSync(abs)) === (state === 'prior' ? prior : next);
+  };
   const restore = paths => {
     try {
       branchHead();
@@ -152,18 +161,10 @@ function run() {
       return;
     }
     const paths = [];
-    for (const { key, prior, next, mode, permissions, baseOid, oid } of batch) {
-      const abs = resolve(root, key);
-      const stat = allowed(key) && file(key, abs);
-      const ambiguous = () => fail(`ambiguous local changes: ${key}`);
-      if (!stat || !tracked(key)) ambiguous();
-      const hash = digest(readFileSync(abs));
-      const indexed = git('ls-files', '--stage', '-z', '--', key);
-      const indexAtBase = indexed === `${mode} ${baseOid} 0\t${key}\0`;
-      if (hash === prior && (stat.mode & 0o7777) === permissions && indexAtBase) continue;
-      if (hash !== next || (stat.mode & 0o7777) !== (permissions & 0o777) ||
-          !(indexAtBase || indexed === `${mode} ${oid} 0\t${key}\0`)) ambiguous();
-      paths.push(key);
+    for (const item of batch) {
+      if (matches(item, 'prior', item.baseOid)) continue;
+      if (!matches(item, 'next', item.baseOid, item.oid)) fail(`ambiguous local changes: ${item.key}`);
+      paths.push(item.key);
     }
     if (paths.length) restore(paths);
     console.log(['restored', ...paths].join('\t'));
@@ -186,40 +187,65 @@ function run() {
     seen.add(key);
     if (!tracked(key) || git('diff', '--name-only', '-z', opt.head, '--', key)) fail(`modified target: ${path}`);
     const original = readFileSync(abs);
+    const objectId = bytes => gitInput(bytes, 'hash-object', '--stdin', `--path=${key}`).trimEnd();
+    const [, mode, baseOid] = entry;
+    if (objectId(original) !== baseOid) fail(`modified target: ${path}`);
     const block = insertion(utf8.decode(original), prefix);
     if (!block) { skipped.push(`skipped\t${path}\tno title line`); continue; }
     const text = block.left + block.separator + mark + block.eol + block.right;
-    const evidence = recovery && { prior: digest(original), next: digest(text), permissions: stat.mode & 0o7777,
-      mode: entry[1], baseOid: entry[2], oid: gitInput(text, 'hash-object', '--stdin', `--path=${key}`).trimEnd() };
-    batch.push({ path, key, abs, text, evidence });
+    batch.push({ path, key, abs, text, prior: digest(original), next: digest(text), permissions: stat.mode & 0o7777,
+      mode, baseOid, oid: objectId(text) });
   }
   if (recovery) {
     // Publish the skip decisions and exact before/after fingerprints before touching any target.
     const temp = `${recovery}.${randomUUID()}`;
     writeFileSync(temp, '', { flag: 'wx', mode: 0o600 });
     try {
-      writeFileSync(temp, JSON.stringify({ identity, batch: batch.map(({ path, key, evidence }) => ({ path, key, ...evidence })), skipped }));
+      writeFileSync(temp, JSON.stringify({ identity, batch: batch.map(({ abs, text, ...evidence }) => evidence), skipped }));
       linkSync(temp, recovery);
     } finally { unlinkSync(temp); }
   }
   if (batch.length) {
     const paths = batch.map(item => item.key);
+    const written = new Set();
+    let staged = false;
+    const requireMatch = (item, state, oid) => {
+      if (!matches(item, state, oid)) fail(`modified target: ${item.path}`);
+    };
     try {
       for (const item of batch) {
+        if (!file(item.key, item.abs)) fail(`modified target: ${item.path}`);
         // Replace rather than truncate: a tracked file can have hard links outside the checkout.
         const temp = join(dirname(item.abs), `.mark-${randomUUID()}`);
         writeFileSync(temp, '', { flag: 'wx', mode: 0o600 });
         try {
           writeFileSync(temp, item.text);
-          chmodSync(temp, lstatSync(item.abs).mode & 0o777);
+          chmodSync(temp, item.permissions & 0o777);
+          branchHead();
+          requireMatch(item, 'prior', item.baseOid);
           renameSync(temp, item.abs);
+          written.add(item.key);
         } finally { if (lstatSync(temp, { throwIfNoEntry: false })) unlinkSync(temp); }
       }
+      for (const item of batch) requireMatch(item, 'next', item.baseOid);
+      branchHead();
       git('add', '--', ...paths);
+      staged = true;
+      for (const item of batch) requireMatch(item, 'next', item.oid);
       branchHead();
       git('commit', '--only', '-F', opt['message-file'], '--', ...paths);
     } catch (error) {
-      restore(paths);
+      const unconfirmed = [];
+      for (const item of batch) {
+        try {
+          branchHead();
+          if (matches(item, 'prior', item.baseOid)) continue;
+          if (written.has(item.key) && matches(item, 'next', item.baseOid, staged ? item.oid : item.baseOid)) {
+            restore([item.key]);
+          } else unconfirmed.push(item.key);
+        } catch { unconfirmed.push(item.key); }
+      }
+      if (unconfirmed.length) fail(`restoration not confirmed: ${unconfirmed.join(', ')}`);
       fail(`${error.code ?? error.message}; batch restored`);
     }
   }

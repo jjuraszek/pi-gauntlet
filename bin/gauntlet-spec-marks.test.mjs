@@ -45,10 +45,11 @@ function fixture(t, targetText = before) {
   const run = (action, ...args) => spawnSync(process.execPath, cliArgs(action, ...args), options);
   const recovery = ['--recovery-file', join(root, '.git', 'mark-recovery')];
   const branchHead = ['--branch', 'transport', '--head', head];
-  const write = (marks, { checkpoint = false, crashAfterCommit = false } = {}) => {
+  const write = (marks, { checkpoint = false, crashAfterCommit = false, preload } = {}) => {
     const file = join(scratch, "marks");
     writeFileSync(file, marks);
     const args = [...branchHead, '--marks', file, '--message-file', message, ...(checkpoint ? recovery : [])];
+    if (preload) return spawnSync(process.execPath, ['--import', preload, ...cliArgs('write', ...args)], options);
     if (!crashAfterCommit) return run('write', ...args);
     git('config', 'core.hooksPath', scratch);
     writeFileSync(join(scratch, 'post-commit'), '#!/bin/sh\nkill -KILL "$MARK_WRITER_PID"\n', { mode: 0o755 });
@@ -153,6 +154,50 @@ test('write restores the batch on a write error in the second directory', { skip
     assert.equal(git('rev-parse', 'HEAD'), head);
     assert.equal(git('status', '--porcelain'), '');
   } finally { chmodSync(dir, 0o755); }
+});
+
+for (const state of ['first write fails', 'later target changes before its rename']) {
+  test(`write preserves a post-preflight edit when ${state}`, (t) => {
+    const { root, git, head, write, scratch } = fixture(t);
+    const other = 'other edit\n';
+    const untouched = join(root, nested);
+    const original = readFileSync(untouched, 'utf8');
+    const preload = join(scratch, 'concurrent-edit.mjs');
+    writeFileSync(preload, `
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+const write = fs.writeFileSync;
+fs.writeFileSync = (path, ...args) => {
+  if (typeof path === 'string' && path.includes(${JSON.stringify(state === 'first write fails' ? '/doc/specs/.mark-' : '/service/doc/specs/.mark-')})) {
+    fs.appendFileSync(${JSON.stringify(untouched)}, ${JSON.stringify(other)});
+    fs.writeFileSync = write;
+    syncBuiltinESMExports();
+    ${state === 'first write fails' ? "throw Object.assign(new Error('write failed'), { code: 'EIO' });" : ''}
+  }
+  return write(path, ...args);
+};
+syncBuiltinESMExports();
+`);
+    const result = write(`${target}\t${mark}\n${nested}\t${nestedMark}`, { preload });
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(readFileSync(untouched, 'utf8'), original + other);
+    assert.match(result.stderr, /restoration not confirmed: service\/doc\/specs\/legacy\.md/);
+    assert.equal(git('rev-parse', 'HEAD'), head);
+    assert.equal(git('status', '--porcelain'), ` M ${nested}`);
+    assert.equal(readFileSync(join(root, target), 'utf8'), before);
+  });
+}
+
+test('write restores only the owned changes after a failing hook', (t) => {
+  const { root, git, head, write, scratch } = fixture(t);
+  git('config', 'core.hooksPath', scratch);
+  writeFileSync(join(scratch, 'pre-commit'), `#!/bin/sh\nprintf 'other edit\\n' >> '${target}'\nexit 1\n`, { mode: 0o755 });
+  const result = write(`${target}\t${mark}\n${nested}\t${nestedMark}`);
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(readFileSync(join(root, target), 'utf8'), before.replace(existing, `${existing}\n${mark}`) + 'other edit\n');
+  assert.match(result.stderr, /restoration not confirmed: doc\/specs\/scheduled-delivery\.md/);
+  assert.equal(git('rev-parse', 'HEAD'), head);
+  assert.equal(git('status', '--porcelain'), `MM ${target}`);
 });
 
 test('write preserves the original bytes of the earlier spec', (t) => {
