@@ -1061,10 +1061,10 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
 test('non-final stop classifies an unavailable local reset target before reading the discard receipt', () => {
   const stop = section(cleanup, '## Non-final stop\n');
   const target = section(stop, 'Choose the last pushed head', 'For the discard receipt');
-  assert.match(target, /`GIT_ALLOW_PROTOCOL= git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran/);
+  assert.match(target, /`git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran/);
   const operation = section(stop, 'For the discard receipt', 'After verifying the reset');
-  assert.match(operation, /`GIT_ALLOW_PROTOCOL= git -C <worktree\.path> rev-list <last pushed head>\.\.HEAD`.*`GIT_ALLOW_PROTOCOL= git -C <worktree\.path> status --porcelain --untracked-files=no`.*Hard stop on a failed receipt read[\s\S]*`GIT_ALLOW_PROTOCOL= git -C <worktree\.path> reset --hard <last pushed head>`/);
-  assert.doesNotMatch(stop, /--no-lazy-fetch/);
+  assert.match(operation, /`git -C <worktree\.path> rev-list <last pushed head>\.\.HEAD`[\s\S]*`git -C <worktree\.path> status --porcelain --untracked-files=no`[\s\S]*Hard stop on a failed receipt read[\s\S]*`git -C <worktree\.path> reset --hard <last pushed head>`/);
+  assert.doesNotMatch(stop, /GIT_ALLOW_PROTOCOL|--no-lazy-fetch/);
 });
 
 test('terminal cleanup takes branch handling from the removal result, not command exit', () => {
