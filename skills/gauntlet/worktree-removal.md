@@ -34,7 +34,12 @@ g() { git -C "$RM_FROM" "$@"; }
 # Protect trailing newlines in path output; discard only the command's line terminator.
 read_path() {
   local value
-  value=$("${@:2}" 2>&1 && printf .) || { printf -v "$1" '%s' "$value"; return 1; }
+  value=$(
+    # Path reads start before scratch exists. Save the result channel for successful stdout.
+    exec 3>&1
+    error=$({ value=$("${@:2}" && printf .) && printf '%s' "$value" >&3; } 2>&1) ||
+      { printf '%s' "$error"; exit 1; }
+  ) || { printf -v "$1" '%s' "$value"; return 1; }
   value=${value%.}
   printf -v "$1" '%s' "${value%$'\n'}"
 }

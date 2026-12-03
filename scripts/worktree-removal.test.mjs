@@ -244,6 +244,26 @@ for (const state of ['registered', 'stale', 'already removed']) {
   });
 }
 
+for (const fails of [false, true]) {
+  test(`separate backlink diagnostics from path bytes on ${fails ? 'failure' : 'success'}`, t => {
+    const f = fixture(t);
+    const bashEnv = join(f.root, 'bash-env');
+    writeFileSync(bashEnv, `cat() {
+  command cat "$@" || return
+  if [[ $1 = */gitdir ]]; then
+    printf 'backlink diagnostic\\nsecond line\\n' >&2
+    return ${fails ? 1 : 0}
+  fi
+}
+`);
+    const result = f.remove({ BASH_ENV: bashEnv });
+    assert.deepEqual(result.lines, [fails
+      ? `worktree-removal: kept ${f.tree} - cannot check worktree: backlink diagnostic`
+      : `worktree-removal: removed ${f.tree}`]);
+    assert.equal(result.status, fails ? 1 : 0, result.stderr);
+  });
+}
+
 test('do not report removal when the inventory fails after the hook', t => {
   const f = fixture(t);
   const bin = join(f.root, 'bin');
