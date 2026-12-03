@@ -997,17 +997,16 @@ test('terminal nit selection blocks readiness until its single complete iteratio
   assert.match(section(loop, '### Fix wave\n', '### Merge course\n'), /recorded selected_ids and payload snapshots/);
 });
 
-test('non-final stop removes only owned tracked-clean pushed trees without terminal consequences', () => {
+test('non-final stop resets to the last pushed head, removes owned trees and deletes the branch', () => {
   const stop = section(cleanup, '## Non-final stop\n');
-  assert.match(stop, /discarding those commits is a separate explicit human decision - never a consequence of `stop`/);
+  assert.match(stop, /git -C <worktree\.path> reset --hard <last pushed head>/);
+  assert.doesNotMatch(stop, /Keep: `(?:unpushed commits|uncommitted changes)|discarding those commits is a separate explicit human decision/);
   for (const pattern of [
     /initial, assess-terminal, obstacle, contract-exception, or reject/,
     /cleanup already ran.*skip all worktree inspection and removal/,
-    /git -C <worktree\.path> reset --hard <pre_head>.*HEAD == <pre_head>.*clean tree/,
-    /created and reused/i, /not the primary/, /status --porcelain --untracked-files=no/,
-    /merge-base --is-ancestor HEAD <last pushed head>/,
+    /created and reused/i, /status --porcelain --untracked-files=no/,
     /repair.wave.pushed_head.*headRefOid/, /realpath/, /home:.*<name>/,
-    /unpushed commits <shas>/, /uncommitted changes/, /outside configured home/, /ambiguous home match/,
+    /outside configured home/, /ambiguous home match/,
     /worktree: kept - <reason> at <path>/, /untracked.*deleted/i,
     /worktree.destroy/, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\)/, /RM_FORCE=1/,
     /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason>, left at <path>/, /Keep the primary/,
