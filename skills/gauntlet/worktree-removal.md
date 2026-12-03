@@ -20,13 +20,16 @@ bash <<'WORKTREE_REMOVE'
 WORKTREE_REMOVE
 ```
 
-Print each `worktree-removal: warning <RM_TREE> - <cause>` stdout line verbatim. Decide from the last stdout line: `worktree-removal: removed <RM_TREE>` (exit 0) proves absence; `worktree-removal: kept <RM_TREE> - <reason>` (exit 1) does not. Print the kept line and keep the branch. Run no second removal except the checked-hook rerun. Command and hook output goes to stderr.
+Match `<RM_TREE>` in stdout against the caller's spelling with backslash, newline and carriage return escaped as `\\`, `\n` and `\r`, respectively. Print each `worktree-removal: warning <RM_TREE> - <cause>` stdout line verbatim. Decide from the last stdout line: `worktree-removal: removed <RM_TREE>` (exit 0) proves absence; `worktree-removal: kept <RM_TREE> - <reason>` (exit 1) does not. Print the kept line and keep the branch. Run no second removal except the checked-hook rerun. Command and hook output goes to stderr.
 
 <!-- worktree-remove-shell -->
 ```bash
-kept() { printf 'worktree-removal: kept %s - %s\n' "$RM_TREE" "${1%%$'\n'*}"; exit 1; }
-removed() { printf 'worktree-removal: removed %s\n' "$RM_TREE"; exit 0; }
-warn() { printf 'worktree-removal: warning %s - %s\n' "$RM_TREE" "${1%%$'\n'*}"; }
+printed_tree=${RM_TREE//\\/'\\'}
+printed_tree=${printed_tree//$'\n'/'\n'}
+printed_tree=${printed_tree//$'\r'/'\r'}
+kept() { printf 'worktree-removal: kept %s - %s\n' "$printed_tree" "${1%%$'\n'*}"; exit 1; }
+removed() { printf 'worktree-removal: removed %s\n' "$printed_tree"; exit 0; }
+warn() { printf 'worktree-removal: warning %s - %s\n' "$printed_tree" "${1%%$'\n'*}"; }
 g() { git -C "$RM_FROM" "$@"; }
 physical() {
   local p=$1 tail=

@@ -177,14 +177,20 @@ for (const [outcome, teardown, keptReason, warning] of [
 
 test('read a warning and final result for a worktree path containing a newline', t => {
   const f = fixture(t);
-  const tree = join(f.run, 'fix\none');
+  const tree = join(f.run, 'fix\none\\n\rbranch');
+  const printed = join(f.run, String.raw`fix\none\\n\rbranch`);
   f.git('worktree', 'move', f.tree, tree);
+  f.git('worktree', 'lock', tree);
+  const kept = f.remove({ RM_TREE: tree });
+  assert.deepEqual(kept.lines, [`worktree-removal: kept ${printed} - worktree is locked`]);
+  f.git('worktree', 'unlock', tree);
   f.script('exit 7');
   const { lines, status, stderr } = f.remove({ RM_TREE: tree });
   assert.equal(status, 0, stderr);
-  assert.match(lines.at(-1), /^worktree-removal: removed .+$/);
-  assert.equal(lines.length, 2);
-  assert.match(lines[0], /^worktree-removal: warning .+ - teardown hook exited 7$/);
+  assert.deepEqual(lines, [
+    `worktree-removal: warning ${printed} - teardown hook exited 7`,
+    `worktree-removal: removed ${printed}`,
+  ]);
 });
 
 test('keep the applied repair delta and remove the base without a configured hook', t => {
