@@ -60,9 +60,13 @@ Otherwise choose the available row that settles this PR with the fewest human st
 
 Keep non-recommended `reject` directly after the offered `deliver` and `assess` rows, before the remaining action rows. Apply its availability equally to the first initial or obstacle menu; it does not depend on close permission, authorship or draft state. Describe its consequence as showing the saved note again with steps to post it and close the PR, with nothing written until a step is picked.
 
-For a contract proposal, show the current wording next to the proposed wording. Use the retained PR obligation when there is no spec; for an addition say the spec has no clause for the behavior. Draft the proposed wording from the requirement and the concrete change in the helper's reason; say when it drops the requirement. Offer the recommended contract row, the other contract row, then `stop`. Describe `accept contract change` as changing what the spec or the PR's stated intent requires, never as an edit to the PR description. Describe delivery sync as rebase for the viewer's own PR, merge main into the branch for someone else's or a bot's.
+For a contract proposal, show the current wording next to the proposed wording. Use the retained PR obligation when there is no spec; for an addition say the spec has no clause for the behavior. Draft the proposed wording from the requirement and the concrete change in the helper's reason; say when it drops the requirement. Offer the recommended contract row, the other contract row, then `stop`. Describe `accept contract change` as changing what the spec or the PR's stated intent requires, never as an edit to the PR description. Describe required sync for heads outside the rebase branch as merging `<base>` into the PR branch.
 
-Own-PR: `1. deliver - repair blockers, rebase on main, watch CI, repeat until merge is offered. [recommended]`
+### Delivery rebase wording
+
+On pre-menu refresh with a delivery row available, check own-head rebase eligibility from Sync's author and bot predicates and `git -C <worktree> rev-list --merges origin/<baseRefName>..<assessed head>`. Use the fetched base already in the worktree; require a successful empty result, not a new fetch or base push permission. Apply the result regardless of current base lag.
+
+On eligible menus apply the wording to `deliver` and `deliver with nits` on initial and obstacle, and to `deliver` on assess-terminal. Say delivery rebases onto `<base>` and the author can type `no rebase` to skip it. Keep any obstacle prerequisite first: describe the rebase only once delivery can proceed. With `repair.no_default_rebase: true`, say delivery will not rebase the PR instead. Append `Type no rebase to skip rebasing for this run.` to the hint on these menus, including after refusal.
 
 ### obstacle
 

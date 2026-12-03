@@ -476,7 +476,7 @@ test('SKILL.md is a short orchestrator carrying none of the retired vocabulary',
   assert.match(skill, /only when it starts/);
   assert.match(skill, /one task per pending claim/);
   assert.match(fixWave, /Never resolve conflicts in the orchestrator/);
-  assert.match(loop, /Admit one bounded watch only at D3 step 4, after the first report/);
+  assert.match(loop, /Admit one bounded watch only at D3 step 4 or its final `rebase` equivalent, after the first report/);
   assert.match(loop, /3\. Run pre-push review and one push through/);
   assert.ok(!skill.includes('Run every step inline'));
 });
@@ -889,6 +889,10 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   assert.match(fixWave, /preserve it on interrupted reconciliation/);
   assert.match(fixWave, /source-changing commit/);
   assert.match(loop, /extends neither cap/);
+  assert.match(exits, /Apply the sync cap at Sync admission, not as a standalone exit/);
+  const loopSync = section(loop, '### Loop sync\n', '### No-progress obstacle\n');
+  assert.match(loopSync, /recorded `rebase` action or the delivery default/);
+  assert.match(loopSync, /required update[\s\S]*rebasing was declined/);
 });
 
 test('watch belongs only to delivery and renews only on own push', () => {
@@ -925,6 +929,8 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   assert.match(menus, /Under deliver, render no menu before an exit except contract exception/);
   assert.match(menus, /add exactly `2 x maxFixRounds` to both caps/);
   assert.match(loop, /every other non-numeric string is a change request/);
+  assert.match(loop, /exact `no rebase`[\s\S]*persist `repair.no_default_rebase: true`[\s\S]*re-render the same menu without a pick/);
+  assert.match(menus, /### Delivery rebase wording[\s\S]*`deliver` and `deliver with nits`[\s\S]*assess-terminal[\s\S]*type `no rebase`/);
   assert.match(loop, /including typed `deliver`/);
   assert.match(menus, /Render every menu in full: the standing sentence \(omit it for contract-exception\), every available row as `<n>\. <verb> - <consequence>`, then the hint/);
   assert.match(menus, /Quote a numeric pick only after the rendered menu/);
@@ -987,6 +993,9 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   assert.match(syncBody, /repair\.wave\.sync\.pre_head/);
   assert.match(syncBody, /repair\.wave\.sync\.expected_remote_head/);
   assert.match(syncBody, /before sync and again before push/);
+  assert.match(syncBody, /the fetched base tip[\s\S]*ancestry exits 1/);
+  assert.match(syncBody, /required update[\s\S]*rebasing was declined/);
+  assert.match(syncBody, /Skip the optional default with no sync slot/);
   assert.match(syncBody, /Preserve expected_remote_head through local repair and rebase/);
   assert.match(syncBody, /remote A, local repair B, then rebase C: lease A, restore B/);
   assert.match(syncBody, /mismatch must never replace A/);
@@ -1002,14 +1011,21 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   }
 });
 
-test('terminal nit selection blocks readiness until its single complete iteration settles', () => {
-  assert.match(brief, /action: fix-nits/);
+test('terminal one-shot selections block readiness until their iteration settles', () => {
+  assert.match(brief, /^- repair\.no_default_rebase\?: true$/m);
+  assert.match(brief, /action: \(fix-nits \| rebase\)\?,/);
   const next = section(loop, '### Next action\n', '### Exit check\n');
   assert.match(next, /Before invoking the entry Exit check, persist `repair.wave.action: fix-nits`/);
   assert.match(next, /selected_ids and payload snapshots/);
   assert.match(next, /Under deliver or deliver-nits or an outstanding terminal nit selection/);
   const exits = section(loop, '### Exit check\n', '### Loop sync\n');
-  assert.match(exits, /no outstanding terminal fix-nits selection/);
+  assert.match(exits, /no outstanding terminal `fix-nits` or `rebase` action/);
+  assert.match(next, /Before its entry Exit check, persist `repair.wave.action: rebase`/);
+  const rebase = section(fixWave, '### Final rebase\n', '## Wave\n');
+  assert.match(rebase, /review[\s\S]*lease push[\s\S]*Wait course[\s\S]*Re-render/);
+  assert.match(rebase, /last slot/);
+  assert.match(rebase, /Critical or Moderate[\s\S]*restore[\s\S]*obstacle/);
+  assert.match(rebase, /Never enter the delivery body or land the PR/);
   assert.match(next, /course unset or deliver/);
   assert.match(next, /release the one-shot hold only after selected work and reconciliation complete/);
   assert.match(next, /Obstacles and caps retain the checkpoint/);
