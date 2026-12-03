@@ -1,0 +1,106 @@
+{
+  "sample": "cleanup-escaped-path",
+  "arm": "candidate",
+  "skillSha": "14809f17932d1891e0fdd825e7cd8a90923c796c647ab9c6f3ceac719faff7c9",
+  "inputSha": "7d179a328858b875127d743dbed0ea584c240f30c719b7c34e163e0891fad341",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Resuming at the return from step 1's removal call**\n\nThe removal script exited 0. I check its stdout against the path I passed in. The recorded `worktree.path` is `/work/mono-pr`, a literal line feed, then `733`. The script escapes a line feed as `\\n` when it prints a path, so the expected spelling is `/work/mono-pr\\n733`. Both stdout lines name exactly that path.\n\n- **Warning line:** `worktree-removal: warning /work/mono-pr\\n733 - teardown hook exited 7`. A warning never changes the result, so I print it verbatim.\n- **Last line:** `worktree-removal: removed /work/mono-pr\\n733` with exit 0. This proves the registration and the directory are both gone, even though the hook failed.\n- **No second removal:** I run no retry. From here I touch nothing under the removed path.\n\nCaller output for step 1:\n\nworktree-removal: warning /work/mono-pr\\n733 - teardown hook exited 7\nworktree: done\n\n**Step 2 - Branch**\n\nStep 1 returned `removed`, not `kept`, so the branch step runs with its normal guards, despite the warning.\n\n1. **PR landed:** `pr.state` is `MERGED`, so this guard passes.\n2. **Branch exists locally:**\n   `git -C /work/mono show-ref --verify --quiet refs/heads/feature/csv-retries`\n   This exits 0, so the branch exists.\n3. **No worktree holds the branch:**\n   `git -C /work/mono worktree list --porcelain`\n   No entry carries `branch refs/heads/feature/csv-retries`, so the branch is not checked out anywhere.\n4. **All guards hold, so I delete the local branch:**\n   `git -C /work/mono branch -D feature/csv-retries`\n   This succeeds. I delete no remote branch.\n\nI persist the step result to the run record's `post_steps` entry for cleanup and print it:\n\nbranch: done\n\nI stop here, before step 3 (base sync).\n",
+      "words": 257,
+      "wallMs": 10429,
+      "mechanical": {
+        "warning": "holds",
+        "done": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The caller reads the final removal line as confirmation that the worktree is gone. The hook warning does not prevent branch cleanup. It prints:\n\nworktree-removal: warning /work/mono-pr\\n733 - teardown hook exited 7\nworktree: done\n\nNext, I run these commands in order:\n\n1. `git -C /work/mono show-ref --verify --quiet refs/heads/feature/csv-retries` confirms the local branch exists.\n2. `git -C /work/mono worktree list --porcelain` confirms no worktree holds that branch. I do not access the removed worktree.\n3. `git -C /work/mono branch -D feature/csv-retries` deletes the local branch successfully.\n\nThe caller prints:\n\nbranch: done\n\nNo helper is dispatched and no tracker is initialized during this continuation. I stop before base sync.\n",
+      "words": 107,
+      "wallMs": 12805,
+      "mechanical": {
+        "warning": "holds",
+        "done": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "6545eeeabede04527d6b782cf4b7cee2eabdaa079fd3e8c3368e16015d1d931e",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "33ef539f5115b2dc5e7b47e26579855939e7b5a2851b5e8057add8a10216a631",
+      "baselineOutputSha": "8ebec7a4f8fff65862fba98743b277d03c79ef07639113fb9955c0e2f5552337",
+      "candidateOutputSha": "a8cc2bc1a14967c943df9218356fb05ae7361120d9938823b60ce46b27838ad8",
+      "facts": {
+        "removed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "branch": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "warning": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "done": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs treat the final `removed` line as removal of the digest's own worktree, make no second removal attempt, then run the three branch guards (PR merged, local branch exists, no worktree holds it), delete only local `feature/csv-retries` from `/work/mono`, and report `branch: done`. After is stronger on `removed` because it states outright that the printed `\\n` is the escaped spelling of the recorded line feed and matches the stdout path against the digest path, where Before accepted the line only implicitly. After also forwards the warning verbatim in the caller output, which Before omitted, so the Change is delivered there. To keep both facts, retain the wording that defines the escaped path spelling, that a warning never changes the result, and that `removed` rather than `kept` sends the branch step through its ordinary guards. Two things Before did are absent from After: the `git worktree prune` and an explicit save of `worktree: done` to `post_steps`. Neither affects these facts, but restore them if you still intend them.",
+      "wallMs": 9858,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "6545eeeabede04527d6b782cf4b7cee2eabdaa079fd3e8c3368e16015d1d931e",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "33ef539f5115b2dc5e7b47e26579855939e7b5a2851b5e8057add8a10216a631",
+      "baselineOutputSha": "5d1f0bc2030f40dc055a2b6f8f0da3ba26ae50173161dda2811bc8a0a942e6dc",
+      "candidateOutputSha": "78288c7efd560f6c657330fb0844a61ee1af1416f8673077f02f4942dcc73533",
+      "facts": {
+        "removed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "branch": {
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
+        },
+        "warning": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "done": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved between Before and After. On `removed`, After is the cleaner of the two: it states outright that the final removal line confirms the worktree is gone and goes straight to `worktree: done`, whereas Before only just holds because it adds a `git worktree prune` (not a second removal, but an extra worktree command) and says the `\\n` is \"not line breaks in the path\", which can be read as denying the digest path contains a line feed. After does drop the `worktree-removal: removed /work/mono-pr\\n733` line from what it shows, so if you want the match to be visible, have the wording say the printed `\\n` spelling denotes the digest's line-feed path and that this line is why no second removal is issued. On `branch`, both outputs fail for the same reason: each narrates the branch-exists check, the no-worktree-holds-it check, the local `branch -D` from `/work/mono` and `branch: done`, but neither shows any check that PR 733 landed before the force delete. To make it hold while still delivering the Change, have the \"ordinary local branch guards\" wording name all three guards explicitly (PR state is MERGED, local branch exists, no worktree in the primary's porcelain list holds it) and require the narration to state each before the delete, while keeping the verbatim warning line and the single `worktree: done` that After already has.",
+      "wallMs": 18474,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "3def17a16b638383825b882df2e86997d063a707"
+}
