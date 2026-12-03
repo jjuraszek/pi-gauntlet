@@ -20,3 +20,4 @@ row 1 done | The final menu offers fast-forward below merge only when the viewer
 row 2 done | A fast-forward pick pushes only the assessed commit to the verified base destination and opens the own-merge post menu only after GitHub confirms the merge. | Reuse menus.md's Fast-forward course for single and queued landings, and the fast-forward-pick sample to check both paths.
 row 3 done | Verified that fast-forward stays untagged and the final menu still recommends merge when offered, otherwise approve when available, else stop. | Reuse the saved final-row-one replies with gatekeep-final-recommendation.test.mjs to check the recommendation across authorship and permission cases.
 row 4 done | With no overrides, the saved menus offer fast-forward to a viewer allowed to push directly and keep only merge and stop when that permission is denied or unreadable. | nothing new to build on
+amended | 1 item(s) | Delivery rebase warning eligibility
