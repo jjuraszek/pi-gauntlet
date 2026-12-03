@@ -12,8 +12,6 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 
 ## Expected to move
 
-- cleanup-escaped-path/warning: fails -> holds - The shared removal procedure defines the escaped path spelling and cleanup forwards each warning verbatim.
-
 - course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.
 - cleanup-keyed-destroy-recorded/g2: fails -> holds - Pass the recorded destroy to shared removal and make no second removal attempt.
 - cleanup-keyed-destroy-partial-failure/p1: fails -> holds - Print the nonzero command warning followed by `worktree: done` when neither registration nor folder remains.
