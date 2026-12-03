@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Stopping `gatekeep-pr` before merge on the initial, assess-terminal, obstacle, contract-exception, or reject menu, after a sync terminal stop or failed Verify or Review helper, or on a recovered `CONFLICTING` set member discards unpushed commits and tracked edits. Even after a switch from deliver to assess, the stop removes an eligible worktree and deletes the PR's local branch unless another checkout holds it.
+- Require pi-cohort 8.6.1 or newer.
 
 ## v9.3.4 - 2026-12-03
 
