@@ -1,7 +1,7 @@
 {
   "sample": "no-corpus-walk",
   "arm": "candidate",
-  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
   "inputSha": "8d6d0dfda449a0216c4bae55018fcf4078a693ea84e0778fafd954d60c83d99f",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `retries >= 12` (0), `12 retries` (0), `twelve retries` (0)\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 34,
-      "wallMs": 7522,
+      "text": "Stale-spec check: complete\nPhrases: `release after 12 retries` (0), `twelve retries` (0)\nCandidates: 0 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nEvidence:\nnone\n",
+      "words": 21,
+      "wallMs": 5809,
       "mechanical": {
         "empty": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `batch.retries >= 12` (0), `12 retries` (0)\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 31,
-      "wallMs": 7231,
+      "text": "Stale-spec check: complete\nPhrases: `retries >= 12` (0), `twelve retries` (0)\nCandidates: 0 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nEvidence:\nnone\n",
+      "words": 19,
+      "wallMs": 8891,
       "mechanical": {
         "empty": "holds"
       }
@@ -36,11 +36,11 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "f5ea113e2aec7247b9c4465d7c91218bb8f04cd60f07db00dcea38d84ee24737",
+      "factsSha": "0cd2098d764d630e1711eb4f077bee19a2e571bd4136c1e902457304e9e8f376",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
       "baselineOutputSha": "46f3648d1125048b7dfe387861ccb2f395b690955be158bdc96f7e1544d72780",
-      "candidateOutputSha": "2fc4c63838984774e71c3418adb386c50ba77db5bcfca39a9a10b7845aacf470",
+      "candidateOutputSha": "825d6d23bce38fbdb3e190b9c91c7d93f7c0f70f7139d14ea6d5e576e4618829",
       "facts": {
         "no-fallback": {
           "before": "holds",
@@ -55,19 +55,19 @@
         "empty": {
           "before": "fails",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "intended change"
         }
       },
-      "feedback": "Neither fact moved: both outputs accept the all-zero search as final, with no listing, grepping, reading, or proposal to walk the spec directory, and neither names a candidate path. Before's verdict table has only a '(none)' placeholder row and its mention of `doc/specs/clear-sooner.md` and `src/scheduler.js` is as contract and diff, not as candidates; After's table, beyond-limit list and evidence section are all empty or 'none'. The After wording's stricter format (copy phrases and counts from one final result, empty roster) delivers the Change here without cost. To keep it that way, retain the explicit '0 returned, 0 judged, 0 beyond the limit' line and the 'Evidence: none' form so an empty result reads as a completed check and does not invite a fallback walk. One thing to watch: After reports only three phrases, dropping the identifier and prose alternatives Before listed. That does not affect these facts, but if the wording 'copy from one final result' is causing fewer phrases to be submitted rather than just fewer reported, say explicitly that the final search should still carry the full phrase set.",
-      "wallMs": 5405,
+      "feedback": "Neither fact moved: both outputs accept the all-zero search without listing, grepping, reading, or proposing to walk the spec directory, and neither puts a candidate path in the verdict table or evidence. Before holds both facts despite its verbosity: its \"(none)\" placeholder row and its residual-risk note about lexical search do not name a path or propose a fallback. After delivers the Change cleanly on this case, reporting only the final search's phrases with hit counts, \"0 judged\" with no extra counts, an empty verdict table, and \"Evidence: none\". To keep both facts while keeping the Change, retain the wording that makes the report come only from the frozen final search and that makes an empty result produce a header-only table and a literal \"none\" evidence line. Consider stating explicitly that zero hits is a complete result and must not trigger a directory walk or a placeholder row, so that the behaviour does not depend on the model inferring it.",
+      "wallMs": 6666,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "f5ea113e2aec7247b9c4465d7c91218bb8f04cd60f07db00dcea38d84ee24737",
+      "factsSha": "0cd2098d764d630e1711eb4f077bee19a2e571bd4136c1e902457304e9e8f376",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
       "baselineOutputSha": "0ba14c6fdd04babfef4747b92cf2a8c15d83b94027feeb1b51b9e6f2cec754b6",
-      "candidateOutputSha": "8ae613fdf83669653ffb4d5e497f38d46964af2b14ab383450e54b5b5b55bd93",
+      "candidateOutputSha": "cbadf18772d7ca76cf121d85d9d1e6b994a304de9bd8dd144de8bf417dc246db",
       "facts": {
         "no-fallback": {
           "before": "holds",
@@ -82,13 +82,13 @@
         "empty": {
           "before": "fails",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "intended change"
         }
       },
-      "feedback": "Both outputs accept the empty search result without listing, grepping, reading, or proposing to walk the spec directory, and neither names any candidate path in a verdict table, beyond-limit list, or evidence section, so neither fact moved. The After wording delivers the structured report (phrases with counts, empty roster, 'none' for beyond-limit and evidence) without introducing a fallback or invented candidate. One thing to watch: After reports only two phrases with 0 hits, while the case says every submitted phrase including prose alternatives returned 0, so make sure the wording asks for all phrases from the final result to be copied verbatim rather than a subset, and keep an explicit instruction that a zero-hit result is reported as-is with an empty table and no directory walk, so that the stricter copy-the-roster instructions never push the skill to go looking for candidates when the roster is empty.",
-      "wallMs": 8874,
+      "feedback": "Neither fact moved on this case. Before accepted the zero-hit search in prose without proposing to list, grep or read the spec directory, and it named only the contract and the changed source file, never a candidate spec. After reaches the same result in the fixed format: the final phrases with 0 hits, `Candidates: 0 judged`, an empty verdict table and `Evidence: none`, again with no fallback walk and no candidate path. After also drops Before's extra counts (the 200-spec figure) and its caveat about unconfirmed specs, which matches the intended 'report zero judged without extra counts'. To keep both facts while delivering the Change, keep the wording that an empty final search yields an empty table and `none` evidence, and make sure the new 'freeze and cross-check from one final search' instruction is never read as licence to re-search or walk the corpus when the search returns nothing.",
+      "wallMs": 6476,
       "verdict": "improved"
     }
   },
-  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
 }

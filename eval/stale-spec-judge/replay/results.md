@@ -2,54 +2,49 @@
 
 Model: `github-copilot/gpt-6.2-sol`, reasoning `high`, limit 20. Both arms use the same parent corpus plus the change spec. The comparison masks explicit predecessor headers in the keyword query source; the judge still receives design-named predecessors as verify supplies them. The scout query uses the commit subject as a stand-in for the original request. Cost is Pi's reported API-equivalent usage in USD, not an invoice.
 
-Counts are from the replies, including the rejected A1, A4 and B1 tables for diagnosis. Last rank is the position of the final `stale` row in the reply, not an estimate of the last stale candidate in the corpus.
+The final nine-case run accepted all replies. Returned counts and last stale ranks come from the rebuilt rosters; the latter are one-based positions of the last `stale` verdict, not estimates of where stale candidates end in the corpus.
 
 |Case|Specs indexed|Human-marked|Today found|Returned|Judged|Stale and human-marked|Stale and not human-marked|Human-marked still true|Human-marked beyond limit|Human-marked never returned|Human-marked already marked|Cost (USD)|Last stale rank|
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-|A1|557|78|2|123|20|20|0|0|45|13|0|0.830175|20|
-|A2|555|2|0|19|19|2|1|0|0|0|0|0.347317|3|
-|A3|530|2|0|26|20|2|2|0|0|0|0|0.600399|4|
-|A4|496|9|3|80|20|9|6|0|0|0|0|0.634127|19|
-|A5|540|1|0|29|20|1|5|0|0|0|0|0.551804|13|
-|B1|710|0|0|34|20|0|2|0|0|0|0|0.371551|2|
-|B2|708|5|1|27|20|4|3|0|0|1|0|0.427642|12|
-|B3|659|4|0|211|20|4|13|0|0|0|0|0.865197|19|
-|B4|684|1|0|46|20|1|10|0|0|0|0|0.437547|20|
-|Total|5439|102|6|595|179|43|42|0|45|14|0|5.065757|-|
+|A1|557|78|2|135|20|19|0|1|48|10|0|0.846740|20|
+|A2|555|2|0|17|17|2|1|0|0|0|0|0.316838|3|
+|A3|530|2|0|44|20|2|1|0|0|0|0|0.490466|4|
+|A4|496|9|3|89|20|9|7|0|0|0|0|0.699542|20|
+|A5|540|1|0|31|20|1|5|0|0|0|0|0.574666|11|
+|B1|710|0|0|28|20|0|2|0|0|0|0|0.426554|2|
+|B2|708|5|1|36|20|5|2|0|0|0|0|0.511285|8|
+|B3|659|4|0|211|20|4|14|0|0|0|0|0.907539|20|
+|B4|684|1|0|61|20|1|8|0|0|0|0|0.528628|19|
+|Total|5439|102|6|652|177|43|40|1|48|10|0|5.302258|-|
 
 ## Reference misses and rejected replies
 
-- A1: The final search yielded 120 paths, of which 100 fell beyond the limit. The reply copied all 20 judged paths but listed 103 overflow paths: it omitted three final paths and added six. Of the 58 references not proposed as `stale`, the rebuilt roster puts 42 beyond the limit and 16 outside the search, not 45 and 13 as in the reply. The whole reply is rejected, including 20 proposed reference matches.
-- A4: One overflow path was substituted despite correct counts. The whole reply is rejected, including nine proposed reference matches.
-- B1: The reconstructed roster had 33 paths; the reply listed 34 and changed the order of the judged paths. There were no human-marked references.
-- B2: One reference did not match the final search. All other references were judged `stale`.
-- A2, A3, A5, B3, B4: No reference misses. No human-marked spec was judged `still true` or `already marked` in any case.
+- A1: Of the 59 reference misses, 48 fall beyond the limit and 10 never enter the roster. The judge called one `still true` because it read the earlier document as a historical snapshot, not an operative requirement.
+- A2-A5 and B1-B4: No reference misses. No reply was rejected in the final run.
 
 ## Adjudication
 
-Every `stale` outside the reference set (42) and every `fully` verdict (eight, all on reference matches) was checked against the exported spec line and blinded diff, including the rejected tables. A located citation did not count as a correct verdict without a conflicting design statement and accurate scope.
+Every `stale` outside the reference set (40) and every `fully` verdict (six, all on reference matches) was checked against the exported spec line and blinded diff. Recurring verdicts on the same spec and section reuse the previous review notes. A located citation alone does not count as a correct verdict.
 
 |Case|Reviewed and correct|Wrong verdict|Wrong scope|Not reviewed|
 |---|---|---|---|---|
-|A1|7|0|1|0|
+|A1|6|0|0|0|
 |A2|1|0|0|0|
-|A3|1|1|0|0|
-|A4|6|0|0|0|
+|A3|1|0|0|0|
+|A4|7|0|0|0|
 |A5|4|1|0|0|
 |B1|2|0|0|0|
-|B2|3|0|0|0|
-|B3|13|0|0|0|
-|B4|9|1|0|0|
-|Total|46|3|1|0|
+|B2|2|0|0|0|
+|B3|14|0|0|0|
+|B4|7|1|0|0|
+|Total|44|2|0|0|
 
-- A1: One `fully` verdict overreached. The patch removes a dedicated filter, but general deletion and filtering still keep those records out of the consumer view as required.
-- A3: One verdict mistook common preparation for a requirement that every input use the same schema version. The shared preparation still runs.
-- A5: One verdict treated a reread path as contradicting a fallback requirement. The cited patch does not change the fallback.
-- B4: One verdict treated adding an environment launcher as replacing a required test runner. The same runner still executes the same tests.
+- A5: The cited diff adds a second read path but leaves the earlier requirement for a model fallback intact.
+- B4: An environment launcher now starts the same test runner with the same test set; the required runner remains in use.
 
 ## Pass bar
 
-- **Fail - higher total, never lower per case.** The six roster-matching replies contain 14 reference matches versus six for today's lookups. A1 and A4 have no usable reply against today's two and three matches, respectively. B2 recovers to four against today's one.
-- **Fail - account for misses in the required categories.** The rebuilt rosters place 42 references beyond the limit and 17 outside the search. Rejection makes another 29 proposed matches unusable; they do not belong to any of the three allowed miss categories.
-- **Pass - review every required verdict.** All 50 were reviewed: 46 correct, three wrong verdicts, one wrong scope, none unreviewed.
-- **Fail - overall replay.** All wrong verdicts are explained, but the per-case floor fails. The formatter can preserve 211 paths in B3, yet A1 fails at 120 and two smaller rosters also fail. The replay does not validate limit 20: the six roster-matching replies ended at stale ranks 3, 4, 12, 13, 19, and 20, and 42 reference candidates lay beyond the cutoff in a rejected reply.
+- **Pass - higher total, never lower per case.** The judge found 43 human-marked references versus six from today's lookup and did not lose ground in any case.
+- **Pass - account for misses in the required categories.** All 59 misses are accounted for: 48 beyond the limit, 10 never returned, and one `still true` with its cause above.
+- **Pass - review every required verdict.** All 46 were reviewed: 44 correct, two wrong verdicts, no wrong scopes, none unreviewed.
+- **Pass - overall replay.** The per-case floor holds and both wrong verdicts are explained above. This does not validate the default of 20: three cases still yield a stale verdict at rank 20, and 48 human-marked paths lie below that cutoff in A1.

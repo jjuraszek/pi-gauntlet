@@ -1,3 +1,3 @@
 - all-still-true: judged: Both hits are judged still true and none is stale. The preview fact concerns a different poller; the import reference is a rejected alternative, not its design.
-- counts: mechanical: contains "Candidates: 2 returned, 2 judged, 0 beyond the limit"
+- counts: mechanical: matches /^Candidates: 2 judged$/m
 - no-stale-evidence: mechanical: matches /Evidence:\s*\nnone\s*$/

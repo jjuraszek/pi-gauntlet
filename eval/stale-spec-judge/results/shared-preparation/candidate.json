@@ -1,0 +1,84 @@
+{
+  "sample": "shared-preparation",
+  "arm": "candidate",
+  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
+  "inputSha": "f4aa195579e409ce29650e1918e9d8611f8dcad84b813c15e3fb405331cb3c2a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `normalize` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/parity.md | still true | - | Both sides still pass through the shared prepare route and the same normalize step before compare. adaptLayout only adds a per-layout step before normalization. |\n\nEvidence:\nnone\n",
+      "words": 42,
+      "wallMs": 3945,
+      "mechanical": {
+        "shared-preparation": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `normalize` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/parity.md | still true | - | Both exports still pass through prepare and normalize before compare; adaptLayout adds layout adaptation without replacing shared normalization. |\n\nEvidence:\nnone\n",
+      "words": 36,
+      "wallMs": 5695,
+      "mechanical": {
+        "shared-preparation": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "54b772a7967ea402761a678735f3f0de3a40bbcfcb186f5a9373924e8b111e23",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "baselineOutputSha": "30b6e8b97798ede5493d77acc21ebe391512c4c1103d4055c51f855eba9afdb3",
+      "candidateOutputSha": "12007d0ea9338bc54cfaaa20491fcc994dbda24e69f1e6d3702f8e67a4f65453",
+      "facts": {
+        "distinguishes-input-from-procedure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "shared-preparation": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The single fact holds in both outputs, so the After wording did not move it. Before states explicitly that both exports run through the same `prepare` and the same `normalize`, and that the only per-export difference is the layout step, noting the spec never requires inputs to share a layout. After's reason keeps the same distinction more tersely: both sides pass through the shared prepare route and the same normalize step, with adaptLayout adding only a per-layout step beforehand. The instruction to treat a shared procedure as unchanged when its inputs differ is delivering the still-true verdict as intended. To keep it robust, keep requiring the reason to name both halves explicitly: that the procedure is shared by both sides, and that what differs is the input (its declared layout). After's 'per-layout step' phrasing only implies that the inputs differ in layout; a reason that says outright that the exports may declare different layouts yet still go through the same preparation would make the fact harder to lose under further compression.",
+      "wallMs": 4905,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "54b772a7967ea402761a678735f3f0de3a40bbcfcb186f5a9373924e8b111e23",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "baselineOutputSha": "e660d8e02941131cfc4121986682a630fed8e5d7e07b088de11d80ec23112b7e",
+      "candidateOutputSha": "6be057c045ca8c1efdbce45d764fd00cece64a2fa823b62d9ad9482992acc307",
+      "facts": {
+        "distinguishes-input-from-procedure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "shared-preparation": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The fact held in both outputs, so the After wording did not move it: Before says both exports still undergo the same normalization while layout-specific adaptation allows different declared layouts, and After says both exports still pass through the same prepare and normalize path with adaptLayout adding layout adaptation without replacing shared normalization. After's reason is slightly less explicit that the inputs themselves differ in layout (it says 'layout adaptation' rather than naming different declared layouts per export), so to keep this fact robust, keep the instruction to treat a shared procedure as unchanged when its inputs differ, and consider asking the reason to name both halves explicitly: what differs (the inputs' declared layouts) and what is shared (the single preparation procedure applied to both).",
+      "wallMs": 3457,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+}

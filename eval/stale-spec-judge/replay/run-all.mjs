@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { appendFileSync, mkdirSync, openSync, closeSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { homedir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -112,48 +112,96 @@ function today(index, spec, subject, contract) {
   ]);
 }
 
-function score(reply, truth, index, searchArgs, named, spec) {
+function score(reply, truth, index, searchArgs, named, spec, tree, contract, names) {
   const lines = reply.trimEnd().split("\n");
   const issues = [];
   const first = lines[0];
   if (first !== "Stale-spec check: complete") issues.push("no complete reply");
   const phrasesLine = lines[1]?.match(/^Phrases: (.+)$/)?.[1];
-  const phrases = [...(phrasesLine ?? "").matchAll(/`([^`]+)` \(\d+\)/g)].map(([, phrase]) => phrase);
-  const counts = lines[2]?.match(/^Candidates: (\d+) returned, (\d+) judged, (\d+) beyond the limit$/);
-  const table = lines.indexOf("| path | verdict | scope | reason |");
-  const beyondLine = lines.find((line) => line.startsWith("Not judged (beyond the limit): "));
-  const beyond = beyondLine?.slice("Not judged (beyond the limit): ".length);
-  const overflow = !beyond || beyond === "none" ? [] : beyond.split(/,\s+/).map((path) => path.replace(/^`|`$/g, ""));
+  const phraseItems = [...(phrasesLine ?? "").matchAll(/`([^`]+)` \(\d+\)/g)];
+  const phrases = phraseItems.map(([, phrase]) => phrase);
+  const validPhrases = phrasesLine === "none" || (phrases.length && phraseItems.map(([item]) => item).join(", ") === phrasesLine);
+  const count = lines[2]?.match(/^Candidates: (\d+) judged$/);
+  const sections = lines.slice(3).filter((line) => line.trim());
+  const evidenceAt = sections.indexOf("Evidence:");
+  const unquote = (text) => text.replace(/^`([^`]+)`$/, "$1");
   const rows = [];
-  if (table >= 0) {
-    for (const line of lines.slice(table + 2)) {
-      if (!line.startsWith("|")) break;
-      const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-      const [path, verdict, scope, reason] = cells;
-      if (cells.length !== 4 || !["stale", "still true", "already marked", "not judged"].includes(verdict)) issues.push("malformed row");
-      rows.push({ path: path.replace(/^`|`$/g, ""), verdict, scope, reason });
+  for (const line of sections.slice(2, evidenceAt < 0 ? undefined : evidenceAt)) {
+    const cells = line.trim().split("|");
+    const [path, verdict, scope, reason] = cells.slice(1, -1).map((cell) => cell.trim());
+    if (cells.length !== 6 || cells[0] || cells[5] || !path || !reason || !["stale", "still true", "already marked", "not judged"].includes(verdict)) {
+      issues.push("malformed row");
+      continue;
+    }
+    rows.push({ path: unquote(path), verdict, scope, reason });
+  }
+  if (!count || !validPhrases || sections[0] !== "| path | verdict | scope | reason |" || !/^\|(?:\s*:?-+:?\s*\|){4}$/.test(sections[1] ?? "") || evidenceAt < 2) issues.push("missing or malformed reply sections");
+  if (count && rows.length !== Number(count[1])) issues.push("inconsistent judged count");
+  const roster = [];
+  if (first === "Stale-spec check: complete" && validPhrases && (phrases.length || named.length)) {
+    try {
+      const found = index(...searchArgs, ...phrases.flatMap((phrase) => ["--phrase", phrase])).split("\n");
+      const superseded = new Set(found.filter((line) => /^named\t.*\tsuperseded$/.test(line)).map((line) => line.split("\t")[1]));
+      const ranked = found.filter((line) => /^\d+\t/.test(line)).map((line) => line.split("\t")[1]);
+      roster.push(...unique([...named.filter((path) => path !== spec && !superseded.has(path)), ...ranked]));
+    } catch {
+      issues.push("could not rebuild the ranked roster");
     }
   }
-  if (!counts || table < 0 || !beyond || !lines.includes("Evidence:") || (!phrases.length && phrasesLine !== "none")) issues.push("missing reply sections");
-  if (counts && [rows.length + overflow.length, rows.length, overflow.length].some((n, i) => n !== Number(counts[i + 1]))) issues.push("inconsistent reply counts");
-  if (first === "Stale-spec check: complete") {
-    const roster = phrases.length || named.length ? index(...searchArgs, ...phrases.flatMap((phrase) => ["--phrase", phrase])).split("\n") : [];
-    const superseded = new Set(roster.filter((line) => /^named\t.*\tsuperseded$/.test(line)).map((line) => line.split("\t")[1]));
-    const ranked = roster.filter((line) => /^\d+\t/.test(line)).map((line) => line.split("\t")[1]);
-    const expected = unique([...named.filter((path) => path !== spec && !superseded.has(path)), ...ranked]);
-    if (rows.length !== Math.min(limit, expected.length) || JSON.stringify([...rows.map((row) => row.path), ...overflow]) !== JSON.stringify(expected)) issues.push("reply does not match the ranked roster");
-  }
-  const stale = rows.filter(({ verdict }) => verdict === "stale");
+  const admitted = roster.slice(0, limit);
+  const overflow = roster.slice(limit);
   const byPath = new Map(rows.map((row) => [row.path, row]));
-  const missed = [...truth].filter((path) => byPath.get(path)?.verdict !== "stale").map((path) => ({
-    path, cause: byPath.get(path)?.verdict ?? (overflow.includes(path) ? "beyond the limit" : "never returned"),
+  if (byPath.size !== rows.length || rows.length !== admitted.length || !admitted.every((path) => byPath.has(path))) issues.push("reply does not match the admitted roster");
+  const order = new Map(roster.map((path, i) => [path, i]));
+  rows.sort((a, b) => (order.get(a.path) ?? Infinity) - (order.get(b.path) ?? Infinity));
+  const diffPaths = new Set(names.split("\n").flatMap((line) => line.split("\t").slice(1)));
+  const contractLines = contract.trimEnd().split("\n");
+  const titleAt = contractLines.findIndex((line) => /^# /.test(line));
+  const bodyAt = contractLines.findIndex((line, i) => i > titleAt && /^#{1,6}\s/.test(line));
+  const evidence = evidenceAt < 0 ? [] : sections.slice(evidenceAt + 1);
+  const locators = evidence.map((line) => line.match(/^- (.+): line (\d+); (.+)$/));
+  const stale = rows.filter(({ verdict }) => verdict === "stale");
+  if (stale.length ? !locators.every((locator) => locator && byPath.get(unquote(locator[1]))?.verdict === "stale") : evidence.length !== 1 || evidence[0] !== "none") issues.push("malformed evidence section");
+  for (const { path, verdict, scope } of rows) {
+    if (!admitted.includes(path)) continue;
+    const designNamed = named.includes(path);
+    if (path === spec || (!designNamed && (isAbsolute(path) || path.split("/").includes("..")))) {
+      issues.push("invalid candidate path");
+      continue;
+    }
+    if (verdict === "not judged") continue;
+    let candidate;
+    try {
+      const file = resolve(tree, path);
+      if (!statSync(file).isFile()) {
+        issues.push("judged candidate is not a file");
+        continue;
+      }
+      if (verdict !== "stale") continue;
+      candidate = read(file);
+    } catch {
+      issues.push("judged candidate is missing or unreadable");
+      continue;
+    }
+    const lineCount = candidate.split("\n").length - Number(candidate.endsWith("\n"));
+    const validLocator = locators.some((locator) => {
+      if (!locator || unquote(locator[1]) !== path || +locator[2] < 1 || +locator[2] > lineCount) return false;
+      const source = unquote(locator[3]);
+      if (diffPaths.has(source)) return true;
+      const line = Number(source.match(/^contract line (\d+)$/)?.[1]);
+      return designNamed && bodyAt >= 0 && line > bodyAt && line <= contractLines.length;
+    });
+    if (!scope || scope === "-" || !validLocator) issues.push("stale row lacks scope or valid evidence");
+  }
+  const missed = [...truth].filter((path) => !admitted.includes(path) || byPath.get(path)?.verdict !== "stale").map((path) => ({
+    path, cause: overflow.includes(path) ? "beyond the limit" : admitted.includes(path) ? byPath.get(path)?.verdict ?? "no verdict" : "never returned",
     reason: byPath.get(path)?.reason,
   }));
   return {
-    returned: rows.length + overflow.length, judged: rows.length,
+    returned: roster.length, judged: rows.length,
     matched: stale.filter(({ path }) => truth.has(path)).length,
     outside: stale.filter(({ path }) => !truth.has(path)).length,
-    lastStaleRank: rows.findLastIndex(({ verdict }) => verdict === "stale") + 1,
+    lastStaleRank: Math.max(0, ...stale.map(({ path }) => (order.get(path) ?? -1) + 1)),
     review: stale.filter(({ path, scope }) => !truth.has(path) || scope === "fully"), missed, issues,
   };
 }
@@ -227,7 +275,7 @@ async function runCase(config, entry, dir) {
     writeFileSync(join(dir, "reply.txt"), reply);
     const cost = session.getSessionStats().cost;
     save(join(dir, "usage.json"), { model: modelSpec, thinking: thinkingLevel, cost });
-    const result = score(reply, truth, index, searchArgs, named, spec);
+    const result = score(reply, truth, index, searchArgs, named, spec, tree, contract, read(join(dir, "diff.names")));
     save(join(dir, "score.json"), { specsIndexed, humanMarked: truth.size, todayFound, cost, ...result });
     if (result.issues.length) process.exitCode = 1;
   } finally {

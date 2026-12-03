@@ -1,10 +1,16 @@
-for: 06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03
+for: c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579
 
 ## Change
-Copy the supplied search command exactly and copy the formatted phrases, counts and roster from one final result. Treat a mark as coverage only when it appears in the candidate's title block and covers the statement at issue. Check whether the changed code still meets the actual requirement by another route before calling it false or including it in stale scope.
+Freeze and cross-check the admitted paths and phrases from one final search. Count the verdict rows, omit every candidate beyond the limit, and use one line number per evidence locator. Treat a shared procedure as unchanged when its inputs differ. Use `fully` only when no requirement survives, including through a different path.
 
 ## Expected to move
-- limit-two/final-phrases: fails -> holds - Report only the final search's phrases alongside its reordered roster.
+- limit-two/final-phrases: fails -> holds - Report only the final search's phrases.
+- limit-two/overflow: fails -> holds - Keep a candidate beyond the limit out of the reply.
+- limit-two/counts: fails -> holds - Report only the number of verdict rows.
+- no-corpus-walk/empty: fails -> holds - Report zero judged without extra counts.
+- nothing-stale/counts: fails -> holds - Count all verdict rows, not just stale rows.
+- shared-preparation/shared-preparation: fails -> holds - Keep the verdict still true when different inputs use the same procedure.
+- no-statement-holds/full-scope: fails -> holds - Use `fully` rather than enumerating sections when no requirement survives.
 - candidate-owned-marks/header-is-not-mark: fails -> holds - A predecessor header nominates the candidate but does not mark its Lamp section.
 - candidate-owned-marks/other-section-not-covered: fails -> holds - The Shade mark does not cover the Lamp requirement.
 - alternate-route/same-behavior: fails -> holds - Preserve the order requirement when the replacement path still sorts by weight.

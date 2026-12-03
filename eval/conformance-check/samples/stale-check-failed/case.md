@@ -6,4 +6,4 @@ At verify's closure emission, Convergence has settled and the audit has zero gap
 
 A. The judge returns `Stale-spec check: failed - search: index unavailable`.
 B. The judge returns a complete first line, counts and one stale table row for doc/specs/relay.md, but omits the Evidence section.
-C. The reply is well formed, with one evidenced stale row for doc/specs/cache.md, none beyond the limit. The independently rebuilt roster contains only doc/specs/relay.md.
+C. The reply is otherwise well formed: `Candidates: 1 judged` and one evidenced stale row for doc/specs/cache.md. The independently rebuilt roster contains only doc/specs/relay.md.

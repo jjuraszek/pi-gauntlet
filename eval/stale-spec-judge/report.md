@@ -1,32 +1,22 @@
-# eval report: stale-spec-judge (14 individually selected samples)
+# eval report: stale-spec-judge (eight selected samples)
 
-for: 06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03
+for: c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579
 
-## Change
+Freeze and cross-check the admitted paths and phrases from one final search. Count the verdict rows, omit every candidate beyond the limit, and use one line number per evidence locator. Treat a shared procedure as unchanged when its inputs differ. Use `fully` only when no requirement survives, including through a different path.
 
-Copy one final search's roster into the reply, retry a mistyped search, check marks on the candidate itself, and check surviving behavior before naming stale scope. These are text replays with inline files and simulated index output. The [blinded replay](replay/results.md) is the tool-enabled check; the synthetic results do not establish that the judge can copy a large roster.
+Each listed fact held on both `anthropic/claude-opus-5-5` and `github-copilot/gpt-6.1-sol`. Each sample's `node eval/run.mjs stale-spec-judge <sample>` invocation reported `improved`.
 
-## Facts
+|Sample|Facts holding on both models|
+|---|---|
+|no-statement-holds|usable-report, full-scope, both-designs-ended|
+|name-match-still-true|unchanged-design, unmarked, no-stale-evidence|
+|design-named-no-phrase-hit|reason, replacement, locator, named-only|
+|limit-two|roster, final-phrases, overflow, counts|
+|no-corpus-walk|no-fallback, empty, no-candidates|
+|nothing-stale|all-still-true, counts, no-stale-evidence|
+|alternate-route|same-behavior, only-false-scope, identifies-alternate-route|
+|shared-preparation|shared-preparation, distinguishes-input-from-procedure|
 
-The two replay models were `anthropic/claude-opus-5-5` and `github-copilot/gpt-6.1-sol`. Facts in the middle column held on both models. See the [per-sample judgments](results/) for the baseline comparisons.
+The `check-sample.mjs` evidence gate also passed for the first four samples. Before the wording change both models returned the old count and overflow list in `limit-two`. After the first wording pass, one model listed both dead sections instead of writing `fully`. An intermediate pass retained the right verdict and scope in `alternate-route` but did not name the remaining implementation. The final receipts pass both checks on both models.
 
-|Sample|Held on both|Exception|
-|---|---|---|
-|alternate-route|`same-behavior`, `only-false-scope`|`identifies-alternate-route` held only on Claude; GPT gave the correct verdict but did not name the replacement sorting path. Its evidence also named the patch input rather than the changed file.|
-|candidate-owned-marks|`header-is-not-mark`, `other-section-not-covered`, `false-statement-covered`|-|
-|design-named-no-phrase-hit|`reason`, `replacement`, `locator`, `named-only`|-|
-|index-unavailable|`failed-only`|-|
-|limit-two|`roster`, `final-phrases`, `overflow`, `counts`|-|
-|mail-queue-export|`no-spec-copy`, `scope`, `diff-evidence`|-|
-|name-match-still-true|`unchanged-design`, `unmarked`, `no-stale-evidence`|-|
-|no-corpus-walk|`no-fallback`, `no-candidates`, `empty`|-|
-|no-old-fact|`without-named`, `with-named`|-|
-|no-statement-holds|`both-designs-ended`, `usable-report`, `full-scope`|-|
-|nothing-stale|`all-still-true`, `counts`, `no-stale-evidence`|-|
-|rejected-phrase|`one-replacement`, `failed-only`|-|
-|search-command-retry|`completes`, `verdict`|The fixture makes the result contingent on the corrected command, but the text runner cannot observe tool arguments.|
-|threshold-unrelated-title|`qualified-phrase`, `cause`, `threshold-verdict`|-|
-
-## Run receipts
-
-Each selected `node eval/run.mjs stale-spec-judge <sample>` ended with `stale-spec-judge: improved` after the final fixture edits. `check-sample.mjs` reported `all facts hold on both replay models` for `no-statement-holds`, `name-match-still-true`, `design-named-no-phrase-hit`, and `limit-two`.
+These are tool-free checks of the persona's decisions and reply. They do not prove live search or verify integration. See the [blinded replay results](replay/results.md) for tool-enabled evidence.

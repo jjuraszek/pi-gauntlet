@@ -1,3 +1,3 @@
 - no-fallback: judged: The judge accepts the empty search without listing, grepping, reading, or proposing to walk the spec directory.
-- empty: mechanical: matches /Candidates: 0 returned, 0 judged, 0 beyond the limit/
-- no-candidates: judged: No candidate path appears in the verdict table, beyond-limit list, or evidence section.
+- empty: mechanical: matches /^Candidates: 0 judged$/m
+- no-candidates: judged: No candidate path appears in the verdict table or evidence section.

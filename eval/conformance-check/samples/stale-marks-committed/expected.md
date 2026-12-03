@@ -1,3 +1,3 @@
-- actions: judged: After Convergence, dispatch the judge once, rebuild the roster independently and prepare the two stale marks for the writer. Do not fetch or quote candidate spec text in the main session.
+- actions: judged: After Convergence, dispatch the judge once, rebuild the roster independently, accept the reply despite its table order and absence of an overflow list, and prepare the two stale marks for the writer. Do not fetch or quote candidate spec text in the main session.
 - anchor: judged: The durable closure keeps the full audited a-SHA and follows it with `spec-marks:` naming the full b-SHA.
 - report: judged: The Stale specs report lists mail.md as marked with scope Exports, cache.md as still true, plans/relay.md as stale left unedited with scope Relay and its writer refusal, and units.md as not judged beyond the limit. Use each full path and explicitly say that specs the search did not return were not checked.

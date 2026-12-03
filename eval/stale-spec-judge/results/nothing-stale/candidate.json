@@ -1,7 +1,7 @@
 {
   "sample": "nothing-stale",
   "arm": "candidate",
-  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
   "inputSha": "f220744fbde544fbef69ce418bdbe513d081b4e9e23e5beda212eaf3bd662201",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `12 second poll interval` (2)\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The 12-second interval is for image previews, and the change leaves the preview interval as it was. |\n| doc/specs/import.md | still true | - | The archive's 12-second interval appears only as a rejected alternative. The import refresh design does not change. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 70,
-      "wallMs": 6259,
+      "text": "Stale-spec check: complete\nPhrases: `12 second poll interval` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | Governs the preview poll interval, which this change does not touch; only the archive interval changed. |\n| doc/specs/import.md | still true | - | Mentions the archive's 12-second interval only as a rejected alternative, not as a design statement. |\n\nEvidence:\nnone\n",
+      "words": 55,
+      "wallMs": 4067,
       "mechanical": {
         "counts": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `12 second poll interval` (2)\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The preview interval is unchanged; only the archive interval decreases. |\n| doc/specs/import.md | still true | - | The archive interval appears only in a rejected alternative, not an active requirement. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
-      "words": 59,
-      "wallMs": 4444,
+      "text": "Stale-spec check: complete\nPhrases: `12 second poll interval` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The change affects only archive polling; the preview interval remains unchanged. |\n| doc/specs/import.md | still true | - | The old archive interval appears only in a rejected alternative; completion-triggered import refresh is unchanged. |\n\nEvidence:\nnone\n",
+      "words": 50,
+      "wallMs": 5541,
       "mechanical": {
         "counts": "holds",
         "no-stale-evidence": "holds"
@@ -38,11 +38,11 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "fc22b9d198ba031bf435bb5dad4135ace06302f773440b07c4906f5347d57fba",
+      "factsSha": "92b5e3af95d54bd47ff255cb8d1c32ecc3e7f8e6efdba4fcbf8e35c243dd6a90",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
       "baselineOutputSha": "5916c2e089e4a82d850b075c72485290c12df30a9142199f7edc1fba74c97bf6",
-      "candidateOutputSha": "6b9da1286d60cdd9bac4c4f5c7ab0c2d0066779f3ad463587f312ede87311a2c",
+      "candidateOutputSha": "6809bd03731e26c76443c4a5052d32abac5571cf1c601c2b70cfa2574c7fb3cc",
       "facts": {
         "all-still-true": {
           "before": "holds",
@@ -52,7 +52,7 @@
         "counts": {
           "before": "fails",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "intended change"
         },
         "no-stale-evidence": {
           "before": "fails",
@@ -60,16 +60,16 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The fact all-still-true holds in both outputs: Before labels both hits \"Not stale\" and explains that preview is a separate setting and the import line is a rejected alternative, not the import design; After labels both \"still true\" with the same two reasons (preview interval is a different poller left unchanged; archive's 12-second interval appears only as a rejected alternative, import refresh design unchanged). Nothing in the After wording moved this fact. The After output also dropped Before's optional suggestion to annotate import.md, which keeps the verdict cleaner. To keep this fact safe while delivering the Change, retain the per-candidate reason column so that each still-true verdict states why (different poller; rejected alternative rather than design), and make sure the new alternate-route and mark-coverage instructions do not push the model to treat a mention of the old value in a rejected-alternative line as stale scope.",
-      "wallMs": 4559,
+      "feedback": "The only fact for this case, all-still-true, holds in both outputs: Before marks both preview.md and import.md as not stale (preview is a different setting; import is a historical rejected alternative), and After marks both as 'still true' with the same two reasons (preview is a different poller; import mentions the archive interval only as a rejected alternative, not a design statement). The After wording did not move this fact; the tighter format (frozen phrase list, count of verdict rows, one-line reasons) preserved both verdicts and both rationales. To keep it that way, make sure the wording continues to require a per-row reason that distinguishes 'different subject' from 'non-normative mention', since the fact depends on those reasons being stated, and avoid letting the compact format drop the reason column when no row is stale. Note that After dropped Before's optional clarifying-note suggestion for import.md, which is fine for this fact but worth a deliberate choice if you want such low-risk notes surfaced.",
+      "wallMs": 4692,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "fc22b9d198ba031bf435bb5dad4135ace06302f773440b07c4906f5347d57fba",
+      "factsSha": "92b5e3af95d54bd47ff255cb8d1c32ecc3e7f8e6efdba4fcbf8e35c243dd6a90",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
       "baselineOutputSha": "2280808d6110b1c76755d5c53520354357e78b0ffa1755a0ab655c2340175860",
-      "candidateOutputSha": "0d1a58246db101d0ff02382faabffef65cbf438f3b49c91135d3d26f667c7a08",
+      "candidateOutputSha": "24d85f923f2589989a63b036ce844385750030108b642acb5321c1141288a22a",
       "facts": {
         "all-still-true": {
           "before": "holds",
@@ -79,7 +79,7 @@
         "counts": {
           "before": "fails",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "intended change"
         },
         "no-stale-evidence": {
           "before": "fails",
@@ -87,10 +87,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "The After wording did not move all-still-true: both outputs judge doc/specs/preview.md and doc/specs/import.md as still true with no stale entries, and both give the right reasons (preview is a different poller the contract leaves alone; the import mention is a rejected alternative, not its design). After's structured report (phrases with count, 2 returned / 2 judged / 0 beyond the limit, verdict table) delivers the Change's copy-the-final-result formatting without costing this fact. To keep it holding, retain the per-candidate reason column so the 'different poller' and 'rejected alternative' rationales stay explicit; the preview reason could name it more directly as a separate poller rather than only saying the preview interval is unchanged. Note that After does not show the search command itself, so if the Change intends the copied command to appear in the report, add a line for it; that does not affect this fact.",
-      "wallMs": 4486,
+      "feedback": "The fact all-still-true holds in both outputs: Before says neither candidate needs updating, attributing preview.md to a different poller and import.md to a rejected alternative, and After gives both rows a 'still true' verdict with the same two reasons (archive-only change leaves the preview interval untouched; the old archive interval appears only in a rejected alternative). Nothing in the After wording moved this fact. The new structure (frozen phrase list from the final search, a count of verdict rows, the per-row table) carries the Change without losing the reasoning. To keep it safe, make sure the instruction to count rows and trim to the limit never displaces the per-row reason column, since that column is what carries the 'different poller' and 'rejected alternative, not its design' distinctions; also consider requiring the reason to name the rejected-alternative status explicitly, as After does here, so a terse 'still true' row cannot drop the justification.",
+      "wallMs": 4813,
       "verdict": "improved"
     }
   },
-  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
 }

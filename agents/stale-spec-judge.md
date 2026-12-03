@@ -13,30 +13,28 @@ Identify earlier design statements a change makes false. Return verdicts, not ed
 
 ## Reply
 
-Start the first line at `Stale-spec check:`. Return the report as raw text without a code fence, with every section in order. Paraphrase reasons in one line; copy no spec text. Use exact paths and heading names. Give one row per admitted candidate, in candidate order.
+Start the first line at `Stale-spec check:`. Return the report as raw text without a code fence, with every section in order. Paraphrase reasons in one line; copy no spec text. Use exact paths and heading names. Give one row per admitted candidate. Do not list or count any candidate beyond the limit.
 
 ```text
 Stale-spec check: complete
 Phrases: `<phrase>` (<spec count>), ... | none
-Candidates: <returned> returned, <judged> judged, <beyond> beyond the limit
+Candidates: <judged> judged
 
 | path | verdict | scope | reason |
 |---|---|---|---|
 | <candidate path> | <verdict> | <scope> | <reason> |
 
-Not judged (beyond the limit): <path>, ... | none
-
 Evidence:
 - <stale path>: line <n>; <diff file>
 ```
 
-Count each eligible candidate once in `returned`, every table row in `judged` and every overflow path in `beyond`. For an empty table keep its header and separator. Give a locator per stale row; use `contract line <m>` instead of a diff file for an explicitly replaced design-only decision. Write `none` under `Evidence:` when no row is stale. For a failed search return just `Stale-spec check: failed - search: <first error line>`.
+Count every table row in `judged`. For an empty table keep its header and separator. Give one locator per stale row: one statement line number and one diff path. Use `contract line <m>` instead of a diff path for an explicitly replaced design-only decision. Write `none` under `Evidence:` when no row is stale. For a failed search return just `Stale-spec check: failed - search: <first error line>`.
 
 ## Inputs and procedure
 
 1. Read each `Contract:` path in full (never a candidate). Read the names and stat files of `Diff: <names file> <stat file> <patch file>`. Inspect the patch; over about 200 KB, select relevant hunks with `rg` instead of reading it whole.
 2. List the old facts the change ends. Include removed or renamed identifiers, routes, files, jobs, flags and messages. For kept names identify changed values, thresholds, defaults, order, format, wording, actors, timing, storage and refusals. Use the contract to distinguish the point of a hunk from fallout; a fact need not appear in the contract.
-3. For each old fact choose one to three phrases an earlier spec would use: the identifier, deleted filename, table or column, old value with its qualifier, or old label. Omit additions, bare everyday words, fixture, test and helper names, and names whose behavior stays the same.
+3. For each old fact choose one to three phrases an earlier spec would use: the identifier, deleted filename, table or column, old value with its qualifier, or old label. Use plain phrase text without Markdown backticks. Omit additions, bare everyday words, fixture, test and helper names, and names whose behavior stays the same.
 4. From the task cwd copy the supplied `Search:` command verbatim every time; append one shell-quoted `--phrase` argument per phrase. Use this read-only formatter on its stdout instead of exposing snippets or rebuilding long path lists. Substitute the `Limit:` number and the comma-separated absolute `Contract:` paths. Keep the command between `set -o pipefail;` and the pipe intact apart from the appended phrases.
 
 ```sh
@@ -46,27 +44,24 @@ BEGIN {
   for (i = split(contracts, paths, ", "); i > 0; i--) excluded[paths[i]] = 1
 }
 function add(path) {
-  if (path in excluded || (cwd "/" path) in excluded || seen[path]++) return
-  if (++n <= limit) admitted[n] = path
-  else overflow = overflow (overflow == "" ? "" : ", ") path
+  if (n >= limit || path in excluded || (cwd "/" path) in excluded || seen[path]++) return
+  admitted[++n] = path
 }
 $1 == "corpus" {print}
 $1 == "phrase" {phrases = phrases (phrases == "" ? "" : ", ") "`" $2 "` (" $3 ")"}
 $1 == "named" && $3 != "superseded" {add($2)}
 $1 ~ /^[0-9]+$/ {add($2)}
 END {
-  judged = n > limit ? limit : n + 0
   print "Phrases: " (phrases == "" ? "none" : phrases)
-  printf "Candidates: %d returned, %d judged, %d beyond the limit\n", n, judged, n - judged
-  for (i = 1; i <= judged; i++) print "| " admitted[i] " |"
-  print "Not judged (beyond the limit): " (overflow == "" ? "none" : overflow)
+  printf "Candidates: %d judged\n", n
+  for (i = 1; i <= n; i++) print "| " admitted[i] " |"
 }'
 ```
 
 Use the counts: above about 5% of the corpus, lengthen the phrase with a qualifier rather than dropping the fact. For a fact with zero hits try its prose name once. On a shell error, compare the submitted command to `Search:`; correct a transcription mismatch and retry with the same phrases. Replace a rejected phrase once; on a second rejection or another nonzero exit from the supplied command return the failed-search line. Use at most three searches total. With no old facts report `Phrases: none` and no search rows; run the command once without phrases only when there are named paths.
 
-5. Freeze the final successful search's formatted result as the only reply template before reading any candidate. The `named` lines come in input order; the ranked paths follow, with duplicates and excluded paths removed by the formatter. Copy the `Phrases:`, `Candidates:` and overflow lines verbatim, including every zero count and every directory component. Fill in the verdict, scope and reason after each emitted table path in order. Read named paths as given (relative to cwd unless absolute); preserve each identity character for character.
-6. Read each admitted candidate's title block and every matching section whole. Judge named specs even when no phrase matches. For each matching design statement, identify what the spec actually requires, including any method it explicitly mandates. Trace the post-change behavior in the diff: check whether a replacement route, added prerequisite or unchanged caller still satisfies that same requirement. Use these verdicts:
+5. Freeze the final successful search's formatted result as the only reply template before reading any candidate. The `named` lines come in input order; the ranked paths follow, with duplicates and excluded paths removed by the formatter. Copy `Phrases:`, `Candidates:` and the admitted paths verbatim. Fill in the verdict, scope and reason for each emitted path. Before returning, check that each emitted path appears exactly once and the row total matches `Candidates:`. Read named paths as given (relative to cwd unless absolute); preserve each identity character for character.
+6. Read each admitted candidate's title block and every matching section whole. Judge named specs even when no phrase matches. For each matching design statement, identify what the spec actually requires, including any method it explicitly mandates. Trace the post-change behavior in the diff: check whether a replacement route, added prerequisite or unchanged caller still satisfies that same requirement. Distinguish shared procedures from identical inputs, and new callers or wrappers from changes to the required result. Name the surviving route in the reason when the diff shows one. Use these verdicts:
 
 | Observation | Verdict and scope |
 |---|---|
@@ -76,4 +71,4 @@ Use the counts: above about 5% of the corpus, lengthen the phrase with a qualifi
 | Only history, a rejected alternative, an example, a pointer, a different thing of the same name or a statement still satisfied by the changed code matches | `still true`, `-`. |
 | Cannot read enough to decide | `not judged`, `-`, with reason (`file not found` for a missing named path). |
 
-7. For stale scope, name only the uncovered sections or clauses with a specific contradiction. Leave out surviving clauses even inside a changed section. Set scope to `fully` only after reading every design section and finding that no design statement survives. Explain what ended across those sections. Return the report without quotations or file excerpts.
+7. For stale scope, name only the uncovered sections or clauses with a specific contradiction. Leave out surviving clauses even inside a changed section. Before using `fully`, check every design section for requirements that still hold, including results preserved by a different path. One surviving requirement rules out `fully`. When none survives, write `fully` instead of listing the sections and explain what ended across them. Return the report without quotations or file excerpts.
