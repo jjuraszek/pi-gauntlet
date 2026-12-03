@@ -145,7 +145,7 @@ Add `skills/gauntlet/worktree-removal.md`, beside the entry file because three p
 
 Two rules bind every step:
 
-- Physical paths. `RM_TREE`, the top-level root of `RM_FROM` and every inventory entry are compared after symlinks are resolved. A target that no longer exists resolves through its nearest existing ancestor plus the remaining components, so a stale registration still matches. Output lines print `RM_TREE` as the caller spelled it.
+- Physical paths. `RM_TREE`, the top-level root of `RM_FROM` and every inventory entry are compared after symlinks are resolved. A target that no longer exists resolves through its nearest existing ancestor plus the remaining components, so a stale registration still matches. Output lines print `RM_TREE` as the caller spelled it, except that a backslash, a newline and a carriage return in the path are written as `\\`, `\n` and `\r`, so every output line stays on one line and the path can be recovered.
 - Proven absence. The inventory is `git -C "$RM_FROM" worktree list --porcelain`. A read that exits nonzero proves nothing; the block never takes it as "not listed".
 
 1. Validate `RM_FROM`: nonempty, absolute, and a checkout for which `git -C "$RM_FROM" rev-parse --show-toplevel` and the inventory read both exit 0. Otherwise the result is `kept` with the inspection error and nothing else runs.
