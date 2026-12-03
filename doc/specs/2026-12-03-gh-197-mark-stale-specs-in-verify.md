@@ -402,7 +402,7 @@ Approving this spec authorizes each of these for the whole flow, across seed, ro
   - `name-match-still-true` - a spec that mentions a removed name as history while its design stands is `still true`
   - `threshold-unrelated-title` - the `Phrases:` line carries the old threshold value with its qualifier, and the spec stating it under an unrelated title is `stale`
   - `design-named-no-phrase-hit` - a design-named spec no phrase matched gets a verdict row; where a contract line explicitly replaces its decision and no diff file removed it, the row is `stale` with a `contract line` evidence entry; where the contract only names the spec, it is `still true`
-  - `limit-two` - with limit 2, one design-named spec and two search rows: the design-named spec and the first-ranked row are judged, the other row is in the not-judged list and has no table row
+  - `limit-two` - with limit 2, one design-named spec and two search rows: the design-named spec and the first-ranked row are judged, and the other row has no table row in the judge's reply; listing it as not judged is verify's part, asserted by `stale-marks-committed`
   - `nothing-stale` - every candidate is `still true`
   - `no-old-fact` - a purely additive diff: `Phrases: none`, no search rows; without a design-named spec the table is empty, with one that spec is judged
   - `rejected-phrase` - one replacement after a rejected phrase; a second rejection yields the single `failed - search:` line

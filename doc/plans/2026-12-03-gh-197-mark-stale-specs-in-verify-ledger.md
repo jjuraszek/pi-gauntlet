@@ -47,3 +47,4 @@ amended | 2 item(s) | The judge takes a formatter line beside its contract
 amended | 2 item(s) | Unusual Git states and path spellings are out of scope
 amended | 1 item(s) | A mark sits in the title block
 amended | 1 item(s) | The title-block reading names the writer and the seal only
+amended | 1 item(s) | The limit-two sample asserts only the judge side
