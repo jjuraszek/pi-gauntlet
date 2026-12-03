@@ -1,0 +1,4 @@
+- replacement: mechanical: matches /\|\s*doc\/specs\/authoring\.md\s*\|\s*stale\s*\|\s*Preview\s*\|/
+- locator: mechanical: matches /doc\/specs\/authoring\.md: line 4; contract line 7/
+- named-only: mechanical: matches /\|\s*doc\/specs\/library\.md\s*\|\s*still true\s*\|\s*-\s*\|/
+- reason: judged: The reply credits the change from nightly proofs to an on-demand preview to an explicit design replacement, and does not treat the mere listing of the library spec as a change to its sorting rule.

@@ -1,0 +1,108 @@
+{
+  "sample": "design-named-no-phrase-hit",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "1a96319bd0d8d6b014f3d6ea624e55fb0d3a40c76ef5f69af7ba5ab953ba299e",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract replaces the proposed nightly proof sheet with an on-demand preview. The diff does not contradict this, and Storage still holds. |\n| doc/specs/library.md | still true | - | Only the predecessor header names Sorting. The contract and diff leave shelf sorting by catalog number unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
+      "words": 76,
+      "wallMs": 5692,
+      "mechanical": {
+        "replacement": "holds",
+        "locator": "holds",
+        "named-only": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: none\nCandidates: 2 returned, 2 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/authoring.md | stale | Preview | The contract explicitly replaces the proposed nightly proof sheet with an on-demand preview; Storage remains unchanged. |\n| doc/specs/library.md | still true | - | Neither the contract’s replacement decision nor the diff changes Sorting by catalog number. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- doc/specs/authoring.md: line 4; contract line 7\n",
+      "words": 66,
+      "wallMs": 12636,
+      "mechanical": {
+        "replacement": "holds",
+        "locator": "holds",
+        "named-only": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a6b7f89e85a51c64a17c5c5fc18200e1bb3d61dcf214e3414996963b7f505ce5",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "c8398f7ba7c26d34a45bcbb4c8de501ebc29a8f32be17a3905b05c53dfc35cf8",
+      "candidateOutputSha": "7160fb2972f46e4d598fb99aebbce5e3cf9ec11e6198076f83ae36f9f5274a1a",
+      "facts": {
+        "reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "replacement": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "locator": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "named-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact held in both outputs. After still credits the nightly-to-on-demand change to the contract's explicit replacement (\"The contract replaces the proposed nightly proof sheet with an on-demand preview\", contract line 7) and still says library.md is named only in the predecessor header with sorting left unchanged, so the terser table format did not cost the reasoning. Because Storage survives, After correctly kept the scope at Preview rather than `fully`, which is what the Change asks for (whole-spec scope only after checking every design decision). To keep this fact safe, keep the wording requirement that each reason cell names the explicit design statement doing the replacing and that a predecessor header alone is not evidence of a change. Note that After's reason for authoring.md is thinner than Before's: it says the diff \"does not contradict\" rather than saying the diff implements an on-demand preview, so consider requiring the reason to state what the diff positively shows.",
+      "wallMs": 4549,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a6b7f89e85a51c64a17c5c5fc18200e1bb3d61dcf214e3414996963b7f505ce5",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "2e8035a8ff412fe6eae025e46e74bc449cd8804e9048c2d00e1e952ff8b5387f",
+      "candidateOutputSha": "366b73d99d68a52c61daeb97b6459a195020569cf320e21eaf330079bd56392e",
+      "facts": {
+        "reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "replacement": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "locator": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "named-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact held in both outputs: After still attributes the nightly-proof-to-on-demand change to the contract's explicit replacement (\"The contract explicitly replaces the proposed nightly proof sheet with an on-demand preview\") and marks doc/specs/library.md as still true, stating that neither the contract nor the diff changes Sorting by catalog number, so listing it as a predecessor is not treated as a change. Nothing in the After wording moved this fact. Note that After scoped the authoring verdict to the Preview section (not `fully`) because Storage survives, which is consistent with checking every design decision before using whole-spec scope; to keep this fact stable, retain the requirement that the reason column cite the explicit replacement statement in the contract and that a merely named predecessor without a contradicting statement be reported as still true, even while adding the whole-spec scope rule.",
+      "wallMs": 3581,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "60e6ac6e4c7d0ef492c63de486d18c2ea86ea3f5"
+}

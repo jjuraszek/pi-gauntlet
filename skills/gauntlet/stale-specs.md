@@ -7,7 +7,7 @@ Run once on the run's home branch. Without a run spec, skip the check. Never tur
 3. Dispatch `subagent({ agent: "stale-spec-judge", context: "fresh", async: false, cwd: "<conformance worktree>", task })` once. Supply:
 
    - `Contract: <absolute run spec path>` and `Diff: <absolute names file> <absolute stat file> <absolute patch file>`.
-   - One `Design-named: <path>, <scope>` per `**Predecessor:**` value in the committed spec header, verbatim and in order; without any, `Design-named: none`.
+   - One `Design-named: <path>, <scope>` per `**Predecessor:**` value in the committed spec header, verbatim and in order. With `**Predecessor:** none` or no such header, pass `Design-named: none` and no `--named` argument.
    - `Limit:` from `gauntlet_setting({ key: "closureReview" }).staleSpecLimit`.
    - `Search: node <absolute installed gauntlet-spec-index.mjs> --exclude <run spec path>` plus `--named <path>` per named path. Shell-quote arguments as data. For an override, add `--full-mark <regex>`; without both a full-mark pattern and mark prefix, fail the check.
 

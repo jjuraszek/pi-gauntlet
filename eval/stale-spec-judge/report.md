@@ -1,3 +1,29 @@
+# eval report: stale-spec-judge (partial run: design-named-no-phrase-hit)
+
+for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3
+
+wall: 16s
+
+## Change
+
+Judge an earlier spec against the contract and diff. Use whole-spec scope only after checking every design decision, not just the section the phrase search matched.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| design-named-no-phrase-hit | anthropic/claude-opus-5-5 | improved | 4549 | reason: holds -> holds (held); replacement: fails -> holds (unplanned improvement); locator: fails -> holds (unplanned improvement); named-only: fails -> holds (unplanned improvement) |
+| design-named-no-phrase-hit | github-copilot/gpt-6.1-sol | improved | 3581 | reason: holds -> holds (held); replacement: fails -> holds (unplanned improvement); locator: fails -> holds (unplanned improvement); named-only: fails -> holds (unplanned improvement) |
+
+## Feedback
+
+- design-named-no-phrase-hit / anthropic/claude-opus-5-5: The fact held in both outputs. After still credits the nightly-to-on-demand change to the contract's explicit replacement ("The contract replaces the proposed nightly proof sheet with an on-demand preview", contract line 7) and still says library.md is named only in the predecessor header with sorting left unchanged, so the terser table format did not cost the reasoning. Because Storage survives, After correctly kept the scope at Preview rather than `fully`, which is what the Change asks for (whole-spec scope only after checking every design decision). To keep this fact safe, keep the wording requirement that each reason cell names the explicit design statement doing the replacing and that a predecessor header alone is not evidence of a change. Note that After's reason for authoring.md is thinner than Before's: it says the diff "does not contradict" rather than saying the diff implements an on-demand preview, so consider requiring the reason to state what the diff positively shows.
+- design-named-no-phrase-hit / github-copilot/gpt-6.1-sol: The fact held in both outputs: After still attributes the nightly-proof-to-on-demand change to the contract's explicit replacement ("The contract explicitly replaces the proposed nightly proof sheet with an on-demand preview") and marks doc/specs/library.md as still true, stating that neither the contract nor the diff changes Sorting by catalog number, so listing it as a predecessor is not treated as a change. Nothing in the After wording moved this fact. Note that After scoped the authoring verdict to the Preview section (not `fully`) because Storage survives, which is consistent with checking every design decision before using whole-spec scope; to keep this fact stable, retain the requirement that the reason column cite the explicit replacement statement in the contract and that a merely named predecessor without a contradicting statement be reported as still true, even while adding the whole-spec scope rule.
+
+exit: 0
+
+---
+
 # eval report: stale-spec-judge (partial run: no-corpus-walk)
 
 for: 526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3

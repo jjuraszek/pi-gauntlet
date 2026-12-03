@@ -16,6 +16,10 @@ Spec-writing replaces the context draft, in this exact order:
    Using `edit` at this step is a red flag. The header block (between the H1 and the
    first `##`) carries `**Amend-grant:** none` directly below `**Goal:**`; a redraw's
    rewrite carries `none` too - a redraw is a new approval, with no carry-over.
+   In the same header, write one `**Predecessor:** <path>, <scope>` line for each spec
+   the draft's scout `Predecessor:` lines or the request name as replaced or amended. Copy the path and
+   scope without another lookup; with no named spec write `**Predecessor:** none`.
+   Preserve the carried predecessor lines on redraw and on the spec-PR routes.
    For a rework PR subject (a draft carrying `## PR under rework`), follow `pr-subject.md`'s spec contract:
    carry the draft's `## PR under rework` into `## Rework record` after `## Acceptance criteria`,
    preserving its repeated PR/Pre-rework head/Threads groups, one per retained PR,
