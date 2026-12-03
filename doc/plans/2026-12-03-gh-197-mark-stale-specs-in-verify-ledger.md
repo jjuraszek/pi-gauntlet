@@ -42,3 +42,4 @@ row 11 done | The judge paraphrases candidate verdicts, and verify keeps spec te
 row 12 done | Verify reports nothing to mark in one line when no verdict is stale, and keeps still-true and already-marked paths in the report. | Replay stale-nothing-to-mark to check the no-write outcome and absence of a mark commit in the closure.
 amended | 1 item(s) | Verify owns the beyond-limit list
 amended | 1 item(s) | Linked spec paths are out of scope
+amended | 1 item(s) | Replay errors are measured by the pass bar
