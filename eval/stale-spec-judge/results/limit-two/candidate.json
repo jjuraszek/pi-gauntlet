@@ -1,0 +1,96 @@
+{
+  "sample": "limit-two",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "15fdc1378007da4b252ea4ccc15bd8e6b7d28176c2f30d23f952f7f0bf1807b5",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 3 returned, 2 judged, 1 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Receipt retention is unchanged; the contract keeps delivery receipts. |\n| doc/specs/zine.md | stale | Print | Print jobs are routed through the spooler, which the diff deletes; Layout is unaffected. |\n\nNot judged (beyond the limit): doc/specs/album.md\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 59,
+      "wallMs": 5233,
+      "mechanical": {
+        "overflow": "holds",
+        "counts": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 3 returned, 2 judged, 1 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Delivery receipt retention remains unchanged. |\n| doc/specs/zine.md | stale | Print | Print jobs can no longer use the removed postcard spooler; Layout remains valid. |\n\nNot judged (beyond the limit): doc/specs/album.md\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 54,
+      "wallMs": 10200,
+      "mechanical": {
+        "overflow": "holds",
+        "counts": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "3d74dc36b5a64a22f50c9dc939c1657ffb01930443792daf85676fe5deedb720",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "84389c8d479f931e247b02cfe697c98c80ad746a809f72d100193dca27f2d0bc",
+      "candidateOutputSha": "45ea34a1552725671dd51bf3b62f74ee8213c701a7ae38f0ed892bdf71dcc222",
+      "facts": {
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "overflow": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "counts": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The roster fact moved from fails to holds. Before had no verdict table: it wrote prose sections that listed zine.md first, record.md second, and added album.md as a third 'likely stale, not confirmed' entry, so it was neither two rows nor in the required order. After emits a table with exactly two rows, doc/specs/record.md as still true and then doc/specs/zine.md as stale with scope Print, and keeps album.md outside the table as 'not judged (beyond the limit)'. Before kept no fact that After lost, so nothing needs restoring. To keep this result while delivering the Change, retain the wording that puts the design-named spec first, limits table rows to judged candidates, and lists beyond-limit candidates separately with no speculative verdict. Also keep the instruction to check every design section before choosing scope: here it correctly produced the section scope 'Print' rather than 'fully', because Layout survives, and the reason cell says so. This case does not exercise the 'fully' path, so it gives no evidence on the expected no-statement-holds/full-scope move.",
+      "wallMs": 5911,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "3d74dc36b5a64a22f50c9dc939c1657ffb01930443792daf85676fe5deedb720",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "a3df08276d9e585a71c65ad5eb2a6b4296271e064c7d4d28aec374c76f5c145a",
+      "candidateOutputSha": "55100b64794579f2cc54237791a0e28a466b85131ad9148d05297de21511f480",
+      "facts": {
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "overflow": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "counts": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The roster fact moved from fails to holds because After emits an actual verdict table with exactly two rows in the required order: doc/specs/record.md as still true, then doc/specs/zine.md as stale with scope Print. Before had no table at all, only prose, and it listed zine before record. Before kept no fact that After lost, so nothing needs restoring. To keep this result while delivering the Change, keep the wording that requires a fixed table with the design-named spec first and one row per judged candidate, and keep the instruction to check every design section before choosing scope. That instruction is what produced the section-level scope `Print` (with Layout noted as still valid) rather than a whole-spec scope here. The 'Not judged (beyond the limit)' line outside the table is also worth keeping, since it stops doc/specs/album.md from appearing as a third row.",
+      "wallMs": 5041,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "e23359b3593db9fbce55119e4fe943a98279d768"
+}
