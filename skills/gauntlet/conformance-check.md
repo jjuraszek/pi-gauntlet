@@ -37,6 +37,8 @@ pass in:
 - The **diff** to audit (code + docs).
 - The **happy-path summary**, when `implement/waves/waves.md` step 3 ran one: `Happy path: <abs path to $HP_DIR/summary.txt> (<outcome>)`, `<outcome>` being the outcome line without its `happy-path: ` prefix. Omitted when no run happened; the ad-hoc path in `ship/ship.md` (no plan, no header) never runs one and never passes this input.
 
+On verify re-entry, recover a matching `pending` [stale-spec run record](stale-specs.md#run-record) before preparing R0 inputs. Run only pending recovery here; leave any new stale-spec check to closure emission.
+
 Before R0, capture HEAD as `r0-head`, the run branch, and the full starting SHA of the whole-deliverable diff as `diff-base`. Retain them through the fix loop. Capture a new entry HEAD for a finish-time `fix-now` round; never reconstruct either boundary from commit subjects.
 
 Dispatch it as its **own** call — do not fold the conformance check into the

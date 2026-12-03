@@ -1,10 +1,7 @@
-for: 627e4ae232a4c81d98ee966dcb3dbae0bfe56b9a3e7c8a49d83d08aef02bdab0
+for: 98c5eb8dd167280f9f06fce5183ab68d3dd9a73bb4079dc6ce103fd1ddcfc94e
 
 ## Change
-Stop the stale-spec check before dispatch on an incomplete banner override, a missing or wrong run branch, or moved HEAD. Report the prescribed reason and complete verify without a mark. On dispatch, supply the already shell-quoted contract path as formatter data.
+Recover a pending stale-spec record before preparing the resumed verify audit. Send the verified mark commit to the reviewer, then replay the recovered report at closure without a new search or judge dispatch.
 
 ## Expected to move
-- stale-check-failed/override-reason: fails -> holds - Report the prescribed reason for an incomplete banner override.
-- stale-check-failed/branchless-reason: fails -> holds - Report the prescribed reason for no named-branch worktree.
-- stale-check-failed/wrong-branch-reason: fails -> holds - Report the prescribed reason for the wrong branch.
-- stale-check-failed/moved-head-reason: fails -> holds - Report the prescribed reason when HEAD moved since the last audit.
+- stale-check-replayed/pending-reviewer: fails -> holds - Recover and verify the already committed marks before sending the reviewer task.

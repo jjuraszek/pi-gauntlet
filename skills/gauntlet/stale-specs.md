@@ -52,5 +52,5 @@ Recover `pending` with `gauntlet-spec-marks recover`, using the write arguments 
 | Result | Action |
 |---|---|
 | `commit` | Rebuild `Marked` and `Stale, left unedited` from the returned `marked` and `skipped` rows, retaining each proposal's scope and each skip reason. Save `marked <commit SHA>` and replay without the judge. |
-| `restored` | Discard the pending record and start again. The writer restores only changes that match its checkpoint in both the index and worktree. |
+| `restored` | Discard the pending record. Start a new check only at verify's closure emission. The writer restores only changes that match its checkpoint in both the index and worktree. |
 | Nonzero exit | Save `did not finish - interrupted while marking`. Report the writer's reason and any paths it names; leave local edits alone. |
