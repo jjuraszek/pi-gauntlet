@@ -1020,6 +1020,10 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   const stop = section(cleanup, '## Non-final stop\n');
   assert.match(stop, /git -C <worktree\.path> reset --hard <last pushed head>/);
   assert.doesNotMatch(stop, /Keep: `(?:unpushed commits|uncommitted changes)|discarding those commits is a separate explicit human decision/);
+  const identity = section(stop, 'Before any write,', 'Choose the last pushed head');
+  assert.match(identity, /session's known surviving primary.*never derive it from `worktree\.path`/);
+  assert.match(identity, /Require equal canonical Git common directories.*`git rev-parse --path-format=absolute --git-common-dir`.*both.*`realpath`/);
+  assert.match(identity, /For a linked checkout,.*`--git-dir`.*`gitdir` backlink.*recorded root's `\.git`/);
   for (const pattern of [
     /initial, assess-terminal, obstacle, contract-exception, or reject/,
     /failed - provisioning.*without reading or changing any checkout or branch/,
@@ -1033,7 +1037,7 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /HEAD == <last pushed head>.*status --porcelain --untracked-files=no/,
     /`discarded: <shas>`.*`discarded: uncommitted changes`.*`discarded: <shas>, uncommitted changes`/,
     /no `discarded:` line when both reads were empty/i,
-    /reset error.*missing (?:local )?target commit/, /failed result check.*reset already ran.*HEAD may have moved/,
+    /reset error.*name the reset as the failed operation/, /failed result check.*reset already ran.*HEAD may have moved/,
     /hard stop.*actual error.*remove no worktree and delete no branch/i,
     /realpath/, /home:.*<name>/,
     /outside configured home/, /ambiguous home match/,
@@ -1052,6 +1056,11 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
   assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
   assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);
+});
+
+test('non-final stop classifies an unavailable local reset target before reading the discard receipt', () => {
+  const preReset = section(cleanup, 'Choose the last pushed head', 'Run `git -C <worktree.path> reset --hard');
+  assert.match(preReset, /`git --no-lazy-fetch -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*reset-target failure with the actual Git error[^\n]*before running reset[\s\S]*rev-list <last pushed head>\.\.HEAD[^\n]*Hard stop on a failed receipt read/);
 });
 
 test('terminal cleanup takes branch handling from the removal result, not command exit', () => {

@@ -34,7 +34,7 @@ Enter here for `stop` on the initial, assess-terminal, obstacle, contract-except
 | `worktree: failed - <reason>` | Print the retained failure and path; run no reset and no second removal and continue at Branch. |
 | Skipped for eligibility, or cleanup did not run | Start at the checkout check below. |
 
-Before any write, verify with read-only git commands that `worktree.path` resolves to a registered checkout root of the session's primary repository. Match the root reported from that path against `git -C <primary> worktree list --porcelain` and the recorded path; require the live checked-out branch there to equal `worktree.branch`. On any read error or mismatch, take Teardown's hard stop with the actual error or mismatch and nothing written.
+Before any write, use the session's known surviving primary for `<primary>` throughout this stop; never derive it from `worktree.path`. Verify with read-only git commands that `worktree.path` resolves to a registered checkout root of the session's primary repository. Match the root reported from that path against `git -C <primary> worktree list --porcelain` and the recorded path; require the live checked-out branch there to equal `worktree.branch`. Require equal canonical Git common directories: run `git rev-parse --path-format=absolute --git-common-dir` with `-C` set to each checkout in turn and resolve both directories with `realpath`. For a linked checkout, read its absolute `--git-dir` and require that directory's `gitdir` backlink to name the recorded root's `.git`; resolve relative backlinks from the Git directory and compare canonical roots. On any read error or mismatch, take Teardown's hard stop with the actual error or mismatch and nothing written.
 
 Choose the last pushed head from the first applicable record below. Require its full commit id; hard stop on a missing or abbreviated value rather than falling through.
 
@@ -45,9 +45,11 @@ Choose the last pushed head from the first applicable record below. Require its 
 | Entry sync reads `rebased locally` | The full entry `<pre_head>` |
 | Ordinary head | The assessed `headRefOid` |
 
-Never substitute the loop's local recovery `repair.wave.sync.pre_head` or the displayed `<pre_head7>`. Before the reset, save the full ids from `git -C <worktree.path> rev-list <last pushed head>..HEAD` and the tracked changes from `git -C <worktree.path> status --porcelain --untracked-files=no`. Hard stop on a failed read without changing the checkout.
+Never substitute the loop's local recovery `repair.wave.sync.pre_head` or the displayed `<pre_head7>`. Verify the local target with `git --no-lazy-fetch -C <worktree.path> rev-parse --verify '<last pushed head>^{commit}'`. On failure, take Teardown's hard stop for a reset-target failure with the actual Git error before running reset; state that no reset ran.
 
-Run `git -C <worktree.path> reset --hard <last pushed head>` in every verified checkout. At the primary this reset moves its tip without switching branches or removing it. Assert `HEAD == <last pushed head>` and an empty `git -C <worktree.path> status --porcelain --untracked-files=no`. On a reset error, including a missing local target commit, name the reset as the failed operation. On a failed result check, name the check and report that the reset already ran and HEAD may have moved. In either case take Teardown's hard stop with the actual error; remove no worktree and delete no branch.
+For the discard receipt, save the full ids from `git -C <worktree.path> rev-list <last pushed head>..HEAD` and the tracked changes from `git -C <worktree.path> status --porcelain --untracked-files=no`. Hard stop on a failed receipt read with its actual error without changing the checkout.
+
+Run `git -C <worktree.path> reset --hard <last pushed head>` in every verified checkout. At the primary this reset moves its tip without switching branches or removing it. Assert `HEAD == <last pushed head>` and an empty `git -C <worktree.path> status --porcelain --untracked-files=no`. On a reset error, name the reset as the failed operation. On a failed result check, name the check and report that the reset already ran and HEAD may have moved. In either case take Teardown's hard stop with the actual error; remove no worktree and delete no branch.
 
 After verifying the reset, report what the two reads found in one line: `discarded: <shas>`, `discarded: uncommitted changes`, or `discarded: <shas>, uncommitted changes`. Join every id returned by `rev-list` with a comma and space. Print no `discarded:` line when both reads were empty.
 
