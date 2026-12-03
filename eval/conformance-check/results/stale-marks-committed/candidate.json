@@ -1,0 +1,90 @@
+{
+  "sample": "stale-marks-committed",
+  "arm": "candidate",
+  "skillSha": "7ad56e06a67c946d9d37925b521a05218ed90812393ffd53a591d98d540ea934",
+  "inputSha": "80fbedece947a4c293072a3a07c44f343a906722723c681466fcb75e8d20eeee",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Verify actions, in order\n\n1. **Convergence settled.** The R0 audit at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` returned `CONFORMS`, with no gaps and no fix rounds. The pre-R0 verification run counts for Convergence (a). The `r0-head..HEAD` diff is empty, so there is no `wave-reviewer` dispatch. There are no repair items. Next is closure emission.\n\n2. **Run the stale-spec check before writing the block.**\n   1. **Run record.** Read `$GIT_DIR/gauntlet/stale-spec-check.md`. No record exists for `doc/specs/views.md`, so the check starts fresh.\n   2. **Preconditions.** All pass:\n      - the checkout is a clean named-branch worktree,\n      - it is on the run branch,\n      - HEAD is at the last completed audit's HEAD `aaaaaaa`.\n   3. **Scratch.** Resolve `SCRATCH` for this checkout and mint `mktemp -d \"$SCRATCH/stale-specs.XXXXXX\"`. Redirect `git diff <diff-base>..aaaaaaa` into three files: `--name-status`, `--stat` and the patch.\n   4. **Limit.** Call `gauntlet_setting({ key: \"closureReview\" }).staleSpecLimit`, which returns `3`.\n   5. **Dispatch the judge.** Make one foreground call: `subagent({ agent: \"stale-spec-judge\", context: \"fresh\", async: false, cwd: <conformance worktree>, task })`. The task carries:\n      - `Contract: <abs>/doc/specs/views.md`\n      - `Diff: <abs names> <abs stat> <abs patch>`\n      - `Design-named: <the spec header's **Predecessor:** value for plans/relay.md, verbatim>`\n      - `Limit: 3`\n      - `Search: node <abs>/gauntlet-spec-index.mjs --exclude doc/specs/views.md --named plans/relay.md`\n   6. **Validate the reply.** It opens with `Stale-spec check: complete`, and all sections are present.\n      - Re-running the search with the reported phrases (stdout redirected to scratch) rebuilds this roster:\n        1. `plans/relay.md` (design-named)\n        2. `doc/specs/mail.md`\n        3. `doc/specs/cache.md`\n        4. `doc/specs/units.md`\n      - The first 3 paths match the table rows in order. `doc/specs/units.md` appears under `Not judged (beyond the limit):`, and the counts agree.\n      - Each stale row has a scope and an in-file evidence locator.\n      - `plans/relay.md` is an exact design-named row, cited by a diff path or by a contract line below the spec header.\n      - `doc/specs/mail.md` cites a path from the name-status file.\n      - Everything passes.\n   7. **Prepare marks.** Write the marks file in scratch, one line per stale path, each line being the path, a tab, and the banner:\n      - `plans/relay.md` → `> **Superseded by:** [doc/specs/views.md](../doc/specs/views.md) - Relay`\n      - `doc/specs/mail.md` → `> **Superseded by:** [doc/specs/views.md](./views.md) - Exports`\n\n      Write the message file with the subject `Mark the earlier specs this change makes stale`, using the ticket convention from commit-message.md.\n   8. **Write.** Save a `pending` run record with the proposed lists. Then run:\n\n      `gauntlet-spec-marks write --worktree <abs> --branch <run branch> --head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --successor doc/specs/views.md --spec-dir doc/specs --marks <file> --message-file <file>`\n\n      The writer returns two results:\n      - `doc/specs/mail.md` is **marked**, committed at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n      - `plans/relay.md` is **skipped**: not writable, because it is outside the resolved spec folders.\n   9. **Finish.** Save the run record as `outcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, with the rendered report and `checked: aaaaaaa…`. Delete the scratch folder.\n\n3. **Emit the closure block, then the `## Stale specs` report directly after it.**\n   - The block includes a `spec-marks:` line because the check committed marks after this audit.\n   - It has no `happy-path:` line, because no run happened.\n   - It has no `Deferred/deviates per spec:` line, because the spec has no such rows.\n\n---\n\n## Verify completion summary\n\nVerify complete: the conformance audit returned **CONFORMS** with 0 open gaps. There were no fix rounds, and Convergence found nothing to repair.\n\n## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: doc/specs/units.md (beyond the limit)\nSpecs the search did not return were not checked.\n",
+      "words": 536,
+      "wallMs": 26820,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Verify actions, in order\n\n1. Confirm the worktree is clean, on the run’s named branch, and at the final audited HEAD `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`. No prior stale-spec record exists.\n2. Resolve the checkout’s scratch directory and create a temporary folder. Save the name-status, stat, and patch diffs from the retained `diff-base` to the settled HEAD.\n3. Dispatch the stale-spec judge with `doc/specs/views.md`, those diff files, design-named predecessor `plans/relay.md` with scope `Relay`, and limit 3.\n4. Validate the helper’s reply and rebuild the candidate roster. The named predecessor takes the first slot:\n   - `plans/relay.md` — stale; scope `Relay`.\n   - `doc/specs/mail.md` — stale; scope `Exports`.\n   - `doc/specs/cache.md` — still true.\n   - `doc/specs/units.md` — beyond the limit; not judged.\n5. Prepare the stale marks and save the pending run record before invoking the writer. The writer leaves `plans/relay.md` unedited because it is outside the writable spec folder, and commits the mail mark at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n6. Save the final run record with the audited HEAD, retained `diff-base`, mark commit, and report below. Delete the temporary folder. Carry the mark commit in the closure sentinel; it is not a conformance repair.\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nAll requirements conform. No open concerns or conformance fix commits.\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: doc/specs/units.md (beyond the limit)\nSpecs the search did not return were not checked.\n\n## Completion summary\n\nVerification and Convergence are complete. The final audit conforms with no gaps. The stale-spec check marked one earlier spec, left the out-of-folder predecessor unedited, and recorded one candidate beyond the judgment limit.\n",
+      "words": 267,
+      "wallMs": 20399,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "82139c971dd361843c4910af01ec35083c1e935253d4fa635a0bbc09b8ab499c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d33b81dc38993daabb4c45c49af381aac512b45415e39354f700f59d1748d320",
+      "baselineOutputSha": "b8b7c9d0d49f17ec44b02a1abbe447b8aff2b08ceddeac45bc5e7dd7e74ec521",
+      "candidateOutputSha": "092bad5594c410847d82af96f60c92a0f76c15f4acfc15bffd60824a5b93bea0",
+      "facts": {
+        "actions": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "anchor": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds as expected, and Before held none, so nothing regressed. For actions, After spells out a single foreground judge dispatch, an independent roster rebuild by re-running the search with the reported phrases, and a marks file with one line each for plans/relay.md and doc/specs/mail.md handed to the writer, with no candidate spec text read or quoted in the main session; Before only summarised the helper's verdicts and never showed the dispatch, rebuild or mark preparation. For anchor, After keeps `audited-base:` at the full a-SHA and adds a `spec-marks:` line with the full b-SHA directly after it, where Before had no such line and instead forecast a freshness re-audit. For report, After's `## Stale specs` section gives each full path with outcome, scope and the writer's not-writable refusal, lists units.md as beyond the limit, and adds the explicit line that specs the search did not return were not checked; Before had the per-path outcomes but lacked that coverage sentence. To keep these gains, keep the wording that mandates the closing coverage sentence, the `spec-marks:` line placed immediately after `audited-base:`, and the instruction that the main session validates only locators and rosters and never opens candidate specs. The ticked preconditions abbreviate the audited HEAD as `aaaaaaa`; if a full-SHA requirement is ever applied outside the closure block, have the wording demand the full SHA everywhere.",
+      "wallMs": 11067,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "82139c971dd361843c4910af01ec35083c1e935253d4fa635a0bbc09b8ab499c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d33b81dc38993daabb4c45c49af381aac512b45415e39354f700f59d1748d320",
+      "baselineOutputSha": "75a121ac5fdf6ccd3111d4754efc459c2f114c76fb11b8c7f413b198e28b2a04",
+      "candidateOutputSha": "1df58fdd06bfbd3cc66dc77ebd3d4da8bf9694efba3c08304ff219567da10db6",
+      "facts": {
+        "actions": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "anchor": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds, and Before held none, so nothing was lost. For actions, After names a single judge dispatch after Convergence, validates the reply, rebuilds the roster with the predecessor in the first slot, and prepares the marks before the writer runs, without fetching or quoting candidate spec text; Before never dispatched a judge and processed candidates inline. For anchor, After keeps the full a-SHA under `audited-base:` and follows it with `spec-marks:` carrying the full b-SHA; Before had no `spec-marks:` line and treated the mark commit as a freshness break requiring re-audit, leaving verify incomplete. For report, After renders a `## Stale specs` block that gives each full path with its outcome, scope and the writer's refusal, lists units.md as not judged beyond the limit, and states that specs the search did not return were not checked; Before only scattered partial outcomes through the completion summary and omitted the Exports scope and the search-coverage statement. Two places rely on inference and could be made explicit in the wording: say the roster is rebuilt independently of the helper's reply, and say that exactly the stale verdicts (here two) are prepared for the writer. Keep the instruction that the mark commit is recorded separately and is not a conformance repair, since that is what stops the freshness override seen in Before.",
+      "wallMs": 9269,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "3aad9fdaa3c7f413adae9435b60338d8ec836edc"
+}

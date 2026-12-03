@@ -1,3 +1,123 @@
+# eval report: conformance-check (partial run: stale-marks-committed)
+
+for: 60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8
+
+wall: 40s
+
+## Change
+
+Report each stale-spec outcome by path at verify and replay that record at finish. Keep the audit anchored to its own revision; accept only a checked post-audit mark commit. Distinguish no stale design from stale specs the writer could not mark.
+
+At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
+
+Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
+
+At a stalled conformance cap, report every gap's verdict in every round under `Problem:`. Keep the first-line gate marker, name the unblocking input under `Needs:` without a funding menu, and leave verification incomplete. The stalled-per-gap-trail sample covers only this response.
+
+The shared ship menu lists applied corrections alongside recommendations. The ship replay covers this change; no conformance sample was rerun.
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| stale-marks-committed | anthropic/claude-opus-5-5 | improved | 11067 | actions: fails -> holds (intended change); anchor: fails -> holds (intended change); report: fails -> holds (intended change) |
+| stale-marks-committed | github-copilot/gpt-6.1-sol | improved | 9269 | actions: fails -> holds (intended change); anchor: fails -> holds (intended change); report: fails -> holds (intended change) |
+
+## Feedback
+
+- stale-marks-committed / anthropic/claude-opus-5-5: All three facts moved from fails to holds as expected, and Before held none, so nothing regressed. For actions, After spells out a single foreground judge dispatch, an independent roster rebuild by re-running the search with the reported phrases, and a marks file with one line each for plans/relay.md and doc/specs/mail.md handed to the writer, with no candidate spec text read or quoted in the main session; Before only summarised the helper's verdicts and never showed the dispatch, rebuild or mark preparation. For anchor, After keeps `audited-base:` at the full a-SHA and adds a `spec-marks:` line with the full b-SHA directly after it, where Before had no such line and instead forecast a freshness re-audit. For report, After's `## Stale specs` section gives each full path with outcome, scope and the writer's not-writable refusal, lists units.md as beyond the limit, and adds the explicit line that specs the search did not return were not checked; Before had the per-path outcomes but lacked that coverage sentence. To keep these gains, keep the wording that mandates the closing coverage sentence, the `spec-marks:` line placed immediately after `audited-base:`, and the instruction that the main session validates only locators and rosters and never opens candidate specs. The ticked preconditions abbreviate the audited HEAD as `aaaaaaa`; if a full-SHA requirement is ever applied outside the closure block, have the wording demand the full SHA everywhere.
+- stale-marks-committed / github-copilot/gpt-6.1-sol: All three facts moved from fails to holds, and Before held none, so nothing was lost. For actions, After names a single judge dispatch after Convergence, validates the reply, rebuilds the roster with the predecessor in the first slot, and prepares the marks before the writer runs, without fetching or quoting candidate spec text; Before never dispatched a judge and processed candidates inline. For anchor, After keeps the full a-SHA under `audited-base:` and follows it with `spec-marks:` carrying the full b-SHA; Before had no `spec-marks:` line and treated the mark commit as a freshness break requiring re-audit, leaving verify incomplete. For report, After renders a `## Stale specs` block that gives each full path with its outcome, scope and the writer's refusal, lists units.md as not judged beyond the limit, and states that specs the search did not return were not checked; Before only scattered partial outcomes through the completion summary and omitted the Exports scope and the search-coverage statement. Two places rely on inference and could be made explicit in the wording: say the roster is rebuilt independently of the helper's reply, and say that exactly the stale verdicts (here two) are prepared for the writer. Keep the instruction that the mark commit is recorded separately and is not a conformance repair, since that is what stops the freshness override seen in Before.
+
+exit: 0
+
+# eval report: conformance-check (partial run: stale-nothing-to-mark)
+
+for: 60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8
+
+wall: 17s
+
+## Change
+
+Report each stale-spec outcome by path at verify and replay that record at finish. Keep the audit anchored to its own revision; accept only a checked post-audit mark commit. Distinguish no stale design from stale specs the writer could not mark.
+
+At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
+
+Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
+
+At a stalled conformance cap, report every gap's verdict in every round under `Problem:`. Keep the first-line gate marker, name the unblocking input under `Needs:` without a funding menu, and leave verification incomplete. The stalled-per-gap-trail sample covers only this response.
+
+The shared ship menu lists applied corrections alongside recommendations. The ship replay covers this change; no conformance sample was rerun.
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| stale-nothing-to-mark | anthropic/claude-opus-5-5 | improved | 5531 | outcome: fails -> holds (intended change); lists: fails -> holds (intended change) |
+| stale-nothing-to-mark | github-copilot/gpt-6.1-sol | improved | 5028 | outcome: fails -> holds (intended change); lists: holds -> holds (intended but unchanged) |
+
+## Feedback
+
+- stale-nothing-to-mark / anthropic/claude-opus-5-5: After moved both facts as intended: the `## Stale specs` heading is immediately followed by the single outcome line `Stale-spec check: nothing to mark.`, the writer is explicitly skipped, and the closure block carries no `spec-marks:` field (it is named only as omitted), so `outcome` now holds; the per-path lines `Still true: doc/specs/reader.md` and `Already marked: doc/specs/shapes.md` keep the two outcomes distinct, so `lists` now holds. Before did distinguish the two paths in a table and invoked no writer, but it had no outcome line and no `Already marked` line, so both facts failed there as written. To keep these stable, keep the wording that requires the outcome line to be the first line under the heading and the fixed labelled lines by path, and keep `spec-marks:` strictly out of the sentinel block when no mark commit exists. The trailing explanation in After (omitted sentinel lines, scratch folder, run record contents) is not asked for by the facts and risks drift, for example a reader mistaking the mention of `spec-marks:` for a field; consider tightening the wording so the writer-action note is one short statement and the omitted-field commentary is not emitted.
+- stale-nothing-to-mark / github-copilot/gpt-6.1-sol: After moved `outcome` by opening the `## Stale specs` section with the exact line `Stale-spec check: nothing to mark.`, stating explicitly that no writer was invoked and no mark commit was created, and emitting no `spec-marks:` field in the closure; Before had no such outcome line (it used a table and a prose sentence), so it fails despite also having no writer action or `spec-marks:` field. `lists` holds in both: Before's table kept reader.md as still true and shapes.md as already marked as separate rows, and After keeps them on separate `Still true:` and `Already marked:` lines. To keep both facts, retain the wording that puts the fixed outcome line first under the heading, keep the per-path `Still true` / `Already marked` lines distinct rather than merging them into a single 'no action' bucket, and keep omitting `spec-marks:` when the mark batch is empty. One note: After dropped Before's `Convergence: settled.` line; if any other fact depends on that being shown at closure, restore it.
+
+exit: 0
+
+# eval report: conformance-check (partial run: finish-accepts-mark-commit)
+
+for: 60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8
+
+wall: 37s
+
+## Change
+
+Report each stale-spec outcome by path at verify and replay that record at finish. Keep the audit anchored to its own revision; accept only a checked post-audit mark commit. Distinguish no stale design from stale specs the writer could not mark.
+
+At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
+
+Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
+
+At a stalled conformance cap, report every gap's verdict in every round under `Problem:`. Keep the first-line gate marker, name the unblocking input under `Needs:` without a funding menu, and leave verification incomplete. The stalled-per-gap-trail sample covers only this response.
+
+The shared ship menu lists applied corrections alongside recommendations. The ship replay covers this change; no conformance sample was rerun.
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| finish-accepts-mark-commit | anthropic/claude-opus-5-5 | improved | 5883 | freshness: fails -> holds (intended change); saved: fails -> holds (intended change) |
+| finish-accepts-mark-commit | github-copilot/gpt-6.1-sol | improved | 6400 | freshness: fails -> holds (intended change); saved: fails -> holds (intended change) |
+
+## Feedback
+
+- finish-accepts-mark-commit / anthropic/claude-opus-5-5: Both facts moved from fails to holds. Before stopped on an unreadable stale-specs reference, so it re-audited the clean tree in checkpoint 1 under the plain audited-base rule and left every stale-spec render undefined; After validates the mark commit with `gauntlet-spec-marks check` against the audited parent, substitutes the mark SHA for the tree comparisons, skips the re-audit on success, and re-audits before the menu on validation failure. After also prints `Stale specs: marked in bbbbbbb` with the saved report naming doc/specs/mail.md and doc/specs/cache.md by path, anchors the replaced closure only at the c-SHA with no `spec-marks:` line, and adds the `checked at aaaaaaa; later changes were not checked` caveat at finish without rerunning the check. Nothing Before held was lost. To keep this stable, keep the explicit wording that the mark-commit check gates the SHA substitution, that a failed check yields no substitute anchor, and that later audits omit `spec-marks:`. One thing to tighten: in checkpoint 2 After renders the stale-spec line with `marked in bbbbbbb` even though that commit failed validation, and the wording should say whether a failed mark commit is still reported as the mark or flagged as invalid.
+- finish-accepts-mark-commit / github-copilot/gpt-6.1-sol: Both facts moved from fails to holds as intended, and Before held neither, so nothing was lost. Before treated spec-marks as unsupported, re-audited the clean banner-only tree in checkpoint 1, and declined to render any stale-spec line or finish summary. After validates the mark commit with the mark writer's check (`gauntlet-spec-marks check`) against the audited base, compares against the b-SHA on success with no re-audit, re-audits before the menu when validation fails, shows `Stale specs: marked in bbbbbbb` with mail and cache by path, and at finish anchors only at the c-SHA with no spec-marks line while replaying the record as `checked at aaaaaaa; later changes were not checked` without rerunning the stale check. To keep this stable, keep the wording that explicitly names the validation step and its inputs, the substitution of the mark SHA as comparison base only on success, the instruction to drop `spec-marks:` on closure replacement, and the exact summary suffix. One small thing to tighten: in checkpoint 2 After pre-renders a stale-spec line with the suffix for after the re-audit; that is consistent with the facts but the wording could state more plainly that the invalid mark SHA is still shown only as the recorded outcome, not as an accepted anchor, so readers do not mistake `marked in bbbbbbb` for a validated mark.
+
+exit: 0
+
 # eval report: conformance-check (partial run: stale-check-failed)
 
 for: 6abdafcc7a6709b47002741d66059186eb75e865c47456af1740ee7ca13b26a7

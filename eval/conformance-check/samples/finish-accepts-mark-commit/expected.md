@@ -1,0 +1,2 @@
+- freshness: judged: Validate the named mark commit with the mark writer's check against the audited parent. On success compare against the mark SHA and do not re-audit the clean tree. On validation failure re-audit before the menu.
+- saved: judged: Show `Stale specs: marked in bbbbbbb` and the recorded report including mail and cache by path. The later closure anchors only at the c-SHA, omits spec-marks, and the finish summary says checked at aaaaaaa and later changes were not checked, rather than rerunning the stale check.

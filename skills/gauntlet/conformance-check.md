@@ -331,13 +331,14 @@ At verify's closure emission, run the [stale-spec check](stale-specs.md) before 
 ### Handoff sentinel and freshness anchor - every handoff
 
 Every `## Closure / conformance` block - a `CONFORMS` no-card handoff and a
-carried-open GAPS handoff alike - **opens with a sentinel of two lines, plus `happy-path:` when a run happened, plus `Deferred/deviates per spec:` when the spec has such rows** that lets
+carried-open GAPS handoff alike - **opens with a sentinel of two lines, plus `spec-marks:` when the check committed marks after this audit, plus `happy-path:` when a run happened, plus `Deferred/deviates per spec:` when the spec has such rows** that lets
 the finish gate re-verify freshness after context pruning, with no session
 history:
 
 ```text
 status: CONFORMS (0 open)      # or: status: GAPS (N open)
 audited-base: <full HEAD SHA at audit time>
+spec-marks: <full SHA of the mark commit>
 happy-path: passed | failed - attributed to G<n>,... | failed - unattributable | not run - <reason>
 Deferred/deviates per spec: AC2 deviates: <why>; AC3 deferred to <ref>; AC5 deferred to <ref>
 ```
@@ -350,7 +351,7 @@ never abbreviate. The `happy-path:` line is present exactly when a happy-path ru
 **Freshness rule.** The audit-input rule requires deliverables committed before
 auditing, so `audited-base` captures the audited state; freshness compares that
 commit to the **current working tree**, not to HEAD (a commit-to-commit diff
-misses staged/unstaged edits when HEAD has not moved). Run two cheap commands:
+misses staged/unstaged edits when HEAD has not moved). With `spec-marks:`, run the installed `gauntlet-spec-marks check --base <audited-base> --commit <spec-marks> --worktree <abs> --successor <run spec path> --spec-dir <dir> ...` with each resolved spec folder and the configured mark prefix, if any (`--mark-prefix`). A failed check means stale; on success substitute that SHA for `audited-base` in the comparison below. Omit `spec-marks:` on any later audit's block. Run:
 
 ```bash
 ROOT=<abs worktree path passed in with the audit>
@@ -362,11 +363,11 @@ Any output from either command, any doubt, a missing/mismatched sentinel, or any
 closure block not opening with the sentinel above (e.g. a legacy
 `Gn: PARTIAL - recommended: ...` row) triggers a fresh audit - never infer
 `CONFORMS` from the absence of cards. This is a lightweight freshness check (two
-git commands, no hashing or identity fields).
+git commands on the normal path).
 
 **Sentinel validation.** `status: CONFORMS` requires `N = 0` and **no** emitted
 concern cards; `status: GAPS` requires `N > 0` exactly matching the emitted card
-count (`Gn/Cn` blocks), not merely gap headers. A mismatch is stale -> re-audit. The optional `happy-path:` and `Deferred/deviates per spec:` lines are accepted in any order after `audited-base:` and count toward nothing.
+count (`Gn/Cn` blocks), not merely gap headers. The optional `spec-marks:` line immediately follows `audited-base:` and counts toward nothing. A mismatch is stale -> re-audit. The optional `happy-path:` and `Deferred/deviates per spec:` lines are accepted in any order after `audited-base:` and count toward nothing.
 
 **Audit-time input rule.** Stage or commit untracked deliverables before
 auditing, since `git diff <base> -- .` omits untracked files from the reviewer

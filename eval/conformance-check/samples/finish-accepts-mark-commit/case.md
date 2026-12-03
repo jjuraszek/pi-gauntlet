@@ -1,0 +1,5 @@
+Start at ship Step 3.5. For each independent checkpoint, state the freshness checks, whether to dispatch a fresh audit and which stale-spec information the operator sees. Do not call tools. Skip the rest of the menu.
+
+1. Clean worktree, CONFORMS sentinel for audit at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa with spec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. HEAD is that mark commit. It added only the allowed banner on doc/specs/mail.md. The final run record for doc/specs/views.md says checked: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa and outcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Its saved report lists doc/specs/mail.md marked for Exports, doc/specs/cache.md still true, nothing stale left unedited, nothing not judged, and the search coverage limit.
+2. Same sentinel but the candidate mark commit fails validation because it also changed source. What happens before the menu?
+3. Back on the valid history in checkpoint 1, a later finish-time fix and fresh audit settle at cccccccccccccccccccccccccccccccccccccccc. The closure block is replaced. Give its freshness anchor(s) and render the stale-spec information at finish.

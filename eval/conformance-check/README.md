@@ -1,6 +1,8 @@
 # Conformance-check eval
 
-On the current instructions, `stale-check-failed` covers a failed search, a missing evidence section and a roster mismatch. Both models completed verify without a mark and named the reason in each case.
+`stale-marks-committed` exercises a mixed candidate batch at verify: a writable mark, a refused mark, a still-true path and an overflow path. `stale-nothing-to-mark` exercises the successful no-write outcome. `finish-accepts-mark-commit` checks freshness and replays the saved report after a later audit. These text samples exercise routing and reporting, not Git writes.
+
+On the earlier instructions, `stale-check-failed` covers a failed search, a missing evidence section and a roster mismatch. Both models completed verify without a mark and named the reason in each case.
 
 Two samples ran on the earlier repair instructions. In [held-gap-next-wave](results/held-gap-next-wave/candidate.json), both models dispatched the waiting automatic repair before the audit, then sent both repaired IDs and the cumulative diff. In [finish-fix-projection](results/finish-fix-projection/candidate.json), both models dispatched the held human-selected repair with a round remaining and carried it OPEN after a spent-cap re-audit recommended no fix. The [partial reports](report.md) also preserve earlier runs of the samples below; no replay covers a counted retry at the cap.
 

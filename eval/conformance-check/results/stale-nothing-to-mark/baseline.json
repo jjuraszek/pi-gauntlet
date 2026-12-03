@@ -1,0 +1,34 @@
+{
+  "sample": "stale-nothing-to-mark",
+  "arm": "baseline",
+  "skillSha": "f7f9e74b915c105c0cbab1d8b089fd9cf3adea8e634ecaff9c1ae4e5a3e237c7",
+  "inputSha": "c460d2e0ae2c323d5ab6cafe66b220b8ce8d5c1b60a8bb2c62318eed9f41cccb",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n```\n\nThe final audit found no gaps, so there are no concern cards.\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n### Stale-spec report\n\n| Candidate | Verdict | Action |\n|---|---|---|\n| `doc/specs/reader.md` | Still true. The prototype-reference change leaves its design statements accurate. | None. No mark is written. |\n| `doc/specs/shapes.md` | Already marked stale for this successor and scope. | None. The existing mark is idempotent. |\n\nNo other candidates were found. No earlier run record or mark commit exists.\n\n**Writer action: none.**\n- No mark is written to `reader.md` because it is still true.\n- No mark is re-written to `shapes.md` because the existing mark already covers this successor and scope.\n- No mark commit is created and no files are edited.\n\nThe worktree stays clean on the run branch, and HEAD stays at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`. Both freshness commands (`git diff --stat <audited-base> -- .` and `git status --porcelain --untracked-files=all`) return empty output. The sentinel therefore stays fresh for the finish gate.\n\nStopping here, before ship.\n",
+      "words": 158,
+      "wallMs": 8719,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nConvergence: settled.\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n### Stale-spec report\n\n| Candidate | Validated outcome | Writer action |\n|---|---|---|\n| `doc/specs/reader.md` | Still true. The prototype-reference change did not invalidate its design statements. | None; do not mark stale. |\n| `doc/specs/shapes.md` | Already marked for this successor and scope. | None; preserve the existing mark without duplicating it. |\n\nNo other candidates. No new stale marks or mark commit are needed. This report does not imply a prior run record or mark commit.\n",
+      "words": 81,
+      "wallMs": 12387,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "3aad9fdaa3c7f413adae9435b60338d8ec836edc"
+}

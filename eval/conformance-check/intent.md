@@ -1,6 +1,8 @@
-for: 6abdafcc7a6709b47002741d66059186eb75e865c47456af1740ee7ca13b26a7
+for: 60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8
 
 ## Change
+
+Report each stale-spec outcome by path at verify and replay that record at finish. Keep the audit anchored to its own revision; accept only a checked post-audit mark commit. Distinguish no stale design from stale specs the writer could not mark.
 
 At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
 
@@ -28,6 +30,13 @@ All existing samples (deferred-with-ref, deviates, directional-dependency, elsew
 Retain fresh conformance before the coordinated finish menu and preserve existing disposition facts.
 
 ## Expected to move
+- stale-marks-committed/actions: fails -> holds - Keep text in the judge and pass only validated stale results to the writer.
+- stale-marks-committed/anchor: fails -> holds - Record the mark commit separately from the audited parent.
+- stale-marks-committed/report: fails -> holds - Account for the mixed batch by path, scope and search coverage.
+- stale-nothing-to-mark/outcome: fails -> holds - A successful empty mark batch gets its own outcome line and no freshness override.
+- stale-nothing-to-mark/lists: fails -> holds - Keep already-marked paths distinct from still-true paths.
+- finish-accepts-mark-commit/freshness: fails -> holds - A validated mark commit is not a reason to repeat an audit.
+- finish-accepts-mark-commit/saved: fails -> holds - Reuse the saved report and identify the revision it actually checked.
 - stale-check-failed/failed: fails -> holds - Report an unavailable search without blocking verify.
 - stale-check-failed/missing: fails -> holds - Reject a stale verdict with no evidence before marking.
 - stale-check-failed/roster: fails -> holds - Reject a reply that substitutes a different candidate.

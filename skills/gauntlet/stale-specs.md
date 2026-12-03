@@ -19,7 +19,19 @@ Run once on the run's home branch. Without a run spec, skip the check. Never tur
 
 5. Never mark a `still true`, `already marked` or `not judged` path. Without a stale verdict skip the writer. Otherwise prepare a marks file in scratch: one stale path, tab, and complete banner per line. Use [the banner format](brainstorm/superseding.md), the run spec as successor and the verdict scope verbatim. Save a pending run record before running the installed `gauntlet-spec-marks write --worktree <abs> --branch <run branch> --head <settled HEAD> --successor <run spec path> --spec-dir <dir> ... --marks <file> --message-file <file>` with each resolved spec folder. For custom syntax pass `--mark-prefix <prefix>`. Use the ticket convention in [commit-message.md](commit-message.md) with the subject `Mark the earlier specs this change makes stale`. Never open earlier specs to compose marks or use `edit` to insert them. Only `marked` writer results count as marks; retain each skipped path and reason.
 
-6. In the successful `## Stale specs` report after verify's closure block, list `Not judged: <path> (<reason>), ...` or `Not judged: none`. Include each admitted `not judged` row with its reason and each remaining ranked or design-named path with `beyond the limit`. Save the same list in the run record.
+6. Save the final report in the run record. Print it directly after `## Closure / conformance` in verify's completion summary. Group paths by outcome; use `none` for an empty list and omit `Already marked:` unless present. Use the writer's actual results, not its inputs:
+
+   ```text
+   ## Stale specs
+   Marked: <path> - <scope>; ...
+   Still true: <path>, ...
+   Already marked: <path>, ...
+   Stale, left unedited: <path> - <scope> (<writer's reason>); ...
+   Not judged: <path> (<reason>), ...
+   Specs the search did not return were not checked.
+   ```
+
+   Include admitted `not judged` rows with their reasons and every path after the limit with `beyond the limit`. With no stale rows, open the report with `Stale-spec check: nothing to mark.` directly under its heading; keep the path lists. When no path was marked but the writer skipped stale specs, open the report under its heading with `Stale-spec check: no spec marked; <n> stale left unedited.` On a coordinated run append `Companion repos not checked: <repo>, ...`.
 
 On failure stop the check without retry, roster fallback or row salvage. In verify's completion summary after the closure block, report `Stale-spec check did not finish: <reason>. No spec was marked.` Use the dispatch or search error, validation failure, or writer error as the reason. After a writer error claim no mark only on confirmed restoration; otherwise report the writer's unconfirmed restoration and affected paths instead. Save this result and complete verify. Do not use the success line `Stale-spec check: nothing to mark.` for a failed check.
 
