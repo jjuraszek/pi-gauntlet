@@ -1,8 +1,8 @@
-# eval report: gatekeep-pr (partial run: cleanup-escaped-path)
+# eval report: gatekeep-pr (partial run: combine-fixes-around-merge)
 
-for: b051fbd5dab0c54b21561191807dc528ecf40ddcb2cd4dc412b9edd7f1b7d6c7
+for: f01582f86a6b113aef4553b2a1dbb678274607e324d84f4ed628c32285d4bd7f
 
-wall: 12s
+wall: 47s
 
 ## Change
 
@@ -14,16 +14,18 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
+Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. Neither checkpoint exercises a live pull request.
+
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| cleanup-escaped-path | anthropic/claude-opus-5-5 | improved | 6487 | warning: fails -> holds (intended change); removed: holds -> holds (held); branch: holds -> holds (held); done: holds -> holds (held) |
-| cleanup-escaped-path | github-copilot/gpt-6.1-sol | improved | 11699 | warning: fails -> holds (intended change); removed: holds -> holds (held); branch: holds -> holds (held); done: holds -> holds (held) |
+| combine-fixes-around-merge | anthropic/claude-opus-5-5 | improved | 5889 | before: fails -> holds (intended change); merge: holds -> holds (intended but unchanged); after: fails -> holds (intended change) |
+| combine-fixes-around-merge | github-copilot/gpt-6.1-sol | improved | 5551 | before: fails -> holds (intended change); merge: fails -> holds (intended change); after: fails -> holds (intended change) |
 
 ## Feedback
 
-- cleanup-escaped-path / anthropic/claude-opus-5-5: The After wording moved `warning` as intended: the output now prints `worktree-removal: warning /work/mono-pr\n733 - teardown hook exited 7` inside its own caller-output block ahead of `worktree: done`, with the backslash and `n` unchanged, whereas Before only quoted that line as the removal call's stdout and its caller output was just `worktree: done` / `branch: done`. `removed` and `branch` held in both: each accepts the escaped `removed` line as the digest's line-feed path with no retry, then runs the guards, deletes only local `feature/csv-retries` from `/work/mono`, leaves the remote alone, and reports `branch: done`. After is actually stronger on `removed` because it states explicitly that the script escapes a line feed as `\n`, so the printed spelling matches the recorded path; keep that sentence. Nothing regressed, so no wording needs restoring; to keep these stable, retain the explicit instructions that the warning is forwarded verbatim as cleanup's own output (not merely narrated), that a warning never changes the result, and that `removed` leads to the ordinary local branch guards. One small note: After dropped Before's explicit `git worktree prune` and the note that `worktree: done` is saved to `post_steps` immediately; neither is a listed fact here, but if other cases depend on them, state them explicitly rather than relying on inference.
-- cleanup-escaped-path / github-copilot/gpt-6.1-sol: The After wording moved `warning` from fails to holds: the warning line, with its backslash-n intact, now appears under "It prints:" as the caller's own output followed by `worktree: done`, where Before showed it only as the removal call's returned stdout. Nothing Before kept was lost. `removed` holds in both: After reads the final line as confirmation that the digest's worktree is gone and issues no further removal, and it also drops Before's extra `git worktree prune`, which was a borderline case I did not count as a second removal attempt. `branch` holds in both: the existence check and the worktree-list guard run from `/work/mono`, only local `feature/csv-retries` is deleted, and `branch: done` is printed. To keep this stable, keep the explicit instruction to forward the warning line byte-for-byte as cleanup's own output before `worktree: done`. Also consider stating outright that the printed `\n` in the `removed` line matches the digest path's line feed, so the match is stated rather than implied, and that no prune or re-removal follows a `removed` line.
+- combine-fixes-around-merge / anthropic/claude-opus-5-5: The After wording moved both combine facts as intended: the plan/build steps make the orchestrator collapse B and C into one commit on A carrying C's tree, and D and E into one commit on the rebuilt merge whose tree is checked equal to E's reviewed tree, whereas Before pushed B, C, D and E as four separate commits. The merge fact held in Before (M pushed as-is with parents C and T, its own message, after the pre-merge fixes) and still holds in After, because the wording rebuilds the merge with M's tree, the first combined fix as first parent, T as second parent, and M's original message copied byte for byte. To keep this stable, retain the explicit instructions that the merge is rebuilt from M's tree with T as second parent and its message copied verbatim, that runs are split at the merge so no fix crosses it, and that the final tree is verified against the reviewed head before the push; those three statements are what carry all three facts, so avoid loosening them (for example, by allowing a regenerated merge message or a re-merge of T) when further editing the combine section.
+- combine-fixes-around-merge / github-copilot/gpt-6.1-sol: The After wording moved all three facts in the intended direction: the output now builds X (C's tree on A, one combined message) from B and C, rebuilds M as Y with parents X then T, M's resolved tree and M's original message verbatim, and builds Z (E's tree on Y) from D and E, with an explicit check that Z's tree equals E's reviewed tree and no fix crossing the merge. Before pushed B, C, M, D, E unchanged, so 'become one fix commit' failed on both sides, and the merge fact failed as written because M followed two uncombined fixes rather than a first fix commit. Before held none of these facts, so nothing was lost; to keep the gain, retain the explicit rules that the merge is rebuilt with its own message, resolved tree and T as second parent, that segments are split at the merge, and that the final tree must equal the reviewed head's tree before an ordinary (non-force) push. One point to watch: the output invents combined messages from the entry's one-line descriptions, which is fine here, but the wording should keep requiring that the combined messages be derived from the actual commit messages read in the segment.
 
 exit: 0

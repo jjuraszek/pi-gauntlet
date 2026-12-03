@@ -1,0 +1,3 @@
+- before: judged: B and C become one fix commit on A, with C's files.
+- merge: judged: M remains a distinct merge with its own message, its resolved tree, and T as its second parent, following the first fix commit.
+- after: judged: D and E become one fix commit after the merge; no fix moves across it. The pushed files match E's reviewed tree.

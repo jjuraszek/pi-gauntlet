@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Gatekeep pushes reviewed fixes as one commit, keeping a base merge separate and combining only the fixes on each side. (#200)
+
 ## v9.3.2 - 2026-12-03
 
 - Wave repairs, finish and draft-PR cleanup, `gatekeep-pr`, hotfixes, and housekeeping share one worktree removal procedure. Built-in removal runs the configured teardown hook; an explicit removal command runs instead, without a hook or fallback. Cleanup checks that both the checkout and its Git registration are gone, so even when a removal command exits nonzero, `gatekeep-pr` warns and proceeds to its branch checks if the worktree is gone. (#191)

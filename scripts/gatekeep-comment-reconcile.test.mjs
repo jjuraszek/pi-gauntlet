@@ -610,7 +610,8 @@ test('fix-wave.md owns the wave: fresh helpers, pre-push review, local conflict 
   assert.ok(!fixWave.includes('then re-polls'), 'approve workflow run re-enters the refresh');
   assert.match(fixWave, /one fresh implementer helper/);
   assert.match(fixWave, /claim-check-only mode/);
-  assert.match(fixWave, /<pushed_head>\.\.HEAD/);
+  assert.match(fixWave, /pin `REVIEWED` from `git -C <worktree> rev-parse HEAD` and `BOUNDARY` from `<pushed_head>` before dispatch/);
+  assert.match(fixWave, /the immutable range `BOUNDARY\.\.REVIEWED`/);
   assert.match(fixWave, /round cap reached/);
   assert.match(fixWave, /2 x 5/);
   assert.match(fixWave, /stops the round: dispatch no further implementer/);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 const reference = readFileSync(new URL('../skills/gatekeep-pr/reference/fix-wave.md', import.meta.url), 'utf8');
@@ -41,26 +41,169 @@ function fixture(t) {
   return { WT, MSG_DIR, RECEIPT, commit };
 }
 
+function reviewed(f, BOUNDARY) {
+  const REVIEWED = git(f.WT, 'rev-parse', 'HEAD');
+  const vars = { WT: f.WT, MSG_DIR: f.MSG_DIR, RECEIPT: f.RECEIPT, REVIEWED, BOUNDARY };
+  const receipt = `reviewed ${REVIEWED}\nboundary ${BOUNDARY}\nexpected_remote ${BOUNDARY}\n`;
+  writeFileSync(f.RECEIPT, receipt);
+  return {
+    REVIEWED, receipt,
+    invoke: (name, overrides = {}) => run('bash', ['-c', recipe(`combine-${name}`)], { ...vars, ...overrides }),
+  };
+}
+
+function baseMerge(f, BOUNDARY) {
+  git(f.WT, 'switch', '-qc', 'base', BOUNDARY);
+  const tip = f.commit('base-file');
+  git(f.WT, 'switch', '-q', 'topic');
+  git(f.WT, 'merge', '-q', '--no-ff', '-m', 'Take the base', '-m', 'Keep its files.\n\nExtra paragraph.', tip);
+  return git(f.WT, 'rev-parse', 'HEAD');
+}
+
+function rejects(action, message) {
+  assert.throws(action, err => {
+    assert.notEqual(err.status, 0);
+    assert.match(err.stderr.trimEnd(), message);
+    assert.equal(err.stderr.trimEnd().split('\n').length, 1);
+    return true;
+  });
+}
+
+function wrapGit(f, body) {
+  const bin = join(dirname(f.WT), 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\n${body}\nexec "$REAL_GIT" "$@"\n`, { mode: 0o755 });
+  return { PATH: `${bin}:${env.PATH}`, REAL_GIT: run('sh', ['-c', 'command -v git']) };
+}
+
 test('combine multiple reviewed fixes into one commit on the review boundary', t => {
-  const plan = recipe('combine-plan');
-  const build = recipe('combine-build');
-  const { WT, MSG_DIR, RECEIPT, commit } = fixture(t);
+  const f = fixture(t);
+  const { WT, MSG_DIR, RECEIPT, commit } = f;
   const BOUNDARY = commit('original');
   const first = commit('fix-one');
-  const REVIEWED = commit('fix-two');
-  const vars = { WT, MSG_DIR, RECEIPT, BOUNDARY, REVIEWED };
+  commit('fix-two');
+  const { invoke, REVIEWED, receipt } = reviewed(f, BOUNDARY);
   const message = 'Keep both repairs\n\nBoth reviewed changes belong in one delivery.';
   writeFileSync(join(MSG_DIR, '1.txt'), `${message}\n`);
-  writeFileSync(RECEIPT, `reviewed ${REVIEWED}\nboundary ${BOUNDARY}\nexpected_remote ${BOUNDARY}\n`);
+  for (const hook of ['pre-commit', 'commit-msg']) {
+    writeFileSync(join(WT, '.git', 'hooks', hook), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  }
 
-  assert.equal(run('bash', ['-c', plan], vars), `run 1 ${first} ${REVIEWED} 2`);
+  assert.equal(invoke('plan'), `run 1 ${first} ${REVIEWED} 2`);
   assert.equal(git(WT, 'rev-parse', 'HEAD'), REVIEWED);
-  const output = run('bash', ['-c', build], vars);
+  const output = invoke('build');
   const head = git(WT, 'rev-parse', 'HEAD');
   assert.equal(output, `combined ${REVIEWED} ${head}`);
   assert.equal(git(WT, 'show', '-s', '--format=%P', head), BOUNDARY);
   assert.equal(git(WT, 'rev-parse', 'HEAD^{tree}'), git(WT, 'rev-parse', `${REVIEWED}^{tree}`));
   assert.equal(git(WT, 'show', '-s', '--format=%B', head), message);
   assert.equal(git(WT, 'status', '--porcelain'), '');
-  assert.equal(readFileSync(RECEIPT, 'utf8').trimEnd(), `reviewed ${REVIEWED}\nboundary ${BOUNDARY}\nexpected_remote ${BOUNDARY}\nresult ${head}`);
+  assert.equal(readFileSync(RECEIPT, 'utf8'), `${receipt}result ${head}\n`);
+  rmSync(MSG_DIR, { recursive: true });
+  assert.equal(invoke('build'), output, 'receipt alone proves a completed build');
+  rmSync(RECEIPT);
+  rejects(() => invoke('build'), /missing push receipt/);
+  writeFileSync(RECEIPT, `${receipt}result ${first}\n`);
+  rejects(() => invoke('build'), /live head/);
+  assert.equal(git(WT, 'rev-parse', 'HEAD'), head);
+});
+
+for (const [before, after] of [[2, 2], [2, 0], [0, 2], [2, 1], [1, 1], [0, 0]]) {
+  test(`preserve the merge between ${before} earlier and ${after} later fixes`, t => {
+    const f = fixture(t), g = (...args) => git(f.WT, ...args);
+    const boundary = f.commit('original');
+    const commits = (n, prefix) => Array.from({ length: n }, (_, i) => f.commit(`${prefix}-${i}`));
+    const earlier = commits(before, 'earlier');
+    const merge = baseMerge(f, boundary);
+    const later = commits(after, 'later');
+    const r = reviewed(f, boundary);
+    const parts = []; let n = 0;
+    function segment(shas) {
+      if (!shas.length) return;
+      parts.push(`run ${++n} ${shas[0]} ${shas.at(-1)} ${shas.length}`);
+      if (shas.length > 1) writeFileSync(join(f.MSG_DIR, `${n}.txt`), `Deliver group ${n}\n`);
+    }
+    segment(earlier); parts.push(`merge ${merge}`); segment(later);
+    assert.equal(r.invoke('plan'), parts.join('\n'));
+    const output = r.invoke('build');
+    const head = g('rev-parse', 'HEAD');
+    assert.equal(output, before < 2 && after < 2 ? `unchanged ${r.REVIEWED}` : `combined ${r.REVIEWED} ${head}`);
+    assert.equal(g('rev-parse', 'HEAD^{tree}'), g('rev-parse', `${r.REVIEWED}^{tree}`));
+    const chain = g('rev-list', '--first-parent', '--reverse', `${boundary}..HEAD`).split('\n');
+    assert.equal(chain.length, 1 + Number(before > 0) + Number(after > 0));
+    const kept = chain[Number(before > 0)];
+    for (const format of ['%T', '%B']) assert.equal(g('show', '-s', `--format=${format}`, kept), g('show', '-s', `--format=${format}`, merge));
+    assert.equal(g('rev-parse', `${kept}^2`), g('rev-parse', `${merge}^2`));
+    if (before) assert.equal(g('rev-parse', `${kept}^1^{tree}`), g('rev-parse', `${merge}^1^{tree}`));
+    if (after === 1) assert.equal(g('show', '-s', '--format=%B', head), g('show', '-s', '--format=%B', r.REVIEWED));
+  });
+}
+
+for (const count of [0, 1]) test(`keep a reviewed range of ${count} fixes unchanged`, t => {
+  const f = fixture(t), boundary = f.commit('original');
+  if (count) f.commit('nit-batch');
+  const r = reviewed(f, boundary);
+  assert.equal(r.invoke('build'), `unchanged ${r.REVIEWED}`);
+  assert.equal(readFileSync(f.RECEIPT, 'utf8'), `${r.receipt}result ${r.REVIEWED}\n`);
+  assert.equal(git(f.WT, 'rev-parse', 'HEAD'), r.REVIEWED);
+});
+
+test('reject clean head movement after review, even with identical files', t => {
+  const f = fixture(t), boundary = f.commit('original');
+  f.commit('one'); f.commit('two');
+  const r = reviewed(f, boundary);
+  git(f.WT, 'commit', '-q', '--allow-empty', '-m', 'unreviewed');
+  const head = git(f.WT, 'rev-parse', 'HEAD');
+  rejects(() => r.invoke('build'), /live head/);
+  assert.equal(git(f.WT, 'rev-parse', 'HEAD'), head);
+});
+
+test('reject missing or empty later messages before building the earlier run', t => {
+  const f = fixture(t), boundary = f.commit('original');
+  f.commit('one'); f.commit('two'); baseMerge(f, boundary); f.commit('three'); f.commit('four');
+  const r = reviewed(f, boundary);
+  writeFileSync(join(f.MSG_DIR, '1.txt'), 'Keep the earlier pair.');
+  for (const empty of [false, true]) {
+    if (empty) writeFileSync(join(f.MSG_DIR, '2.txt'), '');
+    rejects(() => r.invoke('build'), /missing or empty message for run 2/);
+    assert.equal(git(f.WT, 'fsck', '--unreachable', '--no-reflogs'), '');
+    assert.equal(git(f.WT, 'rev-parse', 'HEAD'), r.REVIEWED);
+  }
+});
+
+for (const failure of ['signing', 'wrong tree', 'reset', 'status']) test(`stop on ${failure} failure`, t => {
+  const f = fixture(t), boundary = f.commit('original');
+  f.commit('one'); f.commit('two');
+  const r = reviewed(f, boundary);
+  writeFileSync(join(f.MSG_DIR, '1.txt'), 'Keep both repairs.');
+  let vars = {}, error;
+  switch (failure) {
+    case 'signing':
+      git(f.WT, 'config', 'commit.gpgsign', 'true');
+      git(f.WT, 'config', 'gpg.program', 'false');
+      error = /sign|gpg/i; break;
+    case 'wrong tree':
+      vars = wrapGit(f, 'if [ "$3" = commit-tree ]; then shift 4; exec "$REAL_GIT" -C "$WT" commit-tree "$BOUNDARY^{tree}" "$@"; fi');
+      error = /files differ from the reviewed head/; break;
+    case 'reset':
+      vars = wrapGit(f, 'if [ "$3" = reset ]; then echo reset-denied >&2; exit 1; fi');
+      error = new RegExp(`reset-denied.*local head ${r.REVIEWED}`); break;
+    case 'status':
+      vars = wrapGit(f, 'if [ "$3" = status ]; then echo "?? late"; exit 0; fi');
+      error = /local head [0-9a-f]+/; break;
+  }
+  rejects(() => r.invoke('build', vars), error);
+  const head = git(f.WT, 'rev-parse', 'HEAD');
+  if (failure === 'status') assert.notEqual(head, r.REVIEWED); else assert.equal(head, r.REVIEWED);
+});
+
+test('only the final pre-push check calls the combine step, on both delivery paths', () => {
+  const evidence = reference.split('\n## Evidence after push\n')[1];
+  assert.equal(evidence.match(/run `## Combine before push`/g)?.length, 1);
+  assert.match(evidence, /merge-tree check.*After the final review passes.*run `## Combine before push`.*delivery and `fix nits`.*Push once/s);
+  assert.match(reference, /Permit orchestrator commits and one soft reset only through `## Combine before push`/);
+  const read = name => readFileSync(new URL(`../skills/gatekeep-pr/reference/${name}.md`, import.meta.url), 'utf8');
+  assert.match(read('post-selection-loop'), /closure lines for the reviewed head mapped to the pushed SHA/);
+  assert.match(read('post-selection-loop'), /The orchestrator never edits a tracked file\./);
+  assert.match(read('findings'), /Record `R<n>` as resolved.*pre-push reviewer of the head mapped to the pushed SHA/);
 });

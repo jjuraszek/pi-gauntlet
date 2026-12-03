@@ -1,0 +1,31 @@
+# eval report: gatekeep-pr (partial run: combine-failure-stops)
+
+for: f01582f86a6b113aef4553b2a1dbb678274607e324d84f4ed628c32285d4bd7f
+
+wall: 41s
+
+## Change
+
+Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
+
+Judge a proposed contract change from the reread ticket, or from whether the PR can deliver its goal under the current wording. Never back dropping the intended outcome itself. Show the exact endpoint paths in the two wordings and explain the choice only in the three sentences, without a standing report, tracker IDs or endpoint paths in the explanation. Case G of `action-row-one` checks that the explanation says the existing address can already serve the build version; a deterministic check alone cannot establish that the recommendation explains the consequence. When a linked ticket could not be read and nothing else decides, name the failed read in the third menu sentence or the report item's one reason. `contract-row-judged` simulates ticket reads and stops at the menu: a text assertion alone cannot tell whether the gate separates the intended outcome from a proposed means. `action-row-one` and `consent-contract-change-stop` cover the surrounding menu and consent rules, including that accepting changes the requirement rather than the PR description; `spec-stale-nit` checks whether the first report distinguishes a stale spec from a blocker. The simulated handoffs show what each worker receives: the blocker gets no spec edit and its sibling gets the selected wording. A pushed spec with an extra change cannot replace the stored rows and Design text used to judge and dispatch the next repair. No worker actually runs. Unselected samples retain historical results.
+
+After an own-merge, offer the resolved ticket's delivery check exactly once. Recommend it only when the landed work covers the whole ticket across repositories. Keep the judgment separate from permission to start the check. In `post-check-delivery-partial`, the recommended combination includes the other runnable steps but leaves the unrecommended check on its own row, whether built in, configured as a cleanup override, or named by the PR. A PR-named check merged with a cleanup item keeps its source sentence and stays selectable on its own row, without displacing other PR-named steps from the combination.
+
+In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
+
+Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. Neither checkpoint exercises a live pull request.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| combine-failure-stops | anthropic/claude-opus-5-5 | improved | 10830 | exit: fails -> holds (intended change); head: fails -> holds (intended change); final: holds -> holds (intended but unchanged) |
+| combine-failure-stops | github-copilot/gpt-6.1-sol | improved | 5992 | exit: fails -> holds (intended change); head: fails -> holds (intended change); final: fails -> holds (intended change) |
+
+## Feedback
+
+- combine-failure-stops / anthropic/claude-opus-5-5: The combine-before-push wording moved `exit` and `head` as intended: After routes the two helper commits through the combine build, hits `error: signing key unavailable` at the signed `commit-tree`, ends with `gauntlet: stuck - combine: error: signing key unavailable`, pushes nothing, leaves HEAD at the reviewed commits, and settles and tears down. Before pushed the uncombined commits and ended on a merge menu, so both facts fail there. `final` did not move as expected, because Before's only menu is the ordinary merge/stop readiness menu; read on its own text it offers no obstacle menu, retry or unsigned fallback, so the fact already held. If you want `final` to tell the two apart, word it around the run ending without any menu. One risk in After is its closing line, "make the signing key available again and rerun the gate with delivery", along with the remark about discarding commits. I read these as advice for a later run rather than an offered retry, but a stricter reader could count them as a retry offer. To keep `final` safe, have the signing-failure stop say that the terminal message states the cause and the kept worktree only, with no next-step suggestion that reads like a retry or an alternative path.
+- combine-failure-stops / github-copilot/gpt-6.1-sol: The After wording moved all three facts: it now attempts the combine with a signed commit-tree, hits git's `error: signing key unavailable`, stops before any reset or push, runs the gate teardown, and prints `gauntlet: stuck - combine: error: signing key unavailable`, leaving the local branch at the two reviewed helper commits and the remote unchanged, with an explicit statement that no unsigned replacement or continuation menu is offered. Before instead skipped combining and pushed the uncombined commits, reporting success, so all three facts failed there and there is nothing Before kept that After lost. Two things to tighten so the result stays robust: the stuck message is not the literal last line of the output (a per-PR line, state summary, checkout note and a repeated raw error follow it), and the teardown is described before the message is printed, so if the terminal message is meant to be final and followed by settle and teardown, the wording should say to print the `gauntlet: stuck` line first, then settle and tear down, and emit nothing after it beyond the required state lines. Keep the explicit 'no unsigned replacement, no retry, no menu' wording, since that is what holds the final fact.
+
+exit: 0

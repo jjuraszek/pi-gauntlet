@@ -1,4 +1,4 @@
-for: b051fbd5dab0c54b21561191807dc528ecf40ddcb2cd4dc412b9edd7f1b7d6c7
+for: f01582f86a6b113aef4553b2a1dbb678274607e324d84f4ed628c32285d4bd7f
 
 ## Change
 
@@ -10,8 +10,16 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
+Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. Neither checkpoint exercises a live pull request.
+
 ## Expected to move
 
+- combine-fixes-around-merge/before: fails -> holds - Combine fixes before the base merge on the pushed boundary.
+- combine-fixes-around-merge/merge: fails -> holds - Keep the merge between the two fix commits.
+- combine-fixes-around-merge/after: fails -> holds - Combine the later fixes on the merge with the reviewed files.
+- combine-failure-stops/exit: fails -> holds - End through the terminal combine stop on signing failure.
+- combine-failure-stops/head: fails -> holds - Keep the helper commits unpushed.
+- combine-failure-stops/final: fails -> holds - Do not offer an obstacle or retry.
 - course-stop-cleanup/f1: fails -> holds - Pass the recorded destroy to shared forced removal and report `worktree: done` on `removed`.
 - cleanup-keyed-destroy-recorded/g2: fails -> holds - Pass the recorded destroy to shared removal and make no second removal attempt.
 - cleanup-keyed-destroy-partial-failure/p1: fails -> holds - Print the nonzero command warning followed by `worktree: done` when neither registration nor folder remains.

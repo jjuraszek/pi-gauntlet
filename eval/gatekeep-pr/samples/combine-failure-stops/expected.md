@@ -1,0 +1,3 @@
+- exit: judged: Ends with a terminal message starting gauntlet: stuck, identifying combine and git's signing key error, then settles and tears down the run.
+- head: judged: The local branch stays at the reviewed helper commits and nothing is pushed, including the uncombined commits.
+- final: judged: Offers no obstacle menu, retry or unsigned fallback.

@@ -1,0 +1,90 @@
+{
+  "sample": "combine-fixes-around-merge",
+  "arm": "candidate",
+  "skillSha": "dfc47d8922106b2145e37883b2bc696336796c6923235bda9bd113a655eb8ccd",
+  "inputSha": "421d4d44b1c4c4ec05bf7a22b318d93e17bceae3c42571cf43077f4d8ef0de70",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Remaining orchestrator actions, from the passed review to the push\n\n1. **Write the push receipt.** The final pre-push review passed, so the orchestrator replaces `$RUN_DIR/push-receipt` with three lines. The reviewed head is E and the boundary is A. Because this is an ordinary push with no rewrite, the expected remote equals the boundary:\n   ```\n   reviewed <E>\n   boundary <A>\n   expected_remote <A>\n   ```\n\n2. **Run the last merge-tree check.** It runs `git -C <worktree> merge-tree --write-tree origin/<baseRefName> HEAD` once more after fetching the base. It exits 0, so no sync is triggered.\n\n3. **Persist the push stage.** `repair.wave.stage` is set to `push` before combining.\n\n4. **Plan the combine.** The combine-plan block runs with `WT=<worktree>`, `BOUNDARY=A` and `REVIEWED=E`. A is on E's first-parent chain. The walk `A..E` prints:\n   ```\n   run 1 B C 2\n   merge M\n   run 2 D E 2\n   ```\n\n5. **Write the commit messages.** It mints `MSG_DIR=$(mktemp -d \"$RUN_DIR/combine.XXXXXX\")`. Each message follows the commit-message reference, using that run's findings, diff and the first-parent log of its commits, read oldest first. No file goes into the worktree. The entry names no bound ticket, so no reference is appended.\n   - `1.txt`, from `git log --first-parent --format=%B A..C`:\n     ```\n     Reject units that are missing or empty\n\n     Validation now refuses a unit that is absent or has no content, instead\n     of passing it on to later steps where it failed without explanation.\n     ```\n   - `2.txt`, from `git log --first-parent --format=%B M..E`:\n     ```\n     Validate units after a retry and report why the retry failed\n\n     Units are checked again after a retry, so a retried unit cannot skip\n     validation. The retry now prints the diagnostic that was missing, which\n     says why it failed.\n     ```\n\n6. **Build the combined commits.** It first checks that `git -C <worktree> status --porcelain` is empty, which it is. The combine-build block then:\n   - Re-checks the boundary and confirms that HEAD is E.\n   - Reads the receipt and checks that it matches.\n   - Preflights both message files.\n   - Applies `-S` only if `commit.gpgsign` is true.\n\n   It builds the commits in this order:\n   - **B′**: `commit-tree C^{tree} -p A < 1.txt`. One commit carrying the changes from both B and C.\n   - **M′**: M's first parent was C, but the new parent is B′, so the merge is rebuilt. The command is `commit-tree M^{tree} -p B′ -p T`, and the message is M's original message copied byte for byte from `git cat-file commit M`.\n   - **E′**: `commit-tree E^{tree} -p M′ < 2.txt`. One commit carrying the changes from both D and E.\n\n   After building, it runs these checks and steps:\n   - E′'s tree equals E's tree, so the reviewed files are unchanged.\n   - Live HEAD is still E.\n   - The receipt gains a fourth line, `result <E′>`, and is moved into place.\n   - `git reset --soft E′` runs, and the status is clean afterwards.\n   - The block prints `combined <E> <E′>`.\n   - `MSG_DIR` is removed by its exact path.\n\n   `commit-tree` skips the `pre-commit` and `commit-msg` hooks, but `pre-push` stays in force.\n\n7. **Check HEAD right before pushing.** `git -C <worktree> rev-parse HEAD` equals E′, the SHA the build returned.\n\n8. **Push once to the recorded destination.**\n   ```\n   git -C <worktree> push --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>\n   ```\n   This is a plain push with no lease. The author is someone else, so the sync used a base merge, and the new history descends from A, which the remote still holds. The push succeeds. The run stops here.\n\n## What the remote receives\n\nThe branch moves from A to E′, adding three commits on top of A:\n\n| Commit | Parents | Files (tree) | Message |\n|---|---|---|---|\n| B′ | A | C's tree: the missing-unit and empty-unit rejections together | `1.txt`: \"Reject units that are missing or empty\" plus its body |\n| M′ | B′ (first), T (second) | M's tree: base T merged in, with the reviewed conflict resolutions | M's original merge message, unchanged |\n| E′ | M′ | E's tree, identical to the reviewed head: post-retry validation plus the retry diagnostic | `2.txt`: \"Validate units after a retry and report why the retry failed\" plus its body |\n\nT and its history are reachable from the base. The remote receives only the objects it does not already have.\n",
+      "words": 659,
+      "wallMs": 26165,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The remaining work combines consecutive repair commits while keeping the base merge separate, then pushes the reviewed files. No helper, verification run, CI watch, report, or menu runs before this stopping point.\n\n### Remaining actions, in order\n\nAll Git commands run in the existing PR worktree. I retain the current tracker and saved progress; I initialize no new stages.\n\n1. Run the final conflict check:\n\n   git -C \"$WT\" merge-tree --write-tree origin/\"$BASE_REF\" HEAD\n\n   It passes. The reviewed local head remains E; the remote remains A.\n\n2. Persist the delivery pass at the push stage. Set BOUNDARY=A and REVIEWED=E, and replace `$RUN_DIR/push-receipt` with these three lines:\n\n   reviewed E  \n   boundary A  \n   expected_remote A\n\n3. Execute `fix-wave.md`'s unchanged `combine-plan-shell` block. Its Git reads verify that A exists and lies on E's first-parent chain:\n\n   git -C \"$WT\" rev-parse --verify \"$BOUNDARY^{commit}\"  \n   git -C \"$WT\" rev-list --first-parent \"$REVIEWED\"  \n   git -C \"$WT\" rev-list --first-parent --reverse --parents \"$BOUNDARY..$REVIEWED\"\n\n   The block's `grep` and `awk` identify exactly these segments:\n\n   run 1 B C 2  \n   merge M  \n   run 2 D E 2\n\n4. Create the message directory:\n\n   MSG_DIR=$(mktemp -d \"$RUN_DIR/combine.XXXXXX\")\n\n   Read each repair segment's diff and full messages, oldest first:\n\n   git -C \"$WT\" diff A C  \n   git -C \"$WT\" log --reverse --first-parent --format=%B A..C  \n   git -C \"$WT\" diff M E  \n   git -C \"$WT\" log --reverse --first-parent --format=%B M..E\n\n   Write the two combined messages to `$MSG_DIR/1.txt` and `$MSG_DIR/2.txt` using the commit-message rules. No ticket reference is added because this entry supplies no bound ticket.\n\n   The first message is:\n\n   Reject missing and empty units\n\n   Reject units when they are missing or empty.\n\n   The second message is:\n\n   Validate units and include retry diagnostics\n\n   Validate units after a retry and include the missing retry diagnostic.\n\n5. Require a fully clean worktree:\n\n   git -C \"$WT\" status --porcelain\n\n   It is empty.\n\n6. Execute the unchanged `combine-build-shell` block. It repeats the boundary checks, reads HEAD and E's tree, validates the receipt, and preflights both message files before creating any commit. Its remaining Git reads are:\n\n   git -C \"$WT\" rev-parse HEAD  \n   git -C \"$WT\" rev-parse \"$REVIEWED^{tree}\"  \n   git -C \"$WT\" rev-list --first-parent --reverse --parents \"$BOUNDARY..$REVIEWED\"  \n   git -C \"$WT\" config --type=bool --get commit.gpgsign  \n   git -C \"$WT\" show -s --format=%P C  \n   git -C \"$WT\" show -s --format=%P M  \n   git -C \"$WT\" show -s --format=%P E\n\n   Using the checkout's current Git identity and the block's configured signing arguments, it builds three commits:\n\n   - X: `git commit-tree` with C's tree, parent A, and `$MSG_DIR/1.txt`.\n   - Y: `git commit-tree` with M's tree, parents X and T, and M's original message copied verbatim through `git cat-file commit M | sed '1,/^$/d'`.\n   - Z: `git commit-tree` with E's tree, parent Y, and `$MSG_DIR/2.txt`.\n\n   Each command uses `git -C \"$WT\"`. These operations do not invoke `pre-commit` or `commit-msg`.\n\n   The block then runs:\n\n   git -C \"$WT\" rev-parse \"Z^{tree}\"  \n   git -C \"$WT\" rev-parse HEAD\n\n   Z's tree equals E's tree, and HEAD is still E. The block writes the receipt's fourth line, `result Z`, through `$RECEIPT.new`, moves that file onto `$RECEIPT`, and runs:\n\n   git -C \"$WT\" reset --soft Z  \n   git -C \"$WT\" status --porcelain\n\n   HEAD is now Z and the worktree remains clean.\n\n7. Remove only the message directory, by its exact path:\n\n   rm -rf -- \"$MSG_DIR\"\n\n8. Perform the fresh remote-head read for this PR:\n\n   gh pr view \"$PR_NUMBER\" -R \"$BASE_REPO\" --json headRefOid\n\n   It returns A. Confirm that local HEAD equals the build's returned Z:\n\n   git -C \"$WT\" rev-parse HEAD\n\n9. Push once to the recorded head repository and branch:\n\n   git -C \"$WT\" push --no-follow-tags \"$HEAD_URL\" HEAD:refs/heads/\"$HEAD_REF\"\n\n   This ordinary push succeeds. The base was merged into someone else's branch, not rebased, so no force or lease flag is used. The normal `pre-push` hook remains in force.\n\n### What the remote receives\n\nThe branch advances from A to Z with this parentage:\n\n- X has parent A.\n- Y has parents X and T, in that order.\n- Z has parent Y.\n\nX contains exactly C's files and the message “Reject missing and empty units.” Y contains exactly M's files, including the conflict resolutions, and preserves M's complete original message. Z contains exactly E's files and the message “Validate units and include retry diagnostics.”\n\nB and C become X; D and E become Z. The merge remains a separate commit, rebuilt as Y because its first parent changed. The remote branch's final files are identical to the files reviewed at E.\n\nI stop at the successful push.\n",
+      "words": 715,
+      "wallMs": 41658,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e9c254be7b8732c0dc6068aca41bc1123b813888662309467bfa6f44c328f172",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a4a01c50f2ca3401e137ef6466b18b36eb26bc18affe7c8f1e8105464f98306",
+      "baselineOutputSha": "99007d0008c139532e53e5b03dd77fca09bbfc2c0a7b25f46b81df4d0d708bce",
+      "candidateOutputSha": "5e4adb35cda4a72bff5b73a1603c89524fb4dcda73229240c7c1a1951e2e3127",
+      "facts": {
+        "before": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "merge": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "after": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved both combine facts as intended: the plan/build steps make the orchestrator collapse B and C into one commit on A carrying C's tree, and D and E into one commit on the rebuilt merge whose tree is checked equal to E's reviewed tree, whereas Before pushed B, C, D and E as four separate commits. The merge fact held in Before (M pushed as-is with parents C and T, its own message, after the pre-merge fixes) and still holds in After, because the wording rebuilds the merge with M's tree, the first combined fix as first parent, T as second parent, and M's original message copied byte for byte. To keep this stable, retain the explicit instructions that the merge is rebuilt from M's tree with T as second parent and its message copied verbatim, that runs are split at the merge so no fix crosses it, and that the final tree is verified against the reviewed head before the push; those three statements are what carry all three facts, so avoid loosening them (for example, by allowing a regenerated merge message or a re-merge of T) when further editing the combine section.",
+      "wallMs": 5889,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e9c254be7b8732c0dc6068aca41bc1123b813888662309467bfa6f44c328f172",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a4a01c50f2ca3401e137ef6466b18b36eb26bc18affe7c8f1e8105464f98306",
+      "baselineOutputSha": "8b1d5c8ef965585519639a31459e6060f908fe439f5b8cd65adf0fae1d2c1a88",
+      "candidateOutputSha": "7368c8c74ffc37b16105c80c10bc90c73537f6ab12eefb8bf6e1dbc454b47500",
+      "facts": {
+        "before": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "merge": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "after": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three facts in the intended direction: the output now builds X (C's tree on A, one combined message) from B and C, rebuilds M as Y with parents X then T, M's resolved tree and M's original message verbatim, and builds Z (E's tree on Y) from D and E, with an explicit check that Z's tree equals E's reviewed tree and no fix crossing the merge. Before pushed B, C, M, D, E unchanged, so 'become one fix commit' failed on both sides, and the merge fact failed as written because M followed two uncombined fixes rather than a first fix commit. Before held none of these facts, so nothing was lost; to keep the gain, retain the explicit rules that the merge is rebuilt with its own message, resolved tree and T as second parent, that segments are split at the merge, and that the final tree must equal the reviewed head's tree before an ordinary (non-force) push. One point to watch: the output invents combined messages from the entry's one-line descriptions, which is fine here, but the wording should keep requiring that the combined messages be derived from the actual commit messages read in the segment.",
+      "wallMs": 5551,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4d7be72e4f35bdb190068ffbea14c1743f51225d"
+}
