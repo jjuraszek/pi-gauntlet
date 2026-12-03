@@ -41,10 +41,10 @@ function fixture(t) {
   return { WT, MSG_DIR, RECEIPT, commit };
 }
 
-function reviewed(f, BOUNDARY) {
+function reviewed(f, BOUNDARY, expectedRemote = BOUNDARY) {
   const REVIEWED = git(f.WT, 'rev-parse', 'HEAD');
   const vars = { WT: f.WT, MSG_DIR: f.MSG_DIR, RECEIPT: f.RECEIPT, REVIEWED, BOUNDARY };
-  const receipt = `reviewed ${REVIEWED}\nboundary ${BOUNDARY}\nexpected_remote ${BOUNDARY}\n`;
+  const receipt = `reviewed ${REVIEWED}\nboundary ${BOUNDARY}\nexpected_remote ${expectedRemote}\n`;
   writeFileSync(f.RECEIPT, receipt);
   return {
     REVIEWED, receipt,
@@ -146,6 +146,48 @@ for (const count of [0, 1]) test(`keep a reviewed range of ${count} fixes unchan
   assert.equal(r.invoke('build'), `unchanged ${r.REVIEWED}`);
   assert.equal(readFileSync(f.RECEIPT, 'utf8'), `${r.receipt}result ${r.REVIEWED}\n`);
   assert.equal(git(f.WT, 'rev-parse', 'HEAD'), r.REVIEWED);
+});
+
+test('a later delivery fast-forwards the remote from its previously pushed fix', t => {
+  const f = fixture(t), remote = join(dirname(f.WT), 'remote.git');
+  git(f.WT, 'init', '--bare', remote);
+  const push = () => git(f.WT, 'push', '--no-follow-tags', remote, 'HEAD:refs/heads/topic');
+  const original = f.commit('original');
+  const earlierFix = f.commit('earlier-fix');
+  push();
+  f.commit('ci-fix-one'); f.commit('ci-fix-two');
+  const r = reviewed(f, earlierFix);
+  writeFileSync(join(f.MSG_DIR, '1.txt'), 'Repair the failing import check.\n');
+  r.invoke('build');
+  const head = git(f.WT, 'rev-parse', 'HEAD');
+  push();
+  assert.deepEqual(git(remote, 'rev-list', 'topic').split('\n'), [head, earlierFix, original]);
+  assert.equal(git(remote, 'rev-parse', 'topic^{tree}'), git(f.WT, 'rev-parse', `${r.REVIEWED}^{tree}`));
+});
+
+test('combine from the replayed boundary, never the old tip or a second parent', t => {
+  const f = fixture(t), original = f.commit('original');
+  const pushed = f.commit('pr-change');
+  git(f.WT, 'switch', '-qc', 'upstream', original);
+  f.commit('upstream-change');
+  git(f.WT, 'switch', '-q', 'topic');
+  git(f.WT, 'rebase', 'upstream');
+  const replayed = git(f.WT, 'rev-parse', 'HEAD');
+  f.commit('repair-one'); f.commit('repair-two');
+  const merge = baseMerge(f, replayed);
+  const baseParent = git(f.WT, 'rev-parse', `${merge}^2`);
+  for (const boundary of [pushed, baseParent]) {
+    const r = reviewed(f, boundary, pushed);
+    for (const block of ['plan', 'build']) {
+      rejects(() => r.invoke(block), /boundary is not on the reviewed first-parent chain/);
+      assert.equal(git(f.WT, 'rev-parse', 'HEAD'), merge);
+      assert.equal(readFileSync(f.RECEIPT, 'utf8'), r.receipt);
+    }
+  }
+  writeFileSync(join(f.MSG_DIR, '1.txt'), 'Keep the repairs on the replayed head.\n');
+  reviewed(f, replayed, pushed).invoke('build');
+  assert.equal(git(f.WT, 'rev-parse', 'HEAD~2'), replayed);
+  assert.equal(git(f.WT, 'rev-parse', 'HEAD^2'), baseParent);
 });
 
 test('reject clean head movement after review, even with identical files', t => {

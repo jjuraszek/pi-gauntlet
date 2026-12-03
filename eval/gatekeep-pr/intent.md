@@ -10,10 +10,12 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
-Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. These checkpoints do not exercise a live pull request.
+Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
 
+- combine-later-pass-appends/append: fails -> holds - Append only this pass's repairs as one commit to the previously pushed fix.
+- combine-later-pass-appends/message: fails -> holds - Explain both repairs from the red check in the delivered message.
 - combine-fixes-one-commit/build: fails -> holds - Combine the three reviewed repairs on the pushed boundary.
 - combine-fixes-one-commit/wording: fails -> holds - Explain all three fixes in the delivered message.
 - combine-fixes-one-commit/records: fails -> holds - Keep both identical stand-in lines.
