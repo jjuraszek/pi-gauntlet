@@ -32,8 +32,46 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "verdict": "error",
-      "error": "baseline: 2102 words over the 2000 cap"
+      "factsSha": "18c0c63338cb38044ec7755a1ae57ffef60905ab20b660d7a8d4081ae21d7b93",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1d2db13a312c49d2c1d5de86226319544628235ef4c632e9130c1cf8209e1c1c",
+      "baselineOutputSha": "a41e230d23f75b9a2312d3b87eb2c51e4e41bb67bc5c49ac21b94817064255de",
+      "candidateOutputSha": "ca89d4e7d91841382c9f08970c713ecf47bc5d94b777ec9cc03bb2ba255eaef8",
+      "facts": {
+        "row-text": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "fetched-tip": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "declined": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "declined-conflict": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "other-author": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Only row-text moved: After puts the typed opt-out in each eligible delivery row (initial deliver, deliver with nits, assess-terminal deliver) as well as in the hint, and says the wording applies regardless of base lag, whereas Before named `no rebase` only in the hint line. The other five facts hold in both outputs, so the wording lost nothing Before kept; note that Before already rebased by default, used the fetched tip T throughout, recorded the refusal without a pick, and stopped at the obstacle, so those four did not show the expected fails-to-holds move on this input. Three things in After are worth tightening although they flip no fact. First, in declined, declined-conflict and other-author the output drops the FETCH_HEAD capture and falls back to `origin/trunk` (S) as the sync base, so the required-trigger merge-tree check runs against a lagging ref; say the fetched tip is captured for every Sync check, not only when the default rebase applies. Second, the hint \"Type no rebase to skip rebasing for this run\" still appears on the re-rendered menu after the refusal is saved and on the obstacle menu, next to rows saying delivery will not rebase; say the hint is dropped once `repair.no_default_rebase` is true. Third, default step 10 is headed \"Evidence after push\" although it lists pre-push checks; rename it so the lease push against A clearly follows the re-check.",
+      "wallMs": 15329,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "18c0c63338cb38044ec7755a1ae57ffef60905ab20b660d7a8d4081ae21d7b93",
@@ -78,5 +116,5 @@
       "verdict": "improved"
     }
   },
-  "repoSha": "d6d283cc4d32dff8cb2cbec2a7677f5e630bf7ae"
+  "repoSha": "8f5526956d7dd337ab9c1d5de186034242fbf58b"
 }

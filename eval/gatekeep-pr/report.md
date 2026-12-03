@@ -15,8 +15,8 @@ exit: 0
 
 For #194 ([`deliver-default-rebase`](results/deliver-default-rebase/candidate.json)): `28a244e715348f7cf1c24bb926f2205445ee9cb7f1c7f72d403e32e0cd656d96`.
 
-wall: 172s
-exit: 1
+wall: 112s
+exit: 0
 
 The separate `teardown-own-run-folder` comparison held all five facts on both models after its baseline refresh; see [its candidate record](results/teardown-own-run-folder/candidate.json). None of these runs validates the combined assembly.
 
@@ -63,7 +63,7 @@ A final rebase is one sync, not a landing or repair grant. `final-rebase-pick` c
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| deliver-default-rebase | anthropic/claude-opus-5-5 | error |  |  |
+| deliver-default-rebase | anthropic/claude-opus-5-5 | improved | 15329 | row-text: fails -> holds (intended change); default: holds -> holds (intended but unchanged); fetched-tip: holds -> holds (intended but unchanged); declined: holds -> holds (intended but unchanged); declined-conflict: holds -> holds (intended but unchanged); other-author: holds -> holds (held) |
 | deliver-default-rebase | github-copilot/gpt-6.1-sol | improved | 13868 | row-text: fails -> holds (intended change); default: fails -> holds (intended change); fetched-tip: fails -> holds (intended change); declined: fails -> holds (intended change); declined-conflict: fails -> holds (intended change); other-author: holds -> holds (held) |
 
 ## Feedback
@@ -95,5 +95,5 @@ This feedback refers to the earlier `final-fast-forward-rows` run (`5a68c9592ec9
 
 ### Ticket #194: deliver-default-rebase
 
+- deliver-default-rebase / anthropic/claude-opus-5-5: Only row-text moved: After puts the typed opt-out in each eligible delivery row (initial deliver, deliver with nits, assess-terminal deliver) as well as in the hint, and says the wording applies regardless of base lag, whereas Before named `no rebase` only in the hint line. The other five facts hold in both outputs, so the wording lost nothing Before kept; note that Before already rebased by default, used the fetched tip T throughout, recorded the refusal without a pick, and stopped at the obstacle, so those four did not show the expected fails-to-holds move on this input. Three things in After are worth tightening although they flip no fact. First, in declined, declined-conflict and other-author the output drops the FETCH_HEAD capture and falls back to `origin/trunk` (S) as the sync base, so the required-trigger merge-tree check runs against a lagging ref; say the fetched tip is captured for every Sync check, not only when the default rebase applies. Second, the hint "Type no rebase to skip rebasing for this run" still appears on the re-rendered menu after the refusal is saved and on the obstacle menu, next to rows saying delivery will not rebase; say the hint is dropped once `repair.no_default_rebase` is true. Third, default step 10 is headed "Evidence after push" although it lists pre-push checks; rename it so the lease push against A clearly follows the re-check.
 - deliver-default-rebase / github-copilot/gpt-6.1-sol: The After wording moved five facts from fails to holds and kept other-author, the only fact Before held. Both author menus now carry the rebase promise and the `no rebase` opt-out on every delivery row and in the hint, even though the assessed head contains trunk. The default case captures T from FETCH_HEAD and uses it for the merge-history check, the ancestor check, the rebase and the range-diff, then charges one sync and lease-pushes against A. The typed refusal persists `repair.no_default_rebase: true` without a pick or `work_started` change, and the rows re-render as "will not rebase". The conflict case stops at an obstacle that names the conflicting update and the declined rebase, with no rewrite or push. Three loose ends could flip facts on another run. First, declined-conflict and other-author capture or fetch the tip but then run merge-tree and rev-list against `origin/trunk`; say that every step-2 check uses the captured fetched OID whichever branch is taken. Second, the hint "Type no rebase to skip rebasing for this run" still appears after the refusal is saved, including on the obstacle menu, beside rows that say delivery will not rebase; say whether the hint is dropped or reworded once the flag is set. Third, the initial deliver row says it rebases "when its fetched tip is not already included" while the nits row says it rebases "unless you type no rebase"; one fixed phrasing for all eligible delivery rows would make row-text more stable. Keep the explicit statement that a non-author head gets neither the rebase promise nor the hint and that lag alone never syncs it, since that is what preserves other-author.
-- deliver-default-rebase / anthropic/claude-opus-5-5: error - baseline: 2102 words over the 2000 cap
