@@ -119,7 +119,7 @@ Remove: none.
 
 Add: the `spec-age` row in `skills/housekeeping/reference/base-rules.md`; in `skills/housekeeping/reference/check.md` the setting read, the exception sentence, the `<!-- spec-age-list-shell -->` and `<!-- spec-name-search-shell -->` blocks, the age paragraph, the findings record kinds of Design 3 (kept, not checked, checks not run, duplicate setting line) and both spec ids wherever one is named; in `skills/housekeeping/reference/card.md` the age card wording, its recommendation row, card order and Delete availability for both ids; in `skills/housekeeping/reference/fix.md` both ids in the delete duty, the diff validation and the Review sentence that withholds hotfix predicates, the `spec-age` Verify sentence, and the pre-delete re-check with its outcomes; in `skills/housekeeping/SKILL.md` Report's findings read, its new lines, the counter clause for a Delete pick that deletes nothing, the reworded spec-count line and the setting in the accepted-overrides sentence; `README.md` lines for the rule, setting and exception, and its overview sentence; `scripts/housekeeping-spec-age.test.mjs` and its entry in `scripts/ci.mjs`; seven samples under `eval/housekeeping/samples/`, the rewritten `eval/housekeeping/intent.md`, the updated `eval/housekeeping/README.md`, one fact in `eval/housekeeping/samples/unpushed-amend-report/expected.md`, the assertion updates in `eval/housekeeping/spec-card-delete-keep.test.mjs`, `eval/housekeeping/spec-card-named-keep.test.mjs` and `eval/housekeeping/unpushed-amend-report.test.mjs` listed in Design 7, and the regenerated `eval/housekeeping/report.md`; a `CHANGELOG.md` entry.
 
-No file under `agents/`, `extensions/`, `src/bins/` or `bin/` changes. The skill gains no script file, no `settings.json` key and no argument form. `skills/housekeeping/reference/select.md` and `doc/gate-contract.md` are unchanged: selection, the card marker, the reply grammar and the counter list stay as they are. This repository's `.pi/gauntlet.md` gains no line.
+No file under `agents/`, `extensions/`, `src/bins/` or `bin/` changes. The skill gains no script file, no `settings.json` key and no argument form. `skills/housekeeping/reference/select.md` is unchanged. In `doc/gate-contract.md` only the `gauntlet: done clean` row changes, to cover a Fix that leaves every counter at zero (Design 6); selection, the card marker, the reply grammar and the counter list stay as they are. This repository's `.pi/gauntlet.md` gains no line.
 
 ### 1. Authoring constraints
 
@@ -177,7 +177,7 @@ It exits 0 after the last path. When neither `date` form yields a cutoff it exit
 |---|---|
 | No naming file is left | `unreferenced`, the spec path |
 | At least one naming file is left | `referenced`, the spec path, each naming file as a repo-relative path |
-| The search for that spec failed | `failed`, the spec path, the error text |
+| The search for that spec failed, or its basename holds a newline | `failed`, the spec path, the error text |
 
 It exits 0 when every spec has a record, whatever the statuses, and nonzero only when the block as a whole cannot run (for example `ROOT` is not a Git checkout). A nonzero exit is never read as `unreferenced`. This is the search `check.md` words in prose for `spec-superseded` today; that rule's sentence now points at the block, run with an empty `TREE` as today, and keeps recording every naming file with its finding. The age rule records the first naming file.
 
@@ -271,7 +271,7 @@ Report also reads `<run>/findings.md` when it exists. Add to its list:
 - on its own `Duplicate spec age line:` line, not under checks not run, each duplicate setting line, quoted;
 - for an age class whose Delete pick deleted nothing, one line saying Delete was picked and nothing was deleted.
 
-Add to the counter sentence: an age class whose Delete pick deleted nothing counts under `open` when a failed search dropped one of its paths, and under no counter otherwise; `ignored` keeps counting Keep picks alone.
+Add to the counter sentence: an age class whose Delete pick deleted nothing counts under `open` when a failed search dropped one of its paths, and under no counter otherwise; `ignored` keeps counting Keep picks alone. When Fix finishes with every counter at zero, the first line is `gauntlet: done clean`; add that ending to the `done clean` row of Report's first-line table and of `doc/gate-contract.md`.
 
 Reword the spec-count line: it gives the number of `specs` checked by the spec rules only. In `## Project overrides`, add the spec-age threshold and its off value to the sentence listing what an override may supply, and name `- spec age: off` as the exception in the sentence that keeps base rules fixed.
 
@@ -325,7 +325,7 @@ Paid action: `node eval/run.mjs housekeeping <sample>`, with a `--baseline-only`
 - Neither `date` form yields a cutoff: the rule does not run; the report carries the error.
 - A spec dated exactly `<n>` days before the run date, or in the future, is not old.
 - `notes.md`, `2026-13-40-x.md` and `2025-02-29-x.md` are undated: off the card, reported as not checked. `2024-02-29-x.md` carries a valid date.
-- A spec path holding a newline stays one path through both blocks; the card and the report show it escaped.
+- A spec path holding a newline stays one path through both blocks; the card and the report show it escaped. A spec whose basename itself holds a newline gets a `failed` record without a search and is reported as not checked: `git grep` reads a newline inside a pattern as a separator, so the search would match a file that names only part of the basename.
 - A configured spec or plan dir holding a glob character, such as `do[c]/specs`, is matched as a literal name: a mention under `doc/specs` is then outside the configured dirs and keeps the spec.
 - A directory run where the recorded `commit` names an old spec and an unstaged edit in the primary removes that mention: the spec is kept, with the naming file from `commit`.
 - A name search that fails is not evidence that nothing names the spec: off the card, reported as not checked with the error.
@@ -336,7 +336,7 @@ Paid action: `node eval/run.mjs housekeeping <sample>`, with a `--baseline-only`
 - No old unnamed spec: no age card; the report still names kept and not-checked specs.
 - An uncommitted-files run: the age card says uncommitted text in the listed files is not recoverable. The existing card's wording is unchanged.
 - An unpushed run: the age card says text of a listed spec that only the last unpushed commit added is not kept in the branch's history. The existing card's wording is unchanged.
-- A spec named between Check and Fix is dropped from the deletion and reported as kept. A class with nothing left deletes nothing and creates no worktree or commit; it counts under no counter, not under `ignored`.
+- A spec named between Check and Fix is dropped from the deletion and reported as kept. A class with nothing left deletes nothing and creates no worktree or commit; it counts under no counter, not under `ignored`. A run that this leaves with every counter at zero ends `gauntlet: done clean`, and its report still carries the nothing-deleted line.
 - A re-check search that fails drops the path as not checked, never as kept. When that leaves the class with nothing deleted, the class is `open` and the run ends `gauntlet: stuck`; when other paths are deleted, the report names the deleted and the not-checked paths separately.
 - A harness without `gauntlet_setting` uses the four default dirs, as Select already records them.
 
@@ -373,6 +373,8 @@ Paid action: `node eval/run.mjs housekeeping <sample>`, with a `--baseline-only`
 - The amend-run sentence - none: conformance read of `card.md`
 - A spec named since Check is dropped and reported as kept - eval sample `spec-age-fix-recheck`
 - Nothing left after the re-check means no job and no `ignored` count; a failed search with nothing deleted leaves the class `open` - none: conformance read of `fix.md` and `SKILL.md`
+- A Fix that leaves every counter at zero ends `gauntlet: done clean` and the report says Delete was picked and nothing was deleted - eval sample `spec-age-report`, extended and re-run
+- A spec whose basename holds a newline gets a `failed` record even when a tracked file names a fragment of it (AC 4) - `scripts/housekeeping-spec-age.test.mjs`
 - `spec-age` Verify passes on absence of the accepted paths and repeats neither block; the `spec-superseded` Verify sentence is unchanged - `eval/housekeeping/unpushed-amend-report.test.mjs` (banner re-search assertion, unchanged); conformance read of `fix.md`
 - Review applies no hotfix predicate to either spec id - `eval/housekeeping/unpushed-amend-report.test.mjs` (updated assertion)
 - The reworded spec-count line - eval sample `unpushed-amend-report`, re-run; `eval/housekeeping/unpushed-amend-report.test.mjs`
@@ -383,7 +385,7 @@ Paid action: `node eval/run.mjs housekeeping <sample>`, with a `--baseline-only`
 Per `documentation-impact.md`:
 
 - Feature / user-facing docs introduced: none
-- Materially amended existing docs: `README.md` - operations / tunable parameters: the `# housekeeping` bullet under Project-specific overrides gains the `- spec age:` line, its default, `off` and what an invalid value does; the fixed-rules bullet and the `REVIEW.md` rule-sources paragraph say specs receive two base rules and name `- spec age: off` as the one exception to "cannot remove or weaken a base rule"; the housekeeping overview sentence in the skill list (`README.md:133`, "fully superseded specs get one Delete-or-Keep card, never Ticket") describes both Delete-or-Keep spec cards. `CHANGELOG.md` - major procedures: an Unreleased entry for the age card and its setting, ending `(#198)`
+- Materially amended existing docs: `README.md` - operations / tunable parameters: the `# housekeeping` bullet under Project-specific overrides gains the `- spec age:` line, its default, `off` and what an invalid value does; the fixed-rules bullet and the `REVIEW.md` rule-sources paragraph say specs receive two base rules and name `- spec age: off` as the one exception to "cannot remove or weaken a base rule"; the housekeeping overview sentence in the skill list (`README.md:133`, "fully superseded specs get one Delete-or-Keep card, never Ticket") describes both Delete-or-Keep spec cards. `CHANGELOG.md` - major procedures: an Unreleased entry for the age card and its setting, ending `(#198)`. `doc/gate-contract.md` - communication contracts: the `gauntlet: done clean` row also covers a Fix that leaves every counter at zero
 - Derived / memory docs invalidated: none
 
 ## Out of scope
@@ -401,5 +403,4 @@ Per `documentation-impact.md`:
 
 ## Open questions
 
-- First report line when the only Fix-picked class is an age class whose every accepted path the re-check dropped as `referenced`: Design 5 adds that class to no counter, and `SKILL.md` `## 5. Report` and `doc/gate-contract.md` define `gauntlet: done <counters>` only with at least one nonzero counter. No probe applies; this is a consequence of keeping `ignored` for Keep picks. It settles the counter sentence of Design 6 and whether `doc/gate-contract.md` stays unchanged. The user supplies the line at the gate, or the first plan task that touches `## 5. Report` settles it through brainstorming's amendment path.
 - The two other repositories' counts in the ticket are unverified here. The design assumes the rule behaves there as it does on this repository's 216 specs; nothing in the design depends on those counts.
