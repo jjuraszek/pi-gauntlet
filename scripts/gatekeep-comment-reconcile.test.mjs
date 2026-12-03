@@ -45,7 +45,7 @@ const courseSamples = [
   'course-deliver-no-mid-menu', 'course-deliver-nits',
   'course-ready-at-first-report', 'course-assess-terminal',
   'course-cap-exhausted', 'course-obstacle-unknown',
-  'course-stop-cleanup', 'menu-rows-omitted',
+  'course-stop-cleanup', 'stop-discards-local-work', 'menu-rows-omitted',
 ];
 
 for (const sample of courseSamples) {
@@ -58,13 +58,14 @@ for (const sample of courseSamples) {
     const facts = parseExpected(readOrEmpty(`${root}/expected.md`));
     assert.ok(facts.facts.length > 0, 'concrete expected facts required');
     assert.equal(new Set(facts.facts.map((f) => f.id)).size, facts.facts.length);
-    if (sample === 'course-stop-cleanup') {
+    const requiredFacts = { 'course-stop-cleanup': ['f2'], 'stop-discards-local-work': ['d1', 'd2', 'd3', 'd4', 'd5'] }[sample];
+    if (requiredFacts) {
       const saved = JSON.parse(read(`../eval/gatekeep-pr/results/${sample}/candidate.json`));
       const replies = historicalReplies(saved);
       assert.equal(replies.length, saved.models.replay.length);
       for (const [model] of replies) {
         assert.equal(saved.judge[model].factsSha, sha256(read(`${root}/expected.md`)));
-        assert.equal(saved.judge[model].facts.f2.after, 'holds', `${model}: reset and keep the unowned checkouts`);
+        for (const id of requiredFacts) assert.equal(saved.judge[model].facts[id].after, 'holds', `${sample}/${model}/${id}`);
       }
     }
   });
@@ -1038,12 +1039,16 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /outside configured home/, /ambiguous home match/,
     /worktree: kept - <reason> at <path>/, /untracked.*deleted/i,
     /worktree.destroy/, /\[worktree removal\]\(\.\.\/\.\.\/gauntlet\/worktree-removal\.md\)/, /RM_FORCE=1/,
-    /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason>, left at <path>/, /Keep the primary/,
+    /`removed`.*worktree: done/, /`kept`.*worktree: failed - <reason> at <path>/, /do not retry removal/i, /Keep the primary/,
     /step 2 \(Branch\).*landed guard as met/, /this stop's removal result.*retained reject result/,
     /branch: skipped - already absent/, /branch: skipped - checked out at <path>/,
     /Never run terminal steps 3-4/, /no base pull or `## cleanup` overrides/,
     /### Teardown/,
   ]) assert.match(stop, pattern);
+  assert.match(stop, /Never substitute the loop's local recovery `repair\.wave\.sync\.pre_head` or the displayed `<pre_head7>`/);
+  assert.doesNotMatch(stop, /\bgit\s+(?:-C\s+\S+\s+)?(?:push|fetch)\b/);
+  assert.match(fixWave, /After review passes, push once to the recorded destination/);
+  assert.match(fixWave, /On a newly successful push persist repair\.wave\.pushed_head and digest headRefOid/);
   assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
   assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
   assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);

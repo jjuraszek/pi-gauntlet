@@ -1,4 +1,4 @@
-for: 04c674b2bd07d9f8eb4bd5164478bd4c995087b27576099143d4b750ad6cd668
+for: c02ff8dcd63cbc81f92a9c9f5d4ee204a7e409d9ba20e51c094e33fc9179379c
 
 ## Change
 
@@ -12,7 +12,15 @@ After an own-merge, offer the resolved ticket's delivery check exactly once. Rec
 
 In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
 
+The stop-discards-local-work replay checks which commits the stop actually reports when an old entry rebase record and a newer successful push coexist. It also checks a course switch, a primary checkout, a failed removal and a clean stop.
+
 ## Expected to move
+
+- stop-discards-local-work/d1: fails -> holds - Keep the reviewed push and discard only the two newer local commits.
+- stop-discards-local-work/d2: fails -> holds - Discard local work even after deliver switches to assess.
+- stop-discards-local-work/d3: fails -> holds - Reset the checked-out PR branch without removing the primary.
+- stop-discards-local-work/d4: fails -> holds - Keep the branch when removal cannot prove absence without claiming the checkout remains.
+- stop-discards-local-work/d5: fails -> holds - Remove the clean tree and delete its branch without terminal cleanup.
 
 - reject-back/stop: fails -> holds - Delete the PR's local branch after removal and retain the unposted note.
 - course-stop-cleanup/f2: fails -> holds - Reset dirty and unpushed checkouts before deciding ownership; report why each unowned checkout and its branch stay.

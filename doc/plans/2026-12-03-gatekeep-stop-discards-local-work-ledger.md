@@ -3,9 +3,9 @@
 base: 7220ae5fbc7ed2a5b3b5530af1b97c4f4e26259c
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
-returned: 4 | home | 9182a06d27d24c3c7afb771ecca8fa9963c11e89
+returned: 5 | home | 90498800c8f94c41f478b4ded4da94ae2a9e9bcb
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -13,8 +13,8 @@ returned: 4 | home | 9182a06d27d24c3c7afb771ecca8fa9963c11e89
 | 2 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs scripts/gatekeep-reject.test.mjs; 108 passed, 0 failed; reject-back replay improved on both models and retained the unposted note |
 | 3 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; batch-cleanup-stop c6 improved on both replay models and named both discarded commits |
 | 4 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; course-stop-cleanup f2 improved on both models for reset and branch reporting in kept checkouts |
-| 5 | open | 0 | |
-| 6 | open | 0 | |
+| 5 | done | 1 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 90 passed, 0 failed; both stop-discards-local-work replays retained the reviewed push and discarded only the two newer commits |
+| 6 | done | 0 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 90 passed, 0 failed; both stop-discards-local-work replays reported the removal failure and path without claiming the checkout remained |
 | 7 | done | 0 | timeout -k 30 10 grep -F 'Never run terminal steps 3-4 here: no base pull or `## cleanup` overrides.' skills/gatekeep-pr/reference/cleanup.md; matched the non-final stop rule |
 | 8 | done | 0 | timeout -k 30 60 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 0 failed; reset and readback errors stop removal and branch deletion |
 
@@ -26,3 +26,5 @@ row 2 done | After confirmed removal, a non-final stop deletes the PR's local br
 row 7 done | Verified that a non-final stop runs neither a base pull nor project cleanup overrides. | nothing new to build on
 row 3 done | A non-final stop reports every discarded commit and any tracked edits after the reset succeeds, and prints no receipt when nothing changed. | Reuse the pre-reset reads in cleanup.md and the two-commit PR21 fixture in batch-cleanup-stop.
 row 4 done | Verified that a stop resets checkouts it cannot remove and reports both the keep reason and the checked-out branch. | Reuse course-stop-cleanup cases E and F to check a tracked edit outside the configured home and an unpushed commit with an ambiguous home match.
+row 5 done | Verified that a stop retains the reviewed push despite a stale entry rebase record, discards only later local commits, and makes no remote write. | Reuse stop-discards-local-work case A to test the reset target against the discarded commit list.
+row 6 done | After failed removal, stop reports the reason and path and keeps the branch without retrying or claiming the checkout still exists. | Reuse stop-discards-local-work case D to check failure reporting when removal cannot confirm the checkout is gone.
