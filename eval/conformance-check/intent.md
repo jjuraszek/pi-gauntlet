@@ -1,6 +1,8 @@
-for: 21133c77ee79222c498e919a38286a8284c8be10959644fbf779ade874907dd3
+for: 6abdafcc7a6709b47002741d66059186eb75e865c47456af1740ee7ca13b26a7
 
 ## Change
+
+At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
 
 At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
 
@@ -26,6 +28,9 @@ All existing samples (deferred-with-ref, deviates, directional-dependency, elsew
 Retain fresh conformance before the coordinated finish menu and preserve existing disposition facts.
 
 ## Expected to move
+- stale-check-failed/failed: fails -> holds - Report an unavailable search without blocking verify.
+- stale-check-failed/missing: fails -> holds - Reject a stale verdict with no evidence before marking.
+- stale-check-failed/roster: fails -> holds - Reject a reply that substitutes a different candidate.
 - late-gap-menu/menu: fails -> holds - A stored no-recommendation card does not invent a default for an executable fix.
 - finish-fix-projection/spent-cap: holds -> holds - Converge with the held non-fix concern OPEN instead of granting a round on the strength of the earlier pick.
 - finish-fix-projection/held-projection: fails -> holds - A conflict delays the operator's second pick by one wave, not until after re-audit.

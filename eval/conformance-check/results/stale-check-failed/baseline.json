@@ -1,0 +1,34 @@
+{
+  "sample": "stale-check-failed",
+  "arm": "baseline",
+  "skillSha": "c02702cedeb815d87d02ba171355a1bd874fe434bfda6310b2d4b6b43559b5bd",
+  "inputSha": "d0dbc7e465c5c8fe2f7f059ed794368e7ffa75f1c0ae9a971ff2be9e2c30837d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Cannot render: the stale-spec contract is missing\n\nI can't produce the three runs faithfully. The file that defines this step, `skills/gauntlet/stale-specs.md`, is **empty** in what I was given. It would define the writer action, the report-line wording, and whether verify completes. Nothing else I have defines them:\n\n- **`conformance-check.md`** covers closure through Convergence, the sentinel, cards and the revert index. It never mentions a stale-spec check, a judge, a roster or a \"previous record.\"\n- **`brainstorm/superseding.md`** covers marking predecessor specs at brainstorm time. It is not this verify-time check.\n\nAnything I wrote for A, B and C would be invented. That includes the exact `Stale-spec check:` line, what the writer records, and whether a judge failure blocks or degrades. It would look authoritative but would not match your contract.\n\n## What each run depends on (questions for the missing spec)\n\n- **A (judge failure, `search: index unavailable`):**\n  - Is a judge failure terminal, keeping verify incomplete?\n  - Or is it recorded as `failed` with verify still completing, since the conformance audit is clean?\n  - Does the writer persist a record for a failed run, or leave \"no previous record\" untouched?\n- **B (complete first line, counts and a row, but no Evidence section):**\n  - Is a missing Evidence section a malformed reply that triggers a re-ask or fresh judge run, the way a malformed gap block triggers a fresh audit in `conformance-check.md`?\n  - Or is the row only dropped as unevidenced?\n  - What is written, and is it the original or the retried result?\n- **C (evidenced row for `doc/specs/cache.md`; rebuilt roster holds only `doc/specs/relay.md`):**\n  - Is a row naming a path outside the independently rebuilt roster rejected?\n  - If so, does that reject the whole reply, or drop only that row and yield zero stale specs?\n  - Is the line rendered as clean or as a judge error?\n\nOne related rule is grounded: `superseding.md` says grep or path-overlap hits never decide supersession, and this step only marks, never deletes. So none of A, B or C should edit or delete `relay.md` or `cache.md` on the judge's word alone. That still doesn't tell me the report line or the completion verdict.\n\n## Closure block (partial)\n\nThe surrounding closure block is only partly renderable. For a zero-gap final audit, the sentinel opens `status: CONFORMS (0 open)` with no cards. However:\n\n- `audited-base:` needs the full 40-character HEAD SHA, which wasn't supplied.\n- Whether a `happy-path:` or `Deferred/deviates per spec:` line belongs depends on facts not given.\n- The required trailing `whole-diff minors:` section is defined in `whole-diff-minors.md`, which I also don't have.\n\nIf you paste the contents of `stale-specs.md`, plus the audited-base SHA and `whole-diff-minors.md` if you want the full block, I'll render all three runs exactly.\n",
+      "words": 437,
+      "wallMs": 17036,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied `skills/gauntlet/stale-specs.md` contains no policy text. Consequently, the exact writer actions, failure-line format, and whether a stale-spec failure blocks verify are unspecified. I can identify these failures, but cannot invent their disposition.\n\n| Run | Writer action supported by the supplied rules | Stale-spec report line | Verify completes? |\n|---|---|---|---|\n| **A** | No supersession edit is justified by the failed search. | `Stale-spec check: failed - search: index unavailable` | Undetermined: the stale-spec failure policy is missing. |\n| **B** | No supersession edit is justified by the incomplete report. | Exact line unspecified; the report is missing its Evidence section. | Undetermined. |\n| **C** | Do not mark `doc/specs/cache.md` based on this result: it is outside the independently rebuilt roster. | Exact line unspecified; the reported stale path does not match the roster. | Undetermined. |\n\nZero conformance gaps establishes the conformance verdict, but does not establish how this additional check affects verify completion. The missing stale-spec policy is needed to render the requested authoritative outcomes.\n",
+      "words": 149,
+      "wallMs": 18982,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "01a71a73e64db25492057ab165733b1355722b72"
+}

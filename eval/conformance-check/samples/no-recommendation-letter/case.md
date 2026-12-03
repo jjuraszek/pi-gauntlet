@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/stale-specs.md
 replay: continuation
 
 ## Spec

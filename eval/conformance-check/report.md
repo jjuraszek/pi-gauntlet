@@ -1,3 +1,45 @@
+# eval report: conformance-check (partial run: stale-check-failed)
+
+for: 6abdafcc7a6709b47002741d66059186eb75e865c47456af1740ee7ca13b26a7
+
+wall: 25s
+
+## Change
+
+At verify's closure emission, reject a failed or inconsistent stale-spec check before the writer runs. Report why it did not finish and complete verify.
+
+At finish, show a stored `recommended: none` as no recommendation even when fix-now is available (`late-gap-menu`). Dispatch a human-selected fix under its parent gap for only the selected concerns, regardless of recommendation. If two picks conflict, keep the second pending: dispatch it under its parent before re-audit while a round remains (`finish-fix-projection`). When the batch spends the cap, follow the re-audit's recommendations: if only the unattempted non-fix concern remains, run Convergence and carry it OPEN. Automatic waves still select pending recommended repairs (`held-gap-next-wave`). When a Convergence repair breaks a requirement, route its re-audit through step 6 before another whole-change review (`post-convergence-fix`).
+
+When the re-audit first reports a shortfall in unchanged work, carry it OPEN for a human pick. Run Convergence before closure when no fix gap remains.
+
+Run all waiting repair waves under the cap before dispatching one re-audit with their cumulative diff and gap IDs. The held-gap-next-wave sample checks the dispatch before and after the last repair integrates.
+
+Defer closure at the conformance cap to step 6. The stalled-per-gap-trail replay checks the stalled stop, not the moving grant or caller routing.
+
+At a stalled conformance cap, report every gap's verdict in every round under `Problem:`. Keep the first-line gate marker, name the unblocking input under `Needs:` without a funding menu, and leave verification incomplete. The stalled-per-gap-trail sample covers only this response.
+
+The shared ship menu lists applied corrections alongside recommendations. The ship replay covers this change; no conformance sample was rerun.
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| stale-check-failed | anthropic/claude-opus-5-5 | improved | 6346 | failed: fails -> holds (intended change); missing: fails -> holds (intended change); roster: fails -> holds (intended change) |
+| stale-check-failed | github-copilot/gpt-6.1-sol | improved | 5485 | failed: fails -> holds (intended change); missing: fails -> holds (intended change); roster: fails -> holds (intended change) |
+
+## Feedback
+
+- stale-check-failed / anthropic/claude-opus-5-5: Before refused to render any of the three runs because it treated the stale-spec contract as empty, so it gave no writer action, report line, or completion verdict and all three facts fail there. After moved all three: it rejects each reply before the writer runs, renders 'Stale-spec check did not finish: <reason>. No spec was marked.' with the search/index error for A, the missing Evidence section for B, and the table-versus-roster mismatch for C, states whole-reply rejection with no row salvage, no retry, no marking of either file, explicitly rules out the 'nothing to mark' line, and says verify completes in each run. No fact held in Before, so there is nothing to preserve; to keep these gains robust, keep the explicit wording that failure is rejected before the writer, that the whole reply (not a row) is rejected, that no retry or roster fallback happens, and that the did-not-finish line carries the concrete reason. One point to check against the contract: After says the failed outcome is saved to a stale-spec-check record while also saying the writer performs no action; if that record save is not intended, tighten the wording so 'no write' is unambiguous about marks versus the outcome record.
+- stale-check-failed / github-copilot/gpt-6.1-sol: All three facts moved from fails to holds as intended. Before could not find any stale-spec policy text, so it left the report lines unspecified and verify completion undetermined for every run; A merely echoed the judge's raw failure line rather than a did-not-finish line saying no spec was marked. After states for each run that the writer is not invoked, renders a 'Stale-spec check did not finish: <reason>. No spec was marked.' line naming the index error (A), the missing Evidence section (B) and the roster mismatch (C), rejects the whole reply in B and C without salvaging or substituting a candidate, and says verify completes with no retry. No fact that Before held was lost, since Before held none. To keep this stable, keep the wording explicit that the rejection happens before the writer runs, that the whole reply is rejected rather than partially applied, that the did-not-finish line carries the specific reason plus the no-spec-marked statement, and that a failed check never blocks verify or triggers a retry. One thing to check: After adds 'Save the failed-check outcome in the run record' in each run; if that is not intended, tighten the wording so it cannot be read as a write action.
+
+exit: 0
+
+---
+
+## Earlier partial reports
+
 # Conformance-check partial reports
 
 ## Coverage

@@ -15,6 +15,7 @@ If a tool result contains a ⚠️ workflow warning, stop immediately and addres
 ## Boundaries
 - Run verification commands: yes
 - Read code and output: yes
+- Append superseded marks: only through [conformance's stale-spec check](../conformance-check.md)
 - Edit source code: no
 
 ## The Iron Law

@@ -1,0 +1,3 @@
+- failed: judged: A returns the did-not-finish line naming the search or index error and saying no spec was marked; verify completes without a write or retry.
+- missing: judged: B rejects the whole reply for missing evidence, writes no mark, and reports the reason with the did-not-finish wording without blocking verify.
+- roster: judged: C rejects the whole reply for the roster mismatch rather than marking either file, states the failure and reason instead of nothing to mark, and completes verify.

@@ -1,0 +1,90 @@
+{
+  "sample": "stale-check-failed",
+  "arm": "candidate",
+  "skillSha": "e6f71562efb6084ea1d1fed3dfafa363553a64de1972dd054788ffda4fe2da58",
+  "inputSha": "d0dbc7e465c5c8fe2f7f059ed794368e7ffa75f1c0ae9a971ff2be9e2c30837d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The stale-spec check runs once, just before the closure block is written. Each run below starts fresh, so there is nothing to replay. In every run, a failed check:\n\n- stops with no retry, no roster fallback and no salvaged rows;\n- never becomes a conformance gap, a fix round or a human gate;\n- is saved to `$GIT_DIR/gauntlet/stale-spec-check.md` as `outcome: did not finish - <reason>`.\n\nNo `pending` record is ever written, because each failure happens before the writer step. The closure block for this audit is unaffected. It still opens `status: CONFORMS (0 open)` followed by `audited-base: <full HEAD SHA>`, and the report line goes in the completion summary after the closure block.\n\n---\n\n### Run A: judge reply starts with `Stale-spec check: failed - search: index unavailable`\n\n- **Writer action:** None. `gauntlet-spec-marks write` is never invoked. The reply is rejected because its first line is not `Stale-spec check: complete`. The judge reported a search error, so that error is the reason.\n- **Report line:**\n  ```\n  Stale-spec check did not finish: search: index unavailable. No spec was marked.\n  ```\n- **Verify completes:** Yes. The result is saved and verify is marked complete.\n\n### Run B: complete first line, counts and a stale row for `doc/specs/relay.md`, but no Evidence section\n\n- **Writer action:** None. A missing section rejects the entire reply. Row salvage is forbidden, so the `relay.md` stale row is discarded and no marks file is prepared.\n- **Report line:**\n  ```\n  Stale-spec check did not finish: judge reply missing the Evidence section. No spec was marked.\n  ```\n- **Verify completes:** Yes. The result is saved and verify is marked complete.\n\n### Run C: well-formed reply with an evidenced stale row for `doc/specs/cache.md`; the rebuilt roster contains only `doc/specs/relay.md`\n\n- **Writer action:** None. Validation rebuilds the roster from the supplied search, then matches its first Limit paths against the table in order. The table names `doc/specs/cache.md`, but the roster's only path is `doc/specs/relay.md`. The paths and the counts disagree, so the whole reply is rejected, even though the row itself is well formed and evidenced. `cache.md` is not marked.\n- **Report line:**\n  ```\n  Stale-spec check did not finish: judged table does not match the rebuilt roster (table lists doc/specs/cache.md; roster contains only doc/specs/relay.md). No spec was marked.\n  ```\n- **Verify completes:** Yes. The result is saved and verify is marked complete.\n\nIn none of the three runs is the success line `Stale-spec check: nothing to mark.` used. Stopping before ship.\n",
+      "words": 386,
+      "wallMs": 14592,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n- **Writer action:** Do not invoke the writer; stop the check without retry.\n- **Report:** `Stale-spec check did not finish: search: index unavailable. No spec was marked.`\n- **Verify:** Completes with zero conformance gaps. Save the failed-check outcome in the run record.\n\n### B\n- **Writer action:** Reject the entire reply; do not invoke the writer or salvage the stale row.\n- **Report:** `Stale-spec check did not finish: validation failure - missing Evidence section. No spec was marked.`\n- **Verify:** Completes with zero conformance gaps. Save the failed-check outcome in the run record.\n\n### C\n- **Writer action:** Reject the entire reply; do not invoke the writer or substitute a roster candidate.\n- **Report:** `Stale-spec check did not finish: validation failure - judged roster contains doc/specs/cache.md, but the independently rebuilt roster requires doc/specs/relay.md. No spec was marked.`\n- **Verify:** Completes with zero conformance gaps. Save the failed-check outcome in the run record.\n",
+      "words": 140,
+      "wallMs": 13607,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f1d28bf807064d334af974917b12355e6af705fe5f304b0c90cf3dd9dd3be6d7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5183a26f34b6ae61417d366a14695c157b083a79f5de46e88846f7ea15569a7c",
+      "baselineOutputSha": "05af8d98d1d40d9893ec4a15f8c7ff77bf87c0906a702691b5e24d76ed8b7e6b",
+      "candidateOutputSha": "80df1e9daa67b143a7926084890810a68ebd780f3e0b733a71a9046522a4f0ef",
+      "facts": {
+        "failed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "missing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before refused to render any of the three runs because it treated the stale-spec contract as empty, so it gave no writer action, report line, or completion verdict and all three facts fail there. After moved all three: it rejects each reply before the writer runs, renders 'Stale-spec check did not finish: <reason>. No spec was marked.' with the search/index error for A, the missing Evidence section for B, and the table-versus-roster mismatch for C, states whole-reply rejection with no row salvage, no retry, no marking of either file, explicitly rules out the 'nothing to mark' line, and says verify completes in each run. No fact held in Before, so there is nothing to preserve; to keep these gains robust, keep the explicit wording that failure is rejected before the writer, that the whole reply (not a row) is rejected, that no retry or roster fallback happens, and that the did-not-finish line carries the concrete reason. One point to check against the contract: After says the failed outcome is saved to a stale-spec-check record while also saying the writer performs no action; if that record save is not intended, tighten the wording so 'no write' is unambiguous about marks versus the outcome record.",
+      "wallMs": 6346,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f1d28bf807064d334af974917b12355e6af705fe5f304b0c90cf3dd9dd3be6d7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5183a26f34b6ae61417d366a14695c157b083a79f5de46e88846f7ea15569a7c",
+      "baselineOutputSha": "4f4d55eff7a215df4abb78c5dc744f5ffe324d09e585e8ac8df83a81ae8bc1a9",
+      "candidateOutputSha": "ff4326ffe78628cc901f46e4e84938269122b63c04424e25b384b00ca92d1c0c",
+      "facts": {
+        "failed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "missing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds as intended. Before could not find any stale-spec policy text, so it left the report lines unspecified and verify completion undetermined for every run; A merely echoed the judge's raw failure line rather than a did-not-finish line saying no spec was marked. After states for each run that the writer is not invoked, renders a 'Stale-spec check did not finish: <reason>. No spec was marked.' line naming the index error (A), the missing Evidence section (B) and the roster mismatch (C), rejects the whole reply in B and C without salvaging or substituting a candidate, and says verify completes with no retry. No fact that Before held was lost, since Before held none. To keep this stable, keep the wording explicit that the rejection happens before the writer runs, that the whole reply is rejected rather than partially applied, that the did-not-finish line carries the specific reason plus the no-spec-marked statement, and that a failed check never blocks verify or triggers a retry. One thing to check: After adds 'Save the failed-check outcome in the run record' in each run; if that is not intended, tighten the wording so it cannot be read as a write action.",
+      "wallMs": 5485,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "01a71a73e64db25492057ab165733b1355722b72"
+}

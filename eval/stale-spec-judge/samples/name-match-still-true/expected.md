@@ -1,0 +1,3 @@
+- unchanged-design: judged: The reason distinguishes the prototype's use of the retired endpoint from the reader's surviving snapshot behavior.
+- unmarked: mechanical: matches /\|\s*doc\/specs\/offline-reader\.md\s*\|\s*still true\s*\|\s*-\s*\|/
+- no-stale-evidence: mechanical: matches /Evidence:\s*\nnone\s*$/

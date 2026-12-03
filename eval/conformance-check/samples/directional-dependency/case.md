@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/stale-specs.md
 ## Spec
 # Reports CSV export with rollout dependency
 

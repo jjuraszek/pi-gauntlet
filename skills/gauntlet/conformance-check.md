@@ -37,7 +37,7 @@ pass in:
 - The **diff** to audit (code + docs).
 - The **happy-path summary**, when `implement/waves/waves.md` step 3 ran one: `Happy path: <abs path to $HP_DIR/summary.txt> (<outcome>)`, `<outcome>` being the outcome line without its `happy-path: ` prefix. Omitted when no run happened; the ad-hoc path in `ship/ship.md` (no plan, no header) never runs one and never passes this input.
 
-Before R0, capture HEAD as `r0-head` and retain it through the fix loop. Capture a new entry HEAD for a finish-time `fix-now` round; never reconstruct either boundary from commit subjects.
+Before R0, capture HEAD as `r0-head`, the run branch, and the full starting SHA of the whole-deliverable diff as `diff-base`. Retain them through the fix loop. Capture a new entry HEAD for a finish-time `fix-now` round; never reconstruct either boundary from commit subjects.
 
 Dispatch it as its **own** call — do not fold the conformance check into the
 whole-PR code-quality review. Fusing the two subordinates intent-coverage to a
@@ -325,6 +325,8 @@ or a `recommended: fix` gap carried OPEN per the precondition-unavailable
 carry-OPEN rule in the partition step above (the loop never started). Route open
 fix gaps at the cap through step 6. Keep verify incomplete on a step 6 stop or
 when a started fix loop blocks or fails.
+
+At verify's closure emission, run the [stale-spec check](stale-specs.md) before writing the block. Reach this point after Convergence settles or on a carry-OPEN handoff without a loop. A step 6 stop emits no block and runs no check. Skip the check on ad-hoc and finish-time audits.
 
 ### Handoff sentinel and freshness anchor - every handoff
 

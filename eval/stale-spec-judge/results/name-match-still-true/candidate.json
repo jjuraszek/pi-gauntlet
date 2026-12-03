@@ -1,0 +1,96 @@
+{
+  "sample": "name-match-still-true",
+  "arm": "candidate",
+  "skillSha": "526ae9ccda8ed2f1949b93c5b0e3d7ac38222c5820c214cc6205fc8fe3eb8dc3",
+  "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | Mentions the cursor endpoint only as prototype history; the current design relies on snapshot downloads, which the change leaves unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 51,
+      "wallMs": 4667,
+      "mechanical": {
+        "unmarked": "holds",
+        "no-stale-evidence": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the current snapshot-based reader design remains unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 44,
+      "wallMs": 6807,
+      "mechanical": {
+        "unmarked": "holds",
+        "no-stale-evidence": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
+      "candidateOutputSha": "eafafce71d1f74589c54eb63154d68edab283058e5be622bd6ee8d4c2dc39caa",
+      "facts": {
+        "unchanged-design": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unmarked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-stale-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (prototype history, legacy cursor endpoint) from line 5 (current reader behavior depending only on /snapshot), and After's reason column compresses the same distinction into one sentence ('only as prototype history' versus 'the current design relies on snapshot downloads, which the change leaves unchanged'). Nothing in the After wording moved this fact. Note that the expected move toward a stale verdict with scope `fully` did not appear in After, which still reports 'still true' with no scope; that is correct for this case, because the snapshot design section survives, so the whole-spec instruction should not fire here. To keep this fact safe while delivering the Change, keep requiring the reason to name each design decision checked and state which ones survive and which are superseded, so that the terser table format continues to carry the prototype-versus-reader distinction rather than collapsing to a bare verdict; also make explicit that scope `fully` applies only when no design decision survives, and that a historical mention of a retired thing is not by itself a superseded decision.",
+      "wallMs": 5008,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a7872bd92859fff62351cb6dc71ff98f22fe06a205e98f6e9758d4f45d310b4f",
+      "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
+      "candidateOutputSha": "22504a216cb8a5aa01f1bdf4d8fd6aa99adc593f8fffce36ca704c95edf6bc31",
+      "facts": {
+        "unchanged-design": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unmarked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-stale-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact unchanged-design holds in both outputs: Before separates line 4 (historical prototype use of the retired endpoint) from line 5 (snapshot operation that remains unchanged), and After's reason column does the same in one sentence ('cursor reference describes prototype history; the current snapshot-based reader design remains unchanged'). The After wording did not move this fact. Note that the expected move toward a stale verdict with scope `fully` did not appear in this case, and correctly so: the snapshot design section survives, so a full-supersession verdict would have been wrong here and would likely have broken this fact. To keep it safe, keep the instruction that whole-spec scope is used only after every design decision has been checked, and require the reason to name both the retired-endpoint reference and whatever surviving design decision keeps the spec from being fully superseded, so the distinction stays explicit even in the compact table format.",
+      "wallMs": 4091,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "01a71a73e64db25492057ab165733b1355722b72"
+}
