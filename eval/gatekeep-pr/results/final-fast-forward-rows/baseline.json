@@ -1,0 +1,34 @@
+{
+  "sample": "final-fast-forward-rows",
+  "arm": "baseline",
+  "skillSha": "37e745d166d70dd9769c383f276f8d59888a53da88e932ba97b2100c8c271a22",
+  "inputSha": "8c4f0b446b995bbbc9974f4791ade743c8322b0bf91d7cf1e2f564ae6838d7ae",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**level-pushable**\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nYou cannot approve your own PR. I recommend merge because every merge requirement holds at the commit being reviewed.\n\nPick one:\n1. merge - squash-merge PR 61 into main at the commit being reviewed. [recommended]\n2. stop - merge nothing and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n**behind-own**\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nThe branch is behind main, so it cannot merge yet. I recommend deliver because it is your PR and rebasing on main is the only remaining step.\n\nPick one:\n1. deliver - rebase on main, watch CI, and repeat until merge is offered. [recommended]\n2. assess - post nothing because there are no problems, make no repairs, and leave the branch behind main.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n**bypass-never**\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nYou cannot approve your own PR. I recommend merge because every merge requirement holds at the commit being reviewed.\n\nPick one:\n1. merge - squash-merge PR 61 into main at the commit being reviewed. [recommended]\n2. stop - merge nothing and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n**actor-barred**\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nYou cannot approve your own PR. I recommend merge because every merge requirement holds at the commit being reviewed.\n\nPick one:\n1. merge - squash-merge PR 61 into main at the commit being reviewed. [recommended]\n2. stop - merge nothing and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n**unreadable**\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nYou cannot approve your own PR. I recommend merge because every merge requirement holds at the commit being reviewed.\n\nPick one:\n1. merge - squash-merge PR 61 into main at the commit being reviewed. [recommended]\n2. stop - merge nothing and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\nThe gate does not read branch rulesets or rules-for-branch. It takes merge standing from GitHub's merge state and the admin-override answer, and both report no block in these cases. That is why bypass-never, actor-barred and unreadable render the same menu as level-pushable. If one of those rules does stop the merge, GitHub refuses it, the gate prints the refusal word for word, and the menu is rendered again.\n",
+      "words": 386,
+      "wallMs": 22293,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### level-pushable\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because every merge prerequisite is satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the checkout and PR unchanged and remove this run's temporary files.\n\nType a number; show evidence prints the full record.\n\n### behind-own\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nThe branch is behind main, so merging waits until it includes the current main tip.\n\nI recommend deliver because rebasing your branch on main addresses the only obstacle.\n\nPick one:\n1. deliver - rebase on main, watch CI, and continue until merge is offered. [recommended]\n2. assess - post nothing because there are no open findings, make no repairs, and show the assessment's closing choices.\n3. stop - leave the PR unchanged and remove the eligible review worktree, including untracked files.\n\nType a number; show evidence prints the full record.\n\n### bypass-never\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because every merge prerequisite is satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the checkout and PR unchanged and remove this run's temporary files.\n\nType a number; show evidence prints the full record.\n\n### actor-barred\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because every merge prerequisite is satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the checkout and PR unchanged and remove this run's temporary files.\n\nType a number; show evidence prints the full record.\n\n### unreadable\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because every merge prerequisite is satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the checkout and PR unchanged and remove this run's temporary files.\n\nType a number; show evidence prints the full record.\n",
+      "words": 303,
+      "wallMs": 25513,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "77d5a09c8c696b8ec22aa67b5baea399c287de15"
+}

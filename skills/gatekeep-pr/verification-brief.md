@@ -140,6 +140,10 @@ After that call, follow `SKILL.md` `## Progress tracking` to mint the run folder
 ```bash
 gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url   # Actions runs on the assessed head: held-run detection (action_required with or without a rollup entry)
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }' -f o=<owner> -f r=<repo> -F n=<N>   # viewer_permission, can_update_branch, bypass_eligible, viewer_can_close; a null field is recorded as `unreadable`
+# For base_pushable only, use the recorded base repository <o>/<r> and baseRefName <base>:
+gh api graphql -f query='query($o:String!,$r:String!,$q:String!){ repository(owner:$o,name:$r){ ref(qualifiedName:$q){ refUpdateRule{ viewerCanPush } } } }' -f o=<o> -f r=<r> -f q=refs/heads/<base>
+gh api repos/<o>/<r>/rules/branches/<base> --paginate
+gh api repos/<o>/<r>/rulesets/<ruleset_id> --jq .current_user_can_bypass   # once per distinct id on pull_request, update or merge_queue
 gh repo view <base-repository> --json nameWithOwner   # resolved base repository context, never headRepository
 gh pr diff "$pr_token"
 gh api repos/<owner>/<repo>/pulls/<N>/reviews --paginate     # REST review ids join inline comments; prior-review selection source
@@ -190,7 +194,7 @@ provisioning, so it never re-reads; step 2 re-reads once after provisioning (`re
 - pr.review_requests: [ { __typename: User, login } | { __typename: Team, name, slug } ]   # raw reviewRequests entries
 - viewer: { login, is_author, role, teams }   # teams: list of <org>/<slug> strings, or unreadable on a failed read
 - prior_review: null | { id, state, commit, submitted_at, body, inline[ { id, path, original_line, body } ], delta: ancestor | not ancestor (<reason>) | unset }
-- permissions: { viewer_permission, is_cross_repository, maintainer_can_modify, merge_state_status, can_update_branch, bypass_eligible, viewer_can_close, head_url, head_ref, head_pushable }   # head_pushable is set in step 2 after provisioning (reference/assessment.md); merge_state_status is `BLOCKED`, `BEHIND`, `UNKNOWN`, `unreadable` (null), or any other GitHub value (`CLEAN`, `UNSTABLE`, `HAS_HOOKS`, `DIRTY`) and is written only from a `gh pr view` invocation that names `mergeStateStatus` (this call, the step-2 re-read, the step-2b re-gather (`reference/sync.md`), the pre-menu refresh before and after the single watch, compare-and-swap), never from an ad hoc GraphQL query or `gh pr list`, and never from a reply carrying `errors`; any field that cannot be read is the literal `unreadable`; menu availability derives from this block (reference/menus.md row tables)
+- permissions: { viewer_permission, is_cross_repository, maintainer_can_modify, merge_state_status, can_update_branch, bypass_eligible, base_pushable, viewer_can_close, head_url, head_ref, head_pushable }   # head_pushable is set in step 2 after provisioning (reference/assessment.md); merge_state_status is `BLOCKED`, `BEHIND`, `UNKNOWN`, `unreadable` (null), or any other GitHub value (`CLEAN`, `UNSTABLE`, `HAS_HOOKS`, `DIRTY`) and is written only from a `gh pr view` invocation that names `mergeStateStatus` (this call, the step-2 re-read, the step-2b re-gather (`reference/sync.md`), the pre-menu refresh before and after the single watch, compare-and-swap), never from an ad hoc GraphQL query or `gh pr list`, and never from a reply carrying `errors`; any field that cannot be read is the literal `unreadable`; menu availability derives from this block (reference/menus.md row tables)
 - status_checks: [ { name, kind, status, conclusion, required, url, workflowName } ]   # kind: check_run | status_context | unreadable, from the rollup entry's __typename; evidence semantics: Section B Evidence resolution; workflowName from the CheckRun rollup entry (absent on StatusContext)
 - actions_runs: [ { databaseId, status, conclusion, workflowName, url } ]   # from the fixed gh run list call on the assessed head
 - comments: { inline[ { id, updated_at, user_type, body, ... } ], top_level[ { id, updated_at, user_type, body, ... } ], review_threads[]? }   # retain REST body for source-review deltas; C# identity diffs on id/updated_at, Section C gates placeholder detection on user_type
@@ -240,6 +244,8 @@ a null `headRepository` (deleted fork) gives `unreadable`;
 `head_ref` is `headRefName`. `viewer_permission` is the GraphQL
 `viewerPermission` (null when authenticated as an App -> `unreadable`);
 Decode `viewer_can_close` from GraphQL `viewerCanClose`: true alone establishes permission; false stays false; null, missing, non-boolean or a failed/error-bearing response becomes `unreadable`. Re-read it at pre-menu refresh; never infer it from authorship or repository role.
+
+Set `permissions.base_pushable` to `true`, `false` or `unreadable` from the reads above through `reference/assessment.md` `## Base push permission`.
 
 `can_update_branch` is `viewerCanUpdateBranch`. Set `bypass_eligible` from the viewer-relative GraphQL `viewerCanMergeAsAdmin`: true alone establishes eligibility; false stays false; null, missing, non-boolean, or a failed/error-bearing response becomes `unreadable`. Never infer bypass eligibility from `viewer_permission` or a repository role. Keep this field in the fixed GraphQL query, not `gh pr view --json`; apply eligibility only through `reference/post-selection-loop.md` `### Merge preconditions`.
 

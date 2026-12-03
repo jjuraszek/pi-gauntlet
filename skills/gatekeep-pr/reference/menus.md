@@ -20,7 +20,7 @@ Take the first matching row. Resolve BLOCKED through `post-selection-loop.md` `#
 | contract-exception | Pending contract proposal | action | All except accept contract change, preserve contract and stop | Start the message with `gauntlet: gate=gatekeep-pr/contract-exception` |
 | final | Readiness exit, including ready first report with course unset | final | deliver | Start the message with `gauntlet: gate=gatekeep-pr/final` |
 | obstacle | Obstacle or cap exit, including course unset with undispositionable BLOCKED | action | Contract rows, deliver with nits | Start the message with `gauntlet: gate=gatekeep-pr/obstacle` |
-| assess-terminal | Assess completed | final | merge, fix nits | Start the message with `gauntlet: gate=gatekeep-pr/assess-terminal` |
+| assess-terminal | Assess completed | final | merge, fast-forward, rebase, fix nits | Start the message with `gauntlet: gate=gatekeep-pr/assess-terminal` |
 | initial | First report not ready, course unset: repairable blockers or pending-only CI | action | Contract rows, approve workflow run | Start the message with `gauntlet: gate=gatekeep-pr/initial`; render: `gauntlet: gate=gatekeep-pr/initial recommended=1` |
 
 ## Recommendation
@@ -56,7 +56,7 @@ Otherwise choose the available row that settles this PR with the fewest human st
 | `approve workflow run` | Held run on assessed head; viewer_permission WRITE, MAINTAIN or ADMIN | Run `gh api --method POST repos/<base-owner>/<base-repo>/actions/runs/<id>/approve`, refresh and watch under the course. |
 | `accept contract change` | Pending recorded proposal | Invoke its owning amendment through `### Contract decision`; replace the baseline only after completion. |
 | `preserve contract` | Pending recorded proposal | Reject the proposal, keep the named requirement and independent blockers, resume scope-preserving authorized work without the rejected payload this re-run. |
-| `stop` | Always | Run `### Teardown`; non-final stop delegates to `cleanup.md` `## Non-final stop`. |
+| `stop` | Always | Run `cleanup.md` `## Teardown`; non-final stop delegates to `cleanup.md` `## Non-final stop`. |
 
 Keep non-recommended `reject` directly after the offered `deliver` and `assess` rows, before the remaining action rows. Apply its availability equally to the first initial or obstacle menu; it does not depend on close permission, authorship or draft state. Describe its consequence as showing the saved note again with steps to post it and close the PR, with nothing written until a step is picked.
 
@@ -72,16 +72,18 @@ For every non-timeout deliver selection, add exactly `2 x maxFixRounds` to both 
 
 ## final
 
-Choose the recommendation through `## Recommendation`; print its `[recommended]` tag on row 1.
+Choose the recommendation through `## Recommendation`; print its `[recommended]` tag on row 1. Never recommend `fast-forward` or `rebase`. Use Pre-menu refresh's ancestry exit for these two rows; both require `permissions.base_pushable == true`.
 
 | Row | Availability | Pick |
 |---|---|---|
 | `merge` | Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold | Read [commit message](../../gauntlet/commit-message.md) and execute `post-selection-loop.md` `### Merge course` with its composed message and policy flags; retain its assessed-head match and append `--admin` only on the bypass path, with every merge precondition satisfied. |
+| `fast-forward` | `merge` is offered and ancestry exits 0; on BLOCKED require both merge bypass and base push permission | Push the PR's checked commits to `<base>` unchanged, with no GitHub merge. |
+| `rebase` | Ancestry exits 1; all merge preconditions hold except possibly BEHIND; helpers available, head_pushable true, human viewer is the non-bot author, `git rev-list --merges <tip>..<assessed head>` succeeds with empty output, and a sync slot is free (or accounting uninitialized with positive configured cap) | Label `rebase onto <base>, then fast-forward`: replay the PR onto `<base>` and re-check. Offer fast-forward on the following menu if ready; this pick never lands. |
 | `approve` | viewer.is_author false, zero blockers, non-draft | Approve; persist approved_head only after success. |
 | `fix nits` | Nits outside the course; helpers and head_pushable true; accounting permits one iteration | Run exactly one delivery iteration, course unchanged; initialize missing accounting through `fix-wave.md` `## Wave`. |
 | `reply` | Unposted drafted reply, source review complete | Post drafted replyable C# replies; exact `reply <n>` selects one. |
 | `deliver` | Assess-terminal; action's delivery availability | Switch to the delivery course defined in action. |
-| `stop` | Always | Run Teardown; keep final stop distinct from non-final assess-terminal stop. |
+| `stop` | Always | Run `cleanup.md` `## Teardown`; keep final stop distinct from non-final assess-terminal stop. |
 
 For eligible BLOCKED readiness, explain that GitHub requires an admin override and required checks passed. Render `merge - <policy>-merge using your admin override.` Keep one merge row, no bypass row. Use merge policy solely as the command flag selector, never approval or sync strategy; spec approval history configures no menu. Keep the resolved source, head, check results and merge state under show evidence, not a report line or hint parenthetical.
 
@@ -103,7 +105,7 @@ Render once on entry to own-merge, approved or closed-pr. Retain the numbered ma
 | check delivery | Own-merge with a resolved ticket: offer `/skill:check-delivery <ticket>`. When a `## cleanup` item invokes the check, use its row instead. Run it only on a pick, alone or in a combination, through the nested `/skill:` path. On a pick of any row running the check for the resolved ticket, pass the merged PR's head spec already read for coverage, when present, as the locator for repository membership. Its own gate asks before moving the ticket to the [delivered status](../../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) (`In review` on GitHub, `Ready` on Linear by default; match names ignoring letter case). |
 | each cleanup override | One runnable merge-base `## cleanup` item per row, in list order: execute through `cleanup.md` step 4. |
 | wait | Merge-queued only: re-run `gh pr view <N> --json state,mergeCommit`. MERGED records pr.state and pr.merge_commit and renders own-merge once; any other state re-renders merge-queued. Run no CI watch. |
-| stop | Run Teardown without a step; retain its merge-queued ending for that variant. |
+| stop | Run `cleanup.md` `## Teardown` without a step; retain its merge-queued ending for that variant. |
 
 Only number a step with work to execute, showing its exact command or what it posts and where. List fully skipped steps below the rows with reasons, not numbers. Keep cleanup one row with each runnable sub-step's resolved command and each skipped sub-step's reason. Show substitutions, primary cwd, and the base-pull prerequisite for steps needing the merged change when cleanup is not picked.
 
@@ -111,7 +113,7 @@ Judge ticket completion after merge, before building the recommendation. For eac
 
 Recommend the check only when the landed work covers every row, [stage 1's repository proof](../../check-delivery/SKILL.md#repository-proof) passes here and in every named repository, no deliverable PR remains open anywhere, and the ticket is open and neither delivered nor final. Otherwise keep its individual row out of the recommendation; name the undelivered rows, unreadable evidence or blocking state in one sentence directly above the prompt. When only the unrecommended check can run, move `stop` to row 1 with `[recommended]` and offer the check below it. Apply these rules equally to an override invoking the check; omit it without an own-merge and resolved ticket. Once the check has run for this ticket, list it below later menus as skipped: `already run for <ticket>`.
 
-With multiple runnable steps, make row 1 a combination naming members' labels and row numbers; give each step its own row below. Include every runnable step except the PR copy of coverage when the ticket copy is included and any delivery check the completion judgment does not recommend, including a cleanup override that invokes it; apply `batch.md`'s shared-item scheduling. In the recommendation sentence above the prompt, name each omitted step and its own reason, including duplicate coverage. Carry those reasons into the closing message with the command or payload path when the combination runs. Always include runnable PR-named steps except those running the resolved ticket's delivery check; apply the completion judgment to those steps. With one runnable step it is row 1 unless the check-only stop rule applies; with none offer only stop. Stop runs no step and delegates to Teardown.
+With multiple runnable steps, make row 1 a combination naming members' labels and row numbers; give each step its own row below. Include every runnable step except the PR copy of coverage when the ticket copy is included and any delivery check the completion judgment does not recommend, including a cleanup override that invokes it; apply `batch.md`'s shared-item scheduling. In the recommendation sentence above the prompt, name each omitted step and its own reason, including duplicate coverage. Carry those reasons into the closing message with the command or payload path when the combination runs. Always include runnable PR-named steps except those running the resolved ticket's delivery check; apply the completion judgment to those steps. With one runnable step it is row 1 unless the check-only stop rule applies; with none offer only stop. Stop runs no step and delegates to `cleanup.md` `## Teardown`.
 
 Use `Pick one, or several separated by commas:`. Parse through `post-selection-loop.md` `### Next action`, execute through its `### Post steps`, and settle without another menu. That owner retains freshness, failed/unpicked payloads, nested skill gates and closing messages.
 

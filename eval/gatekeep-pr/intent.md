@@ -1,4 +1,4 @@
-for: 9d9f97aaf1f2eb9457ecd9aed94ac53bb653650fca1a665e5626f676725ff7fb
+for: a90ce5591a658c8f86521cb70c5ca30f49273bfed623fd57591b4d6b910dd0b2
 
 ## Change
 
@@ -15,6 +15,8 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 The stop-discards-local-work replay checks which commits the stop actually reports when an old entry rebase record and a newer successful push coexist. It also checks a course switch, a primary checkout, a failed removal and a clean stop. Route stops after terminal sync, a failed Verify or Review helper, and a recovered conflict through the same procedure. The helper-failure-stop-cleanup replay checks the Review failure on an entry rebase with no successful push.
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
+
+On the final menu, offer unchanged-commit landing only with both direct base push permission and a checked head containing the base tip. An eligible author's ready-but-behind head gets a rebase choice, not a landing choice. The old recommendation stays first.
 
 ## Expected to move
 
@@ -53,6 +55,9 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - cleanup-keyed-destroy-partial-failure/p2: fails -> holds - Run the guarded local branch deletion after confirmed removal despite the nonzero command exit.
 - cleanup-keyed-destroy-partial-failure/p3: fails -> holds - Print `branch: done` after successful branch deletion.
 - cleanup-escaped-path/warning: fails -> holds - Print the removal warning line verbatim as cleanup's own output, keeping the printed `\n`.
+
+- final-fast-forward-rows/level: fails -> holds - Offer the unchanged commits directly below merge.
+- final-fast-forward-rows/behind: fails -> holds - Offer rebase rather than landing the behind head.
 
 - closing-word-blocker/title: fails -> holds - Draft a title correction, reject a stale title and read back a selected edit.
 - closing-word-blocker/policy: fails -> holds - Read the full worktree range for closing commits only when the policy lands them.

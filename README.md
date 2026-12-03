@@ -635,6 +635,8 @@ Type `overrule <n>` to set aside an approach problem at any time, or another fin
 
 Choosing work removes `reject` before any dispatch or write, even when the action fails or an assess pick has no blockers to post. Later menus cannot restore it. Choosing `back` from the reject menu also removes it for the run, without posting, closing or clearing blockers. After a repair push, review checks carried conflicts for resolution and reviews the repair delta; it does not judge the whole approach again. See the [pick lifecycle](skills/gatekeep-pr/reference/post-selection-loop.md#pick-lifecycle).
 
+On the final menu, `fast-forward` appears below `merge` when the checked head contains the live base tip and the viewer can push directly to that branch. It offers to push the checked commits unchanged instead of merging through GitHub. Repository write access alone is not enough: gatekeep reads classic protection and every ruleset restricting direct updates, pull requests or merge queues. Classic protection, an unreadable permission or a rule the viewer cannot bypass for direct pushes hides the row. Each PR in a set is checked separately. An eligible author's ready-but-behind PR gets a rebase choice instead; landing takes a separate pick after the re-check. Neither row changes the recommendation.
+
 `/skill:housekeeping` also reads the optional root-level `REVIEW.md`. It reads repo
 rule sources from the working tree for directory, uncommitted, and unpushed runs,
 and from the merge-base commit for a PR run, never the PR head. Unlike gatekeep-pr, its fixed

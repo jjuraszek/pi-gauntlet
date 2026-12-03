@@ -21,7 +21,7 @@ Use only visible reply text, not reasoning, command output or a sent flag. If ea
 
 **Keyed contract.** The merge-base overrides file's `# shared` `## worktrees` section (see `## Configuration` below) with at least one of `- home:`, `- create:`, `- destroy:` is the keyed contract; its grammar is `../../gauntlet/worktrees.md` Step 1a. The worktree path is `home:` resolved against the primary with `<name>` -> `pr-<N>` (absent -> `.worktrees/pr-<N>`). `create:` runs from the primary with every resolved token one single-quoted shell word (`'...'`, an embedded `'` escaped; an unresolved `<token>` is never executed) and replaces only the add command above; the fetch, the unconditional reuse row, the divergence stops, and the HEAD check are unchanged. A `create:` that exits non-zero STOPs with the command's output; never fall back to `git worktree add`. A `create:` with a `<token>` the PR context cannot resolve (the one top-level directory the PR's files touch, for `<subproject>`) asks once. Before the built-in add (keyed with `home:` only, or the legacy `.worktrees/pr-<N>` fallback), gitignore the home's parent directory first when the resolved home is inside the primary, following `../../gauntlet/worktrees.md` Step 2b; a sibling home needs no gitignore edit. After creation, `git worktree list --porcelain` must list the resolved path; otherwise STOP and surface the mismatch. A legacy `worktree wrapper:` line under `# gatekeep-pr` is named once in the report as unrecognized and ignored. No section or a keyless section: the legacy behavior above, including a wrapper `## Configuration` rung 3 discovers from `AGENTS.md`.
 
-Record the digest's `worktree` block (`../verification-brief.md`): `path` (the worktree actually selected - the resolved `home:` when this run created it, a reused tree's real path otherwise), `branch` (the actual local branch - `headRefName`, `pr-<N>`, or whatever a wrapper created), `created` (true when this run created it), and `destroy` (under the keyed contract, `destroy:` substituted with the identifier the ownership match in `../../gauntlet/ship/ship.md` Step 6 recovers from `path`, null when there is no `destroy:` or no match; under the legacy path, the wrapper's exact destroy invocation when one created it, else null). `cleanup.md` reads it; `post-selection-loop.md` `### Teardown` points there.
+Record the digest's `worktree` block (`../verification-brief.md`): `path` (the worktree actually selected - the resolved `home:` when this run created it, a reused tree's real path otherwise), `branch` (the actual local branch - `headRefName`, `pr-<N>`, or whatever a wrapper created), `created` (true when this run created it), and `destroy` (under the keyed contract, `destroy:` substituted with the identifier the ownership match in `../../gauntlet/ship/ship.md` Step 6 recovers from `path`, null when there is no `destroy:` or no match; under the legacy path, the wrapper's exact destroy invocation when one created it, else null). `cleanup.md` reads it; `cleanup.md` `## Teardown` points there.
 
 Then set the digest's `permissions.head_pushable` (`../verification-brief.md` Section A): `git -C <worktree> push --dry-run --no-verify --no-follow-tags <head_url> HEAD:refs/heads/<head_ref>` exit 0 is `true`, a non-zero exit is `false`, when `head_url` is `unreadable`, `head_pushable` is `unreadable` and the probe does not run. The probe records observed authorization; a real push the server rejects (branch protection) is reported as that push's failure.
 
@@ -44,6 +44,19 @@ through Section A's fixed reads and re-run its selection; reset `delta` to
 `unset` when the selected review changes. Check ancestry on the new assessed
 head before step 4, including `sync.md`'s local-HEAD exception. Keep the
 own-push wave on its `pushed_head` boundary; it never reads `delta`.
+
+## Base push permission
+
+Decode the three base-branch reads in `../verification-brief.md` Section A in order. Never infer `base_pushable` from repository write access alone, merge bypass, head push access or a dry-run push.
+
+| Read | Continue | Otherwise |
+|---|---|---|
+| `viewer_permission` | WRITE, MAINTAIN or ADMIN | Preserve `unreadable`; any other value is `false`. |
+| GraphQL ref on the recorded base repository | Success, no errors, non-null ref with null `refUpdateRule` | Failure, errors, missing field or absent ref: `unreadable`. Non-null rule: `false` (classic protection). |
+| All pages of rules for this base | Exit 0; each page is an array, each entry an object with a string `type`, each `pull_request`, `update` or `merge_queue` entry has an integer `ruleset_id` | `unreadable`, even for one malformed entry. |
+| Each distinct ruleset id on those three rule types across all pages | `current_user_can_bypass` is `always` or `exempt` | `never` or `pull_requests_only`: `false`; failed read, missing or unknown value: `unreadable`. |
+
+Only all reads continuing yields `true`, including an empty validated rule list. Leave content-dependent rules to the server at push time.
 
 ## Configuration
 
@@ -110,7 +123,7 @@ Verify (step 3) and Review (step 4) each run as a fresh helper with `cwd` the pr
 
 Pass both Verify and Review the refreshed digest and its exact `headRefOid` as the assessed head. Bind verification, review, and subsequent integration/report to that same pushed head after sync; preserve the `rebased locally` local-HEAD exception in `sync.md` `## Re-gather`.
 
-Before step 3, mint the two output paths in the validated record's directory - `mktemp "$RUN_DIR/verify.XXXXXX"` and `mktemp "$RUN_DIR/review.XXXXXX"` - and pass each to its helper with `scratch: <absolute RUN_DIR>`; teardown owns both (`post-selection-loop.md` `### Teardown`).
+Before step 3, mint the two output paths in the validated record's directory - `mktemp "$RUN_DIR/verify.XXXXXX"` and `mktemp "$RUN_DIR/review.XXXXXX"` - and pass each to its helper with `scratch: <absolute RUN_DIR>`; teardown owns both (`cleanup.md` `## Teardown`).
 
 | Step | Helper | Detail |
 |---|---|---|

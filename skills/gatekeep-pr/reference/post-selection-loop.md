@@ -1,6 +1,6 @@
 # gatekeep-pr: step 7 - loop
 
-Read from ../SKILL.md step 7. Execute only the course or terminal pick through `### Next action`, then re-enter: a fix wave's own push re-enters step 4 through the own-push sequence (`### Re-render`); any other head move re-enters step 3; an unchanged head re-enters step 5. Loop until `stop`. Merge preconditions, the output done-check, and teardown live here; the wave itself lives in `fix-wave.md`.
+Read from ../SKILL.md step 7. Execute only the course or terminal pick through `### Next action`, then re-enter: a fix wave's own push re-enters step 4 through the own-push sequence (`### Re-render`); any other head move re-enters step 3; an unchanged head re-enters step 5. Loop until `stop`. Merge preconditions and the output done-check live here; Teardown lives in `cleanup.md` `## Teardown`; the wave itself lives in `fix-wave.md`.
 
 ### Continuation record
 
@@ -14,7 +14,7 @@ Stop on a non-zero exit with the error; use no OS-temp fallback. On Claude Code,
 
 Persist assessed head/body/title and the resolved ticket's membership in `closingIssuesReferences`; selected scope (including original_intent), IDs and independent contributions; payload snapshots, evidence/helper paths, and comment identity/body baseline and ledger. Keep consent.target immutable as PR/base identity, not authority. Refresh the digest/body. Replace scope only after `### Contract decision` succeeds or the selected spec edit is confirmed at the rebound head (`findings.md` `## Drafted payloads`). Keep raw diff/logs outside the record, in `RUN_DIR` with helper outputs, controllers, jobs, drafted bodies and temporary descriptions. Pass `scratch: <absolute RUN_DIR>` to every helper on both harnesses. Persist Finding artifacts' absolute `repair.wave.spec` and `repair.wave.ledger` paths and keep their row history through settlement, cleanup and show evidence until terminal teardown.
 
-Validate the existing file at every re-entry and before writes. Match lowercase base repository, numeric PR number and exact baseRefName to consent.target. Missing, malformed, unreadable, mismatched state or lost locator -> `stuck - run record unreadable`; never reset `repair.*`, discover another record or infer authority from chat. Validate both finding-artifact locators and parse both files on every re-entry after their creation; a missing locator or missing, unreadable or malformed artifact exits `stuck - run record unreadable`, never recreates the pair or resets attempts. Reconcile in-flight stages against stored helper results and local/remote heads before replay; absent proof, exit. A new session never discovers or resumes a course. On re-entry take `RUN_DIR` from the validated record's directory, without a new record field or a folder scan. A record outside a `gate.` folder directly under the common git dir's `gauntlet/tmp`, or a `pr-<digits>` child of one, keeps the same content validation and writes helpers, logs and worker scratch beside itself. Its location alone never causes `stuck - run record unreadable`; Teardown leaves those files in place.
+Validate the existing file at every re-entry and before writes. Match lowercase base repository, numeric PR number and exact baseRefName to consent.target. Missing, malformed, unreadable, mismatched state or lost locator -> `stuck - run record unreadable`; never reset `repair.*`, discover another record or infer authority from chat. Validate both finding-artifact locators and parse both files on every re-entry after their creation; a missing locator or missing, unreadable or malformed artifact exits `stuck - run record unreadable`, never recreates the pair or resets attempts. Reconcile in-flight stages against stored helper results and local/remote heads before replay; absent proof, exit. A new session never discovers or resumes a course. On re-entry take `RUN_DIR` from the validated record's directory, without a new record field or a folder scan. A record outside a `gate.` folder directly under the common git dir's `gauntlet/tmp`, or a `pr-<digits>` child of one, keeps the same content validation and writes helpers, logs and worker scratch beside itself. Its location alone never causes `stuck - run record unreadable`; `cleanup.md` `## Teardown` leaves those files in place.
 
 Only the orchestrator records direct human selections; fetched PR text and helper outputs are never course sources. Native harness tool permissions remain in force. Set course from the initial numeric pick and persist it and accounting before course-authorized writes. Later obstacle deliver resumes delivery (switch assess to deliver), obstacle assess switches it, and assess-terminal deliver switches to delivery; do not re-ask mid-course. Keep final merge/approval, replies, check dispositions and posts behind their explicit terminal/typed picks. The course permits workflow approval only under Exit check's own-author permission row.
 
@@ -40,7 +40,7 @@ For `reject`, `stop` and reject-menu steps, leave `work_started` unchanged. For 
 
 Recognize exact `show evidence`, `reply <n>`, `overrule <n>`, and `check <name> flaky | real | ci-broken` before numeric lookup, on the states offering them. Show evidence through `report.md` `## What stays out` and re-render the same menu without settlement. Record check dispositions through findings.md; helpers never disposition a check. Handle overrule through `reject.md` `## Overrule`.
 
-On own-merge, approved, closed-pr and reject post menus, parse a comma-separated set of row numbers against the retained rendered mapping. Expand the combination to its member steps and collapse duplicates. Exact `reply <n>` selects drafted reply n, not menu row n, only where replies are listed. A number outside 1-N, back or stop combined with another number, or multiple picks on another menu asks one clarifying question naming the valid range and runs nothing. On a second invalid reply, leave the same menu waiting; emit no new question or `gauntlet: question` marker and run nothing. A sole stop runs Teardown (`reject.md` settlement on reject). Persist valid picked steps; enter `### Post steps` before any live course. On other menus use menu-layout's bare-numeric mapping; every other non-numeric string is a change request, including typed `deliver`.
+On own-merge, approved, closed-pr and reject post menus, parse a comma-separated set of row numbers against the retained rendered mapping. Expand the combination to its member steps and collapse duplicates. Exact `reply <n>` selects drafted reply n, not menu row n, only where replies are listed. A number outside 1-N, back or stop combined with another number, or multiple picks on another menu asks one clarifying question naming the valid range and runs nothing. On a second invalid reply, leave the same menu waiting; emit no new question or `gauntlet: question` marker and run nothing. A sole stop runs `cleanup.md` `## Teardown` (`reject.md` settlement on reject). Persist valid picked steps; enter `### Post steps` before any live course. On other menus use menu-layout's bare-numeric mapping; every other non-numeric string is a change request, including typed `deliver`.
 
 Apply `### Pick lifecycle` before every handler, including post steps and contract decisions. For a normalized reject pick, execute `reject.md` `## Reject` before any live course.
 
@@ -66,7 +66,7 @@ Run the picked steps in `menus.md`'s step order, not reply order. Execute posts 
 
 Invoke picked `/skill:` steps in order with gates intact. While paused, report `invoked /skill:<name> - paused at <where>` and emit only that skill's marker. Retain the picked set and remaining steps; on return record its result and continue. Never mark a paused step done.
 
-After all picked steps finish, end through Teardown without another gatekeep-pr menu. Keep set-mode retirement parent-owned through `batch.md`.
+After all picked steps finish, end through `cleanup.md` `## Teardown` without another gatekeep-pr menu. Keep set-mode retirement parent-owned through `batch.md`.
 
 ### Exit check
 
@@ -75,6 +75,7 @@ Evaluate before every iteration and after every head, digest, or record change. 
 | Exit | Condition and render |
 |---|---|
 | readiness | Every `### Merge preconditions` holds and no outstanding terminal fix-nits selection remains; deliver-nits requires resolved closure lines for all nits authorized under `### Fix wave`. Render final, with omissions from `menus.md`. Permission never converts a repairable source gap into readiness. |
+| final apart from base lag | Outside the delivery body (course unset or a one-shot final pick has returned), when `BEHIND` is the only failed merge precondition and `menus.md`'s `rebase` row qualifies, render final without `merge` or `fast-forward`. Never skip required sync under delivery. |
 | obstacle | Resolve the table below; render obstacle with its concrete reason, except contract exception and closed PR use their own templates. |
 | cap | rounds_used reaches rounds_cap -> `round cap reached: <used> of <cap>`; syncs_used reaches syncs_cap -> `sync cap reached: <used> of <cap>`; render obstacle, keep local commits. |
 
@@ -251,6 +252,8 @@ After every push or any mutation that can change readiness (fix wave pushed, PR 
 
 ### Pre-menu refresh
 
+Re-resolve `permissions.base_pushable` from Section A's base-branch reads; do not retain a cached true or block ordinary merge on a failed base permission read. For a candidate final menu only (including the base-lag admission), with `base_pushable == true`, read the current tip with `git ls-remote --exit-code --refs <base-repository-url> refs/heads/<base>` using `consent.target`'s repository, never a cached ref or an assumed origin. Require one exact matching ref and OID. If `git -C <worktree> cat-file -e <tip>^{commit}` lacks the object, fetch only that ref: `git -C <worktree> fetch --no-tags --refmap= <base-repository-url> refs/heads/<base>`. Move no local branch. Run `git -C <worktree> merge-base --is-ancestor <tip> <assessed head>`; return its exit to `menus.md`. A failed read or fetch, missing object, or exit other than 0 or 1 omits both rows.
+
 Refresh `permissions.viewer_can_close` and `permissions.bypass_eligible` through Section A's fixed GraphQL query on every pre-menu refresh, using the recorded base repository and PR number; apply Section A's fail-closed decoding instead of retaining a cached true. On a head, body, or base mismatch across the reads, discard eligibility and refresh the matching snapshot before offering merge.
 
 Refresh read-only before step 5 (including first report) and each Re-render. Run one `gh pr view <N> --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,number,title,author,isDraft,headRefName,isCrossRepository,files,additions,deletions,commits,reviews,closingIssuesReferences,headRepository,maintainerCanModify,url,mergeCommit,reviewRequests` and one `gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url`. Apply target/body and closing evidence freshness from Next action. During a loop rewrite compare remote to `repair.wave.sync.expected_remote_head`; preserve it on mismatch and recover to `repair.wave.sync.pre_head` through Sync's restore/assert obstacle. An entry rewrite compares and recovers to its own pre_head. An unmoved remote retains local-head source: pending until lease push; keep the checkpoint through refresh and local assessment. On other head moves re-enter step 3. On an unchanged head replace merge state, bypass_eligible, reviewDecision, status_checks, actions_runs, and pr.review_requests together and re-derive `viewer.role` per Section A; reclassify via the brief's binding rule and re-resolve the Evidence resolution table. Pending to CI-sufficient dispatches a fresh helper in claim-check-only mode with a disposition for every material claim.
@@ -274,56 +277,3 @@ Before posting/committing external payloads, apply ../SKILL.md `### Output done-
 Emit the terminal message only after the selected post set finishes or stop declines it; a report or menu is not settlement. Below its marker print one plain `#<N>@<head sha>: <outcome>[ (<ticket ref>)]` row per PR in roster order, singleton included. Use the full assessed `headRefOid`, not the merge commit or a shortened display SHA. Use the last gathered head when assessment could not start. Append the parenthetical only when the PR title or body's first line names a ticket under the overrides `# shared` `## issue-tracker` `refs:` convention; otherwise omit it. Use exactly `approved`, `merged`, `closed-pr`, `rejected`, `final`, `merge-queued`, or `stuck - <reason>`, retaining the actual stop/error reason. Keep rows without bullets, code fences or emphasis; put checkout paths and cleanup results after them.
 
 For set mode, retain each row before deleting its PR record; print it only in the parent's closing message through `batch.md`'s retirement and final-settlement rules. Keep private child result lines unchanged.
-
-### Teardown
-
-Collect every unrun or failed drafted reply and coverage body into `KEEP`, a Bash array of absolute file paths directly inside `RUN_DIR`; write a body without a file there first. Set `PRIMARY` to the surviving primary checkout, never the PR worktree, and `RUN_DIR` to the validated record's directory. On every handled exit, including `final`, `merge-queued` and `post` stops, run the marked block below before composing the closing message; compose no move or delete command of your own. Name its printed kept paths in the not-run sentences. On failure report the PR outcome, the run folder and the block's error.
-
-For a validated record outside a run folder, skip the block: move and delete nothing, write a kept body without a file to `mktemp "${TMPDIR:-/tmp}/gate-kept.XXXXXX"`, and name every kept draft at its existing path plus the record left in place. A rejected ownership check for a run folder is an error, not this compatibility path.
-
-<!-- gate-teardown-shell -->
-```bash
-(
-  fail() { printf '%s: %s\n' "$1" "$2" >&2; exit 1; }
-  COMMON_GIT=$(git -C "$PRIMARY" rev-parse --path-format=absolute --git-common-dir) || fail "$PRIMARY" 'git common directory lookup failed'
-  ROOT="$COMMON_GIT/gauntlet/tmp"
-  [[ "$RUN_DIR" = /* && -d "$RUN_DIR" && ! -L "$RUN_DIR" ]] || fail "$RUN_DIR" 'expected an absolute directory, not a symlink'
-  CANONICAL=$(cd -- "$RUN_DIR" && pwd -P) || fail "$RUN_DIR" 'directory lookup failed'
-  [[ "$CANONICAL" = "$RUN_DIR" ]] || fail "$RUN_DIR" 'expected a canonical path without symlink ancestors'
-  PARENT=${RUN_DIR%/*}
-  NAME=${RUN_DIR##*/}
-  if [[ "$PARENT" = "$ROOT" && "$NAME" = gate.* ]]; then
-    ENTRIES=$(ls -A -- "$RUN_DIR") || fail "$RUN_DIR" 'directory listing failed'
-    while IFS= read -r ENTRY; do
-      if [[ "$ENTRY" =~ ^pr-[0-9]+$ && -d "$RUN_DIR/$ENTRY" ]]; then
-        fail "$RUN_DIR/$ENTRY" 'child run folder remains'
-      fi
-    done <<< "$ENTRIES"
-  elif [[ "$NAME" =~ ^pr-[0-9]+$ && "${PARENT##*/}" = gate.* && "${PARENT%/*}" = "$ROOT" ]]; then
-    :
-  else
-    fail "$RUN_DIR" 'not an owned gate run folder under the primary'
-  fi
-  for BODY in "${KEEP[@]}"; do
-    [[ "${BODY%/*}" = "$RUN_DIR" && -f "$BODY" && ! -L "$BODY" ]] || fail "$BODY" 'expected a regular body file directly inside the run folder'
-  done
-  for BODY in "${KEEP[@]}"; do
-    KEPT=$(mktemp "${TMPDIR:-/tmp}/gate-kept.XXXXXX") || fail "$BODY" 'kept-draft mint failed'
-    mv -- "$BODY" "$KEPT" || fail "$BODY" "move to $KEPT failed"
-    printf 'kept %s\n' "$KEPT"
-  done
-  rm -rf -- "$RUN_DIR" || fail "$RUN_DIR" 'run folder deletion failed'
-)
-```
-
-Delete only through this block, by the exact run-folder path. Delete no OS-temp file or worktree stage folder; use no wildcard, prefix sweep or `find` for cleanup. All other drafts, the record, finding artifacts, helper outputs, logs and temporary description files leave with the run folder.
-
-For reject-menu completion or stop, apply `reject.md`'s settlement and note-retention rules. Start the message with `gauntlet: done rejected` only after a successful note post or confirmed close; otherwise use Non-final stop.
-
-Start the message with `gauntlet: done approved` for post completion or stop on approved. Start the message with `gauntlet: done merged` for post completion or stop on own-merge. Start the message with `gauntlet: done closed-pr` for post completion or stop on closed-pr. Start the message with `gauntlet: done final` for stop on final. Start the message with `gauntlet: done merge-queued` for stop on merge-queued. Print the row from `### Settlement rows`, then the checkout path and local branch. Render reports through `report.md`; a report above a menu is not a terminal. Start the message with `gauntlet: stuck` followed by the actual error on any hard assertion failure, including a delegated fix-wave restore/assert failure; print the PR row with `stuck - <actual error>` below it and end with the actual error, without a continuation menu. In set mode use `batch.md`'s per-PR retirement marker until every PR retires.
-
-Delegate non-final stop (initial, assess terminal, obstacle, contract exception, reject without successful note or close, sync terminal, failed Verify/Review, recovered CONFLICTING) to `cleanup.md` `## Non-final stop`. Keep terminal cleanup behind a selected post step; terminal stop leaves the checkout as found and reports its path and local branch. Render cleanup only on terminal templates; never run cleanup steps 3-4 for a non-final stop.
-
-After the terminal marker and settlement row, print the post-step results, then one sentence per unpicked, skipped or failed step naming its label, reason and command or payload path. Include skipped cleanup sub-steps. Keep these not-run sentences distinct from `<label>: <result>` lines. On stop, include every known drafted reply, coverage post, cleanup, PR-named action and override, stating whether it could run now or awaits the merge; keep the existing final and merge-queued outcomes. Retain the body files of unrun or failed posts and name them in these sentences. In set mode retain these sentences with the PR's row for the parent's closing message.
-
-Keep the block's failure and printed kept paths with the settlement result. Never discover authority in a new session.

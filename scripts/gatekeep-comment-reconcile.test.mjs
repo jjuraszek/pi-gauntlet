@@ -557,7 +557,7 @@ test('report.md renders three unlabeled parts and delegates the recommendation',
   assert.match(brief, /Render a `pending` row through `reference\/report\.md`'s waits rule/);
   assert.match(brief, /Render a run with `status != completed` through `reference\/report\.md`'s waits rule;\nwithhold pre-composed merge exactly like a `pending` row/);
   assert.match(loop, /render the queued-merge wait through `report\.md`/);
-  assert.match(loop, /Render reports through `report\.md`; a report above a menu is not a terminal/);
+  assert.match(cleanup, /Render reports through `report\.md`; a report above a menu is not a terminal/);
   for (const owner of [findings, brief, loop]) {
     assert.doesNotMatch(owner, /`Delivers`|`PR comments`|report Verdict|then the numbered items/);
   }
@@ -951,8 +951,8 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   assert.match(batch, /conflicts through `menus.md` `## batch summary`'s recovered CONFLICTING template/);
   assert.match(menus, /settle without another menu/);
   assert.match(loop, /continue after a failed step without retry/);
-  assert.match(loop, /After all picked steps finish, end through Teardown without another gatekeep-pr menu/);
-  assert.match(loop, /Retain the body files of unrun or failed posts and name them/);
+  assert.match(loop, /After all picked steps finish, end through `cleanup\.md` `## Teardown` without another gatekeep-pr menu/);
+  assert.match(cleanup, /Retain the body files of unrun or failed posts and name them/);
   assert.match(section(menus, '## final\n', '## post\n'), /Keep the resolved source, head, check results and merge state under show evidence, not a report line or hint parenthetical/);
   for (const redFlag of ['validated action-scoped retained authority', 'without `fix` while an open blocker exists', 'A CI wait while a blocker is open', 'cleanup` rendered on an ordinary open-PR menu', 'An ordinary open-PR `stop` offers teardown', 'Blockers are empty', 'Count file, description-only, and conflict-only attempts under the same cap', 'a grant never raises the cap', '## Consent table', '## Overlays', '## Conflicts']) {
     for (const text of [skill, loop, fixWave, brief, decisionMenu, menus, findings, report, sync]) assert.ok(!text.includes(redFlag), redFlag);
@@ -969,7 +969,7 @@ test('assess and terminal nit paths retain bounded write authority', () => {
   assert.match(loop, /`COMMENT` for `viewer\.is_author` true, `REQUEST_CHANGES` otherwise/);
   assert.match(decisionMenu, /without repair or sync/);
   assert.match(decisionMenu, /keep C# replies behind reply/);
-  assert.match(section(menus, '## States\n', '## Recommendation\n'), /\| assess-terminal \| Assess completed \| final \| merge, fix nits \|/);
+  assert.match(section(menus, '## States\n', '## Recommendation\n'), /\| assess-terminal \| Assess completed \| final \| merge, fast-forward, rebase, fix nits \|/);
   assert.match(loop, /exactly one complete D3 iteration/);
   assert.match(loop, /without changing course/);
   assert.match(loop, /Initialize missing accounting/);
@@ -1018,7 +1018,8 @@ test('terminal nit selection blocks readiness until its single complete iteratio
 });
 
 test('non-final stop resets to the last pushed head, removes owned trees and deletes the branch', () => {
-  const stop = section(cleanup, '## Non-final stop\n');
+  const stop = section(cleanup, '## Non-final stop\n', '## Teardown\n');
+  const teardown = section(cleanup, '## Teardown\n');
   assert.match(stop, /git -C <worktree\.path> reset --hard <last pushed head>/);
   assert.doesNotMatch(stop, /Keep: `(?:unpushed commits|uncommitted changes)|discarding those commits is a separate explicit human decision/);
   const identity = section(stop, 'Before any write,', 'Choose the last pushed head');
@@ -1026,7 +1027,7 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   assert.match(identity, /Require equal canonical Git common directories.*`git rev-parse --path-format=absolute --git-common-dir`.*both.*`realpath`/);
   assert.match(identity, /For a linked checkout,.*`--git-dir`.*`gitdir` backlink.*recorded root's `\.git`/);
   assert.match(stop, /^Enter here for `stop`.*initial, assess-terminal, obstacle, contract-exception, or reject.*sync terminal stop.*failed Verify or Review helper.*recovered `CONFLICTING` set member/m);
-  assert.match(section(loop, '### Teardown\n'), /^Delegate non-final stop .*sync terminal, failed Verify\/Review, recovered CONFLICTING.* to `cleanup\.md` `## Non-final stop`\./m);
+  assert.match(teardown, /^Delegate non-final stop .*sync terminal, failed Verify\/Review, recovered CONFLICTING.* to `cleanup\.md` `## Non-final stop`\./m);
   const beforeRemoval = section(cleanup, '1. **Worktree.**', 'run [worktree removal]');
   assert.match(beforeRemoval, /reject cleanup.*neither.*note.*close, use Non-final stop's reset-target table before every eligible removal, including built-in removal.*`git -C <primary> rev-list <last pushed head>\.\.refs\/heads\/<worktree\.branch>`.*cleanup result.*hard stop.*without starting removal/i);
   for (const pattern of [
@@ -1054,19 +1055,19 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /step 2 \(Branch\).*landed guard as met/, /this stop's removal result.*retained reject result/,
     /branch: skipped - already absent/, /branch: skipped - checked out at <path>/,
     /Never run terminal steps 3-4/, /no base pull or `## cleanup` overrides/,
-    /### Teardown/,
+    /`cleanup\.md` `## Teardown`/,
   ]) assert.match(stop, pattern);
   assert.match(stop, /Never substitute the loop's local recovery `repair\.wave\.sync\.pre_head` or the displayed `<pre_head7>`/);
   assert.doesNotMatch(stop, /\bgit\s+(?:-C\s+\S+\s+)?(?:push|fetch)\b/);
   assert.match(fixWave, /Push once to the recorded destination/);
   assert.match(fixWave, /On a newly successful push persist `<build_result>` as repair\.wave\.pushed_head and digest headRefOid/);
-  assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
+  assert.match(teardown, /never run cleanup steps 3-4 for a non-final stop/);
   assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
   assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);
 });
 
 test('non-final stop classifies an unavailable local reset target before reading the discard receipt', () => {
-  const stop = section(cleanup, '## Non-final stop\n');
+  const stop = section(cleanup, '## Non-final stop\n', '## Teardown\n');
   const target = section(stop, 'Choose the last pushed head', 'For the discard receipt');
   assert.match(target, /`git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran/);
   const operation = section(stop, 'For the discard receipt', 'After verifying the reset');

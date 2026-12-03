@@ -96,14 +96,14 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | ship | Option 5: authorized discard completed | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done discarded |
 | ship | PR-subject push and body edit; close-member gate answered or no qualifying members; a reported Integration-only sync failure does not change the outcome | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: done pushed |
 | ship | Executed option fails after the gate | skills/gauntlet/ship/ship.md § ## Completion | gauntlet: stuck |
-| gatekeep-pr | post pick or stop on approved | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done approved |
-| gatekeep-pr | post pick or stop on own-merge | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done merged |
-| gatekeep-pr | post pick or stop on closed-pr | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done closed-pr |
-| gatekeep-pr | Successful rejection note post or confirmed close | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done rejected |
-| gatekeep-pr | stop on final | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done final |
-| gatekeep-pr | stop on merge-queued | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: done merge-queued |
+| gatekeep-pr | post pick or stop on approved | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done approved |
+| gatekeep-pr | post pick or stop on own-merge | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done merged |
+| gatekeep-pr | post pick or stop on closed-pr | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done closed-pr |
+| gatekeep-pr | Successful rejection note post or confirmed close | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done rejected |
+| gatekeep-pr | stop on final | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done final |
+| gatekeep-pr | stop on merge-queued | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done merge-queued |
 | gatekeep-pr | stop on initial, assess-terminal, obstacle, contract-exception, or reject without successful note or close; stop after a sync terminal stop or failed Verify or Review helper, or on a recovered `CONFLICTING` set member; failed cleanup assertion. Every set-mode stop opens with the per-PR marker under [Nonterminal retirement](#nonterminal-retirement), not `gauntlet: stuck` or the final roster settlement marker. | skills/gatekeep-pr/reference/cleanup.md § ## Non-final stop | gauntlet: stuck |
-| gatekeep-pr | Hard assertion failures in fix-wave Sync or loop Exit check | skills/gatekeep-pr/reference/post-selection-loop.md § ### Teardown | gauntlet: stuck |
+| gatekeep-pr | Hard assertion failures in fix-wave Sync or loop Exit check | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: stuck |
 | gatekeep-pr | Combine plan or build fails, or the pre-push head differs from the build result | skills/gatekeep-pr/reference/fix-wave.md § ## Evidence after push | gauntlet: stuck |
 | gatekeep-pr | Sync restore/assert mismatch | skills/gatekeep-pr/reference/sync.md § ## Failure path | gauntlet: stuck |
 | gatekeep-pr | All PRs retired and selected follow-on steps finished; no stuck outcome | skills/gatekeep-pr/reference/batch.md § ## Between batches and retirement | gauntlet: done retired |

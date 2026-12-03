@@ -68,7 +68,7 @@ export const TEMP_PATH_SCOPE = [
 
 const TEMP_EXCEPTIONS = new Map([
   ["skills/gauntlet/return-file.md", "${TMPDIR:-/tmp}/gauntlet.XXXXXX"],
-  ["skills/gatekeep-pr/reference/post-selection-loop.md", "${TMPDIR:-/tmp}/gate-kept.XXXXXX"],
+  ["skills/gatekeep-pr/reference/cleanup.md", "${TMPDIR:-/tmp}/gate-kept.XXXXXX"],
 ]);
 
 export function lintTempPaths(text, file) {

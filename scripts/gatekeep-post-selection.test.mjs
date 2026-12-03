@@ -42,8 +42,8 @@ test('post picks expand and deduplicate only after validating the whole reply', 
 });
 
 test('terminal stop saves missing draft bodies before reporting paths or deleting drafts', () => {
-  const loop = read('../skills/gatekeep-pr/reference/post-selection-loop.md');
-  const teardown = loop.split('### Teardown\n')[1];
+  const cleanup = read('../skills/gatekeep-pr/reference/cleanup.md');
+  const teardown = cleanup.split('## Teardown\n')[1];
   assert.ok(teardown, 'stop must not depend on entering Post steps');
   const save = teardown.indexOf('Collect every unrun or failed drafted reply and coverage body into `KEEP`');
   assert.ok(save >= 0, 'teardown must collect kept bodies even outside Post steps');
