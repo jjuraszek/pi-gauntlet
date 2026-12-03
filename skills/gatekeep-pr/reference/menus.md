@@ -112,7 +112,7 @@ For eligible BLOCKED readiness, explain that GitHub requires an admin override a
    |---|---|
    | MERGED | Say the PR's commits landed unchanged on the named base; keep the SHA under `show evidence`, not in that sentence. Follow `### Merge course`'s MERGED branch for state, merge commit, AC coverage, cleanup inputs and the own-merge post menu. |
    | CLOSED | Enter the existing closed-pr state. |
-   | Still OPEN or unreadable at expiry | Start the message with `gauntlet: stuck PR merge not confirmed after fast-forward push`. Report the accepted push and last known PR state, and print the `stuck - PR merge not confirmed after fast-forward push` settlement row. Keep unrun payloads through `cleanup.md` `## Teardown`; leave the worktree in place and never retire the PR as merged. |
+   | Still OPEN or unreadable at expiry | Start the message with `gauntlet: stuck` followed on that line by `PR merge not confirmed after fast-forward push`. Report the accepted push and last known PR state, and print the `stuck - PR merge not confirmed after fast-forward push` settlement row. Keep unrun payloads through `cleanup.md` `## Teardown`; leave the worktree in place and never retire the PR as merged. |
 
 ## reject
 
