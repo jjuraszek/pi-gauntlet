@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
 
 const reference = readFileSync(new URL('../skills/housekeeping/reference/check.md', import.meta.url), 'utf8');
@@ -41,4 +41,71 @@ test('spec age uses valid file-name dates strictly before the cutoff', t => {
   });
   assert.equal(failure.status, 2);
   assert.equal(failure.stdout, '');
+});
+
+test('name search keeps only tracked readers outside the literal excluded dirs in each tree', t => {
+  const scratch = mkdtempSync(join(tmpdir(), 'spec-readers-'));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const root = join(scratch, 'checkout');
+  mkdirSync(root);
+  function git(...args) {
+    const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  }
+  function put(path, text) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  git('init', '-q');
+  const source = 'src/a\nreader.js';
+  const specs = ['doc/specs/2000-01-01-one.md', 'nested\ndir/doc/specs/2000-01-02-two.md', 'doc/specs/2000-01-03-three.md'];
+  const [one, two] = specs;
+  for (const spec of specs) put(spec, '# Spec\n');
+  put(source, `see ${one}\n`);
+  const newer = 'nested/doc/specs/2099-01-01-new.md';
+  put(newer, basename(two));
+  put('doc/plans/plan.md', basename(two));
+  put('nested/do[c]/specs/reader.md', basename(one));
+  git('add', '.');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Fixture');
+  const commit = git('rev-parse', 'HEAD');
+  put('untracked.md', basename(two));
+
+  const input = specs.join('\0') + '\0';
+  const old = spawnSync('bash', ['-c', block('spec-age-list-shell')], {
+    cwd: root, env: { ...process.env, SPEC_AGE_DAYS: '90' }, input, encoding: 'utf8',
+  });
+  assert.equal(old.status, 0, old.stderr);
+  assert.equal(old.stdout, specs.map(path => `old ${basename(path).slice(0, 10)} ${path}\0`).join(''));
+  const batch = old.stdout.split('\0').map(record => record.replace(/^old \S+ /, '')).join('\0');
+  function search(tree, dirs, checkout = root) {
+    return spawnSync('bash', ['-c', 'EXCLUDE_DIRS=("$@")\n' + block('spec-name-search-shell'), 'bash', ...dirs], {
+      env: { ...process.env, ROOT: checkout, TREE: tree, TMPDIR: scratch }, input: batch, encoding: 'utf8',
+    });
+  }
+  const excluded = ['doc/specs', 'doc/plans', 'do[c]/specs'];
+  function check(tree, dirs, readers) {
+    const result = search(tree, dirs);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, specs.map((spec, i) => {
+      const files = readers[i];
+      return [files.length ? 'referenced' : 'unreferenced', spec, ...files, '', ''].join('\0');
+    }).join(''));
+  }
+  check('', excluded, [[source], [], []]);
+  put(source, '');
+  check('', excluded, [[], [], []]);
+  check(commit, excluded, [[source], [], []]);
+  check('', ['do[c]/specs', 'doc/plans'], [[], [newer], []]);
+
+  const failed = search('missing-revision', excluded);
+  assert.equal(failed.status, 0);
+  const records = failed.stdout.split('\0\0');
+  assert.equal(records.pop(), '');
+  assert.deepEqual(records.map(record => record.split('\0').slice(0, 2)), specs.map(spec => ['failed', spec]));
+  assert.ok(records.every(record => record.split('\0')[2]?.length));
+  const invalid = search('', excluded, scratch);
+  assert.notEqual(invalid.status, 0);
+  assert.equal(invalid.stdout, '');
 });

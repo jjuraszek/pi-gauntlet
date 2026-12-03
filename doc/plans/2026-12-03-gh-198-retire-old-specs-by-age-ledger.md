@@ -3,16 +3,16 @@
 base: 3b8b6346cc94a399bb702c4641e626f1a691c6e8
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 3 | home | 88ee74135cfb7776c99df7badafc44208edba997
+returned: 4 | home | d62a69b86381129030427d3e00d31918f800646f
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 30 node --test eval/housekeeping/spec-card-delete-keep.test.mjs; 7 passed; 4 selected age card and Fix evals: all facts held on both models; separate amend test has 3 pre-existing fold failures expecting git commit --amend --no-edit without --cleanup=verbatim |
 | 2 | done | 1 | timeout -k 30 10 python3 -c 'assert [[j["facts"][k]["after"] for k in ("thresholds","disabled","superseded")] for j in __import__("json").load(open("eval/housekeeping/results/spec-age-setting-values/candidate.json"))["judge"].values()] == [["holds"] * 3] * 2'; spec-age-setting-values: 3 facts held on both models; 90 by default, 120 from the block, off and soon not run |
 | 3 | done | 1 | timeout -k 30 30 node --test scripts/housekeeping-spec-age.test.mjs; 1 passed: cutoff boundary, Gregorian dates, new mark, newline path and cutoff failure; spec-age-check-findings, spec-age-report and unpushed-amend-report: all facts held on both models |
-| 4 | open | 0 | |
+| 4 | done | 1 | timeout -k 30 30 node --test scripts/housekeeping-spec-age.test.mjs; 2 passed: source reader kept, spec-only and unnamed paths unreferenced; commit-only reader, literal dirs, newline paths and failed searches checked; saved spec-age-card-delete and spec-age-report judgments held on both models |
 | 5 | done | 0 | timeout -k 30 10 grep -Eq '^. `spec-age` class . Fix [(]Delete[)] .$' skills/housekeeping/reference/card.md; recommendation row matched; spec-age-card-delete returned recommended=1 on both models |
 | 6 | open | 0 | |
 | 7 | done | 0 | timeout -k 30 10 grep -Fq 'separate Delete-or-Keep cards' README.md; README overview describes both cards; settings and rule match the Compile checks table and Specs base rule |
@@ -24,3 +24,4 @@ row 5 done | The age card recommends Delete in every delivery. | Reuse spec-age-
 row 2 done | Housekeeping defaults to 90 days, accepts a positive threshold or off, and reports invalid and duplicate settings. | Use the compiled spec-age threshold in checks.md and replay spec-age-setting-values to check all four settings.
 row 7 done | Documented both spec cards, their scope, and how to configure the age threshold in the README and housekeeping references. | Link to the README's housekeeping override entry for the default, off switch and invalid-value behavior.
 row 3 done | Housekeeping checks the date in each selected spec's name, lists only dates before the cutoff and reports unusable dates as not checked. | Feed the spec-age-list-shell block's NUL-ended old records to the name search and reuse its executable fixture in scripts/housekeeping-spec-age.test.mjs.
+row 4 done | Housekeeping keeps old specs named by tracked files outside spec and plan dirs off the age card and reports one naming file for each. | Reuse spec-name-search-shell in check.md for banner hits and pre-delete checks, passing one NUL-ended path batch per tree.

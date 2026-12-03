@@ -27,14 +27,14 @@ Use the first `- spec age:` line in the `# housekeeping` block for `spec-age`. Q
 | Mode | Evidence | Runner |
 |---|---|---|
 | `read` | Read the file against the sentence. | Check helper; at Fix, the review helper re-reads it over the class diff. |
-| `derived: <search or count>` | A read-only search or count derived from a mechanical rule, such as a banned pattern or required line. | Main session, using `rg`, `git grep`, `wc` or `find` for the `spec-superseded` banner over `specs` and other non-Specs rows over `files`. Use the age-list block below for `spec-age`. |
+| `derived: <search or count>` | A read-only search or count derived from a mechanical rule, such as a banned pattern or required line. | Main session, using `rg`, `git grep`, `wc` or `find` for the `spec-superseded` banner over `specs` and other non-Specs rows over `files`. Use the age-list block below for `spec-age` and the name-search block for both Specs rows. |
 | `command: <command>` | A repo-documented test, lint or build command. | Main session. |
 
 Resolve a documented command from `# housekeeping`, then `# shared` `## verification`, then the rule files. Treat a command checking the content of a file kind held in the spec or plan dirs (a Markdown lint or link check) as a content command. For a content command, use its documented scoped form only when it leaves out the spec and plan dirs; with no such form, list it under checks not run because no documented form excludes the spec and plan folders, and raise none of its findings. Run a documented command that reads no such file as documented; retain its failure as a command finding. Invent no test, lint, build or setup command.
 
 ## Run without changing root
 
-Run derived checks read-only in `root`. For `spec-superseded` and `spec-age`, apply path skips from the `rules-from` sources before searching `specs`. Run the banner search first. Match `^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$` between the H1 and the first `## ` heading or code fence. Record each hit as one `line` finding quoting the banner; match neither partial-scope banners nor a repo's own banner syntax. For each hit, search tracked files at `root` for the spec's basename (`<file>` for `doc/specs/<file>`, not its repo-relative path) as a fixed string. Count only files outside both the spec dirs and the plan dirs and record their paths with the finding.
+Run derived checks read-only in `root`. For `spec-superseded` and `spec-age`, apply path skips from the `rules-from` sources before searching `specs`. Run the banner search first. Match `^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$` between the H1 and the first `## ` heading or code fence. Record each hit as one `line` finding quoting the banner; match neither partial-scope banners nor a repo's own banner syntax. Pass the hits to the name-search block below with `TREE` empty. Record every naming file with its banner finding; on a search error record the error rather than claiming there are no readers.
 
 With `spec-age` compiled, set `SPEC_AGE_DAYS` to its threshold. Pass only the remaining selected paths (no banner hits) to the age-list block on NUL-ended stdin. Pipe paths or pass them in files under `<run>`; never retype them. Keep the unescaped paths through Check and Fix; escape them only for display. Capture stdout as NUL-ended records and stderr as the cutoff on success or the error on failure.
 
@@ -63,7 +63,44 @@ while IFS= read -r -d '' path; do
 done
 ```
 
-On exit 2, record `spec-age` under checks not run with the error. Record each `undated` path as not checked: its file name carries no usable date. Search for outside names only for `old` records. Record an unreferenced path as a `spec-age` finding with its date and the cutoff. Record a referenced path as kept with its date and first naming file, and a failed search as not checked with the error; neither is a finding.
+On exit 2, record `spec-age` under checks not run with the error. Record each `undated` path as not checked: its file name carries no usable date. Strip the `old <date> ` prefix from each `old` record and pass those paths as one NUL-ended batch per tree to the name-search block. Set `ROOT` to `root`, the Bash array `EXCLUDE_DIRS` to the recorded spec and plan dirs and `TMPDIR` to `<run>`. Search with `TREE` empty for the working tree; for `spec-age` with `pr-per-class` delivery, also search with `TREE` set to the recorded `commit`.
+
+<!-- spec-name-search-shell -->
+```bash
+git -C "$ROOT" rev-parse --show-toplevel >/dev/null || exit 2
+tmp=$(mktemp -d) || exit 2
+trap 'rm -rf -- "$tmp"' EXIT
+while IFS= read -r -d '' spec; do
+  rc=0
+  { git -C "$ROOT" grep --no-color -zlF -e "${spec##*/}" ${TREE:+"$TREE"} -- || rc=$?; } >"$tmp/hits" 2>"$tmp/error" || exit 2
+  if (( rc > 1 )) || [[ -s $tmp/error ]]; then
+    error=$(<"$tmp/error")
+    printf 'failed\0%s\0%s\0\0' "$spec" "${error:-git grep exited $rc}"
+    continue
+  fi
+  readers=()
+  while IFS= read -r -d '' file; do
+    if [[ -n $TREE ]]; then file=${file#"$TREE:"}; fi
+    for dir in "${EXCLUDE_DIRS[@]}"; do
+      [[ /$file == */"$dir"/* ]] && continue 2
+    done
+    readers+=("$file")
+  done <"$tmp/hits"
+  if (( ${#readers[@]} )); then
+    printf '%s\0' referenced "$spec" "${readers[@]}" ''
+  else
+    printf 'unreferenced\0%s\0\0' "$spec"
+  fi
+done
+```
+
+Read each record as NUL-ended fields: status, original path, naming files or error text, then an empty field. On a nonzero block exit, mark the whole age batch not checked with the error. Otherwise combine records by path: a reference in either tree wins; require `unreferenced` in every searched tree before raising a finding.
+
+| Age search result | Record in `<run>/findings.md` |
+|---|---|
+| `unreferenced` | A `spec-age` finding with the path, its date and the cutoff. |
+| `referenced` | Kept, with the path, date and first naming file; leave it off the card. |
+| `failed` without a reference | Not checked, with the path and error; leave it off the card. |
 
 Run a command there only when `# housekeeping` declares it leaves the checkout unchanged. Otherwise create a detached worktree at `<run>/snapshot` from `commit`; run the repo-documented fresh-checkout setup when present, overlay expected-state copies and modes, and remove recorded missing paths. Execute the command in that selected-state snapshot. Remove it at Report.
 
