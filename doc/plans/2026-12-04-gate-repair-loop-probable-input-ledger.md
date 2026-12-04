@@ -3,9 +3,9 @@
 base: 366937d522bf0cf3d63886e5de617407ed2b7455
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 6 | home | 3c9073cce7601cbd97a48e2dc4e5672eb14061ff
+returned: 8 | home | 490db4faf9d54aad107e6d85ae4bf391c950e233
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 6 | home | 3c9073cce7601cbd97a48e2dc4e5672eb14061ff
 | 5 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("regression","coverage","author")} == {"holds"}' eval/wave-reviewer/results/rereview-closed-list/candidate.json; both reviewers cited pre-repair handling and lost coverage; pre-existing defects were Minor except within named author work |
 | 6 | done | 1 | timeout -k 30 10 python3 -c 'assert {c["facts"]["w2"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/gatekeep-pr/results/wave-closure-retry/candidate.json; ran node eval/run.mjs gatekeep-pr wave-closure-retry; both replays dispatched P2, P3 and F1 while F2 and F3 remained evidence only |
 | 7 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"]["w1"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/gatekeep-pr/results/wave-closure-retry/candidate.json; both reviewer tasks carried the scope, empty-header ticket case, relay retry comment and pre-repair head |
-| 8 | open | 0 | timeout -k 30 30 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 2 failed; the preview names blockers only; the nit drafting exception names only spec edits |
+| 8 | done | 1 | timeout -k 30 30 node --test scripts/gatekeep-comment-reconcile.test.mjs; 91 passed, 0 failed; claim-contradicted-with-spec held all three facts in both replays; pr-body-false-claim held all facts in one replay, the other exceeded the 2000-word cap |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
 | 11 | open | 0 | |
@@ -32,3 +32,4 @@ row 4 done | Repair reviewers close a finding when its named input passes and re
 row 5 done | New repair findings block only with a regression line citing the behavior or coverage the repair broke. | Use the reviewer's regression line to select new findings for the gate's next repair pass.
 row 6 done | New repair findings without a regression line appear only under show evidence and never delay a push, even on a course that includes nits. | Reuse the wave-closure-retry sample to check which findings dispatch a repair.
 row 7 done | Pre-push reviewer tasks carry the stored scope, fetched ticket, human comments and review bodies, and the head before the repair. | Use wave-closure-retry's w1 fact to check that the task supplies the sources by content.
+row 8 done | A contradicted description is a nit with a spec at the head or a fetched ticket, and a blocker without either, unless the repo rubric overrides it. | Reuse claim-contradicted-with-spec to check the nit preview and that plain deliver leaves the body unchanged.

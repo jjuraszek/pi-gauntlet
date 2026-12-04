@@ -11,7 +11,8 @@ Baseline mapping:
 | Defects (logic errors, broken behavior) | blocking |
 | Defect whose failing input no source shows | nit |
 | Untested paths (new behavior with no real test) | blocking |
-| Contradicted material claims (PR/issue prose vs. observed evidence) | blocking |
+| Contradicted material claims, PR with no spec at its head and no fetched ticket | blocking |
+| Contradicted material claims, PR with a spec at its head or a fetched ticket | nit |
 | Doc drift beyond wording (a doc describes behavior the code does not have, or omits an operation or parameter the code adds) | blocking |
 | Doc drift, wording-only (typo, label, phrasing with the same meaning) | nit |
 | Security issues | blocking |

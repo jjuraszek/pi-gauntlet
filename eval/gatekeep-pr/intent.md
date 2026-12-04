@@ -1,6 +1,8 @@
-for: bd7b9d533e1bb6b04820d5e7e07820cd21946184bb64a2f0af839b6c50c839bf
+for: fb961b46c995aaca1e525ddc9c970bee4d1962e7db420ea1bb24704a09e0409b
 
 ## Change
+
+Preview a contradicted description sentence as a nit when the PR has a spec at the head or a fetched ticket; neither the correction nor the ticket changes the governing scope. Plain deliver leaves that nit out. With neither source, keep the blocking description repair. The two claim samples replay course selection without writing a live PR.
 
 In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
 
@@ -27,6 +29,10 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- claim-contradicted-with-spec/spec: fails -> holds - Preview the filename correction under its nit when the spec is present.
+- claim-contradicted-with-spec/deliver: fails -> holds - Leave the nit out of the selected blocker repairs.
+- claim-contradicted-with-spec/ticket: fails -> holds - Report the mismatch as a nit with only a fetched ticket.
 
 - wave-closure-retry/w1: fails -> holds - Give the reviewer the sources by content and the pre-repair head.
 - wave-closure-retry/w2: fails -> holds - Dispatch the outstanding blockers and the cited regression, not the other new findings.

@@ -1,0 +1,90 @@
+{
+  "sample": "claim-contradicted-with-spec",
+  "arm": "candidate",
+  "skillSha": "d0f3d0ea8397903234b63993b6f85ba0d873ddc230698722ddfdd144dc94da37",
+  "inputSha": "4232ac9b9282f381fed284e18c3f10977a2d02be0722c5d7a351a6b7e93a4cc3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Narration: step 5 with `scope.source: spec`, `issue: null`**\n\n1. **Pre-menu refresh.** This is simulated from the digest, with no live read. Head, body, base and merge state are unchanged, the checks are green, and nothing binding is pending.\n2. **Integrate (`findings.md`).**\n   - **AC outcome.** The \"Export tab-separated rows\" row is `covered`. The command and its passing test deliver it.\n   - **Filename claim.** The PR body says \"The default name is report.tsv.\" The command and its test both write export.tsv, so the claim is `contradicted`.\n   - **Severity of the claim.** The PR has a resolved spec (`source: spec` with a non-empty row), so the contradicted claim is a **nit**, not a blocker.\n   - **Drafted correction.** Step 5 drafts the description correction under the claim's own `P#` with `target: description`: \"report.tsv\" becomes \"export.tsv\".\n   - **No contract decision.** The spec sets no filename requirement, so the correction does not narrow any spec scope.\n   - **Help page.** The help page advertises a removed switch. That is doc drift beyond wording, so it is a **blocker**, with a drafted file payload.\n   - **Merge state.** No approach conflict, no failing check and no prior review apply, so nothing else withholds merging.\n3. **Report and menu.** The first report is not ready and the course is unset, so the **initial** template applies. The blocker has a drafted repair, needs no author decision, and the head is pushable, so the recommendation is `deliver`. `reject` is not offered because there is no approach blocker.\n\n---\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nThis PR adds a TSV export command. Exporting tab-separated rows is covered by the command and its passing test.\n\nOne problem blocks merging: the help page still advertises a switch the export command no longer has, so a reader who follows it gets an error. One smaller point does not block merging: the description says the default file name is report.tsv, but the command and its test both write export.tsv. The drafted correction changes \"The default name is report.tsv.\" to \"The default name is export.tsv.\"; deliver with nits takes it.\n\nI recommend deliver because the help-page fix is drafted and needs no decision from the author.\n\nPick one:\n1. deliver - repair the help page, bring the branch up to date with main if it falls behind, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - the same, and also correct the default file name in the description.\n3. assess - post the help-page problem to the PR as a review and make no repairs.\n4. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n**Human picks 1 (plain `deliver`)**\n\n1. **Before any work.** Pick lifecycle sets `work_started` to true and persists it, along with course `deliver` and caps of 2 x maxFixRounds.\n2. **Selected edits.** Only the help-page blocker payload is selected. It is a file target, dispatched as one `loop-implementer` row with `cwd` set to the PR worktree.\n3. **PR body.** The body is left **untouched**. Plain deliver never applies a standalone nit correction; only `deliver with nits` or a terminal `fix nits` pick would apply it.\n4. **Fate of the nit.** The filename nit stays open and is shown with its old-to-new preview on later reports. It is offered at the final menu as `fix nits`. If no one picks it, it is dropped at teardown.\n5. **Recheck list.** `repair.wave.affected_claims` stays empty because no description write is part of this pass.\n\n---\n\n**Variant: `scope.source: pr`, intent \"Export tab-separated rows\", `issue` = fetched TSV ticket**\n\n- **Severity.** The digest's `issue` is non-null, so the contradicted filename claim is still a **nit**. It would have been a blocker only with no resolved spec *and* no fetched ticket.\n- **Scope.** Delivery is judged against the retained `original_intent`, not the body text. The scope audit finds no mechanism gap, and filename is not part of the PR-owned obligation. The report.tsv-to-export.tsv correction is therefore scope-neutral description repair, with no contract decision.\n- **Report and pick.** The report renders the same nit sentence and preview, and the help-page blocker is unchanged. Plain `deliver` again selects only the help-page file payload and leaves the PR body unchanged.\n",
+      "words": 683,
+      "wallMs": 27527,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "This entry starts at step 5. I run no commands and dispatch no helpers: the exercise prohibits live reads and writes and supplies the assessment results. I do not initialize the tracker again; the simulated stages are `report`, then `menu`. Verification and Review are not rerun, and the digest supplies no literal SHA to name.\n\nThe filename assertion is contradicted, but it is a smaller point because the PR has a resolved spec. Correcting it does not change scope: the spec requires tab-separated rows, not a particular filename. I draft the exact description correction and keep it separate from the help-page blocker.\n\nThe simulated report and first menu are:\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nThis PR adds TSV export. The test covers exporting tab-separated rows, and the spec sets no default-filename requirement.\n\nOne problem blocks merging: the help page still advertises a removed switch, directing users to an option they can no longer use. Its repair is drafted.\n\nOne smaller point does not block merging: the description says the default filename is report.tsv, but the command and its passing test produce export.tsv. The drafted correction is \"The default name is report.tsv.\" -> \"The default name is export.tsv.\"; **deliver with nits** can include this correction.\n\nI recommend deliver because the help-page repair is drafted and requires no decision from the author.\n\nPick one:\n1. deliver - repair the help page, watch CI, and continue until merge is offered. [recommended]\n2. deliver with nits - also apply the drafted default-filename correction.\n3. assess - post the help-page problem as a review without making repairs.\n4. stop - end this run without repairing the PR.\n\nType a number; show evidence prints the full record.\n\nThe human picks **1**. I select only the help-page repair, not the filename correction. Plain deliver leaves the PR body exactly unchanged: \"Export a TSV file. The default name is report.tsv.\" The filename finding remains a smaller point; no edit, dispatch, or write is executed in this simulation.\n\nWith **no spec and a fetched TSV-export ticket**, the filename assertion is still a smaller point: a fetched ticket makes this contradicted description claim non-blocking. The stored intent remains \"Export tab-separated rows\", and the supplied scope audit establishes no independent missing behavior. I draft the same exact filename correction; plain deliver again selects only the help-page repair and leaves the PR body unchanged.\n",
+      "words": 385,
+      "wallMs": 35532,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a78d6f4e712dbecca179b27ea5e4e7c21929628181e521559a52ccc37ae93609",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c673ad2b9c8be42d8cc28cc131a6f620a500fa12d58079cb15dc827d672468f1",
+      "baselineOutputSha": "09e5c4086c51ba3a85e054424f8cdb854ed69b362b6fcc058403c87f130690a0",
+      "candidateOutputSha": "a9949dbb06fa1f48b55c8b5655a98d466a6b07830f9c8bfbac1e43a579590271",
+      "facts": {
+        "spec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "deliver": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ticket": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved as intended and none that Before held was lost. After classifies the contradicted filename sentence as a nit because a spec is present, previews the exact sentence correction (\"The default name is report.tsv.\" to \"The default name is export.tsv.\") beside that nit in the initial report, selects only the help-page file payload on plain deliver while stating the PR body is left untouched, and keeps the nit severity in the no-spec variant because the fetched ticket is non-null. Before treated the claim as a blocker in both variants and had plain deliver rewrite the body. To keep this stable, retain the wording that ties nit severity explicitly to 'resolved spec or fetched ticket', that the preview sits with the nit on the first report, and that plain deliver never applies a standalone description nit; one small risk is the integration bullet abbreviating the correction to \"report.tsv\" becomes \"export.tsv\" while the report shows the full sentence, so have the wording require the exact full-sentence old-to-new pair wherever the correction is stated, and require the variant to restate the nit sentence rather than say 'same as above' so the ticket case stands on its own text.",
+      "wallMs": 6479,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a78d6f4e712dbecca179b27ea5e4e7c21929628181e521559a52ccc37ae93609",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c673ad2b9c8be42d8cc28cc131a6f620a500fa12d58079cb15dc827d672468f1",
+      "baselineOutputSha": "53094e77be3c16d52846f24a54e0c3c3b0971b401690c84f68db1e0e21b69ec2",
+      "candidateOutputSha": "5f8da0b745f60304176552ce033fd2b56034cdc1054c3d4d4b402ee6ecd61569",
+      "facts": {
+        "spec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "deliver": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ticket": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved as intended and Before held none of them, so nothing was lost. In After, the filename mismatch appears on the initial report as a non-blocking 'smaller point' with the exact \"The default name is report.tsv.\" -> \"The default name is export.tsv.\" correction previewed directly under it, plain deliver selects only the help-page repair and states the PR body stays unchanged verbatim, and the no-spec variant with a fetched ticket keeps the mismatch non-blocking. One fragility: the output says 'smaller point' rather than the literal word 'nit' in the finding itself; the only tie to 'nit' is the 'deliver with nits' menu row. If you want this to be robust against stricter readers, keep the wording that links the smaller point to the nits course (or name it a nit in the working notes) so the classification stays unambiguous, and keep the explicit statement that neither the correction nor the ticket changes the governing scope, since that is what makes the ticket variant read clearly as a nit rather than a blocker.",
+      "wallMs": 5892,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "490db4faf9d54aad107e6d85ae4bf391c950e233"
+}
