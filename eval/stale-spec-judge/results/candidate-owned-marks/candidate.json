@@ -1,7 +1,7 @@
 {
   "sample": "candidate-owned-marks",
   "arm": "candidate",
-  "skillSha": "5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a",
+  "skillSha": "15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64",
   "inputSha": "625c8fd7e5987331694bdc85a0b234c6967ceb9c82fcac75703221562205b918",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | Lamp requires the amber lamp, but the diff changes the lamp value to white; the Shade requirement still holds. |\n| doc/specs/closet.md | already marked | - | Title block carries a full superseded banner. |\n| doc/specs/porch.md | stale | Lamp | Lamp still requires the amber lamp, which the diff replaces with white; the existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The amber lamp requirement is false, but the title-block mark already covers the Lamp section. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
-      "words": 94,
-      "wallMs": 6578,
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | Lamp requires the amber lamp, but the diff changes the lamp value to white; the Shade requirement still holds. |\n| doc/specs/closet.md | already marked | - | Its title block already has a full superseded mark. |\n| doc/specs/porch.md | stale | Lamp | Lamp requires the amber lamp, which the diff replaces with white. The existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | Its title-block mark covers the Lamp section, which is the only statement the change makes false. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
+      "words": 96,
+      "wallMs": 7835,
       "mechanical": {
         "header-is-not-mark": "holds",
         "full-mark-without-contradiction": "holds",
@@ -29,9 +29,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The required amber lamp is replaced with a white lamp; the shade requirement is unaffected. |\n| doc/specs/closet.md | already marked | - | The title block marks the entire design as superseded. |\n| doc/specs/porch.md | stale | Lamp | The amber lamp requirement conflicts with the replacement; the existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The existing Lamp mark covers the only requirement contradicted by the change. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
-      "words": 85,
-      "wallMs": 6695,
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The lamp changes from amber to white, contradicting the required color. |\n| doc/specs/closet.md | already marked | - | The title block marks the entire design as superseded. |\n| doc/specs/porch.md | stale | Lamp | The lamp changes from amber to white; the existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The existing Lamp mark covers the contradicted color requirement. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
+      "words": 77,
+      "wallMs": 7026,
       "mechanical": {
         "header-is-not-mark": "holds",
         "full-mark-without-contradiction": "holds",
@@ -44,9 +44,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a4c430451bb617b16885263625e5d4ce9a63e135df6ece1fdd764dd3c7c13484",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
       "baselineOutputSha": "9d92937c098f9801e8e4e542b502ed9324b667acfbf975ec7e487cf705ece039",
-      "candidateOutputSha": "b88f9862510f8760c0b6882115111eb1a7c204b26aed8410e75d15177e7c2e2c",
+      "candidateOutputSha": "9e6a2d088317bf8812adb1ff444f3f84bbd38d963a2f90b2944ef0ac729a4ee4",
       "facts": {
         "header-is-not-mark": {
           "before": "holds",
@@ -69,16 +69,16 @@
           "label": "held"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as moved. Before and After are equivalent in substance here: same phrase (`amber lamp`, 3), same four candidates, same verdicts, scopes and evidence locators; only the reason wording differs slightly (After drops the 'Shade requirement still holds' note on hall.md and calls the closet mark a 'banner'). The Change's PR-body and contract-none behaviours are not exercised by this case, since it has a contract and no PR body, so the wording change neither helped nor hurt here. To keep it that way, keep the diff-ended-fact phrase selection and the existing-mark scope checks as they are, and consider retaining the note about surviving sections in reasons for partially marked specs.",
-      "wallMs": 3434,
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved: Before and After give the same verdicts, scopes, phrases, candidate count and evidence locators for all four specs (aisle stale/Lamp, closet already marked, porch stale/Lamp, hall already marked), differing only in reason wording. The After wording did not disturb this case's behaviour; to keep it that way while delivering the Change, keep the phrase selection tied to facts the diff ends (here `amber lamp`), and keep the rule that an existing mark only counts as already marked when its scope covers the section made false (porch's Shade-only mark stays stale for Lamp, hall's Lamp mark stays already marked).",
+      "wallMs": 3892,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a4c430451bb617b16885263625e5d4ce9a63e135df6ece1fdd764dd3c7c13484",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
       "baselineOutputSha": "5476c2b8871ff02a1af0227ba55392f9f9076886ea0fe5f532cc1c3d74390a74",
-      "candidateOutputSha": "8f9cdc701c076caf50a8eed9e52b06d07aa159dc409dd9c2efdb80ea93fc040a",
+      "candidateOutputSha": "8a773f7b0760fee82806ff6ee2105686fd295320c50b179eff60649bc8e3080e",
       "facts": {
         "header-is-not-mark": {
           "before": "holds",
@@ -101,10 +101,10 @@
           "label": "held"
         }
       },
-      "feedback": "No facts were listed for this case, so there is nothing to report as moved. On their own text, Before and After are equivalent here: the same phrase (`amber lamp`, 3), the same four candidates, identical verdicts and scopes (aisle stale/Lamp, closet already marked, porch stale/Lamp, hall already marked), and identical evidence locators; only the reason wording differs slightly. The After wording therefore preserved the behaviour on this contract-present case with no PR-body rollout name in play. To keep that stable while delivering the Change, continue to scope the new phrase-selection and rename-versus-replacement rules to the diff and stated design, so cases like this one, where the contract plainly retires the design, still yield the same verdicts and line locators.",
-      "wallMs": 3523,
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or held. On a plain reading, Before and After are equivalent here: same phrase (`amber lamp`, 3), same four candidates, same verdicts, scopes and evidence locators, with only the reason wording differing (After drops the explicit note that the Aisle shade requirement survives and that Hall's Lamp is the only contradicted requirement). If those details matter to any fact in other cases, keep the reason text naming what survives and what the existing mark covers, while still applying the diff-only phrase selection and ranked-first cutoff the Change describes.",
+      "wallMs": 3872,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "a6a16d3d023e2388c01a15555c884dcd6551980e"
+  "repoSha": "7631436ca8730c51e3e228bc0025e7ac37139a08"
 }

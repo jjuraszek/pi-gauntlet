@@ -1,8 +1,8 @@
-# eval report: stale-spec-judge (partial run: ranked-first-cutoff)
+# eval report: stale-spec-judge (partial run: name-match-still-true)
 
 for: 15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64
 
-wall: 16s
+wall: 10s
 
 ## Change
 
@@ -14,12 +14,12 @@ For gate assessments, use search rank before partly marked paths when filling th
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| ranked-first-cutoff | anthropic/claude-opus-5-5 | improved | 4851 | roster: fails -> holds (intended change); locator: fails -> holds (unplanned improvement); cutoff: fails -> holds (unplanned improvement) |
-| ranked-first-cutoff | github-copilot/gpt-6.1-sol | improved | 6086 | roster: fails -> holds (intended change); locator: fails -> holds (unplanned improvement); cutoff: fails -> holds (unplanned improvement) |
+| name-match-still-true | anthropic/claude-opus-5-5 | unchanged | 4945 | unchanged-design: holds -> holds (held); unmarked: holds -> holds (held); no-stale-evidence: holds -> holds (held) |
+| name-match-still-true | github-copilot/gpt-6.1-sol | unchanged | 5118 | unchanged-design: holds -> holds (held); unmarked: holds -> holds (held); no-stale-evidence: holds -> holds (held) |
 
 ## Feedback
 
-- ranked-first-cutoff / anthropic/claude-opus-5-5: The ranked-first instruction is what moved roster: After fills the single slot with the top-ranked hit, doc/specs/zine.md, and marks it stale scoped to Print while explicitly leaving Layout standing, whereas Before spent the slot on the partly marked named path doc/specs/album.md and returned it as not judged with no evidence. Locator also moved from fails to holds, although it was not on the expected-to-move list: After cites line 4 of zine.md and src/postcard_spooler.js with no contract line, while Before cited nothing. This is a downstream effect of picking a candidate whose full text was supplied, so it is a consistent improvement rather than a regression; no fact Before kept was lost. To keep this stable, keep the wording explicit that search rank fills slots before partly marked named paths under ORDER=ranked-first, that the section scope is named along with what still holds, and that evidence cites the spec line plus the diff path rather than the contract; also make sure the named-first order for the limit-two/verify replay remains clearly distinguished so the ranked-first rule does not bleed into it.
-- ranked-first-cutoff / github-copilot/gpt-6.1-sol: The After wording's instruction to fill available slots by search rank before partly marked paths moved roster as intended: with Limit 1 and ORDER=ranked-first, After judges only doc/specs/zine.md (rank 1), marks it stale scoped to Print, and explicitly leaves Layout unaffected, whereas Before spent its single slot on the partly marked doc/specs/album.md and returned 'not judged' with no evidence. Locator also moved from fails to holds: After cites line 4 of zine.md (the Print requirement) together with src/postcard_spooler.js and does not cite a contract line, while Before gave 'Evidence: none'. Locator was not on the expected-to-move list, but its change follows directly from picking the candidate whose body was supplied, so it is a consistent side effect rather than a regression. Before kept no facts here, so nothing was lost; to keep this stable, keep the wording explicit that the formatter's ORDER and Limit decide which candidates fill the slots, that a named or partly marked path gets no priority under ranked-first, and that evidence must cite the spec line of the conflicting requirement plus the diff path that ended the fact, while preserving the named-first order for the limit-two/verify case.
+- name-match-still-true / anthropic/claude-opus-5-5: The After wording did not move unchanged-design: both outputs give a reason that separates the prototype's historical use of the legacy cursor endpoint from the reader's surviving snapshot-download behavior, and both tie the latter to the unchanged /snapshot route. After is slightly terser ('prototype history only' versus 'the standing design downloads a snapshot once') but the distinction is still explicit. To keep this fact safe while delivering the Change, keep the instruction that a still-true reason must name both the part of the spec that touches the ended fact and the part that survives, with the diff evidence for survival; the new phrase-selection and rank-cutoff rules do not interfere with that, so no rewording is needed for this case.
+- name-match-still-true / github-copilot/gpt-6.1-sol: The unchanged-design fact holds in both outputs: each reason separates the cursor reference as prototype history from the reader's surviving snapshot behavior, so the After wording did not move it. Before phrased the surviving side as 'snapshot downloads and offline paging remain unchanged'; After narrows it to 'the standing snapshot-download requirement remains satisfied by /snapshot', which still draws the distinction and adds a concrete locator, but drops the offline paging mention. To keep this fact safe while delivering the Change (diff-derived phrases, rename vs. replacement, ranked-first cutoff), keep an explicit instruction that a still-true reason must name both halves: what the retired item was used for in the candidate (here, historical prototype use) and which stated behavior of the spec survives the diff. That way the new phrase-selection and ranking rules cannot squeeze the reason down to a one-sided statement.
 
 exit: 0

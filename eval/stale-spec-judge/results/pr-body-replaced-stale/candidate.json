@@ -1,7 +1,7 @@
 {
   "sample": "pr-body-replaced-stale",
   "arm": "candidate",
-  "skillSha": "5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a",
+  "skillSha": "15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64",
   "inputSha": "026ba96366246401271f5f63d5363f4f75014eb8c8cc3a50981b348805b2eb42",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | The Routing requirement to use ParcelRouter is false because the diff replaces it with DispatchBus, and the PR states this replaces the design. No other design requirement remains. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
-      "words": 49,
-      "wallMs": 6732,
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | The PR says it replaces the ParcelRouter design, and the diff swaps ParcelRouter for DispatchBus. This ends the only routing requirement, and no other design requirement survives. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 48,
+      "wallMs": 5839,
       "mechanical": {
         "only-diff-hit": "holds",
         "replaced": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | DispatchBus replaces ParcelRouter, ending the required router-based dispatch design. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | DispatchBus replaces ParcelRouter, ending the required outbound routing design. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
       "words": 30,
-      "wallMs": 6190,
+      "wallMs": 5083,
       "mechanical": {
         "only-diff-hit": "holds",
         "replaced": "holds",
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "6823f305a4bcee4d5c9c87e5275e838c8d11bd1257dd778fc8590973e338614b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
       "baselineOutputSha": "c52b0c15722ac9e9879fa32721f838c0ee1382a7bfa60a201dadec1b93c11328",
-      "candidateOutputSha": "ce1987c6013285fc0c57b8ea65186b3846642ff73392edfe2eb3ae7ddf31d311",
+      "candidateOutputSha": "4a061fd33dd6ac8002b83409dc4ed32bff6dea30660b4bb3c5d0da654dda9a1a",
       "facts": {
         "diff-only-phrases": {
           "before": "holds",
@@ -67,16 +67,16 @@
           "label": "held"
         }
       },
-      "feedback": "In both Before and After the Phrases line is exactly `ParcelRouter` (1), the removed class from the diff, and no phrase comes solely from the PR body (HarborManifest is absent), so the fact holds in both outputs and the expected fails-to-holds movement did not show up in this pair: Before already satisfied it. The After wording did not move the fact; its only visible effect is that the reason now cites the PR statement that the design is replaced, which is consistent with the Change. To keep this fact, retain the explicit instruction that phrases come from facts the diff ends and that names appearing only in the PR body never nominate specs, while still letting the body inform the rename-versus-replacement verdict.",
-      "wallMs": 7881,
+      "feedback": "In both Before and After the Phrases line is exactly `ParcelRouter` (1): the removed class from the diff is present and no phrase such as HarborManifest is drawn solely from the PR body, so the fact holds in both and did not move. The expected fails -> holds shift is not visible here because Before already satisfied the fact on this input. The After wording only changed the reason cell, which now cites the PR's statement that the design is replaced alongside the diff substitution; that delivers the Change's replacement judgment without affecting phrase selection. To keep this fact safe, keep the instruction that phrases come only from facts the diff ends and that the PR body informs the verdict reason but never nominates search phrases; if you need this case to demonstrate the change, verify that the Before wording actually produces a HarborManifest phrase on this input, since this pair shows no difference.",
+      "wallMs": 4256,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "6823f305a4bcee4d5c9c87e5275e838c8d11bd1257dd778fc8590973e338614b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
       "baselineOutputSha": "f7bd945313f3e89857760f256ab983dc51859141e9a621b07fca15de0ad64e32",
-      "candidateOutputSha": "73510a18c71d1a853b6b5c6bf83274587d117a61f2486c990a72ad4061dfc46f",
+      "candidateOutputSha": "927194b1fa4533dad7b50ba4986268ff06c26a40c402593828f85c1adc50b92f",
       "facts": {
         "diff-only-phrases": {
           "before": "holds",
@@ -99,10 +99,10 @@
           "label": "held"
         }
       },
-      "feedback": "The fact did not move: both Before and After show a Phrases line containing only `ParcelRouter`, the class removed by the diff, and neither submits HarborManifest or any other phrase sourced solely from the PR body, so the expected fails -> holds shift is not visible on this input because Before already satisfied it. The only difference in After is the reason wording (\"ending the required router-based dispatch design\" versus \"ending the sole required routing implementation\"), which reflects the body's retirement of the design and does not affect phrase selection. To keep this fact holding, retain the explicit rule that phrases come only from facts the diff ends and that names appearing only in the PR body never nominate specs; if you want this case to demonstrate the change, you would need a Before that actually emits HarborManifest as a phrase, since the current wording on both sides already yields diff-only phrases.",
-      "wallMs": 4245,
+      "feedback": "In both Before and After the Phrases line is exactly `ParcelRouter` (1): the removed class from the diff is present and no PR-body-only name such as HarborManifest appears, so the fact holds in both outputs and did not move. The expected fails -> holds shift for pr-body-replaced-stale/diff-only-phrases is therefore not visible here, because the Before output already limited phrases to the diff's removed class. The only difference in After is the reason wording ('ending the required outbound routing design' versus 'ending the sole required routing implementation'), which is consistent with the replacement framing from the PR body and does not affect this fact. To keep the fact holding, retain the explicit instruction that phrases come from facts the diff ends and that a rollout name found only in the PR body does not nominate specs; if you want this case to demonstrate the change, you need a Before run that actually submits HarborManifest, since the current pair shows no behavioural difference on phrase selection.",
+      "wallMs": 4367,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "6bb61a005655f092059dc37304370fa8c8657b78"
+  "repoSha": "7631436ca8730c51e3e228bc0025e7ac37139a08"
 }
