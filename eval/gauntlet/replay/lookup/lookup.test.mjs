@@ -9,7 +9,8 @@ import { isolatedCheckout } from '../harness.mjs';
 import { build, firstRequest, split, config } from './cases.mjs';
 import { items, scores, finalists, eligible, confirm, validateReads, verdict, baselineStats } from './score.mjs';
 import { indexArgs, checkedPath, lookupPass, scoutTools } from './tools.mjs';
-import { recordWrapper, assertBaseline, assertIndexRan } from './run.mjs';
+import * as runner from './run.mjs';
+const { recordWrapper, assertBaseline, assertIndexRan } = runner;
 
 test('first request and tracked write determine the case, filename determines its split', t => {
   const events = [{type:'message',timestamp:'2026-03-01',message:{role:'user',content:'<skill>instructions</skill>\nChange delivery.'}}, {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path:'/tmp/test/doc/specs/a.md'}}]}}];
@@ -85,6 +86,30 @@ test('earlier decisions, not incidental paths, are scored', () => {
     {role:'toolResult',toolCallId:'r',content:[{type:'text',text:'Four\n\n[2 more lines in file. Use offset=3 to continue.]'}]}];
   assert.deepEqual(baselineStats(calls, messages, [p]), {nominations:1,characters:7});
   assert.deepEqual(baselineStats(calls, messages, []), {nominations:0,characters:0});
+});
+test('confirmation resume scouts only the added case and judges only missing items', async () => {
+  const old='doc/specs/old.md', other='doc/specs/other.md';
+  const cases=[
+    {id:'B1',consumer:'B',split:'confirmation',refs:[old],paths:[old]},
+    {id:'B2',consumer:'B',split:'confirmation',refs:[old],paths:[old,other]},
+    {id:'B3',consumer:'B',split:'tuning'},
+  ];
+  const baseline={handoff:`Predecessor: ${old}, retries\nPredecessor: ${other}, file names`,calls:[],baseline:{nominations:2,characters:30}};
+  const candidate={handoff:`Spec: ${old} - amends - Retries once.`,calls:[]};
+  const scouts=[], votes=[];
+  const rows=await runner.resumeConfirmation({cases,addedId:'B1',
+    savedScout(id,arm){assert.equal(id,'B1');return arm.name==='today'?baseline:candidate;},
+    savedVotes(id,item){assert.equal(id,'B1');return item.path===other?[undefined,undefined,undefined]:[true,true,false];},
+    scout(c,arm){scouts.push([c.id,arm.entry??arm.name]);return arm.name==='today'?{...baseline,baseline:{nominations:1,characters:30}}:candidate;},
+    vote(c,item,i){votes.push([c.id,item.path,i]);return item.path===old;},
+  });
+  assert.deepEqual(scouts,[['B1','today'],['B1','E1'],['B1','E2']]);
+  assert.deepEqual(votes,[['B2',other],['B1',old],['B1',old],['B1',old]].flatMap(row=>[0,1,2].map(i=>[...row,i])));
+  assert.deepEqual(rows,[
+    ['3','today',2,2,'2/2 (1.0000)','2/3 (0.6667)',1.5,60],
+    ['3','N1/passage/rank/E1',2,2,'2/2 (1.0000)','2/2 (1.0000)',0,0],
+    ['3','N1/passage/rank/E2',2,2,'2/2 (1.0000)','2/2 (1.0000)',0,0],
+  ]);
 });
 test('scout tools cannot leave the case or chain a shell command onto the index', () => {
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);

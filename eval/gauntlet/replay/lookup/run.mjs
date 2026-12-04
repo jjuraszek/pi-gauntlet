@@ -7,13 +7,18 @@ import { scoutTools } from './tools.mjs';
 import { config, here, git } from './cases.mjs';
 import { isolatedCheckout, loadPi } from '../harness.mjs';
 import { N, E, variant, judge, grid } from './variants.mjs';
-import { output, validateReads, items, scores, finalists, eligible, confirm, verdict, baselineStats } from './score.mjs';
+import { output, validateReads, items, scores, scoreCounts, finalists, eligible, confirm, verdict, baselineStats } from './score.mjs';
 
 const root=resolve(here,'../../../..'), index=join(root,'bin/gauntlet-spec-index.mjs'), gather='skills/gauntlet/brainstorm/gatherer.md';
 const text=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(text(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
+const recordPath=(dir,key)=>join(dir,hash(JSON.stringify(key))+'.json');
+const scoutKey=(stage,id,arm)=>[stage,id,arm];
+const voteKey=(id,item,i,model)=>['vote',id,item,i,model];
+const start={name:'N1',unit:'passage',order:'rank',entry:'E1'};
+const armName=a=>[a.name,a.unit,a.order,a.entry].filter(Boolean).join('/');
 async function cached(dir,key,fn){
-  mkdirSync(dir,{recursive:true});const path=join(dir,hash(JSON.stringify(key))+'.json');
+  mkdirSync(dir,{recursive:true});const path=recordPath(dir,key);
   if(existsSync(path))return json(path);
   if(process.argv.includes('--cached-only'))throw Error(`Missing cached replay input: ${key[0]}`);
   // Concurrent sessions contend for the credential store's lock on a token refresh; the work is rerun from its start.
@@ -47,12 +52,86 @@ function stat(c, calls) {
   return { refs: c.refs, paths: [...new Set(spec.flatMap(x => x.read))], nominations: new Set(spec.flatMap(x => x.nom)).size, characters };
 }
 
-async function experiment(){
+function priorCases(cases,addedId){
+  const added=cases.find(c=>c.id===addedId);
+  if(added?.split!=='confirmation')throw Error(`Not a confirmation case: ${addedId}`);
+  let count=0;
+  return cases.filter(c=>c!==added).map(c=>c.consumer===added.consumer?{...c,id:`${c.consumer}${++count}`}:c);
+}
+function judgedRow(c,record,baseline,scored,relevant){
+  const row=stat(c,record.calls);
+  if(baseline){
+    if(!record.baseline)throw Error(`Missing baseline read counts: ${c.id}`);
+    Object.assign(row,record.baseline);
+  }
+  return {...row,paths:scored.map(i=>i.path),relevant};
+}
+const median=noms=>{
+  const sorted=noms.toSorted((a,b)=>a-b);
+  return (sorted[Math.floor(sorted.length/2)]+sorted[Math.floor((sorted.length-1)/2)])/2;
+};
+export async function resumeConfirmation({cases,addedId,savedScout,savedVotes,scout,vote,progress=()=>{}}){
+  const prior=priorCases(cases,addedId);
+  const added=cases.find(c=>c.id===addedId), existing=cases.filter(c=>c!==added);
+  const arms=[{name:'today'},start,{...start,entry:'E2'}];
+  const plans=arms.map(arm=>existing.flatMap((c,i)=>{
+    if(c.split!=='confirmation')return [];
+    const id=prior[i].id, record=savedScout(id,arm), baseline=arm.name==='today';
+    if(!record)throw Error(`Missing saved scout: ${c.id} ${armName(arm)}`);
+    if(baseline)assertBaseline(c.id,record.calls,record.handoff);
+    const scored=items(record.handoff,baseline,c.paths), votes=scored.map(item=>savedVotes(id,item));
+    if(!baseline && votes.some(v=>v.includes(undefined)))throw Error(`Missing saved judge vote: ${c.id} ${armName(arm)}`);
+    return [{c,record,scored,votes}];
+  }));
+  progress(`Resume ${addedId}: three scout records and ${plans[0].reduce((n,p)=>n+p.votes.filter(v=>v.includes(undefined)).length,0)} previously unjudged baseline items`);
+  async function judgeCase(arm,{c,record,scored,votes}){
+    let relevant=0;
+    for(const [j,item] of scored.entries()){
+      const label=`${c.id} ${armName(arm)} item ${j+1}`;
+      const settled=await Promise.allSettled(votes[j].map(async (saved,i)=>saved??vote(c,item,i,`${label} vote ${i+1}`)));
+      const failed=settled.find(v=>v.status==='rejected');
+      if(failed)throw failed.reason;
+      relevant+=Number(settled.filter(v=>v.value===true).length>=2);
+    }
+    return judgedRow(c,record,arm.name==='today',scored,relevant);
+  }
+  const results=[];
+  for(const [i,arm] of arms.entries()){
+    const rows=[];
+    for(const plan of plans[i])rows.push(await judgeCase(arm,plan));
+    const record=await scout(added,arm,`${addedId} ${armName(arm)}`);
+    const scored=items(record.handoff,arm.name==='today',added.paths);
+    rows.push(await judgeCase(arm,{c:added,record,scored,votes:scored.map(()=>[undefined,undefined,undefined])}));
+    const {ref,hit,items:count,relevant}=scoreCounts(rows);
+    const fraction=(n,d)=>`${n}/${d} (${(d?n/d:0).toFixed(4)})`;
+    results.push(['3',armName(arm),rows.length,ref,fraction(hit,ref),fraction(relevant,count),median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0)]);
+  }
+  return results;
+}
+async function measure(label,fn){
+  for(let attempt=1;;attempt++){
+    console.log(`${label}, attempt ${attempt}`);
+    try{return await fn();}catch(cause){
+      if(attempt===2)throw Error(`Unmeasured after two tries: ${label}`,{cause});
+    }
+  }
+}
+
+async function experiment(resume){
   const cfg=config(),cases=json(join(here,'cases/all.json')); if(!cases.length)throw Error('Build replay cases first');
+  const persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
+  const sources=[gather,'bin/gauntlet-spec-index.mjs',...['variants','run','tools'].map(n=>`eval/gauntlet/replay/lookup/${n}.mjs`)];
+  const local=sources.map(p=>text(join(root,p)));
+  const historical=resume&&sources.map(p=>execFileSync('git',['-C',root,'show',`${resume.revision}:${p}`],{encoding:'utf8',maxBuffer:32<<20}));
+  const cacheFor=(c,sources)=>join(here,'runs-'+hash(JSON.stringify([cfg.models,c,...sources,persona,cfg.base])).slice(0,16));
+  const saved=resume&&cacheFor(priorCases(cases,resume.addedId),historical);
+  if(resume&&!existsSync(saved))throw Error('No matching cache for the experiment revision and prior case list');
+  const cache=cacheFor(cases,resume?[...local,...historical]:local);
+  const template=resume?historical[0]:local[0];
   const pi=await loadPi(cfg.piPackage), runtime=await pi.ModelRuntime.create({authPath:join(cfg.agentDir,'auth.json'),modelsPath:join(cfg.agentDir,'models.json'),modelsStorePath:join(cfg.agentDir,'models-store.json')});
   const work=mkdtempSync(join(cfg.scratch,'lookup-')),home=join(work,'home');mkdirSync(home);process.env.TMPDIR=work;
-  const template=text(join(root,gather)),persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
-  const cache=join(here,'runs-'+hash(JSON.stringify([cfg.models,cases,template,text(index),text(join(here,'variants.mjs')),text(join(here,'run.mjs')),text(join(here,'tools.mjs')),persona,cfg.base])).slice(0,16));
+  const candidateIndex=resume?join(work,'gauntlet-spec-index.mjs'):index;
+  if(resume){writeFileSync(candidateIndex,historical[1]);symlinkSync(join(root,'node_modules'),join(work,'node_modules'));}
   const before=join(work,'before');mkdirSync(before);symlinkSync(join(root,'node_modules'),join(before,'node_modules'));
   const archived=execFileSync('git',['-C',root,'archive',cfg.base,'skills','bin/gauntlet-spec-index.mjs'],{maxBuffer:32<<20});execFileSync('tar',['-x','-C',before],{input:archived});
   const cli=join(work,'bin');mkdirSync(cli);
@@ -67,7 +146,7 @@ async function experiment(){
   async function ask(spec,system,user,customTools,trace){
     const [provider,rest]=spec.split('/'),[id,thinkingLevel='medium']=rest.split(':');const model=runtime.getModel(provider,id);if(!model)throw Error('Configured replay model is unavailable');
     const cwd=home, tools=customTools.map(t=>t.name);
-    const settingsManager=pi.SettingsManager.inMemory({}), loader=new pi.DefaultResourceLoader({cwd,agentDir:home,settingsManager,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPromptOverride:()=>system,appendSystemPromptOverride:()=>[]});await loader.reload();
+    const settingsManager=pi.SettingsManager.inMemory(resume?{retry:{enabled:false,provider:{maxRetries:0}}}:{}), loader=new pi.DefaultResourceLoader({cwd,agentDir:home,settingsManager,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPromptOverride:()=>system,appendSystemPromptOverride:()=>[]});await loader.reload();
     const {session}=await pi.createAgentSession({cwd,agentDir:home,modelRuntime:runtime,model,thinkingLevel,tools,customTools,excludeTools:['mcp__*'],settingsManager,resourceLoader:loader,sessionManager:pi.SessionManager.inMemory(cwd)});
     try{await session.prompt(user);const last=session.messages.filter(m=>m.role==='assistant').at(-1);if(trace)writeFileSync(trace,JSON.stringify(session.messages));if(!last||last.stopReason==='error'||last.stopReason==='aborted')throw Error(last?.errorMessage||'Scout or judge returned no answer');return last.content.filter(p=>p.type==='text').map(p=>p.text).join('\n');}finally{session.dispose();}
   }
@@ -77,17 +156,40 @@ async function experiment(){
     if(!checkouts.has(key)){const dir=mkdtempSync(join(work,'checkout-'));if(c.repo)isolatedCheckout(c.repo,c.revision,dir);else fixture(dir,c.positive);checkouts.set(key,dir);}
     return fn(checkouts.get(key));
   }
-  const start={name:'N1',unit:'passage',order:'rank',entry:'E1'};
-  async function scout(c,a,stage){return cached(cache,[stage,c.id,a],()=>checkout(c,async dir=>{
-    const log=mkdtempSync(join(cache,'scout-')),baseline=a.name==='today';
-    const wrapper=recordWrapper(log,baseline?join(before,'bin/gauntlet-spec-index.mjs'):index,baseline?[]:['--unit',a.unit,'--order',a.order]);
-    const instructions=baseline?text(join(before,gather)):variant(template,a.name,a.entry??'E1');
-    const handoff=await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper,a.name),join(log,'trace.json'));
+  async function scout(c,a,stage,label){return cached(cache,scoutKey(stage,c.id,a),()=>checkout(c,async dir=>{
+    const baseline=a.name==='today',instructions=baseline?text(join(before,gather)):variant(template,a.name,a.entry??'E1');
+    let log;
+    const call=async()=>{
+      log=mkdtempSync(join(cache,'scout-'));
+      const wrapper=recordWrapper(log,baseline?join(before,'bin/gauntlet-spec-index.mjs'):candidateIndex,baseline?[]:['--unit',a.unit,'--order',a.order]);
+      const reply=await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper,a.name),join(log,'trace.json'));
+      if(label&&!reply.trim())throw Error('Empty scout handoff');
+      return reply;
+    };
+    const handoff=label?await measure(`Scout ${label}`,call):await call();
     const file=join(log,'commands.jsonl'),calls=existsSync(file)?text(file).trim().split('\n').map(l=>JSON.parse(l)):[];
     if(baseline)assertBaseline(c.id,calls,handoff);else assertIndexRan(c.id,calls);
     return {handoff,calls:calls.filter(x=>x.status===0), ...(baseline && {baseline:baselineStats(calls,json(join(log,'trace.json')),c.paths)})};
   }));}
   try{
+    if(resume){
+      const read=key=>{const file=recordPath(saved,key);return existsSync(file)?json(file):undefined;};
+      const rows=await resumeConfirmation({cases,addedId:resume.addedId,progress:console.log,
+        savedScout:(id,a)=>read(scoutKey('entries-3',id,a)),
+        savedVotes:(id,item)=>cfg.models.judges.map((model,i)=>read(voteKey(id,item,i,model))),
+        scout:(c,a,label)=>scout(c,a,'entries-3',label),
+        vote:(c,item,i,label)=>{
+          const model=cfg.models.judges[i];
+          return cached(cache,voteKey(c.id,item,i,model),()=>measure(`Judge ${label}`,async()=>{
+            const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));
+            if(!v)throw Error('Invalid judge vote');
+            return v==='yes';
+          }));
+        },
+      });
+      for(const row of rows)console.log('| '+row.join(' | ')+' |');
+      return;
+    }
     const allowed=[];
     for(const name of Object.keys(N)){
       let passed=true;
@@ -103,8 +205,8 @@ export async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,h
   const tuning=cases.filter(c=>c.split==='tuning'),confirmation=cases.filter(c=>c.split==='confirmation');
   const results=[];
   function summary(stage,a,rows,judged){
-    const {recall,precision}=scores(rows), noms=rows.map(r=>r.nominations).sort((a,b)=>a-b),mid=Math.floor(noms.length/2);
-    results.push([stage,[a.name,a.unit,a.order,a.entry].filter(Boolean).join('/'),rows.length,rows.reduce((n,r)=>n+r.refs.length,0),recall.toFixed(4),judged?precision.toFixed(4):'-',(noms[mid]+noms[Math.floor((noms.length-1)/2)])/2,rows.reduce((n,r)=>n+r.characters,0)]);
+    const {recall,precision}=scores(rows), noms=rows.map(r=>r.nominations);
+    results.push([stage,armName(a),rows.length,rows.reduce((n,r)=>n+r.refs.length,0),recall.toFixed(4),judged?precision.toFixed(4):'-',median(noms),rows.reduce((n,r)=>n+r.characters,0)]);
     return {...a,recall,precision,nominations:noms.reduce((a,b)=>a+b,0)};
   }
   const table=()=>['# Design-start lookup replay','','Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool.','','| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read |','|---|---|---|---|---|---|---|---|',...results.map(row=>'| '+row.join(' | ')+' |')].join('\n')+'\n';
@@ -134,15 +236,13 @@ export async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,h
   }
   async function judgeArm(stage,a,part){
     const rows=await mapCases(part,async c=>{
-      const {handoff,calls,baseline:usage}=await scout(c,a,`entries-${stage}`), baseline=a.name==='today';
-      const scored=items(handoff,baseline,c.paths);let relevant=0;
+      const record=await scout(c,a,`entries-${stage}`), baseline=a.name==='today';
+      const scored=items(record.handoff,baseline,c.paths);let relevant=0;
       for(const item of scored){
-        const votes=await Promise.all(cfg.models.judges.map((model,i)=>cached(cache,['vote',c.id,item,i,model],async()=>{const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));if(!v)throw Error(`Invalid judge vote: ${c.id}`);return v==='yes';})));
+        const votes=await Promise.all(cfg.models.judges.map((model,i)=>cached(cache,voteKey(c.id,item,i,model),async()=>{const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));if(!v)throw Error(`Invalid judge vote: ${c.id}`);return v==='yes';})));
         relevant+=Number(votes.filter(Boolean).length>=2);
       }
-      const row=stat(c,calls);
-      if(baseline){if(!usage)throw Error(`Missing baseline read counts: ${c.id}`);Object.assign(row,usage);}
-      return {...row,paths:scored.map(i=>i.path),relevant};
+      return judgedRow(c,record,baseline,scored,relevant);
     });const scored=summary(stage,a,rows,true);writeFileSync(join(here,'report.md'),table());return scored;
   }
   const candidates=[];
@@ -153,4 +253,8 @@ export async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,h
   if(!winner)throw Error('No arm meets the confirmation precision floor; human decision required');
   writeFileSync(join(here,'results.md'),table()+`\nSelected: ${winner.name}/${winner.unit}/${winner.order}/${winner.entry}.\n`);
 }
-if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) await experiment();
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
+  const [mode,revision,addedId,...rest]=process.argv.slice(2).filter(arg=>arg!=='--cached-only');
+  if(mode && (mode!=='--resume-confirmation'||!revision||!addedId||rest.length))throw Error('Usage: node run.mjs [--resume-confirmation <experiment-revision> <added-case-id>] [--cached-only]');
+  await experiment(mode?{revision,addedId}:undefined);
+}

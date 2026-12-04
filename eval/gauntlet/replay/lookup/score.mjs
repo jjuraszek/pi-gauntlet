@@ -91,7 +91,8 @@ export function items(text,baseline,paths){
   return [...found].map(([path,decision])=>({path,decision}));
 }
 export const verdict = text => /^\W*(yes|no)\b/i.exec(text)?.[1].toLowerCase();
-export function scores(rows){let ref=0,hit=0,items=0,relevant=0;for(const r of rows){ref+=r.refs.length;hit+=r.refs.filter(x=>r.paths.includes(x)).length;items+=r.paths.length;relevant+=r.relevant??0;}return {recall:ref?hit/ref:0,precision:items?relevant/items:0};}
+export function scoreCounts(rows){let ref=0,hit=0,items=0,relevant=0;for(const r of rows){ref+=r.refs.length;hit+=r.refs.filter(x=>r.paths.includes(x)).length;items+=r.paths.length;relevant+=r.relevant??0;}return {ref,hit,items,relevant};}
+export function scores(rows){const {ref,hit,items,relevant}=scoreCounts(rows);return {recall:ref?hit/ref:0,precision:items?relevant/items:0};}
 const changes = a=>+(a.name!=='N1') + +(a.unit!=='passage') + +(a.order!=='rank');
 export const finalists = arms=>arms.toSorted((a,b)=>b.recall-a.recall||changes(a)-changes(b)||a.nominations-b.nominations||a.name.localeCompare(b.name)||Number(a.unit==='block')-Number(b.unit==='block')||Number(a.order==='rarity')-Number(b.order==='rarity')).slice(0,2);
 export function eligible(arms){const sorted=arms.filter(a=>a.precision>=0.5).sort((a,b)=>b.recall-a.recall);if(!sorted.length)throw Error('No arm meets the precision floor; human decision required');return sorted;}
