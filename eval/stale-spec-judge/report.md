@@ -1,8 +1,8 @@
-# eval report: stale-spec-judge (partial run: contract-none)
+# eval report: stale-spec-judge (partial run: pr-marked-partial)
 
 for: 5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a
 
-wall: 9s
+wall: 16s
 
 ## Change
 
@@ -12,12 +12,12 @@ Select search phrases from facts the diff ends. The PR body can explain why a cl
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| contract-none | anthropic/claude-opus-5-5 | unchanged | 3733 | diff-only: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
-| contract-none | github-copilot/gpt-6.1-sol | unchanged | 3311 | diff-only: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
+| pr-marked-partial | anthropic/claude-opus-5-5 | unchanged | 3504 | uncovered-section: holds -> holds (held); covered-sections: holds -> holds (held); uncovered-locator: holds -> holds (held) |
+| pr-marked-partial | github-copilot/gpt-6.1-sol | unchanged | 3475 | uncovered-section: holds -> holds (held); covered-sections: holds -> holds (held); uncovered-locator: holds -> holds (held) |
 
 ## Feedback
 
-- contract-none / anthropic/claude-opus-5-5: Neither output moved the diff-only fact: both Before and After reach a stale verdict using only the diff, with no contract cited, and both give the reason that dispatch now archives parcels locally instead of sending them through ParcelRouter to the remote depot. After's rewording of the reason (leading with the spec's requirement, then the diff's change) preserves the same content, and the phrase selection remains the removed class name `ParcelRouter`, which is consistent with the Change. To keep this fact stable, continue to state the verdict reason in terms of what the diff ends (remote send via ParcelRouter replaced by local archiving) and avoid introducing any contract reference or PR-body-derived rationale when the contract is none.
-- contract-none / github-copilot/gpt-6.1-sol: The After wording did not move the diff-only fact: both outputs reach a stale verdict with no contract, selecting only the removed class name `ParcelRouter` from the diff and giving the reason that dispatch now archives parcels locally instead of sending them to the remote depot. The only textual difference is 'sending them' versus 'sending every parcel', which does not affect the fact. To keep this behavior while delivering the Change, retain the explicit instruction that with no contract the diff alone drives phrase selection and the verdict, and keep requiring the reason to state both the new behavior (local archiving) and the ended behavior (remote depot send) so the diff-only basis stays visible in the report.
+- pr-marked-partial / anthropic/claude-opus-5-5: No facts were listed for this case, so there is nothing to report as moved or kept. Before and After are equivalent in substance here: both use only the diff-derived phrases `amber lamp` and `brass bell`, judge doc/specs/indoor.md as stale for Alarm (only Lamp is marked), judge doc/specs/outdoor.md as already marked for both Lamp and Alarm, and cite the same evidence. The After wording did not change verdicts, scopes, or locators in this contract-none case, which matches the Change's intent of using the diff alone; the only difference is a slightly condensed reason text that drops the explicit mention of wall mounting still holding for indoor.md. If that note matters to you, keep it in the reason.
+- pr-marked-partial / github-copilot/gpt-6.1-sol: No facts were listed for this case, so there is nothing to report as moved or kept. Before and After are substantively identical here: same phrases (`amber lamp`, `brass bell`), same two candidates, same verdicts (indoor.md stale for Alarm, outdoor.md already marked), same evidence locator (line 9; src/signal.js). The After wording changed only the phrasing of the reason cells. With no contract and no PR body in this case, the diff-only phrase selection behaved the same in both outputs, so the Change neither helped nor harmed this case; to confirm the expected moves (rename-still-true and diff-only-phrases), facts need to be supplied for the cases that include a PR body.
 
 exit: 0

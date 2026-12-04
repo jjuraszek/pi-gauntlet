@@ -19,6 +19,10 @@ Baseline mapping:
 
 A repo-root `REVIEW.md` may remap any of these, or add project-specific concerns with their own severity. Its mapping **always wins** on conflict with this file. Any severity a rubric (baseline or repo) names but does not map fails safe to **blocking**; "blocking" and "blocker" name the same class, "non-blocking" and "nit" the other.
 
+## Stale specs
+
+An earlier spec has doc drift beyond wording when the change contradicts a design section its marks do not cover. A spec the pull request itself marks wholly replaced but leaves in the tree is a separate defect at the same severity. The remedy is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec. Under a `REVIEW.md` rule to keep wholly replaced specs, a full mark suffices.
+
 ## Review properties
 
 Generic properties evaluated on every reviewed change, independent of language or stack:

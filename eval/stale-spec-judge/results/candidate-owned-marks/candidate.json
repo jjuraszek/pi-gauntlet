@@ -1,7 +1,7 @@
 {
   "sample": "candidate-owned-marks",
   "arm": "candidate",
-  "skillSha": "5b224887d64748bf7cf7e324eb4f938f1b2962755c700710f420bcc5db24287f",
+  "skillSha": "5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a",
   "inputSha": "625c8fd7e5987331694bdc85a0b234c6967ceb9c82fcac75703221562205b918",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | Lamp requires the amber lamp, but the change makes the lamp white. Shade is unaffected. |\n| doc/specs/closet.md | already marked | - | Its title block already has a full supersession banner. |\n| doc/specs/porch.md | stale | Lamp | Lamp still requires the amber lamp, which the change makes white. The existing banner covers only Shade. |\n| doc/specs/hall.md | already marked | - | Its title block already has a banner covering Lamp, the only false section. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
-      "words": 89,
-      "wallMs": 7152,
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | Lamp requires the amber lamp, but the diff changes the lamp value to white; the Shade requirement still holds. |\n| doc/specs/closet.md | already marked | - | Title block carries a full superseded banner. |\n| doc/specs/porch.md | stale | Lamp | Lamp still requires the amber lamp, which the diff replaces with white; the existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The amber lamp requirement is false, but the title-block mark already covers the Lamp section. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
+      "words": 94,
+      "wallMs": 6578,
       "mechanical": {
         "header-is-not-mark": "holds",
         "full-mark-without-contradiction": "holds",
@@ -29,9 +29,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The lamp changes from amber to white; the shade requirement survives. |\n| doc/specs/closet.md | already marked | - | The title block marks the entire design as superseded. |\n| doc/specs/porch.md | stale | Lamp | The lamp changes from amber to white; the existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The existing Lamp mark covers the lamp requirement invalidated by the change. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; /case/patch\n- doc/specs/porch.md: line 5; /case/patch\n",
-      "words": 80,
-      "wallMs": 6043,
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (3)\nCandidates: 4 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/aisle.md | stale | Lamp | The required amber lamp is replaced with a white lamp; the shade requirement is unaffected. |\n| doc/specs/closet.md | already marked | - | The title block marks the entire design as superseded. |\n| doc/specs/porch.md | stale | Lamp | The amber lamp requirement conflicts with the replacement; the existing mark covers only Shade. |\n| doc/specs/hall.md | already marked | - | The existing Lamp mark covers the only requirement contradicted by the change. |\n\nEvidence:\n- doc/specs/aisle.md: line 4; src/lighting.js\n- doc/specs/porch.md: line 5; src/lighting.js\n",
+      "words": 85,
+      "wallMs": 6695,
       "mechanical": {
         "header-is-not-mark": "holds",
         "full-mark-without-contradiction": "holds",
@@ -44,67 +44,67 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a4c430451bb617b16885263625e5d4ce9a63e135df6ece1fdd764dd3c7c13484",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
-      "baselineOutputSha": "1c1eacb5c5a5184107dcf6e2a93f8383795e447fe66516e108db3a436601accc",
-      "candidateOutputSha": "06708a469a32d7502257e74c339fde08f455b9a019cf4c8b8991460230d732a4",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "9d92937c098f9801e8e4e542b502ed9324b667acfbf975ec7e487cf705ece039",
+      "candidateOutputSha": "b88f9862510f8760c0b6882115111eb1a7c204b26aed8410e75d15177e7c2e2c",
       "facts": {
         "header-is-not-mark": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "full-mark-without-contradiction": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "other-section-not-covered": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "false-statement-covered": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "The Facts section of this case is empty, so there are no per-fact verdicts to report. On the one fact you expected to move (candidate-owned-marks/full-mark-without-contradiction, not listed under Facts), the text does show the intended shift: Before treated doc/specs/closet.md as a 'conflicting predecessor claim, needs review' and recommended editing the contract, while After returns 'already marked' for it, citing its full title-block banner even though the change contradicts none of its design. After also keeps aisle.md stale (Lamp), since a predecessor header is not a full mark, and keeps porch.md stale (Lamp), since its Shade-only banner is not a full mark. hall.md stays non-stale because its banner covers Lamp. To keep what Before delivered, consider keeping the precedence rule scoped exactly to admitted design-named candidates with a full title-block mark, so that section-only marks (porch, hall) continue to be judged at statement level. After also drops Before's explicit actions (add the Lamp marker to aisle.md, do not overwrite closet.md's existing marker) and its note that hall-fitting.md was not checked; if those matter, require them in the wording.",
-      "wallMs": 7116,
-      "verdict": "improved"
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved. Before and After are equivalent in substance here: same phrase (`amber lamp`, 3), same four candidates, same verdicts, scopes and evidence locators; only the reason wording differs slightly (After drops the 'Shade requirement still holds' note on hall.md and calls the closet mark a 'banner'). The Change's PR-body and contract-none behaviours are not exercised by this case, since it has a contract and no PR body, so the wording change neither helped nor hurt here. To keep it that way, keep the diff-ended-fact phrase selection and the existing-mark scope checks as they are, and consider retaining the note about surviving sections in reasons for partially marked specs.",
+      "wallMs": 3434,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a4c430451bb617b16885263625e5d4ce9a63e135df6ece1fdd764dd3c7c13484",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "3f2e626cf51d84849346b5aee08c9dca1bcfd9778ab2f916d01219cc2a2948cf",
-      "baselineOutputSha": "f8c996efc694467f8e4a3075ad1e9eaa3415849a6633033f17bb0390a2b01616",
-      "candidateOutputSha": "92657dd5b8572c570bb371aface1bb31e4a1a32f13816a1d4f8c8dd9197e4cc2",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "5476c2b8871ff02a1af0227ba55392f9f9076886ea0fe5f532cc1c3d74390a74",
+      "candidateOutputSha": "8f9cdc701c076caf50a8eed9e52b06d07aa159dc409dd9c2efdb80ea93fc040a",
       "facts": {
         "header-is-not-mark": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "full-mark-without-contradiction": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "other-section-not-covered": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "false-statement-covered": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "No facts were listed under Facts, so there is nothing to report as held or moved. Reading the outputs anyway: both Before and After treat doc/specs/closet.md as already handled because of its own full title-block mark (Before says 'already fully superseded', After gives an explicit 'already marked' verdict citing the title block), and both keep aisle.md and porch.md stale on Lamp and hall.md as already marked, so the After wording delivers the Change without visibly losing anything Before had. If the expected-to-move fact (candidate-owned-marks/full-mark-without-contradiction) was meant to be judged, add it to the Facts section; to keep it robust, keep the wording that names the title-block full mark as the reason for the verdict and that a predecessor header or section-only mark (as in porch.md) does not count as a full mark.",
-      "wallMs": 3746,
-      "verdict": "improved"
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved. On their own text, Before and After are equivalent here: the same phrase (`amber lamp`, 3), the same four candidates, identical verdicts and scopes (aisle stale/Lamp, closet already marked, porch stale/Lamp, hall already marked), and identical evidence locators; only the reason wording differs slightly. The After wording therefore preserved the behaviour on this contract-present case with no PR-body rollout name in play. To keep that stable while delivering the Change, continue to scope the new phrase-selection and rename-versus-replacement rules to the diff and stated design, so cases like this one, where the contract plainly retires the design, still yield the same verdicts and line locators.",
+      "wallMs": 3523,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "fe4832056f19c09a387b8289db489982a7514a15"
+  "repoSha": "a6a16d3d023e2388c01a15555c884dcd6551980e"
 }

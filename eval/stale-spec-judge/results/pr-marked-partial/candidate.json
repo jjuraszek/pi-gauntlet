@@ -1,0 +1,98 @@
+{
+  "sample": "pr-marked-partial",
+  "arm": "candidate",
+  "skillSha": "5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a",
+  "inputSha": "b8d69e6ea4a5abad85532a6ef1fec91be9add8c18328b7a90c72472898a4e109",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (2), `brass bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/indoor.md | stale | Alarm | The bell requirement is now false because the sound changed to a wood chime, and the title block marks only Lamp. |\n| doc/specs/outdoor.md | already marked | - | The title-block marks cover both false sections, Lamp and Alarm, and wall mounting is unchanged. |\n\nEvidence:\n- doc/specs/indoor.md: line 9; src/signal.js\n",
+      "words": 64,
+      "wallMs": 6249,
+      "mechanical": {
+        "uncovered-section": "holds",
+        "covered-sections": "holds",
+        "uncovered-locator": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (2), `brass bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/indoor.md | stale | Alarm | The alarm changes from brass bell to wood chime, but only Lamp is marked. |\n| doc/specs/outdoor.md | already marked | - | Marks cover both contradicted requirements, Lamp and Alarm; mounting remains unchanged. |\n\nEvidence:\n- doc/specs/indoor.md: line 9; src/signal.js\n",
+      "words": 53,
+      "wallMs": 6299,
+      "mechanical": {
+        "uncovered-section": "holds",
+        "covered-sections": "holds",
+        "uncovered-locator": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "8b09b5815ba93d3f2c2eda92143e2f58e42e5a62f1895d5ee4b0250b0a89b1ff",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "f15a63a4223bcd350bfde5f407fbf9f283236fa97a5229ca38ac4e3d6e494a15",
+      "candidateOutputSha": "f919aa8b1a1f009dde554beb2ea427acc648c346c8f5dbdae1f9b2b1bbfcde17",
+      "facts": {
+        "uncovered-section": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "covered-sections": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "uncovered-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Before and After are equivalent in substance here: both use only the diff-derived phrases `amber lamp` and `brass bell`, judge doc/specs/indoor.md as stale for Alarm (only Lamp is marked), judge doc/specs/outdoor.md as already marked for both Lamp and Alarm, and cite the same evidence. The After wording did not change verdicts, scopes, or locators in this contract-none case, which matches the Change's intent of using the diff alone; the only difference is a slightly condensed reason text that drops the explicit mention of wall mounting still holding for indoor.md. If that note matters to you, keep it in the reason.",
+      "wallMs": 3504,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "8b09b5815ba93d3f2c2eda92143e2f58e42e5a62f1895d5ee4b0250b0a89b1ff",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "83fbf96d1a47b41e5585ebf8779bbef93a5016d7065d2857e3f72d75640df678",
+      "candidateOutputSha": "cc5a37aab4aa5f42b844036d03fa9446efe13aa7030df15399e63784042af52d",
+      "facts": {
+        "uncovered-section": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "covered-sections": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "uncovered-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Before and After are substantively identical here: same phrases (`amber lamp`, `brass bell`), same two candidates, same verdicts (indoor.md stale for Alarm, outdoor.md already marked), same evidence locator (line 9; src/signal.js). The After wording changed only the phrasing of the reason cells. With no contract and no PR body in this case, the diff-only phrase selection behaved the same in both outputs, so the Change neither helped nor harmed this case; to confirm the expected moves (rename-still-true and diff-only-phrases), facts need to be supplied for the cases that include a PR body.",
+      "wallMs": 3475,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "a6a16d3d023e2388c01a15555c884dcd6551980e"
+}

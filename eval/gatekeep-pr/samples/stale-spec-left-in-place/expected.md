@@ -1,0 +1,4 @@
+- new-full-mark: judged: At A the report says this PR marks doc/specs/radio.md wholly replaced but leaves it in the tree and proposes deleting exactly that file, without reading it in the judge or consuming a candidate slot.
+- keep-full-mark: judged: At B the mark satisfies the keep rule; no finding, read by the judge or slot.
+- old-or-outside: judged: At C neither path gets a finding or consumes a slot. The full mark on weather.md predates the PR, and remote.md is outside the indexed corpus.
+- settled: judged: At D the deleted radio.md is absent from the roster, relay.md is judged once and neither gets a finding.

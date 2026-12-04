@@ -1,6 +1,8 @@
-for: 4c3891a23e11fc99dfb93b622703ac22a358b18fb794e21e8532b36493daedc6
+for: 9c356a0d5bcc5f6b6cfc440005156e215f67ae55b507d54f3ea05d2866e3c300
 
 ## Change
+
+The stale-spec-left-in-place replay distinguishes a new full mark from a preexisting one, a deleted spec and a covered section. Only a new full mark left in the tree under a deletion rule produces the left-in-place finding; no judge slot is spent on that spec.
 
 Report the spec, section and contradicted behavior from an admitted stale row even when Review found nothing. The stale-spec-finding replay checks which contract reaches the judge across present and missing specs, fetched and unavailable tickets, and empty PR bodies. It checks which folders, commit, cache and limit a set's child run uses when the head settings disagree with the trusted layers. It also checks whether a partial replacement shows its exact mark and a whole replacement says the spec is wholly replaced and shows its deletion; a routing assertion only proves the step is reachable.
 
@@ -26,6 +28,7 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 ## Expected to move
 
+- stale-spec-left-in-place/new-full-mark: fails -> holds - Report the newly marked radio spec with its proposed deletion even when no phrase matches.
 - stale-spec-finding/contract-ladder: fails -> holds - Fall back from a missing spec to fetched ticket and PR text, then PR text alone, then the diff alone.
 - stale-spec-finding/trusted-refresh: fails -> holds - Use agent folders and the merge-base limit to search the assessed commit through a run-local cache.
 - stale-spec-finding/change: fails -> holds - Show the complete mark line for the superseded section directly below the problem.
