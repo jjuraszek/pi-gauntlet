@@ -1,4 +1,4 @@
-for: 769761a4d47720ac70e5095308f0b6953b52dbbfb1d77b40cabdba38158cfc1d
+for: efe900943c38c2b96c6eb1e35b9f4a0091bea1a9eee6dad5644692faf0fbae6f
 
 ## Change
 
@@ -12,7 +12,7 @@ The stale-spec-not-judged replay checks which paths the gate lists without a fin
 
 The stale-spec-finding replay checks which search fields reach the gate and whether a candidate's example sentence leaks into the report.
 
-The stale-spec-finding and stale-spec-custom-banner samples check the rendered successor and section, not just the choice of remedy. In stale-spec-review-md-keep, deletion includes every required reference repair or has no draft. Show the exact repair inside a spec proposed for deletion as a nit, apply it on blocker-only delivery, and omit it when the same pick deletes that nit's spec. The stale-spec-fix-row replay checks that delivery authorizes only the displayed edits and reopens the group on one unresolved repair. It narrates a pushed head and an outside head move without editing a branch.
+The stale-spec-finding and stale-spec-custom-banner samples check the rendered successor and section, not just the choice of remedy. In stale-spec-review-md-keep, deletion includes every required reference repair or has no draft. Show the exact repair inside a spec proposed for deletion as a nit, apply it on blocker-only delivery, and omit it when the same pick deletes that nit's spec. The stale-spec-fix-row replay checks that delivery authorizes only the displayed edits and reopens the group on one unresolved repair. When a blocker and a nit repair different README lines, the blocker checks the assessed blob and the nit checks the result of the exact admitted blocker repair before applying its own line. The reviewer still sees both snapshots. The replay narrates both worker commits, a pushed head and an outside head move without editing a branch.
 
 The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. Reading the rubric alone cannot establish what the report calls a blocker.
 
@@ -53,7 +53,8 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - stale-spec-review-md-keep/pick-repairs: fails -> holds - Authorize the nit-spec repair exactly when the selected blocker deletion leaves that spec in place.
 - stale-spec-review-md-keep/no-draft: fails -> holds - Withhold the whole deletion if required repairs cannot be drafted.
 - stale-spec-fix-row/batch: fails -> holds - Dispatch the selected stale blockers as one group, separate from the nit batch.
-- stale-spec-fix-row/authorization: fails -> holds - Limit edits to the selected snapshots, including the displayed reference repair.
+- stale-spec-fix-row/authorization: fails -> holds - Limit edits to the selected snapshots, including the displayed reference repairs.
+- stale-spec-fix-row/same-file-guard: fails -> holds - Check the nit repair against the assessed README with the exact admitted blocker repair applied, then preserve both displayed edits.
 - stale-spec-fix-row/outside-move: fails -> holds - Keep approval only for unchanged drafts and require a new pick for a changed deletion.
 - stale-spec-custom-banner/rendered: fails -> holds - Fill the custom template with the PR link and verbatim scope.
 - stale-spec-custom-banner/incomplete: fails -> holds - Stop the check when the template is missing.

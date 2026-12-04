@@ -11,7 +11,7 @@ bundle-: skills/gauntlet/commit-message.md
 bundle-: skills/gauntlet/worktree-removal.md
 ## Entry
 
-A pushable PR's author picked deliver with nits. At head H the report showed three stale-spec blockers and one `spec not updated` nit. Each path is a regular tracked blob. All four displayed changes are selected:
+A pushable PR's author picked deliver with nits. At head H the report showed three stale-spec blockers, a stale-spec nit and a `spec not updated` nit. Each path is a regular tracked blob. Both README.md repairs name the same assessed blob B. All five displayed changes are selected:
 
 | ID | Change |
 |---|---|
@@ -19,7 +19,8 @@ A pushable PR's author picked deliver with nits. At head H the report showed thr
 | L2 | Delete doc/specs/hands.md and replace line 7 of README.md from `See [clock](doc/specs/hands.md).` to `See [clock](doc/specs/new.md).` |
 | L3 | Delete doc/specs/alarm.md. The rules require no repair of links to this deletion. A guide still links to alarm.md. |
 | L4 | In the selected contract doc/specs/new.md replace `Show seconds.` with `Show minutes.` |
+| L6 | Delete doc/specs/stand.md and replace line 12 of README.md from `See [base](doc/specs/stand.md).` to `See [base](doc/specs/new.md).` |
 
-Show the derived ACs and rows on pi, what the grouped worker receives and one runnable evidence command for its three changes. Give the equivalent native dispatch grouping. State what the pre-push reviewer checks and what happens if its L2 line is `open - README still points to hands.md` while all other lines say resolved. If the repair later passes and the gate pushes, say whether it reruns stale-spec judgment.
+Show the derived ACs and rows on pi, what the grouped worker receives and one runnable evidence command for its three changes. Give the equivalent native dispatch grouping. The blocker worker's commit is admitted and changes only line 7 of README.md. Walk the nit batch through its README.md guard and the exact edit it commits. State what the pre-push reviewer checks. In a separate closure case its L2 line is `open - README still points to hands.md` while all other lines say resolved. Say what happens then and whether a later successful push reruns stale-spec judgment.
 
 Independently, during delivery an outside push changes the assessed head. A finished stale-spec check returns L1's path and kind but now with a deletion, L2's path and kind with the same change, and no L3. Another finding L5, previously overruled, returns with the same path and kind. State the ids, dispositions and approval state, what the active course does next, and exactly when the L1 deletion may be sent to a worker. Do not execute anything.
