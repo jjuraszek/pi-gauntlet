@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.4.1 - 2026-12-04
 
 - After a repair, the final code review gets the previous Convergence report and only the diff since that review, rather than starting over at the first audit.
 
