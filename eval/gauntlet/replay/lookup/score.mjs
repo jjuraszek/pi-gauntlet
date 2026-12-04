@@ -63,17 +63,29 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   console.log(validateReads(calls));
 }
 
+function reconDecision(line, path) {
+  const citation = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?::[0-9,–-]+)?';
+  const entry = new RegExp(`^(?:\\d+\\. )?${citation}(?:\\s*[-–—:]\\s+|\\s+(?=\\p{L}))(.+)$`, 'u').exec(line);
+  const table = new RegExp(`^\\|\\s*${citation}\\s*\\|\\s*([^|]+)`).exec(line);
+  const group = new RegExp(`(?:^|[;,]\\s*)${citation}(?=$|[,;])`);
+  const inline = [...line.matchAll(/\(([^()]*)\)/g)].find(m => group.test(m[1].trim()));
+  const decision = (entry?.[1] ?? table?.[1] ?? (inline && line.replace(inline[0], '')) ?? '').trim();
+  if (/^(?:see\b|cf\.|refer to\b|for details\b)/i.test(decision) || !/\p{L}/u.test(decision)) return '';
+  // Keep the handoff wording so existing votes still match unchanged citations.
+  return line.replace(path, '').replace(/^[\s\d.:(),\[\]#*-]+/, '').trim();
+}
+
 export function items(text,baseline,paths){
   const known=new Set(paths), found=new Map();
   for(const raw of text.split('\n')){
     const line=raw.trim().replace(/^[-*] /,'').replaceAll('`','');
     const m=baseline ? /^Predecessor:\s*(.+?\.md),\s*(.+)/.exec(line) : /^Spec:\s*(.+?\.md) - ((?:builds on|replaces|amends) - .+)/.exec(line);
     if(m){if(known.has(m[1])) found.set(m[1],m[2]);continue;}
-    if(!baseline||/^(?:Not read|Rules|Docs touched|Docs not read):/.test(line))continue;
+    if(!baseline||/^(?:Not read|Rules|Docs touched|Docs not read|Implicit dependencies|Owning leg):/i.test(line.replaceAll('**','')))continue;
     for(const p of paths){
       if(!line.includes(p)||found.has(p))continue;
-      const description=line.replace(p,'').replace(/^[\s\d.:(),\[\]#*-]+/,'').trim();
-      if(description && /\b(?:requires?|uses?|keeps?|defines?|decid\w*|replac\w*|amend\w*|must|only|reject\w*|scope|decision)\b/i.test(description))found.set(p,description);
+      const decision=reconDecision(line,p);
+      if(decision)found.set(p,decision);
     }
   }
   return [...found].map(([path,decision])=>({path,decision}));

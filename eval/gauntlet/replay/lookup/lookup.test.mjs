@@ -40,8 +40,18 @@ test('retries share one character budget per corpus', () => {
 });
 test('earlier decisions, not incidental paths, are scored', () => {
   const p='doc/specs/old.md';
-  for (const [text,baseline] of [[`Spec: ${p} - amends - Retries once.\nNot read: doc/specs/b.md - Links`,false],[`Predecessor: ${p}, retries\nPredecessor anchors\ndoc/specs/b.md`,true]]) {
-    assert.deepEqual(items(text,baseline,[p,'doc/specs/b.md']).map(x=>x.path),[p]);
+  const other='doc/specs/b.md';
+  for (const [name,text,baseline,decision] of [
+    ['new entry',`Spec: ${p} - amends - Retries once.\nNot read: ${other} - Links`,false,'amends - Retries once.'],
+    ['baseline predecessor',`Predecessor: ${p}, retries\nPredecessor anchors\n${other}`,true,'retries'],
+    ['baseline recon',`${p} - the exporter gives up after the first timeout\nSee ${other} for details.`,true,'the exporter gives up after the first timeout'],
+    ['baseline table',`| \`${p}:8-10\` | The exporter gives up after the first timeout. |\nRules: ${other}`,true,'The exporter gives up after the first timeout.'],
+    ['baseline inline citation',`The exporter gives up after the first timeout (\`${p}:8-10\`; notes.md:11).\nSee \`${other}:1-8\` for details.`,true,'The exporter gives up after the first timeout'],
+    ['baseline citation as subject',`\`${p}:8-10\` says the exporter gives up after the first timeout.\n${other} (linked above)`,true,'says the exporter gives up after the first timeout.'],
+  ]) {
+    const scored=items(text,baseline,[p,other]);
+    assert.deepEqual(scored.map(item=>item.path),[p],name);
+    assert.ok(scored[0].decision.includes(decision),name);
   }
   assert.deepEqual(scores([{refs:['a','b'],paths:['a','c','d'],relevant:2}]),{recall:0.5,precision:2/3});
   const arm={name:'N1',unit:'passage',order:'rank',recall:0.6,nominations:20,precision:0.5};
