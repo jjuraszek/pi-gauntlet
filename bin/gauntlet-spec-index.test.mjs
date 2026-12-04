@@ -148,9 +148,8 @@ test("phrase search returns the old threshold under an unrelated title in a serv
     ...phrases.map((p) => ["phrase", p, "2"]), ["rank", "path", "title", "phrases", "snippet"], ...ranked,
   ]);
   assert.deepEqual(run(root, [...args, "--limit", "1"]).rows.slice(-2), [ranked[0], ["more", "1"]]);
-  for (const incompatible of [["--query", "12 retries"], ["--corpus", "docs"]]) {
-    for (const mode of [["--named", hit], ["--phrase", "retry"]]) assert.equal(run(root, [...mode, ...incompatible]).status, 1);
-  }
+  for (const mode of [["--named", hit], ["--phrase", "retry"]]) assert.equal(run(root, [...mode, "--query", "12 retries"]).status, 1);
+  assert.equal(run(root, ["--named", hit, "--corpus", "docs"]).status, 1);
   const invalid = run(root, ["--phrase", "!?"]);
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /!\?/);
@@ -173,6 +172,36 @@ test("design lookup nominates all twelve body-only class hits among thirty specs
   assert.deepEqual(result.header, ["corpus", "30"]);
   assert.deepEqual(result.rows.filter(([kind]) => kind === "phrase"), [["phrase", name, "12"]]);
   assert.deepEqual(result.rows.filter(([kind]) => kind === "doc").map((row) => row[1]).sort(), hits.sort());
+});
+
+test("documentation uses body names in both the read and ranked output", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/operation.md";
+  write(root, path, "# Operations\n\n## Timeouts\n\nUse ParcelRelay after failure.\n");
+  write(root, "doc/decoy.md", "# Operations\n\nTry again when delivery fails.\n");
+  const args = ["--corpus", "docs", "--phrase", "ParcelRelay"];
+  const read = run(root, [...args, "--read"]);
+  assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(read.header, ["corpus", "2"]);
+  assert.deepEqual(read.rows.filter(([kind]) => kind === "doc"), [["doc", path, "Operations"]]);
+  assert.match(read.stdout, /Use ParcelRelay after failure/);
+  assert.doesNotMatch(read.stdout, /^(mark|files)\t/m);
+  assert.deepEqual(run(root, args).rows.at(-1), ["1", path, "Operations", "ParcelRelay", "Use ParcelRelay after failure."]);
+  for (const incompatible of [["--named", path], ["--full-mark", "fully"], ["--prepared"]]) assert.equal(run(root, [...args, ...incompatible]).status, 1);
+});
+
+test("design nomination requires literal identifier punctuation without changing ranked hits", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, "doc/specs/hit.md", "# History\n\nUse READ_limit for #196.\n");
+  write(root, "doc/specs/decoy.md", "# History\n\nThe reading limits apply to 196 specs.\n");
+  const args = ["--phrase", "#196", "--phrase", "read_limit"];
+  for (const [mode, count] of [[[], "2"], [["--read"], "1"]]) {
+    const result = run(root, [...mode, ...args]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.rows.filter(([kind]) => kind === "phrase"), [["phrase", "#196", count], ["phrase", "read_limit", count]]);
+  }
 });
 
 test("phrase ranking ignores fully marked and excluded specs", (t) => {

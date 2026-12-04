@@ -6,6 +6,7 @@ import path from "node:path";
 // (gauntlet-settings-loader.ts) owns the pi import.
 
 export interface PiGauntlet {
+  specIndex?: { readLimit?: unknown };
   specCouncil?: { members?: unknown; chair?: unknown };
   closureReview?: { enforce?: unknown; model?: unknown; maxFixRounds?: unknown; staleSpecLimit?: unknown };
   flowGuards?: { enforce?: unknown; specDirs?: unknown };
@@ -76,6 +77,11 @@ export function resolveSpecCouncil(g: PiGauntlet): SpecCouncilResolved {
     malformed,
     warning: joinWarn(warnings),
   };
+}
+
+export function resolveSpecIndex(g: PiGauntlet): { readLimit: number } {
+  const value = g.specIndex?.readLimit;
+  return { readLimit: typeof value === "number" && Number.isInteger(value) ? Math.max(1, value) : 100000 };
 }
 
 export interface ClosureReviewResolved {

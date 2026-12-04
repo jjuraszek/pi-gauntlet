@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { parse as parseYaml } from "yaml";
-import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
+import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 
@@ -38,7 +38,7 @@ const SCHEMA = `
 `;
 
 const usage = () => {
-  process.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare | [--prepared] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
+  process.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare | [--prepared] [--read] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
   process.exit(1);
 };
 const die = (msg) => {
@@ -48,13 +48,14 @@ const die = (msg) => {
 
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let query, prepared;
+  let query, prepared, read;
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--query" && argv[i + 1] !== undefined) query = argv[++i];
     else if (argv[i] === "--prepared") prepared = true;
+    else if (argv[i] === "--read") read = true;
     else if (argv[i] === "--phrase" && argv[i + 1] !== undefined) {
       const phrase = argv[++i];
       if (!/[\p{L}\p{N}]/u.test(phrase)) {
@@ -71,9 +72,11 @@ function parseArgs(argv) {
     else usage();
   }
   if (phrases.length || named.length) {
-    if (query !== undefined || corpus !== "specs") usage();
-  } else if (query === undefined || fullMark || prepared) usage();
-  return { query, corpus, limit, exclude, phrases, named, fullMark, prepared };
+    if (query !== undefined || (corpus === "docs" && (named.length || fullMark || prepared))) usage();
+  } else if (query === undefined || fullMark || prepared || read) usage();
+  if (read && limit !== undefined) usage();
+  const selectors = (xs) => read ? [...new Set(xs)].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))) : xs;
+  return { query, corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read };
 }
 
 function nodeOk() {
@@ -373,19 +376,30 @@ function query(db, corpus, toks, { limit, exclude }) {
   return { rows: cut.slice(0, limit), n };
 }
 
-function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
+const print = (...fields) => process.stdout.write(fields.join("\t") + "\n");
+const match = (phrase) => `body:${quote(phrase)}`;
+
+function identifierCheck(phrase) {
+  if (/^#\d+$/.test(phrase) || /[\p{L}\p{N}][^\p{L}\p{N}][\p{L}\p{N}]/u.test(phrase)) {
+    const literal = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "iu");
+  }
+}
+
+function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read }) {
   const keyFor = (path) => relative(root, resolve(root, path));
   const excluded = new Set(exclude.map(keyFor));
   const states = new Map();
   let eligible = 0;
   let insert;
-  if (phrases.length) {
+  if (phrases.length || read) {
     // BM25 uses table-wide statistics, so index only eligible bodies for phrase mode.
     db.exec("CREATE VIRTUAL TABLE temp.phrase_specs USING fts5(path UNINDEXED, title UNINDEXED, body, tokenize = 'porter unicode61')");
     insert = db.prepare("INSERT INTO phrase_specs (path, title, body) VALUES (?, ?, ?)");
   }
   const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
-  for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
+  const selection = corpus === "docs" ? "path, 'live' AS state, title, body" : fields;
+  for (const row of db.prepare(`SELECT ${selection} FROM ${corpus}`).iterate()) {
     const key = keyFor(row.path);
     if (isAbsolute(row.path) || key.startsWith(`..${sep}`)) continue;
     const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
@@ -395,13 +409,12 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
       insert?.run(row.path, row.title, row.body);
     }
   }
-  const print = (...fields) => process.stdout.write(fields.join("\t") + "\n");
   print("corpus", eligible);
   for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
+  if (read) return readNominations(db, root, corpus, phrases, named.map(keyFor), eligible);
   if (!phrases.length) return;
 
   const matches = new Map();
-  const match = (phrase) => `body:${quote(phrase)}`;
   const hits = db.prepare("SELECT path, highlight(phrase_specs, 2, char(1), char(2)) AS marked FROM phrase_specs WHERE phrase_specs MATCH ?");
   for (const phrase of phrases) {
     let count = 0;
@@ -424,6 +437,115 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
     print(++rank, filesCell(path), cell(title), filesCell(hit.phrases.join(";")), hit.snippet);
   }
   if (limit !== undefined) print("more", matches.size - rank);
+}
+
+function cutPassages(body) {
+  const lines = body.split(/\r?\n/);
+  const fenced = fenceMask(lines);
+  const out = [];
+  let heading = "(top)", start = -1, pendingHeading = false;
+  const flush = (end) => {
+    if (start >= 0) {
+      while (end > start + 1 && !lines[end - 1].trim()) end--;
+      out.push({ heading, text: lines.slice(start, end).join("\n"), lineCount: end - start, score: 0 });
+    }
+    start = -1;
+    pendingHeading = false;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const atx = !fenced[i] && /^ {0,3}#{1,6}(?:[ \t]+(.*)|$)/.exec(lines[i]);
+    if (atx) {
+      flush(i);
+      heading = (atx[1] ?? "").replace(/(?:^|\s)#+\s*$/, "").trim();
+      start = i;
+      pendingHeading = true;
+    } else if (!fenced[i] && !lines[i].trim()) {
+      if (!pendingHeading) flush(i);
+    } else {
+      if (start < 0) start = i;
+      pendingHeading = false;
+    }
+  }
+  flush(lines.length);
+  return out;
+}
+
+function readNominations(db, root, corpus, phrases, named, n) {
+  const checks = new Map(phrases.map((p) => [p, identifierCheck(p)]));
+  const weights = new Map();
+  const hits = new Set();
+  const candidates = db.prepare("SELECT path, body FROM phrase_specs WHERE phrase_specs MATCH ?");
+  for (const phrase of phrases) {
+    let df = 0;
+    for (const { path, body } of candidates.iterate(match(phrase))) {
+      if (checks.get(phrase) && !checks.get(phrase).test(body)) continue;
+      df++;
+      hits.add(path);
+    }
+    print("phrase", filesCell(phrase), df);
+    if (df) weights.set(phrase, Math.log1p(n / df));
+  }
+
+  const docs = new Map();
+  const add = (row, isNamed) => {
+    if (!row || docs.has(row.path)) return;
+    const units = cutPassages(row.body);
+    if (isNamed && units.length) units[0].score = Infinity;
+    docs.set(row.path, { ...row, units });
+  };
+  const byPath = db.prepare("SELECT path, title, body FROM phrase_specs WHERE path = ?");
+  for (const path of named) add(byPath.get(path), true);
+  if (hits.size) {
+    const ranked = db.prepare("SELECT path, title, body FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
+    for (const row of ranked.iterate(phrases.map(match).join(" OR "))) if (hits.has(row.path)) add(row, false);
+  }
+  // Use the same tokenizer for passage matches as for nomination. A hit across
+  // a blank line nominates the document, but it doesn't match either passage.
+  db.exec("CREATE VIRTUAL TABLE temp.units USING fts5(body, tokenize = 'porter unicode61')");
+  const insert = db.prepare("INSERT INTO units(rowid,body) VALUES (?,?)");
+  const units = [...docs.values()].flatMap((doc) => doc.units);
+  units.forEach((unit, i) => insert.run(i + 1, unit.text));
+  const matching = db.prepare("SELECT rowid FROM units WHERE units MATCH ?");
+  for (const [phrase, weight] of weights) {
+    for (const { rowid } of matching.iterate(match(phrase))) {
+      const unit = units[rowid - 1];
+      if (!checks.get(phrase) || checks.get(phrase).test(unit.text)) unit.score += weight;
+    }
+  }
+  for (const doc of docs.values()) {
+    doc.units = doc.units.filter((u) => u.score);
+    doc.plan = doc.units.toSorted((a, b) => b.score - a.score);
+  }
+  let remaining = resolveSpecIndex(settingsFor(root)).readLimit;
+  for (let pass = 0; ; pass++) {
+    let found = false;
+    for (const doc of docs.values()) {
+      const unit = doc.plan[pass];
+      if (!unit) continue;
+      found = true;
+      unit.header = ["passage", filesCell(doc.path), filesCell(unit.heading), unit.lineCount].join("\t");
+      const cost = [...unit.header].length + [...unit.text].length + 2;
+      if (cost <= remaining) { unit.admitted = true; remaining -= cost; }
+    }
+    if (!found) break;
+  }
+  let records;
+  for (const doc of docs.values()) {
+    const admitted = doc.units.filter((u) => u.admitted);
+    if (!admitted.length) continue;
+    print("doc", filesCell(doc.path), cell(doc.title));
+    if (corpus === "specs") {
+      records ??= telemetryCorpus(root);
+      const { files } = telemetry(root, doc.path, records);
+      if (files) print("files", filesCell(doc.path), filesCell(files));
+    }
+    for (const unit of admitted) { print(unit.header); print(unit.text); }
+  }
+  for (const doc of docs.values()) {
+    const headings = [...new Set(doc.units.filter((u) => !u.admitted).map((u) => filesCell(u.heading)))];
+    if (!doc.units.length) headings.push("(match spans passages)");
+    if (headings.length) print("not read", filesCell(doc.path), headings.join("; "));
+  }
 }
 
 function telemetryCorpus(root) {

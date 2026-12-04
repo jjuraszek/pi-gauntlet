@@ -453,7 +453,10 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   for (const marker of ordered) { const position = text.indexOf(marker); assert.ok(position > previous, marker); previous = position; }
   assert.doesNotMatch(text, /<SPEC_INDEX>|second predecessor pass|supersession banner|\[<predecessor path>\]|New predecessor candidates/i);
   assert.doesNotMatch(read('skills/gauntlet/SKILL.md'), /`edit` a predecessor|approval without correction confirms the predecessor/);
-  assert.match(read('skills/gauntlet/brainstorm/gatherer.md'), /node <SPEC_INDEX> --query/);
+  const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
+  assert.match(gatherer, /node <SPEC_INDEX> --read --phrase '<name>'/);
+  assert.match(gatherer, /every code name the request carries or the touched code defines/);
+  assert.match(gatherer, /pass no ordinary word/);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
   assert.match(text, /last three are the \*\*critique pass\*\*, dispatched/);
@@ -681,7 +684,8 @@ test('incoming routes wait for fresh consent but retain stateful continuation an
 test('locator and the specifically moved relative resources resolve from their owners', () => {
   const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
   assert.match(gatherer, /`\.\.\/\.\.\/\.\.\/bin\/gauntlet-spec-index\.mjs` from the directory of this installed file and pass the absolute path as `<SPEC_INDEX>`/);
-  assert.match(gatherer, /Spec index unavailable - predecessor check used directory listing/);
+  assert.match(gatherer, /Spec lookup unavailable: <first error line>/);
+  assert.doesNotMatch(gatherer, /used directory listing/);
   const links = [
     ['skills/gauntlet/SKILL.md', 'brainstorm/ticket-acceptance.md', null],
     ['skills/gauntlet/SKILL.md', 'brainstorm/spec-finalization.md', 'Spec Self-Review (Before User Review Gate)'],
