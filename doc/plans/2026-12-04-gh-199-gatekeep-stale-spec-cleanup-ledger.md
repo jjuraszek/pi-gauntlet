@@ -3,13 +3,13 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 2
+iterations: 3
 allowance: 10
-returned: 1 | home | d7c0aff655e03f4769d29dfa57f9dfff47bb6426
+returned: 1 | home | baa66a218a6b883a302e6ca7d0068da03fe3b911
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | failed | 1 | timeout -k 30 10 python3 -c 'assert [c["facts"]["finding"]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; unreachable: the gate replay requires a committed stale-spec-finding fixture - the main session can run the selected sample after this commit; stale-spec-finding prepared locally; mail-queue-export replay unchanged, both models returned the stale section |
+| 1 | done | 2 | timeout -k 30 10 python3 -c 'assert [c["facts"]["finding"]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both gate outputs named export-jobs.md, Queueing exports and the removal of the mail queue; reused the committed stale-spec-finding and mail-queue-export replays |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 44 passed, 0 failed; includes adjacent-phrase matching and warm searches without opening spec files |
@@ -27,3 +27,4 @@ returned: 1 | home | d7c0aff655e03f4769d29dfa57f9dfff47bb6426
 ## Decisions
 row 0 done | seeded 2 rows, closed 1 on baseline | row 1
 row 1 failed | Added the gate's stale-spec finding rule and replay fixture; the mail-queue judge passed, but the new gate fixture was not yet committed for a paid replay. | Run only the committed gatekeep-pr stale-spec-finding sample and check its saved findings; reuse the mail-queue-export results.
+row 1 done | Both gate replays named the export spec, its Queueing exports section and the change from the mail queue to the job runner. | Reuse the stale-spec-finding results for the finding; one replay changed the proposed mark's scope wording, so they do not prove exact fixes.
