@@ -688,7 +688,12 @@ test('locator and the specifically moved relative resources resolve from their o
   const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
   assert.match(gatherer, /`\.\.\/\.\.\/\.\.\/bin\/gauntlet-spec-index\.mjs` from the directory of this installed file and pass the absolute path as `<SPEC_INDEX>`/);
   assert.match(gatherer, /Spec lookup unavailable: <first error line>/);
-  assert.doesNotMatch(gatherer, /used directory listing/);
+  assert.match(gatherer, /Docs lookup unavailable: <first error line>/);
+  for (const dir of ['skills', 'agents']) {
+    for (const path of readdirSync(new URL(`../${dir}/`, import.meta.url), { recursive: true })) {
+      if (path.endsWith('.md')) assert.doesNotMatch(read(`${dir}/${path}`), /--query\b/, path);
+    }
+  }
   const links = [
     ['skills/gauntlet/SKILL.md', 'brainstorm/ticket-acceptance.md', null],
     ['skills/gauntlet/SKILL.md', 'brainstorm/spec-finalization.md', 'Spec Self-Review (Before User Review Gate)'],

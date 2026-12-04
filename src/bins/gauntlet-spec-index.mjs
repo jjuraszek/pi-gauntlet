@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Lexical search over spec and docs corpora (FTS5, bm25, shared confidence rule); telemetry joined for specs only.
 import { readFileSync, appendFileSync, existsSync, statSync, lstatSync, readdirSync, mkdirSync, rmSync, realpathSync, openSync, readSync, closeSync } from "node:fs";
 import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
@@ -10,12 +9,7 @@ import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolv
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 
-const SCHEMA_VERSION = 3;
-const EVIDENCE_DF_FRACTION = 0.5;
-const MIN_EVIDENCE_TOKENS = 2;
-const SCORE_RATIO = 0.5;
-// Policy floor, not derived from the rule: below it an empty result says little about coverage.
-const MIN_CORPUS = 10;
+const SCHEMA_VERSION = 4;
 // Default banner grammar of skills/gauntlet/brainstorm/superseding.md; a named-section
 // scope or anything after `- fully` keeps the spec live.
 const FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
@@ -30,15 +24,15 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS meta  (key TEXT PRIMARY KEY, value TEXT);
   CREATE TABLE IF NOT EXISTS files (corpus TEXT NOT NULL, path TEXT NOT NULL, mtime_ms INTEGER, size INTEGER, PRIMARY KEY (corpus, path));
   CREATE VIRTUAL TABLE IF NOT EXISTS specs USING fts5(
-    path UNINDEXED, service UNINDEXED, title, goal, headings, body, state UNINDEXED,
+    path UNINDEXED, title UNINDEXED, body, state UNINDEXED,
     tokenize = 'porter unicode61');
   CREATE VIRTUAL TABLE IF NOT EXISTS docs USING fts5(
-    path UNINDEXED, title, headings, body,
+    path UNINDEXED, title UNINDEXED, body,
     tokenize = 'porter unicode61');
 `;
 
 const usage = () => {
-  process.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare | [--prepared] [--read] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
+  process.stderr.write('usage: gauntlet-spec-index (--prepare | [--corpus specs|docs] [--prepared] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>] [--read | --limit N]) [--exclude <repo-relative path>]...\n');
   process.exit(1);
 };
 const die = (msg) => {
@@ -48,13 +42,12 @@ const die = (msg) => {
 
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let query, prepared, read;
+  let prepared, read;
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--query" && argv[i + 1] !== undefined) query = argv[++i];
-    else if (argv[i] === "--prepared") prepared = true;
+    if (argv[i] === "--prepared") prepared = true;
     else if (argv[i] === "--read") read = true;
     else if (argv[i] === "--phrase" && argv[i + 1] !== undefined) {
       const phrase = argv[++i];
@@ -71,12 +64,11 @@ function parseArgs(argv) {
     else if (argv[i] === "--exclude" && argv[i + 1] !== undefined) exclude.push(argv[++i]);
     else usage();
   }
-  if (phrases.length || named.length) {
-    if (query !== undefined || (corpus === "docs" && (named.length || fullMark || prepared))) usage();
-  } else if (query === undefined || fullMark || prepared || read) usage();
+  if (!phrases.length && !named.length) usage();
+  if (corpus === "docs" && (named.length || fullMark || prepared)) usage();
   if (read && limit !== undefined) usage();
   const selectors = (xs) => read ? [...new Set(xs)].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))) : xs;
-  return { query, corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read };
+  return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read };
 }
 
 function nodeOk() {
@@ -112,7 +104,7 @@ function discover(root) {
   const realRoot = realpathSync(root);
   const out = [];
   const seen = new Set();
-  const collect = (relDir, service) => {
+  const collect = (relDir) => {
     const abs = join(root, relDir);
     let real;
     try {
@@ -129,14 +121,14 @@ function discover(root) {
       if (!name.endsWith(".md")) continue;
       const rel = `${relDir}/${name}`;
       const st = statSync(join(root, rel));
-      if (st.isFile()) out.push({ path: rel, service, mtime_ms: Math.trunc(st.mtimeMs), size: st.size });
+      if (st.isFile()) out.push({ path: rel, mtime_ms: Math.trunc(st.mtimeMs), size: st.size });
     }
   };
   const { specDirs } = specDirsFor(root);
   const svc = services(root).sort((a, b) => a.localeCompare(b));
   for (const d of specDirs) {
-    collect(d, "root");
-    for (const s of svc) collect(`${s}/${d}`, s);
+    collect(d);
+    for (const s of svc) collect(`${s}/${d}`);
   }
   return out;
 }
@@ -289,10 +281,8 @@ function extract(text, path, pattern = FULLY_BANNER) {
   const fenced = fenceMask(lines);
   const h1 = lines.findIndex((l, i) => !fenced[i] && l.startsWith("# "));
   const title = (h1 >= 0 ? lines[h1].slice(2).trim() : "") || basename(path, ".md");
-  const goal = lines.find((l) => l.startsWith("**Goal:**"))?.slice("**Goal:**".length).trim() ?? "";
-  const headings = lines.filter((l, i) => !fenced[i] && /^##{1,2} /.test(l)).map((l) => l.replace(/^#+ /, "")).join("\n");
   const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
-  return { title, goal, headings, state };
+  return { title, state };
 }
 
 function refresh(db, root, corpus) {
@@ -323,59 +313,7 @@ function refresh(db, root, corpus) {
   }
 }
 
-const tokens = (query) => query.split(/[^\p{L}\p{N}\p{Co}]+/u).filter((t) => t.length >= 2);
 const quote = (t) => `"${t.replaceAll('"', '""')}"`;
-const toMatch = (toks) => toks.map(quote).join(" OR ");
-
-// Porter is not idempotent (manatee -> manate -> manat), so MATCH always receives an
-// original token; the vocab pass only decides which tokens are the same term.
-function representatives(db, toks) {
-  const mem = new db.constructor(":memory:");
-  try {
-    mem.exec("CREATE VIRTUAL TABLE q USING fts5(t, tokenize = 'porter unicode61'); CREATE VIRTUAL TABLE qi USING fts5vocab(q, 'instance')");
-    const ins = mem.prepare("INSERT INTO q (rowid, t) VALUES (?, ?)");
-    toks.forEach((t, i) => ins.run(i + 1, t));
-    const rep = new Map();
-    for (const r of mem.prepare("SELECT term, doc FROM qi ORDER BY doc, offset").all()) if (!rep.has(r.term)) rep.set(r.term, toks[r.doc - 1]);
-    return rep;
-  } finally {
-    mem.close();
-  }
-}
-
-function confidenceFilter(rows, evidence) {
-  return rows.filter((r) => {
-    const hits = evidence.filter((e) => e.all.has(r.rowid)).length;
-    const strong = evidence.filter((e) => e.strong.has(r.rowid)).length;
-    return hits >= MIN_EVIDENCE_TOKENS && strong >= MIN_EVIDENCE_TOKENS;
-  });
-}
-
-function query(db, corpus, toks, { limit, exclude }) {
-  const { table } = corpus;
-  const n = db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
-  const rowids = (match) => new Set(db.prepare(`SELECT rowid FROM ${table} WHERE ${table} MATCH ?`).all(match).map((r) => r.rowid));
-  const reps = representatives(db, toks);
-  const terms = [...new Set(reps.values())];
-  const evidence = [];
-  for (const tok of terms) {
-    const all = rowids(quote(tok));
-    if (all.size === 0 || all.size >= n * EVIDENCE_DF_FRACTION) continue;
-    evidence.push({ all, strong: rowids(corpus.strong.map((f) => `${f}:${quote(tok)}`).join(" OR ")) });
-  }
-  if (evidence.length < MIN_EVIDENCE_TOKENS) return { rows: [], n };
-  const rows = db.prepare(
-    `SELECT rowid, ${corpus.select}, bm25(${table}, ${corpus.weights.map((w) => w.toFixed(1)).join(", ")}) AS score
-     FROM ${table} WHERE ${table} MATCH ?`,
-  ).all(toMatch(terms)).filter((r) => !exclude.includes(r.path));
-  const kept = confidenceFilter(rows, evidence);
-  const live = (r) => !corpus.hasState || r.state === "live";
-  kept.sort((a, b) => Number(!live(a)) - Number(!live(b)) || a.score - b.score);
-  const best = kept.find(live);
-  const cut = best ? kept.filter((r) => Math.abs(r.score) >= SCORE_RATIO * Math.abs(best.score)) : kept;
-  return { rows: cut.slice(0, limit), n };
-}
-
 const print = (...fields) => process.stdout.write(fields.join("\t") + "\n");
 const match = (phrase) => `body:${quote(phrase)}`;
 
@@ -540,7 +478,7 @@ function readNominations(db, root, corpus, phrases, named, n, remaining) {
     print("doc", filesCell(doc.path), cell(doc.title));
     if (corpus === "specs") {
       records ??= telemetryCorpus(root);
-      const { files } = telemetry(root, doc.path, records);
+      const files = modifiedFiles(root, doc.path, records);
       if (files) print("files", filesCell(doc.path), filesCell(files));
       const lines = doc.body.split(/\r?\n/), fenced = fenceMask(lines);
       const title = lines.findIndex((line,i) => !fenced[i] && line.startsWith('# '));
@@ -569,95 +507,50 @@ function telemetryCorpus(root) {
   return new Map(result.records.map(({ path, bytes }) => [path.slice(prefix.length), bytes]));
 }
 
-function telemetry(root, specPath, records) {
-  const blank = { status: null, shipped_at: null, files: "" };
+function modifiedFiles(root, specPath, records) {
   const p = specPath.replace(/\.md$/, ".yaml");
   const bytes = records.get(p);
-  if (bytes === undefined) return blank;
+  if (bytes === undefined) return "";
   let rec;
   try {
     rec = parseYaml(bytes);
   } catch {
     process.stderr.write(`gauntlet-spec-index: warning: unreadable telemetry ${p}\n`);
-    return blank;
+    return "";
   }
-  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return blank;
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return "";
   const mf = rec.derived?.modified_files;
-  const files = Array.isArray(mf)
+  return Array.isArray(mf)
     ? mf.filter((f) => typeof f === "string" && existsSync(join(root, f))).join(";")
     : "missing";
-  return { status: rec.status ?? null, shipped_at: rec.shipped_at ?? null, files };
 }
 
 const cell = (v) => (v === null || v === undefined ? "" : String(v).replace(/\s+/g, " ").trim());
 // Paths keep their spaces; only column and row delimiters are neutralised.
 const filesCell = (v) => v.replace(/[\t\r\n]+/g, " ");
 
-function docSnippet(r) {
-  if (!r.hsnip.includes("\u0001")) return r.bsnip;
-  const fragment = r.hsnip.split("\n").find((line) => line.includes("\u0001")).replace(/[\u0001\u0002]/g, "");
-  return r.headings.split("\n").find((line) => line.includes(fragment));
-}
-
 const CORPORA = {
   specs: {
-    table: "specs",
-    columns: ["path", "service", "title", "goal", "headings", "body", "state"],
-    strong: ["title", "goal"],
-    weights: [0, 0, 10, 5, 2, 1, 0],
-    hasState: true,
-    header: ["score", "path", "service", "title", "status", "shipped_at", "state", "files", "snippet"],
-    select: "path, service, title, state, snippet(specs, 5, '', '', '...', 12) AS snippet",
-    discover,
+    table: "specs", columns: ["path", "title", "body", "state"], discover,
     row: (text, f) => {
-      const x = extract(text, f.path);
-      return [f.path, f.service, x.title, x.goal, x.headings, text, x.state];
-    },
-    format: (root, r, records) => {
-      const t = telemetry(root, r.path, records);
-      return [...[r.score.toFixed(3), r.path, r.service, r.title, t.status, t.shipped_at, r.state].map(cell), filesCell(t.files), cell(r.snippet)];
+      const { title, state } = extract(text, f.path);
+      return [f.path, title, text, state];
     },
   },
   docs: {
-    table: "docs",
-    columns: ["path", "title", "headings", "body"],
-    strong: ["title", "headings"],
-    weights: [0, 10, 3, 1],
-    hasState: false,
-    header: ["score", "path", "title", "snippet"],
-    select: "path, title, headings, snippet(docs, 2, '\u0001', '\u0002', '', 12) AS hsnip, snippet(docs, 3, '', '', '...', 12) AS bsnip",
+    table: "docs", columns: ["path", "title", "body"],
     discover: (root) => discoverDocs(root, includes(root)),
-    row: (text, f) => {
-      const x = extract(text, f.path);
-      return [f.path, x.title, x.headings, text];
-    },
-    format: (root, r) => [r.score.toFixed(3), r.path, r.title, docSnippet(r)].map(cell),
+    row: (text, f) => [f.path, extract(text, f.path).title, text],
   },
 };
 
 async function main() {
   if (!nodeOk()) die(`gauntlet-spec-index needs Node >=24.15.0 (found ${process.versions.node})`);
   const args = parseArgs(process.argv.slice(2));
-  const { query: text, corpus: name, limit = 10, exclude } = args;
-  const toks = text === undefined ? undefined : tokens(text);
-  if (toks?.length === 0) usage();
   const root = repoRoot();
-  const corpus = CORPORA[name];
   const db = await openDb(root, args.prepared);
-  if (!args.prepared) refresh(db, root, corpus);
-  if (!toks) {
-    if (!args.prepare) phraseSearch(db, root, args);
-    db.close();
-    return;
-  }
-  const { rows, n } = query(db, corpus, toks, { limit, exclude });
-  const records = name === "specs" ? telemetryCorpus(root) : new Map();
-  const out = [corpus.header.join("\t")];
-  for (const r of rows) out.push(corpus.format(root, r, records).join("\t"));
-  process.stdout.write(out.join("\n") + "\n");
-  if (rows.length === 0 && n < MIN_CORPUS) {
-    process.stderr.write(`gauntlet-spec-index: ${name} corpus has ${n} documents - too small for the confidence rule; no rows returned\n`);
-  }
+  if (!args.prepared) refresh(db, root, CORPORA[args.corpus]);
+  if (!args.prepare) phraseSearch(db, root, args);
   db.close();
 }
 

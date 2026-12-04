@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Design lookup now searches spec and documentation bodies for names from the request and the first code read. The draft summarizes relevant decisions and lists matching sections left unread under the configurable passage limit. The index no longer accepts `--query`; use `--phrase` for ranked matches or add `--read` for passages. (#196)
+
 - Verify now marks earlier specs that the finished change makes stale; brainstorming records named predecessors but leaves them untouched. The judge checks named specs first, then phrase matches, up to 20 candidates by default. Projects that override the banner syntax must supply its literal prefix and the regular expression for a fully superseded mark. (#197)
 
 ## v9.3.6 - 2026-12-04

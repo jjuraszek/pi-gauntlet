@@ -266,6 +266,8 @@ const tokenChecks = [
   ["skills/gauntlet/brainstorm/gatherer.md", "Judge by topic; shared file paths never decide.", true],
   ["skills/gauntlet/brainstorm/gatherer.md", "Spec lookup unavailable: <first error line>", true],
   ["skills/gauntlet/brainstorm/gatherer.md", "node <SPEC_INDEX> --corpus docs --read --phrase", true],
+  ["README.md", "readLimit", true],
+  ["README.md", "100000", true],
   ["skills/gauntlet/brainstorm/gatherer.md", "readLimit", true],
   ["skills/gauntlet/brainstorm/gatherer.md", "100000", true],
   // absent (retired rules)

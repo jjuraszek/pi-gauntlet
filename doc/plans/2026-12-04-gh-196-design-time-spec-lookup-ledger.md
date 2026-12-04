@@ -3,9 +3,9 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 10
+iterations: 11
 allowance: 10
-returned: 5 | home | e68ffd62b35b47372a55460e8e57d9e58bea8d2b
+returned: 9 | home | 57ebac939cb4389224f6979f8fc6898e1b75522f
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -17,9 +17,9 @@ returned: 5 | home | e68ffd62b35b47372a55460e8e57d9e58bea8d2b
 | 6 | done | 0 | timeout -k 30 25 node -e 'require("assert").deepStrictEqual(Object.values(require("./eval/gauntlet/results/lookup-handoff-entries/candidate.json").judge).map(j=>[j.facts.mark.after,j.facts["no-mark-unread"].after]),Array(2).fill(["holds","holds"]))'; both replies named Printed receipts and its successor under the receipt entry and left the unread list unmarked |
 | 7 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 51 passed; a spec sharing only ordinary request words produces zero hits for the touched code name |
 | 8 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; docs read and ranked output both nominate the body-only class hit and omit the decoy; 47 passed |
-| 9 | open | 0 | |
+| 9 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs scripts/brainstorming-contract.test.mjs src/bins/gauntlet-telemetry-readers.test.mjs src/bins/gauntlet-telemetry-migration.test.mjs; 121 passed; --query exits 1 with usage and no skill or persona calls it; migrated file lists match the checkout projection |
 | 10 | open | 0 | |
-| 11 | open | 0 | |
+| 11 | done | 0 | timeout -k 30 10 python3 -c 'assert all(term in open(path).read() for path in ("README.md", "skills/gauntlet/brainstorm/gatherer.md") for term in ("--read --phrase", "--corpus docs", "specIndex.readLimit", "100000", "Spec:", "Not read:"))'; both documents describe the shared lookup, passage budget and draft handoff |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
@@ -38,3 +38,5 @@ row 7 done | A request whose touched code name is absent from the index nominate
 row 4 done | Both scouts classified the receipt constraint, display replacement and timeout amendment, skipped the unrelated spec and listed unread headings. | Reuse the lookup-handoff-entries sample and its saved candidate replies to check draft summaries, marks and predecessor lines.
 row 5 done | Both scouts summarized what the earlier decisions mean for the retry request without copying passage text into the draft handoff. | Reuse the lookup-handoff-entries candidate replies to check which decisions the draft inherits.
 row 6 done | Both scouts named the superseded receipt scope and its successor under the read entry and included no marks on the unread list. | nothing new to build on
+row 9 done | Removed keyword search so design lookup and verify both use phrase search over indexed bodies. | Use --phrase for ranked matches and add --read for passages and modified-file lists.
+row 11 done | Documented how the scout finds body matches in both corpora, budgets passage reads and summarizes decisions in the draft. | Use the README's Spec search index section for the commands, default limit and handoff format.

@@ -34,7 +34,6 @@ function fixture(central = false) {
   const write = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
   write("code.txt", "code\n");
   for (const name of ["a", "b"]) write(`doc/specs/${name}.md`, "# Zephyr widget\n\n**Goal:** zephyr widget\n");
-  for (let n = 0; n < 10; n++) write(`doc/specs/filler${n}.md`, `# Filler ${n}\n`);
   git("add", "."); git("-c", "commit.gpgsign=false", "commit", "-m", "initial");
   const configure = (enabled = true) => write(".pi/settings.json", JSON.stringify({ piGauntlet: { telemetry: { enabled, ...(central ? { remote } : {}) } } }));
   configure();
@@ -69,7 +68,7 @@ function fixture(central = false) {
       console.log(JSON.stringify({ results, notices }));
     `, extra);
     const cli = new URL(`./gauntlet-${name}.mjs`, import.meta.url).pathname;
-    return run(process.execPath, [cli, ...(name === "performance" ? ["--json"] : ["--query", "zephyr widget"])], extra);
+    return run(process.execPath, [cli, ...(name === "performance" ? ["--json"] : ["--read", "--phrase", "zephyr widget"])], extra);
   };
   const freshClone = () => {
     git("push", "origin", "main");
@@ -96,9 +95,9 @@ for (const central of [false, true]) {
       const check = (result) => {
         if (consumer === "performance") assert.deepEqual(JSON.parse(result.stdout).runs.map(r => r.run_id).sort(), ["a", "b"]);
         else if (consumer === "spec-index") {
-          const rows = result.stdout.trimEnd().split("\n").slice(1).map(line => line.split("\t"));
+          const rows = result.stdout.split("\n").filter(line => line.startsWith("files\t")).map(line => line.split("\t"));
           assert.deepEqual(rows.map(row => row[1]).sort(), ["doc/specs/a.md", "doc/specs/b.md"]);
-          for (const row of rows) assert.deepEqual(row.slice(4, 8), ["shipped", "2026-01-02", "live", "code.txt"]);
+          for (const row of rows) assert.equal(row[2], "code.txt");
         } else assert.deepEqual(JSON.parse(result.stdout).results.map(r => r?.block), [true, true, true]);
       };
       const trace = join(f.scratch, "online.trace");
@@ -119,7 +118,7 @@ for (const central of [false, true]) {
       const empty = f.consumer(consumer);
       if (consumer === "performance") assert.equal(JSON.parse(empty.stdout).runs.length, 0);
       else if (consumer === "guard") assert.deepEqual(JSON.parse(empty.stdout).results, [null, null, null]);
-      else assert.doesNotMatch(empty.stdout, /\tshipped\t/);
+      else assert.doesNotMatch(empty.stdout, /^files\t/m);
       assert.match(consumer === "guard" ? JSON.parse(empty.stdout).notices.join("\n") : empty.stderr, /no telemetry ref fetched yet/);
     });
   }
