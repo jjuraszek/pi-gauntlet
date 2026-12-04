@@ -134,8 +134,8 @@ For an ancestor step-4 re-review, integrate prior items through **Prior-item clo
 | New finding | Integration |
 |---|---|
 | Inside the delta | Use the severity translation above. |
-| Outside the delta, Critical | Keep as a blocker. |
-| Outside the delta, Moderate or Minor | Print only under `show evidence` as `[Moderate] (outside fix delta)` or `[Minor] (outside fix delta)`, retaining text and locator; exclude from both `Blockers` and `Nits`. |
+| Outside the delta, Critical or Moderate with a `regression:` line | Keep as a blocker. |
+| All other outside-delta findings | Print only under `show evidence` with the stated severity and `(outside fix delta)`, retaining text and locator; exclude from both `Blockers` and `Nits`. |
 
 Judge contract findings (AC outcomes, Design clauses, claim dispositions, check dispositions, doc drift) on the whole assessed head; apply no delta exemption to them.
 

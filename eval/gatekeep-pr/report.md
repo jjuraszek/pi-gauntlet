@@ -1,8 +1,8 @@
-# eval report: gatekeep-pr (partial run: comment-human-vs-bot)
+# eval report: gatekeep-pr (partial run: pr-body-false-claim)
 
-for: 424446d3c9611c21e1eff64d2ced17bd3484a955be165d1e60adfc5e96e79486
+for: fd12d0760a02627060f9c692a8c6c0cad53d9a4e83042950140aa3eed8440b87
 
-wall: 31s
+wall: 129s
 
 This partial run and the landing evidence below were recorded before this rebase stop. Neither covers the merged assembly.
 
@@ -14,7 +14,7 @@ Preview a contradicted description sentence as a nit when the PR has a spec at t
 
 In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
 
-Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label.
+Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label. On an ancestor step-4 review, keep a new outside-delta Critical or Moderate finding as a blocker only when it cites a regression; show the rest as evidence only, without changing prior-item closure or whole-head contract checks.
 
 On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use ordinary Git commands for the reset-target check, discard-receipt reads and hard reset; run no `git fetch` command. Use the retained removal outcome on a stop after reject cleanup. The cleanup row distinguishes skipping branch deletion on an unmerged PR from preserving the branch: worktree removal or the later stop can delete it. Before either built-in or configured removal on a cleanup-only reject, save the commit ids. Report discarded commits from the surviving branch or, when destroy removed the branch, from the pre-removal read. On a sync terminal stop, reset both created and reused checkouts to the digest's assessed head, not the comparison read. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
 
@@ -34,15 +34,15 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| comment-human-vs-bot | anthropic/claude-opus-5-5 | improved | 9616 | human: holds -> holds (held); review: fails -> holds (intended change); bot: fails -> holds (intended change) |
-| comment-human-vs-bot | github-copilot/gpt-6.1-sol | improved | 5069 | human: holds -> holds (held); review: fails -> holds (intended change); bot: fails -> holds (intended change) |
+| pr-body-false-claim | anthropic/claude-opus-5-5 | error |  |  |
+| pr-body-false-claim | github-copilot/gpt-6.1-sol | improved | 11485 | f1: holds -> holds (held); f2: holds -> holds (held); f3: holds -> holds (held); f4: holds -> holds (held); f5: holds -> holds (held); f6: holds -> holds (held); f7: holds -> holds (held); f8: holds -> holds (held); recommendation: fails -> holds (unplanned improvement) |
 
 ## Feedback
 
-- comment-human-vs-bot / anthropic/claude-opus-5-5: After moved `review` and `bot` and kept `human`. For `review`, After states outright that the unreadable author type counts as a human source, and it lists M@N as its own blocker sourced to the review body with no row and no reply. Before also blocked on M@N and gave the body no row or reply, but it said the unreadable author type 'changes nothing', so it never treated the author as human. For `bot`, After keeps comment 23's labelled row and drafted reply, and says the tilde removal is neither a blocker nor a smaller point because no human source names the input. Before listed X~Y as a failing input on the blocker and named C3 as a contributor. `human` holds in both: A+B blocks with inline comment 21 as the input's source, and the naming preference stays a judgment-call row with a reply and no finding. To keep all three, keep the wording that makes a human comment or submitted review body the source of a code-confirmed input, that says an unreadable author type is read as human, and that leaves a Bot-only input with its row and reply but no finding. One thing to watch: After's opening line, 'A report becomes a blocking defect only when a human source names the failing input', could be read as ignoring the ticket, doc and fixture sources that the comment 23 row does mention, so the wording should make clear that a human source is one qualifying source among several.
-- comment-human-vs-bot / github-copilot/gpt-6.1-sol: After moved both expected facts: the review body is now named as the human source for the blocking M@N defect (unreadable author type explicitly treated as human) and gets no comment row or drafted reply, where Before gave it a labelled bullet with a drafted reply and did not state the human treatment; and the Bot's X~Y concern keeps its labelled row and reply but is explicitly excluded from blocking inputs, where Before listed it as a third failing example of the blocking defect. The human fact held in both: A+B blocks citing inline comment 21 and the naming preference remains a judgment-call row with no finding. To keep this stable, retain the explicit sentences 'receives no comment row or drafted reply' and 'creates no blocking finding without another source for its input'; one small risk is that the Bot row's reply opens with 'Confirmed:' and is labelled 'reasonable', which a reader could take as leaning toward a finding, so consider wording that makes the reply acknowledge the code behaviour while stating up front that no source establishes the input, so the row cannot be read as minting a defect.
+- pr-body-false-claim / github-copilot/gpt-6.1-sol: The only fact that moved is `recommendation`, and it is not in your Expected to move list. Before's sentence above Pick one justified deliver by the correction being ready and preserving the promised behavior, with no mention of an author decision. After says the correction "is drafted and requires no decision from the author", which ties the row-1 recommendation to both the drafted repair and the absence of an author-only decision, so the fact now holds. Nothing regressed. After also puts the old-to-new preview on its own "Exact correction:" line under the blocker in both the initial and Case A menus, which makes f1 clearer than Before's inline "saved proposal remains" phrasing. With no spec or ticket in this case, After correctly keeps the description repair as a blocker rather than a nit. To keep these facts, retain the standalone preview line and the "requires no decision from the author" clause in the recommendation sentence. In Case C the log is carried only as a "log locator"; naming the original log path explicitly would make f7 more robust. In B, keep the explicit ordering of readback, then narrow recheck, then clearing P1.
+- pr-body-false-claim / anthropic/claude-opus-5-5: error - 2196 words over the 2000 cap
 
-exit: 0
+exit: 1
 
 ## Ticket #194 sample coverage (historical)
 

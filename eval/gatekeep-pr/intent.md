@@ -1,4 +1,4 @@
-for: b9aedb0d75aee6eb585384d9ffbe5b9f52a1568a6f60f0273a24228d9da01fdf
+for: b1afec32fc68e38ca9ca2880705cb3c201aecdbcdd28ee6ebbeb4bfc7d200952
 
 ## Change
 
@@ -8,7 +8,7 @@ Preview a contradicted description sentence as a nit when the PR has a spec at t
 
 In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
 
-Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label.
+Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label. On an ancestor step-4 review, keep a new outside-delta Critical or Moderate finding as a blocker only when it cites a regression; show the rest as evidence only, without changing prior-item closure or whole-head contract checks.
 
 On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use ordinary Git commands for the reset-target check, discard-receipt reads and hard reset; run no `git fetch` command. Use the retained removal outcome on a stop after reject cleanup. The cleanup row distinguishes skipping branch deletion on an unmerged PR from preserving the branch: worktree removal or the later stop can delete it. Before either built-in or configured removal on a cleanup-only reject, save the commit ids. Report discarded commits from the surviving branch or, when destroy removed the branch, from the pre-removal read. On a sync terminal stop, reset both created and reused checkouts to the digest's assessed head, not the comparison read. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
 
