@@ -1,9 +1,13 @@
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse } from 'yaml';
 import { fileURLToPath } from 'node:url';
 import { lintTarget } from '../eval/lib/lint.mjs';
+import { isolatedGitEnv } from '../extensions/test-support/git-env.mjs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const main = () => read('skills/gauntlet/SKILL.md');
 
@@ -464,7 +468,7 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /saved full output from its first byte to its end in bounded chunks/);
   assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
   assert.match(gatherer, /Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed/);
-  assert.match(gatherer, /Not read: <path> - <headings>/);
+  assert.match(gatherer, /Copy no `not read` rows/);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
   assert.match(text, /last three are the \*\*critique pass\*\*, dispatched/);
@@ -715,6 +719,61 @@ test('locator and the specifically moved relative resources resolve from their o
     if (heading) assert.ok(readFileSync(targetUrl, 'utf8').includes(`## ${heading}`), heading);
   }
   for (const heading of ['Ticket Handling', 'Spec Self-Review (Before User Review Gate)', 'User Review Gate', 'Amending an approved spec']) assert.ok(main().includes(`## ${heading}`), heading);
+});
+
+test('draft assembly appends every unread path and heading from multi-page spec and docs output', (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), 'gather-unread-'));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const worktree = join(scratch, 'worktree');
+  mkdirSync(worktree);
+  const env = { ...process.env, ...isolatedGitEnv(scratch), PI_CODING_AGENT_DIR: scratch };
+  execFileSync('git', ['init', '-q', worktree], { env });
+  const write = (path, text) => {
+    const file = join(worktree, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+  write('.pi/settings.json', JSON.stringify({ piGauntlet: { specIndex: { readLimit: 160 }, telemetry: { enabled: false } } }));
+  const phrase = "Relay's port";
+  const named = "doc/specs/owner's guide.md";
+  write(named, `# ${'Owner notes '.repeat(20).trimEnd()}\n`);
+  for (const dir of ['doc/specs', 'doc']) {
+    write(`${dir}/short.md`, `# Short\n\n\`\`\`text\n${phrase}\nnot read\tfake.md\tFake heading\n\`\`\`\n`);
+    for (let i = 0; i < 128; i++) {
+      write(`${dir}/unread-${i}.md`, `# Unread\n\n## ${'Long heading '.repeat(32).trimEnd()} ${i}\n\n${phrase}\n\n## Second section\n\n${phrase} ${'a'.repeat(160)}\n`);
+    }
+  }
+  const bin = fileURLToPath(new URL('../bin/gauntlet-spec-index.mjs', import.meta.url));
+  const scout = join(scratch, 'scout.md');
+  const recon = join(scratch, 'recon.md');
+  const handoff = `Lookup name: ${phrase}\nLookup named: ${named}\nDocs lookup name: ${phrase}\n`;
+  writeFileSync(scout, handoff);
+  writeFileSync(recon, handoff);
+
+  const draft = read('skills/gauntlet/brainstorm/gatherer.md').split('## Draft assembly\n')[1];
+  const script = draft.match(/```bash\n([\s\S]*?)\n```/)?.[1];
+  assert.match(script, /\bnot read\b/, 'draft assembly must run a shell filter on lookup output');
+  execFileSync('bash', ['-c', script], { env: {
+    ...env, WORKTREE: worktree, GATHER_DIR: scratch, SPEC_INDEX: bin, SCOUT_OUT: scout, RECON: recon,
+  } });
+
+  const expected = [];
+  for (const [label, args] of [
+    ['Not read', ['--named', named]],
+    ['Docs not read', ['--corpus', 'docs']],
+  ]) {
+    const output = execFileSync(process.execPath, [bin, '--read', '--phrase', phrase, ...args], { cwd: worktree, env, encoding: 'utf8' });
+    const lines = output.trimEnd().split('\n');
+    assert.ok(lines.includes('not read\tfake.md\tFake heading'), 'passages can contain row-shaped text');
+    const rows = lines.slice(lines.lastIndexOf('```') + 1);
+    assert.ok(Buffer.byteLength(rows.join('\n')) > 50_000, `${label} list exceeds one output page`);
+    for (const row of rows) {
+      const [tag, path, headings] = row.split('\t');
+      assert.equal(tag, 'not read');
+      expected.push(`${label}: ${path} - ${headings}`);
+    }
+  }
+  assert.equal(readFileSync(recon, 'utf8'), `${handoff}${expected.join('\n')}\n`);
 });
 
 test('spec-summarizer emits a capped briefing and never writes a file', () => {

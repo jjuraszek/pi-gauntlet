@@ -77,7 +77,7 @@ Scout (always dispatched):
 > Use only index output for specs, including during the rules walk and code read: record rules-file links into resolved spec folders by path without opening them, exclude those folders from code-read searches, and request a spec by path through `--named`. The index nominates every searchable body hit. Read the complete output; on truncation read the shell tool's saved full output from its first byte to its end in bounded chunks, splitting even a single long row across chunks without skipping bytes. Write no scratch copy.
 > When a name is refused for having no letter or digit, drop it and retry once, skipping the command if no selector remains. On failure write `Spec lookup unavailable: <first error line>` and use only predecessors cited by the code read.
 > Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read. Also enter, as builds on, a spec whose read passage states a decision the change must respect. Use `replaces` when the request discards the earlier decision, `amends` when it changes part of the decision and keeps the rest. Use `Spec: <path> - <builds on | replaces | amends> - <decision contributed or sections replaced or amended>`; state what the decision means for this request in one sentence of your own. Keep passage text out of the draft and omit unrelated hits silently, including from notes. Under its entry, render each `mark` row as `  Superseded: <scope> -> <successor path>` and cite that successor for the superseded scope.
-> Write `Predecessor: <path>, <scope>` for each replaced or amended spec, or `Predecessor: none`. Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed. Copy every `not read` row as `Not read: <path> - <headings>`.
+> Write `Predecessor: <path>, <scope>` for each replaced or amended spec, or `Predecessor: none`. Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed. Copy no `not read` rows from either lookup. From the last successful spec command, write `Lookup name: <name>` for each `--phrase` value and `Lookup named: <path>` for each `--named` value.
 > Judge by topic; shared file paths never decide.
 > Use the `files` rows of named predecessors for their `;`-separated modified paths or `missing`; do not recompute them from git or telemetry. After the `Predecessor:` line(s),
 > and only when at least one predecessor is named, render a `Predecessor anchors`
@@ -92,7 +92,7 @@ Scout (always dispatched):
 > omit the section entirely; `Predecessor: none` produces no anchors section. The anchors
 > are a recon hint, never a selection input.
 > Docs check: with at least one name, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' ...` from the worktree root with the same names. Use the same refused-name retry and complete-output procedure. Both lookups read matching passages in rank order, up to `piGauntlet.specIndex.readLimit` characters per corpus (default `100000`). Open nominated project documentation to check current coverage. On failure write `Docs lookup unavailable: <first error line>` and use only documents cited by the code read.
-> After any predecessor anchors write one `Docs touched: <path> - <section heading>` per document that covers the topic, or `Docs touched: none`. Use the title when no single section applies. Copy every docs `not read` row as `Docs not read: <path> - <headings>`. End with an
+> After any predecessor anchors write one `Docs touched: <path> - <section heading>` per document that covers the topic, or `Docs touched: none`. Use the title when no single section applies. From the last successful docs command, write `Docs lookup name: <name>` for each `--phrase` value. End with an
 > "Open questions that matter for the spec"
 > section. Compact handoff, not a dump.
 
@@ -197,14 +197,46 @@ time:
 ## Draft assembly
 
 Read every leg's temp file in member order, retaining each leg's repo identifier,
-Rules lines, recon and degraded status independently. Write the draft **to the spec path** (normal filename
-convention; slug minted from the initial prompt):
+Rules lines, recon and degraded status independently. For each successful scout, prepare its recon fragment in its `GATHER_DIR`, ending with a newline. Set `WORKTREE`, `SPEC_INDEX`, `GATHER_DIR`, `SCOUT_OUT` and `RECON` to the absolute paths of that leg's worktree, the installed index, the stage scratch directory, the original scout output and the recon fragment. Run this Bash block to rebuild the unread lists from the reported arguments as `Not read: <path> - <headings>` and `Docs not read: <path> - <headings>`. Keep the index output in scratch; do not read it or the appended lists into the session.
+
+```bash
+spec_args=()
+docs_args=()
+while IFS= read -r line || [[ -n "$line" ]]; do
+  case "$line" in
+    'Lookup name: '*) spec_args+=(--phrase "${line#Lookup name: }");;
+    'Lookup named: '*) spec_args+=(--named "${line#Lookup named: }");;
+    'Docs lookup name: '*) docs_args+=(--phrase "${line#Docs lookup name: }");;
+  esac
+done < "$SCOUT_OUT"
+
+append_unread() {
+  local label="$1" error_label="$2" lookup="$GATHER_DIR/lookup.tsv" errors="$GATHER_DIR/lookup.err"
+  shift 2
+  if (cd "$WORKTREE" && node "$SPEC_INDEX" --read "$@") > "$lookup" 2> "$errors"; then
+    awk -F '\t' -v label="$label" '
+      skip { --skip; next }
+      $1 == "passage" { skip = $4; next }
+      $1 == "not read" { printf "%s: %s - %s\n", label, $2, $3 }
+    ' "$lookup" >> "$RECON"
+  else
+    local first_error
+    first_error=$(head -n 1 "$errors")
+    printf '%s lookup unavailable: %s\n' "$error_label" "$first_error" >> "$RECON"
+  fi
+}
+
+if ((${#spec_args[@]})); then append_unread 'Not read' Spec "${spec_args[@]}"; fi
+if ((${#docs_args[@]})); then append_unread 'Docs not read' Docs --corpus docs "${docs_args[@]}"; fi
+```
+
+Write the draft **to the spec path** (normal filename convention; slug minted from the initial prompt). Insert each recon fragment with `cat` in member order so every unread row reaches the draft without being transcribed:
 
 ```markdown
 # CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing
 
 ## Codebase recon
-<scout output, or the degraded text>
+<recon fragments with appended unread rows, or the degraded text>
 
 ## PR under rework
 <rework PR subject only: every per-PR scout subsection, ordered original heads, threads,
