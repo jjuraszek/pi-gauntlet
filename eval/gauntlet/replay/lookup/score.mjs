@@ -103,22 +103,25 @@ function baselineItems(text,paths){
 
 export function items(text,baseline,paths){
   if(baseline)return baselineItems(text,paths);
-  const known=new Set(paths), found=new Map(), unread=new Set();
+  const found=new Map();
   for(const raw of text.split('\n')){
-    const line=raw.trim().replace(/^[-*] /,'').replaceAll('`','');
-    const label=line.replaceAll('**','');
-    const reportsUnread=/^Not read:/i.test(label) || /\b(?:was|is|marks? (?:the document|it)) not read\b|\b(?:index|lookup) did not read\b/i.test(line);
-    if(reportsUnread){
-      for(const path of paths)if(line.includes(path))unread.add(path);
-      continue;
-    }
+    const line=raw.trim().replace(/^[-*] /,'').replaceAll('`','').replaceAll('**','');
     const m=/^Spec:\s*(.+?\.md) - ((?:builds on|replaces|amends) - .+)/.exec(line);
-    if(m&&known.has(m[1]))found.set(m[1],m[2]);
+    if(m)found.set(m[1],m[2]);
   }
-  return [...found].filter(([path])=>!unread.has(path)).map(([path,decision])=>({path,decision}));
+  return [...found].map(([path,decision])=>({path,decision}));
 }
 export const verdict = text => /^\W*(yes|no)\b/i.exec(text)?.[1].toLowerCase();
-export function scoreCounts(rows){let ref=0,hit=0,items=0,relevant=0;for(const r of rows){ref+=r.refs.length;hit+=r.refs.filter(x=>r.paths.includes(x)).length;items+=r.paths.length;relevant+=r.relevant??0;}return {ref,hit,items,relevant};}
+export function scoreCounts(rows){
+  let ref=0,hit=0,items=0,relevant=0;
+  for(const r of rows){
+    ref+=r.refs.length;
+    hit+=r.refs.filter(x=>(r.recallPaths??r.paths).includes(x)).length;
+    items+=r.paths.length;
+    relevant+=r.relevant??0;
+  }
+  return {ref,hit,items,relevant};
+}
 export function scores(rows){const {ref,hit,items,relevant}=scoreCounts(rows);return {recall:ref?hit/ref:0,precision:items?relevant/items:0};}
 const changes = a=>+(a.name!=='N1') + +(a.unit!=='passage') + +(a.order!=='rank');
 export const finalists = arms=>arms.toSorted((a,b)=>b.recall-a.recall||changes(a)-changes(b)||a.nominations-b.nominations||a.name.localeCompare(b.name)||Number(a.unit==='block')-Number(b.unit==='block')||Number(a.order==='rarity')-Number(b.order==='rarity')).slice(0,2);

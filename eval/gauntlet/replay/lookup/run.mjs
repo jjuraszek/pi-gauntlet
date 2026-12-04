@@ -1,9 +1,9 @@
 import { realpathSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, renameSync, existsSync, rmSync, symlinkSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { scoutTools, allPagesReturned } from './tools.mjs';
+import { scoutTools, allPagesReturned, parseRead } from './tools.mjs';
 import { config, here } from './cases.mjs';
 import { isolatedCheckout, loadPi } from '../harness.mjs';
 import { E, variant, judge } from './variants.mjs';
@@ -16,7 +16,7 @@ const recordPath=(dir,key)=>join(dir,hash(JSON.stringify(key))+'.json');
 const scoutKey=(stage,id,arm)=>[stage,id,arm];
 const voteKey=(id,item,i,model)=>['vote',id,item,i,model];
 const today={name:'today'}, e1={name:'N1',unit:'passage',order:'rank',entry:'E1'}, e2={...e1,entry:'E2'};
-const pagedReplayVersion=2;
+const pagedReplayVersion=3;
 const armName=a=>[a.name,a.unit,a.order,a.entry].filter(Boolean).join('/');
 async function cached(dir,key,fn,reusable=()=>true){
   mkdirSync(dir,{recursive:true});const path=recordPath(dir,key);
@@ -50,12 +50,42 @@ function prompt(template,ask,wrapper){
   if(!block)throw Error('Scout task not found');
   return block.split('\n').filter(l=>l.startsWith('>')).map(l=>l.replace(/^> ?/,'')).join('\n').replace('<initial prompt verbatim>',()=>ask).replaceAll('<SPEC_INDEX>',wrapper) + '\nUse read, grep, find and ls for code recon. Bash accepts only a single node invocation of the supplied index, with no shell operators. Tracker access is unavailable. Write nothing; return the handoff in your final message.';
 }
-function pagedStats(calls){
+export function replayUnread(calls,cwd,bin){
+  const last=new Map(), unread={specs:[],docs:[]}, unreadNotices={};
+  for(const {argv,status} of calls)if(status===0){
+    const call=parseRead(argv);
+    last.set(call.corpus,call);
+  }
+  for(const [corpus,label] of [['specs','Spec'],['docs','Docs']]){
+    const call=last.get(corpus);
+    if(!call){
+      unreadNotices[corpus]=corpus==='specs'
+        ? 'Not read: not listed - the handoff carries no spec lookup names'
+        : 'Docs not read: not listed - the handoff carries no docs lookup names';
+      continue;
+    }
+    const r=spawnSync(process.execPath,[bin,...call.unpaged,'--unread'],{cwd,encoding:'utf8',maxBuffer:32<<20,timeout:120_000});
+    if(r.status===0)unread[corpus]=r.stdout.split('\n').filter(l=>l.startsWith('not read\t'));
+    else{
+      const error=(r.stderr?.trim()||r.stdout?.trim()||r.error?.message||`exit ${r.status}`).split('\n')[0];
+      unreadNotices[corpus]=`${label} lookup unavailable: ${error}`;
+    }
+  }
+  const phrases=corpus=>JSON.stringify([...new Set(last.get(corpus).phrases)].sort());
+  const phraseMismatch=last.size===2&&phrases('specs')!==phrases('docs');
+  return {unread,unreadNotices,phraseMismatch};
+}
+export async function scorePagedHandoff(c,record,votesFor){
   // Join pages before parsing passage counts: a passage may straddle a page boundary.
-  const specs=calls.filter(({argv})=>!argv.includes('--corpus')||argv[argv.indexOf('--corpus')+1]==='specs');
-  const stream=specs.map(c=>c.stdout.replace(/(^|\n)page\t\d+\t\d+\n$/,'$1')).join('').replace(/\n$/,'');
-  const {nom,chars}=output(stream);
-  return {nominations:nom.length,characters:chars};
+  const specs=record.calls.filter(({argv})=>parseRead(argv).corpus==='specs');
+  const stream=specs.map(c=>c.stdout.replace(/(^|\n)page\t\d+\t\d+\n$/,'$1')).join('');
+  const {read,chars}=output(stream);
+  const nominations=new Set([...read,...output(record.unread.specs.join('\n')).nom]).size;
+  const readPaths=new Set(read), scored=record.incomplete?[]:items(record.handoff,false,c.paths);
+  const delivered=scored.filter(item=>readPaths.has(item.path));
+  return {refs:c.refs,paths:scored.map(i=>i.path),recallPaths:delivered.map(i=>i.path),
+    relevant:delivered.length?await votesFor(delivered):0,nominations,characters:chars,
+    incomplete:record.incomplete,specFolderResultsRemoved:record.specFolderResultsRemoved,phraseMismatch:record.phraseMismatch};
 }
 const median=noms=>{
   const sorted=noms.toSorted((a,b)=>a-b);
@@ -65,6 +95,7 @@ function summary(arm,rows){
   const {ref,hit,items:count,relevant}=scoreCounts(rows);
   const recall=ref?hit/ref:0,precision=count?relevant/count:0;
   const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0),rows.filter(r=>r.incomplete).length];
+  row.push(...(arm.entry?[rows.filter(r=>r.specFolderResultsRemoved>0).length,rows.filter(r=>r.phraseMismatch).length]:['-','-']));
   return {entry:arm.entry,recall,precision,row};
 }
 export function selectPagedArm(baseline,first,second){
@@ -179,7 +210,8 @@ async function experiment(){
             const dir=mkdtempSync(join(work,'checkout-'));isolatedCheckout(c.repo,c.revision,dir);checkouts.set(c.id,dir);
           }
           const log=mkdtempSync(join(cache,'scout-')), wrapper=recordWrapper(log,index,[]), file=join(log,'trace.json'), pages=[];
-          const tools=scoutTools(pi,checkouts.get(c.id),wrapper,arm.name,pages,()=>readCalls(log).at(-1));
+          const cwd=checkouts.get(c.id), recon={specFolderResultsRemoved:0};
+          const tools=scoutTools(pi,cwd,wrapper,arm.name,pages,()=>readCalls(log).at(-1),recon);
           let failed=false;
           try{await ask(cfg.models.scout,persona,prompt(variant(template,arm.name,arm.entry),c.ask,wrapper),tools,file);}
           catch(error){if(!existsSync(file)||/Lock file is already being held/.test(error?.message))throw error;failed=true;}
@@ -189,11 +221,10 @@ async function experiment(){
           if(!incomplete)assertIndexRan(c.id,calls);
           // The command can exit 0 even when the scout's tool result is truncated.
           const delivered=new Set(pages.filter(p=>p.pageCount!==undefined).map(p=>JSON.stringify(p.argv)));
-          return {handoff,calls:calls.filter(x=>x.status===0&&delivered.has(JSON.stringify(x.argv))),incomplete,trace:`${basename(log)}/trace.json`};
+          return {handoff,calls:calls.filter(x=>x.status===0&&delivered.has(JSON.stringify(x.argv))),
+            ...recon,...replayUnread(calls,cwd,index),incomplete,trace:`${basename(log)}/trace.json`};
         },r=>!r.incomplete);
-        const scored=record.incomplete?[]:items(record.handoff,false,c.paths);
-        const relevant=await votesFor(c,scored);
-        return {refs:c.refs,paths:scored.map(i=>i.path),relevant,...pagedStats(record.calls),incomplete:record.incomplete};
+        return scorePagedHandoff(c,record,scored=>votesFor(c,scored));
       });
     }
     await pagedConfirmation({cases,concurrency,baseline:scoreBaseline,runCase,progress:console.log,report:writeResults});

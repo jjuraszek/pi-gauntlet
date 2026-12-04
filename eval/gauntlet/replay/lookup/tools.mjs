@@ -1,6 +1,8 @@
-import { realpathSync, rmSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
+import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { mergeGauntlet, resolveFlowGuards } from '../../../../extensions/lib/gauntlet-settings.ts';
 
 // Parse only the documented index invocation. No part of a scout command is evaluated by a shell.
 export function indexArgs(command, wrapper) {
@@ -15,23 +17,49 @@ export function indexArgs(command, wrapper) {
   return words;
 }
 
+const inside = (root,path) => path === root || path.startsWith(root.endsWith(sep)?root:root+sep);
 export function checkedPath(cwd, path) {
   const root = realpathSync(cwd), resolved = realpathSync(resolve(root,path || '.'));
-  if (resolved !== root && !resolved.startsWith(root+sep)) throw Error('Outside the replay checkout.');
+  if (!inside(root,resolved)) throw Error('Outside the replay checkout.');
   return resolved;
 }
 
-function parseRead(argv) {
-  const call = { corpus:'specs', pass:0, page:1, selectors:[], added:[], read:false };
+function specFolders(root) {
+  const settings = path => {
+    try { return JSON.parse(readFileSync(path,'utf8'))?.piGauntlet; }
+    catch { return undefined; }
+  };
+  const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(),'.pi','agent');
+  const {specDirs} = resolveFlowGuards(mergeGauntlet(settings(join(agentDir,'settings.json')),settings(join(root,'.pi','settings.json'))));
+  // Match the index's one-level service discovery; the index CLI doesn't export its directory walk.
+  const bases = [root,...readdirSync(root,{withFileTypes:true}).filter(e =>
+    (e.isDirectory() || e.isSymbolicLink()) && !e.name.startsWith('.') && !['node_modules','build'].includes(e.name))
+    .map(e=>join(root,e.name))];
+  const folders = new Set();
+  for (const dir of specDirs) for (const base of bases) {
+    const path = join(base,dir);
+    try {
+      const real = checkedPath(root,path);
+      if (statSync(real).isDirectory()) { folders.add(path); folders.add(real); }
+    } catch { /* Not a directory the index scans. */ }
+  }
+  return folders;
+}
+
+export function parseRead(argv) {
+  const call = { corpus:'specs', pass:0, page:1, selectors:[], phrases:[], added:[], read:false, unpaged:[] };
   for (let i=0; i<argv.length; i++) {
     const flag = argv[i];
-    if (flag === '--read') { call.read = true; continue; }
+    if (flag === '--read') { call.read = true; call.unpaged.push(flag); continue; }
     const value = argv[++i];
     if (!value) throw Error(`Missing value for ${flag}`);
+    if (flag !== '--page') call.unpaged.push(flag,value);
     if (flag === '--corpus' && ['docs','specs'].includes(value)) call.corpus = value;
     else if (flag === '--pass' && ['1','2'].includes(value)) call.pass = Number(value);
-    else if (flag === '--phrase' || flag === '--named') call.selectors.push(JSON.stringify([flag,value]));
-    else if (flag === '--page' && /^[1-9]\d*$/.test(value)) call.page = Number(value);
+    else if (flag === '--phrase' || flag === '--named') {
+      call.selectors.push(JSON.stringify([flag,value]));
+      if (flag === '--phrase') call.phrases.push(value);
+    } else if (flag === '--page' && /^[1-9]\d*$/.test(value)) call.page = Number(value);
     else if (flag === '--added-phrase') call.added.push(value);
     else throw Error(`Unexpected lookup argument: ${flag}`);
   }
@@ -67,7 +95,16 @@ export function allPagesReturned(completed) {
     pageCount === pages.length && parseRead(argv).page === i + 1));
 }
 
-export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall) {
+export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall, recon={specFolderResultsRemoved:0}) {
+  const root = realpathSync(cwd), folders = specFolders(root);
+  const inFolder = path => {
+    for (const folder of folders) if (inside(folder,path)) return true;
+    return false;
+  };
+  function hidden(path) {
+    if (inFolder(path)) return true;
+    try { return inFolder(realpathSync(path)); } catch { return false; }
+  }
   const bash = pi.createBashToolDefinition(cwd, {operations:{async exec(command,_cwd,{onData}) {
     const argv = indexArgs(command,wrapper);
     const {page,corpus} = lookupPass(name,completed,argv);
@@ -100,9 +137,29 @@ export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall) {
     return result;
   }}, ...[pi.createReadToolDefinition,pi.createGrepToolDefinition,pi.createFindToolDefinition,pi.createLsToolDefinition].map(make=>{
     const tool=make(cwd);
-    return {...tool, execute(id,args,signal,update,ctx){
-      const path=checkedPath(cwd,args.path);
-      return tool.execute(id,{...args,path},signal,update,{...ctx,cwd});
+    return {...tool, async execute(id,args,signal,update,ctx){
+      if (hidden(resolve(root,args.path || '.'))) {
+        recon.specFolderResultsRemoved++;
+        throw Error('Path is inside a spec folder; use the index.');
+      }
+      const path=checkedPath(root,args.path), params={...args,path};
+      if (tool.name==='read' || !folders.size) return tool.execute(id,params,signal,update,{...ctx,cwd});
+      const result=await tool.execute(id,params,signal,undefined,{...ctx,cwd});
+      let removed=0;
+      const content=result.content.map(part=>{
+        if (part.type!=='text') return part;
+        const lines=part.text.split('\n').filter(line=>{
+          const paths=tool.name==='grep'
+            ? [...line.matchAll(/:\d+: |-\d+- /g)].map(m=>line.slice(0,m.index))
+            : [line];
+          if (!paths.some(p=>hidden(resolve(path,p)))) return true;
+          removed++;
+          return false;
+        });
+        return {...part,text:lines.join('\n').trimEnd() || 'No results outside spec folders.'};
+      });
+      recon.specFolderResultsRemoved+=removed;
+      return removed ? {...result,content,details:undefined} : result;
     }};
   })];
 }

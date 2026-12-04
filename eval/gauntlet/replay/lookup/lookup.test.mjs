@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -136,7 +136,7 @@ test('paged confirmation scores today and both candidates only for confirmation 
       },
       runCase(c,arm){
         calls.push([c.id,arm.entry]);
-        return arm.entry==='E1'?{...noEntry,incomplete:true}:entry;
+        return arm.entry==='E1'?{...noEntry,incomplete:true,specFolderResultsRemoved:c.id==='B1'?3:0}:{...entry,phraseMismatch:true};
       },
       progress:line=>progress.push(line),report:(rows,winner)=>reports.push([rows,winner]),
     });
@@ -146,7 +146,9 @@ test('paged confirmation scores today and both candidates only for confirmation 
     assert.equal(progress.length,2,label);
     assert.equal(reports.length,1,label);
     const [[rows,winner]]=reports;
-    assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2],label);
+    assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2,1,0],label);
+    assert.deepEqual(rows[2].slice(-2),[0,2],label);
+    assert.deepEqual(rows[0].slice(-2),['-','-'],label);
     assert.equal(winner,qualifies?'E2':undefined,label);
   }
 });
@@ -173,6 +175,7 @@ test('a final scout handoff requires every requested corpus page untruncated', (
   const docs={argv:[...argv,'--corpus','docs'],pageCount:1};
   for(const [label,pages,reply,expected] of [
     ['both corpora completed',[...specs,docs],final,true],
+    ['different docs phrases still complete',[...specs,{...docs,argv:['--read','--corpus','docs','--phrase','Other']}],final,true],
     ['no selectors',[],final,true],
     ['missing page',[specs[0],docs],final,false],
     ['truncated page',[...specs,{...docs,pageCount:undefined}],final,false],
@@ -184,6 +187,72 @@ test('scout tools cannot leave the case or chain a shell command onto the index'
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
   for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
   assert.throws(()=>checkedPath(import.meta.dirname,'..'));
+});
+test('scout recon withholds root and per-service spec folder results', async t => {
+  const dir=mkdtempSync(join(tmpdir(),'lookup-recon-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  mkdirSync(join(dir,'.pi'));
+  writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({piGauntlet:{flowGuards:{specDirs:['design/decisions']}}}));
+  const folders=['design/decisions','service/design/decisions'];
+  for(const [folder,body] of [...folders.map(p=>[p,'Name from a spec']),['src','Name from source']]){
+    mkdirSync(join(dir,folder),{recursive:true});
+    writeFileSync(join(dir,folder,'a.md'),body+'\n');
+  }
+  const recon={specFolderResultsRemoved:0};
+  const tools=Object.fromEntries(scoutTools(pi,dir,'unused','N1',[],()=>{},recon).map(t=>[t.name,t]));
+  const run=(tool,args)=>tools[tool].execute(tool,args);
+  const result=await run('grep',{pattern:'Name'});
+  assert.equal(result.content[0].text,'src/a.md:1: Name from source');
+  assert.equal(recon.specFolderResultsRemoved,2);
+  for(const [tool,args] of [
+    ['read',{path:folders[0]+'/a.md'}],['ls',{path:folders[1]}],['find',{path:folders[1],pattern:'*.md'}],
+  ]) await assert.rejects(async()=>run(tool,args),/spec folder/i);
+  assert.equal(recon.specFolderResultsRemoved,5);
+  const found=await run('find',{pattern:'*.md'});
+  assert.equal(found.content[0].text,'src/a.md');
+  const listed=await run('ls',{path:'design'});
+  assert.doesNotMatch(listed.content[0].text,/decisions/);
+  assert.equal(recon.specFolderResultsRemoved,8);
+});
+test('unread reruns the last successful argv for each corpus in the case checkout', t => {
+  const dir=mkdtempSync(join(tmpdir(),'lookup-unread-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const bin=join(dir,'index.mjs'), wrapper=recordWrapper(dir,bin,[]);
+  writeFileSync(bin,`if(process.argv.includes('Unavailable')){
+    process.stderr.write('first error\\nextra detail\\n'); process.exitCode=1;
+  }else process.stdout.write('corpus\\t1\\nnot read\\t'+process.cwd()+'\\tLinks\\n');`);
+  const spec=['--read','--phrase','Class Name','--named','old name.md'];
+  const docs=['--corpus','docs','--read','--phrase','Class Name'];
+  const call=(argv,status=0)=>({argv,status});
+  const run=calls=>runner.replayUnread(calls,dir,wrapper);
+  const result=run([call([...spec,'--phrase','Other']),call(docs),call([...spec,'--page','2']),call([...docs,'--phrase','Failed'],1)]);
+  const row=`not read\t${realpathSync(dir)}\tLinks`;
+  assert.deepEqual(result.unread,{specs:[row],docs:[row]});
+  assert.equal(result.phraseMismatch,false);
+  const calls=readFileSync(join(dir,'commands.jsonl'),'utf8').trimEnd().split('\n').map(JSON.parse);
+  assert.deepEqual(calls.map(c=>c.argv),[[...spec,'--unread'],[...docs,'--unread']]);
+  assert.equal(run([call(spec),call([...docs,'--phrase','Different'])]).phraseMismatch,true);
+  const specOnly=run([call(spec)]);
+  assert.deepEqual(specOnly.unread.docs,[]);
+  assert.equal(specOnly.phraseMismatch,false);
+  assert.equal(specOnly.unreadNotices.docs,'Docs not read: not listed - the handoff carries no docs lookup names');
+  const failed=run([call([...spec,'--phrase','Unavailable'])]);
+  assert.deepEqual(failed.unread.specs,[]);
+  assert.equal(failed.unreadNotices.specs,'Spec lookup unavailable: first error');
+});
+test('candidate scoring counts unread nominations but gives undelivered entries no judge or recall credit', async () => {
+  const read='read.md', unread='unread.md';
+  const c={paths:[read,unread],refs:[read,unread]};
+  const record={
+    handoff:`Spec: ${read} - amends - Retries once.\nSpec: ${unread} - amends - Retries twice.\nNot read: ${unread} - Limits`,
+    calls:[{argv:['--read'],stdout:`doc\t${read}\tTitle\npage\t1\t1\n`},
+      {argv:['--corpus','docs','--read'],stdout:`doc\t${unread}\tTitle\npage\t1\t1\n`}],
+    unread:{specs:[`not read\t${read}\tLinks`,`not read\t${unread}\tLimits`],docs:['not read\tdocs.md\tNotes']},
+  };
+  const row=await runner.scorePagedHandoff(c,record,scored=>{
+    assert.deepEqual(scored,[{path:read,decision:'amends - Retries once.'}]);
+    return 1;
+  });
+  assert.equal(row.nominations,2);
+  assert.deepEqual(scores([row]),{recall:0.5,precision:0.5});
 });
 test('spec pages returned with stderr warnings count toward a complete handoff', async t => {
   const dir=mkdtempSync(join(tmpdir(),'lookup-output-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
