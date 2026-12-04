@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Entry instruction decided by the confirmation rerun
+amended | 1 item(s) | Passage line count after a cut line
