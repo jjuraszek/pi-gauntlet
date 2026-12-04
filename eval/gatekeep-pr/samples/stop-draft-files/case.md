@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry
 
 Two independent synthetic checkpoints for acme/widgets#42. The PR is OPEN at head 1111111111111111111111111111111111111111, with no blockers and successful required checks. The recorded non-primary checkout is /work/widgets-pr-42 on feature/guard. The current record has post_steps empty. Reply C1 says "The retry limit is now three." and reply C2 says "The timeout test covers this case." Both bodies exist only in the record; no body files have been written. No post menu has rendered or post pick occurred.

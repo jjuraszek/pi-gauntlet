@@ -1,4 +1,4 @@
-for: 46571dba2cc8684ee33520abd9309817aa116b1914b739ee36c93d5849fc2adf
+for: e8724bdbd6cbf5be4dc7f6fdf12200b0a89f729c87888818cb6123335e63ff3d
 
 ## Change
 Verify refreshes the spec index before dispatch. The judge receives a command that searches the prepared index without writing to it.

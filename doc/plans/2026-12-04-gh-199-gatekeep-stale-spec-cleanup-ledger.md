@@ -3,13 +3,13 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 3537df885082509a91bd81d532ced2e9fe93822b
+returned: 1 | home | d7c0aff655e03f4769d29dfa57f9dfff47bb6426
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | |
+| 1 | failed | 1 | timeout -k 30 10 python3 -c 'assert [c["facts"]["finding"]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; unreachable: the gate replay requires a committed stale-spec-finding fixture - the main session can run the selected sample after this commit; stale-spec-finding prepared locally; mail-queue-export replay unchanged, both models returned the stale section |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 44 passed, 0 failed; includes adjacent-phrase matching and warm searches without opening spec files |
@@ -26,3 +26,4 @@ returned: seed | home | 3537df885082509a91bd81d532ced2e9fe93822b
 
 ## Decisions
 row 0 done | seeded 2 rows, closed 1 on baseline | row 1
+row 1 failed | Added the gate's stale-spec finding rule and replay fixture; the mail-queue judge passed, but the new gate fixture was not yet committed for a paid replay. | Run only the committed gatekeep-pr stale-spec-finding sample and check its saved findings; reuse the mail-queue-export results.
