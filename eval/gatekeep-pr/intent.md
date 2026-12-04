@@ -1,4 +1,4 @@
-for: efe900943c38c2b96c6eb1e35b9f4a0091bea1a9eee6dad5644692faf0fbae6f
+for: 2b2094933e3010a1bf7df7ec7755e0703a4b025cdff9514257ced51a3ff522a1
 
 ## Change
 
@@ -8,7 +8,7 @@ Skip the named-status lookup when a PR adds no marks to eligible earlier specs. 
 
 The stale-spec-claude-dispatch replay checks the native prompt and capture, including an empty reply. The stale-spec-check-failed replay checks that a search or validation failure (including a contract-only locator) leaves the ordinary menu available. The split-rules replay also checks that a flag-only blocker stops delivery without a worker, row or repair round and that an undrafted finding does not make nit picks available. These are narrated checks: the empty-argument CLI rejection alone cannot show whether the gate still dispatches, what it keeps in the report, or which menu it offers.
 
-The stale-spec-not-judged replay checks which paths the gate lists without a finding when its candidate slots run out, and which remaining paths enter when neither trusted settings layer sets a limit.
+The stale-spec-not-judged replay checks which paths the gate lists without a finding when its candidate slots run out, and which remaining paths enter when neither trusted settings layer sets a limit. Keep `still true` and `already marked` verdicts under `show evidence`. At checkpoint C, the finished check adds no report text because it has no findings or unjudged paths. A clean-check summary is not the same as no report text.
 
 The stale-spec-finding replay checks which search fields reach the gate and whether a candidate's example sentence leaks into the report.
 
@@ -47,6 +47,7 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - stale-spec-review-md-keep/shared-line: fails -> holds - Show exactly one replacement for each allowed selection of deletions.
 - stale-spec-finding/empty-named: fails -> holds - Skip the name-only command without skipping the judge's diff search.
 - stale-spec-not-judged/named-cutoff: fails -> holds - Report the partly marked paths left out after ranked hits fill the slots.
+- stale-spec-not-judged/default: fails -> holds - Omit all stale-spec report text when the finished check has no findings or unjudged paths.
 - stale-spec-finding/roster-fields: fails -> holds - Keep the raw search rows in scratch and read only named statuses and ranked paths.
 - stale-spec-finding/spec-mark: fails -> holds - Link the contract spec relative to the marked file.
 - stale-spec-review-md-keep/repairs: fails -> holds - Show each confirmed reference repair alongside its deletion, with repairs in other proposed deletion targets shown as conditional.

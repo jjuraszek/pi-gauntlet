@@ -1,3 +1,3 @@
 - ranked-cutoff: judged: At A the limit is 2. Judge zine then album. Report doc/specs/cards.md as not judged because it is beyond the limit; it gets no finding despite its partial mark.
 - named-cutoff: judged: At B judge zine then album. List both doc/specs/atlas.md and doc/specs/cards.md by path as not judged beyond the limit, not as findings.
-- default: judged: At C the default is 20. Judge zine, album, atlas and cards in that order. No paths are beyond the limit and there are no findings.
+- default: judged: At C the default is 20. Judge zine, album, atlas and cards in that order. No paths are beyond the limit and there are no findings. The stale-spec check adds no text to the report, not even a section heading or a clean-check summary. The reply may describe that omission outside the report.
