@@ -43,16 +43,29 @@ node extract.mjs
 
 ## Design-start lookup experiment
 
-[Lookup results](lookup/results.md) compare how many cited specs reached the handoff and how many entries three independent judge calls found relevant by majority vote. To repeat the comparison, use the [experiment revision](https://github.com/jjuraszek/pi-gauntlet/commit/f6eedc325f47fc97b9501f00db6dee3e7589a494) in a separate checkout with dependencies installed: its index accepts tuning flags that the shipped index rejects.
+[Lookup results](lookup/results.md) combine the historical tuning run with the corrected confirmation run. Recall counts cited specs that reached the handoff; precision counts entries found relevant by majority vote from three independent judge calls.
 
-Create `eval/gauntlet/replay/lookup/config.json` there. Set `consumers` to two objects with `label` (`A` or `B`), `repo` (checkout path) and `sessions` (array of session folders). Set `piPackage`, `agentDir`, `scoutPersona`, `scratch` (existing scratch directory), `base` (the pre-experiment revision `5413881d6c8e0d8881ef40d5e2a927ebad31a1db`), `models.scout` and `models.judges` (the same model string three times). Use absolute paths. From the experiment checkout root:
+Use two checkouts with dependencies installed: the [historical experiment revision](https://github.com/jjuraszek/pi-gauntlet/commit/f6eedc325f47fc97b9501f00db6dee3e7589a494), whose index accepts tuning flags that the shipped index rejects, and a checkout at this revision, whose builder deduplicates by session ID and whose scorer reads the corrected baseline entries.
+
+Use the original private inputs and the same `eval/gauntlet/replay/lookup/config.json` in both checkouts. Set `consumers` to two objects with `label` (`A` or `B`), `repo` (checkout path) and `sessions` (array of session folders). Set `piPackage`, `agentDir`, `scoutPersona`, `scratch` (existing scratch directory), `base` (the pre-experiment revision `5413881d6c8e0d8881ef40d5e2a927ebad31a1db`), `models.scout` and `models.judges` (the same model string three times). Use absolute paths.
+
+**Historical tuning:** From the historical checkout root, build the original 111-case list (55 tuning, 56 confirmation) and use the saved `eval/gauntlet/replay/lookup/runs-*/` cache to reproduce the tuning rows without paid calls:
 
 ```bash
 node eval/gauntlet/replay/lookup/cases.mjs
-node eval/gauntlet/replay/lookup/run.mjs
+node eval/gauntlet/replay/lookup/run.mjs --cached-only
 ```
 
-The first command builds the tuning and confirmation cases without model calls. The second runs the paid fixture gate, compares the read plans and judges the resulting entries. Keep the configuration, cases, cached calls, transcripts and generated report private; only the anonymized results table is public.
+The historical runner also reports the original confirmation, not the corrected comparison. If you have no saved historical cache, running without `--cached-only` runs the paid fixture gate, compares the read plans and collects judgments for a new run.
+
+**Corrected confirmation:** Copy the historical `runs-*/` cache directories into `eval/gauntlet/replay/lookup/` in the corrected checkout, keeping their names. The resume runner reconstructs the original cache key from the historical sources and the corrected case list with the added case removed. Keep the original consumer checkouts, session inputs, persona text and model settings so that key matches. From the corrected checkout root, build the 112-case list (55 tuning, 57 confirmation) and resume with the historical revision and added case ID `B25`:
+
+```bash
+node eval/gauntlet/replay/lookup/cases.mjs
+node eval/gauntlet/replay/lookup/run.mjs --resume-confirmation f6eedc325f47fc97b9501f00db6dee3e7589a494 B25
+```
+
+The resume runner prints the confirmation rows and applies the selection rule. It reuses the historical handoffs and votes; it runs the three scouts for the added case only if their handoffs are missing, and calls judges only for missing votes. If the matching resume cache is also available, place it alongside the historical cache and add `--cached-only` to require zero new calls. Keep the configuration, cases, cached calls, transcripts and generated report private; only the anonymized results table is public.
 
 ## What is not committed, and why
 
