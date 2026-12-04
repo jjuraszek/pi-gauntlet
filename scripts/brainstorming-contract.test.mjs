@@ -457,6 +457,9 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /node <SPEC_INDEX> --read --phrase '<name>'/);
   assert.match(gatherer, /every code name the request carries or the touched code defines/);
   assert.match(gatherer, /pass no ordinary word/);
+  assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
+  assert.match(gatherer, /record rules-file links into resolved spec folders by path without opening them/);
+  assert.match(gatherer, /exclude those folders from code-read searches/);
   assert.match(gatherer, /as builds on, a spec whose read passage states a decision the change must respect/);
   assert.match(gatherer, /saved full output from its first byte to its end in bounded chunks/);
   assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
@@ -689,6 +692,8 @@ test('incoming routes wait for fresh consent but retain stateful continuation an
 test('locator and the specifically moved relative resources resolve from their owners', () => {
   const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
   assert.match(gatherer, /`\.\.\/\.\.\/\.\.\/bin\/gauntlet-spec-index\.mjs` from the directory of this installed file and pass the absolute path as `<SPEC_INDEX>`/);
+  assert.match(gatherer, /When a name is refused for having no letter or digit, drop it and retry once, skipping the command if no selector remains/);
+  assert.match(gatherer, /Use the same refused-name retry/);
   assert.match(gatherer, /Spec lookup unavailable: <first error line>/);
   assert.match(gatherer, /Docs lookup unavailable: <first error line>/);
   for (const dir of ['skills', 'agents']) {
