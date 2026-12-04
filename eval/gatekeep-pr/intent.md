@@ -1,4 +1,4 @@
-for: 2b2094933e3010a1bf7df7ec7755e0703a4b025cdff9514257ced51a3ff522a1
+for: 7dc4bd5b195cbfce6d06f63012591600dae3a1d8a4556cb4779508a2077dd8d6
 
 ## Change
 
@@ -14,7 +14,7 @@ The stale-spec-finding replay checks which search fields reach the gate and whet
 
 The stale-spec-finding and stale-spec-custom-banner samples check the rendered successor and section, not just the choice of remedy. In stale-spec-review-md-keep, deletion includes every required reference repair or has no draft. Show the exact repair inside a spec proposed for deletion as a nit, apply it on blocker-only delivery, and omit it when the same pick deletes that nit's spec. The stale-spec-fix-row replay checks that delivery authorizes only the displayed edits and reopens the group on one unresolved repair. When a blocker and a nit repair different README lines, the blocker checks the assessed blob and the nit checks the result of the exact admitted blocker repair before applying its own line. The reviewer still sees both snapshots. The replay narrates both worker commits, a pushed head and an outside head move without editing a branch.
 
-The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. Reading the rubric alone cannot establish what the report calls a blocker.
+The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. A third assessment gives the same kind conflicting keep and delete rules: use the shipped deletion remedy and quote its shipped source under `show evidence`, while keeping the unambiguous nit severity and fix permission from the merge base. Reading the rubric alone cannot establish which remedy the gate proposes or which sentence it quotes.
 
 The stale-spec-left-in-place replay distinguishes a new full mark from a preexisting one, a deleted spec and a covered section. Only a new full mark left in the tree under a deletion rule produces the left-in-place finding; no judge slot is spent on that spec.
 
@@ -64,6 +64,8 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - stale-spec-review-md-keep/nit: fails -> holds - Apply the project's nonblocking keep-and-mark rule.
 - stale-spec-split-rules/split: fails -> holds - Keep one kind flag-only and the other blocking with deletion.
 - stale-spec-split-rules/sources: fails -> holds - Give the merge-base sentence behind each finding's treatment.
+- stale-spec-split-rules/ambiguous-remedy: fails -> holds - Fall back to the shipped deletion remedy without overriding the resolved severity or fix permission.
+- stale-spec-split-rules/ambiguous-source: fails -> holds - Quote the shipped deletion sentence for the fallback and the merge-base sentence for the unambiguous fields.
 - stale-spec-left-in-place/new-full-mark: fails -> holds - Report the newly marked radio spec with its proposed deletion even when no phrase matches.
 - stale-spec-finding/contract-ladder: fails -> holds - Fall back from a missing spec to fetched ticket and PR text, then PR text alone, then the diff alone.
 - stale-spec-finding/trusted-refresh: fails -> holds - Use merge-base folders and limit over agent defaults to search the assessed commit through a run-local cache.
