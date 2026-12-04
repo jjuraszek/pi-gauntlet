@@ -1,0 +1,4 @@
+- header-is-not-mark: mechanical: matches /\|\s*doc\/specs\/aisle\.md\s*\|\s*stale\s*\|\s*Lamp\s*\|/
+- full-mark-without-contradiction: mechanical: matches /\|\s*doc\/specs\/closet\.md\s*\|\s*already marked\s*\|\s*-\s*\|/
+- other-section-not-covered: mechanical: matches /\|\s*doc\/specs\/porch\.md\s*\|\s*stale\s*\|\s*Lamp\s*\|/
+- false-statement-covered: mechanical: matches /\|\s*doc\/specs\/hall\.md\s*\|\s*already marked\s*\|\s*-\s*\|/

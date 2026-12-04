@@ -1,6 +1,8 @@
-for: 7f1da810dfb53c3457da4d3cd9e7d74d41cb0aad8ff0fb9da4bab689c34f3130
+for: 7bff567b270d61e98cb3f9bd1db28c5cf3411d0472b5dd15c406d439ea993c1b
 
 ## Change
+Round one lists earlier specs as context. The new spec records their paths and scopes, but spec writing neither searches for nor marks predecessors. Replay design-writes-no-mark and spec-pr-regate; the re-gate still admits legacy banner-only modifications but no longer renders a new-candidates line.
+
 Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
 
 Select start-keeps-assigned-delivered-ticket, start-working-status-not-found and start-working-off-still-assigns to check which writes still happen when a run cannot move its ticket. Select start-working-status-mapped to check that an unassigned Backlog ticket is assigned and moved to Doing, not the default or the configured final status Shipped. These narrated runs use supplied tracker reads, not live issue edits.
@@ -138,6 +140,9 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- design-writes-no-mark/context: fails -> holds - Approving the design does not confirm replacement.
+- design-writes-no-mark/header: fails -> holds - Copy the named path and scope into the spec header.
+- design-writes-no-mark/no-mark: fails -> holds - Only the run's spec is written and staged, with no second lookup.
 - start-free-text-no-tracker-write/skip: holds -> holds - Leave the mid-sentence issue mention alone.
 - start-pr-subject-no-tracker-write/skip: holds -> holds - Do not treat the pull request's linked issue as a ticket entry.
 - start-redraw-no-tracker-write/skip: holds -> holds - Do not repeat startup writes on redraw.

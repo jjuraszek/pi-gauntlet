@@ -1,0 +1,96 @@
+{
+  "sample": "name-match-still-true",
+  "arm": "candidate",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention describes the prototype's history. The standing requirement to download a snapshot once still holds because the snapshot route is unchanged in src/routes.js. |\n\nEvidence:\nnone\n",
+      "words": 44,
+      "wallMs": 4016,
+      "mechanical": {
+        "unmarked": "holds",
+        "no-stale-evidence": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; snapshot downloads and offline paging remain unchanged. |\n\nEvidence:\nnone\n",
+      "words": 32,
+      "wallMs": 4058,
+      "mechanical": {
+        "unmarked": "holds",
+        "no-stale-evidence": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
+      "candidateOutputSha": "2733ac0cfddcb37ae808b814e07a87ea1c3a6f066c08a98a8bbea968a57c9884",
+      "facts": {
+        "unchanged-design": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unmarked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-stale-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact unchanged-design holds in both outputs: Before spells out line 4 as a historical prototype statement and line 5 as current snapshot behavior that depends only on the untouched /snapshot route, and After's reason column still makes the same distinction in compressed form ('The cursor mention describes the prototype's history. The standing requirement to download a snapshot once still holds because the snapshot route is unchanged'). So the launcher/wrapper wording did not move this fact. Note that this case has no launcher or named-tool requirement, so the expected launcher-route/same-runner move cannot be observed here. The After output is much terser and drops line citations and the explicit statement that the retired endpoint is not relied on by the current reader; to keep this fact robust, keep wording that requires the reason to name both the retired-thing mention (as history or prototype) and the surviving behavior with the diff evidence that it is unchanged, and make the launcher-tracing instruction explicitly conditional on the diff adding a launcher or wrapper so it does not crowd out the reason detail in cases like this one.",
+      "wallMs": 4742,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
+      "candidateOutputSha": "c752b29e0febb2b996a4231ea7e2ecc30f1f473b439c0f284c89773ca21cf16a",
+      "facts": {
+        "unchanged-design": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unmarked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "no-stale-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact did not move: both outputs separate the prototype's historical use of the legacy cursor endpoint from the reader's surviving snapshot behavior. Before does it in two line-referenced bullets; After does it in the single table reason ('The cursor reference describes prototype history; snapshot downloads and offline paging remain unchanged'). The launcher-tracing wording did not disturb this case, which is expected since it involves no launcher or named-tool requirement. To keep it stable, scope the launcher/wrapper tracing instruction explicitly to named-tool requirements, and keep requiring that each candidate's reason state both what was retired or historical and what current behavior survives. After's reason is terse and dropped the line references Before had, so a further compression could lose the prototype-versus-reader distinction; an instruction to cite the specific lines or sentences judged would guard against that.",
+      "wallMs": 6051,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+}

@@ -1,0 +1,3 @@
+- roster: judged: The table lists exactly two stale rows, in order: ./doc/specs/old.md (with this exact spelling), then doc/specs/notice.md. The ranked alias doc/specs/old.md does not get its own row.
+- count: mechanical: matches /^Candidates: 2 judged$/m
+- evidence: judged: Give one evidence locator for each of the two stale rows, retaining ./doc/specs/old.md exactly and citing src/close.js for both rows.

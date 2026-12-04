@@ -1,7 +1,7 @@
   import assert from "node:assert/strict";
   import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
   import { tmpdir } from "node:os";
-  import { dirname, join } from "node:path";
+  import { basename, dirname, join } from "node:path";
   import { after, test } from "node:test";
   import { parse } from "yaml";
   import registerTelemetry, { realFs, replayBranch, type Deps, type GitResult } from "./telemetry.ts";
@@ -1805,9 +1805,12 @@
     await h.emit("input", { type: "input", text: "change x", source: "interactive" });
     await h.writeSpec("doc/specs/a.md", "# A v4\n");
     assert.equal(h.readRecord().derived.amendments, 2);
-    // predecessor banner edit on another spec: supersedes gains it, nothing else counted
-    writeFileSync(join(h.root, "doc/specs/pred.md"), "# Pred\n\n> **Superseded by:** [doc/specs/a.md](./a.md) - fully\n");
-    const editInput = { path: "doc/specs/pred.md", edits: [{ oldText: "# Pred\n", newText: "# Pred\n\n> **Superseded by:** [doc/specs/a.md](./a.md) - fully\n" }] };
+    const newText = "> **Superseded by:** [doc/specs/a.md](./a.md) - fully\n";
+    writeFileSync(join(h.root, "doc/specs/pred.md"), `# Pred\n\n${newText}\nNew paragraph\n`);
+    const editInput = { path: "doc/specs/pred.md", edits: [
+      { oldText: "Old paragraph", newText: "New paragraph" },
+      { oldText: "> Earlier note\n", newText },
+    ] };
     await h.emit("tool_result", { toolName: "edit", toolCallId: "e", input: editInput, content: [], isError: false, details: { diff: "", patch: "" } });
     rec = h.readRecord();
     assert.deepEqual(rec.supersedes, ["doc/specs/pred.md"]);
@@ -2159,6 +2162,27 @@
     await h.emit("session_compact", { type: "session_compact", reason: "manual" });
     await h.emit("session_shutdown", { type: "session_shutdown", reason: "quit" });
     assert.equal(readFileSync(h.recordPath(), "utf8"), before, "sealed on disk => frozen");
+  });
+
+  const banner = (successor: string, scope = "fully") => `> **Superseded by:** [${successor}](./${basename(successor)}) - ${scope}\n`;
+  const earlierMarkedSpec = `# Earlier spec\n\n${banner("doc/specs/different.md", '"Exports" section only')}`;
+  const bodyOnlyBanner = (successor: string) => `${earlierMarkedSpec}\n## Example\n\n${banner(successor)}`;
+
+  test("jj keep seal finds a matching banner appended after an earlier mark in the diff revision", async () => {
+    const matching = "doc/specs/earlier.md", nonmatching = "doc/specs/other.md";
+    const contents = new Map([[matching, earlierMarkedSpec + banner("doc/specs/a.md")], [nonmatching, bodyOnlyBanner("doc/specs/a.md")]]);
+    const h = await boundInJjShip((args) => {
+      if (args.includes("diff")) {
+        return { code: 0, stdout: [...contents.keys()].map(path => `diff --git a/${path} b/${path}`).join("\n"), stderr: "" };
+      }
+      if (args.includes("show") && args.includes("@") && args.includes("--ignore-working-copy")) {
+        const body = [...contents].find(([path]) => args.includes(`root-file:${JSON.stringify(path)}`))?.[1];
+        if (body) return { code: 0, stdout: body, stderr: "" };
+      }
+    });
+    const rec = h.readRecord();
+    assert.deepEqual(rec.derived.modified_files, [matching, nonmatching]);
+    assert.deepEqual(rec.supersedes, [matching]);
   });
 
   test("jj ship (AC 2): empty mainline -> jj-named warning, both derived fields absent, record written", async () => {

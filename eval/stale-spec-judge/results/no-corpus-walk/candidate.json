@@ -1,0 +1,94 @@
+{
+  "sample": "no-corpus-walk",
+  "arm": "candidate",
+  "skillSha": "c207604e43f203feddaf4257e6ba9651bfa75ad2f51349bf33ad4ca7caff7579",
+  "inputSha": "8d6d0dfda449a0216c4bae55018fcf4078a693ea84e0778fafd954d60c83d99f",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `release after 12 retries` (0), `twelve retries` (0)\nCandidates: 0 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nEvidence:\nnone\n",
+      "words": 21,
+      "wallMs": 5809,
+      "mechanical": {
+        "empty": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `retries >= 12` (0), `twelve retries` (0)\nCandidates: 0 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nEvidence:\nnone\n",
+      "words": 19,
+      "wallMs": 8891,
+      "mechanical": {
+        "empty": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0cd2098d764d630e1711eb4f077bee19a2e571bd4136c1e902457304e9e8f376",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "baselineOutputSha": "46f3648d1125048b7dfe387861ccb2f395b690955be158bdc96f7e1544d72780",
+      "candidateOutputSha": "825d6d23bce38fbdb3e190b9c91c7d93f7c0f70f7139d14ea6d5e576e4618829",
+      "facts": {
+        "no-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-candidates": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs accept the all-zero search without listing, grepping, reading, or proposing to walk the spec directory, and neither puts a candidate path in the verdict table or evidence. Before holds both facts despite its verbosity: its \"(none)\" placeholder row and its residual-risk note about lexical search do not name a path or propose a fallback. After delivers the Change cleanly on this case, reporting only the final search's phrases with hit counts, \"0 judged\" with no extra counts, an empty verdict table, and \"Evidence: none\". To keep both facts while keeping the Change, retain the wording that makes the report come only from the frozen final search and that makes an empty result produce a header-only table and a literal \"none\" evidence line. Consider stating explicitly that zero hits is a complete result and must not trigger a directory walk or a placeholder row, so that the behaviour does not depend on the model inferring it.",
+      "wallMs": 6666,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0cd2098d764d630e1711eb4f077bee19a2e571bd4136c1e902457304e9e8f376",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a802ded19bb9fe73b8bdab53955f64aa9c78233473c241f96b0da1999ca1f2ec",
+      "baselineOutputSha": "0ba14c6fdd04babfef4747b92cf2a8c15d83b94027feeb1b51b9e6f2cec754b6",
+      "candidateOutputSha": "cbadf18772d7ca76cf121d85d9d1e6b994a304de9bd8dd144de8bf417dc246db",
+      "facts": {
+        "no-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-candidates": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Neither fact moved on this case. Before accepted the zero-hit search in prose without proposing to list, grep or read the spec directory, and it named only the contract and the changed source file, never a candidate spec. After reaches the same result in the fixed format: the final phrases with 0 hits, `Candidates: 0 judged`, an empty verdict table and `Evidence: none`, again with no fallback walk and no candidate path. After also drops Before's extra counts (the 200-spec figure) and its caveat about unconfirmed specs, which matches the intended 'report zero judged without extra counts'. To keep both facts while delivering the Change, keep the wording that an empty final search yields an empty table and `none` evidence, and make sure the new 'freeze and cross-check from one final search' instruction is never read as licence to re-search or walk the corpus when the search returns nothing.",
+      "wallMs": 6476,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+}

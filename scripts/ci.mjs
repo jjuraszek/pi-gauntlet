@@ -56,6 +56,7 @@ if (!/^\d+\.\d+\.\d+/.test(pkg.version || "")) fail(`package.json: bad version "
 if (pkg.private) fail("package.json: private:true would block publish");
 if (!pkg.license) fail("package.json: missing license field");
 if (pkg.engines?.node !== ">=24.15.0") fail('package.json: engines.node must equal ">=24.15.0"');
+if (pkg.bin?.["gauntlet-spec-marks"] !== "bin/gauntlet-spec-marks.mjs") fail("package.json: bin.gauntlet-spec-marks must point at bin/gauntlet-spec-marks.mjs");
 if (pkg.bin?.["gauntlet-spec-index"] !== "bin/gauntlet-spec-index.mjs") fail("package.json: bin.gauntlet-spec-index must point at bin/gauntlet-spec-index.mjs");
 if (pkg.bin?.["gauntlet-telemetry-seal"] !== "bin/gauntlet-telemetry-seal.mjs") fail("package.json: bin.gauntlet-telemetry-seal must point at bin/gauntlet-telemetry-seal.mjs");
 if (pkg.bin?.["gauntlet-performance"] !== "bin/gauntlet-performance.mjs") fail("package.json: bin.gauntlet-performance must point at bin/gauntlet-performance.mjs");
@@ -257,7 +258,7 @@ const tokenChecks = [
   ["skills/gauntlet/SKILL.md", "## Marking superseded specs", false],
   ["skills/gauntlet/SKILL.md", "#marking-superseded-specs", false],
   ["skills/gauntlet/brainstorm/gatherer.md", "node <SPEC_INDEX> --query", true],
-  ["skills/gauntlet/SKILL.md", "brainstorm/superseding.md", true],
+  ["skills/gauntlet/brainstorm/spec-finalization.md", "node <SPEC_INDEX>", false],
   ["skills/gauntlet/plan/plan.md", "the spec is frozen once planning starts", false],
   // #52 scout predecessor anchors
   ["skills/gauntlet/brainstorm/gatherer.md", "Predecessor anchors", true],
@@ -515,6 +516,7 @@ try {
       R("extensions/telemetry-settlement-contract.test.ts"),
       R("extensions/lib/telemetry-branch.test.ts"),
       R("bin/gauntlet-spec-index.test.mjs"),
+      R("bin/gauntlet-spec-marks.test.mjs"),
       R("bin/gauntlet-telemetry-seal.test.mjs"),
       R("src/bins/gauntlet-telemetry-seal.test.mjs"),
       R("src/bins/gauntlet-telemetry-seal-branch.test.mjs"),
@@ -550,7 +552,7 @@ try {
 }
 
 try {
-  execFileSync(process.execPath, ["--test", "--test-reporter=dot", R("scripts/happy-path-run.test.mjs"), R("scripts/implement-amendment.test.mjs"), R("scripts/skill-size-lint.test.mjs"), R("scripts/ac-definition-owner.test.mjs"), R("scripts/pi-cohort-floor-lint.test.mjs"), R("scripts/wave-review.test.mjs"), R("scripts/worktree-removal.test.mjs"), R("scripts/implement-failure-paths.test.mjs"), R("scripts/anchored-task.test.mjs"), R("scripts/gatekeep-comment-reconcile.test.mjs"), R("scripts/gatekeep-obstacle-recommendation.test.mjs"), R("scripts/gatekeep-discovery-answered.test.mjs"), R("scripts/gate-teardown.test.mjs"), R("scripts/housekeeping-spec-age.test.mjs"), R("scripts/gatekeep-fix-loop-contract.test.mjs"), R("scripts/gatekeep-combine-fixes.test.mjs"), R("scripts/gatekeep-reject.test.mjs"), R("scripts/gatekeep-overrule.test.mjs"), R("scripts/brainstorming-contract.test.mjs"), R("scripts/brainstorming-plan-approval.test.mjs"), R("scripts/brainstorming-loop-approval.test.mjs"), R("scripts/brainstorming-funded-approval.test.mjs"), R("scripts/brainstorming-budget-only-approval.test.mjs"), R("scripts/brainstorming-allowance-approval.test.mjs"), R("scripts/brainstorming-rejected-replies.test.mjs"), R("scripts/brainstorming-pr-subject-gate.test.mjs"), R("scripts/brainstorming-worker-gate.test.mjs"), R("scripts/brainstorming-bare-approve.test.mjs"), R("scripts/brainstorming-council-reply.test.mjs"), R("scripts/brainstorming-draft-publication.test.mjs"), R("scripts/brainstorming-pr-regate-approval.test.mjs"), R("scripts/delivery-stage-authoring.test.mjs"), R("scripts/entry-phase-evals.test.mjs"), R("eval/conformance-reviewer/ci-step-is-the-change.test.mjs"), R("eval/conformance-reviewer/legs-verification-line.test.mjs"), R("eval/conformance-reviewer/prompt-stage-sentence.test.mjs"), R("eval/conformance-reviewer/stage-exclusion.test.mjs"), R("eval/spec-council-applier/pr-description-finding.test.mjs"), ...readdirSync(R("eval/lib")).filter((f) => f.endsWith(".test.mjs")).sort().map((f) => R(`eval/lib/${f}`))], { stdio: "pipe" });
+  execFileSync(process.execPath, ["--test", "--test-reporter=dot", R("scripts/happy-path-run.test.mjs"), R("scripts/implement-amendment.test.mjs"), R("scripts/skill-size-lint.test.mjs"), R("scripts/ac-definition-owner.test.mjs"), R("scripts/pi-cohort-floor-lint.test.mjs"), R("scripts/wave-review.test.mjs"), R("scripts/worktree-removal.test.mjs"), R("scripts/implement-failure-paths.test.mjs"), R("scripts/anchored-task.test.mjs"), R("scripts/gatekeep-comment-reconcile.test.mjs"), R("scripts/gatekeep-obstacle-recommendation.test.mjs"), R("scripts/gatekeep-discovery-answered.test.mjs"), R("scripts/gate-teardown.test.mjs"), R("scripts/housekeeping-spec-age.test.mjs"), R("scripts/gatekeep-fix-loop-contract.test.mjs"), R("scripts/gatekeep-combine-fixes.test.mjs"), R("scripts/gatekeep-reject.test.mjs"), R("scripts/gatekeep-overrule.test.mjs"), R("scripts/brainstorming-contract.test.mjs"), R("scripts/brainstorming-plan-approval.test.mjs"), R("scripts/brainstorming-loop-approval.test.mjs"), R("scripts/brainstorming-funded-approval.test.mjs"), R("scripts/brainstorming-budget-only-approval.test.mjs"), R("scripts/brainstorming-allowance-approval.test.mjs"), R("scripts/brainstorming-rejected-replies.test.mjs"), R("scripts/brainstorming-pr-subject-gate.test.mjs"), R("scripts/brainstorming-worker-gate.test.mjs"), R("scripts/brainstorming-bare-approve.test.mjs"), R("scripts/brainstorming-council-reply.test.mjs"), R("scripts/brainstorming-draft-publication.test.mjs"), R("scripts/brainstorming-pr-regate-approval.test.mjs"), R("scripts/delivery-stage-authoring.test.mjs"), R("scripts/entry-phase-evals.test.mjs"), R("eval/conformance-reviewer/ci-step-is-the-change.test.mjs"), R("eval/conformance-reviewer/legs-verification-line.test.mjs"), R("eval/conformance-reviewer/prompt-stage-sentence.test.mjs"), R("eval/conformance-reviewer/stage-exclusion.test.mjs"), R("eval/spec-council-applier/pr-description-finding.test.mjs"), R("eval/stale-spec-judge/replay/run-all.test.mjs"), ...readdirSync(R("eval/lib")).filter((f) => f.endsWith(".test.mjs")).sort().map((f) => R(`eval/lib/${f}`))], { stdio: "pipe" });
   ok("happy-path and wave-review shell fixtures, PR comment, brainstorming source, delivery-stage authoring and eval contracts pass");
 } catch (e) {
   fail(`happy-path, wave-review, PR comment, brainstorming, delivery-stage authoring or eval regression checks failed:\n    ${String(e.stdout || e.stderr || e).trimEnd().replaceAll("\n", "\n    ")}`);
@@ -757,6 +759,7 @@ try {
     "extensions/lib/gauntlet-settings.ts",
     "extensions/lib/gauntlet-settings-loader.ts",
     "bin/gauntlet-spec-index.mjs",
+    "bin/gauntlet-spec-marks.mjs",
     "bin/gauntlet-telemetry-seal.mjs",
     "bin/gauntlet-performance.mjs",
     "extensions/lib/telemetry-record.ts",
@@ -778,7 +781,7 @@ try {
 }
 
 // ---- bin bundles: no runtime .ts imports, shebang intact (gh-39) -----------
-for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs"]) {
+for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs", "bin/gauntlet-spec-marks.mjs"]) {
   const firstLine = readFileSync(R(b), "utf8").split("\n", 1)[0];
   if (firstLine !== "#!/usr/bin/env node") fail(`${b}: first line must be #!/usr/bin/env node`);
 }

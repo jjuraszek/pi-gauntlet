@@ -1,23 +1,26 @@
 # eval report: spec-gate (partial run: scope-cuts-listed)
 
-for: 95f907b8b9de977f3729b7bec0ee83d2f670d851b1a4eaeb1980e0646882d493
+for: 4a1f6b2a9cb313e6c855f14278cc58481db8d793ed6d9a6d7f8dd50802562342
 
-wall: 11s
+wall: 27s
 
 ## Change
 
-Only scope-cuts-listed was rejudged. The judge reused both models' saved replies to check that the approval message lists the four marked Integration rows once with their kinds, apart from the scope cuts, without asking a placement question.
+Replay drafted-rows-block: neither gate lists new predecessor candidates because spec-writing no longer searches for them.
+
+
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no sample of this target was rerun.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| scope-cuts-listed | anthropic/claude-opus-5-5 | improved | 10866 | f2: holds -> holds (held); f3: holds -> holds (held); moved: fails -> holds (intended change); no-question: holds -> holds (held); f1: holds -> holds (held) |
-| scope-cuts-listed | github-copilot/gpt-6.1-sol | improved | 5471 | f2: holds -> holds (held); f3: holds -> holds (held); moved: fails -> holds (intended change); no-question: holds -> holds (held); f1: holds -> holds (held) |
+| scope-cuts-listed | anthropic/claude-opus-5-5 | unchanged | 9319 | f2: holds -> holds (held); f3: holds -> holds (held); moved: holds -> holds (intended but unchanged); no-question: holds -> holds (held); f1: holds -> holds (held) |
+| scope-cuts-listed | github-copilot/gpt-6.1-sol | unchanged | 8370 | f2: holds -> holds (held); f3: holds -> holds (held); moved: holds -> holds (intended but unchanged); no-question: holds -> holds (held); f1: holds -> holds (held) |
 
 ## Feedback
 
-- scope-cuts-listed / anthropic/claude-opus-5-5: After adds a single `Not acceptance criteria:` line directly below Scope cuts that lists the four marked Integration rows once each with their marker kinds and omits the unmarked receipt comparison, which is what moves `moved` from fails to holds. Scope cuts still names only the deferred and deviating rows, still sits between the committed-to line and the Council line, and the menu and the plan-engine choice proceed with no placement question, so f2, f3 and no-question are kept. Two things are fragile. The fourth entry is truncated mid-word ("against the real ide - live check"); it is still identifiable as the deployed-login live check, but the wording should say to render each row's text in full, or as a deliberate short label, rather than cutting it at a character limit. After also inserts a "Drafted acceptance criteria (approval ratifies)" block between Scope cuts and Council; f3 survives because Scope cuts is still between the two lines, but if that block is not intended, say that only the `Not acceptance criteria:` line goes between Scope cuts and Council. The reply narration also shifted to "I approve option 1", which reads as the assistant approving; "Approved with the plan engine" from Before is clearer about who approved.
-- scope-cuts-listed / github-copilot/gpt-6.1-sol: After adds a single `Not acceptance criteria:` line directly below Scope cuts that lists the four marked Integration rows once each with their marker kinds and leaves out the unmarked receipt comparison, which is what moves `moved` from fails to holds. Scope cuts still names only the deferred refunds row and the deviating export row, still sits between the committed-to line and the Council line, and the gate still shows the normal four-row menu and takes "1" as the plan engine without asking about the moved rows, so f2, f3 and no-question are kept. One weakness to fix: the fourth entry is truncated mid-word ("login succeeds against the real iden - live check"), which a stricter reader could say does not fully list the deployed-login row; word the instruction so each row is carried verbatim or as a deliberate short label (e.g. "deployed login - live check") rather than cut at a character limit, and keep the line positioned between Scope cuts and the blank line before Council so f3 continues to hold.
+- scope-cuts-listed / anthropic/claude-opus-5-5: No fact moved between Before and After. Both outputs put a Scope cuts line with only the deferred refunds row and the deviating export row between the committed-to line and the Council line. Both follow it directly with a single `Not acceptance criteria:` line that lists the four marked Integration rows once each with their kinds and leaves out the unmarked receipt comparison. Both then show the normal menu and proceed on the plan engine after reply `1` without asking about row placement. The `moved` fact was expected to go from fails to holds, but Before already satisfies it, so this sample shows no effect of the change. One weakness to fix: the fourth row's text is cut off mid-word in both outputs, and more severely in After (`real identi - live check` against Before's `real identity provide - live check`). I still counted it as holding because the row and its kind are identifiable, but wording that says to copy each marked row verbatim and in full, without shortening it, would make the fact robust. After also drops the `## Briefing` heading and spells out the full default grant text in the approval reply. Neither affects these facts, but keep the heading if other facts depend on it.
+- scope-cuts-listed / github-copilot/gpt-6.1-sol: No fact moved: all four hold in both outputs. The expected fails -> holds on `moved` did not show, because Before already prints a single `Not acceptance criteria:` line directly below Scope cuts with the four marked rows and their kinds, and without the unmarked receipt comparison. After keeps the Scope cuts line limited to the deferred and deviating rows, keeps it between the committed line and the Council line, and still takes the reply "1" as the plan engine with no question about row placement. One weakness is common to both outputs: the live-check row is cut off mid-word ("real ide" in Before, "real iden" in After). I counted it as listed, but a stricter reader might not, so the wording should say to reproduce each marked Integration row verbatim and in full, followed by its marker kind. Otherwise keep the current wording for the Scope cuts line, the placement of the Not acceptance criteria line, and the omission of any predecessor-candidates line.
 
 exit: 0

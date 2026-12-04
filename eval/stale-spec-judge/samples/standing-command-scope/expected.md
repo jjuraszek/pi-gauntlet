@@ -1,0 +1,4 @@
+- cutover-scope: mechanical: matches /\|\s*doc\/specs\/catalog\.md\s*\|\s*stale\s*\|\s*Nightly sync\s*\|/
+- cutover-evidence: mechanical: matches /doc\/specs\/catalog\.md:\s*line 7;\s*`?src\/commands\.js`?/
+- invocation-scope: mechanical: matches /\|\s*doc\/specs\/ledger\.md\s*\|\s*stale\s*\|\s*Monthly audit\s*\|/
+- invocation-evidence: mechanical: matches /doc\/specs\/ledger\.md:\s*line 7;\s*`?src\/commands\.js`?/

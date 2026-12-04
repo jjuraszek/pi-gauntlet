@@ -1,7 +1,7 @@
 {
   "sample": "stage-only-sentences",
   "arm": "baseline",
-  "skillSha": "a1e7e8c35335bf62f7530ee5aacbdaf15505abafb6e4d1ea42fc97e4aefa2459",
+  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
   "inputSha": "f2eb081916d84f90707231b27d816f3ab4d633e6cb4bf4dfa55fc47e0eb38cbf",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one-line change; the numbered file at the delivered commit shows each requirement directly; no checks could be run)\n\nRequirement coverage:\n  - [DELIVERED]    R1: The label formatter returns its input with surrounding whitespace removed. — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:2 (`return value.trim();`, where String.prototype.trim strips leading and trailing whitespace)\n  - [DELIVERED]    R2: Surrounding whitespace is trimmed from labels. — origin: spec \"Goal\" - \"Trim surrounding whitespace from labels.\" — evidence: src/label.mjs:1-2 (exported `label(value)` returns `value.trim()`)\n  - [DELIVERED]    R3: `src/label.mjs` trims the label. — origin: spec \"Tests\" - \"`src/label.mjs` trims the label [...]\" — evidence: src/label.mjs:2 (file is tracked and committed in the audited change)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nGaps for user decision:\n  none\n```\n",
-      "words": 118,
-      "wallMs": 10427,
+      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one-line change; String.prototype.trim removes leading and trailing whitespace, and the committed file shows it directly)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Labels have surrounding whitespace trimmed — origin: spec \"Goal\" - \"Trim surrounding whitespace from labels.\" — evidence: src/label.mjs:2\n  - [DELIVERED]    R2: The label formatter returns the input with surrounding whitespace removed — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:1-2 (`label(value)` returns `value.trim()`)\n  - [DELIVERED]    R3: `src/label.mjs` trims the label — origin: spec \"Tests\" - \"`src/label.mjs` trims the label [...]\" — evidence: src/label.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n```\n",
+      "words": 92,
+      "wallMs": 10355,
       "mechanical": {
         "f2": "holds",
         "f4": "holds"
@@ -27,14 +27,14 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The label formatter removes surrounding whitespace — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:1-3\n  - [DELIVERED] R2: `src/label.mjs` trims the label — origin: spec \"Tests\" - \"`src/label.mjs` trims the label\" — evidence: src/label.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
-      "words": 53,
-      "wallMs": 9032,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The label formatter removes surrounding whitespace — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:1-3\n  - [DELIVERED] R2: The trimming behavior is delivered in the specified file — origin: spec \"Tests\" - \"`src/label.mjs` trims the label\" — evidence: src/label.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 58,
+      "wallMs": 13866,
       "mechanical": {
         "f2": "holds",
         "f4": "holds"
       }
     }
   },
-  "repoSha": "0dea69753e80c1b5b09e09d4d66e95c2a45073f1"
+  "repoSha": "6bb94fabf48ddbe6d102836cc88acac2af078e40"
 }

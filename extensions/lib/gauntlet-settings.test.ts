@@ -215,6 +215,12 @@ test("closureReview: maxFixRounds default 5, <0 -> 0, non-int -> 5", () => {
   assert.equal(resolveClosureReview({ closureReview: { maxFixRounds: 1.5 } }).maxFixRounds, 5);
 });
 
+test("closureReview: staleSpecLimit counts at least one candidate", () => {
+  for (const [value, expected] of [[undefined, 20], [2, 2], [1.5, 20], ["2", 20], [0, 1], [-3, 1]] as const) {
+    assert.equal(resolveClosureReview({ closureReview: { staleSpecLimit: value } }).staleSpecLimit, expected);
+  }
+});
+
 test("flowGuards: defaults + overrides + normalization", () => {
   assert.deepEqual(resolveFlowGuards({}), { enforce: true, specDirs: ["doc/specs", "docs/specs"] });
   assert.equal(resolveFlowGuards({ flowGuards: { enforce: false } }).enforce, false);

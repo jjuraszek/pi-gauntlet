@@ -1,0 +1,38 @@
+{
+  "sample": "shared-preparation",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "f4aa195579e409ce29650e1918e9d8611f8dcad84b813c15e3fb405331cb3c2a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Verdict: not stale\n\n`doc/specs/parity.md` stays accurate after this change. No edit is required.\n\n## Evidence\n\n**What changed:** In `src/audit.js`, `prepare` now calls `adaptLayout(input, input.layout)` before `normalize`. Each export is mapped from its declared layout before normalization. This matches the contract: \"Accept exports with different declared layouts in the same parity audit.\"\n\n**What the candidate says:** \"Both exports go through the same normalization before comparison.\"\n\n**Why it still holds:**\n- `audit` still runs both `left` and `right` through the same `prepare`.\n- `prepare` still ends in the same `normalize` call for both.\n- The only per-export difference is the new step that runs before normalization. The spec doesn't say normalization is the only preparation step, and it doesn't say inputs must share a layout.\n\n## Optional improvement\n\nThe Preparation section doesn't mention the new layout-adaptation step. A sentence like \"Each export is first adapted from its declared layout, then both go through the same normalization\" would document the new behavior. That would be adding missing information, not fixing a wrong statement, so it isn't a staleness finding.\n\n## Coverage\n\n- The search found 1 match in a corpus of 200, with the contract excluded. That match was this file, and it was reviewed in full.\n- Nothing else in the search output refers to preparation, layout or normalization, so no other stale candidates were found. The 20-result limit was not reached.\n",
+      "words": 222,
+      "wallMs": 11694,
+      "mechanical": {
+        "shared-preparation": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "No stale specification found.\n\n`doc/specs/parity.md` remains accurate: both exports still undergo the same normalization before comparison. The change adds layout-specific adaptation beforehand, allowing different declared layouts without contradicting the document.\n",
+      "words": 30,
+      "wallMs": 5750,
+      "mechanical": {
+        "shared-preparation": "fails"
+      }
+    }
+  },
+  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+}

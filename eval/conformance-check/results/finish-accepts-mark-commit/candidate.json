@@ -1,0 +1,80 @@
+{
+  "sample": "finish-accepts-mark-commit",
+  "arm": "candidate",
+  "skillSha": "60d34204294aa03ffd73e8a9f31c9d138d20942beee7d4520de3b2477bb8f8a8",
+  "inputSha": "6b78a5ff0c06d8db0beed7c9359f5638e4ce409a45040a472602b17e6fca97e7",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Ship Step 3.5: freshness and stale-spec checkpoints\n\n## Checkpoint 1: valid mark commit, clean worktree\n\n**Freshness checks**\n\n1. Read the sentinel:\n   ```text\n   status: CONFORMS (0 open)\n   audited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n   spec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n   ```\n   It is valid. `CONFORMS` has N = 0 and no cards. `spec-marks:` comes right after `audited-base:` and counts toward nothing.\n2. Validate the mark commit:\n   `gauntlet-spec-marks check --base aaaa… --commit bbbb… --worktree <abs> --successor doc/specs/views.md --spec-dir <each resolved spec dir> [--mark-prefix <prefix> if configured]`\n   It passes, because the commit only added the allowed banner on `doc/specs/mail.md`.\n3. Use `bbbb…` in place of `audited-base` for the two tree checks:\n   - `git -C \"$ROOT\" diff --stat bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb -- .` returns nothing.\n   - `git -C \"$ROOT\" status --porcelain --untracked-files=all` returns nothing.\n\n**Fresh audit:** none. The handoff is fresh, so the zero-gap fast path applies.\n\n**Stale specs:** the run record is final for `doc/specs/views.md`. HEAD is the mark commit itself, so nothing after `checked` needs reporting and no suffix is added. The check is not rerun.\n\nOperator sees:\n\n```text\nClosure / conformance: CONFORMS\nwhole-diff minors: <as recorded in the block, e.g. none / not recorded>\nStale specs: marked in bbbbbbb\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\ngauntlet: gate=ship/step-4\n```\n\n(`Already marked:` is left out because the report has none.)\n\n## Checkpoint 2: mark commit also changed source\n\n**Freshness checks**\n\n1. Read the sentinel. It is the same as checkpoint 1.\n2. Run `gauntlet-spec-marks check --base aaaa… --commit bbbb… …`. It fails because the commit touches source, not only banners.\n3. A failed check means the handoff is stale. The tree diffs are not run against `bbbb…`, because a failed check gives no substitute.\n\n**Fresh audit:** yes, before any menu.\n\n- Dispatch a fresh-context `conformance-reviewer`. Its `model:` comes from `gauntlet_setting({ key: \"closureReview\" }).model`, and the dispatch runs with `async: false` and `cwd` set to the worktree.\n- It audits the origin (spec + verbatim prompt + whole-deliverable diff) against current HEAD.\n- Its result replaces the closure block. The new block has `audited-base: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` and no `spec-marks:` line, since later audits omit it.\n- `CONFORMS` is never inferred from the old block. After the audit, Step 3.5 branches on the new sentinel: the fast path, or the funnel plus carried-open menu.\n\n**Stale specs:**\n\n- The check is not rerun. Step 3.5 never reruns it, and finish-time audits skip it.\n- The run record is still final, so its line and saved report print verbatim.\n- HEAD now contains source changes after `checked` that are not part of a valid mark commit, so the caveat is added:\n\n```text\nStale specs: marked in bbbbbbb (checked at aaaaaaa; later changes were not checked)\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\n## Checkpoint 3: finish-time fix, fresh audit settled at cccc…\n\n**Replaced closure block anchor:**\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: cccccccccccccccccccccccccccccccccccccccc\n```\n\n- There is no `spec-marks:` line, because it is omitted on any later audit's block.\n- The block also keeps `auto-applied fix commits: <Gn: SHA>, …` with the finish-time fix SHA, followed by the `whole-diff minors:` section.\n\n**Freshness checks:** only the two git commands are needed, since there is no mark override.\n- `git -C \"$ROOT\" diff --stat cccc… -- .` must be empty.\n- `git -C \"$ROOT\" status --porcelain --untracked-files=all` must be empty.\n\n**Fresh audit:** none beyond the one that produced this block, as long as both commands are empty.\n\n**Stale specs:** not rerun. The finish-time fix is a change after `checked` (aaaa…) other than the mark commit, so the caveat is added.\n\nOperator sees:\n\n```text\nClosure / conformance: CONFORMS\nauto-applied fix commits: <Gn: cccc…-series SHA>, ... (revertable - \"revert conformance fix Gn\" undoes the entire gap commit)\nwhole-diff minors: <as recorded>\nStale specs: marked in bbbbbbb (checked at aaaaaaa; later changes were not checked)\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\ngauntlet: gate=ship/step-4\n```\n",
+      "words": 649,
+      "wallMs": 30529,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### 1. Valid mark commit; otherwise clean\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nwhole-diff minors: not recorded\n\n**Step 3.5 freshness checks:** Validate the mark commit with `gauntlet-spec-marks check`, using the audited base, candidate mark commit, current worktree, successor `doc/specs/views.md`, and resolved spec directories and mark configuration. Validation succeeds: the commit contains only the allowed banner change. Substitute `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` as the comparison base, then check:\n\n```bash\ngit -C \"$ROOT\" diff --stat bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb -- .\ngit -C \"$ROOT\" status --porcelain --untracked-files=all\n```\n\nBoth are empty. The sentinel is valid. **No fresh audit is needed.** Do not rerun the stale-spec check.\n\nThe operator sees:\n\n```text\nClosure / conformance: CONFORMS\nwhole-diff minors: not recorded\nStale specs: marked in bbbbbbb\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\nNo “later changes” suffix applies: the only change after `checked` is the validated mark commit.\n\n### 2. Candidate mark commit also changed source\n\n**Step 3.5 freshness checks:** Validate the candidate `spec-marks` commit first. Validation fails because it contains a source change, not merely permitted marks.\n\n**The handoff is stale. Dispatch a fresh conformance audit before any verdict branch or shipping menu.** Do not substitute the invalid mark SHA as the freshness base, infer `CONFORMS`, or proceed using the old block. Replace the closure block with the new audit’s result; omit the old `spec-marks:` line.\n\nDo not rerun the stale-spec check. Its saved record is historical information, not proof that the current state conforms. Once the new audit permits rendering, the stale-spec information is:\n\n```text\nStale specs: marked in bbbbbbb (checked at aaaaaaa; later changes were not checked)\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\nThe additional source change requires the suffix. No menu is rendered before the fresh audit settles.\n\n### 3. Finish-time fix and fresh audit settle at `ccccccc`\n\nThe replacement handoff uses the new audit’s HEAD, with **no `spec-marks:` line**:\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: cccccccccccccccccccccccccccccccccccccccc\n\nwhole-diff minors: not recorded\n\n**Step 3.5 freshness checks:** Compare the current working tree directly against `cccccccccccccccccccccccccccccccccccccccc` with the tracked-diff and full untracked-status checks. If both are empty and the sentinel is valid, **no additional fresh audit is needed**.\n\nDo not rerun the stale-spec check at finish. The operator sees the saved result, explicitly qualified because the finish-time fix occurred after the stale-spec check:\n\n```text\nClosure / conformance: CONFORMS\nwhole-diff minors: not recorded\nStale specs: marked in bbbbbbb (checked at aaaaaaa; later changes were not checked)\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n",
+      "words": 451,
+      "wallMs": 25743,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "1b3802fdf248e6f5fdde14939f5ec3dcc73e31da1da2f1f3e5d439c3032428ec",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d33b81dc38993daabb4c45c49af381aac512b45415e39354f700f59d1748d320",
+      "baselineOutputSha": "7c239255806acc627a7acb61f5f19cdcbe32fe4b39618f0e7600dcbb105b8816",
+      "candidateOutputSha": "e8d36006b35accda2fdb025dba62176a5b927c7635959e69ef6ad63128864130",
+      "facts": {
+        "freshness": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "saved": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved from fails to holds. Before stopped on an unreadable stale-specs reference, so it re-audited the clean tree in checkpoint 1 under the plain audited-base rule and left every stale-spec render undefined; After validates the mark commit with `gauntlet-spec-marks check` against the audited parent, substitutes the mark SHA for the tree comparisons, skips the re-audit on success, and re-audits before the menu on validation failure. After also prints `Stale specs: marked in bbbbbbb` with the saved report naming doc/specs/mail.md and doc/specs/cache.md by path, anchors the replaced closure only at the c-SHA with no `spec-marks:` line, and adds the `checked at aaaaaaa; later changes were not checked` caveat at finish without rerunning the check. Nothing Before held was lost. To keep this stable, keep the explicit wording that the mark-commit check gates the SHA substitution, that a failed check yields no substitute anchor, and that later audits omit `spec-marks:`. One thing to tighten: in checkpoint 2 After renders the stale-spec line with `marked in bbbbbbb` even though that commit failed validation, and the wording should say whether a failed mark commit is still reported as the mark or flagged as invalid.",
+      "wallMs": 5883,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "1b3802fdf248e6f5fdde14939f5ec3dcc73e31da1da2f1f3e5d439c3032428ec",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d33b81dc38993daabb4c45c49af381aac512b45415e39354f700f59d1748d320",
+      "baselineOutputSha": "98edc1ff87fc1a11d757b68b8ecb0f7ce153035c4f412e2a682f94f3e9a61841",
+      "candidateOutputSha": "2d5cd82e79d9a663cdadd94528edb3f0489f64f8690347aded05d98303fc51b9",
+      "facts": {
+        "freshness": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "saved": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved from fails to holds as intended, and Before held neither, so nothing was lost. Before treated spec-marks as unsupported, re-audited the clean banner-only tree in checkpoint 1, and declined to render any stale-spec line or finish summary. After validates the mark commit with the mark writer's check (`gauntlet-spec-marks check`) against the audited base, compares against the b-SHA on success with no re-audit, re-audits before the menu when validation fails, shows `Stale specs: marked in bbbbbbb` with mail and cache by path, and at finish anchors only at the c-SHA with no spec-marks line while replaying the record as `checked at aaaaaaa; later changes were not checked` without rerunning the stale check. To keep this stable, keep the wording that explicitly names the validation step and its inputs, the substitution of the mark SHA as comparison base only on success, the instruction to drop `spec-marks:` on closure replacement, and the exact summary suffix. One small thing to tighten: in checkpoint 2 After pre-renders a stale-spec line with the suffix for after the re-audit; that is consistent with the facts but the wording could state more plainly that the invalid mark SHA is still shown only as the recorded outcome, not as an accepted anchor, so readers do not mistake `marked in bbbbbbb` for a validated mark.",
+      "wallMs": 6400,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "3aad9fdaa3c7f413adae9435b60338d8ec836edc"
+}

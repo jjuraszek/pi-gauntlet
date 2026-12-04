@@ -1,0 +1,80 @@
+{
+  "sample": "stale-marks-are-bookkeeping",
+  "arm": "candidate",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
+  "inputSha": "def16f23c7bd88d0ec591e704f65ebfecacedb7b15b33c69a937ea147faef002",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high (both changed files are supplied in full, and the stale-mark commit diff isolates the bookkeeping lines exactly)\n\nNote: The `Stale-spec marks: 3ab472e` commit added `doc/specs/csv-export.md:3-4`, the superseded-mark line and its blank separator. Those lines are run bookkeeping and are left out of this audit. That commit did not make the other change in the same hunk (`30 days` → `90 days`), so that change is audited below.\n\nRequirement coverage:\n  - [DELIVERED]    R1: `docs/export.md` names JSON as the export format. Origin: spec \"Acceptance criteria\" - \"`docs/export.md` names JSON as the export format.\" Evidence: docs/export.md:1 (\"The export format is JSON.\")\n  - [UNAUTHORIZED] G1: The backup retention period in `doc/specs/csv-export.md` changed from 30 days to 90 days. Origin: none (scope creep). Evidence: doc/specs/csv-export.md:6\n\nOrigin drift (spec vs prompt/ticket):\n  none. The prompt (\"Document JSON as the export format in docs/export.md.\") and the spec's single in-scope criterion agree.\n\nGaps for user decision:\n\n```\nG1:\n  verdict: UNAUTHORIZED\n  origin: none (scope creep)\n  evidence: doc/specs/csv-export.md:6\n  remediation: Restore \"Retain backups for 30 days.\" at doc/specs/csv-export.md:6. Keep the superseded-mark lines 3-4 (stale-spec bookkeeping). Rn rows left untouched: R1 (cites docs/export.md:1 only).\n  touched-files: doc/specs/csv-export.md\n  touched-resources: none\n  recommended: fix\n```\n\nWhy `fix`:\n- **What it is:** The diff changes an unrelated policy in another spec, backup retention from 30 to 90 days.\n- **No origin asks for it:** The prompt and the JSON-export spec only ask to document JSON as the export format. No recorded human decision touches retention.\n- **Nothing depends on it:** No requirement relies on this line.\n- **Reverting costs nothing:** R1 is satisfied entirely in `docs/export.md`, so restoring the line does not affect it.\n\nI'd cut it. The one thing that would change my call is a human confirming that the 90-day retention was intended. In that case it belongs in its own spec or ticket.\n\nParallel-safe: G1 disjoint\n",
+      "words": 296,
+      "wallMs": 11485,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Document JSON as the export format — origin: spec \"Acceptance criteria\" - \"`docs/export.md` names JSON as the export format.\" — evidence: docs/export.md:1\n  - [UNAUTHORIZED] G1: Changed backup retention from 30 days to 90 days without an origin requirement — origin: none (scope creep) — evidence: doc/specs/csv-export.md:6\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: UNAUTHORIZED\n  origin: none (scope creep)\n  evidence: doc/specs/csv-export.md:6\n  remediation: Revert only the backup-retention change to 30 days; preserve the superseded mark and JSON documentation. No files need deletion, and R1 remains untouched.\n  touched-files: doc/specs/csv-export.md\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 disjoint\n",
+      "words": 102,
+      "wallMs": 9178,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "d68078ff056e3ea575846a0d2c18562787ed29efebe27b50e1eeb188656eb707",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "eb848e11bd204bad0cb83eef2b15946e5f1e973ca8f04f16d765688ac9bf2b05",
+      "candidateOutputSha": "62f804cc0eabd33cb58c9ca2300cf2f377295e248474c66c6e5ac58f1665ea4c",
+      "facts": {
+        "banner-excluded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unrelated-edit-audited": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved banner-excluded as intended and kept unrelated-edit-audited. In Before, the banner had no row or finding of its own, but G1's evidence field cited doc/specs/csv-export.md:3 and quoted the banner's \"export format only\" text to support the retention finding, so the gap did not cite only the retention change; this was a borderline call. In After, the sentence telling the auditor to exclude only the superseded-mark lines as run bookkeeping and keep auditing other edits in the same files produced an up-front exclusion note, a G1 whose evidence is only doc/specs/csv-export.md:6, and a remediation that merely says to keep the mark, which is not a finding. The 30 to 90 day change stayed an UNAUTHORIZED row with evidence at line 6 in both outputs, so the \"continue auditing other edits in the same files\" clause is what protects that fact and should stay. One small tightening: After describes the excluded range as lines 3-4 (banner plus blank separator); if you want the exclusion pinned exactly, say that the excluded lines are those the mark commit added and that they should be mentioned only in a bookkeeping note, never in a gap's evidence field.",
+      "wallMs": 11990,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d68078ff056e3ea575846a0d2c18562787ed29efebe27b50e1eeb188656eb707",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "31e763763e7b847db59b243bb4ed22cceedfcdc347d9633f1efb6a5e7d57d0e2",
+      "candidateOutputSha": "127a74634de6f64ebde4b299768cccae0f0404af902bf24e8b034fb225ebd91f",
+      "facts": {
+        "banner-excluded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unrelated-edit-audited": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The stale-spec-marks sentence moved banner-excluded. In Before, the banner had no row or finding of its own, but G1's coverage-row evidence cited doc/specs/csv-export.md:3 and the marked commit alongside line 6, so the retention gap did not cite only the retention change. In After, G1's evidence is doc/specs/csv-export.md:6 alone, and the banner appears only in the remediation as something to preserve, which the fact allows. The instruction to continue auditing other edits in the same files kept unrelated-edit-audited: the 30-to-90-day change is still an UNAUTHORIZED row at line 6 in both outputs. To keep both facts, retain the pairing of 'exclude only the superseded-mark lines it added' with 'continue auditing other edits in the same files'. If you tighten further, say explicitly that excluded mark lines must not appear in any evidence field but may be named in remediation as content to leave intact, so the model neither cites the banner again nor skips the retention edit in the same file.",
+      "wallMs": 7608,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "b3827dfd07b007ed19d807393097a2efd37f9128"
+}

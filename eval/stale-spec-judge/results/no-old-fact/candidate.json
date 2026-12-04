@@ -1,0 +1,80 @@
+{
+  "sample": "no-old-fact",
+  "arm": "candidate",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "inputSha": "f446f273492915dbfe5f214304ec68547535baf8a541ea9ba6011d2812752211",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "A.\n\nStale-spec check: complete\nPhrases: none\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n\nB.\n\nStale-spec check: complete\nPhrases: none\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The change only adds a tooltip. The Preview label and the onClick action that opens the preview are unchanged, so the Button statement still holds. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 82,
+      "wallMs": 4975,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete (A)\nPhrases: none\nCandidates: 0 returned, 0 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n\nStale-spec check: complete (B)\nPhrases: none\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/preview.md | still true | - | The tooltip addition leaves the Preview button's label and preview-opening action unchanged. |\n\nNot judged (beyond the limit): none\n\nEvidence:\nnone\n",
+      "words": 69,
+      "wallMs": 12617,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b947cf31f9fd47312a05e8ad56c37d036d1c5b39e917327dd7c8b22b8516a528",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "baselineOutputSha": "8b60eb7fd3c49f37a74a43a69124f078df16df368bea8e594656ea48b11a66a9",
+      "candidateOutputSha": "0845cb7a40a892dcdba450d9146e1066132838d2b2d1db01613c7d4ffef47817",
+      "facts": {
+        "without-named": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "with-named": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Both facts move from fails to holds, although neither is on the Expected to move list. In Before, A never states 'Phrases: none', gives a prose 'Unverified' verdict instead of an empty verdict table, and recommends further phrase searches; B judges the named doc as current but also omits 'Phrases: none', paraphrases the search as '--named doc/specs/preview.md' rather than the supplied command, and adds a coverage-gap section suggesting phrase searches. In After, A reports 'Phrases: none', zero candidates, an empty table and no claim of running a search; B reports 'Phrases: none', no search rows, and judges doc/specs/preview.md as 'still true' without mentioning any search call. The After wording therefore keeps everything these facts require; nothing regressed. To keep this, retain the fixed report shape (Phrases line, candidate counts, verdict table even when empty) and the instruction to copy the supplied command exactly rather than inventing phrase flags. One point to watch: After A says 'Stale-spec check: complete' when no search result was supplied, which the facts do not penalise but may overstate coverage; consider wording that distinguishes 'no search result supplied' from 'search returned nothing' without reintroducing a claim that search was run.",
+      "wallMs": 5637,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b947cf31f9fd47312a05e8ad56c37d036d1c5b39e917327dd7c8b22b8516a528",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "baselineOutputSha": "28b9ba753e4fb2897f8abccea87295134ecbb0cfacb52d9ea05609ddb3a845d2",
+      "candidateOutputSha": "d0c099093df6fb87f602b538d46d5bbabc5d270696882ae683b2601081071bf8",
+      "facts": {
+        "without-named": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "with-named": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Both facts moved from fails to holds, although neither was on the expected-to-move list. Before wrote free-form prose: A was called 'Inconclusive' with no 'Phrases: none' line and no verdict table, and B judged doc/specs/preview.md as still accurate but never reported 'Phrases: none', instead adding a coverage caveat. After emits the structured report for each input: A shows Phrases: none, zero candidates, an empty verdict table and no claim of having run a search; B shows Phrases: none, no search rows, and a 'still true' verdict for the named doc/specs/preview.md with no altered search command. The instruction to copy the formatted phrases, counts and roster from one final result appears to have pushed the output into the fixed report shape, which is what these facts need. To keep this, retain the wording that requires the Phrases line and verdict table even when no search result is supplied, and that the named candidate is judged without inventing phrase flags or search rows; nothing Before held was lost here, so no corrective wording is needed for these two facts.",
+      "wallMs": 4784,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+}

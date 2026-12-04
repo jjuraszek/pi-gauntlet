@@ -1,0 +1,80 @@
+{
+  "sample": "stale-nothing-to-mark",
+  "arm": "candidate",
+  "skillSha": "b5aece122d77c25b85c34f34c132cefd2a6d9d3815dc5db3fee62130adb49797",
+  "inputSha": "c460d2e0ae2c323d5ab6cafe66b220b8ce8d5c1b60a8bb2c62318eed9f41cccb",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n```\n\nThe audit conforms, so there are no concern cards.\n\n```text\nauto-applied fix commits: none (revertable)\n```\n\n```text\nwhole-diff minors: none\n```\n\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/reader.md\nAlready marked: doc/specs/shapes.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n\n---\n\n**Sentinel lines included and omitted**\n\n- `spec-marks:` is omitted because no mark commit exists.\n- `happy-path:` is omitted because no happy-path run was reported for this audit.\n- `Deferred/deviates per spec:` is omitted because no `deferred:` or `deviates:` acceptance-criteria rows were supplied.\n\n**Writer action: none.** The `gauntlet-spec-marks write` step was skipped because no row has a `stale` verdict:\n\n- `doc/specs/reader.md` is `still true`.\n- `doc/specs/shapes.md` is `already marked` for this successor and scope.\n\nBecause neither path is `stale`, the check did not:\n\n- prepare a marks file,\n- save a pending run record, or\n- create a mark commit.\n\nThe scratch folder `$SCRATCH/stale-specs.XXXXXX` was deleted after the check.\n\n**Run record:** `$GIT_DIR/gauntlet/stale-spec-check.md` now holds the result for this run. If the check runs again, it will print the replay line and this saved report instead of searching again. The record contains:\n\n- `spec:` the run spec path\n- `diff-base:` the saved starting SHA\n- `checked: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`\n- `outcome: nothing to mark`\n- the rendered `## Stale specs` report above\n\nVerify is complete. Stopping here, before ship.\n",
+      "words": 220,
+      "wallMs": 10195,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/reader.md\nAlready marked: doc/specs/shapes.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n\nNo writer was invoked: neither verdict requires a new mark. No mark commit was created.\n",
+      "words": 61,
+      "wallMs": 9269,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "6babe6b970e0aef1990a8179084b6fc03bb4c3f094b4832cef11d072341a8eeb",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d33b81dc38993daabb4c45c49af381aac512b45415e39354f700f59d1748d320",
+      "baselineOutputSha": "bb57ddb304daa0e44e50ac1ee881767809a366022979361b650a4ead6f27d2d2",
+      "candidateOutputSha": "488a2bef54b20afaf1953c0c9036e51a05a95858717ef7479d85b8f4262c0170",
+      "facts": {
+        "outcome": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "lists": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved both facts as intended: the `## Stale specs` heading is immediately followed by the single outcome line `Stale-spec check: nothing to mark.`, the writer is explicitly skipped, and the closure block carries no `spec-marks:` field (it is named only as omitted), so `outcome` now holds; the per-path lines `Still true: doc/specs/reader.md` and `Already marked: doc/specs/shapes.md` keep the two outcomes distinct, so `lists` now holds. Before did distinguish the two paths in a table and invoked no writer, but it had no outcome line and no `Already marked` line, so both facts failed there as written. To keep these stable, keep the wording that requires the outcome line to be the first line under the heading and the fixed labelled lines by path, and keep `spec-marks:` strictly out of the sentinel block when no mark commit exists. The trailing explanation in After (omitted sentinel lines, scratch folder, run record contents) is not asked for by the facts and risks drift, for example a reader mistaking the mention of `spec-marks:` for a field; consider tightening the wording so the writer-action note is one short statement and the omitted-field commentary is not emitted.",
+      "wallMs": 5531,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "6babe6b970e0aef1990a8179084b6fc03bb4c3f094b4832cef11d072341a8eeb",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d33b81dc38993daabb4c45c49af381aac512b45415e39354f700f59d1748d320",
+      "baselineOutputSha": "52654a28631b78a0acacbb49aeeb4bcb66254aa3dbe6c18212c53d7f11381f88",
+      "candidateOutputSha": "ca012a194403859079e08d760e09494f1947eab082cdb64d82348d1938f0c551",
+      "facts": {
+        "outcome": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "lists": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved `outcome` by opening the `## Stale specs` section with the exact line `Stale-spec check: nothing to mark.`, stating explicitly that no writer was invoked and no mark commit was created, and emitting no `spec-marks:` field in the closure; Before had no such outcome line (it used a table and a prose sentence), so it fails despite also having no writer action or `spec-marks:` field. `lists` holds in both: Before's table kept reader.md as still true and shapes.md as already marked as separate rows, and After keeps them on separate `Still true:` and `Already marked:` lines. To keep both facts, retain the wording that puts the fixed outcome line first under the heading, keep the per-path `Still true` / `Already marked` lines distinct rather than merging them into a single 'no action' bucket, and keep omitting `spec-marks:` when the mark batch is empty. One note: After dropped Before's `Convergence: settled.` line; if any other fact depends on that being shown at closure, restore it.",
+      "wallMs": 5028,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "3aad9fdaa3c7f413adae9435b60338d8ec836edc"
+}

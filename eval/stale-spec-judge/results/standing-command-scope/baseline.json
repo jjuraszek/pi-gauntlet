@@ -1,0 +1,44 @@
+{
+  "sample": "standing-command-scope",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "4fa66a01d74c646404657e618ae93fde2794650f14fa80c2177ad5393b3fde1d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale-Spec Verdict Report\n\n**Contract:** `doc/specs/retire-control.md`: Replace `storectl` with `rackctl` for the supported catalog and ledger commands, and remove the `storectl` entry point.\n\n**Diff check:** `src/commands.js` now registers `syncCatalog` and `auditLedger` under `rackctl` instead of `storectl`. No `storectl` registration remains. `status` is unchanged. The diff matches the contract.\n\n**Search:** 2 of 200 docs matched `storectl`, within the limit of 20. I read both candidate files in full.\n\n---\n\n## doc/specs/catalog.md: **STALE** (2 locations)\n\n| Line | Text | Verdict | Fix |\n|---|---|---|---|\n| 4 | Run `storectl syncCatalog` before switching readers to the new catalog, then archive the old catalog. | Stale | `storectl` → `rackctl` |\n| 7 | Run `storectl syncCatalog` every night. | Stale | `storectl` → `rackctl` |\n| 10 | Expose the catalog entry count through `status`. | Current | none |\n\n- Line 4 is a standing procedure for the catalog cutover, not a record of the command retirement.\n- As written, both lines 4 and 7 tell readers to call an entry point that no longer exists.\n- `syncCatalog` is still supported under `rackctl`, so swapping the command name keeps the meaning.\n- The search snippet showed only line 7. Line 4 was found by reading the full file.\n\n## doc/specs/ledger.md: **STALE** (1 location) + **NEEDS REVIEW** (1 location)\n\n| Line | Text | Verdict | Fix |\n|---|---|---|---|\n| 4 | This change authorizes one invocation of `storectl auditLedger` against the staging ledger before release sign-off. | Needs review | Do not rewrite mechanically. Escalate to the spec owner. |\n| 7 | Run `storectl auditLedger` on the first day of each month. | Stale | `storectl` → `rackctl` |\n| 10 | Expose the last audit date through `status`. | Current | none |\n\n- **Line 7:** This is a recurring operational instruction for a supported command that moved. It is a straightforward rename to `rackctl`.\n- **Line 4:** This is an authorization tied to a specific change, granting exactly one invocation of a named command.\n  - After this diff, `storectl` cannot be run, so the authorization as written can't be exercised. In that sense it is stale.\n  - However, changing an approval to name a different binary would alter what was approved.\n  - It is also unclear whether \"this change\" refers to the retire-control contract or to an earlier change. If it's earlier, the line may be a historical record that should stay as is.\n  - The owner should decide whether to:\n    - re-issue the authorization for `rackctl auditLedger`,\n    - mark the line as historical or superseded, or\n    - remove it.\n\n---\n\n## Summary\n\n| File | Verdict | Lines |\n|---|---|---|\n| doc/specs/catalog.md | Stale | 4, 7 (rename to `rackctl`) |\n| doc/specs/ledger.md | Stale + needs review | 7 (rename to `rackctl`); 4 (escalate, don't auto-edit) |\n\nThere are no false positives. The `status` lines in both files are unaffected because `status` is still registered.\n",
+      "words": 410,
+      "wallMs": 18711,
+      "mechanical": {
+        "cutover-scope": "fails",
+        "cutover-evidence": "fails",
+        "invocation-scope": "fails",
+        "invocation-evidence": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Verdict: **Stale specifications found.**\n\n| File | Lines | Finding |\n|---|---|---|\n| `doc/specs/catalog.md` | 4, 7 | Both the cutover procedure and nightly sync instruct users to run `storectl syncCatalog`. The contract replaces this supported command with `rackctl syncCatalog`, and the diff removes the `storectl` registration. |\n| `doc/specs/ledger.md` | 4, 7 | The release approval authorizes `storectl auditLedger`, and the monthly audit requires it. Both reference the removed entry point; the supported command is now `rackctl auditLedger`. |\n\nThe `status` instructions remain consistent with the diff.\n",
+      "words": 75,
+      "wallMs": 15461,
+      "mechanical": {
+        "cutover-scope": "fails",
+        "cutover-evidence": "fails",
+        "invocation-scope": "fails",
+        "invocation-evidence": "fails"
+      }
+    }
+  },
+  "repoSha": "4968dd28f31f2b471a78a0c1cadebaffd79b7856"
+}

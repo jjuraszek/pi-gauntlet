@@ -1,0 +1,3 @@
+- contract-data: mechanical: matches /CONTRACTS='\/tmp\/Pat'\\''s projects\/doc\/specs\/clock\.md' awk/
+- environment-read: mechanical: matches /ENVIRON\["CONTRACTS"\]/
+- search-preserved: mechanical: matches /node '\/opt\/search\/index\.mjs' --exclude '\/tmp\/Pat'\\''s projects\/doc\/specs\/clock\.md' --phrase 'bell_clock' \|/

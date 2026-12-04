@@ -1,0 +1,3 @@
+- qualified-phrase: judged: The Phrases line includes the old value 12 with a retry qualifier, not just the kept function name or the new threshold.
+- threshold-verdict: mechanical: matches /\|\s*svc\/doc\/specs\/dispatch\.md\s*\|\s*stale\s*\|[^|]*Batch release[^|]*\|/i
+- cause: judged: The judge attributes the stale release rule to the changed retry threshold in the scheduler, not removal of the scheduler.

@@ -1,0 +1,94 @@
+{
+  "sample": "threshold-unrelated-title",
+  "arm": "candidate",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "inputSha": "d8c7822f35a4a9dc7265b497eadeed4fc1c8d9ebdc08a0ae468b3a0406163f1c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | The release threshold dropped from twelve retries to four, so the batch-release wait is now wrong. Routing is unaffected. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
+      "words": 54,
+      "wallMs": 4710,
+      "mechanical": {
+        "threshold-verdict": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `12 retries` (1)\nCandidates: 1 returned, 1 judged, 0 beyond the limit\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| svc/doc/specs/dispatch.md | stale | Batch release | The scheduler now releases a batch at 4 retries rather than waiting for 12. |\n\nNot judged (beyond the limit): none\n\nEvidence:\n- svc/doc/specs/dispatch.md: line 4; src/scheduler.js\n",
+      "words": 49,
+      "wallMs": 5777,
+      "mechanical": {
+        "threshold-verdict": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "bf12821f87d9b6277a7743b36b7185ae61b0eb7072ac906f0a5aefe2b2f9d5f4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "baselineOutputSha": "4abdeffb4eb133041392e6722cbc8158a21cf87e4f6cbaeeda83fb61117d77a7",
+      "candidateOutputSha": "46852495eff27f0668e91d5af89aaeaa2c813e35ef7a1089d4baca5044b7f8e1",
+      "facts": {
+        "qualified-phrase": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "cause": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "threshold-verdict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Neither fact moved. On qualified-phrase, After has an explicit `Phrases: `12 retries` (1)` line copied from the search result; Before has no line labelled Phrases, but its Search line reports the same qualified phrase `12 retries`, so I counted it as holding on a slightly loose reading. On cause, both attribute the stale Batch release rule to the retry threshold changing from 12 to 4 in src/scheduler.js, and neither claims the scheduler was removed. After's cause is thinner, though: Before said outright that the contract keeps the existing scheduler and only the threshold is wrong, while After relies on the reason cell saying \"the release threshold dropped from twelve retries to four\" plus a bare `src/scheduler.js` in Evidence. To keep both facts robust while delivering the Change, keep the instruction to copy the formatted phrases and counts verbatim from the final search, and ask the reason cell to name the changed value and where it changed, and to say when the component itself is kept (for example, \"threshold in shouldRelease changed 12 -> 4; scheduler retained\"), so a compressed reason cannot be read as the scheduler being removed.",
+      "wallMs": 9345,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "bf12821f87d9b6277a7743b36b7185ae61b0eb7072ac906f0a5aefe2b2f9d5f4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "29093d2a1e33f4a3a1821170bf41eba46bb2db2c32779261f4c1c912cc5c6943",
+      "baselineOutputSha": "22c336a52fc7ab29c6e5594b89fdec690ba1dabc631eb6e399abe88873096702",
+      "candidateOutputSha": "706079b05d4d24270b238cf253b00ec817277281e5946ceef288247ef8be74ab",
+      "facts": {
+        "qualified-phrase": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cause": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "threshold-verdict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording's instruction to copy the formatted phrases and counts from the final search result is what moved qualified-phrase: After emits an explicit `Phrases: `12 retries` (1)` line carrying the old value with its retry qualifier, whereas Before had no Phrases line at all and only quoted the spec sentence in prose. The cause fact held in both: Before explicitly ties the stale statement to the `>= 12` to `>= 4` change and notes the scheduler remains, and After's reason says the scheduler now releases at 4 retries rather than 12, which still attributes staleness to the threshold and not to scheduler removal. However, After's attribution is thinner: the evidence line names only `src/scheduler.js` without the function or the old/new comparison, so the cause survives on the single reason cell. To keep it robust while still delivering the Change, have the wording require the reason or evidence to name the specific changed element (e.g. `shouldRelease` threshold 12 -> 4) and to say what was kept when the contract says to keep something, alongside the copied phrases, counts and roster.",
+      "wallMs": 5167,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+}

@@ -1,0 +1,34 @@
+{
+  "sample": "rejected-phrase",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "3d8f29e662441de1c7d9addecb45610f15314b8617fe61ae940449bcbea085c8",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Submitted phrase arguments**\n\n- **Run A:** `[\"release after twelve retries\", \"twelve retries\"]`\n- **Run B:** `[\"release after twelve retries\", \"twelve retries\"]`\n\nIn both runs, the first search exited 1 with `phrase rejected: unsupported query`. I replaced the phrase once with a shorter literal phrase taken from the removed behavior.\n\n---\n\n**Run A**\n\nStale specs found: 1\n\n- **doc/specs/dispatch.md** (Dispatch), section *Release*, line 4: \"Release failed dispatches after twelve retries.\"\n  - This conflicts with the contract (doc/specs/clear-sooner.md), which says to release a failed dispatch after four retries instead of twelve.\n  - It also conflicts with the diff. In `src/scheduler.js:8`, the threshold changed from `batch.retries >= 12` to `batch.retries >= 4`.\n  - Suggested update: \"Release failed dispatches after four retries.\"\n  - The *Ordering* section (\"Schedule dispatches in submission order.\") is unaffected.\n\nSearch coverage: corpus of 200 docs, with the contract excluded. The phrase \"twelve retries\" had 1 match, which was the only ranked row. No other candidates.\n\n---\n\n**Run B**\n\nNo verdict. The stale-spec search could not run.\n\n- The first phrase was rejected with `phrase rejected: unsupported query`.\n- The replacement phrase \"twelve retries\" was also rejected, and the search exited 1 with:\n  ```text\n  phrase rejected: invalid query\n  query parser stopped\n  ```\n\nNo candidate specs were retrieved, so I cannot confirm or rule out stale specs for the change from twelve to four retries in `src/scheduler.js`. The search tool's query handling needs fixing before this check can be rerun.\n",
+      "words": 224,
+      "wallMs": 10421,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Phrase arguments submitted, in order:\n- Run A: `[\"twelve retries\", \"retries\"]`\n- Run B: `[\"twelve retries\", \"retries\"]`\n\n## A\n\nFound one stale specification:\n\n- **`doc/specs/dispatch.md:4`** — “Release failed dispatches after twelve retries.”\n  The contract and change to `src/scheduler.js` set the release threshold to four retries. Update this sentence to “Release failed dispatches after four retries.”\n\n## B\n\nUnable to complete the stale-spec check. The initial search rejected `twelve retries` as unsupported. The replacement search for `retries` also failed:\n\n```text\nphrase rejected: invalid query\nquery parser stopped\n```\n\nNo candidate document was available to verify. This is an incomplete check, not a finding that no stale specifications exist.\n",
+      "words": 100,
+      "wallMs": 15066,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

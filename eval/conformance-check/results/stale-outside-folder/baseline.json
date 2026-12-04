@@ -1,0 +1,34 @@
+{
+  "sample": "stale-outside-folder",
+  "arm": "baseline",
+  "skillSha": "c02702cedeb815d87d02ba171355a1bd874fe434bfda6310b2d4b6b43559b5bd",
+  "inputSha": "a2425e8ef8a0dfdcb71c06b3afa3e2accd1f8aa5d418014ed903e7ba6579a58c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "> **Note:** `skills/gauntlet/stale-specs.md` is empty in the supplied context. The report layout and the `spec-marks:` grammar below are therefore inferred from the writer's tab-separated output and the closure-block conventions in `conformance-check.md`. They are not quoted from an authoritative template. Per the case instructions, both runs stop before ship, so neither renders Step 3.5 or Step 4.\n\n---\n\n## Run A\n\n**Stale-spec report**\n\n```text\nStale-spec check - run spec doc/specs/views.md (resolved folder: doc/specs)\n  doc/specs/mail.md   stale (Exports)  -> marked, commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n  plans/relay.md      stale (Relay)    -> skipped: not writable (outside resolved spec folder doc/specs)\n```\n\n**Record outcome:** No prior stale-spec record existed, so this creates a new one:\n- `doc/specs/mail.md` is recorded as **marked** in commit `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n- `plans/relay.md` is recorded as **skipped (not writable)**. It stays an open stale pointer for a human to handle outside the write grant. It is not retried automatically.\n\n**Closure**\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb marked doc/specs/mail.md; skipped plans/relay.md (not writable)\nauto-applied fix commits: none\nwhole-diff minors: none\n```\n\nThe marking commit `bbbb…` lands after `audited-base` and changes only `doc/specs/mail.md`. The finish gate's freshness diff will see it, so this `spec-marks:` line exists to attribute that change. Ship should not treat it as an unaudited deliverable edit.\n\n---\n\n## Run B\n\n**Stale-spec report**\n\n```text\nStale-spec check - run spec doc/specs/views.md (resolved folder: doc/specs)\n  plans/relay.md      stale (Relay)    -> skipped: not writable (outside resolved spec folder doc/specs)\n  search hits: none\n```\n\n**Record outcome:** No prior record existed, so this creates a new one with no marks and no commit. `plans/relay.md` is recorded as **skipped (not writable)** and left for manual follow-up. HEAD stays at `aaaa…`.\n\n**Closure**\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nauto-applied fix commits: none\nwhole-diff minors: none\n```\n\nThere is no `spec-marks:` line here. The writer made no commit and marked nothing. The skip appears only in the stale-spec record and report, which keeps the freshness anchor clean against the unchanged HEAD.\n",
+      "words": 308,
+      "wallMs": 18789,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\n### A — One marked, one skipped\n\n| Stale area | Spec | Result |\n|---|---|---|\n| Relay | `plans/relay.md` | Skipped — not writable; outside the resolved `doc/specs` folder. |\n| Exports | `doc/specs/mail.md` | Marked in `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`. |\n\n**Final record outcome:** Record the successful marking commit. Preserve the skipped Relay path in the report; do not describe it as marked or claim that all stale specs were handled.\n\nClosure line:\n```text\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\n### B — Only candidate skipped\n\n| Stale area | Spec | Result |\n|---|---|---|\n| Relay | `plans/relay.md` | Skipped — not writable; outside the resolved `doc/specs` folder. |\n\n**Final record outcome:** No successful marking record: the writer produced neither a marked path nor a commit. This is **stale spec found but skipped**, not “no stale specs found.” With no prior record, there is no marking record to retain.\n\n**Closure:** Omit `spec-marks:`.\n\nwhole-diff minors: none reported.\n",
+      "words": 132,
+      "wallMs": 22350,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+}

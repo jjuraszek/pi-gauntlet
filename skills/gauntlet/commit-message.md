@@ -92,6 +92,7 @@ Take the words from the source for the commit situation, then apply the subject 
 | Loop worker, row target | The target acceptance row in the spec: what this commit makes true, or the part a failed attempt built; never that the attempt failed |
 | Loop worker, seed target | The checks added or recorded, in the spec's terms |
 | Verification repair worker | The failing check repaired |
+| Stale-spec mark commit | Fixed subject: Mark the earlier specs this change makes stale |
 | Gatekeep fix row or helper | The finding under repair and what the helper changed |
 | Gatekeep combined fix commit | The run's findings, helper messages and diff; read the full messages with `git -C <worktree> log --first-parent --format=%B <first>^1..<last>` using the first and last commits from the plan line |
 | Hotfix seed or row | The fault under repair, from the handoff record |

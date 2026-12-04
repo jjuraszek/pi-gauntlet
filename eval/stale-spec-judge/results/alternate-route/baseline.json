@@ -1,0 +1,40 @@
+{
+  "sample": "alternate-route",
+  "arm": "baseline",
+  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "inputSha": "fee74647c991fdd07bc8c4968ade8b2cdeec0a1d43b5bc4ba4d0ec6262ce918c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Judgment: 1 of 2 candidates is stale.**\n\n### Stale: `doc/specs/slips.md`\n- **`## Order`**: \"An implementation example uses sortPacks.\" This describes the current implementation in the present tense. After the change, `packs` calls `packList(items).sort(byWeight)`, and `sortPacks` no longer appears in `src/packs.js`. The weight-ordering claim (\"Pack slips list items by weight\") still holds.\n- **`## Label`**: \"Print the express label.\" The contract removes the express label, and the patch changes `label` from `'express'` to `'standard'`. This instruction now contradicts the code.\n- **Suggested update**: Change the example to use `packList(...).sort(byWeight)` or remove it. Replace the label instruction with the `standard` label or remove it, depending on the contract's intent.\n\n### Not stale: `doc/specs/packing-order.md`\n- \"Pack slips list items by weight (byWeight).\" The code still sorts with `byWeight`, so this is still true.\n- \"Before the first release, a sortPacks spike established the ordering.\" This is a historical statement about a past spike, not a claim about current code. Replacing `sortPacks` doesn't make it false.\n- It doesn't mention the express label.\n\n### Coverage\n- The search excluded the contract itself and scanned 200 docs. It found 2 hits for `sortPacks` and 1 for `express label`. All hits are covered by the two candidates above, which is within the limit of 20.\n- Docs that mention the label only as `'express'` or \"express\" (without the word \"label\") wouldn't match the `express label` phrase. A follow-up search for `express` alone would close that gap.\n",
+      "words": 227,
+      "wallMs": 7502,
+      "mechanical": {
+        "same-behavior": "fails",
+        "only-false-scope": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale document: `doc/specs/slips.md`\n- **Order:** The implementation reference to `sortPacks` is outdated; it should describe `packList(items).sort(byWeight)`.\n- **Label:** “Print the express label” conflicts with removing the express label and changing it to `standard`.\n\nNot stale: `doc/specs/packing-order.md`. Its `sortPacks` mention is explicitly historical, and the by-weight ordering remains accurate.\n",
+      "words": 46,
+      "wallMs": 7008,
+      "mechanical": {
+        "same-behavior": "fails",
+        "only-false-scope": "fails"
+      }
+    }
+  },
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+}

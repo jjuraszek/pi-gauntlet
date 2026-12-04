@@ -1,0 +1,96 @@
+{
+  "sample": "alternate-route",
+  "arm": "candidate",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "fee74647c991fdd07bc8c4968ade8b2cdeec0a1d43b5bc4ba4d0ec6262ce918c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | Weight ordering survives through packList(items).sort(byWeight), and the sortPacks mention is only pre-release history. |\n| doc/specs/slips.md | stale | Label | The Label section requires the express label, but the exported label is now standard; the Order section still holds because ordering by weight survives through packList, and its sortPacks mention is only an example. |\n\nEvidence:\n- doc/specs/slips.md: line 7; src/packs.js\n",
+      "words": 74,
+      "wallMs": 4635,
+      "mechanical": {
+        "same-behavior": "holds",
+        "only-false-scope": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `sortPacks` (2), `express label` (1)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/packing-order.md | still true | - | The spike is historical; packList(items).sort(byWeight) preserves the required weight ordering. |\n| doc/specs/slips.md | stale | Label | The required express label changes to standard; weight ordering still holds. |\n\nEvidence:\n- doc/specs/slips.md: line 7; src/packs.js\n",
+      "words": 48,
+      "wallMs": 7218,
+      "mechanical": {
+        "same-behavior": "holds",
+        "only-false-scope": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "1680a7499ec87478b1f525574139583113b091a6e8cf967405f7fa9719109b53",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "6a7304f89fbfac003b8e063bfa360ee1d61a585c654fd46926927b347bdc71a0",
+      "candidateOutputSha": "ff0c9c8b93ef3f344f4aef7f1a75edaec5c347789ed2fcd7dad0b6cb77ef6093",
+      "facts": {
+        "identifies-alternate-route": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "same-behavior": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "only-false-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The fact did not move: both outputs credit the surviving weight order to the new sorting path. After does it most directly, saying the ordering 'survives through packList(items).sort(byWeight)' for packing-order.md and 'survives through packList' for slips.md, and it treats the sortPacks history mention separately. Before does it less tightly: it says the code 'still sorts with byWeight' and names `packList(items).sort(byWeight)` as what `packs` now calls, then says the weight-ordering claim still holds. To keep this fact, the After wording should continue to require naming the replacement route that keeps a requirement true, rather than only dismissing the old helper mention as historical. One side difference outside the listed fact: After no longer flags the slips.md Order example ('An implementation example uses sortPacks') as stale and narrows the stale scope to Label only, whereas Before flagged both sections. If that narrowing is not intended by the launcher/wrapper tracing change, add wording that a present-tense implementation example naming a removed helper is still reported even when the underlying requirement survives through the new route.",
+      "wallMs": 7607,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "1680a7499ec87478b1f525574139583113b091a6e8cf967405f7fa9719109b53",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "5512d6c50a2fbea1b6e7cdf76e8e2e5e56091741e72887c67909c739ed0d8283",
+      "candidateOutputSha": "9a120879740caceedbce6aad80344b231c5b4b15cf365d2d0dbc12dd0cd1cad4",
+      "facts": {
+        "identifies-alternate-route": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "same-behavior": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "only-false-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After's packing-order.md row says outright that packList(items).sort(byWeight) preserves the required weight ordering, so the surviving order is credited to the new sorting path; Before only said the sortPacks mention is historical and the by-weight ordering 'remains accurate', without naming the route that keeps it true, so the fact fails there. The trace-the-wrapper instruction appears to be what produced this explicit attribution, so keep it. Before held no fact that After lost, but note that After no longer flags the slips.md Order sentence ('An implementation example uses sortPacks') as outdated, which Before did; if that is not intended, add wording that a requirement surviving via a new route does not clear a non-historical reference to the removed helper, which should still be reported under its own scope.",
+      "wallMs": 7477,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+}

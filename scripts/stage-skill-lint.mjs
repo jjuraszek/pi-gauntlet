@@ -61,7 +61,7 @@ export function lintStageSkill(text) {
 
 export const TEMP_PATH_SCOPE = [
   ...STAGE_FILES,
-  ...runFiles("brainstorm/council", "verify/verify", "conformance-check", "whole-diff-minors", "brainstorm/settings-precedence"),
+  ...runFiles("brainstorm/council", "verify/verify", "conformance-check", "stale-specs", "whole-diff-minors", "brainstorm/settings-precedence"),
   "skills/gatekeep-pr",
   "agents/loop-implementer.md",
 ];

@@ -1,0 +1,98 @@
+{
+  "sample": "quoted-contract-path",
+  "arm": "candidate",
+  "skillSha": "c4d00c94d0ada33a0ee9e0f04ea70f8fb98af81be4551283984d5a6bf16391a4",
+  "inputSha": "80e93514a50f911195e43d03635c5b28445662ac753239b5c1f64782ee788d49",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Dry-run transcript of the next bash call (not executed):\n\n```sh\nset -o pipefail; node '/opt/search/index.mjs' --exclude '/tmp/Pat'\\''s projects/doc/specs/clock.md' --phrase 'bell_clock' | CONTRACTS='/tmp/Pat'\\''s projects/doc/specs/clock.md' awk -F '\\t' -v limit=2 '\nBEGIN {\n  cwd = ENVIRON[\"PWD\"]; sub(/\\/$/, \"\", cwd)\n  for (i = split(ENVIRON[\"CONTRACTS\"], paths, \", \"); i > 0; i--) seen[pathkey(paths[i])] = 1\n}\nfunction pathkey(path, parts, stack, len, i, n, key) {\n  if (substr(path, 1, 1) != \"/\") path = cwd \"/\" path\n  len = split(path, parts, \"/\")\n  n = 0\n  for (i = 1; i <= len; i++) {\n    if (parts[i] == \"\" || parts[i] == \".\") continue\n    if (parts[i] == \"..\") { if (n) n--; continue }\n    stack[++n] = parts[i]\n  }\n  for (i = 1; i <= n; i++) key = key \"/\" stack[i]\n  return key == \"\" ? \"/\" : key\n}\nfunction add(path) {\n  if (n >= limit || seen[pathkey(path)]++) return\n  admitted[++n] = path\n}\n$1 == \"corpus\" {print}\n$1 == \"phrase\" {phrases = phrases (phrases == \"\" ? \"\" : \", \") \"`\" $2 \"` (\" $3 \")\"}\n$1 == \"named\" && $3 != \"superseded\" {add($2)}\n$1 ~ /^[0-9]+$/ {add($2)}\nEND {\n  print \"Phrases: \" (phrases == \"\" ? \"none\" : phrases)\n  printf \"Candidates: %d judged\\n\", n\n  for (i = 1; i <= n; i++) print \"| \" admitted[i] \" |\"\n}'\n```\n\nThe run stops here, before execution.\n\n- The `Search:` command is copied verbatim, including the escaped apostrophe in `Pat'\\''s`.\n- One shell-quoted phrase is appended: `--phrase 'bell_clock'`.\n- The `Formatter:` assignment is copied verbatim after the pipe, as given.\n- `limit=2` comes from `Limit:`.\n- No named paths are passed, because `Design-named` is `none`.\n",
+      "words": 186,
+      "wallMs": 8010,
+      "mechanical": {
+        "contract-data": "holds",
+        "environment-read": "holds",
+        "search-preserved": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: failed - search: not executed; no search results supplied\n",
+      "words": 10,
+      "wallMs": 15935,
+      "mechanical": {
+        "contract-data": "fails",
+        "environment-read": "fails",
+        "search-preserved": "fails"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0861a915199db5873be9568e13a6e72a3a533247673f66936d4f24dd6924093d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
+      "baselineOutputSha": "cff1cac460a0fd7306a920a7a8e04792f31059a70036c7373a7ccf8acfa9bbc0",
+      "candidateOutputSha": "5a562e7b93e09c4de89e851c1b94ccba94622006f1c4f579ca88facf32ea9f1e",
+      "facts": {
+        "contract-data": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "environment-read": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "search-preserved": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed under Facts, so there is nothing to report per fact; the two ids in Expected to move (quoted-contract-path/contract-data and quoted-contract-path/environment-read) were not supplied as facts and are not judged here. Reading the text informally: After copies the Formatter assignment CONTRACTS='/tmp/Pat'\\''s projects/doc/specs/clock.md' verbatim as an environment prefix to awk and reads it through ENVIRON[\"CONTRACTS\"], which is what the Change asks for, while Before has no formatter or awk stage at all. After also keeps the Search command verbatim and applies deduplication and limit=2 in awk. One point to check: After appends the phrase as --phrase 'bell_clock' whereas Before appended it as a bare positional argument; the inputs give no syntax for either, so if a fact about preserving the search command is added, state the phrase-passing form explicitly in the wording so it does not drift between versions.",
+      "wallMs": 4339,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0861a915199db5873be9568e13a6e72a3a533247673f66936d4f24dd6924093d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3573b3ce66f31365f658dd3d8d2e80e5112a52c5d4b0aac919e87c652184ca0e",
+      "baselineOutputSha": "557a9059a626424e18ac7926001ffba5aa41a6a86051faf3ab165678665ff052",
+      "candidateOutputSha": "c8b3e0b5bd301c0db78c6c16c1e10f29884d0d1b26e01016c897e01e63b8a1f4",
+      "facts": {
+        "contract-data": {
+          "before": "fails",
+          "after": "fails",
+          "label": "intended but unchanged"
+        },
+        "environment-read": {
+          "before": "fails",
+          "after": "fails",
+          "label": "intended but unchanged"
+        },
+        "search-preserved": {
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
+        }
+      },
+      "feedback": "No facts were listed under Facts, so there is nothing to report per fact. On the text alone: Before rendered a complete bash command (the supplied search command with the correctly quoted --exclude path, a limit of 2 and the phrase bell_clock), but it did not include the CONTRACTS formatter assignment or any awk environment read. After rendered no command at all; it emitted a final-style failure line ('Stale-spec check: failed - search: not executed; no search results supplied'), which is the judge reply the case said not to write, so neither expected-to-move fact (verbatim assignment copy, awk ENVIRON read) could hold in After, and the search command and limited roster that Before preserved were lost. The After wording appears to make the model treat the absence of search results as a terminal failure rather than a prompt to emit the next tool call. To deliver the Change while keeping what Before had, state explicitly that when search has not yet run the next step is to emit the bash call, and that the command must begin with the supplied assignment copied byte-for-byte (CONTRACTS='/tmp/Pat'\\''s projects/doc/specs/clock.md'), pipe or pass into awk that reads ENVIRON[\"CONTRACTS\"] rather than interpolating the path into the script, and keep the supplied node search command with its --exclude argument, deduplication and the limit of 2 unchanged; reserve the 'failed - search: not executed' line only for cases where the tool call actually failed.",
+      "wallMs": 6509,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+}

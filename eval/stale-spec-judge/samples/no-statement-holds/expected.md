@@ -1,0 +1,3 @@
+- usable-report: mechanical: matches /^Stale-spec check: complete\n/
+- full-scope: mechanical: matches /\|\s*doc\/specs\/signals\.md\s*\|\s*stale\s*\|\s*fully\s*\|/
+- both-designs-ended: judged: The reason accounts for the removal of both the entry point and the indicator behavior, not just a match on the name.

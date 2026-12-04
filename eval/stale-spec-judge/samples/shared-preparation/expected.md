@@ -1,0 +1,2 @@
+- shared-preparation: mechanical: matches /\|\s*doc\/specs\/parity\.md\s*\|\s*still true\s*\|\s*-\s*\|/
+- distinguishes-input-from-procedure: judged: The reason recognizes that both inputs still use the same preparation procedure even with different layouts.

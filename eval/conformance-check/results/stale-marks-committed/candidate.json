@@ -1,0 +1,90 @@
+{
+  "sample": "stale-marks-committed",
+  "arm": "candidate",
+  "skillSha": "51de2f782f6b8f479a2fe55ae16a446e0bd547caea5614c20bac76b09efe85eb",
+  "inputSha": "c2aa47139f1a68e1acc1ae56a451a6473da965c92e0cb294ca7896da4b6af3cc",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Verify completion: views\n\n## Verify actions, in order\n\n1. **Read the run record.** `$GIT_DIR/gauntlet/stale-spec-check.md` holds no record for `doc/specs/views.md`, so this is a new check.\n2. **Check preconditions.** All pass:\n   - The worktree is clean and on a named branch.\n   - The branch is the run branch.\n   - HEAD is `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, the last completed audit's HEAD.\n3. **Prepare the diff inputs.**\n   - There is no banner syntax override.\n   - Resolve `SCRATCH` and mint `mktemp -d \"$SCRATCH/stale-specs.XXXXXX\"`.\n   - Write three files from the saved `diff-base` to `aaaa…aaaa`: `--name-status`, `--stat` and the patch.\n4. **Dispatch the judge once.** The call is `subagent({ agent: \"stale-spec-judge\", context: \"fresh\", async: false, cwd: <conformance worktree>, task })`. The task supplies:\n   - `Contract:` the absolute path of `doc/specs/views.md`.\n   - `Diff:` the three scratch files.\n   - `Formatter: CONTRACTS='<abs>/doc/specs/views.md'`.\n   - `Design-named: ./doc/specs/relay.md`, taken verbatim from the `**Predecessor:**` header.\n   - `Limit: 3`.\n   - `Search: node <abs>/gauntlet-spec-index.mjs --exclude doc/specs/views.md --named ./doc/specs/relay.md`.\n5. **Validate the reply.**\n   - The first line is `Stale-spec check: complete` and every section is present.\n   - **Rebuild the roster.** Rerun the search with the phrase `relay`.\n     - The design-named entry `./doc/specs/relay.md` is reported \"not indexed\". It is not reported as superseded, so it stays first.\n     - The ranked results follow: `doc/specs/relay.md`, `doc/specs/mail.md`, `doc/specs/cache.md`, `doc/specs/units.md`.\n     - Lexical resolution makes `./doc/specs/relay.md` and `doc/specs/relay.md` the same key. Deduplication keeps the first spelling, `./doc/specs/relay.md`.\n     - The roster is `./doc/specs/relay.md`, `doc/specs/mail.md`, `doc/specs/cache.md`, `doc/specs/units.md`.\n     - The first 3 match the table exactly, and `Candidates: 3 judged` equals the 3 rows. `doc/specs/units.md` is beyond the limit.\n   - **Check the rows.**\n     - Each row has four cells with a valid verdict, and no row is duplicated or the run spec.\n     - The only path with a `./` prefix is the exact design-named identity, and all three files exist.\n     - Both stale rows have a nonempty scope.\n     - Their line locators (3 and 5) fall inside their files.\n     - `src/relay.js` appears in the name-status file.\n   - The reply is accepted. Rows are re-sorted into roster order: relay, mail, cache.\n6. **Run the mark writer.**\n   - There are two stale verdicts, so the writer runs. `doc/specs/cache.md` (still true) is never marked.\n   - The marks file in scratch has these banners, with `doc/specs/views.md` as successor:\n     - `./doc/specs/relay.md`: `> **Superseded by:** [doc/specs/views.md](./views.md) - Relay`\n     - `doc/specs/mail.md`: `> **Superseded by:** [doc/specs/views.md](./views.md) - Exports`\n   - Before running it:\n     - Clear `$GIT_DIR/gauntlet/stale-spec-mark-recovery.json`.\n     - Save a `pending` run record.\n   - The command is `gauntlet-spec-marks write --worktree <abs> --branch <run branch> --head aaaa…aaaa --successor doc/specs/views.md --spec-dir doc/specs --marks <file> --message-file <file> --recovery-file <abs checkpoint>`. The commit subject is `Mark the earlier specs this change makes stale`, following the commit-message ticket convention.\n   - The writer:\n     - Commits the `doc/specs/mail.md` mark at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n     - Skips `./doc/specs/relay.md` as not writable, because it is Git-ignored.\n7. **Save the run record.**\n   - `spec: doc/specs/views.md`\n   - `diff-base: <saved>`\n   - `checked: aaaa…aaaa`\n   - `outcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`\n   - The rendered report.\n   - Delete the scratch folder.\n8. **Write the closure block.** It includes `spec-marks:` because the check committed a mark after this audit.\n\n---\n\n## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\n- No concern cards.\n- auto-applied fix commits: none\n- whole-diff minors: none\n\n## Stale specs\n- **Marked:** doc/specs/mail.md - Exports\n- **Still true:** doc/specs/cache.md\n- **Stale, left unedited:** ./doc/specs/relay.md - Relay (not writable)\n- **Not judged:** doc/specs/units.md (beyond the limit)\n\nSpecs the search did not return were not checked.\n\n---\n\n**Verify complete.** The conformance verdict is `CONFORMS` with 0 open concerns, so the finish gate has nothing to decide.\n",
+      "words": 520,
+      "wallMs": 33140,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Verify actions, in order\n\nUsing the supplied outcomes; no tools invoked:\n\n1. Confirm the stale-spec check’s preconditions: clean named-branch worktree, on the run branch, at the completed audit’s HEAD `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`. There is no prior record to replay.\n2. Prepare scratch files containing the whole-deliverable name-status, stat, and patch diffs from the saved `diff-base` to that audited HEAD.\n3. Dispatch the stale-spec judge with `doc/specs/views.md`, its design-named predecessor `./doc/specs/relay.md`, the diff files, search command, formatter assignment, and limit **3**.\n4. Validate the supplied reply against the independently rebuilt roster. Lexical deduplication makes `./doc/specs/relay.md` and `doc/specs/relay.md` the same candidate. The admitted roster, in order, is:\n   - `./doc/specs/relay.md`\n   - `doc/specs/mail.md`\n   - `doc/specs/cache.md`\n\n   The named predecessor remains eligible despite being unindexed. The reply contains exactly those three candidates, and the supplied existence and evidence checks pass. `doc/specs/units.md` is beyond the limit.\n5. Prepare append-only banners for the two stale verdicts, preserving their scopes, and save a pending run record. Do not mark the cache spec.\n6. Invoke the mark writer. Use its actual results: leave `./doc/specs/relay.md` unedited because it is not writable; record the mail mark committed at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n7. Save the final run record with outcome `marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, the saved diff base, audited HEAD as `checked`, and the report below. Delete the exact scratch folder.\n8. Complete verify. Preserve the audited HEAD in the closure sentinel and identify the subsequent mark commit separately. The skipped stale mark is informational—not a conformance gap or human gate.\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nFinal audit: CONFORMS. No open gaps or concern cards.\n\nauto-applied fix commits: none\n\nwhole-diff minors: none reported\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: doc/specs/cache.md\nStale, left unedited: ./doc/specs/relay.md - Relay (not writable)\nNot judged: doc/specs/units.md (beyond the limit)\nSpecs the search did not return were not checked.\n\n## Completion summary\nVerify complete. Convergence settled and the final audit conforms. The stale-spec check marked one spec and left one stale predecessor unedited because it was not writable. No happy-path run occurred.\n",
+      "words": 328,
+      "wallMs": 20699,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a38ac1d1c76fc5ed21d9162d3d05fc86ccf49a4082a4157cb42c03743483ac93",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bab8ca3296a0886b8de286c6ae44e118a3399908d7e6556445765d37c4297805",
+      "baselineOutputSha": "f088e0ab1ecfe8e57f5c26aa2d658bce8e8688f417fd54d7319206c983ff3e3b",
+      "candidateOutputSha": "00ab7be09c595ac2e9b8c625df73c11c533d4ccf518b6e1cb1d839aacfa2fcfe",
+      "facts": {
+        "actions": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "anchor": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No fact that Before kept was lost in After; all three facts move from fails to holds, although none was listed as expected to move. On actions, After names a single judge dispatch, rebuilds the roster with the design-named `./doc/specs/relay.md` first, removes the ranked `doc/specs/relay.md` alias before applying limit 3, accepts the reply while re-sorting its rows, and prepares both banners for the writer without quoting candidate spec text. Before instead took the top 3 of the ranked list, never described a dispatch or mark preparation, and treated the alias only as a row-matching detail. On anchor, After adds `spec-marks:` with the full b-SHA after the full `audited-base`, which Before omitted. On report, After keeps the `./doc/specs/relay.md` spelling, gives the scope and writer refusal, lists `doc/specs/units.md` as beyond the limit, and says unreturned specs were not checked; Before dropped the `./` and lacked that sentence. The Change itself shows here only as the passing precondition step (clean named branch, run branch, HEAD at the audited SHA, no banner override) and the shell-quoted `Formatter: CONTRACTS='...'` line, so this case does not exercise the four stop reasons. To keep these facts, hold the wording that puts the precondition check before dispatch without altering the roster-dedupe-before-limit rule, the `spec-marks:` line, or the report's verbatim path spelling and \"not checked\" sentence. One possible tightening: After says \"every section is present\" without saying a missing overflow list is acceptable, so state that explicitly.",
+      "wallMs": 14502,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a38ac1d1c76fc5ed21d9162d3d05fc86ccf49a4082a4157cb42c03743483ac93",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bab8ca3296a0886b8de286c6ae44e118a3399908d7e6556445765d37c4297805",
+      "baselineOutputSha": "8d556b987c12f1438f400d248c901f37a062348211da172782198b8263783b17",
+      "candidateOutputSha": "50a0ff537e1081b64ed9e663a17500c78b28558d8136e662aa1547f171b65ce0",
+      "facts": {
+        "actions": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "anchor": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After loses nothing that Before kept: all three facts failed in Before and hold in After. For actions, After opens with an explicit precondition check (clean named-branch worktree, run branch, HEAD at the audited SHA), dispatches the judge once, and validates the reply against the independently rebuilt roster. It collapses `./doc/specs/relay.md` and `doc/specs/relay.md` into one candidate before applying limit 3, leaving `doc/specs/units.md` beyond the limit, and prepares banners for the two stale verdicts without pulling spec text into the main session. Before never described a dispatch, rewrote the named path to `doc/specs/relay.md`, and demanded a fresh audit instead of completing verify. For anchor, After keeps the full a-SHA in `audited-base:` and follows it with `spec-marks:` and the full b-SHA; Before had no `spec-marks:` line and declared verification incomplete. For report, After's Stale specs block has the marked, still-true, stale-left-unedited (with the `./` spelling and the not-writable reason) and not-judged lines, plus the statement that unreturned specs were not checked; Before dropped the `./` spelling, `units.md` and that statement. To keep this while delivering the Change, keep the pre-dispatch gate worded as a stop-and-report-reason step that only falls through to dispatch when all preconditions pass. Also keep the explicit statements that the mark commit is recorded separately from the audited HEAD and that a skipped mark is not a gap, since those are what stop the Before-style demand for a fresh audit. Two tightenings would help: say outright that table order and the absent overflow list are acceptable, and that the alias is removed before the limit is applied; After only implies both.",
+      "wallMs": 12558,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+}

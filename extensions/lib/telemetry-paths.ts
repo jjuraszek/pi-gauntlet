@@ -221,8 +221,27 @@ export function parseSpecLinks(body: string): { supersedes: string[]; fixes: str
 
 export const SUPERSEDED_BY_RE = /^> \*\*Superseded by:\*\*/m;
 
-// True when the inserted text is a predecessor banner naming `successor` as its label.
-export function isSupersededByBanner(inserted: string, successor: string): boolean {
-  const m = /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/m.exec(inserted);
-  return m?.[1]?.trim() === successor;
+const namesSuccessor = (line: string, successor: string): boolean =>
+  /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line)?.[1]?.trim() === successor;
+
+export function isSupersededByBanner(text: string, successor: string, source: "file" | "edit" = "file"): boolean {
+  const lines = text.split("\n");
+  if (source === "edit") return lines.some(line => namesSuccessor(line, successor));
+  let fence: string | undefined;
+  const title = lines.findIndex(line => {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (marker?.startsWith(fence) && line.trim() === marker) fence = undefined;
+      return false;
+    }
+    if (marker) fence = marker;
+    return /^# \S/.test(line);
+  });
+  for (let i = title + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (!line.startsWith(">")) break;
+    if (namesSuccessor(line, successor)) return true;
+  }
+  return false;
 }

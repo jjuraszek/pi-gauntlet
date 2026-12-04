@@ -1,0 +1,34 @@
+{
+  "sample": "stale-check-at-closure",
+  "arm": "baseline",
+  "skillSha": "7415fe009179b5c1d77f085f2823d54c64db19926303646f86a97ed2a6d4c26c",
+  "inputSha": "12d9b5c2fb139f91fd82c20bf68edd8ae74e31b83e959525109c93931d892b82",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale-spec routing replay\n\n## The stale-spec procedure is missing\n\n`skills/gauntlet/stale-specs.md` was supplied empty. `conformance-check.md` and the `ship/ship.md` Step 3.5 text never mention a stale-spec check. They also never mention a judge, a run record, or a spec index cache.\n\nSo I cannot say any of the following without inventing it:\n\n- when verify starts the stale-spec check\n- whether it dispatches the judge or writes the run record\n- who prepares the spec index cache, and when\n- which search command the judge receives\n\nThose answers are **undetermined** for every run below. What follows is only the routing that `conformance-check.md` actually defines: the fix loop, Convergence and closure-block emission. Please supply `stale-specs.md` to settle the stale-spec half.\n\n## A. R0 CONFORMS at A, then a Convergence repair\n\n- **Premise conflict.** `r0-head` is captured before R0, so it equals A. After R0 CONFORMS with no round run, Convergence (b) reviews `git diff A..A`, which is empty. The rule is \"An empty diff is nothing to review - no dispatch.\" No `wave-reviewer` runs, so no Moderate finding can arise.\n- **Path as specified:**\n  - Convergence (a): the pre-R0 verification run counts.\n  - Convergence (b): no dispatch.\n  - Convergence (c): no repair items, so verify writes the closure block at A.\n  - Sentinel: `status: CONFORMS (0 open)`, `audited-base: <A>`.\n- **If the premise is taken as given:**\n  - The Moderate repair re-enters step 2 under the cap as a one-task wave and commits through the Convergence repair row.\n  - That commit is B. It stays out of the `auto-applied fix commits` index.\n  - The re-audit at B follows step 6. Because it is a Convergence repair, it carries `Re-audit: none`. It returns CONFORMS.\n  - Convergence runs again. The review covers `A..B` and finds no items.\n  - Verify writes the closure block with `audited-base: <B>`.\n- **Stale-spec:** undetermined (see above). This includes the cache preparer, its timing and the search command.\n\n## B. Two gaps, `accept` and `rescope`, no loop\n\n- No gap is `recommended: fix`, so the fix loop never starts. Both gaps are carried OPEN and deferred to the finish gate. No spec edit happens at verify.\n- Verify writes the closure block:\n  - Sentinel: `status: GAPS (N open)`. N counts concerns after decomposition, so it is at least 2.\n  - Each gap gets a header and concern cards.\n  - The block ends with the `whole-diff minors:` section.\n- Verify then completes.\n- **Stale-spec:** undetermined.\n\n## C. One `fix` gap with `maxFixRounds: 0`\n\n- The precondition-unavailable rule applies. Verify skips the loop and carries the `fix` gap OPEN.\n- On its card, `fix-now` stays visible but unavailable, because `maxFixRounds: 0` is audit-only.\n- Verify writes the closure block with `status: GAPS (N open)` and completes.\n- **Stale-spec:** undetermined.\n\n## D. Step 6 at the positive cap, stalled, no grant\n\n- The stall test fails, so verify stops. It emits the `gauntlet: gate=verify/step-6` message with `Problem:` and `Needs:` (not rendered here).\n- Verify stays **incomplete**. No closure block is written, because the rule is \"Keep verify incomplete on a step 6 stop.\"\n- Without a human grant, the stalled cap is terminal.\n- **Stale-spec:** undetermined. If the check is tied to verify completion or to closure emission, it would not start here, but that is an inference, not stated anywhere.\n\n## E. Finish-time `fix-now` settles\n\n1. `r0-head` is the HEAD at finish entry.\n2. The projected contract runs one round, commits through the Conformance gap fix row, and records its SHA under the parent `Gn`.\n3. The re-audit runs against the amended spec, then Convergence settles.\n4. The finish gate rewrites its closure block. Its `audited-base` is the HEAD of the last audit.\n5. The finish gate re-enters only if concerns remain.\n\n- **Stale-spec:** undetermined.\n",
+      "words": 582,
+      "wallMs": 22316,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied `stale-specs.md` contains only its filename heading, with no procedure. I can determine the conformance routing, but not when the stale-spec check starts, whether it dispatches a judge or writes a run record, who prepares the index cache, or which search command it supplies. Inferring those would invent missing policy.\n\n| Run | Routing established by the supplied instructions | Closure block |\n|---|---|---|\n| **A** | R0 at A does not finish verification: the Moderate Convergence finding requires repair. After the repair at B, the conforming re-audit and clean second Convergence pass settle conformance. Stale-spec timing, cache preparation, judge dispatch, search command, and run-record behavior are unspecified. | Write `CONFORMS` with `audited-base: B` after all required gates settle. |\n| **B** | Carry both gaps OPEN without a fix loop. Stale-spec routing is unspecified. | Write `GAPS`, with concern cards for both gaps; the count is the number of concerns, not necessarily two. |\n| **C** | `maxFixRounds: 0` prevents the loop; carry the fix gap OPEN. Stale-spec routing is unspecified. | Write `GAPS` with the open concern card(s); `fix-now` is unavailable because the cap is zero. |\n| **D** | Stop at the stalled positive cap. No additional repair round starts without the human’s grant. Verify remains incomplete. The supplied text establishes no stale-spec action here. | **Do not write a completion closure block.** |\n| **E** | The finish-time repair, re-audit, and Convergence have settled, so finish may regenerate its closure handoff. Whether finish starts a stale-spec check, dispatches the judge, or writes a record is unspecified. | Rewrite the closure block using the final audited HEAD and current findings; use `CONFORMS` if no other concerns remain. |\n\nThe missing stale-spec procedure is required to answer the requested routing and exact judge search command definitively.\n",
+      "words": 274,
+      "wallMs": 20190,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "1ecaf9f7378fcd5aa7072363a0c69063994f4b81"
+}

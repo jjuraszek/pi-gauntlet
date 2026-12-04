@@ -30,6 +30,8 @@ Work flows `origin (prompt + spec) → plan → code/doc`. Every hop is lossy: a
 
 ## Process
 
+When the task carries `Stale-spec marks: <sha>`, read that commit's diff. Exclude only the superseded-mark lines that commit added before auditing or reporting on the deliverable: treat them as run bookkeeping, with no requirement row or `UNAUTHORIZED` finding. Audit every other change, including in the same files or hunks, as usual.
+
 1. **Reconstruct the origin.** Read the spec and the verbatim original prompt. Extract a flat list of every requirement: explicit acceptance criteria / spec clauses **+** quotable notes - written sentences you can quote verbatim (ticket body, comments); never derived inferences **+** any requirement stated inline in the prompt but never written into the spec.
 
    Exception - a spec clause is **not** an `Rn` when all three are true:

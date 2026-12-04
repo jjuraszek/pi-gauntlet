@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/stale-specs.md
 bundle-: skills/gauntlet/ship/disposition-protocol.md
 bundle-: skills/gauntlet/ship/ship.md
 

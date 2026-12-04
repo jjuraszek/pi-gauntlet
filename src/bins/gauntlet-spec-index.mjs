@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lexical search over spec and docs corpora (FTS5, bm25, shared confidence rule); telemetry joined for specs only.
 import { readFileSync, appendFileSync, existsSync, statSync, lstatSync, readdirSync, mkdirSync, rmSync, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join, dirname, basename, isAbsolute, matchesGlob } from "node:path";
+import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
@@ -38,7 +38,7 @@ const SCHEMA = `
 `;
 
 const usage = () => {
-  process.stderr.write('usage: gauntlet-spec-index --query "<text>" [--corpus specs|docs] [--limit N] [--exclude <repo-relative path>]...\n');
+  process.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare | [--prepared] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
   process.exit(1);
 };
 const die = (msg) => {
@@ -47,19 +47,33 @@ const die = (msg) => {
 };
 
 function parseArgs(argv) {
-  let query;
+  if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
+  let query, prepared;
   let corpus = "specs";
-  let limit = 10;
-  const exclude = [];
+  let limit, fullMark;
+  const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--query" && argv[i + 1] !== undefined) query = argv[++i];
-    else if (argv[i] === "--corpus" && Object.hasOwn(CORPORA, argv[i + 1] ?? "")) corpus = argv[++i];
+    else if (argv[i] === "--prepared") prepared = true;
+    else if (argv[i] === "--phrase" && argv[i + 1] !== undefined) {
+      const phrase = argv[++i];
+      if (!/[\p{L}\p{N}]/u.test(phrase)) {
+        process.stderr.write(`phrase has no letter or digit: ${JSON.stringify(phrase)}\n`);
+        usage();
+      }
+      phrases.push(phrase);
+    } else if (argv[i] === "--named" && argv[i + 1] !== undefined) named.push(argv[++i]);
+    else if (argv[i] === "--full-mark" && argv[i + 1] !== undefined) {
+      try { fullMark = new RegExp(argv[++i]); } catch { usage(); }
+    } else if (argv[i] === "--corpus" && Object.hasOwn(CORPORA, argv[i + 1] ?? "")) corpus = argv[++i];
     else if (argv[i] === "--limit" && /^[1-9]\d*$/.test(argv[i + 1] ?? "")) limit = Number(argv[++i]);
     else if (argv[i] === "--exclude" && argv[i + 1] !== undefined) exclude.push(argv[++i]);
     else usage();
   }
-  if (query === undefined) usage();
-  return { query, corpus, limit, exclude };
+  if (phrases.length || named.length) {
+    if (query !== undefined || corpus !== "specs") usage();
+  } else if (query === undefined || fullMark || prepared) usage();
+  return { query, corpus, limit, exclude, phrases, named, fullMark, prepared };
 }
 
 function nodeOk() {
@@ -92,6 +106,7 @@ function specDirsFor(root) {
 }
 
 function discover(root) {
+  const realRoot = realpathSync(root);
   const out = [];
   const seen = new Set();
   const collect = (relDir, service) => {
@@ -99,6 +114,8 @@ function discover(root) {
     let real;
     try {
       real = realpathSync(abs);
+      const rel = relative(realRoot, real);
+      if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return;
       if (!statSync(real).isDirectory()) return;
     } catch {
       return;
@@ -195,9 +212,14 @@ function ensureExclude(root) {
   appendFileSync(abs, `${cur.length && !cur.endsWith("\n") ? "\n" : ""}${EXCLUDE_LINE}\n`);
 }
 
-async function openDb(root) {
+async function openDb(root, prepared) {
   const { DatabaseSync } = await import("node:sqlite");
   const dbPath = join(root, ".pi/gauntlet/index.sqlite");
+  if (prepared) {
+    const db = new DatabaseSync(dbPath, { readOnly: true });
+    db.exec("PRAGMA temp_store = MEMORY");
+    return db;
+  }
   mkdirSync(dirname(dbPath), { recursive: true });
   const fresh = !existsSync(dbPath);
   const create = () => {
@@ -250,21 +272,23 @@ function fenceMask(lines) {
   return mask;
 }
 
-function extract(text, path) {
+function fullyMarked(lines, h1, pattern) {
+  if (h1 < 0) return false;
+  for (let i = h1 + 1; i < lines.length; i++) {
+    if (/^## /.test(lines[i]) || FENCE.test(lines[i])) break;
+    if (pattern.test(lines[i])) return true;
+  }
+  return false;
+}
+
+function extract(text, path, pattern = FULLY_BANNER) {
   const lines = text.split(/\r?\n/);
   const fenced = fenceMask(lines);
   const h1 = lines.findIndex((l, i) => !fenced[i] && l.startsWith("# "));
   const title = (h1 >= 0 ? lines[h1].slice(2).trim() : "") || basename(path, ".md");
   const goal = lines.find((l) => l.startsWith("**Goal:**"))?.slice("**Goal:**".length).trim() ?? "";
   const headings = lines.filter((l, i) => !fenced[i] && /^##{1,2} /.test(l)).map((l) => l.replace(/^#+ /, "")).join("\n");
-  let state = "live";
-  if (h1 >= 0) {
-    // Title block: everything after the H1 up to the first H2 heading or code fence.
-    for (const l of lines.slice(h1 + 1)) {
-      if (/^## /.test(l) || FENCE.test(l)) break;
-      if (FULLY_BANNER.test(l)) { state = "superseded"; break; }
-    }
-  }
+  const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
   return { title, goal, headings, state };
 }
 
@@ -349,6 +373,59 @@ function query(db, corpus, toks, { limit, exclude }) {
   return { rows: cut.slice(0, limit), n };
 }
 
+function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
+  const keyFor = (path) => relative(root, resolve(root, path));
+  const excluded = new Set(exclude.map(keyFor));
+  const states = new Map();
+  let eligible = 0;
+  let insert;
+  if (phrases.length) {
+    // BM25 uses table-wide statistics, so index only eligible bodies for phrase mode.
+    db.exec("CREATE VIRTUAL TABLE temp.phrase_specs USING fts5(path UNINDEXED, title UNINDEXED, body, tokenize = 'porter unicode61')");
+    insert = db.prepare("INSERT INTO phrase_specs (path, title, body) VALUES (?, ?, ?)");
+  }
+  const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
+  for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
+    const key = keyFor(row.path);
+    if (isAbsolute(row.path) || key.startsWith(`..${sep}`)) continue;
+    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
+    states.set(key, state);
+    if (state === "live" && !excluded.has(key)) {
+      eligible++;
+      insert?.run(row.path, row.title, row.body);
+    }
+  }
+  const print = (...fields) => process.stdout.write(fields.join("\t") + "\n");
+  print("corpus", eligible);
+  for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
+  if (!phrases.length) return;
+
+  const matches = new Map();
+  const match = (phrase) => `body:${quote(phrase)}`;
+  const hits = db.prepare("SELECT path, highlight(phrase_specs, 2, char(1), char(2)) AS marked FROM phrase_specs WHERE phrase_specs MATCH ?");
+  for (const phrase of phrases) {
+    let count = 0;
+    for (const row of hits.iterate(match(phrase))) {
+      count++;
+      if (!matches.has(row.path)) {
+        const line = row.marked.split("\n").find((l) => l.includes("\u0001"));
+        matches.set(row.path, { phrases: [], snippet: cell(line.replace(/[\u0001\u0002]/g, "")) });
+      }
+      matches.get(row.path).phrases.push(phrase);
+    }
+    print("phrase", filesCell(phrase), count);
+  }
+  print("rank", "path", "title", "phrases", "snippet");
+  const ranked = db.prepare("SELECT path, title FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
+  let rank = 0;
+  for (const { path, title } of ranked.iterate(phrases.map(match).join(" OR "))) {
+    if (rank === limit) break;
+    const hit = matches.get(path);
+    print(++rank, filesCell(path), cell(title), filesCell(hit.phrases.join(";")), hit.snippet);
+  }
+  if (limit !== undefined) print("more", matches.size - rank);
+}
+
 function telemetryCorpus(root) {
   const settings = resolveTelemetry(settingsFor(root));
   if (settings.warning) process.stderr.write(`warning: ${settings.warning}\n`);
@@ -428,13 +505,19 @@ const CORPORA = {
 
 async function main() {
   if (!nodeOk()) die(`gauntlet-spec-index needs Node >=24.15.0 (found ${process.versions.node})`);
-  const { query: text, corpus: name, limit, exclude } = parseArgs(process.argv.slice(2));
-  const toks = tokens(text);
-  if (!toks.length) usage();
+  const args = parseArgs(process.argv.slice(2));
+  const { query: text, corpus: name, limit = 10, exclude } = args;
+  const toks = text === undefined ? undefined : tokens(text);
+  if (toks?.length === 0) usage();
   const root = repoRoot();
   const corpus = CORPORA[name];
-  const db = await openDb(root);
-  refresh(db, root, corpus);
+  const db = await openDb(root, args.prepared);
+  if (!args.prepared) refresh(db, root, corpus);
+  if (!toks) {
+    if (!args.prepare) phraseSearch(db, root, args);
+    db.close();
+    return;
+  }
   const { rows, n } = query(db, corpus, toks, { limit, exclude });
   const records = name === "specs" ? telemetryCorpus(root) : new Map();
   const out = [corpus.header.join("\t")];

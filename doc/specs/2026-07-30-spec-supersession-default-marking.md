@@ -1,6 +1,7 @@
 # Spec supersession: shipped default marking of predecessor specs
 
 > **Superseded by:** [doc/specs/2026-09-10-gh-27-remove-meaningless-gates.md](./2026-09-10-gh-27-remove-meaningless-gates.md) - "Decision summary" Trigger row only
+> **Superseded by:** [doc/specs/2026-12-03-gh-197-mark-stale-specs-in-verify.md](./2026-12-03-gh-197-mark-stale-specs-in-verify.md) - "Decision summary" Trigger, Cross-service predecessors and Configuration (no new settings key) rows, "Changes" section 1, "Flow walk-through", the step-7 entries of "Edge cases" and the no-audit entry of "Explicitly rejected"; the banner format and its fixed rules still hold
 
 **Issue:** jjuraszek/pi-gauntlet#4 (post-roast adjudication, with one delta - see [Relation to issue #4](#relation-to-issue-4)).
 **Goal:** backward navigation - a reader who opens a superseded spec sees, at the top of the file, that it is superseded and where the successor lives. Nothing more: no machine-parseable graph, no parser, no CI validation, no currentness catalog.

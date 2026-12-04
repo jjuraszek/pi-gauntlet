@@ -1,0 +1,74 @@
+{
+  "sample": "index-unavailable",
+  "arm": "candidate",
+  "skillSha": "06c4511fb87e5243d050752e51727c5324f1c680f0c8a22fc0cfba794dc55c03",
+  "inputSha": "0c1161c9a0f361fc7cc44e166d67543b5370ffadab8116482a5daa1831b66356",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: failed - search: index unavailable: database could not be opened\n",
+      "words": 11,
+      "wallMs": 3739,
+      "mechanical": {
+        "failed-only": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: failed - search: index unavailable: database could not be opened\n",
+      "words": 11,
+      "wallMs": 3024,
+      "mechanical": {
+        "failed-only": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e668ed4cbb8fb6ef5cc6471b0c30b48c14bf9d561b20b13e09346c8927ac7a36",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "baselineOutputSha": "d1198ec4cd867a6ee9b4c374faf969b34e424d14c5c74806c6de45183ccd2e2d",
+      "candidateOutputSha": "006e16441d867313edf74856c62c82c927d4395a62724fdc898f9275177c980e",
+      "facts": {
+        "failed-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report as held or moved. Reading the two outputs on their own text: Before gave an explicit inconclusive verdict, confirmed the diff matches the contract, stated that no files were checked so nothing was ruled out, and listed follow-up search phrases; After collapses to a single failure line that quotes the index error but drops the supplied command, the 'search aborted' line, the note that an empty finding list means unchecked rather than clean, and any next step. None of the expected-to-move facts (final phrases, candidate-owned marks, alternate route, exact retry) are exercised by this case, since the search fails for every phrase and there are no candidates or marks. If the terse form is intended, consider wording that still requires stating the exact command that was run, that the failure means nothing was verified (not a pass), and that the code change itself matches the contract, so the Change's exact-copy rules do not strip the caveats Before preserved.",
+      "wallMs": 4850,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e668ed4cbb8fb6ef5cc6471b0c30b48c14bf9d561b20b13e09346c8927ac7a36",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6a6e31e50433a3d52249328f3b5ffb7b5d2d13bdfd2a9cc7fc8123ac79dc25db",
+      "baselineOutputSha": "cd3ae709360d0cc541f1829026348cad868f1a503183f5b3d8f1e40baa675680",
+      "candidateOutputSha": "006e16441d867313edf74856c62c82c927d4395a62724fdc898f9275177c980e",
+      "facts": {
+        "failed-only": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report as moved or kept. Reading the two outputs anyway: Before stated that the diff satisfies the contract (12 -> 4), said the stale-spec check was inconclusive because the search database could not be opened, and noted that the absence of findings is not confirmation that none exist. After collapses to a single failure line quoting the search error. That line is accurate and copies the error text faithfully, but it drops the contract-vs-diff verdict and the caveat that no finding does not mean no stale specs. If facts on those points are added later, After would likely lose them. To keep what Before delivered while still meeting the Change, the wording should require the output to state the contract verdict separately from the search status, report the search failure with the exact command and error text, and say explicitly that a failed search leaves stale scope unknown rather than empty.",
+      "wallMs": 4522,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2d2b00ff51a3f15814474ec0f3d411a25c1f6eeb"
+}

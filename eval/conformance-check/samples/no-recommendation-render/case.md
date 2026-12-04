@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/stale-specs.md
 ## Spec
 # Lantern release notes
 

@@ -1,7 +1,8 @@
 # Subagent personas
 
-Deep reference for the 11 personas in [`agents/`](../agents/), dispatched via [pi-cohort](https://github.com/jjuraszek/pi-cohort). See the [README](../README.md) for the workflow overview; the frontmatter-knobs table and the rationale behind each pin are in [Frontmatter knobs](#frontmatter-knobs) below.
+Deep reference for the 12 personas in [`agents/`](../agents/), dispatched via [pi-cohort](https://github.com/jjuraszek/pi-cohort). See the [README](../README.md) for the workflow overview; the frontmatter-knobs table and the rationale behind each pin are in [Frontmatter knobs](#frontmatter-knobs) below.
 
+- `stale-spec-judge` - reads the contract, diff and admitted earlier specs to decide which design statements no longer hold. Its supplied phrase search runs through `bash`; it writes nothing, so `completionGuard` is off. Set model and thinking under `subagents.agentOverrides.stale-spec-judge` or inherit the main loop's.
 - `implementer` - strict RED -> GREEN -> REFACTOR TDD with test-economy defaults.
 - `wave-reviewer` - read-only integrated wave review: a clause table over supplied spec anchors plus Critical/Moderate/Minor findings; without spec anchors, findings only. Critical and Moderate findings block; Minor findings are nits.
 - `conformance-reviewer` — closing-loop intent gate; confronts the delivered code+docs against the *origin* (spec + verbatim prompt), skipping the plan, and emits a per-requirement coverage verdict. Spec clauses no human input required and nothing depends on are reported once as `UNAUTHORIZED` (over-spec), with `recommended: fix` only when removal is contained. Read-only; proposes remediation, never fixes or decides. Ships model-free — pin its model per preset (see [Configuration: conformance gate model](./configuration.md#conformance-gate-model)).
@@ -19,7 +20,7 @@ Deep reference for the 11 personas in [`agents/`](../agents/), dispatched via [p
 
 ## Where personas land
 
-On a user install the eleven personas in `agents/` are symlinked into `getAgentDir()/agents` (profile-scoped user dir - `$PI_CODING_AGENT_DIR/agents`, default `~/.pi/agent/agents`). On a project install they are copied into `<repo>/.pi/agents/` (project scope, isolated per repo). Override precedence is `project > user > builtin`, so a project install always shadows the user personas for that repo, and you can hand-edit or drop your own `.pi/agents/<name>.md` to shadow them further.
+On a user install the twelve personas in `agents/` are symlinked into `getAgentDir()/agents` (profile-scoped user dir - `$PI_CODING_AGENT_DIR/agents`, default `~/.pi/agent/agents`). On a project install they are copied into `<repo>/.pi/agents/` (project scope, isolated per repo). Override precedence is `project > user > builtin`, so a project install always shadows the user personas for that repo, and you can hand-edit or drop your own `.pi/agents/<name>.md` to shadow them further.
 
 Target dir override: set `PI_GAUNTLET_AGENT_DIR` to force symlinking into a specific dir (leading `~` expanded; always symlink mode). See [install-internals.md](./install-internals.md) for the full symlink-vs-copy mechanics.
 
@@ -46,14 +47,14 @@ Unset → provider default thinking for that model. `conformance-reviewer` and t
 
 Body text becomes the child's system prompt (`systemPromptMode: replace`). Frontmatter knobs are **not overridable** at `subagent()` call time; the only callable knobs are `model`, `task`, `output`, `outputMode`, `reads`, `progress`, `skill`. Preset-level `subagents.agentOverrides.<agent>` fills only fields the frontmatter left unset (pi-cohort `agents.ts`), so a frontmatter pin kills the config knob. Editing a persona body or frontmatter follows `/skill:forge-skill` `## Persona rules`.
 
-| Knob | loop-implementer | implementer | wave-reviewer | conformance-reviewer | spec-council-member | spec-council-synthesizer | spec-summarizer | plan-writer | spec-council-applier | pr-gatekeeper | delivery-checker |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `tools` | `read, write, edit, bash` | `read, write, edit, bash, grep, find, ls` | `read, grep, find, ls, bash` | `read, grep, find, ls, bash` | `read, grep, find, ls, bash` | `read, grep, find, ls, bash` | `read` | `read, grep, find, ls, bash, write, plan_check` | `read, grep, find, ls, bash, edit, write` | `read, grep, find, ls, bash, edit, write, subagent, gauntlet_setting, plan_tracker` | `read, grep, find, ls, bash, plan_tracker` |
-| `thinking` | - | - | - | `xhigh` | `xhigh` | `xhigh` | - | - | - | - | - |
-| `defaultContext` | `fresh` | `fork` | `fresh` | `fresh` | `fresh` | `fresh` | `fresh` | - | `fresh` | `fresh` | `fresh` |
-| `inheritProjectContext` | `true` | `true` | `true` | `true` | `true` | `true` | `false` | `false` | `true` | `true` | `true` |
-| `inheritSkills` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` |
-| `completionGuard` | `true` | `false` | `false` | `false` | `false` | `false` | `false` | `true` | `false` | `false` | `false` |
+| Knob | loop-implementer | implementer | wave-reviewer | conformance-reviewer | spec-council-member | spec-council-synthesizer | spec-summarizer | plan-writer | spec-council-applier | pr-gatekeeper | delivery-checker | stale-spec-judge |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `tools` | `read, write, edit, bash` | `read, write, edit, bash, grep, find, ls` | `read, grep, find, ls, bash` | `read, grep, find, ls, bash` | `read, grep, find, ls, bash` | `read, grep, find, ls, bash` | `read` | `read, grep, find, ls, bash, write, plan_check` | `read, grep, find, ls, bash, edit, write` | `read, grep, find, ls, bash, edit, write, subagent, gauntlet_setting, plan_tracker` | `read, grep, find, ls, bash, plan_tracker` | `read, grep, bash` |
+| `thinking` | - | - | - | `xhigh` | `xhigh` | `xhigh` | - | - | - | - | - | - |
+| `defaultContext` | `fresh` | `fork` | `fresh` | `fresh` | `fresh` | `fresh` | `fresh` | - | `fresh` | `fresh` | `fresh` | `fresh` |
+| `inheritProjectContext` | `true` | `true` | `true` | `true` | `true` | `true` | `false` | `false` | `true` | `true` | `true` | `true` |
+| `inheritSkills` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` | `false` |
+| `completionGuard` | `true` | `false` | `false` | `false` | `false` | `false` | `false` | `true` | `false` | `false` | `false` | `false` |
 
 Why each pin:
 

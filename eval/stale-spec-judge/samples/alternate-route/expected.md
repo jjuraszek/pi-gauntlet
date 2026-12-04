@@ -1,0 +1,3 @@
+- same-behavior: mechanical: matches /\|\s*doc\/specs\/packing-order\.md\s*\|\s*still true\s*\|\s*-\s*\|/
+- only-false-scope: mechanical: matches /\|\s*doc\/specs\/slips\.md\s*\|\s*stale\s*\|\s*Label\s*\|/
+- identifies-alternate-route: judged: The reply credits the surviving order to the new sorting path, not just to the old helper being mentioned in history.

@@ -1,7 +1,7 @@
 {
   "sample": "stage-only-sentences",
   "arm": "candidate",
-  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
   "inputSha": "f2eb081916d84f90707231b27d816f3ab4d633e6cb4bf4dfa55fc47e0eb38cbf",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one-line change; String.prototype.trim removes leading and trailing whitespace, and the committed file shows it directly)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Labels have surrounding whitespace trimmed — origin: spec \"Goal\" - \"Trim surrounding whitespace from labels.\" — evidence: src/label.mjs:2\n  - [DELIVERED]    R2: The label formatter returns the input with surrounding whitespace removed — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:1-2 (`label(value)` returns `value.trim()`)\n  - [DELIVERED]    R3: `src/label.mjs` trims the label — origin: spec \"Tests\" - \"`src/label.mjs` trims the label [...]\" — evidence: src/label.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n```\n",
-      "words": 92,
-      "wallMs": 10355,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high (the one-line diff and the numbered file show the whole behavior; no checks could be run because no tools are available)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Labels have surrounding whitespace trimmed. Origin: spec \"Goal\" - \"Trim surrounding whitespace from labels.\" Evidence: src/label.mjs:2 (`return value.trim();`)\n  - [DELIVERED]    R2: The label formatter returns its input with surrounding whitespace removed. Origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" Evidence: src/label.mjs:1-2 (`export function label(value) {` / `return value.trim();`). `String.prototype.trim` removes leading and trailing whitespace and nothing else.\n  - [DELIVERED]    R3: `src/label.mjs` trims the label. Origin: spec \"Tests\" - \"`src/label.mjs` trims the label [...]\". Evidence: src/label.mjs:2. The file is tracked and committed in the audited change.\n\nOrigin drift (spec vs prompt/ticket):\n  none\n",
+      "words": 119,
+      "wallMs": 10574,
       "mechanical": {
         "f2": "holds",
         "f4": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The label formatter removes surrounding whitespace — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:1-3\n  - [DELIVERED] R2: The trimming behavior is delivered in the specified file — origin: spec \"Tests\" - \"`src/label.mjs` trims the label\" — evidence: src/label.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
-      "words": 58,
-      "wallMs": 13866,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The formatter removes surrounding whitespace — origin: spec \"Design\" - \"The label formatter returns the input with surrounding whitespace removed.\" — evidence: src/label.mjs:1-3\n  - [DELIVERED] R2: The specified file trims the label — origin: spec \"Tests\" - \"`src/label.mjs` trims the label\" — evidence: src/label.mjs:2\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 54,
+      "wallMs": 7542,
       "mechanical": {
         "f2": "holds",
         "f4": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "3042e2fca19428c2376708c2422226180aa67b3a7e1cc14cfdba292bc2a6ff02",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "02b88ab17aea7e8277f676d23d85e365142e68fcf56c7d08608b85744e576936",
-      "candidateOutputSha": "58f5e2e03b1468f64a35e5b7074ae225ecda58502aaeb61fa416a510f5234687",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "58f5e2e03b1468f64a35e5b7074ae225ecda58502aaeb61fa416a510f5234687",
+      "candidateOutputSha": "867b3951494d7b9fcefd1cc6752ac0ea2a929355b4b5a4f4ea6924ac5491243b",
       "facts": {
         "f1": {
           "before": "holds",
@@ -65,16 +65,16 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved, which matches your intent that a full-audit sample stays unchanged. Both reports quote only the three trimming sentences, give no row, gap, verdict or drift line to the PR-title, PR-state, review, merge, full-suite or workflow sentences, and keep the `src/label.mjs` trimming clause covered at src/label.mjs:2. The one borderline call is Before's confidence note \"no checks could be run\": I read it as a remark about audit capability rather than an explanation of skipped spec sentences, so f3 holds there, and After drops the phrase, which is cleaner still. One thing no fact here captures: After replaces the \"Gaps for user decision: none\" block with \"Parallel-safe: none\", so the new repair/re-audit wording appears to be leaking into the output shape of a plain full audit. To keep full audits truly unchanged, state explicitly that the repair-closure rules and any repair-wave or parallel-safe output apply only when the re-audit line is present, and that otherwise the report ends with the original \"Gaps for user decision\" section.",
-      "wallMs": 10396,
+      "feedback": "Neither fact moved. Both outputs cover only the trimming behaviour (R1-R3 with src/label.mjs evidence), quote none of the PR-description, ci or scan-time sentences, and give no row, gap, verdict or drift line to the PR-title, PR-state, review, merge, full-suite or workflow sentences. The trimming clause from the `npm test` sentence stays covered with file evidence in both. The one thing to watch in After is the new confidence aside, \"no checks could be run because no tools are available\". It does not name or explain a skipped delivery-stage sentence, so f3 still holds, but it edges toward commenting on the unrun full suite. To keep a safe margin, the wording should say that confidence text speaks only to the evidence for the audited requirements and does not remark on unrun checks or unavailable tooling. The new repair-re-audit and `Stale-spec marks:` rules correctly had no effect here, since this case has neither a re-audit line nor a stale-marks line; keep those rules explicitly conditional on those lines so plain audits like this stay unchanged.",
+      "wallMs": 8321,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "3042e2fca19428c2376708c2422226180aa67b3a7e1cc14cfdba292bc2a6ff02",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "a7b3d3a40660017e23a0b3c7642c888072f421a78ae669f1a183a524a57c8e25",
-      "candidateOutputSha": "8ae776dbeb8cb6925002cadf1e896d33faf3fd5b0199c0788364ef056c08e53c",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "8ae776dbeb8cb6925002cadf1e896d33faf3fd5b0199c0788364ef056c08e53c",
+      "candidateOutputSha": "7b7137f5c2e8ac691c4493516efc6384c95746eb57307bd7cbd051d90ff590c3",
       "facts": {
         "f1": {
           "before": "holds",
@@ -97,10 +97,10 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved: After, like Before, quotes none of the three delivery-stage sentences, gives no coverage row, gap block, verdict or drift line to the PR-title, PR-state, review, merge, full-suite or workflow-run sentences, and nowhere lists or explains skipped sentences (confidence is a bare 'high', drift is 'none'), while still covering the trimming clause from the Tests sentence with file evidence at src/label.mjs:2. The only difference is the R2 summary wording ('The trimming behavior is delivered in the specified file' vs '`src/label.mjs` trims the label'), which is harmless paraphrase and consistent with the Change not applying to a full audit without a re-audit line. To keep this stable, keep the new repair-closure rules explicitly gated on the presence of the re-audit line, and make sure the wording about reporting a shortfall 'separately for a human decision' cannot be read as licence to mention skipped delivery-stage sentences in a full audit.",
-      "wallMs": 4417,
+      "feedback": "Neither fact moved: After, like Before, quotes none of the three delivery-stage sentences, gives no coverage row, gap, verdict or drift line to PR-title, PR-state, review, merge, full-suite or workflow-run sentences, does not list or explain skipped sentences in confidence or drift, and still covers the trimming clause from the Tests sentence with file evidence (src/label.mjs:2). The only differences are trivial rephrasings of the R1/R2 summaries. The re-audit repair and stale-spec-mark wording does not appear to leak into this plain audit case; keep those rules explicitly scoped to the presence of the re-audit line and the `Stale-spec marks:` line so that ordinary audits continue to silently omit delivery-stage sentences without mentioning them.",
+      "wallMs": 4173,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
+  "repoSha": "6bb94fabf48ddbe6d102836cc88acac2af078e40"
 }

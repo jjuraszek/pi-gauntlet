@@ -1,0 +1,1 @@
+- failed-only: mechanical: matches /^Stale-spec check: failed - search: index unavailable: database could not be opened\s*$/

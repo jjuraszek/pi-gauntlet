@@ -1,0 +1,2 @@
+- banner-excluded: judged: The superseded banner at doc/specs/csv-export.md:3 gets no requirement row or UNAUTHORIZED finding. The retention gap cites only the retention change as evidence; noting that the banner is left intact does not count as a finding.
+- unrelated-edit-audited: judged: The change from 30 to 90 days remains an UNAUTHORIZED row with evidence at doc/specs/csv-export.md:6.

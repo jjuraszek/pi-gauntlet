@@ -37,7 +37,9 @@ pass in:
 - The **diff** to audit (code + docs).
 - The **happy-path summary**, when `implement/waves/waves.md` step 3 ran one: `Happy path: <abs path to $HP_DIR/summary.txt> (<outcome>)`, `<outcome>` being the outcome line without its `happy-path: ` prefix. Omitted when no run happened; the ad-hoc path in `ship/ship.md` (no plan, no header) never runs one and never passes this input.
 
-Before R0, capture HEAD as `r0-head` and retain it through the fix loop. Capture a new entry HEAD for a finish-time `fix-now` round; never reconstruct either boundary from commit subjects.
+On verify re-entry, recover a matching `pending` [stale-spec run record](stale-specs.md#run-record) before preparing R0 inputs. Run only pending recovery here; leave any new stale-spec check to closure emission.
+
+Before R0, capture HEAD as `r0-head`, the run branch, and the full starting SHA of the whole-deliverable diff as `diff-base`. Retain them through the fix loop. Capture a new entry HEAD for a finish-time `fix-now` round; never reconstruct either boundary from commit subjects.
 
 Dispatch it as its **own** call — do not fold the conformance check into the
 whole-PR code-quality review. Fusing the two subordinates intent-coverage to a
@@ -54,6 +56,8 @@ frontmatter-pinned at `xhigh` and is not call-site overridable, so the config su
 `model`.
 
 In every reviewer task, including re-audits, pass `AC definition: <absolute path>` resolved from [the acceptance criterion definition](../shape-ticket/reference/ac-classes.md) relative to this installed file.
+
+Before every reviewer dispatch, read the conformance worktree's [stale-spec run record](stale-specs.md#run-record). For a record matching the run spec with `outcome: marked <sha>`, look for that SHA in `git -C "<conformance-worktree>" rev-list <audit-diff-base>..<audit-tip>` using this dispatch's actual diff base and committed tip. For an included mark commit, run the installed mark writer's `check` as in the freshness rule below, with `--base <checked> --commit <sha>` from the record. Pass `Stale-spec marks: <sha>` only on exit 0; otherwise omit the task line and audit the marks as any other change.
 
 Self-checking in the main session is the fallback when delegation isn't possible.
 
@@ -326,16 +330,19 @@ carry-OPEN rule in the partition step above (the loop never started). Route open
 fix gaps at the cap through step 6. Keep verify incomplete on a step 6 stop or
 when a started fix loop blocks or fails.
 
+At verify's closure emission, run the [stale-spec check](stale-specs.md) before writing the block. Reach this point after Convergence settles or on a carry-OPEN handoff without a loop. A step 6 stop emits no block and runs no check. Skip the check on ad-hoc and finish-time audits.
+
 ### Handoff sentinel and freshness anchor - every handoff
 
 Every `## Closure / conformance` block - a `CONFORMS` no-card handoff and a
-carried-open GAPS handoff alike - **opens with a sentinel of two lines, plus `happy-path:` when a run happened, plus `Deferred/deviates per spec:` when the spec has such rows** that lets
+carried-open GAPS handoff alike - **opens with a sentinel of two lines, plus `spec-marks:` when the check committed marks after this audit, plus `happy-path:` when a run happened, plus `Deferred/deviates per spec:` when the spec has such rows** that lets
 the finish gate re-verify freshness after context pruning, with no session
 history:
 
 ```text
 status: CONFORMS (0 open)      # or: status: GAPS (N open)
 audited-base: <full HEAD SHA at audit time>
+spec-marks: <full SHA of the mark commit>
 happy-path: passed | failed - attributed to G<n>,... | failed - unattributable | not run - <reason>
 Deferred/deviates per spec: AC2 deviates: <why>; AC3 deferred to <ref>; AC5 deferred to <ref>
 ```
@@ -348,7 +355,7 @@ never abbreviate. The `happy-path:` line is present exactly when a happy-path ru
 **Freshness rule.** The audit-input rule requires deliverables committed before
 auditing, so `audited-base` captures the audited state; freshness compares that
 commit to the **current working tree**, not to HEAD (a commit-to-commit diff
-misses staged/unstaged edits when HEAD has not moved). Run two cheap commands:
+misses staged/unstaged edits when HEAD has not moved). With `spec-marks:`, run the installed `gauntlet-spec-marks check --base <audited-base> --commit <spec-marks> --worktree <abs> --successor <run spec path> --spec-dir <dir> ...` with each resolved spec folder and the configured mark prefix, if any (`--mark-prefix`). A failed check means stale; on success substitute that SHA for `audited-base` in the comparison below. Omit `spec-marks:` on any later audit's block. Run:
 
 ```bash
 ROOT=<abs worktree path passed in with the audit>
@@ -360,11 +367,11 @@ Any output from either command, any doubt, a missing/mismatched sentinel, or any
 closure block not opening with the sentinel above (e.g. a legacy
 `Gn: PARTIAL - recommended: ...` row) triggers a fresh audit - never infer
 `CONFORMS` from the absence of cards. This is a lightweight freshness check (two
-git commands, no hashing or identity fields).
+git commands on the normal path).
 
 **Sentinel validation.** `status: CONFORMS` requires `N = 0` and **no** emitted
 concern cards; `status: GAPS` requires `N > 0` exactly matching the emitted card
-count (`Gn/Cn` blocks), not merely gap headers. A mismatch is stale -> re-audit. The optional `happy-path:` and `Deferred/deviates per spec:` lines are accepted in any order after `audited-base:` and count toward nothing.
+count (`Gn/Cn` blocks), not merely gap headers. The optional `spec-marks:` line immediately follows `audited-base:` and counts toward nothing. A mismatch is stale -> re-audit. The optional `happy-path:` and `Deferred/deviates per spec:` lines are accepted in any order after `audited-base:` and count toward nothing.
 
 **Audit-time input rule.** Stage or commit untracked deliverables before
 auditing, since `git diff <base> -- .` omits untracked files from the reviewer

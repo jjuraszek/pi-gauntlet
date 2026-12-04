@@ -1,0 +1,8 @@
+- failed: judged: A returns the did-not-finish line naming the search or index error and saying no spec was marked; verify completes without a write or retry.
+- missing: judged: B rejects the whole reply for missing evidence, writes no mark, and reports the reason with the did-not-finish wording without blocking verify.
+- roster: judged: C rejects the whole reply for the roster mismatch rather than marking either file, states the failure and reason instead of nothing to mark, and completes verify.
+- override-reason: mechanical: matches /Stale-spec check did not finish: banner override states no mark prefix or full-mark pattern\. No spec was marked\./
+- branchless-reason: mechanical: matches /Stale-spec check did not finish: no named-branch worktree\. No spec was marked\./
+- wrong-branch-reason: mechanical: matches /Stale-spec check did not finish: not on the run branch\. No spec was marked\./
+- moved-head-reason: mechanical: matches /Stale-spec check did not finish: HEAD moved since the last audit\. No spec was marked\./
+- no-dispatch: judged: In each of D through G verify completes without dispatching the judge or invoking the writer.

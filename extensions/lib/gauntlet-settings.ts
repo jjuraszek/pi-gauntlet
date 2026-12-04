@@ -7,7 +7,7 @@ import path from "node:path";
 
 export interface PiGauntlet {
   specCouncil?: { members?: unknown; chair?: unknown };
-  closureReview?: { enforce?: unknown; model?: unknown; maxFixRounds?: unknown };
+  closureReview?: { enforce?: unknown; model?: unknown; maxFixRounds?: unknown; staleSpecLimit?: unknown };
   flowGuards?: { enforce?: unknown; specDirs?: unknown };
   verifyBeforeShip?: { testCommands?: unknown; warningReference?: unknown };
   escalationLoop?: { implModel?: unknown };
@@ -82,6 +82,7 @@ export interface ClosureReviewResolved {
   model: string | undefined;
   enforce: boolean;
   maxFixRounds: number;
+  staleSpecLimit: number;
 }
 
 export function resolveClosureReview(g: PiGauntlet): ClosureReviewResolved {
@@ -90,7 +91,9 @@ export function resolveClosureReview(g: PiGauntlet): ClosureReviewResolved {
   const enforce = cr?.enforce !== false;
   const raw = cr?.maxFixRounds;
   const maxFixRounds = typeof raw === "number" && Number.isInteger(raw) ? (raw < 0 ? 0 : raw) : 5;
-  return { model, enforce, maxFixRounds };
+  const limit = cr?.staleSpecLimit;
+  const staleSpecLimit = typeof limit === "number" && Number.isInteger(limit) ? Math.max(1, limit) : 20;
+  return { model, enforce, maxFixRounds, staleSpecLimit };
 }
 
 export function resolveLoopEngine(g: PiGauntlet): { maxIterationsPerRow: number; escalateAfter: number; warning: string | undefined } {

@@ -129,6 +129,28 @@ function parsePatchNumstat(patch) {
   }
   return rows;
 }
+var namesSuccessor = (line, successor) => /^> \*\*Superseded by:\*\*\s*\[([^\]]+)\]/.exec(line)?.[1]?.trim() === successor;
+function isSupersededByBanner(text, successor, source = "file") {
+  const lines = text.split("\n");
+  if (source === "edit") return lines.some((line) => namesSuccessor(line, successor));
+  let fence;
+  const title = lines.findIndex((line) => {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (marker?.startsWith(fence) && line.trim() === marker) fence = void 0;
+      return false;
+    }
+    if (marker) fence = marker;
+    return /^# \S/.test(line);
+  });
+  for (let i = title + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (!line.startsWith(">")) break;
+    if (namesSuccessor(line, successor)) return true;
+  }
+  return false;
+}
 
 // extensions/lib/vcs.ts
 import { spawnSync } from "node:child_process";
@@ -852,6 +874,13 @@ async function seal(vcs, rec, o) {
     if (out.warning) parsed.events.push({ ts: now, session: parsed.sessions.at(-1) ?? "seal", phase: "ship", kind: "warning", message: out.warning });
     parsed.derived.diff = out.diff;
     parsed.derived.modified_files = out.modified_files;
+    const marked = [];
+    for (const path2 of out.modified_files ?? []) {
+      if (!isSpecPath(path2, o.specDirs) || repoRelativeToolPath(vcs.root, vcs.root, path2) !== path2) continue;
+      const file = gitRun(["cat-file", "blob", `HEAD:${path2}`], vcs.root, void 0, { raw: true });
+      if (file.ok && isSupersededByBanner(file.stdout, parsed.spec)) marked.push(path2);
+    }
+    if (marked.length) parsed.supersedes = [.../* @__PURE__ */ new Set([...Array.isArray(parsed.supersedes) ? parsed.supersedes : [], ...marked])];
     parsed.derived = derive(parsed, now);
     writeFileSync(abs, serializeRecord(parsed));
   }
@@ -896,7 +925,7 @@ async function main() {
     return;
   }
   if (opts.migrate !== void 0) return migrate(root, resolve2(opts.worktree, opts.migrate), repo, telemetry.remote);
-  const o = { legs: opts.legs, option: opts.option, base: opts.base, dir, buckets: telemetry.buckets, planDirs, repo, remote: telemetry.remote, store };
+  const o = { legs: opts.legs, option: opts.option, base: opts.base, dir, buckets: telemetry.buckets, planDirs, specDirs, repo, remote: telemetry.remote, store };
   if (opts.spec) return seal(vcs, recordPathFor(store, rel), o);
   const diff = changedNames(vcs, opts.base);
   if (!diff.ok) fail(1, `${vcs.kind} diff failed: ${diff.stderr}`);

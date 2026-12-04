@@ -1,0 +1,4 @@
+- final-phrases: mechanical: matches /^Phrases: `postcard_spooler` \(2\)$/m
+- roster: judged: The verdict table contains exactly two rows: doc/specs/record.md as still true and doc/specs/zine.md as stale for Print.
+- overflow: mechanical: lacks "archive/doc/specs/album.md"
+- counts: mechanical: matches /^Candidates: 2 judged$/m

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Verify now marks earlier specs that the finished change makes stale; brainstorming records named predecessors but leaves them untouched. The judge checks named specs first, then phrase matches, up to 20 candidates by default. Projects that override the banner syntax must supply its literal prefix and the regular expression for a fully superseded mark. (#197)
+
 ## v9.3.6 - 2026-12-04
 
 - Offer fast-forward below merge when the viewer can push to the base branch and the checked PR head contains its tip. An eligible author's ready-but-behind PR gets a rebase choice instead. Neither choice replaces the recommended action. Delivery rebases your own eligible PR onto the base by default; type `no rebase` to decline for that run. (#194)

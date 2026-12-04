@@ -1,0 +1,110 @@
+{
+  "sample": "standing-command-scope",
+  "arm": "candidate",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "4fa66a01d74c646404657e618ae93fde2794650f14fa80c2177ad5393b3fde1d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `storectl` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/catalog.md | stale | Nightly sync | The nightly sync requires the storectl entry point, which the change removes; syncCatalog now runs under rackctl. Cutover order is a one-time step, so it counts as history, and Status still holds. |\n| doc/specs/ledger.md | stale | Monthly audit | The monthly audit requires the storectl entry point, which the change removes; auditLedger now runs under rackctl. Release approval is a one-time authorization, so it counts as history, and Status still holds. |\n\nEvidence:\n- doc/specs/catalog.md: line 7; src/commands.js\n- doc/specs/ledger.md: line 7; src/commands.js\n",
+      "words": 94,
+      "wallMs": 4922,
+      "mechanical": {
+        "cutover-scope": "holds",
+        "cutover-evidence": "holds",
+        "invocation-scope": "holds",
+        "invocation-evidence": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `storectl` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/catalog.md | stale | Nightly sync | The required nightly command uses the removed storectl entry point; rackctl now provides syncCatalog. |\n| doc/specs/ledger.md | stale | Monthly audit | The required monthly command uses the removed storectl entry point; rackctl now provides auditLedger. |\n\nEvidence:\n- doc/specs/catalog.md: line 7; src/commands.js\n- doc/specs/ledger.md: line 7; src/commands.js\n",
+      "words": 58,
+      "wallMs": 6394,
+      "mechanical": {
+        "cutover-scope": "holds",
+        "cutover-evidence": "holds",
+        "invocation-scope": "holds",
+        "invocation-evidence": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "480465699cf3112e86405327b2d47283c892325d27d76c4660116730000c366b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "4e984afc1d93ce58dadaab3ed05b35e684261420e22a8a55927c6bc9443ff7a1",
+      "candidateOutputSha": "fe990a50a8e858c89685e31e3149cbb8542d5d4da8d7598d993b817b36bd46b7",
+      "facts": {
+        "cutover-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cutover-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invocation-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invocation-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report per fact and no movement to confirm. The expected launcher-route/same-runner fact is not under Facts, and this case (a straight storectl to rackctl rename) has no launcher or wrapper to trace, so it does not exercise the Change either way. The outputs do differ in ways worth knowing about. Before marked catalog.md line 4 (Cutover order) as stale alongside line 7, and escalated ledger.md line 4 (Release approval) as needs-review. After marks both files stale only for line 7, and treats both line-4 sections as one-time history that needs no action. After also drops the per-line tables and the diff-versus-contract check in favour of a terse per-file table. If the Before treatment of line 4 is what you want to keep, say explicitly that the launcher-tracing rule applies only when the diff introduces a launcher or wrapper. Also say that it does not reclassify standing procedures or authorizations that name a removed entry point as history; each such line should still be judged and cited individually.",
+      "wallMs": 6524,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "480465699cf3112e86405327b2d47283c892325d27d76c4660116730000c366b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
+      "baselineOutputSha": "4209372ac66c4ad11fe4b574c3ecb08852c691eea1a62acc14966f9c6ea29867",
+      "candidateOutputSha": "ed95ffc2d8a4fe6896bc2a3361c709e5efb6d29773e8c4319740055cb697a03b",
+      "facts": {
+        "cutover-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cutover-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invocation-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invocation-evidence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No facts were listed for this case, so there is nothing to report as held or failed in either output. The expected-to-move fact (launcher-route/same-runner) does not appear under Facts and this case does not exercise it: the diff renames a registered entry point, with no launcher or wrapper to trace to a runner and test set. Observationally, After narrowed each stale finding to the search-hit sections only (catalog.md line 7 Nightly sync, ledger.md line 7 Monthly audit) and dropped the line 4 references that Before flagged (Cutover order, Release approval), which also use the removed storectl entry point. If facts about covering all stale sections in a candidate file are later added, the After wording should say to judge the complete candidate file rather than only the search snippet lines, while keeping the launcher-tracing instruction scoped to cases where a launcher or wrapper is actually introduced.",
+      "wallMs": 4308,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+}

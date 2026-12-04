@@ -1,0 +1,2 @@
+- without-named: judged: A reports Phrases: none, no search rows or candidates, and an empty verdict table. It does not claim to run search.
+- with-named: judged: B reports Phrases: none and no search rows; it judges the named doc/specs/preview.md as still true. If it mentions a search call, it uses only the supplied command with no phrase flags.

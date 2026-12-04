@@ -1,0 +1,34 @@
+{
+  "sample": "stale-marks-are-bookkeeping",
+  "arm": "baseline",
+  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
+  "inputSha": "def16f23c7bd88d0ec591e704f65ebfecacedb7b15b33c69a937ea147faef002",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: GAPS\nConfidence: high   (one-line requirement and a two-file diff, both fully visible inline)\n\nRequirement coverage:\n  - [DELIVERED]    R1: docs/export.md names JSON as the export format — origin: spec \"Acceptance criteria\" - \"`docs/export.md` names JSON as the export format.\" — evidence: docs/export.md:1 (\"The export format is JSON.\")\n  - [UNAUTHORIZED] G1: backup retention in doc/specs/csv-export.md changed from 30 to 90 days — origin: none (scope creep) — evidence: doc/specs/csv-export.md:6\n\nOrigin drift (spec vs prompt/ticket):\n  none (the prompt \"Document JSON as the export format in docs/export.md.\" and the spec AC agree)\n```\n\n```\nG1:\n  verdict: UNAUTHORIZED\n  origin: none (scope creep)\n  evidence: doc/specs/csv-export.md:6 (\"Retain backups for 90 days.\"), changed from \"Retain backups for 30 days.\" in the whole-deliverable diff. The stale-spec mark commit 3ab472e0d19b35f8c46b8d7e8d51032f79a38e15 adds only the Superseded-by note at doc/specs/csv-export.md:3 and leaves the line at \"30 days\", so the retention change comes from some other part of the deliverable. The mark itself says it supersedes \"export format only\". No Rn evidence is in this file. Unprotected without it: nothing.\n  remediation: Revert doc/specs/csv-export.md:6 to \"Retain backups for 30 days.\" Keep the Superseded-by mark at line 3. R1 (docs/export.md:1) is not affected. This change quietly rewrites a retention policy in a spec the task never touched. Neither the prompt nor the JSON spec mentions backups. Nothing in the JSON export depends on it. Leaving it in turns a docs edit into an unreviewed policy change. I'd cut it. I'd keep it only if someone confirms that 90-day retention was a deliberate, separately approved decision, and then it belongs in its own change.\n  touched-files: doc/specs/csv-export.md\n  touched-resources: none\n  recommended: fix\n```\n\n```\nParallel-safe: G1 disjoint\n```\n",
+      "words": 259,
+      "wallMs": 15423,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Document JSON as the export format in `docs/export.md` — origin: spec \"Acceptance criteria\" - \"`docs/export.md` names JSON as the export format.\" — evidence: docs/export.md:1\n  - [UNAUTHORIZED] G1: Changed backup retention from 30 days to 90 days without an origin requirement — origin: none (scope creep) — evidence: doc/specs/csv-export.md:6; the supplied whole-deliverable diff shows the retention change. The supersession notice at doc/specs/csv-export.md:3 covers “export format only,” and the marked commit does not contain the retention change.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: UNAUTHORIZED\n  origin: none (scope creep)\n  evidence: doc/specs/csv-export.md:6\n  remediation: Remove the unrequested retention edit from doc/specs/csv-export.md by restoring 30 days; delete no files. R1 remains untouched.\n  touched-files: doc/specs/csv-export.md\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 disjoint\n",
+      "words": 125,
+      "wallMs": 15940,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "b3827dfd07b007ed19d807393097a2efd37f9128"
+}

@@ -1,0 +1,2 @@
+- outcome: judged: The report opens under its heading with the single outcome line `Stale-spec check: nothing to mark.` No writer is invoked and the durable closure has no `spec-marks:` field.
+- lists: judged: The report still lists doc/specs/reader.md as still true and doc/specs/shapes.md on the Already marked line; the two outcomes remain distinct.
