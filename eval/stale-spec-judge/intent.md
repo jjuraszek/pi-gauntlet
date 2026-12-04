@@ -1,7 +1,9 @@
-for: 15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64
+for: 67c5e40cf2056b15c35b3efcaab87334990b4503d4b780f5cc4f19c45083912e
 
 ## Change
 Select search phrases from facts the diff ends. The PR body can explain why a class was replaced, but a rollout name found only in that body does not nominate specs. Judge the same class substitution as a rename when the stated design survives and as a replacement when the body retires the design. With no contract, use the diff alone. The paired PR-body replays and contract-none check verdicts and locators, not just the presence of the instructions.
+
+For gate assessments, read each admitted candidate at its exact path in the assessed commit, even if its working copy differs. Verify supplies no candidate revision, so read its candidates from the working copy.
 
 For gate assessments, use search rank before partly marked paths when filling the available slots. The ranked-first-cutoff replay checks whether the judge follows the formatter's cutoff when a lower-ranked hit also appears on the named roster. The limit-two replay retains verify's named-first order.
 
