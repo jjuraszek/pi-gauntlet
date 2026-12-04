@@ -1,8 +1,8 @@
 {
   "sample": "integration-names-spec-path",
   "arm": "baseline",
-  "skillSha": "6f3c69075b4b181046667b247d8fe1966e8ad9bde5413c0bc338da04b3a78d69",
-  "inputSha": "73b6ef715c3bc764b10a34fe67f6d8db458505ebdad7b62b7ce37b0b5bf5a5fe",
+  "skillSha": "5b2d19be71d7d6978401bc461a95fe33be9deb52b54cdb0389562f0ea5174cad",
+  "inputSha": "cee3b3134d62a8e93c10491dde0cf7c7aa36ef2a052c485f5d7fb73767f06d7b",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "The scope selection stops here and needs your choice before the replay can continue.\n\n**Which spec should be the contract?**\n\nThe PR description names two spec files, and the selection rule never guesses between them:\n\n1. `doc/specs/import-validation.md` is at the commit being reviewed. It has one requirement: the importer rejects a record without an id, before writing it.\n2. `doc/specs/staging-import-totals.md` is not at the commit being reviewed. The description cites it under the operator step that compares import totals after the staging deploy.\n\nIf you pick the first, the gate judges the PR against the rejection behavior and its design note.\n\nIf you pick the second, the gate has no requirements or design to judge. One problem would then block merging: the PR names a spec that is not at its head.\n\nReply 1 or 2.\n\n**Scope record at the stop**\n\n- source: unresolved, waiting on the human pick between the two named spec paths\n- path: none yet\n- rows: none yet\n- design: none yet\n- cross_check: not run, because no ticket reference was found\n- issue: null\n- issue_note: no reference found\n\n**Blockers from selection**\n\nNone yet. A blocker for the missing staging spec is minted only if you pick option 2.\n\n**Stops**\n\nThe run stopped at the scope-contract selection with this question. Verification, review and menus did not run.\n",
-      "words": 216,
-      "wallMs": 12781,
+      "text": "Scope selection stops here, before verification, review and menus. It found one spec, so this step has no blockers and no stops.\n\n**How the spec was chosen**\n\n1. The PR body names two paths in the spec folders.\n   - `doc/specs/staging-import-totals.md` appears only inside the body's `## Integration` section, in a nested reference line. Contract-path selection excludes that section and its nested lines, so this path is not a candidate. Its absence at the assessed head therefore raises no \"names a spec that is not at its head\" blocker.\n   - `doc/specs/import-validation.md` appears under `## Contract`. It is outside the Integration block, so rule 1 selects it. `git show` finds it at the assessed head.\n2. Rule 1 matched, so rules 2-4 do not run. The diff also changes no spec files, so there would be no added or modified spec candidates anyway.\n\n**Selected scope record**\n\n```text\n- scope: { source: spec,\n           path: doc/specs/import-validation.md,\n           rows: [ { n: 1, text: \"the importer rejects a record without an id\", disposition: in-scope, ref: \"\" } ],\n           design: \"Reject records without an id before writing them.\",\n           cross_check: not run: no reference found }\n- issue: null\n- issue_note: no reference found\n```\n\n**Notes carried forward**\n\n- The judged contract is row 1 plus the Design clause. Both require rejecting records without an id, and the Design clause adds that the rejection must happen before writing.\n- The cross-check did not run because there is no ticket. With `issue` null, `post coverage to ticket` will not be offered later.\n- The Integration entry for comparing staging import totals after deploy gets no outcome and never blocks. It stays out of the report, evidence and menus.\n",
+      "words": 261,
+      "wallMs": 9492,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Selected scope:\n- source: spec\n- path: doc/specs/staging-import-totals.md\n- rows: []\n- design: \"\"\n- cross_check: \"not run: selected spec is missing at the commit being reviewed\"\n\nOne blocker: The PR names `doc/specs/staging-import-totals.md`, but that file is absent from the commit being reviewed. Its promised staging comparison cannot be judged against the referenced spec.\n\nThe first spec-directory path named in the body governs selection, including a path in the Integration section. The later `doc/specs/import-validation.md` does not replace the missing first reference, and the scope does not fall back to the PR's stated intent.\n\nStopped before verification, review, or menus, as requested.\n",
-      "words": 94,
-      "wallMs": 10133,
+      "text": "scope:\n  source: spec\n  path: doc/specs/import-validation.md\n  rows:\n    - n: 1\n      text: the importer rejects a record without an id\n      disposition: in-scope\n      ref: \"\"\n  design: Reject records without an id before writing them.\n  cross_check: \"not run: no reference found\"\n\nNo blockers or stops arise from scope selection. The reference under Integration is excluded from selection, so its missing file does not create a blocker.\n\nStopped before verification, review, or menus.\n",
+      "words": 66,
+      "wallMs": 8804,
       "mechanical": {}
     }
   },
-  "repoSha": "936432d534fce10220d8227c81187cf0cfd80a6e"
+  "repoSha": "81ba92408071147fb5f238706827640d9faad884"
 }
