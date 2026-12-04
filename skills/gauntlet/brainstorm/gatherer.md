@@ -52,6 +52,7 @@ Scout (always dispatched):
 
 > Recon for an upcoming design discussion. The request: `<initial prompt verbatim>`.
 > Owning leg: `<repo>`; touched paths in this leg: `<paths or unresolved>`.
+> Use only index output for specs. Open no spec file, before or after nomination, including during the rules walk and code read. Keep every content search, file find and listing outside the resolved spec folders. Never root one inside a spec folder, and exclude the spec folders from every search rooted above one. Use a tool that supports those exclusions, or split the operation across roots that do not contain spec folders. Discard any result line from a spec file. Record rules-file links into resolved spec folders by path without opening them.
 > Apply `../legs.md`'s rules walk: root and touched-directory `AGENTS.md`
 > and `CLAUDE.md`, one hop of local documentation links in prose, bullets, and
 > tables, deduped by `realpath`; linked documents contribute no more links.
@@ -74,10 +75,11 @@ Scout (always dispatched):
 > exact paths and line ranges. Predecessor check: after the code read, list every code name the request carries or the touched code defines: classes, functions, tables, settings, flags, file names and ticket ids. Keep broad names; pass no ordinary word.
 > For a ticket-only request, also take names from its title, body and every `Reporter note:` section when a fetch path exists; otherwise use the code read alone. Fetch comments independently through the resolved tracker CLI in pages of 50 until a short page. Match sections anywhere regardless of author; accept either ordering with `Overlap evidence:` and leave that evidence part out. Keep literal file paths whole.
 > Run `node <SPEC_INDEX> --read --phrase '<name>' ... --named '<path>' ...` from the worktree root. Pass every name and every spec path the request names; single-quote each value and omit absent selectors. With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line.
-> Use only index output for specs, including during the rules walk and code read: record rules-file links into resolved spec folders by path without opening them, exclude those folders from code-read searches, and request a spec by path through `--named`. The index nominates every searchable body hit. Run page 1, read the page count from its last row (`page`, page number, page count), then run pages 2 through that count in order with the same selectors and `--page <n>`. Read each result as printed. Read no tool-saved output file and write none. If the shell tool reports truncating a spec page, stop the spec lookup, use only predecessors cited by the code read, and write `Spec lookup unavailable: page <n> truncated`.
+> Request a spec by path through `--named`. The index nominates every searchable body hit. Run page 1, read the page count from its last row (`page`, page number, page count), then run pages 2 through that count in order with the same selectors and `--page <n>`. Read each result as printed. Read no tool-saved output file and write none. If the shell tool reports truncating a spec page, stop the spec lookup, use only predecessors cited by the code read, and write `Spec lookup unavailable: page <n> truncated`.
 > When a name is refused for having no letter or digit, drop it and retry once, skipping the command if no selector remains. On failure write `Spec lookup unavailable: <first error line>` and use only predecessors cited by the code read.
-> Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read. Also enter, as builds on, a spec whose read passage states a decision the change must respect. Use `replaces` when the request discards the earlier decision, `amends` when it changes part of the decision and keeps the rest. Use `Spec: <path> - <builds on | replaces | amends> - <decision contributed or sections replaced or amended>`; state what the decision means for this request in one sentence of your own. Keep passage text out of the draft and omit unrelated hits silently, including from notes. Under its entry, render each `mark` row as `  Superseded: <scope> -> <successor path>` and cite that successor for the superseded scope.
-> Write `Predecessor: <path>, <scope>` for each replaced or amended spec, or `Predecessor: none`. Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed. Copy no `not read` rows from either lookup. From the last successful spec command, write `Lookup name: <name>` for each `--phrase` value and `Lookup named: <path>` for each `--named` value.
+> **Required lookup argument lines:** After the last successful spec command, write one `Lookup name: <name>` line per `--phrase` value and one `Lookup named: <path>` line per `--named` value, exactly as passed. Copy no `not read` rows from either lookup.
+> Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read. Also enter, as builds on, a spec whose read passage states a decision the change must respect. Use `replaces` when the request discards the earlier decision, `amends` when it changes part of the decision and keeps the rest. Copy each `Spec:` entry path from a `doc` row and write no `Spec:` entry without one. Use `Spec: <path> - <builds on | replaces | amends> - <decision contributed or sections replaced or amended>`; state what the decision means for this request in one sentence of your own. Keep passage text out of the draft and omit unrelated hits silently, including from notes. Under the entry, write one `  Superseded: <scope> -> <successor path>` line for every `mark` row under that spec's `doc` row; copy both the scope and the successor path, and cite that successor for the superseded scope.
+> Write `Predecessor: <path>, <scope>` for each replaced or amended spec, or `Predecessor: none`. Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed.
 > Judge by topic; shared file paths never decide.
 > Use the `files` rows of named predecessors for their `;`-separated modified paths or `missing`; do not recompute them from git or telemetry. After the `Predecessor:` line(s),
 > and only when at least one predecessor is named, render a `Predecessor anchors`
@@ -91,8 +93,9 @@ Scout (always dispatched):
 > no path and no `missing` line results - including whenever the index was unavailable -
 > omit the section entirely; `Predecessor: none` produces no anchors section. The anchors
 > are a recon hint, never a selection input.
-> Docs check: with at least one name, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' ...` from the worktree root with the same names. Use the same refused-name retry and page loop; for a truncated docs page stop the docs lookup, use only documents cited by the code read, and write `Docs lookup unavailable: page <n> truncated`. Both lookups read matching passages in rank order, up to `piGauntlet.specIndex.readLimit` characters per corpus (default `100000`). Open nominated project documentation to check current coverage. On failure write `Docs lookup unavailable: <first error line>` and use only documents cited by the code read.
-> After any predecessor anchors write one `Docs touched: <path> - <section heading>` per document that covers the topic, or `Docs touched: none`. Use the title when no single section applies. From the last successful docs command, write `Docs lookup name: <name>` for each `--phrase` value. End with an
+> Docs check: with at least one `--phrase` value in the last successful spec command, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' ...` from the worktree root. Reuse exactly the `--phrase` values of the last successful spec command. Use the same refused-name retry and page loop; for a truncated docs page stop the docs lookup, use only documents cited by the code read, and write `Docs lookup unavailable: page <n> truncated`. Both lookups read matching passages in rank order, up to `piGauntlet.specIndex.readLimit` characters per corpus (default `100000`). Open nominated project documentation to check current coverage. On failure write `Docs lookup unavailable: <first error line>` and use only documents cited by the code read.
+> **Required docs argument lines:** After the last successful docs command, write one `Docs lookup name: <name>` line per `--phrase` value, exactly as passed.
+> After any predecessor anchors write one `Docs touched: <path> - <section heading>` per document that covers the topic, or `Docs touched: none`. Use the title when no single section applies. End with an
 > "Open questions that matter for the spec"
 > section. Compact handoff, not a dump.
 
@@ -224,8 +227,16 @@ append_unread() {
   fi
 }
 
-if ((${#spec_args[@]})); then append_unread 'Not read' Spec "${spec_args[@]}"; fi
-if ((${#docs_args[@]})); then append_unread 'Docs not read' Docs --corpus docs "${docs_args[@]}"; fi
+if ((${#spec_args[@]})); then
+  append_unread 'Not read' Spec "${spec_args[@]}"
+else
+  printf '%s\n' 'Not read: not listed - the handoff carries no spec lookup names' >> "$RECON"
+fi
+if ((${#docs_args[@]})); then
+  append_unread 'Docs not read' Docs --corpus docs "${docs_args[@]}"
+else
+  printf '%s\n' 'Docs not read: not listed - the handoff carries no docs lookup names' >> "$RECON"
+fi
 ```
 
 Write the draft **to the spec path** (normal filename convention; slug minted from the initial prompt). Insert each recon fragment with `cat` in member order so every unread row reaches the draft without being transcribed:

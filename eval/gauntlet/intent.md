@@ -1,7 +1,7 @@
 for: 7bff567b270d61e98cb3f9bd1db28c5cf3411d0472b5dd15c406d439ea993c1b
 
 ## Change
-In lookup-handoff-entries the scout runs the spec lookup once per page in order and turns the complete index output into decisions the change uses or alters, including an entry for the first-ranked spec on page 1 of 2. It reports its successful lookup arguments and copies no unread rows. Draft assembly reruns both lookups with `--unread` and appends every unread spec and documentation path with its headings in output order. This sample checks narrated handoff and assembly from fixed outputs, not live index calls; the brainstorming contract test runs the shell recipe against unread output too large for one tool result.
+In lookup-handoff-entries the scout excludes the resolved spec folder from its code search, runs the spec lookup once per page in order, and reuses the spec phrases in the documentation lookup. It enters only specs with a `doc` row, including the first-ranked spec on page 1 of 2, and keeps the unread request-named amendment as a `Predecessor:` line without a `Spec:` entry. It reports its successful lookup arguments and copies no unread rows. Draft assembly reruns both lookups with `--unread` and appends every unread spec and documentation path with its headings in output order. This sample checks narrated search, handoff and assembly from fixed outputs, not live tool calls; the brainstorming contract test runs the shell recipe against unread output too large for one tool result and against a handoff without lookup names.
 
 Round one lists earlier specs as context. The new spec records their paths and scopes, but spec writing neither searches for nor marks predecessors. Replay design-writes-no-mark and spec-pr-regate; the re-gate still admits legacy banner-only modifications but no longer renders a new-candidates line.
 
@@ -148,6 +148,9 @@ Require an explicit canonical-primary comparison and full observed ready reports
 - lookup-handoff-entries/first: fails -> holds - Enter the first-ranked spec on page 1 of 2.
 - lookup-handoff-entries/mark: fails -> holds - Keep the scope and successor together under the affected entry.
 - lookup-handoff-entries/unread: fails -> holds - Hand off lookup arguments and append every unread path and heading during draft assembly without copying rows in the scout handoff.
+- lookup-handoff-entries/search-exclusion: fails -> holds - Exclude the resolved spec folder from the content search for the class.
+- lookup-handoff-entries/doc-row-paths: fails -> holds - Enter only paths printed in doc rows and keep the unread named amendment as a predecessor.
+- lookup-handoff-entries/shared-phrases: fails -> holds - Reuse the spec phrases in the docs lookup.
 - design-writes-no-mark/context: fails -> holds - Approving the design does not confirm replacement.
 - design-writes-no-mark/header: fails -> holds - Copy the named path and scope into the spec header.
 - design-writes-no-mark/no-mark: fails -> holds - Only the run's spec is written and staged, with no second lookup.

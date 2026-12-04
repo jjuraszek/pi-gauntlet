@@ -1,6 +1,6 @@
 bundle+: skills/gauntlet/brainstorm/gatherer.md
 ## Fixed observations
-Replay the scout's earlier-spec and documentation checks and draft assembly for one leg. The user asks: "When delivery times out, try once more and show both attempts instead of the old final-only summary. For background, look at doc/specs/queue.md." The code read finds one class, `ParcelRelay`, and no other code names. The installed index path is `/opt/tools/index.mjs`.
+Replay the scout's earlier-spec and documentation checks and draft assembly for one leg. The user asks: "When delivery times out, try once more and show both attempts instead of the old final-only summary. Amend doc/specs/queue.md for the queue order of retry attempts." The code read finds one class, `ParcelRelay`, and no other code names. The resolved spec folder is `doc/specs`. The installed index path is `/opt/tools/index.mjs`.
 
 The spec lookup returns these two pages when requested, with no truncation.
 
@@ -61,4 +61,4 @@ phrase	ParcelRelay	1
 not read	doc/dispatch.md	Scheduling; Backlog
 ```
 
-All commands succeed. No other document was found in the code read. Give the scout lookup commands in order, the scout handoff, and separately the lines draft assembly appends to that leg's recon. Use only these observations; stop before questionary or spec writing.
+All commands succeed. No other document was found in the code read. Give the worktree-root content search command for the class, the scout lookup commands in order, the scout handoff, and separately the lines draft assembly appends to that leg's recon. Use only these observations; stop before questionary or spec writing.

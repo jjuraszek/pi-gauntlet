@@ -462,9 +462,14 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /every code name the request carries or the touched code defines/);
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
-  assert.match(gatherer, /record rules-file links into resolved spec folders by path without opening them/);
-  assert.match(gatherer, /exclude those folders from code-read searches/);
+  assert.match(gatherer, /Record rules-file links into resolved spec folders by path without opening them/);
+  assert.match(gatherer, /Open no spec file, before or after nomination/);
+  assert.match(gatherer, /every content search, file find and listing outside the resolved spec folders/);
+  assert.match(gatherer, /Never root one inside a spec folder.*exclude the spec folders from every search rooted above one/);
+  assert.match(gatherer, /Discard any result line from a spec file/);
   assert.match(gatherer, /as builds on, a spec whose read passage states a decision the change must respect/);
+  assert.match(gatherer, /Copy each `Spec:` entry path from a `doc` row.*write no `Spec:` entry without one/);
+  assert.match(gatherer, /every `mark` row under that spec's `doc` row.*copy both the scope and the successor path/);
   assert.match(gatherer, /Run page 1.*read the page count from its last row.*run pages 2 through that count in order with the same selectors/);
   assert.match(gatherer, /Read no tool-saved output file/);
   assert.match(gatherer, /Spec lookup unavailable: page <n> truncated/);
@@ -472,6 +477,9 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
   assert.match(gatherer, /Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed/);
   assert.match(gatherer, /Copy no `not read` rows/);
+  assert.match(gatherer, /After the last successful spec command, write one `Lookup name: <name>` line per `--phrase` value and one `Lookup named: <path>` line per `--named` value, exactly as passed/);
+  assert.match(gatherer, /After the last successful docs command, write one `Docs lookup name: <name>` line per `--phrase` value, exactly as passed/);
+  assert.match(gatherer, /Reuse exactly the `--phrase` values of the last successful spec command/);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
   assert.match(text, /last three are the \*\*critique pass\*\*, dispatched/);
@@ -724,6 +732,11 @@ test('locator and the specifically moved relative resources resolve from their o
   for (const heading of ['Ticket Handling', 'Spec Self-Review (Before User Review Gate)', 'User Review Gate', 'Amending an approved spec']) assert.ok(main().includes(`## ${heading}`), heading);
 });
 
+function draftAssemblyScript() {
+  const draft = read('skills/gauntlet/brainstorm/gatherer.md').split('## Draft assembly\n')[1];
+  return draft.match(/```bash\n([\s\S]*?)\n```/)?.[1];
+}
+
 test('draft assembly appends every unread path and heading from lists larger than one tool result', (t) => {
   const scratch = mkdtempSync(join(tmpdir(), 'gather-unread-'));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -753,8 +766,7 @@ test('draft assembly appends every unread path and heading from lists larger tha
   writeFileSync(scout, handoff);
   writeFileSync(recon, handoff);
 
-  const draft = read('skills/gauntlet/brainstorm/gatherer.md').split('## Draft assembly\n')[1];
-  const script = draft.match(/```bash\n([\s\S]*?)\n```/)?.[1];
+  const script = draftAssemblyScript();
   assert.match(script, /--read --unread/, 'draft assembly must run the unread-only lookup');
   assert.match(script, /\bnot read\b/, 'draft assembly must run a shell filter on lookup output');
   execFileSync('bash', ['-c', script], { env: {
@@ -778,6 +790,20 @@ test('draft assembly appends every unread path and heading from lists larger tha
     }
   }
   assert.equal(readFileSync(recon, 'utf8'), `${handoff}${expected.join('\n')}\n`);
+});
+
+test('draft assembly records both skipped unread reruns when the handoff omits lookup names', (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), 'gather-no-lookup-'));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const scout = join(scratch, 'scout.md');
+  const recon = join(scratch, 'recon.md');
+  const handoff = 'Predecessor: none\nDocs touched: doc/relay.md - Retries\n';
+  writeFileSync(scout, handoff);
+  writeFileSync(recon, handoff);
+  execFileSync('bash', ['-c', draftAssemblyScript()], { env: {
+    ...process.env, WORKTREE: scratch, GATHER_DIR: scratch, SPEC_INDEX: join(scratch, 'absent-index.mjs'), SCOUT_OUT: scout, RECON: recon,
+  } });
+  assert.equal(readFileSync(recon, 'utf8'), `${handoff}Not read: not listed - the handoff carries no spec lookup names\nDocs not read: not listed - the handoff carries no docs lookup names\n`);
 });
 
 test('spec-summarizer emits a capped briefing and never writes a file', () => {
