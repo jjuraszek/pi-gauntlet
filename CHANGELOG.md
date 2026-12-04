@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.4.2 - 2026-12-04
 
 - The PR gate reports earlier specs whose design the diff makes false and specs the PR marks wholly replaced but leaves in the tree. Selecting the displayed fix marks the affected sections or deletes a wholly replaced spec by default. (#199)
 
