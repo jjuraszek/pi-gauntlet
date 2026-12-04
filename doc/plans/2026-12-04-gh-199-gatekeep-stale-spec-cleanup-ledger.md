@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 10
+iterations: 11
 allowance: 10
-returned: 6 | home | 59a3d60f7d38903e06793a7f827c057c2cdffc09
+returned: 6 | home | 0106120b716a3e36545d8c96d0edd4b992a06a4d
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 6 | home | 59a3d60f7d38903e06793a7f827c057c2cdffc09
 | 3 | done | 2 | timeout -k 30 10 python3 -c 'assert [cell["facts"].get("trusted-refresh", {}).get("after") for cell in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both gate outputs searched doc/specs and handbook/specs at a51c0de with a run-local cache and merge-base limit 7; reused the committed stale-spec-finding replay and the 45 passing index tests |
 | 4 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 44 passed, 0 failed; includes adjacent-phrase matching and warm searches without opening spec files |
 | 5 | done | 2 | timeout -k 30 10 node eval/stale-spec-judge/check-sample.mjs pr-body-replaced-stale; all four facts hold in both saved replies; ParcelRouter was the only phrase and doc/specs/dispatch.md the only candidate |
-| 6 | failed | 1 | timeout -k 30 10 node eval/stale-spec-judge/check-sample.mjs pr-body-rename-still-true; unreachable: rename replay lacks baseline.json - run the selected evals from the worktree once their synthetic fixtures are committed; rename, diff-only and gate contract-ladder cases passed local preparation |
+| 6 | done | 2 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", case]).returncode == 0 for case in ("pr-body-rename-still-true", "pr-body-replaced-stale", "contract-none")) and [c["facts"]["contract-ladder"]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both models judged the rename still true and the replacement stale for the same diff; both cited the diff for the no-contract case; both gate replies chose the right contract and successor in all five cases |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
@@ -35,3 +35,4 @@ row 3 done | Both gate replays searched the assessed commit in the agent's two s
 row 5 failed | The judge now takes search phrases only from facts changed in the diff; the new fixture tests a removed class against a rollout named only in the PR body. | Run only the committed pr-body-replaced-stale sample, then use check-sample.mjs to verify both saved replies.
 row 5 done | Both replies searched only for the removed class ParcelRouter and skipped the spec that mentioned only HarborManifest from the PR body. | Reuse the pr-body-replaced-stale replay for the replacement case: both replies cite src/dispatch.js and mark the whole design stale.
 row 6 failed | Added contract selection, rename and diff-only verdict rules, and fixtures; the rename replay has no saved replies yet. | Replay pr-body-rename-still-true, pr-body-replaced-stale, contract-none and stale-spec-finding on the committed inputs, then check both models' verdicts and the contract-ladder fact.
+row 6 done | Both models kept the renamed design, flagged its replacement on the same diff, and judged by the diff alone without a contract. | Reuse the contract-ladder fact in stale-spec-finding to check the contract and mark successor for all five inputs.
