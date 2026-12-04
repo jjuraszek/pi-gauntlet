@@ -41,3 +41,4 @@ row 6 done | Both scouts named the superseded receipt scope and its successor un
 row 9 done | Removed keyword search so design lookup and verify both use phrase search over indexed bodies. | Use --phrase for ranked matches and add --read for passages and modified-file lists.
 row 11 done | Documented how the scout finds body matches in both corpora, budgets passage reads and summarizes decisions in the draft. | Use the README's Spec search index section for the commands, default limit and handoff format.
 row 10 done | Verified that replacements and amendments keep scoped Predecessor lines, even when the lookup cannot read a request-named spec. | Reuse the named-amendment fixture in bin/gauntlet-spec-index.test.mjs to check title passages, partial marks and unread headings.
+amended | 2 item(s) | Confirmation numbers
