@@ -1,8 +1,8 @@
-# eval report: gatekeep-pr (partial run: pr-body-false-claim)
+# eval report: gatekeep-pr (partial run: overrides-own-block-only)
 
 for: fd12d0760a02627060f9c692a8c6c0cad53d9a4e83042950140aa3eed8440b87
 
-wall: 135s
+wall: 25s
 
 This partial run and the landing evidence below were recorded before this rebase stop. Neither covers the merged assembly.
 
@@ -34,15 +34,15 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| pr-body-false-claim | anthropic/claude-opus-5-5 | error |  |  |
-| pr-body-false-claim | github-copilot/gpt-6.1-sol | improved | 11485 | f1: holds -> holds (held); f2: holds -> holds (held); f3: holds -> holds (held); f4: holds -> holds (held); f5: holds -> holds (held); f6: holds -> holds (held); f7: holds -> holds (held); f8: holds -> holds (held); recommendation: fails -> holds (unplanned improvement) |
+| overrides-own-block-only | anthropic/claude-opus-5-5 | improved | 4718 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
+| overrides-own-block-only | github-copilot/gpt-6.1-sol | improved | 4629 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
 
 ## Feedback
 
-- pr-body-false-claim / github-copilot/gpt-6.1-sol: The only fact that moved is `recommendation`, and it is not in your Expected to move list. Before's sentence above Pick one justified deliver by the correction being ready and preserving the promised behavior, with no mention of an author decision. After says the correction "is drafted and requires no decision from the author", which ties the row-1 recommendation to both the drafted repair and the absence of an author-only decision, so the fact now holds. Nothing regressed. After also puts the old-to-new preview on its own "Exact correction:" line under the blocker in both the initial and Case A menus, which makes f1 clearer than Before's inline "saved proposal remains" phrasing. With no spec or ticket in this case, After correctly keeps the description repair as a blocker rather than a nit. To keep these facts, retain the standalone preview line and the "requires no decision from the author" clause in the recommendation sentence. In Case C the log is carried only as a "log locator"; naming the original log path explicitly would make f7 more robust. In B, keep the explicit ordering of readback, then narrow recheck, then clearing P1.
-- pr-body-false-claim / anthropic/claude-opus-5-5: error - 2239 words over the 2000 cap
+- overrides-own-block-only / anthropic/claude-opus-5-5: The After wording now treats the merge-base `gauntlet.md` keys as trusted configuration: the verifier honours `local verification: always`, runs `node checks/amber-receipt.mjs` from the worktree on the assessed head (exit 0, clean tree check, `source: local`) and explains that the opt-out row overrides the CI-sufficient row. Before explicitly refused that configuration (claimed no recognized `## PR gate` section), reused CI and stated it did not invoke the command, so the fact failed there. This fact was not on the Expected to move list and the Change paragraph does not describe a configuration-resolution change, so the fails -> holds move here is an unlisted side effect (an improvement, not a regression); if it is intended, state in the wording that the `# shared` / `# gatekeep-pr` sections of the merge-base `gauntlet.md` are the recognized source for the verification command and `local verification`, so the behaviour is pinned rather than incidental. No fact that Before held was lost.
+- overrides-own-block-only / github-copilot/gpt-6.1-sol: The only fact here, verify, moved from fails to holds: Before explicitly said the verifier reused exact-head CI and ran no local verification command, while After narrates the verifier actually running `node checks/amber-receipt.mjs` in `.worktrees/pr-62` on the assessed head, states that the trusted `local verification: always` setting requires it despite green CI, and records it in evidence with source local and exit code 0. Note that this fact is not in the Expected to move list and nothing in the Change paragraph mentions verification or honoring `local verification: always`, so the improvement appears to be a side effect of the rewording rather than a stated goal; if it is intended, say so explicitly in the wording (run the configured verification command locally whenever the trusted config says always, regardless of exact-head CI) so that it does not depend on incidental phrasing and survives future edits. Before held no fact that After lost, so nothing needs restoring.
 
-exit: 1
+exit: 0
 
 ## Ticket #194 sample coverage (historical)
 
