@@ -50,3 +50,4 @@ row 12 done | Both gate reports judged the ranked hits first, listed the paths b
 row 13 failed | Both replies selected only named statuses and ranked paths, but one quoted the export snippet while explaining that it stayed in scratch. | Tell the gate to name excluded fields without quoting their values, then replay only stale-spec-finding.
 row 13 done | Both gate replies rebuilt the roster from named paths and statuses and ranked paths in order without quoting the export snippet. | Reuse the roster-fields and no-excerpt checks in stale-spec-finding to verify which search fields reach the gate.
 row 14 done | The README and shipped review rules describe which specs the gate checks, the default limit of 20 and when a fix marks or deletes a spec. | Link to the Stale specs section of skills/gatekeep-pr/review-baseline.md for the default remedies and repository overrides.
+amended | 2 item(s) | Reference repairs across partial deletions
