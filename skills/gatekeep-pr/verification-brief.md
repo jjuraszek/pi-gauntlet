@@ -460,10 +460,10 @@ replaces: main mechanism | part of the diff
 Emit `path:` and `conflicts with:` exactly for base-evidence grounds (1-5); the path holds only a file and optional `:line`. Emit `smaller:` instead for needless machinery (6), with no path. An overlay-added ground uses a path unless its evidence column names a smaller change. Use the rubric's main-mechanism test; local repairs remain native findings. The orchestrator validates the appendix through `reference/findings.md` `## Approach conflicts`, independently of the native verdict.
 
 **Output format:** emit the reviewer persona's native output contract
-(verdict plus Critical/Moderate/Minor findings). Give each blocking finding about behavior on an input one `input:` line naming the failing input and its source under `review-baseline.md`. Report a defect on an input no source shows as Minor. The digest's `issue` shows inputs within the scope contract; it adds no requirement. Append `reference/fix-wave.md`
-`## Re-review task` for a pre-push wave or an ancestor step-4 dispatch
-(`reference/assessment.md` `## Helpers`); use the caller's finding ids and
-delta. Translate severity to blocker/nit later, at integration.
+(verdict plus Critical/Moderate/Minor findings). Give each blocking finding about behavior on an input one `input:` line naming the failing input and its source under `review-baseline.md`. Report a defect on an input no source shows as Minor. The digest's `issue` shows inputs within the scope contract; it adds no requirement. On both harnesses, append `reference/fix-wave.md`
+`## Re-review task` with the caller's finding ids and delta for a pre-push wave or an ancestor step-4 dispatch;
+for a pre-work step-4 dispatch with prior items but no usable prior boundary, render only that contract's
+step-4 mode line for the existing whole base...head diff. Translate severity to blocker/nit later, at integration.
 
 ## Edge cases
 

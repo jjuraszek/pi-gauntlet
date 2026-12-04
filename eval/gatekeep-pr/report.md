@@ -1,8 +1,8 @@
 # eval report: gatekeep-pr (partial run: overrides-own-block-only)
 
-for: fd12d0760a02627060f9c692a8c6c0cad53d9a4e83042950140aa3eed8440b87
+for: 7f2354c37238179006e73b73bb47b8aee752c082c8cc334c4039f08cb8a66caa
 
-wall: 25s
+wall: 29s
 
 This partial run and the landing evidence below were recorded before this rebase stop. Neither covers the merged assembly.
 
@@ -34,13 +34,13 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| overrides-own-block-only | anthropic/claude-opus-5-5 | improved | 4718 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
-| overrides-own-block-only | github-copilot/gpt-6.1-sol | improved | 4629 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
+| overrides-own-block-only | anthropic/claude-opus-5-5 | improved | 5073 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
+| overrides-own-block-only | github-copilot/gpt-6.1-sol | improved | 4669 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
 
 ## Feedback
 
-- overrides-own-block-only / anthropic/claude-opus-5-5: The After wording now treats the merge-base `gauntlet.md` keys as trusted configuration: the verifier honours `local verification: always`, runs `node checks/amber-receipt.mjs` from the worktree on the assessed head (exit 0, clean tree check, `source: local`) and explains that the opt-out row overrides the CI-sufficient row. Before explicitly refused that configuration (claimed no recognized `## PR gate` section), reused CI and stated it did not invoke the command, so the fact failed there. This fact was not on the Expected to move list and the Change paragraph does not describe a configuration-resolution change, so the fails -> holds move here is an unlisted side effect (an improvement, not a regression); if it is intended, state in the wording that the `# shared` / `# gatekeep-pr` sections of the merge-base `gauntlet.md` are the recognized source for the verification command and `local verification`, so the behaviour is pinned rather than incidental. No fact that Before held was lost.
-- overrides-own-block-only / github-copilot/gpt-6.1-sol: The only fact here, verify, moved from fails to holds: Before explicitly said the verifier reused exact-head CI and ran no local verification command, while After narrates the verifier actually running `node checks/amber-receipt.mjs` in `.worktrees/pr-62` on the assessed head, states that the trusted `local verification: always` setting requires it despite green CI, and records it in evidence with source local and exit code 0. Note that this fact is not in the Expected to move list and nothing in the Change paragraph mentions verification or honoring `local verification: always`, so the improvement appears to be a side effect of the rewording rather than a stated goal; if it is intended, say so explicitly in the wording (run the configured verification command locally whenever the trusted config says always, regardless of exact-head CI) so that it does not depend on incidental phrasing and survives future edits. Before held no fact that After lost, so nothing needs restoring.
+- overrides-own-block-only / anthropic/claude-opus-5-5: In Before the verifier treated the merge-base `gauntlet.md` as holding no recognized gate section, declared `local verification: always` unset, reused green exact-head CI and explicitly did not invoke `node checks/amber-receipt.mjs`, so the fact fails. In After the verifier reads `local verification: always` under `# gatekeep-pr` as the opt-out row, resolves the command from `# shared` / `## verification`, confirms HEAD matches the assessed head, and actually runs `node checks/amber-receipt.mjs` in `.worktrees/pr-62` with exit 0 and `source: local`, so the fact holds. Note that this fact is not in the Expected to move list and the Change paragraph does not describe any change to configuration resolution or local-verification opt-out, so the movement (an improvement) appears to be a side effect of the rewording; if it is intended, state explicitly in the wording that per-skill sections of the merge-base config file are recognized and that `local verification: always` forces the local run even with green exact-head CI, so the behavior is pinned rather than incidental. Nothing Before kept was lost in After for this fact.
+- overrides-own-block-only / github-copilot/gpt-6.1-sol: After narrates the verifier actually running `node checks/amber-receipt.mjs` in `.worktrees/pr-62` on the confirmed head `1111111111111111111111111111111111111111`, explicitly noting that green exact-head CI does not replace the local command because the trusted configuration sets local verification to always; Before relied on CI alone and stated that no local command was run, so the verify fact moved from fails to holds. This fact is not on the Expected to move list and none of the Change paragraph's stated topics obviously address local verification, so the author should confirm which wording edit caused this (likely something that made the verifier honor `local verification: always` despite passing CI) and keep it, since the movement is in the desirable direction. No fact that Before held was lost in After; to keep it that way, preserve the explicit instruction that the configured verification command runs on the assessed head regardless of CI status, and that the evidence reports the source as local with the command, exit code and log path.
 
 exit: 0
 
