@@ -100,7 +100,7 @@ Ticket #199, Acceptance Criteria, rows verbatim:
 - [ ] The number of candidates judged in one assessment has a limit with a documented default; the project can change it. Candidates are judged in the search's rank order. Candidates beyond the limit produce no finding and are listed by path in the gate's report as not judged.
   in-scope
 - [ ] The gate's main session receives the findings, not the text of the specs read.
-  in-scope
+  deviates: holds for the specs the stale-spec check reads; a pull request that edits a spec still puts that text in the main session through the gathered diff, and the Gather step is out of scope here
 - [ ] The gate's review-rules documentation and `README.md` describe the rule, its limit and default.
   in-scope
 
@@ -148,7 +148,7 @@ design: Owns the `--spec-dir`, `--rev` and `--cache` arguments in `src/bins/gaun
 - Row 9: the stale-spec finding takes the severity the merged review rules give "Doc drift beyond wording" (blocking in the shipped rules), unless the merge-base `REVIEW.md` names stale specs with its own severity. Severity is resolved for each finding kind (see the gate step's inputs) and is final: the orchestrator's triage bar and the reviewer severity translation in `findings.md` never reclassify a stale-spec finding.
 - Row 10, "the review rules": the shipped `skills/gatekeep-pr/review-baseline.md` overlaid by the merge-base `REVIEW.md`. The shipped rules call for deleting a wholly replaced spec and require no reference repair. "The gate's fix action": a delivery course, or a `fix nits` pick when the finding is a nit. "The next assessment": a later assessment of the pushed head - a deleted spec is no longer in the head's tree; a marked spec is in the pull request's diff and, when judged, returns `already marked`.
 - Row 12, "rank order": search hits are admitted in the search's rank order. A spec the pull request's own diff partly marks that is also a hit keeps its rank position and is never moved up. Partly marked specs that are not hits take the slots left after the hits, in ascending path order. One limit caps the judged specs; every path beyond it, hit or partly marked, is listed as not judged. A spec the pull request marks `fully` and leaves in the tree is settled before the limit and takes no slot. The limit is `piGauntlet.closureReview.staleSpecLimit`, default 20, the setting verify's check already reads, resolved from the trusted layers of row 3.
-- Row 13: the main session reads, per judged spec, the path, verdict, scope, one-line reason and evidence locator; the mark lines the pull request's diff adds; and, where the review rules require repairing references, the exact old-to-new line of each repair a helper returns. It reads no title, snippet or body of an earlier spec.
+- Row 13: within the stale-spec step the main session reads, per judged spec, the path, verdict, scope, one-line reason and evidence locator; the mark lines the pull request's diff adds; and, where the review rules require repairing references, the exact old-to-new line of each repair a helper returns. It reads no title, snippet or body of an earlier spec in that step. The gathered pull-request diff is unchanged, so spec text the pull request itself edits still reaches the main session.
 - Row 14, "the gate's review-rules documentation": `skills/gatekeep-pr/review-baseline.md`.
 
 ### Remove
@@ -422,6 +422,7 @@ Per `documentation-impact.md`:
 
 ## Out of scope
 
+- The gate's main session receives the findings, not the text - keeping spec text from the pull request's own gathered diff out of the main session; the guarantee covers the specs the stale-spec check reads (row 13 deviates).
 - The backlog of specs already stale or already marked in a repository; housekeeping's cards own it (#198).
 - Deleting or marking at verify; verify's check keeps marking only.
 - A delete mode or pull-request successor in `gauntlet-spec-marks`.
