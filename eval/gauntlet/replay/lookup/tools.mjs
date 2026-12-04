@@ -67,7 +67,7 @@ export function allPagesReturned(completed) {
     pageCount === pages.length && parseRead(argv).page === i + 1));
 }
 
-export function scoutTools(pi, cwd, wrapper, name, completed) {
+export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall) {
   const bash = pi.createBashToolDefinition(cwd, {operations:{async exec(command,_cwd,{onData}) {
     const argv = indexArgs(command,wrapper);
     const {page,corpus} = lookupPass(name,completed,argv);
@@ -89,7 +89,7 @@ export function scoutTools(pi, cwd, wrapper, name, completed) {
       return {content:[{type:'text',text}],isError:true};
     }
     if (!result.isError) {
-      const footer = /(?:^|\n)page\t(\d+)\t(\d+)\n?$/.exec(result.content[0]?.text ?? '');
+      const footer = /(?:^|\n)page\t(\d+)\t(\d+)\n?$/.exec(readLastCall()?.stdout ?? '');
       if (footer && Number(footer[1]) === call.page) call.pageCount = Number(footer[2]);
     }
     return result;

@@ -16,6 +16,7 @@ const recordPath=(dir,key)=>join(dir,hash(JSON.stringify(key))+'.json');
 const scoutKey=(stage,id,arm)=>[stage,id,arm];
 const voteKey=(id,item,i,model)=>['vote',id,item,i,model];
 const today={name:'today'}, e1={name:'N1',unit:'passage',order:'rank',entry:'E1'}, e2={...e1,entry:'E2'};
+const pagedReplayVersion=2;
 const armName=a=>[a.name,a.unit,a.order,a.entry].filter(Boolean).join('/');
 async function cached(dir,key,fn,reusable=()=>true){
   mkdirSync(dir,{recursive:true});const path=recordPath(dir,key);
@@ -137,7 +138,7 @@ async function experiment(){
   const recorded=new Map(cases.filter(c=>c.split==='confirmation').map(c=>[c.id,baseline(c)]));
   const baselineCounts=scoreCounts([...recorded.values()]);
   if(recorded.size!==57||baselineCounts.ref!==99||baselineCounts.hit!==34||baselineCounts.items!==95||baselineCounts.relevant!==76)throw Error("Recorded baseline does not match today's confirmation row");
-  const cache=join(here,'runs-paged-'+hash(JSON.stringify([cfg.models,cases,template,text(index),persona,E,judge])).slice(0,16));
+  const cache=join(here,'runs-paged-'+hash(JSON.stringify([pagedReplayVersion,cfg.models,cases,template,text(index),persona,E,judge])).slice(0,16));
   const pi=await loadPi(cfg.piPackage), runtime=await pi.ModelRuntime.create({authPath:join(cfg.agentDir,'auth.json'),modelsPath:join(cfg.agentDir,'models.json'),modelsStorePath:join(cfg.agentDir,'models-store.json')});
   const work=mkdtempSync(join(cfg.scratch,'lookup-')),home=join(work,'home');mkdirSync(home);process.env.TMPDIR=work;
   try{
@@ -165,13 +166,15 @@ async function experiment(){
             const dir=mkdtempSync(join(work,'checkout-'));isolatedCheckout(c.repo,c.revision,dir);checkouts.set(c.id,dir);
           }
           const log=mkdtempSync(join(cache,'scout-')), wrapper=recordWrapper(log,index,[]), file=join(log,'trace.json'), pages=[];
+          const tools=scoutTools(pi,checkouts.get(c.id),wrapper,arm.name,pages,()=>readCalls(log).at(-1));
           let failed=false;
-          try{await ask(cfg.models.scout,persona,prompt(variant(template,arm.name,arm.entry),c.ask,wrapper),scoutTools(pi,checkouts.get(c.id),wrapper,arm.name,pages),file);}
+          try{await ask(cfg.models.scout,persona,prompt(variant(template,arm.name,arm.entry),c.ask,wrapper),tools,file);}
           catch(error){if(!existsSync(file)||/Lock file is already being held/.test(error?.message))throw error;failed=true;}
           const trace=json(file), handoff=replyText(lastAssistant(trace));
           const incomplete=failed||!isCompleteHandoff(trace,pages);
           const calls=readCalls(log);
           if(!incomplete)assertIndexRan(c.id,calls);
+          // The command can exit 0 even when the scout's tool result is truncated.
           const delivered=new Set(pages.filter(p=>p.pageCount!==undefined).map(p=>JSON.stringify(p.argv)));
           return {handoff,calls:calls.filter(x=>x.status===0&&delivered.has(JSON.stringify(x.argv))),incomplete,trace:`${basename(log)}/trace.json`};
         },r=>!r.incomplete);

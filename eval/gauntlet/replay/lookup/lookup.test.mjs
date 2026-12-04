@@ -152,12 +152,28 @@ test('scout tools cannot leave the case or chain a shell command onto the index'
   for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
   assert.throws(()=>checkedPath(import.meta.dirname,'..'));
 });
+test('spec pages returned with stderr warnings count toward a complete handoff', async t => {
+  const dir=mkdtempSync(join(tmpdir(),'lookup-output-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const bin=join(dir,'index.mjs');
+  writeFileSync(bin,"const page=process.argv.at(-1); process.stdout.write(`page\\t${page}\\t3\\n`); process.stderr.write('warning: fetch failed\\n');");
+  const wrapper=recordWrapper(dir,bin,[]), pages=[];
+  const calls=()=>readFileSync(join(dir,'commands.jsonl'),'utf8').trimEnd().split('\n').map(JSON.parse);
+  const [bash]=scoutTools(pi,dir,wrapper,'N1',pages,()=>calls().at(-1));
+  for(const page of [1,2,3]){
+    const result=await bash.execute('index',{command:`node '${wrapper}' --read --phrase Name --page ${page}`});
+    assert.match(result.content[0].text,/warning: fetch failed/);
+  }
+  assert.deepEqual(calls().map(({status,stdout,stderr})=>[status,stdout,stderr]),
+    [1,2,3].map(page=>[0,`page\t${page}\t3\n`,'warning: fetch failed\n']));
+  const final={role:'assistant',content:[{type:'text',text:'Predecessor: none'}],stopReason:'stop'};
+  assert.equal(runner.isCompleteHandoff([final],pages),true);
+});
 test('a truncated index page only returns an unavailable line', async t => {
   const dir=mkdtempSync(join(tmpdir(),'lookup-output-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const bin=join(dir,'index.mjs');
   writeFileSync(bin,`process.stdout.write('x'.repeat(${pi.DEFAULT_MAX_BYTES})+'\\npage\\t1\\t1\\n')`);
   const pages=[];
-  const [bash]=scoutTools(pi,dir,bin,'N1',pages);
+  const [bash]=scoutTools(pi,dir,bin,'N1',pages,()=>assert.fail('Do not inspect a truncated page footer'));
   const result=await bash.execute('index',{command:`node '${bin}' --read --phrase Name`});
   assert.deepEqual(result,{content:[{type:'text',text:'Spec lookup unavailable: page 1 truncated'}],isError:true});
   assert.equal(pages.length,1);
