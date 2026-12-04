@@ -2,7 +2,7 @@
 
 for: fd12d0760a02627060f9c692a8c6c0cad53d9a4e83042950140aa3eed8440b87
 
-wall: 129s
+wall: 135s
 
 This partial run and the landing evidence below were recorded before this rebase stop. Neither covers the merged assembly.
 
@@ -40,7 +40,7 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 ## Feedback
 
 - pr-body-false-claim / github-copilot/gpt-6.1-sol: The only fact that moved is `recommendation`, and it is not in your Expected to move list. Before's sentence above Pick one justified deliver by the correction being ready and preserving the promised behavior, with no mention of an author decision. After says the correction "is drafted and requires no decision from the author", which ties the row-1 recommendation to both the drafted repair and the absence of an author-only decision, so the fact now holds. Nothing regressed. After also puts the old-to-new preview on its own "Exact correction:" line under the blocker in both the initial and Case A menus, which makes f1 clearer than Before's inline "saved proposal remains" phrasing. With no spec or ticket in this case, After correctly keeps the description repair as a blocker rather than a nit. To keep these facts, retain the standalone preview line and the "requires no decision from the author" clause in the recommendation sentence. In Case C the log is carried only as a "log locator"; naming the original log path explicitly would make f7 more robust. In B, keep the explicit ordering of readback, then narrow recheck, then clearing P1.
-- pr-body-false-claim / anthropic/claude-opus-5-5: error - 2196 words over the 2000 cap
+- pr-body-false-claim / anthropic/claude-opus-5-5: error - 2239 words over the 2000 cap
 
 exit: 1
 
