@@ -4,10 +4,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
+import * as pi from '@earendil-works/pi-coding-agent';
 import { isolatedCheckout } from '../harness.mjs';
 import { build, firstRequest, split, config } from './cases.mjs';
 import { items, scores, finalists, eligible, confirm, validateReads, verdict, baselineStats } from './score.mjs';
-import { indexArgs, checkedPath, lookupPass } from './tools.mjs';
+import { indexArgs, checkedPath, lookupPass, scoutTools } from './tools.mjs';
 import { recordWrapper, assertBaseline, assertIndexRan } from './run.mjs';
 
 test('first request and tracked write determine the case, filename determines its split', t => {
@@ -89,6 +90,34 @@ test('scout tools cannot leave the case or chain a shell command onto the index'
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
   for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
   assert.throws(()=>checkedPath(import.meta.dirname,'..',new Set()));
+});
+test('saved index output can be read across an oversized line and into the next row', async t => {
+  const dir=mkdtempSync(join(tmpdir(),'lookup-output-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const bin=join(dir,'index.mjs'), spec=join(dir,'doc/specs/old.md');
+  mkdirSync(join(dir,'doc/specs'),{recursive:true}); writeFileSync(spec,'Private draft\n');
+  const stdout='passage\told.md\tDecision\t1\n'+'😃'.repeat(Math.ceil(pi.DEFAULT_MAX_BYTES/4))+' end\nnot read\tother.md\n';
+  writeFileSync(bin,`process.stdout.write(${JSON.stringify(stdout)})`);
+  const tools=scoutTools(pi,dir,bin,'N1');
+  const bash=tools.find(t=>t.name==='bash'), read=tools.find(t=>t.name==='read');
+  const {details:{fullOutputPath:path}}=await bash.execute('index',{command:`node '${bin}' --read --phrase Name`});
+  t.after(()=>rmSync(path,{force:true}));
+  const oversized=await read.execute('line',{path,offset:2});
+  assert.match(oversized.content[0].text,/Use byteOffset=0/);
+  await assert.rejects(read.execute('spec',{path:spec,byteOffset:0}), /saved index output/);
+  let byteOffset=0, recovered='', pieces=0;
+  for (;;) {
+    const {content}=await read.execute('part',{path,byteOffset});
+    const text=content[0].text;
+    assert.ok(Buffer.byteLength(text)<pi.DEFAULT_MAX_BYTES);
+    recovered+=text; pieces++;
+    const next=/Use byteOffset=(\d+)/.exec(content[1]?.text??'');
+    if(!next)break;
+    assert.equal(Number(next[1]),byteOffset+Buffer.byteLength(text));
+    assert.ok(Number(next[1])>byteOffset);
+    byteOffset=Number(next[1]);
+  }
+  assert.ok(pieces>1);
+  assert.ok(recovered===stdout,'recovered bytes include the end of the oversized line and the following row');
 });
 test('isolated checkouts use the specified repository and revision; wrappers preserve long arguments and baseline failures', t=>{
   const dir=mkdtempSync(join(tmpdir(),'lookup-test-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));

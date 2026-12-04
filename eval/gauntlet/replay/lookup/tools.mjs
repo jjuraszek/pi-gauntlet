@@ -1,6 +1,10 @@
 import { realpathSync } from 'node:fs';
+import { open } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { Type } from 'typebox';
+
+const outputChunkBytes = 16 * 1024;
 
 // Parse only the documented index invocation. No part of a scout command is evaluated by a shell.
 export function indexArgs(command, wrapper) {
@@ -49,6 +53,29 @@ export function lookupPass(name, completed, argv) {
   } else if (call.added) throw Error('Use added names only on pass 2.');
 }
 
+async function readOutput(path, offset) {
+  if (!Number.isSafeInteger(offset) || offset < 0) throw Error('byteOffset must be a nonnegative safe integer.');
+  // Look one byte ahead so the next range starts at a UTF-8 character boundary.
+  const buf = Buffer.alloc(outputChunkBytes + 1), file = await open(path, 'r');
+  let length = 0;
+  try {
+    while (length < buf.length) {
+      const {bytesRead} = await file.read(buf, length, buf.length - length, offset + length);
+      if (!bytesRead) break;
+      length += bytesRead;
+    }
+  } finally { await file.close(); }
+  const continuation = i => (buf[i] & 0xc0) === 0x80;
+  if (length && continuation(0)) throw Error('Start at byteOffset=0 or use the byteOffset from the previous chunk.');
+  let end = Math.min(length, outputChunkBytes);
+  while (end < length && continuation(end)) end--;
+  const text = buf.toString('utf8', 0, end);
+  const content = [{type:'text',text}];
+  const note = end < length ? `Use byteOffset=${offset + end} to continue reading this saved output.` : '';
+  if (note) content.push({type:'text',text:note});
+  return {content,structuredContent:note ? `${text}\n\n${note}` : text};
+}
+
 export function scoutTools(pi, cwd, wrapper, name) {
   const outputs = new Set(), completed = [];
   const bash = pi.createBashToolDefinition(cwd, {operations:{async exec(command,_cwd,{onData}) {
@@ -64,10 +91,25 @@ export function scoutTools(pi, cwd, wrapper, name) {
     if (result.details?.fullOutputPath) outputs.add(realpathSync(result.details.fullOutputPath));
     return result;
   }}, ...[pi.createReadToolDefinition,pi.createGrepToolDefinition,pi.createFindToolDefinition,pi.createLsToolDefinition].map(make=>{
-    const tool=make(cwd);
-    return {...tool,async execute(id,args,signal,update,ctx){
-      const path=checkedPath(cwd,args.path,tool.name==='read'?outputs:new Set());
-      return tool.execute(id,{...args,path},signal,update,{...ctx,cwd});
+    const tool=make(cwd), isRead=tool.name==='read';
+    return {...tool, ...(isRead && {
+      description: `${tool.description} For saved index output, start with byteOffset=0 and follow the continuation offsets to read all bytes in bounded chunks.`,
+      parameters: {...tool.parameters, properties:{...tool.parameters.properties,
+        byteOffset:Type.Optional(Type.Integer({minimum:0,description:'Zero-based byte offset for saved index output only; omit offset and limit.'})),
+      }},
+    }), async execute(id,args,signal,update,ctx){
+      const path=checkedPath(cwd,args.path,isRead?outputs:new Set());
+      if (isRead && args.byteOffset !== undefined) {
+        if (!outputs.has(path)) throw Error('Byte ranges are limited to saved index output.');
+        if (args.offset !== undefined || args.limit !== undefined) throw Error('Use byteOffset without a line offset or limit.');
+        return readOutput(path,args.byteOffset);
+      }
+      const result=await tool.execute(id,{...args,path},signal,update,{...ctx,cwd});
+      if (isRead && outputs.has(path) && result.details?.truncation?.firstLineExceedsLimit) {
+        const text='Line exceeds the read limit. Use byteOffset=0 and follow continuation offsets to read the saved index output.';
+        return {...result, content:[{type:'text',text}], structuredContent:text};
+      }
+      return result;
     }};
   })];
 }
