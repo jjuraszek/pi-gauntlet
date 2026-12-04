@@ -29,7 +29,8 @@ function accept(state,e) {
     if(w) {state.path=w.arguments.path;return true;}
   }
 }
-const request = s => s.path && s.ask && !/^(?:[A-Z][A-Z\d]*-\d+|#\d+|https?:\/\/\S+)[\s.,]*$/.test(s.ask) ? s : null;
+const ticketOnly = /^(?:[A-Z][A-Z\d]*-\d+|\d+|(?:[A-Za-z0-9-]+\/[A-Za-z0-9._-]+)?#\d+|https?:\/\/\S+)[\s.,]*$/;
+const request = s => s.path && s.ask && !ticketOnly.test(s.ask) ? s : null;
 export function firstRequest(events) { const state={};for(const e of events) if(accept(state,e)) break;return request(state); }
 async function session(file) {
   const input=createReadStream(file), rl=createInterface({input,crlfDelay:Infinity}), state={};

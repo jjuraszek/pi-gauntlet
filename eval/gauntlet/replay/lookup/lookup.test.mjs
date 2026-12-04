@@ -12,11 +12,21 @@ import { indexArgs, checkedPath, lookupPass, scoutTools } from './tools.mjs';
 import * as runner from './run.mjs';
 const { recordWrapper, assertBaseline, assertIndexRan } = runner;
 
-test('first request and tracked write determine the case, filename determines its split', t => {
+test('first request and tracked write determine the case, filename determines its split', async t => {
   const events = [{type:'message',timestamp:'2026-03-01',message:{role:'user',content:'<skill>instructions</skill>\nChange delivery.'}}, {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path:'/tmp/test/doc/specs/a.md'}}]}}];
-  assert.deepEqual(firstRequest(events), {ask:'Change delivery.', time:'2026-03-01', path:'/tmp/test/doc/specs/a.md'});
+  const expected = {ask:'Change delivery.', time:'2026-03-01', path:'/tmp/test/doc/specs/a.md'};
+  assert.deepEqual(firstRequest(events), expected);
   assert.equal(split('doc/specs/a.md'), split('docs/specs/a.md'));
-  events[0].message.content = '#42'; assert.equal(firstRequest(events), null);
+  for (const [name, content, ticketOnly] of [
+    ['hash reference', '#42', true],
+    ['bare numeric reference', '42', true],
+    ['qualified repository reference', 'owner/repo#42', true],
+    ['numeric reference with intent', '42 adds retries.', false],
+    ['qualified reference with intent', 'owner/repo#42 adds retries.', false],
+  ]) await t.test(name, () => {
+    events[0].message.content = content;
+    assert.deepEqual(firstRequest(events), ticketOnly ? null : {...expected, ask:content});
+  });
   assert.throws(() => config('absent/config.json'), /config.json.*consumer.*scout.*judge/i);
   const dir = mkdtempSync(join(tmpdir(),'lookup-config-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const file = join(dir,'config.json');
