@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.4.0 - 2026-12-04
 
 - Verify now marks earlier specs that the finished change makes stale; brainstorming records named predecessors but leaves them untouched. The judge checks named specs first, then phrase matches, up to 20 candidates by default. Projects that override the banner syntax must supply its literal prefix and the regular expression for a fully superseded mark. (#197)
 
