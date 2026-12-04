@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Paging stated as one procedure
+amended | 2 item(s) | Known limits of the recorded tuning half
