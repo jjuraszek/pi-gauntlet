@@ -1,2 +1,2 @@
 
-amended | 4 item(s) | Replay returns no spec-folder content to the scout
+amended | 1 item(s) | Entries only for specs the lookup printed
