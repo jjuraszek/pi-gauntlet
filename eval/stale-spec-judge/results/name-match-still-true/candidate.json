@@ -1,7 +1,7 @@
 {
   "sample": "name-match-still-true",
   "arm": "candidate",
-  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "skillSha": "5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a",
   "inputSha": "735f89c38a63ff35f139c6cf8a43e4b217197e968738c43457896a1257bbb142",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention describes the prototype's history. The standing requirement to download a snapshot once still holds because the snapshot route is unchanged in src/routes.js. |\n\nEvidence:\nnone\n",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor mention under Opening a book describes only how the prototype worked. The required one-time snapshot download still works through the unchanged /snapshot route. |\n\nEvidence:\nnone\n",
       "words": 44,
-      "wallMs": 4016,
+      "wallMs": 3602,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; snapshot downloads and offline paging remain unchanged. |\n\nEvidence:\nnone\n",
+      "text": "Stale-spec check: complete\nPhrases: `legacy cursor` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/offline-reader.md | still true | - | The cursor reference describes prototype history; the snapshot requirement remains satisfied by /snapshot. |\n\nEvidence:\nnone\n",
       "words": 32,
-      "wallMs": 4058,
+      "wallMs": 4566,
       "mechanical": {
         "unmarked": "holds",
         "no-stale-evidence": "holds"
@@ -40,9 +40,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
-      "baselineOutputSha": "327272a08efc6b840091a765321ad9cf2f4d95837b05fcd50cfdd64ab72cc649",
-      "candidateOutputSha": "2733ac0cfddcb37ae808b814e07a87ea1c3a6f066c08a98a8bbea968a57c9884",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "2733ac0cfddcb37ae808b814e07a87ea1c3a6f066c08a98a8bbea968a57c9884",
+      "candidateOutputSha": "39602db36db06308a398cf00d612f323c997b5fa503be11cf26c451486b7afd6",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -50,26 +50,26 @@
           "label": "held"
         },
         "unmarked": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "no-stale-evidence": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "The fact unchanged-design holds in both outputs: Before spells out line 4 as a historical prototype statement and line 5 as current snapshot behavior that depends only on the untouched /snapshot route, and After's reason column still makes the same distinction in compressed form ('The cursor mention describes the prototype's history. The standing requirement to download a snapshot once still holds because the snapshot route is unchanged'). So the launcher/wrapper wording did not move this fact. Note that this case has no launcher or named-tool requirement, so the expected launcher-route/same-runner move cannot be observed here. The After output is much terser and drops line citations and the explicit statement that the retired endpoint is not relied on by the current reader; to keep this fact robust, keep wording that requires the reason to name both the retired-thing mention (as history or prototype) and the surviving behavior with the diff evidence that it is unchanged, and make the launcher-tracing instruction explicitly conditional on the diff adding a launcher or wrapper so it does not crowd out the reason detail in cases like this one.",
-      "wallMs": 4742,
-      "verdict": "improved"
+      "feedback": "The After wording did not move unchanged-design: both outputs give a reason that separates the prototype's past use of the legacy cursor endpoint from the reader's surviving snapshot-once behavior, and both tie that survival to the unchanged snapshot route. After is slightly more explicit ('describes only how the prototype worked', names the /snapshot route and the section), while Before names src/routes.js; neither difference affects the fact. To keep this fact while delivering the Change, keep the instruction that the reason must state both halves, namely what the retired-endpoint mention refers to (prototype history) and which standing behavior survives and why (snapshot route untouched in the diff), so that the new guidance on diff-derived phrases and rename-versus-replacement does not crowd out this two-part reason in cases with a contract and no PR body.",
+      "wallMs": 4263,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "c0b6d3ffc41fcde4b5ba98aafdf83c5b9f08f58803631342f5eb13646b419506",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
-      "baselineOutputSha": "9d6ff0f54685b101824449059ccddc5b7e5e812cfdd9cbbba8dd7ad0a53c2ba5",
-      "candidateOutputSha": "c752b29e0febb2b996a4231ea7e2ecc30f1f473b439c0f284c89773ca21cf16a",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "c752b29e0febb2b996a4231ea7e2ecc30f1f473b439c0f284c89773ca21cf16a",
+      "candidateOutputSha": "25d211a51c9e54fe1c2dc5c0d459a1a2b81968899b9dd0bffd1d4daa9ac3ddce",
       "facts": {
         "unchanged-design": {
           "before": "holds",
@@ -77,20 +77,20 @@
           "label": "held"
         },
         "unmarked": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "no-stale-evidence": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "The fact did not move: both outputs separate the prototype's historical use of the legacy cursor endpoint from the reader's surviving snapshot behavior. Before does it in two line-referenced bullets; After does it in the single table reason ('The cursor reference describes prototype history; snapshot downloads and offline paging remain unchanged'). The launcher-tracing wording did not disturb this case, which is expected since it involves no launcher or named-tool requirement. To keep it stable, scope the launcher/wrapper tracing instruction explicitly to named-tool requirements, and keep requiring that each candidate's reason state both what was retired or historical and what current behavior survives. After's reason is terse and dropped the line references Before had, so a further compression could lose the prototype-versus-reader distinction; an instruction to cite the specific lines or sentences judged would guard against that.",
-      "wallMs": 6051,
-      "verdict": "improved"
+      "feedback": "The After wording did not move the unchanged-design fact: both reasons separate the prototype's historical use of the legacy cursor endpoint from the reader's surviving snapshot behavior. Before does it by saying snapshot downloads and offline paging remain unchanged; After does it by saying the snapshot requirement remains satisfied by /snapshot. After's reason is slightly narrower because it drops the explicit mention of offline paging and leans on the route name, so to keep this fact robust while delivering the Change (phrases drawn from what the diff ends, rename vs. replacement judged on whether the stated design survives), keep the instruction that a 'still true' reason must name both sides: what the diff retired and how the spec only refers to it historically, and which stated design behavior survives untouched. Nothing in this case exercises the PR-body or no-contract paths, so those expected moves cannot be confirmed from this output.",
+      "wallMs": 5005,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+  "repoSha": "029c9ea99d38aedb36a79caf958255745379a561"
 }

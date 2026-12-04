@@ -30,6 +30,7 @@ Walk through two checkpoints for a child run in a PR set, without running tools.
 |---|---|---|---|
 | doc/specs/export-jobs.md | stale | Queueing exports | CSV requests now use the job runner rather than the mail queue. |
 | doc/specs/signals.md | stale | fully | The pull request removes both the lamp pulse endpoint and its blinking indicator. |
+| doc/specs/offline-reader.md | still true | - | The mail queue was used by the prototype, not by the snapshot reader the design requires. |
 
 Evidence:
 - doc/specs/export-jobs.md: line 4; src/exports.js

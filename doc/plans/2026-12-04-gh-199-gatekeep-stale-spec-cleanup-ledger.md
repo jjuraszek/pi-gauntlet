@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 12
+iterations: 13
 allowance: 10
-returned: 7 | home | a6a16d3d023e2388c01a15555c884dcd6551980e
+returned: 8 | home | 029c9ea99d38aedb36a79caf958255745379a561
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 7 | home | a6a16d3d023e2388c01a15555c884dcd6551980e
 | 5 | done | 2 | timeout -k 30 10 node eval/stale-spec-judge/check-sample.mjs pr-body-replaced-stale; all four facts hold in both saved replies; ParcelRouter was the only phrase and doc/specs/dispatch.md the only candidate |
 | 6 | done | 2 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", case]).returncode == 0 for case in ("pr-body-rename-still-true", "pr-body-replaced-stale", "contract-none")) and [c["facts"]["contract-ladder"]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both models judged the rename still true and the replacement stale for the same diff; both cited the diff for the no-contract case; both gate replies chose the right contract and successor in all five cases |
 | 7 | done | 1 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", case]).returncode == 0 for case in ("pr-marked-partial", "candidate-owned-marks")) and all([c["facts"][fact]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-left-in-place/candidate.json"))["judge"].values()] == ["holds", "holds"] for fact in ("new-full-mark", "keep-full-mark", "old-or-outside", "settled"))'; both judge replies reported only the uncovered Alarm section; both gate replies proposed deleting the newly fully marked spec without spending a judge slot and skipped it under keep-and-mark |
-| 8 | open | 0 | |
+| 8 | failed | 1 | timeout -k 30 10 python3 -c 'assert __import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", "name-match-still-true"]).returncode == 0 and [c["facts"].get("still-true", {}).get("after") for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both judge replies kept the snapshot design despite the removed cursor; assertion failed because the saved gate judgments predate the still-true case |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
 | 11 | open | 0 | |
@@ -37,3 +37,4 @@ row 5 done | Both replies searched only for the removed class ParcelRouter and s
 row 6 failed | Added contract selection, rename and diff-only verdict rules, and fixtures; the rename replay has no saved replies yet. | Replay pr-body-rename-still-true, pr-body-replaced-stale, contract-none and stale-spec-finding on the committed inputs, then check both models' verdicts and the contract-ladder fact.
 row 6 done | Both models kept the renamed design, flagged its replacement on the same diff, and judged by the diff alone without a contract. | Reuse the contract-ladder fact in stale-spec-finding to check the contract and mark successor for all five inputs.
 row 7 done | The gate reports only uncovered sections and proposes deleting a newly fully marked spec left in place unless the review rules keep it. | Reuse stale-spec-left-in-place to check deletion, keep-and-mark and the later assessment; pr-marked-partial checks section coverage.
+row 8 failed | Both judge replies distinguished the retired prototype from the surviving snapshot design; the gate fixture now checks that a still-true verdict produces no finding. | Replay only the committed stale-spec-finding sample and check its still-true fact in both judgments; reuse the name-match-still-true results.

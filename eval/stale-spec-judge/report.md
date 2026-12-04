@@ -1,8 +1,8 @@
-# eval report: stale-spec-judge (partial run: pr-marked-partial)
+# eval report: stale-spec-judge (partial run: name-match-still-true)
 
 for: 5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a
 
-wall: 16s
+wall: 10s
 
 ## Change
 
@@ -12,12 +12,12 @@ Select search phrases from facts the diff ends. The PR body can explain why a cl
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| pr-marked-partial | anthropic/claude-opus-5-5 | unchanged | 3504 | uncovered-section: holds -> holds (held); covered-sections: holds -> holds (held); uncovered-locator: holds -> holds (held) |
-| pr-marked-partial | github-copilot/gpt-6.1-sol | unchanged | 3475 | uncovered-section: holds -> holds (held); covered-sections: holds -> holds (held); uncovered-locator: holds -> holds (held) |
+| name-match-still-true | anthropic/claude-opus-5-5 | unchanged | 4263 | unchanged-design: holds -> holds (held); unmarked: holds -> holds (held); no-stale-evidence: holds -> holds (held) |
+| name-match-still-true | github-copilot/gpt-6.1-sol | unchanged | 5005 | unchanged-design: holds -> holds (held); unmarked: holds -> holds (held); no-stale-evidence: holds -> holds (held) |
 
 ## Feedback
 
-- pr-marked-partial / anthropic/claude-opus-5-5: No facts were listed for this case, so there is nothing to report as moved or kept. Before and After are equivalent in substance here: both use only the diff-derived phrases `amber lamp` and `brass bell`, judge doc/specs/indoor.md as stale for Alarm (only Lamp is marked), judge doc/specs/outdoor.md as already marked for both Lamp and Alarm, and cite the same evidence. The After wording did not change verdicts, scopes, or locators in this contract-none case, which matches the Change's intent of using the diff alone; the only difference is a slightly condensed reason text that drops the explicit mention of wall mounting still holding for indoor.md. If that note matters to you, keep it in the reason.
-- pr-marked-partial / github-copilot/gpt-6.1-sol: No facts were listed for this case, so there is nothing to report as moved or kept. Before and After are substantively identical here: same phrases (`amber lamp`, `brass bell`), same two candidates, same verdicts (indoor.md stale for Alarm, outdoor.md already marked), same evidence locator (line 9; src/signal.js). The After wording changed only the phrasing of the reason cells. With no contract and no PR body in this case, the diff-only phrase selection behaved the same in both outputs, so the Change neither helped nor harmed this case; to confirm the expected moves (rename-still-true and diff-only-phrases), facts need to be supplied for the cases that include a PR body.
+- name-match-still-true / anthropic/claude-opus-5-5: The After wording did not move unchanged-design: both outputs give a reason that separates the prototype's past use of the legacy cursor endpoint from the reader's surviving snapshot-once behavior, and both tie that survival to the unchanged snapshot route. After is slightly more explicit ('describes only how the prototype worked', names the /snapshot route and the section), while Before names src/routes.js; neither difference affects the fact. To keep this fact while delivering the Change, keep the instruction that the reason must state both halves, namely what the retired-endpoint mention refers to (prototype history) and which standing behavior survives and why (snapshot route untouched in the diff), so that the new guidance on diff-derived phrases and rename-versus-replacement does not crowd out this two-part reason in cases with a contract and no PR body.
+- name-match-still-true / github-copilot/gpt-6.1-sol: The After wording did not move the unchanged-design fact: both reasons separate the prototype's historical use of the legacy cursor endpoint from the reader's surviving snapshot behavior. Before does it by saying snapshot downloads and offline paging remain unchanged; After does it by saying the snapshot requirement remains satisfied by /snapshot. After's reason is slightly narrower because it drops the explicit mention of offline paging and leans on the route name, so to keep this fact robust while delivering the Change (phrases drawn from what the diff ends, rename vs. replacement judged on whether the stated design survives), keep the instruction that a 'still true' reason must name both sides: what the diff retired and how the spec only refers to it historically, and which stated design behavior survives untouched. Nothing in this case exercises the PR-body or no-contract paths, so those expected moves cannot be confirmed from this output.
 
 exit: 0
