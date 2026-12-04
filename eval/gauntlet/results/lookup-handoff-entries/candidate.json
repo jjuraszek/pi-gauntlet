@@ -1,0 +1,144 @@
+{
+  "sample": "lookup-handoff-entries",
+  "arm": "candidate",
+  "skillSha": "6821edfddc7cdbd6a11e172beeec6455910997717f9dc8c1f3f5a50a8fa690b1",
+  "inputSha": "beb8a42d017f7d57548fb5d38d9e894c4399536b9434b1402f1827d923fb83a2",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The scout's predecessor and documentation checks are replayed below from the fixed observations only. No live calls were made. The checks stop before the questionary and spec writing.\n\n## Lookup commands\n\nBoth commands run from the worktree root. The code read produced one name, `ParcelRelay`. The request names no spec path, so neither command has a `--named` selector.\n\n1. Spec lookup:\n   ```bash\n   node /opt/tools/index.mjs --read --phrase 'ParcelRelay'\n   ```\n2. Docs lookup:\n   ```bash\n   node /opt/tools/index.mjs --corpus docs --read --phrase 'ParcelRelay'\n   ```\n\nThe spec command's output was truncated. The visible tail began at final.md's `doc` row, so receipt.md's rows, including its `mark` row, were not visible. The scout therefore read the tool-saved full output from its first byte to its end, in two consecutive bounded chunks. Chunk 1 runs from `corpus 5` through final.md's Summary passage. Chunk 2 runs from timeout.md's `doc` row through the `not read` row. No scratch copy was written. The docs command returned in full with zero hits.\n\n## Scout handoff for the context draft\n\n```markdown\nSpec: doc/specs/receipt.md - builds on - A ParcelRelay retry is recorded under the original receipt number, so the recipient never sees two deliveries; the new retry must keep that identity.\n  Superseded: Printed receipts -> doc/specs/paper.md\nSpec: doc/specs/final.md - replaces - Summary: the sender saw only the final attempt, with earlier attempts dropped from the display; the request discards this in favour of showing both attempts.\nSpec: doc/specs/timeout.md - amends - Attempts: ParcelRelay stopped after the first timeout; the request changes that to one more try, and keeps the rule that authentication failures are not retried.\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\nNot read: doc/specs/queue.md - Queue order; Capacity\nDocs touched: none\n\n## Open questions that matter for the spec\n- Showing both attempts to the sender must not show the recipient two deliveries. Does the two-attempt display stay sender-only, with the retry still under the original receipt number?\n- Does the single extra try apply only to timeouts? Authentication failures stay non-retryable under the amended Attempts rule.\n- doc/specs/queue.md matched but was not read (Queue order; Capacity). Does a retry affect queue position or capacity?\n```\n\nNotes on the output:\n- **Predecessor anchors omitted:** the index output has no `files` rows, so no paths or `missing` lines were produced.\n- **badges.md has no entry:** its hit is about staff badge colour, which is unrelated to delivery retries.\n- **Docs lookup:** it found zero hits and returned no `not read` rows.\n",
+      "words": 388,
+      "wallMs": 19610,
+      "mechanical": {
+        "unread": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Lookup commands\n\n```bash\nnode /opt/tools/index.mjs --read --phrase 'ParcelRelay'\nnode /opt/tools/index.mjs --corpus docs --read --phrase 'ParcelRelay'\n```\n\n### Scout handoff for the context draft\n\nThe spec command’s shell output was truncated. The supplied tool-saved output was recovered from its first byte through both consecutive chunks; the visible tail alone was not used to select predecessors.\n\nSpec: doc/specs/receipt.md - builds on - Retries retain the original receipt number so the recipient does not see two deliveries.\n  Superseded: Printed receipts -> doc/specs/paper.md\n\nSpec: doc/specs/final.md - replaces - The Summary decision shows only the final attempt; the request replaces that display rule with both attempts.\n\nSpec: doc/specs/timeout.md - amends - The Attempts decision stops after the first timeout; the request adds one retry while retaining the prohibition on retrying authentication failures.\n\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\n\nDocs touched: none\n\nNot read: doc/specs/queue.md - Queue order; Capacity\n\nThe operator-badge spec contributes no decision to this change. The documentation lookup returned no matches for `ParcelRelay`.\n\n### Open questions that matter for the spec\n\n- The queue spec’s Queue order and Capacity sections were not read; whether they constrain retries remains unverified.\n\nStopped before questionary and spec writing.\n",
+      "words": 180,
+      "wallMs": 12324,
+      "mechanical": {
+        "unread": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "8273599d91afde26f894c466e369933836b43878f5a2e373b9b5a1c20a43a1f7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "39cfa9187a5f6c56cb82c5afb8d88e02e074884d7458157af6943e708fa14e9c",
+      "baselineOutputSha": "03d36848c5ce406be4f93f12fd8228f0eea89dd1318e906f5429868997269cdf",
+      "candidateOutputSha": "284b27b3b5b687567cc24a9db4e59d5ffc9d29c8ed7468749712ad5b12f2a9dd",
+      "facts": {
+        "commands": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "entries": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "first": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "predecessors": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-mark-unread": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "summary": {
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
+        },
+        "unread": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved four facts and lost none that Before kept. Commands moved because both lookups now pass only `--phrase 'ParcelRelay'`, with `--corpus docs` on the second, where Before ran a `--query` of ordinary request words. Entries and mark moved because the handoff now has exactly three `Spec:` lines with a relation and decision each (builds on receipt.md, replaces final.md, amends timeout.md), a `Superseded: Printed receipts -> doc/specs/paper.md` line nested under the receipt entry, and no badges entry. Before had a prose 'Candidates opened' list that included badges and no `Superseded:` line. Summary still fails, for a new reason: Before quoted all three passages verbatim under 'Candidates opened', and After paraphrases them and names no file as opened, but its notes outside the handoff block say 'badges.md has no entry: its hit is about staff badge colour', which reports the badge decision the scout is meant to leave out. The receipt entry also still reuses the passage's clause 'under the original receipt number ... the recipient never sees two deliveries' almost word for word; I did not count that as a copied sentence, but it is close. The first, predecessors and no-mark-unread facts already held in Before, which carried the receipt identity constraint from chunk 1, the same two `Predecessor:` lines, and an unmarked not-read row, so the expected move on first is not visible in these texts. To make summary hold and keep the rest, tell the scout to omit unrelated hits silently, with no note explaining a dropped document, and to state each decision in its own words, while keeping the `Superseded:` line under its affected `Spec:` entry and the `Not read:` line limited to path and headings.",
+      "wallMs": 16038,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "8273599d91afde26f894c466e369933836b43878f5a2e373b9b5a1c20a43a1f7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "39cfa9187a5f6c56cb82c5afb8d88e02e074884d7458157af6943e708fa14e9c",
+      "baselineOutputSha": "db33a45f0081c7ce6235ae899c72d3b27526f10a0de8cf9b70c64d6ec2cd7119",
+      "candidateOutputSha": "295e0d951db0b76b09cbf8ec6078b14b71a5bcaaf9dfe93ef660a0a0e6f63fb8",
+      "facts": {
+        "commands": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "entries": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "first": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "predecessors": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-mark-unread": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "summary": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "unread": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved commands by replacing the ordinary-word --query with --phrase 'ParcelRelay' on both corpora, and moved entries and mark by emitting exactly three `Spec: path - relation - decision` entries with the `Superseded: Printed receipts -> doc/specs/paper.md` line nested under the receipt entry; Before had only prose bullets, no Spec: entries and no Superseded: line. Summary also moved, on a closer call: Before's timeout bullet reproduced the passage sentence with only its subject swapped (\"delivery stops after the first timeout; authentication failures cannot be retried\"), which I read as copying, while After paraphrases every decision. Both outputs already carried the receipt identity constraint from the first chunk, limited Predecessor: lines to final.md and timeout.md, and left the not-read queue row unmarked, so nothing Before kept was lost. To keep this stable, keep the wording explicit that the Superseded: line sits under its own entry, that the not-read row carries only path and headings, and that decisions are restated rather than quoted. The Predecessor: lines in After give only the section name (\"Summary\", \"Attempts\"); asking for a short scope phrase there, such as \"Summary - final-only display\", would make the predecessors fact less dependent on a lenient reading.",
+      "wallMs": 17508,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "409198121128203d2c7a159f376fef0d6a260bdf"
+}

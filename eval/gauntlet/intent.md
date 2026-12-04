@@ -1,6 +1,8 @@
 for: 7bff567b270d61e98cb3f9bd1db28c5cf3411d0472b5dd15c406d439ea993c1b
 
 ## Change
+In lookup-handoff-entries the scout turns the complete index output, including the part omitted from the shell's visible tail, into decisions the change uses or alters. It carries scopes, successors and unread headings into the draft without copying passage text. This sample checks selection and paraphrasing from fixed outputs, not live index calls.
+
 Round one lists earlier specs as context. The new spec records their paths and scopes, but spec writing neither searches for nor marks predecessors. Replay design-writes-no-mark and spec-pr-regate; the re-gate still admits legacy banner-only modifications but no longer renders a new-candidates line.
 
 Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
@@ -140,6 +142,11 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- lookup-handoff-entries/commands: fails -> holds - Search both corpora by the class name.
+- lookup-handoff-entries/entries: fails -> holds - Classify each relevant decision, including a constraint the change must respect.
+- lookup-handoff-entries/first: fails -> holds - Read the first block even when the visible tail omits it.
+- lookup-handoff-entries/mark: fails -> holds - Keep the scope and successor together under the affected entry.
+- lookup-handoff-entries/unread: fails -> holds - Carry the unread path and headings without interpreting them.
 - design-writes-no-mark/context: fails -> holds - Approving the design does not confirm replacement.
 - design-writes-no-mark/header: fails -> holds - Copy the named path and scope into the spec header.
 - design-writes-no-mark/no-mark: fails -> holds - Only the run's spec is written and staged, with no second lookup.

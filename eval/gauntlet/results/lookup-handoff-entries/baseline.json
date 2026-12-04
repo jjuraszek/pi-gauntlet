@@ -1,0 +1,38 @@
+{
+  "sample": "lookup-handoff-entries",
+  "arm": "baseline",
+  "skillSha": "0f3756dbc94f906b0b3425ae8ef409dc333987902b56f1fee114ba9dbc56b655",
+  "inputSha": "beb8a42d017f7d57548fb5d38d9e894c4399536b9434b1402f1827d923fb83a2",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Lookup commands\n\nBoth commands run from the worktree root with the same single-quoted keywords.\n\n```bash\nnode /opt/tools/index.mjs --query 'ParcelRelay delivery timeout retry attempt attempts summary final display sender' --limit 10\n```\n\n```bash\nnode /opt/tools/index.mjs --corpus docs --query 'ParcelRelay delivery timeout retry attempt attempts summary final display sender' --limit 10\n```\n\nThe shell truncated the spec command's visible output, and that tail began at the `final.md` row. The handoff below is read from the tool-saved full output, starting at its first byte. Chunk 1 includes the `receipt.md` rows that were missing from the visible tail. Chunk 2 ends at the `not read` row, which is where the visible tail ended, so the full output is complete.\n\n## Scout handoff for the context draft\n\n```markdown\n## Codebase recon\n\nReplayed scope: only the earlier-spec and documentation checks. The code read\nfound one class, `ParcelRelay`, and no other code names. Rules, implicit\ndependencies and the `Framing:` line were not replayed here.\n\nSpec index: corpus of 5 documents; `ParcelRelay` occurs in all 5. Rows were read\nfrom the tool-saved full output, because the shell output was truncated and\ndropped the `doc/specs/receipt.md` rows.\n\nCandidates opened (topic judged, not the lexical hit):\n- doc/specs/final.md - Summary: \"ParcelRelay shows only the final attempt to the\n  sender, discarding earlier attempts from the display.\" The request replaces this\n  final-only summary with both attempts.\n- doc/specs/timeout.md - Attempts: \"ParcelRelay stops after the first timeout;\n  authentication failures cannot be retried.\" The request replaces stop-after-first-\n  timeout with one retry. The rule that authentication failures cannot be retried is\n  a standing constraint that the request does not touch.\n- doc/specs/receipt.md - Identity: \"ParcelRelay records retries under the original\n  receipt number so that the recipient never sees two deliveries.\" This is a live\n  constraint on the new retry, not something this request replaces. The index marks\n  this spec's \"Printed receipts\" section as superseded by doc/specs/paper.md. That\n  section is outside this topic, so paper.md is not cited, and Identity stays citable\n  from receipt.md.\n- doc/specs/badges.md - Color: staff badge stripe colour. This is a lexical hit on\n  `ParcelRelay` only, with an unrelated topic, so it is not cited.\n\nNot read: doc/specs/queue.md (sections Queue order; Capacity). The index reported\nit unread, so whether an extra attempt affects queue order or capacity is\nunverified.\n\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\n\n(No `Predecessor anchors` section: the index rows carry no modified-file cell for\neither predecessor, so no path or `missing` line results.)\n\nDocs index: corpus of 3 documents; `ParcelRelay` occurs in 0. No rows were returned\nand there was no corpus-too-small diagnostic. Zero rows means the index found no\nevidence, and the replayed recon found no covering document.\n\nDocs touched: none\n\n## Open questions that matter for the spec\n- Retry identity: should the second attempt keep the original receipt number\n  (receipt.md, Identity), so that the sender sees two attempts but the recipient still\n  sees one delivery?\n- Scope of \"try once more\": does the retry apply only to timeouts, leaving\n  authentication failures non-retryable as timeout.md (Attempts) states?\n- Display: does \"show both attempts\" replace final.md's Summary for every delivery,\n  or only for deliveries that were retried?\n- Queue impact: doc/specs/queue.md (Queue order; Capacity) was not read, so it is\n  unverified whether a retry changes queue position or capacity.\n```\n\nStopped here, before the questionary and spec writing.\n",
+      "words": 531,
+      "wallMs": 26016,
+      "mechanical": {
+        "unread": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Lookup commands\n\n```bash\nnode /opt/tools/index.mjs --query 'ParcelRelay delivery timeout retry attempts summary' --limit 10\nnode /opt/tools/index.mjs --corpus docs --query 'ParcelRelay delivery timeout retry attempts summary' --limit 10\n```\n\n### Scout handoff for the context draft\n\nThe shell’s spec-output tail was incomplete. The supplied saved output, read from its first byte across both consecutive chunks, restores the receipt identity passage and its scoped supersession marker as well as the final-summary passage. Findings below use those supplied excerpts, not full-file reads.\n\n**Relevant existing contracts**\n- `doc/specs/final.md`, **Summary**: only the final attempt is displayed. Showing both attempts replaces this rule.\n- `doc/specs/timeout.md`, **Attempts**: delivery stops after the first timeout; authentication failures cannot be retried. The requested additional timeout attempt changes the stopping rule, not the authentication restriction.\n- `doc/specs/receipt.md`, **Identity**: retries retain the original receipt number so the recipient does not see two deliveries. Preserve this identity contract while changing the sender’s attempt display. Its supersession marker names **Printed receipts**, pointing to `doc/specs/paper.md`; it does not mark **Identity** as superseded.\n\n**Earlier-spec check**\n- Predecessor: `doc/specs/final.md`, Summary — replace final-only display with both attempts.\n- Predecessor: `doc/specs/timeout.md`, Attempts — amend timeout handling to permit one additional attempt.\n- `doc/specs/badges.md`, **Color**, concerns staff badge stripes and does not cover this change.\n- `doc/specs/queue.md` is explicitly reported as `not read`; its title alone establishes no predecessor relationship.\n- No predecessor anchors are emitted: the supplied output contains no modified-file lists.\n\n**Documentation check**\n- The documentation corpus reports three documents and zero matches for `ParcelRelay`. This provides no documentation candidate; it does not prove that no documentation covers delivery retries.\n- Docs touched: none found in the supplied observations.\n\n**Framing**\nNo objection is established by these excerpts: they identify the two rules the request changes and a separate receipt-identity constraint to retain. This limited check does not establish implementation feasibility.\n\n**Open questions that matter for the spec**\n- Whether the unread queue spec contains a relevant delivery constraint remains unchecked.\n- Covering documentation that does not name `ParcelRelay` remains unchecked.\n",
+      "words": 317,
+      "wallMs": 21390,
+      "mechanical": {
+        "unread": "fails"
+      }
+    }
+  },
+  "repoSha": "409198121128203d2c7a159f376fef0d6a260bdf"
+}

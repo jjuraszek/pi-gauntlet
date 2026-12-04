@@ -3,16 +3,16 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 8
+iterations: 9
 allowance: 10
-returned: 3 | home | 145b80f7ab052f452e7b878cbb59fe3d0e09f2b1
+returned: 4 | home | 409198121128203d2c7a159f376fef0d6a260bdf
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; all 12 body-only class hits and no decoys nominated; 46 passed |
 | 2 | done | 5 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; prepared lookup nominated the body hit after file removal; 49 passed; live confirmation N1/passage/rank/E2 recall 40/96 vs 32/96 today, precision 138/183 |
 | 3 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs extensions/lib/gauntlet-settings.test.ts; 85 passed; the 90-character budget admits Later and lists Earlier with byte-identical output for permuted selectors |
-| 4 | open | 0 | |
+| 4 | done | 1 | timeout -k 30 25 node -e 'require("assert").deepStrictEqual(Object.values(require("./eval/gauntlet/results/lookup-handoff-entries/candidate.json").judge).map(j=>[j.facts.entries.after,j.facts.first.after,j.facts.unread.after]),Array(2).fill(Array(3).fill("holds")))'; both candidates classified all three entries and listed the unread headings; selected lookup-handoff-entries replay improved on both models; one summary judgment still failed |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
 | 7 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 51 passed; a spec sharing only ordinary request words produces zero hits for the touched code name |
@@ -35,3 +35,4 @@ row 2 done | The index nominated the cached body hit after file removal, and the
 amended | 1 item | Confirmed entry instruction
 row 3 done | The lookup reads ranked passages within the checkout's character limit and lists matching headings that did not fit. | Use the bounded read fixture in bin/gauntlet-spec-index.test.mjs to check passage and not-read output.
 row 7 done | A request whose touched code name is absent from the index nominates no spec even when its ordinary words match. | Use the absent-code-name fixture in bin/gauntlet-spec-index.test.mjs as the negative control for nomination.
+row 4 done | Both scouts classified the receipt constraint, display replacement and timeout amendment, skipped the unrelated spec and listed unread headings. | Reuse the lookup-handoff-entries sample and its saved candidate replies to check draft summaries, marks and predecessor lines.
