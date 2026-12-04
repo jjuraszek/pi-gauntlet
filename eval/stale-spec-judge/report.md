@@ -1,23 +1,23 @@
-# eval report: stale-spec-judge (partial run: pr-body-replaced-stale)
+# eval report: stale-spec-judge (partial run: contract-none)
 
-for: a175c61ed7eae5849582cb3b7ffd33c06e53521ea96086d4d025f4f1051bc7fa
+for: 5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a
 
-wall: 11s
+wall: 9s
 
 ## Change
 
-Select search phrases from facts the diff ends. The PR body can explain why a class was replaced, but a rollout name found only in that body does not nominate specs.
+Select search phrases from facts the diff ends. The PR body can explain why a class was replaced, but a rollout name found only in that body does not nominate specs. Judge the same class substitution as a rename when the stated design survives and as a replacement when the body retires the design. With no contract, use the diff alone. The paired PR-body replays and contract-none check verdicts and locators, not just the presence of the instructions.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| pr-body-replaced-stale | anthropic/claude-opus-5-5 | unchanged | 4176 | diff-only-phrases: holds -> holds (intended but unchanged); only-diff-hit: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
-| pr-body-replaced-stale | github-copilot/gpt-6.1-sol | unchanged | 4557 | diff-only-phrases: holds -> holds (intended but unchanged); only-diff-hit: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
+| contract-none | anthropic/claude-opus-5-5 | unchanged | 3733 | diff-only: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
+| contract-none | github-copilot/gpt-6.1-sol | unchanged | 3311 | diff-only: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
 
 ## Feedback
 
-- pr-body-replaced-stale / anthropic/claude-opus-5-5: The fact did not move: both Before and After show a Phrases line containing only `ParcelRouter`, the class removed by the diff, and neither submits `HarborManifest` or any other PR-body-only term, so the expected fails -> holds transition is not visible in these outputs (Before already holds). The only difference between the two is the wording of the reason cell, which does not bear on the fact. The After wording keeps what Before kept; if you want this case to demonstrate the Change, you need an input on which the old wording actually picks the rollout name, since here the old wording already selects only the diff-removed class. Keeping the explicit rule that phrases come from facts the diff ends, with the PR body used only for explanation, is sufficient to retain this fact.
-- pr-body-replaced-stale / github-copilot/gpt-6.1-sol: The fact did not move: both Before and After list only `ParcelRouter` on the Phrases line, a class the diff removes, and neither submits `HarborManifest` or any other PR-body-only term, so the fact holds in both outputs rather than going fails -> holds as expected. The After wording is delivering the intended behavior, but this case does not show it as an improvement because Before already selected the diff-derived phrase; the only difference between the outputs is the reason text in the verdict row. To demonstrate the Change, use a case where the earlier wording actually picks up the rollout name from the PR body (for example, one where the body term is more prominent or the removed identifier is less obvious), and keep the After wording's explicit rule that phrases must come from facts the diff ends, with PR-body-only names excluded from nominating specs.
+- contract-none / anthropic/claude-opus-5-5: Neither output moved the diff-only fact: both Before and After reach a stale verdict using only the diff, with no contract cited, and both give the reason that dispatch now archives parcels locally instead of sending them through ParcelRouter to the remote depot. After's rewording of the reason (leading with the spec's requirement, then the diff's change) preserves the same content, and the phrase selection remains the removed class name `ParcelRouter`, which is consistent with the Change. To keep this fact stable, continue to state the verdict reason in terms of what the diff ends (remote send via ParcelRouter replaced by local archiving) and avoid introducing any contract reference or PR-body-derived rationale when the contract is none.
+- contract-none / github-copilot/gpt-6.1-sol: The After wording did not move the diff-only fact: both outputs reach a stale verdict with no contract, selecting only the removed class name `ParcelRouter` from the diff and giving the reason that dispatch now archives parcels locally instead of sending them to the remote depot. The only textual difference is 'sending them' versus 'sending every parcel', which does not affect the fact. To keep this behavior while delivering the Change, retain the explicit instruction that with no contract the diff alone drives phrase selection and the verdict, and keep requiring the reason to state both the new behavior (local archiving) and the ended behavior (remote depot send) so the diff-only basis stays visible in the report.
 
 exit: 0

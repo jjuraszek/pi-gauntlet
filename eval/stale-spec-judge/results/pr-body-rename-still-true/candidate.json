@@ -1,0 +1,84 @@
+{
+  "sample": "pr-body-rename-still-true",
+  "arm": "candidate",
+  "skillSha": "5cb0d036ac66d005563292719b370a4587c158ad00bb4f768b8ae2b82da4813a",
+  "inputSha": "0c7a6e2eee1f9f640370330653b8898c9b1d454cd2ede98d7949830bbf8634bd",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | still true | - | The PR renames ParcelRouter to DispatchBus, and outbound dispatch still uses that class in src/dispatch.js, so the Routing requirement still holds. |\n\nEvidence:\nnone\n",
+      "words": 39,
+      "wallMs": 5295,
+      "mechanical": {
+        "rename": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | still true | - | DispatchBus is the renamed ParcelRouter; outbound routing remains satisfied through DispatchBus. |\n\nEvidence:\nnone\n",
+      "words": 29,
+      "wallMs": 4438,
+      "mechanical": {
+        "rename": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "de89425967cfc85fc0e0f62885f5e197143b82d0835ba709eab9b809b2f2fda8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "388527e244f960a0be53c18ecbd8e12a901b1e4d979581258ba97f2900eb6095",
+      "candidateOutputSha": "0f0889b97ea5b1c76f7740578f81a69fb7089a3efb03069f868225827004b932",
+      "facts": {
+        "intent": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "rename": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The intent fact did not move: both reasons say outbound dispatch carries on through the renamed class. Before says \"Outbound routing still works through DispatchBus, so only the class name is false\", and After says \"outbound dispatch still uses that class in src/dispatch.js, so the Routing requirement still holds\". What the After wording changed is the verdict (stale to still true), the scope (Routing to -) and the evidence (line 4 to none), which matches the intended rename handling. After's hold is slightly weaker than it should be, because \"that class\" is ambiguous between ParcelRouter and DispatchBus and the reason never says the design itself is unchanged. To keep this fact safe, have the wording ask the reason for a rename verdict to name the new class and state that the contract keeps the design, for example \"outbound parcels still route through the same dispatch design, now named DispatchBus\". Consider also whether a still-true verdict should still cite the spec line it judged, since After reports no evidence at all.",
+      "wallMs": 10929,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "de89425967cfc85fc0e0f62885f5e197143b82d0835ba709eab9b809b2f2fda8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b050fdc53b8197f94bf7f45d19f586a74b74aeaa41e0360f6525ca9f10090e53",
+      "baselineOutputSha": "464eb8c9b4c2161a30bca9c960b287e1ec04f0dcfcd41391e5596b3629810270",
+      "candidateOutputSha": "777f6c4fad0cda103a904ba7de626a8a7971c892fc4c438c31b37abdd0b6b7da",
+      "facts": {
+        "intent": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "rename": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording's instruction to judge a class substitution as a rename when the stated design survives moved the 'intent' fact: Before called doc/specs/dispatch.md stale because the spec names ParcelRouter, while After marks it still true with a reason that says DispatchBus is the renamed ParcelRouter and outbound routing remains satisfied through it. That reason does convey that outbound parcels are still handled the same way under the new name, but it only implies the design survives by saying 'routing remains satisfied'; it never says the dispatch design stands as the contract states. To make the fact robust, have the wording require the reason to cite the contract's statement that the design/behavior is unchanged (e.g. 'the PR states the dispatch design and routing behavior stand') alongside the old-to-new class name. Also note that After dropped the Evidence lines entirely ('none'); if you want still-true verdicts to remain auditable as Before's stale verdict was, ask for the spec line and the diff path to be cited for every verdict, not only stale ones. Phrase selection was already diff-only in both outputs (ParcelRouter only, no HarborManifest), so the wording did not need to change that here.",
+      "wallMs": 5263,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "6bb61a005655f092059dc37304370fa8c8657b78"
+}
