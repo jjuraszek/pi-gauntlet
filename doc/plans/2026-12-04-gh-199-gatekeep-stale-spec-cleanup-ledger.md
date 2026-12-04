@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 8
+iterations: 9
 allowance: 10
-returned: 5 | home | f35c3ad654ef3aeb8dc8ee23421fb3e453a8c929
+returned: 5 | home | c6016a4ce713ebfb9f26ea31fed04afc0d862634
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -13,7 +13,7 @@ returned: 5 | home | f35c3ad654ef3aeb8dc8ee23421fb3e453a8c929
 | 2 | done | 2 | timeout -k 30 10 python3 -c 'assert all([cell["facts"][fact]["after"] for cell in __import__("json").load(open(f"eval/{case}/candidate.json"))["judge"].values()] == ["holds", "holds"] for case, fact in [("stale-spec-judge/results/no-statement-holds", "full-scope"), ("gatekeep-pr/results/stale-spec-finding", "whole-spec")])'; both judge outputs returned fully for signals.md; both gate reports called the whole spec replaced and proposed deleting it |
 | 3 | done | 2 | timeout -k 30 10 python3 -c 'assert [cell["facts"].get("trusted-refresh", {}).get("after") for cell in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both gate outputs searched doc/specs and handbook/specs at a51c0de with a run-local cache and merge-base limit 7; reused the committed stale-spec-finding replay and the 45 passing index tests |
 | 4 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 44 passed, 0 failed; includes adjacent-phrase matching and warm searches without opening spec files |
-| 5 | failed | 1 | timeout -k 30 10 node eval/stale-spec-judge/check-sample.mjs pr-body-replaced-stale; unreachable: missing replay records for the new fixture - run the selected judge sample from the worktree once its fixture is committed; baseline.json not found |
+| 5 | done | 2 | timeout -k 30 10 node eval/stale-spec-judge/check-sample.mjs pr-body-replaced-stale; all four facts hold in both saved replies; ParcelRouter was the only phrase and doc/specs/dispatch.md the only candidate |
 | 6 | open | 0 | |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
@@ -33,3 +33,4 @@ row 2 done | Both gate reports said the whole signals spec was replaced and prop
 row 3 failed | The index now searches committed spec blobs in supplied folders using a scratch cache; all 45 index tests pass, but the saved gate replay lacks the trusted-settings checkpoint. | Run only the committed gatekeep-pr stale-spec-finding sample and check trusted-refresh for both outputs; reuse the index test.
 row 3 done | Both gate replays searched the assessed commit in the agent's two spec folders with a run-local cache and the merge-base limit of 7, ignoring the head's settings. | Reuse the trusted-refresh fact in the stale-spec-finding replay to check the settings and refresh command.
 row 5 failed | The judge now takes search phrases only from facts changed in the diff; the new fixture tests a removed class against a rollout named only in the PR body. | Run only the committed pr-body-replaced-stale sample, then use check-sample.mjs to verify both saved replies.
+row 5 done | Both replies searched only for the removed class ParcelRouter and skipped the spec that mentioned only HarborManifest from the PR body. | Reuse the pr-body-replaced-stale replay for the replacement case: both replies cite src/dispatch.js and mark the whole design stale.
