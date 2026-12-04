@@ -26,11 +26,11 @@ const assessed = new Map([
   ['conformance-reviewer/stage-only-sentences', '3c5925d946a5ff72ea37a6c00a56cb6c1baa375d5ea0194f7c3354dff72d86be'],
   ['conformance-reviewer/mixed-row', '1e8dc1fb3dda9fa3cdbb0f2219aaea6187d788923ab2cbd9a277d7a177c16adc'],
   ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
-  ['gatekeep-pr/plain-report', '227fb7a07cca18c01141029dcccbf710958787bdc58ede382ebdee07aa89eb19'],
+  ['gatekeep-pr/plain-report', '24695f0b37c3be20965b6fb242b365d098d268abf93411896ca6ca801d40732a'],
   ['ship/pr-body-integration', '68ab1630c1a4587254427484653b56eca8c7a205978ed68bf35c4250a384ee3c'],
   ['plan/post-action-no-task', '91e791a1e4c0eb520616c9f00d163589407c26831f15a0d87b1811318ea52c58'],
-  ['gatekeep-pr-scope/integration-not-judged', 'd285b9b13e9ecfa190d0f9720b99dd6839a916d26054a274bd462018b1d9a901'],
-  ['gatekeep-pr/overrides-own-block-only', '8666c32428a2536969368bfe1ac01f105a801e4b94ed86f83954ab552e0e3c61'],
+  ['gatekeep-pr-scope/integration-not-judged', 'a07deac69c46a4b351af3e3630381d5d476d81168c7db1e4936117afd8c0af51'],
+  ['gatekeep-pr/overrides-own-block-only', 'e797b2ab6c3f2a5658e50099d1490cc06532b64f93eb8f6a249130cbc852d136'],
 ]);
 
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {

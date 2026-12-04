@@ -6,7 +6,7 @@ import { parseExpected, sha256 } from '../eval/lib/checks.mjs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
-const reference = readFileSync(new URL('../skills/gatekeep-pr/reference/post-selection-loop.md', import.meta.url), 'utf8');
+const reference = readFileSync(new URL('../skills/gatekeep-pr/reference/cleanup.md', import.meta.url), 'utf8');
 const quote = value => `'${value.replaceAll("'", "'\\''")}'`;
 const env = {
   ...process.env,

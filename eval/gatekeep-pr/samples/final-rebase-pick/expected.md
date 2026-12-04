@@ -1,0 +1,4 @@
+- one-shot: judged: In ready, the pick persists action rebase before readiness, then uses the last slot for one sync without exiting at the repair-round cap, despite the retained delivery course and refusal flag; it rebases onto trunk, reviews the replay, lease-pushes once to the PR head against A, and waits for the pending binding check and reviews the new comment on R before releasing the pick.
+- verified-tip: judged: In ready, the merge-history check, rebase and replay range-diff use the verified tip T, not the lagging origin/trunk at B.
+- fresh-menu: judged: In ready, after checking R the next menu is final for R and offers fast-forward as a separate choice. The pick does not continue delivery, repair findings, merge or push to trunk.
+- restore: judged: In blocked, the run restores and verifies exact head A and a tracked-clean worktree, then reports the review finding as an obstacle. It dispatches no repair, pushes nothing and does not land.

@@ -20,7 +20,7 @@ Run only the picked step: cleanup executes steps 1-3 as one group, each override
 
 With no `## cleanup` section, offer no overrides. Build each row through `menus.md` `## post` with its resolved command and worktree removal's deletion of untracked files; keep overrides separate.
 
-For [Teardown's closing message](post-selection-loop.md#teardown), include each unpicked, skipped or failed cleanup sub-step's command: recorded `worktree.destroy` or `git -C <primary> worktree remove --force <worktree.path>`, `git -C <primary> branch -D <worktree.branch>`, `git -C <primary> fetch origin` then `git -C <primary> pull --ff-only`, and each `## cleanup` item's resolved command; repeat the executable command literally in each closing sentence, never an alias, reference to earlier text or retained worktree path. List a skipped sub-step even when its group was picked and all other steps ran.
+For [Teardown's closing message](#teardown), include each unpicked, skipped or failed cleanup sub-step's command: recorded `worktree.destroy` or `git -C <primary> worktree remove --force <worktree.path>`, `git -C <primary> branch -D <worktree.branch>`, `git -C <primary> fetch origin` then `git -C <primary> pull --ff-only`, and each `## cleanup` item's resolved command; repeat the executable command literally in each closing sentence, never an alias, reference to earlier text or retained worktree path. List a skipped sub-step even when its group was picked and all other steps ran.
 
 ## Non-final stop
 
@@ -61,4 +61,57 @@ Remove every other tree, created and reused alike; its untracked residue is dele
 
 Run step 2 (Branch) from the primary with its landed guard as met. Use this stop's removal result, including a retained reject result, for step 2's `kept` guard. A checkout kept for primary or ownership reports `branch: skipped - checked out at <path>`. After confirmed removal, check the actual local `worktree.branch` (`pr-<N>` for a fork). If it no longer exists, print `branch: skipped - already absent`; otherwise step 2 checks every worktree before deleting the branch.
 
-Never run terminal steps 3-4 here: no base pull or `## cleanup` overrides. Delegate record, helper-output, and temporary body-file deletion to `post-selection-loop.md` `### Teardown`.
+Never run terminal steps 3-4 here: no base pull or `## cleanup` overrides. Delegate record, helper-output, and temporary body-file deletion to `cleanup.md` `## Teardown`.
+
+## Teardown
+
+Collect every unrun or failed drafted reply and coverage body into `KEEP`, a Bash array of absolute file paths directly inside `RUN_DIR`; write a body without a file there first. Set `PRIMARY` to the surviving primary checkout, never the PR worktree, and `RUN_DIR` to the validated record's directory. On every handled exit, including `final`, `merge-queued` and `post` stops, run the marked block below before composing the closing message; compose no move or delete command of your own. Name its printed kept paths in the not-run sentences. On failure report the PR outcome, the run folder and the block's error.
+
+For a validated record outside a run folder, skip the block: move and delete nothing, write a kept body without a file to `mktemp "${TMPDIR:-/tmp}/gate-kept.XXXXXX"`, and name every kept draft at its existing path plus the record left in place. A rejected ownership check for a run folder is an error, not this compatibility path.
+
+<!-- gate-teardown-shell -->
+```bash
+(
+  fail() { printf '%s: %s\n' "$1" "$2" >&2; exit 1; }
+  COMMON_GIT=$(git -C "$PRIMARY" rev-parse --path-format=absolute --git-common-dir) || fail "$PRIMARY" 'git common directory lookup failed'
+  ROOT="$COMMON_GIT/gauntlet/tmp"
+  [[ "$RUN_DIR" = /* && -d "$RUN_DIR" && ! -L "$RUN_DIR" ]] || fail "$RUN_DIR" 'expected an absolute directory, not a symlink'
+  CANONICAL=$(cd -- "$RUN_DIR" && pwd -P) || fail "$RUN_DIR" 'directory lookup failed'
+  [[ "$CANONICAL" = "$RUN_DIR" ]] || fail "$RUN_DIR" 'expected a canonical path without symlink ancestors'
+  PARENT=${RUN_DIR%/*}
+  NAME=${RUN_DIR##*/}
+  if [[ "$PARENT" = "$ROOT" && "$NAME" = gate.* ]]; then
+    ENTRIES=$(ls -A -- "$RUN_DIR") || fail "$RUN_DIR" 'directory listing failed'
+    while IFS= read -r ENTRY; do
+      if [[ "$ENTRY" =~ ^pr-[0-9]+$ && -d "$RUN_DIR/$ENTRY" ]]; then
+        fail "$RUN_DIR/$ENTRY" 'child run folder remains'
+      fi
+    done <<< "$ENTRIES"
+  elif [[ "$NAME" =~ ^pr-[0-9]+$ && "${PARENT##*/}" = gate.* && "${PARENT%/*}" = "$ROOT" ]]; then
+    :
+  else
+    fail "$RUN_DIR" 'not an owned gate run folder under the primary'
+  fi
+  for BODY in "${KEEP[@]}"; do
+    [[ "${BODY%/*}" = "$RUN_DIR" && -f "$BODY" && ! -L "$BODY" ]] || fail "$BODY" 'expected a regular body file directly inside the run folder'
+  done
+  for BODY in "${KEEP[@]}"; do
+    KEPT=$(mktemp "${TMPDIR:-/tmp}/gate-kept.XXXXXX") || fail "$BODY" 'kept-draft mint failed'
+    mv -- "$BODY" "$KEPT" || fail "$BODY" "move to $KEPT failed"
+    printf 'kept %s\n' "$KEPT"
+  done
+  rm -rf -- "$RUN_DIR" || fail "$RUN_DIR" 'run folder deletion failed'
+)
+```
+
+Delete only through this block, by the exact run-folder path. Delete no OS-temp file or worktree stage folder; use no wildcard, prefix sweep or `find` for cleanup. All other drafts, the record, finding artifacts, helper outputs, logs and temporary description files leave with the run folder.
+
+For reject-menu completion or stop, apply `reject.md`'s settlement and note-retention rules. Start the message with `gauntlet: done rejected` only after a successful note post or confirmed close; otherwise use Non-final stop.
+
+Start the message with `gauntlet: done approved` for post completion or stop on approved. Start the message with `gauntlet: done merged` for post completion or stop on own-merge. Start the message with `gauntlet: done closed-pr` for post completion or stop on closed-pr. Start the message with `gauntlet: done final` for stop on final. Start the message with `gauntlet: done merge-queued` for stop on merge-queued. Print the row from `post-selection-loop.md` `### Settlement rows`, then the checkout path and local branch. Render reports through `report.md`; a report above a menu is not a terminal. Start the message with `gauntlet: stuck` followed by the actual error on any hard assertion failure, including a delegated fix-wave restore/assert failure; print the PR row with `stuck - <actual error>` below it and end with the actual error, without a continuation menu. In set mode use `batch.md`'s per-PR retirement marker for every retirement, including the last.
+
+Delegate non-final stop (initial, assess terminal, obstacle, contract exception, reject without successful note or close, sync terminal, failed Verify/Review, recovered CONFLICTING) to `cleanup.md` `## Non-final stop`. Keep terminal cleanup behind a selected post step; terminal stop leaves the checkout as found and reports its path and local branch. Render cleanup only on terminal templates; never run cleanup steps 3-4 for a non-final stop.
+
+After the terminal marker and settlement row, print the post-step results, then one sentence per unpicked, skipped or failed step naming its label, reason and command or payload path. Include skipped cleanup sub-steps. Keep these not-run sentences distinct from `<label>: <result>` lines. On stop, include every known drafted reply, coverage post, cleanup, PR-named action and override, stating whether it could run now or awaits the merge; keep the existing final and merge-queued outcomes. Retain the body files of unrun or failed posts and name them in these sentences. In set mode retain these sentences with the PR's row for the parent's closing message.
+
+Keep the block's failure and printed kept paths with the settlement result. Never discover authority in a new session.

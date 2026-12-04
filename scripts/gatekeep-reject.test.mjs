@@ -21,7 +21,7 @@ test('reject executes frozen steps and settles only a successful note or close',
   assert.match(reject, /Only when close remains eligible/);
   assert.match(reject, /commit_id[\s\S]*event[\s\S]*body/);
   assert.match(loop, /own-merge, approved, closed-pr and reject/);
-  assert.match(loop, /gauntlet: done rejected/);
+  assert.match(cleanup, /gauntlet: done rejected/);
   assert.match(brief, /viewerCanClose/);
   assert.match(brief, /viewer_can_close/);
   assert.match(menus, /menu-only continuation of initial, obstacle or assess-terminal/);

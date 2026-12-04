@@ -25,7 +25,7 @@ Run ../SKILL.md `### Output done-check` on the draft once before its first displ
 | Open approach blockers change after an overrule or head-move rejudgment | Delete the old file, redraft from the remaining blockers, done-check, save and hash; display the new preview. |
 | No open approach blockers, or `work_started` or `reject_withdrawn` becomes true | Delete the file and set `reject` to null; omit the note. |
 
-Keep the post-time review composition rule in `findings.md` separate: it does not compose this note. Use `post-selection-loop.md` `### Teardown` for note retention and deletion: add `reject.note_path` to `KEEP` for an unposted note at a reject-menu ending, and name the kept path it prints among unrun post payloads. Leave posted notes and notes on endings outside the reject menu out of `KEEP`, for teardown with the run's other temporary files.
+Keep the post-time review composition rule in `findings.md` separate: it does not compose this note. Use `cleanup.md` `## Teardown` for note retention and deletion: add `reject.note_path` to `KEEP` for an unposted note at a reject-menu ending, and name the kept path it prints among unrun post payloads. Leave posted notes and notes on endings outside the reject menu out of `KEEP`, for teardown with the run's other temporary files.
 
 ## Reject
 
@@ -53,9 +53,9 @@ Execute the picked set through the loop's Post steps, with these reject-specific
 
 Settle once all picked steps finish, or stop declines them:
 
-| Observed result | Teardown path |
+| Observed result | `cleanup.md` `## Teardown` path |
 |---|---|
-| This run successfully posted the note or confirmed the close, either one | Rejected settlement through the loop's Teardown; list any other failed or skipped step in its not-run sentences. |
+| This run successfully posted the note or confirmed the close, either one | Rejected settlement through `cleanup.md` `## Teardown`; list any other failed or skipped step in its not-run sentences. |
 | Neither succeeded, and picked note or close failed or was skipped | Non-final stop with the first such step's reason in execution order. |
 | Neither note nor close picked, including cleanup alone, or stop | Non-final stop with `stopped at reject`. |
 

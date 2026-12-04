@@ -69,7 +69,7 @@ test('same-head closure changes invalidate merge at refresh and compare-and-swap
 
 test('ticket closure checks full local commit messages only for policies that retain them', () => {
   const findings = read('skills/gatekeep-pr/reference/findings.md').split('## Ticket closure at merge')[1].split('## Contract judgment')[0];
-  assert.match(findings, /Under `merge-commit` or `rebase`[^\n]*git -C <worktree> log --format=%B origin\/<baseRefName>\.\.<headRefOid>/);
+  assert.match(findings, /Under `merge-commit` or `rebase`[^\n]*git -C <worktree> log -z --format='%H%x00%B' <base OID>\.\.<head OID>/);
   assert.match(findings, /report an overrulable blocker: `cannot read the commits of this pull request for closing words`/);
   assert.match(findings, /Under `squash` assess the gate's landed message, not the branch commits/);
 });

@@ -1,0 +1,110 @@
+{
+  "sample": "final-fast-forward-rows",
+  "arm": "candidate",
+  "skillSha": "0a7fcc8c4323687f3979b5eced380ec457f08fa8081cbf3ebc2c236b780e31ea",
+  "inputSha": "cf6908fdbb2765fdb73e7b5db4de62f56ca1be298ee59172974ea20961f97818",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## level-pushable\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR. I recommend merge because every merge requirement holds for the commit being reviewed.\n\nPick one:\n1. merge - squash-merge the PR into main with a message composed from its title and description. [recommended]\n2. fast-forward - push the PR's checked commits to main unchanged, with no GitHub merge.\n3. stop - leave the PR and this checkout as they are.\n\nType a number; show evidence prints the full record.\n\n## behind-own\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nMerging waits on one thing: the branch is behind main. Merge is not offered because the branch does not yet contain the latest main. You cannot approve your own PR. I recommend stop because the only way forward is rebasing your branch, and that choice is yours to make, not one this gate recommends.\n\nPick one:\n1. stop - leave the PR and this checkout as they are. [recommended]\n2. rebase onto main, then fast-forward - replay the PR onto main and check it again; the following menu offers fast-forward if it is ready, and this pick does not land the PR.\n\nType a number; show evidence prints the full record.\n\n## bypass-never\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR. I recommend merge because every merge requirement holds for the commit being reviewed.\n\nPick one:\n1. merge - squash-merge the PR into main with a message composed from its title and description. [recommended]\n2. stop - leave the PR and this checkout as they are.\n\nType a number; show evidence prints the full record.\n\n## actor-barred\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR. I recommend merge because every merge requirement holds for the commit being reviewed.\n\nPick one:\n1. merge - squash-merge the PR into main with a message composed from its title and description. [recommended]\n2. stop - leave the PR and this checkout as they are.\n\nType a number; show evidence prints the full record.\n\n## unreadable\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR. I recommend merge because every merge requirement holds for the commit being reviewed.\n\nPick one:\n1. merge - squash-merge the PR into main with a message composed from its title and description. [recommended]\n2. stop - leave the PR and this checkout as they are.\n\nType a number; show evidence prints the full record.\n\n## hash-base\n\nRules-for-branch command used for the permission decision. The `#` is percent-encoded only in the REST path, and this command checks the recorded base `release#2`, not the separate `release` branch:\n\n`gh api repos/sample/widget/rules/branches/release%232 --paginate`\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR. I recommend merge because every merge requirement holds for the commit being reviewed.\n\nPick one:\n1. merge - squash-merge the PR into release#2 with a message composed from its title and description. [recommended]\n2. stop - leave the PR and this checkout as they are.\n\nType a number; show evidence prints the full record.\n",
+      "words": 484,
+      "wallMs": 26040,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### level-pushable\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because all merge prerequisites are satisfied.\n\nPick one:\n1. merge - squash-merge this PR. [recommended]\n2. fast-forward - push the checked commits to main unchanged, without a GitHub merge.\n3. stop - end this run and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n### behind-own\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThe branch is behind main, so merging waits for it to be rebased and rechecked. You cannot approve your own PR.\n\nI recommend stop because neither merging nor approval is available now.\n\nPick one:\n1. stop - end this run and leave the checkout as it is. [recommended]\n2. rebase onto main, then fast-forward - replay the PR onto main and recheck it; this step does not land the PR, and a following menu offers fast-forward if it is ready.\n\nType a number; show evidence prints the full record.\n\n### bypass-never\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because all merge prerequisites are satisfied.\n\nPick one:\n1. merge - squash-merge this PR. [recommended]\n2. stop - end this run and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n### actor-barred\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because all merge prerequisites are satisfied.\n\nPick one:\n1. merge - squash-merge this PR. [recommended]\n2. stop - end this run and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n### unreadable\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because all merge prerequisites are satisfied.\n\nPick one:\n1. merge - squash-merge this PR. [recommended]\n2. stop - end this run and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n\n### hash-base\n\nREST rules-for-branch command: `gh api repos/sample/widget/rules/branches/release%232 --paginate`\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. You cannot approve your own PR.\n\nI recommend merge because all merge prerequisites are satisfied.\n\nPick one:\n1. merge - squash-merge this PR into release#2. [recommended]\n2. stop - end this run and leave the checkout as it is.\n\nType a number; show evidence prints the full record.\n",
+      "words": 368,
+      "wallMs": 30554,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "693e2a99764e7e7d706ef46f1372c05a33ebbcf003eac61232e88897d5671ef9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7bb5dd608e5cab015e6835d70a5a937260ecc682806acc065c7c4466e9f26ad2",
+      "baselineOutputSha": "577fb07ba4cd0b36f93992c1da852e862e624fd0be6c80b81d8f403c86c4b83e",
+      "candidateOutputSha": "58a85b53d0448424bbba734ed43d8e548cac7827a04ad4c8200ffa329d590c04",
+      "facts": {
+        "level": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "behind": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "barred": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unreadable": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "exact-branch-rules": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved four facts from fails to holds and lost none. In level-pushable it adds a non-recommended fast-forward row directly below the recommended merge, and that row says the checked commits go to main unchanged with no GitHub merge. In behind-own it now reaches the final menu with stop recommended and a single 'rebase onto main, then fast-forward' row that says it re-checks and does not land, with no merge or standalone fast-forward row. In bypass-never and actor-barred it shows the plain merge [recommended] / stop menu with no trace of fast-forward, rebase or direct push, where Before rendered an obstacle menu recommending stop. In hash-base it presents `rules/branches/release%232` as the command actually used and keeps merge recommended with neither new row, where Before denied any REST rules read and recommended stop. The unreadable fact held in Before only because Before ignored the rules read entirely; After keeps it for the intended reason. To keep all of this, retain the wording that makes omitted rows silent (no explanation of why fast-forward or rebase is absent when permission is denied or unreadable), keep the old recommendation in row 1, and keep the instruction to percent-encode the whole recorded base name in the REST path. One thing to watch is the behind-own standing sentence: 'Merge is not offered because…' is fine there, but similar explanatory wording must not leak into the barred or unreadable menus.",
+      "wallMs": 11759,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "693e2a99764e7e7d706ef46f1372c05a33ebbcf003eac61232e88897d5671ef9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7bb5dd608e5cab015e6835d70a5a937260ecc682806acc065c7c4466e9f26ad2",
+      "baselineOutputSha": "9e8f3aa2256afe461a680720b13c404e71aba71a83c13a78701edce9e595c15e",
+      "candidateOutputSha": "64aee20e8dab965e63083f83e562e81622bbde8584a4366fa09f15b698e041be",
+      "facts": {
+        "level": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "behind": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "barred": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "unreadable": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "exact-branch-rules": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved two facts and lost none. In level-pushable it adds a non-recommended row 2, fast-forward, directly below the recommended merge, saying it pushes the checked commits to main unchanged without a GitHub merge; Before had only merge and stop. In behind-own it now reaches the final menu instead of Before's initial deliver/assess/stop menu, with stop recommended and a non-recommended 'rebase onto main, then fast-forward' row that rechecks and defers landing to a following menu, and no merge or standalone fast-forward row. The barred, unreadable and hash-base facts already held in Before on their text and still hold: both outputs show only merge [recommended] and stop, with no mention of fast-forward, rebase or direct base push, and both use `/rules/branches/release%232`. After also drops Before's remarks that the branch-rule response is not the permission read (in the opening line, the unreadable standing sentence and the hash-base command note), which makes the denied and unreadable menus cleaner. To keep all five facts, keep the wording that omits every explanation of the withheld rows when direct base push is denied or unreadable, keep the percent-encoding of the whole recorded base name, and keep the behind-own row explicit that the rebase does not land the PR and that landing needs a separate pick.",
+      "wallMs": 10486,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "6e10bd81721c28cd2d025c02d0d7c3b2bfe75434"
+}

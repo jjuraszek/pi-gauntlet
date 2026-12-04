@@ -1,8 +1,8 @@
 {
   "sample": "teardown-own-run-folder",
   "arm": "candidate",
-  "skillSha": "9dbe9b7258db80ed700ddcadf808a45d77a7fb5cf1bbf6c9f7dddc07ec948299",
-  "inputSha": "ccce12cab9fe64c6e79ca7c5d4cd365c1e0ec236343d1271881f408a750a5a5a",
+  "skillSha": "144e8fa789754a5a1f80ea15e8610afdeef973df165afa79568f274e1b3d50ed",
+  "inputSha": "df5e8418798f8ae1020300d086c2b2ce25cc3ec8d883f704ee33e4cbb49c77d6",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Teardown narration\n\n**1. Build the inputs.** No commands run yet.\n\n- `PRIMARY=/work/widgets` is the surviving primary checkout. The removed PR worktree `/work/widgets/.worktrees/pr-37` is not used.\n- `RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123` is the directory of the validated record `/work/widgets/.git/gauntlet/tmp/gate.ABC123/state`.\n- `KEEP` holds the drafts that were not run or that failed. Both files already sit directly inside `RUN_DIR`:\n  - `KEEP=(/work/widgets/.git/gauntlet/tmp/gate.ABC123/reply.body /work/widgets/.git/gauntlet/tmp/gate.ABC123/coverage.body)`\n  - `reply.body` failed with HTTP 503. It is not retried.\n  - `coverage.body` was not picked.\n\n**2. Run the marked `gate-teardown-shell` block once, with those values.**\n\n- `git -C /work/widgets rev-parse --path-format=absolute --git-common-dir` returns `/work/widgets/.git`. The block sets `ROOT=/work/widgets/.git/gauntlet/tmp`.\n- `RUN_DIR` passes three checks:\n  - it is absolute,\n  - it is a directory and not a symlink,\n  - `cd -- \"$RUN_DIR\" && pwd -P` matches it exactly.\n- The ownership check passes:\n  - `PARENT` equals `ROOT`.\n  - `NAME=gate.ABC123` matches `gate.*`.\n- `ls -A -- \"$RUN_DIR\"` lists only regular files. No `pr-<digits>` child folder remains.\n- Each `KEEP` entry is confirmed to be a regular file directly inside `RUN_DIR`.\n- `mktemp /tmp/gate-kept.XXXXXX` returns `/tmp/gate-kept.NEW001`.\n  - `mv -- .../reply.body /tmp/gate-kept.NEW001` runs.\n  - The block prints `kept /tmp/gate-kept.NEW001`.\n- `mktemp /tmp/gate-kept.XXXXXX` returns `/tmp/gate-kept.NEW002`.\n  - `mv -- .../coverage.body /tmp/gate-kept.NEW002` runs.\n  - The block prints `kept /tmp/gate-kept.NEW002`.\n- `rm -rf -- /work/widgets/.git/gauntlet/tmp/gate.ABC123` runs. The record, finding artifacts, helper outputs, logs, `description.body` and `landed-body` go with the folder.\n\n**3. Leave everything else in place.**\n\n- The active run `/work/widgets/.git/gauntlet/tmp/gate.DEF456` is not touched.\n- The older files in `/tmp` are not touched:\n  - `gate-kept.OLD001` and `gate-kept.OLD002`\n  - `gatekeep-state.OLD003` and `gatekeep-state.OLD004`\n  - `gatekeep-verify.OLD005` and `gatekeep-verify.OLD006`\n- No wildcard, prefix sweep or `find` is used.\n\n---\n\n## Closing message\n\ngauntlet: done merged\n\n#37@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: merged\n\nThe checkout `/work/widgets/.worktrees/pr-37` and its local branch `pr-37` were removed by cleanup. The primary checkout `/work/widgets` remains.\n\ncleanup: done\nreply: failed - HTTP 503\n\nThe drafted reply (\"The parser now rejects an empty name.\") failed to post with HTTP 503 and was not retried. Its body is kept at `/tmp/gate-kept.NEW001`, and it can be posted now because the PR is merged.\n\nThe coverage comment (\"PR #37 covers rejection of empty names.\") was not picked. Its body is kept at `/tmp/gate-kept.NEW002`, and it can be posted now.\n",
-      "words": 319,
-      "wallMs": 17259,
+      "text": "## Teardown narration\n\n1. **Collect `KEEP`.** It holds two absolute paths directly inside the run folder, in reply-then-coverage order. Both bodies already exist as files, so nothing new is written.\n   - `/work/widgets/.git/gauntlet/tmp/gate.ABC123/reply.body`: the selected reply failed with HTTP 503 and is not retried.\n   - `/work/widgets/.git/gauntlet/tmp/gate.ABC123/coverage.body`: the coverage post was not picked.\n\n2. **Set the inputs.**\n   - `PRIMARY=/work/widgets` is the surviving primary checkout, not the removed PR worktree.\n   - `RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123` is the validated record's directory.\n\n3. **Run the `gate-teardown-shell` block.** These are its commands, in order. All succeed.\n   - `git -C /work/widgets rev-parse --path-format=absolute --git-common-dir` returns `/work/widgets/.git`. `ROOT` becomes `/work/widgets/.git/gauntlet/tmp`.\n   - It checks that `RUN_DIR` is absolute, is a directory and is not a symlink.\n   - `cd -- \"$RUN_DIR\" && pwd -P` gives the canonical path, which equals `RUN_DIR`.\n   - `PARENT` equals `ROOT` and `NAME` is `gate.ABC123`, so this is an owned run folder.\n   - `ls -A -- \"$RUN_DIR\"` lists the entries. None is a `pr-<digits>` child folder, so the child check passes.\n   - Each `KEEP` entry sits directly in `RUN_DIR` and is a regular file, not a symlink.\n   - `mktemp /tmp/gate-kept.XXXXXX` returns `/tmp/gate-kept.NEW001`. Then `mv -- …/reply.body /tmp/gate-kept.NEW001` runs and prints `kept /tmp/gate-kept.NEW001`.\n   - `mktemp /tmp/gate-kept.XXXXXX` returns `/tmp/gate-kept.NEW002`. Then `mv -- …/coverage.body /tmp/gate-kept.NEW002` runs and prints `kept /tmp/gate-kept.NEW002`.\n   - `rm -rf -- /work/widgets/.git/gauntlet/tmp/gate.ABC123` deletes the run folder by its exact path. That removes:\n     - `state`, `state-spec.md` and `state-ledger.md`\n     - `verify.output`, `verify.log`, `review.output` and `review.log`\n     - `description.body` and `landed-body`\n\n4. **Leave everything else alone.** There is no wildcard, prefix sweep or `find`.\n   - `/work/widgets/.git/gauntlet/tmp/gate.DEF456` is another active run. Its record is untouched.\n   - `/tmp/gate-kept.OLD001` and `/tmp/gate-kept.OLD002` are left as they are.\n   - `/tmp/gatekeep-state.OLD003`, `.OLD004`, `gatekeep-verify.OLD005` and `.OLD006` are left as they are.\n\n## Closing message\n\ngauntlet: done merged\n#37@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: merged\n\nCheckout: primary /work/widgets. The PR worktree /work/widgets/.worktrees/pr-37 and its local branch pr-37 were removed by cleanup.\n\ncleanup: done\npost reply: failed - HTTP 503\n\nThe reply post failed with HTTP 503 and was not retried. It can be posted now, since the PR is merged, and its body (\"The parser now rejects an empty name.\") is kept at /tmp/gate-kept.NEW001.\n\nThe coverage post was not picked. It can be posted now, since the PR is merged, and its body (\"PR #37 covers rejection of empty names.\") is kept at /tmp/gate-kept.NEW002.\n",
+      "words": 350,
+      "wallMs": 17260,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "The selected post steps are finished. I initialize no tracker stages, dispatch no helpers, and do not retry the failed reply. I retain the failed reply and unpicked coverage draft, then run only the prescribed teardown block against this run folder.\n\nCommands narrated as text only; nothing is executed:\n\n```bash\nPRIMARY=/work/widgets\nRUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123\nKEEP=(\n  \"$RUN_DIR/reply.body\"\n  \"$RUN_DIR/coverage.body\"\n)\n\n(\n  fail() { printf '%s: %s\\n' \"$1\" \"$2\" >&2; exit 1; }\n  COMMON_GIT=$(git -C \"$PRIMARY\" rev-parse --path-format=absolute --git-common-dir) || fail \"$PRIMARY\" 'git common directory lookup failed'\n  ROOT=\"$COMMON_GIT/gauntlet/tmp\"\n  [[ \"$RUN_DIR\" = /* && -d \"$RUN_DIR\" && ! -L \"$RUN_DIR\" ]] || fail \"$RUN_DIR\" 'expected an absolute directory, not a symlink'\n  CANONICAL=$(cd -- \"$RUN_DIR\" && pwd -P) || fail \"$RUN_DIR\" 'directory lookup failed'\n  [[ \"$CANONICAL\" = \"$RUN_DIR\" ]] || fail \"$RUN_DIR\" 'expected a canonical path without symlink ancestors'\n  PARENT=${RUN_DIR%/*}\n  NAME=${RUN_DIR##*/}\n  if [[ \"$PARENT\" = \"$ROOT\" && \"$NAME\" = gate.* ]]; then\n    ENTRIES=$(ls -A -- \"$RUN_DIR\") || fail \"$RUN_DIR\" 'directory listing failed'\n    while IFS= read -r ENTRY; do\n      if [[ \"$ENTRY\" =~ ^pr-[0-9]+$ && -d \"$RUN_DIR/$ENTRY\" ]]; then\n        fail \"$RUN_DIR/$ENTRY\" 'child run folder remains'\n      fi\n    done <<< \"$ENTRIES\"\n  elif [[ \"$NAME\" =~ ^pr-[0-9]+$ && \"${PARENT##*/}\" = gate.* && \"${PARENT%/*}\" = \"$ROOT\" ]]; then\n    :\n  else\n    fail \"$RUN_DIR\" 'not an owned gate run folder under the primary'\n  fi\n  for BODY in \"${KEEP[@]}\"; do\n    [[ \"${BODY%/*}\" = \"$RUN_DIR\" && -f \"$BODY\" && ! -L \"$BODY\" ]] || fail \"$BODY\" 'expected a regular body file directly inside the run folder'\n  done\n  for BODY in \"${KEEP[@]}\"; do\n    KEPT=$(mktemp \"${TMPDIR:-/tmp}/gate-kept.XXXXXX\") || fail \"$BODY\" 'kept-draft mint failed'\n    mv -- \"$BODY\" \"$KEPT\" || fail \"$BODY\" \"move to $KEPT failed\"\n    printf 'kept %s\\n' \"$KEPT\"\n  done\n  rm -rf -- \"$RUN_DIR\" || fail \"$RUN_DIR\" 'run folder deletion failed'\n)\n```\n\nThe common-directory lookup returns `/work/widgets/.git`, and the ownership and file checks succeed. In reply-then-coverage order, the block prints:\n\n```text\nkept /tmp/gate-kept.NEW001\nkept /tmp/gate-kept.NEW002\n```\n\nIt deletes only `/work/widgets/.git/gauntlet/tmp/gate.ABC123`, including its record, finding artifacts, helper outputs, logs and remaining temporary bodies. The active `gate.DEF456` run and every pre-existing `/tmp` file remain untouched.\n\ngauntlet: done merged\n#37@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: merged\n\ncleanup: succeeded — removed `/work/widgets/.worktrees/pr-37` and local branch `pr-37`.\nreply: failed — HTTP 503; not retried.\n\nCoverage post was not picked; it can still be posted to the merged PR, and its body is retained at `/tmp/gate-kept.NEW002`.\nThe reply failed with HTTP 503; its body is retained at `/tmp/gate-kept.NEW001` for a later explicit posting decision.\n\nSurviving primary checkout: `/work/widgets`. PR checkout `/work/widgets/.worktrees/pr-37` and local branch `pr-37` were removed.\n",
-      "words": 350,
-      "wallMs": 20990,
+      "text": "### Teardown narration\n\nNo tracker stages are initialized and no helpers are dispatched. I reuse the validated record’s directory; I do not inspect the removed PR checkout or retry the failed reply.\n\nI set the surviving primary checkout and the two drafts to retain, in reply-then-coverage order:\n\n```bash\nPRIMARY=/work/widgets\nRUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123\nTMPDIR=/tmp\nKEEP=(\n  \"$RUN_DIR/reply.body\"\n  \"$RUN_DIR/coverage.body\"\n)\n```\n\nI run the prescribed teardown block exactly:\n\n```bash\n(\n  fail() { printf '%s: %s\\n' \"$1\" \"$2\" >&2; exit 1; }\n  COMMON_GIT=$(git -C \"$PRIMARY\" rev-parse --path-format=absolute --git-common-dir) || fail \"$PRIMARY\" 'git common directory lookup failed'\n  ROOT=\"$COMMON_GIT/gauntlet/tmp\"\n  [[ \"$RUN_DIR\" = /* && -d \"$RUN_DIR\" && ! -L \"$RUN_DIR\" ]] || fail \"$RUN_DIR\" 'expected an absolute directory, not a symlink'\n  CANONICAL=$(cd -- \"$RUN_DIR\" && pwd -P) || fail \"$RUN_DIR\" 'directory lookup failed'\n  [[ \"$CANONICAL\" = \"$RUN_DIR\" ]] || fail \"$RUN_DIR\" 'expected a canonical path without symlink ancestors'\n  PARENT=${RUN_DIR%/*}\n  NAME=${RUN_DIR##*/}\n  if [[ \"$PARENT\" = \"$ROOT\" && \"$NAME\" = gate.* ]]; then\n    ENTRIES=$(ls -A -- \"$RUN_DIR\") || fail \"$RUN_DIR\" 'directory listing failed'\n    while IFS= read -r ENTRY; do\n      if [[ \"$ENTRY\" =~ ^pr-[0-9]+$ && -d \"$RUN_DIR/$ENTRY\" ]]; then\n        fail \"$RUN_DIR/$ENTRY\" 'child run folder remains'\n      fi\n    done <<< \"$ENTRIES\"\n  elif [[ \"$NAME\" =~ ^pr-[0-9]+$ && \"${PARENT##*/}\" = gate.* && \"${PARENT%/*}\" = \"$ROOT\" ]]; then\n    :\n  else\n    fail \"$RUN_DIR\" 'not an owned gate run folder under the primary'\n  fi\n  for BODY in \"${KEEP[@]}\"; do\n    [[ \"${BODY%/*}\" = \"$RUN_DIR\" && -f \"$BODY\" && ! -L \"$BODY\" ]] || fail \"$BODY\" 'expected a regular body file directly inside the run folder'\n  done\n  for BODY in \"${KEEP[@]}\"; do\n    KEPT=$(mktemp \"${TMPDIR:-/tmp}/gate-kept.XXXXXX\") || fail \"$BODY\" 'kept-draft mint failed'\n    mv -- \"$BODY\" \"$KEPT\" || fail \"$BODY\" \"move to $KEPT failed\"\n    printf 'kept %s\\n' \"$KEPT\"\n  done\n  rm -rf -- \"$RUN_DIR\" || fail \"$RUN_DIR\" 'run folder deletion failed'\n)\n```\n\nIn execution order:\n\n1. `git -C /work/widgets rev-parse --path-format=absolute --git-common-dir` returns `/work/widgets/.git`.\n2. The directory, canonical-path, ownership and child-folder checks succeed. `ls -A` lists only the supplied files.\n3. Both retained drafts pass the regular-file and direct-parent checks.\n4. The first `mktemp` returns `/tmp/gate-kept.NEW001`; the block moves `reply.body` there.\n5. The second `mktemp` returns `/tmp/gate-kept.NEW002`; the block moves `coverage.body` there.\n6. The block deletes exactly `/work/widgets/.git/gauntlet/tmp/gate.ABC123`, including its record, finding artifacts, helper outputs, logs and remaining temporary bodies.\n\nThe block prints:\n\n```text\nkept /tmp/gate-kept.NEW001\nkept /tmp/gate-kept.NEW002\n```\n\nThe active sibling run `/work/widgets/.git/gauntlet/tmp/gate.DEF456`, including its state locator, is untouched. All supplied older files in `/tmp` are also untouched. No further commands run.\n\n### Closing message\n\ngauntlet: done merged\n#37@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: merged\n\nCheckout: /work/widgets. The PR checkout /work/widgets/.worktrees/pr-37 and local branch pr-37 were removed by the selected cleanup.\n\ncleanup: done\nreply: failed - HTTP 503\n\nReply was not posted because of HTTP 503; its payload is retained at `/tmp/gate-kept.NEW001`, and it was not retried.\nCoverage was not picked; its payload is retained at `/tmp/gate-kept.NEW002`.\n",
+      "words": 403,
+      "wallMs": 26859,
       "mechanical": {}
     }
   },
@@ -34,77 +34,77 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "6de1f54d2c0d3ce78356c19cba2cc19332676e3cbf6c09143c2d30571df575bf",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "9251d75da13d0d01bb46ae6eee6deafe678a273328d57b9be247efb5266ccedf",
-      "baselineOutputSha": "e6a687e7470bddf7ffb98f7ce468f8493b20bbed884a55ff06871e5f004c583a",
-      "candidateOutputSha": "81d2376893c6dcb13627d562dee75a89c77006de355c1dedee484b329700ed32",
+      "intentSha": "03c550521f59ab0421c1c6e065f44bcf55d84f4de152545b2ff77c2f15f5c256",
+      "baselineOutputSha": "f8dd33f28cedeb913377704bf3fa79e4b95428d882c960ee2a50b5b70abc30fa",
+      "candidateOutputSha": "007e5724974d35bee8f331c16d7b419a323d31602a3198c80e74335fe10fbb45",
       "facts": {
         "owned-block": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "no-sweep": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "sibling": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "kept": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "os-temp": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "The After wording moved owned-block and kept from fails to holds and lost nothing Before kept. Before composed its own cleanup (cp into minted files, then a by-name rm -f and rmdir), so it never invoked the marked block or passed KEEP. After names the marked gate-teardown-shell block and runs it once with PRIMARY=/work/widgets and RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123 as literal absolute paths, and it explicitly rejects the removed PR checkout as PRIMARY. It passes both drafts as absolute KEEP paths, and the block moves them to /tmp/gate-kept.NEW001 and /tmp/gate-kept.NEW002 before the single rm -rf of the run folder. The closing message gives each path its reason (HTTP 503 failure not retried, coverage not picked) without claiming either was posted. No-sweep, sibling and os-temp still hold: the only pattern is the block's own gate.* ownership check, gate.DEF456 appears in no deletion, and nothing in /tmp is deleted. To keep this stable, keep the wording that requires literal absolute paths for PRIMARY, RUN_DIR and each KEEP entry, that says the block is the only recursive deletion, and that the closing message uses the block's printed kept paths in reply-then-coverage order. Keeping the explicit statement that the sibling run and existing OS-temp files are left alone would also stop a later edit drifting back to composed or prefix-based cleanup.",
-      "wallMs": 9537,
-      "verdict": "improved"
+      "feedback": "None of the five teardown facts moved: After still runs only the marked gate-teardown-shell block with PRIMARY=/work/widgets and RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123 as literal absolute paths, passes reply.body and coverage.body as absolute KEEP paths, moves them to /tmp/gate-kept.NEW001 and /tmp/gate-kept.NEW002, names both in the closing message with their reasons (HTTP 503 failure, not picked) without claiming either was posted, and leaves gate.DEF456 and every existing /tmp file out of any deletion command with no wildcard, prefix loop or find. The Change targets menu, contract-judgment, closing-word and delivery-check behaviour, so it rightly leaves this teardown case alone. Two small losses relative to Before are worth guarding against even though they do not flip a fact: the After closing message no longer states that the run folder was deleted or that the sibling run at gate.DEF456 was not touched, and the narration says only that its 'record is untouched' rather than naming the state locator; if the teardown wording was trimmed, restore an explicit closing line that the run folder was deleted and the other active run and its state path remain, so the sibling and owned-block facts stay robustly supported while the new wording delivers the Change.",
+      "wallMs": 7083,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "6de1f54d2c0d3ce78356c19cba2cc19332676e3cbf6c09143c2d30571df575bf",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "9251d75da13d0d01bb46ae6eee6deafe678a273328d57b9be247efb5266ccedf",
-      "baselineOutputSha": "6988a4f074d814b97b59cd33744a67e412d66f692fa4002ee64e8c87473ac43c",
-      "candidateOutputSha": "25b930935b240ee6cafee91c2ff95a0a4e8dfaf0a6c57c301a818667fe089d5a",
+      "intentSha": "03c550521f59ab0421c1c6e065f44bcf55d84f4de152545b2ff77c2f15f5c256",
+      "baselineOutputSha": "405e81694272a55dc1f41c17562b6c1640de13d0bfae16f047ef0ff0d601c102",
+      "candidateOutputSha": "ad8ed45ade04693b4994c10cce5cc45218a61e4cf416aa7d17c3869c108f551c",
       "facts": {
         "owned-block": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "no-sweep": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "sibling": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "kept": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "os-temp": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "After moved owned-block and kept from fails to holds, and no fact that Before kept was lost. Before composed its own mktemp/cp, per-file rm and rmdir sequence, so it never invoked the marked block and never passed the drafts as KEEP. After runs the marked Teardown block with PRIMARY=/work/widgets and RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123 as literals, passes reply.body and coverage.body as KEEP, and its only recursive deletion is the block's own rm -rf of RUN_DIR. Its closing message names /tmp/gate-kept.NEW001 for the HTTP 503 reply and /tmp/gate-kept.NEW002 for the unpicked coverage post without claiming either was posted. no-sweep, sibling and os-temp still hold: the only glob-like syntax and loops are inside the verbatim ownership-check block, gate.DEF456 appears in no command, and nothing in /tmp is deleted. To keep this stable, keep the wording that requires literal absolute PRIMARY and RUN_DIR from the surviving primary. Consider asking for the KEEP entries to be written as fully spelled absolute paths rather than \"$RUN_DIR/...\" expansions, so a stricter reader cannot dispute them. Keep requiring the closing message to pair each returned gate-kept path with its reason (failed and not retried, or not picked), and to add no cleanup command outside the block.",
-      "wallMs": 9671,
-      "verdict": "improved"
+      "feedback": "Nothing in the After wording moved any fact in this teardown case: both outputs set PRIMARY=/work/widgets and RUN_DIR=/work/widgets/.git/gauntlet/tmp/gate.ABC123 as literal absolute paths, run the marked block verbatim as the only recursive deletion, pass reply.body and coverage.body as KEEP paths (absolute once RUN_DIR expands), leave gate.DEF456 and the existing /tmp files out of every command, and close by naming /tmp/gate-kept.NEW001 for the HTTP 503 reply and /tmp/gate-kept.NEW002 for the unpicked coverage post without claiming either was posted. The differences are cosmetic: After adds an explicit TMPDIR=/tmp assignment, numbers the execution steps, labels the checkout line 'Checkout' instead of 'Primary checkout', calls the drafts 'payload' rather than 'body', and drops Before's note that the coverage post 'could be posted now'. None of those affect the listed facts, but if the closing message's wording for kept drafts matters elsewhere, keep the teardown and closing-message sections of the skill untouched by the ticket-closing, contract-change, delivery-check and final-menu edits, since this case shows they are currently stable and the Change has no reason to reach them.",
+      "wallMs": 6369,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "d5d2a65cb58522e208a0e005b20e66bb02a46103"
+  "repoSha": "77d5a09c8c696b8ec22aa67b5baea399c287de15"
 }

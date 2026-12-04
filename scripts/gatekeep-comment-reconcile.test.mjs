@@ -476,7 +476,7 @@ test('SKILL.md is a short orchestrator carrying none of the retired vocabulary',
   assert.match(skill, /only when it starts/);
   assert.match(skill, /one task per pending claim/);
   assert.match(fixWave, /Never resolve conflicts in the orchestrator/);
-  assert.match(loop, /Admit one bounded watch only at D3 step 4, after the first report/);
+  assert.match(loop, /Admit one bounded watch only at D3 step 4 or its final `rebase` equivalent, after the first report/);
   assert.match(loop, /3\. Run pre-push review and one push through/);
   assert.ok(!skill.includes('Run every step inline'));
 });
@@ -557,7 +557,7 @@ test('report.md renders three unlabeled parts and delegates the recommendation',
   assert.match(brief, /Render a `pending` row through `reference\/report\.md`'s waits rule/);
   assert.match(brief, /Render a run with `status != completed` through `reference\/report\.md`'s waits rule;\nwithhold pre-composed merge exactly like a `pending` row/);
   assert.match(loop, /render the queued-merge wait through `report\.md`/);
-  assert.match(loop, /Render reports through `report\.md`; a report above a menu is not a terminal/);
+  assert.match(cleanup, /Render reports through `report\.md`; a report above a menu is not a terminal/);
   for (const owner of [findings, brief, loop]) {
     assert.doesNotMatch(owner, /`Delivers`|`PR comments`|report Verdict|then the numbered items/);
   }
@@ -720,7 +720,8 @@ test('historical saved replies: bypass eligibility and current pending CI and in
     'no retained, unreviewed comment delta',
   ]) assert.ok(pre.includes(clause), clause);
   assert.match(decisionMenu, /\| `merge` \| Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold \|/);
-  assert.match(decisionMenu, /\| binding pending check \| Name the required check still running; watch only at delivery step 4/);
+  assert.match(decisionMenu, /^\| binding pending check \| Name the required check still running; watch only at delivery step 4 or its final `rebase` equivalent\. \|$/m);
+  assert.match(brief, /^\| Pending \|[^\n]*; run a bounded watch only at delivery step 4 or its final `rebase` equivalent through `reference\/post-selection-loop\.md` `### Wait course`;/m);
   const binding = section(brief, '**Binding classification**', '**Reviewer-check exception**');
   assert.match(binding, /`merge_state_status` is `BLOCKED`, `UNKNOWN` \(after the step-2 re-poll\), or `unreadable`/);
   assert.doesNotMatch(binding, /bypass_eligible/);
@@ -889,6 +890,10 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   assert.match(fixWave, /preserve it on interrupted reconciliation/);
   assert.match(fixWave, /source-changing commit/);
   assert.match(loop, /extends neither cap/);
+  assert.match(exits, /Apply the sync cap at Sync admission, not as a standalone exit/);
+  const loopSync = section(loop, '### Loop sync\n', '### No-progress obstacle\n');
+  assert.match(loopSync, /recorded `rebase` action or the delivery default/);
+  assert.match(loopSync, /required update[\s\S]*rebasing was declined/);
 });
 
 test('watch belongs only to delivery and renews only on own push', () => {
@@ -925,6 +930,8 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   assert.match(menus, /Under deliver, render no menu before an exit except contract exception/);
   assert.match(menus, /add exactly `2 x maxFixRounds` to both caps/);
   assert.match(loop, /every other non-numeric string is a change request/);
+  assert.match(loop, /exact `no rebase`[\s\S]*persist `repair.no_default_rebase: true`[\s\S]*re-render the same menu without a pick/);
+  assert.match(menus, /### Delivery rebase wording[\s\S]*`deliver` and `deliver with nits`[\s\S]*assess-terminal[\s\S]*type `no rebase`/);
   assert.match(loop, /including typed `deliver`/);
   assert.match(menus, /Render every menu in full: the standing sentence \(omit it for contract-exception\), every available row as `<n>\. <verb> - <consequence>`, then the hint/);
   assert.match(menus, /Quote a numeric pick only after the rendered menu/);
@@ -951,8 +958,8 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   assert.match(batch, /conflicts through `menus.md` `## batch summary`'s recovered CONFLICTING template/);
   assert.match(menus, /settle without another menu/);
   assert.match(loop, /continue after a failed step without retry/);
-  assert.match(loop, /After all picked steps finish, end through Teardown without another gatekeep-pr menu/);
-  assert.match(loop, /Retain the body files of unrun or failed posts and name them/);
+  assert.match(loop, /After all picked steps finish, end through `cleanup\.md` `## Teardown` without another gatekeep-pr menu/);
+  assert.match(cleanup, /Retain the body files of unrun or failed posts and name them/);
   assert.match(section(menus, '## final\n', '## post\n'), /Keep the resolved source, head, check results and merge state under show evidence, not a report line or hint parenthetical/);
   for (const redFlag of ['validated action-scoped retained authority', 'without `fix` while an open blocker exists', 'A CI wait while a blocker is open', 'cleanup` rendered on an ordinary open-PR menu', 'An ordinary open-PR `stop` offers teardown', 'Blockers are empty', 'Count file, description-only, and conflict-only attempts under the same cap', 'a grant never raises the cap', '## Consent table', '## Overlays', '## Conflicts']) {
     for (const text of [skill, loop, fixWave, brief, decisionMenu, menus, findings, report, sync]) assert.ok(!text.includes(redFlag), redFlag);
@@ -969,7 +976,7 @@ test('assess and terminal nit paths retain bounded write authority', () => {
   assert.match(loop, /`COMMENT` for `viewer\.is_author` true, `REQUEST_CHANGES` otherwise/);
   assert.match(decisionMenu, /without repair or sync/);
   assert.match(decisionMenu, /keep C# replies behind reply/);
-  assert.match(section(menus, '## States\n', '## Recommendation\n'), /\| assess-terminal \| Assess completed \| final \| merge, fix nits \|/);
+  assert.match(section(menus, '## States\n', '## Recommendation\n'), /\| assess-terminal \| Assess completed \| final \| merge, fast-forward, rebase, fix nits \|/);
   assert.match(loop, /exactly one complete D3 iteration/);
   assert.match(loop, /without changing course/);
   assert.match(loop, /Initialize missing accounting/);
@@ -987,6 +994,10 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   assert.match(syncBody, /repair\.wave\.sync\.pre_head/);
   assert.match(syncBody, /repair\.wave\.sync\.expected_remote_head/);
   assert.match(syncBody, /before sync and again before push/);
+  assert.match(syncBody, /On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after the fetch, regardless of refusal or sync slots/);
+  assert.match(syncBody, /^\| Delivery step 2[^\n]*merge-base --is-ancestor <sync base> HEAD[^\n]*ancestry exits 1/m);
+  assert.match(syncBody, /required update[\s\S]*rebasing was declined/);
+  assert.match(syncBody, /Skip the optional default with no sync slot/);
   assert.match(syncBody, /Preserve expected_remote_head through local repair and rebase/);
   assert.match(syncBody, /remote A, local repair B, then rebase C: lease A, restore B/);
   assert.match(syncBody, /mismatch must never replace A/);
@@ -1002,14 +1013,21 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   }
 });
 
-test('terminal nit selection blocks readiness until its single complete iteration settles', () => {
-  assert.match(brief, /action: fix-nits/);
+test('terminal one-shot selections block readiness until their iteration settles', () => {
+  assert.match(brief, /^- repair\.no_default_rebase\?: true$/m);
+  assert.match(brief, /action: \(fix-nits \| rebase\)\?,/);
   const next = section(loop, '### Next action\n', '### Exit check\n');
   assert.match(next, /Before invoking the entry Exit check, persist `repair.wave.action: fix-nits`/);
   assert.match(next, /selected_ids and payload snapshots/);
   assert.match(next, /Under deliver or deliver-nits or an outstanding terminal nit selection/);
   const exits = section(loop, '### Exit check\n', '### Loop sync\n');
-  assert.match(exits, /no outstanding terminal fix-nits selection/);
+  assert.match(exits, /no outstanding terminal `fix-nits` or `rebase` action/);
+  assert.match(next, /Before its entry Exit check, persist `repair.wave.action: rebase`/);
+  const rebase = section(fixWave, '### Final rebase\n', '## Wave\n');
+  assert.match(rebase, /review[\s\S]*lease push[\s\S]*Wait course[\s\S]*Re-render/);
+  assert.match(rebase, /last slot/);
+  assert.match(rebase, /Critical or Moderate[\s\S]*restore[\s\S]*obstacle/);
+  assert.match(rebase, /Never enter the delivery body or land the PR/);
   assert.match(next, /course unset or deliver/);
   assert.match(next, /release the one-shot hold only after selected work and reconciliation complete/);
   assert.match(next, /Obstacles and caps retain the checkpoint/);
@@ -1018,7 +1036,8 @@ test('terminal nit selection blocks readiness until its single complete iteratio
 });
 
 test('non-final stop resets to the last pushed head, removes owned trees and deletes the branch', () => {
-  const stop = section(cleanup, '## Non-final stop\n');
+  const stop = section(cleanup, '## Non-final stop\n', '## Teardown\n');
+  const teardown = section(cleanup, '## Teardown\n');
   assert.match(stop, /git -C <worktree\.path> reset --hard <last pushed head>/);
   assert.doesNotMatch(stop, /Keep: `(?:unpushed commits|uncommitted changes)|discarding those commits is a separate explicit human decision/);
   const identity = section(stop, 'Before any write,', 'Choose the last pushed head');
@@ -1026,7 +1045,7 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
   assert.match(identity, /Require equal canonical Git common directories.*`git rev-parse --path-format=absolute --git-common-dir`.*both.*`realpath`/);
   assert.match(identity, /For a linked checkout,.*`--git-dir`.*`gitdir` backlink.*recorded root's `\.git`/);
   assert.match(stop, /^Enter here for `stop`.*initial, assess-terminal, obstacle, contract-exception, or reject.*sync terminal stop.*failed Verify or Review helper.*recovered `CONFLICTING` set member/m);
-  assert.match(section(loop, '### Teardown\n'), /^Delegate non-final stop .*sync terminal, failed Verify\/Review, recovered CONFLICTING.* to `cleanup\.md` `## Non-final stop`\./m);
+  assert.match(teardown, /^Delegate non-final stop .*sync terminal, failed Verify\/Review, recovered CONFLICTING.* to `cleanup\.md` `## Non-final stop`\./m);
   const beforeRemoval = section(cleanup, '1. **Worktree.**', 'run [worktree removal]');
   assert.match(beforeRemoval, /reject cleanup.*neither.*note.*close, use Non-final stop's reset-target table before every eligible removal, including built-in removal.*`git -C <primary> rev-list <last pushed head>\.\.refs\/heads\/<worktree\.branch>`.*cleanup result.*hard stop.*without starting removal/i);
   for (const pattern of [
@@ -1054,19 +1073,19 @@ test('non-final stop resets to the last pushed head, removes owned trees and del
     /step 2 \(Branch\).*landed guard as met/, /this stop's removal result.*retained reject result/,
     /branch: skipped - already absent/, /branch: skipped - checked out at <path>/,
     /Never run terminal steps 3-4/, /no base pull or `## cleanup` overrides/,
-    /### Teardown/,
+    /`cleanup\.md` `## Teardown`/,
   ]) assert.match(stop, pattern);
   assert.match(stop, /Never substitute the loop's local recovery `repair\.wave\.sync\.pre_head` or the displayed `<pre_head7>`/);
   assert.doesNotMatch(stop, /\bgit\s+(?:-C\s+\S+\s+)?(?:push|fetch)\b/);
   assert.match(fixWave, /Push once to the recorded destination/);
   assert.match(fixWave, /On a newly successful push persist `<build_result>` as repair\.wave\.pushed_head and digest headRefOid/);
-  assert.match(loop, /never run cleanup steps 3-4 for a non-final stop/);
+  assert.match(teardown, /never run cleanup steps 3-4 for a non-final stop/);
   assert.match(skill, /cleanup steps 3-4 run on non-final stop/);
   assert.match(read('../skills/gatekeep-pr/reference/reject.md'), /Non-final stop.*confirmed removal.*failed removal.*eligibility skip/);
 });
 
 test('non-final stop classifies an unavailable local reset target before reading the discard receipt', () => {
-  const stop = section(cleanup, '## Non-final stop\n');
+  const stop = section(cleanup, '## Non-final stop\n', '## Teardown\n');
   const target = section(stop, 'Choose the last pushed head', 'For the discard receipt');
   assert.match(target, /`git -C <worktree\.path> rev-parse --verify '<last pushed head>\^\{commit\}'`[^\n]*hard stop for a reset-target failure with the actual Git error[^\n]*state that no reset ran/);
   const operation = section(stop, 'For the discard receipt', 'After verifying the reset');
@@ -1089,7 +1108,7 @@ test('batch courses preserve two budgets and parent lifecycle ownership', () => 
   assert.doesNotMatch(batch, /mode `assess`|assess and execute task|`assess` with ordinary|grant grammar|Retained fix\/merge-base grants/);
   assert.match(batch, /Only the first course pick may resolve.*initial D4 allowance/);
   assert.match(batch, /re-dispatch never reinitializes usage or caps/);
-  assert.match(batch, /Record direct picks as the child's `course` or terminal selection/);
+  assert.match(batch, /Record direct picks other than final `rebase` as the child's `course` or terminal selection/);
   assert.match(batch, /under `deliver`.*readiness, obstacle, or cap.*`REPORT`/);
   assert.match(batch, /child's template from `menus.md`/);
   assert.match(batch, /after all children finish, never on a live child's tree/);

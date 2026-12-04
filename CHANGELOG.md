@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Offer fast-forward below merge when the viewer can push to the base branch and the checked PR head contains its tip. An eligible author's ready-but-behind PR gets a rebase choice instead. Neither choice replaces the recommended action. Delivery rebases your own eligible PR onto the base by default; type `no rebase` to decline for that run. (#194)
+
 ## v9.3.5 - 2026-12-03
 
 - Stopping `gatekeep-pr` before merge on the initial, assess-terminal, obstacle, contract-exception, or reject menu, after a sync terminal stop or failed Verify or Review helper, or on a recovered `CONFLICTING` set member discards unpushed commits and tracked edits. Even after a switch from deliver to assess, the stop removes an eligible worktree and deletes the PR's local branch unless another checkout holds it.
