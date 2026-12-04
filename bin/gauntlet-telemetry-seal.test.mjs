@@ -102,6 +102,40 @@ test("seals the common-dir record: stamp, ship event, diff and re-derived durati
   assert.equal(existsSync(join(root, REC)), false, "in-flight file removed only after commit");
 });
 
+const jjVersion = spawnSync("jj", ["--version"], { encoding: "utf8" });
+test("colocated jj seal lists changes and records superseded banners from Git HEAD", {
+  skip: jjVersion.status === 0 ? false : "jj binary unavailable",
+}, (t) => {
+  const root = repo(t);
+  const old = "doc/specs/old.md";
+  write(root, old, "# Old\n");
+  commit(root, old);
+  const jj = (...args) => {
+    const r = spawnSync("jj", args, { cwd: root, encoding: "utf8", env: { ...process.env, ...GIT_ENV, JJ_CONFIG: "" } });
+    assert.equal(r.status, 0, r.stderr || r.error?.message);
+    return r.stdout;
+  };
+  jj("git", "init", "--colocate");
+  const marked = `# Old\n\n> **Superseded by:** [${SPEC}](./x.md) - fully\n`;
+  write(root, old, marked);
+  const jjOnly = "src/jj-only.ts";
+  write(root, jjOnly, "export const value = 1;\n");
+  assert.equal(jj("file", "show", "-r", "@", old), marked);
+  assert.equal(git(root, ["show", `HEAD:${old}`]), "# Old");
+  for (const committed of [false, true]) {
+    if (committed) {
+      commit(root, old);
+      write(root, REC, RECORD); // Start a fresh seal rather than retry the published record.
+    }
+    const result = run(root, ["--spec", SPEC]);
+    assert.equal(result.status, 0, result.stderr);
+    const rec = record(root);
+    assert.ok(rec.derived.modified_files.includes(old));
+    assert.ok(!rec.derived.modified_files.includes(jjOnly));
+    assert.deepEqual(rec.supersedes ?? [], committed ? [old] : []);
+  }
+});
+
 test("shipped CLI records companion legs and validates complete retry sets", (t) => {
   const root = repo(t);
   const args = ["--spec", SPEC, "--leg", "repo-b=abc1234", "--leg", "repo-c=https://example.test/pull/2?q=yes"];

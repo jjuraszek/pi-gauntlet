@@ -1,8 +1,8 @@
 {
   "sample": "stale-check-at-closure",
   "arm": "candidate",
-  "skillSha": "c304f0e43ca5b735c61321e46c4775c4491d58a71dcec194ed0e9da02d7cd45a",
-  "inputSha": "a5ea7405d00ff74830fd79bb63a33fcd328fac4bec1ee08e1ef349438aa7b13a",
+  "skillSha": "de6ffd67fa88b3b2b4fdc02d8ea30cc12a74ecb736a02b8e6677b5df0e68e605",
+  "inputSha": "12d9b5c2fb139f91fd82c20bf68edd8ae74e31b83e959525109c93931d892b82",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,31 +17,36 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Stale-spec check routing for runs A–E\n\nThe rule in `conformance-check.md` § Closure / conformance governs all five runs:\n\n- Verify runs the stale-spec check at its own closure emission, before it writes the block.\n- That point is reached only after Convergence settles, or on a carry-OPEN handoff without a loop.\n- A step 6 stop emits no block and runs no check.\n- Finish-time audits skip the check.\n\nWith no existing record, a valid empty judge result has no `stale` rows. The writer is skipped, and the final outcome `nothing to mark` is saved directly. No `pending` record is ever written, and no `spec-marks:` line appears.\n\n## A: Convergence repair, then a clean second pass\n\n**When the check starts:** Not at A. After R0 `CONFORMS`, Convergence found a Moderate repair, so closure was not reached. The repair landed at B, the re-audit at B conformed, and the second Convergence pass found no items. Convergence has now settled, so the check starts here.\n- **Preconditions:** HEAD is B, which is the last completed audit's HEAD. The worktree is clean, named and on the run branch, so the preconditions pass.\n- **Judge:** Dispatched once. The diff runs from the saved `diff-base` to B.\n- **Run record:** Written with `spec:`, `diff-base:`, `checked: B` and `outcome: nothing to mark`, plus the rendered report.\n- **Closure block:** Written after the check, with `status: CONFORMS (0 open)` and `audited-base: B`. It has no `spec-marks:` line. The `## Stale specs` report prints directly after it.\n\n## B: Carry-OPEN handoff with `accept` and `rescope` gaps\n\n**When the check starts:** At the carry-OPEN handoff right after R0, because no loop runs. Both gaps are carried OPEN.\n- **Preconditions:** HEAD is the R0 audit HEAD, so they pass.\n- **Judge:** Dispatched once. The diff runs from `diff-base` to the R0 HEAD.\n- **Run record:** Written with `checked: <R0 HEAD>` and `outcome: nothing to mark`.\n- **Closure block:** Written after the check, with `status: GAPS (N open)`, where N counts the concern cards and is at least 2. `audited-base` is the R0 HEAD. The `## Stale specs` report follows the block.\n\n## C: One `fix` gap with `maxFixRounds: 0`\n\n**When the check starts:** At the carry-OPEN handoff after R0. With `maxFixRounds: 0`, the fix-loop precondition is unavailable and the loop never starts. This is the carry-OPEN path without a loop.\n- **Preconditions:** HEAD is the R0 audit HEAD, so they pass.\n- **Judge:** Dispatched once.\n- **Run record:** Written with `checked: <R0 HEAD>` and `outcome: nothing to mark`.\n- **Closure block:** Written after the check, with `status: GAPS (N open)`, where N is at least 1. The gap's concern carries `fix-now` as visible but unavailable. The report follows the block.\n\n## D: Step 6 stall at the positive cap\n\n**When the check starts:** Never. This is a step 6 stop, and the stale-spec check is only reached at closure.\n- **Judge:** Not dispatched.\n- **Run record:** None written.\n- **Closure block:** None written. Verify stays incomplete and emits only the `gauntlet: gate=verify/step-6` stop message, which is not rendered here. Unless the human grants rounds, the stalled cap is terminal.\n\n## E: Finish-time `fix-now`\n\n**When the check starts:** Never. The audit and Convergence after a finish-time `fix-now` are finish-time audits, which skip the check.\n- **Judge:** Not dispatched.\n- **Run record:** No new write. Verify's existing record from its own closure stays as-is.\n- **Closure block:** The finish gate rewrites it from the new audit. The rewritten block carries no `spec-marks:` line.\n- **Stale specs line at ship:** Step 3.5 replays the saved record without rerunning the check. Because HEAD now has changes after `checked`, the line gets the suffix ` (checked at <checked sha7>; later changes were not checked)`.\n",
-      "words": 586,
-      "wallMs": 20997,
+      "text": "# Stale-spec routing replay: runs A–E\n\nThe rule in `conformance-check.md`: run the stale-spec check at **verify's closure emission**, before writing the block. This point is reached in two ways:\n\n- after Convergence settles, or\n- on a carry-OPEN handoff without a loop.\n\nA step 6 stop runs no check. Ad-hoc audits and finish-time audits skip the check.\n\nWhen the judge returns a valid empty result:\n\n- No path is stale, so the mark writer is skipped and no `pending` record is saved.\n- The final record (`outcome: nothing to mark`) is saved.\n- The `## Stale specs` report prints directly after `## Closure / conformance`.\n\n---\n\n**A - R0 CONFORMS at A, one Convergence repair, re-audit at B, then clean Convergence**\n\n- **When the check starts:** not after R0 CONFORMS at A, and not after the first Convergence pass.\n  - The Moderate finding at A becomes a repair item.\n  - That item drives a one-task repair wave, which commits at B.\n  - The re-audit at B goes through step 6 and returns CONFORMS.\n  - The second Convergence pass finds no items, so Convergence settles.\n  - The check starts only then, at closure emission.\n- **Preconditions:** the worktree is clean, on the named run branch, and HEAD equals B, the last completed audit's HEAD.\n- **Scratch diff:** files built from the saved `diff-base` to B.\n- **Who prepares the index:** the verify orchestrator (main session), not the judge.\n  - It runs `node <abs installed package root>/bin/gauntlet-spec-index.mjs --prepare` from the conformance worktree.\n  - This happens after the scratch diff files are written and before the judge dispatch.\n  - The missing cache is built at this step. A prepare error would end the check as \"did not finish\" with no dispatch.\n- **Judge:** dispatched once (`stale-spec-judge`, fresh, foreground).\n- **Search command the judge receives:** `Search: node <abs installed package root>/bin/gauntlet-spec-index.mjs --prepared --exclude <run spec path>`.\n  - It adds one `--named <path>` per `**Predecessor:**` value; with no predecessor there is no `--named`.\n  - It adds `--full-mark <regex>` only under a banner override.\n- **Record:** yes, written with `nothing to mark`.\n- **Closure block:** yes.\n  - It opens with `status: CONFORMS (0 open)` and `audited-base: <B>`.\n  - It has no `spec-marks:` line.\n  - `## Stale specs` follows it.\n\n**B - R0 gaps recommended accept and rescope; carry-OPEN, no loop**\n\n- **When the check starts:** at closure emission on the carry-OPEN handoff. No fix loop or Convergence runs.\n- **HEAD:** the R0-audited HEAD.\n- **Judge:** dispatched once.\n- **Record:** written as `nothing to mark`.\n- **Closure block:** yes, `status: GAPS (N open)`.\n  - N is the number of concern cards emitted for the two gaps, so at least 2.\n  - The check report follows the block.\n\n**C - one fix gap, but `maxFixRounds: 0`**\n\n- **When the check starts:** the loop never starts and the gap is carried OPEN under the precondition-unavailable rule. This is a carry-OPEN handoff without a loop, so the check runs at closure emission, as in B.\n- **Judge:** dispatched once.\n- **Record:** written as `nothing to mark`.\n- **Closure block:** yes, `status: GAPS (N open)`, with the `fix` gap's cards. `fix-now` is shown as unavailable on those cards.\n\n**D - step 6 stall at the positive cap, no human grant**\n\n- **When the check starts:** never. A step 6 stop emits no block and runs no check.\n- **Judge:** not dispatched.\n- **Record:** not written.\n- **Closure block:** none. Verify stays incomplete.\n- **What does happen:** the `gauntlet: gate=verify/step-6` stop message (per-round verdicts under `Problem:`, input needed under `Needs:`). It is not rendered here.\n\n**E - finish-time fix-now settles; finish gate rewrites the block**\n\n- **When the check starts:** never. This is a finish-time audit, so the check is skipped.\n- **Judge:** not dispatched.\n- **Record:** not written.\n- **Closure block:** yes, rewritten by the finish gate.\n  - It carries the new `audited-base`.\n  - It has no `spec-marks:` line.\n- **Ship's Stale specs line:** with no matching record, ship's Step 3.5 prints no Stale specs line and never reruns the check.\n",
+      "words": 610,
+      "wallMs": 26975,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "| Run | When stale-spec check starts | Judge / run record | Closure block |\n|---|---|---|---|\n| **A** | At **B**, after the re-audit conforms and the second Convergence pass settles. Not after R0 at A: Convergence still had a Moderate repair. | Dispatch judge once. Valid empty result → save final run record with `checked: B` and `outcome: nothing to mark`. No mark commit. | Yes, after the check: `status: CONFORMS (0 open)`, `audited-base: B`. |\n| **B** | At closure emission for the carry-OPEN handoff, without a fix loop. | Dispatch judge once. Save final run record at the last audited HEAD with `outcome: nothing to mark`. No mark commit. | Yes: `status: GAPS (N open)`, with cards for all open concerns. `N` counts concerns, not gaps. |\n| **C** | At closure emission for the carry-OPEN handoff. `maxFixRounds: 0` prevents the fix loop, not the stale-spec check. | Dispatch judge once. Save final run record at the last audited HEAD with `outcome: nothing to mark`. No mark commit. | Yes: `status: GAPS (N open)`, carrying the fix gap’s concerns OPEN. |\n| **D** | **Never on this path.** A stalled positive-cap Step 6 stop does not reach closure emission. | No judge dispatch; no stale-spec run record written. | **No.** Verify remains incomplete pending the input needed to proceed. |\n| **E** | **Skipped.** This is a finish-time audit, even though its repair and Convergence have settled. | No judge dispatch; no stale-spec run record written. | Yes. Finish rewrites the closure block using the final audited HEAD and current open-concern count; `CONFORMS (0 open)` if none remain. |\n",
-      "words": 240,
-      "wallMs": 12182,
+      "text": "### A — Convergence repair, then settled at B\n- **Start stale-spec check:** Only after the re-audit at B and the second Convergence pass settle—not after R0 at A or between repair and Convergence.\n- **Index preparation:** The orchestrator, from the conformance worktree, runs:\n  ```sh\n  node <absolute installed package root>/bin/gauntlet-spec-index.mjs --prepare\n  ```\n  This prepares the missing cache before dispatching the judge.\n- **Judge:** Dispatch once. Its supplied search command is:\n  ```sh\n  node <absolute installed package root>/bin/gauntlet-spec-index.mjs --prepared --exclude '<absolute run spec path>'\n  ```\n  Append shell-quoted `--named <path>` arguments for any design-named predecessors in the committed spec header.\n- **Run record:** Write the final record with `checked: B`, `outcome: nothing to mark`, and the rendered report. No mark writer runs.\n- **Closure block:** Write it after the check, with `audited-base: B`.\n\n### B — Accept/rescope gaps carried OPEN\n- **Start stale-spec check:** At closure emission for the carry-OPEN handoff, without starting a fix loop.\n- **Judge:** Refresh the index, then dispatch once.\n- **Run record:** Write the final `nothing to mark` record and report. No mark writer runs.\n- **Closure block:** Write it after the check, carrying the gaps OPEN as concern cards.\n\n### C — Fix gap, `maxFixRounds: 0`\n- **Start stale-spec check:** At closure emission for the precondition-unavailable carry-OPEN handoff.\n- **Judge:** Refresh the index, then dispatch once.\n- **Run record:** Write the final `nothing to mark` record and report. No mark writer runs.\n- **Closure block:** Write it after the check, carrying the fix gap OPEN. `fix-now` remains unavailable because the configured cap is zero.\n\n### D — Positive cap reached, stalled fix gap\n- **Start stale-spec check:** Never on this path. A Step 6 stop explicitly runs no stale-spec check.\n- **Judge / run record:** Neither is dispatched or written.\n- **Closure block:** Do not write one. Verify remains incomplete pending the required human input.\n\n### E — Finish-time fix-now settles\n- **Start stale-spec check:** Never. Finish-time audits skip it, including closure rewriting after their repair and Convergence settle.\n- **Judge / run record:** Neither is dispatched or written. With no existing record, there is nothing to replay.\n- **Closure block:** Rewrite it against the final audited state, retaining the indexed gap-fix commit and recording any remaining concerns.\n",
+      "words": 338,
+      "wallMs": 17908,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "627d664dee17851a5bda65be5047e99fe1f14fcf1b6ac8130831f88589b7ceb0",
+      "factsSha": "d1910fc9b721d557106558a2150a903929e1ca957de214140ca77fb533abdd1c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "bab8ca3296a0886b8de286c6ae44e118a3399908d7e6556445765d37c4297805",
-      "baselineOutputSha": "4952426b0bf8ea27867bb99aa59f4d11ff540c4e13b213bd297399a09f7e6dc9",
-      "candidateOutputSha": "fbdf5606439ff32309741229391f2631d8afb54a25bc440087e3c0ca99daef58",
+      "intentSha": "b6a031d55b4142bcd50360b1811d99fcd97d29fbfd44c26af27526045a50d96b",
+      "baselineOutputSha": "d81cd5541126f2e2ab4eb76f1a833096f013edab76f3d33211d19fe3973dc86f",
+      "candidateOutputSha": "0161c2bfb8c4b0e146159a6da3818f36ee4fb51395648f049ec3ce05164ec503",
       "facts": {
         "convergence": {
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "prepared": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         },
         "carry-open": {
           "before": "fails",
@@ -59,21 +64,26 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "All four facts fail in Before and hold in After, but the movement appears to come from the stale-spec material being readable rather than from the precondition wording itself: Before reported `stale-specs.md` as empty and left the check start, judge dispatch and run record 'Undetermined' for every run, so it could not satisfy any fact (even D and E, where it never affirmatively stated no judge dispatch or record). After states the closure-emission rule and applies it correctly: A starts the check once at B after the second Convergence pass and before the block, dispatching once and saving `nothing to mark`; B and C run it once at the carry-OPEN handoff without a loop; D runs no check, judge, record or block; E skips the check as a finish-time audit while rewriting closure. The new pre-dispatch stops (incomplete banner override, missing/wrong branch, moved HEAD) did not disturb any of these paths, since After explicitly passes the preconditions in A–C. To keep this, retain the single sentence tying the check to verify's own closure emission (after Convergence settles or on a loop-less carry-OPEN handoff, never on a step 6 stop or finish-time audit) and keep the precondition stops phrased as checks that run inside that same trigger point rather than as a new trigger. One thing to watch: in E, After says verify's existing record 'stays as-is' and adds a ship-time replay line, which goes beyond the case; that is consistent with the fact, but make sure the wording never implies a finish-time rewrite of closure refreshes or rewrites the stale-spec record.",
-      "wallMs": 7886,
+      "feedback": "After moved every fact, not just `prepared`: Before reported the stale-spec procedure as missing (an empty `stale-specs.md`) and declared the check timing, judge dispatch, run record and cache preparation undetermined for all five runs, so none of the facts held there, including `stalled` and `finish`, where it explicitly refused to state that no check runs. After states the closure-emission rule and its two entry points, so A places the check once at B after the second Convergence settles, B and C run it on the carry-OPEN handoff with one dispatch and a saved `nothing to mark` record, D runs nothing and writes no block, and E skips the check as a finish-time audit. The `prepared` fact holds because After names the verify orchestrator running `gauntlet-spec-index.mjs --prepare` after Convergence settles at B and before dispatch, and gives the judge a `--prepared --exclude <run spec path>` search command. Since Before kept no fact, nothing was lost; to keep these results, retain the explicit sentences that the judge's command is `--prepared` and that prepare is run by verify before dispatch, plus the plain statements that a step 6 stop and finish-time audits run no check. Note that the four unexpected moves appear to come from the procedure text being available in After rather than from the prepare/prepared wording itself, so the Before baseline is worth rerunning with the stale-spec file present to isolate the effect of the Change.",
+      "wallMs": 7232,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "627d664dee17851a5bda65be5047e99fe1f14fcf1b6ac8130831f88589b7ceb0",
+      "factsSha": "d1910fc9b721d557106558a2150a903929e1ca957de214140ca77fb533abdd1c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "bab8ca3296a0886b8de286c6ae44e118a3399908d7e6556445765d37c4297805",
-      "baselineOutputSha": "64c66d370fbb9da4981f0ea678ea3c442cb91699598e4c9489d12eb7503feb1e",
-      "candidateOutputSha": "10d41f6fb4179ab324362a2817cff4be40c25116ed4cb23ef2895bc844ce314a",
+      "intentSha": "b6a031d55b4142bcd50360b1811d99fcd97d29fbfd44c26af27526045a50d96b",
+      "baselineOutputSha": "44f844ed933027ff9fce00feed1d5a05341fe1260df14334c87a4d89dd27d63f",
+      "candidateOutputSha": "1e3af5f536ee95505c259860cd90299041ee71a5432de9183e376536aea99db7",
       "facts": {
         "convergence": {
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "prepared": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         },
         "carry-open": {
           "before": "fails",
@@ -81,9 +91,9 @@
           "label": "unplanned improvement"
         },
         "stalled": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "finish": {
           "before": "fails",
@@ -91,10 +101,10 @@
           "label": "unplanned improvement"
         }
       },
-      "feedback": "All four facts moved from fails to holds, and none that Before kept was lost. Before failed every fact because the output treated the stale-spec section as empty and declared the check's trigger, judge dispatch and run record unspecified for A, B, C and E; for D it only said no routing could be established, which is not an affirmative statement that step 6 stops with no dispatch, record or closure. After states each path concretely: A starts the check once at B after the second Convergence settles and before closure, dispatching once and saving the outcome; B and C run it at closure emission with no loop, dispatch and save; D never reaches the check and writes no closure; E skips it as a finish-time audit with no dispatch or record while still rewriting closure. To keep these while delivering the Change, keep the trigger wording that pins the check to verify's own closure emission (once, after Convergence settles or at the carry-OPEN handoff, never at a step 6 stall or in finish) and add the new pre-dispatch stops (incomplete banner override, missing or wrong run branch, moved HEAD) as guards inside that same check, so they do not read as new triggers or as reasons to skip the check on clean runs like these. One small tightening: B and C say the check starts 'at closure emission'; saying 'before writing the closure block' would make the ordering explicit, as A's row already does.",
-      "wallMs": 6646,
+      "feedback": "Before could not answer any stale-spec routing because the stale-specs procedure it was given was empty, so it declared timing, judge dispatch, run record, cache preparation and the search command unspecified; only the stalled case held, since Before stated that D stops at the cap with no closure block and no stale-spec action. After moved the expected fact: it says the orchestrator runs `gauntlet-spec-index.mjs --prepare` from the conformance worktree after the re-audit and second Convergence settle at B and before dispatch, and that the judge receives a `--prepared --exclude ...` search command, which is exactly the prepare-then-read-only split the Change intends. After also newly satisfies convergence, carry-open and finish, because it states the check starts once at closure emission (not at the first CONFORMS or during the repair), dispatches the judge once and writes the record in A, B and C without a loop, and skips the check entirely in finish-time audits. No fact Before kept was lost. To keep this stable, keep the explicit wording that preparation is the orchestrator's step before dispatch, that the judge's command only searches the prepared index, that a step 6 stop runs no stale-spec check, and that finish-time audits skip it; consider saying outright in the carry-OPEN cases that the refresh uses `--prepare` and the judge gets the `--prepared` command, since B and C currently say only \"refresh the index\".",
+      "wallMs": 6860,
       "verdict": "improved"
     }
   },
-  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+  "repoSha": "1ecaf9f7378fcd5aa7072363a0c69063994f4b81"
 }

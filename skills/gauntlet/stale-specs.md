@@ -11,13 +11,13 @@ Run once on the run's home branch. Without a run spec, skip the check. Never tur
    | HEAD differs from the last completed audit's HEAD | `HEAD moved since the last audit` |
 
 2. For a banner syntax override, require a mark prefix and a full-mark pattern before dispatch. Stop with `banner override states no mark prefix or full-mark pattern` when either is missing. Resolve `SCRATCH` for the checkout per [scratch folder](return-file.md#scratch-folder). Mint `mktemp -d "$SCRATCH/stale-specs.XXXXXX"`. Redirect `git diff` from the saved `diff-base` to the settled HEAD into three files there: `--name-status`, `--stat`, and patch. Delete this exact folder when done.
-3. Dispatch `subagent({ agent: "stale-spec-judge", context: "fresh", async: false, cwd: "<conformance worktree>", task })` once. Supply:
+3. From the conformance worktree, refresh the spec index with `node <absolute installed package root>/bin/gauntlet-spec-index.mjs --prepare`. On error, report the search failure without dispatch. On success, dispatch `subagent({ agent: "stale-spec-judge", context: "fresh", async: false, cwd: "<conformance worktree>", task })` once. Supply:
 
    - `Contract: <absolute run spec path>` and `Diff: <absolute names file> <absolute stat file> <absolute patch file>`.
    - `Formatter: CONTRACTS=<shell-quoted absolute run spec path>`. Enclose the path in single quotes and replace each literal apostrophe with `'\''`; the whole assignment is copied verbatim into the formatter.
    - One `Design-named: <path>, <scope>` per `**Predecessor:**` value in the committed spec header, verbatim and in order. With `**Predecessor:** none` or no such header, pass `Design-named: none` and no `--named` argument.
    - `Limit:` from `gauntlet_setting({ key: "closureReview" }).staleSpecLimit`.
-   - `Search: node <absolute installed gauntlet-spec-index.mjs> --exclude <run spec path>` plus `--named <path>` per named path. Shell-quote arguments as data. For an override, add `--full-mark <regex>`.
+   - `Search: node <absolute installed package root>/bin/gauntlet-spec-index.mjs --prepared --exclude <run spec path>` plus `--named <path>` per named path. Shell-quote arguments as data. For an override, add `--full-mark <regex>`.
 
 4. Treat phrase hits as nominations only. Require the judge's verdict on every admitted candidate before preparing any mark. Reject the entire reply on a dispatch error, a first line other than `Stale-spec check: complete`, a missing section, or any of these validation failures:
 

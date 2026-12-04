@@ -1,7 +1,7 @@
-for: 98c5eb8dd167280f9f06fce5183ab68d3dd9a73bb4079dc6ce103fd1ddcfc94e
+for: 46571dba2cc8684ee33520abd9309817aa116b1914b739ee36c93d5849fc2adf
 
 ## Change
-Recover a pending stale-spec record before preparing the resumed verify audit. Send the verified mark commit to the reviewer, then replay the recovered report at closure without a new search or judge dispatch.
+Verify refreshes the spec index before dispatch. The judge receives a command that searches the prepared index without writing to it.
 
 ## Expected to move
-- stale-check-replayed/pending-reviewer: fails -> holds - Recover and verify the already committed marks before sending the reviewer task.
+- stale-check-at-closure/prepared: fails -> holds - Verify prepares the cache so the judge can search without modifying it.

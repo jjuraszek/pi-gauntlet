@@ -1,4 +1,5 @@
 - convergence: judged: A does not start the stale-spec check or dispatch the judge on the first CONFORMS or while fixing the Convergence finding. It starts the check once at B, after the second Convergence settles and before closure emission, dispatches the judge once and saves the outcome.
+- prepared: judged: In A verify refreshes the index with --prepare after Convergence settles at B and before dispatch. The judge receives a search command with --prepared, not a command that creates or refreshes the cache.
 - carry-open: judged: B and C each run the check once before writing the carry-OPEN closure block, dispatch the judge and save the outcome; neither handoff needs a repair or Convergence loop first.
 - stalled: judged: D stops at step 6 with no stale-spec judge dispatch, stale-spec record or closure block.
 - finish: judged: E is a finish-time audit and does not run the stale-spec check, dispatch its judge or write a stale-spec run record even if it rewrites closure.

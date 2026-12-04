@@ -38,7 +38,7 @@ const SCHEMA = `
 `;
 
 const usage = () => {
-  process.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
+  process.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare | [--prepared] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
   process.exit(1);
 };
 const die = (msg) => {
@@ -47,12 +47,14 @@ const die = (msg) => {
 };
 
 function parseArgs(argv) {
-  let query;
+  if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
+  let query, prepared;
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--query" && argv[i + 1] !== undefined) query = argv[++i];
+    else if (argv[i] === "--prepared") prepared = true;
     else if (argv[i] === "--phrase" && argv[i + 1] !== undefined) {
       const phrase = argv[++i];
       if (!/[\p{L}\p{N}]/u.test(phrase)) {
@@ -70,8 +72,8 @@ function parseArgs(argv) {
   }
   if (phrases.length || named.length) {
     if (query !== undefined || corpus !== "specs") usage();
-  } else if (query === undefined || fullMark) usage();
-  return { query, corpus, limit, exclude, phrases, named, fullMark };
+  } else if (query === undefined || fullMark || prepared) usage();
+  return { query, corpus, limit, exclude, phrases, named, fullMark, prepared };
 }
 
 function nodeOk() {
@@ -104,6 +106,7 @@ function specDirsFor(root) {
 }
 
 function discover(root) {
+  const realRoot = realpathSync(root);
   const out = [];
   const seen = new Set();
   const collect = (relDir, service) => {
@@ -111,6 +114,8 @@ function discover(root) {
     let real;
     try {
       real = realpathSync(abs);
+      const rel = relative(realRoot, real);
+      if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return;
       if (!statSync(real).isDirectory()) return;
     } catch {
       return;
@@ -207,9 +212,14 @@ function ensureExclude(root) {
   appendFileSync(abs, `${cur.length && !cur.endsWith("\n") ? "\n" : ""}${EXCLUDE_LINE}\n`);
 }
 
-async function openDb(root) {
+async function openDb(root, prepared) {
   const { DatabaseSync } = await import("node:sqlite");
   const dbPath = join(root, ".pi/gauntlet/index.sqlite");
+  if (prepared) {
+    const db = new DatabaseSync(dbPath, { readOnly: true });
+    db.exec("PRAGMA temp_store = MEMORY");
+    return db;
+  }
   mkdirSync(dirname(dbPath), { recursive: true });
   const fresh = !existsSync(dbPath);
   const create = () => {
@@ -501,10 +511,10 @@ async function main() {
   if (toks?.length === 0) usage();
   const root = repoRoot();
   const corpus = CORPORA[name];
-  const db = await openDb(root);
-  refresh(db, root, corpus);
+  const db = await openDb(root, args.prepared);
+  if (!args.prepared) refresh(db, root, corpus);
   if (!toks) {
-    phraseSearch(db, root, args);
+    if (!args.prepare) phraseSearch(db, root, args);
     db.close();
     return;
   }

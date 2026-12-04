@@ -266,7 +266,7 @@ async function runCase(config, entry, dir) {
   const authDir = resolve(config.agentDir ?? process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi/agent"));
   process.env.PI_CODING_AGENT_DIR = agentDir;
   const index = (...args) => sh(process.execPath, [bin, ...args], { cwd: tree });
-  index("--named", spec, "--exclude", spec);
+  index("--prepare");
   const db = new DatabaseSync(join(tree, ".pi/gauntlet/index.sqlite"), { readOnly: true });
   const specsIndexed = db.prepare("SELECT count(*) AS n FROM specs WHERE path != ?").get(spec).n;
   db.close();
@@ -275,7 +275,7 @@ async function runCase(config, entry, dir) {
 
   const design = predecessorHeaders(contract);
   const named = design.map((value) => value.split(/,\s/, 1)[0]);
-  const searchArgs = ["--exclude", spec, ...named.flatMap((path) => ["--named", path]), ...(entry.fullMark ? ["--full-mark", entry.fullMark] : [])];
+  const searchArgs = ["--prepared", "--exclude", spec, ...named.flatMap((path) => ["--named", path]), ...(entry.fullMark ? ["--full-mark", entry.fullMark] : [])];
   const task = [
     `Contract: ${contractFile}`,
     `Diff: ${Object.keys(diffModes).map((mode) => join(dir, `diff.${mode}`)).join(" ")}`,

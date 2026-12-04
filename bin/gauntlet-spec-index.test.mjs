@@ -1,6 +1,7 @@
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readdirSync, existsSync, statSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -187,8 +188,15 @@ test("phrase search ignores specs in a parent-relative configured directory", (t
   const folder = `../${basename(sibling)}`;
   const local = "doc/specs/local.md", external = `${folder}/external.md`;
   const phrase = "mail queue";
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["doc/specs", folder] } } }));
   write(root, local, `# Local\n\n${phrase}\n`);
+  const initial = run(root, ["--named", local]);
+  assert.equal(initial.status, 0, initial.stderr);
+  // Older caches can already contain the outside path in both tables.
+  withDb(root, (db) => {
+    db.prepare("INSERT INTO specs (path, body, state) VALUES (?, ?, 'live')").run(external, phrase);
+    db.prepare("INSERT INTO files (corpus, path) VALUES ('specs', ?)").run(external);
+  });
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["doc/specs", folder] } } }));
   write(sibling, "external.md", `# External\n\n${phrase}\n`);
   const result = run(root, ["--phrase", phrase, "--named", external]);
   assert.equal(result.status, 0, result.stderr);
@@ -196,6 +204,39 @@ test("phrase search ignores specs in a parent-relative configured directory", (t
     ["corpus", "1"], ["named", external, "not indexed"], ["phrase", phrase, "1"],
     ["rank", "path", "title", "phrases", "snippet"], ["1", local, "Local", phrase, phrase],
   ]);
+  withDb(root, (db) => {
+    assert.deepEqual(db.prepare("SELECT path FROM specs").all().map((row) => row.path), [local]);
+    assert.deepEqual(db.prepare("SELECT path FROM files WHERE corpus = 'specs'").all().map((row) => row.path), [local]);
+  });
+});
+
+test("a judge search leaves the index cache and Git metadata unchanged", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const spec = "doc/specs/relay.md", phrase = "mail queue";
+  write(root, spec, `# Relay\n\n${phrase}\n`);
+  const snapshot = () => [".pi/gauntlet", ".git"].map((dir) => {
+    const base = join(root, dir);
+    if (!existsSync(base)) return null;
+    return ["", ...readdirSync(base, { recursive: true }).sort()].map((name) => {
+      const path = join(base, name), st = statSync(path, { bigint: true });
+      return [name, st.mtimeNs, st.isFile() ? createHash("sha256").update(readFileSync(path)).digest("hex") : null];
+    });
+  });
+  const args = ["--prepared", "--exclude", "doc/specs/current.md", "--phrase", phrase];
+  const cold = snapshot();
+  const missing = run(root, args);
+  assert.deepEqual(snapshot(), cold);
+  assert.notEqual(missing.status, 0);
+
+  const prepared = run(root, ["--prepare"]);
+  assert.equal(prepared.status, 0, prepared.stderr);
+  write(root, spec, "# Changed after preparation\n");
+  const warm = snapshot();
+  const result = run(root, args);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(snapshot(), warm);
+  assert.deepEqual(result.rows.at(-1), ["1", spec, "Relay", phrase, phrase]);
 });
 
 test("a warm phrase search reads indexed bodies and named states without opening spec files", (t) => {
