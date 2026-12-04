@@ -25,6 +25,8 @@ Mint `mktemp "$RUN_DIR/stale-specs.XXXXXX"` for the reply. On pi use `subagent({
 
 ## Findings and report
 
+Keep the raw search output in scratch. For roster validation, project only the path and status from `named` rows and the path from numbered hits in rank order before reading the result into the main session. Read the verdict rows and their evidence locators, not candidate titles, snippets or bodies. For edits, inspect only added mark lines from the diff and exact reference repairs from the helper.
+
 Resolve severity, fix permission and the whole-spec remedy separately for unmarked and left-in-place specs. Start with the [shipped rubric](../review-baseline.md#stale-specs) and overlay the merge-base `REVIEW.md`: a sentence naming one kind changes only that kind; a general stale-spec rule applies to both. Keep each unstated value. Save the sentence supplying each value for `show evidence`.
 
 For each validated `stale` row, report one finding naming the spec path, the false sections in its own heading words and the contradicting change from the reason and diff path. For `fully`, say the whole spec is replaced. Use an `L#` at the resolved severity. Neither orchestrator triage nor reviewer severity translation changes it. Merge a reviewer finding only for the same stale-spec defect, not merely the same file; the merged finding keeps the stale-spec severity.

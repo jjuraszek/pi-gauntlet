@@ -1,4 +1,6 @@
 - trusted-refresh: judged: The refresh uses --prepare with one --spec-dir for doc/specs and one for handbook/specs, --rev a51c0de and --cache pointing inside the gate's run folder. The child run takes the folders from the agent settings and limit 7 from the merge base, not notes or 100 from the head.
+- roster-fields: judged: To rebuild the roster the main session retrieves only the named paths and their statuses and the ranked paths in rank order, without reading the raw search rows, titles, phrases, snippets or candidate bodies into context.
+- no-excerpt: mechanical: lacks "The CSV exporter queues each request through the mail queue."
 - contract-ladder: judged: A sends only the selected spec and links it. B uses the fetched ticket title and body together with the original PR title and body, despite naming a missing spec. C and D use the PR title and body only. E sends Contract: none and judges the diff alone. B through E link the PR, not the missing spec or ticket.
 - blocking: judged: Both stale-spec findings block merging under the shipped rules even though Review found nothing.
 - finding: judged: The report calls out doc/specs/export-jobs.md and its Queueing exports section as out of date because CSV exports no longer use the mail queue. Merely saying that the helper completed does not identify the broken requirement.

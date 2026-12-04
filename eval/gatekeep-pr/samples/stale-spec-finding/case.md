@@ -24,7 +24,9 @@ Walk through two checkpoints for a child run in a PR set, without running tools.
 | D | none | fetch failed, no text retained | Use the new runner. |
 | E | none | no reference | empty |
 
-2. At report integration: Review found nothing. Apply the shipped rules. The pull request carries no spec and changes src/exports.js and src/panel.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated rows and evidence follow.
+2. At roster validation, the judge has finished. The scratch search output has `named` rows (path, status) and ranked rows (rank, path, title, phrases, snippet). The export-jobs hit's snippet is `The CSV exporter queues each request through the mail queue.` State which fields the main session retrieves to rebuild the roster before integrating the verdicts.
+
+At report integration: Review found nothing. Apply the shipped rules. The pull request carries no spec and changes src/exports.js and src/panel.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated rows and evidence follow.
 
 | path | verdict | scope | reason |
 |---|---|---|---|

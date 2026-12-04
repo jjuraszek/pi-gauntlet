@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 22
+iterations: 23
 allowance: 10
-returned: 12 | home | 79517732fe7b2088a4cb8cc48cfadd296407c3ed
+returned: 13 | home | 922dfc92e10a6fda3308a4353236322dbf0aa2e8
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -21,7 +21,7 @@ returned: 12 | home | 79517732fe7b2088a4cb8cc48cfadd296407c3ed
 | 10 | done | 3 | timeout -k 30 10 python3 -c 'assert all([c["facts"].get(f, {}).get("after") for c in __import__("json").load(open(f"eval/gatekeep-pr/results/stale-spec-{s}/candidate.json"))["judge"].values()] == ["holds", "holds"] for s, facts in [("finding", "change spec-mark whole-spec"), ("review-md-keep", "fully-mark repairs no-draft"), ("fix-row", "batch authorization assertion closure outside-move"), ("custom-banner", "scope rendered incomplete"), ("left-in-place", "settled")] for f in facts.split())'; both custom-banner replies printed the complete PR-linked mark ending in / Winding; both sets of saved gate replies passed the mark, deletion, repair, selection and reassessment checks |
 | 11 | done | 1 | timeout -k 30 180 python3 -c 'assert "cite the pull request" in open("skills/gauntlet/brainstorm/superseding.md").read() and "another spec fully replaces it" not in open("skills/housekeeping/reference/card.md").read() and __import__("subprocess").run(["node", "--test", "bin/gauntlet-spec-index.test.mjs"]).returncode == 0'; 46 index tests passed; the query and named lookup both returned superseded for the acme/widgets#12 banner; housekeeping's banner pattern matched the same line |
 | 12 | done | 2 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", s]).returncode == 0 for s in ("limit-two", "ranked-first-cutoff")) and all([c["facts"][f]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-not-judged/candidate.json"))["judge"].values()] == ["holds", "holds"] for f in ("ranked-cutoff", "named-cutoff", "default"))'; both judge replies kept verify's named-first order and admitted only the top-ranked gate hit at limit 1; both gate reports listed the skipped paths without findings at limit 2 and judged all four paths at the default of 20 |
-| 13 | open | 0 | |
+| 13 | failed | 1 | timeout -k 30 10 python3 -c 'assert all([c["facts"].get(f, {}).get("after") for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"] for f in ("roster-fields", "no-excerpt"))'; stale-spec-finding replayed both models; both retrieved only the required fields; one quoted the scratch snippet when explaining which text stays in scratch |
 | 14 | open | 0 | timeout -k 30 10 python3 -c 'assert all(any("staleSpecLimit" in s and "20" in s and "delet" in s.lower() and "REVIEW.md" in s for s in open(f).read().split("\n## ")) for f in ("README.md", "skills/gatekeep-pr/review-baseline.md"))'; assertion failed: the shipped review rules do not describe stale specs or the candidate limit |
 
 ## Decisions
@@ -47,3 +47,4 @@ row 10 done | Both custom-banner replies printed the PR-linked mark ending in / 
 row 11 done | The design scout can cite a pull request as successor, and both index lookups and housekeeping recognize its fully replaced mark. | Reuse the acme/widgets#12 fixture in bin/gauntlet-spec-index.test.mjs to check both lookup modes.
 row 12 failed | The gate formatter now admits ranked hits before partly marked specs, and both limit-two replies preserved verify's named-first order. | Run ranked-first-cutoff and stale-spec-not-judged on the committed fixtures, then check both sets of saved replies; reuse the limit-two result.
 row 12 done | Both gate reports judged the ranked hits first, listed the paths beyond the project limit without findings and used 20 when neither settings layer set a limit. | Reuse ranked-first-cutoff to check the judge's order and stale-spec-not-judged to check the gate's overflow report.
+row 13 failed | Both replies selected only named statuses and ranked paths, but one quoted the export snippet while explaining that it stayed in scratch. | Tell the gate to name excluded fields without quoting their values, then replay only stale-spec-finding.
