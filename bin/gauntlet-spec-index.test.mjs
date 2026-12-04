@@ -228,6 +228,20 @@ test("prepared lookup reads cached marks and passages even after file removal", 
   assert.deepEqual(run(root,args).header,['corpus','0']);
 });
 
+test("a request-named amendment needs no phrase hit and still obeys the passage limit", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/archive.md", successor = "doc/specs/routes.md";
+  const mark = `> **Superseded by:** [${successor}](routes.md) - Limits`;
+  write(root, path, `# Delivery\n\n${mark}\n\n## Attempts\n\nStop after one try.\n`);
+  const args = ["--read", "--named", path];
+  const named = ["named", path, "live"];
+  assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Delivery"], ["mark", path, "Limits", successor],
+    ["passage", path, "Delivery", "3"], ["# Delivery"], [mark]]);
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
+  assert.deepEqual(run(root, args).rows, [named, ["not read", path, "Delivery"]]);
+});
+
 test("ordinary request words in a spec do not nominate it for an absent code name", t => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));

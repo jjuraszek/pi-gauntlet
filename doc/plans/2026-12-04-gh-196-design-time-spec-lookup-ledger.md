@@ -3,9 +3,9 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 11
+iterations: 12
 allowance: 10
-returned: 9 | home | 57ebac939cb4389224f6979f8fc6898e1b75522f
+returned: 10 | home | 2187eacbe5bd22939dead8b1a5fb74a09a7512bc
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -18,7 +18,7 @@ returned: 9 | home | 57ebac939cb4389224f6979f8fc6898e1b75522f
 | 7 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 51 passed; a spec sharing only ordinary request words produces zero hits for the touched code name |
 | 8 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; docs read and ranked output both nominate the body-only class hit and omit the decoy; 47 passed |
 | 9 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs scripts/brainstorming-contract.test.mjs src/bins/gauntlet-telemetry-readers.test.mjs src/bins/gauntlet-telemetry-migration.test.mjs; 121 passed; --query exits 1 with usage and no skill or persona calls it; migrated file lists match the checkout projection |
-| 10 | open | 0 | |
+| 10 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs scripts/brainstorming-contract.test.mjs; 107 passed; the named amendment prints its title passage and mark or just its unread heading under a one-character limit; both saved handoffs name only the replaced and amended specs as predecessors |
 | 11 | done | 0 | timeout -k 30 10 python3 -c 'assert all(term in open(path).read() for path in ("README.md", "skills/gauntlet/brainstorm/gatherer.md") for term in ("--read --phrase", "--corpus docs", "specIndex.readLimit", "100000", "Spec:", "Not read:"))'; both documents describe the shared lookup, passage budget and draft handoff |
 
 ## Decisions
@@ -40,3 +40,4 @@ row 5 done | Both scouts summarized what the earlier decisions mean for the retr
 row 6 done | Both scouts named the superseded receipt scope and its successor under the read entry and included no marks on the unread list. | nothing new to build on
 row 9 done | Removed keyword search so design lookup and verify both use phrase search over indexed bodies. | Use --phrase for ranked matches and add --read for passages and modified-file lists.
 row 11 done | Documented how the scout finds body matches in both corpora, budgets passage reads and summarizes decisions in the draft. | Use the README's Spec search index section for the commands, default limit and handoff format.
+row 10 done | Verified that replacements and amendments keep scoped Predecessor lines, even when the lookup cannot read a request-named spec. | Reuse the named-amendment fixture in bin/gauntlet-spec-index.test.mjs to check title passages, partial marks and unread headings.

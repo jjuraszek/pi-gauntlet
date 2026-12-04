@@ -459,6 +459,8 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /as builds on, a spec whose read passage states a decision the change must respect/);
   assert.match(gatherer, /saved full output from its first byte to its end in bounded chunks/);
+  assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
+  assert.match(gatherer, /Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed/);
   assert.match(gatherer, /Not read: <path> - <headings>/);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
