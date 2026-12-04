@@ -20,12 +20,10 @@ Consumers A and B combined. Recall and precision are fractions. Characters count
 | 2 | N3/passage/rank/E2 | 55 | 77 | 0.4156 | 0.6463 | 437 | 4798488 |
 | 2 | N1/passage/rank/E1 | 55 | 77 | 0.3766 | 0.7419 | 427 | 4866954 |
 | 2 | N1/passage/rank/E2 | 55 | 77 | 0.4416 | 0.6450 | 397 | 5069881 |
-| 3 | today | 56 | 96 | 0.3438 | 0.7660-0.8511 | 2 | 1328122 |
-| 3 | N1/passage/rank/E1 | 56 | 96 | 0.3958 | 0.8299 | 404.5 | 4805801 |
-| 3 | N1/passage/rank/E2 | 56 | 96 | 0.4167 | 0.7541 | 374.5 | 4619508 |
+| 3 | today | 57 | 99 | 34/99 (0.3434) | 76/95 (0.8000) | 2 | 1403850 |
+| 3 | N1/passage/rank/E1 | 57 | 99 | 38/99 (0.3838) | 122/147 (0.8299) | 404 | 4805801 |
+| 3 | N1/passage/rank/E2 | 57 | 99 | 40/99 (0.4040) | 138/183 (0.7541) | 377 | 4719443 |
 
-Today's recall was rescored from the saved handoffs (33 of 96 reference specs, up from 32). Saved judges cover 86 of 94 items, of which 72 are relevant. The precision range treats the eight unjudged items as either all irrelevant or all relevant; no model was called during rescoring. Today's recall remains below the selected variant's.
+The confirmation half includes the consumer B case added by session deduplication, with three reference specs. All eight previously unjudged entries from today's lookup now have three votes each. The tuning half is unchanged.
 
-The table covers the original 111 measured cases. Deduplicating by session ID adds one unmeasured confirmation case for consumer B, with three reference specs. The rebuilt confirmation half has 57 cases and 99 reference specs; the tuning half is unchanged. No confirmation result covers the added case yet.
-
-Selected on the measured cases: N1/passage/rank/E2.
+N1/passage/rank/E2 remains selected. Its confirmation precision is 138/183, above the one-half floor, and its recall is 40/99 versus 34/99 for today's lookup.
