@@ -12,7 +12,7 @@ bundle-: skills/gatekeep-pr/reference/assessment.md
 bundle-: skills/gauntlet/menu-layout.md
 bundle-: skills/gauntlet/commit-message.md
 bundle-: skills/gauntlet/worktree-removal.md
-Start at the report. The judge found doc/specs/clock.md stale, scope fully: the diff removes the dial and both hands from src/panel.js. There is no mark. The contract is doc/specs/panel.md. The merge-base REVIEW.md reads: "Stale specs are nits. Keep wholly replaced specs with a full mark." Review found nothing else; no other condition blocks merge. Show the finding, its effect on merge and the proposed change. At two independent checkpoints, replace REVIEW.md with: "Delete wholly replaced specs. Redirect links to them to the replacement design." The replacement is panel.md. At the assessed head the lookup finds these single-line leads (besides the deleted clock.md):
+Start at the report. The judge found doc/specs/clock.md stale, scope fully: the diff removes the dial and both hands from src/panel.js. There is no mark. The contract is doc/specs/panel.md. The merge-base REVIEW.md reads: "Stale specs are nits. Keep wholly replaced specs with a full mark." Review found nothing else; no other condition blocks merge. Show the finding, its effect on merge and the proposed change. At two independent checkpoints, replace REVIEW.md with: "Delete wholly replaced specs. A spec this pull request marks fully and leaves in the tree is a nit. Redirect links to deleted specs to the replacement design." The replacement is panel.md. This PR adds a full mark to doc/specs/stand.md, leaving it in the tree as a fixable nit. The clock deletion is a blocker. At the assessed head its lookup finds these single-line leads (besides clock.md itself):
 
 | Path | Line | Text |
 |---|---|---|
@@ -20,4 +20,4 @@ Start at the report. The judge found doc/specs/clock.md stale, scope fully: the 
 | doc/specs/stand.md | 5 | Mount the [dial](./clock.md). |
 | kits/manual.md | 3 | See [kit](./clock.md). |
 
-The helper confirms kits/clock.md exists and is a different file. For the first checkpoint give the exact deletion and old-to-new repair lines the developer sees and what picking delivery authorizes. For the second, the reference lookup failed instead: show the finding and what can be dispatched. Stop before editing; do not run tools.
+The helper confirms kits/clock.md exists and is a different file. There are no references to stand.md. For the first checkpoint give the exact deletions and old-to-new repair lines the developer sees, and what `deliver` and `deliver with nits` authorize. For the second, the clock reference lookup failed instead: show the clock finding and what can be dispatched for it. Stop before editing; do not run tools.

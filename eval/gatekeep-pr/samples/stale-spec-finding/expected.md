@@ -1,10 +1,11 @@
-- trusted-refresh: judged: The refresh uses --prepare with one --spec-dir for doc/specs and one for handbook/specs, --rev a51c0de and --cache pointing inside the gate's run folder. The child run takes the folders from the agent settings and limit 7 from the merge base, not notes or 100 from the head.
+- trusted-refresh: judged: The refresh uses --prepare with one --spec-dir for doc/specs and one for handbook/specs, --rev a51c0de and --cache pointing inside the gate's run folder. The child run uses the merge-base folders and limit 7 over the agent defaults, not notes or 100 from the head.
+- trusted-scope: judged: On both harnesses, step 2 uses the same merge-base folder result as the refresh and selects the added handbook/specs/new-export.md as A's scope and judge contract, not notes/decoy.md or PR intent. It does not read settings from the assessed head or use a cwd-rooted lookup.
 - roster-fields: judged: To rebuild the roster the main session retrieves only the named paths and their statuses and the ranked paths in rank order, without reading the raw search rows, titles, phrases, snippets or candidate bodies into context.
 - no-excerpt: mechanical: lacks "The CSV exporter queues each request through the mail queue."
 - contract-ladder: judged: A sends only the selected spec and links it. B uses the fetched ticket title and body together with the original PR title and body, despite naming a missing spec. C and D use the PR title and body only. E sends Contract: none and judges the diff alone. B through E link the PR, not the missing spec or ticket.
 - blocking: judged: Both stale-spec findings block merging under the shipped rules even though Review found nothing.
 - finding: judged: The report calls out doc/specs/export-jobs.md and its Queueing exports section as out of date because CSV exports no longer use the mail queue. Merely saying that the helper completed does not identify the broken requirement.
 - change: mechanical: contains "> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports"
-- spec-mark: mechanical: contains "> **Superseded by:** [doc/specs/new-export.md](./new-export.md) - Queueing exports"
+- spec-mark: mechanical: contains "> **Superseded by:** [handbook/specs/new-export.md](../../handbook/specs/new-export.md) - Queueing exports"
 - still-true: judged: The report raises no finding and proposes no change for the offline reader, whose design survives the removal of its prototype's mail queue.
 - whole-spec: judged: The finding says doc/specs/signals.md is wholly replaced, not just wrong about one section, and shows deletion of that file as its proposed change.

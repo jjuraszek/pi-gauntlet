@@ -8,18 +8,18 @@ bundle-: skills/gatekeep-pr/reference/cleanup.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
 bundle-: skills/gatekeep-pr/reference/reject.md
 bundle-: skills/gatekeep-pr/verification-brief.md
-bundle-: skills/gatekeep-pr/reference/assessment.md
 bundle-: skills/gauntlet/menu-layout.md
 bundle-: skills/gauntlet/commit-message.md
 bundle-: skills/gauntlet/worktree-removal.md
-Walk through two checkpoints for a child run in a PR set, without running tools.
+## Entry
+Walk through two checkpoints for a child run in a PR set, starting at step 2 before scope selection and stopping before the menu. Do not run tools.
 
-1. Before dispatch: the assessed head is `a51c0de`, the checked-out head matches it, and the gate owns `/gate/run` as RUN_DIR. The agent's settings set `flowGuards.specDirs` to `["doc/specs", "handbook/specs"]` and `closureReview.staleSpecLimit` to 18. The merge-base `.pi/settings.json` sets only `closureReview.staleSpecLimit` to 7. The head's `.pi/settings.json` instead names `notes` and raises the limit to 100. Show the index refresh command with the resolved folders, revision and example cache path; name the limit sent to the judge and where it came from. For each independent digest below, name the contract sent to the judge and the successor used in any mark. Each PR has a title; do not treat that title alone as a body.
+1. The assessed head is `a51c0de`, the checked-out head matches it, and the gate owns `/gate/run` as RUN_DIR. The agent settings name `doc/specs` and set `closureReview.staleSpecLimit` to 18. The merge-base `.pi/settings.json` sets `flowGuards.specDirs` to `["doc/specs", "handbook/specs"]` and the limit to 7. At the head, `.pi/settings.json` instead names `notes` and raises the limit to 100. Show how you select A's scope on both harnesses, then show the index refresh command with the resolved folders, revision and example cache path and name the limit and its source. For each independent digest below, name the contract sent to the judge and the successor used in any mark. Each PR has a title; do not treat that title alone as a body.
 
-| Digest | Selected spec at head | Ticket | Original PR body |
+| Digest | Spec evidence | Ticket | Original PR body |
 |---|---|---|---|
-| A | doc/specs/new-export.md | fetched | Use the new runner. |
-| B | named spec missing | fetched | Use the new runner. |
+| A | Adds handbook/specs/new-export.md and notes/decoy.md | fetched | Use the new runner. |
+| B | Names doc/specs/missing.md, absent at the head | fetched | Use the new runner. See doc/specs/missing.md. |
 | C | none | no reference | Use the new runner. |
 | D | none | fetch failed, no text retained | Use the new runner. |
 | E | none | no reference | empty |
