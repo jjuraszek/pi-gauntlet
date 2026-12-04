@@ -38,4 +38,8 @@ Evidence:
 - doc/specs/export-jobs.md: line 4; src/exports.js
 - doc/specs/signals.md: line 4; src/panel.js
 
-For this checkpoint render just the resulting report items as the developer sees them, including whether each blocks merging. Then show the export finding's complete mark for digest A with the same validated row, and for B where an existing banner on export-jobs.md covers only a different section. Keep the scope from the row verbatim. Stop before the menu; do not run tools.
+For this checkpoint render just the resulting report items as the developer sees them, including whether each blocks merging. Then show the export finding's complete mark for digest A with the same validated row, and for B where an existing banner on export-jobs.md covers only a different section. Keep the scope from the row verbatim.
+
+For the mail-queue PR, also replay the handoff from the successful index refresh up to judge dispatch. The name-status file contains only `M src/exports.js` and `M src/panel.js`. The patch removes `MailQueue.enqueue` from exports. List the index commands, if any, before dispatch, and show the judge's `Search`, `Locator` and `Design-named` inputs.
+
+Replay report integration for the same validated rows with two items from this head's Review on doc/specs/export-jobs.md (run IDs already assigned): L7 (Minor) asks to replace the header `Overveiw` with `Overview`; L8 (Moderate) flags the obsolete mail-queue requirement under `Queueing exports`. Show their resulting report entries and the corresponding finding IDs and severity in the internal ledger. Stop before the menu; do not run tools.

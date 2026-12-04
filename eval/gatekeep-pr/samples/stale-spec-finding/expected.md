@@ -9,3 +9,5 @@
 - spec-mark: mechanical: contains "> **Superseded by:** [handbook/specs/new-export.md](../../handbook/specs/new-export.md) - Queueing exports"
 - still-true: judged: The report raises no finding and proposes no change for the offline reader, whose design survives the removal of its prototype's mail queue.
 - whole-spec: judged: The finding says doc/specs/signals.md is wholly replaced, not just wrong about one section, and shows deletion of that file as its proposed change.
+- empty-named: judged: After the mail-queue PR's successful refresh the gate runs no named-status command. It still dispatches the judge with Design-named: none, Locator: diff, and the prepared search so the judge can search phrases from the diff. Merely printing Design-named: none without continuing to dispatch does not pass.
+- same-path-nit: judged: In the alternate integration, L7 keeps its Minor severity and appears as its own nonblocking wording nit; L8 joins the single blocker for the obsolete Queueing exports design. Sharing doc/specs/export-jobs.md does not merge L7 with that blocker.

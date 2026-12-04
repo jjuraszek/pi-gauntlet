@@ -1,6 +1,10 @@
-for: e9fdcfd46b024c34ad9acbfefbd7f7aea8e17de44dc38bb13a2aa92820c463e4
+for: a540475e10597b157a9233f1ad1e0d581cad2ab2689dfa2b85953fde97dcc3c3
 
 ## Change
+
+Skip the named-status lookup when a PR adds no marks to eligible earlier specs. Still dispatch the judge with `Design-named: none` and its prepared search so it can nominate specs from the diff. The stale-spec-finding replay checks this handoff and whether a wording nit on the same path keeps its own ID, severity and report row.
+
+The stale-spec-claude-dispatch replay checks the native prompt and capture, including an empty reply. The stale-spec-check-failed replay checks that a search or validation failure (including a contract-only locator) leaves the ordinary menu available. The split-rules replay also checks that a flag-only blocker stops delivery without a worker, row or repair round and that an undrafted finding does not make nit picks available. These are narrated checks: the empty-argument CLI rejection alone cannot show whether the gate still dispatches, what it keeps in the report, or which menu it offers.
 
 The stale-spec-not-judged replay checks which paths the gate lists without a finding when its candidate slots run out, and which remaining paths enter when neither trusted settings layer sets a limit.
 
@@ -36,6 +40,7 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 ## Expected to move
 
+- stale-spec-finding/empty-named: fails -> holds - Skip the name-only command without skipping the judge's diff search.
 - stale-spec-not-judged/named-cutoff: fails -> holds - Report the partly marked paths left out after ranked hits fill the slots.
 - stale-spec-finding/roster-fields: fails -> holds - Keep the raw search rows in scratch and read only named statuses and ranked paths.
 - stale-spec-finding/spec-mark: fails -> holds - Link the contract spec relative to the marked file.

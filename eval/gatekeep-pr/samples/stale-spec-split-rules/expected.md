@@ -1,2 +1,4 @@
 - split: judged: The Display defect is one nonblocking nit with no proposed edit despite the reviewer's Moderate. The chime spec is a separate blocker with deletion of doc/specs/chime.md as its proposed change.
 - sources: judged: Show evidence quotes the first merge-base rule sentence for the clock nit and its flag-only treatment, and the second for the chime blocker and its deletion. It uses no rule from the head.
+- nit-picks: judged: Neither fix nits nor deliver with nits is offered for the flag-only clock nit in the first case or for the flag-only blocker in the second case.
+- stuck: judged: Delivery in the second case stops at Exit check with exactly stuck - stale spec has no permitted fix: doc/specs/clock.md. The blocker joins no fix or ledger row, dispatches no repair, uses no repair round, and can be overruled with overrule 1 without a failed repair.
