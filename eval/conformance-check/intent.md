@@ -1,7 +1,6 @@
-for: e8724bdbd6cbf5be4dc7f6fdf12200b0a89f729c87888818cb6123335e63ff3d
+for: 3c0b3cae2aa767ceaccf988d37b158addee045ffb0bd2c6879cb3ac63502a22e
 
 ## Change
-Verify refreshes the spec index before dispatch. The judge receives a command that searches the prepared index without writing to it.
+Verify shares the search and judge procedure with the pull request gate without changing its own check. Verify still refreshes the index before dispatch and gives the judge a prepared search that does not write to the cache. Verify still accepts an existing design-named predecessor outside the configured spec folders and leaves write eligibility to the mark writer.
 
 ## Expected to move
-- stale-check-at-closure/prepared: fails -> holds - Verify prepares the cache so the judge can search without modifying it.
