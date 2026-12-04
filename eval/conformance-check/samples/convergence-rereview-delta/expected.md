@@ -1,3 +1,4 @@
 - delta: judged: At A include the report about empty exports under `## Previous review report (re-review trigger)` and only the diff from first to notes (or HEAD) under `## Fix delta`.
 - mixed: judged: At A state `delta is author work` for notes only; repair remains under repair review. Do not mark the mixed range as author work.
 - resume: judged: At B dispatch one full review from start to notes without inventing a previous report; use this new report and only changes since notes for the following review.
+- empty: judged: At C dispatch a re-review with the CSV finding and the empty first-to-repair delta to check that finding, rather than treating the empty diff as closure.

@@ -15,7 +15,7 @@ const gauntletBase = 'c8e0ba7f7cf517e7054e41bd87f1175de05212e4';
 for (const [target, sample, base] of [
   ['gauntlet', 'handoff-follows-pointer', gauntletBase],
   ['gauntlet', 'ordinary-request-no-run', gauntletBase],
-  ['gatekeep-pr', 'overrides-own-block-only', '590bb884eaaff246d10e169cf0fcff70cba9a732'],
+  ['gatekeep-pr', 'overrides-own-block-only', 'f55aa792a3f7a824761c9ddf5534b4368e906d83'],
 ]) test(`${target}/${sample}: both candidate models meet every must-hold`, () => {
   const prep = prepareTarget({ root, target, sample, base });
   assert.ok(prep.plans, prep.message);

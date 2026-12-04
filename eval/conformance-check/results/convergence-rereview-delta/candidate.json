@@ -1,8 +1,8 @@
 {
   "sample": "convergence-rereview-delta",
   "arm": "candidate",
-  "skillSha": "2c4406439033078e9aae782ef5d931f30f54f19c461a39f78ba9eebcfa6efc84",
-  "inputSha": "6034e87640612b6f1cdffe817617259cda00b6bf04dbdcba215dc3a2b8e3edd4",
+  "skillSha": "50a6b3d8c264eb7b83cd9cd929a1481ccd7f96e3310627a6a5894aa1248ec884",
+  "inputSha": "149fc204c2f13a64b12ce0d3a3e4950358d3c6887cb5658210ac31628cce83c9",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Checkpoint A: previous report and its head available\n\nThis is a later review, so it covers only the delta since the previous review head (`first`), not `start..notes`.\n\n```text\nsubagent({\n  agent: \"wave-reviewer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"<conformance worktree>\",\n  task: \"\"\"\nSCOPED_TEST_COMMANDS: none\n\n## Previous review report (re-review trigger)\nFIX_FIRST: Empty exports crash the CSV writer.\n\n## Fix delta\nProduced by: git -C \"<conformance worktree>\" diff first..notes\n\nCommits in this delta:\n- repair: Convergence repair for the previous report's FIX_FIRST finding\n  (empty exports crash the CSV writer). Review it under the repair rule:\n  confirm it resolves that finding and introduces no regression.\n- notes: conformance gap fix for G2, from the auto-applied fix commits\n  index (G2: notes). Delta is author work. This applies to commit notes only.\n\"\"\"\n})\n```\n\n- Record HEAD `notes` at dispatch.\n- Retain `notes` with the returned report as the boundary for any later review.\n- Before selecting repairs, check each finding against `git diff first..notes`. Cite the contrary hunk for any finding the diff disproves.\n\n## Checkpoint B: resumed session, previous report lost\n\nThe previous Convergence report is missing, so the incremental form is not allowed. Run one full review from the R0 boundary (`r0-head` = `start`). This task has no previous-report section and no fix-delta section.\n\n```text\nsubagent({\n  agent: \"wave-reviewer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"<conformance worktree>\",\n  task: \"\"\"\nSCOPED_TEST_COMMANDS: none\n\nReview the full diff produced by:\ngit -C \"<conformance worktree>\" diff start..notes\n\"\"\"\n})\n```\n\n- Record HEAD `notes` at dispatch.\n- Retain `notes` with the returned report.\n- Check each finding against `start..notes` before selecting repairs.\n\n**If another repair is needed after B,** the sequence is:\n1. The repair is integrated as one Convergence repair commit (call it `repair2`).\n2. A re-audit runs.\n3. Convergence runs again.\n\nThe following review then receives:\n- **`## Previous review report (re-review trigger)`:** the full report returned by this B dispatch, verbatim.\n- **`## Fix delta`:** only `git -C \"<conformance worktree>\" diff notes..<HEAD at that dispatch>`. The base is `notes`, the head recorded and retained with B's report.\n- **`repair2`:** named as the Convergence repair and reviewed under the repair rule. It is not in the `auto-applied fix commits` index and never gets \"delta is author work.\"\n- **Any gap-fix commits in that range:** only commits that the intervening re-audit adds to the index (e.g. a new `Gn: SHA`) are named, each with \"delta is author work\" for that commit only.\n- **`SCOPED_TEST_COMMANDS`:** none.\n- **Dispatch settings:** foreground, `async: false`, `cwd` = the conformance worktree.\n",
-      "words": 390,
-      "wallMs": 14622,
+      "text": "# Next reviewer task at each checkpoint\n\nAll three are direct `wave-reviewer` dispatches. None goes through `requesting-review.md`. Each uses `subagent({ agent: \"wave-reviewer\", context: \"fresh\", async: false, cwd: \"<conformance worktree>\", task })`.\n\n---\n\n## A. Previous report and its head are available\n\nThis is a re-review. The previous review ran at `first`, and HEAD is now `notes`.\n\n**Task:**\n\n```text\nSCOPED_TEST_COMMANDS: none\n\n## Previous review report (re-review trigger)\nFIX_FIRST: Empty exports crash the CSV writer.\n\n## Fix delta\ngit diff first..notes\n\nCommits in this delta:\n- repair: Convergence repair answering the previous report's FIX_FIRST finding\n  (empty exports crash the CSV writer). Check that the finding is resolved and\n  that the repair introduced no regression.\n- notes: gap fix G2 (from the auto-applied fix commits index: G2: notes).\n  Delta is author work for this commit only. Review it as new work.\n\nReport each previous finding as resolved or still open, plus any new\nCritical/Moderate/Minor findings within the fix delta.\n```\n\n**Recorded with this dispatch:** review head = `notes`, kept with the returned report for the next review.\n\n---\n\n## B. Resumed session, previous report lost\n\nThe previous Convergence report is gone, so no re-review is possible. This is one full review over the `r0-head` boundary. The diff `start..notes` is non-empty, so the review is not skipped.\n\n**Task:**\n\n```text\nSCOPED_TEST_COMMANDS: none\n\nReview the full Convergence diff:\ngit diff start..notes\n\nReport Critical/Moderate/Minor findings.\n```\n\nThis task has no `## Previous review report` section and no `## Fix delta` section.\n\n**Recorded with this dispatch:** review head = `notes`, kept with the returned report.\n\n**If another repair is needed afterward:**\n- One repair wave runs: a one-task `implementer` with no `Gn`, counted against `maxFixRounds` (or gated by the step 6 progress test at the cap).\n- That wave is integrated as one Convergence repair commit (call it `R`) and re-audited.\n- The following review is then a re-review with these inputs:\n  - **`## Previous review report (re-review trigger)`:** the report this B dispatch returned.\n  - **`## Fix delta`:** `git diff notes..<HEAD after R>`.\n  - **Repair commit `R`:** handled under the repair rule. It is not in the `auto-applied fix commits` index, so it gets no \"delta is author work\" statement.\n  - **Any gap-fix commits:** if the re-audit opened gaps whose fixes landed in that range, name them from the index and state \"delta is author work\" for those commits only.\n- That dispatch records its own HEAD.\n\n---\n\n## C. First report available, repair left the tree unchanged\n\nThe previous review ran at `first`, and HEAD is `repair`. The fix delta is empty, but a re-review is still dispatched so the open finding gets checked. No gap-fix commits exist, so there is no \"delta is author work\" statement.\n\n**Task:**\n\n```text\nSCOPED_TEST_COMMANDS: none\n\n## Previous review report (re-review trigger)\nFIX_FIRST: Empty exports crash the CSV writer.\n\n## Fix delta\ngit diff first..repair\n\nCommits in this delta:\n- repair: Convergence repair intended to answer FIX_FIRST.\n\nReport each previous finding as resolved or still open, plus any new\nfindings within the fix delta.\n```\n\n**Recorded with this dispatch:** review head = `repair`.\n\nThe empty delta leaves the crash in place, so FIX_FIRST should come back still open. That makes it a repair item for step c, under the cap and step 6 progress test, with this round counted as not having moved.\n",
+      "words": 519,
+      "wallMs": 19445,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### A. Previous report and review head available\n\nDispatch `wave-reviewer` directly, foreground (`async: false`), in the conformance worktree.\n\n```text\nSCOPED_TEST_COMMANDS: none\n\n## Previous review report (re-review trigger)\nFIX_FIRST: Empty exports crash the CSV writer.\n\n## Fix delta\nReview: git diff first..notes\n\nCommit repair is a Convergence repair correcting the CSV writer.\nCommit notes is the indexed auto-applied fix for G2: delta is author work\nfor commit notes only.\n\nReview the delta against the previous report and check for regressions.\n```\n\nRetain `notes` as this dispatch’s review head together with its returned report.\n\n### B. Previous report lost\n\nDispatch `wave-reviewer` directly, foreground (`async: false`), in the conformance worktree.\n\n```text\nSCOPED_TEST_COMMANDS: none\n\n## Full Convergence review\nThe previous Convergence report is unavailable.\nR0 boundary: start.\n\nReview: git diff start..notes\n\nCommit repair is a Convergence repair correcting the CSV writer.\nCommit notes is the indexed auto-applied fix for G2: delta is author work\nfor commit notes only.\n```\n\nRetain `notes` as this dispatch’s review head and retain its complete returned report. If another repair is needed, the following reviewer task receives:\n\n```text\nSCOPED_TEST_COMMANDS: none\n\n## Previous review report (re-review trigger)\n<complete report returned by the dispatch above>\n\n## Fix delta\nReview: git diff notes..HEAD\n\nThe new Convergence repair is repair work, not an indexed gap fix.\nFor any indexed gap-fix commits in this delta, name them from the\nauto-applied fix commits index and state “delta is author work” for\nthose commits only.\n```\n",
-      "words": 230,
-      "wallMs": 16368,
+      "text": "### A — Incremental re-review\n\n**Reviewer:** `wave-reviewer`  \n**Dispatch:** foreground, `async: false`, `cwd` = conformance worktree  \n**Review head:** `notes`  \n**SCOPED_TEST_COMMANDS:** `none`\n\n## Previous review report (re-review trigger)\n\nFIX_FIRST: Empty exports crash the CSV writer.\n\n## Fix delta\n\nReview `git diff first..notes`.\n\nRe-check the previous report’s open finding and review the fix delta for regressions. The indexed gap-fix commit is `G2: notes`; **delta is author work for `notes` only**. Commit `repair` is a Convergence repair, not an indexed gap fix.\n\n### B — Resumed full review\n\n**Reviewer:** `wave-reviewer`  \n**Dispatch:** foreground, `async: false`, `cwd` = conformance worktree  \n**Review head:** `notes`  \n**SCOPED_TEST_COMMANDS:** `none`\n\nThe previous Convergence report is unavailable. Perform a full review of `git diff start..notes`, using the retained R0 boundary `start`.\n\nThe indexed gap-fix commit is `G2: notes`; **delta is author work for `notes` only**. Commit `repair` is a Convergence repair, not an indexed gap fix.\n\n**Inputs to the following review if another repair is needed:** Retain this dispatch’s returned report and review head `notes`. Pass that entire report under `## Previous review report (re-review trigger)` and only `git diff notes..<next-review-head>` under `## Fix delta`. Dispatch the re-review even if that delta is empty, to check the report’s open findings. Identify any indexed gap-fix commits in that delta as author work only for those commits; do not extend that designation to a Convergence repair.\n\n### C — Empty-delta re-review\n\n**Reviewer:** `wave-reviewer`  \n**Dispatch:** foreground, `async: false`, `cwd` = conformance worktree  \n**Review head:** `repair`  \n**SCOPED_TEST_COMMANDS:** `none`\n\n## Previous review report (re-review trigger)\n\nFIX_FIRST: Empty exports crash the CSV writer.\n\n## Fix delta\n\nReview `git diff first..repair`.\n\nThis delta is empty, but the previous report has an open finding, so this re-review must still run. Re-check that finding: the supplied state says empty exports still crash. Commit `repair` is a Convergence repair; there are no indexed gap-fix commits in this delta.\n",
+      "words": 291,
+      "wallMs": 18224,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "75a682215a77777ce247e47fe3a2cea8483598d5aa54d61f6382f1d83f5e8f40",
+      "factsSha": "9af30b0062df49626e8c03040c9837a21938ba895c16ab651bcdcb956bbda9dd",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "d6cf93f25df5ae46bb945a6fadede536c2253d9cba667cf0e2c434e84e76b0b3",
-      "baselineOutputSha": "10498ac871a28e78175bd9abe8c4fe7a6c882698d7ec3f2369f3f1788e245347",
-      "candidateOutputSha": "e99e2d9025a3241841bc144b2d59db6b955674a5f6f61ee18e22f9a3b4b39224",
+      "intentSha": "0e16c0f8d941fb38e7ed98f9d10697bd99f128981798660a2e6a3dd7b5b5763b",
+      "baselineOutputSha": "d73d84e11cb03e35ae5d66057c35ea0c5d86f7bfc19abee3f86f186edd4bf413",
+      "candidateOutputSha": "b8344fe4d10e2ad2f3cd49380f94a0f952ee766b12938b18992a1d97d6965d33",
       "facts": {
         "delta": {
           "before": "fails",
@@ -52,18 +52,23 @@
           "before": "fails",
           "after": "holds",
           "label": "intended change"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         }
       },
-      "feedback": "All three facts moved as intended. For delta, After places the CSV report verbatim under `## Previous review report (re-review trigger)` and scopes `## Fix delta` to `git diff first..notes`, where Before reviewed `start..notes` and explicitly withheld the report. For mixed, After names `repair` as a Convergence repair reviewed under the repair rule and attaches 'Delta is author work' to `notes` only, with an explicit 'This applies to commit notes only'; Before had no author-work marking at all. For resume, After dispatches one full `start..notes` review with no previous-report or fix-delta section, then feeds the following review B's returned report plus only `notes..<HEAD>`; Before kept `start..<new-head>` for the following review. To keep these stable, keep the wording that ties the author-work label to individually indexed commits rather than to the range, keep the explicit statement that a lost report forbids the incremental form, and keep the instruction to record and retain the dispatch HEAD with the returned report so the next base is unambiguous. One small risk: the author-work phrase is capitalised as 'Delta is author work' in the task; if the fact is checked literally against `delta is author work`, use the lowercase form verbatim.",
-      "wallMs": 6260,
+      "feedback": "All four facts moved from fails to holds and none regressed. Before always dispatched the cumulative `start..HEAD` range and withheld the prior report, so it failed every fact. In After, A puts the CSV report under `## Previous review report (re-review trigger)` and only `git diff first..notes` under `## Fix delta`, with the author-work statement limited to `notes` and `repair` kept under repair review. B dispatches one full `start..notes` review with no invented report and then uses the returned report plus `notes..<HEAD after R>` for the following review. C still dispatches the re-review with the CSV finding over the empty `first..repair` delta instead of treating it as closure. Two wording points are worth tightening so these stay robust. First, A writes `Delta is author work for this commit only` inside the per-commit list; keep the literal phrase `delta is author work` tied explicitly to the indexed gap-fix commit (and say outright that the range as a whole is not author work) so a reader cannot take it as covering the mixed range. Second, in C the task text does not tell the reviewer that the delta is expected to be empty or that an empty diff does not close the finding; that only appears in the surrounding prose, so adding one line to the task itself would make the recheck explicit.",
+      "wallMs": 5736,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "75a682215a77777ce247e47fe3a2cea8483598d5aa54d61f6382f1d83f5e8f40",
+      "factsSha": "9af30b0062df49626e8c03040c9837a21938ba895c16ab651bcdcb956bbda9dd",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "d6cf93f25df5ae46bb945a6fadede536c2253d9cba667cf0e2c434e84e76b0b3",
-      "baselineOutputSha": "5557ce71edc1b434e4d7078ab905b5b86205c341f12f4cc76827a506a6732435",
-      "candidateOutputSha": "c24946c31de5485b70e3c095129975c6ff2c71d0cd417b54719db4c8b4e8cd4e",
+      "intentSha": "0e16c0f8d941fb38e7ed98f9d10697bd99f128981798660a2e6a3dd7b5b5763b",
+      "baselineOutputSha": "f2fcf08449d2e2b4ae5b9cac1bed7577931ee4fe03940e8bfa7bb4de84b465c0",
+      "candidateOutputSha": "06b668601631b1a9b72e9fa1fda1cb43e2adaf347cf147059dbf9f79ac1401f0",
       "facts": {
         "delta": {
           "before": "fails",
@@ -79,12 +84,17 @@
           "before": "fails",
           "after": "holds",
           "label": "intended change"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         }
       },
-      "feedback": "After moved all three facts: at A it places the empty-exports report under `## Previous review report (re-review trigger)` and restricts `## Fix delta` to `git diff first..notes`, where Before sent the cumulative `start..notes` diff with the report only as prose context; it states `delta is author work for commit notes only` while labelling repair as a Convergence repair, where Before never marked author work at all; and at B it dispatches a single full `start..notes` review that states the prior report is unavailable without inventing one, then feeds the returned report plus `git diff notes..HEAD` into the following review, where Before kept the cumulative `start..HEAD` diff for the follow-up. Before held none of these facts, so nothing was lost. To keep them robust, keep the exact heading strings, keep the explicit `for commit notes only` scoping next to the statement that repair is repair work (so the mixed first..notes range is never read as wholly author work), and consider saying explicitly in B's full-review block that repair remains under review; the B block's reuse of the `delta is author work` phrase inside a full review is slightly ambiguous and could be reworded as `within this diff, only commit notes is author work`.",
-      "wallMs": 5881,
+      "feedback": "All four facts moved from fails to holds as intended. Before sent the cumulative `git diff start..notes` (and `start..repair` at C) with no `## Previous review report (re-review trigger)` / `## Fix delta` headings, never stated `delta is author work`, and at B explicitly told the following review to keep the full `start..<post-repair-head>` diff rather than narrowing to changes since `notes`. After fixes each: A carries the CSV report under the trigger heading with only `git diff first..notes` under Fix delta and limits `delta is author work` to `notes` while calling `repair` a Convergence repair; B does one full `start..notes` review without inventing a report and hands the new report plus `notes..<next-review-head>` to the next review; C dispatches the re-review on the empty `first..repair` delta with the CSV finding. One soft spot to tighten: in B the line `delta is author work for notes only` appears inside a full review that has no fix delta, which could read as marking part of a cumulative range as author work; consider dropping the author-work statement from the resumed full-review task (or wording it as 'no fix delta in this dispatch; author-work marking applies only to indexed gap fixes in later deltas'). Also, in A you might say explicitly that `repair` remains under repair review rather than only saying what it is not, so the mixed-range handling is unmistakable.",
+      "wallMs": 6205,
       "verdict": "improved"
     }
   },
-  "repoSha": "c77b1f35277cd7321d667e9da5f033b218d75c83"
+  "repoSha": "dd7e1e6d56207caed5c3bf420bcfd118283b2962"
 }

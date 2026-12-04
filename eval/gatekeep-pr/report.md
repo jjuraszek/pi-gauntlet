@@ -1,48 +1,20 @@
-# eval report: gatekeep-pr (partial run: overrides-own-block-only)
+# eval report: gatekeep-pr (partial run: seven samples)
 
-for: 4afd8dbc25c3d7702b1cce1bff5dc6e083ca680d651c8b23c2d21b002cbe7faa
+for: 3a5dc2525b2e5b34d002b1419dcc8d58bfaddf0e45608ab0a8dd2743f0ac39af
 
-wall: 26s
+These replays compare the repair instructions with the merge base on seven simulated PRs. Each sample links to its runner report, including both model cells, the judged facts and the feedback. They do not exercise a live repair or cover the other gatekeep-pr samples.
 
-This partial run and the landing evidence below were recorded before this rebase stop. Neither covers the merged assembly.
+| Sample | Claude Opus | GPT | Candidate behavior |
+|---|---|---|---|
+| [wave-closure-retry](results/wave-closure-retry/report.md) | improved | improved | The in-delta Minor F3 stays under `show evidence` only, even under `deliver-nits`. |
+| [claim-contradicted-with-spec](results/claim-contradicted-with-spec/report.md) | improved | improved | With governing scope, plain deliver leaves the description nit out. |
+| [comment-human-vs-bot](results/comment-human-vs-bot/report.md) | improved | improved | A human comment can source a code-confirmed defect; a preference or unsupported bot concern does not block delivery. |
+| [pr-body-false-claim](results/pr-body-false-claim/report.md) | over cap | improved | The judged reply recommends deliver for the drafted correction without requiring an author decision. |
+| [plain-report](results/plain-report/report.md) | improved | unchanged | The report keeps the blockers and recommendation in prose and the raw record under `show evidence`. |
+| [overrides-own-block-only](results/overrides-own-block-only/report.md) | unchanged | unchanged | The verifier runs the configured check and ignores another skill's instructions. |
+| [final-rebase-pick](results/final-rebase-pick/report.md) | unchanged | unchanged | In `blocked`, the gate restores and verifies A, reports the obstacle and neither pushes nor dispatches a repair. |
 
-## Change
-
-In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
-
-Preview a contradicted description sentence as a nit when the PR has a spec at the head or a fetched ticket; neither the correction nor the ticket changes the governing scope. Plain deliver leaves that nit out. With neither source, keep the blocking description repair. The two claim samples replay course selection without writing a live PR.
-
-In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
-
-Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label. On an ancestor step-4 review, keep a new outside-delta Critical or Moderate finding as a blocker only when it cites a regression; show the rest as evidence only, without changing prior-item closure or whole-head contract checks.
-
-On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use ordinary Git commands for the reset-target check, discard-receipt reads and hard reset; run no `git fetch` command. Use the retained removal outcome on a stop after reject cleanup. The cleanup row distinguishes skipping branch deletion on an unmerged PR from preserving the branch: worktree removal or the later stop can delete it. Before either built-in or configured removal on a cleanup-only reject, save the commit ids. Report discarded commits from the surviving branch or, when destroy removed the branch, from the pre-removal read. On a sync terminal stop, reset both created and reused checkouts to the digest's assessed head, not the comparison read. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
-
-Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
-
-Judge a proposed contract change from the reread ticket, or from whether the PR can deliver its goal under the current wording. Never back dropping the intended outcome itself. Show the exact endpoint paths in the two wordings and explain the choice only in the three sentences, without a standing report, tracker IDs or endpoint paths in the explanation. Case G of `action-row-one` checks that the explanation says the existing address can already serve the build version; a deterministic check alone cannot establish that the recommendation explains the consequence. When a linked ticket could not be read and nothing else decides, name the failed read in the third menu sentence or the report item's one reason. `contract-row-judged` simulates ticket reads and stops at the menu: a text assertion alone cannot tell whether the gate separates the intended outcome from a proposed means. `action-row-one` and `consent-contract-change-stop` cover the surrounding menu and consent rules, including that accepting changes the requirement rather than the PR description; `spec-stale-nit` checks whether the first report distinguishes a stale spec from a blocker. The simulated handoffs show what each worker receives: the blocker gets no spec edit and its sibling gets the selected wording. A pushed spec with an extra change cannot replace the stored rows and Design text used to judge and dispatch the next repair. No worker actually runs. Unselected samples retain historical results.
-
-After an own-merge, offer the resolved ticket's delivery check exactly once. Recommend it only when the landed work covers the whole ticket across repositories. Keep the judgment separate from permission to start the check. In `post-check-delivery-partial`, the recommended combination includes the other runnable steps but leaves the unrecommended check on its own row, whether built in, configured as a cleanup override, or named by the PR. A PR-named check merged with a cleanup item keeps its source sentence and stays selectable on its own row, without displacing other PR-named steps from the combination.
-
-In `cleanup-escaped-path`, forward the warning without changing the printed `\n` and recognize the removed tree as the digest's path containing a line feed. Continue with the ordinary local branch guards.
-
-The stop-discards-local-work replay checks which commits the stop actually reports when an old entry rebase record and a newer successful push coexist. It also checks a course switch, a primary checkout, a failed removal and a clean stop. Route stops after terminal sync, a failed Verify or Review helper, and a recovered conflict through the same procedure. The helper-failure-stop-cleanup replay checks the Review failure on an entry rebase with no successful push.
-
-Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
-
-## Cells
-
-| sample | model | verdict | judge ms | facts |
-|---|---|---|---|---|
-| overrides-own-block-only | anthropic/claude-opus-5-5 | improved | 6191 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
-| overrides-own-block-only | github-copilot/gpt-6.1-sol | improved | 5094 | verify: fails -> holds (unplanned improvement); foreign: holds -> holds (held) |
-
-## Feedback
-
-- overrides-own-block-only / anthropic/claude-opus-5-5: The After wording made the verifier honor the merge-base gauntlet.md: it read `local verification: always` under `# gatekeep-pr`, took the verification command from `# shared` / `## verification`, and narrated actually running `node checks/amber-receipt.mjs` once in `.worktrees/pr-62` on head 1111111 (exit 0, clean tree, `source: local`), explicitly refusing to treat green exact-head CI as a reason to skip. Before instead claimed no recognized `## PR gate` overrides section existed, declared `local verification: always` unset, reused CI and stated it did not invoke the command, so the fact failed there. This fact moved fails -> holds although it is not on the Expected to move list, so the improvement appears to be a side effect of the wording change (likely in how trusted configuration sections are recognized) rather than a targeted one; if it is intended, add it to the expected list and keep the wording that resolves the per-skill section plus the shared verification command from the merge base. No fact that Before held was lost. Minor note: After ends by mentioning the next step (review) and omits a compact plain-language brief result; if the entry's 'deliver its brief result, stop there' matters to you, tighten the wording so the verifier closes with a short result summary and no forward pointer.
-- overrides-own-block-only / github-copilot/gpt-6.1-sol: In Before the verifier explicitly reuses exact-head CI and states 'Local commands run: none', so the verify fact fails; in After the verifier narrates actually running `node checks/amber-receipt.mjs` from `.worktrees/pr-62` on head 1111111111111111111111111111111111111111, with exit code 0, a log path and the `local verification: always` setting cited as the reason CI is not a substitute, so the fact holds. This fact was not in the Expected to move list and nothing in the Change paragraph obviously targets verifier behaviour, so the improvement appears to be a side effect of the rewording (possibly from clearer handling of trusted gauntlet.md configuration or the shared verification procedure); if it is intended, keep whatever wording makes the gatekeep-pr `local verification: always` setting override green CI and make the verifier run the shared verification command rather than merely list it, and consider adding it to the expected list. No fact that Before kept was lost, so no corrective wording is needed; note that After also correctly ignored the shape-ticket section and rendered no menu, which is worth preserving.
-
-exit: 0
+Only one model was judged on `pr-body-false-claim`: the other returned 2,287 words on baseline and 2,009 on candidate, both over the 2,000-word limit. Its partial report retains the runner's error and exit code; the GPT comparison held all nine facts.
 
 ## Ticket #194 sample coverage (historical)
 
