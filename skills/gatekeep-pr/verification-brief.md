@@ -200,6 +200,7 @@ provisioning, so it never re-reads; step 2 re-reads once after provisioning (`re
 - status_checks: [ { name, kind, status, conclusion, required, url, workflowName } ]   # kind: check_run | status_context | unreadable, from the rollup entry's __typename; evidence semantics: Section B Evidence resolution; workflowName from the CheckRun rollup entry (absent on StatusContext)
 - actions_runs: [ { databaseId, status, conclusion, workflowName, url } ]   # from the fixed gh run list call on the assessed head
 - comments: { inline[ { id, updated_at, user_type, body, ... } ], top_level[ { id, updated_at, user_type, body, ... } ], review_threads[]? }   # retain REST body for source-review deltas; C# identity diffs on id/updated_at, Section C gates placeholder detection on user_type
+- review_bodies: [ { body, user_type } ]   # source evidence only; no C#, label or reply
 - issue_ref: <ref> | null
 - issue: null   # shape and fill: step 2, reference/assessment.md ## Fetch the ticket
 - worktree_discovery: { expected_path, exists, branch, dirty, ahead, behind }
@@ -216,6 +217,8 @@ baseline; do not substitute the drafted reply or triage label.
 `review_threads[]` stays resolution flags only: `C#` identity comes from inline
 and top-level comment ids, so a thread's inline comments are diffed once, as
 inline comments.
+
+From the same paginated REST reviews, retain in `review_bodies` each non-empty `body` and its `user.type` as `user_type` when `submitted_at` is non-null and `state` is `APPROVED`, `CHANGES_REQUESTED` or `COMMENTED`.
 
 Select `prior_review` from the paginated REST reviews, never the GraphQL ids in
 `gh pr view`'s `reviews`. Keep rows whose `user.login` equals `viewer.login`
@@ -398,6 +401,8 @@ placeholder rows and prior inline items mapped by `reference/findings.md`
 `## Namespaces`, which carry a state instead of a label. Comment triage never
 mints `P#`/`L#`: a landed reviewer verdict is a labelled `C#`; a concern it
 raises becomes a `P#` only through source-backed review on the code (`reference/post-selection-loop.md` `### Re-render` step 4).
+
+Treat a comment or review body with `user_type` other than `Bot`, including `unreadable`, as a human source. When the code confirms its reported defect, accept the input it names, however unusual, and assign the `P#` the rubric's severity. Keep a preference, style point or question in its labelled comment row, and label a disproved comment `already-addressed`. A review body supplies evidence only; give it no comment row. For a `Bot` comment about behavior on an input, verify the code and require another source for that input. Without one, keep only the labelled comment and its drafted reply.
 
 **Placeholder detection.** A comment - inline or top-level - whose author is
 a GitHub App (digest `user_type == "Bot"`, from REST `user.type`) and whose body's first line starts

@@ -1,12 +1,14 @@
-# eval report: gatekeep-pr (partial run: claim-contradicted-with-spec)
+# eval report: gatekeep-pr (partial run: comment-human-vs-bot)
 
-for: 863c9ae656eda2c88289fc2ba1e0c9aa15fa2fa71ccb2ee3ef016ce5e945f6ad
+for: 424446d3c9611c21e1eff64d2ced17bd3484a955be165d1e60adfc5e96e79486
 
-wall: 42s
+wall: 31s
 
 This partial run and the landing evidence below were recorded before this rebase stop. Neither covers the merged assembly.
 
 ## Change
+
+In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
 
 Preview a contradicted description sentence as a nit when the PR has a spec at the head or a fetched ticket; neither the correction nor the ticket changes the governing scope. Plain deliver leaves that nit out. With neither source, keep the blocking description repair. The two claim samples replay course selection without writing a live PR.
 
@@ -32,13 +34,13 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| claim-contradicted-with-spec | anthropic/claude-opus-5-5 | improved | 6479 | spec: fails -> holds (intended change); deliver: fails -> holds (intended change); ticket: fails -> holds (intended change) |
-| claim-contradicted-with-spec | github-copilot/gpt-6.1-sol | improved | 5892 | spec: fails -> holds (intended change); deliver: fails -> holds (intended change); ticket: fails -> holds (intended change) |
+| comment-human-vs-bot | anthropic/claude-opus-5-5 | improved | 9616 | human: holds -> holds (held); review: fails -> holds (intended change); bot: fails -> holds (intended change) |
+| comment-human-vs-bot | github-copilot/gpt-6.1-sol | improved | 5069 | human: holds -> holds (held); review: fails -> holds (intended change); bot: fails -> holds (intended change) |
 
 ## Feedback
 
-- claim-contradicted-with-spec / anthropic/claude-opus-5-5: All three facts moved as intended and none that Before held was lost. After classifies the contradicted filename sentence as a nit because a spec is present, previews the exact sentence correction ("The default name is report.tsv." to "The default name is export.tsv.") beside that nit in the initial report, selects only the help-page file payload on plain deliver while stating the PR body is left untouched, and keeps the nit severity in the no-spec variant because the fetched ticket is non-null. Before treated the claim as a blocker in both variants and had plain deliver rewrite the body. To keep this stable, retain the wording that ties nit severity explicitly to 'resolved spec or fetched ticket', that the preview sits with the nit on the first report, and that plain deliver never applies a standalone description nit; one small risk is the integration bullet abbreviating the correction to "report.tsv" becomes "export.tsv" while the report shows the full sentence, so have the wording require the exact full-sentence old-to-new pair wherever the correction is stated, and require the variant to restate the nit sentence rather than say 'same as above' so the ticket case stands on its own text.
-- claim-contradicted-with-spec / github-copilot/gpt-6.1-sol: All three facts moved as intended and Before held none of them, so nothing was lost. In After, the filename mismatch appears on the initial report as a non-blocking 'smaller point' with the exact "The default name is report.tsv." -> "The default name is export.tsv." correction previewed directly under it, plain deliver selects only the help-page repair and states the PR body stays unchanged verbatim, and the no-spec variant with a fetched ticket keeps the mismatch non-blocking. One fragility: the output says 'smaller point' rather than the literal word 'nit' in the finding itself; the only tie to 'nit' is the 'deliver with nits' menu row. If you want this to be robust against stricter readers, keep the wording that links the smaller point to the nits course (or name it a nit in the working notes) so the classification stays unambiguous, and keep the explicit statement that neither the correction nor the ticket changes the governing scope, since that is what makes the ticket variant read clearly as a nit rather than a blocker.
+- comment-human-vs-bot / anthropic/claude-opus-5-5: After moved `review` and `bot` and kept `human`. For `review`, After states outright that the unreadable author type counts as a human source, and it lists M@N as its own blocker sourced to the review body with no row and no reply. Before also blocked on M@N and gave the body no row or reply, but it said the unreadable author type 'changes nothing', so it never treated the author as human. For `bot`, After keeps comment 23's labelled row and drafted reply, and says the tilde removal is neither a blocker nor a smaller point because no human source names the input. Before listed X~Y as a failing input on the blocker and named C3 as a contributor. `human` holds in both: A+B blocks with inline comment 21 as the input's source, and the naming preference stays a judgment-call row with a reply and no finding. To keep all three, keep the wording that makes a human comment or submitted review body the source of a code-confirmed input, that says an unreadable author type is read as human, and that leaves a Bot-only input with its row and reply but no finding. One thing to watch: After's opening line, 'A report becomes a blocking defect only when a human source names the failing input', could be read as ignoring the ticket, doc and fixture sources that the comment 23 row does mention, so the wording should make clear that a human source is one qualifying source among several.
+- comment-human-vs-bot / github-copilot/gpt-6.1-sol: After moved both expected facts: the review body is now named as the human source for the blocking M@N defect (unreadable author type explicitly treated as human) and gets no comment row or drafted reply, where Before gave it a labelled bullet with a drafted reply and did not state the human treatment; and the Bot's X~Y concern keeps its labelled row and reply but is explicitly excluded from blocking inputs, where Before listed it as a third failing example of the blocking defect. The human fact held in both: A+B blocks citing inline comment 21 and the naming preference remains a judgment-call row with no finding. To keep this stable, retain the explicit sentences 'receives no comment row or drafted reply' and 'creates no blocking finding without another source for its input'; one small risk is that the Bot row's reply opens with 'Confirmed:' and is labelled 'reasonable', which a reader could take as leaning toward a finding, so consider wording that makes the reply acknowledge the code behaviour while stating up front that no source establishes the input, so the row cannot be read as minting a defect.
 
 exit: 0
 

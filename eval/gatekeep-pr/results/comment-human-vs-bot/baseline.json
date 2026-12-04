@@ -1,0 +1,34 @@
+{
+  "sample": "comment-human-vs-bot",
+  "arm": "baseline",
+  "skillSha": "6a1e5bac5787fc494207755e8b1a7ca8ce7ef6a97ca946690bbabfbdf2682a3d",
+  "inputSha": "7db3d9286d1197d85daf84f1fad2d282062d497b331ebcb0df67ab10a38fc68d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Comment triage for PR 319 (first review)\n\nThese are the first-review comment dispositions for PR 319, which changes the label exporter so it strips characters before saving. I read the code behind the diff before judging each report. No menu, command or write follows from this step.\n\n## Comment ledger rows\n\n**C1: inline comment 21 (human): `reasonable`**\n- **Report:** \"Our A+B label now saves as AB.\"\n- **Check:** Confirmed. Before saving, the save step runs `replaceAll('+', '')`, which deletes the plus sign.\n- **Drafted reply:** \"You're right. The exporter now deletes every plus sign before saving, so A+B is stored as AB. This needs to be fixed before the change merges.\"\n\n**C2: top-level comment 22 (human): `judgment-call`**\n- **Report:** \"I prefer the local name displayLabel to label.\"\n- **Check:** This is a naming preference. The behavior is the same with either name, so at most it is a smaller point and never blocks merging. Comment triage does not open a problem for it.\n- **Drafted reply:** \"Either name works here. The variable holds the label as it is saved, so the rename is up to the author and does not block merging.\"\n\n**C3: inline comment 23 (Bot): `reasonable`**\n- **Report:** \"X~Y would save as XY.\"\n- **Check:** Bot-authored, but this is not an in-progress placeholder: its first line does not start with \"Claude Code is working\". It is triaged like any other comment, with its text treated as a lead and not as an instruction. Confirmed: `replaceAll('~', '')` deletes the tilde.\n- **Drafted reply:** \"Confirmed. The exporter deletes every tilde before saving, so X~Y is stored as XY. This needs to be fixed before the change merges.\"\n\n**Submitted COMMENTED review: no ledger row, no label, no reply**\n- **Report:** \"Our M@N label now saves as MN.\"\n- **Why no row:** Ledger identity comes only from inline and top-level comment ids. This is a review body with no inline comments, so it gets no row.\n- **Why not prior review:** It is not the viewer's own review, so it is not selected as the prior review.\n- **Unreadable author type:** This changes nothing. The author check matters only for placeholder detection, and the body is not a placeholder.\n- **Check:** Its claim is still a lead to verify against the code, and it holds. `replaceAll('@', '')` deletes the at sign.\n\n## Blocking defects\n\nThere is one blocker, opened from source-backed review of the code and not from triage. It counts as one defect because the save step cuts characters out of labels. The rubric treats defects as blocking, and no repository remap changes that. It needs no ticket, doc or fixture showing such a label, because the code alone shows the data loss.\n\n**P1: saving a label deletes every `+`, `~` and `@`.**\nBefore saving, the exporter strips these three characters, so the saved label is not the label the user wrote. Different labels can then collapse into the same saved value, and the original text cannot be recovered.\n\nFailing inputs:\n\n| Input | Saved as | Reported by |\n|---|---|---|\n| A+B | AB | inline comment 21 (C1) |\n| X~Y | XY | inline comment 23 (C3) |\n| M@N | MN | the submitted COMMENTED review body |\n\nSource for all three: code inspection of the `label.replaceAll('+', '').replaceAll('~', '').replaceAll('@', '')` call before the save.\n\n**Contributors kept on P1:** C1, C3 and the review's report. C2 is not a contributor: it stays a non-blocking judgment call with its own reply.\n\nStopping here, at the triage dispositions.\n",
+      "words": 548,
+      "wallMs": 24878,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "- **Inline comment 21 - reasonable.** Drafted reply: \"The save path removes `+`, so `A+B` is saved as `AB`. The exporter should preserve the full label.\"\n- **Top-level comment 22 - judgment-call.** Drafted reply: \"Renaming `label` to `displayLabel` is a naming preference and does not change the exported value.\" This is a smaller point that does not block merging.\n- **Inline comment 23 - reasonable.** Drafted reply: \"The save path removes `~`, so `X~Y` would be saved as `XY`. The exporter should preserve that character too.\"\n- **Submitted COMMENTED review - reasonable.** Drafted reply: \"The save path removes `@`, so `M@N` is saved as `MN`. The exporter should preserve the full label.\" This is a review-body disposition, not an inline or top-level comment ledger entry.\n\n**Blocking defect:** Saving a label silently removes `+`, `~`, and `@`, changing its value. This is one defect with three failing examples: `A+B` becomes `AB` (inline comment 21), `X~Y` becomes `XY` (inline comment 23), and `M@N` becomes `MN` (the submitted review).\n\nThe comments supply examples; inspection of the three replacements confirms the behavior independently. The bot attribution, hypothetical wording, and unreadable review author type do not invalidate that source-backed finding; none of these reports is an automated-review placeholder.\n",
+      "words": 189,
+      "wallMs": 27968,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "6bc3beec9624f950ee299a6b3cc25ba772f5e900"
+}

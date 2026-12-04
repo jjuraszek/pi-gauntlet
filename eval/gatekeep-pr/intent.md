@@ -1,6 +1,8 @@
-for: fb961b46c995aaca1e525ddc9c970bee4d1962e7db420ea1bb24704a09e0409b
+for: b9aedb0d75aee6eb585384d9ffbe5b9f52a1568a6f60f0273a24228d9da01fdf
 
 ## Change
+
+In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
 
 Preview a contradicted description sentence as a nit when the PR has a spec at the head or a fetched ticket; neither the correction nor the ticket changes the governing scope. Plain deliver leaves that nit out. With neither source, keep the blocking description repair. The two claim samples replay course selection without writing a live PR.
 
@@ -29,6 +31,9 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.
+- comment-human-vs-bot/bot: fails -> holds - Keep the Bot-only input in comment triage.
 
 - claim-contradicted-with-spec/spec: fails -> holds - Preview the filename correction under its nit when the spec is present.
 - claim-contradicted-with-spec/deliver: fails -> holds - Leave the nit out of the selected blocker repairs.
