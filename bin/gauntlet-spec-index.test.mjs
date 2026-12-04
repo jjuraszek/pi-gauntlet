@@ -525,6 +525,19 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   assert.equal(withDb(root, (database) => database.prepare("SELECT title FROM specs WHERE path = 'doc/specs/blank-title.md'").get().title), "blank-title");
 });
 
+test("query and named lookups recognize a pull request as the full successor", (t) => {
+  const root = repo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const spec = "doc/specs/beacon.md";
+  write(root, spec, "# Copper beacon\n\n> **Superseded by:** [acme/widgets#12](https://github.com/acme/widgets/pull/12) - fully\n");
+  const query = run(root, ["--query", "copper beacon"]);
+  assert.equal(query.status, 0, query.stderr);
+  assert.deepEqual(query.rows.map(row => [row[1], row[6]]), [[spec, "superseded"]]);
+  const named = run(root, ["--prepared", "--named", spec]);
+  assert.equal(named.status, 0, named.stderr);
+  assert.deepEqual(named.rows, [["named", spec, "superseded"]]);
+});
+
 test("10: usage errors exit 1, environment errors exit 2", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
