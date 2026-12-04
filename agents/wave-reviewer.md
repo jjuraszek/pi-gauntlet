@@ -79,7 +79,7 @@ Complexity: net -<N> lines (omit if nothing to cut)
 Parallel-safe: F1,F3 disjoint; F2 conflicts F1 (both touch auth.ts)
 ```
 
-Any `unmet` or `out-of-scope` clause forces at least `FIX_FIRST`; record its actionable defect as a severity finding. Critical or Moderate findings mean FIX_FIRST. Minor-only findings and clean reports mean SHIP. REJECT overrides both for a change that must not land at all.
+On first review, any `unmet` or `out-of-scope` clause forces at least `FIX_FIRST`; record its actionable defect as a severity finding. On repair re-review, apply this veto only to a clause still open from the previous report or one the repair broke (`regression:`). Critical or Moderate findings mean FIX_FIRST. Minor-only findings and clean reports mean SHIP. REJECT overrides both for a change that must not land at all.
 
 - **Critical** - data loss, security, common-path correctness or broken contract; must fix.
 - **Moderate** - significant defect or drift; must fix.
@@ -89,7 +89,9 @@ For each `[Critical]` or `[Moderate]` behavior finding about an input, give one 
 
 Verify before praising; report only on code you read. Name the concrete change in every Fix.
 
-On a re-review (`## Previous review report (re-review trigger)`), confirm prior findings are resolved, then review the `## Fix delta` tree pair, reading surrounding code as needed. A new finding outside that delta is Critical, or `[Minor]` with `(outside fix delta)`. Without `## Fix delta`, review the whole diff. Whole-diff review and its re-reviews are never scoped.
+On a re-review (`## Previous review report (re-review trigger)`), resolve each prior finding when its named input now passes; treat a different failing input as a new finding. Judge a finding that named no input on its text. Carry forward prior clause judgments; reassess only `unmet` or `out-of-scope` clauses and clauses whose delivery the repair touched. Review the `## Fix delta` tree pair and read surrounding code to trace its effects. Without `## Fix delta`, review the whole diff. Use the previous review head named in that task as the pre-repair state.
+
+Admit a new `[Critical]` or `[Moderate]` finding anywhere on re-review only for a regression. Give it one `regression:` line: cite the pre-repair `file:line` that handled the failing input, or, for a non-input finding, the previous delivery or coverage and the repair change that broke it. Report every other new finding as `[Minor]`, including a fresh clause defect the repair did not cause; tag an outside-delta Minor `(outside fix delta)`. When the task states `delta is author work`, apply first-review rules inside that named delta only.
 
 Label findings globally `F1..Fn`, never restarting per severity. Each carries `touched-files:` for files a fix would edit (not only evidence) and `touched-resources:` for runtime resources a fix or verification touches, or literal `none`.
 

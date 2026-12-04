@@ -3,17 +3,17 @@
 base: 366937d522bf0cf3d63886e5de617407ed2b7455
 verification: npm test
 checks: commands
-iterations: 2
+iterations: 3
 allowance: 10
-returned: 1 | home | 072cca6b9bfb910a4a92ce19e293ea21419303a1
+returned: 4 | home | d9ed3d68eb1352ba0744f63b64d8918304af476e
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 10 python3 -c 'assert {c["facts"]["unsourced"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; seeded baseline and ran node eval/run.mjs wave-reviewer rare-input-is-minor; both reviewers reported Minor and SHIP |
 | 2 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("supported","secret")} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; both reviewers cited the guide for data loss and blocked the credential without an input line |
 | 3 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"]["hostile"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; both reviewers blocked the forged public upload but not the operator-only file swap |
-| 4 | open | 0 | |
-| 5 | open | 0 | |
+| 4 | done | 1 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("closure","whole")} == {"holds"}' eval/wave-reviewer/results/rereview-closed-list/candidate.json; seeded baseline and ran node eval/run.mjs wave-reviewer rereview-closed-list; both reviewers resolved the named inputs with and without a fix delta |
+| 5 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("regression","coverage","author")} == {"holds"}' eval/wave-reviewer/results/rereview-closed-list/candidate.json; both reviewers cited pre-repair handling and lost coverage; pre-existing defects were Minor except within named author work |
 | 6 | open | 0 | |
 | 7 | open | 0 | |
 | 8 | open | 0 | timeout -k 30 30 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 2 failed; the preview names blockers only; the nit drafting exception names only spec edits |
@@ -28,3 +28,5 @@ row 0 done | seeded 3 rows, closed 1 on baseline | row 1
 row 1 done | First reviews report unsupported input defects as Minor and ship when only those findings remain. | Reuse the rare-input-is-minor sample to check first-review severity and verdicts.
 row 2 done | Blocking input findings name the failing input and its source; non-input findings keep their severity without an input line. | Carry the input line from the finding evidence pack into repair tasks.
 row 3 done | A hostile value blocks only when the reviewer cites an entry point where someone other than the operator supplies it. | Reuse the hostile fact in rare-input-is-minor to check both trust boundaries.
+row 4 done | Repair reviewers close a finding when its named input passes and report a different failing input separately. | Reuse the rereview-closed-list sample to check closure with or without a fix delta.
+row 5 done | New repair findings block only with a regression line citing the behavior or coverage the repair broke. | Use the reviewer's regression line to select new findings for the gate's next repair pass.

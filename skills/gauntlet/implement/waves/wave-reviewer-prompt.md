@@ -17,7 +17,7 @@ SCOPED_TEST_COMMANDS: <wave manifest tests union; none for docs>
 Read selected task sections and their Spec:, Files:, Tests: and Rules: yourself. Treat the spec as the sole authority. Review the integrated whole diff, including additions. Return clause rows met | unmet | out-of-scope with evidence before findings; any unmet or out-of-scope yields at least FIX_FIRST. Emit structured output matching WAVE_VERDICT_SCHEMA and the saved report. On unreadable anchors return REJECT with anchorUnreadable and Reasoning: anchor unreadable: <path>#<anchor>.
 ```
 
-For re-reviews append the prior saved path under `## Previous review report (re-review trigger)` and `## Fix delta` with tree-before/tree-after object IDs. Run `git diff --binary <tree-before> <tree-after>` in the integrated checkout yourself to inspect only the repair delta; retain BASE_SHA for the whole-wave review. Never substitute a worker commit range or a working-tree diff for the Fix delta tree pair.
+For re-reviews append the prior saved path under `## Previous review report (re-review trigger)` and `## Fix delta` with tree-before/tree-after object IDs. Apply the clause veto only to clauses still open from the previous report or broken by the repair; judge a fresh `unmet` clause by the persona's repair rule. Run `git diff --binary <tree-before> <tree-after>` in the integrated checkout yourself to inspect only the repair delta; retain BASE_SHA for the whole-wave review. Never substitute a worker commit range or a working-tree diff for the Fix delta tree pair.
 
 ## Re-review: trajectory verdict
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repair reviews close a finding when its named input works again. New findings block only when the reviewer cites a behavior or requirement the repair broke.
 - Reviewers report defects on unsourced inputs as Minor. Blocking behavior findings now name the failing input and its source; a hostile value needs an entry point where someone other than the operator supplies it.
 
 ## v9.4.0 - 2026-12-04
