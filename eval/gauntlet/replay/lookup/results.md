@@ -21,7 +21,7 @@ Consumers A and B combined. Recall and precision are fractions. Characters count
 | 2 | N1/passage/rank/E1 | 55 | 77 | 0.3766 | 0.7419 | 427 | 4866954 | - |
 | 2 | N1/passage/rank/E2 | 55 | 77 | 0.4416 | 0.6450 | 397 | 5069881 | - |
 | 3 | today | 57 | 99 | 34/99 (0.3434) | 76/95 (0.8000) | 2 | 1403850 | 0 |
-| 3 | N1/passage/rank/E1 | - | - | - | - | - | - | - |
-| 3 | N1/passage/rank/E2 | - | - | - | - | - | - | - |
+| 3 | N1/passage/rank/E1 | 57 | 99 | 43/99 (0.4343) | 150/191 (0.7853) | 34 | 4272094 | 0 |
+| 3 | N1/passage/rank/E2 | 57 | 99 | 45/99 (0.4545) | 193/245 (0.7878) | 38 | 4638155 | 1 |
 
-The first confirmation is void. The tuning half was not rerun. The paged confirmation of E1 and E2 is pending; no arm is confirmed.
+The first confirmation is void. The tuning half was not rerun. Selected on the confirmation half: N1/passage/rank/E2.
