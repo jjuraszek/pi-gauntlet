@@ -70,7 +70,7 @@ const median=noms=>{
   const sorted=noms.toSorted((a,b)=>a-b);
   return (sorted[Math.floor(sorted.length/2)]+sorted[Math.floor((sorted.length-1)/2)])/2;
 };
-export async function resumeConfirmation({cases,addedId,savedScout,savedVotes,scout,vote,progress=()=>{}}){
+export async function resumeConfirmation({cases,addedId,savedScout,savedVotes,scout,vote,progress=()=>{},report=()=>{}}){
   const prior=priorCases(cases,addedId);
   const added=cases.find(c=>c.id===addedId), existing=cases.filter(c=>c!==added);
   const arms=[{name:'today'},start,{...start,entry:'E2'}];
@@ -103,10 +103,16 @@ export async function resumeConfirmation({cases,addedId,savedScout,savedVotes,sc
     const scored=items(record.handoff,arm.name==='today',added.paths);
     rows.push(await judgeCase(arm,{c:added,record,scored,votes:scored.map(()=>[undefined,undefined,undefined])}));
     const {ref,hit,items:count,relevant}=scoreCounts(rows);
-    const fraction=(n,d)=>`${n}/${d} (${(d?n/d:0).toFixed(4)})`;
-    results.push(['3',armName(arm),rows.length,ref,fraction(hit,ref),fraction(relevant,count),median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0)]);
+    const recall=ref?hit/ref:0,precision=count?relevant/count:0;
+    const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0)];
+    results.push({recall,precision,row});
   }
-  return results;
+  const rows=results.map(r=>r.row);
+  report(rows);
+  const [baseline,,selected]=results;
+  if(selected.precision<0.5)throw Error('Selected arm is below the confirmation precision floor; measure the other eligible arms before selecting a replacement');
+  confirm(selected,baseline.recall);
+  return rows;
 }
 async function measure(label,fn){
   for(let attempt=1;;attempt++){
@@ -174,7 +180,8 @@ async function experiment(resume){
   try{
     if(resume){
       const read=key=>{const file=recordPath(saved,key);return existsSync(file)?json(file):undefined;};
-      const rows=await resumeConfirmation({cases,addedId:resume.addedId,progress:console.log,
+      await resumeConfirmation({cases,addedId:resume.addedId,progress:console.log,
+        report:rows=>{for(const row of rows)console.log('| '+row.join(' | ')+' |');},
         savedScout:(id,a)=>read(scoutKey('entries-3',id,a)),
         savedVotes:(id,item)=>cfg.models.judges.map((model,i)=>read(voteKey(id,item,i,model))),
         scout:(c,a,label)=>scout(c,a,'entries-3',label),
@@ -187,7 +194,6 @@ async function experiment(resume){
           }));
         },
       });
-      for(const row of rows)console.log('| '+row.join(' | ')+' |');
       return;
     }
     const allowed=[];

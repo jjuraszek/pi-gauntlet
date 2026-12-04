@@ -99,20 +99,48 @@ test('confirmation resume scouts only the added case and judges only missing ite
   ];
   const baseline={handoff:`Predecessor: ${old}, retries\nPredecessor: ${other}, file names`,calls:[],baseline:{nominations:2,characters:30}};
   const candidate={handoff:`Spec: ${old} - amends - Retries once.`,calls:[]};
+  const unrelated={handoff:`Spec: ${old} - builds on - File names.`,calls:[]};
   const scouts=[], votes=[];
   const rows=await runner.resumeConfirmation({cases,addedId:'B1',
     savedScout(id,arm){assert.equal(id,'B1');return arm.name==='today'?baseline:candidate;},
     savedVotes(id,item){assert.equal(id,'B1');return item.path===other?[undefined,undefined,undefined]:[true,true,false];},
-    scout(c,arm){scouts.push([c.id,arm.entry??arm.name]);return arm.name==='today'?{...baseline,baseline:{nominations:1,characters:30}}:candidate;},
-    vote(c,item,i){votes.push([c.id,item.path,i]);return item.path===old;},
+    scout(c,arm){
+      scouts.push([c.id,arm.entry??arm.name]);
+      if(arm.name==='today')return {...baseline,handoff:'Predecessor: none',baseline:{nominations:1,characters:30}};
+      return arm.entry==='E2'?unrelated:candidate;
+    },
+    vote(c,item,i){votes.push([c.id,item.path,i]);return item.decision==='amends - Retries once.';},
   });
   assert.deepEqual(scouts,[['B1','today'],['B1','E1'],['B1','E2']]);
-  assert.deepEqual(votes,[['B2',other],['B1',old],['B1',old],['B1',old]].flatMap(row=>[0,1,2].map(i=>[...row,i])));
+  assert.deepEqual(votes,[['B2',other],['B1',old],['B1',old]].flatMap(row=>[0,1,2].map(i=>[...row,i])));
   assert.deepEqual(rows,[
-    ['3','today',2,2,'2/2 (1.0000)','2/3 (0.6667)',1.5,60],
+    ['3','today',2,2,'1/2 (0.5000)','1/2 (0.5000)',1.5,60],
     ['3','N1/passage/rank/E1',2,2,'2/2 (1.0000)','2/2 (1.0000)',0,0],
-    ['3','N1/passage/rank/E2',2,2,'2/2 (1.0000)','2/2 (1.0000)',0,0],
+    ['3','N1/passage/rank/E2',2,2,'2/2 (1.0000)','1/2 (0.5000)',0,0],
   ]);
+});
+test('confirmation resume reports scores and stops when the selected arm cannot win', async t => {
+  const path='doc/specs/old.md';
+  const cases=[{id:'B1',consumer:'B',split:'confirmation',refs:[path],paths:[path]}];
+  for(const [name,baselineHandoff,winnerRelevant,error] of [
+    ['tied recall',`Predecessor: ${path}, retries`,true,/Confirmation recall not above today's/],
+    ['below the precision floor','Predecessor: none',false,/measure the other eligible arms/i],
+  ]) await t.test(name,async()=>{
+    const reports=[];
+    await assert.rejects(runner.resumeConfirmation({cases,addedId:'B1',
+      scout(c,arm){return arm.name==='today'
+        ?{handoff:baselineHandoff,calls:[],baseline:{nominations:0,characters:0}}
+        :{handoff:`Spec: ${path} - amends - Retries once.`,calls:[]};},
+      vote(c,item,i,label){return !label.includes('/E2')||winnerRelevant;},
+      report(rows){reports.push(rows);},
+    }),error);
+    assert.equal(reports.length,1);
+    const [baseline,starting,selected]=reports[0];
+    assert.equal(starting[5],'1/1 (1.0000)');
+    assert.equal(baseline[4],winnerRelevant?'1/1 (1.0000)':'0/1 (0.0000)');
+    assert.equal(selected[4],'1/1 (1.0000)');
+    assert.equal(selected[5],winnerRelevant?'1/1 (1.0000)':'0/1 (0.0000)');
+  });
 });
 test('scout tools cannot leave the case or chain a shell command onto the index', () => {
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
