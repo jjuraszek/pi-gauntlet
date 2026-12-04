@@ -1,9 +1,9 @@
-import { realpathSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, renameSync, existsSync, rmSync, symlinkSync } from 'node:fs';
+import { realpathSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, renameSync, existsSync, rmSync, symlinkSync, readdirSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { scoutTools } from './tools.mjs';
+import { scoutTools, savedOutputsConsumed } from './tools.mjs';
 import { config, here, git } from './cases.mjs';
 import { isolatedCheckout, loadPi } from '../harness.mjs';
 import { N, E, variant, judge, grid } from './variants.mjs';
@@ -34,10 +34,38 @@ export function recordWrapper(dir,bin,flags){
 // A usage refusal (exit 1) is shown to the scout, which corrects the command as in a real run.
 export function assertIndexRan(id,calls){if(calls.some(c=>c.status!==0&&c.status!==1))throw Error(`Index command failed: ${id}`);}
 export function assertBaseline(id,calls,handoff){if(calls.some(c=>c.status!==0)||/predecessor check used directory listing/i.test(handoff))throw Error(`Baseline index unavailable: ${id}`);}
+const lastAssistant = trace => trace.findLast(m=>m.role==='assistant');
+const replyText = message => message?.content.filter(p=>p.type==='text').map(p=>p.text).join('\n') ?? '';
+export function isCompleteHandoff(trace){
+  const last=lastAssistant(trace), reply=replyText(last);
+  return last?.stopReason==='stop' && !/^\W*blocked\b/i.test(reply)
+    && /^\s*(?:[-*] )?\**Predecessor:/im.test(reply) && savedOutputsConsumed(trace);
+}
+function readCalls(log){
+  const file=join(log,'commands.jsonl');
+  return existsSync(file)?text(file).trim().split('\n').filter(Boolean).map(JSON.parse):[];
+}
+function cachedHandoffs(dir){
+  // Legacy scout records have no trace path; match both the reply and the recorded commands.
+  const signature = (handoff,calls) => hash(JSON.stringify([handoff,calls]));
+  const status=new Map();
+  for(const name of readdirSync(dir).filter(n=>n.startsWith('scout-'))){
+    const log=join(dir,name), file=join(log,'trace.json');
+    if(!existsSync(file))continue;
+    const trace=json(file), key=signature(replyText(lastAssistant(trace)),readCalls(log).filter(c=>c.status===0));
+    status.set(key,(status.get(key) ?? true) && isCompleteHandoff(trace));
+  }
+  return record=>{
+    if(record.incomplete)return record;
+    const file=record.trace&&join(dir,record.trace);
+    const complete=file ? existsSync(file)&&isCompleteHandoff(json(file)) : status.get(signature(record.handoff,record.calls));
+    return {...record,incomplete:!complete};
+  };
+}
 function prompt(template,ask,wrapper){
   const block=template.split('Scout (always dispatched):')[1]?.split(/\n(?:For a rework PR subject|Context-builder \(conditional\):)/)[0];
   if(!block)throw Error('Scout task not found');
-  return block.split('\n').filter(l=>l.startsWith('>')).map(l=>l.replace(/^> ?/,'')).join('\n').replace('<initial prompt verbatim>',()=>ask).replaceAll('<SPEC_INDEX>',wrapper) + '\nUse read, grep, find and ls for code recon. Bash accepts only a single node invocation of the supplied index, with no shell operators. Use read on its saved output after truncation. Tracker access is unavailable. Write nothing; return the handoff in your final message.';
+  return block.split('\n').filter(l=>l.startsWith('>')).map(l=>l.replace(/^> ?/,'')).join('\n').replace('<initial prompt verbatim>',()=>ask).replaceAll('<SPEC_INDEX>',wrapper) + '\nUse read, grep, find and ls for code recon. Bash accepts only a single node invocation of the supplied index, with no shell operators. After each truncated index result, read its saved output starting with byteOffset=0. Follow each continuation offset through the end before proceeding. Tracker access is unavailable. Write nothing; return the handoff in your final message.';
 }
 function fixture(dir,positive){
   mkdirSync(join(dir,'doc/specs'),{recursive:true});git(dir,'init','-q');
@@ -58,13 +86,14 @@ function priorCases(cases,addedId){
   let count=0;
   return cases.filter(c=>c!==added).map(c=>c.consumer===added.consumer?{...c,id:`${c.consumer}${++count}`}:c);
 }
+const handoffItems=(c,record,baseline)=>record.incomplete?[]:items(record.handoff,baseline,c.paths);
 function judgedRow(c,record,baseline,scored,relevant){
   const row=stat(c,record.calls);
   if(baseline){
     if(!record.baseline)throw Error(`Missing baseline read counts: ${c.id}`);
     Object.assign(row,record.baseline);
   }
-  return {...row,paths:scored.map(i=>i.path),relevant};
+  return {...row,paths:scored.map(i=>i.path),relevant,incomplete:record.incomplete??false};
 }
 const median=noms=>{
   const sorted=noms.toSorted((a,b)=>a-b);
@@ -79,7 +108,7 @@ export async function resumeConfirmation({cases,addedId,savedScout,savedVotes,sc
     const id=prior[i].id, record=savedScout(id,arm), baseline=arm.name==='today';
     if(!record)throw Error(`Missing saved scout: ${c.id} ${armName(arm)}`);
     if(baseline)assertBaseline(c.id,record.calls,record.handoff);
-    const scored=items(record.handoff,baseline,c.paths), votes=scored.map(item=>savedVotes(id,item));
+    const scored=handoffItems(c,record,baseline), votes=scored.map(item=>savedVotes(id,item));
     if(!baseline && votes.some(v=>v.includes(undefined)))throw Error(`Missing saved judge vote: ${c.id} ${armName(arm)}`);
     return [{c,record,scored,votes}];
   }));
@@ -100,11 +129,11 @@ export async function resumeConfirmation({cases,addedId,savedScout,savedVotes,sc
     const rows=[];
     for(const plan of plans[i])rows.push(await judgeCase(arm,plan));
     const record=await scout(added,arm,`${addedId} ${armName(arm)}`);
-    const scored=items(record.handoff,arm.name==='today',added.paths);
+    const scored=handoffItems(added,record,arm.name==='today');
     rows.push(await judgeCase(arm,{c:added,record,scored,votes:scored.map(()=>[undefined,undefined,undefined])}));
     const {ref,hit,items:count,relevant}=scoreCounts(rows);
     const recall=ref?hit/ref:0,precision=count?relevant/count:0;
-    const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0)];
+    const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0),rows.filter(r=>r.incomplete).length];
     results.push({recall,precision,row});
   }
   const rows=results.map(r=>r.row);
@@ -154,7 +183,7 @@ async function experiment(resume){
     const cwd=home, tools=customTools.map(t=>t.name);
     const settingsManager=pi.SettingsManager.inMemory(resume?{retry:{enabled:false,provider:{maxRetries:0}}}:{}), loader=new pi.DefaultResourceLoader({cwd,agentDir:home,settingsManager,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPromptOverride:()=>system,appendSystemPromptOverride:()=>[]});await loader.reload();
     const {session}=await pi.createAgentSession({cwd,agentDir:home,modelRuntime:runtime,model,thinkingLevel,tools,customTools,excludeTools:['mcp__*'],settingsManager,resourceLoader:loader,sessionManager:pi.SessionManager.inMemory(cwd)});
-    try{await session.prompt(user);const last=session.messages.filter(m=>m.role==='assistant').at(-1);if(trace)writeFileSync(trace,JSON.stringify(session.messages));if(!last||last.stopReason==='error'||last.stopReason==='aborted')throw Error(last?.errorMessage||'Scout or judge returned no answer');return last.content.filter(p=>p.type==='text').map(p=>p.text).join('\n');}finally{session.dispose();}
+    try{await session.prompt(user);const last=lastAssistant(session.messages);if(!last||last.stopReason==='error'||last.stopReason==='aborted')throw Error(last?.errorMessage||'Scout or judge returned no answer');return replyText(last);}finally{if(trace)writeFileSync(trace,JSON.stringify(session.messages));session.dispose();}
   }
   const checkouts=new Map();
   async function checkout(c,fn){
@@ -164,25 +193,32 @@ async function experiment(resume){
   }
   async function scout(c,a,stage,label){return cached(cache,scoutKey(stage,c.id,a),()=>checkout(c,async dir=>{
     const baseline=a.name==='today',instructions=baseline?text(join(before,gather)):variant(template,a.name,a.entry??'E1');
-    let log;
     const call=async()=>{
-      log=mkdtempSync(join(cache,'scout-'));
+      const log=mkdtempSync(join(cache,'scout-'));
       const wrapper=recordWrapper(log,baseline?join(before,'bin/gauntlet-spec-index.mjs'):candidateIndex,baseline?[]:['--unit',a.unit,'--order',a.order]);
-      const reply=await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper,a.name),join(log,'trace.json'));
-      if(label&&!reply.trim())throw Error('Empty scout handoff');
-      return reply;
+      const file=join(log,'trace.json');
+      let failed=false;
+      try{await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper,a.name),file);}
+      catch(error){
+        if(!stage.startsWith('entries-')||!existsSync(file))throw error;
+        failed=true;
+      }
+      const calls=readCalls(log), trace=json(file), handoff=replyText(lastAssistant(trace));
+      const incomplete=failed||!isCompleteHandoff(trace);
+      if(baseline)assertBaseline(c.id,calls,handoff);
+      else if(!incomplete||!stage.startsWith('entries-'))assertIndexRan(c.id,calls);
+      return {handoff,calls:calls.filter(x=>x.status===0),incomplete,trace:`${basename(log)}/trace.json`,
+        ...(baseline && {baseline:baselineStats(calls,trace,c.paths)})};
     };
-    const handoff=label?await measure(`Scout ${label}`,call):await call();
-    const file=join(log,'commands.jsonl'),calls=existsSync(file)?text(file).trim().split('\n').map(l=>JSON.parse(l)):[];
-    if(baseline)assertBaseline(c.id,calls,handoff);else assertIndexRan(c.id,calls);
-    return {handoff,calls:calls.filter(x=>x.status===0), ...(baseline && {baseline:baselineStats(calls,json(join(log,'trace.json')),c.paths)})};
+    return label?measure(`Scout ${label}`,call):call();
   }));}
   try{
     if(resume){
       const read=key=>{const file=recordPath(saved,key);return existsSync(file)?json(file):undefined;};
+      const classify=cachedHandoffs(saved);
       await resumeConfirmation({cases,addedId:resume.addedId,progress:console.log,
         report:rows=>{for(const row of rows)console.log('| '+row.join(' | ')+' |');},
-        savedScout:(id,a)=>read(scoutKey('entries-3',id,a)),
+        savedScout:(id,a)=>{const record=read(scoutKey('entries-3',id,a));return record&&classify(record);},
         savedVotes:(id,item)=>cfg.models.judges.map((model,i)=>read(voteKey(id,item,i,model))),
         scout:(c,a,label)=>scout(c,a,'entries-3',label),
         vote:(c,item,i,label)=>{
@@ -212,10 +248,10 @@ export async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,h
   const results=[];
   function summary(stage,a,rows,judged){
     const {recall,precision}=scores(rows), noms=rows.map(r=>r.nominations);
-    results.push([stage,armName(a),rows.length,rows.reduce((n,r)=>n+r.refs.length,0),recall.toFixed(4),judged?precision.toFixed(4):'-',median(noms),rows.reduce((n,r)=>n+r.characters,0)]);
+    results.push([stage,armName(a),rows.length,rows.reduce((n,r)=>n+r.refs.length,0),recall.toFixed(4),judged?precision.toFixed(4):'-',median(noms),rows.reduce((n,r)=>n+r.characters,0),judged?rows.filter(r=>r.incomplete).length:'-']);
     return {...a,recall,precision,nominations:noms.reduce((a,b)=>a+b,0)};
   }
-  const table=()=>['# Design-start lookup replay','','Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool.','','| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read |','|---|---|---|---|---|---|---|---|',...results.map(row=>'| '+row.join(' | ')+' |')].join('\n')+'\n';
+  const table=()=>['# Design-start lookup replay','','Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool. Incomplete handoffs stay in the case and reference totals but supply no entries.','','| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read | Incomplete |','|---|---|---|---|---|---|---|---|---|',...results.map(row=>'| '+row.join(' | ')+' |')].join('\n')+'\n';
   async function mapCases(cases,fn){const rows=Array(cases.length);let next=0;await Promise.all(Array.from({length:cfg.concurrency??3},async()=>{while(next<cases.length){const i=next++;rows[i]=await fn(cases[i]);}}));return rows;}
   const arms=[];
   for(const a of grid.filter(a=>allowed.includes(a.name))){
@@ -243,7 +279,7 @@ export async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,h
   async function judgeArm(stage,a,part){
     const rows=await mapCases(part,async c=>{
       const record=await scout(c,a,`entries-${stage}`), baseline=a.name==='today';
-      const scored=items(record.handoff,baseline,c.paths);let relevant=0;
+      const scored=handoffItems(c,record,baseline);let relevant=0;
       for(const item of scored){
         const votes=await Promise.all(cfg.models.judges.map((model,i)=>cached(cache,voteKey(c.id,item,i,model),async()=>{const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));if(!v)throw Error(`Invalid judge vote: ${c.id}`);return v==='yes';})));
         relevant+=Number(votes.filter(Boolean).length>=2);

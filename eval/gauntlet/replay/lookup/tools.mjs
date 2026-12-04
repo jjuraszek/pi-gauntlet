@@ -73,7 +73,51 @@ async function readOutput(path, offset) {
   const content = [{type:'text',text}];
   const note = end < length ? `Use byteOffset=${offset + end} to continue reading this saved output.` : '';
   if (note) content.push({type:'text',text:note});
-  return {content,structuredContent:note ? `${text}\n\n${note}` : text};
+  return {content,details:{savedOutputBytes:end},structuredContent:note ? `${text}\n\n${note}` : text};
+}
+
+export function savedOutputsConsumed(trace) {
+  const saved = new Map(), reads = new Map();
+  for (const message of trace) {
+    if (message.role === 'assistant') {
+      for (const part of message.content) {
+        if (part.type === 'toolCall' && part.name === 'read') reads.set(part.id, part.arguments);
+      }
+      continue;
+    }
+    if (message.role !== 'toolResult') continue;
+    const {fullOutputPath, truncation, savedOutputBytes} = message.details ?? {};
+    if (message.toolName === 'bash' && truncation?.truncated) {
+      if (!fullOutputPath) return false;
+      saved.set(resolve(fullOutputPath), {totalBytes:truncation.totalBytes, totalLines:truncation.totalLines, bytes:[], lines:[]});
+    }
+    if (message.toolName !== 'read' || message.isError) continue;
+    const args = reads.get(message.toolCallId);
+    const output = args?.path && saved.get(resolve(args.path));
+    const text = message.content[0]?.text;
+    if (!output || typeof text !== 'string') continue;
+    if (args.byteOffset !== undefined) {
+      const length = savedOutputBytes ?? Buffer.byteLength(text);
+      output.bytes.push([args.byteOffset, args.byteOffset + length]);
+    } else if (!truncation?.firstLineExceedsLimit) {
+      // Older traces use Pi's line offsets. Count only the lines the tool actually returned.
+      const start = args.offset || 1;
+      const next = /\n\n\[\d+ more lines in file\. Use offset=(\d+) to continue\.\]$/.exec(text);
+      const end = truncation?.truncated ? start + truncation.outputLines
+        : next ? Number(next[1]) : start + text.split('\n').length;
+      output.lines.push([start - 1, end - 1]);
+    }
+  }
+  return [...saved.values()].every(o => covers(o.bytes, o.totalBytes) || covers(o.lines, o.totalLines));
+}
+
+function covers(ranges, total) {
+  let end = 0;
+  for (const [start, next] of ranges.sort((a,b) => a[0] - b[0])) {
+    if (start > end) break;
+    end = Math.max(end, next);
+  }
+  return end >= total;
 }
 
 export function scoutTools(pi, cwd, wrapper, name) {

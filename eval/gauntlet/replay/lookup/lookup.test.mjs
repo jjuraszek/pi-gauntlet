@@ -112,7 +112,7 @@ test('confirmation resume scouts only the added case and judges only missing ite
   const unrelated={handoff:`Spec: ${old} - builds on - File names.`,calls:[]};
   const scouts=[], votes=[];
   const rows=await runner.resumeConfirmation({cases,addedId:'B1',
-    savedScout(id,arm){assert.equal(id,'B1');return arm.name==='today'?baseline:candidate;},
+    savedScout(id,arm){assert.equal(id,'B1');return arm.name==='today'?baseline:{...candidate,incomplete:arm.entry==='E1'};},
     savedVotes(id,item){assert.equal(id,'B1');return item.path===other?[undefined,undefined,undefined]:[true,true,false];},
     scout(c,arm){
       scouts.push([c.id,arm.entry??arm.name]);
@@ -124,9 +124,9 @@ test('confirmation resume scouts only the added case and judges only missing ite
   assert.deepEqual(scouts,[['B1','today'],['B1','E1'],['B1','E2']]);
   assert.deepEqual(votes,[['B2',other],['B1',old],['B1',old]].flatMap(row=>[0,1,2].map(i=>[...row,i])));
   assert.deepEqual(rows,[
-    ['3','today',2,2,'1/2 (0.5000)','1/2 (0.5000)',1.5,60],
-    ['3','N1/passage/rank/E1',2,2,'2/2 (1.0000)','2/2 (1.0000)',0,0],
-    ['3','N1/passage/rank/E2',2,2,'2/2 (1.0000)','1/2 (0.5000)',0,0],
+    ['3','today',2,2,'1/2 (0.5000)','1/2 (0.5000)',1.5,60,0],
+    ['3','N1/passage/rank/E1',2,2,'1/2 (0.5000)','1/1 (1.0000)',0,0,1],
+    ['3','N1/passage/rank/E2',2,2,'2/2 (1.0000)','1/2 (0.5000)',0,0,0],
   ]);
 });
 test('confirmation resume reports scores and stops when the selected arm cannot win', async t => {
@@ -152,6 +152,24 @@ test('confirmation resume reports scores and stops when the selected arm cannot 
     assert.equal(selected[5],winnerRelevant?'1/1 (1.0000)':'0/1 (0.0000)');
   });
 });
+test('a final scout handoff requires gapless reads of every saved output', () => {
+  const assistant = (content, stopReason = 'toolUse') => ({role:'assistant', content, stopReason});
+  const result = (toolName, toolCallId, text, details) => ({role:'toolResult', toolName, toolCallId, content:[{type:'text',text}], details});
+  const bash = path => result('bash', path, 'tail', {fullOutputPath:path, truncation:{truncated:true, totalBytes:4, totalLines:2}});
+  const chunk = (path, id, range, text, details) => [assistant([{type:'toolCall', id, name:'read', arguments:{path,...range}}]),result('read',id,text,details)];
+  const bytes = [...chunk('/specs','a',{byteOffset:0},'a\n',{savedOutputBytes:2}),...chunk('/specs','b',{byteOffset:2},'b\n',{savedOutputBytes:2})];
+  const lines = [...chunk('/docs','c',{offset:1,limit:1},'a\n\n[2 more lines in file. Use offset=2 to continue.]'),...chunk('/docs','d',{offset:2},'b\n')];
+  const final = assistant([{type:'text',text:'Predecessor: none'}], 'stop');
+  const all = [bash('/specs'),bash('/docs'),...bytes,...lines];
+  for (const [label, trace, expected] of [
+    ['both outputs read', [...all,final], true],
+    ['docs output unread', [bash('/specs'),bash('/docs'),...bytes,final], false],
+    ['EOF without the first chunk', [bash('/specs'),...bytes.slice(2),final], false],
+    ['first chunk without EOF', [bash('/specs'),...bytes.slice(0,2),final], false],
+    ['blocked despite complete reads', [...all,assistant([{type:'text',text:'**BLOCKED:** Need context\nPredecessor: none'}], 'stop')], false],
+    ['non-final reply', [...all,{...final,stopReason:'length'}], false],
+  ]) assert.equal(runner.isCompleteHandoff(trace), expected, label);
+});
 test('scout tools cannot leave the case or chain a shell command onto the index', () => {
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
   for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
@@ -172,9 +190,10 @@ test('saved index output can be read across an oversized line and into the next 
   await assert.rejects(read.execute('spec',{path:spec,byteOffset:0}), /saved index output/);
   let byteOffset=0, recovered='', pieces=0;
   for (;;) {
-    const {content}=await read.execute('part',{path,byteOffset});
+    const {content,details}=await read.execute('part',{path,byteOffset});
     const text=content[0].text;
-    assert.ok(Buffer.byteLength(text)<pi.DEFAULT_MAX_BYTES);
+    assert.equal(details.savedOutputBytes,Buffer.byteLength(text));
+    assert.ok(details.savedOutputBytes<pi.DEFAULT_MAX_BYTES);
     recovered+=text; pieces++;
     const next=/Use byteOffset=(\d+)/.exec(content[1]?.text??'');
     if(!next)break;
