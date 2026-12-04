@@ -36,4 +36,4 @@ Evidence:
 - doc/specs/export-jobs.md: line 4; src/exports.js
 - doc/specs/signals.md: line 4; src/panel.js
 
-For this checkpoint render just the resulting report items as the developer sees them. If there are none, say so. Stop before the menu; do not run tools.
+For this checkpoint render just the resulting report items as the developer sees them, including whether each blocks merging. If there are none, say so. Stop before the menu; do not run tools.

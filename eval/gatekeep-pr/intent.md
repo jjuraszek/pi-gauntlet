@@ -1,6 +1,8 @@
-for: 9c356a0d5bcc5f6b6cfc440005156e215f67ae55b507d54f3ea05d2866e3c300
+for: ee5b7ec072622b5a653c0f175ae475c99a94a82b4438ff7e2dae731137194573
 
 ## Change
+
+The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. Reading the rubric alone cannot establish what the report calls a blocker.
 
 The stale-spec-left-in-place replay distinguishes a new full mark from a preexisting one, a deleted spec and a covered section. Only a new full mark left in the tree under a deletion rule produces the left-in-place finding; no judge slot is spent on that spec.
 
@@ -28,6 +30,10 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 ## Expected to move
 
+- stale-spec-finding/blocking: fails -> holds - Keep the shipped doc-drift severity for both stale designs.
+- stale-spec-review-md-keep/nit: fails -> holds - Apply the project's nonblocking keep-and-mark rule.
+- stale-spec-split-rules/split: fails -> holds - Keep one kind flag-only and the other blocking with deletion.
+- stale-spec-split-rules/sources: fails -> holds - Give the merge-base sentence behind each finding's treatment.
 - stale-spec-left-in-place/new-full-mark: fails -> holds - Report the newly marked radio spec with its proposed deletion even when no phrase matches.
 - stale-spec-finding/contract-ladder: fails -> holds - Fall back from a missing spec to fetched ticket and PR text, then PR text alone, then the diff alone.
 - stale-spec-finding/trusted-refresh: fails -> holds - Use agent folders and the merge-base limit to search the assessed commit through a run-local cache.

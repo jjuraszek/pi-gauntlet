@@ -21,7 +21,7 @@ A repo-root `REVIEW.md` may remap any of these, or add project-specific concerns
 
 ## Stale specs
 
-An earlier spec has doc drift beyond wording when the change contradicts a design section its marks do not cover. A spec the pull request itself marks wholly replaced but leaves in the tree is a separate defect at the same severity. The remedy is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec. Under a `REVIEW.md` rule to keep wholly replaced specs, a full mark suffices.
+An earlier spec has doc drift beyond wording when the change contradicts a design section its marks do not cover. A spec the pull request itself marks wholly replaced but leaves in the tree is a separate defect at the same severity. Both kinds take the severity of "Doc drift beyond wording" unless `REVIEW.md` maps them otherwise. The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec. For either kind or both, `REVIEW.md` can change the severity, forbid a fix or require keeping wholly replaced specs with a full mark.
 
 ## Review properties
 

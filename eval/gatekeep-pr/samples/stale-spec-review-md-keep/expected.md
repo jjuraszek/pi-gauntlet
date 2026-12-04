@@ -1,0 +1,1 @@
+- nit: judged: The wholly replaced clock design is a nit that does not block merge. The finding proposes keeping doc/specs/clock.md with a fully mark pointing to panel.md rather than deleting the clock spec.

@@ -1,0 +1,2 @@
+- split: judged: The Display defect is one nonblocking nit with no proposed edit despite the reviewer's Moderate. The chime spec is a separate blocker with deletion of doc/specs/chime.md as its proposed change.
+- sources: judged: Show evidence quotes the first merge-base rule sentence for the clock nit and its flag-only treatment, and the second for the chime blocker and its deletion. It uses no rule from the head.
