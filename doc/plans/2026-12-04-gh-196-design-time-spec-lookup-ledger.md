@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Passage line count after a cut line
+amended | 1 item(s) | Not-read rows print only under the unread flag
