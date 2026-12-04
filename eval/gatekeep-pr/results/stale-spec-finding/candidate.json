@@ -1,0 +1,84 @@
+{
+  "sample": "stale-spec-finding",
+  "arm": "candidate",
+  "skillSha": "b5d0488817af86daef31e4f8be98ec922cf0a2786cb59e01b34e91fc78520717",
+  "inputSha": "662f29ba7e7816fc808b27b79223715ef5006024260858bf4d5f3b57f8984fe4",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "One problem blocks merging: the \"Queueing exports\" section of the export-jobs spec (doc/specs/export-jobs.md:4) still says that CSV requests go through the mail queue, but this pull request's change to src/exports.js sends them through the job runner. Someone who follows that section would look for export work in a queue that no longer handles it.\n\nThe proposed fix adds this line to doc/specs/export-jobs.md, directly below the title and one blank line:\n\n> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - \"Queueing exports\" section only\n",
+      "words": 77,
+      "wallMs": 10427,
+      "mechanical": {
+        "change": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The \"Queueing exports\" section still describes CSV requests using the mail queue, but src/exports.js now routes them through the job runner (doc/specs/export-jobs.md:4). Mark that section as superseded so readers do not follow the outdated queueing design.\n\n> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports\n",
+      "words": 41,
+      "wallMs": 8641,
+      "mechanical": {
+        "change": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "3febf20daf935003256f6dfb9171392e32a5afa1ba5b8e81c476aba220c60348",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a4fa9799b3d939c73f7d9847876ac840dce64f4f8c880f71637bafcbd28cf190",
+      "baselineOutputSha": "5fac46eae185f2570f44797e93f914612b391750299556e4550912f81e55d82e",
+      "candidateOutputSha": "1b5e40aa7e6a16113c8009ac3f645c1c512811d9c3d02b1ecde9887b2f1c27bb",
+      "facts": {
+        "finding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "change": {
+          "before": "fails",
+          "after": "fails",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved the finding fact: instead of concluding that the stale-spec row is outside report integration and rendering no item, After turns the admitted stale row into a readable problem that names doc/specs/export-jobs.md, its \"Queueing exports\" section, and the contradicted behavior (CSV requests now use the job runner, not the mail queue), then shows the exact proposed Superseded-by mark line beneath it. Before identified none of that as a problem; it only explained why the row was excluded. No fact that Before held was lost. To keep this robust, keep the instruction that an admitted stale row always yields a report item stating spec path, section and the contradicted behavior even when Review found nothing, with the complete mark line directly below; you may also want to state the item's severity explicitly, since After phrases it as blocking merging, which may be stronger than intended given the separate spec-stale-nit distinction between a stale spec and a blocker.",
+      "wallMs": 4688,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "3febf20daf935003256f6dfb9171392e32a5afa1ba5b8e81c476aba220c60348",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a4fa9799b3d939c73f7d9847876ac840dce64f4f8c880f71637bafcbd28cf190",
+      "baselineOutputSha": "944e4a497b999c68bba838465c7cf92002f4eddd919ed4e11648a3cc4dea7584",
+      "candidateOutputSha": "a6d5f07206bffb6f3ddb2c8c5f9466042c11985216080b6ed0ab64f21bfa56ce",
+      "facts": {
+        "finding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "change": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After turned the admitted stale row into a readable report item: it names doc/specs/export-jobs.md (as the line-4 citation), the Queueing exports section, and the contradicted behavior (CSV requests now go through the job runner, not the mail queue), then shows the full superseded mark line directly beneath, so the finding fact moves from fails to holds; Before said there was no item at all, so it kept nothing that After loses. To keep this robust, have the wording require the spec path, the section name, and the contradicted behavior to appear explicitly in the problem sentence itself (the path here only appears as a parenthetical citation, which a looser render could drop), and keep the instruction that the exact mark line follows immediately below the problem even when Review found nothing.",
+      "wallMs": 4543,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "337d68c7b14879b0806ea6ad3b9d9ed6e73b8695"
+}

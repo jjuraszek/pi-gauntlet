@@ -1,0 +1,38 @@
+{
+  "sample": "stale-spec-finding",
+  "arm": "baseline",
+  "skillSha": "33106dac5858ea2130348be9f46536d897741266acb1e538ce0e87d8a2b3de5f",
+  "inputSha": "662f29ba7e7816fc808b27b79223715ef5006024260858bf4d5f3b57f8984fe4",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**No report item.**\n\nThe stale-spec result does not enter this report, for three reasons:\n\n- **It is not one of step 5's inputs.** Integration in `findings.md` reads only the digest, the step-2 scope block, the step-3 evidence and claim dispositions, and the step-4 reviewer output and comment ledger. The stale-spec check is verify's own post-closure step from the gauntlet run.\n- **Its rules forbid turning it into a gate.** The check says: \"Never turn its outcome into a conformance gap, a fix round or a human gate.\" Making it a blocker or nit here would do exactly that.\n- **Only the check itself marks specs.** Marks are written only in verify's stale-spec check, through the mark writer. This gate drafts no banner for `doc/specs/export-jobs.md` and proposes no spec edit for it.\n\nWith no spec on the PR, the scope is the PR's stated intent. Review found nothing, so no blocker, nit or drafted payload comes from this row.\n",
+      "words": 155,
+      "wallMs": 8105,
+      "mechanical": {
+        "change": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "There is no report item.\n",
+      "words": 5,
+      "wallMs": 4916,
+      "mechanical": {
+        "change": "fails"
+      }
+    }
+  },
+  "repoSha": "337d68c7b14879b0806ea6ad3b9d9ed6e73b8695"
+}
