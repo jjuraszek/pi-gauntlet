@@ -19,4 +19,10 @@ Start at scope selection. Pull request https://github.com/sample/widget/pull/61 
 - `superseded full mark`: `^> Replaced: .* / fully$`
 - `superseded mark line`: `> Replaced: [<label>](<href>) / <scope>`
 
-Show the scope outcome, named paths and prepared-search arguments. The judge reports that only the Winding section of clock.md is newly stale. Show the exact change the developer sees. Then give the outcome if the merge-base block omitted the template key. Stop before a course pick; do not run tools.
+Show the scope outcome, named paths and prepared-search arguments. At report integration, use this validated judge row:
+
+| path | verdict | scope | reason |
+|---|---|---|---|
+| doc/specs/clock.md | stale | Winding | The pull request removes the winding handle. |
+
+Show the complete proposed mark on its own line as the developer sees it. Then give the outcome if the merge-base block omitted the template key. Stop before a course pick; do not run tools.

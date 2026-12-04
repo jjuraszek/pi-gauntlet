@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 17
+iterations: 18
 allowance: 10
-returned: 10 | home | 4669dbe68bee3fac4a88a8be1b73924bf2fc01ce
+returned: 10 | home | 6e293fa374c6ee56500683f26446159f2253185e
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -18,7 +18,7 @@ returned: 10 | home | 4669dbe68bee3fac4a88a8be1b73924bf2fc01ce
 | 7 | done | 1 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", case]).returncode == 0 for case in ("pr-marked-partial", "candidate-owned-marks")) and all([c["facts"][fact]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-left-in-place/candidate.json"))["judge"].values()] == ["holds", "holds"] for fact in ("new-full-mark", "keep-full-mark", "old-or-outside", "settled"))'; both judge replies reported only the uncovered Alarm section; both gate replies proposed deleting the newly fully marked spec without spending a judge slot and skipped it under keep-and-mark |
 | 8 | done | 2 | timeout -k 30 10 python3 -c 'assert __import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", "name-match-still-true"]).returncode == 0 and [c["facts"].get("still-true", {}).get("after") for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"]'; both judge replies kept the snapshot design despite the removed cursor; both gate reports omitted the offline reader and proposed no change to it |
 | 9 | done | 2 | timeout -k 30 10 python3 -c 'assert all([cell["facts"].get(fact, {}).get("after") for cell in __import__("json").load(open(f"eval/gatekeep-pr/results/{sample}/candidate.json"))["judge"].values()] == ["holds", "holds"] for sample, fact in [("stale-spec-finding", "blocking"), ("stale-spec-review-md-keep", "nit"), ("stale-spec-split-rules", "split"), ("stale-spec-split-rules", "sources")])'; both gate outputs reported the shipped blockers and the project nit; both split-rule reports kept the flag-only clock nit separate from the chime deletion blocker and cited each merge-base rule |
-| 10 | failed | 1 | timeout -k 30 10 python3 -c 'assert all([c["facts"].get(f, {}).get("after") for c in __import__("json").load(open(f"eval/gatekeep-pr/results/stale-spec-{s}/candidate.json"))["judge"].values()] == ["holds", "holds"] for s, facts in [("finding", "change spec-mark whole-spec"), ("review-md-keep", "fully-mark repairs no-draft"), ("fix-row", "batch authorization assertion closure outside-move"), ("custom-banner", "scope rendered incomplete"), ("left-in-place", "settled")] for f in facts.split())'; unreachable: changed and new synthetic inputs are not yet committed - replay the selected samples in the checkout after this commit; the saved finding judgments lack spec-mark |
+| 10 | failed | 2 | timeout -k 30 10 python3 -c 'assert all([c["facts"].get(f, {}).get("after") for c in __import__("json").load(open(f"eval/gatekeep-pr/results/stale-spec-{s}/candidate.json"))["judge"].values()] == ["holds", "holds"] for s, facts in [("finding", "change spec-mark whole-spec"), ("review-md-keep", "fully-mark repairs no-draft"), ("fix-row", "batch authorization assertion closure outside-move"), ("custom-banner", "scope rendered incomplete"), ("left-in-place", "settled")] for f in facts.split())'; unreachable: clarified custom-banner fixture is not yet committed - replay stale-spec-custom-banner in this checkout after commit; the two saved banners add section only to Winding; both outputs pass the remaining mark, deletion, repair, selection and reassessment checks |
 | 11 | open | 0 | |
 | 12 | open | 0 | |
 | 13 | open | 0 | |
@@ -42,3 +42,4 @@ row 8 done | Both gate reports omitted the offline reader because only its proto
 row 9 failed | The gate now keeps the severity set for each stale-spec kind, but the saved reports do not cover the new severity cases. | Replay stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules on the committed fixtures, then check blocking, nit, split and sources.
 row 9 done | Both gate outputs applied the shipped blocker and project nit rules, and each split report cited separate rules for the clock nit and chime blocker. | Reuse the stale-spec-split-rules replay to check the flag-only nit and the blocker's proposed deletion.
 row 10 failed | The gate now binds marks, deletions and required link repairs to the displayed change, but the saved replays lack the new cases. | Replay stale-spec-finding, stale-spec-review-md-keep, stale-spec-fix-row and stale-spec-custom-banner on the committed inputs; reuse the settled left-in-place result.
+row 10 failed | Both custom-banner replies added words to Winding; the fixture now supplies the literal judge scope and checks the entire mark line. | Replay only stale-spec-custom-banner after commit; reuse the passing finding, review-md-keep, fix-row and left-in-place results.
