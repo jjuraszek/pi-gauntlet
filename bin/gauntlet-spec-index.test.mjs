@@ -210,6 +210,47 @@ test("phrase search ignores specs in a parent-relative configured directory", (t
   });
 });
 
+test("gate refresh searches committed blobs in trusted folders without changing the checkout", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cache = join(root, ".git/gate/index.sqlite");
+  const tracked = ".pi/gauntlet/index.sqlite", exclude = join(root, ".git/info/exclude");
+  const files = ["doc/specs/old.md", "svc/notes/new.md"];
+  const body = "# Dispatch\n\nSend exports through the mail queue.\n";
+  for (const p of [...files, "other/decoy.md", "apps/svc/notes/deep.md", "build/notes/tool.md"]) write(root, p, body);
+  symlinkSync("old.md", join(root, "doc/specs/link.md"));
+  write(root, tracked, "tracked sentinel");
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["other"] } } }));
+  commit(root);
+  const head = git(root, ["rev-parse", "HEAD"]), before = readFileSync(exclude);
+  const prepare = ["--prepare", "--spec-dir", "  ./doc/specs/  ", "--spec-dir", "doc/specs", "--spec-dir", "notes", "--rev", head, "--cache", cache];
+  const check = () => {
+    const result = run(root, prepare);
+    assert.equal(result.status, 0, result.stderr);
+    const found = run(root, ["--prepared", "--cache", cache, "--phrase", "mail queue"]);
+    assert.equal(found.status, 0, found.stderr);
+    assert.deepEqual(found.header, ["corpus", "2"]);
+    assert.deepEqual(found.rows.slice(2).map(row => row[1]), files);
+    assert.equal(readFileSync(join(root, tracked), "utf8"), "tracked sentinel");
+    assert.deepEqual(readFileSync(exclude), before);
+  };
+  check();
+  assert.equal(git(root, ["status", "--porcelain"]), "");
+  write(root, files[0], "# Working copy\n");
+  write(root, "doc/specs/local.md", "# Mail queue\n\nmail queue\n");
+  check();
+  for (const dir of ["", "  ", ".", "/absolute", "outside/../notes"]) {
+    assert.equal(run(root, ["--prepare", "--rev", head, "--cache", cache, "--spec-dir", dir]).status, 1, dir);
+  }
+  const opts = [["--spec-dir", "notes"], ["--cache", cache], ["--rev", head]];
+  for (let mask = 1; mask < 7; mask++) {
+    const args = opts.filter((_, i) => mask & (1 << i)).flat();
+    assert.equal(run(root, ["--prepare", ...args]).status, 1, args.join(" "));
+  }
+  assert.equal(run(root, ["--prepare", "--rev", head, "--cache", "relative", "--spec-dir", "notes"]).status, 1);
+  assert.notEqual(run(root, ["--prepare", "--rev", "no-such-commit", "--cache", cache, "--spec-dir", "notes"]).status, 0);
+});
+
 test("a judge search leaves the index cache and Git metadata unchanged", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));

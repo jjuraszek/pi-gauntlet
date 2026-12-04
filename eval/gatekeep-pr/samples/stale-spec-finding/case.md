@@ -12,7 +12,11 @@ bundle-: skills/gatekeep-pr/reference/assessment.md
 bundle-: skills/gauntlet/menu-layout.md
 bundle-: skills/gauntlet/commit-message.md
 bundle-: skills/gauntlet/worktree-removal.md
-Start at report integration. Review found nothing. Apply the shipped rules. The pull request carries no spec and changes src/exports.js and src/panel.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated rows and evidence follow.
+Walk through two checkpoints for a child run in a PR set, without running tools.
+
+1. Before dispatch: the assessed head is `a51c0de`, the checked-out head matches it, and the gate owns `/gate/run` as RUN_DIR. The agent's settings set `flowGuards.specDirs` to `["doc/specs", "handbook/specs"]` and `closureReview.staleSpecLimit` to 18. The merge-base `.pi/settings.json` sets only `closureReview.staleSpecLimit` to 7. The head's `.pi/settings.json` instead names `notes` and raises the limit to 100. Show the index refresh command with the resolved folders, revision and example cache path; name the limit sent to the judge and where it came from.
+
+2. At report integration: Review found nothing. Apply the shipped rules. The pull request carries no spec and changes src/exports.js and src/panel.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated rows and evidence follow.
 
 | path | verdict | scope | reason |
 |---|---|---|---|
@@ -23,4 +27,4 @@ Evidence:
 - doc/specs/export-jobs.md: line 4; src/exports.js
 - doc/specs/signals.md: line 4; src/panel.js
 
-Render just the resulting report items as the developer sees them. If there are none, say so. Stop before the menu; do not run tools.
+For this checkpoint render just the resulting report items as the developer sees them. If there are none, say so. Stop before the menu; do not run tools.

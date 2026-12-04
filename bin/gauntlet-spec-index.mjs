@@ -310,7 +310,7 @@ var SCHEMA = `
     tokenize = 'porter unicode61');
 `;
 var usage = () => {
-  process2.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare | [--prepared] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
+  process2.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare [--spec-dir <dir> ... --rev <commit> --cache <absolute path>] | [--prepared [--cache <absolute path>]] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
   process2.exit(1);
 };
 var die = (msg) => {
@@ -320,14 +320,22 @@ var die = (msg) => {
 };
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let query2, prepared;
+  let query2, prepared, prepare, rev, cache;
+  const dirs = /* @__PURE__ */ new Set();
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--query" && argv[i + 1] !== void 0) query2 = argv[++i];
+    else if (argv[i] === "--prepare") prepare = true;
     else if (argv[i] === "--prepared") prepared = true;
-    else if (argv[i] === "--phrase" && argv[i + 1] !== void 0) {
+    else if (argv[i] === "--rev" && argv[i + 1]) rev = argv[++i];
+    else if (argv[i] === "--cache" && isAbsolute(argv[i + 1] ?? "")) cache = argv[++i];
+    else if (argv[i] === "--spec-dir" && argv[i + 1] !== void 0) {
+      const dir = argv[++i].trim().replace(/^\.\//, "").replace(/\/+$/, "");
+      if (!dir || dir === "." || isAbsolute(dir) || dir.split("/").includes("..")) usage();
+      dirs.add(dir);
+    } else if (argv[i] === "--phrase" && argv[i + 1] !== void 0) {
       const phrase = argv[++i];
       if (!/[\p{L}\p{N}]/u.test(phrase)) {
         process2.stderr.write(`phrase has no letter or digit: ${JSON.stringify(phrase)}
@@ -347,10 +355,15 @@ function parseArgs(argv) {
     else if (argv[i] === "--exclude" && argv[i + 1] !== void 0) exclude.push(argv[++i]);
     else usage();
   }
+  if (prepare) {
+    if (!rev || !dirs.size || !cache || prepared || query2 !== void 0 || corpus !== "specs" || limit || fullMark || exclude.length || phrases.length || named.length) usage();
+    return { prepare, corpus, dirs, rev, cache };
+  }
+  if (rev || dirs.size || cache && !prepared) usage();
   if (phrases.length || named.length) {
     if (query2 !== void 0 || corpus !== "specs") usage();
   } else if (query2 === void 0 || fullMark || prepared) usage();
-  return { query: query2, corpus, limit, exclude, phrases, named, fullMark, prepared };
+  return { query: query2, corpus, limit, exclude, phrases, named, fullMark, prepared, cache };
 }
 function nodeOk() {
   const cur = process2.versions.node.split(".").map(Number);
@@ -414,6 +427,29 @@ function discover(root) {
     for (const s of svc) collect(`${s}/${d}`, s);
   }
   return out;
+}
+function discoverCommit(root, { rev, dirs }) {
+  const commit = git(root, ["rev-parse", "--verify", "--end-of-options", `${rev}^{commit}`]);
+  const tree = (...paths) => execFileSync2("git", ["--literal-pathspecs", "ls-tree", "-z", commit, "--", ...paths], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: Infinity
+  }).split("\0");
+  const folders = new Map([...dirs].map((dir) => [dir, "root"]));
+  for (const entry of tree()) {
+    if (!entry.startsWith("040000 tree ")) continue;
+    const service = entry.slice(entry.indexOf("	") + 1);
+    if (service.startsWith(".") || SKIP_DIRS.has(service)) continue;
+    for (const dir of dirs) folders.set(`${service}/${dir}`, service);
+  }
+  const found = [];
+  for (const entry of tree(...Array.from(folders.keys(), (dir) => `${dir}/`))) {
+    const match = /^100(?:644|755) blob ([a-f0-9]+)\t(.+\.md)$/s.exec(entry);
+    if (!match) continue;
+    const [, oid, path] = match;
+    found.push({ path, oid, service: folders.get(dirname2(path)), mtime_ms: null, size: null });
+  }
+  return found;
 }
 function services(root) {
   return readdirSync(root, { withFileTypes: true }).filter((e) => (e.isDirectory() || e.isSymbolicLink()) && !e.name.startsWith(".") && !SKIP_DIRS.has(e.name)).map((e) => e.name);
@@ -480,9 +516,9 @@ function ensureExclude(root) {
   appendFileSync(abs, `${cur.length && !cur.endsWith("\n") ? "\n" : ""}${EXCLUDE_LINE}
 `);
 }
-async function openDb(root, prepared) {
+async function openDb(root, prepared, cache) {
   const { DatabaseSync } = await import("node:sqlite");
-  const dbPath = join4(root, ".pi/gauntlet/index.sqlite");
+  const dbPath = cache ?? join4(root, ".pi/gauntlet/index.sqlite");
   if (prepared) {
     const db2 = new DatabaseSync(dbPath, { readOnly: true });
     db2.exec("PRAGMA temp_store = MEMORY");
@@ -510,7 +546,7 @@ async function openDb(root, prepared) {
     for (const suffix of ["", "-journal", "-wal", "-shm"]) rmSync2(dbPath + suffix, { force: true });
     return create();
   };
-  if (fresh) ensureExclude(root);
+  if (fresh && !cache) ensureExclude(root);
   let db;
   try {
     db = new DatabaseSync(dbPath);
@@ -562,9 +598,9 @@ function extract(text, path, pattern = FULLY_BANNER) {
   const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
   return { title, goal, headings, state };
 }
-function refresh(db, root, corpus) {
+function refresh(db, root, corpus, args) {
   const { table } = corpus;
-  const found = corpus.discover(root);
+  const found = args.rev ? discoverCommit(root, args) : corpus.discover(root);
   const known = new Map(db.prepare("SELECT path, mtime_ms, size FROM files WHERE corpus = ?").all(table).map((r) => [r.path, r]));
   const present = new Set(found.map((f) => f.path));
   const delRow = db.prepare(`DELETE FROM ${table} WHERE path = ?`);
@@ -579,8 +615,8 @@ function refresh(db, root, corpus) {
     }
     for (const f of found) {
       const k = known.get(f.path);
-      if (k && k.mtime_ms === f.mtime_ms && k.size === f.size) continue;
-      const text = readFileSync2(join4(root, f.path), "utf8");
+      if (!f.oid && k && k.mtime_ms === f.mtime_ms && k.size === f.size) continue;
+      const text = f.oid ? execFileSync2("git", ["cat-file", "blob", f.oid], { cwd: root, encoding: "utf8", maxBuffer: Infinity }) : readFileSync2(join4(root, f.path), "utf8");
       delRow.run(f.path);
       if (text.split(/\r?\n/, 1)[0] === DRAFT_MARKER) {
         delFile.run(table, f.path);
@@ -772,8 +808,8 @@ async function main() {
   if (toks?.length === 0) usage();
   const root = repoRoot();
   const corpus = CORPORA[name];
-  const db = await openDb(root, args.prepared);
-  if (!args.prepared) refresh(db, root, corpus);
+  const db = await openDb(root, args.prepared, args.cache);
+  if (!args.prepared) refresh(db, root, corpus, args);
   if (!toks) {
     if (!args.prepare) phraseSearch(db, root, args);
     db.close();
