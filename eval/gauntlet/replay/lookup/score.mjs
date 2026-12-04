@@ -65,12 +65,12 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
 
 function reconDecision(line, path) {
   const citation = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?::[0-9,–-]+)?';
-  const entry = new RegExp(`^(?:\\d+\\. )?${citation}(?:\\s*[-–—:]\\s+|\\s+(?=\\p{L}))(.+)$`, 'u').exec(line);
+  const entry = new RegExp(`^(?:\\d+\\. )?${citation}(?:\\s*[-–—:]\\s+|,\\s+[^:]+:\\s+|\\s+(?=\\p{L}))(.+)$`, 'u').exec(line);
   const table = new RegExp(`^\\|\\s*${citation}\\s*\\|\\s*([^|]+)`).exec(line);
   const group = new RegExp(`(?:^|[;,]\\s*)${citation}(?=$|[,;])`);
   const inline = [...line.matchAll(/\(([^()]*)\)/g)].find(m => group.test(m[1].trim()));
   const decision = (entry?.[1] ?? table?.[1] ?? (inline && line.replace(inline[0], '')) ?? '').trim();
-  if (/^(?:see\b|cf\.|refer to\b|for details\b)/i.test(decision) || !/\p{L}/u.test(decision)) return '';
+  if (/^(?:see\b|cf\.|refer to\b|for details\b|(?:(?:is|was) (?:explicitly )?(?:reported as )?)?not read\b)/i.test(decision) || !/\p{L}/u.test(decision)) return '';
   // Keep the handoff wording so existing votes still match unchanged citations.
   return line.replace(path, '').replace(/^[\s\d.:(),\[\]#*-]+/, '').trim();
 }
