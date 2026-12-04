@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Every spec path today's handoff mentions is scored
+amended | 1 item(s) | Confirmation rerun result
