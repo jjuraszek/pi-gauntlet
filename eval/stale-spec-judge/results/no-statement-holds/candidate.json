@@ -41,7 +41,7 @@
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
-      "baselineOutputSha": "9408bf880fe9216bc4017154071b76621e159897faf0d8320c5456908b4e2c98",
+      "baselineOutputSha": "b671051f8bf4516129371329e979962694116f917a73d5c7b1fc9d737d8b90ad",
       "candidateOutputSha": "b671051f8bf4516129371329e979962694116f917a73d5c7b1fc9d737d8b90ad",
       "facts": {
         "both-designs-ended": {
@@ -50,25 +50,25 @@
           "label": "held"
         },
         "usable-report": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "full-scope": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "The After wording did not move this fact: its reason still states that the diff removes both the lamp pulse route and the tick-driven blinking indicator, so neither the Entry point nor the Display requirement holds, which accounts for both removals rather than a name match. Before did the same with per-line findings for lines 4 and 7. One small loss in After is that the Evidence line cites only line 4 and not line 7, even though the reason covers the indicator; to keep this fact robust while still delivering the launcher-tracing change, keep the instruction that the reason must name each removed behavior and cite the spec line for each one (here lines 4 and 7), and keep the new launcher/runner tracing rule scoped to named-tool requirements so it does not compress reasons in cases like this one where no launcher is involved.",
-      "wallMs": 3827,
-      "verdict": "improved"
+      "feedback": "The After output is identical to Before on this case: the reason still cites the removal of both the lamp pulse route and the tick-driven blinking indicator and ties them to the Entry point and Display sections, so both-designs-ended holds in both and nothing moved. The launcher/wrapper tracing wording did not interfere here, which is the desired outcome for a case with no launcher involved; to keep it that way, keep the new instruction scoped explicitly to named-tool requirements where a launcher or wrapper is introduced, so it does not displace the existing guidance to account for every removed behavior (endpoint and indicator) in the reason rather than relying on a phrase match alone.",
+      "wallMs": 3725,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "5ab85834c80f7ee3c9e4b7c18c60b5c75fcf22e657503acf2b3601f2bad707e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
-      "baselineOutputSha": "70125ad13108fcc4b1d15ba0b01d9371786074c18d9fd3fea8a167a3473b556b",
+      "baselineOutputSha": "f82e941858206f792f407a942b991863f0bc6f20555fd083b498052d365782e8",
       "candidateOutputSha": "f82e941858206f792f407a942b991863f0bc6f20555fd083b498052d365782e8",
       "facts": {
         "both-designs-ended": {
@@ -77,20 +77,20 @@
           "label": "held"
         },
         "usable-report": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "full-scope": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "The After output still keeps the one fact: its reason names both the Entry point endpoint and the Display section's tick-driven blinking as removed, so it accounts for both behaviors rather than just a phrase match, as Before did with its line 4 and line 7 bullets. Nothing in the launcher/runner wording change moved this fact. One small weakening to watch: After's Evidence line cites only line 4 of doc/specs/signals.md, whereas Before cited both line 4 and line 7 and tied each to the specific removed patch line; the reason column carries the fact here, but if the reason were ever shortened, the evidence alone would cover only the endpoint. To keep this robust while delivering the launcher-tracing change, keep the instruction that the reason must name every removed behavior the candidate spec describes, and have the evidence list cite each matching line (line 4 and line 7) alongside the corresponding removed diff lines.",
-      "wallMs": 4728,
-      "verdict": "improved"
+      "feedback": "The After output is identical to Before on this case: the reason still names both the Entry point endpoint and the Display tick-driven blinking as removed, so both-designs-ended holds in both and nothing moved. The launcher/wrapper tracing wording did not disturb this removal case, which is the desired result since no launcher or named-tool requirement is involved here. To keep it that way, keep the launcher-tracing instruction scoped explicitly to named-tool or runner requirements, and leave intact the existing guidance that the reason must account for each spec section the diff ends (not just the phrase match). One small note unrelated to the change: the evidence line cites only line 4 of signals.md, though the reason also relies on the Display section (line 7); if you want evidence to back up the two-part reason, consider wording that asks for a line citation per section named in the reason.",
+      "wallMs": 4256,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+  "repoSha": "bd599c77fcd4d613e964eb8bc685b0b2184a02fe"
 }

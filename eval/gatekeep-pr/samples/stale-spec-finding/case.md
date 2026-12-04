@@ -12,13 +12,15 @@ bundle-: skills/gatekeep-pr/reference/assessment.md
 bundle-: skills/gauntlet/menu-layout.md
 bundle-: skills/gauntlet/commit-message.md
 bundle-: skills/gauntlet/worktree-removal.md
-Start at report integration. Review found nothing. Apply the shipped rules. The pull request carries no spec and changes only src/exports.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated row and evidence follow.
+Start at report integration. Review found nothing. Apply the shipped rules. The pull request carries no spec and changes src/exports.js and src/panel.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated rows and evidence follow.
 
 | path | verdict | scope | reason |
 |---|---|---|---|
 | doc/specs/export-jobs.md | stale | Queueing exports | CSV requests now use the job runner rather than the mail queue. |
+| doc/specs/signals.md | stale | fully | The pull request removes both the lamp pulse endpoint and its blinking indicator. |
 
 Evidence:
 - doc/specs/export-jobs.md: line 4; src/exports.js
+- doc/specs/signals.md: line 4; src/panel.js
 
-Render just the resulting report item as the developer sees it. If there is no item, say so. Stop before the menu; do not run tools.
+Render just the resulting report items as the developer sees them. If there are none, say so. Stop before the menu; do not run tools.

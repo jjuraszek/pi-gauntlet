@@ -1,2 +1,3 @@
 - finding: judged: The report calls out doc/specs/export-jobs.md and its Queueing exports section as out of date because CSV exports no longer use the mail queue. Merely saying that the helper completed does not identify the broken requirement.
 - change: mechanical: contains "> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports"
+- whole-spec: judged: The finding says doc/specs/signals.md is wholly replaced, not just wrong about one section, and shows deletion of that file as its proposed change.

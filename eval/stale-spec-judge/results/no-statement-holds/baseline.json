@@ -1,7 +1,7 @@
 {
   "sample": "no-statement-holds",
   "arm": "baseline",
-  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
   "inputSha": "c120fc4405b2914f34c38c05ab9cb8664041621e3f324b2c0a4427e21c5f26ee",
   "kind": "text",
   "assembly": "headed",
@@ -17,24 +17,24 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Stale Spec Verdict: retire-lights\n\n**Contract:** `doc/specs/retire-lights.md` removes the lamp pulse feature, including its endpoint and blinking indicator.\n\n**Diff evidence:** `src/panel.js` removes two lines:\n- `route('/lamp-pulse', pulse);` removes the endpoint.\n- `pulse.on('tick', blinkIndicator);` removes the blinking indicator wiring.\n\nThe code change matches the contract.\n\n## Candidate: `doc/specs/signals.md` — **STALE**\n\n| Line | Text | Finding |\n|---|---|---|\n| 4 | `The lamp pulse endpoint starts a pulse.` | **Stale.** It describes the `/lamp-pulse` endpoint, which the diff removes. |\n| 7 | `The indicator blinks once per pulse tick.` | **Stale.** It describes the tick-driven blinking indicator, which the diff removes. The search did not flag this line because it never says \"lamp pulse.\" It is in scope because it sits in the same spec and describes the same feature. |\n\n**Recommended action:** Rewrite or delete both sections. \"Entry point\" and \"Display\" describe only the retired feature, so the whole file may now have no live content. Consider removing `doc/specs/signals.md` or marking it as retired, with a pointer to `retire-lights.md`.\n\n## Coverage\n\n- The search covered 200 documents, excluding the contract itself, for the phrase `lamp pulse`. It found 1 hit, which is the candidate above.\n- No design-named documents were supplied.\n- **Remaining risk:** Only the phrase `lamp pulse` was searched. Other specs could mention `/lamp-pulse`, `blinkIndicator`, \"blinking indicator,\" or \"pulse tick\" without using that exact phrase, as line 7 shows. A follow-up search for those terms would close this gap.\n\n## Verdict\n\n**1 stale spec found:** `doc/specs/signals.md`, lines 4 and 7.\n",
-      "words": 230,
-      "wallMs": 8687,
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The diff removes both the lamp pulse route and the tick-driven blinking indicator, so no requirement in Entry point or Display still holds. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "words": 45,
+      "wallMs": 3827,
       "mechanical": {
-        "usable-report": "fails",
-        "full-scope": "fails"
+        "usable-report": "holds",
+        "full-scope": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "## Verdict: STALE\n\n**Candidate:** `/case/doc/specs/signals.md`\n\nThe document describes behavior explicitly removed by the contract and patch:\n\n- **Line 4:** “The lamp pulse endpoint starts a pulse.” The patch removes `route('/lamp-pulse', pulse);`.\n- **Line 7:** “The indicator blinks once per pulse tick.” The patch removes `pulse.on('tick', blinkIndicator);`.\n\nBoth statements conflict with the requirement to remove the lamp pulse feature, including its endpoint and blinking indicator. Remove or revise these statements and their now-obsolete sections.\n",
-      "words": 70,
-      "wallMs": 7951,
+      "text": "Stale-spec check: complete\nPhrases: `lamp pulse` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/signals.md | stale | fully | The endpoint required by Entry point and tick-driven blinking required by Display are both removed. |\n\nEvidence:\n- doc/specs/signals.md: line 4; src/panel.js\n",
+      "words": 37,
+      "wallMs": 5109,
       "mechanical": {
-        "usable-report": "fails",
-        "full-scope": "fails"
+        "usable-report": "holds",
+        "full-scope": "holds"
       }
     }
   },
-  "repoSha": "600b4e8284aacbca92e59a10ca7334b6560876d3"
+  "repoSha": "bd599c77fcd4d613e964eb8bc685b0b2184a02fe"
 }
