@@ -2,6 +2,8 @@ for: 855476e6a50672b1795907e56199fe81d31a3a911c706d0d128c6c44390b888c
 
 ## Change
 
+The stale-spec-not-judged replay checks which paths the gate lists without a finding when its candidate slots run out, and which remaining paths enter when neither trusted settings layer sets a limit.
+
 The stale-spec-finding and stale-spec-custom-banner samples check the rendered successor and section, not just the choice of remedy. In stale-spec-review-md-keep, deletion includes every required reference repair or has no draft. The stale-spec-fix-row replay checks that delivery authorizes only the displayed edits and reopens the group on one unresolved repair. It narrates a pushed head and an outside head move without editing a branch.
 
 The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. Reading the rubric alone cannot establish what the report calls a blocker.
@@ -32,6 +34,7 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 ## Expected to move
 
+- stale-spec-not-judged/named-cutoff: fails -> holds - Report the partly marked paths left out after ranked hits fill the slots.
 - stale-spec-finding/spec-mark: fails -> holds - Link the contract spec relative to the marked file.
 - stale-spec-review-md-keep/repairs: fails -> holds - Show each confirmed reference repair alongside its deletion.
 - stale-spec-review-md-keep/no-draft: fails -> holds - Withhold the whole deletion if required repairs cannot be drafted.

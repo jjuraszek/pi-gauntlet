@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 20
+iterations: 21
 allowance: 10
-returned: 11 | home | 9e1d32ec3448c9edd04c53a74101258ffdb04f7c
+returned: 12 | home | ce614aefc96a522e1efd772d95be0bf6a76a5f95
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -20,7 +20,7 @@ returned: 11 | home | 9e1d32ec3448c9edd04c53a74101258ffdb04f7c
 | 9 | done | 2 | timeout -k 30 10 python3 -c 'assert all([cell["facts"].get(fact, {}).get("after") for cell in __import__("json").load(open(f"eval/gatekeep-pr/results/{sample}/candidate.json"))["judge"].values()] == ["holds", "holds"] for sample, fact in [("stale-spec-finding", "blocking"), ("stale-spec-review-md-keep", "nit"), ("stale-spec-split-rules", "split"), ("stale-spec-split-rules", "sources")])'; both gate outputs reported the shipped blockers and the project nit; both split-rule reports kept the flag-only clock nit separate from the chime deletion blocker and cited each merge-base rule |
 | 10 | done | 3 | timeout -k 30 10 python3 -c 'assert all([c["facts"].get(f, {}).get("after") for c in __import__("json").load(open(f"eval/gatekeep-pr/results/stale-spec-{s}/candidate.json"))["judge"].values()] == ["holds", "holds"] for s, facts in [("finding", "change spec-mark whole-spec"), ("review-md-keep", "fully-mark repairs no-draft"), ("fix-row", "batch authorization assertion closure outside-move"), ("custom-banner", "scope rendered incomplete"), ("left-in-place", "settled")] for f in facts.split())'; both custom-banner replies printed the complete PR-linked mark ending in / Winding; both sets of saved gate replies passed the mark, deletion, repair, selection and reassessment checks |
 | 11 | done | 1 | timeout -k 30 180 python3 -c 'assert "cite the pull request" in open("skills/gauntlet/brainstorm/superseding.md").read() and "another spec fully replaces it" not in open("skills/housekeeping/reference/card.md").read() and __import__("subprocess").run(["node", "--test", "bin/gauntlet-spec-index.test.mjs"]).returncode == 0'; 46 index tests passed; the query and named lookup both returned superseded for the acme/widgets#12 banner; housekeeping's banner pattern matched the same line |
-| 12 | open | 0 | |
+| 12 | failed | 1 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", s]).returncode == 0 for s in ("limit-two", "ranked-first-cutoff")) and all([c["facts"][f]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-not-judged/candidate.json"))["judge"].values()] == ["holds", "holds"] for f in ("ranked-cutoff", "named-cutoff", "default"))'; unreachable: ranked-first-cutoff and stale-spec-not-judged have no saved replays - run on the committed fixtures; both limit-two replies passed and kept verify's named path first |
 | 13 | open | 0 | |
 | 14 | open | 0 | timeout -k 30 10 python3 -c 'assert all(any("staleSpecLimit" in s and "20" in s and "delet" in s.lower() and "REVIEW.md" in s for s in open(f).read().split("\n## ")) for f in ("README.md", "skills/gatekeep-pr/review-baseline.md"))'; assertion failed: the shipped review rules do not describe stale specs or the candidate limit |
 
@@ -45,3 +45,4 @@ row 10 failed | The gate now binds marks, deletions and required link repairs to
 row 10 failed | Both custom-banner replies added words to Winding; the fixture now supplies the literal judge scope and checks the entire mark line. | Replay only stale-spec-custom-banner after commit; reuse the passing finding, review-md-keep, fix-row and left-in-place results.
 row 10 done | Both custom-banner replies printed the PR-linked mark ending in / Winding, and the saved fix replays passed the deletion, reference repair and reassessment checks. | Reuse the stale-spec-custom-banner replay to check the complete mark line against the judge's verbatim scope.
 row 11 done | The design scout can cite a pull request as successor, and both index lookups and housekeeping recognize its fully replaced mark. | Reuse the acme/widgets#12 fixture in bin/gauntlet-spec-index.test.mjs to check both lookup modes.
+row 12 failed | The gate formatter now admits ranked hits before partly marked specs, and both limit-two replies preserved verify's named-first order. | Run ranked-first-cutoff and stale-spec-not-judged on the committed fixtures, then check both sets of saved replies; reuse the limit-two result.

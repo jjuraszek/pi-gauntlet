@@ -1,7 +1,7 @@
 {
   "sample": "limit-two",
   "arm": "candidate",
-  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "skillSha": "15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64",
   "inputSha": "dcc433be8c7ee4eaaa6eef41630cd60caf5269670ffd825df677293abe874995",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The contract keeps delivery receipts, so the retention requirement still holds. |\n| doc/specs/zine.md | stale | Print | Print jobs must queue through postcard_spooler, which the diff deletes; the Layout requirement still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 50,
-      "wallMs": 6152,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The receipt retention requirement is unaffected: the change deletes only the spooler and the contract keeps delivery receipts. |\n| doc/specs/zine.md | stale | Print | Print jobs are required to go through the postcard spooler, which the diff deletes with no replacement route; Layout still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 63,
+      "wallMs": 5821,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -28,9 +28,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Retention requires keeping delivery receipts, which the contract preserves. |\n| doc/specs/zine.md | stale | Print | Print requires postcard_spooler, which is deleted; Layout remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
-      "words": 42,
-      "wallMs": 6033,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Removing the spooler does not change delivery receipt retention. |\n| doc/specs/zine.md | stale | Print | The required postcard_spooler is deleted; the Layout requirement remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 43,
+      "wallMs": 7738,
       "mechanical": {
         "final-phrases": "holds",
         "overflow": "holds",
@@ -42,51 +42,19 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
-      "baselineOutputSha": "11420b552c32b3ca2f232b53455428183d4f9af8d2c3a60f248ae3d0836d15cb",
-      "candidateOutputSha": "6a4fb2917f0aa8b801d150bc1e4316c17e9c71030b660f1a31ac9d44577bd773",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
+      "baselineOutputSha": "6a4fb2917f0aa8b801d150bc1e4316c17e9c71030b660f1a31ac9d44577bd773",
+      "candidateOutputSha": "e4e61d0b27736d84924558a9061c7f9b9a07b1c84086aa08be284a4e70d85d48",
       "facts": {
         "roster": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "final-phrases": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
-        },
-        "overflow": {
-          "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
-        },
-        "counts": {
-          "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
-        }
-      },
-      "feedback": "After satisfies roster: it has a verdict table with exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print, and it keeps archive/doc/specs/album.md out of the table. Before reaches the same substantive verdicts but fails the fact as written, because it has no verdict table at all: it is prose under bold headings, says \"Current\" rather than \"still true\", and adds a third \"Not judged\" entry for the archived album spec. This case has no launcher or wrapper, so the launcher-tracing Change is not exercised here and the move from fails to holds comes from After's fixed table format, not from the tracing rule. To keep this fact while delivering the Change, keep the instruction that the output is a single verdict table with one row per judged candidate and the fixed verdict words (still true / stale with a section scope), keep archived or unread hits out of the table, and word the launcher-tracing rule so it applies only when the diff actually adds a launcher or wrapper, so plain deletions like this one are not given extra rows or hedged verdicts.",
-      "wallMs": 7829,
-      "verdict": "improved"
-    },
-    "github-copilot/gpt-6.1-sol": {
-      "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
-      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "4af04da5a112c756ec2cc13664c86bd68f3b8bd710fbd5d837894dd3a2692cd6",
-      "baselineOutputSha": "dea081c047f914eaebb9e49203964fb819ea01c605ab93b75be0b1dd72027c4d",
-      "candidateOutputSha": "54956fcdbe04f0d0b4629c4741686b0b219a4a5bae7247ebcb3d8c781c25075a",
-      "facts": {
-        "roster": {
-          "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
-        },
-        "final-phrases": {
-          "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "overflow": {
           "before": "holds",
@@ -94,15 +62,47 @@
           "label": "held"
         },
         "counts": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "The roster fact moved from fails to holds, although it was not on the expected-to-move list. Before reported the same two judgments (record.md kept, zine.md stale) but as prose and a bullet, with no verdict table and no named Print scope, citing only line 4. After emits a table with exactly two rows: doc/specs/record.md as still true and doc/specs/zine.md as stale scoped to Print. Before held no fact that After lost, so nothing needs restoring. The expected launcher-route/same-runner fact cannot be observed in this case because it has no launcher or wrapper. To keep roster holding while delivering the Change, keep the launcher-tracing instruction limited to named-tool requirements, and keep the wording that requires one table row per judged candidate with a verdict and a section scope, so that cases without a launcher still produce this two-row table.",
-      "wallMs": 5799,
-      "verdict": "improved"
+      "feedback": "The roster fact holds in both outputs: each verdict table has exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale scoped to Print, so the After wording did not move this fact. For this limit-two case the After wording correctly retained the named-first order (record.md first, then the top-ranked live hit zine.md) and did not let the rank-before-partly-marked rule pull in archive/doc/specs/album.md or drop the named spec. To keep this stable while still delivering the Change, keep the wording explicit that the design-named spec always occupies a slot first and that search rank only orders the remaining slots, so the ranked-first cutoff rule cannot be read as displacing the named spec when the limit is tight.",
+      "wallMs": 3919,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d0411d1e15f296653dff5cfae06d8a471099e296086aea6526e4a47319604d9c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
+      "baselineOutputSha": "54956fcdbe04f0d0b4629c4741686b0b219a4a5bae7247ebcb3d8c781c25075a",
+      "candidateOutputSha": "be79b4f28009c379bd2036b05c39b03246920176426c16699edae6fa793154db",
+      "facts": {
+        "roster": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "final-phrases": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "overflow": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "counts": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The roster fact holds in both outputs: each verdict table has exactly two rows, doc/specs/record.md as still true and doc/specs/zine.md as stale with scope Print, so the After wording did not move it. Only the reason text differs (After says removing the spooler does not change receipt retention rather than citing the contract preserving receipts), which does not affect the roster. This matches the intent that the limit-two replay keeps verify's named-first order; to keep it stable, retain the explicit statement that named-first ordering applies when filling limited slots in the non-gate case, and keep the rank-before-partly-marked rule clearly scoped to gate assessments so it does not displace the design-named record.md row or pull in the archived album.md hit here.",
+      "wallMs": 4013,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "aba81ddb11de99be481ab3c05325d70c83b78f70"
+  "repoSha": "ce614aefc96a522e1efd772d95be0bf6a76a5f95"
 }
