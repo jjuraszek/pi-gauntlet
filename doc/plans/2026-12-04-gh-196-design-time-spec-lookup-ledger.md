@@ -32,3 +32,4 @@ amended | 1 item | Independent judge calls
 row 2 escalated | implModel round | allowed attempts 10
 repair row 2 | interrupted - dispatch error: four-hour runtime limit | iteration 6
 row 2 done | The index nominated the cached body hit after file removal, and the replay confirmed 40 of 96 reference specs against 32 for today's lookup. | Use eval/gauntlet/replay/lookup/results.md to reconcile the winning E2 entry instruction before downstream work.
+amended | 1 item | Confirmed entry instruction
