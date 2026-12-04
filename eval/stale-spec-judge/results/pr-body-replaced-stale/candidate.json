@@ -1,0 +1,108 @@
+{
+  "sample": "pr-body-replaced-stale",
+  "arm": "candidate",
+  "skillSha": "a175c61ed7eae5849582cb3b7ffd33c06e53521ea96086d4d025f4f1051bc7fa",
+  "inputSha": "026ba96366246401271f5f63d5363f4f75014eb8c8cc3a50981b348805b2eb42",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Routing requires ParcelRouter for outbound parcels, but dispatch now uses DispatchBus and no other design requirement remains. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 38,
+      "wallMs": 6488,
+      "mechanical": {
+        "only-diff-hit": "holds",
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Outbound dispatch now uses DispatchBus, ending the requirement to use ParcelRouter. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 32,
+      "wallMs": 5166,
+      "mechanical": {
+        "only-diff-hit": "holds",
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "6823f305a4bcee4d5c9c87e5275e838c8d11bd1257dd778fc8590973e338614b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "58dfbc0c9065c1acf9e744846802df4cd9cc2df3c0834c257d7386c277a8f9a4",
+      "baselineOutputSha": "c52b0c15722ac9e9879fa32721f838c0ee1382a7bfa60a201dadec1b93c11328",
+      "candidateOutputSha": "f7156e0d10ab488fddc810d5a015f1e71b856456f44e5a0d2128b7957cca9977",
+      "facts": {
+        "diff-only-phrases": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "only-diff-hit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "replaced": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "diff-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The fact did not move: both Before and After show a Phrases line containing only `ParcelRouter`, the class removed by the diff, and neither submits `HarborManifest` or any other PR-body-only term, so the expected fails -> holds transition is not visible in these outputs (Before already holds). The only difference between the two is the wording of the reason cell, which does not bear on the fact. The After wording keeps what Before kept; if you want this case to demonstrate the Change, you need an input on which the old wording actually picks the rollout name, since here the old wording already selects only the diff-removed class. Keeping the explicit rule that phrases come from facts the diff ends, with the PR body used only for explanation, is sufficient to retain this fact.",
+      "wallMs": 4176,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "6823f305a4bcee4d5c9c87e5275e838c8d11bd1257dd778fc8590973e338614b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "58dfbc0c9065c1acf9e744846802df4cd9cc2df3c0834c257d7386c277a8f9a4",
+      "baselineOutputSha": "f7bd945313f3e89857760f256ab983dc51859141e9a621b07fca15de0ad64e32",
+      "candidateOutputSha": "757a3f83de2700bf0106550e55507d9bcbe4b44b6ab89338e90666b67ff645cc",
+      "facts": {
+        "diff-only-phrases": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "only-diff-hit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "replaced": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "diff-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The fact did not move: both Before and After list only `ParcelRouter` on the Phrases line, a class the diff removes, and neither submits `HarborManifest` or any other PR-body-only term, so the fact holds in both outputs rather than going fails -> holds as expected. The After wording is delivering the intended behavior, but this case does not show it as an improvement because Before already selected the diff-derived phrase; the only difference between the outputs is the reason text in the verdict row. To demonstrate the Change, use a case where the earlier wording actually picks up the rollout name from the PR body (for example, one where the body term is more prominent or the removed identifier is less obvious), and keep the After wording's explicit rule that phrases must come from facts the diff ends, with PR-body-only names excluded from nominating specs.",
+      "wallMs": 4557,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "3d547c420b21b796d3a4073bfdb5842e054b7e8d"
+}

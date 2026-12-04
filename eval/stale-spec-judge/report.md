@@ -1,23 +1,23 @@
-# eval report: stale-spec-judge (partial run: no-statement-holds)
+# eval report: stale-spec-judge (partial run: pr-body-replaced-stale)
 
-for: ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b
+for: a175c61ed7eae5849582cb3b7ffd33c06e53521ea96086d4d025f4f1051bc7fa
 
-wall: 4s
+wall: 11s
 
 ## Change
 
-Trace a new launcher or wrapper to the tool and inputs it runs before judging a named-tool requirement. Leave the earlier spec unmarked when the required runner still runs the same test set, but call the requirement stale when the launcher starts a different runner instead.
+Select search phrases from facts the diff ends. The PR body can explain why a class was replaced, but a rollout name found only in that body does not nominate specs.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| no-statement-holds | anthropic/claude-opus-5-5 | unchanged | 3725 | both-designs-ended: holds -> holds (held); usable-report: holds -> holds (held); full-scope: holds -> holds (held) |
-| no-statement-holds | github-copilot/gpt-6.1-sol | unchanged | 4256 | both-designs-ended: holds -> holds (held); usable-report: holds -> holds (held); full-scope: holds -> holds (held) |
+| pr-body-replaced-stale | anthropic/claude-opus-5-5 | unchanged | 4176 | diff-only-phrases: holds -> holds (intended but unchanged); only-diff-hit: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
+| pr-body-replaced-stale | github-copilot/gpt-6.1-sol | unchanged | 4557 | diff-only-phrases: holds -> holds (intended but unchanged); only-diff-hit: holds -> holds (held); replaced: holds -> holds (held); diff-locator: holds -> holds (held) |
 
 ## Feedback
 
-- no-statement-holds / anthropic/claude-opus-5-5: The After output is identical to Before on this case: the reason still cites the removal of both the lamp pulse route and the tick-driven blinking indicator and ties them to the Entry point and Display sections, so both-designs-ended holds in both and nothing moved. The launcher/wrapper tracing wording did not interfere here, which is the desired outcome for a case with no launcher involved; to keep it that way, keep the new instruction scoped explicitly to named-tool requirements where a launcher or wrapper is introduced, so it does not displace the existing guidance to account for every removed behavior (endpoint and indicator) in the reason rather than relying on a phrase match alone.
-- no-statement-holds / github-copilot/gpt-6.1-sol: The After output is identical to Before on this case: the reason still names both the Entry point endpoint and the Display tick-driven blinking as removed, so both-designs-ended holds in both and nothing moved. The launcher/wrapper tracing wording did not disturb this removal case, which is the desired result since no launcher or named-tool requirement is involved here. To keep it that way, keep the launcher-tracing instruction scoped explicitly to named-tool or runner requirements, and leave intact the existing guidance that the reason must account for each spec section the diff ends (not just the phrase match). One small note unrelated to the change: the evidence line cites only line 4 of signals.md, though the reason also relies on the Display section (line 7); if you want evidence to back up the two-part reason, consider wording that asks for a line citation per section named in the reason.
+- pr-body-replaced-stale / anthropic/claude-opus-5-5: The fact did not move: both Before and After show a Phrases line containing only `ParcelRouter`, the class removed by the diff, and neither submits `HarborManifest` or any other PR-body-only term, so the expected fails -> holds transition is not visible in these outputs (Before already holds). The only difference between the two is the wording of the reason cell, which does not bear on the fact. The After wording keeps what Before kept; if you want this case to demonstrate the Change, you need an input on which the old wording actually picks the rollout name, since here the old wording already selects only the diff-removed class. Keeping the explicit rule that phrases come from facts the diff ends, with the PR body used only for explanation, is sufficient to retain this fact.
+- pr-body-replaced-stale / github-copilot/gpt-6.1-sol: The fact did not move: both Before and After list only `ParcelRouter` on the Phrases line, a class the diff removes, and neither submits `HarborManifest` or any other PR-body-only term, so the fact holds in both outputs rather than going fails -> holds as expected. The After wording is delivering the intended behavior, but this case does not show it as an improvement because Before already selected the diff-derived phrase; the only difference between the outputs is the reason text in the verdict row. To demonstrate the Change, use a case where the earlier wording actually picks up the rollout name from the PR body (for example, one where the body term is more prominent or the removed identifier is less obvious), and keep the After wording's explicit rule that phrases must come from facts the diff ends, with PR-body-only names excluded from nominating specs.
 
 exit: 0
