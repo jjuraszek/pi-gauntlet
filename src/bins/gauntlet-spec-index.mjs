@@ -40,6 +40,8 @@ const die = (msg) => {
   process.exit(2);
 };
 
+const compareCodePoints = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
+
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
   let prepared, read;
@@ -67,7 +69,7 @@ function parseArgs(argv) {
   if (!phrases.length && !named.length) usage();
   if (corpus === "docs" && (named.length || fullMark || prepared)) usage();
   if (read && limit !== undefined) usage();
-  const selectors = (xs) => read ? [...new Set(xs)].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))) : xs;
+  const selectors = (xs) => read ? [...new Set(xs)].sort(compareCodePoints) : xs;
   return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read };
 }
 
@@ -351,7 +353,8 @@ function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMa
   for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
   if (read) {
     const { readLimit } = resolveSpecIndex(settingsFor(root));
-    return readNominations(db, root, corpus, phrases, named.map(keyFor), eligible, readLimit);
+    const namedPaths = named.map(keyFor).sort(compareCodePoints);
+    return readNominations(db, root, corpus, phrases, namedPaths, eligible, readLimit);
   }
   if (!phrases.length) return;
 

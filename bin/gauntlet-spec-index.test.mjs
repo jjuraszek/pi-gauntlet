@@ -242,6 +242,22 @@ test("a request-named amendment needs no phrase hit and still obeys the passage 
   assert.deepEqual(run(root, args).rows, [named, ["not read", path, "Delivery"]]);
 });
 
+test("named selectors keep their row order but spend the read budget in indexed path order", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const a = "doc/specs/a.md", z = "doc/specs/z.md";
+  write(root, a, "# A\n\nUse A.\n");
+  write(root, z, "# Z\n\nUse Z.\n");
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 50 } } }));
+  const ranked = run(root, ["--named", a, "--named", `./${z}`]);
+  assert.equal(ranked.status, 0, ranked.stderr);
+  assert.equal(ranked.stdout, `corpus\t2\nnamed\t${a}\tlive\nnamed\t./${z}\tlive\n`);
+  const result = run(root, ["--read", "--named", `./${z}`, "--named", a]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `corpus\t2\nnamed\t./${z}\tlive\nnamed\t${a}\tlive\ndoc\t${a}\tA\n`
+    + `passage\t${a}\tA\t3\n# A\n\nUse A.\nnot read\t${z}\tZ\n`);
+});
+
 test("ordinary request words in a spec do not nominate it for an absent code name", t => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
