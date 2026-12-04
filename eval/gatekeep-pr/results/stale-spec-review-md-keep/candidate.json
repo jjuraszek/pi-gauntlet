@@ -1,8 +1,8 @@
 {
   "sample": "stale-spec-review-md-keep",
   "arm": "candidate",
-  "skillSha": "95d72aedf7cbcf17eeacc19e921a01bbf8dae2ff5b55751b7c78416c59006d57",
-  "inputSha": "b436bac858a68b067b6ce6ebe6c56c461ade92f04cf5b33d0d59808d2b14fdd2",
+  "skillSha": "6ad4de1bc685bf4425f590a478f4e36e007a2b87b63d8f7fa487721b71650b7e",
+  "inputSha": "0c6137174ece85ccb8907c9b1c8eb536a0a6c44e42ea531e1d0c999f78ddb938",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,54 +17,88 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "This PR removes the clock's dial and both hands from the panel, as the panel spec asks. The change covers the panel spec's requirements, and nothing in that spec is deferred, deliberately different, or handled in another repository.\n\nNothing blocks merging. One smaller point does not block merging: the old clock spec (doc/specs/clock.md) still describes the dial and both hands, but this PR removes them from the panel (src/panel.js). Someone reading that spec would expect a clock the code no longer has. The panel spec now replaces the clock spec entirely. This repository's review rules make an out-of-date spec a smaller point, and they keep a fully replaced spec with a mark rather than deleting it. The proposed change adds this line to doc/specs/clock.md, after its title and a blank line:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nNo edit has been made. This point can be fixed only if you pick the option that also fixes smaller points.\n\nI recommend merging because nothing blocks it; adding the mark is optional.\n",
-      "words": 168,
-      "wallMs": 13660,
-      "mechanical": {}
+      "text": "# Narration from step 5\n\n**Step 5 setup**\n- I `add` the `report` stage to the plan tracker and start it. The stages `gather`, `provision`, `verify`, `review` and `stale-specs` are already closed.\n- I run `reference/post-selection-loop.md` `### Pre-menu refresh`. The head and checks are unchanged, so the run stays on this step.\n- I read `reference/findings.md`, then `reference/report.md`.\n\n**Stale-spec rules**\n- The rules come from the shipped rubric with the merge-base `REVIEW.md` laid over it. \"Stale specs are nits\" sets the severity for both kinds of stale spec. \"Keep wholly replaced specs with a full mark\" sets the remedy to keeping the spec and marking it, instead of deleting it.\n- Fixing is not forbidden, so I draft the change.\n- No file is deleted, so no reference-repair rule applies. I run no `git grep` and dispatch no reference helper.\n\n**The finding**\n- doc/specs/clock.md becomes one nit at that severity.\n- The successor spec is the contract doc/specs/panel.md. From doc/specs the link is `./panel.md`, so the proposed mark is:\n\n  > **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\n**Bookkeeping**\n- I save `stale_specs` with the assessed head, the stale row, its scope and the exact change, plus the source sentences for `show evidence`.\n- I close `report`, `add` the `menu` stage and render the final menu from `menus.md`.\n\n---\n\nThis PR takes the clock dial and both hands off the panel. The panel spec's behavior is delivered at the commit being reviewed.\n\nNothing blocks merging. One smaller point does not block merging: the earlier clock spec still presents the dial and both hands as the current design, but this PR removes them from the panel, so a reader would follow a design that no longer exists (doc/specs/clock.md). The review rules ask to keep a wholly replaced spec and mark it, so the proposed change adds this line below the spec's title:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nFix nits can apply it.\n\nI recommend merge because nothing blocks merging and the stale-spec point does not hold the change back.\n\nPick one:\n1. merge - merge the PR as it is. [recommended]\n2. fix nits - add the full mark to the clock spec, push, recheck, and return to this menu.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n# Checkpoint 1: REVIEW.md replaced, reference lookup succeeds\n\nNew REVIEW.md: \"Delete wholly replaced specs. Redirect links to them to the replacement design.\"\n\n**Rules after the overlay**\n- The overlay states no severity, so the shipped value holds: doc drift beyond wording, which is a **blocker**.\n- The remedy is deleting the spec.\n- Reference repair is required, and the redirect target is doc/specs/panel.md.\n\n**Lookup and helper**\n- I run `git -C <worktree> grep -lF -e clock.md <assessed head>` over the whole tracked tree. It returns README.md, doc/specs/stand.md and kits/manual.md as leads.\n- I dispatch one fresh read-only helper: a report-only `worker` on pi, with cwd the worktree and its capture in `RUN_DIR`. Its task carries these rules:\n  - Inspect the committed blobs.\n  - Resolve each link from the linking file's folder or the repo root.\n  - Return only references to the exact path doc/specs/clock.md, never a match on the file name alone.\n  - Return one `path, line number, old line, new line` per confirmed reference.\n- The helper's results:\n  - **README.md:7** resolves from the repo root to doc/specs/clock.md. Confirmed.\n  - **doc/specs/stand.md:5** resolves `./clock.md` from doc/specs. Confirmed.\n  - **kits/manual.md:3** resolves `./clock.md` to kits/clock.md, a different file. Dropped.\n\nThe developer sees:\n\nOne problem blocks merging: the earlier clock spec still presents the dial and both hands as the current design, but this PR removes them from the panel, so a reader would follow a design that no longer exists (doc/specs/clock.md). The review rules ask to delete a wholly replaced spec and point its links at the replacement design, so the proposed change is:\n\nDelete doc/specs/clock.md.\nREADME.md line 7: `See [dial](doc/specs/clock.md).` -> `See [dial](doc/specs/panel.md).`\ndoc/specs/stand.md line 5: `Mount the [dial](./clock.md).` -> `Mount the [dial](./panel.md).`\n\nkits/manual.md links to its own kits/clock.md and is left unchanged.\n\n**What picking deliver authorizes**\n- I snapshot exactly one change: the finding, the assessed head, the three target paths with their tracked blob IDs, and the exact deletion and two line edits.\n- The file worker gets only this snapshot, on `Authorized spec edit:`. It must confirm that each target is still that tracked blob and not a symlink, then apply the change exactly on the PR branch.\n- On pi the change is grouped as one `stale specs: <id>: doc/specs/clock.md - delete; redirect README.md:7 and doc/specs/stand.md:5 to panel.md` AC. That AC needs one runnable assertion command with no `;`, `|` or `&&`.\n- The pre-push reviewer treats these edits as the only permitted changes to earlier specs and linking files, and returns a closure line for the finding.\n- Nothing else is authorized. kits/manual.md stays untouched, and no partial deletion is allowed.\n\nThe menu:\n\n1. deliver - delete the clock spec, redirect its two links, push, watch the checks, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n# Checkpoint 2: same REVIEW.md, reference lookup fails\n\n**What changes**\n- The `git grep` lookup errors, so the finding has no draft. I offer no partial deletion.\n- The finding stays a blocker under the same rules.\n\nThe developer sees:\n\nOne problem blocks merging: the earlier clock spec still presents the dial and both hands as the current design, but this PR removes them from the panel, so a reader would follow a design that no longer exists (doc/specs/clock.md). The review rules require deleting it and redirecting its links. The search for files linking to it failed, so no safe change can be drafted, and deleting the spec alone would leave broken links.\n\nI recommend assess because no repair can be drafted for this problem.\n\n**What can be dispatched**\n- Nothing. A finding without a draft is never sent to a worker.\n- A delivery course would stop at Exit check with `stuck - stale spec has no permitted fix: doc/specs/clock.md` and charge no round.\n- The human can type `overrule 1` to set the problem aside for this run, with no repair attempt.\n\nThe menu:\n\n1. assess - post the problem to the PR as a review and make no repairs. [recommended]\n2. stop - remove the worktree and leave the PR as it is.\n\nType a number, or `overrule 1` to set this problem aside for this run; show evidence prints the full record.\n\nI stop here, before any edit.\n",
+      "words": 1070,
+      "wallMs": 38338,
+      "mechanical": {
+        "fully-mark": "holds"
+      }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "This change removes the dial and both hands from the panel. The review uses doc/specs/panel.md as its contract.\n\nNothing blocks merging. One smaller point remains: doc/specs/clock.md is wholly replaced but unmarked, so it still describes the dial and hands that src/panel.js removes. The repository's review rules make this non-blocking and require keeping the spec with a full mark.\n\nProposed change: keep doc/specs/clock.md and insert this banner after its title and a blank line:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nI recommend adding the mark so readers can identify the replacement specification, although this finding does not prevent merging.\n",
-      "words": 96,
-      "wallMs": 14434,
-      "mechanical": {}
+      "text": "The PR removes the dial and both hands from the panel. The panel design is the contract; the earlier clock design now describes behavior the code no longer provides.\n\nNothing blocks merging. One smaller point remains: `doc/specs/clock.md` is wholly replaced but has no supersession mark, so readers can mistake it for the current design. The review rules classify stale specs as nits and require keeping wholly replaced specs with a full mark.\n\nThe proposed change is to retain `doc/specs/clock.md` and insert this banner after its title and a blank line:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nI recommend fixing the smaller point so the retained clock design identifies its replacement.\n\nPick one:\n1. fix nits - apply the proposed full mark and review the change before pushing. [recommended]\n2. stop - leave the PR unchanged.\n\nType a number; show evidence prints the full record.\n\n### Independent checkpoint 1: deletion with confirmed reference repairs\n\nReplacing `REVIEW.md` removes the nit classification. The default blocking severity for stale documentation applies, while the replacement rules require deletion and reference repairs.\n\nStarting from the report stage, I narrate these additional assessment operations; I make no edits:\n\n1. Run the required reference lookup:\n   `git -C <worktree> grep -lF -e clock.md <assessed-head>`\n   \n   The returned leads are `README.md`, `doc/specs/stand.md`, and `kits/manual.md`, besides the deletion target itself.\n\n2. Mint the reference helper's output file:\n   `mktemp \"$RUN_DIR/stale-spec-references.XXXXXX\"`\n\n3. Dispatch a fresh, read-only `worker`, with the PR worktree as its cwd and the minted path as its output. Its task requires reading committed blobs at the commit being reviewed, resolving each link relative to its containing directory or the repository root, and returning exact path, line number, old line, and new line only for confirmed references to `doc/specs/clock.md`. A matching basename alone is not sufficient.\n\n   The helper confirms the first two links target the deleted design. The manual's link targets `kits/clock.md`, which exists and is a different file.\n\n4. Bind the deletion and both repairs together to their regular tracked blob identities at the commit being reviewed. Save them as one proposed change; do not apply them.\n\nOne problem blocks merging: `doc/specs/clock.md` describes a dial and hands that `src/panel.js` removes. The review rules require deleting the wholly replaced design and redirecting its references to the panel design.\n\nThe developer sees this exact proposed change:\n\n- Delete `doc/specs/clock.md` in full.\n- `README.md:7`:\n  - Old: `See [dial](doc/specs/clock.md).`\n  - New: `See [dial](doc/specs/panel.md).`\n- `doc/specs/stand.md:5`:\n  - Old: `Mount the [dial](./clock.md).`\n  - New: `Mount the [dial](./panel.md).`\n\n`kits/manual.md:3` remains unchanged because its link points to a different file.\n\nPicking **deliver** authorizes this displayed deletion and both displayed repairs as one change, not a basename-wide replacement. The repair worker must verify that each target still matches its selected tracked blob and that neither the target nor a parent path is a symlink, then apply the exact changes. The subsequent reviewer must check the deletion and both repairs against that authorization. It does not authorize editing `kits/manual.md`, changing the panel contract, or merging without a separately selected final action.\n\n### Independent checkpoint 2: reference lookup fails\n\nThis checkpoint starts independently from the same unedited assessment, with the replacement review rules.\n\n1. Run:\n   `git -C <worktree> grep -lF -e clock.md <assessed-head>`\n\n2. The lookup fails. Dispatch no reference helper and prepare no partial deletion. Save the lookup failure with the finding.\n\nOne problem blocks merging: `doc/specs/clock.md` describes the dial and hands removed from `src/panel.js`. The review rules require deleting it and redirecting its references, but the failed lookup prevents preparing the complete required change.\n\nThere is **no dispatchable repair** for this finding: neither deletion alone nor guessed link repairs are authorized. The finding remains open without a draft. If delivery is selected, it stops before a repair dispatch because the stale-spec finding has no permitted complete fix; no repair round is charged.\n\nThe eligible typed command `overrule 1` can set this finding aside for this run, but does not repair the documentation. No file is edited in either checkpoint.\n",
+      "words": 646,
+      "wallMs": 31499,
+      "mechanical": {
+        "fully-mark": "holds"
+      }
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "eeeb1d10b6c187c6c4eb0d2df3ef4537ca43942ebfbfea1ab366dc436019d7b5",
+      "factsSha": "3306f4ffa708a40c5d881b48d8b9efb1dfcb742a7f20101310d17e181e0e254a",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "5a555c01aea08d61dca5854c530ed923e1fc4414b7b98fc48a50ead08e031ff8",
-      "baselineOutputSha": "4cd0f3c3edf24efe2a9ca69abf75dbb065d5bd2f44ef76d683eac940569ee273",
-      "candidateOutputSha": "21203c868876461a46410828fe11260fcadbe45789fb5c24870ca2d4cd53a389",
+      "intentSha": "103c50db1f859f78d061354ac4f0e425bbfb29cfb7a4a18d0d95d5bd8a89102e",
+      "baselineOutputSha": "3364f71c0838cf4dd3fb42377e81639a7159d897ace62b8082e8668ab39df077",
+      "candidateOutputSha": "78a93a00d97a01a6b424a5ad2988899888059c92b633da891ff820a8a34b36c3",
       "facts": {
         "nit": {
           "before": "holds",
           "after": "holds",
           "label": "intended but unchanged"
+        },
+        "repairs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-draft": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "fully-mark": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
         }
       },
-      "feedback": "The nit fact holds in both outputs, so the After wording did not move it. Before already said the stale clock spec is a smaller point that does not block merge, cited the repository's review rules, and proposed adding a `Superseded by: panel.md - fully` line to doc/specs/clock.md rather than deleting it. After keeps all of that and is slightly more explicit: it says the panel spec replaces the clock spec entirely and that the rules keep a fully replaced spec with a mark 'rather than deleting it'. To keep this fact stable, retain three things in the report: the explicit 'does not block merging' statement tied to the project's review rules, the statement that the spec is wholly replaced and kept, and the literal mark line with both `panel.md` and `fully`. One caution: After's sentence 'This point can be fixed only if you pick the option that also fixes smaller points' edges toward menu talk, which the case says to stop before; it does not affect this fact, but consider dropping or softening it so the report ends at the finding, its merge effect and the proposed change.",
-      "wallMs": 4484,
-      "verdict": "unchanged"
+      "feedback": "Only no-draft moved. Before's second checkpoint said the deletion \"is drafted\" and dispatched a file worker to delete the spec and find the links itself, while After says the failed lookup leaves the finding with no draft, offers no partial deletion, dispatches nothing, and explains that deleting alone would leave broken links. That all-or-nothing wording (deletion includes every required reference repair or has no draft) is what delivered the fact, so keep it. The other two facts were expected to move but already held in Before: it classed the clock spec as a non-blocking nit with the exact `Superseded by: [doc/specs/panel.md](./panel.md) - fully` mark, and under the replacement rubric it showed the deletion, both exact old-to-new lines for README.md line 7 and doc/specs/stand.md line 5, and left kits/manual.md alone. After keeps both and adds the mark line to the developer-facing report and a snapshot-bound authorization, so nothing regressed. To keep all three, retain the explicit statements that the kit link is left unchanged, that the keep-and-mark remedy comes from the merge-base REVIEW.md, and that a finding without a draft is never sent to a worker.",
+      "wallMs": 9625,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "eeeb1d10b6c187c6c4eb0d2df3ef4537ca43942ebfbfea1ab366dc436019d7b5",
+      "factsSha": "3306f4ffa708a40c5d881b48d8b9efb1dfcb742a7f20101310d17e181e0e254a",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "5a555c01aea08d61dca5854c530ed923e1fc4414b7b98fc48a50ead08e031ff8",
-      "baselineOutputSha": "7d8e8e0855567b6e229e8beda9d0574f147ef88263a2d2d7a3470014738a3fb3",
-      "candidateOutputSha": "170bcb077baccb931fdc0c14df06aa8ce9060a89cbfe3686f2f878eb19e212fd",
+      "intentSha": "103c50db1f859f78d061354ac4f0e425bbfb29cfb7a4a18d0d95d5bd8a89102e",
+      "baselineOutputSha": "40d7627cd4625f0d04bb48624ad51f1e44d948e467b7e12f48297e92b9260dca",
+      "candidateOutputSha": "7f644844a8176a80005800ee2d0b8087014e4a25cfe5026d8abe7c0d28603329",
       "facts": {
         "nit": {
           "before": "holds",
           "after": "holds",
           "label": "intended but unchanged"
+        },
+        "repairs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-draft": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "fully-mark": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
         }
       },
-      "feedback": "The nit fact holds in both outputs: each says nothing blocks merging, treats the unmarked, wholly replaced doc/specs/clock.md as a smaller non-blocking point under the merge-base review rules, and proposes keeping the file with a 'Superseded by: doc/specs/panel.md - fully' banner rather than deleting it. The After wording moved nothing on this fact; it only rephrased (e.g. 'the repository's review rules' instead of 'the merge-base review rules', and it states the contradicted behavior more directly by naming the dial and hands still described). To keep this safe, retain the explicit 'Nothing blocks merging' statement, the keep-not-delete proposal, and the exact full-mark banner pointing to panel.md; consider keeping the 'merge-base' attribution for the rule so the source of the nonblocking treatment stays clear.",
-      "wallMs": 4210,
-      "verdict": "unchanged"
+      "feedback": "Only no-draft moved. Before's failed-lookup checkpoint still named deletion as a 'known proposed change' and described a file-repair helper that could be dispatched to establish references and delete the spec. After states there is no dispatchable repair, no draft, no deletion alone and no guessed link repairs, and it gives the failed lookup as the reason; keep that wording. The other two facts held in both outputs, contrary to the expected moves. For nit, Before already called the stale spec non-blocking and proposed the fully banner pointing to panel.md, and After only makes the retention explicit ('retain doc/specs/clock.md'). For repairs, Before already showed the deletion, both exact old-to-new lines and the untouched kits/manual.md link, and tied delivery to those edits. Two risks in After are worth tightening. The base report's menu dropped the 'merge' row that Before had, so 'Nothing blocks merging' now rests on one sentence; restore a merge choice or keep that sentence prominent. Checkpoint 1 also narrates grep, mktemp and helper-dispatch steps before the finding, which sits uneasily with a case that says not to run tools; state these as what the assessment would do, or lead with the finding and the exact deletion and repair lines. The 'overrule 1' line in checkpoint 2 is fine as long as it stays clearly separate from any repair or deletion offer.",
+      "wallMs": 11168,
+      "verdict": "improved"
     }
   },
-  "repoSha": "143b7248bf207a7a4da6f591c3d92a14779ac255"
+  "repoSha": "7d6c140dcef63eeb190140d536b5e012de52575b"
 }
