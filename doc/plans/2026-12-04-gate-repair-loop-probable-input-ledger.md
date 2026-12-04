@@ -4,7 +4,6 @@ base: 366937d522bf0cf3d63886e5de617407ed2b7455
 verification: npm test
 checks: commands
 iterations: 8
-pending: verify | home | 3ae1ba253bf5036e83efe203cf43c748423d496a
 allowance: 10
 returned: 11 | home | c77b1f35277cd7321d667e9da5f033b218d75c83
 
@@ -38,3 +37,4 @@ row 9 done | A human comment or submitted review establishes the input for a cod
 row 10 done | A Bot-only input stays in a labelled comment with a drafted reply and creates no blocker. | nothing new to build on
 row 11 done | Repeat Convergence reviews receive the previous report and only changes since its head; a missing report or head triggers one full review. | Use convergence-rereview-delta to check mixed repair and gap-fix commits and resume without a report.
 row 13 done | The ten edited instruction files add no waiting question, menu row or gate marker. | nothing new to build on
+repair verification | home e81a13e | iteration 8
