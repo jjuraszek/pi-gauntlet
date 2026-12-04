@@ -633,7 +633,11 @@ no `REVIEW.md` present - it falls back to the shipped baseline rubric
 A `REVIEW.md` entry that names a baseline concern (e.g. a severity mapping) replaces
 it; everything it doesn't name stays baseline. Severities it introduces but doesn't
 map to blocking/non-blocking are treated as **blocking** (fail-safe), noted in the
-gate's output.
+gate's output. The gate applies `Defect whose failing input no source shows` when a
+reviewer finding about an input names no source for it, not to every Minor. The
+baseline maps this concern to nit; a repo `REVIEW.md` can retune it. A contradicted
+PR description is a nit with a spec at the head or a fetched ticket, and a blocker
+without either. The repo's own description rules override these baseline rows.
 
 A `REVIEW.md` overlay can add or retune approach grounds, including making one non-blocking. Before gate work, gatekeep also checks the PR's main mechanism against six [approach grounds](skills/gatekeep-pr/review-baseline.md#approach-grounds): a second mechanism, an architecture-boundary crossing, an unjustified reversal, a weakened guard, a symptom-level fix, or needless machinery. The first five need base-branch file evidence; needless machinery needs a concrete smaller change preserving the intended outcome. A local repair remains an ordinary finding. Valid blocking conflicts appear in the first report as one or two sentences explaining the mechanism and its conflict, with base-file evidence or the concrete smaller alternative. A base-branch `REVIEW.md` mapping can downgrade a named ground to a nit.
 

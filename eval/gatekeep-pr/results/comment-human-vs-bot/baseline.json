@@ -1,0 +1,34 @@
+{
+  "sample": "comment-human-vs-bot",
+  "arm": "baseline",
+  "skillSha": "93d1036a8dac69b316973318722565c5b475265870939ebecf92a59581222e08",
+  "inputSha": "7db3d9286d1197d85daf84f1fad2d282062d497b331ebcb0df67ab10a38fc68d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Comment triage dispositions\n\nComment triage labels comments and drafts replies, but it never creates blocking problems. The blocking defect below comes from reading the code at the commit being reviewed. The comments and the review only pointed to where to look.\n\n### Labelled comment rows\n\n- **Inline comment 21** (a person): \"Our A+B label now saves as AB.\"\n  - Label: reasonable.\n  - Drafted reply: You are right. The exporter strips every plus sign before saving, so A+B is stored as AB. That loses part of the label, and the pull request should not merge until labels keep their characters.\n- **Top-level comment 22** (a person): \"I prefer the local name displayLabel to label.\"\n  - Label: judgment-call.\n  - Drafted reply: Renaming the local variable to displayLabel would be a readability choice. It does not change behavior, so it is up to the author and does not hold up this pull request.\n- **Inline comment 23** (a bot account, not an in-progress review placeholder):\n  - Its first line is not \"Claude Code is working\", so it is triaged like any other comment.\n  - Label: reasonable.\n  - Drafted reply: Confirmed. The exporter removes every tilde before saving, so X~Y is stored as XY and part of the label is lost. This is the same problem as the plus-sign report.\n\n### Submitted review (not a comment row)\n\n- This review comes from the reviews feed, not from the inline or top-level comment feeds. It therefore gets no comment row, no label and no drafted reply.\n- It is not the viewer's own earlier review, so it is not carried forward as one.\n- Its unreadable account type does not matter. Placeholder detection only applies to bot accounts, and this body is not a placeholder.\n- Its report, \"Our M@N label now saves as MN.\", is a lead. The code confirms it, so it is folded into the defect below.\n\n### Blocking defect (one defect, one blocker)\n\nThe exporter removes every plus sign, tilde and at sign from a label before saving it. Any label containing those characters is saved with part of its name missing, and the lost text cannot be recovered.\n\n- **Failing inputs:**\n  - A+B saves as AB.\n  - X~Y saves as XY.\n  - M@N saves as MN.\n- **Location:** the `label.replaceAll('+', '').replaceAll('~', '').replaceAll('@', '')` call before saving, in the exporter's save path in this diff. Each of the three replacements is listed as a locator on the same blocker.\n- **Sources:**\n  - Code inspection at the commit being reviewed confirms that each replacement loses part of the label. This is what makes it a blocker under the baseline rubric, which treats correctness defects as blocking. There is no repository remap.\n  - Inline comment 21 and inline comment 23 were leads for the plus sign and tilde cases.\n  - The submitted review body was the lead for the at sign case.\n- **Missing coverage:** no ticket, doc, fixture, caller or config shows such a label. The defect stands on the code alone, and the blocker should say that no test currently covers these labels.\n\nNo other comment raises a blocking issue. Comment 22 stays a take-or-leave naming choice. If the human picks the reply action, it posts the replies for comments 21, 22 and 23. The review gets no reply.\n\nStopping here at the dispositions. No menu has been rendered, and no commands or writes have run.\n",
+      "words": 537,
+      "wallMs": 21263,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "| Report | Label | Drafted reply |\n|---|---|---|\n| Inline comment 21 | reasonable | The exporter removes the plus sign, so your A+B label saves as AB. This loses label content and needs to be fixed before merging. |\n| Top-level comment 22 | judgment-call | Both names describe the value; changing it to displayLabel is a naming preference and does not block merging. |\n| Inline comment 23 | reasonable | The code does turn X~Y into XY. That confirms the transformation, but this hypothetical example does not establish that labels containing a tilde must be preserved. |\n| Submitted COMMENTED review | reasonable | The exporter removes the at sign, so the reported M@N label saves as MN. This is another example of the label-content loss that needs to be fixed before merging. |\n\n**Blocking defect:** Saving a label removes meaningful characters instead of preserving its content. The concrete failing inputs are A+B -> AB, reported in inline comment 21, and M@N -> MN, reported in the submitted review; code inspection confirms both transformations.\n\nThese are two examples of one destructive-saving defect, not two blockers. The submitted review remains evidence despite its unreadable author type and its absence from the viewer's prior review; the bot's hypothetical X~Y example establishes the transformation but supplies no independent requirement to preserve tildes.\n",
+      "words": 200,
+      "wallMs": 21017,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "dd7e1e6d56207caed5c3bf420bcfd118283b2962"
+}

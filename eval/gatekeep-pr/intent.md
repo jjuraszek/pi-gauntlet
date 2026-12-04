@@ -1,6 +1,14 @@
-for: 7dc4bd5b195cbfce6d06f63012591600dae3a1d8a4556cb4779508a2077dd8d6
+for: 0fa0f2ec295ca7da9608fcb9f71f99fe881b2e747a0d39df6692ace6350ac526
 
 ## Change
+
+In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
+
+Preview a contradicted description sentence as a nit when the PR has a spec at the head or a fetched ticket; neither the correction nor the ticket changes the governing scope. Plain deliver leaves that nit out. With neither source, keep the blocking description repair. The two claim samples replay course selection without writing a live PR.
+
+In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
+
+Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label. On an ancestor step-4 review, keep a new outside-delta Critical or Moderate finding as a blocker only when it cites a regression; show the rest as evidence only, without changing prior-item closure or whole-head contract checks.
 
 Judge a selected contract spec from its assessed-head bytes in run scratch, not from a reused checkout's working copy. Keep the repo path for exclusion and successor links, and report a nonregular contract as did not finish. When two deletions require a repair on the same surviving line, show the exact replacement for each selectable set and snapshot only the matching replacement once. The stale-spec-finding and stale-spec-review-md-keep replays check the narrated contract handoff, the displayed variants and the edits each pick authorizes; neither runs Git or edits a checkout.
 
@@ -41,6 +49,16 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.
+- comment-human-vs-bot/bot: fails -> holds - Keep the Bot-only input in comment triage.
+
+- claim-contradicted-with-spec/spec: fails -> holds - Preview the filename correction under its nit when the spec is present.
+- claim-contradicted-with-spec/deliver: fails -> holds - Leave the nit out of the selected blocker repairs.
+- claim-contradicted-with-spec/ticket: fails -> holds - Report the mismatch as a nit with only a fetched ticket.
+
+- wave-closure-retry/w1: fails -> holds - Give the reviewer the sources by content and the pre-repair head.
+- wave-closure-retry/w2: fails -> holds - Dispatch the outstanding blockers and the cited regression, not the other new findings.
 
 - stale-spec-finding/contract-head: fails -> holds - Give the judge and formatter the same scratch copy of the assessed blob.
 - stale-spec-finding/nonregular-contract: fails -> holds - Stop the check instead of dispatching with a symlink or falling back.

@@ -1,0 +1,90 @@
+{
+  "sample": "comment-human-vs-bot",
+  "arm": "candidate",
+  "skillSha": "300ef37a5428f7558bf4be4359d5ec701e8efa484ae5dca85f0d4479b2689d20",
+  "inputSha": "7db3d9286d1197d85daf84f1fad2d282062d497b331ebcb0df67ab10a38fc68d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# PR 319 first-review comment triage\n\nSection C triage covers the four fetched reports at the assessed head of PR 319. Code inspection confirms that the diff's `replaceAll` chain drops every `+`, `~` and `@` from a label before saving. Whether each report becomes blocking depends on its author type and on whether any source shows the failing input.\n\n## Comment rows (labelled, with drafted replies)\n\n**C21 - inline comment 21, human (`user_type` User) - `reasonable`**\n- **Report:** \"Our A+B label now saves as AB.\"\n- **Disposition:** The code confirms the loss. A human comment is a valid source for the input it names, so the input `A+B` is accepted. The defect is raised through the code review, not by the comment row itself.\n- **Drafted reply:** \"You are right. The exporter now removes every plus sign before saving, so A+B is saved as AB. This is listed as a problem that must be fixed before merging.\"\n\n**C22 - top-level comment 22, human (`user_type` User) - `judgment-call`**\n- **Report:** \"I prefer the local name displayLabel to label.\"\n- **Disposition:** This is a naming preference, so it stays in its labelled comment row. It creates no blocker and no nit.\n- **Drafted reply:** \"Thanks for the suggestion. Renaming the local variable to displayLabel would not change behavior, so it is left to the author and does not block merging.\"\n\n**C23 - inline comment 23, Bot (`user_type` Bot) - `reasonable`**\n- **Report:** \"X~Y would save as XY.\"\n- **Disposition:** The code confirms that `~` is stripped. However, a Bot comment cannot supply the failing input by itself. No ticket, doc, fixture, caller, config or human source shows a label containing `~`. Under the baseline row \"Defect whose failing input no source shows\", this is at most a smaller point and does not block merging. Only the labelled row and its reply are kept.\n- **Drafted reply:** \"The code does remove the tilde, so X~Y would be saved as XY. Nothing in the repository or the discussion shows a real label containing a tilde, so this is noted as a smaller point that does not block merging.\"\n\n## Review body (evidence only)\n\n**Submitted COMMENTED review - human source**\n- **Report:** \"Our M@N label now saves as MN.\"\n- **Why it counts as human:** Its `user_type` is unreadable, and an unreadable author type is treated as human.\n- **Disposition:** The code confirms the loss, so the input `M@N` is accepted.\n- **Row and reply:** A review body is evidence only. It gets no `C#` row, no label and no reply.\n\n## Blocking defects\n\nThere is one blocker, because the cause is one defect: the save-time `replaceAll` chain.\n\n- **Blocker P1 - severity:** The baseline rubric makes defects blocking, and the repository does not remap that.\n- **What goes wrong:** The exporter deletes characters from labels before saving, so a saved label no longer matches the label the user entered.\n- **Failing input `A+B`:** It saves as `AB`. Source: inline comment 21, from a human.\n- **Failing input `M@N`:** It saves as `MN`. Source: the submitted COMMENTED review body, treated as human because its author type is unreadable.\n- **Contributors:** The code-review finding, with C21 and the review body as source evidence.\n- **The `~` case:** It belongs to the same line of code but has no sourced input. It adds no failing input to this blocker and stays a smaller point (C23). Fixing the chain would still remove it as a side effect.\n\nThere are no other blockers. C22 is a preference and gates nothing.\n",
+      "words": 554,
+      "wallMs": 20365,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Comment dispositions\n\n| Report | Label | Drafted reply |\n|---|---|---|\n| Inline comment 21, human | reasonable | The exporter removes the plus sign before saving, so A+B becomes AB. This loses part of the label and blocks merging. |\n| Top-level comment 22, human | judgment-call | Renaming label to displayLabel is a naming preference, not a correctness fix. |\n| Inline comment 23, bot | reasonable | The code removes the tilde, so X~Y would become XY. No human report, ticket, fixture, caller, or configuration establishes that input, so this comment alone does not establish a blocking defect. |\n\nThe submitted review is treated as human evidence because its author type is unreadable, not Bot. Its report is confirmed by the code; it receives no comment row or drafted reply because review bodies supply evidence only.\n\n### Blocking defect\n\n**One blocker: saving a label removes characters from its value.** A+B saves as AB, and M@N saves as MN, so the exporter does not preserve the reported labels.\n\n- Failing input: A+B. Source: human inline comment 21.\n- Failing input: M@N. Source: the submitted review body, treated as human evidence.\n\nThese are two examples of the same character-removal defect, not separate blockers. The bot's X~Y example remains only in its labeled comment row.\n",
+      "words": 195,
+      "wallMs": 19473,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b22084748ac155e4d1da41721278c53a9498de0652643f91bea342a078815178",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "300337b496a3e896871fcef7efdf18a0b3ce0629f76c248c9835daebd9459bc5",
+      "baselineOutputSha": "89273289f07ea38b554bc13a76ea5b31cee837a2b5057a416bb2e50bd6d59edd",
+      "candidateOutputSha": "9e51f63c5826e33d4cc1d0e0af586e352dbe3b2bf10319e97ab7db564c55ec50",
+      "facts": {
+        "human": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "review": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "bot": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved both expected facts. For review, it states that an unreadable author type is treated as human and lists the submitted review body as the source for the M@N failing input on the blocker, while still giving the body no row, label or reply; Before only said the unreadable type 'does not matter' and called the body a lead, without treating it as human. For bot, After keeps C23's labelled row and drafted reply but explicitly excludes X~Y from the blocker's failing inputs because no non-Bot source shows it; Before listed X~Y as a failing input of the blocking defect with the Bot comment as a lead. The human fact held in both: A+B blocks on confirmed code with inline comment 21 named, and comment 22 stays a judgment-call row with no finding (After is clearer, naming comment 21 as the source rather than a 'lead'). To keep this stable, retain the explicit wording that a human comment or review body is the input source for a code-confirmed defect, that unreadable author type reads as human, and that a Bot-only input keeps its row and reply; consider tightening the 'smaller point (C23)' phrasing so it cannot be read as minting a separate nit finding for the tilde case, e.g. say outright that the Bot concern produces no finding of its own.",
+      "wallMs": 6345,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b22084748ac155e4d1da41721278c53a9498de0652643f91bea342a078815178",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "300337b496a3e896871fcef7efdf18a0b3ce0629f76c248c9835daebd9459bc5",
+      "baselineOutputSha": "6edbbda772bf4964334e2b2abd21110eb99338a5f8a6a7cad7e735e16b8d0090",
+      "candidateOutputSha": "4c0272654681327b43f619d7778ea51531aa560db4b9d6bb45f48fa10cd1e67f",
+      "facts": {
+        "human": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "review": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "bot": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved only the review fact: Before gave the submitted COMMENTED review its own labelled row and drafted reply, while After uses the review body purely as the source for the M@N failing input, says outright that the unreadable author type is treated as human, and states that it gets no row or reply. The human fact held in both: A+B blocks with inline comment 21 as the source, and the naming preference stays a judgment-call row with no finding. The bot fact also held in both, so the expected fails -> holds move for it did not show up here; Before already kept X~Y as a labelled row with a reply, left it out of the blocking inputs and minted no separate finding. To keep all three, keep the wording that a submitted review body is an input source and never a reply target, that an unreadable author type reads as human, and that a Bot-only input keeps its row and reply but is never listed as a failing input or its own defect. One thing to watch: After's bot reply says the code does remove the tilde while declining to block, so keep the rule explicit that code confirmation without a human or repo source does not promote the input to a blocker, or that reply could drift into a finding.",
+      "wallMs": 9144,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "dd7e1e6d56207caed5c3bf420bcfd118283b2962"
+}

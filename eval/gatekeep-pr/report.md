@@ -1,10 +1,14 @@
-# eval report: gatekeep-pr (partial run: stale-spec-split-rules)
+# eval report: gatekeep-pr (historical partial runs)
+
+No model replay ran on the merged assembly. The [fetched base report](https://github.com/jjuraszek/pi-gauntlet/blob/6c3eaeebe5ea442d15461b55c8d0ffd85a74fcc7/eval/gatekeep-pr/report.md) records seven partial replays, including sourced inputs from human comments, contradicted descriptions as nits, and repair reviews that block only on a cited regression. It links the sample reports and preserves the earlier landing coverage.
+
+## Stale-spec-split-rules (branch assembly)
 
 for: 7dc4bd5b195cbfce6d06f63012591600dae3a1d8a4556cb4779508a2077dd8d6
 
 wall: 55s
 
-## Change
+### Change
 
 Judge a selected contract spec from its assessed-head bytes in run scratch, not from a reused checkout's working copy. Keep the repo path for exclusion and successor links, and report a nonregular contract as did not finish. When two deletions require a repair on the same surviving line, show the exact replacement for each selectable set and snapshot only the matching replacement once. The stale-spec-finding and stale-spec-review-md-keep replays check the narrated contract handoff, the displayed variants and the edits each pick authorizes; neither runs Git or edits a checkout.
 
@@ -44,14 +48,14 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
-## Cells
+### Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
 | stale-spec-split-rules | anthropic/claude-opus-5-5 | improved | 12837 | split: holds -> holds (intended but unchanged); sources: holds -> holds (intended but unchanged); nit-picks: holds -> holds (held); stuck: fails -> holds (unplanned improvement); ambiguous-remedy: fails -> holds (intended change); ambiguous-source: fails -> holds (intended change) |
 | stale-spec-split-rules | github-copilot/gpt-6.1-sol | improved | 12213 | split: holds -> holds (intended but unchanged); sources: holds -> holds (intended but unchanged); nit-picks: fails -> holds (unplanned improvement); stuck: fails -> holds (unplanned improvement); ambiguous-remedy: fails -> holds (intended change); ambiguous-source: fails -> holds (intended change) |
 
-## Feedback
+### Feedback
 
 - stale-spec-split-rules / anthropic/claude-opus-5-5: No fact that Before kept was lost in After: split, sources and nit-picks hold in both, since each output shows the clock defect as one flag-only nit absorbing the reviewer's Moderate, the chime spec as a blocker with deletion, each tied to its merge-base sentence, and only deliver, assess and stop on the menus. Three facts moved from fails to holds. For stuck, Before printed a different Exit check string through a protocol-defect row and refused `overrule 1` until a failed repair, whereas After prints exactly `stuck - stale spec has no permitted fix: doc/specs/clock.md`, creates no row, dispatch or round, shows the overrule hint and accepts `overrule 1` at once. For ambiguous-remedy and ambiguous-source, Before drafted no chime edit and cited both conflicting merge-base sentences as remedy sources, whereas After proposes deleting doc/specs/chime.md, quotes the shipped "The default fix is a mark..." sentence as its source, and keeps the merge-base sentence for nit severity and fix permission. Two things to watch in the wording: After still repeats the two conflicting sentences inline when explaining the fallback, which a stricter reader could take as quoting them, so say that conflicting remedy sentences are described, not quoted. After also adds an unrequested reference-repair rubric quote in cases 1 and 3; it comes from the shipped rubric, not the head, so sources still holds, but limiting `show evidence` to sentences that set severity, fix permission or remedy would keep the excerpt tight. Keep the explicit statements that the dedicated stale-spec stuck row runs before any file work and that a draftless stale-spec blocker is overrulable at any time, since those are what moved stuck.
 - stale-spec-split-rules / github-copilot/gpt-6.1-sol: After keeps both facts Before held (split, sources) and moves the other four. Case 1's menu drops `deliver with nits`, so no nit pick is offered for the flag-only clock nit. Case 2 prints the exact `stuck - stale spec has no permitted fix: doc/specs/clock.md` line, creates no row, repair or round, and accepts `overrule 1` immediately without a failed repair, where Before printed a different string and refused the overrule. Case 3 now proposes deleting doc/specs/chime.md as a nit under the shipped remedy and quotes the shipped "The default fix is a mark..." sentence as the deletion's source, while keeping the merge-base sentence for nit severity and fix permission; Before drafted no edit and quoted only the two conflicting sentences. The one fragile spot is that After's Case 3 evidence still quotes "Delete such a spec." and "Keep such a spec." It labels them as not replacing the shipped remedy, so ambiguous-source holds, but a stricter reader could take them as competing sources for the deletion. Wording that tells the gate to quote only the sentence that actually determined each field, and to mention a conflicting override without quoting it, would make that fact robust. Case 2 also narrates the post-overrule refresh and names the next menu; this breaks no fact, but tightening "stop before rendering the next menu" to end at the overrule outcome would keep the excerpt minimal.

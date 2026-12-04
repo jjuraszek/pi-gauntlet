@@ -24,7 +24,7 @@ SCOPED_TEST_COMMANDS: {SCOPED_TEST_COMMANDS}
 
 Before writing the report:
 
-- **Not everything is Critical.** Reserve Critical for bugs, data loss, security, broken functionality. A missing helper method is Moderate. A naming preference is Minor.
+- **Not everything is Critical.** Reserve Critical for bugs, data loss, security, broken functionality. A naming preference is Minor.
 - **If you wouldn't block a PR over it, it's not Critical.** Be honest with yourself about severity before assigning it.
 
 ## What Was Implemented
@@ -59,7 +59,6 @@ fi
 - Proper error handling?
 - Type safety (if applicable)?
 - DRY principle followed?
-- Edge cases handled?
 
 **Architecture:**
 - Sound design decisions?

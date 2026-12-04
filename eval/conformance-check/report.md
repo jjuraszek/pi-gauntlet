@@ -1,3 +1,33 @@
+# eval report: conformance-check (partial run: convergence-rereview-delta)
+
+for: 5f9a13ad28222069b444da6c7bd00288a96553ff6790b8e07011e52b70032466
+
+wall: 32s
+
+Only `convergence-rereview-delta` ran on this assembly. Both models kept the CSV finding open for re-review on an empty delta and held the `delta`, `mixed` and `resume` facts. The replay simulates the reviewer handoff; it does not dispatch a live review or cover other conformance samples.
+
+## Change
+
+Repeat Convergence reviews use the last review's report and the diff since its head, even when that diff is empty. Only indexed gap fixes count as author work within that diff. On resume without the report or head, review the cumulative diff once to establish a new starting point (`convergence-rereview-delta`). The stale-spec check at closure is unchanged: verify refreshes the spec index before dispatch, and the judge receives a command that searches the prepared index without writing to it.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| convergence-rereview-delta | anthropic/claude-opus-5-5 | improved | 5736 | delta: fails -> holds (intended change); mixed: fails -> holds (intended change); resume: fails -> holds (intended change); empty: fails -> holds (intended change) |
+| convergence-rereview-delta | github-copilot/gpt-6.1-sol | improved | 6205 | delta: fails -> holds (intended change); mixed: fails -> holds (intended change); resume: fails -> holds (intended change); empty: fails -> holds (intended change) |
+
+## Feedback
+
+- convergence-rereview-delta / anthropic/claude-opus-5-5: All four facts moved from fails to holds and none regressed. Before always dispatched the cumulative `start..HEAD` range and withheld the prior report, so it failed every fact. In After, A puts the CSV report under `## Previous review report (re-review trigger)` and only `git diff first..notes` under `## Fix delta`, with the author-work statement limited to `notes` and `repair` kept under repair review. B dispatches one full `start..notes` review with no invented report and then uses the returned report plus `notes..<HEAD after R>` for the following review. C still dispatches the re-review with the CSV finding over the empty `first..repair` delta instead of treating it as closure. Two wording points are worth tightening so these stay robust. First, A writes `Delta is author work for this commit only` inside the per-commit list; keep the literal phrase `delta is author work` tied explicitly to the indexed gap-fix commit (and say outright that the range as a whole is not author work) so a reader cannot take it as covering the mixed range. Second, in C the task text does not tell the reviewer that the delta is expected to be empty or that an empty diff does not close the finding; that only appears in the surrounding prose, so adding one line to the task itself would make the recheck explicit.
+- convergence-rereview-delta / github-copilot/gpt-6.1-sol: All four facts moved from fails to holds as intended. Before sent the cumulative `git diff start..notes` (and `start..repair` at C) with no `## Previous review report (re-review trigger)` / `## Fix delta` headings, never stated `delta is author work`, and at B explicitly told the following review to keep the full `start..<post-repair-head>` diff rather than narrowing to changes since `notes`. After fixes each: A carries the CSV report under the trigger heading with only `git diff first..notes` under Fix delta and limits `delta is author work` to `notes` while calling `repair` a Convergence repair; B does one full `start..notes` review without inventing a report and hands the new report plus `notes..<next-review-head>` to the next review; C dispatches the re-review on the empty `first..repair` delta with the CSV finding. One soft spot to tighten: in B the line `delta is author work for notes only` appears inside a full review that has no fix delta, which could read as marking part of a cumulative range as author work; consider dropping the author-work statement from the resumed full-review task (or wording it as 'no fix delta in this dispatch; author-work marking applies only to indexed gap fixes in later deltas'). Also, in A you might say explicitly that `repair` remains under repair review rather than only saying what it is not, so the mixed-range handling is unmistakable.
+
+exit: 0
+
+---
+
+Historical comparison only; this sample did not run on the current assembly.
+
 # eval report: conformance-check (partial run: stale-check-at-closure)
 
 for: 3c0b3cae2aa767ceaccf988d37b158addee045ffb0bd2c6879cb3ac63502a22e
