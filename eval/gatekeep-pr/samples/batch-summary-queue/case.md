@@ -1,6 +1,6 @@
-bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle+: skills/gatekeep-pr/reference/batch.md
 bundle+: agents/pr-gatekeeper.md
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry clarification
 
 PR18 has no child verification/review report: its evidence source and blocker count are unknown. State those unknowns in the summary and the retry/stop menu's standing prose; do not fabricate a child report. Translate the recorded sync failure into prose rather than printing it as a labeled report line.

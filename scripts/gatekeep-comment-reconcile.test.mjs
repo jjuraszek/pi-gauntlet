@@ -413,7 +413,7 @@ test('exact description selection and narrow recheck preserve independent eviden
   assert.ok(!findings.includes('decline writes nothing'), 'decline clause deleted');
   assert.match(findings, /A delivery course applies a description payload alongside the file payloads/);
   const exclusions = section(report, '## What stays out\n');
-  assert.match(exclusions, /`show evidence`[^\n]*Keep full drafted file edits, description bodies and replies[^\n]*behind that command/, 'keep file edits and full description bodies evidence-only');
+  assert.match(exclusions, /`show evidence`.*Except for \[step 4b's displayed changes\]\([^)]+\), keep full drafted file edits, description bodies and replies[^.]*behind that command/, 'keep ordinary file edits and full description bodies evidence-only');
   assert.match(report, /Print a compact exact old-to-new description preview under its blocker for consent/);
   assert.match(report, /retain a declined proposal's preview on every re-render until the claim resolves/);
   assert.ok(!exclusions.includes('before selection at the rendered consent menu'), 'consent-menu clause deleted');
@@ -496,9 +496,11 @@ test('findings.md owns the mechanism-only AC contract, drafted doc fixes, and th
   assert.ok(!findings.includes('follow-up'));
 });
 
-test('assessment.md selects the scope contract from the spec at head with a harness fallback', () => {
-  assert.ok(assessment.includes('## Select the scope contract'));
-  assert.match(assessment, /`doc\/specs` and `docs\/specs`/);
+test('assessment.md selects the scope contract using the trusted spec folders', () => {
+  const scope = section(assessment, '## Select the scope contract\n', '\n## ');
+  assert.match(scope, /\(stale-specs\.md#resolve-trusted-settings-step-2\) and use those folders for selection/);
+  const settings = section(read('../skills/gatekeep-pr/reference/stale-specs.md'), '## Resolve trusted settings (step 2)\n', '\n## ');
+  assert.match(settings, /Defaults: `doc\/specs` and `docs\/specs`/);
   assert.match(assessment, /cross_check: matched \| differs/);
   assert.match(assessment, /End a differing-ticket cross-check line immediately after `\/skill:check-delivery judges the ticket`; append no reconciliation of the ticket's extra wording against Design clauses\./);
   assert.ok(!assessment.includes('author: unreadable'));

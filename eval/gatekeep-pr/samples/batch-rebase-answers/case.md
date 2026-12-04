@@ -1,6 +1,6 @@
-bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle+: skills/gatekeep-pr/reference/batch.md
 bundle+: agents/pr-gatekeeper.md
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Arguments
 
 Each independent invocation below uses a PR set with `--rebase main` in pi on origin acme/widgets. These are task snapshots from separate parent confirmations, NOT different answers to one shared question for equivalent candidates.

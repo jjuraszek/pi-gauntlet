@@ -1,6 +1,6 @@
-bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle+: skills/gatekeep-pr/reference/batch.md
 bundle+: agents/pr-gatekeeper.md
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry clarification
 
 PR18 returned a report, so its menu turn starts gauntlet: gate=gatekeep-pr/final recommended=1, not batch-summary, and row 1 names squash-merge the assessed head. Reserve batch-summary for the parent summary and failed-child retry/stop turns.
