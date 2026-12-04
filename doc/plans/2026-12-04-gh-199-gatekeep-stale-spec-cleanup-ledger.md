@@ -3,9 +3,9 @@
 base: 7a2b0b5ba790f52bec1dc7197406e2cb318dceaf
 verification: npm test
 checks: commands
-iterations: 24
+iterations: 25
 allowance: 10
-returned: 13 | home | 0e8c12e37398408173d58cd61a734047b4cfed22
+returned: 14 | home | 7be0de71e95fae460b8dd680779e226073c956f7
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -22,7 +22,7 @@ returned: 13 | home | 0e8c12e37398408173d58cd61a734047b4cfed22
 | 11 | done | 1 | timeout -k 30 180 python3 -c 'assert "cite the pull request" in open("skills/gauntlet/brainstorm/superseding.md").read() and "another spec fully replaces it" not in open("skills/housekeeping/reference/card.md").read() and __import__("subprocess").run(["node", "--test", "bin/gauntlet-spec-index.test.mjs"]).returncode == 0'; 46 index tests passed; the query and named lookup both returned superseded for the acme/widgets#12 banner; housekeeping's banner pattern matched the same line |
 | 12 | done | 2 | timeout -k 30 10 python3 -c 'assert all(__import__("subprocess").run(["node", "eval/stale-spec-judge/check-sample.mjs", s]).returncode == 0 for s in ("limit-two", "ranked-first-cutoff")) and all([c["facts"][f]["after"] for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-not-judged/candidate.json"))["judge"].values()] == ["holds", "holds"] for f in ("ranked-cutoff", "named-cutoff", "default"))'; both judge replies kept verify's named-first order and admitted only the top-ranked gate hit at limit 1; both gate reports listed the skipped paths without findings at limit 2 and judged all four paths at the default of 20 |
 | 13 | done | 2 | timeout -k 30 10 python3 -c 'assert all([c["facts"].get(f, {}).get("after") for c in __import__("json").load(open("eval/gatekeep-pr/results/stale-spec-finding/candidate.json"))["judge"].values()] == ["holds", "holds"] for f in ("roster-fields", "no-excerpt"))'; stale-spec-finding replayed both models; both retrieved only named paths and statuses and ranked paths in rank order; neither reply quoted the scratch snippet |
-| 14 | open | 0 | timeout -k 30 10 python3 -c 'assert all(any("staleSpecLimit" in s and "20" in s and "delet" in s.lower() and "REVIEW.md" in s for s in open(f).read().split("\n## ")) for f in ("README.md", "skills/gatekeep-pr/review-baseline.md"))'; assertion failed: the shipped review rules do not describe stale specs or the candidate limit |
+| 14 | done | 1 | timeout -k 30 10 python3 -c 'assert all(any("staleSpecLimit" in s and "20" in s and "delet" in s.lower() and "REVIEW.md" in s for s in open(f).read().split("\n## ")) for f in ("README.md", "skills/gatekeep-pr/review-baseline.md"))'; both documents describe the 20-candidate default, deletion rule and repository overrides |
 
 ## Decisions
 row 0 done | seeded 2 rows, closed 1 on baseline | row 1
@@ -49,3 +49,4 @@ row 12 failed | The gate formatter now admits ranked hits before partly marked s
 row 12 done | Both gate reports judged the ranked hits first, listed the paths beyond the project limit without findings and used 20 when neither settings layer set a limit. | Reuse ranked-first-cutoff to check the judge's order and stale-spec-not-judged to check the gate's overflow report.
 row 13 failed | Both replies selected only named statuses and ranked paths, but one quoted the export snippet while explaining that it stayed in scratch. | Tell the gate to name excluded fields without quoting their values, then replay only stale-spec-finding.
 row 13 done | Both gate replies rebuilt the roster from named paths and statuses and ranked paths in order without quoting the export snippet. | Reuse the roster-fields and no-excerpt checks in stale-spec-finding to verify which search fields reach the gate.
+row 14 done | The README and shipped review rules describe which specs the gate checks, the default limit of 20 and when a fix marks or deletes a spec. | Link to the Stale specs section of skills/gatekeep-pr/review-baseline.md for the default remedies and repository overrides.

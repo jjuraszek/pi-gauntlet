@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The PR gate reports earlier specs whose design the diff makes false and specs the PR marks wholly replaced but leaves in the tree. Selecting the displayed fix marks the affected sections or deletes a wholly replaced spec by default. (#199)
+
 ## v9.4.0 - 2026-12-04
 
 - Verify now marks earlier specs that the finished change makes stale; brainstorming records named predecessors but leaves them untouched. The judge checks named specs first, then phrase matches, up to 20 candidates by default. Projects that override the banner syntax must supply its literal prefix and the regular expression for a fully superseded mark. (#197)
