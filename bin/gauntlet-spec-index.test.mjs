@@ -191,6 +191,36 @@ test("documentation uses body names in both the read and ranked output", (t) => 
   for (const incompatible of [["--named", path], ["--full-mark", "fully"], ["--prepared"]]) assert.equal(run(root, [...args, ...incompatible]).status, 1);
 });
 
+test("second-pass names use the reserved budget without repeating any first-pass passage", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/archive.md";
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 320 } } }));
+  write(root, path, "# Archive\n\n## First\n\nParcelRelay calls ShipPort.\n\n## Next\n\nShipPort.\n\n## Large\n\nShipPort " + "x".repeat(350));
+  const args = ["--read", "--phrase", "ParcelRelay"];
+  const first = run(root, [...args, "--pass", "1"]);
+  const second = run(root, [...args, "--pass", "2", "--added-phrase", "ShipPort"]);
+  for (const result of [first, second]) assert.equal(result.status, 0, result.stderr);
+  const headings = result => result.rows.filter(([kind]) => kind === "passage").map(row => row[2]);
+  assert.deepEqual(headings(first), ["First"]);
+  assert.deepEqual(headings(second), ["Next"]);
+  assert.deepEqual(second.rows.at(-1), ["not read", path, "Large"]);
+});
+
+test("prepared lookup reads cached marks and passages even after file removal", t => {
+  const root = gitRepo(); t.after(() => rmSync(root, {recursive:true, force:true}));
+  const p = 'doc/specs/archive.md', successor = 'doc/specs/routes.md';
+  write(root, p, `# Archive\n\n> **Superseded by:** [${successor}](routes.md) - Limits\n\n## Delivery\n\nForward with ParcelRelay.\n`);
+  assert.equal(run(root,['--prepare']).status,0);
+  rmSync(join(root,p));
+  const args = ['--read','--phrase','ParcelRelay'];
+  const cached = run(root,['--prepared',...args]);
+  assert.equal(cached.status,0,cached.stderr);
+  assert.ok(cached.stdout.includes(`mark\t${p}\tLimits\t${successor}\n`));
+  assert.match(cached.stdout,/Forward with ParcelRelay/);
+  assert.deepEqual(run(root,args).header,['corpus','0']);
+});
+
 test("design nomination requires literal identifier punctuation without changing ranked hits", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));

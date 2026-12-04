@@ -4,13 +4,15 @@ import { join, dirname } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
+import { loadPi, isolatedCheckout } from './harness.mjs';
+
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const CONFIG = JSON.parse(readFileSync(join(HERE, "cases.json"), "utf8"));
 export const RUNS = join(HERE, "runs");
 export const VARIANTS = mkdtempSync(join(process.env.TMPDIR || "/tmp", "replay-skills-"));
 export const CASES = join(HERE, "cases");
 
-export const pi = await import(pathToFileURL(join(CONFIG.piPackage, "dist/index.js")).href);
+export const pi = await loadPi(CONFIG.piPackage);
 export const { Type } = await import(pathToFileURL(join(CONFIG.piPackage, "node_modules/typebox/build/index.mjs")).href);
 
 export function parseModelSpec(spec) {
@@ -111,11 +113,7 @@ export function extractJson(text) {
 export function consumerWorktree(label, base, tag) {
   const dir = join(process.env.TMPDIR || "/tmp", `ws-${createHash("sha1").update(`${label}-${tag}-${process.pid}`).digest("hex").slice(0, 10)}`);
   rmSync(dir, { recursive: true, force: true });
-  sh("git", ["init", "-q", dir]);
-  sh("git", ["-C", dir, "fetch", "-q", "--depth", "1", CONFIG.consumerRepo, base]);
-  sh("git", ["-C", dir, "checkout", "-q", "--detach", "FETCH_HEAD"]);
-  try { sh("git", ["-C", dir, "remote", "remove", "origin"], { stdio: "ignore" }); } catch {}
-  return dir;
+  return isolatedCheckout(CONFIG.consumerRepo, base, dir);
 }
 
 export function removeWorktree(dir) {

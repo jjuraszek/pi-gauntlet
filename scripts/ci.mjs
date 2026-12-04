@@ -517,6 +517,7 @@ try {
       R("extensions/telemetry-settlement-contract.test.ts"),
       R("extensions/lib/telemetry-branch.test.ts"),
       R("bin/gauntlet-spec-index.test.mjs"),
+      R("eval/gauntlet/replay/lookup/lookup.test.mjs"),
       R("bin/gauntlet-spec-marks.test.mjs"),
       R("bin/gauntlet-telemetry-seal.test.mjs"),
       R("src/bins/gauntlet-telemetry-seal.test.mjs"),

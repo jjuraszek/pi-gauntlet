@@ -48,7 +48,8 @@ const die = (msg) => {
 
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let query, prepared, read;
+  let query, prepared, read, unit, order, pass;
+  const added = [];
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
@@ -56,6 +57,10 @@ function parseArgs(argv) {
     if (argv[i] === "--query" && argv[i + 1] !== undefined) query = argv[++i];
     else if (argv[i] === "--prepared") prepared = true;
     else if (argv[i] === "--read") read = true;
+    else if (argv[i] === "--unit" && ["passage", "block"].includes(argv[i + 1])) unit = argv[++i];
+    else if (argv[i] === "--order" && ["rank", "rarity"].includes(argv[i + 1])) order = argv[++i];
+    else if (argv[i] === "--pass" && ["1", "2"].includes(argv[i + 1])) pass = Number(argv[++i]);
+    else if (argv[i] === "--added-phrase" && /[\p{L}\p{N}]/u.test(argv[i + 1] ?? "")) added.push(argv[++i]);
     else if (argv[i] === "--phrase" && argv[i + 1] !== undefined) {
       const phrase = argv[++i];
       if (!/[\p{L}\p{N}]/u.test(phrase)) {
@@ -74,9 +79,9 @@ function parseArgs(argv) {
   if (phrases.length || named.length) {
     if (query !== undefined || (corpus === "docs" && (named.length || fullMark || prepared))) usage();
   } else if (query === undefined || fullMark || prepared || read) usage();
-  if (read && limit !== undefined) usage();
+  if (read && limit !== undefined || !read && (unit || order || pass) || added.length && pass !== 2) usage();
   const selectors = (xs) => read ? [...new Set(xs)].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))) : xs;
-  return { query, corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read };
+  return { query, corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read, tuning: { unit, order, pass, added } };
 }
 
 function nodeOk() {
@@ -386,7 +391,7 @@ function identifierCheck(phrase) {
   }
 }
 
-function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read }) {
+function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read, tuning }) {
   const keyFor = (path) => relative(root, resolve(root, path));
   const excluded = new Set(exclude.map(keyFor));
   const states = new Map();
@@ -411,7 +416,14 @@ function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMa
   }
   print("corpus", eligible);
   for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
-  if (read) return readNominations(db, root, corpus, phrases, named.map(keyFor), eligible);
+  if (read) {
+    const budget = resolveSpecIndex(settingsFor(root)).readLimit, reserve = Math.floor(budget / 4);
+    const plan = (names, limit, skip, silent) => readNominations(db, root, corpus, names, named.map(keyFor), eligible, tuning, limit, skip, silent);
+    if (tuning.pass !== 2) return plan(phrases, tuning.pass === 1 ? budget - reserve : budget);
+    const seen = plan(phrases, budget - reserve, undefined, true);
+    db.exec('DROP TABLE temp.units');
+    return plan([...new Set([...phrases, ...tuning.added])].sort(), reserve, seen);
+  }
   if (!phrases.length) return;
 
   const matches = new Map();
@@ -470,26 +482,40 @@ function cutPassages(body) {
   return out;
 }
 
-function readNominations(db, root, corpus, phrases, named, n) {
+function cutBlocks(body) {
+  const lines = body.trimEnd().split(/\r?\n/), fenced = fenceMask(lines);
+  const units = []; let start = 0, heading = '(top)';
+  const flush = end => { if (end > start) units.push({ heading, text: lines.slice(start, end).join('\n'), lineCount: end-start, score: 0 }); };
+  for (let i=0; i<lines.length; i++) {
+    const h = !fenced[i] && /^(#{1,4})\s+(.*)/.exec(lines[i]);
+    if (!h || h[1].length === 1 && heading === '(top)') continue;
+    flush(i); start = i; heading = h[2].trim();
+  }
+  flush(lines.length); return units;
+}
+
+function readNominations(db, root, corpus, phrases, named, n, tuning, remaining, skip = new Set(), silent = false) {
   const checks = new Map(phrases.map((p) => [p, identifierCheck(p)]));
   const weights = new Map();
-  const hits = new Set();
+  const hits = new Map();
   const candidates = db.prepare("SELECT path, body FROM phrase_specs WHERE phrase_specs MATCH ?");
   for (const phrase of phrases) {
-    let df = 0;
+    const paths = [];
     for (const { path, body } of candidates.iterate(match(phrase))) {
       if (checks.get(phrase) && !checks.get(phrase).test(body)) continue;
-      df++;
-      hits.add(path);
+      paths.push(path);
     }
-    print("phrase", filesCell(phrase), df);
+    const df = paths.length;
+    for (const p of paths) hits.set(p, (hits.get(p) || 0) + Math.log1p(n / df));
+    if (!silent) print("phrase", filesCell(phrase), df);
     if (df) weights.set(phrase, Math.log1p(n / df));
   }
 
   const docs = new Map();
   const add = (row, isNamed) => {
     if (!row || docs.has(row.path)) return;
-    const units = cutPassages(row.body);
+    const units = tuning.unit === 'block' ? cutBlocks(row.body) : cutPassages(row.body);
+    units.forEach((unit, i) => { unit.id = `${row.path}\0${i}`; });
     if (isNamed && units.length) units[0].score = Infinity;
     docs.set(row.path, { ...row, units });
   };
@@ -497,7 +523,9 @@ function readNominations(db, root, corpus, phrases, named, n) {
   for (const path of named) add(byPath.get(path), true);
   if (hits.size) {
     const ranked = db.prepare("SELECT path, title, body FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
-    for (const row of ranked.iterate(phrases.map(match).join(" OR "))) if (hits.has(row.path)) add(row, false);
+    const rows = ranked.all(phrases.map(match).join(" OR ")).filter(row => hits.has(row.path));
+    if (tuning.order === 'rarity') rows.sort((a,b) => hits.get(b.path)-hits.get(a.path) || Buffer.compare(Buffer.from(a.path),Buffer.from(b.path)));
+    for (const row of rows) add(row, false);
   }
   // Use the same tokenizer for passage matches as for nomination. A hit across
   // a blank line nominates the document, but it doesn't match either passage.
@@ -514,9 +542,9 @@ function readNominations(db, root, corpus, phrases, named, n) {
   }
   for (const doc of docs.values()) {
     doc.units = doc.units.filter((u) => u.score);
-    doc.plan = doc.units.toSorted((a, b) => b.score - a.score);
+    doc.plan = doc.units.filter(u => !skip.has(u.id)).toSorted((a, b) => b.score - a.score);
   }
-  let remaining = resolveSpecIndex(settingsFor(root)).readLimit;
+  const seen = new Set();
   for (let pass = 0; ; pass++) {
     let found = false;
     for (const doc of docs.values()) {
@@ -525,10 +553,11 @@ function readNominations(db, root, corpus, phrases, named, n) {
       found = true;
       unit.header = ["passage", filesCell(doc.path), filesCell(unit.heading), unit.lineCount].join("\t");
       const cost = [...unit.header].length + [...unit.text].length + 2;
-      if (cost <= remaining) { unit.admitted = true; remaining -= cost; }
+      if (cost <= remaining) { unit.admitted = true; remaining -= cost; seen.add(unit.id); }
     }
     if (!found) break;
   }
+  if (silent) return seen;
   let records;
   for (const doc of docs.values()) {
     const admitted = doc.units.filter((u) => u.admitted);
@@ -538,11 +567,17 @@ function readNominations(db, root, corpus, phrases, named, n) {
       records ??= telemetryCorpus(root);
       const { files } = telemetry(root, doc.path, records);
       if (files) print("files", filesCell(doc.path), filesCell(files));
+      const lines = doc.body.split(/\r?\n/), fenced = fenceMask(lines);
+      const title = lines.findIndex((line,i) => !fenced[i] && line.startsWith('# '));
+      for (let i=title+1; title>=0 && i<lines.length && /^(?:>|\s*$)/.test(lines[i]); i++) {
+        const mark = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\(.+\) - (.+)$/.exec(lines[i]);
+        if (mark && mark[2] !== 'fully') print('mark', filesCell(doc.path), filesCell(mark[2]), filesCell(mark[1]));
+      }
     }
     for (const unit of admitted) { print(unit.header); print(unit.text); }
   }
   for (const doc of docs.values()) {
-    const headings = [...new Set(doc.units.filter((u) => !u.admitted).map((u) => filesCell(u.heading)))];
+    const headings = [...new Set(doc.units.filter((u) => !u.admitted && !skip.has(u.id)).map((u) => filesCell(u.heading)))];
     if (!doc.units.length) headings.push("(match spans passages)");
     if (headings.length) print("not read", filesCell(doc.path), headings.join("; "));
   }

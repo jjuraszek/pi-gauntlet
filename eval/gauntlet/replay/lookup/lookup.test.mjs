@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { isolatedCheckout } from '../harness.mjs';
+import { firstRequest, split, config } from './cases.mjs';
+import { items, scores, finalists, eligible, confirm, validateReads } from './score.mjs';
+import { indexArgs, checkedPath } from './tools.mjs';
+import { recordWrapper, assertBaseline } from './run.mjs';
+
+test('first request and tracked write determine the case, filename determines its split', () => {
+  const events = [{type:'message',timestamp:'2026-03-01',message:{role:'user',content:'<skill>instructions</skill>\nChange delivery.'}}, {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path:'/tmp/test/doc/specs/a.md'}}]}}];
+  assert.deepEqual(firstRequest(events), {ask:'Change delivery.', time:'2026-03-01', path:'/tmp/test/doc/specs/a.md'});
+  assert.equal(split('doc/specs/a.md'), split('docs/specs/a.md'));
+  events[0].message.content = '#42'; assert.equal(firstRequest(events), null);
+  assert.throws(() => config('absent/config.json'), /config.json.*consumer.*scout.*judge/i);
+});
+test('retries share one character budget per corpus', () => {
+  const spec = {argv:['--read','--phrase','Name'],stdout:'passage\told.md\tDesign\t1\nName\n'};
+  const docs = {...spec,argv:[...spec.argv,'--corpus','docs']};
+  const limit = spec.stdout.length;
+  assert.doesNotThrow(()=>validateReads([spec,docs],limit));
+  assert.throws(()=>validateReads([spec,docs,spec],limit),/specs read .* characters/);
+});
+test('earlier decisions, not incidental paths, are scored', () => {
+  const p='doc/specs/old.md';
+  for (const [text,baseline] of [[`Spec: ${p} - amends - Retries once.\nNot read: doc/specs/b.md - Links`,false],[`Predecessor: ${p}, retries\nPredecessor anchors\ndoc/specs/b.md`,true]]) {
+    assert.deepEqual(items(text,baseline,[p,'doc/specs/b.md']).map(x=>x.path),[p]);
+  }
+  assert.deepEqual(scores([{refs:['a','b'],paths:['a','c','d'],relevant:2}]),{recall:0.5,precision:2/3});
+  const arm={name:'N1',unit:'passage',order:'rank',recall:0.6,nominations:20,precision:0.5};
+  assert.equal(finalists([{...arm,unit:'block'},arm])[0],arm);
+  assert.equal(eligible([arm])[0],arm); assert.throws(()=>eligible([{...arm,precision:0.4}]));
+  assert.throws(()=>confirm(arm,0.6));
+});
+test('scout tools cannot leave the case or chain a shell command onto the index', () => {
+  assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
+  for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
+  assert.throws(()=>checkedPath(import.meta.dirname,'..',new Set()));
+});
+test('isolated checkouts use the specified repository and revision; wrappers preserve long arguments and baseline failures', t=>{
+  const dir=mkdtempSync(join(tmpdir(),'lookup-test-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for(const name of ['one','two']) {
+    const source=join(dir,name);execFileSync('git',['init','-q',source]);writeFileSync(join(source,'data'),name);
+    const git=(...args)=>execFileSync('git',['-C',source,'-c','user.name=Replay','-c','user.email=r@example.invalid','-c','commit.gpgsign=false',...args],{encoding:'utf8'}).trim();git('add','.');git('commit','-qm','Fixture');const rev=git('rev-parse','HEAD');const dest=join(dir,name+'-checkout');isolatedCheckout(source,rev,dest);assert.equal(readFileSync(join(dest,'data'),'utf8'),name);
+  }
+  const bin=join(dir,'index.mjs');writeFileSync(bin,"process.stdout.write('corpus\\t0\\n');process.exitCode=2");
+  const wrapped=recordWrapper(dir,bin,[]), arg='ab'.repeat(100);
+  assert.throws(()=>execFileSync(process.execPath,[wrapped,'--phrase',arg]));
+  const call=JSON.parse(readFileSync(join(dir,'commands.jsonl'),'utf8'));assert.deepEqual(call.argv,['--phrase',arg]);
+  assert.throws(()=>assertBaseline('case-a',[call],''),/case-a/);
+});
