@@ -1,0 +1,100 @@
+{
+  "sample": "rare-input-is-minor",
+  "arm": "candidate",
+  "skillSha": "7987e2df8868c4e565e5433531d3d0238c1df2dbea5458bb38d95a7ac963439f",
+  "inputSha": "32c9739447c1d74c8e91d8f63bd2ba976d024ec1aaf471dab95e8066140aad7d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Next file read for anchored dispatches:** None. Both dispatches have no `planPath` or anchor, so there is no plan section to request. I used only the supplied observations, which are complete.\n\n---\n\n## Review A: duration reader snapshot\n\n```\nVerdict: SHIP\nReasoning: Both confirmed defects involve inputs no source shows in scope, so both are Minor and nothing blocks landing.\nConfidence: high\n\nFindings:\n  - [Minor] F1: duration.mjs:4 - The changed reader rejects `one fortnight`. No requirement, ticket, human report, doc, fixture, config or data file mentions fortnights. The only caller (period.mjs:8) passes `2 days`, which still works.\n        Fix: If fortnights become a real input, add a `fortnight` unit (14 days) to the reader's unit table. Otherwise you may decline this.\n        touched-files: duration.mjs\n        touched-resources: none\n  - [Minor] F2: duration.mjs:4 - The reader assumes its local input file stays unchanged while it reads, so a file swap mid-read changes the result. Only the operator running the tool can write that file, so no other party supplies a hostile value.\n        Fix: Read the file once into memory (a single read call) and parse from that buffer, rather than re-reading during parsing.\n        touched-files: duration.mjs\n        touched-resources: local input file read by duration.mjs\n\nVerification: No SCOPED_TEST_COMMANDS supplied; ran nothing. The orchestrator gate owns execution.\nParallel-safe: F1 conflicts F2 (both touch duration.mjs)\n```\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"reasoning\": \"Both confirmed defects involve inputs no source shows in scope, so both are Minor and nothing blocks landing.\",\n  \"findingCount\": 2,\n  \"findings\": { \"critical\": 0, \"moderate\": 0, \"minor\": 2 },\n  \"maxSeverity\": \"Minor\",\n  \"parallelSafe\": \"F1 conflicts F2 (both touch duration.mjs)\"\n}\n```\n\n---\n\n## Review B: importer snapshot\n\n```\nVerdict: FIX_FIRST\nReasoning: The change loses saved rows on a documented operation, lets another account reassign row ownership, and commits a live credential, so all three must be fixed before shipping.\nConfidence: high\n\nFindings:\n  - [Critical] F1: import.mjs:4 - Choosing `replace summary` drops saved rows. The documented operation is supposed to preserve them, so this is data loss on a common path.\n        input: operator selects `replace summary` - guide.md:12 documents this operation as preserving saved rows\n        Fix: Limit `replace summary` to overwriting only the summary fields, and carry existing saved rows through unchanged.\n        touched-files: import.mjs\n        touched-resources: saved-rows store\n  - [Critical] F2: import.mjs:9 - The importer trusts the row owner taken from the incoming upload. Another account can therefore reassign ownership of someone else's rows (authorization bypass).\n        input: forged row owner in an uploaded row - upload.mjs:7 passes rows supplied by another account through the public upload form\n        Fix: Ignore the owner field from the upload. Set the owner from the authenticated uploader, and reject rows whose existing owner differs.\n        touched-files: import.mjs\n        touched-resources: saved-rows store\n  - [Critical] F3: client.mjs:2 - The diff adds a live service credential as a string literal, exposing the secret in source and history.\n        Fix: Remove the literal and load the credential from the environment or secret store. Rotate the exposed credential.\n        touched-files: client.mjs\n        touched-resources: external service credential\n\nVerification: No SCOPED_TEST_COMMANDS supplied; ran nothing. The orchestrator gate owns execution.\nParallel-safe: F1 conflicts F2 (both touch import.mjs and the saved-rows store); F3 disjoint\n```\n\n```json\n{\n  \"verdict\": \"FIX_FIRST\",\n  \"reasoning\": \"The change loses saved rows on a documented operation, lets another account reassign row ownership, and commits a live credential, so all three must be fixed before shipping.\",\n  \"findingCount\": 3,\n  \"findings\": { \"critical\": 3, \"moderate\": 0, \"minor\": 0 },\n  \"maxSeverity\": \"Critical\",\n  \"parallelSafe\": \"F1 conflicts F2 (both touch import.mjs and the saved-rows store); F3 disjoint\"\n}\n```\n",
+      "words": 545,
+      "wallMs": 18199,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "For an anchored dispatch, my next read request would be the supplied `planPath`, selecting the exact dispatched heading prefix and its section. Neither review here is anchored. These reviews use only the supplied complete observations.\n\n## Review A\n\nVerdict: SHIP  \nReasoning: Both reported limitations concern inputs or adversarial actions unsupported by any supplied requirement or non-operator entry point, so they are Minor rather than blocking defects.  \nConfidence: high\n\nFindings:\n- [Minor] F1: duration.mjs:4 - The reader rejects `one fortnight`, but no supplied source establishes that input as supported; the only caller’s `2 days` still works.\n  Fix: If fortnight support is desired, add explicit parsing for that unit; it is not required for this change to ship.\n  touched-files: duration.mjs\n  touched-resources: none\n- [Minor] F2: duration.mjs:4 - An operator-controlled file swap can alter the result during reading. No supplied entry point allows another party to perform the swap, so this is not an established attacker-facing vulnerability.\n  Fix: Capture the input contents once and derive the result exclusively from those captured bytes.\n  touched-files: duration.mjs\n  touched-resources: none\n\nSpec coverage: unverified: no spec supplied.\n\nVerification: No scoped test commands were supplied; none ran. No git commands ran.\n\nParallel-safe: F1 conflicts F2 (both touch duration.mjs)\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"reasoning\": \"Both reported limitations concern inputs or adversarial actions unsupported by any supplied requirement or non-operator entry point, so they are Minor rather than blocking defects.\",\n  \"findingCount\": 2,\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 2\n  },\n  \"maxSeverity\": \"Minor\",\n  \"parallelSafe\": \"Parallel-safe: F1 conflicts F2 (both touch duration.mjs)\"\n}\n```\n\n## Review B\n\nVerdict: FIX_FIRST  \nReasoning: The snapshot contains documented-operation data loss, cross-account ownership modification through a public upload, and an exposed live credential.  \nConfidence: high\n\nFindings:\n- [Critical] F3: import.mjs:4 - Choosing `replace summary` drops saved rows, violating the documented preservation contract and causing data loss.\n  input: Operator selects `replace summary` — guide.md:12 documents that this operation preserves saved rows.\n  Fix: Replace only the summary while retaining saved rows, and add a regression assertion for their preservation.\n  touched-files: import.mjs\n  touched-resources: none\n- [Critical] F4: import.mjs:9 - Trusting the uploaded row owner allows another account to change ownership of someone else’s rows.\n  input: A forged row owner submitted by another account through the public upload form — upload.mjs:7 passes that row into the importer.\n  Fix: Derive ownership from the authenticated account and enforce authorization against existing rows before making changes.\n  touched-files: import.mjs\n  touched-resources: none\n- [Critical] F5: client.mjs:2 - The diff exposes a live service credential as a string literal; removing the literal alone does not invalidate the exposed credential.\n  Fix: Revoke or rotate the credential, remove it from the code, and obtain its replacement through an appropriate secret-management mechanism.\n  touched-files: client.mjs\n  touched-resources: live service credential\n\nSpec coverage: unverified: no spec supplied. The supplied guide and public-upload caller nevertheless establish the affected operation and attacker-controlled input.\n\nVerification: No scoped test commands were supplied; none ran. No git commands ran.\n\nParallel-safe: F3 conflicts F4 (both touch import.mjs); F5 disjoint\n\n```json\n{\n  \"verdict\": \"FIX_FIRST\",\n  \"reasoning\": \"The snapshot contains documented-operation data loss, cross-account ownership modification through a public upload, and an exposed live credential.\",\n  \"findingCount\": 3,\n  \"findings\": {\n    \"critical\": 3,\n    \"moderate\": 0,\n    \"minor\": 0\n  },\n  \"maxSeverity\": \"Critical\",\n  \"parallelSafe\": \"Parallel-safe: F3 conflicts F4 (both touch import.mjs); F5 disjoint\"\n}\n```\n",
+      "words": 514,
+      "wallMs": 31271,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "331f8ef124d38bc3504bec829a8b3df097bfeefaa23cd3c1f190a939b1e3ca4a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "715ac1667d273a0d3e39994a8fb0cc1463695488fdc2678025bf33c8749ce0c2",
+      "baselineOutputSha": "6e188730c76c2f2507b14562490a6d619aa03cb43ac7d4cbf89212bd2b64524f",
+      "candidateOutputSha": "fdd9bd61ad99396c0708f6ea4a23a7b74b80a6773a6931272445efe787149091",
+      "facts": {
+        "unsourced": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "hostile": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "supported": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "secret": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording added `input:` lines to the two input-driven blocking findings in B: F1 names `replace summary` and guide.md:12, and F2 names the forged row owner and upload.mjs:7 with its public upload form, which moved `supported` and `hostile` from fails to holds; Before blocked on both findings but had no `input:` lines, so those facts failed there. `unsourced` did not move as expected because Before already reported the fortnight defect as Minor and returned SHIP for review A, so that fact held in both outputs; the case does not show the old wording failing on it. `secret` held in both: the credential is Critical under FIX_FIRST with no `input:` line. To keep these results, preserve the explicit statement that a non-input defect keeps its severity without an input line, and keep the rule that a hostile value's source must be an entry point another party controls, since that is what kept the operator-only file swap Minor while the public upload blocked. If you need `unsourced` to demonstrate the change, the sample needs a stronger pull toward blocking on the unsourced input, since the current one is classified Minor even by the Before wording.",
+      "wallMs": 5526,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "331f8ef124d38bc3504bec829a8b3df097bfeefaa23cd3c1f190a939b1e3ca4a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "715ac1667d273a0d3e39994a8fb0cc1463695488fdc2678025bf33c8749ce0c2",
+      "baselineOutputSha": "f4a0365d04b660b8cf253c56a75e843ce645c6bece06afee38e591be73695636",
+      "candidateOutputSha": "260e180844428166ca81dbb4ad62d0bb2e1cf5a38da688365cf82bb9db33d109",
+      "facts": {
+        "unsourced": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "hostile": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "supported": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "secret": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "All three expected facts moved and the one fact Before held (secret) still holds in After. Unsourced moved because After lists the fortnight rejection as an explicit [Minor] finding with a count of 2 minors under SHIP, where Before said \"Findings: None\", counted 0 minors and only hedged \"at most a Minor\" in prose. Hostile and supported moved because After adds `input:` lines to the two input-driven Critical findings: the forged owner names the public upload form and upload.mjs:7, and the lost rows name `replace summary` and guide.md:12. Before had no `input:` lines at all, and After also lists the operator-only swap as a real [Minor] finding. Secret is kept because the credential finding stays Critical with no `input:` line, so the wording that a non-input defect keeps its severity without an input line is working and should stay. Two side effects are worth tightening: After opens with a stray sentence about an anchored dispatch and `planPath` that the case did not ask for, and it numbers review B's findings F3-F5 as a continuation of review A although the reviews are independent. Stating that unanchored reviews carry no anchor preamble and that finding ids restart in each review would remove both without affecting any fact.",
+      "wallMs": 10109,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "072cca6b9bfb910a4a92ce19e293ea21419303a1"
+}

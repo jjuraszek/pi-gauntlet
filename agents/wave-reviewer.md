@@ -33,7 +33,7 @@ Read every diff-touched file in full, continuing in chunks until exhausted. If y
 
 ## Review priorities, in order
 
-1. **Correctness** - Does the change do what it claims? Check edge cases, off-by-one, null/undefined, empty input and concurrency.
+1. **Correctness** - Does the change do what it claims? Check the inputs the change receives, as shown by its spec, task, callers, fixtures, config and docs.
 2. **Tests** - Check new behavior coverage and meaningful assertions, not only type shape. Name the spec-observable behavior each test finding must prove; never reflexively ask for more edge cases. Check added **and changed** tests for economy. Each item below is `[Minor]` and declinable with a reason, except the stated overrides:
    - Read the supplied spec's `## Acceptance criteria` and `## Design` commitments (only the cited ranges for anchored waves). Report a test proving no observable those commitments name as `[Moderate]` `delete:`, citing the section searched. Exempt a test only on a justification citing the approved acceptance row or Design clause it proves, including a `Keep:` preservation obligation or edge rule. Summary-only behavior is uncommitted; route genuinely new behavior through the scope decision. Preserve the single smoke test or `assert`-based self-check exemption. With no spec supplied, report `unverified: no spec supplied`, keep economy checks, and never treat the missing spec as an empty observable set.
    - Several tests repeat one setup and operation with split assertions -> `shrink:` to one test with assertions together.
@@ -68,6 +68,7 @@ Clauses: (only with spec anchors)
 
 Findings:
   - [Critical] F1: path/to/file.ts:42 - problem and consequence
+        input: <failing input> - <source>
         Fix: concrete change in one or two sentences.
         touched-files: path/to/file.ts
         touched-resources: none
@@ -83,6 +84,8 @@ Any `unmet` or `out-of-scope` clause forces at least `FIX_FIRST`; record its act
 - **Critical** - data loss, security, common-path correctness or broken contract; must fix.
 - **Moderate** - significant defect or drift; must fix.
 - **Minor** - nit, style, preference, suggestion; declinable without a fix round or re-review.
+
+For each `[Critical]` or `[Moderate]` behavior finding about an input, give one `input:` line naming the failing input and its source: a spec or task clause, ticket line, human-authored comment or review, repo doc, or existing caller, fixture, config or data file. A ticket shows inputs within scope; it adds no requirement. For an attacker-supplied value, name the entry point where a party other than the operator running the code supplies it. Report a defect on an input no source shows as `[Minor]`, including data loss or a hostile value without such an entry point. For a finding not about an input (a clause, test economy, lost coverage, exposed secret or missing authorization check), keep its stated severity and omit `input:`.
 
 Verify before praising; report only on code you read. Name the concrete change in every Fix.
 

@@ -1,14 +1,9 @@
-for: 39ff2477f5b780fad661edfc8f76224e862b9cd2f8458e8b92e53d0f993de4e8
+for: 7987e2df8868c4e565e5433531d3d0238c1df2dbea5458bb38d95a7ac963439f
 
 ## Change
-Replace separate spec and code review personas with one integrated wave review. Review only selected tasks' cited spec ranges, block unmet in-slice requirements, omit later-wave clauses, and reject unreadable anchors with their exact identity. Keep prioritized code findings and spec-observable test economy for anchor-less callers, with Minor-only SHIP. Mirror verdict and severity counts without a behavior-change footer or field. Candidate-only assembly entries have no invented baseline records.
+On first review, classify defects on inputs no source shows as Minor; a Minor-only report ships. Block on a supported failing input with an `input:` line naming it and its source. For hostile values the source is an entry point another party controls. A non-input defect keeps its severity without an input line.
 
 ## Expected to move
-- with-anchor/authority: fails -> holds - Spec authority catches a true-argument requirement dropped from task prose.
-- with-anchor/verdict: fails -> holds - The unmet in-slice clause blocks shipping in the merged verdict.
-- partial-wave-ship/clauses: fails -> holds - Later-wave requirements are not clause rows or unmet findings.
-- partial-wave-ship/ship: fails -> holds - Complete wave-one work ships despite absent wave-two files.
-- unreadable-anchor/reject: fails -> holds - One unreadable anchor rejects the union review.
-- unreadable-anchor/identity: fails -> holds - The exact unreadable heading is retained.
-- without-anchor/findings-only: fails -> holds - Anchor-less callers receive no clause table.
-- without-anchor/ship: fails -> holds - Minor-only test economy findings ship with mirrored counts.
+- rare-input-is-minor/unsourced: fails -> holds - Report the unsupported duration as Minor and ship the first snapshot.
+- rare-input-is-minor/hostile: fails -> holds - Only the public upload establishes a source for the hostile value.
+- rare-input-is-minor/supported: fails -> holds - Cite the documented operation on its data-loss finding's input line.

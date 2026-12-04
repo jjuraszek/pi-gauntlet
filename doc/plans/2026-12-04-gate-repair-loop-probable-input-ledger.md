@@ -3,15 +3,15 @@
 base: 366937d522bf0cf3d63886e5de617407ed2b7455
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 0f45bdf31b31236c19dd13e9d6c76f3396010744
+returned: 1 | home | 072cca6b9bfb910a4a92ce19e293ea21419303a1
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | |
-| 2 | open | 0 | timeout -k 30 10 grep -Eq '^ +input: .* - .+' agents/wave-reviewer.md; no input line naming a failing input and its source in the findings example |
-| 3 | open | 0 | |
+| 1 | done | 1 | timeout -k 30 10 python3 -c 'assert {c["facts"]["unsourced"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; seeded baseline and ran node eval/run.mjs wave-reviewer rare-input-is-minor; both reviewers reported Minor and SHIP |
+| 2 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("supported","secret")} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; both reviewers cited the guide for data loss and blocked the credential without an input line |
+| 3 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"]["hostile"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; both reviewers blocked the forged public upload but not the operator-only file swap |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
@@ -25,3 +25,6 @@ returned: seed | home | 0f45bdf31b31236c19dd13e9d6c76f3396010744
 
 ## Decisions
 row 0 done | seeded 3 rows, closed 1 on baseline | row 1
+row 1 done | First reviews report unsupported input defects as Minor and ship when only those findings remain. | Reuse the rare-input-is-minor sample to check first-review severity and verdicts.
+row 2 done | Blocking input findings name the failing input and its source; non-input findings keep their severity without an input line. | Carry the input line from the finding evidence pack into repair tasks.
+row 3 done | A hostile value blocks only when the reviewer cites an entry point where someone other than the operator supplies it. | Reuse the hostile fact in rare-input-is-minor to check both trust boundaries.
