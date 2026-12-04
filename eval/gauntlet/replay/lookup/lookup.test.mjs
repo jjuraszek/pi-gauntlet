@@ -75,24 +75,37 @@ test('retries share one character budget per corpus', () => {
   assert.throws(()=>lookupPass('N3', [first], [...second,'--named','other.md']), /original selectors/);
   assert.throws(()=>lookupPass('N3', [first,{argv:second}], second), /already read/);
 });
-test('earlier decisions, not incidental paths, are scored', () => {
-  const p='doc/specs/old.md';
-  const other='doc/specs/b.md';
+test('baseline items count every mentioned corpus spec once, except unread paths', () => {
+  const p='doc/specs/old.md', other='decisions/b.md';
+  const decision=`The exporter retries as required by ${p}.`;
+  const mention=`${other} is linked from the README.`;
+  const listed=`See \`${p}:8-10\` for details. It also covers retries.`;
+  const contrast=`${p} was not opened, but ${other} was reviewed.`;
+  for (const [name,text,expected] of [
+    ['decision and passing mention',`${decision} ${mention}`,[[p,decision],[other,mention]]],
+    ['first mention wins',`- ${listed}\n${decision}`,[[p,listed]]],
+    ['predecessor scope',`Predecessor: ${p}, retries\n${decision}`,[[p,'retries']]],
+    ['not read',`${decision}\n${p} was not read. ${mention}`,[[other,mention]]],
+    ['not opened',`The scout did not open ${p}.`,[]],
+    ['unread path next to a reviewed path',contrast,[[other,contrast]]],
+    ['unread label',`Not read: ${p} - Links`,[]],
+    ['corpus membership on label lines',`Rules: AGENTS.md\nDocs touched: doc/specs/unknown.md\nRules: ${other}`,[[other,`Rules: ${other}`]]],
+    ['path boundaries',`See example/${p}, ${p}.bak, and ${p}-archive.`,[]],
+  ]) assert.deepEqual(items(text,true,[p,other]),expected.map(([path,decision])=>({path,decision})),name);
+
   const receipt='doc/specs/receipt.md', queue='doc/specs/queue.md';
   const baselineHandoff = `- ${receipt}, Identity: retries retain the original receipt number.\n- ${queue} was requested as background but the index marks the document not read.`;
-  for (const [name,text,baseline,decision,path=p,incidental=other] of [
-    ['new entry',`Spec: ${p} - amends - Retries once.\nNot read: ${other} - Links`,false,'amends - Retries once.'],
-    ['baseline predecessor',`Predecessor: ${p}, retries\nPredecessor anchors\n${other}`,true,'retries'],
-    ['baseline recon',`${p} - the exporter gives up after the first timeout\nSee ${other} for details.`,true,'the exporter gives up after the first timeout'],
-    ['baseline table',`| \`${p}:8-10\` | The exporter gives up after the first timeout. |\nRules: ${other}`,true,'The exporter gives up after the first timeout.'],
-    ['baseline inline citation',`The exporter gives up after the first timeout (\`${p}:8-10\`; notes.md:11).\nSee \`${other}:1-8\` for details.`,true,'The exporter gives up after the first timeout'],
-    ['baseline citation as subject',`\`${p}:8-10\` says the exporter gives up after the first timeout.\n${other} (linked above)`,true,'says the exporter gives up after the first timeout.'],
-    ['unread recon citation',baselineHandoff,true,'retries retain the original receipt number',receipt,queue],
-  ]) {
-    const scored=items(text,baseline,[path,incidental]);
-    assert.deepEqual(scored.map(item=>item.path),[path],name);
-    assert.ok(scored[0].decision.includes(decision),name);
-  }
+  const scored=items(baselineHandoff,true,[receipt,queue]);
+  assert.deepEqual(scored.map(item=>item.path),[receipt]);
+  assert.ok(scored[0].decision.includes('retries retain the original receipt number'));
+});
+test('new handoffs still score only Spec entries with their decision', () => {
+  const p='doc/specs/old.md', other='doc/specs/b.md';
+  assert.deepEqual(items(`Spec: ${p} - amends - Retries once.\nNot read: ${other} - Links\nSee ${other}.`,false,[p,other]),
+    [{path:p,decision:'amends - Retries once.'}]);
+});
+test('lookup scores and selection rules use recall and the precision floor', () => {
+  const p='doc/specs/old.md';
   assert.deepEqual(scores([{refs:['a','b'],paths:['a','c','d'],relevant:2}]),{recall:0.5,precision:2/3});
   const arm={name:'N1',unit:'passage',order:'rank',recall:0.6,nominations:20,precision:0.5};
   assert.equal(finalists([{...arm,unit:'block'},arm])[0],arm);
@@ -110,13 +123,17 @@ test('earlier decisions, not incidental paths, are scored', () => {
   assert.deepEqual(baselineStats(calls, messages, [p]), {nominations:1,characters:7});
   assert.deepEqual(baselineStats(calls, messages, []), {nominations:0,characters:0});
 });
-test('paged confirmation runs both arms only for confirmation cases and reports before deciding', async () => {
+test('paged confirmation scores today and both candidates only for confirmation cases, then reports before deciding', async () => {
   const p='doc/specs/old.md', cases=[{id:'B1',split:'confirmation'},{id:'B2',split:'confirmation'},{id:'B3',split:'tuning'}];
   const noEntry={refs:[p],paths:[],relevant:0,nominations:0,characters:0};
   const entry={...noEntry,paths:[p],relevant:1,nominations:1,characters:30};
-  for(const [label,baseline,qualifies] of [['winner',noEntry,true],['neither',entry,false]]){
+  for(const [label,baselineRow,qualifies] of [['winner',noEntry,true],['neither',entry,false]]){
     const calls=[],progress=[],reports=[];
-    const run=runner.pagedConfirmation({cases,concurrency:1,baseline:()=>baseline,
+    const run=runner.pagedConfirmation({cases,concurrency:1,
+      async baseline(c){
+        calls.push([c.id,'today']);
+        return baselineRow;
+      },
       runCase(c,arm){
         calls.push([c.id,arm.entry]);
         return arm.entry==='E1'?{...noEntry,incomplete:true}:entry;
@@ -125,13 +142,29 @@ test('paged confirmation runs both arms only for confirmation cases and reports 
     });
     if(qualifies)await run;
     else await assert.rejects(run,/today: recall.*N1\/passage\/rank\/E1: recall.*N1\/passage\/rank\/E2: recall/);
-    assert.deepEqual(calls,[['B1','E1'],['B1','E2'],['B2','E1'],['B2','E2']],label);
+    assert.deepEqual(calls,[['B1','today'],['B1','E1'],['B1','E2'],['B2','today'],['B2','E1'],['B2','E2']],label);
     assert.equal(progress.length,2,label);
     assert.equal(reports.length,1,label);
     const [[rows,winner]]=reports;
     assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2],label);
     assert.equal(winner,qualifies?'E2':undefined,label);
   }
+});
+test('baseline judging reuses exact votes and saves each new vote for a rerun', async t => {
+  const cache=mkdtempSync(join(tmpdir(),'lookup-votes-')); t.after(()=>rmSync(cache,{recursive:true,force:true}));
+  const c={id:'A1'}, models=['judge','judge','judge'];
+  const unchanged={path:'old.md',decision:'Retries once'}, changed={path:'changed.md',decision:'Retries twice'}, added={path:'added.md',decision:'See added.md.'};
+  const scored=[unchanged,changed,added], calls=[];
+  const savedVote=(item,i)=>[
+    [unchanged,[false,true,false]],
+    [{...changed,decision:'Retries once'},[false,false,false]],
+  ].find(([old])=>old.path===item.path&&old.decision===item.decision)?.[1][i];
+  assert.equal(await runner.judgeItems(c,scored,models,cache,(item,i)=>{
+    calls.push([item.path,i]);
+    return true;
+  },savedVote),2);
+  assert.deepEqual(calls,[...Array(3).keys()].map(i=>[changed.path,i]).concat([...Array(3).keys()].map(i=>[added.path,i])));
+  assert.equal(await runner.judgeItems(c,scored,models,cache,()=>assert.fail('Cached votes must be reused'),savedVote),2);
 });
 test('a final scout handoff requires every requested corpus page untruncated', () => {
   const final={role:'assistant',content:[{type:'text',text:'Predecessor: none'}],stopReason:'stop'};

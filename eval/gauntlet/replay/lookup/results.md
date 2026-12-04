@@ -1,6 +1,8 @@
 # Design-start lookup replay
 
-Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool. Incomplete confirmation handoffs stay in the case and reference totals but supply no entries to the precision calculation. The tuning rows retain their historical scores and were not checked for completeness. For the paged arms, nominations count the distinct spec paths in delivered page headers.
+Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool. Today's row counts every earlier-spec path its handoffs mention unless they report it as not read or not opened. Incomplete confirmation handoffs stay in the case and reference totals but supply no entries to the precision calculation. For the paged arms, nominations count the distinct spec paths in delivered page headers.
+
+The tuning rows retain their historical scores. In 47 of 55 tuning cases, the replay credited N3 configurations with second-pass names their own first pass did not print. The heading-block cutter started a new scored block at a later level-1 heading instead of only ending the previous block. Stage 2 judged entries from handoffs based on partial lookup output. These rows do not establish that N1 beats N3 or that passages beat heading blocks.
 
 | Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read | Incomplete |
 |---|---|---|---|---|---|---|---|---|

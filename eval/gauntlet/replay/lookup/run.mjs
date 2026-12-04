@@ -73,21 +73,21 @@ export function selectPagedArm(baseline,first,second){
 export async function pagedConfirmation({cases,concurrency,baseline,runCase,progress=()=>{},report=()=>{}}){
   const confirmation=cases.filter(c=>c.split==='confirmation');
   if(!confirmation.length)throw Error('Build confirmation replay cases first');
-  const recorded=summary(today,confirmation.map(baseline));
   const results=Array(confirmation.length);
   let next=0, failed=false;
   const workers=await Promise.allSettled(Array.from({length:Math.min(concurrency,confirmation.length)},async()=>{
     try{
       while(!failed&&next<confirmation.length){
         const i=next++, c=confirmation[i];
-        results[i]=[await runCase(c,e1),await runCase(c,e2)];
+        results[i]=[await baseline(c),await runCase(c,e1),await runCase(c,e2)];
         progress(`${c.id} complete (${results[i].filter(r=>r.incomplete).length} incomplete handoffs)`);
       }
     }catch(error){failed=true;throw error;}
   }));
   const failure=workers.find(w=>w.status==='rejected');
   if(failure)throw failure.reason;
-  const first=summary(e1,results.map(r=>r[0])), second=summary(e2,results.map(r=>r[1]));
+  const recorded=summary(today,results.map(r=>r[0]));
+  const first=summary(e1,results.map(r=>r[1])), second=summary(e2,results.map(r=>r[2]));
   const winner=selectPagedArm(recorded,first,second);
   const rows=[recorded.row,first.row,second.row];
   report(rows,winner?.entry);
@@ -106,20 +106,23 @@ function recordedBaseline(cfg,cases,persona){
   const prior=new Map(cases.filter(c=>c!==added).map(c=>[c.id,c.consumer===added.consumer?{...c,id:`${c.consumer}${++count}`}:c]));
   const oldSources=sources(original), oldCache=name([...prior.values()],oldSources), correctedCache=name(cases,[...sources(corrected),...oldSources]);
   const read=(dir,key)=>{const file=recordPath(dir,key);return existsSync(file)?json(file):undefined;};
-  const missing=(c,dir,what)=>Error(`Missing recorded baseline ${what} for ${c.id} in ${basename(dir)}`);
   return c=>{
     const isAdded=c===added, id=isAdded?c.id:prior.get(c.id).id, dir=isAdded?correctedCache:oldCache;
     const record=read(dir,scoutKey('entries-3',id,today));
-    if(!record?.baseline)throw missing(c,dir,'handoff');
+    if(!record?.baseline)throw Error(`Missing recorded baseline handoff for ${c.id} in ${basename(dir)}`);
     assertBaseline(c.id,record.calls,record.handoff);
-    const scored=items(record.handoff,true,c.paths);
-    const relevant=scored.filter(item=>cfg.models.judges.map((model,i)=>{
-      const key=voteKey(id,item,i,model), saved=read(dir,key)??(!isAdded?read(correctedCache,voteKey(c.id,item,i,model)):undefined);
-      if(saved===undefined)throw missing(c,dir,'vote');
-      return saved;
-    }).filter(Boolean).length>=2).length;
-    return {refs:c.refs,paths:scored.map(i=>i.path),relevant,...record.baseline,incomplete:false};
+    const savedVote=(item,i,model)=>read(dir,voteKey(id,item,i,model))??(!isAdded?read(correctedCache,voteKey(c.id,item,i,model)):undefined);
+    return {scored:items(record.handoff,true,c.paths),stats:record.baseline,savedVote};
   };
+}
+export async function judgeItems(c,scored,models,cache,vote,savedVote){
+  let relevant=0;
+  for(const item of scored){
+    const votes=await Promise.all(models.map((model,i)=>savedVote?.(item,i,model)??
+      cached(cache,voteKey(c.id,item,i,model),()=>vote(item,i,model))));
+    relevant+=Number(votes.filter(Boolean).length>=2);
+  }
+  return relevant;
 }
 function writeResults(rows,entry){
   const path=join(here,'results.md');
@@ -134,10 +137,10 @@ async function experiment(){
   const cfg=config(),cases=json(join(here,'cases/all.json'));
   const persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
   const template=text(join(root,gather)).replace(E.E2,E.E1);
+  const confirmation=cases.filter(c=>c.split==='confirmation');
+  if(confirmation.length!==57||confirmation.reduce((n,c)=>n+c.refs.length,0)!==99)throw Error('Recorded confirmation case or reference count changed');
   const baseline=recordedBaseline(cfg,cases,persona);
-  const recorded=new Map(cases.filter(c=>c.split==='confirmation').map(c=>[c.id,baseline(c)]));
-  const baselineCounts=scoreCounts([...recorded.values()]);
-  if(recorded.size!==57||baselineCounts.ref!==99||baselineCounts.hit!==34||baselineCounts.items!==95||baselineCounts.relevant!==76)throw Error("Recorded baseline does not match today's confirmation row");
+  const recorded=new Map(confirmation.map(c=>[c.id,baseline(c)]));
   const cache=join(here,'runs-paged-'+hash(JSON.stringify([pagedReplayVersion,cfg.models,cases,template,text(index),persona,E,judge])).slice(0,16));
   const pi=await loadPi(cfg.piPackage), runtime=await pi.ModelRuntime.create({authPath:join(cfg.agentDir,'auth.json'),modelsPath:join(cfg.agentDir,'models.json'),modelsStorePath:join(cfg.agentDir,'models-store.json')});
   const work=mkdtempSync(join(cfg.scratch,'lookup-')),home=join(work,'home');mkdirSync(home);process.env.TMPDIR=work;
@@ -159,6 +162,16 @@ async function experiment(){
       const {session}=await pi.createAgentSession({cwd,agentDir:home,modelRuntime:runtime,model,thinkingLevel,tools,customTools,excludeTools:['mcp__*'],settingsManager,resourceLoader:loader,sessionManager:pi.SessionManager.inMemory(cwd)});
       try{await session.prompt(user);const last=lastAssistant(session.messages);if(!last||last.stopReason==='error'||last.stopReason==='aborted')throw Error(last?.errorMessage||'Scout or judge returned no answer');return replyText(last);}finally{if(trace)writeFileSync(trace,JSON.stringify(session.messages));session.dispose();}
     }
+    const votesFor=(c,scored,savedVote)=>judgeItems(c,scored,cfg.models.judges,cache,async(item,_i,model)=>{
+      const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));
+      if(!v)throw Error(`Invalid judge vote: ${c.id}`);
+      return v==='yes';
+    },savedVote);
+    async function scoreBaseline(c){
+      const {scored,stats,savedVote}=recorded.get(c.id);
+      const relevant=await votesFor(c,scored,savedVote);
+      return {refs:c.refs,paths:scored.map(i=>i.path),relevant,...stats,incomplete:false};
+    }
     async function runCase(c,arm){
       return cached(cache,['case',c.id,arm],async()=>{
         const record=await cached(cache,scoutKey('scout',c.id,arm),async()=>{
@@ -179,19 +192,11 @@ async function experiment(){
           return {handoff,calls:calls.filter(x=>x.status===0&&delivered.has(JSON.stringify(x.argv))),incomplete,trace:`${basename(log)}/trace.json`};
         },r=>!r.incomplete);
         const scored=record.incomplete?[]:items(record.handoff,false,c.paths);
-        let relevant=0;
-        for(const item of scored){
-          const votes=await Promise.all(cfg.models.judges.map((model,i)=>cached(cache,voteKey(c.id,item,i,model),async()=>{
-            const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));
-            if(!v)throw Error(`Invalid judge vote: ${c.id}`);
-            return v==='yes';
-          })));
-          relevant+=Number(votes.filter(Boolean).length>=2);
-        }
+        const relevant=await votesFor(c,scored);
         return {refs:c.refs,paths:scored.map(i=>i.path),relevant,...pagedStats(record.calls),incomplete:record.incomplete};
-      },r=>!r.incomplete);
+      });
     }
-    await pagedConfirmation({cases,concurrency,baseline:c=>recorded.get(c.id),runCase,progress:console.log,report:writeResults});
+    await pagedConfirmation({cases,concurrency,baseline:scoreBaseline,runCase,progress:console.log,report:writeResults});
   }finally{rmSync(work,{recursive:true,force:true});}
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){

@@ -63,19 +63,46 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   console.log(validateReads(calls));
 }
 
-function reconDecision(line, path) {
-  const citation = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?::[0-9,–-]+)?';
-  const entry = new RegExp(`^(?:\\d+\\. )?${citation}(?:\\s*[-–—:]\\s+|,\\s+[^:]+:\\s+|\\s+(?=\\p{L}))(.+)$`, 'u').exec(line);
-  const table = new RegExp(`^\\|\\s*${citation}\\s*\\|\\s*([^|]+)`).exec(line);
-  const group = new RegExp(`(?:^|[;,]\\s*)${citation}(?=$|[,;])`);
-  const inline = [...line.matchAll(/\(([^()]*)\)/g)].find(m => group.test(m[1].trim()));
-  const decision = (entry?.[1] ?? table?.[1] ?? (inline && line.replace(inline[0], '')) ?? '').trim();
-  if (/^(?:see\b|cf\.|refer to\b|for details\b|(?:(?:is|was) (?:explicitly )?(?:reported as )?)?not read\b)/i.test(decision) || !/\p{L}/u.test(decision)) return '';
-  // Keep the handoff wording so existing votes still match unchanged citations.
-  return line.replace(path, '').replace(/^[\s\d.:(),\[\]#*-]+/, '').trim();
+function baselineItems(text,paths){
+  if(!paths.length)return [];
+  const names=paths.map(path=>RegExp.escape(path)).join('|');
+  const pathToken=String.raw`(?<![\p{L}\p{N}_./-])(?:\./)?(${names})(?![\p{L}\p{N}_/-]|\.[\p{L}\p{N}_-])`;
+  const mentions=new RegExp(pathToken,'gu');
+  const found=new Map(), unread=new Set();
+  for(const raw of text.split('\n')){
+    const line=raw.trim().replace(/^(?:[-*+]|\d+[.)])\s+/,'');
+    const label=line.replaceAll('**','').replaceAll('`','');
+    if(/^(?:Docs )?Not read:/i.test(label)){
+      for(const [,path] of line.matchAll(mentions))unread.add(path);
+      continue;
+    }
+    const predecessor=/^Predecessor:\s*(.+?),\s*(.+)$/.exec(label);
+    const wholeLine=line!==raw.trim() || line.startsWith('|') || predecessor;
+    // Mask punctuation inside paths before splitting prose into sentences.
+    const prose=line.replace(mentions,match=>match.replace(/[.!?]/g,'_'));
+    const ends=[...prose.matchAll(/[.!?]["'`)\]]*(?=\s|$)/g)].map(m=>m.index+m[0].length);
+    let start=0;
+    for(const end of [...ends,line.length]){
+      const sentence=line.slice(start,end).trim();
+      start=end;
+      for(const [,path] of sentence.matchAll(mentions)){
+        if(!found.has(path)){
+          const decision=path===predecessor?.[1] ? predecessor[2] : wholeLine ? line : sentence;
+          found.set(path,decision);
+        }
+      }
+      // A contrasting clause can name a different spec from the unread one.
+      for(const clause of sentence.split(/;|,\s+(?:but|while|whereas)\s+/i)){
+        if(!/\b(?:(?:not|never) (?:read|opened)|(?:did not|didn't) (?:read|open))\b/i.test(clause))continue;
+        for(const [,path] of clause.matchAll(mentions))unread.add(path);
+      }
+    }
+  }
+  return [...found].filter(([path])=>!unread.has(path)).map(([path,decision])=>({path,decision}));
 }
 
 export function items(text,baseline,paths){
+  if(baseline)return baselineItems(text,paths);
   const known=new Set(paths), found=new Map(), unread=new Set();
   for(const raw of text.split('\n')){
     const line=raw.trim().replace(/^[-*] /,'').replaceAll('`','');
@@ -85,14 +112,8 @@ export function items(text,baseline,paths){
       for(const path of paths)if(line.includes(path))unread.add(path);
       continue;
     }
-    const m=baseline ? /^Predecessor:\s*(.+?\.md),\s*(.+)/.exec(line) : /^Spec:\s*(.+?\.md) - ((?:builds on|replaces|amends) - .+)/.exec(line);
-    if(m){if(known.has(m[1])) found.set(m[1],m[2]);continue;}
-    if(!baseline||/^(?:Not read|Rules|Docs touched|Docs not read|Implicit dependencies|Owning leg):/i.test(label))continue;
-    for(const p of paths){
-      if(!line.includes(p)||found.has(p))continue;
-      const decision=reconDecision(line,p);
-      if(decision)found.set(p,decision);
-    }
+    const m=/^Spec:\s*(.+?\.md) - ((?:builds on|replaces|amends) - .+)/.exec(line);
+    if(m&&known.has(m[1]))found.set(m[1],m[2]);
   }
   return [...found].filter(([path])=>!unread.has(path)).map(([path,decision])=>({path,decision}));
 }
