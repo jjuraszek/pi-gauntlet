@@ -1,7 +1,7 @@
-for: ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b
+for: a175c61ed7eae5849582cb3b7ffd33c06e53521ea96086d4d025f4f1051bc7fa
 
 ## Change
-Trace a new launcher or wrapper to the tool and inputs it runs before judging a named-tool requirement. Leave the earlier spec unmarked when the required runner still runs the same test set, but call the requirement stale when the launcher starts a different runner instead.
+Select search phrases from facts the diff ends. The PR body can explain why a class was replaced, but a rollout name found only in that body does not nominate specs.
 
 ## Expected to move
-- launcher-route/same-runner: fails -> holds - Return still true when the launcher starts the required runner on the same test set.
+- pr-body-replaced-stale/diff-only-phrases: fails -> holds - Use the removed class name, not a rollout name from the PR body.
