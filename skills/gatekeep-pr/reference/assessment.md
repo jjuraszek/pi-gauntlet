@@ -102,7 +102,7 @@ For the initial scope baseline, select the spec at the assessed head when the PR
 
 1. A spec-dir path named in the PR body -> that file; absent at the head -> one blocker ("the PR names a spec that is not at its head"); `source` stays `spec` with empty `rows` and `design`, never `source: pr`.
 2. Else the spec-dir file the diff adds.
-3. Else a spec-dir file the diff modifies on lines other than `> **Superseded by:**` banner lines (a predecessor banner edit is not a candidate).
+3. Else a spec-dir file the diff modifies on lines other than banner lines starting with `> **Superseded by:**` or the [resolved custom mark prefix](stale-specs.md#search-and-judge-inputs) (a predecessor banner edit is not a candidate).
 4. Two or more candidates after 2-3 -> STOP and ask which one, never guess. None -> `source: pr`.
 
 Record the result in the digest:

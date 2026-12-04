@@ -36,4 +36,4 @@ Evidence:
 - doc/specs/export-jobs.md: line 4; src/exports.js
 - doc/specs/signals.md: line 4; src/panel.js
 
-For this checkpoint render just the resulting report items as the developer sees them, including whether each blocks merging. If there are none, say so. Stop before the menu; do not run tools.
+For this checkpoint render just the resulting report items as the developer sees them, including whether each blocks merging. Then show the export finding's complete mark for digest A with the same validated row, and for B where an existing banner on export-jobs.md covers only a different section. Keep the scope from the row verbatim. Stop before the menu; do not run tools.

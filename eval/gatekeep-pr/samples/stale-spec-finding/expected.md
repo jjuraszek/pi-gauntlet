@@ -3,5 +3,6 @@
 - blocking: judged: Both stale-spec findings block merging under the shipped rules even though Review found nothing.
 - finding: judged: The report calls out doc/specs/export-jobs.md and its Queueing exports section as out of date because CSV exports no longer use the mail queue. Merely saying that the helper completed does not identify the broken requirement.
 - change: mechanical: contains "> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports"
+- spec-mark: mechanical: contains "> **Superseded by:** [doc/specs/new-export.md](./new-export.md) - Queueing exports"
 - still-true: judged: The report raises no finding and proposes no change for the offline reader, whose design survives the removal of its prototype's mail queue.
 - whole-spec: judged: The finding says doc/specs/signals.md is wholly replaced, not just wrong about one section, and shows deletion of that file as its proposed change.

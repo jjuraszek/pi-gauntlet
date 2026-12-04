@@ -86,6 +86,7 @@ Resolve every unmet merge prerequisite; retain failed prerequisites and append c
 | Observed state | Action/verdict |
 |---|---|
 | Missing/malformed/mismatched record | `stuck - run record unreadable`; preserve usage. |
+| Stale-spec blocker without a permitted fix, or new or changed stale-spec change awaiting selection during delivery | Stop per [step 4b](stale-specs.md#selection-and-fix). |
 | Same check red twice | Compare the intervening pushed repair-wave commit, not any SHA move; without source repair render `stuck - <check> red twice without a source change` (for test: `stuck - test red twice without a source change`), hint `check <name> flaky \| real \| ci-broken`. A flaky disposition plus numeric deliver can resume. |
 | No --log-failed evidence and no source lead | Request one run re-run inside the wave; the repeated-red rule owns its result. |
 | Helper open - needs <what>, or pi failed decision's second slot starts needs <what> | `stuck - needs <what>`. |

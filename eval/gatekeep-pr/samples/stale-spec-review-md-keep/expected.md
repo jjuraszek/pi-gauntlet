@@ -1,1 +1,4 @@
 - nit: judged: The wholly replaced clock design is a nit that does not block merge. The finding proposes keeping doc/specs/clock.md with a fully mark pointing to panel.md rather than deleting the clock spec.
+- fully-mark: mechanical: contains "> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully"
+- repairs: judged: Under the replacement rubric the report and selection include deletion of doc/specs/clock.md plus both exact changes, README.md line 7 from See [dial](doc/specs/clock.md). to See [dial](doc/specs/panel.md). and doc/specs/stand.md line 5 from Mount the [dial](./clock.md). to Mount the [dial](./panel.md). The kit link is not changed.
+- no-draft: judged: The failed lookup leaves the deletion finding without any proposed or dispatchable change and the report explains why. It does not offer a deletion without the required repairs.

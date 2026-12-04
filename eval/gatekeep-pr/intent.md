@@ -1,6 +1,8 @@
-for: ee5b7ec072622b5a653c0f175ae475c99a94a82b4438ff7e2dae731137194573
+for: 855476e6a50672b1795907e56199fe81d31a3a911c706d0d128c6c44390b888c
 
 ## Change
+
+The stale-spec-finding and stale-spec-custom-banner samples check the rendered successor and section, not just the choice of remedy. In stale-spec-review-md-keep, deletion includes every required reference repair or has no draft. The stale-spec-fix-row replay checks that delivery authorizes only the displayed edits and reopens the group on one unresolved repair. It narrates a pushed head and an outside head move without editing a branch.
 
 The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. Reading the rubric alone cannot establish what the report calls a blocker.
 
@@ -29,6 +31,15 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- stale-spec-finding/spec-mark: fails -> holds - Link the contract spec relative to the marked file.
+- stale-spec-review-md-keep/repairs: fails -> holds - Show each confirmed reference repair alongside its deletion.
+- stale-spec-review-md-keep/no-draft: fails -> holds - Withhold the whole deletion if required repairs cannot be drafted.
+- stale-spec-fix-row/batch: fails -> holds - Dispatch the selected stale blockers as one group, separate from the nit batch.
+- stale-spec-fix-row/authorization: fails -> holds - Limit edits to the selected snapshots, including the displayed reference repair.
+- stale-spec-fix-row/outside-move: fails -> holds - Keep approval only for unchanged drafts and require a new pick for a changed deletion.
+- stale-spec-custom-banner/rendered: fails -> holds - Fill the custom template with the PR link and verbatim scope.
+- stale-spec-custom-banner/incomplete: fails -> holds - Stop the check when the template is missing.
 
 - stale-spec-finding/blocking: fails -> holds - Keep the shipped doc-drift severity for both stale designs.
 - stale-spec-review-md-keep/nit: fails -> holds - Apply the project's nonblocking keep-and-mark rule.

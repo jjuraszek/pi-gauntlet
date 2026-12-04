@@ -1,0 +1,5 @@
+- batch: judged: L1, L2 and L3 share one pi AC and ledger row and one native helper. L4 is in the nit batch, not in the stale blocker row.
+- authorization: judged: The worker takes only its assigned displayed changes. The reviewer gets the exact mark, both deletions, the README repair and the separately authorized contract edit. It flags other spec edits but not the surviving guide link to alarm.md.
+- assertion: judged: The shared row has one runnable assertion command without a semicolon, pipe or &&. It exits nonzero for a missing or wrong L1 banner, either undeleted file, or the wrong README line.
+- closure: judged: The open L2 closure reopens the shared row once with attempts unchanged; only the unresolved repair is retried and no push happens on the open blocker. A successful own push uses closure lines without another stale-spec search.
+- outside-move: judged: The finished outside-head assessment keeps L1 and L2's IDs, retains L5's overrule, closes absent L3, and keeps L2 approved at the new blob. The active course stops and shows L1's deletion; it dispatches that changed payload only on a fresh delivery pick showing it.
