@@ -71,7 +71,7 @@ async function experiment(){
     const log=mkdtempSync(join(cache,'scout-')),baseline=a.name==='today';
     const wrapper=recordWrapper(log,baseline?join(before,'bin/gauntlet-spec-index.mjs'):index,baseline?[]:['--unit',a.unit,'--order',a.order]);
     const instructions=baseline?text(join(before,gather)):variant(template,a.name,a.entry??'E1');
-    const handoff=await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper),join(log,'trace.json'));
+    const handoff=await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper,a.name),join(log,'trace.json'));
     const file=join(log,'commands.jsonl'),calls=existsSync(file)?text(file).trim().split('\n').map(l=>JSON.parse(l)):[];
     if(baseline)assertBaseline(c.id,calls,handoff);else if(calls.some(x=>x.status!==0 && !/phrase has no letter or digit/.test(x.stderr)))throw Error(`Index command failed: ${c.id}`);
     return {handoff,calls:calls.filter(x=>x.status===0)};

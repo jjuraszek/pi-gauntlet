@@ -3,14 +3,14 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 2 | home | e82fc66b37791de0854c100da2ba6b4a5efed918
+returned: 2 | home | fcfc4896eefed9a1db091b0a01bea0733ac658ed
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; all 12 body-only class hits and no decoys nominated; 46 passed |
-| 2 | failed | 2 | timeout -k 30 30 node eval/gauntlet/replay/lookup/score.mjs eval/gauntlet/replay/lookup/runs-ceb086fe5aeedf46/251f8049239bae57f8dd063103220d3915b7bfab24bdd4c03105db5d74a10cd2.json; stage 1 scout read 126978 spec characters across five invocations against a 100000-character limit; 111 private cases built; no winner measured |
+| 2 | failed | 3 | timeout -k 30 30 node -e "import('./eval/gauntlet/replay/lookup/cases.mjs').then(m => m.config())"; unreachable: two judge model assignments missing - live replay with three distinct models in its private configuration; cached case replay read 1397 spec and 99993 docs characters with five repeat invocations refused; no winner measured |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
@@ -27,3 +27,4 @@ row 1 done | The scout passes code names to the index and its class fixture nomi
 row 8 done | The documentation lookup passes the same code names to phrase search and returns a document whose body alone names the class. | Replay the scout's names with --corpus docs --read to get documentation passages without spec metadata.
 row 2 failed | Both consumer checkouts and session stores were located, but the private replay configuration is missing, so no winner was measured. | Supply the scout and three judge assignments in the private configuration and build the replay runner before testing downstream behavior.
 row 2 failed | The live replay reached stage 1, where one scout read 126978 spec characters against the 100000-character limit. | Enforce one budget per corpus across calls, replay the cached arguments locally, then resume the experiment before choosing a winner.
+row 2 failed | The cached replay stayed within both read limits, but the live configuration assigns all three votes to one judge model. | Configure two more distinct judge models and resume the experiment on the existing cases before selecting a winner.

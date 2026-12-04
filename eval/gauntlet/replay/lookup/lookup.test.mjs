@@ -7,15 +7,22 @@ import { execFileSync } from 'node:child_process';
 import { isolatedCheckout } from '../harness.mjs';
 import { firstRequest, split, config } from './cases.mjs';
 import { items, scores, finalists, eligible, confirm, validateReads } from './score.mjs';
-import { indexArgs, checkedPath } from './tools.mjs';
+import { indexArgs, checkedPath, lookupPass } from './tools.mjs';
 import { recordWrapper, assertBaseline } from './run.mjs';
 
-test('first request and tracked write determine the case, filename determines its split', () => {
+test('first request and tracked write determine the case, filename determines its split', t => {
   const events = [{type:'message',timestamp:'2026-03-01',message:{role:'user',content:'<skill>instructions</skill>\nChange delivery.'}}, {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path:'/tmp/test/doc/specs/a.md'}}]}}];
   assert.deepEqual(firstRequest(events), {ask:'Change delivery.', time:'2026-03-01', path:'/tmp/test/doc/specs/a.md'});
   assert.equal(split('doc/specs/a.md'), split('docs/specs/a.md'));
   events[0].message.content = '#42'; assert.equal(firstRequest(events), null);
   assert.throws(() => config('absent/config.json'), /config.json.*consumer.*scout.*judge/i);
+  const dir = mkdtempSync(join(tmpdir(),'lookup-config-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,'config.json');
+  const input = { piPackage:'pi',agentDir:'agent',scoutPersona:'scout',scratch:'work',base:'base',consumers:Array(2).fill({repo:'repo',sessions:['sessions']}),models:{scout:'p/s',judges:['p/a:low','p/a:high','p/b']} };
+  writeFileSync(file, JSON.stringify(input));
+  assert.throws(() => config(file), /three distinct judge models/);
+  input.models.judges[0] = 'p/c'; writeFileSync(file, JSON.stringify(input));
+  assert.deepEqual(config(file), input);
 });
 test('retries share one character budget per corpus', () => {
   const spec = {argv:['--read','--phrase','Name'],stdout:'passage\told.md\tDesign\t1\nName\n'};
@@ -23,6 +30,13 @@ test('retries share one character budget per corpus', () => {
   const limit = spec.stdout.length;
   assert.doesNotThrow(()=>validateReads([spec,docs],limit));
   assert.throws(()=>validateReads([spec,docs,spec],limit),/specs read .* characters/);
+  assert.doesNotThrow(()=>lookupPass('N1', [spec], docs.argv));
+  assert.throws(()=>lookupPass('N1', [spec,docs], spec.argv), /already read/);
+  const first = {...spec,argv:[...spec.argv,'--pass','1']};
+  const second = [...spec.argv,'--pass','2','--added-phrase','More'];
+  assert.doesNotThrow(()=>lookupPass('N3', [first], second));
+  assert.throws(()=>lookupPass('N3', [first], [...second,'--named','other.md']), /original selectors/);
+  assert.throws(()=>lookupPass('N3', [first,{argv:second}], second), /already read/);
 });
 test('earlier decisions, not incidental paths, are scored', () => {
   const p='doc/specs/old.md';

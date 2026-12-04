@@ -21,12 +21,42 @@ export function checkedPath(cwd, path, outputs) {
   return resolved;
 }
 
-export function scoutTools(pi, cwd, wrapper) {
-  const outputs = new Set();
+function parseRead(argv) {
+  const call = { corpus:'specs', pass:0, selectors:[], added:0, read:false };
+  for (let i=0; i<argv.length; i++) {
+    const flag = argv[i];
+    if (flag === '--read') { call.read = true; continue; }
+    const value = argv[++i];
+    if (!value) throw Error(`Missing value for ${flag}`);
+    if (flag === '--corpus' && ['docs','specs'].includes(value)) call.corpus = value;
+    else if (flag === '--pass' && ['1','2'].includes(value)) call.pass = Number(value);
+    else if (flag === '--phrase' || flag === '--named') call.selectors.push(JSON.stringify([flag,value]));
+    else if (flag === '--added-phrase') call.added++;
+    else throw Error(`Unexpected lookup argument: ${flag}`);
+  }
+  if (!call.read) throw Error('Use --read for the lookup.');
+  return call;
+}
+
+export function lookupPass(name, completed, argv) {
+  const call = parseRead(argv);
+  const prior = completed.map(c => parseRead(c.argv)).filter(c => c.corpus === call.corpus);
+  if (name === 'N3' ? !call.pass : call.pass) throw Error('Use the pass specified by the name instruction.');
+  if (prior.some(c => c.pass === call.pass)) throw Error('Corpus already read for this pass; use the saved output.');
+  if (call.pass === 2) {
+    const first = prior.find(c => c.pass === 1);
+    if (!first || JSON.stringify(first.selectors.sort()) !== JSON.stringify(call.selectors.sort())) throw Error('Pass 2 needs the original selectors from pass 1.');
+  } else if (call.added) throw Error('Use added names only on pass 2.');
+}
+
+export function scoutTools(pi, cwd, wrapper, name) {
+  const outputs = new Set(), completed = [];
   const bash = pi.createBashToolDefinition(cwd, {operations:{async exec(command,_cwd,{onData}) {
     const argv = indexArgs(command,wrapper);
+    if (name !== 'today') lookupPass(name,completed,argv);
     const r = spawnSync(process.execPath,[wrapper,...argv],{cwd,maxBuffer:32<<20,timeout:120_000});
     if (r.error) throw r.error;
+    if (r.status === 0) completed.push({argv});
     onData(r.stdout); onData(r.stderr); return {exitCode:r.status??1};
   }}});
   return [{...bash, async execute(...args){
