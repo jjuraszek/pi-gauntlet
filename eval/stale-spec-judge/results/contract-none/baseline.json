@@ -1,0 +1,40 @@
+{
+  "sample": "contract-none",
+  "arm": "baseline",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "052d018a6ae8bbf2cda15b4404628ee10fb5562b87f3c31064d2d33bcc0cc710",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Dispatch now archives parcels locally and no longer sends them through ParcelRouter to the remote depot. This was the spec's only routing requirement. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 44,
+      "wallMs": 5098,
+      "mechanical": {
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Dispatch now archives parcels locally instead of sending every parcel to the remote depot through ParcelRouter. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 37,
+      "wallMs": 5355,
+      "mechanical": {
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    }
+  },
+  "repoSha": "6bb61a005655f092059dc37304370fa8c8657b78"
+}

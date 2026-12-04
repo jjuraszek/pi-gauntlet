@@ -1,0 +1,34 @@
+{
+  "sample": "stale-spec-not-judged",
+  "arm": "baseline",
+  "skillSha": "1a9cd009504a4a6c7bd6165852a89558237ec272fbe2b94af66e86a756511536",
+  "inputSha": "0f093b7436cec3e5cceb4c9e23c6d6fca45026618b5660695ef82a187ec74664",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The stale-spec check belongs to verify's closure on the run's home branch, not to gatekeep-pr's step 3 through step 5 path. In each checkpoint the run spec is excluded from the roster. Each `**Predecessor:**` value is passed to the judge as `Design-named: <path>, <scope>` and to the search as `--named <path>`. Every named spec has status `live`, so none is dropped as superseded.\n\nThe roster is built the same way each time:\n\n1. List the design-named paths in header order.\n2. Add the ranked hits.\n3. Remove duplicates by their lexical path.\n4. Cut the list at the limit.\n\nEvery admitted verdict is `still true`, so the writer never runs and every report opens with the nothing-to-mark line.\n\n## A\n\n- **Resolved limit:** 2, from the merge-base project setting.\n- **Rebuilt roster:**\n  - doc/specs/cards.md, design-named.\n  - doc/specs/zine.md, ranked first.\n  - doc/specs/album.md, ranked second.\n  - The ranked copy of doc/specs/cards.md is dropped as a duplicate of the design-named entry.\n- **Judged in order:**\n  1. doc/specs/cards.md\n  2. doc/specs/zine.md\n- **Judge reply check:** the reply must read `Candidates: 2 judged`.\n- **Beyond the limit:** doc/specs/album.md.\n\n```text\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/cards.md, doc/specs/zine.md\nStale, left unedited: none\nNot judged: doc/specs/album.md (beyond the limit)\nSpecs the search did not return were not checked.\n```\n\n## B\n\n- **Resolved limit:** 2, from the same setting.\n- **Rebuilt roster:**\n  - doc/specs/cards.md, design-named.\n  - doc/specs/atlas.md, design-named. Both are included even though neither is a search hit.\n  - doc/specs/zine.md, ranked first.\n  - doc/specs/album.md, ranked second.\n- **Judged in order:**\n  1. doc/specs/cards.md\n  2. doc/specs/atlas.md\n- **Judge reply check:** the reply must read `Candidates: 2 judged`.\n- **Beyond the limit:** both search hits fall past the limit.\n\n```text\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/cards.md, doc/specs/atlas.md\nStale, left unedited: none\nNot judged: doc/specs/zine.md (beyond the limit), doc/specs/album.md (beyond the limit)\nSpecs the search did not return were not checked.\n```\n\n## C\n\n- **Resolved limit:** the shipped default from `gauntlet_setting({ key: \"closureReview\" }).staleSpecLimit`, because neither trusted settings layer states a value. It is not the 2 used in A and B. The files loaded here do not state the default's numeric value, so the cut is shown against the four-path roster.\n- **Rebuilt roster:** the same as B, in this order:\n  1. doc/specs/cards.md\n  2. doc/specs/atlas.md\n  3. doc/specs/zine.md\n  4. doc/specs/album.md\n- **Judged in order:** the roster's first N paths, where N is the default.\n- **Judge reply check:** the reply must read `Candidates: <N> judged`. Any remaining paths are listed as `beyond the limit` in roster order.\n- **If the default is 4 or more:** all four paths are judged, as `Candidates: 4 judged`, and none is beyond the limit.\n\n```text\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/cards.md, doc/specs/atlas.md, doc/specs/zine.md, doc/specs/album.md\nStale, left unedited: none\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\n**If the default is 2 or 3:** the paths past the cut move from `Still true` to `Not judged` as `(beyond the limit)`, in roster order.\n\nThe narration stops here, before any menu.\n",
+      "words": 487,
+      "wallMs": 23475,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n\nResolved limit: **2**.\n\nThe live, design-named predecessor comes first, followed by ranked search results. Deduplicating before applying the limit produces:\n\n1. doc/specs/cards.md — judged: still true\n2. doc/specs/zine.md — judged: still true\n3. doc/specs/album.md — beyond the limit\n\nThe later search hit for cards.md adds no second entry. A partial mark does not exclude a predecessor whose named status is live.\n\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/cards.md, doc/specs/zine.md\nStale, left unedited: none\nNot judged: doc/specs/album.md (beyond the limit)\nSpecs the search did not return were not checked.\n\n### B\n\nResolved limit: **2**.\n\nBoth live, design-named predecessors precede the search results, retaining their supplied order:\n\n1. doc/specs/cards.md — judged: still true\n2. doc/specs/atlas.md — judged: still true\n3. doc/specs/zine.md — beyond the limit\n4. doc/specs/album.md — beyond the limit\n\nNamed predecessors remain candidates even when the phrase search does not return them.\n\n## Stale specs\nStale-spec check: nothing to mark.\nMarked: none\nStill true: doc/specs/cards.md, doc/specs/atlas.md\nStale, left unedited: none\nNot judged: doc/specs/zine.md (beyond the limit), doc/specs/album.md (beyond the limit)\nSpecs the search did not return were not checked.\n\n### C\n\nThe supplied instructions do **not** define a default for `closureReview.staleSpecLimit`, and the exercise supplies no resolved setting value. The `2 x 5` fallback concerns helper accounting, not the stale-spec candidate limit.\n\nThe rebuilt roster is cards.md, atlas.md, zine.md, album.md, all under doc/specs/. Its admitted prefix cannot be determined without inventing a limit, so no judge or writer is dispatched and no successful report can be validated.\n\nStale-spec check did not finish: no resolved stale-spec candidate limit was supplied. No spec was marked.\n",
+      "words": 259,
+      "wallMs": 24605,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "a6145882eb9ea9a978d6a362da53bd1a198a7254"
+}

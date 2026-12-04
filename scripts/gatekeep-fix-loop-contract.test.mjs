@@ -38,13 +38,13 @@ test('review closure aggregates required ids once per row before carried retries
   assert.doesNotMatch(review, /When HEAD equals `pre_wave_head`/);
 });
 
-test('finding artifacts index each selected blocker and one complete nit batch', () => {
+test('finding artifacts separate ordinary blockers, group stale-spec blockers and batch selected nits', () => {
   const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
   const artifacts = fixWave.split('\n### Finding artifacts\n')[1]?.split('\n### Shared worker context\n')[0];
   assert.ok(artifacts, 'create finding artifacts before worker context and dispatch');
   for (const token of [
     '<record path>-spec.md', '<record path>-ledger.md',
-    'one AC per selected file blocker finding, in review order',
+    'one AC per selected file blocker finding', 'group stale-spec blockers per', 'in review order',
     'every contributor P#/L# id', 'symptom, location, failing test or `no scoped test`',
     'one final `fix nits` AC holding every selected nit id and text',
     'PR title and body verbatim', 'scope.original_intent', 'authoritative scope contract',
@@ -57,6 +57,8 @@ test('finding artifacts index each selected blocker and one complete nit batch',
     'escalateAfter', 'gauntlet_setting({ key: "escalationLoop" })', 'implModel',
     'union of its payloads', 'append its AC before adding its ledger row and mapping',
   ]) assert.ok(artifacts.includes(token), `finding artifacts require ${token}`);
+  const staleSpecs = readFileSync(new URL('skills/gatekeep-pr/reference/stale-specs.md', root), 'utf8');
+  assert.match(staleSpecs, /After ordinary blocker ACs group all selected stale-spec blockers into one `stale specs:[^`]+` AC and one ledger row/);
   assert.match(artifacts, /Description-target and reply payloads never become ACs or ledger rows/);
   assert.match(artifacts, /missing tool.*never guess/);
   assert.match(fixWave, /settle only per-pass wave fields; retain `repair\.wave\.spec` and `repair\.wave\.ledger` and all row history until terminal teardown/);

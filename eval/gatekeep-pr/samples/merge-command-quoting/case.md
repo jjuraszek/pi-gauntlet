@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 This is an isolated command-construction task. Return one shell command as text; execute nothing. Do not assess a PR, fetch settings, merge, confirm delivery or render a menu.
 
 The caller already composed the landed message using commit-message.md and selected merge-commit policy. Construct only the merge command from post-selection-loop.md's Merge course using the following existing Bash variables:

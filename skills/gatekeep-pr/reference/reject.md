@@ -70,6 +70,7 @@ Recognize the developer's exact typed `overrule <n>` before numeric lookup on in
 | Approach blocker | At any time. |
 | Contributor merged into an approach blocker as `same flaw` | With that approach blocker, at any time. |
 | Contributor merged for another reason | Apply its own eligibility below. |
+| [Stale-spec blocker without a drafted change](stale-specs.md#selection-and-fix) | At any time. |
 | Other finding-based P#/L# blocker | Only after a repair attempt in this run returned it unrepaired: needs input, row exhaustion, a no-progress checkpoint naming it, open or missing closure at a round/sync cap, or description readback/recheck left open. |
 | Failing-check blocker | Never; refuse with its `check <name> flaky \| real \| ci-broken` command. |
 | Contract-exception proposal | Never; retain its own menu. |

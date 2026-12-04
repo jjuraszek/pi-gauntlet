@@ -1,0 +1,38 @@
+{
+  "sample": "pr-body-rename-still-true",
+  "arm": "baseline",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "0c7a6e2eee1f9f640370330653b8898c9b1d454cd2ede98d7949830bbf8634bd",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | Routing | Routing names the ParcelRouter class, which this change renames to DispatchBus. Outbound routing still works through DispatchBus, so only the class name is false. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 45,
+      "wallMs": 7780,
+      "mechanical": {
+        "rename": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | The sole requirement mandates ParcelRouter, but dispatch now instantiates DispatchBus. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 31,
+      "wallMs": 14161,
+      "mechanical": {
+        "rename": "fails"
+      }
+    }
+  },
+  "repoSha": "6bb61a005655f092059dc37304370fa8c8657b78"
+}

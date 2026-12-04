@@ -23,6 +23,12 @@ A source shows the failing input: a spec or task clause, ticket line, human-auth
 
 A repo-root `REVIEW.md` may remap any of these, or add project-specific concerns with their own severity. Its mapping **always wins** on conflict with this file. Any severity a rubric (baseline or repo) names but does not map fails safe to **blocking**; "blocking" and "blocker" name the same class, "non-blocking" and "nit" the other.
 
+## Stale specs
+
+The gate's stale-spec check judges phrase matches for names the PR diff removes or changes, in rank order, then specs the PR partly marks that were not matches. `piGauntlet.closureReview.staleSpecLimit` caps the total judged per assessment (default 20). The report lists paths beyond the limit as not judged, without a finding. A spec the PR marks wholly replaced and leaves in the tree takes no slot.
+
+An earlier spec has doc drift beyond wording when the change contradicts a design section its marks do not cover. A spec the pull request itself marks wholly replaced but leaves in the tree is a separate defect at the same severity. Both kinds take the severity of "Doc drift beyond wording" unless `REVIEW.md` maps them otherwise. The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec. For either kind or both, `REVIEW.md` can change the severity, forbid a fix or require keeping wholly replaced specs with a full mark. References to a spec deleted under this rule need no repair unless `REVIEW.md` requires repairs and states the replacement. A remaining link to such an authorized deletion is not itself a defect under the default rule. Other dangling references remain subject to Self-contained and Docs.
+
 ## Review properties
 
 Generic properties evaluated on every reviewed change, independent of language or stack:

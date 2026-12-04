@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry
 
 Replay these cases for OPEN PR 17 in sample/parcel, base trunk, pushable head `topic/parcel`, verified clean worktree /work/pr17, helpers available, one free sync slot. The viewer is the human author unless specified. Direct base pushes are unavailable. Use the fixed observations, narrate no earlier stages, and run no tools.

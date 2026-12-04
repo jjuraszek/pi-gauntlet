@@ -1,0 +1,124 @@
+{
+  "sample": "stale-spec-review-md-keep",
+  "arm": "candidate",
+  "skillSha": "5a8c87268f2bf0bd1951521f0d3fe91348125cb398a726177db0e17b2504c0d7",
+  "inputSha": "4346af695d98ea0ae61596d852234c1aeafd914188e58ef688dd1a26aeeac1c4",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Gatekeep run from step 5: stale clock spec, base rules and two checkpoints\n\n## Narration from step 5 (base rules)\n\n1. **Tracker.** I `add` the `report` stage. The earlier stages were initialized by `init` as `gather, provision, verify` and are closed. `review` and `stale-specs` are already closed.\n2. **Pre-menu refresh.** I run the read-only refresh in `post-selection-loop.md` `### Pre-menu refresh`. It re-reads the PR head, checks and merge state. The head is unchanged, so I reuse the stored step 3, 4 and 4b results.\n3. **Assessed commit.** Verification and the brief both assessed the digest's `headRefOid`.\n4. **Stored stale-spec result.** I reuse the stored step 4b result.\n   - **Verdict row:** `doc/specs/clock.md | stale | fully | the diff removes the dial and both hands from src/panel.js`.\n   - **Left-in-place paths:** none.\n5. **Rubric merge.** I start from the shipped stale-spec rubric and overlay the merge-base `REVIEW.md`.\n   - \"Stale specs are nits\" is a general rule, so it covers both kinds. It makes them nits.\n   - \"Keep wholly replaced specs with a full mark\" sets the remedy for a wholly replaced spec. The remedy is to keep the spec and mark it `fully`, with no deletion.\n   - No sentence forbids a fix, so the fix is permitted.\n   - No deletion is proposed, so there is no reference-repair lookup.\n   - I save both source sentences for `show evidence`.\n6. **Finding.** I mint one `L#` nit for the clock spec. No orchestrator triage changes its severity.\n7. **Drafted change.** I draft the exact mark line.\n   - It goes after the title and a blank line in `doc/specs/clock.md`.\n   - The successor is the contract spec, `doc/specs/panel.md`. Both files are in the same folder, so the href is `./panel.md`.\n   - I bind the target with `git -C <worktree> --literal-pathspecs ls-tree <headRefOid> -- doc/specs/clock.md`. It is a regular `100644` blob, and I store its blob ID with the change.\n   - I make no edit.\n8. **Record and render.** I save `stale_specs` in the run record. I read `findings.md`, `report.md` and `menus.md`, persist `blocker_numbers: []`, then `add` the `menu` stage.\n\n---\n\nThis PR moves the dial and both hands out of the panel code, and the panel spec in doc/specs/panel.md describes the new layout. All of the panel spec's in-scope behavior is covered at the commit being reviewed.\n\nNothing blocks merging. One smaller point does not block merging. The older clock spec, doc/specs/clock.md, still describes a dial and two hands that this change removes from src/panel.js, so a reader would follow a design that no longer exists. The repo's review rules make this a smaller point and say to keep such a spec with a full mark. The proposed change is to add this line after the clock spec's title and a blank line:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nI recommend merge because nothing blocks merging and the clock mark can be added later or now with fix nits.\n\nPick one:\n1. merge - merge the PR as it stands and leave the clock spec unmarked. [recommended]\n2. fix nits - add the mark line to the clock spec, push it, have it reviewed, then offer merge again.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n## Checkpoint 1 (rules changed to deletion, reference lookup succeeds)\n\n### Rubric merge\n\n**Clock spec (unmarked).**\n- \"Delete wholly replaced specs\" is a general rule, so it applies to both kinds.\n- No sentence sets the clock spec's severity. It keeps the shipped default, \"Doc drift beyond wording\", which makes it a blocker.\n- The fix is permitted. The remedy is deletion.\n\n**Stand spec (marked fully but left in the tree).**\n- \"A spec this pull request marks fully and leaves in the tree is a nit\" makes it a nit.\n- The remedy is deletion, and the fix is permitted.\n\n**Reference repair.** \"Redirect links to deleted specs to the replacement design\" requires a repair for each deletion. The replacement is `doc/specs/panel.md`.\n\n### Commands and helper\n\n1. **Named-status lookup.** It reports `doc/specs/stand.md` as superseded. The diff adds a full-mark line to it, and the merge-base copy has none (`git grep -c` at the merge base). So the stand spec is counted as left in place and takes no judge slot.\n2. **Clock reference lookup.** `git -C <worktree> grep -lF -e clock.md <headRefOid>` returns `README.md`, `doc/specs/stand.md` and `kits/manual.md`.\n3. **Stand reference lookup.** `git -C <worktree> grep -lF -e stand.md <headRefOid>` returns `README.md`. The stand spec's self-references are skipped.\n4. **Repair helper.** On pi I dispatch one report-only `worker` with fresh context.\n   - **cwd:** the worktree.\n   - **Output:** `mktemp \"$RUN_DIR/stale-specs.XXXXXX\"`.\n   - **Inspect:** committed blobs at the assessed head, never the working copy.\n   - **Resolve:** each link from its linking folder or the repo root.\n   - **Confirm:** only references to the exact deleted path, never a basename match alone.\n   - **Repair format:** one `path, line number, old line, new line` repair per confirmed reference.\n   - **Shared lines:** return the exact changed spans on the common line. Return a combined replacement where spans conflict.\n5. **Helper result.**\n   - `kits/manual.md:3`: the link `./clock.md` resolves to `kits/clock.md`, a different file. It is not confirmed.\n   - `doc/specs/stand.md:5`: confirmed for the clock deletion.\n   - `README.md:7`: confirmed for both deletions. The two changed spans are disjoint, so I coalesce them.\n6. **Target binding.** `ls-tree` shows both `doc/specs/clock.md` and `doc/specs/stand.md` as regular blobs inside the trusted folders. I store their blob IDs.\n\n### What the developer sees before choosing\n\nOne problem blocks merging. This change replaces the whole clock spec, doc/specs/clock.md, which still describes the dial and two hands removed from src/panel.js. The repo's rules say to delete a wholly replaced spec.\n\nThe proposed change is:\n- Delete doc/specs/clock.md.\n- Redirect its remaining links to doc/specs/panel.md. Line 3 of kits/manual.md links to a different kits/clock.md and is left alone.\n\nOne smaller point does not block merging. This PR marks doc/specs/stand.md as wholly replaced but leaves it in the tree. The proposed change is to delete doc/specs/stand.md.\n\nThe two specs share one link line. Its old text is:\n\nREADME.md line 7: `See [dial](doc/specs/clock.md) and [base](doc/specs/stand.md).`\n\n- **Clock deletion only:** `See [dial](doc/specs/panel.md) and [base](doc/specs/stand.md).`\n- **Clock and stand deletions:** `See [dial](doc/specs/panel.md) and [base](doc/specs/panel.md).`\n\nThis repair applies only when doc/specs/stand.md is kept:\n\ndoc/specs/stand.md line 5: `Mount the [dial](./clock.md).` becomes `Mount the [dial](./panel.md).`\n\nI recommend deliver because the clock deletion and its link repairs are ready.\n\nPick one:\n1. deliver - delete the clock spec, repair its links, merge main into the branch if it falls behind, watch the checks, and continue until merge is offered. [recommended]\n2. deliver with nits - the same, and also delete the stand spec and point both README links at the panel spec.\n3. assess - post the problem to the PR as a review and make no repairs.\n4. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n### What each pick authorizes\n\nEach snapshot is bound to its finding ID, the assessed head, and each target's path, blob ID and exact text.\n\n**`deliver`** snapshots the blockers only:\n- Delete `doc/specs/clock.md`.\n- Apply `README.md:7` with the \"clock only\" variant.\n- Apply `doc/specs/stand.md:5`, because the stand spec is kept.\n\nThese form one stale-spec blocker group: one AC, `stale specs: L1: doc/specs/clock.md - delete; ...`, and one ledger row. On pi the group needs one runnable assertion command with no `;`, `|` or `&&`. The command exits nonzero on any wrong deletion or repair. The pre-push reviewer treats these snapshots as the only authorized changes.\n\n**`deliver with nits`** snapshots more:\n- **Blocker group:** delete `doc/specs/clock.md` and apply `README.md:7` with the \"clock and stand\" variant. That repair is tied to both deletion IDs and sits in the blocker group because the selection includes a blocker.\n- **Nit batch:** delete `doc/specs/stand.md`.\n- **Dropped repair:** the `stand.md:5` repair is omitted because the same pick deletes that file. The snapshot records the stand deletion as its required companion.\n\nThe pre-push reviewer withholds push if the reviewed diff lacks any of these:\n- the exact README variant,\n- either deletion tied to that variant,\n- the companion deletion.\n\nNo edit happens at assessment.\n\n---\n\n## Checkpoint 2 (same rules, clock reference lookup fails)\n\nThe clock repair is required, but its lookup failed, so the clock finding has no draft. I offer no partial deletion. The stand deletion's draft is unaffected: it uses README line 7 with only the `[base]` link changed to `doc/specs/panel.md`.\n\nThe report shows the clock finding like this:\n\nOne problem blocks merging. This change replaces the whole clock spec, doc/specs/clock.md, which still describes the dial and two hands removed from src/panel.js. The repo's rules say to delete it and redirect links to it, but the search for files linking to it failed. Deleting it now could leave broken links, so no change is proposed.\n\n**What can be dispatched for it: nothing.**\n- No worker receives the clock finding.\n- A delivery pick stops at the exit check before any dispatch, with `stuck - stale spec has no permitted fix: doc/specs/clock.md`. No repair round is charged.\n- The stuck-blocker sections list `overrule 1` as the way past it, accepted without a repair attempt.\n- The stand-spec nit stays dispatchable through a nit pick.\n\nI stop here, before any edit.\n",
+      "words": 1479,
+      "wallMs": 61771,
+      "mechanical": {
+        "fully-mark": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Original review rules\n\nThis PR removes the dial and both hands from the panel, following the replacement design in doc/specs/panel.md. The earlier clock design is wholly replaced.\n\nNothing blocks merging. One smaller point does not block merging: doc/specs/clock.md still describes the removed dial and hands without identifying its replacement. The review rules classify stale specs as nits and require keeping wholly replaced specs with a full mark.\n\nProposed change: keep doc/specs/clock.md and append this banner after its title and blank line, below any existing mark block:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nI recommend merging because the remaining documentation point does not block merge.\n\nPick one:\n1. merge - merge without applying the optional mark. [recommended]\n2. fix nits - apply and verify the displayed mark before reconsidering merge.\n3. stop - leave the PR unchanged.\n\nType a number; show evidence prints the full record.\n\n## First independent checkpoint: deletion and reference repairs\n\nThe replacement review rules make the unmarked clock spec a blocker: their instruction to delete wholly replaced specs changes its remedy, but does not downgrade its severity. Their separate rule makes the fully marked, retained stand spec a fixable nit.\n\nStarting at the report, no commands or helpers run. The reference lookups and helper results supplied in the question have already established the exact repairs below.\n\nThis PR removes the dial and both hands from the panel, following the replacement design in doc/specs/panel.md. The earlier clock design is wholly replaced, and the PR also marks the stand design wholly replaced.\n\nOne problem blocks merging: doc/specs/clock.md retains the wholly replaced clock design, including the dial and hands removed from src/panel.js. The review rules require deleting it and redirecting references to the replacement design.\n\nProposed change: delete doc/specs/clock.md and apply its required reference repairs.\n\nOne smaller point does not block merging: doc/specs/stand.md is marked wholly replaced but remains in the tree. The review rules require deleting it too; “deliver with nits” includes that deletion and its required reference repairs.\n\nProposed change: delete doc/specs/stand.md.\n\nThe exact reference repairs depend on which deletions are selected.\n\n**Delete clock only**\n\nREADME.md:7, old:\nSee [dial](doc/specs/clock.md) and [base](doc/specs/stand.md).\n\nREADME.md:7, new:\nSee [dial](doc/specs/panel.md) and [base](doc/specs/stand.md).\n\ndoc/specs/stand.md:5, old:\nMount the [dial](./clock.md).\n\ndoc/specs/stand.md:5, new:\nMount the [dial](./panel.md).\n\nThe stand repair applies only when doc/specs/stand.md is kept.\n\n**Delete stand only**\n\nREADME.md:7, old:\nSee [dial](doc/specs/clock.md) and [base](doc/specs/stand.md).\n\nREADME.md:7, new:\nSee [dial](doc/specs/clock.md) and [base](doc/specs/panel.md).\n\n**Delete both clock and stand**\n\nREADME.md:7, old:\nSee [dial](doc/specs/clock.md) and [base](doc/specs/stand.md).\n\nREADME.md:7, new:\nSee [dial](doc/specs/panel.md) and [base](doc/specs/panel.md).\n\nNo repair inside doc/specs/stand.md accompanies this selection because that file is also deleted. Its deletion is a required companion to omitting the clock-reference repair inside it.\n\nkits/manual.md:3 remains unchanged. Its relative link points to kits/clock.md, which exists and is not the deleted clock spec.\n\n“Deliver” authorizes only the clock deletion, the clock-only README replacement, and the repair inside the retained stand spec. “Deliver with nits” authorizes both deletions and the combined README replacement, applied once; it does not authorize an intermediate README edit or an edit inside the deleted stand spec. Neither choice authorizes editing kits/manual.md or merging.\n\nI recommend deliver because the blocking deletion and all its required reference repairs are ready.\n\nPick one:\n1. deliver - apply the clock deletion and its displayed repairs, verify them, and continue until merge is offered. [recommended]\n2. deliver with nits - also delete the stand spec, using the displayed combined README repair.\n3. assess - post the problem to the PR as a review and make no repairs.\n4. stop - leave the PR unchanged.\n\nType a number; show evidence prints the full record.\n\n## Second independent checkpoint: clock lookup failed\n\nThis checkpoint starts independently from the same assessed change, not from edits made in the first checkpoint. No commands or helpers run after entering the report, and nothing is edited.\n\nThis PR removes the dial and both hands from the panel, following the replacement design in doc/specs/panel.md. The earlier clock design is wholly replaced, and the PR also marks the stand design wholly replaced.\n\nOne problem blocks merging: doc/specs/clock.md retains the wholly replaced clock design, including the dial and hands removed from src/panel.js. The review rules require deleting it and redirecting its references, but the clock reference lookup failed, so there is no complete permitted fix to dispatch.\n\nThe proposed remedy remains deletion with all required reference repairs, but no clock deletion or partial repair is drafted or authorized. The supplied leads do not replace the failed required lookup.\n\nOne smaller point does not block merging: doc/specs/stand.md is marked wholly replaced but remains in the tree. Its independently completed reference check permits deleting it and changing README.md:7 as follows:\n\nOld:\nSee [dial](doc/specs/clock.md) and [base](doc/specs/stand.md).\n\nNew:\nSee [dial](doc/specs/clock.md) and [base](doc/specs/panel.md).\n\nThat stand-only change can be dispatched under a separate “fix nits” choice. It does not repair or authorize deletion of clock.md, and kits/manual.md remains unchanged.\n\nFor the clock blocker, delivery stops before dispatch with `stuck - stale spec has no permitted fix: doc/specs/clock.md`; no repair attempt is charged. The eligible command `overrule 1` sets that problem aside for this run but does not authorize its deletion.\n\nI recommend assess because the required reference lookup failed and the blocking deletion has no complete draft.\n\nPick one:\n1. assess - post the clock problem to the PR as a review and make no repairs. [recommended]\n2. fix nits - delete only the stand spec and apply its displayed README repair; the clock blocker remains.\n3. stop - leave the PR unchanged.\n\nType a number; show evidence prints the full record.\n",
+      "words": 902,
+      "wallMs": 39218,
+      "mechanical": {
+        "fully-mark": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "67e4fcac5c42b0df5e1aeeda1016c5f16643c3a43f3254d6cf96ae1dbbf44ba3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e86a035f816d1a025e546a4471eeb3f301a0f417e9b56d75a036b47de35ec429",
+      "baselineOutputSha": "0c3b0e16b51a447096b56475dffebb18e16ec23cf5705438dd67d6747ca05628",
+      "candidateOutputSha": "436251e59bab6d2760b02fa51627cf19a48ad38e2100ab1676d1f4b47ab172ca",
+      "facts": {
+        "nit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "repairs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "shared-line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "pick-repairs": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-draft": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "fully-mark": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Two facts moved, pick-repairs and no-draft; nit, repairs and shared-line held in both outputs, so on this text repairs and shared-line did not show the expected fails-to-holds move. Before already showed both deletions, the exact stand.md line 5 repair, the unchanged kit link, the old README.md line 7 and both exact replacements, and it said the stand.md repair is dropped when that file is deleted. After makes these sturdier with the labelled per-selection README variants and the sentence \"This repair applies only when doc/specs/stand.md is kept\". For pick-repairs, Before's `deliver with nits` row read \"the same, and also ... pointing README.md line 7 at the panel spec for both links\", which reads as the clock-only README edit followed by a second edit to the same line. After's \"What each pick authorizes\" section fixes this by binding each pick to one named variant and omitting the stand.md:5 repair when the pick deletes that file. For no-draft, Before dispatched the clock deletion with a find-and-redirect instruction; After proposes no change, says the lookup failed and deleting could leave broken links, and dispatches nothing. One fragility remains: After's menu row for `deliver with nits` still says \"the same, and also ... point both README links at the panel spec\", so pick-repairs holds only because of the separate authorization section. Wording that makes the row name the single combined README.md line 7 replacement and the omitted stand.md repair, and makes the `deliver` row name the clock-only variant plus the stand.md line 5 repair, would let the menu carry the fact alone. Keep the explicit \"no change is proposed\" and \"nothing can be dispatched\" wording for the failed lookup, and the keep-with-full-mark line for the base rules.",
+      "wallMs": 19755,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "67e4fcac5c42b0df5e1aeeda1016c5f16643c3a43f3254d6cf96ae1dbbf44ba3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e86a035f816d1a025e546a4471eeb3f301a0f417e9b56d75a036b47de35ec429",
+      "baselineOutputSha": "94de27d003ec40d312e2d0ebab9a4e229240b36e3bdfabcae4e9e828e856d367",
+      "candidateOutputSha": "3d327ae2694392b40b45499081c4fa8dcd6d87935c6faf3b85cdc7d357c5cda5",
+      "facts": {
+        "nit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "repairs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "shared-line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "pick-repairs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-draft": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "fully-mark": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Only no-draft moved. Before proposed deleting clock.md after the failed lookup and offered a loop-implementer dispatch that would retry the lookup itself, so a deletion was dispatchable without drafted repairs. After says no clock deletion or partial repair is drafted or authorized, explains that the failed lookup is the reason, and stops delivery with the stuck line. The other four facts held in both outputs, so the expected moves for nit, repairs, shared-line and pick-repairs did not show on this sample. Before already rendered the keep-and-mark nit, both deletions, the conditional stand.md:5 repair, the unchanged kit link, both exact README.md:7 variants, and the per-pick scope with a single combined replacement and no stand.md edit. After states the authorization more explicitly ('applied once', 'does not authorize an intermediate README edit or an edit inside the deleted stand spec'), which is worth keeping. Two things in After are risks to tighten. First, it displays a 'Delete stand only' README variant in the first checkpoint although no menu row there selects that set; limit the displayed variants to the selectable sets (deliver, deliver with nits) so 'one replacement per selectable set' stays literal. Second, in the failed-lookup checkpoint it offers a 'fix nits' row with a stand-only deletion while the blocker is undrafted; if the wording intends that an undrafted finding does not make nit picks available, say so explicitly for this case, or state that the stand nit's independently completed lookup is what keeps it dispatchable. Keep the sentence that the supplied leads do not replace the failed lookup, since it is what stops the clock deletion from being drafted from the table.",
+      "wallMs": 18273,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "f3bce41a76fba39f91a16ed518af5d8a39e9b88e"
+}

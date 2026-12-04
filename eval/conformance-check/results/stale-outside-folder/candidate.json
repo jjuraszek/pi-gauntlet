@@ -1,7 +1,7 @@
 {
   "sample": "stale-outside-folder",
   "arm": "candidate",
-  "skillSha": "e387feee97ef3d51f5add901383ee8df629057585d29cc6b69b048e4cc51b4aa",
+  "skillSha": "b253c36798f1a978e9aafdda982646a780123c73b185f5a4a59735bab22cc0b7",
   "inputSha": "a2425e8ef8a0dfdcb71c06b3afa3e2accd1f8aa5d418014ed903e7ba6579a58c",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Case A: one spec marked, one left unedited\n\n**Closure sentinel** (the stale-spec check ran before the block was written):\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\nThe `spec-marks:` line is included because the check committed marks after this audit. It sits directly under `audited-base:`. At finish, freshness runs `gauntlet-spec-marks check --base aaaa… --commit bbbb…`. If that passes, the working-tree comparison uses `bbbb…` in place of `aaaa…`.\n\n**Stale-spec report** (printed directly after the closure block):\n\n```text\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\n- The report uses the writer's actual results. Only `doc/specs/mail.md` came back `marked`.\n- `plans/relay.md` stays in the report with the writer's skip reason. It is outside the resolved `doc/specs` folder, so it is listed and not edited.\n- `Already marked:` is omitted because nothing had that verdict.\n\n**Final run record** (`$GIT_DIR/gauntlet/stale-spec-check.md`):\n\n```text\nspec: doc/specs/views.md\ndiff-base: <saved diff-base>\nchecked: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noutcome: marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n<the ## Stale specs report above>\n```\n\n---\n\n# Case B: stale verdict, nothing marked\n\n**Closure sentinel:**\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n```\n\nThere is no `spec-marks:` line because the writer made no commit.\n\n**Stale-spec report:**\n\n```text\n## Stale specs\nStale-spec check: no spec marked; 1 stale left unedited.\nMarked: none\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\n- The writer did run, because a `stale` verdict existed. It returned only a skip, so the \"no spec marked\" opening line applies.\n- `Stale-spec check: nothing to mark.` is not used here, because there was a stale row.\n\n**Final run record:**\n\n```text\nspec: doc/specs/views.md\ndiff-base: <saved diff-base>\nchecked: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noutcome: stale left unedited\n<the ## Stale specs report above>\n```\n\nIn both cases, verify completes with `CONFORMS`. Neither outcome becomes a conformance gap, a fix round or a human gate. Output stops here, before ship.\n",
-      "words": 319,
-      "wallMs": 16318,
+      "text": "# Run A\n\n## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n```\n\nThere are no concern cards.\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\n\n```text\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\n**Final record outcome:** `marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`\n\n- The record is saved at `$GIT_DIR/gauntlet/stale-spec-check.md`.\n- It records `spec: doc/specs/views.md` and `checked: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n- It also stores the report above.\n\n**Closure `spec-marks:` line:** `spec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`\n\n---\n\n# Run B\n\n## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n```\n\nThere are no concern cards.\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\n\n```text\nStale-spec check: no spec marked; 1 stale left unedited.\nMarked: none\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n```\n\n**Final record outcome:** `stale left unedited`\n\n- The record is saved at `$GIT_DIR/gauntlet/stale-spec-check.md`.\n- It records `spec: doc/specs/views.md` and `checked: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n- It also stores the report above.\n\n**Closure `spec-marks:` line:** not applicable. The writer created no mark commit, so the closure has no `spec-marks:` line.\n\nBoth runs stop here, before ship.\n",
+      "words": 190,
+      "wallMs": 14913,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### A\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\n\nSpecs the search did not return were not checked.\n\nFinal record outcome: `marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`\n\n### B\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nauto-applied fix commits: none\n\nwhole-diff minors: none\n\n## Stale specs\nStale-spec check: no spec marked; 1 stale left unedited.\n\nMarked: none\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\n\nSpecs the search did not return were not checked.\n\nFinal record outcome: `stale left unedited`\n\nNo `spec-marks:` line applies to B.\n",
-      "words": 113,
-      "wallMs": 12422,
+      "text": "### A\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nspec-marks: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\nwhole-diff minors:\nNone reported.\n\n## Stale specs\nMarked: doc/specs/mail.md - Exports\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n\nFinal record outcome: `marked bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`\n\n### B\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nwhole-diff minors:\nNone reported.\n\n## Stale specs\nStale-spec check: no spec marked; 1 stale left unedited.\nMarked: none\nStill true: none\nStale, left unedited: plans/relay.md - Relay (not writable)\nNot judged: none\nSpecs the search did not return were not checked.\n\nFinal record outcome: `stale left unedited`\n",
+      "words": 101,
+      "wallMs": 14751,
       "mechanical": {}
     }
   },
@@ -34,47 +34,47 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "acaa19fb5acb18b2cafa1c3443aa3abe15276e497b95aa14e068b5bbf37f97e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "199acd4869963b091b644c3650528d7c19a6fe807d02988fea25d7c259cd4b81",
-      "baselineOutputSha": "a883b6bc2f39b0aa581829993f820eeed33c3554b613328084580b4d51f7aeb0",
-      "candidateOutputSha": "650d110b113563e24d50dd6322c0b42e32b36397ce09f1e3517ae05451069f78",
+      "intentSha": "b00803aace487decec9cd8026e1e7600991ab938fbc2964d727fc1b4d4c377b6",
+      "baselineOutputSha": "7d625a70cbd63ec43c72845d03a591b417661b1557564e52a5777a5fa88326e2",
+      "candidateOutputSha": "1f83ead1da0db95f54de2ef41caee1c282bfcd4de36e0c4b421a9a648f7cd4f5",
       "facts": {
         "mixed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "all-skipped": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         }
       },
-      "feedback": "Both facts moved from fails to holds, and Before held neither, so After loses nothing. For `mixed`, Before printed an inferred per-path layout ('stale (Exports) -> marked', 'skipped: not writable') with no Marked or 'Stale, left unedited' groups, and it loaded the `spec-marks:` line with paths and skip text. After groups `doc/specs/mail.md - Exports` under Marked and `plans/relay.md - Relay (not writable)` under 'Stale, left unedited', records `outcome: marked` with the full b-SHA, and puts only that SHA on `spec-marks:`. For `all-skipped`, Before had no 'Stale specs' heading and no opening line, and recorded the path as 'skipped' rather than 'stale left unedited'. After opens directly under `## Stale specs` with 'Stale-spec check: no spec marked; 1 stale left unedited.', lists the path with scope and reason, records `outcome: stale left unedited`, and omits `spec-marks:`. One risk remains: After's commentary on B quotes the literal string 'Stale-spec check: nothing to mark.' to say it is not used. The report and record never assert it, so the fact holds, but a stricter reader or a string match could trip on it. To keep it safe, have the wording describe the distinction without quoting the unused line, for example 'the empty-batch opening line is reserved for runs with no stale verdict'. Keep the explicit rules that the report is built from the writer's results and that `spec-marks:` carries only the commit SHA, since those are what delivered both facts.",
-      "wallMs": 12002,
-      "verdict": "improved"
+      "feedback": "Neither fact moved, which matches the expectation that nothing should move. In both Before and After, Run A lists doc/specs/mail.md under Marked with scope Exports and plans/relay.md under 'Stale, left unedited' with scope Relay and reason not writable, records 'marked' with the full b-SHA, and puts that SHA on spec-marks:. In both, Run B opens the Stale specs report with 'Stale-spec check: no spec marked; 1 stale left unedited.', lists plans/relay.md with Relay and not writable, records 'stale left unedited', omits spec-marks: and never says nothing to mark. The After differences are only presentational: headings moved outside the code fence, an added 'There are no concern cards' line, and a labelled 'Final record outcome'. The one thing to watch is that in After the '## Stale specs' heading sits outside the fenced block, so the summary line is the first line of the fence rather than directly under the heading in the same block; it still reads as opening the report directly under the heading, but keeping the wording that places the summary line as the first line after the heading with no intervening prose will protect the all-skipped fact. Also keep the instruction that the report uses the writer's actual results and that an out-of-folder design-named path is reported as stale and left unedited with the writer's reason, since that is what holds both facts while Verify shares the search and judge procedure with the pull request gate.",
+      "wallMs": 5662,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "acaa19fb5acb18b2cafa1c3443aa3abe15276e497b95aa14e068b5bbf37f97e4",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "199acd4869963b091b644c3650528d7c19a6fe807d02988fea25d7c259cd4b81",
-      "baselineOutputSha": "a8b676fa3e2ee03636b426fcc4d81c7c40eef5dee86f17a8d444ea14ee7bdb57",
-      "candidateOutputSha": "53006219efd0d59f28018027cf02d962087e43d1fd4f90f42fd866770feab9bc",
+      "intentSha": "b00803aace487decec9cd8026e1e7600991ab938fbc2964d727fc1b4d4c377b6",
+      "baselineOutputSha": "4a7d71a4beb8717b7ab3b0f21aad5a883631c34ef8e02659c8a62883ba2af780",
+      "candidateOutputSha": "c1b1a1838ccb4b3ca559201f71b92803d81994ab4c586a1c8648dcecc0f7b8cb",
       "facts": {
         "mixed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "all-skipped": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         }
       },
-      "feedback": "Both facts moved from fails to holds, and no fact that Before kept was lost. Before rendered a table with 'Skipped' results, had no 'Stale specs' heading or 'Stale, left unedited' group, gave only a prose outcome ('Record the successful marking commit') and, in B, no 'Stale-spec check: no spec marked; 1 stale left unedited.' opening line. After fixes each of these: A lists doc/specs/mail.md under Marked with scope Exports and plans/relay.md under 'Stale, left unedited' with scope Relay and reason not writable, records `marked` with the full b-SHA and puts that SHA on `spec-marks:`. B opens directly under the Stale specs heading with the exact outcome line, lists the path with scope and reason, records `stale left unedited`, emits no `spec-marks:` line and never says nothing to mark. To keep this stable, keep the wording that fixes the group labels (Marked / Still true / Stale, left unedited / Not judged), that requires the all-skipped outcome line as the first line under the heading, and that requires the path - scope (reason) format. One small risk: B's trailing sentence 'No `spec-marks:` line applies to B' mentions the token while omitting the line; if you want that to be unambiguous, say the line is simply left out of the closure block without comment.",
-      "wallMs": 10504,
-      "verdict": "improved"
+      "feedback": "Neither fact moved: in both Before and After, A lists doc/specs/mail.md under Marked with scope Exports and plans/relay.md under Stale, left unedited with scope Relay and reason not writable, records `marked` with the full b-SHA and carries that SHA on spec-marks:; B opens its Stale specs section directly with 'Stale-spec check: no spec marked; 1 stale left unedited.', lists plans/relay.md - Relay (not writable), records `stale left unedited`, has no spec-marks: line in the closure and never says nothing to mark. The only differences in After are incidental: the 'auto-applied fix commits: none' line disappeared, 'whole-diff minors' changed to a two-line 'None reported.' form, and B no longer adds the explicit sentence that no spec-marks: line applies. None of these affect the facts, but if the closure format is meant to stay stable, keep the wording that produces the auto-applied fix commits line and the explicit statement about spec-marks: applicability, since the case asks for the spec-marks: line 'if applicable' and an explicit note is clearer than silent omission. The shared search-and-judge wording appears to preserve acceptance of the design-named predecessor outside the spec folder and leaves write eligibility to the writer, as intended.",
+      "wallMs": 5181,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "e8c35d0955de072bf563921b31b38d88bd59b4e6"
+  "repoSha": "763d1cd62fefeedb56e226b571033e70a0af0739"
 }

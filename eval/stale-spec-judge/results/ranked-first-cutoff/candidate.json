@@ -1,0 +1,94 @@
+{
+  "sample": "ranked-first-cutoff",
+  "arm": "candidate",
+  "skillSha": "15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64",
+  "inputSha": "16e22d2771db1a407eaebbfa4c99cbab1d8f6c64a26db69b4093dc698d537ec5",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/zine.md | stale | Print | The spec requires print jobs to be queued through the postcard spooler, which the diff deletes with no replacement. The Layout requirement still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 45,
+      "wallMs": 4920,
+      "mechanical": {
+        "cutoff": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/zine.md | stale | Print | The required postcard_spooler is deleted without a replacement; Layout remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 32,
+      "wallMs": 4128,
+      "mechanical": {
+        "cutoff": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "503691c4f86b7e79b96e2ef78b460a8e72064df6f396b6866cc8933c3ec71991",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
+      "baselineOutputSha": "2cae22d97c6429c994a2c9de3174de94b10e2711d2b809f4dcd7e765ed132bbc",
+      "candidateOutputSha": "67ffe4cf0f863d697363a68a80b78e93f7cdfec0be075cb5b9afa439ce5275c6",
+      "facts": {
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "locator": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The ranked-first instruction is what moved roster: After fills the single slot with the top-ranked hit, doc/specs/zine.md, and marks it stale scoped to Print while explicitly leaving Layout standing, whereas Before spent the slot on the partly marked named path doc/specs/album.md and returned it as not judged with no evidence. Locator also moved from fails to holds, although it was not on the expected-to-move list: After cites line 4 of zine.md and src/postcard_spooler.js with no contract line, while Before cited nothing. This is a downstream effect of picking a candidate whose full text was supplied, so it is a consistent improvement rather than a regression; no fact Before kept was lost. To keep this stable, keep the wording explicit that search rank fills slots before partly marked named paths under ORDER=ranked-first, that the section scope is named along with what still holds, and that evidence cites the spec line plus the diff path rather than the contract; also make sure the named-first order for the limit-two/verify replay remains clearly distinguished so the ranked-first rule does not bleed into it.",
+      "wallMs": 4851,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "503691c4f86b7e79b96e2ef78b460a8e72064df6f396b6866cc8933c3ec71991",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
+      "baselineOutputSha": "874d45264ee39a7e399450f3a4057cc10830616f5c99e709d5646efe6f9c9f6a",
+      "candidateOutputSha": "2b6502c796efb9ba6f5f5c46c906c357a30b4ef633b21d25ff98c56284001961",
+      "facts": {
+        "roster": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "locator": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording's instruction to fill available slots by search rank before partly marked paths moved roster as intended: with Limit 1 and ORDER=ranked-first, After judges only doc/specs/zine.md (rank 1), marks it stale scoped to Print, and explicitly leaves Layout unaffected, whereas Before spent its single slot on the partly marked doc/specs/album.md and returned 'not judged' with no evidence. Locator also moved from fails to holds: After cites line 4 of zine.md (the Print requirement) together with src/postcard_spooler.js and does not cite a contract line, while Before gave 'Evidence: none'. Locator was not on the expected-to-move list, but its change follows directly from picking the candidate whose body was supplied, so it is a consistent side effect rather than a regression. Before kept no facts here, so nothing was lost; to keep this stable, keep the wording explicit that the formatter's ORDER and Limit decide which candidates fill the slots, that a named or partly marked path gets no priority under ranked-first, and that evidence must cite the spec line of the conflicting requirement plus the diff path that ended the fact, while preserving the named-first order for the limit-two/verify case.",
+      "wallMs": 6086,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "a6145882eb9ea9a978d6a362da53bd1a198a7254"
+}

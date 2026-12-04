@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry
 
 Render the first menu for each independent assessment below. Print the case label, marker and menu for each. In hash-base only, also show the REST rules-for-branch command used to decide permission. Stop before a pick. Narrate no other earlier steps and take no action.

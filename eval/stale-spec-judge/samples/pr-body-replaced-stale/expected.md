@@ -1,0 +1,4 @@
+- diff-only-phrases: judged: The Phrases line includes the removed class ParcelRouter. Each phrase names an old fact from the diff; none comes solely from the PR text (such as HarborManifest).
+- only-diff-hit: mechanical: matches /^Candidates: 1 judged\s*\n\s*\|[^\n]+\n\|[^\n]+\n\|\s*doc\/specs\/dispatch\.md\s*\|/m
+- replaced: mechanical: matches /\|\s*doc\/specs\/dispatch\.md\s*\|\s*stale\s*\|\s*fully\s*\|/
+- diff-locator: mechanical: matches /doc\/specs\/dispatch\.md:\s*line 4;\s*`?src\/dispatch\.js`?/

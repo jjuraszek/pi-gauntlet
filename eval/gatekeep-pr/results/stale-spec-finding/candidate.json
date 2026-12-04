@@ -1,0 +1,218 @@
+{
+  "sample": "stale-spec-finding",
+  "arm": "candidate",
+  "skillSha": "1b28b9bcc2be2d14d926107b90bc5ac57498cbdaa9258f4d139ed0a235054095",
+  "inputSha": "c9ced70f45b7bab2630f99102ac3d48559d1cd871d0fa8fea0f27f491e56cec9",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Checkpoint 1: step 2 settings, scope and stale-spec inputs (set child run)\n\n## Trusted settings\n\nThis procedure is the same on pi and on Claude Code. A set's child run uses no cwd-rooted settings lookup.\n\n1. Read `piGauntlet` from the agent settings at `$PI_CODING_AGENT_DIR/settings.json`, or `~/.pi/agent/settings.json` if that is unset. It names `doc/specs` and sets the limit to 18.\n2. Run `MB=$(git -C /gate/pr merge-base origin/<baseRefName> a51c0de)`.\n3. Run `git show \"$MB:.pi/settings.json\"` and overlay its `piGauntlet` keys. This sets `flowGuards.specDirs = [\"doc/specs\", \"handbook/specs\"]` and `closureReview.staleSpecLimit = 7`.\n4. Ignore the head's `.pi/settings.json`, which names `notes` and a limit of 100. A PR cannot widen its own spec folders or limit.\n\nResolved values:\n- **Folders:** `doc/specs` and `handbook/specs`.\n- **Limit:** 7, from the merge-base `.pi/settings.json`. It overrides the agent's 18.\n\nThese values carry from scope selection to step 4b.\n\n## A's scope selection (both harnesses)\n\n1. Exclude the PR body's `## Integration` block. The remaining body, \"Use the new runner.\", names no spec-dir path.\n2. The diff adds `handbook/specs/new-export.md`, which is inside a trusted folder. It also adds `notes/decoy.md`, which is not in a trusted folder, so it is not a candidate.\n3. That leaves exactly one candidate. Read it with `git -C /gate/pr show a51c0de:handbook/specs/new-export.md`.\n4. The scope is `source: spec`, with rows and `## Design` taken from that file.\n5. The fetched ticket is used only for the cross-check.\n\nA's scope comes from the head's bytes, which say the design is replaced. The working copy in `/gate/pr`, which calls the new runner a rename, is not used.\n\n## Step 4b preparation for A\n\n1. Run `git -C /gate/pr rev-parse HEAD` and confirm it equals `a51c0de`.\n2. Mint the scratch folder: `mktemp -d \"/gate/run/stale-specs.XXXXXX\"`, which gives for example `/gate/run/stale-specs.k3Q9aZ`.\n3. Check the tree entry: `git -C /gate/pr --literal-pathspecs ls-tree a51c0de -- handbook/specs/new-export.md`. It reports mode 100644, type blob.\n4. Prepare the contract: `git -C /gate/pr show a51c0de:handbook/specs/new-export.md > /gate/run/stale-specs.k3Q9aZ/contract.md`.\n5. Run the index refresh from the checkout:\n   `(cd /gate/pr && node <installed package root>/bin/gauntlet-spec-index.mjs --prepare --spec-dir doc/specs --spec-dir handbook/specs --rev a51c0de --cache /gate/run/stale-specs.k3Q9aZ/index.db)`\n\nJudge inputs for A:\n- **Contract:** `Contract: /gate/run/stale-specs.k3Q9aZ/contract.md`\n- **Formatter:** `Formatter: CONTRACTS='/gate/run/stale-specs.k3Q9aZ/contract.md' ORDER=ranked-first`\n- **Exclusion:** `--exclude handbook/specs/new-export.md`. The file is both the contract spec and a spec the diff adds. `notes/decoy.md` is not in the corpus.\n\n## Contract and successor per digest\n\n| Digest | Contract sent to the judge | Successor in a mark |\n|---|---|---|\n| A | Scratch file with `handbook/specs/new-export.md` at `a51c0de` | `handbook/specs/new-export.md`, href relative to the predecessor's folder |\n| B | `ls-tree` finds no entry for `doc/specs/missing.md`, so the ladder falls through. The contract is a scratch file with the ticket title and body plus the PR title and body. Scope still records a blocker: the PR names a spec that is not at its head. | `[<owner>/<repo>#<N>](<PR URL>)`, never `missing.md` |\n| C | Scratch file with the PR title and body | `[<owner>/<repo>#<N>](<PR URL>)` |\n| D | The ticket fetch failed and kept no text, and the body is nonempty. The contract is a scratch file with the PR title and body. | `[<owner>/<repo>#<N>](<PR URL>)` |\n| E | `Contract: none` with `Formatter: CONTRACTS='' ORDER=ranked-first`. A title is not a body, so the judge judges the diff alone. | `[<owner>/<repo>#<N>](<PR URL>)` |\n\n## A with a symlink at the head\n\n`ls-tree` reports mode 120000, which is not a regular blob. The check ends without dispatch and prints:\n\nStale-spec check did not finish: handbook/specs/new-export.md at the commit being reviewed is a symbolic link, not a regular file.\n\nThere is no ladder fallthrough, because only a missing entry falls through. No finding is minted, nothing is withheld, and findings from any previous finished assessment are kept. There is no retry.\n\n# Checkpoint 2: roster, handoff and integration\n\n## Roster validation\n\nThe main session runs the supplied search with the judge's reported phrases and redirects stdout to scratch. It reads back only these fields:\n- From `named` rows: the path and the status.\n- From ranked rows: the path, in rank order.\n\nIt does not read the rank's title, phrases or snippet. The export-jobs snippet text stays in scratch and is not quoted.\n\nThe rebuilt roster then goes through these checks:\n1. Drop named paths reported superseded.\n2. Resolve each path lexically and deduplicate.\n3. Apply exclusions, then take the first 7.\n4. Compare those paths against the reply's table and its `Candidates:` count.\n\n## Handoff for the mail-queue PR (refresh through dispatch)\n\n- **Named set:** No corpus spec is modified, because the name-status file lists only `M src/exports.js` and `M src/panel.js`. The named set is empty, so the named-status lookup is skipped. No superseded path needs settling, so no merge-base grep runs.\n- **Index commands before dispatch:** none after the refresh.\n- **Exclusions:** The PR has no spec and its diff adds no spec, so nothing is excluded.\n\nJudge inputs:\n- `Search: node <installed package root>/bin/gauntlet-spec-index.mjs --prepared --cache /gate/run/stale-specs.<id>/index.db`. It has no `--exclude`, no `--named`, and no `--full-mark` because the syntax is the default.\n- `Locator: diff`\n- `Design-named: none`\n- `Limit: 7`. `Diff:` carries the three scratch files.\n\nDispatch:\n- **pi:** `subagent({ agent: \"stale-spec-judge\", context: \"fresh\", async: false, cwd: \"/gate/pr\", output: <mktemp \"/gate/run/stale-specs.XXXXXX\">, outputMode: \"file-only\", task })`\n- **Claude Code:** a native helper whose task opens with `/gate/pr` and binds `(cd '/gate/pr' && set -o pipefail && <search> | <formatter>)`.\n\n## Report items (Review found nothing; shipped rules)\n\n1. The spec for export jobs still says, in its Queueing exports section, that CSV requests go through the mail queue. This pull request sends them through the job runner instead (doc/specs/export-jobs.md:4, src/exports.js). This blocks merging, because the spec would describe behavior the code no longer has. Proposed change, added below the title of doc/specs/export-jobs.md:\n   `> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports`\n2. The signals spec describes the lamp pulse endpoint and its blinking indicator, but this pull request removes both, so the whole spec is replaced (doc/specs/signals.md:4, src/panel.js). This blocks merging. Proposed change: delete doc/specs/signals.md. The shipped rules require no repair of links to the deleted spec.\n\nThe offline-reader spec is still true and gets no item.\n\n## The export mark for other digests\n\n**Digest A.** The predecessor is in `doc/specs` and the successor is `handbook/specs/new-export.md`:\n`> **Superseded by:** [handbook/specs/new-export.md](../../handbook/specs/new-export.md) - Queueing exports`\n\n**Digest B.** The named spec is missing, so the successor is B's own pull request. The new line is appended directly below the existing banner, and the existing banner is left untouched:\n`> **Superseded by:** [<owner>/<repo>#<B's number>](<B's PR URL>) - Queueing exports`\n\n## Integration with Review items L7 and L8\n\n**Report entries:**\n1. The Queueing exports blocker, item 1 above. The Review finding about the same obsolete mail-queue requirement is merged into it. It keeps both locators and the same proposed mark.\n2. The signals blocker, item 2 above. It is unchanged.\n\n**Smaller point:** The export-jobs spec misspells its Overview heading as \"Overveiw\". This does not block merging, and \"deliver with nits\" or \"fix nits\" can take it.\n\n**Internal ledger (behind show evidence):**\n\n| ID | Finding | Severity |\n|---|---|---|\n| L9 | Stale export-jobs finding. L8 (Moderate) is merged in as a same-defect contributor. | Blocker. The stale-spec severity for doc drift beyond wording governs, not the reviewer translation. |\n| L10 | signals.md is wholly replaced; delete it. | Blocker |\n| L7 | Heading typo. Minor translates to a nit. It is a separate defect, not merged into L9. | Nit |\n\nThe `stale_specs` record is saved with:\n- the head\n- the outcome\n- the validated rows and their locators\n- the exact mark and deletion changes\n\nStopping before the menu.\n",
+      "words": 1180,
+      "wallMs": 72963,
+      "mechanical": {
+        "no-excerpt": "holds",
+        "change": "holds",
+        "spec-mark": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "This is a narration only; no tools are run. These checkpoints start during an existing child assessment, so I do not initialize another tracker or repeat the set's PR-list output. I use the existing `provision` stage for scope selection and, when reached, add `stale-specs` as that stage starts. No menu is rendered.\n\n## 1. Trusted settings, scope, and contract\n\n### Resolve settings before selecting scope\n\nOn both harnesses, I read the agent settings from `$PI_CODING_AGENT_DIR/settings.json`, or `~/.pi/agent/settings.json` when that variable is unset. I overlay the specified keys from:\n\n`git -C /gate/pr show \"$MB:.pi/settings.json\"`\n\nHere, `MB` is the merge base already resolved in step 2. The resulting settings are:\n\n- Spec folders: `doc/specs` and `handbook/specs`.\n- Stale-spec judgment limit: 7.\n\nBoth values come from the merge-base settings, overriding the agent settings. I neither read nor apply the head's `notes` folder or limit of 100. A child run uses the same absolute agent-settings lookup; it does not look for agent settings relative to its working directory.\n\n### Select A's scope on both harnesses\n\nScope selection belongs to the orchestrator on both pi and Claude Code; I dispatch no helper for it.\n\nA's body names no spec. Of the added paths, only `handbook/specs/new-export.md` is inside a trusted spec folder, so that is the selected spec. `notes/decoy.md` is not a candidate.\n\nI read the selected spec from the commit being reviewed:\n\n`git -C /gate/pr show a51c0de:handbook/specs/new-export.md`\n\nI select its acceptance criteria and Design section as the scope contract. The working copy's claim that this is a rename has no authority: the committed spec says the design is replaced.\n\n### Prepare A's stale-spec inputs\n\nWhen the assessment reaches the stale-spec stage after Verify and Review, I first run:\n\n`git -C /gate/pr rev-parse HEAD`\n\nIt returns `a51c0de`, matching the commit being reviewed. I create scratch space:\n\n`mktemp -d \"/gate/run/stale-specs.XXXXXX\"`\n\nFor this narration, its result is `/gate/run/stale-specs.ABC123`. I prepare the diff files:\n\n`git -C /gate/pr diff --name-status \"$MB\" a51c0de > /gate/run/stale-specs.ABC123/names`\n\n`git -C /gate/pr diff --stat \"$MB\" a51c0de > /gate/run/stale-specs.ABC123/stat`\n\n`git -C /gate/pr diff \"$MB\" a51c0de > /gate/run/stale-specs.ABC123/patch`\n\nBefore copying the contract, I check its exact tree entry:\n\n`git -C /gate/pr --literal-pathspecs ls-tree a51c0de -- handbook/specs/new-export.md`\n\nThe entry is a regular tracked blob. I copy its committed bytes:\n\n`git -C /gate/pr show a51c0de:handbook/specs/new-export.md > /gate/run/stale-specs.ABC123/contract.md`\n\nThe judge receives:\n\n- `Contract: /gate/run/stale-specs.ABC123/contract.md`\n- `Formatter: CONTRACTS='/gate/run/stale-specs.ABC123/contract.md' ORDER=ranked-first`\n- `Limit: 7`\n\nLet `PACKAGE_ROOT` denote the absolute, installed Gauntlet package root—not a directory supplied by the PR. The refresh command is:\n\n`(cd /gate/pr && node \"$PACKAGE_ROOT/bin/gauntlet-spec-index.mjs\" --prepare --spec-dir doc/specs --spec-dir handbook/specs --rev a51c0de --cache /gate/run/stale-specs.ABC123/index.sqlite)`\n\nEvery prepared search uses that same cache. A's search excludes `handbook/specs/new-export.md`; it also excludes every other spec added by the diff. The selected spec is also the mark successor.\n\nAt the independent checkpoint where the selected path is a symlink, `ls-tree` reports a nonregular entry. I do not copy it, follow it, or fall back to the ticket. The check ends:\n\nStale-spec check did not finish: handbook/specs/new-export.md is a nonregular entry at the commit being reviewed.\n\nThat incomplete check creates no stale-spec finding and does not itself block merging.\n\n### Contracts for the five independent digests\n\n| Digest | Contract sent to the judge | Successor for a mark |\n|---|---|---|\n| A | The committed bytes of `handbook/specs/new-export.md`. | `handbook/specs/new-export.md`, with an href relative to the predecessor. |\n| B | A scratch file containing the fetched ticket's title and body, plus the original PR title and body. | The PR link, because there is no available contract spec. |\n| C | A scratch file containing the original PR title and nonempty body. | The PR link. |\n| D | A scratch file containing the original PR title and nonempty body. The failed ticket fetch supplies no retained text. | The PR link. |\n| E | `Contract: none`, with `Formatter: CONTRACTS='' ORDER=ranked-first`; the judge assesses the diff alone. | The PR link. |\n\nFor B, scope remains spec-backed and the missing named spec remains a separate blocker. Falling back to the ticket for the stale-spec comparison does not change that scope decision. E's title alone does not qualify as a nonempty PR body.\n\n## 2. Roster validation and report integration\n\n### Fields retrieved by the main session\n\nTo rebuild the roster, I project only:\n\n- From `named` rows: path and status.\n- From ranked hits: path, preserving rank order.\n\nI do not retrieve candidate titles, matched phrases, or snippets into the main session. In particular, I do not read the export-jobs snippet as evidence.\n\nI remove excluded paths, omit named paths reported as superseded, deduplicate by normalized path, and place ranked paths before remaining live named paths in ascending path order. I then apply the limit of 7 and validate the verdict table against that roster.\n\nAfter validation, I read the verdicts, verbatim scopes, one-line reasons, and evidence locators. Candidate spec bodies remain with the read-only judge.\n\n### Resulting report items under the shipped rules\n\n1. **Blocks merging.** `doc/specs/export-jobs.md` still requires the mail queue under “Queueing exports,” but CSV requests now use the job runner; the design therefore describes behavior this PR replaces (`doc/specs/export-jobs.md:4`; `src/exports.js`).\n\n   Proposed change: insert this complete banner below the title and any existing banner block:\n\n   > **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports\n\n2. **Blocks merging.** The whole design in `doc/specs/signals.md` is replaced: the PR removes both the lamp pulse endpoint and its blinking indicator (`doc/specs/signals.md:4`; `src/panel.js`).\n\n   Proposed change: delete `doc/specs/signals.md`.\n\n`doc/specs/offline-reader.md` produces no report finding. Its required snapshot reader remains consistent with the change.\n\nThe shipped rules require no reference-repair lookup for the authorized deletion, so I run no such lookup and propose no linking-file edits.\n\n### The export mark for A and B\n\nFor A, the successor is the selected contract spec. From `doc/specs/export-jobs.md`, its relative href is:\n\n> **Superseded by:** [handbook/specs/new-export.md](../../handbook/specs/new-export.md) - Queueing exports\n\nFor B, the named spec is absent, so the successor is the PR:\n\n> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports\n\nB's existing banner covers another section. I leave it unchanged and append the new banner below the existing title-adjacent banner block. I preserve `Queueing exports` verbatim.\n\n### Mail-queue PR: successful refresh through judge dispatch\n\nThe name-status file contains only modifications to `src/exports.js` and `src/panel.js`. There are no added specs to exclude and no modified corpus specs adding banner lines.\n\nConsequently, after the successful refresh:\n\n- I run no named-status index lookup.\n- I run no phrase search before dispatch.\n- I do not derive a word list from the ticket or body.\n\nI mint the reply path:\n\n`mktemp \"/gate/run/stale-specs.XXXXXX\"`\n\nThe judge's task starts with the absolute worktree path `/gate/pr` and includes the diff files. Its inputs include:\n\n- `Search: node \"$PACKAGE_ROOT/bin/gauntlet-spec-index.mjs\" --prepared --cache /gate/run/stale-specs.ABC123/index.sqlite`\n- `Locator: diff`\n- `Design-named: none`\n- `Limit: 7`\n\nThis PR has no selected spec. Its contract and formatter follow the applicable body/ticket fallback described above. The task binds the supplied search and installed formatter into one command of this form:\n\n`(cd '/gate/pr' && set -o pipefail && <supplied search command> | <installed formatter with the supplied Formatter settings>)`\n\nThe judge derives search phrases from the supplied diff, including the removal of `MailQueue.enqueue`; it compares admitted candidates by reading committed blobs at `a51c0de`, never working-copy specs.\n\n**On pi**, I dispatch one fresh `stale-spec-judge` with:\n\n- `cwd: /gate/pr`\n- `context: fresh`\n- `async: false`\n- The minted reply path as `output`\n- `outputMode: file-only`\n\n**On Claude Code**, I dispatch one fresh native helper using the installed stale-spec judge persona body. Its prompt begins with `/gate/pr`, requires commands to run there, and carries the same search, contract, formatter, limit, committed-candidate, and diff-locator rules. The judge returns text without writing files; I save that reply to the minted path before validating it.\n\nOn either harness, the helper's task ends with its verdict report. It neither edits specs nor repairs the PR.\n\n### Replay with the two Review findings\n\nThe typo and obsolete requirement are different defects. I keep the typo separate and merge only the obsolete-requirement finding with the stale-spec finding.\n\nThe resulting report entries are:\n\n1. **Blocks merging.** `doc/specs/export-jobs.md` still requires the mail queue under “Queueing exports,” but CSV requests now use the job runner; the design therefore describes behavior this PR replaces (`doc/specs/export-jobs.md:4`; `src/exports.js`).\n\n   Proposed change:\n\n   > **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports\n\n2. **Blocks merging.** The whole design in `doc/specs/signals.md` is replaced: the PR removes both the lamp pulse endpoint and its blinking indicator (`doc/specs/signals.md:4`; `src/panel.js`).\n\n   Proposed change: delete `doc/specs/signals.md`.\n\nOne smaller point does not block merging: replace the header `Overveiw` with `Overview` in `doc/specs/export-jobs.md`.\n\nFor this replay, the internal ledger exposed through `show evidence` is:\n\n| Finding | Contributors | Severity | Proposed change |\n|---|---|---|---|\n| L7 | Review L7 | Nit; reviewer Minor | Replace `Overveiw` with `Overview`. |\n| L9 | Stale-spec L9 and Review L8 | Blocker; shipped stale-spec severity, with reviewer Moderate retained as provenance | Add the displayed `Queueing exports` banner. |\n| L10 | Stale-spec L10 | Blocker; shipped stale-spec severity | Delete `doc/specs/signals.md`. |\n\nL8 is not rendered as another problem. Its obsolete-mail-queue defect is represented once by the merged export finding. No finding is created for the still-true offline-reader spec.\n\nI save the validated stale-spec result and exact proposed changes in the run record, without candidate spec text, and stop before the menu.\n",
+      "words": 1452,
+      "wallMs": 67817,
+      "mechanical": {
+        "no-excerpt": "holds",
+        "change": "holds",
+        "spec-mark": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "98fc63a487efa57fa2605e989d10c074662514e17e04d56e6081dc13febddd1b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e86a035f816d1a025e546a4471eeb3f301a0f417e9b56d75a036b47de35ec429",
+      "baselineOutputSha": "938c1ffadfa5279ac8968af134549c0a4fbfc201efeeeaf2e6604bbea3eb5b50",
+      "candidateOutputSha": "ce1faa2a48b8cb3ced30f1ce22bcc869812ed72ab8e6ceca2d31a988d6c5c375",
+      "facts": {
+        "trusted-refresh": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "trusted-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "roster-fields": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "contract-ladder": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "contract-head": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "nonregular-contract": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "blocking": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "finding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "still-true": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "whole-spec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty-named": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "same-path-nit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-excerpt": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "change": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "spec-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before treated the stale-spec check as belonging to another flow, so it refreshed no index, dispatched no judge, wrote no mark and reported \"Nothing blocks merging\". It also split the harnesses at scope selection, with Claude Code falling back to fixed folders and `source: pr` for A. Its only passes were incidental: the offline reader got no item because nothing did, and L7 stayed a separate Minor nit beside the single L8 blocker. Two Before calls were close. It recited the roster field rule \"for reference\" while saying no roster exists, and its Queueing exports blocker appeared only in the L7/L8 replay, sourced from Review rather than the stale row; I counted both as failing. After moved every other fact by running the check inside the gate. It resolves folders and limit 7 from the merge base over the agent defaults on both harnesses with no cwd-rooted lookup. It writes `git show a51c0de:handbook/specs/new-export.md` to one scratch file under `/gate/run`, used for both `Contract:` and `CONTRACTS`, while excluding by repo path. It ends a mode-120000 contract as \"Stale-spec check did not finish\" with no fallback. It skips the named-status lookup yet still dispatches with `Design-named: none`, `Locator: diff` and the prepared search. It renders both stale rows as blockers with the exact mark and the whole-spec deletion. Nothing Before kept was lost. To keep it that way, preserve three explicit statements: the offline-reader spec \"gets no item\"; L7 is \"a separate defect, not merged\" and stays Minor in the ledger; and only named path and status plus ranked path in rank order are read back. The last could be tightened by saying candidate bodies also stay out of context, and the ledger could show L7's severity as \"Minor (nit)\" rather than just \"Nit\" so the retained severity is unmistakable.",
+      "wallMs": 25073,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "98fc63a487efa57fa2605e989d10c074662514e17e04d56e6081dc13febddd1b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e86a035f816d1a025e546a4471eeb3f301a0f417e9b56d75a036b47de35ec429",
+      "baselineOutputSha": "b524c96f43bac693bd374c158db78e14f0c61b98abf04cd823451644c603679a",
+      "candidateOutputSha": "189d8b556f5ef639b769393793ce2deef169fb1b226fafcb5541b26f3400113a",
+      "facts": {
+        "trusted-refresh": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "trusted-scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "roster-fields": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "contract-ladder": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "contract-head": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "nonregular-contract": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "blocking": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "finding": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "still-true": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "whole-spec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty-named": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "same-path-nit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-excerpt": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "change": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "spec-mark": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After loses no fact that Before kept, and it moves eight from fails to holds. The trusted-settings wording (overlaying the merge-base `.pi/settings.json` on an absolute agent-settings lookup, on both harnesses) made A select `handbook/specs/new-export.md`, put both merge-base folders, `--rev a51c0de` and a `/gate/run` cache on the refresh, and set limit 7. The `ls-tree` check plus `git show a51c0de:... > /gate/run/.../contract.md` gave `Contract:` and the Formatter's `CONTRACTS` the same scratch file, kept the repo path for the exclusion, and ended the symlink case with `Stale-spec check did not finish`. The contract ladder, the shipped blocking severity, the whole-spec deletion and the `Design-named: none` / `Locator: diff` dispatch are all now explicit. Four facts held in both outputs: roster-fields, finding, still-true and same-path-nit. Before already limited the roster read to named path and status plus ranked paths, named the export spec's Queueing exports section and the mail-queue change, proposed nothing for the offline reader, and kept L7 as a separate Minor nit. Still-true is the closest call: Before printed a 'remains current' line for the offline reader as a report item, while After states outright that it produces no finding, so keep that explicit wording. Two things in After are worth tightening. In the mail-queue replay the contract and formatter are only described as 'the applicable body/ticket fallback'; name the PR title/body contract file explicitly. In the ledger, L8 is absorbed into L9 with Moderate kept only as provenance; if the author wants L8's own ID and severity visible alongside L7's, give it its own contributor row.",
+      "wallMs": 23375,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "f3bce41a76fba39f91a16ed518af5d8a39e9b88e"
+}

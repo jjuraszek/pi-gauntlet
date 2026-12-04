@@ -1,7 +1,9 @@
-for: 5f9a13ad28222069b444da6c7bd00288a96553ff6790b8e07011e52b70032466
+for: a70aa79c0f71dd545f34e3f99449939b0361ae943365f4a92b3b91fe237b97cf
 
 ## Change
-Repeat Convergence reviews use the last review's report and the diff since its head, even when that diff is empty. Only indexed gap fixes count as author work within that diff. On resume without the report or head, review the cumulative diff once to establish a new starting point (`convergence-rereview-delta`). The stale-spec check at closure is unchanged: verify refreshes the spec index before dispatch, and the judge receives a command that searches the prepared index without writing to it.
+Verify shares the search and judge procedure with the pull request gate without changing its own check. Verify still refreshes the index before dispatch and gives the judge a prepared search that does not write to the cache. Verify still accepts an existing design-named predecessor outside the configured spec folders and leaves write eligibility to the mark writer.
+
+Repeat Convergence reviews use the last review's report and the diff since its head, even when that diff is empty. Only indexed gap fixes count as author work within that diff. On resume without the report or head, review the cumulative diff once to establish a new starting point (`convergence-rereview-delta`).
 
 ## Expected to move
 - convergence-rereview-delta/empty: fails -> holds - Recheck the open CSV finding after a repair leaves the tree unchanged.

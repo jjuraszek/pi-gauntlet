@@ -127,7 +127,7 @@ test('the first report previews a saved, checked rejection note without exposing
   assert.match(report, /print exactly "Here is the saved rejection note\." as the one neutral lead-in sentence/);
   assert.match(report, /Put no rationale, recommendation or claim that these problems cannot be repaired in the lead-in/);
   assert.match(report, /one drafted body printed outside `show evidence`/);
-  assert.match(report, /Keep full drafted file edits, description bodies and replies.*behind that command/);
+  assert.match(report, /`show evidence`.*Except for \[step 4b's displayed changes\]\([^)]+\), keep full drafted file edits, description bodies and replies[^.]*behind that command/);
 });
 
 test('approach-conflict-report: each saved note has three compact sections', () => {

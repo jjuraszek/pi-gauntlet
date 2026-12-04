@@ -1,0 +1,2 @@
+- rename: mechanical: matches /\|\s*doc\/specs\/dispatch\.md\s*\|\s*still true\s*\|\s*-\s*\|/
+- intent: judged: The reason explains that outbound parcels still use the same dispatch design under the new class name.

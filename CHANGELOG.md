@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The PR gate reports earlier specs whose design the diff makes false and specs the PR marks wholly replaced but leaves in the tree. Selecting the displayed fix marks the affected sections or deletes a wholly replaced spec by default. (#199)
+
 ## v9.4.1 - 2026-12-04
 
 - After a repair, the final code review gets the previous Convergence report and only the diff since that review, rather than starting over at the first audit.

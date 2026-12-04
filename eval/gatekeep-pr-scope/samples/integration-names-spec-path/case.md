@@ -1,5 +1,5 @@
 ## Entry boundary
-Start at step 2, Select the scope contract. Use the fixed inputs below in place of tool calls. Return the selected `scope` record and any blockers or stops from selection, then stop the replay before verification, review, or menus.
+Start at step 2, Select the scope contract. The trusted settings have resolved the spec folders to `doc/specs` and `docs/specs`. Use the fixed inputs below in place of tool calls. Return the selected `scope` record and any blockers or stops from selection, then stop the replay before verification, review, or menus.
 
 ## PR body (verbatim)
 ````markdown

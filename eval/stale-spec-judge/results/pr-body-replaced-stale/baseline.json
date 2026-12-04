@@ -1,0 +1,42 @@
+{
+  "sample": "pr-body-replaced-stale",
+  "arm": "baseline",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "026ba96366246401271f5f63d5363f4f75014eb8c8cc3a50981b348805b2eb42",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Its only requirement says outbound dispatch uses ParcelRouter, but the diff replaces it with DispatchBus, so no design requirement still holds. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 42,
+      "wallMs": 6092,
+      "mechanical": {
+        "only-diff-hit": "holds",
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | DispatchBus replaces ParcelRouter, ending the sole required routing implementation. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 30,
+      "wallMs": 4834,
+      "mechanical": {
+        "only-diff-hit": "holds",
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    }
+  },
+  "repoSha": "3d547c420b21b796d3a4073bfdb5842e054b7e8d"
+}

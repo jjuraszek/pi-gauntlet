@@ -50,7 +50,7 @@ Otherwise choose the available row that settles this PR with the fewest human st
 | Row | Availability | Pick |
 |---|---|---|
 | `deliver` | Helpers, positive maxFixRounds, head_pushable true | Run the persistent delivery course to readiness, obstacle or cap; use `fix-wave.md` accounting. |
-| `deliver with nits` | Delivery available and nits remain | Store deliver-nits; take the displayed spec edits and all current and later ordinary nits. |
+| `deliver with nits` | Delivery available and nits remain, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix) | Store deliver-nits; take the displayed spec edits and all current and later ordinary nits. |
 | `assess` | Initial or obstacle | Post open blockers with locators as one head-pinned review through `post-selection-loop.md` `### Fix wave`; with zero blockers post nothing. Render assess-terminal, without repair or sync; keep C# replies behind reply. |
 | `reject` | Initial or obstacle; `work_started == false`; `reject_withdrawn == false`; at least one open approach blocker; PR `OPEN` | Open the reject menu through `reject.md`. Write nothing. |
 | `approve workflow run` | Held run on assessed head; viewer_permission WRITE, MAINTAIN or ADMIN | Run `gh api --method POST repos/<base-owner>/<base-repo>/actions/runs/<id>/approve`, refresh and watch under the course. |
@@ -86,7 +86,7 @@ Choose the recommendation through `## Recommendation`; print its `[recommended]`
 | `fast-forward` | `merge` is offered and ancestry exits 0; on BLOCKED require both merge bypass and base push permission | Push the PR's checked commits to `<base>` unchanged, with no GitHub merge. |
 | `rebase` | Ancestry exits 1; all merge preconditions hold except possibly BEHIND; helpers available, head_pushable true, human viewer is the non-bot author, `GIT_NO_LAZY_FETCH=1 git rev-list --merges <tip>..<assessed head>` succeeds with empty output, and a sync slot is free (or accounting uninitialized with positive configured cap) | Label `rebase onto <base>, then fast-forward`: replay the PR onto `<base>` and re-check. Offer fast-forward on the following menu if ready; this pick never lands. |
 | `approve` | viewer.is_author false, zero blockers, non-draft | Approve; persist approved_head only after success. |
-| `fix nits` | Nits outside the course; helpers and head_pushable true; accounting permits one iteration | Run exactly one delivery iteration, course unchanged; initialize missing accounting through `fix-wave.md` `## Wave`. |
+| `fix nits` | Nits outside the course, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix); helpers and head_pushable true; accounting permits one iteration | Run exactly one delivery iteration, course unchanged; initialize missing accounting through `fix-wave.md` `## Wave`. |
 | `reply` | Unposted drafted reply, source review complete | Post drafted replyable C# replies; exact `reply <n>` selects one. |
 | `deliver` | Assess-terminal; action's delivery availability | Switch to the delivery course defined in action. |
 | `stop` | Always | Run `cleanup.md` `## Teardown`; keep final stop distinct from non-final assess-terminal stop. |

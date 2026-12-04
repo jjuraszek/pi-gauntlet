@@ -1,6 +1,7 @@
 # Housekeeping and the gauntlet's own output: spec folders and unpushed default-branch commits
 
 > **Superseded by:** [doc/specs/2026-12-03-gh-198-retire-old-specs-by-age.md](./2026-12-03-gh-198-retire-old-specs-by-age.md) - the sentences in "3. Check", "4. Decide", "5. Fix" and "6. Report" that make `spec-superseded` the only spec rule, the only spec card and the only class allowed to delete specs, and the Report line counting specs "searched for the banner only"
+> **Superseded by:** [doc/specs/2026-12-04-gh-199-gatekeep-stale-spec-cleanup.md](./2026-12-04-gh-199-gatekeep-stale-spec-cleanup.md) - "4. Decide": the Why it matters clause that another spec is the full replacement
 
 **Goal:** Make `/skill:housekeeping` fit two things the gauntlet workflow produces: it stops content-checking spec and plan folders and offers one Delete-or-Keep card for specs marked fully superseded, and its no-argument run on a clean checkout checks the unpushed default-branch commits and folds accepted fixes into the last one without pushing.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
