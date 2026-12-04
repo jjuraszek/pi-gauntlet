@@ -29,3 +29,4 @@ row 2 failed | Both consumer checkouts and session stores were located, but the 
 row 2 failed | The live replay reached stage 1, where one scout read 126978 spec characters against the 100000-character limit. | Enforce one budget per corpus across calls, replay the cached arguments locally, then resume the experiment before choosing a winner.
 row 2 failed | The cached replay stayed within both read limits, but the live configuration assigns all three votes to one judge model. | Configure two more distinct judge models and resume the experiment on the existing cases before selecting a winner.
 amended | 1 item | Independent judge calls
+row 2 escalated | implModel round | allowed attempts 10
