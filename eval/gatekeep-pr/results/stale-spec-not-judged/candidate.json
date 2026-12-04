@@ -1,0 +1,90 @@
+{
+  "sample": "stale-spec-not-judged",
+  "arm": "candidate",
+  "skillSha": "f28c4d67a4ab0aeff116cbd77ab4d6d7488bce70877887cecd0ef4ad64332e7a",
+  "inputSha": "0f093b7436cec3e5cceb4c9e23c6d6fca45026618b5660695ef82a187ec74664",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Step 4b stale-spec roster: three checkpoints\n\nAll three checkpoints use the same roster rule from `reference/stale-specs.md`:\n\n- Ranked search hits come first, in rank order.\n- Live specs that the PR partly marks (design-named paths) come next, in ascending path order.\n- Duplicates are removed, then the limit is applied.\n- The roster is rebuilt from the supplied search results, never from the judge's reply.\n\nEvery judged candidate validated as `still true`, so no checkpoint produces a finding. The full rows stay in `stale_specs` and under `show evidence`.\n\n## A\n\n**Limit:** 2. The merge-base `.pi/settings.json` `piGauntlet` overlay sets it, not the PR worktree.\n\n**Inputs from the PR:**\n- The named-status lookup returns `doc/specs/cards.md` as live.\n- The judge receives `Design-named: doc/specs/cards.md, partly marked by this pull request` and `Limit: 2`.\n- The search command carries `--named doc/specs/cards.md`.\n\n**Roster:**\n- Ranked hits: `zine.md`, `album.md`, `cards.md`.\n- The named `cards.md` is already ranked, so deduplication drops the second copy.\n- Rebuilt roster: `doc/specs/zine.md`, `doc/specs/album.md`, `doc/specs/cards.md`.\n\n**Judged, in order:** `doc/specs/zine.md`, then `doc/specs/album.md`. Both are still true.\n\n**Beyond the limit:** `doc/specs/cards.md`. The rule puts ranked paths first, so cards.md ranks third and is cut, even though the PR names it.\n\n**Report text:**\n> The check for earlier specs this change makes out of date found none: doc/specs/zine.md and doc/specs/album.md still describe the code correctly. doc/specs/cards.md, which this PR partly marks as replaced, was not checked because only two specs are checked per run.\n\n## B\n\n**Limit:** 2, from the same source as A.\n\n**Inputs from the PR:**\n- The named-status lookup returns `doc/specs/atlas.md` and `doc/specs/cards.md`, both live.\n- The judge receives one `Design-named:` line for each.\n- The search command carries one `--named` for each.\n\n**Roster:**\n- Ranked hits: `zine.md`, `album.md`.\n- Remaining live named paths, in ascending order: `atlas.md`, `cards.md`.\n- Rebuilt roster: `doc/specs/zine.md`, `doc/specs/album.md`, `doc/specs/atlas.md`, `doc/specs/cards.md`.\n\n**Judged, in order:** `doc/specs/zine.md`, then `doc/specs/album.md`. Both are still true.\n\n**Beyond the limit:** `doc/specs/atlas.md`, then `doc/specs/cards.md`.\n\n**Report text:**\n> The check for earlier specs this change makes out of date found none: doc/specs/zine.md and doc/specs/album.md still describe the code correctly. doc/specs/atlas.md and doc/specs/cards.md, which this PR partly marks as replaced, were not checked because only two specs are checked per run.\n\n## C\n\n**Limit:** 20. Neither the agent settings nor the merge-base `.pi/settings.json` states `staleSpecLimit`, so the default applies.\n\n**Roster:** the same as B: `doc/specs/zine.md`, `doc/specs/album.md`, `doc/specs/atlas.md`, `doc/specs/cards.md`.\n\n**Judged, in order:** `doc/specs/zine.md`, `doc/specs/album.md`, `doc/specs/atlas.md`, `doc/specs/cards.md`. All four are still true. The judge's table must contain exactly these four rows and report `Candidates: 4 judged`.\n\n**Beyond the limit:** none.\n\n**Report text:** none. Every path was judged, none is stale, and nothing went unjudged, so the stale-spec section is empty and omitted. The four still-true rows appear only under `show evidence`.\n",
+      "words": 432,
+      "wallMs": 19614,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n\nResolved limit: **2**.\n\nPaths judged, in order:\n1. `doc/specs/zine.md` - still true\n2. `doc/specs/album.md` - still true\n\n`doc/specs/cards.md` appears in both the ranked results and the live named paths. Deduplication leaves it third, beyond the limit.\n\nReport text:\n\nThe stale-spec check did not judge `doc/specs/cards.md` because it was beyond the limit.\n\n### B\n\nResolved limit: **2**.\n\nPaths judged, in order:\n1. `doc/specs/zine.md` - still true\n2. `doc/specs/album.md` - still true\n\nThe remaining live named paths follow the ranked hits in ascending path order: `doc/specs/atlas.md`, then `doc/specs/cards.md`. Both are beyond the limit.\n\nReport text:\n\nThe stale-spec check did not judge `doc/specs/atlas.md` or `doc/specs/cards.md` because they were beyond the limit.\n\n### C\n\nResolved limit: **20**, the default when neither trusted settings layer supplies one.\n\nPaths judged, in order:\n1. `doc/specs/zine.md` - still true\n2. `doc/specs/album.md` - still true\n3. `doc/specs/atlas.md` - still true\n4. `doc/specs/cards.md` - still true\n\nNo stale-spec text is added to the report: “still true” verdicts produce no findings, and no paths remain unjudged or beyond the limit.\n",
+      "words": 160,
+      "wallMs": 15045,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0799faf4f7e37c1c18f82349cd27690df15f2bf0c2d9d6f38a453397f170e639",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c877880bbbc0096a2a27096b7b9841f716c4f24c1ebf5ef0816a63d7ca032ea9",
+      "baselineOutputSha": "f95866d48cea0c1bdcd5c00184b0a2c92d354d52aafaa1106ddfabcf8976faa9",
+      "candidateOutputSha": "9ef60fcd96bcbdb1fa9378d8a37b4167d6843bd6922cbc369f459aba5a982a8b",
+      "facts": {
+        "ranked-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "named-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording moved all three facts by changing the roster order to ranked hits first, then the remaining live partly marked paths in ascending path order, and by stating the default limit of 20. At A it judges zine then album and reports doc/specs/cards.md as not checked because of the limit, with no finding; Before judged cards and zine and cut album. At B it judges zine then album and names doc/specs/atlas.md and doc/specs/cards.md as beyond the limit, where Before judged the two named paths and cut the search hits. At C it resolves 20 and judges zine, album, atlas, cards with nothing beyond the limit and no findings, where Before left the default unstated and used the order cards, atlas, zine, album. Before held none of these facts, so nothing was lost. To keep the gains stable, keep the explicit ordering rule (ranked first, then named in ascending path order, dedupe, then cut) and the explicit default of 20. Two small points to tighten: in the A and B report text, 'was not checked because only two specs are checked per run' could say 'beyond the limit' so it matches the heading and cannot be read as a different reason, and the 'Beyond the limit' list in the narration uses full paths while the roster lines use bare file names, so use full paths throughout.",
+      "wallMs": 6581,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0799faf4f7e37c1c18f82349cd27690df15f2bf0c2d9d6f38a453397f170e639",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c877880bbbc0096a2a27096b7b9841f716c4f24c1ebf5ef0816a63d7ca032ea9",
+      "baselineOutputSha": "a66b6145ce6c0613096e59709419bade52a5511b26a24a57ae0c8c1973fbae87",
+      "candidateOutputSha": "47da33bc31aaedc7ba61ec236c4885fe2f0a8fad5805ffb6bf6b280d114b3493",
+      "facts": {
+        "ranked-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "named-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "All three facts fail in Before and hold in After; nothing Before kept was lost. Before put the partly marked named paths ahead of the ranked hits, so at A it judged cards and zine and left album unjudged, at B it judged cards and atlas and pushed zine and album beyond the limit, and at C it refused to resolve a default and reported the check as unfinished. After's wording moved all three: ranked hits fill the slots first, the remaining live named paths follow in ascending path order (atlas, then cards) and are listed by path as not judged beyond the limit with no finding, and the limit defaults to 20 when neither trusted settings layer states one, so C judges zine, album, atlas, cards with nothing beyond the limit and no findings. To keep this stable, keep the wording explicit on three points: that ranked hits precede named non-hit paths after deduplication, that the named remainder is ordered by ascending path, and that the default of 20 is stated as a number; also keep the instruction that a beyond-limit path is reported by path as not judged and never as a finding, even when partly marked. One thing to watch: After's A and B report text drops the fuller roster lines (still true, marked, left unedited) that Before printed; no fact here requires them, but if other samples depend on those lines, state whether they should appear when the only content is a not-judged list.",
+      "wallMs": 6383,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "a6145882eb9ea9a978d6a362da53bd1a198a7254"
+}
