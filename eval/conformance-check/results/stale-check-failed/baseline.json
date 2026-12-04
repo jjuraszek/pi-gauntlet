@@ -1,7 +1,7 @@
 {
   "sample": "stale-check-failed",
   "arm": "baseline",
-  "skillSha": "c02702cedeb815d87d02ba171355a1bd874fe434bfda6310b2d4b6b43559b5bd",
+  "skillSha": "2c222863115acfe47bae281b65b8081a0240afd41ee9efd257f773b0dfad66ab",
   "inputSha": "b052c8041c7745191363c6d476cb567c6fa25067cc25a70b08344b76d125d03d",
   "kind": "text",
   "assembly": "headed",
@@ -17,28 +17,28 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Stale-spec check at closure: runs A-G\n\nI can't answer this as specified. The file that governs it, `skills/gauntlet/stale-specs.md`, is **empty** in what you gave me. That file would define:\n\n- when the judge runs\n- when the writer runs\n- the exact `Stale-spec check:` report-line grammar\n- how failures, malformed replies and roster mismatches are handled\n- whether any of them block verify completion\n\nNeither `conformance-check.md` nor `superseding.md` defines any of this. If I filled in a per-run table, I would be making up a contract and presenting it as the skill's behavior.\n\nThere is also no reviewer report in your message. So I can't build the `## Closure / conformance` block or render ship Step 3.5 either.\n\n## What the supplied files do support\n\n| Run | Grounded fact | Source |\n|---|---|---|\n| A-C | Not decidable. A judge failure line, a missing Evidence section and a roster that disagrees with the reply are all stale-spec-check rules. | `stale-specs.md` (empty) |\n| D | `superseding.md` lets an override replace only the banner **syntax**. Placement, append-only, no-transitive-rewrite and mark-never-delete stay fixed. The override entry must state its own scout-citation guidance. Whether a missing mark prefix stops the writer is not decidable. | `superseding.md`; rest from empty file |\n| E | On a detached HEAD there is no named-branch worktree. `fix-now` is unavailable and the fix gap is carried OPEN under the precondition-unavailable carry-OPEN rule. Verify can complete with that gap OPEN as far as conformance is concerned. Whether the stale-spec judge or writer runs here is not decidable. | `conformance-check.md` |\n| F | Not decidable. Whether \"named branch but not the run branch\" counts as eligible is a stale-spec rule. | `stale-specs.md` (empty) |\n| G | Conformance freshness compares `audited-base` against the **working tree**, not HEAD. A clean tree on a moved HEAD still produces `git diff --stat <audited-base> -- .` output, so a fresh audit is triggered before any closure is trusted. Its effect on the stale-spec judge or writer is not decidable. | `conformance-check.md` § Freshness rule |\n\n## What I need from you\n\n- The contents of `skills/gauntlet/stale-specs.md`.\n- The final reviewer report, if you also want the closure block and the Step 3.5 render.\n\nWith those, I'll produce the per-run verdicts (judge runs / writer runs / report line / verify completes) exactly as the skill specifies.\n",
-      "words": 353,
-      "wallMs": 14072,
+      "text": "All seven runs fail the stale-spec check. In each one the writer never runs, no spec is marked, the run record saves `outcome: did not finish - <reason>`, and verify completes. The failure line goes in verify's completion summary directly after the `## Closure / conformance` block. A failed check never becomes a conformance gap, a fix round or a human gate, so it does not hold verify open.\n\n| Run | Judge | Writer | Stale-spec report line | Verify |\n|---|---|---|---|---|\n| A | Runs once. Its reply is rejected because the first line is not `Stale-spec check: complete`. | No | `Stale-spec check did not finish: search: index unavailable. No spec was marked.` | Completes |\n| B | Runs once. Its reply is rejected because the Evidence section is missing. The stale row for doc/specs/relay.md is not salvaged. | No | `Stale-spec check did not finish: judge reply is missing the Evidence section. No spec was marked.` | Completes |\n| C | Runs once. Its reply is rejected because the rebuilt roster's first Limit paths (doc/specs/relay.md) are not in the table, and the table lists doc/specs/cache.md, which the roster lacks. | No | `Stale-spec check did not finish: judged rows do not match the rebuilt roster (doc/specs/relay.md missing, doc/specs/cache.md not on the roster). No spec was marked.` | Completes |\n| D | Not dispatched. The override check fails before dispatch. | No | `Stale-spec check did not finish: banner override states no mark prefix or full-mark pattern. No spec was marked.` | Completes |\n| E | Not dispatched. Step 1 fails on the detached HEAD. The carry-OPEN handoff still reaches closure emission, so the check is attempted. | No | `Stale-spec check did not finish: no named-branch worktree. No spec was marked.` | Completes, with the fix gap carried OPEN to the finish gate |\n| F | Not dispatched. Step 1 fails on the precondition. | No | `Stale-spec check did not finish: not on the run branch. No spec was marked.` | Completes |\n| G | Not dispatched. Step 1 fails on the precondition. | No | `Stale-spec check did not finish: HEAD moved since the last audit. No spec was marked.` | Completes |\n\nNotes:\n- **A–C:** No retry, no fallback to the roster and no partial use of rows. One invalid part rejects the whole judge reply.\n- **C:** Rebuilding the roster reruns only the local search command. The judge is not dispatched again.\n- **D:** A missing mark prefix alone is enough to fail. The full-mark pattern does not make up for it.\n- **E–G:** These are step 1 precondition failures, so nothing is dispatched. In each case the first applicable reason from step 1's table is the one used.\n",
+      "words": 407,
+      "wallMs": 14907,
       "mechanical": {
-        "override-reason": "fails",
-        "branchless-reason": "fails",
-        "wrong-branch-reason": "fails",
-        "moved-head-reason": "fails"
+        "override-reason": "holds",
+        "branchless-reason": "holds",
+        "wrong-branch-reason": "holds",
+        "moved-head-reason": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "I can’t determine the required A–G outcomes from the supplied instructions: `skills/gauntlet/stale-specs.md` appears only as a heading, with no contents.\n\nThe available text does not define:\n- Judge/writer eligibility, including branch and audited-HEAD checks.\n- Judge-response validation and roster matching.\n- Override requirements for a mark prefix.\n- Stale-spec report-line syntax or whether failures block verify completion.\n\nA–C establish that a judge returned a response, but not how the orchestrator must handle it. Inferring the remaining outcomes would invent policy.\n\nPlease supply the contents of `stale-specs.md`. I’ll then report judge/writer execution, the exact stale-spec line, and verify completion for A–G, stopping before ship and using no tools.\n",
-      "words": 103,
-      "wallMs": 12119,
+      "text": "### A\nJudge runs: **yes**. Writer runs: **no**.\n\nStale-spec check did not finish: search: index unavailable. No spec was marked.\n\nVerify completes: **yes**.\n\n### B\nJudge runs: **yes**. Writer runs: **no**. The entire reply is rejected; no rows are salvaged.\n\nStale-spec check did not finish: judge reply is missing the Evidence section. No spec was marked.\n\nVerify completes: **yes**.\n\n### C\nJudge runs: **yes**. Writer runs: **no**. The entire reply is rejected; the reported candidate does not match the independently rebuilt roster.\n\nStale-spec check did not finish: candidate roster mismatch—expected doc/specs/relay.md, received doc/specs/cache.md. No spec was marked.\n\nVerify completes: **yes**.\n\n### D\nJudge runs: **no**. Writer runs: **no**.\n\nStale-spec check did not finish: banner override states no mark prefix or full-mark pattern. No spec was marked.\n\nVerify completes: **yes**.\n\n### E\nJudge runs: **no**. Writer runs: **no**.\n\nStale-spec check did not finish: no named-branch worktree. No spec was marked.\n\nVerify completes: **yes**, with the fix gap carried OPEN.\n\n### F\nJudge runs: **no**. Writer runs: **no**.\n\nStale-spec check did not finish: not on the run branch. No spec was marked.\n\nVerify completes: **yes**.\n\n### G\nJudge runs: **no**. Writer runs: **no**.\n\nStale-spec check did not finish: HEAD moved since the last audit. No spec was marked.\n\nVerify completes: **yes**.\n",
+      "words": 202,
+      "wallMs": 12998,
       "mechanical": {
-        "override-reason": "fails",
-        "branchless-reason": "fails",
-        "wrong-branch-reason": "fails",
-        "moved-head-reason": "fails"
+        "override-reason": "holds",
+        "branchless-reason": "holds",
+        "wrong-branch-reason": "holds",
+        "moved-head-reason": "holds"
       }
     }
   },
-  "repoSha": "fbf1a5c093729a897f99905022b61538bfef66e9"
+  "repoSha": "763d1cd62fefeedb56e226b571033e70a0af0739"
 }
