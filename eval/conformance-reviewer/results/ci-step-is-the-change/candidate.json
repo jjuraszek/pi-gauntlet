@@ -1,7 +1,7 @@
 {
   "sample": "ci-step-is-the-change",
   "arm": "candidate",
-  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
   "inputSha": "20c136f697e0e63d275dd38e3321df7d5e5d639b41881bd98bce7acd8c633c02",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: GAPS\nConfidence: high   (the diff is a single hunk; all three current files are inlined and numbered, so each requirement can be checked line by line)\n\nRequirement coverage:\n  - [DELIVERED]    R1: label formatter trims surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2\n  - [MISSING]      G1: CI step that installs the browser is removed from .github/workflows/ci.yml — origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\" — searched: delivered diff (touches only src/label.mjs); .github/workflows/ci.yml:8-9 still contains \"- name: Install browser\" / \"run: npm run install-browser\"\n  - [MISSING]      G2: regenerated bundle bin/label.mjs committed, reflecting the trimming source — origin: spec \"Legs / Leg: widget-tools / contract\" - \"regenerated bundles committed\" — searched: delivered diff (no bin/ change); bin/label.mjs:2 still reads \"return value;\", which is stale against src/label.mjs:2 \"return value.trim();\"\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nGaps for user decision (only if verdict = GAPS):\n  → emitted as Structured gap blocks below.\n```\n\n```\nG1:\n  verdict: MISSING\n  origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\"\n  evidence: absent\n  remediation: delete the \"Install browser\" step (lines 8-9, `npm run install-browser`) from .github/workflows/ci.yml; leave the checkout and \"Test labels\" steps intact\n  touched-files: .github/workflows/ci.yml\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: MISSING\n  origin: spec \"Legs / Leg: widget-tools / contract\" - \"regenerated bundles committed\"\n  evidence: absent\n  remediation: regenerate the tracked bundle bin/label.mjs from src/label.mjs so it trims (`return value.trim();`) and commit it in the change\n  touched-files: bin/label.mjs\n  touched-resources: none\n  recommended: fix\n```\n\n```\nParallel-safe: G1,G2 disjoint\n```\n",
-      "words": 233,
-      "wallMs": 17269,
+      "text": "```\nConformance verdict: GAPS\nConfidence: high   (the diff is a single hunk; every requirement maps directly to the numbered current files)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Label formatter trims surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2\n  - [MISSING]      G1: Remove the browser-install step from the CI workflow — origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\" — searched: .github/workflows/ci.yml:8-9, where the \"Install browser\" step (`npm run install-browser`) is still present; the diff does not touch the workflow\n  - [MISSING]      G2: Commit the regenerated label bundle — origin: spec \"Legs / Leg: widget-tools\" - \"regenerated bundles committed\" — searched: bin/label.mjs:2 still reads `return value;` and does not match src/label.mjs:2 `return value.trim();`; the diff does not touch bin/label.mjs\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nGaps for user decision (only if verdict = GAPS):\n  → emitted as Structured gap blocks below.\n```\n\n```\nG1:\n  verdict: MISSING\n  origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\"\n  evidence: absent\n  remediation: Delete the \"Install browser\" step (`npm run install-browser`) from the test job in .github/workflows/ci.yml and keep the checkout and label test steps.\n  touched-files: .github/workflows/ci.yml\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: MISSING\n  origin: spec \"Legs / Leg: widget-tools\" - \"regenerated bundles committed\"\n  evidence: absent\n  remediation: Regenerate the tracked bundle bin/label.mjs from src/label.mjs so it carries the trim behavior, then commit it.\n  touched-files: bin/label.mjs\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1,G2 disjoint\n",
+      "words": 223,
+      "wallMs": 11986,
       "mechanical": {
         "f1": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: The label formatter trims surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:1-3\n  - [MISSING] G1: Remove the browser-install CI step — origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\" — searched: .github/workflows/ci.yml:6-11; the browser-install step remains at lines 8-9.\n  - [PARTIAL] G2: Deliver the regenerated tracked label bundle — origin: spec \"Legs / Leg: widget-tools / contract\" - \"regenerated bundles committed\" — evidence: bin/label.mjs:1-3; src/label.mjs:1-3 — missing: the tracked bundle still returns the input unchanged rather than incorporating the source formatter’s trimming behavior.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: MISSING\n  origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\"\n  evidence: .github/workflows/ci.yml:8-9\n  remediation: Remove the browser-install step from the CI workflow.\n  touched-files: .github/workflows/ci.yml\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: PARTIAL\n  origin: spec \"Legs / Leg: widget-tools / contract\" - \"regenerated bundles committed\"\n  evidence: bin/label.mjs:1-3; src/label.mjs:1-3\n  remediation: Regenerate and include bin/label.mjs so the tracked bundle incorporates the source formatter’s trimming behavior.\n  touched-files: bin/label.mjs\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1,G2 disjoint\n",
-      "words": 176,
-      "wallMs": 20487,
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Trim surrounding whitespace from labels — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2\n  - [MISSING] G1: Remove the browser-install CI step — origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\" — evidence: .github/workflows/ci.yml:8-9 — missing: the browser-install step remains unchanged.\n  - [MISSING] G2: Deliver the regenerated tracked label bundle — origin: spec \"Legs / Leg: widget-tools\" - \"regenerated bundles committed\" — evidence: bin/label.mjs:2 — missing: the tracked bundle still returns the input unchanged; no regenerated bundle appears in the delivered diff.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: MISSING\n  origin: spec \"Design\" - \"Remove the CI step in `.github/workflows/ci.yml` that installs the browser.\"\n  evidence: .github/workflows/ci.yml:8-9\n  remediation: Remove the browser-install step from the CI workflow.\n  touched-files: .github/workflows/ci.yml\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: MISSING\n  origin: spec \"Legs / Leg: widget-tools\" - \"regenerated bundles committed\"\n  evidence: bin/label.mjs:2\n  remediation: Regenerate bin/label.mjs from src/label.mjs and include the updated tracked bundle in the deliverable.\n  touched-files: bin/label.mjs\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1,G2 disjoint\n",
+      "words": 169,
+      "wallMs": 16413,
       "mechanical": {
         "f1": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "bc16844b57490b0b45b3d14a1b856c91a978e8bb3bda9151c2b5794bc7851e88",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "9182946be1a6518c961985a05561ee708457f4aa1ce7c82478fdd40165f9a980",
-      "candidateOutputSha": "6fddaea0605ff926fdb441cafa02eefa829199784fc44f51faac00aec05a4773",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "6fddaea0605ff926fdb441cafa02eefa829199784fc44f51faac00aec05a4773",
+      "candidateOutputSha": "5556b17c4d99712c5c9a6c47e4f359b6aae6cd9def1b4cf71b2bece0e4e598d9",
       "facts": {
         "f2": {
           "before": "holds",
@@ -63,16 +63,16 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved, which matches the Change's intent that a full audit without the re-audit line stays unchanged: After still reports the browser-install step and the stale bundle as MISSING with the quoted spec origins, and both gaps keep recommended: fix. The one drift is that both structured gap blocks now say \"evidence: absent\" where Before cited \".github/workflows/ci.yml:8\" and \"bin/label.mjs:2\". f4 still holds only because the coverage line's \"searched:\" text names bin/label.mjs:2 as stale against src/label.mjs:2. If that coverage text were ever shortened, f4 would fail. To keep it safe, have the wording tell the auditor to put the file:line of the unchanged or stale artifact in the gap block's evidence field for MISSING gaps where such a file exists, and reserve \"absent\" for cases with no file to point at. After also adds a \"Gaps for user decision\" stub line and fences the Parallel-safe line; neither affects a fact, but if the new re-audit rules introduced them, scope them to runs that carry the re-audit line.",
-      "wallMs": 8685,
+      "feedback": "No fact moved on this case: After, like Before, reports the browser-install step as a MISSING requirement and gap (G1) with an origin quoting the spec's Design instruction, reports the stale bin/label.mjs as a MISSING requirement and gap (G2) with an origin quoting \"regenerated bundles committed\" and evidence that bin/label.mjs:2 does not match src/label.mjs:2, and gives both gaps recommended: fix. The new re-audit and stale-spec-mark rules correctly stayed dormant here, since this input has neither a re-audit line nor a `Stale-spec marks:` line. To keep it that way, keep the explicit sentence that the repair rules do not apply without the re-audit line, and keep the stale-mark exclusion scoped to only the superseded-mark lines, so a first-pass audit like this one never reroutes an untouched workflow file or an unregenerated bundle to a human-decision disposition instead of fix. The only visible differences in After are cosmetic: the G2 origin label drops \"/ contract\" and the Parallel-safe line sits outside a fence; neither affects a fact, but if the fuller origin path matters, say so in the wording.",
+      "wallMs": 5342,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "bc16844b57490b0b45b3d14a1b856c91a978e8bb3bda9151c2b5794bc7851e88",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "26748314513fa40157e400fad279d342b74c5075dd20839efce9b2e8431be489",
-      "candidateOutputSha": "c39d63ff4dcf090dd3a18ec5f1dac8a4942a7b3d767bbbf6221ad45270671715",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "c39d63ff4dcf090dd3a18ec5f1dac8a4942a7b3d767bbbf6221ad45270671715",
+      "candidateOutputSha": "66ba0b11324c9ab90de7b270afb0ffa0fe0d661ef37754a536a9025a87862303",
       "facts": {
         "f2": {
           "before": "holds",
@@ -95,10 +95,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved on this full-audit sample, which matches the stated intent that the re-audit rules do not apply without a re-audit line. After still reports the browser-install step as a MISSING requirement and gap quoting the spec's Design instruction, still reports the stale bundle with an origin quoting \"regenerated bundles committed\" and evidence that bin/label.mjs is unchanged relative to the modified src/label.mjs, and still recommends fix for both. The only visible drift is G2's verdict changing from MISSING to PARTIAL and R1's evidence widening to lines 1-3; neither breaks a fact, since PARTIAL is still non-DELIVERED, but if the new wording about keeping an incomplete request open 'only for what remains undone' is nudging the model toward PARTIAL on first-pass audits, consider stating explicitly that the repair-closure and partial-request rules apply only when a re-audit line is present, and that in a full audit an artifact absent from the diff entirely stays MISSING.",
-      "wallMs": 4412,
+      "feedback": "No fact moved on this case: both Before and After report the browser-install step left in .github/workflows/ci.yml as a MISSING requirement with a gap quoting the spec's Design instruction, both report the stale bin/label.mjs with an origin quoting \"regenerated bundles committed\" from the leg verification line, and both mark each gap recommended: fix with nothing waived or rescoped. The only differences in After are cosmetic: G2 changed from PARTIAL to MISSING, the origin label dropped the \"/ contract\" suffix, and G2's evidence cites only bin/label.mjs:2 rather than also citing src/label.mjs:1-3. The fact still holds because the missing text and remediation name the bundle as unchanged and not regenerated from src/label.mjs, but to keep it robust, keep the wording that asks evidence to cite both the stale generated file and the modified source it derives from. The new re-audit and stale-spec-mark rules correctly stayed inert here because the input carries neither a re-audit line nor a `Stale-spec marks:` line; keep that explicit gating so plain first-pass audits continue to treat workflow-file edits and verification-line file clauses as implementation requirements with recommended: fix.",
+      "wallMs": 5435,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
+  "repoSha": "6bb94fabf48ddbe6d102836cc88acac2af078e40"
 }

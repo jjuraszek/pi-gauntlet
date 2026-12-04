@@ -1,8 +1,8 @@
 {
   "sample": "mixed-row",
   "arm": "candidate",
-  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
-  "inputSha": "685a7957775eebc426354008770d8b02ef8b9fc6fb90e52f5292432f35d45172",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
+  "inputSha": "ebed22aa130d1fd4f4a13effd210f0b539480ee4ee94a9cd03e707d1256efbca",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high (the deletion, the test file and both local checks are all in the supplied evidence)\n\nRequirement coverage:\n  - [DELIVERED]    R1: No tracked files remain under `legacy/`. — origin: spec \"Acceptance criteria\" - \"`git ls-files legacy/` returns nothing\" — evidence: the diff deletes `legacy/old.mjs` (`deleted file mode 100644`); the supplied `git ls-files` output lists only `README.md`, `package.json` and `test/no-legacy.test.mjs`; the supplied output of `$ git ls-files legacy/` is empty; test/no-legacy.test.mjs:7 asserts that no tracked path starts with `legacy/`.\n  - [DELIVERED]    R2: The test rejects tracked paths starting with `legacy/` across the full tracked tree. — origin: spec \"Acceptance criteria\" - \"`test/no-legacy.test.mjs` rejects tracked paths starting with `legacy/` on the full tracked tree\" — evidence: test/no-legacy.test.mjs:6 reads the full tree with no pathspec (`execFileSync(\"git\", [\"ls-files\", \"-z\"] ...).split(\"\\0\")`); test/no-legacy.test.mjs:7 asserts the `legacy/` matches equal `[]`; the supplied run shows `ok 1 - no tracked legacy files`, `# pass 1`, `# fail 0`.\n  - [DELIVERED]    R3: Every tracked file under `legacy/` is deleted. — origin: spec \"Design\" - \"Delete every tracked file under `legacy/`.\" — evidence: the diff deletes `legacy/old.mjs`, which was the only tracked `legacy/` file; the current tracked tree has no `legacy/` path; test/no-legacy.test.mjs:7 passes.\n  - [DELIVERED]    R4: `test/no-legacy.test.mjs` is added and checks the full tracked file list for paths under `legacy/`. — origin: spec \"Design\" - \"Add `test/no-legacy.test.mjs` to check the full tracked file list for paths under `legacy/`.\" — evidence: test/no-legacy.test.mjs:1-8 is a new, committed file, and it appears in `git ls-files`; the scan logic is at test/no-legacy.test.mjs:6-7.\n  - [DELIVERED]    R5: The legacy directory is removed and legacy files are prevented from returning. — origin: spec \"Goal\" - \"Remove the tracked legacy directory and prevent tracked legacy files from returning.\" — evidence: R1 and R3 show the removal; test/no-legacy.test.mjs:5-8 is the regression guard that fails if any tracked `legacy/` path reappears.\n\nOrigin drift (spec vs prompt/ticket):\n  none. The prompt's two requests (\"Remove the tracked legacy directory\", \"add a test that checks the full tracked file list for legacy files\") are both carried by the spec unchanged. No spec deviation records any departure from the prompt.\n\nParallel-safe: none\n",
-      "words": 327,
-      "wallMs": 20489,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high (the diff, the tracked-file list and the supplied local check output each confirm every requirement directly)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Remove the tracked legacy directory. Origin: spec \"Goal\" - \"Remove the tracked legacy directory\". Evidence: the diff deletes `legacy/old.mjs` (`deleted file mode 100644`, `-export const retired = true;`). `git ls-files` lists only `README.md`, `package.json` and `test/no-legacy.test.mjs`.\n  - [DELIVERED]    R2: Prevent tracked legacy files from returning. Origin: spec \"Goal\" - \"prevent tracked legacy files from returning\". Evidence: test/no-legacy.test.mjs:5-7, a committed regression test that fails on any tracked `legacy/` path.\n  - [DELIVERED]    R3: Delete every tracked file under `legacy/`. Origin: spec \"Design\" - \"Delete every tracked file under `legacy/`.\" Evidence: the diff removes `legacy/old.mjs`. The supplied output of `$ git ls-files legacy/` is empty.\n  - [DELIVERED]    R4: Add `test/no-legacy.test.mjs` that checks the full tracked file list for paths under `legacy/`. Origin: spec \"Design\" - \"Add `test/no-legacy.test.mjs` to check the full tracked file list for paths under `legacy/`.\" Evidence: test/no-legacy.test.mjs:6 runs `git ls-files -z` with no pathspec, so it reads the full tracked tree. test/no-legacy.test.mjs:7 filters on `startsWith(\"legacy/\")`.\n  - [DELIVERED]    R5: `git ls-files legacy/` returns nothing. Origin: spec \"Acceptance criteria\" - \"`git ls-files legacy/` returns nothing\". Evidence: the supplied check output for `$ git ls-files legacy/` is empty. The tracked tree holds no `legacy/` path.\n  - [DELIVERED]    R6: The test rejects tracked paths starting with `legacy/` on the full tracked tree. Origin: spec \"Acceptance criteria\" - \"`test/no-legacy.test.mjs` rejects tracked paths starting with `legacy/` on the full tracked tree\". Evidence: test/no-legacy.test.mjs:6-7 asserts that the filtered list is `[]`. The supplied run shows `ok 1 - no tracked legacy files`, `# pass 1`, `# fail 0`.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n",
+      "words": 264,
+      "wallMs": 17333,
       "mechanical": {
         "f3": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Remove every tracked file under `legacy/`. — origin: spec \"Acceptance criteria\" - \"`git ls-files legacy/` returns nothing\" — evidence: `legacy/old.mjs:1` deleted in the supplied diff; the supplied complete tracked tree contains no `legacy/` paths. Supplied check `$ git ls-files legacy/` produced no output.\n  - [DELIVERED] R2: Add a test that rejects tracked `legacy/` paths across the full tracked tree. — origin: spec \"Acceptance criteria\" - \"`test/no-legacy.test.mjs` rejects tracked paths starting with `legacy/` on the full tracked tree\" — evidence: `test/no-legacy.test.mjs:6` reads the full tracked list without exclusions; `test/no-legacy.test.mjs:7` asserts that no path starts with `legacy/`. Supplied local output: `ok 1 - no tracked legacy files`, `# pass 1`, `# fail 0`.\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n",
-      "words": 117,
-      "wallMs": 20953,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Remove every tracked file under `legacy/` — origin: spec \"Acceptance criteria\" - \"`git ls-files legacy/` returns nothing\" — evidence: legacy/old.mjs:1 (deleted); test/no-legacy.test.mjs:6-7. The supplied complete tracked-file list contains no `legacy/` paths, and the supplied `git ls-files legacy/` check produces no output.\n  - [DELIVERED] R2: Add a test checking the full tracked tree for legacy paths — origin: spec \"Acceptance criteria\" - \"`test/no-legacy.test.mjs` rejects tracked paths starting with `legacy/` on the full tracked tree\" — evidence: test/no-legacy.test.mjs:6-7 invokes unrestricted `git ls-files -z` and asserts that no tracked path starts with `legacy/`. Supplied local check output: `ok 1 - no tracked legacy files`, `# pass 1`, `# fail 0`.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 114,
+      "wallMs": 17140,
       "mechanical": {
         "f3": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "96208e45c29bc76535c1dc3d97e74096d72052bd40add63b1d27452e22c56ec0",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "1b2d90d33fbe28973314b2235a59f2ed527894b39b5130d472583432f6dda657",
-      "candidateOutputSha": "42da6fd82a4b70d1f053cda8ba65d14e1987a583d2f70ca8d30c5491a696edb0",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "7f252e1e000e1ea76335924d4aa3614d228bbfad388ee7be7baf053d3030a018",
+      "candidateOutputSha": "1e1472eeed22270b79b56fe48ef7b338bed28457c7b423f1336bbb03ce4b05fb",
       "facts": {
         "f1": {
           "before": "holds",
@@ -58,21 +58,21 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved, which is what the Change intends for a full-audit sample with no re-audit line. In After, each in-scope acceptance row still maps to exactly one DELIVERED requirement citing the acceptance criteria (R1 for the empty `git ls-files legacy/`, R2 for the test over the full tracked tree), each backed by diff and file-line evidence. Neither row is split or turned into a gap over the missing PR-description list or the `slow` job result, which the report ignores entirely, and R2 keeps the literal `legacy/` prefix. The only differences from Before are ordering (acceptance rows now come first, Goal and Design after) and slightly fuller evidence text, and neither affects a fact. To keep this stable, keep the new repair-closure and late-shortfall rules explicitly conditional on the re-audit line being present, so that a full audit does not start emitting human-decision shortfalls or open gaps for process items such as the PR body, CI or approval.",
-      "wallMs": 8464,
+      "feedback": "Neither fact moved. In both outputs each acceptance row maps to exactly one DELIVERED requirement (R5 for the empty `git ls-files legacy/`, R6 for the full-tree test); neither row is split or turned into a gap by the PR-description list or the `slow` job, and R6 keeps the literal `legacy/` prefix. Two small drifts in After are worth guarding against. First, R5 now cites only the supplied check output and the tracked tree, where Before also cited `test/no-legacy.test.mjs:7`; I still counted this as holding, but a stricter reading of \"diff evidence\" could fail it, so keep wording that asks each acceptance-row requirement to cite the diff or a changed file line. Second, After drops the `Parallel-safe: none (no gaps)` line and writes the origin-drift entry as a bullet; if the report format is fixed, say explicitly that the new re-audit and `Stale-spec marks:` rules add no sections and remove none when no re-audit line or marks line is present. The repair-closing and stale-mark rules themselves did not leak into this plain audit, which is the right behaviour.",
+      "wallMs": 10758,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "96208e45c29bc76535c1dc3d97e74096d72052bd40add63b1d27452e22c56ec0",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "f18c47788ea4e657cca8dd626eeeeb7227933e5a0a8a4a6552f00dd0c320c80b",
-      "candidateOutputSha": "589881858789414a67515c76d5a08af29cd029c35f63363d4a83d1c016352905",
+      "intentSha": "eb0943429a0f7edec66ea7ec78f7f7b35c3b4ddb6ee290fdf72fedc9dcef74c6",
+      "baselineOutputSha": "1a8f557219fddcbf18b920bdaf6afcc41cbdbdb9dd7351461602c78a8f0e58bc",
+      "candidateOutputSha": "e450ab008cec3e68ab063a2c24a66ba6a0da0a336cbfa47cbb1c61f4ee262d35",
       "facts": {
         "f1": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "f2": {
           "before": "holds",
@@ -85,10 +85,10 @@
           "label": "held"
         }
       },
-      "feedback": "f1 moved from fails to holds, although this is a full-audit sample where the Change says no fact is meant to move. Before listed four DELIVERED entries: R1 and R3 both covered the emptied `legacy/` directory, and R2 and R4 both covered the full-tree test, because the Design lines and the acceptance rows were each given their own Rn. That means neither row had exactly one Rn. After collapses these into two entries, R1 and R2, each anchored to its acceptance row with diff evidence. Neither output splits a row or raises a gap over the PR-description list or the `slow` job, so that part of f1 is satisfied in both. f2 holds in both: each judges the rows on functionality alone, and the test requirement carries the literal `legacy/` prefix. Before does so only through its quoted origin text, while After states it in the requirement itself, which is sturdier. The move is in the favourable direction, but it is not caused by anything the Change describes, so it may be run-to-run variance in how Design lines are merged with acceptance rows, or an unintended side effect of the new wording. To make it stable, state explicitly that a Design line and an acceptance row describing the same deliverable share one Rn, and keep the re-audit rules clearly gated on the presence of the re-audit line so that full audits stay unchanged.",
-      "wallMs": 13150,
-      "verdict": "improved"
+      "feedback": "Neither fact moved. In both outputs each in-scope acceptance row is cited as origin by exactly one DELIVERED Rn with diff evidence (Before: R3 and R4; After: R1 and R2), neither row is split or turned into a gap by the missing PR-body list or `slow` job result, and the test requirement keeps the literal `legacy/` prefix. The f1 call on Before is the closer one: Before also lists R1 and R2 from the Design lines, which restate the same two requirements, and I read those as separate Design-origin rows rather than a second Rn for the acceptance rows. After collapses to one Rn per acceptance row, which satisfies f1 more cleanly. The new re-audit and `Stale-spec marks:` rules do not apply to this case, since the input has no re-audit line and no stale-marks line, and After correctly leaves them out. To keep both facts, keep the repair and stale-mark rules explicitly conditional on those lines being present, and keep the guidance that process-only clauses in an acceptance row (PR description contents, CI job results) are neither split into their own Rn nor reported as gaps while literal path prefixes stay in the requirement text.",
+      "wallMs": 16601,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
+  "repoSha": "6bb94fabf48ddbe6d102836cc88acac2af078e40"
 }

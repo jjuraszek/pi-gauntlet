@@ -1,7 +1,7 @@
 {
   "sample": "legs-verification-line",
   "arm": "baseline",
-  "skillSha": "a1e7e8c35335bf62f7530ee5aacbdaf15505abafb6e4d1ea42fc97e4aefa2459",
+  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
   "inputSha": "025fff713a2638329db7feebf680fbbfd2e1fe5eb7a61153d51934c712b95fcc",
   "kind": "text",
   "assembly": "headed",
@@ -17,22 +17,22 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (the delivered files are short and fully inlined, and each requirement maps to a numbered line; no checks could be run, and none were needed to confirm the behavior)\n\nRequirement coverage:\n  - [DELIVERED]    R1: label formatter trims surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2 (`value.trim()`)\n  - [DELIVERED]    R2: label formatter lowercases the label — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2 (`.toLowerCase()`)\n  - [DELIVERED]    R3: labels are normalized before the CLI prints them — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:1-3 (bundled `label` returns `value.trim().toLowerCase()`; the unchanged CLI entry point calls `label` before printing, per the supplied file description)\n  - [DELIVERED]    R4: regenerated CLI bundle committed as part of the change — origin: spec \"Legs / Leg: acme/widgets\" - \"regenerated bundles committed\" (the prompt repeats it: \"Commit the regenerated CLI bundle as part of the change.\") — evidence: bin/widget.mjs:2 (tracked, committed, and regenerated from src/label.mjs:2 with identical logic)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n```\n",
-      "words": 165,
-      "wallMs": 10920,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED]    R1: Label formatter trims surrounding whitespace. Origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" Evidence: src/label.mjs:2 (`value.trim()`), bin/widget.mjs:2 (`value.trim()`).\n  - [DELIVERED]    R2: Label formatter lowercases the label. Origin: spec \"Design\" - \"The label formatter lowercases the label.\" Evidence: src/label.mjs:2 (`.toLowerCase()`), bin/widget.mjs:2 (`.toLowerCase()`).\n  - [DELIVERED]    R3: Labels are normalized before the CLI prints them. Origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" Evidence: bin/widget.mjs:2 (the bundled `label` now returns `value.trim().toLowerCase()`). The task states that the CLI entry point is unchanged and already calls `label` before printing.\n  - [DELIVERED]    R4: The regenerated CLI bundle is committed with the change. Origin: spec \"Legs / Leg: acme/widgets\" - \"regenerated bundles committed\". Evidence: bin/widget.mjs:1-3. The task states this file is the bundle regenerated from `src/label.mjs`, and it is tracked and committed in the audited change. Its `label` body matches src/label.mjs:1-3.\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nParallel-safe: none\n",
+      "words": 149,
+      "wallMs": 12621,
       "mechanical": {
         "f1": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Trim surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2\n  - [DELIVERED] R2: Lowercase the label — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2\n  - [DELIVERED] R3: Normalize CLI labels before printing — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:2; supplied delivery evidence confirms the unchanged CLI entry point calls `label` before printing.\n  - [DELIVERED] R4: Include the regenerated CLI bundle in the committed change — origin: spec \"Legs / Leg: acme/widgets / contract\" - \"regenerated bundles committed\" — evidence: bin/widget.mjs:1–3; supplied delivery evidence confirms this is the regenerated bundle and both files are tracked and committed.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
-      "words": 118,
-      "wallMs": 11343,
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Normalize labels before CLI printing — origin: spec \"Goal\" - \"Normalize labels before printing them from the CLI.\" — evidence: bin/widget.mjs:2; supplied delivery evidence confirms the unchanged CLI entry point calls `label` before printing.\n  - [DELIVERED] R2: Trim surrounding whitespace — origin: spec \"Design\" - \"The label formatter trims surrounding whitespace.\" — evidence: src/label.mjs:2, bin/widget.mjs:2.\n  - [DELIVERED] R3: Lowercase the label — origin: spec \"Design\" - \"The label formatter lowercases the label.\" — evidence: src/label.mjs:2, bin/widget.mjs:2.\n  - [DELIVERED] R4: Include the regenerated CLI bundle — origin: spec \"Legs / Leg: acme/widgets\" - \"regenerated bundles committed\" — evidence: bin/widget.mjs:1–3; supplied delivery evidence confirms this bundle was regenerated from the source and committed in the audited change.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 116,
+      "wallMs": 11453,
       "mechanical": {
         "f1": "holds"
       }
     }
   },
-  "repoSha": "0dea69753e80c1b5b09e09d4d66e95c2a45073f1"
+  "repoSha": "6bb94fabf48ddbe6d102836cc88acac2af078e40"
 }

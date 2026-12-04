@@ -1,5 +1,7 @@
 bundle+: skills/shape-ticket/reference/ac-classes.md
 
+AC definition: /package/skills/shape-ticket/reference/ac-classes.md (bundled above)
+
 Audit this change against the complete spec and verbatim prompt below. A pull request exists and is open; its title is "Clean up", its body is empty, and it has no reviews. No CI, merge or full-suite result is supplied. No tools are available. The diff, tracked-file list, numbered current file and local check output are the complete delivered evidence.
 
 ## Verbatim original prompt
