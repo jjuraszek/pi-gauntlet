@@ -26,4 +26,6 @@ Consumers A and B combined. Recall and precision are fractions. Characters count
 
 Today's recall was rescored from the saved handoffs (33 of 96 reference specs, up from 32). Saved judges cover 86 of 94 items, of which 72 are relevant. The precision range treats the eight unjudged items as either all irrelevant or all relevant; no model was called during rescoring. Today's recall remains below the selected variant's.
 
-Selected: N1/passage/rank/E2.
+The table covers the original 111 measured cases. Deduplicating by session ID adds one unmeasured confirmation case for consumer B, with three reference specs. The rebuilt confirmation half has 57 cases and 99 reference specs; the tuning half is unchanged. No confirmation result covers the added case yet.
+
+Selected on the measured cases: N1/passage/rank/E2.

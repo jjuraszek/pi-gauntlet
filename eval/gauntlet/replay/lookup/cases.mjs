@@ -33,7 +33,7 @@ const request = s => s.path && s.ask && !/^(?:[A-Z][A-Z\d]*-\d+|#\d+|https?:\/\/
 export function firstRequest(events) { const state={};for(const e of events) if(accept(state,e)) break;return request(state); }
 async function session(file) {
   const input=createReadStream(file), rl=createInterface({input,crlfDelay:Infinity}), state={};
-  try { for await (const line of rl) {let e; try{e=JSON.parse(line);}catch{continue;} if(accept(state,e))break;} }finally{rl.close();input.destroy();}
+  try { for await (const line of rl) {let e; try{e=JSON.parse(line);}catch{continue;} if(e.type==='session')state.id=e.id; if(accept(state,e))break;} }finally{rl.close();input.destroy();}
   return request(state);
 }
 export async function build(c) {
@@ -45,13 +45,19 @@ export async function build(c) {
     const seen=new Set();
     for(const folder of sessions) for(const f of readdirSync(folder).filter(x=>x.endsWith('.jsonl')).sort()){
       const s=await session(join(folder,f));if(!s)continue;
-      const p=docs.find(p=>s.path===p||s.path.endsWith('/'+p));if(!p||seen.has(p))continue;seen.add(p);
+      const p=docs.find(p=>s.path===p||s.path.endsWith('/'+p));if(!p)continue;
+      if(typeof s.id!=='string'||!s.id)throw Error(`Missing session ID: ${f}`);
+      if(seen.has(s.id))continue;seen.add(s.id);
       const revision=git(repo,'rev-list','--first-parent','-1',`--before=${s.time}`,branch).trim();if(!revision)throw Error(`No revision before ${s.time}`);
       const paths=git(repo,'ls-tree','-r','--name-only',revision).split('\n').filter(x=>spec.test(x));
       const shipped=texts.get(p), refs=paths.filter(q=>q!==p && (shipped.includes(basename(q)) || (texts.get(q)||'').split('\n').some(l=>l.startsWith('> **Superseded by:**')&&l.includes(basename(p)))));
       cases.push({id:`${label}${cases.filter(x=>x.consumer===label).length+1}`,consumer:label,ask:s.ask,repo,revision,shipped,paths,refs,split:split(p)});
     }
   }
-  mkdirSync(join(here,'cases'),{recursive:true});writeFileSync(join(here,'cases/all.json'),JSON.stringify(cases));return cases;
+  return cases;
 }
-if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) console.log(`${(await build(config())).length} cases`);
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
+  const cases=await build(config());
+  mkdirSync(join(here,'cases'),{recursive:true});writeFileSync(join(here,'cases/all.json'),JSON.stringify(cases));
+  console.log(`${cases.length} cases`);
+}

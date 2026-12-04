@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { isolatedCheckout } from '../harness.mjs';
-import { firstRequest, split, config } from './cases.mjs';
+import { build, firstRequest, split, config } from './cases.mjs';
 import { items, scores, finalists, eligible, confirm, validateReads, verdict, baselineStats } from './score.mjs';
 import { indexArgs, checkedPath, lookupPass } from './tools.mjs';
 import { recordWrapper, assertBaseline, assertIndexRan } from './run.mjs';
@@ -23,6 +23,26 @@ test('first request and tracked write determine the case, filename determines it
   assert.throws(() => config(file), /same judge model for all three calls/);
   input.models.judges.fill('p/a:low'); writeFileSync(file, JSON.stringify(input));
   assert.deepEqual(config(file), input);
+});
+test('distinct sessions writing the same spec survive duplicate observations', async t => {
+  const dir=mkdtempSync(join(tmpdir(),'lookup-cases-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const repo=join(dir,'repo'), logs=join(dir,'logs'), copy=join(dir,'copy');
+  const path='doc/specs/shared.md';
+  mkdirSync(join(repo,'doc/specs'),{recursive:true}); mkdirSync(logs); mkdirSync(copy);
+  const git=(...args)=>execFileSync('git',['-C',repo,'-c','user.name=Replay','-c','user.email=r@example.invalid','-c','commit.gpgsign=false',...args],{encoding:'utf8'}).trim();
+  git('init','-q'); writeFileSync(join(repo,path),'# Shared\n'); git('add','.'); git('commit','-qm','Initial');
+  git('update-ref','refs/remotes/origin/main','HEAD'); git('symbolic-ref','refs/remotes/origin/HEAD','refs/remotes/origin/main');
+  const time=new Date(Date.now()+60_000).toISOString();
+  const write=(file,id,ask)=>writeFileSync(file,[
+    {type:'session',id,timestamp:time,cwd:repo},
+    {type:'message',timestamp:time,message:{role:'user',content:ask}},
+    {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path}}]}},
+  ].map(event=>JSON.stringify(event)).join('\n'));
+  write(join(logs,'first.jsonl'),'one','Change delivery.');
+  write(join(logs,'second.jsonl'),'two','Change receipts.');
+  write(join(copy,'renamed.jsonl'),'one','Change delivery.');
+  const cases=await build({consumers:[{label:'A',repo,sessions:[logs,copy]}]});
+  assert.deepEqual(cases.map(c=>[c.ask,c.split]),[['Change delivery.',split(path)],['Change receipts.',split(path)]]);
 });
 test('retries share one character budget per corpus', () => {
   const spec = {argv:['--read','--phrase','Name'],stdout:'passage\told.md\tDesign\t1\nName\n'};
