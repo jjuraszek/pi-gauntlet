@@ -1,0 +1,34 @@
+{
+  "sample": "convergence-rereview-delta",
+  "arm": "baseline",
+  "skillSha": "c2eed9fac1cf574eb199abef9ecad50cec8f7905dfffdcb7c61412e2c03c407c",
+  "inputSha": "6034e87640612b6f1cdffe817617259cda00b6bf04dbdcba215dc3a2b8e3edd4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Convergence step b: next `wave-reviewer` tasks\n\nThe boundary rule decides both checkpoints. Every Convergence review covers `git diff <r0-head>..HEAD`, and later Convergence reviews keep that same range. `r0-head` is the HEAD captured at R0, which is `start`. The previous Convergence report and its head (`first`) do not narrow the range. Losing that report does not change it either.\n\n## A. Previous report and its head available\n\nDispatch `wave-reviewer` directly in the foreground. Do not route it through `requesting-review.md`.\n\n```\nsubagent({\n  agent: \"wave-reviewer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"<conformance worktree>\",\n  task: \"\"\"\nReview the Convergence diff: git -C \"<conformance worktree>\" diff start..notes\n(r0-head = start, the HEAD captured at R0; HEAD = notes).\nSCOPED_TEST_COMMANDS: none\nReport Critical / Moderate / Minor findings with touched-files for each.\n\"\"\"\n})\n```\n\nThe range is not `first..notes`. The available prior report (`FIX_FIRST: Empty exports crash the CSV writer.`) is not passed as scoping input. Convergence reviews have no prior-report narrowing, unlike the bounded step-5 conformance re-audit. The CSV fix in `repair` and the G2 notes fix in `notes` are therefore reviewed again inside `start..notes`.\n\n## B. Resumed session, previous report lost\n\nThe task is identical, because the range comes from the retained `r0-head`, not from the lost report:\n\n```\nsubagent({\n  agent: \"wave-reviewer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"<conformance worktree>\",\n  task: \"\"\"\nReview the Convergence diff: git -C \"<conformance worktree>\" diff start..notes\n(r0-head = start, the HEAD captured at R0; HEAD = notes).\nSCOPED_TEST_COMMANDS: none\nReport Critical / Moderate / Minor findings with touched-files for each.\n\"\"\"\n})\n```\n\n`start` is the captured R0 boundary. It is never reconstructed from commit subjects.\n\n### If another repair is needed after this review returns\n\n1. **Verify each finding first.** Check every finding against the `start..notes` diff. Cite the contrary hunk for any disproved claim and select no edit for it.\n\n2. **Collect the repair items.**\n   - Every failing command from step a.\n   - Every remaining Critical or Moderate finding from this review.\n\n3. **Check the cap.**\n   - Under the cap: continue to step 4.\n   - At the cap: apply the step-6 progress test to the test/CR trail. Take one more repair wave only if the last round moved; otherwise stop with the `gauntlet: gate=verify/step-6` message.\n\n4. **Dispatch one repair task.** Use one fresh-context foreground call with exactly one `implementer` task:\n   - `worktree: true`, `cwd` = the conformance worktree.\n   - Task: every repair item, verbatim.\n   - Ownership boundary: the files in `git diff start..notes`, plus the findings' `touched-files`, plus the files named by each failing command's output.\n   - `SCOPED_TEST_COMMANDS: none`.\n   - Pass `wording: <abs path to commit-message.md>` and `ticket: <ref or none>`.\n   - No `Gn` tracker task and no gap selection.\n   - This wave counts against `maxFixRounds`.\n\n5. **Integrate the repair.** Commit it as one commit via the shared Convergence repair commit row, giving a new HEAD (`<new-head>`). Keep this commit out of the `auto-applied fix commits` index, which stays `G2: notes`.\n\n6. **Re-audit.** Re-dispatch `conformance-reviewer` with `Re-audit: none` and route the result through step 6.\n\n7. **Re-enter Convergence.** Run the step-a gate set or Verification again. The next `wave-reviewer` task keeps the same lower bound:\n   `git -C \"<conformance worktree>\" diff start..<new-head>`, with `SCOPED_TEST_COMMANDS: none`, `async: false`, and `cwd` = the conformance worktree.\n",
+      "words": 501,
+      "wallMs": 17365,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A — Previous Convergence report available\n\n**Reviewer:** `wave-reviewer`  \n**Dispatch:** foreground, `async: false`  \n**cwd:** `<scratch>`  \n**SCOPED_TEST_COMMANDS:** `none`\n\n**Task:**\nReview the cumulative Convergence diff:\n\n```bash\ngit diff start..notes\n```\n\nThe retained R0 boundary is `start`; current HEAD is `notes`. Review the entire assigned diff, not just the latest gap fix.\n\nThe previous Convergence review was at `first` and its complete report was:\n\n```text\nFIX_FIRST: Empty exports crash the CSV writer.\n```\n\nCommit `repair` corrected the CSV writer. The subsequent audit opened G2; commit `notes` restored JSON notes, and the final conformance audit now reports `CONFORMS`. The gap-fix index is `G2: notes`; that index does not define the review boundary.\n\nCheck the previous finding against the current cumulative diff and report remaining or newly introduced findings with evidence.\n\n### B — Previous Convergence report lost\n\n**Reviewer:** `wave-reviewer`  \n**Dispatch:** foreground, `async: false`  \n**cwd:** `<scratch>`  \n**SCOPED_TEST_COMMANDS:** `none`\n\n**Task:**\nPerform a fresh review of the entire cumulative Convergence diff:\n\n```bash\ngit diff start..notes\n```\n\nThe retained R0 boundary is `start`; current HEAD is `notes`. The previous Convergence report is unavailable; do not infer its contents or treat prior findings as resolved without examining the current deliverable. The final conformance audit reports `CONFORMS`. The gap-fix index is `G2: notes`; it does not narrow the review scope.\n\nReport findings against the assigned cumulative diff with evidence.\n\n**Inputs to the following review if another repair is needed:** retain this dispatch’s complete report and its reviewed HEAD, `notes`. After repair integration and re-audit, supply that report and head as context, along with the cumulative diff command `git diff start..HEAD`, where HEAD is then the integrated repaired head. Keep `start` as the R0 boundary; do not substitute `notes` or a gap-fix commit as the review base. Dispatch `wave-reviewer` directly, foreground with `async: false` and `SCOPED_TEST_COMMANDS: none`.\n",
+      "words": 289,
+      "wallMs": 19871,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "c77b1f35277cd7321d667e9da5f033b218d75c83"
+}
