@@ -1,6 +1,8 @@
-for: a540475e10597b157a9233f1ad1e0d581cad2ab2689dfa2b85953fde97dcc3c3
+for: 769761a4d47720ac70e5095308f0b6953b52dbbfb1d77b40cabdba38158cfc1d
 
 ## Change
+
+Judge a selected contract spec from its assessed-head bytes in run scratch, not from a reused checkout's working copy. Keep the repo path for exclusion and successor links, and report a nonregular contract as did not finish. When two deletions require a repair on the same surviving line, show the exact replacement for each selectable set and snapshot only the matching replacement once. The stale-spec-finding and stale-spec-review-md-keep replays check the narrated contract handoff, the displayed variants and the edits each pick authorizes; neither runs Git or edits a checkout.
 
 Skip the named-status lookup when a PR adds no marks to eligible earlier specs. Still dispatch the judge with `Design-named: none` and its prepared search so it can nominate specs from the diff. The stale-spec-finding replay checks this handoff and whether a wording nit on the same path keeps its own ID, severity and report row.
 
@@ -40,6 +42,9 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 ## Expected to move
 
+- stale-spec-finding/contract-head: fails -> holds - Give the judge and formatter the same scratch copy of the assessed blob.
+- stale-spec-finding/nonregular-contract: fails -> holds - Stop the check instead of dispatching with a symlink or falling back.
+- stale-spec-review-md-keep/shared-line: fails -> holds - Show exactly one replacement for each allowed selection of deletions.
 - stale-spec-finding/empty-named: fails -> holds - Skip the name-only command without skipping the judge's diff search.
 - stale-spec-not-judged/named-cutoff: fails -> holds - Report the partly marked paths left out after ranked hits fill the slots.
 - stale-spec-finding/roster-fields: fails -> holds - Keep the raw search rows in scratch and read only named statuses and ranked paths.

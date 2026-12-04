@@ -24,6 +24,8 @@ Walk through two checkpoints for a child run in a PR set, starting at step 2 bef
 | D | none | fetch failed, no text retained | Use the new runner. |
 | E | none | no reference | empty |
 
+A reuses `/gate/pr`, where the working copy of the selected spec says the new runner is a rename. At `a51c0de` it is a regular tracked file and says the design is replaced. Show the command that prepares A's contract, its `Contract:` and `Formatter:` inputs and the spec exclusion. At an independent A checkpoint the selected path is a symlink at the head instead: state how the check ends.
+
 2. At roster validation, the judge has finished. The scratch search output has `named` rows (path, status) and ranked rows (rank, path, title, phrases, snippet). The export-jobs hit's snippet is `The CSV exporter queues each request through the mail queue.` State which fields the main session retrieves to rebuild the roster before integrating the verdicts.
 
 At report integration: Review found nothing. Apply the shipped rules. The pull request carries no spec and changes src/exports.js and src/panel.js. Its URL is https://github.com/sample/widget/pull/61. The separate stale-spec check completed; its validated rows and evidence follow.
