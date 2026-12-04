@@ -188,7 +188,8 @@ test("read admits ranked passages within one checkout limit regardless of select
   const limited = run(root, args);
   assert.equal(limited.status, 0, limited.stderr);
   assert.deepEqual(limited.rows, [["phrase", "ParcelRelay", "1"], ["phrase", "ShipPort", "1"], ["doc", path, "Archive"],
-    ["passage", path, "Later", "3"], ["## Later"], ["ParcelRelay calls ShipPort."], ["not read", path, "Earlier"]]);
+    ["passage", path, "Later", "3"], ["## Later"], ["ParcelRelay calls ShipPort."], ["page", "1", "1"]]);
+  assert.deepEqual(run(root, [...args, "--unread"]).rows, [["phrase", "ParcelRelay", "1"], ["phrase", "ShipPort", "1"], ["not read", path, "Earlier"]]);
   for (const selectors of [args, ["--read", "--phrase", "ParcelRelay", "--phrase", "ShipPort", "--phrase", "ParcelRelay"]]) {
     assert.equal(run(root, selectors).stdout, limited.stdout);
   }
@@ -209,9 +210,9 @@ test("read keeps headings and fenced blocks intact and skips oversized passages"
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "1"], ["Relay", "1"], ["Fenced", "7"], ["Large", "1"]]);
   assert.ok(result.stdout.includes("~~~\nRelay\n\n## not a heading\n~~~"));
-  assert.deepEqual(result.rows.at(-1), ["not read", path, "Large"]);
+  assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay"]).rows.at(-1), ["not read", path, "Large"]);
   write(root, path, "# Archive\n\nRelay\n\nPort\n");
-  assert.deepEqual(run(root, ["--read", "--phrase", "Relay\n\nPort"]).rows, [["phrase", "Relay Port", "1"], ["not read", path, "(match spans passages)"]]);
+  assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay\n\nPort"]).rows, [["phrase", "Relay Port", "1"], ["not read", path, "(match spans passages)"]]);
 });
 
 test("prepared lookup reads cached marks and passages even after file removal", t => {
@@ -237,9 +238,9 @@ test("a request-named amendment needs no phrase hit and still obeys the passage 
   const args = ["--read", "--named", path];
   const named = ["named", path, "live"];
   assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Delivery"], ["mark", path, "Limits", successor],
-    ["passage", path, "Delivery", "3"], ["# Delivery"], [mark]]);
+    ["passage", path, "Delivery", "3"], ["# Delivery"], [mark], ["page", "1", "1"]]);
   write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
-  assert.deepEqual(run(root, args).rows, [named, ["not read", path, "Delivery"]]);
+  assert.deepEqual(run(root, [...args, "--unread"]).rows, [named, ["not read", path, "Delivery"]]);
 });
 
 test("named selectors keep their row order but spend the read budget in indexed path order", (t) => {
@@ -255,7 +256,9 @@ test("named selectors keep their row order but spend the read budget in indexed 
   const result = run(root, ["--read", "--named", `./${z}`, "--named", a]);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, `corpus\t2\nnamed\t./${z}\tlive\nnamed\t${a}\tlive\ndoc\t${a}\tA\n`
-    + `passage\t${a}\tA\t3\n# A\n\nUse A.\nnot read\t${z}\tZ\n`);
+    + `passage\t${a}\tA\t3\n# A\n\nUse A.\npage\t1\t1\n`);
+  assert.equal(run(root, ["--read", "--unread", "--named", `./${z}`, "--named", a]).stdout,
+    `corpus\t2\nnamed\t./${z}\tlive\nnamed\t${a}\tlive\nnot read\t${z}\tZ\n`);
 });
 
 test("ordinary request words in a spec do not nominate it for an absent code name", t => {
@@ -264,7 +267,7 @@ test("ordinary request words in a spec do not nominate it for an absent code nam
   write(root, "doc/specs/archive.md", "# Delivery\n\nTry again when delivery fails.\n");
   const result = run(root, ["--read", "--phrase", "ParcelRelay"]);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual([result.header, ...result.rows], [["corpus", "1"], ["phrase", "ParcelRelay", "0"]]);
+  assert.deepEqual([result.header, ...result.rows], [["corpus", "1"], ["phrase", "ParcelRelay", "0"], ["page", "1", "1"]]);
 });
 
 test("design nomination requires literal identifier punctuation without changing ranked hits", (t) => {
@@ -593,10 +596,53 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   assert.equal(withDb(root, (database) => database.prepare("SELECT title FROM specs WHERE path = 'doc/specs/blank-title.md'").get().title), "blank-title");
 });
 
+test("read pages preserve every ordered row and admit before cutting passage lines", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/a.md", successor = "doc/specs/b.md";
+  const mark = `> **Superseded by:** [${successor}](b.md) - Limits`;
+  write(root, "file", "data\n");
+  telemetry(root, "doc/specs/a.yaml", "derived: { modified_files: [file] }");
+  const prefix = "Relay " + "x".repeat(7993);
+  const tail = "é" + "x".repeat(7998);
+  const shortLines = Array.from({ length: 1500 }, (_, i) => String(i));
+  const text = ["# Title", "", mark, "~~~", prefix + tail.repeat(4), ...shortLines, "~~~"];
+  write(root, path, text.join("\n") + "\n");
+  const header = `passage\t${path}\tTitle\t`;
+  const readLimit = [...text.join("\n")].length + header.length + String(text.length).length + 2;
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit } } }));
+  const args = ["--read", "--named", path, "--phrase", "Relay"];
+  const joined = [];
+  let previous;
+  for (let n = 1; n <= 3; n++) {
+    const result = run(root, n === 1 ? args : [...args, "--page", String(n)]);
+    assert.equal(result.status, 0, result.stderr);
+    const lines = result.stdout.slice(0, -1).split("\n");
+    assert.ok(Buffer.byteLength(result.stdout) <= 40000);
+    assert.ok(lines.length <= 1500);
+    assert.equal(lines.pop(), `page\t${n}\t3`);
+    if (previous) {
+      const bytesWithNextLine = Buffer.byteLength([...previous, lines[0], ""].join("\n")) + 64;
+      assert.ok(bytesWithNextLine > 40000 || previous.length + 2 > 1500);
+    }
+    previous = lines;
+    joined.push(...lines);
+  }
+  assert.deepEqual(joined, ["corpus\t1", `named\t${path}\tlive`, "phrase\tRelay\t1", `doc\t${path}\tTitle`,
+    `files\t${path}\tfile`, `mark\t${path}\tLimits\t${successor}`, header + (text.length + 4),
+    ...text.slice(0, 4), prefix, ...Array(4).fill(tail), ...text.slice(5)]);
+  const unavailable = run(root, [...args, "--page", "4"]);
+  assert.equal(unavailable.status, 1);
+  assert.match(unavailable.stderr, /page 4 out of range: 3 pages/);
+});
+
 test("10: usage errors exit 1, environment errors exit 2", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const args of [[], ["--read"], ["--query", "zephyr widget"], ["--read", "--limit", "1", "--phrase", "zephyr"]]) {
+  const phrase = ["--phrase", "zephyr"];
+  for (const args of [[], ["--read"], ["--query", "zephyr widget"], ["--read", "--limit", "1", ...phrase],
+    [...phrase, "--page", "1"], [...phrase, "--unread"], [...phrase, "--read", "--unread", "--page", "1"],
+    [...phrase, "--read", "--page", "0"], [...phrase, "--read", "--page", "1.5"], [...phrase, "--read", "--page"]]) {
     const result = run(root, args);
     assert.equal(result.status, 1, JSON.stringify(args));
     assert.match(result.stderr, /usage:/);

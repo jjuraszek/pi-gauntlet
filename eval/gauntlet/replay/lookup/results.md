@@ -1,6 +1,6 @@
 # Design-start lookup replay
 
-Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool. Incomplete confirmation handoffs stay in the case and reference totals but supply no entries to the precision calculation. The tuning rows retain their historical scores and were not checked for completeness.
+Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool. Incomplete confirmation handoffs stay in the case and reference totals but supply no entries to the precision calculation. The tuning rows retain their historical scores and were not checked for completeness. For the paged arms, nominations count the distinct spec paths in delivered page headers.
 
 | Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read | Incomplete |
 |---|---|---|---|---|---|---|---|---|
@@ -21,9 +21,7 @@ Consumers A and B combined. Recall and precision are fractions. Characters count
 | 2 | N1/passage/rank/E1 | 55 | 77 | 0.3766 | 0.7419 | 427 | 4866954 | - |
 | 2 | N1/passage/rank/E2 | 55 | 77 | 0.4416 | 0.6450 | 397 | 5069881 | - |
 | 3 | today | 57 | 99 | 34/99 (0.3434) | 76/95 (0.8000) | 2 | 1403850 | 0 |
-| 3 | N1/passage/rank/E1 | 57 | 99 | 0/99 (0.0000) | 1/1 (1.0000) | 404 | 4805801 | 48 |
-| 3 | N1/passage/rank/E2 | 57 | 99 | 0/99 (0.0000) | 1/1 (1.0000) | 377 | 4719443 | 46 |
+| 3 | N1/passage/rank/E1 | - | - | - | - | - | - | - |
+| 3 | N1/passage/rank/E2 | - | - | - | - | - | - | - |
 
-The confirmation half includes the consumer B case added by session deduplication, with three reference specs. Its selected-arm rerun also returned a blocked handoff, so the case remains incomplete and supplied no entries to judge.
-
-N1/passage/rank/E2 was selected in tuning but does not confirm: its recall is 0/99 versus 34/99 for today's lookup. Neither candidate arm beats today's recall; each precision fraction is based on one entry.
+The first confirmation is void. The tuning half was not rerun. The paged confirmation of E1 and E2 is pending; no arm is confirmed.

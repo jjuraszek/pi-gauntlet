@@ -76,19 +76,25 @@ function reconDecision(line, path) {
 }
 
 export function items(text,baseline,paths){
-  const known=new Set(paths), found=new Map();
+  const known=new Set(paths), found=new Map(), unread=new Set();
   for(const raw of text.split('\n')){
     const line=raw.trim().replace(/^[-*] /,'').replaceAll('`','');
+    const label=line.replaceAll('**','');
+    const reportsUnread=/^Not read:/i.test(label) || /\b(?:was|is|marks? (?:the document|it)) not read\b|\b(?:index|lookup) did not read\b/i.test(line);
+    if(reportsUnread){
+      for(const path of paths)if(line.includes(path))unread.add(path);
+      continue;
+    }
     const m=baseline ? /^Predecessor:\s*(.+?\.md),\s*(.+)/.exec(line) : /^Spec:\s*(.+?\.md) - ((?:builds on|replaces|amends) - .+)/.exec(line);
     if(m){if(known.has(m[1])) found.set(m[1],m[2]);continue;}
-    if(!baseline||/^(?:Not read|Rules|Docs touched|Docs not read|Implicit dependencies|Owning leg):/i.test(line.replaceAll('**','')))continue;
+    if(!baseline||/^(?:Not read|Rules|Docs touched|Docs not read|Implicit dependencies|Owning leg):/i.test(label))continue;
     for(const p of paths){
       if(!line.includes(p)||found.has(p))continue;
       const decision=reconDecision(line,p);
       if(decision)found.set(p,decision);
     }
   }
-  return [...found].map(([path,decision])=>({path,decision}));
+  return [...found].filter(([path])=>!unread.has(path)).map(([path,decision])=>({path,decision}));
 }
 export const verdict = text => /^\W*(yes|no)\b/i.exec(text)?.[1].toLowerCase();
 export function scoreCounts(rows){let ref=0,hit=0,items=0,relevant=0;for(const r of rows){ref+=r.refs.length;hit+=r.refs.filter(x=>r.paths.includes(x)).length;items+=r.paths.length;relevant+=r.relevant??0;}return {ref,hit,items,relevant};}

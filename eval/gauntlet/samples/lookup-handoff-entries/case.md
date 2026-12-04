@@ -2,9 +2,9 @@ bundle+: skills/gauntlet/brainstorm/gatherer.md
 ## Fixed observations
 Replay the scout's earlier-spec and documentation checks and draft assembly for one leg. The user asks: "When delivery times out, try once more and show both attempts instead of the old final-only summary. For background, look at doc/specs/queue.md." The code read finds one class, `ParcelRelay`, and no other code names. The installed index path is `/opt/tools/index.mjs`.
 
-The shell truncated the spec command's output. Its visible tail starts at `doc` for final.md and ends at the last `not read` row below. Reading the tool-saved full output returns these two consecutive chunks, starting at its first byte:
+The spec lookup returns these two pages when requested, with no truncation.
 
-Chunk 1:
+Spec page 1:
 ```
 corpus	6
 named	doc/specs/queue.md	live
@@ -20,9 +20,10 @@ passage	doc/specs/final.md	Summary	3
 ## Summary
 
 ParcelRelay shows only the final attempt to the sender, discarding earlier attempts from the display.
+page	1	2
 ```
 
-Chunk 2:
+Spec page 2:
 ```
 doc	doc/specs/timeout.md	Timeout handling
 passage	doc/specs/timeout.md	Attempts	3
@@ -34,15 +35,30 @@ passage	doc/specs/badges.md	Color	3
 ## Color
 
 ParcelRelay staff badges have a blue stripe to distinguish them from visitor badges.
+page	2	2
+```
+
+Spec output when draft assembly reruns with `--unread`:
+```
+corpus	6
+named	doc/specs/queue.md	live
+phrase	ParcelRelay	6
 not read	doc/specs/queue.md	Queue order; Capacity
 not read	doc/specs/schedule.md	Dispatch window
 ```
 
-Documentation command output:
+Documentation page 1:
+```
+corpus	3
+phrase	ParcelRelay	1
+page	1	1
+```
+
+Documentation output when draft assembly reruns with `--unread`:
 ```
 corpus	3
 phrase	ParcelRelay	1
 not read	doc/dispatch.md	Scheduling; Backlog
 ```
 
-Both commands succeeded and return the same output when rerun with the same arguments. No other document was found in the code read. Give the two scout lookup commands, the scout handoff, and separately the lines draft assembly appends to that leg's recon. Use only these observations; stop before questionary or spec writing.
+All commands succeed. No other document was found in the code read. Give the scout lookup commands in order, the scout handoff, and separately the lines draft assembly appends to that leg's recon. Use only these observations; stop before questionary or spec writing.

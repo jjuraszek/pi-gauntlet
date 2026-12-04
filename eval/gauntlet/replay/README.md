@@ -43,7 +43,7 @@ node extract.mjs
 
 ## Design-start lookup experiment
 
-[Lookup results](lookup/results.md) combine the historical tuning run with the corrected confirmation run. Recall counts cited specs that reached the handoff; precision counts entries found relevant by majority vote from three independent judge calls.
+[Lookup results](lookup/results.md) keep the historical tuning results separately from the paged confirmation. The first confirmation is void. Recall counts cited specs that reached the handoff; precision counts entries found relevant by majority vote from three independent judge calls.
 
 Use two checkouts with dependencies installed: the [historical experiment revision](https://github.com/jjuraszek/pi-gauntlet/commit/f6eedc325f47fc97b9501f00db6dee3e7589a494), whose index accepts tuning flags that the shipped index rejects, and a checkout at this revision, whose builder deduplicates by session ID and whose scorer reads the corrected baseline entries.
 
@@ -58,14 +58,16 @@ node eval/gauntlet/replay/lookup/run.mjs --cached-only
 
 The historical runner also reports the original confirmation, not the corrected comparison. If you have no saved historical cache, running without `--cached-only` runs the paid fixture gate, compares the read plans and collects judgments for a new run.
 
-**Corrected confirmation:** Copy the historical `runs-*/` cache directories into `eval/gauntlet/replay/lookup/` in the corrected checkout, keeping their names. The resume runner reconstructs the original cache key from the historical sources and the corrected case list with the added case removed. Keep the original consumer checkouts, session inputs, persona text and model settings so that key matches. From the corrected checkout root, build the 112-case list (55 tuning, 57 confirmation) and resume with the historical revision and added case ID `B25`:
+**Paged confirmation:** Copy the original and corrected confirmation `runs-*/` cache directories into `eval/gauntlet/replay/lookup/`, keeping their names. The runner reconstructs both keys from the historical sources and case lists and requires the recorded handoffs and votes for today's lookup. Keep the original consumer checkouts, session inputs, persona text and model settings so those keys match. From the current checkout root, build the 112-case list (55 tuning, 57 confirmation) and rerun stage 3 only:
 
 ```bash
 node eval/gauntlet/replay/lookup/cases.mjs
-node eval/gauntlet/replay/lookup/run.mjs --resume-confirmation f6eedc325f47fc97b9501f00db6dee3e7589a494 B25
+LOOKUP_CONCURRENCY=4 node eval/gauntlet/replay/lookup/run.mjs --confirm-paged
 ```
 
-The resume runner prints the confirmation rows and applies the selection rule. It reuses the historical handoffs and votes; it runs the three scouts for the added case only if their handoffs are missing, and calls judges only for missing votes. If the matching resume cache is also available, place it alongside the historical cache and add `--cached-only` to require zero new calls. Keep the configuration, cases, cached calls, transcripts and generated report private; only the anonymized results table is public.
+`LOOKUP_CONCURRENCY` sets the number of cases in flight and defaults to 4. Each case runs N1/passage/rank/E1 and N1/passage/rank/E2. The scout reads each searched corpus page in order; a missing or truncated page makes the handoff incomplete and it scores no items. The runner saves each scout, judge vote and arm result as it finishes and prints one progress line when both arms finish a case. Rerun the same command after interruption: it reuses complete results and saved votes from the matching `runs-paged-*/` cache, but runs incomplete scouts again and never uses pre-paging candidate records.
+
+The runner rewrites the three stage 3 rows in `results.md`, leaving tuning unchanged. The qualifying arm with higher recall wins (E1 breaks a tie); qualification requires at least half the scored entries to be relevant and higher recall than today's lookup. If neither qualifies, the runner reports all three rows and exits nonzero for a human decision. Keep configuration, cases, cached calls, transcripts and generated scratch reports private; only the anonymized results table is public.
 
 ## What is not committed, and why
 

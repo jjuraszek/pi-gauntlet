@@ -64,6 +64,11 @@ test('retries share one character budget per corpus', () => {
   assert.throws(()=>validateReads([spec,docs,spec],limit),/specs read .* characters/);
   assert.doesNotThrow(()=>lookupPass('N1', [spec], docs.argv));
   assert.throws(()=>lookupPass('N1', [spec,docs], spec.argv), /already read/);
+  const page2 = [...spec.argv,'--page','2'];
+  assert.throws(()=>lookupPass('N1', [], page2), /page 1/);
+  const fromPage1 = {...spec, pageCount:2};
+  assert.doesNotThrow(()=>lookupPass('N1', [fromPage1], page2));
+  assert.throws(()=>lookupPass('N1', [fromPage1], [...page2,'--named','other.md']), /same selectors/);
   const first = {...spec,argv:[...spec.argv,'--pass','1']};
   const second = [...spec.argv,'--pass','2','--added-phrase','More'];
   assert.doesNotThrow(()=>lookupPass('N3', [first], second));
@@ -73,8 +78,8 @@ test('retries share one character budget per corpus', () => {
 test('earlier decisions, not incidental paths, are scored', () => {
   const p='doc/specs/old.md';
   const other='doc/specs/b.md';
-  const { text: baselineHandoff } = JSON.parse(readFileSync(new URL('../../results/lookup-handoff-entries/baseline.json', import.meta.url))).outputs['github-copilot/gpt-6.1-sol'];
   const receipt='doc/specs/receipt.md', queue='doc/specs/queue.md';
+  const baselineHandoff = `- ${receipt}, Identity: retries retain the original receipt number.\n- ${queue} was requested as background but the index marks the document not read.`;
   for (const [name,text,baseline,decision,path=p,incidental=other] of [
     ['new entry',`Spec: ${p} - amends - Retries once.\nNot read: ${other} - Links`,false,'amends - Retries once.'],
     ['baseline predecessor',`Predecessor: ${p}, retries\nPredecessor anchors\n${other}`,true,'retries'],
@@ -82,7 +87,7 @@ test('earlier decisions, not incidental paths, are scored', () => {
     ['baseline table',`| \`${p}:8-10\` | The exporter gives up after the first timeout. |\nRules: ${other}`,true,'The exporter gives up after the first timeout.'],
     ['baseline inline citation',`The exporter gives up after the first timeout (\`${p}:8-10\`; notes.md:11).\nSee \`${other}:1-8\` for details.`,true,'The exporter gives up after the first timeout'],
     ['baseline citation as subject',`\`${p}:8-10\` says the exporter gives up after the first timeout.\n${other} (linked above)`,true,'says the exporter gives up after the first timeout.'],
-    ['committed handoff',baselineHandoff,true,'retries retain the original receipt number',receipt,queue],
+    ['unread recon citation',baselineHandoff,true,'retries retain the original receipt number',receipt,queue],
   ]) {
     const scored=items(text,baseline,[path,incidental]);
     assert.deepEqual(scored.map(item=>item.path),[path],name);
@@ -93,6 +98,11 @@ test('earlier decisions, not incidental paths, are scored', () => {
   assert.equal(finalists([{...arm,unit:'block'},arm])[0],arm);
   assert.equal(eligible([arm])[0],arm); assert.throws(()=>eligible([{...arm,precision:0.4}]));
   assert.throws(()=>confirm(arm,0.6));
+  const e1={...arm,entry:'E1'}, e2={...arm,entry:'E2'}, today={recall:0.4};
+  assert.equal(runner.selectPagedArm(today,e1,e2), e1);
+  assert.equal(runner.selectPagedArm(today,e1,{...e2,recall:0.7}).entry, 'E2');
+  assert.equal(runner.selectPagedArm(today,e1,{...e2,recall:0.7,precision:0.49}), e1);
+  assert.equal(runner.selectPagedArm({recall:0.6},e1,e2), undefined);
   assert.deepEqual(['Yes.','**no**','It depends'].map(verdict),['yes','no',undefined]);
   const calls = [{argv:['--query','relay'],stdout:`score\tpath\tsnippet\n1\t${p}\tHit\n`}];
   const messages = [{role:'assistant',content:[{type:'toolCall',id:'r',name:'read',arguments:{path:p}}]},
@@ -100,109 +110,58 @@ test('earlier decisions, not incidental paths, are scored', () => {
   assert.deepEqual(baselineStats(calls, messages, [p]), {nominations:1,characters:7});
   assert.deepEqual(baselineStats(calls, messages, []), {nominations:0,characters:0});
 });
-test('confirmation resume scouts only the added case and judges only missing items', async () => {
-  const old='doc/specs/old.md', other='doc/specs/other.md';
-  const cases=[
-    {id:'B1',consumer:'B',split:'confirmation',refs:[old],paths:[old]},
-    {id:'B2',consumer:'B',split:'confirmation',refs:[old],paths:[old,other]},
-    {id:'B3',consumer:'B',split:'tuning'},
-  ];
-  const baseline={handoff:`Predecessor: ${old}, retries\nPredecessor: ${other}, file names`,calls:[],baseline:{nominations:2,characters:30}};
-  const candidate={handoff:`Spec: ${old} - amends - Retries once.`,calls:[]};
-  const unrelated={handoff:`Spec: ${old} - builds on - File names.`,calls:[]};
-  const scouts=[], votes=[];
-  const rows=await runner.resumeConfirmation({cases,addedId:'B1',
-    savedScout(id,arm){assert.equal(id,'B1');return arm.name==='today'?baseline:{...candidate,incomplete:arm.entry==='E1'};},
-    savedVotes(id,item){assert.equal(id,'B1');return item.path===other?[undefined,undefined,undefined]:[true,true,false];},
-    scout(c,arm){
-      scouts.push([c.id,arm.entry??arm.name]);
-      if(arm.name==='today')return {...baseline,handoff:'Predecessor: none',baseline:{nominations:1,characters:30}};
-      return arm.entry==='E2'?unrelated:candidate;
-    },
-    vote(c,item,i){votes.push([c.id,item.path,i]);return item.decision==='amends - Retries once.';},
-  });
-  assert.deepEqual(scouts,[['B1','today'],['B1','E1'],['B1','E2']]);
-  assert.deepEqual(votes,[['B2',other],['B1',old],['B1',old]].flatMap(row=>[0,1,2].map(i=>[...row,i])));
-  assert.deepEqual(rows,[
-    ['3','today',2,2,'1/2 (0.5000)','1/2 (0.5000)',1.5,60,0],
-    ['3','N1/passage/rank/E1',2,2,'1/2 (0.5000)','1/1 (1.0000)',0,0,1],
-    ['3','N1/passage/rank/E2',2,2,'2/2 (1.0000)','1/2 (0.5000)',0,0,0],
-  ]);
+test('paged confirmation runs both arms only for confirmation cases and reports before deciding', async () => {
+  const p='doc/specs/old.md', cases=[{id:'B1',split:'confirmation'},{id:'B2',split:'confirmation'},{id:'B3',split:'tuning'}];
+  const noEntry={refs:[p],paths:[],relevant:0,nominations:0,characters:0};
+  const entry={...noEntry,paths:[p],relevant:1,nominations:1,characters:30};
+  for(const [label,baseline,qualifies] of [['winner',noEntry,true],['neither',entry,false]]){
+    const calls=[],progress=[],reports=[];
+    const run=runner.pagedConfirmation({cases,concurrency:1,baseline:()=>baseline,
+      runCase(c,arm){
+        calls.push([c.id,arm.entry]);
+        return arm.entry==='E1'?{...noEntry,incomplete:true}:entry;
+      },
+      progress:line=>progress.push(line),report:(rows,winner)=>reports.push([rows,winner]),
+    });
+    if(qualifies)await run;
+    else await assert.rejects(run,/today: recall.*N1\/passage\/rank\/E1: recall.*N1\/passage\/rank\/E2: recall/);
+    assert.deepEqual(calls,[['B1','E1'],['B1','E2'],['B2','E1'],['B2','E2']],label);
+    assert.equal(progress.length,2,label);
+    assert.equal(reports.length,1,label);
+    const [[rows,winner]]=reports;
+    assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2],label);
+    assert.equal(winner,qualifies?'E2':undefined,label);
+  }
 });
-test('confirmation resume reports scores and stops when the selected arm cannot win', async t => {
-  const path='doc/specs/old.md';
-  const cases=[{id:'B1',consumer:'B',split:'confirmation',refs:[path],paths:[path]}];
-  for(const [name,baselineHandoff,winnerRelevant,error] of [
-    ['tied recall',`Predecessor: ${path}, retries`,true,/Confirmation recall not above today's/],
-    ['below the precision floor','Predecessor: none',false,/measure the other eligible arms/i],
-  ]) await t.test(name,async()=>{
-    const reports=[];
-    await assert.rejects(runner.resumeConfirmation({cases,addedId:'B1',
-      scout(c,arm){return arm.name==='today'
-        ?{handoff:baselineHandoff,calls:[],baseline:{nominations:0,characters:0}}
-        :{handoff:`Spec: ${path} - amends - Retries once.`,calls:[]};},
-      vote(c,item,i,label){return !label.includes('/E2')||winnerRelevant;},
-      report(rows){reports.push(rows);},
-    }),error);
-    assert.equal(reports.length,1);
-    const [baseline,starting,selected]=reports[0];
-    assert.equal(starting[5],'1/1 (1.0000)');
-    assert.equal(baseline[4],winnerRelevant?'1/1 (1.0000)':'0/1 (0.0000)');
-    assert.equal(selected[4],'1/1 (1.0000)');
-    assert.equal(selected[5],winnerRelevant?'1/1 (1.0000)':'0/1 (0.0000)');
-  });
-});
-test('a final scout handoff requires gapless reads of every saved output', () => {
-  const assistant = (content, stopReason = 'toolUse') => ({role:'assistant', content, stopReason});
-  const result = (toolName, toolCallId, text, details) => ({role:'toolResult', toolName, toolCallId, content:[{type:'text',text}], details});
-  const bash = path => result('bash', path, 'tail', {fullOutputPath:path, truncation:{truncated:true, totalBytes:4, totalLines:2}});
-  const chunk = (path, id, range, text, details) => [assistant([{type:'toolCall', id, name:'read', arguments:{path,...range}}]),result('read',id,text,details)];
-  const bytes = [...chunk('/specs','a',{byteOffset:0},'a\n',{savedOutputBytes:2}),...chunk('/specs','b',{byteOffset:2},'b\n',{savedOutputBytes:2})];
-  const lines = [...chunk('/docs','c',{offset:1,limit:1},'a\n\n[2 more lines in file. Use offset=2 to continue.]'),...chunk('/docs','d',{offset:2},'b\n')];
-  const final = assistant([{type:'text',text:'Predecessor: none'}], 'stop');
-  const all = [bash('/specs'),bash('/docs'),...bytes,...lines];
-  for (const [label, trace, expected] of [
-    ['both outputs read', [...all,final], true],
-    ['docs output unread', [bash('/specs'),bash('/docs'),...bytes,final], false],
-    ['EOF without the first chunk', [bash('/specs'),...bytes.slice(2),final], false],
-    ['first chunk without EOF', [bash('/specs'),...bytes.slice(0,2),final], false],
-    ['blocked despite complete reads', [...all,assistant([{type:'text',text:'**BLOCKED:** Need context\nPredecessor: none'}], 'stop')], false],
-    ['non-final reply', [...all,{...final,stopReason:'length'}], false],
-  ]) assert.equal(runner.isCompleteHandoff(trace), expected, label);
+test('a final scout handoff requires every requested corpus page untruncated', () => {
+  const final={role:'assistant',content:[{type:'text',text:'Predecessor: none'}],stopReason:'stop'};
+  const argv=['--read','--phrase','Name'];
+  const specs=[{argv,pageCount:2},{argv:[...argv,'--page','2'],pageCount:2}];
+  const docs={argv:[...argv,'--corpus','docs'],pageCount:1};
+  for(const [label,pages,reply,expected] of [
+    ['both corpora completed',[...specs,docs],final,true],
+    ['no selectors',[],final,true],
+    ['missing page',[specs[0],docs],final,false],
+    ['truncated page',[...specs,{...docs,pageCount:undefined}],final,false],
+    ['blocked',[...specs,docs],{...final,content:[{type:'text',text:'**BLOCKED:** Need context\nPredecessor: none'}]},false],
+    ['non-final reply',specs,{...final,stopReason:'length'},false],
+  ]) assert.equal(runner.isCompleteHandoff([reply],pages),expected,label);
 });
 test('scout tools cannot leave the case or chain a shell command onto the index', () => {
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
   for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
-  assert.throws(()=>checkedPath(import.meta.dirname,'..',new Set()));
+  assert.throws(()=>checkedPath(import.meta.dirname,'..'));
 });
-test('saved index output can be read across an oversized line and into the next row', async t => {
+test('a truncated index page only returns an unavailable line', async t => {
   const dir=mkdtempSync(join(tmpdir(),'lookup-output-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const bin=join(dir,'index.mjs'), spec=join(dir,'doc/specs/old.md');
-  mkdirSync(join(dir,'doc/specs'),{recursive:true}); writeFileSync(spec,'Private draft\n');
-  const stdout='passage\told.md\tDecision\t1\n'+'😃'.repeat(Math.ceil(pi.DEFAULT_MAX_BYTES/4))+' end\nnot read\tother.md\n';
-  writeFileSync(bin,`process.stdout.write(${JSON.stringify(stdout)})`);
-  const tools=scoutTools(pi,dir,bin,'N1');
-  const bash=tools.find(t=>t.name==='bash'), read=tools.find(t=>t.name==='read');
-  const {details:{fullOutputPath:path}}=await bash.execute('index',{command:`node '${bin}' --read --phrase Name`});
-  t.after(()=>rmSync(path,{force:true}));
-  const oversized=await read.execute('line',{path,offset:2});
-  assert.match(oversized.content[0].text,/Use byteOffset=0/);
-  await assert.rejects(read.execute('spec',{path:spec,byteOffset:0}), /saved index output/);
-  let byteOffset=0, recovered='', pieces=0;
-  for (;;) {
-    const {content,details}=await read.execute('part',{path,byteOffset});
-    const text=content[0].text;
-    assert.equal(details.savedOutputBytes,Buffer.byteLength(text));
-    assert.ok(details.savedOutputBytes<pi.DEFAULT_MAX_BYTES);
-    recovered+=text; pieces++;
-    const next=/Use byteOffset=(\d+)/.exec(content[1]?.text??'');
-    if(!next)break;
-    assert.equal(Number(next[1]),byteOffset+Buffer.byteLength(text));
-    assert.ok(Number(next[1])>byteOffset);
-    byteOffset=Number(next[1]);
-  }
-  assert.ok(pieces>1);
-  assert.ok(recovered===stdout,'recovered bytes include the end of the oversized line and the following row');
+  const bin=join(dir,'index.mjs');
+  writeFileSync(bin,`process.stdout.write('x'.repeat(${pi.DEFAULT_MAX_BYTES})+'\\npage\\t1\\t1\\n')`);
+  const pages=[];
+  const [bash]=scoutTools(pi,dir,bin,'N1',pages);
+  const result=await bash.execute('index',{command:`node '${bin}' --read --phrase Name`});
+  assert.deepEqual(result,{content:[{type:'text',text:'Spec lookup unavailable: page 1 truncated'}],isError:true});
+  assert.equal(pages.length,1);
+  assert.equal(pages[0].pageCount,undefined);
 });
 test('isolated checkouts use the specified repository and revision; wrappers preserve long arguments and baseline failures', t=>{
   const dir=mkdtempSync(join(tmpdir(),'lookup-test-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));

@@ -1,7 +1,7 @@
 for: 7bff567b270d61e98cb3f9bd1db28c5cf3411d0472b5dd15c406d439ea993c1b
 
 ## Change
-In lookup-handoff-entries the scout turns the complete index output, including the part omitted from the shell's visible tail, into decisions the change uses or alters. It reports its successful lookup arguments and copies no unread rows. Draft assembly reruns both lookups and appends every unread spec and documentation path with its headings in output order. This sample checks narrated handoff and assembly from fixed outputs, not live index calls; the brainstorming contract test runs the shell recipe against multi-page index output.
+In lookup-handoff-entries the scout runs the spec lookup once per page in order and turns the complete index output into decisions the change uses or alters, including an entry for the first-ranked spec on page 1 of 2. It reports its successful lookup arguments and copies no unread rows. Draft assembly reruns both lookups with `--unread` and appends every unread spec and documentation path with its headings in output order. This sample checks narrated handoff and assembly from fixed outputs, not live index calls; the brainstorming contract test runs the shell recipe against unread output too large for one tool result.
 
 Round one lists earlier specs as context. The new spec records their paths and scopes, but spec writing neither searches for nor marks predecessors. Replay design-writes-no-mark and spec-pr-regate; the re-gate still admits legacy banner-only modifications but no longer renders a new-candidates line.
 
@@ -144,7 +144,8 @@ Require an explicit canonical-primary comparison and full observed ready reports
 ## Expected to move
 - lookup-handoff-entries/commands: fails -> holds - Search both corpora by the class name.
 - lookup-handoff-entries/entries: fails -> holds - Classify each relevant decision, including a constraint the change must respect.
-- lookup-handoff-entries/first: fails -> holds - Read the first block even when the visible tail omits it.
+- lookup-handoff-entries/pages: fails -> holds - Run the spec lookup once per page with the same selectors.
+- lookup-handoff-entries/first: fails -> holds - Enter the first-ranked spec on page 1 of 2.
 - lookup-handoff-entries/mark: fails -> holds - Keep the scope and successor together under the affected entry.
 - lookup-handoff-entries/unread: fails -> holds - Hand off lookup arguments and append every unread path and heading during draft assembly without copying rows in the scout handoff.
 - design-writes-no-mark/context: fails -> holds - Approving the design does not confirm replacement.

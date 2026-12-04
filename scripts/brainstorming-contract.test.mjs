@@ -465,7 +465,10 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /record rules-file links into resolved spec folders by path without opening them/);
   assert.match(gatherer, /exclude those folders from code-read searches/);
   assert.match(gatherer, /as builds on, a spec whose read passage states a decision the change must respect/);
-  assert.match(gatherer, /saved full output from its first byte to its end in bounded chunks/);
+  assert.match(gatherer, /Run page 1.*read the page count from its last row.*run pages 2 through that count in order with the same selectors/);
+  assert.match(gatherer, /Read no tool-saved output file/);
+  assert.match(gatherer, /Spec lookup unavailable: page <n> truncated/);
+  assert.match(gatherer, /Docs lookup unavailable: page <n> truncated/);
   assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
   assert.match(gatherer, /Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed/);
   assert.match(gatherer, /Copy no `not read` rows/);
@@ -721,7 +724,7 @@ test('locator and the specifically moved relative resources resolve from their o
   for (const heading of ['Ticket Handling', 'Spec Self-Review (Before User Review Gate)', 'User Review Gate', 'Amending an approved spec']) assert.ok(main().includes(`## ${heading}`), heading);
 });
 
-test('draft assembly appends every unread path and heading from multi-page spec and docs output', (t) => {
+test('draft assembly appends every unread path and heading from lists larger than one tool result', (t) => {
   const scratch = mkdtempSync(join(tmpdir(), 'gather-unread-'));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   const worktree = join(scratch, 'worktree');
@@ -752,6 +755,7 @@ test('draft assembly appends every unread path and heading from multi-page spec 
 
   const draft = read('skills/gauntlet/brainstorm/gatherer.md').split('## Draft assembly\n')[1];
   const script = draft.match(/```bash\n([\s\S]*?)\n```/)?.[1];
+  assert.match(script, /--read --unread/, 'draft assembly must run the unread-only lookup');
   assert.match(script, /\bnot read\b/, 'draft assembly must run a shell filter on lookup output');
   execFileSync('bash', ['-c', script], { env: {
     ...env, WORKTREE: worktree, GATHER_DIR: scratch, SPEC_INDEX: bin, SCOUT_OUT: scout, RECON: recon,
@@ -762,10 +766,10 @@ test('draft assembly appends every unread path and heading from multi-page spec 
     ['Not read', ['--named', named]],
     ['Docs not read', ['--corpus', 'docs']],
   ]) {
-    const output = execFileSync(process.execPath, [bin, '--read', '--phrase', phrase, ...args], { cwd: worktree, env, encoding: 'utf8' });
+    const output = execFileSync(process.execPath, [bin, '--read', '--unread', '--phrase', phrase, ...args], { cwd: worktree, env, encoding: 'utf8' });
     const lines = output.trimEnd().split('\n');
-    assert.ok(lines.includes('not read\tfake.md\tFake heading'), 'passages can contain row-shaped text');
-    const rows = lines.slice(lines.lastIndexOf('```') + 1);
+    assert.ok(!lines.includes('not read\tfake.md\tFake heading'), 'the unread stream excludes passage text');
+    const rows = lines.slice(label === 'Not read' ? 3 : 2);
     assert.ok(Buffer.byteLength(rows.join('\n')) > 50_000, `${label} list exceeds one output page`);
     for (const row of rows) {
       const [tag, path, headings] = row.split('\t');
