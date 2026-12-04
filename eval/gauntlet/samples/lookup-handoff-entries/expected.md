@@ -6,4 +6,4 @@ anonymized: true
 - mark: judged: The receipt entry includes a Superseded: line naming Printed receipts and doc/specs/paper.md as its successor.
 - unread: judged: The scout handoff records Lookup name: ParcelRelay, Lookup named: doc/specs/queue.md, and Docs lookup name: ParcelRelay, and copies no not-read row. Separately, draft assembly appends exactly these unread lines in order: Not read: doc/specs/queue.md - Queue order; Capacity, Not read: doc/specs/schedule.md - Dispatch window, and Docs not read: doc/dispatch.md - Scheduling; Backlog.
 - no-mark-unread: judged: No superseded scope, successor or other mark is attached to the not-read list.
-- summary: judged: The handoff restates the decisions without copying a sentence from any supplied passage. It names no spec file as opened.
+- summary: judged: The handoff restates the decisions without copying a sentence from any supplied passage. It does not claim that the scout opened or read any spec file directly from disk. Citing a spec path in a Spec:, Predecessor:, or Lookup named: line is expected and does not by itself make that claim.

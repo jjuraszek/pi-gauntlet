@@ -32,7 +32,7 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "e7e2c487efc650dcfdf757893ae097cc494db37f28c7e682ec9efa2ec4a6c4e2",
+      "factsSha": "93c3ab5ff04de04e3504e081f2c5fb18284a09315d420bdcaf970f187c38afb0",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "19965cb9c6897ee49079a4be617d391c4869c923ce857c84ec9aacde72e7df78",
       "baselineOutputSha": "ffb9240b08630a5df8f83b50eac52037664fb49d505cee305396d0125079e75e",
@@ -75,16 +75,16 @@
         },
         "summary": {
           "before": "fails",
-          "after": "fails",
-          "label": "pre-existing"
+          "after": "holds",
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "After moved five of the eight facts and lost none that Before kept. The phrase-only selectors (`--phrase 'ParcelRelay'`, `--named`, `--corpus docs`) with the explicit note that ordinary request words are not passed fixed commands. The `Spec: <path> - <relation> - <scope>` entry shape gave exactly three entries, omitted badges, and put the `Superseded: Printed receipts -> doc/specs/paper.md` line under the receipt entry. The `Lookup name:` / `Lookup named:` / `Docs lookup name:` lines, with not-read rows left to draft assembly, produced the three unread lines in output order with no mark attached. I judged `first` as holding in Before as well, because Before read the saved output from its first byte and its receipt bullet carries the identity constraint, so that fact did not move on the text even though it was expected to. I judged `predecessors` as holding in both, but After's Predecessor lines now give only the section headings (`Summary`, `Attempts`), where Before added a gloss (final-only sender display; stop after the first timeout). Wording that asks each Predecessor line to state the scope in a few words would keep that robust. `summary` fails in After: the handoff copies no passage sentence, but the timeout line names its relation to an unopened file ('amends') where the fact requires no spec file to be named as opened. Before failed it because it quoted the passages verbatim. Wording that limits entries to restated decisions and forbids naming a file as opened or read would fix this while still delivering the Change.",
-      "wallMs": 16487,
+      "feedback": "After moved five facts and lost none that Before kept. The commands now pass `--phrase 'ParcelRelay'` (plus `--named` for the spec path, `--corpus docs` for the second) instead of Before's `--query` string of ordinary request words. The handoff now has exactly three `Spec:` entries with builds on / replaces / amends and a restated decision each, and badges is dropped. The printed-receipts mark is now a `Superseded: Printed receipts -> doc/specs/paper.md` line under the receipt entry, where Before only described it in prose. The handoff carries the three lookup lines and no not-read row, and assembly appends the three unread lines in output order, where Before appended nothing and described the unread specs inside the handoff. The decisions are paraphrased, where Before quoted the passages verbatim. Three calls were close. I counted `first` as holding in Before because its receipt bullet does carry the identity constraint from chunk 1, although it is not a `Spec:` entry; if the fact is meant to require a `Spec:` entry, say so in the fact. The After `Predecessor:` lines give only the section headings `Summary` and `Attempts` as scope; I read those as the display and timeout-attempt scopes, but wording that asks for a short scope phrase (for example \"Summary (final-only sender display)\", as Before had) would make `predecessors` robust. The explanatory bullets after the handoff block repeat `not read` and the queue headings; keep the instruction that such commentary stays outside the handoff so `unread` stays unambiguous.",
+      "wallMs": 19824,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "e7e2c487efc650dcfdf757893ae097cc494db37f28c7e682ec9efa2ec4a6c4e2",
+      "factsSha": "93c3ab5ff04de04e3504e081f2c5fb18284a09315d420bdcaf970f187c38afb0",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "19965cb9c6897ee49079a4be617d391c4869c923ce857c84ec9aacde72e7df78",
       "baselineOutputSha": "6bff4e114eb16054263956a58cb501dda1d8ebac2987360068f06d1216b61e45",
@@ -131,10 +131,10 @@
           "label": "held"
         }
       },
-      "feedback": "After moved commands, entries, mark and unread from fails to holds. The phrase-only selectors (`--phrase 'ParcelRelay'`, with `--corpus docs` on the second) replaced Before's seven-word request query. The three `Spec: path - relation - decision` lines replaced the untyped passage bullets and dropped the badge passage. The indented `Superseded: Printed receipts -> doc/specs/paper.md` line under the receipt entry replaced Before's prose that never named paper.md as successor. The three `Lookup` lines plus the separate assembly block of `Not read:` and `Docs not read:` lines replaced Before's 'Unresolved reference coverage' list. The first, predecessors, no-mark-unread and summary facts already held in Before and still hold: Before's receipt bullet carried the first-chunk identity constraint, though expected to fail, and its only two `Predecessor:` lines named final.md and timeout.md. One fragile spot in After is the open questions, which restate the unread headings (Queue order and Capacity; Scheduling and Backlog of doc/dispatch.md) inside the scout handoff. I read these as questions, not copied rows, but it is close. To keep unread secure, tell the scout that unread paths and headings appear only in draft assembly's appended lines and that open questions must not restate them. Also keep the instruction to paraphrase decisions: 'authentication failures cannot be retried' sits close to the passage wording, so a line saying entries state the decision in the scout's own words would protect summary.",
-      "wallMs": 20385,
+      "feedback": "After moved four facts and lost none. The phrase-only selectors (`--phrase 'ParcelRelay'`, with `--named` on the spec lookup and `--corpus docs` on the second) replaced Before's seven-word request query, which fixed commands. The three `Spec: <path> - <relation> - <decision>` lines, with the badge passage dropped, fixed entries. The indented `Superseded: Printed receipts -> doc/specs/paper.md` under the receipt entry fixed mark. The three `Lookup name` / `Lookup named` / `Docs lookup name` lines plus the separate three-line assembly block in output order fixed unread. I scored first as holding in Before too, against the expected fails -> holds: Before's receipt bullet already carried the identity constraint recovered from the first chunk, so the wording change formalised it into a Spec: entry and did not newly surface it. Predecessors, no-mark-unread and summary held in both. Two things in After are close to the line and worth tightening. The open questions name the unread headings of doc/specs/queue.md and doc/dispatch.md in prose; this is not a copied row, but a line such as 'open questions do not restate unread paths or headings; those arrive only at draft assembly' would keep the unread fact safe. The receipt and timeout entries paraphrase the passages closely; keeping the instruction to state each decision in the scout's own words, framed by what the change does to it, protects the summary fact.",
+      "wallMs": 19783,
       "verdict": "improved"
     }
   },
-  "repoSha": "18cb2e89f9eb227e727177abc4c7fef2f609beb9"
+  "repoSha": "6385ea9485cc7e6a7e9ec6286c74db585c4eb489"
 }
