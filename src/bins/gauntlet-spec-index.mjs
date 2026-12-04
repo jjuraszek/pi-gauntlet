@@ -5,12 +5,12 @@ import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve, se
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
-import { parse as parseYaml } from "yaml";
 import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 
 const SCHEMA_VERSION = 3;
+const CACHE_SIDECARS = ["-journal", "-wal", "-shm"];
 const EVIDENCE_DF_FRACTION = 0.5;
 const MIN_EVIDENCE_TOKENS = 2;
 const SCORE_RATIO = 0.5;
@@ -251,16 +251,18 @@ function ensureExclude(root) {
 async function openDb(root, prepared, cache) {
   const { DatabaseSync } = await import("node:sqlite");
   const dbPath = cache ?? join(root, ".pi/gauntlet/index.sqlite");
-  if (prepared) {
+  const openReadOnly = () => {
     const db = new DatabaseSync(dbPath, { readOnly: true });
     db.exec("PRAGMA temp_store = MEMORY");
     return db;
-  }
-  mkdirSync(dirname(dbPath), { recursive: true });
-  const fresh = !existsSync(dbPath);
-  const create = () => {
+  };
+  const openWritable = () => {
     const db = new DatabaseSync(dbPath);
     db.exec("PRAGMA busy_timeout = 2000");
+    return db;
+  };
+  const create = () => {
+    const db = openWritable();
     try {
       db.exec(SCHEMA);
     } catch (e) {
@@ -270,18 +272,49 @@ async function openDb(root, prepared, cache) {
     db.prepare("INSERT OR REPLACE INTO meta VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
     return db;
   };
+  const schemaVersion = (db) => Number(db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value);
+  if (cache) {
+    const entry = (path) => lstatSync(path, { throwIfNoEntry: false });
+    try {
+      // Even a read-only SQLite connection may write shared memory for a WAL.
+      if (CACHE_SIDECARS.some(suffix => entry(dbPath + suffix))) throw new Error("SQLite sidecar exists");
+      const existing = entry(dbPath);
+      if (!existing && !prepared) {
+        mkdirSync(dirname(dbPath), { recursive: true });
+        closeSync(openSync(dbPath, "wx"));
+        return create();
+      }
+      if (!existing?.isFile()) throw new Error("not a regular index cache file");
+      const probe = openReadOnly();
+      const expected = SCHEMA.trim().slice(0, -1).split(";").map(sql => sql.trim().replace(" IF NOT EXISTS", "")).sort();
+      try {
+        const actual = probe.prepare("SELECT sql FROM sqlite_schema WHERE name IN ('meta', 'files', 'specs', 'docs') ORDER BY sql").all();
+        if (actual.length !== expected.length || actual.some(({ sql }, i) => sql !== expected[i]) || schemaVersion(probe) !== SCHEMA_VERSION) {
+          throw new Error("unrecognized index cache schema");
+        }
+      } catch (e) {
+        probe.close();
+        throw e;
+      }
+      if (prepared) return probe;
+      probe.close();
+      return openWritable();
+    } catch (e) {
+      return die(`gauntlet-spec-index: ${dbPath}: ${e.message}`);
+    }
+  }
+  if (prepared) return openReadOnly();
+  mkdirSync(dirname(dbPath), { recursive: true });
+  if (!existsSync(dbPath)) ensureExclude(root);
   const rebuild = (db) => {
     try { db?.close(); } catch {}
-    for (const suffix of ["", "-journal", "-wal", "-shm"]) rmSync(dbPath + suffix, { force: true });
+    for (const suffix of ["", ...CACHE_SIDECARS]) rmSync(dbPath + suffix, { force: true });
     return create();
   };
-  if (fresh && !cache) ensureExclude(root);
   let db;
   try {
-    db = new DatabaseSync(dbPath);
-    db.exec("PRAGMA busy_timeout = 2000");
-    const row = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get();
-    if (Number(row?.value) !== SCHEMA_VERSION) return rebuild(db);
+    db = openWritable();
+    if (schemaVersion(db) !== SCHEMA_VERSION) return rebuild(db);
     return db;
   } catch (e) {
     const missingMeta = e?.code === "ERR_SQLITE_ERROR" && e.errcode === 1 && /no such table:\s*meta/i.test(e.message);
@@ -473,11 +506,12 @@ function telemetryCorpus(root) {
   return new Map(result.records.map(({ path, bytes }) => [path.slice(prefix.length), bytes]));
 }
 
-function telemetry(root, specPath, records) {
+async function telemetry(root, specPath, records) {
   const blank = { status: null, shipped_at: null, files: "" };
   const p = specPath.replace(/\.md$/, ".yaml");
   const bytes = records.get(p);
   if (bytes === undefined) return blank;
+  const { parse: parseYaml } = await import("yaml");
   let rec;
   try {
     rec = parseYaml(bytes);
@@ -517,8 +551,8 @@ const CORPORA = {
       const x = extract(text, f.path);
       return [f.path, f.service, x.title, x.goal, x.headings, text, x.state];
     },
-    format: (root, r, records) => {
-      const t = telemetry(root, r.path, records);
+    format: async (root, r, records) => {
+      const t = await telemetry(root, r.path, records);
       return [...[r.score.toFixed(3), r.path, r.service, r.title, t.status, t.shipped_at, r.state].map(cell), filesCell(t.files), cell(r.snippet)];
     },
   },
@@ -557,7 +591,7 @@ async function main() {
   const { rows, n } = query(db, corpus, toks, { limit, exclude });
   const records = name === "specs" ? telemetryCorpus(root) : new Map();
   const out = [corpus.header.join("\t")];
-  for (const r of rows) out.push(corpus.format(root, r, records).join("\t"));
+  for (const r of rows) out.push((await corpus.format(root, r, records)).join("\t"));
   process.stdout.write(out.join("\n") + "\n");
   if (rows.length === 0 && n < MIN_CORPUS) {
     process.stderr.write(`gauntlet-spec-index: ${name} corpus has ${n} documents - too small for the confidence rule; no rows returned\n`);

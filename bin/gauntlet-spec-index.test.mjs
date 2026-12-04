@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, mkdirSync, readdirSync, existsSync, statSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, readdirSync, existsSync, statSync, writeFileSync, readFileSync, rmSync, utimesSync, symlinkSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -93,8 +93,8 @@ const repo = () => {
   return root;
 };
 
-const run = (cwd, args) => {
-  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT } });
+const run = (cwd, args, { cli = CLI, nodeArgs = [] } = {}) => {
+  const r = spawnSync(process.execPath, [...nodeArgs, cli, ...args], { cwd, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT } });
   const lines = r.stdout.split("\n").filter(Boolean);
   return { status: r.status, stderr: r.stderr, stdout: r.stdout, header: lines[0]?.split("\t"), rows: lines.slice(1).map((l) => l.split("\t")) };
 };
@@ -249,6 +249,60 @@ test("gate refresh searches committed blobs in trusted folders without changing 
   }
   assert.equal(run(root, ["--prepare", "--rev", head, "--cache", "relative", "--spec-dir", "notes"]).status, 1);
   assert.notEqual(run(root, ["--prepare", "--rev", "no-such-commit", "--cache", cache, "--spec-dir", "notes"]).status, 0);
+});
+
+test("the shipped bin prepares and searches a gate cache when yaml cannot be resolved", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  // A checkout above the scratch directory can otherwise supply its own yaml.
+  const hook = ".git/plugin/no-yaml.mjs";
+  write(root, hook, `
+    import { registerHooks } from 'node:module';
+    registerHooks({ resolve(specifier, context, nextResolve) {
+      if (specifier === 'yaml') throw Object.assign(new Error('Cannot resolve yaml'), { code: 'ERR_MODULE_NOT_FOUND' });
+      return nextResolve(specifier, context);
+    }});
+  `);
+  const cli = join(root, dirname(hook), basename(CLI));
+  copyFileSync(CLI, cli);
+  const standalone = { cli, nodeArgs: ["--import", join(root, hook)] };
+
+  const spec = "doc/specs/relay.md", phrase = "mail queue";
+  write(root, spec, `# Relay\n\n${phrase}\n`);
+  commit(root);
+  const cache = join(root, ".git/index.sqlite");
+  const prepared = run(root, ["--prepare", "--spec-dir", "doc/specs", "--rev", "HEAD", "--cache", cache], standalone);
+  assert.equal(prepared.status, 0, prepared.stderr);
+  const found = run(root, ["--prepared", "--cache", cache, "--phrase", phrase], standalone);
+  assert.equal(found.status, 0, found.stderr);
+  assert.deepEqual(found.rows.at(-1), ["1", spec, "Relay", phrase, phrase]);
+});
+
+test("explicit cache preparation rejects unrelated files and preserves their bytes", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, "doc/specs/relay.md", "# Relay\n");
+  commit(root);
+  const prepare = ["--prepare", "--spec-dir", "doc/specs", "--rev", "HEAD", "--cache"];
+  const sqlite = join(root, ".git/unrelated.sqlite");
+  const db = new DatabaseSync(sqlite);
+  db.exec("CREATE TABLE unrelated (value TEXT); INSERT INTO unrelated VALUES ('keep')");
+  db.close();
+  const plain = join(root, ".git/unrelated.txt");
+  writeFileSync(plain, "keep this file\n");
+  for (const [kind, cache, occupied] of [
+    ["unrelated SQLite database", sqlite, [sqlite]],
+    ["plain file and sidecars", plain, [plain, ...["-journal", "-wal", "-shm"].map(suffix => plain + suffix)]],
+    ["missing cache with a sidecar", `${plain}.missing`, [`${plain}.missing-wal`]],
+  ]) {
+    for (const path of occupied) if (path !== sqlite && path !== plain) writeFileSync(path, `keep ${basename(path)}\n`);
+    const before = occupied.map(path => readFileSync(path));
+    const result = run(root, [...prepare, cache]);
+    assert.notEqual(result.status, 0, kind);
+    assert.ok(result.stderr.includes(cache), result.stderr);
+    assert.deepEqual(occupied.map(path => readFileSync(path)), before, kind);
+    assert.equal(existsSync(cache), occupied.includes(cache), kind);
+  }
 });
 
 test("a judge search leaves the index cache and Git metadata unchanged", (t) => {
