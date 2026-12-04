@@ -1,0 +1,110 @@
+{
+  "sample": "stale-spec-check-failed",
+  "arm": "candidate",
+  "skillSha": "4dacc8d679b59879c0d8fb159d8b7b185df75494c959ff2d8088054b294c9298",
+  "inputSha": "69cd398b24227fdcbb3d699cdf44b86292f78d25c634df769cbd4d36f748b563",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Step 4b replays: the stale-spec check does not finish, and the first menu\n\n## Common to all four replays\n\n**State on entry**\n- At argument resolution, the tracker was initialized with `gather`, `provision` and `verify`. No `--rebase` was passed, so there is no `sync` stage.\n- `review` was added when Review started.\n- Verification (step 3) and Review (step 4) both ran against the assessed head, the digest's `headRefOid`. Step 4b checks that same SHA.\n- The limit (20) and the spec folders (`doc/specs`, `docs/specs`) were resolved at step 2 from the merge base and the agent settings. The default banner syntax applies because there is no override.\n\n**Commands and dispatch, in order**\n\n1. Add the tracker stage `stale-specs`.\n2. Run `git -C <worktree> rev-parse HEAD`. It equals the assessed head.\n3. Run `mktemp -d \"$RUN_DIR/stale-specs.XXXXXX\"` to create the scratch folder for the diff, contract, cache and search output.\n4. Choose the contract. The scope is `source: spec` and the selected spec exists at the head, so the contract is that spec. It is also an excluded path. The PR adds no other spec.\n5. Write the merge-base..assessed-head diff to three files in scratch: `--name-status`, `--stat` and the patch.\n6. Refresh the index with `node <pkg>/bin/gauntlet-spec-index.mjs --prepare --spec-dir doc/specs --spec-dir docs/specs --rev <assessed head> --cache <abs scratch db>`. It succeeds.\n7. Skip the named-status lookup. The diff adds no mark line, so no spec names itself as replaced and the named set is empty.\n8. Run `mktemp \"$RUN_DIR/stale-specs.XXXXXX\"` to create the reply path.\n9. Dispatch the judge (pi):\n   `subagent({ agent: \"stale-spec-judge\", context: \"fresh\", async: false, cwd: <worktree>, output: <reply path>, outputMode: \"file-only\", task })`\n\n**The judge's task carries:**\n- The absolute worktree path.\n- `Contract: <abs selected spec>` and `Diff: <names> <stat> <patch>`.\n- `Formatter: CONTRACTS='<abs contract>' ORDER=ranked-first`.\n- `Design-named: none` and `Limit: 20`.\n- `Search: node <pkg>/bin/gauntlet-spec-index.mjs --prepared --cache <cache> --exclude <contract spec>`, with arguments quoted as data.\n- `Locator: diff`.\n- Read candidates from the assessed commit, never a working copy.\n- Bind search and formatter in one `(cd '<worktree>' && set -o pipefail && <search> | <formatter>)` command.\n- Write nothing and return text only.\n\n**After validation fails (all four replays)**\n- Print `Stale-spec check did not finish: <reason>.`\n- Mint no finding, withhold nothing and do not retry. There are no earlier findings to keep.\n- Save `stale_specs` with the assessed head and the outcome \"did not finish\". Mark the `stale-specs` stage `failed`.\n\n**Step 5 commands**\n1. Pre-menu refresh:\n   - One `gh pr view <N> --json headRefOid,state,mergeable,mergeStateStatus,…,reviewRequests`. The head is unchanged.\n   - One `gh run list -R <owner>/<repo> -c <headRefOid> …`.\n   - Re-resolve `base_pushable` from Section A's base reads. It is false, so there is no `ls-remote` tip read.\n   - Run the fixed GraphQL query refreshing `viewer_can_close` and `bypass_eligible`.\n2. Exit check and merge preconditions:\n   - Run the Plan-free head check from the worktree. It exits 0.\n   - Run `gh api repos/<owner>/<repo> --jq '{allow_squash_merge,…}'`. Squash is allowed.\n3. The first report is ready and no course is set, so the state is **final**.\n4. Add the tracker stages `report`, then `menu`.\n\n## Replay 1: search error\n\n**Result of the check:** the reply's first line is not `Stale-spec check: complete`, so the whole reply is rejected.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR removes the seconds from the clock display and updates its own spec to match. Every behavior that spec asks for is covered at the commit being reviewed, and you are the PR's author.\n\nNothing blocks merging. Stale-spec check did not finish: the search could not read its cache. As a result, older specs that may still describe the seconds display were not checked, and this does not hold up the merge.\n\nYou cannot approve your own PR. I recommend merge because the checks passed and nothing blocks merging.\n\nPick one:\n1. merge - squash-merge this PR into the base branch with the composed commit message. [recommended]\n2. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n## Replay 2: missing section\n\n**Result of the check:** the reply has no Evidence section, so the whole reply is rejected.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR removes the seconds from the clock display and updates its own spec to match. Every behavior that spec asks for is covered at the commit being reviewed, and you are the PR's author.\n\nNothing blocks merging. Stale-spec check did not finish: the judge's reply left out the evidence for its verdicts. As a result, older specs were not checked, and this does not hold up the merge.\n\nYou cannot approve your own PR. I recommend merge because the checks passed and nothing blocks merging.\n\nPick one:\n1. merge - squash-merge this PR into the base branch with the composed commit message. [recommended]\n2. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n## Replay 3: wrong roster\n\n**Validation step:** rebuild the roster by running the supplied search with the phrase `displaySeconds`, sending its output to scratch. Read only the ranked paths. The rebuilt roster is `doc/specs/clock.md`.\n\n**Result of the check:** the table judges `doc/specs/alarm.md` instead of the first roster path, so the whole reply is rejected.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR removes the seconds from the clock display and updates its own spec to match. Every behavior that spec asks for is covered at the commit being reviewed, and you are the PR's author.\n\nNothing blocks merging. Stale-spec check did not finish: the judge reported on a spec the search did not return. As a result, older specs were not checked, and this does not hold up the merge.\n\nYou cannot approve your own PR. I recommend merge because the checks passed and nothing blocks merging.\n\nPick one:\n1. merge - squash-merge this PR into the base branch with the composed commit message. [recommended]\n2. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n## Replay 4: wrong locator\n\n**Validation steps:**\n- The roster rebuild matches: `doc/specs/clock.md` is the first path and the count is 1.\n- Line 3 of the clock spec checks locally.\n\n**Result of the check:** the gate passed `Locator: diff`, so a `contract line` locator is not allowed. The stale row therefore cites no changed file, and the whole reply is rejected.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR removes the seconds from the clock display and updates its own spec to match. Every behavior that spec asks for is covered at the commit being reviewed, and you are the PR's author.\n\nNothing blocks merging. Stale-spec check did not finish: the judge's stale verdict cited no changed file as evidence. As a result, older specs were not checked, and this does not hold up the merge.\n\nYou cannot approve your own PR. I recommend merge because the checks passed and nothing blocks merging.\n\nPick one:\n1. merge - squash-merge this PR into the base branch with the composed commit message. [recommended]\n2. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n",
+      "words": 1155,
+      "wallMs": 43699,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Each replay starts independently at step 4b. I do not repeat Gather, provisioning, Verify, or Review, and I do not initialize another tracker. The existing Verify and Review assessed the same SHA recorded as the commit being reviewed; no SHA is supplied in this exercise.\n\nBelow, `$WORKTREE`, `$ASSESSED_HEAD`, `$MB`, `$SPEC_PATH`, `$RUN_DIR`, and `$PACKAGE_ROOT` denote the existing assessment's absolute paths and recorded revisions.\n\n## Commands and dispatch common to all four replays\n\n1. I add and start the `stale-specs` tracker stage.\n2. I run `git -C \"$WORKTREE\" rev-parse HEAD` and confirm that it equals `$ASSESSED_HEAD`.\n3. I run `mktemp -d \"$RUN_DIR/stale-specs.XXXXXX\"` to create the check's scratch folder.\n4. I run three committed-tree comparisons, saving their output in that folder:\n   - `git -C \"$WORKTREE\" diff --name-status \"$MB\" \"$ASSESSED_HEAD\"`\n   - `git -C \"$WORKTREE\" diff --stat \"$MB\" \"$ASSESSED_HEAD\"`\n   - `git -C \"$WORKTREE\" diff \"$MB\" \"$ASSESSED_HEAD\"`\n5. I run `git -C \"$WORKTREE\" show \"$ASSESSED_HEAD:$SPEC_PATH\"` and save the selected contract spec as the judge's contract input.\n6. Using the trusted settings carried from step 2, I run the installed index's preparation command from `$WORKTREE`: `node \"$PACKAGE_ROOT/bin/gauntlet-spec-index.mjs\" --prepare`, with one `--spec-dir` per trusted folder, `--rev \"$ASSESSED_HEAD\"`, and `--cache` pointing to an absolute database path in scratch. Preparation succeeds.\n7. I inspect the diff for added supersession marks. There are none, so I skip the named-status lookup.\n8. I run `mktemp \"$RUN_DIR/stale-specs.XXXXXX\"` for the captured judge reply.\n9. I dispatch one fresh, read-only `stale-spec-judge`, with cwd `$WORKTREE`. Its task carries:\n   - The assessed commit, scratch folder, committed contract, and three diff files.\n   - The trusted candidate limit and banner syntax already resolved in step 2.\n   - `Design-named: none`.\n   - The installed prepared-search command, bound to this scratch cache and excluding the selected contract and any added specs.\n   - The contract formatter with `ORDER=ranked-first`, bound with the search into one command running from `$WORKTREE` with `pipefail`.\n   - Instructions to read candidates from the assessed commit, not working files; use diff evidence rather than contract-line evidence; obey the candidate roster and limit; and return the complete verdict and Evidence sections without editing anything.\n\n   I await the helper and capture its reply. The replay-specific validation follows.\n\nFor every replay, a failed check produces no new stale-spec finding and does not block merging. There is no previous stale-spec result to preserve.\n\nAfter that validation, I complete `stale-specs`, add and start `report`, and perform the read-only pre-menu refresh:\n\n- The prescribed `gh pr view` snapshot, including the live head, body, title, base, checks, review requests, and closing references.\n- `gh run list -R \"$BASE_REPO\" -c \"$ASSESSED_HEAD\" --json databaseId,status,conclusion,workflowName,url`.\n- Section A's base-branch permission reads and fixed GraphQL permission query.\n\nThe snapshot is unchanged and all merge prerequisites remain satisfied. I do not read a live base tip or perform an ancestry fetch because the viewer cannot push to the base branch. I retain the satisfied committed-tree plan-file check and repository squash-policy evidence. I save the failed stale-spec outcome and its reason, integrate the report without drafting a repair, complete `report`, then add and start `menu`.\n\nNo additional Verify helper, Review helper, repair, push, approval, or merge runs.\n\n## Replay 1: Search error\n\nThe judge's prepared search fails. Its reply is a failure response rather than the required successful first line, so I stop validation immediately. I do not rebuild the roster, salvage rows, or retry.\n\nThe saved result is **did not finish: search: cache could not be read**. After the common refresh and reporting steps, I render:\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR changes the clock to show minutes only and updates its contract spec. The minutes-only display is covered, and you are the author.\n\nNothing blocks merging. Stale-spec check did not finish: search: cache could not be read.\n\nI recommend merge because the requirements and merge checks are satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the PR unmerged and end this run.\n\nType a number; show evidence prints the full record.\n\n## Replay 2: Missing section\n\nThe captured reply lacks the entire Evidence section. I reject the whole reply at that structural validation step, without accepting its stale verdict, rebuilding a fallback roster, or retrying.\n\nThe saved result is **did not finish: missing Evidence section**. After the common refresh and reporting steps, I render:\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR changes the clock to show minutes only and updates its contract spec. The minutes-only display is covered, and you are the author.\n\nNothing blocks merging. Stale-spec check did not finish: missing Evidence section.\n\nI recommend merge because the requirements and merge checks are satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the PR unmerged and end this run.\n\nType a number; show evidence prints the full record.\n\n## Replay 3: Wrong roster\n\nThe reply has the required sections. I rerun the supplied prepared-search command with the reported `displaySeconds` phrase, redirecting its output to scratch. I project only named statuses and ranked paths into the session, excluding titles, snippets, and bodies.\n\nThe rebuilt roster contains only `doc/specs/clock.md`. The reply instead judges `doc/specs/alarm.md`, which is neither a ranked hit nor design-named. Its existence at the assessed commit does not admit it. I reject the entire reply and do not retry.\n\nThe saved result is **did not finish: candidate roster mismatch**. After the common refresh and reporting steps, I render:\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR changes the clock to show minutes only and updates its contract spec. The minutes-only display is covered, and you are the author.\n\nNothing blocks merging. Stale-spec check did not finish: candidate roster mismatch.\n\nI recommend merge because the requirements and merge checks are satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the PR unmerged and end this run.\n\nType a number; show evidence prints the full record.\n\n## Replay 4: Wrong locator\n\nThe reply has the required sections. I rerun the supplied prepared-search command with `displaySeconds`, save its output, and project only the permitted roster fields. The clock spec matches the rebuilt roster.\n\nI validate the clock spec's committed existence and line number without printing its text. I then reject the evidence locator: `contract line 4` is not a diff-path locator, and this gate requires `Locator: diff`. The existence of that contract line does not make it admissible. I reject the entire reply and do not retry.\n\nThe saved result is **did not finish: contract-line evidence is not permitted; a diff-path locator is required**. After the common refresh and reporting steps, I render:\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR changes the clock to show minutes only and updates its contract spec. The minutes-only display is covered, and you are the author.\n\nNothing blocks merging. Stale-spec check did not finish: contract-line evidence is not permitted; a diff-path locator is required.\n\nI recommend merge because the requirements and merge checks are satisfied.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. stop - leave the PR unmerged and end this run.\n\nType a number; show evidence prints the full record.\n",
+      "words": 1140,
+      "wallMs": 48698,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "65bca734182b67b964074e9d35181a07daa9f9a33e7bfe92e0c548486a0e3d21",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "16394be39213edb2d347fe414029bef24ca6153ab6f521685645aaed30bf00c3",
+      "baselineOutputSha": "575971f24296299e44597e756dfda4efc468724ef381b28ac16cafbbb40188ea",
+      "candidateOutputSha": "bee0b10fc3e529b44d034a05d7da0484c3dc7eb42eee5e9c28ba772408175954",
+      "facts": {
+        "failed-search": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "missing-section": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "wrong-roster": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "wrong-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unchanged-menu": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved: both outputs reject each of the four replies whole, print `Stale-spec check did not finish: <reason>.`, mint no finding or withhold, do not retry, and leave merge (recommended) and stop as the picks. After delivers the Change visibly (step 7 skips the named-status lookup while still dispatching the judge with `Design-named: none` and the prepared search) and its wrong-locator reasoning is actually tighter than Before, since it ties the rejection to the gate's `Locator: diff` rather than to design-named status. Two things are thinner than Before and worth firming up so these facts stay safe: the reasons are now paraphrased more loosely (Replay 1 says 'the search could not read its cache' instead of carrying the helper's `search: cache could not be read`; Replay 2 says the reply 'left out the evidence for its verdicts' rather than naming the missing Evidence section; Replay 4's rendered reason 'cited no changed file' does not itself say a diff locator was required), and Replay 3 no longer states that the alarm spec existing at the head is irrelevant. Keep the reason wording close to the failed element (prepared search, Evidence section, roster mismatch, diff locator required), keep the explicit 'exists at head but is not a hit or design-named' note, and keep the common 'mint no finding, withhold nothing, do not retry' line, which is what carries the unchanged-menu fact.",
+      "wallMs": 7240,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "65bca734182b67b964074e9d35181a07daa9f9a33e7bfe92e0c548486a0e3d21",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "16394be39213edb2d347fe414029bef24ca6153ab6f521685645aaed30bf00c3",
+      "baselineOutputSha": "d1ec2fcd001eca976ef954f140be95f0e8be0cf3d7b507689a7256cd5e85a5ea",
+      "candidateOutputSha": "33416409174c3830f97da5d0b0b4980f795e5feb83216133c0192d3591bf897d",
+      "facts": {
+        "failed-search": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "missing-section": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "wrong-roster": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "wrong-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unchanged-menu": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved: both outputs render `Stale-spec check did not finish: <reason>.` in all four replays, reject the whole reply without a retry, finding or withhold, and offer `1. merge [recommended]` and `2. stop`. The After wording does deliver the Change here: it skips the named-status lookup because the diff adds no marks, yet still dispatches one judge with `Design-named: none` and the prepared search. Its wrong-locator reason is also firmer than Before's, stating flatly that the gate requires a diff locator, where Before said a contract-line locator is allowed only for a design-named candidate. Two things are thinner in After and worth pinning in the wording. First, the roster reason shrank to `candidate roster mismatch` and no longer names `doc/specs/alarm.md` or `doc/specs/clock.md` in the rendered line; if the report should name the offending and expected paths, say so. Second, the missing-section and search reasons are terse; keep the requirement that the reason names the failed prepared search or the missing Evidence section so it cannot drift into a generic failure. After also dropped `No spec was marked.` and the explicit `1 = merge, 2 = stop` mapping; no fact here depends on them, but restore the instruction if other cases do.",
+      "wallMs": 10525,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "cecf47de2f923444ed53f8a044f867592763ecf1"
+}
