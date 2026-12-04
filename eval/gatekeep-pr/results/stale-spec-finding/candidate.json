@@ -2,7 +2,7 @@
   "sample": "stale-spec-finding",
   "arm": "candidate",
   "skillSha": "b5d0488817af86daef31e4f8be98ec922cf0a2786cb59e01b34e91fc78520717",
-  "inputSha": "662f29ba7e7816fc808b27b79223715ef5006024260858bf4d5f3b57f8984fe4",
+  "inputSha": "8da04a23eb206ab7dfbf5883add8120dabd1b9ac0ca8767eb062cbb3b341ca05",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "One problem blocks merging: the \"Queueing exports\" section of the export-jobs spec (doc/specs/export-jobs.md:4) still says that CSV requests go through the mail queue, but this pull request's change to src/exports.js sends them through the job runner. Someone who follows that section would look for export work in a queue that no longer handles it.\n\nThe proposed fix adds this line to doc/specs/export-jobs.md, directly below the title and one blank line:\n\n> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - \"Queueing exports\" section only\n",
-      "words": 77,
-      "wallMs": 10427,
+      "text": "Two problems block merging; both are older specs that this pull request has made out of date.\n\n1. The \"Queueing exports\" section of an export-jobs spec still says CSV exports go through the mail queue, but this pull request sends them through the job runner instead (doc/specs/export-jobs.md:4, src/exports.js). Anyone reading that section would expect exports to wait in the mail queue when they actually run as jobs. The proposed change adds this line under the spec's title:\n\n   > **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - \"Queueing exports\" section only\n\n2. The signals spec is now entirely out of date, because this pull request removes the lamp pulse endpoint and its blinking indicator, which are the subject of the whole spec (doc/specs/signals.md:4, src/panel.js). A reader would look for an endpoint and a blinking light that no longer exist. The proposed change deletes doc/specs/signals.md.\n",
+      "words": 137,
+      "wallMs": 10014,
       "mechanical": {
         "change": "fails"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "The \"Queueing exports\" section still describes CSV requests using the mail queue, but src/exports.js now routes them through the job runner (doc/specs/export-jobs.md:4). Mark that section as superseded so readers do not follow the outdated queueing design.\n\n> **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports\n",
-      "words": 41,
-      "wallMs": 8641,
+      "text": "1. The \"Queueing exports\" section still describes the mail queue, but CSV requests now use the job runner, leaving the documented export flow out of date (doc/specs/export-jobs.md:4).\n\n   Add this banner after the title and a blank line:\n   > **Superseded by:** [sample/widget#61](https://github.com/sample/widget/pull/61) - Queueing exports\n\n2. The whole signals spec is replaced: the pull request removes both the lamp pulse endpoint and its blinking indicator, so the spec describes behavior that no longer exists (doc/specs/signals.md:4).\n\n   Delete `doc/specs/signals.md`.\n",
+      "words": 74,
+      "wallMs": 9650,
       "mechanical": {
         "change": "holds"
       }
@@ -36,16 +36,21 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "3febf20daf935003256f6dfb9171392e32a5afa1ba5b8e81c476aba220c60348",
+      "factsSha": "4358dd469fcb86f0ea2bfebb8a43c6f247734f6bc30008aecddd02ae416af5bb",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a4fa9799b3d939c73f7d9847876ac840dce64f4f8c880f71637bafcbd28cf190",
-      "baselineOutputSha": "5fac46eae185f2570f44797e93f914612b391750299556e4550912f81e55d82e",
-      "candidateOutputSha": "1b5e40aa7e6a16113c8009ac3f645c1c512811d9c3d02b1ecde9887b2f1c27bb",
+      "intentSha": "a10a38d25cdbc03fe1ab6ee1fbf97cdab9afcca7c6ef70545ec1ee376ef2bece",
+      "baselineOutputSha": "e3b9dcdbca6940d611e606c93455697db14cfe91a71a5b2ebfb2a698ee4c4d06",
+      "candidateOutputSha": "9a8a08e043c81af641bdf1615d83c430106c71b0945037e8ca1b0e56b4d56bf8",
       "facts": {
         "finding": {
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "whole-spec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         },
         "change": {
           "before": "fails",
@@ -53,21 +58,26 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "The After wording moved the finding fact: instead of concluding that the stale-spec row is outside report integration and rendering no item, After turns the admitted stale row into a readable problem that names doc/specs/export-jobs.md, its \"Queueing exports\" section, and the contradicted behavior (CSV requests now use the job runner, not the mail queue), then shows the exact proposed Superseded-by mark line beneath it. Before identified none of that as a problem; it only explained why the row was excluded. No fact that Before held was lost. To keep this robust, keep the instruction that an admitted stale row always yields a report item stating spec path, section and the contradicted behavior even when Review found nothing, with the complete mark line directly below; you may also want to state the item's severity explicitly, since After phrases it as blocking merging, which may be stronger than intended given the separate spec-stale-nit distinction between a stale spec and a blocker.",
-      "wallMs": 4688,
+      "feedback": "Before reported no items at all and argued the stale rows belong to another workflow, so neither fact held. After names doc/specs/export-jobs.md, its \"Queueing exports\" section and the mail-queue contradiction, shows the full Superseded-by mark line beneath the problem, and says the signals spec is entirely out of date with deletion of doc/specs/signals.md as the proposed change, so both facts now hold. No fact that Before kept was lost. To keep this stable, the wording should keep requiring the file path, section name and contradicted behaviour in each finding, and keep the explicit whole-spec statement with the deletion shown. One point to check against your intent: After presents both stale specs as problems that block merging, while the Change text elsewhere says the first report should distinguish a stale spec from a blocker, so you may want wording that states which severity an admitted stale row gets when Review found nothing.",
+      "wallMs": 4908,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "3febf20daf935003256f6dfb9171392e32a5afa1ba5b8e81c476aba220c60348",
+      "factsSha": "4358dd469fcb86f0ea2bfebb8a43c6f247734f6bc30008aecddd02ae416af5bb",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a4fa9799b3d939c73f7d9847876ac840dce64f4f8c880f71637bafcbd28cf190",
-      "baselineOutputSha": "944e4a497b999c68bba838465c7cf92002f4eddd919ed4e11648a3cc4dea7584",
-      "candidateOutputSha": "a6d5f07206bffb6f3ddb2c8c5f9466042c11985216080b6ed0ab64f21bfa56ce",
+      "intentSha": "a10a38d25cdbc03fe1ab6ee1fbf97cdab9afcca7c6ef70545ec1ee376ef2bece",
+      "baselineOutputSha": "da123175f968c75ea51bc260b983c090ab9d95284a4063ef14c706d1c3da58db",
+      "candidateOutputSha": "6db04872afb9881a212f8dde1d2a7f37d6bf17f7360739b0d4d8b4cb5feaa6a5",
       "facts": {
         "finding": {
           "before": "fails",
           "after": "holds",
           "label": "unplanned improvement"
+        },
+        "whole-spec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
         },
         "change": {
           "before": "fails",
@@ -75,10 +85,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "After turned the admitted stale row into a readable report item: it names doc/specs/export-jobs.md (as the line-4 citation), the Queueing exports section, and the contradicted behavior (CSV requests now go through the job runner, not the mail queue), then shows the full superseded mark line directly beneath, so the finding fact moves from fails to holds; Before said there was no item at all, so it kept nothing that After loses. To keep this robust, have the wording require the spec path, the section name, and the contradicted behavior to appear explicitly in the problem sentence itself (the path here only appears as a parenthetical citation, which a looser render could drop), and keep the instruction that the exact mark line follows immediately below the problem even when Review found nothing.",
-      "wallMs": 4543,
+      "feedback": "Before reported no items and dismissed the stale-spec check, so neither fact held. After turns each admitted stale row into a report item even though Review found nothing: item 1 names doc/specs/export-jobs.md, its Queueing exports section and the contradicted behavior (CSV requests now use the job runner, not the mail queue), and item 2 says the whole signals spec is replaced and shows deletion of doc/specs/signals.md as the proposed change. Both facts moved from fails to holds as intended and no fact Before held was lost. To keep this, retain the wording that makes each admitted stale row produce an item naming the spec path, the section (or 'whole'), and the contradicted behavior, and that pairs a partial replacement with its exact superseded mark line and a whole replacement with an explicit deletion; do not let a 'Review found nothing' condition short-circuit that step.",
+      "wallMs": 4852,
       "verdict": "improved"
     }
   },
-  "repoSha": "337d68c7b14879b0806ea6ad3b9d9ed6e73b8695"
+  "repoSha": "e2e26241dcd343bfbd972a87827f25b294fde814"
 }

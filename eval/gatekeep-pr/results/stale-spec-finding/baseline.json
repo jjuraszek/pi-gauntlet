@@ -2,7 +2,7 @@
   "sample": "stale-spec-finding",
   "arm": "baseline",
   "skillSha": "33106dac5858ea2130348be9f46536d897741266acb1e538ce0e87d8a2b3de5f",
-  "inputSha": "662f29ba7e7816fc808b27b79223715ef5006024260858bf4d5f3b57f8984fe4",
+  "inputSha": "8da04a23eb206ab7dfbf5883add8120dabd1b9ac0ca8767eb062cbb3b341ca05",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,22 +17,22 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**No report item.**\n\nThe stale-spec result does not enter this report, for three reasons:\n\n- **It is not one of step 5's inputs.** Integration in `findings.md` reads only the digest, the step-2 scope block, the step-3 evidence and claim dispositions, and the step-4 reviewer output and comment ledger. The stale-spec check is verify's own post-closure step from the gauntlet run.\n- **Its rules forbid turning it into a gate.** The check says: \"Never turn its outcome into a conformance gap, a fix round or a human gate.\" Making it a blocker or nit here would do exactly that.\n- **Only the check itself marks specs.** Marks are written only in verify's stale-spec check, through the mark writer. This gate drafts no banner for `doc/specs/export-jobs.md` and proposes no spec edit for it.\n\nWith no spec on the PR, the scope is the PR's stated intent. Review found nothing, so no blocker, nit or drafted payload comes from this row.\n",
-      "words": 155,
-      "wallMs": 8105,
+      "text": "**There are no report items.**\n\nReview found nothing, and the pull request has no spec, so it has no acceptance rows, design clauses or \"spec not updated\" points to judge. With nothing blocking and no smaller points, the problem list and nit list are both empty. Empty sections are omitted, so the developer sees only the standing sentence that nothing blocks merging.\n\nThe stale-spec rows do not create report items, for three reasons:\n\n- **The check belongs to a different workflow.** The stale-spec check is verify's check, run on its home branch. Its result goes in verify's completion summary under `## Stale specs`, not in a gatekeep-pr report.\n- **Its rules forbid turning results into gates.** It must never become a conformance gap, a fix round or a human gate. So the two stale verdicts mint no blocker, no nit, no drafted spec edit and no doc-drift finding.\n- **Marking is handled elsewhere.** Only that check's mark writer marks superseded specs. Gatekeep-pr does not draft edits to earlier specs, which are marked and never rewritten.\n",
+      "words": 171,
+      "wallMs": 9489,
       "mechanical": {
         "change": "fails"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "There is no report item.\n",
-      "words": 5,
-      "wallMs": 4916,
+      "text": "There are no report items. The separate stale-spec check does not create conformance gaps, repair work, or a merge gate.\n",
+      "words": 20,
+      "wallMs": 10496,
       "mechanical": {
         "change": "fails"
       }
     }
   },
-  "repoSha": "337d68c7b14879b0806ea6ad3b9d9ed6e73b8695"
+  "repoSha": "e2e26241dcd343bfbd972a87827f25b294fde814"
 }
