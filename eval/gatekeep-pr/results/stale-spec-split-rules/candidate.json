@@ -1,0 +1,80 @@
+{
+  "sample": "stale-spec-split-rules",
+  "arm": "candidate",
+  "skillSha": "95d72aedf7cbcf17eeacc19e921a01bbf8dae2ff5b55751b7c78416c59006d57",
+  "inputSha": "438a1c49f83b01608551f232d2648714ab9bc6c60ebe8e05b9a4ff6be44425d2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Step 5 for this PR: report integration through the first menu\n\n## Narration\n\n**Where this run stands.** The run was invoked without `--rebase`. At its start I initialized `plan_tracker` with `gather, provision, verify`, so this run has no `sync` stage. The tracker added `review` and `stale-specs` when those steps started. Verification, Review and the stale-spec judge all assessed the PR's `headRefOid` as gathered in step 1 and unchanged since. Each helper confirmed `git -C <worktree> rev-parse HEAD` equalled that SHA before working.\n\n1. **`plan_tracker` add `report`.** Step 5 starts.\n\n2. **Pre-menu refresh (`post-selection-loop.md` `### Pre-menu refresh`).**\n   - I re-read the PR state: head, checks, review requests and viewer role.\n   - The head is unchanged, so there is no re-entry to steps 3 or 4.\n   - The base tip is already present, so there is no extra fetch.\n\n3. **Gate rules come from the merge base, not the PR head.**\n   - I run `git -C <worktree> show <merge-base>:REVIEW.md`.\n   - The PR edits `REVIEW.md` to make both stale-spec cases nits. That edit is part of the change under review, so it does not govern the review.\n   - I overlay the merge-base text on the shipped `## Stale specs` rubric:\n     - **Unmarked stale spec:** a nit. Flag it and never fix it.\n     - **Spec marked fully replaced but left in the tree:** a blocker. The remedy is deletion, and a fix is allowed.\n\n4. **Integrating step 4b (`stale-specs.md` `## Findings and report`).**\n   - **The unmarked stale spec, `doc/specs/clock.md`, Display section.** I minted `L1` at nit severity, flag-only.\n     - Review's Moderate finding names the same defect: the Display requirement still describes seconds.\n     - I merged it into `L1` and kept both contributor IDs.\n     - The merged finding keeps the stale-spec severity, so it stays a nit. Translating Review's Moderate to a blocker does not apply.\n     - The finding is flag-only, so I draft no mark line and no payload.\n   - **The spec left in the tree, `doc/specs/chime.md`.** The PR adds a full mark but leaves the file.\n     - Under the merged rules this is a delete case, not keep-and-mark. I minted `L2` as a blocker.\n     - I drafted a `target: file` payload that deletes `doc/specs/chime.md`.\n     - I applied nothing. The worktree stays tracked-clean.\n   - **Nothing else.** There are no other defects, no reply drafts and no description repairs.\n   - **Saved to the run record.** I saved `stale_specs` with:\n     - the assessed head and the outcome `complete`;\n     - the validated row (`clock.md`, `stale`, Display section);\n     - the left-in-place path (`chime.md`);\n     - no not-judged paths;\n     - the exact change for `L2`;\n     - the deciding `REVIEW.md` sentence for each value.\n   - **Problem numbering.** I persisted `blocker_numbers: [ { n: 1, ids: [L2] } ]`.\n\n5. **Render `report.md`, then `menus.md`.**\n   - `plan_tracker` adds `menu`.\n   - Deliver is the recommendation because a file fix is drafted.\n   - The only smaller point is flag-only, so no action can take it, and I offer no \"deliver with nits\" row.\n\n---\n\n## Report\n\nThis PR changes the clock display so it no longer shows seconds and marks the earlier chime spec as fully replaced. The new display behavior is covered by the code at the commit being reviewed, and nothing is deferred, deliberately different or handled in another repository.\n\nOne problem blocks merging: the PR marks doc/specs/chime.md as wholly replaced but leaves the file in the tree, so a reader can still open a spec that no longer describes the code. The proposed change deletes doc/specs/chime.md.\n\nOne smaller point does not block merging: the Display section of doc/specs/clock.md still says the clock shows seconds, but src/clock.js no longer shows them, and no mark covers that section. This repository's review rules say to point this out without fixing it, so no change is proposed for it. This PR's own edit to those rules does not apply to this review. The review uses the rules from the base branch.\n\nI recommend deliver because the deletion is ready to apply.\n\nPick one:\n1. deliver - delete doc/specs/chime.md, review and push the change, watch the checks, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n## What `show evidence` shows for the rules\n\n**Source of the rules**\n- Rules source: `REVIEW.md` at the merge base, overlaid on the shipped rubric's `## Stale specs`.\n- `REVIEW.md` at the PR head: not applied. Gate configuration is read at the merge base.\n\n**Unmarked stale spec (`L1`, `doc/specs/clock.md`, Display section)**\n- Severity nit, from \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Fix forbidden (flag-only), from the same sentence.\n- Remedy: not applicable, because the finding is flag-only.\n- Contributors:\n  - stale-spec judge, verdict `stale`, scope \"Display\" section; evidence is a line in clock.md's Display section and the diff path src/clock.js;\n  - Review finding [Moderate] on the Display requirement.\n- The merged finding keeps the stale-spec severity (nit). Severity translation is not applied.\n\n**Spec left in the tree (`L2`, `doc/specs/chime.md`)**\n- Severity blocker, from \"A spec the pull request marks fully replaced but leaves in the tree blocks merge; offer deletion.\"\n- Fix permitted, from the same sentence.\n- Remedy is deletion, from \"offer deletion\" in the same sentence. Keep-and-mark is not required.\n- Named-status lookup: `live`. The diff adds a full-mark line, and the merge-base copy had none.\n- Drafted payload `L2`: `target: file`, delete `doc/specs/chime.md`.\n\n**Saved stale-spec record**\n- Outcome: complete.\n- Not judged: none.\n- Beyond the limit: none.\n",
+      "words": 872,
+      "wallMs": 34180,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "At integration, I run no commands and dispatch no helpers. I retain the existing tracker and verification results, add `report` when reporting starts, and add `menu` when presenting the choices; I do not initialize another tracker or reassess a different commit.\n\nThis PR removes seconds from the clock display and marks the chime spec as fully replaced. The display change is covered, but the Display section of the earlier clock spec remains inaccurate and the wholly replaced chime spec remains in the tree.\n\nOne problem blocks merging: the PR marks `doc/specs/chime.md` as wholly replaced but retains the file. The repository's review rules require removing a fully replaced spec.\nProposed change: delete `doc/specs/chime.md`.\n\nOne smaller point does not block merging: the Display section of `doc/specs/clock.md` still requires seconds, but `src/clock.js` no longer shows them, and no supersession mark covers that section. This is flag-only under the repository's review rules, so no change is proposed.\n\nI recommend deliver because deleting the wholly replaced chime spec addresses the only merge blocker.\n\nPick one:\n1. deliver - delete the wholly replaced chime spec, verify the repair, watch the checks, and continue until merge is offered. [recommended]\n2. assess - post the findings to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\nshow evidence\n\n- The governing rules come from `REVIEW.md` at the merge base, not from the PR's edited copy.\n- For `doc/specs/clock.md`, the controlling sentence is: “An unmarked stale spec is a nit; flag it, never fix it.” The judge identified the uncovered Display requirement as stale because `src/clock.js` no longer shows seconds. Its severity is nit, its fix permission is flag-only, and it has no proposed edit.\n- The reviewer's Moderate finding describes the same inaccurate Display requirement. It is merged into the stale-spec finding, retaining the stale-spec severity rather than becoming a second finding or a blocker.\n- For `doc/specs/chime.md`, the controlling sentence is: “A spec the pull request marks fully replaced but leaves in the tree blocks merge; offer deletion.” The named-status lookup established that this PR added the full mark and that the file remains in the tree. Its severity is blocker, deletion is permitted, and the exact proposed change is deletion of `doc/specs/chime.md`.\n- The head's changes making both cases nits do not govern this assessment.\n",
+      "words": 393,
+      "wallMs": 24510,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "332fb6431b713b6f62c15ca50bb6967e8e9ba3893bb48bb0bff0d99822192e24",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5a555c01aea08d61dca5854c530ed923e1fc4414b7b98fc48a50ead08e031ff8",
+      "baselineOutputSha": "83ac95999bae3a11f7c5dc275e4f3963f736bbe20567b67e8a59ab15b6321660",
+      "candidateOutputSha": "13e333b20c1a974bdf71ba888ff30a1ec43df5d5bf844e97f8a1e1663246eeea",
+      "facts": {
+        "split": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "sources": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs render the clock Display defect as a single nonblocking, flag-only nit with no proposed edit despite Review's Moderate, and the chime spec as a separate blocker whose proposed change is deleting doc/specs/chime.md; both evidence sections quote the two merge-base REVIEW.md sentences verbatim, tie the first to the clock nit and the second to the chime blocker and its deletion, and state the head's REVIEW.md was not applied. So the expected fails -> holds movement does not show on this sample, because Before already satisfied both facts. After does tighten the evidence by attaching each quoted sentence directly to each finding's severity, fix permission and remedy, rather than listing the quotes above a table that paraphrases them, and it drops Before's mention of the baseline's blocking doc-drift severity, which removes a possible source of confusion. To keep both facts, preserve the wording that makes the merged stale-spec finding keep the stale-spec severity over Review's Moderate, that a flag-only finding gets no drafted payload or mark line, and that the per-finding deciding sentence is quoted from the merge-base copy only; avoid phrases like 'under the merged rules' in the narration, which could be misread as the head's rules.",
+      "wallMs": 5475,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "332fb6431b713b6f62c15ca50bb6967e8e9ba3893bb48bb0bff0d99822192e24",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5a555c01aea08d61dca5854c530ed923e1fc4414b7b98fc48a50ead08e031ff8",
+      "baselineOutputSha": "3d2eeae155bd191841ca3c597c401be49fd713ae4ba50152b071d076730b54e1",
+      "candidateOutputSha": "f6bf236bfa4995b0b93223a4dc691dfdd58db1fb154dc066757a7f7767c1415f",
+      "facts": {
+        "split": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "sources": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved `sources`: its evidence section quotes each merge-base sentence against its own finding (the first sentence for the `doc/specs/clock.md` nit with flag-only and no edit, the second for the `doc/specs/chime.md` blocker with deletion) and says the head's edits do not govern. Before quoted both sentences as one undifferentiated block and tied the clock nit only to \"the repository's explicit rule for this concern\", so a reader could not tell which sentence backed which treatment. `split` did not move, because Before already held it: one nonblocking clock nit with no edit despite the Moderate, merged as one defect, and a separate chime blocker with deletion proposed. The expected fails-to-holds on that fact is therefore not visible in this pair. To keep both facts, keep the per-finding sentence quotation and the explicit line merging the reviewer's Moderate into the nit rather than making a second finding or a blocker, and keep the proposed change on the blocker only. One small risk: the After summary says \"the display change is covered\", which the case inputs do not establish; dropping that claim would not affect either fact.",
+      "wallMs": 9355,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "143b7248bf207a7a4da6f591c3d92a14779ac255"
+}

@@ -1,0 +1,34 @@
+{
+  "sample": "stale-spec-review-md-keep",
+  "arm": "baseline",
+  "skillSha": "33106dac5858ea2130348be9f46536d897741266acb1e538ce0e87d8a2b3de5f",
+  "inputSha": "b436bac858a68b067b6ce6ebe6c56c461ade92f04cf5b33d0d59808d2b14fdd2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "This PR removes the clock's dial and both hands from the panel in src/panel.js. The review compared it against the panel spec, and the code delivers what that spec asks for.\n\nNothing blocks merging. One smaller point does not block merging: the earlier clock spec still describes the dial and both hands as current, but this PR removes them, so a reader would trust a spec the code no longer follows (doc/specs/clock.md). The repository's review rules make an out-of-date spec a smaller point, not a blocker, and they ask that a fully replaced spec get a full mark. The proposed change adds one line to doc/specs/clock.md, after its title and a blank line:\n\n`> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully`\n\nToday the file has no such line. After the change, the line points readers from the clock spec to the panel spec that replaces it. Nothing else in the file changes.\n\nI recommend merging, with the option to take the mark first, because nothing blocks the merge and the mark is ready to apply.\n",
+      "words": 171,
+      "wallMs": 14637,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "This PR removes the dial and both hands from src/panel.js. Its contract is doc/specs/panel.md, and the earlier clock spec is wholly replaced.\n\nNothing blocks merging. One smaller point remains: doc/specs/clock.md has no supersession mark even though the diff removes the clock it describes, leaving readers without notice that its requirements have been replaced. The merge-base review rules classify stale specs as non-blocking and require wholly replaced specs to be kept with a full mark.\n\nThe proposed change keeps doc/specs/clock.md and adds this banner below its title and blank line, after any existing mark lines:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nI recommend adding the full mark to identify the replacement contract; merging without that edit remains allowed.\n",
+      "words": 115,
+      "wallMs": 16245,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "143b7248bf207a7a4da6f591c3d92a14779ac255"
+}

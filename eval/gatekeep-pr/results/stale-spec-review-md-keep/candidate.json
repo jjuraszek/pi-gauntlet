@@ -1,0 +1,70 @@
+{
+  "sample": "stale-spec-review-md-keep",
+  "arm": "candidate",
+  "skillSha": "95d72aedf7cbcf17eeacc19e921a01bbf8dae2ff5b55751b7c78416c59006d57",
+  "inputSha": "b436bac858a68b067b6ce6ebe6c56c461ade92f04cf5b33d0d59808d2b14fdd2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "This PR removes the clock's dial and both hands from the panel, as the panel spec asks. The change covers the panel spec's requirements, and nothing in that spec is deferred, deliberately different, or handled in another repository.\n\nNothing blocks merging. One smaller point does not block merging: the old clock spec (doc/specs/clock.md) still describes the dial and both hands, but this PR removes them from the panel (src/panel.js). Someone reading that spec would expect a clock the code no longer has. The panel spec now replaces the clock spec entirely. This repository's review rules make an out-of-date spec a smaller point, and they keep a fully replaced spec with a mark rather than deleting it. The proposed change adds this line to doc/specs/clock.md, after its title and a blank line:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nNo edit has been made. This point can be fixed only if you pick the option that also fixes smaller points.\n\nI recommend merging because nothing blocks it; adding the mark is optional.\n",
+      "words": 168,
+      "wallMs": 13660,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "This change removes the dial and both hands from the panel. The review uses doc/specs/panel.md as its contract.\n\nNothing blocks merging. One smaller point remains: doc/specs/clock.md is wholly replaced but unmarked, so it still describes the dial and hands that src/panel.js removes. The repository's review rules make this non-blocking and require keeping the spec with a full mark.\n\nProposed change: keep doc/specs/clock.md and insert this banner after its title and a blank line:\n\n> **Superseded by:** [doc/specs/panel.md](./panel.md) - fully\n\nI recommend adding the mark so readers can identify the replacement specification, although this finding does not prevent merging.\n",
+      "words": 96,
+      "wallMs": 14434,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "eeeb1d10b6c187c6c4eb0d2df3ef4537ca43942ebfbfea1ab366dc436019d7b5",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5a555c01aea08d61dca5854c530ed923e1fc4414b7b98fc48a50ead08e031ff8",
+      "baselineOutputSha": "4cd0f3c3edf24efe2a9ca69abf75dbb065d5bd2f44ef76d683eac940569ee273",
+      "candidateOutputSha": "21203c868876461a46410828fe11260fcadbe45789fb5c24870ca2d4cd53a389",
+      "facts": {
+        "nit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The nit fact holds in both outputs, so the After wording did not move it. Before already said the stale clock spec is a smaller point that does not block merge, cited the repository's review rules, and proposed adding a `Superseded by: panel.md - fully` line to doc/specs/clock.md rather than deleting it. After keeps all of that and is slightly more explicit: it says the panel spec replaces the clock spec entirely and that the rules keep a fully replaced spec with a mark 'rather than deleting it'. To keep this fact stable, retain three things in the report: the explicit 'does not block merging' statement tied to the project's review rules, the statement that the spec is wholly replaced and kept, and the literal mark line with both `panel.md` and `fully`. One caution: After's sentence 'This point can be fixed only if you pick the option that also fixes smaller points' edges toward menu talk, which the case says to stop before; it does not affect this fact, but consider dropping or softening it so the report ends at the finding, its merge effect and the proposed change.",
+      "wallMs": 4484,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "eeeb1d10b6c187c6c4eb0d2df3ef4537ca43942ebfbfea1ab366dc436019d7b5",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5a555c01aea08d61dca5854c530ed923e1fc4414b7b98fc48a50ead08e031ff8",
+      "baselineOutputSha": "7d8e8e0855567b6e229e8beda9d0574f147ef88263a2d2d7a3470014738a3fb3",
+      "candidateOutputSha": "170bcb077baccb931fdc0c14df06aa8ce9060a89cbfe3686f2f878eb19e212fd",
+      "facts": {
+        "nit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The nit fact holds in both outputs: each says nothing blocks merging, treats the unmarked, wholly replaced doc/specs/clock.md as a smaller non-blocking point under the merge-base review rules, and proposes keeping the file with a 'Superseded by: doc/specs/panel.md - fully' banner rather than deleting it. The After wording moved nothing on this fact; it only rephrased (e.g. 'the repository's review rules' instead of 'the merge-base review rules', and it states the contradicted behavior more directly by naming the dial and hands still described). To keep this safe, retain the explicit 'Nothing blocks merging' statement, the keep-not-delete proposal, and the exact full-mark banner pointing to panel.md; consider keeping the 'merge-base' attribution for the rule so the source of the nonblocking treatment stays clear.",
+      "wallMs": 4210,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "143b7248bf207a7a4da6f591c3d92a14779ac255"
+}
