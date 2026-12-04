@@ -38,3 +38,4 @@ row 10 done | A Bot-only input stays in a labelled comment with a drafted reply 
 row 11 done | Repeat Convergence reviews receive the previous report and only changes since its head; a missing report or head triggers one full review. | Use convergence-rereview-delta to check mixed repair and gap-fix commits and resume without a report.
 row 13 done | The ten edited instruction files add no waiting question, menu row or gate marker. | nothing new to build on
 repair verification | home e81a13e | iteration 8
+amended | 1 item(s) | Three more saved-reply samples refreshed

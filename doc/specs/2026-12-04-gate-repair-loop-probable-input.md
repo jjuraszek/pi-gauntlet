@@ -277,7 +277,7 @@ Section C, Output format (the Claude Code reviewer's binding instruction; the ba
 
 Write or update `intent.md` for `eval/wave-reviewer`, `eval/gatekeep-pr` and `eval/conformance-check` per `eval/README.md`; update the `for:` fingerprint of every other target whose bundle loads an edited file (`eval/gatekeep-pr-merge-state`, `eval/gatekeep-pr-scope`, `eval/waves`). Samples carry synthetic text only and pass the eval hygiene scan.
 
-Paid actions, run by the implementer from the worktree: `node eval/run.mjs <target> <sample>` for the eight samples named in `## Tests`, and `node eval/run.mjs <target> <sample> --baseline-only` to seed the five new ones. Approving this spec authorizes every such run for the whole flow - seed, rows, repairs and finish, including reruns after wording fixes - without per-step permission prompts. No target-wide or cross-target sweep runs.
+Paid actions, run by the implementer from the worktree: `node eval/run.mjs <target> <sample>` for the eight samples named in `## Tests`, and `node eval/run.mjs <target> <sample> --baseline-only` to seed the five new ones. The same runner also refreshes three saved-reply samples whose bundles load the edited gate files and whose regression tests in `npm test` read those replies: `gatekeep-pr plain-report`, `gatekeep-pr overrides-own-block-only` and `gatekeep-pr-scope integration-not-judged`. Approving this spec authorizes every such run for the whole flow - seed, rows, repairs and finish, including reruns after wording fixes - without per-step permission prompts. No target-wide or cross-target sweep runs.
 
 ## Integration
 
