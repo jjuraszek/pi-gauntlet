@@ -3,14 +3,14 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
 returned: 2 | home | fcfc4896eefed9a1db091b0a01bea0733ac658ed
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; all 12 body-only class hits and no decoys nominated; 46 passed |
-| 2 | failed | 3 | timeout -k 30 30 node -e "import('./eval/gauntlet/replay/lookup/cases.mjs').then(m => m.config())"; unreachable: two judge model assignments missing - live replay with three distinct models in its private configuration; cached case replay read 1397 spec and 99993 docs characters with five repeat invocations refused; no winner measured |
+| 2 | failed | 4 | iteration 5: interrupted - dispatch error: four-hour runtime limit |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
@@ -30,3 +30,4 @@ row 2 failed | The live replay reached stage 1, where one scout read 126978 spec
 row 2 failed | The cached replay stayed within both read limits, but the live configuration assigns all three votes to one judge model. | Configure two more distinct judge models and resume the experiment on the existing cases before selecting a winner.
 amended | 1 item | Independent judge calls
 row 2 escalated | implModel round | allowed attempts 10
+repair row 2 | interrupted - dispatch error: four-hour runtime limit | iteration 6
