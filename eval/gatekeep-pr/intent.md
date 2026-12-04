@@ -1,6 +1,8 @@
-for: d0deb1f46751f58ae109639624499e835cd93339ffea2df5c43d6548556509dc
+for: bd7b9d533e1bb6b04820d5e7e07820cd21946184bb64a2f0af839b6c50c839bf
 
 ## Change
+
+In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
 
 Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label.
 
@@ -25,6 +27,9 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- wave-closure-retry/w1: fails -> holds - Give the reviewer the sources by content and the pre-repair head.
+- wave-closure-retry/w2: fails -> holds - Dispatch the outstanding blockers and the cited regression, not the other new findings.
 
 - helper-failure-stop-cleanup/reset: fails -> holds - Reset to the recorded full entry head after a failed Review helper.
 - helper-failure-stop-cleanup/receipt: fails -> holds - Name both discarded rebase commits in the receipt.

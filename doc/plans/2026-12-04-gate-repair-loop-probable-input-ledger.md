@@ -3,9 +3,9 @@
 base: 366937d522bf0cf3d63886e5de617407ed2b7455
 verification: npm test
 checks: commands
-iterations: 3
+iterations: 4
 allowance: 10
-returned: 4 | home | d9ed3d68eb1352ba0744f63b64d8918304af476e
+returned: 6 | home | 3c9073cce7601cbd97a48e2dc4e5672eb14061ff
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,8 +14,8 @@ returned: 4 | home | d9ed3d68eb1352ba0744f63b64d8918304af476e
 | 3 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"]["hostile"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/wave-reviewer/results/rare-input-is-minor/candidate.json; both reviewers blocked the forged public upload but not the operator-only file swap |
 | 4 | done | 1 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("closure","whole")} == {"holds"}' eval/wave-reviewer/results/rereview-closed-list/candidate.json; seeded baseline and ran node eval/run.mjs wave-reviewer rereview-closed-list; both reviewers resolved the named inputs with and without a fix delta |
 | 5 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"][f]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values() for f in ("regression","coverage","author")} == {"holds"}' eval/wave-reviewer/results/rereview-closed-list/candidate.json; both reviewers cited pre-repair handling and lost coverage; pre-existing defects were Minor except within named author work |
-| 6 | open | 0 | |
-| 7 | open | 0 | |
+| 6 | done | 1 | timeout -k 30 10 python3 -c 'assert {c["facts"]["w2"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/gatekeep-pr/results/wave-closure-retry/candidate.json; ran node eval/run.mjs gatekeep-pr wave-closure-retry; both replays dispatched P2, P3 and F1 while F2 and F3 remained evidence only |
+| 7 | done | 0 | timeout -k 30 10 python3 -c 'assert {c["facts"]["w1"]["after"] for c in __import__("json").load(open(__import__("sys").argv[1]))["judge"].values()} == {"holds"}' eval/gatekeep-pr/results/wave-closure-retry/candidate.json; both reviewer tasks carried the scope, empty-header ticket case, relay retry comment and pre-repair head |
 | 8 | open | 0 | timeout -k 30 30 node --test scripts/gatekeep-comment-reconcile.test.mjs; 89 passed, 2 failed; the preview names blockers only; the nit drafting exception names only spec edits |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
@@ -30,3 +30,5 @@ row 2 done | Blocking input findings name the failing input and its source; non-
 row 3 done | A hostile value blocks only when the reviewer cites an entry point where someone other than the operator supplies it. | Reuse the hostile fact in rare-input-is-minor to check both trust boundaries.
 row 4 done | Repair reviewers close a finding when its named input passes and report a different failing input separately. | Reuse the rereview-closed-list sample to check closure with or without a fix delta.
 row 5 done | New repair findings block only with a regression line citing the behavior or coverage the repair broke. | Use the reviewer's regression line to select new findings for the gate's next repair pass.
+row 6 done | New repair findings without a regression line appear only under show evidence and never delay a push, even on a course that includes nits. | Reuse the wave-closure-retry sample to check which findings dispatch a repair.
+row 7 done | Pre-push reviewer tasks carry the stored scope, fetched ticket, human comments and review bodies, and the head before the repair. | Use wave-closure-retry's w1 fact to check that the task supplies the sources by content.
