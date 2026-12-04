@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Confirmation rerun result
+amended | 4 item(s) | Replay returns no spec-folder content to the scout
