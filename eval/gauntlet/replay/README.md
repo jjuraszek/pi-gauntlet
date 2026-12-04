@@ -41,6 +41,19 @@ node extract.mjs
 
 `extract.mjs` reads each Pi JSONL transcript, finds the first assistant `write` beginning with `# CONTEXT DRAFT`, and collects question/answer pairs until the next write to that draft path. It reads the shipped spec with `git show HEAD:<spec>` and checks the base commit exists. It writes `cases/<label>/ask.md`, `recorded-draft.md`, `shipped-spec.md`, and `case.json`. The generated case record adds `baselineModel`, `draftPath`, `worktreeRoot`, `external`, and `qa` (question/answer objects). These extracted records supply the live replay, not the public example configuration.
 
+## Design-start lookup experiment
+
+[Lookup results](lookup/results.md) compare how many cited specs reached the handoff and how many entries three independent judge calls found relevant by majority vote. To repeat the comparison, use the [experiment revision](https://github.com/jjuraszek/pi-gauntlet/commit/f6eedc325f47fc97b9501f00db6dee3e7589a494) in a separate checkout with dependencies installed: its index accepts tuning flags that the shipped index rejects.
+
+Create `eval/gauntlet/replay/lookup/config.json` there. Set `consumers` to two objects with `label` (`A` or `B`), `repo` (checkout path) and `sessions` (array of session folders). Set `piPackage`, `agentDir`, `scoutPersona`, `scratch` (existing scratch directory), `base` (the pre-experiment revision `5413881d6c8e0d8881ef40d5e2a927ebad31a1db`), `models.scout` and `models.judges` (the same model string three times). Use absolute paths. From the experiment checkout root:
+
+```bash
+node eval/gauntlet/replay/lookup/cases.mjs
+node eval/gauntlet/replay/lookup/run.mjs
+```
+
+The first command builds the tuning and confirmation cases without model calls. The second runs the paid fixture gate, compares the read plans and judges the resulting entries. Keep the configuration, cases, cached calls, transcripts and generated report private; only the anonymized results table is public.
+
 ## What is not committed, and why
 
 - `cases.json` and `cases/` contain verbatim consumer asks, drafts, recorded answers, and shipped specs proprietary to the consumer repo. Configuration also identifies private session locations, repository paths, and commits.

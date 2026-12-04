@@ -3,19 +3,19 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 2 | home | 64e585bfe790d44c0474d27023508c6314f30e83
+returned: 3 | home | 145b80f7ab052f452e7b878cbb59fe3d0e09f2b1
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; all 12 body-only class hits and no decoys nominated; 46 passed |
 | 2 | done | 5 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; prepared lookup nominated the body hit after file removal; 49 passed; live confirmation N1/passage/rank/E2 recall 40/96 vs 32/96 today, precision 138/183 |
-| 3 | open | 0 | |
+| 3 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs extensions/lib/gauntlet-settings.test.ts; 85 passed; the 90-character budget admits Later and lists Earlier with byte-identical output for permuted selectors |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
-| 7 | open | 0 | |
+| 7 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; 51 passed; a spec sharing only ordinary request words produces zero hits for the touched code name |
 | 8 | done | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; docs read and ranked output both nominate the body-only class hit and omit the decoy; 47 passed |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
@@ -33,3 +33,5 @@ row 2 escalated | implModel round | allowed attempts 10
 repair row 2 | interrupted - dispatch error: four-hour runtime limit | iteration 6
 row 2 done | The index nominated the cached body hit after file removal, and the replay confirmed 40 of 96 reference specs against 32 for today's lookup. | Use eval/gauntlet/replay/lookup/results.md to reconcile the winning E2 entry instruction before downstream work.
 amended | 1 item | Confirmed entry instruction
+row 3 done | The lookup reads ranked passages within the checkout's character limit and lists matching headings that did not fit. | Use the bounded read fixture in bin/gauntlet-spec-index.test.mjs to check passage and not-read output.
+row 7 done | A request whose touched code name is absent from the index nominates no spec even when its ordinary words match. | Use the absent-code-name fixture in bin/gauntlet-spec-index.test.mjs as the negative control for nomination.

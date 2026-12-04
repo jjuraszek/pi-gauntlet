@@ -191,20 +191,41 @@ test("documentation uses body names in both the read and ranked output", (t) => 
   for (const incompatible of [["--named", path], ["--full-mark", "fully"], ["--prepared"]]) assert.equal(run(root, [...args, ...incompatible]).status, 1);
 });
 
-test("second-pass names use the reserved budget without repeating any first-pass passage", (t) => {
+test("read admits ranked passages within one checkout limit regardless of selector order", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const path = "doc/specs/archive.md";
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 320 } } }));
-  write(root, path, "# Archive\n\n## First\n\nParcelRelay calls ShipPort.\n\n## Next\n\nShipPort.\n\n## Large\n\nShipPort " + "x".repeat(350));
-  const args = ["--read", "--phrase", "ParcelRelay"];
-  const first = run(root, [...args, "--pass", "1"]);
-  const second = run(root, [...args, "--pass", "2", "--added-phrase", "ShipPort"]);
-  for (const result of [first, second]) assert.equal(result.status, 0, result.stderr);
-  const headings = result => result.rows.filter(([kind]) => kind === "passage").map(row => row[2]);
-  assert.deepEqual(headings(first), ["First"]);
-  assert.deepEqual(headings(second), ["Next"]);
-  assert.deepEqual(second.rows.at(-1), ["not read", path, "Large"]);
+  write(root, path, `# Archive\n\n## Earlier\n\nParcelRelay.\n\n## Unrelated\n\n${"padding ".repeat(100)}\n\n## Later\n\nParcelRelay calls ShipPort.\n`);
+  const args = ["--read", "--phrase", "ShipPort", "--phrase", "ParcelRelay"];
+  assert.deepEqual(run(root, args).rows.filter(([k]) => k === "passage").map(r => r[2]), ["Earlier", "Later"]);
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 90 } } }));
+  const limited = run(root, args);
+  assert.equal(limited.status, 0, limited.stderr);
+  assert.deepEqual(limited.rows, [["phrase", "ParcelRelay", "1"], ["phrase", "ShipPort", "1"], ["doc", path, "Archive"],
+    ["passage", path, "Later", "3"], ["## Later"], ["ParcelRelay calls ShipPort."], ["not read", path, "Earlier"]]);
+  for (const selectors of [args, ["--read", "--phrase", "ParcelRelay", "--phrase", "ShipPort", "--phrase", "ParcelRelay"]]) {
+    assert.equal(run(root, selectors).stdout, limited.stdout);
+  }
+  for (const retired of [["--unit", "block"], ["--order", "rarity"], ["--pass", "1"], ["--added-phrase", "ShipPort"]]) {
+    const result = run(root, [...args, ...retired]);
+    assert.equal(result.status, 1, retired.join(" "));
+    assert.match(result.stderr, /usage:/);
+  }
+});
+
+test("read keeps headings and fenced blocks intact and skips oversized passages", t => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/archive.md";
+  write(root, path, `Relay before title\n\n# Relay\n\n## Fenced\n\n~~~\nRelay\n\n## not a heading\n~~~\n\n## Large\n\nRelay ${"x".repeat(512)}\n\nRelay after large block\n`);
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 400 } } }));
+  const result = run(root, ["--read", "--phrase", "Relay"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "1"], ["Relay", "1"], ["Fenced", "7"], ["Large", "1"]]);
+  assert.ok(result.stdout.includes("~~~\nRelay\n\n## not a heading\n~~~"));
+  assert.deepEqual(result.rows.at(-1), ["not read", path, "Large"]);
+  write(root, path, "# Archive\n\nRelay\n\nPort\n");
+  assert.deepEqual(run(root, ["--read", "--phrase", "Relay\n\nPort"]).rows, [["phrase", "Relay Port", "1"], ["not read", path, "(match spans passages)"]]);
 });
 
 test("prepared lookup reads cached marks and passages even after file removal", t => {
@@ -219,6 +240,15 @@ test("prepared lookup reads cached marks and passages even after file removal", 
   assert.ok(cached.stdout.includes(`mark\t${p}\tLimits\t${successor}\n`));
   assert.match(cached.stdout,/Forward with ParcelRelay/);
   assert.deepEqual(run(root,args).header,['corpus','0']);
+});
+
+test("ordinary request words in a spec do not nominate it for an absent code name", t => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, "doc/specs/archive.md", "# Delivery\n\nTry again when delivery fails.\n");
+  const result = run(root, ["--read", "--phrase", "ParcelRelay"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual([result.header, ...result.rows], [["corpus", "1"], ["phrase", "ParcelRelay", "0"]]);
 });
 
 test("design nomination requires literal identifier punctuation without changing ranked hits", (t) => {
