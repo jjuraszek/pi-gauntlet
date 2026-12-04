@@ -1,4 +1,4 @@
-import { realpathSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, symlinkSync } from 'node:fs';
+import { realpathSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, renameSync, existsSync, rmSync, symlinkSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import { scoutTools } from './tools.mjs';
 import { config, here, git } from './cases.mjs';
 import { isolatedCheckout, loadPi } from '../harness.mjs';
 import { N, E, variant, judge, grid } from './variants.mjs';
-import { output, validateReads, items, scores, finalists, eligible, confirm } from './score.mjs';
+import { output, validateReads, items, scores, finalists, eligible, confirm, verdict, baselineStats } from './score.mjs';
 
 const root=resolve(here,'../../../..'), index=join(root,'bin/gauntlet-spec-index.mjs'), gather='skills/gauntlet/brainstorm/gatherer.md';
 const text=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(text(p));
@@ -15,13 +15,19 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
 async function cached(dir,key,fn){
   mkdirSync(dir,{recursive:true});const path=join(dir,hash(JSON.stringify(key))+'.json');
   if(existsSync(path))return json(path);
-  const value=await fn();writeFileSync(path,JSON.stringify(value));return value;
+  if(process.argv.includes('--cached-only'))throw Error(`Missing cached replay input: ${key[0]}`);
+  // Concurrent sessions contend for the credential store's lock on a token refresh; the work is rerun from its start.
+  for(let left=3;;left--)try{
+    const value=await fn();writeFileSync(path+'.tmp',JSON.stringify(value));renameSync(path+'.tmp',path);return value;
+  }catch(e){if(!left||!/Lock file is already being held/.test(e?.message))throw e;await new Promise(r=>setTimeout(r,2000));}
 }
 export function recordWrapper(dir,bin,flags){
   const path=join(dir,'lookup.mjs'), file=join(dir,'commands.jsonl');
   writeFileSync(path,`import {appendFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';\nconst argv=process.argv.slice(2),args=[...argv,...${JSON.stringify(flags)}];\nconst r=spawnSync(process.execPath,[${JSON.stringify(bin)},...args],{encoding:'utf8',maxBuffer:32<<20});\nappendFileSync(${JSON.stringify(file)},JSON.stringify({argv,args,status:r.status,stdout:r.stdout,stderr:r.stderr})+'\\n');\nprocess.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');process.exitCode=r.status??1;\n`);
   return path;
 }
+// A usage refusal (exit 1) is shown to the scout, which corrects the command as in a real run.
+export function assertIndexRan(id,calls){if(calls.some(c=>c.status!==0&&c.status!==1))throw Error(`Index command failed: ${id}`);}
 export function assertBaseline(id,calls,handoff){if(calls.some(c=>c.status!==0)||/predecessor check used directory listing/i.test(handoff))throw Error(`Baseline index unavailable: ${id}`);}
 function prompt(template,ask,wrapper){
   const block=template.split('Scout (always dispatched):')[1]?.split(/\n(?:For a rework PR subject|Context-builder \(conditional\):)/)[0];
@@ -65,7 +71,12 @@ async function experiment(){
     const {session}=await pi.createAgentSession({cwd,agentDir:home,modelRuntime:runtime,model,thinkingLevel,tools,customTools,excludeTools:['mcp__*'],settingsManager,resourceLoader:loader,sessionManager:pi.SessionManager.inMemory(cwd)});
     try{await session.prompt(user);const last=session.messages.filter(m=>m.role==='assistant').at(-1);if(trace)writeFileSync(trace,JSON.stringify(session.messages));if(!last||last.stopReason==='error'||last.stopReason==='aborted')throw Error(last?.errorMessage||'Scout or judge returned no answer');return last.content.filter(p=>p.type==='text').map(p=>p.text).join('\n');}finally{session.dispose();}
   }
-  async function checkout(c,fn){const dir=mkdtempSync(join(work,'checkout-'));try{if(c.repo)isolatedCheckout(c.repo,c.revision,dir);else fixture(dir,c.positive);return await fn(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
+  const checkouts=new Map();
+  async function checkout(c,fn){
+    const key=c.revision??c.id;
+    if(!checkouts.has(key)){const dir=mkdtempSync(join(work,'checkout-'));if(c.repo)isolatedCheckout(c.repo,c.revision,dir);else fixture(dir,c.positive);checkouts.set(key,dir);}
+    return fn(checkouts.get(key));
+  }
   const start={name:'N1',unit:'passage',order:'rank',entry:'E1'};
   async function scout(c,a,stage){return cached(cache,[stage,c.id,a],()=>checkout(c,async dir=>{
     const log=mkdtempSync(join(cache,'scout-')),baseline=a.name==='today';
@@ -73,8 +84,8 @@ async function experiment(){
     const instructions=baseline?text(join(before,gather)):variant(template,a.name,a.entry??'E1');
     const handoff=await ask(cfg.models.scout,persona,prompt(instructions,c.ask,wrapper),scoutTools(pi,dir,wrapper,a.name),join(log,'trace.json'));
     const file=join(log,'commands.jsonl'),calls=existsSync(file)?text(file).trim().split('\n').map(l=>JSON.parse(l)):[];
-    if(baseline)assertBaseline(c.id,calls,handoff);else if(calls.some(x=>x.status!==0 && !/phrase has no letter or digit/.test(x.stderr)))throw Error(`Index command failed: ${c.id}`);
-    return {handoff,calls:calls.filter(x=>x.status===0)};
+    if(baseline)assertBaseline(c.id,calls,handoff);else assertIndexRan(c.id,calls);
+    return {handoff,calls:calls.filter(x=>x.status===0), ...(baseline && {baseline:baselineStats(calls,json(join(log,'trace.json')),c.paths)})};
   }));}
   try{
     const allowed=[];
@@ -88,7 +99,7 @@ async function experiment(){
     await stages({cfg,cases,cache,start,allowed,scout,checkout,ask,home,work});
   }finally{rmSync(work,{recursive:true,force:true});}
 }
-async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,home,work}) {
+export async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,home,work}) {
   const tuning=cases.filter(c=>c.split==='tuning'),confirmation=cases.filter(c=>c.split==='confirmation');
   const results=[];
   function summary(stage,a,rows,judged){
@@ -96,8 +107,8 @@ async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,home,wor
     results.push([stage,[a.name,a.unit,a.order,a.entry].filter(Boolean).join('/'),rows.length,rows.reduce((n,r)=>n+r.refs.length,0),recall.toFixed(4),judged?precision.toFixed(4):'-',(noms[mid]+noms[Math.floor((noms.length-1)/2)])/2,rows.reduce((n,r)=>n+r.characters,0)]);
     return {...a,recall,precision,nominations:noms.reduce((a,b)=>a+b,0)};
   }
-  const table=()=>['# Design-start lookup replay','','Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers.','','| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read |','|---|---|---|---|---|---|---|---|',...results.map(row=>'| '+row.join(' | ')+' |')].join('\n')+'\n';
-  async function mapCases(cases,fn){const rows=Array(cases.length);let next=0;await Promise.all(Array.from({length:3},async()=>{while(next<cases.length){const i=next++;rows[i]=await fn(cases[i]);}}));return rows;}
+  const table=()=>['# Design-start lookup replay','','Consumers A and B combined. Recall and precision are fractions. Characters count admitted spec passages and their row headers; for today they count index snippets and spec text returned by the read tool.','','| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read |','|---|---|---|---|---|---|---|---|',...results.map(row=>'| '+row.join(' | ')+' |')].join('\n')+'\n';
+  async function mapCases(cases,fn){const rows=Array(cases.length);let next=0;await Promise.all(Array.from({length:cfg.concurrency??3},async()=>{while(next<cases.length){const i=next++;rows[i]=await fn(cases[i]);}}));return rows;}
   const arms=[];
   for(const a of grid.filter(a=>allowed.includes(a.name))){
     const rows=await mapCases(tuning,async c=>cached(cache,['mechanical',c.id,a],async()=>{
@@ -115,7 +126,7 @@ async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,home,wor
             const reply=await ask(cfg.models.scout,'Return a JSON array of additional code names found in the supplied first-pass passages. Never add ordinary words.',JSON.stringify({request:c.ask,firstPass:out.map(x=>({argv:x.argv,output:x.stdout}))}),[]);
             const list=JSON.parse(reply.trim().replace(/^```(?:json)?\s*|\s*```$/g,''));if(!Array.isArray(list)||!list.every(x=>typeof x==='string'))throw Error(`Invalid second-pass names: ${c.id}`);return list;
           });
-          for(const first of initial){const argv=[...first.argv];argv[argv.indexOf('--pass')+1]='2';out.push(replay([...argv,...added.flatMap(x=>['--added-phrase',x])]));}
+          for(const first of initial){const argv=[...first.argv];argv[argv.indexOf('--pass')+1]='2';out.push(replay([...argv,...added.filter(x=>/[\p{L}\p{N}]/u.test(x)).flatMap(x=>['--added-phrase',x])]));}
         }
         return stat(c,out);
       });
@@ -123,13 +134,14 @@ async function stages({cfg,cases,cache,start,allowed,scout,checkout,ask,home,wor
   }
   async function judgeArm(stage,a,part){
     const rows=await mapCases(part,async c=>{
-      const {handoff,calls}=await scout(c,a,`entries-${stage}`), baseline=a.name==='today';
+      const {handoff,calls,baseline:usage}=await scout(c,a,`entries-${stage}`), baseline=a.name==='today';
       const scored=items(handoff,baseline,c.paths);let relevant=0;
-      for(const item of scored){let votes=0;for(const [i,model] of cfg.models.judges.entries()){
-        const yes=await cached(cache,['vote',c.id,item,i,model],async()=>{const v=(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[])).trim().toLowerCase().replace(/\.$/,'');if(!['yes','no'].includes(v))throw Error(`Invalid judge vote: ${c.id}`);return v==='yes';});votes+=Number(yes);
-      }relevant+=Number(votes>=2);}
+      for(const item of scored){
+        const votes=await Promise.all(cfg.models.judges.map((model,i)=>cached(cache,['vote',c.id,item,i,model],async()=>{const v=verdict(await ask(model,judge,JSON.stringify({request:c.ask,shipped:c.shipped,item}),[]));if(!v)throw Error(`Invalid judge vote: ${c.id}`);return v==='yes';})));
+        relevant+=Number(votes.filter(Boolean).length>=2);
+      }
       const row=stat(c,calls);
-      if(baseline)row.nominations=new Set(calls.filter(x=>!docsCall(x)).flatMap(x=>x.stdout.trim().split('\n').slice(1).map(l=>l.split('\t')[1]))).size;
+      if(baseline){if(!usage)throw Error(`Missing baseline read counts: ${c.id}`);Object.assign(row,usage);}
       return {...row,paths:scored.map(i=>i.path),relevant};
     });const scored=summary(stage,a,rows,true);writeFileSync(join(here,'report.md'),table());return scored;
   }

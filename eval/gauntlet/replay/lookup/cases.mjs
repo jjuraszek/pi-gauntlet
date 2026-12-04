@@ -13,8 +13,7 @@ export function config(file = join(here,'config.json')) {
   const needs = `${file} needs two consumer repositories and session folders, piPackage, agentDir, scoutPersona, scratch, base, models.scout and three judge assignments`;
   let c; try { c=JSON.parse(readFileSync(file,'utf8')); } catch { throw Error(needs); }
   if (!c.piPackage || !c.agentDir || !c.scoutPersona || !c.scratch || !c.base || !c.models?.scout || c.models.judges?.length!==3 || c.consumers?.length!==2 || !c.consumers.every(x=>x.repo && x.sessions?.length)) throw Error(needs);
-  const judges = new Set(c.models.judges.map(spec => String(spec).split(':')[0]));
-  if (judges.size !== 3) throw Error(`${file} needs three distinct judge models; found ${judges.size}`);
+  if (!Array.isArray(c.models.judges) || !c.models.judges.every(model => typeof model === 'string' && model.trim() && model === c.models.judges[0])) throw Error(`${file} needs the same judge model for all three calls`);
   return c;
 }
 const spec = /(?:^|\/)docs?\/specs\/[^/]+\.md$/;

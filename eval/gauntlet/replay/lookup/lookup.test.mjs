@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { isolatedCheckout } from '../harness.mjs';
 import { firstRequest, split, config } from './cases.mjs';
-import { items, scores, finalists, eligible, confirm, validateReads } from './score.mjs';
+import { items, scores, finalists, eligible, confirm, validateReads, verdict, baselineStats } from './score.mjs';
 import { indexArgs, checkedPath, lookupPass } from './tools.mjs';
-import { recordWrapper, assertBaseline } from './run.mjs';
+import { recordWrapper, assertBaseline, assertIndexRan } from './run.mjs';
 
 test('first request and tracked write determine the case, filename determines its split', t => {
   const events = [{type:'message',timestamp:'2026-03-01',message:{role:'user',content:'<skill>instructions</skill>\nChange delivery.'}}, {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path:'/tmp/test/doc/specs/a.md'}}]}}];
@@ -20,8 +20,8 @@ test('first request and tracked write determine the case, filename determines it
   const file = join(dir,'config.json');
   const input = { piPackage:'pi',agentDir:'agent',scoutPersona:'scout',scratch:'work',base:'base',consumers:Array(2).fill({repo:'repo',sessions:['sessions']}),models:{scout:'p/s',judges:['p/a:low','p/a:high','p/b']} };
   writeFileSync(file, JSON.stringify(input));
-  assert.throws(() => config(file), /three distinct judge models/);
-  input.models.judges[0] = 'p/c'; writeFileSync(file, JSON.stringify(input));
+  assert.throws(() => config(file), /same judge model for all three calls/);
+  input.models.judges.fill('p/a:low'); writeFileSync(file, JSON.stringify(input));
   assert.deepEqual(config(file), input);
 });
 test('retries share one character budget per corpus', () => {
@@ -48,6 +48,12 @@ test('earlier decisions, not incidental paths, are scored', () => {
   assert.equal(finalists([{...arm,unit:'block'},arm])[0],arm);
   assert.equal(eligible([arm])[0],arm); assert.throws(()=>eligible([{...arm,precision:0.4}]));
   assert.throws(()=>confirm(arm,0.6));
+  assert.deepEqual(['Yes.','**no**','It depends'].map(verdict),['yes','no',undefined]);
+  const calls = [{argv:['--query','relay'],stdout:`score\tpath\tsnippet\n1\t${p}\tHit\n`}];
+  const messages = [{role:'assistant',content:[{type:'toolCall',id:'r',name:'read',arguments:{path:p}}]},
+    {role:'toolResult',toolCallId:'r',content:[{type:'text',text:'Four\n\n[2 more lines in file. Use offset=3 to continue.]'}]}];
+  assert.deepEqual(baselineStats(calls, messages, [p]), {nominations:1,characters:7});
+  assert.deepEqual(baselineStats(calls, messages, []), {nominations:0,characters:0});
 });
 test('scout tools cannot leave the case or chain a shell command onto the index', () => {
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
@@ -65,4 +71,6 @@ test('isolated checkouts use the specified repository and revision; wrappers pre
   assert.throws(()=>execFileSync(process.execPath,[wrapped,'--phrase',arg]));
   const call=JSON.parse(readFileSync(join(dir,'commands.jsonl'),'utf8'));assert.deepEqual(call.argv,['--phrase',arg]);
   assert.throws(()=>assertBaseline('case-a',[call],''),/case-a/);
+  assert.throws(()=>assertIndexRan('case-a',[call]),/case-a/);
+  assert.doesNotThrow(()=>assertIndexRan('case-a',[{...call,status:1}]));
 });

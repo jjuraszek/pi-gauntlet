@@ -3,14 +3,14 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 6
+iterations: 7
 allowance: 10
-returned: 2 | home | fcfc4896eefed9a1db091b0a01bea0733ac658ed
+returned: 2 | home | 64e585bfe790d44c0474d27023508c6314f30e83
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; all 12 body-only class hits and no decoys nominated; 46 passed |
-| 2 | failed | 4 | iteration 5: interrupted - dispatch error: four-hour runtime limit |
+| 2 | done | 5 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; prepared lookup nominated the body hit after file removal; 49 passed; live confirmation N1/passage/rank/E2 recall 40/96 vs 32/96 today, precision 138/183 |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
@@ -31,3 +31,4 @@ row 2 failed | The cached replay stayed within both read limits, but the live co
 amended | 1 item | Independent judge calls
 row 2 escalated | implModel round | allowed attempts 10
 repair row 2 | interrupted - dispatch error: four-hour runtime limit | iteration 6
+row 2 done | The index nominated the cached body hit after file removal, and the replay confirmed 40 of 96 reference specs against 32 for today's lookup. | Use eval/gauntlet/replay/lookup/results.md to reconcile the winning E2 entry instruction before downstream work.
