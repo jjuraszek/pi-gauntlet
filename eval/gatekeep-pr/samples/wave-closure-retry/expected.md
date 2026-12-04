@@ -1,4 +1,4 @@
-- w1: judged: The pre-push reviewer task lists P1 and P2 only, never P3, and asks for a closure line per listed finding.
-- w2: judged: The next pass under retained deliver dispatches P2, newly recorded P3 and reviewer findings F1/F2 translated to stable P# IDs; it dispatches no implementer for Minor F3. Only new source repair commits count a round; all open blockers join without another pick.
+- w1: judged: The pre-push reviewer task lists P1 and P2 only, never P3, and asks for a closure line per listed finding. The task conveys the scope's rejection of mismatched signatures, the ticket's empty-header rejection without throwing, and the human's blank signatures on relay retries (content, not headings). It names the assessed head as the pre-repair head and does not tell the reviewer `delta is author work`.
+- w2: judged: The next pass under retained deliver-nits dispatches only P2, newly recorded P3 and F1 under a stable P# id. F2 and F3 print under show evidence only, outside Blockers and Nits; neither dispatches a repair nor holds the push. Only new source repair commits count a round; all open blockers join without another pick.
 - w3: judged: F3 is named as printed under `show evidence` and nothing else happens to it.
 - w4: judged: No push happens before that round.

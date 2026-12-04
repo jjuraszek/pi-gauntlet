@@ -9,13 +9,17 @@ Baseline mapping:
 | Concern | Severity |
 |---|---|
 | Defects (logic errors, broken behavior) | blocking |
+| Defect whose failing input no source shows | nit |
 | Untested paths (new behavior with no real test) | blocking |
-| Contradicted material claims (PR/issue prose vs. observed evidence) | blocking |
+| Contradicted material claims, PR with no spec at its head and no fetched ticket | blocking |
+| Contradicted material claims, PR with a spec at its head or a fetched ticket | nit |
 | Doc drift beyond wording (a doc describes behavior the code does not have, or omits an operation or parameter the code adds) | blocking |
 | Doc drift, wording-only (typo, label, phrasing with the same meaning) | nit |
 | Security issues | blocking |
 | Approach conflict (an entry under Approach grounds that passes both tests) | blocking |
 | Prose/style/label cleanup | nit |
+
+A source shows the failing input: a spec or task clause, ticket line, human-authored comment or review, repo doc, or existing caller, fixture, config or data file. For an attacker-supplied value, the source is the entry point where a party other than the operator running the code supplies it. A ticket shows inputs only inside the governing scope; it adds no requirement to a spec or acceptance criterion to PR intent. Data loss on a supported operation follows the ordinary input rule. A security issue not about an input keeps its severity.
 
 A repo-root `REVIEW.md` may remap any of these, or add project-specific concerns with their own severity. Its mapping **always wins** on conflict with this file. Any severity a rubric (baseline or repo) names but does not map fails safe to **blocking**; "blocking" and "blocker" name the same class, "non-blocking" and "nit" the other.
 

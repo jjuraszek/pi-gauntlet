@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- After a repair, the final code review gets the previous Convergence report and only the diff since that review, rather than starting over at the first audit.
+
+- A description sentence the code contradicts is a nit when the PR has a spec at its head or a fetched ticket. The gate previews the correction but leaves it out of plain `deliver`.
+- A human comment or submitted review can establish a failing input once the code confirms the defect. When only a bot mentions that input, the gate drafts a reply without opening a blocker.
+- Repair reviews close a finding when its named input works again. New findings block only when the reviewer cites a behavior or requirement the repair broke. The PR gate shows other new findings under `show evidence` without dispatching a fix, even under `deliver with nits`.
+- Reviewers report defects on unsourced inputs as Minor. Blocking behavior findings now name the failing input and its source; a hostile value needs an entry point where someone other than the operator supplies it.
+
 ## v9.4.0 - 2026-12-04
 
 - Verify now marks earlier specs that the finished change makes stale; brainstorming records named predecessors but leaves them untouched. The judge checks named specs first, then phrase matches, up to 20 candidates by default. Projects that override the banner syntax must supply its literal prefix and the regular expression for a fully superseded mark. (#197)

@@ -62,7 +62,7 @@ test('review points route findings to the orchestrator for verification before r
 
   const points = [
     ['implement/waves/waves', wave, /One `wave-reviewer` dispatch per wave.*HEAD_SHA: WORKTREE/, 'report <path> tree <sha>`.', '`SHIP` -> step 7', /On every wave review or re-review, before acting on the verdict/],
-    ['conformance-check', readStep('conformance-check').split('**Convergence** -')[1], /Dispatch `wave-reviewer` directly \(foreground.*git diff <r0-head>\.\.HEAD/, 'An empty diff is nothing to review - no dispatch.', 'c. Repair items =', /Before selecting repairs/],
+    ['conformance-check', readStep('conformance-check').split('**Convergence** -')[1], /Dispatch `wave-reviewer` directly \(foreground.*git diff <r0-head>\.\.HEAD/, 'Skip a full review when its diff is empty. Dispatch a re-review even with an empty fix delta to check the previous report\'s open findings.', 'c. Repair items =', /Before selecting repairs/],
   ];
   for (const [caller, instructions, dispatchRule, result, select, scope] of points) {
     assert.match(instructions, dispatchRule, caller);

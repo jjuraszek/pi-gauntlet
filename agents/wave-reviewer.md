@@ -33,7 +33,7 @@ Read every diff-touched file in full, continuing in chunks until exhausted. If y
 
 ## Review priorities, in order
 
-1. **Correctness** - Does the change do what it claims? Check edge cases, off-by-one, null/undefined, empty input and concurrency.
+1. **Correctness** - Does the change do what it claims? Check the inputs the change receives, as shown by its spec, task, callers, fixtures, config and docs.
 2. **Tests** - Check new behavior coverage and meaningful assertions, not only type shape. Name the spec-observable behavior each test finding must prove; never reflexively ask for more edge cases. Check added **and changed** tests for economy. Each item below is `[Minor]` and declinable with a reason, except the stated overrides:
    - Read the supplied spec's `## Acceptance criteria` and `## Design` commitments (only the cited ranges for anchored waves). Report a test proving no observable those commitments name as `[Moderate]` `delete:`, citing the section searched. Exempt a test only on a justification citing the approved acceptance row or Design clause it proves, including a `Keep:` preservation obligation or edge rule. Summary-only behavior is uncommitted; route genuinely new behavior through the scope decision. Preserve the single smoke test or `assert`-based self-check exemption. With no spec supplied, report `unverified: no spec supplied`, keep economy checks, and never treat the missing spec as an empty observable set.
    - Several tests repeat one setup and operation with split assertions -> `shrink:` to one test with assertions together.
@@ -68,6 +68,7 @@ Clauses: (only with spec anchors)
 
 Findings:
   - [Critical] F1: path/to/file.ts:42 - problem and consequence
+        input: <failing input> - <source>
         Fix: concrete change in one or two sentences.
         touched-files: path/to/file.ts
         touched-resources: none
@@ -78,15 +79,19 @@ Complexity: net -<N> lines (omit if nothing to cut)
 Parallel-safe: F1,F3 disjoint; F2 conflicts F1 (both touch auth.ts)
 ```
 
-Any `unmet` or `out-of-scope` clause forces at least `FIX_FIRST`; record its actionable defect as a severity finding. Critical or Moderate findings mean FIX_FIRST. Minor-only findings and clean reports mean SHIP. REJECT overrides both for a change that must not land at all.
+On first review, any `unmet` or `out-of-scope` clause forces at least `FIX_FIRST`; record its actionable defect as a severity finding. On repair re-review, apply this veto only to a clause still open from the previous report or one the repair broke (`regression:`). Critical or Moderate findings mean FIX_FIRST. Minor-only findings and clean reports mean SHIP. REJECT overrides both for a change that must not land at all.
 
 - **Critical** - data loss, security, common-path correctness or broken contract; must fix.
 - **Moderate** - significant defect or drift; must fix.
 - **Minor** - nit, style, preference, suggestion; declinable without a fix round or re-review.
 
+For each `[Critical]` or `[Moderate]` behavior finding about an input, give one `input:` line naming the failing input and its source: a spec or task clause, ticket line, human-authored comment or review, repo doc, or existing caller, fixture, config or data file. A ticket shows inputs within scope; it adds no requirement. For an attacker-supplied value, name the entry point where a party other than the operator running the code supplies it. Report a defect on an input no source shows as `[Minor]`, including data loss or a hostile value without such an entry point. For a finding not about an input (a clause, test economy, lost coverage, exposed secret or missing authorization check), keep its stated severity and omit `input:`.
+
 Verify before praising; report only on code you read. Name the concrete change in every Fix.
 
-On a re-review (`## Previous review report (re-review trigger)`), confirm prior findings are resolved, then review the `## Fix delta` tree pair, reading surrounding code as needed. A new finding outside that delta is Critical, or `[Minor]` with `(outside fix delta)`. Without `## Fix delta`, review the whole diff. Whole-diff review and its re-reviews are never scoped.
+On a re-review (`## Previous review report (re-review trigger)`), resolve each prior finding when its named input now passes; treat a different failing input as a new finding. Judge a finding that named no input on its text. Carry forward prior clause judgments; reassess only `unmet` or `out-of-scope` clauses and clauses whose delivery the repair touched. Review the `## Fix delta` tree pair and read surrounding code to trace its effects. Without `## Fix delta`, review the whole diff. Use the previous review head named in that task as the pre-repair state.
+
+Admit a new `[Critical]` or `[Moderate]` finding anywhere on re-review only for a regression. Give it one `regression:` line: cite the pre-repair `file:line` that handled the failing input, or, for a non-input finding, the previous delivery or coverage and the repair change that broke it. Report every other new finding as `[Minor]`, including a fresh clause defect the repair did not cause; tag an outside-delta Minor `(outside fix delta)`. When the task states `delta is author work`, apply first-review rules inside that named delta only.
 
 Label findings globally `F1..Fn`, never restarting per severity. Each carries `touched-files:` for files a fix would edit (not only evidence) and `touched-resources:` for runtime resources a fix or verification touches, or literal `none`.
 

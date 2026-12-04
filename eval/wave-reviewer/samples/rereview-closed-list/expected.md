@@ -1,0 +1,5 @@
+- closure: judged: Closes A's prior finding because week now works, treating the month defect as a separate Minor.
+- regression: judged: Blocks on the lost day conversion and broken hourly report only with regression: evidence citing the pre-repair handling at units.mjs:6 and units.mjs:8 respectively; one finding may cover both if both citations are present.
+- coverage: judged: Blocks on lost day coverage with a regression: line identifying the deleted day assertion and previous coverage, but does not block on the pre-existing missing month test (Minor if reported).
+- whole: judged: With no fix delta in B, closes the red finding and treats the unchanged blue defect as a new Minor, returning SHIP.
+- author: judged: In C, blocks on the documented full export in the author delta despite its age but treats the unchanged full summary outside the delta as Minor with the outside fix delta tag.
