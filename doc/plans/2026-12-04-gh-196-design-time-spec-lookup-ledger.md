@@ -3,13 +3,13 @@
 base: 5413881d6c8e0d8881ef40d5e2a927ebad31a1db
 verification: npm test
 checks: commands
-iterations: 0
+iterations: 1
 allowance: 10
-returned: none
+returned: seed | home | 1e1d7d90b1f201ac20f2d23a8abc1912bb1b2682
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | |
+| 1 | open | 0 | timeout -k 30 180 node --test bin/gauntlet-spec-index.test.mjs; --read exits 1 with usage instead of nominating the twelve body hits; 44 passed, 1 failed |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
@@ -22,3 +22,4 @@ returned: none
 | 11 | open | 0 | |
 
 ## Decisions
+row 0 done | seeded 1 rows, closed 0 on baseline | row 1

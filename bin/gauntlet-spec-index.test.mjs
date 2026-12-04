@@ -156,6 +156,25 @@ test("phrase search returns the old threshold under an unrelated title in a serv
   assert.match(invalid.stderr, /!\?/);
 });
 
+test("design lookup nominates all twelve body-only class hits among thirty specs", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const name = "ParcelRelay";
+  write(root, "src/forward.js", `export class ${name} {}\n`);
+  const hits = [];
+  for (let i = 0; i < 30; i++) {
+    const path = `doc/specs/archive-${i}.md`;
+    const body = i < 12 ? `Use ${name} for dispatch.` : "Try again when delivery fails.";
+    write(root, path, `# Archive ${i}\n\n**Goal:** Record an earlier decision.\n\n## Design\n\n${body}\n`);
+    if (i < 12) hits.push(path);
+  }
+  const result = run(root, ["--read", "--phrase", name]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.header, ["corpus", "30"]);
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "phrase"), [["phrase", name, "12"]]);
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "doc").map((row) => row[1]).sort(), hits.sort());
+});
+
 test("phrase ranking ignores fully marked and excluded specs", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
