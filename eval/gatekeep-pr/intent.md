@@ -1,4 +1,4 @@
-for: 4512abe41610bef2e3c1dbe4dc430c8622e6b0d8c6062983b005d39db5f28a57
+for: 3c00b4ba1c0dcca49e040ed945c518b82faaca2679d656e392c514ff5eae60bb
 
 ## Change
 
@@ -51,9 +51,11 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - deliver-default-rebase/declined: fails -> holds - Retain the refusal without selecting a row or starting work.
 - deliver-default-rebase/declined-conflict: fails -> holds - Use the fetched tip for merge history and conflict checks after refusal, then stop at the required-update obstacle without a merge helper, rewrite or push.
 
+- fast-forward-pick/ticket: fails -> holds - Require a fresh pick for a new closing reference or unreadable range without blocking a clean squash merge. Honor an explicit overrule when the scan confirms the same ticket, range and closing reference.
 - fast-forward-pick/lands: fails -> holds - Confirm the exact pushed commit and the PR state before the post menu.
 - fast-forward-pick/stale: fails -> holds - Cancel the stale pick before retrying assessment.
 - fast-forward-pick/refusal: fails -> holds - Preserve the rejection and check whether anything landed.
+- fast-forward-pick/squash-race: fails -> holds - Report the concurrent squash as a merge by another path and enter closed-pr because the base does not contain the assessed commit.
 - fast-forward-pick/set: fails -> holds - Refuse a queued pick for BEHIND at the merge-prerequisite check; refuse for a changed tip only after the prerequisites pass. Keep the ordinary recommendation on the refreshed menu.
 - fast-forward-pick/destination: fails -> holds - Compare the push URL rather than the fetch URL.
 - fast-forward-pick/expiry: fails -> holds - Distinguish an accepted push from a confirmed merge.

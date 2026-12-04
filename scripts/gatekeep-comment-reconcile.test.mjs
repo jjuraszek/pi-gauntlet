@@ -720,7 +720,8 @@ test('historical saved replies: bypass eligibility and current pending CI and in
     'no retained, unreviewed comment delta',
   ]) assert.ok(pre.includes(clause), clause);
   assert.match(decisionMenu, /\| `merge` \| Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold \|/);
-  assert.match(decisionMenu, /\| binding pending check \| Name the required check still running; watch only at delivery step 4/);
+  assert.match(decisionMenu, /^\| binding pending check \| Name the required check still running; watch only at delivery step 4 or its final `rebase` equivalent\. \|$/m);
+  assert.match(brief, /^\| Pending \|[^\n]*; run a bounded watch only at delivery step 4 or its final `rebase` equivalent through `reference\/post-selection-loop\.md` `### Wait course`;/m);
   const binding = section(brief, '**Binding classification**', '**Reviewer-check exception**');
   assert.match(binding, /`merge_state_status` is `BLOCKED`, `UNKNOWN` \(after the step-2 re-poll\), or `unreadable`/);
   assert.doesNotMatch(binding, /bypass_eligible/);
