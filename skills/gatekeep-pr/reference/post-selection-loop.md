@@ -44,7 +44,7 @@ On own-merge, approved, closed-pr and reject post menus, parse a comma-separated
 
 Apply `### Pick lifecycle` before every handler, including post steps and contract decisions. For a normalized reject pick, execute `reject.md` `## Reject` before any live course.
 
-Fetch live head/state/body/base/title and `closingIssuesReferences` here and before external writes. Compare live `baseRefName` against `consent.target.baseRefName`; exit on unreadable or changed base. At the same head, compare body, title and the resolved ticket's closing-link membership with assessed values. Any change invalidates readiness and cancels selected merge. On body edits, narrowly recheck changed claims, preserve original intent and refresh body proposals. Reassess `findings.md` `## Ticket closure at merge` on any such change before updating assessed values and rendering a fresh pick.
+Fetch live head/state/body/base/title and `closingIssuesReferences` here and before external writes. During delivery, a non-OPEN PR takes Exit check's post menu first. Compare live `baseRefName` against `consent.target.baseRefName`; exit on unreadable or changed base. At the same head, compare body, title and the resolved ticket's closing-link membership with assessed values. Any change invalidates readiness and cancels selected merge. On body edits, narrowly recheck changed claims, preserve original intent and refresh body proposals. Reassess `findings.md` `## Ticket closure at merge` on any such change before updating assessed values and rendering a fresh pick.
 
 On a final `rebase` pick, run `fix-wave.md` `### Final rebase` instead of the delivery body. Before its entry Exit check, persist `repair.wave.action: rebase`; resume that action before course work on re-entry.
 
@@ -72,25 +72,26 @@ After all picked steps finish, end through `cleanup.md` `## Teardown` without an
 
 ### Exit check
 
-Evaluate before every iteration and after every head, digest, or record change. On delivery re-entry reload every wait through `findings.md` `### Delivery waits`. A wait withholds only its own work. Take the first matching exit:
+Evaluate before every iteration and after every head, digest, or record change. On delivery re-entry reload every wait through `findings.md` `### Delivery waits`. Check PR state first at every refresh and before each external write. Take the first matching exit:
 
 | Exit | Condition and render |
 |---|---|
-| readiness | Every `### Merge preconditions` holds and no outstanding terminal `fix-nits` or `rebase` action remains; deliver-nits requires resolved closure lines for authorized nits other than recorded waits. List remaining nonblocking waits without asking; render final directly, with omissions from `menus.md`. Permission never converts a repairable source gap into readiness. |
-| final apart from base lag | Outside the delivery body (course unset or a one-shot final pick has returned), with no outstanding terminal action, when `BEHIND` is the only failed merge precondition and `menus.md`'s `rebase` row qualifies, render final without `merge` or `fast-forward`. Never skip required sync under delivery. |
-| obstacle | Resolve the table below; render obstacle with its concrete reason, except contract exception outside delivery and closed PR use their own templates. |
+| PR state no longer OPEN | Render the closed-pr post menu immediately; no further work or watch. |
+| readiness | All `### Merge preconditions` hold; no outstanding terminal `fix-nits` or `rebase` action remains. For deliver-nits verify resolved lines for authorized nits except recorded waits. List nonblocking waits without asking; render final per `menus.md`. |
+| final apart from base lag | Outside delivery, with no outstanding terminal action, `BEHIND` alone and an eligible `rebase` row render final without `merge` or `fast-forward`. Under delivery run required sync. |
+| obstacle | Use the table below. Outside delivery use Contract decision for a contract exception. |
 | cap | Skip the repair-round cap while `repair.wave.action: rebase` is outstanding. Otherwise, when rounds_used reaches rounds_cap apply the cap table in `fix-wave.md` `## Wave` to `rounds`. Apply the sync cap at Sync admission, not as a standalone exit. Finish an admitted sync's review and, when it passes, push, watch and re-review before any cap exit. |
 
-Resolve every unmet merge prerequisite; retain failed prerequisites and append checkpoint history. Translate the internal exit reasons below into the report's plain standing sentence; keep protocol markers and actual errors intact. During delivery an unlisted withhold is not a stop. Continue independent work; when none remains, wait through `### Wait course` and read the unmet prerequisite again.
+Keep the record, worktree and unpushed commits at every resumable obstacle. Name the observed fact; the report's named reply resumes the same run. Keep terminal safety stops terminal: combine failure goes through settlement and teardown, not a menu. Retain unmet prerequisites in checkpoint history. During delivery an unlisted withhold is not a stop: finish independent work, then use Wait course and re-read.
 
 | Observed state | Action/verdict |
 |---|---|
-| Missing/malformed/mismatched record | Render the obstacle menu for `stuck - run record unreadable` with stop recommended on row 1 and the show-evidence hint. Never reconstruct usage or course. |
+| Missing/malformed/mismatched record | `stuck - run record unreadable`: recommend stop; hint show evidence. Never reconstruct usage or course. |
 | Stale-spec blocker without a permitted fix, or new or changed stale-spec change awaiting selection during delivery | Keep its evidence for the end report; continue independent work. |
-| Same check red twice | Compare the intervening pushed repair-wave commit, not any SHA move; without source repair retain the wait until independent work finishes, then report `stuck - <check> red twice without a source change` (for test: `stuck - test red twice without a source change`), hint `check <name> flaky \| real \| ci-broken`. A flaky disposition plus numeric deliver can resume. |
+| Same check red twice | Check for an intervening pushed source repair, not any SHA move. If absent, wait; at the end report `stuck - <check> red twice without a source change` (for test: `stuck - test red twice without a source change`), hint `check <name> flaky \| real \| ci-broken`. A flaky disposition plus numeric deliver can resume. |
 | No --log-failed evidence and no source lead | Request one run re-run inside the wave; the repeated-red rule owns its result. |
 | Helper open - needs <what>, or pi failed decision's second slot starts needs <what> | Record the wait under its finding; continue independent work. |
-| Helper open - contract exception, or pi failed decision's second slot starts contract exception: | During delivery take `preserve contract` without a menu. Keep the proposal in the finding's evidence. Pass the kept requirement and omitted proposal as the previous decision to its next repair within the remaining allowance. On reviewed closure drop the proposal before testing readiness; on exhaustion retain it with the waiting finding. Outside delivery use `### Contract decision`. |
+| Helper open - contract exception, or pi failed decision's second slot starts contract exception: | During delivery take `preserve contract` without a menu. Retain the proposal as evidence; pass it and the kept requirement as the next attempt's previous decision. Drop it on reviewed closure; on exhaustion report it at the end. Otherwise use `### Contract decision`. |
 | Empty repair round or scoped test unchanged-red after restore | Under delivery retry within the finding's allowance, per `### No-progress obstacle`. Outside delivery re-render. |
 | Undispositionable BLOCKED without eligible bypass under Merge preconditions | Only after independent work finishes, report `GitHub reports BLOCKED, no local repair applies`. A review decision locates evidence but names no rule: without a specific rule, say the cause is unknown and omit approval advice. Render the obstacle with stop recommended and the show-evidence hint. |
 | UNKNOWN/unreadable after step 2's single re-poll, regardless of CI color or a pending binding check | Under delivery retry at the next watch window, with neither repair nor sync on this evidence and no menu. At the first report with course unset, render `stuck - merge state unknown` through `menus.md`'s obstacle template; let merge state own the withhold reason; render the wait through `report.md`. Authorize no sync, offer no ordinary wait row, recommend stop through `menus.md`, report both usage counters unchanged, and explain that merging cannot proceed until GitHub's merge status is readable. |
@@ -98,14 +99,14 @@ Resolve every unmet merge prerequisite; retain failed prerequisites and append c
 | Incomplete comment source review | After one fresh reviewer retry retain the delta during delivery; retry at the next Re-render. Outside delivery: `stuck - comment source review incomplete`. |
 | Binding check or automated review still running | Continue through `### Wait course`. A window ending is not an obstacle. |
 | action_required | `viewer.is_author` true and `viewer_permission` at least `WRITE`: approve workflow run then watch under the course; otherwise use the held-run local fallback. If it yields no evidence, retain a wait during delivery; outside delivery report `stuck - workflow run awaiting approval`. |
-| Lost head_pushable | `stuck - cannot push to <head_url>:<head_ref>`; retain local commits and name destination/branch. |
+| Lost head_pushable | `stuck - cannot push to <head_url>:<head_ref>`. For GitHub refusals resume on `deliver` after access changes. |
 | Refused lease or moved remote under local rewrite | Compare remote against repair.wave.sync.expected_remote_head and reset to repair.wave.sync.pre_head for a loop rewrite (entry sync without that checkpoint uses its own pre_head), assert exact HEAD and tracked-clean state, then `stuck - remote head moved`; assertion failure hard-stops. |
-| Sync failed outside the delivery contract wait | Restore and assert before `stuck - sync: <reason>`; failed assertion hard-stops. |
+| Required sync failed or declined, retargeted base or refused lease | Unless waiting for a contract ruling, restore and assert per Sync; resume on `deliver` after `stuck - sync: <reason>` or the remote-head obstacle. A failed assertion hard-stops. |
 | Disabled merge policy at readiness | Read existing repository policy flags; `merge policy <policy> is disabled on <owner>/<repo>`. |
 | Paired task artifact present at the assessed head | Keep one file blocker per path from `### Plan-free head`; draft removal through `findings.md` and repair only under delivery authority. |
 | Assessed-head tree lookup failed | Exit `stuck - tree lookup failed` with the path and actual lookup error from `### Plan-free head`; retain the failed prerequisite. |
-| PR state no longer OPEN | Render closed PR, not another iteration. |
-| Runtime guard refused dispatch | Surface `stuck - phase-tracker fix-round guard: <its reason>` verbatim; never bypass it. |
+| At the end a waiting problem fails a merge precondition | Report every wait once through `report.md` `## Stuck blockers`. Take its named typed command or numbered problem's answer, then `deliver`. |
+| Runtime guard refused dispatch or cap stops work | Print the guard (`stuck - phase-tracker fix-round guard: <its reason>`) or cap reason verbatim; resume on `deliver`, never bypass the guard. |
 | Missing credentials, unresolved fallback evidence or missing claim disposition/provenance | Retry claim or evidence resolution next iteration; retain each still-missing input as a wait. Outside delivery exit with the concrete missing input. |
 | Unsafe dirty/residual helper output, unsafe local/remote mismatch | Exit naming files and unsafe state; retain local commits. |
 | An unreadable target | Run-record obstacle, never silently change target. |

@@ -22,7 +22,7 @@ Use the supplied record and report paths only. Never re-initialize a supplied re
 
 ## Recovery and output
 
-Apply the injected batch-only outcome adapter without changing single-PR behavior. On sync failure first run the existing recovery to restore pre_head and assert exact HEAD and a clean tree. Never retry unsafe checkout or continue after a failed recovery assertion. Classify by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
+Apply the injected batch-only outcome adapter without changing single-PR behavior. On sync failure first run the existing recovery to restore pre_head and assert exact HEAD and a clean tree. Never retry unsafe checkout or continue after a failed recovery assertion. During delivery use Exit check before the outcome adapter: return its resumable stops as reports, continue past transient reads and defer waiting problems. Classify remaining failures by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
 
 | Event | Result |
 |---|---|
@@ -35,6 +35,6 @@ Apply the injected batch-only outcome adapter without changing single-PR behavio
 | Empty, off-contract, non-zero, or async helper output | FAILED naming helper role and quoted failure |
 | Other steps 1-5 and 7 outcomes | Write supplied report and return REPORT |
 
-Return only the enumerated pre-report asks: `STOPPED - verification command - <subproject dirs seen>` or `STOPPED - spec candidate - <paths>`. Stop without further writes at the ask. UNKNOWN merge state after the single re-poll returns a report with merge withheld. Return reports for step-7 contract, no-progress, and budget menus. Leave all menus, confirmations, answers, cleanup, stop consequences, and retirement to the parent; never tear down a live child's tree.
+Return only the enumerated pre-report asks: `STOPPED - verification command - <subproject dirs seen>` or `STOPPED - spec candidate - <paths>`. Stop without further writes at the ask. With course unset, UNKNOWN after the single re-poll returns a report with merge withheld. Return delivery's one end report after independent work finishes. Leave all menus, confirmations, answers, cleanup, stop consequences, and retirement to the parent; never tear down a live child's tree.
 
 Write the rendered report only to the supplied path. For CONFLICTING leave that report unrendered and include the sync record. Make exactly one of these the last line, with nothing after it: `REPORT <report path>`, `CONFLICTING <report path> - <sync record>`, `FAILED - <reason>`, `STOPPED - <ask> - <what the user must supply>`.

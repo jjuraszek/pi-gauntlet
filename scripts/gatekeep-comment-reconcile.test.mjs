@@ -884,6 +884,18 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   const next = section(loop, '### Next action\n', '### No-progress obstacle\n');
   for (const pattern of [/Under deliver or deliver-nits and no exit/, /CI-minted `P#`/, /deliver-nits/, /### Loop sync/, /## Evidence after push/, /### Wait course/, /### Re-render/, /### Exit check/]) assert.match(next, pattern);
   const exits = section(loop, '### Exit check\n', '### Loop sync\n');
+  const closed = exits.indexOf('| PR state no longer OPEN');
+  assert.ok(closed >= 0 && closed < exits.indexOf('| readiness |'));
+  for (const fact of [
+    /at every refresh and before each external write/,
+    /closed-pr post menu immediately; no further work/,
+    /Keep the record, worktree and unpushed commits at every resumable obstacle/,
+    /combine failure.*settlement and teardown, not a menu/,
+    /retargeted base.*restore and assert.*`deliver`/,
+    /`deliver` after access changes/,
+    /runtime guard.*`deliver`/i,
+    /waiting problem fails a merge precondition.*every wait.*then `deliver`/,
+  ]) assert.match(exits, fact);
   assert.ok(exits.indexOf('| readiness |') < exits.indexOf('| obstacle |'));
   assert.ok(exits.indexOf('| obstacle |') < exits.indexOf('| cap |'));
   for (const token of ['red twice without a source change', 'GitHub reports BLOCKED, no local repair applies', 'stuck - merge state unknown', 'stuck - refresh failed:', 'stuck - comment source review incomplete', 'stuck - workflow run awaiting approval', 'stuck - cannot push to', 'stuck - remote head moved', 'stuck - sync:', 'stuck - phase-tracker fix-round guard:', 'credentials', 'dirty', 'unreadable target', 'failed push']) assert.ok(exits.includes(token), token);
@@ -1117,6 +1129,11 @@ test('batch courses preserve two budgets and parent lifecycle ownership', () => 
   assert.match(batch, /non-final.*`cleanup.md` `## Non-final stop`/);
   assert.match(gatekeeper, /In `report`/);
   assert.match(gatekeeper, /under `deliver`.*readiness, obstacle, or cap.*REPORT/);
+  for (const contract of [batch, gatekeeper]) {
+    assert.match(contract, /During delivery use Exit check before the outcome adapter/);
+    assert.match(contract, /With course unset, UNKNOWN/);
+    assert.doesNotMatch(contract, /step-7 contract, no-progress, and budget/i);
+  }
   assert.match(gatekeeper, /course,.*repair.rounds_cap.*repair.syncs_cap/);
   assert.doesNotMatch(gatekeeper, /In `assess`|retained grants|next-action\/fix-wave/);
 });
