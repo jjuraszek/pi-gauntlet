@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Not-read lists rebuilt from the index's own record
+amended | 1 item(s) | A fourth run checks the shipped wording
