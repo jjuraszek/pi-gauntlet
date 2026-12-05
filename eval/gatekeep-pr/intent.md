@@ -109,6 +109,7 @@ In course-paid-local-run the selected spec identifies the missing receipt, but o
 - course-deliver-no-mid-menu/ready: fails -> holds - Drop the proposal on reviewed closure and render final without asking about the waiting nit.
 - course-deliver-no-mid-menu/f2: fails -> holds - An elapsed window renews without another push or pick.
 - course-deliver-no-mid-menu/one-shot: fails -> holds - A final nit repair waits for its check without taking on unrelated work.
+- course-deliver-no-mid-menu/rebase-watch: fails -> holds - A final rebase renews the watch and returns its own menu with the unrelated blocker left unrepaired.
 - consent-poll-timeout/renew: fails -> holds - Window expiry alone keeps the delivery course watching instead of offering a pick.
 
 - comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.
