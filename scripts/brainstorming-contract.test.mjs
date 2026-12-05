@@ -476,7 +476,7 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /Spec lookup unavailable: page <n> truncated/);
   assert.match(gatherer, /Docs lookup unavailable: page <n> truncated/);
   assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
-  assert.match(gatherer, /Keep a request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed/);
+  assert.match(gatherer, /Keep the `Predecessor:` line for each request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed; without a `doc` row for that path, write no `Spec:` entry\./);
   assert.match(gatherer, /Copy no `not read` rows/);
   assert.match(gatherer, /After the last successful spec command, write one `Lookup name: <name>` line per `--phrase` value and one `Lookup named: <path>` line per `--named` value, exactly as passed/);
   assert.match(gatherer, /After the last successful docs command, write one `Docs lookup name: <name>` line per `--phrase` value, exactly as passed/);
