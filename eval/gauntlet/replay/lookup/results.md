@@ -23,8 +23,8 @@ The tuning rows retain their historical scores. In 47 of 55 tuning cases, the re
 | 2 | N1/passage/rank/E1 | 55 | 77 | 0.3766 | 0.7419 | 427 | 4866954 | - | - | - |
 | 2 | N1/passage/rank/E2 | 55 | 77 | 0.4416 | 0.6450 | 397 | 5069881 | - | - | - |
 | 3 | today | 57 | 99 | 35/99 (0.3535) | 68/110 (0.6182) | 2 | 1403850 | 0 | - | - |
-| 3 | N1/passage/rank/E1 | 57 | 99 | 41/99 (0.4141) | 160/201 (0.7960) | 363 | 4320928 | 2 | 20 | 0 |
-| 3 | N1/passage/rank/E2 | 57 | 99 | 48/99 (0.4848) | 196/251 (0.7809) | 403 | 4802773 | 1 | 17 | 0 |
+| 3 | N1/passage/rank/E1 | 57 | 99 | 39/99 (0.3939) | 132/158 (0.8354) | 374 | 4666063 | 1 | 21 | 6 |
+| 3 | N1/passage/rank/E2 | 57 | 99 | 44/99 (0.4444) | 152/192 (0.7917) | 399 | 4601219 | 1 | 22 | 5 |
 
 The first confirmation is void. The tuning half was not rerun.
 
@@ -34,8 +34,9 @@ The first confirmation is void. The tuning half was not rerun.
 |---|---|---|---|---|---|
 | 1 | scout content searches could return spec-file lines | 43/99 | 150/191 | 45/99 | 193/245 |
 | 2 | spec-folder content withheld | 43/99 | 165/195 | 39/99 | 184/242 |
-| 3 | spec-folder content withheld, shipped wording | 41/99 | 160/201 | 48/99 | 196/251 |
+| 3 | spec-folder content withheld, wording before the last changes | 41/99 | 160/201 | 48/99 | 196/251 |
+| 4 | spec-folder content withheld, shipped wording and index | 39/99 | 132/158 | 44/99 | 152/192 |
 
-Run 3 measured the shipped wording except for one clause added afterwards, which keeps the documentation lookup running after a failed spec lookup; no run exercised a failed spec lookup.
+The stage 3 rows above are run 4. It was made after the last change to the scout's wording and to the index, to check what ships against today's lookup; it does not reopen the choice between the two instructions. The shipped instruction, E2, found 44 of 99 reference specs against 35 for today's lookup, with 152 of 192 scored items relevant and one incomplete handoff. In run 4 the documentation lookup's names differed from the last successful spec lookup's names in 6 (E1) and 5 (E2) handoffs; in runs 2 and 3 in none.
 
-Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs, so N1/passage/rank/E2 is selected by summed recall across runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs.
+Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs 1 to 3, so N1/passage/rank/E2 was selected by summed recall across runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs. Across the four runs E2 found 39 to 48 of 99 and E1 39 to 43, each at or above 39 against today's 35.
