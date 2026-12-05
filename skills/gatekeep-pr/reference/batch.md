@@ -61,7 +61,7 @@ Await all children before rendering or running consequences; never overlap batch
 
 ## Recovery-first outcome adapter
 
-Apply only in multi-PR mode at existing decision points. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue. Classify by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
+Apply only in multi-PR mode at existing decision points. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue. During delivery use Exit check before the outcome adapter: return its resumable stops as reports, continue past transient reads and defer waiting problems. Classify remaining failures by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
 
 | Event | Child result after required recovery |
 |---|---|
@@ -81,7 +81,7 @@ Use only these pre-report asks; stop at the ask without further writes:
 | Verification configuration rung 4 | `STOPPED - verification command - <subproject dirs seen>` | `verification command: <command>` |
 | Multiple spec candidates | `STOPPED - spec candidate - <paths>` | `spec: <path>` |
 
-Re-assess from steps 1-5 with the same record; substitute the answer at that ask only. Use `yes` confirmation as typed authority; `no` records `sync: declined - other author's branch`, stage skipped, then assesses unsynced. `not asked` covers same-author/no-op/skipped cases. Never ask the human from a child. UNKNOWN merge state after the single re-poll produces a report with merge withheld, not an ask. Step-7 contract, no-progress, and budget decisions return reports for parent menus.
+Re-assess from steps 1-5 with the same record; substitute the answer at that ask only. Use `yes` confirmation as typed authority; `no` records `sync: declined - other author's branch`, stage skipped, then assesses unsynced. `not asked` covers same-author/no-op/skipped cases. Never ask the human from a child. On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld, not an ask. During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset. Return delivery's one end report for the parent menu after independent work finishes.
 
 ## Summary and menu round
 

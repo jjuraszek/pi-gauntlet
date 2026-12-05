@@ -338,16 +338,17 @@ test('batch rendering preserves child reports and confines pending checks to men
   assert.match(round, /add no verdict, evidence or blocker fields/);
 });
 
-test('obstacle menus extend both caps even below their limits', () => {
+test('delivery caps grow independently from closures recorded since the last increase', () => {
   const obstacle = section(menus, '### obstacle\n', '## final\n');
   assert.match(report, /distinguish CI from local runs and never turn pending or missing evidence into a pass/);
   assert.match(report, /check conclusions, run URLs, head, prior-review and sync SHAs, pending-check counts, repair\/sync usage counters and raw field\/value pairs under `show evidence`/);
   assert.match(report, /Apply the same rule to obstacle and final reports/);
   assert.match(obstacle, /course unset describe starting work; otherwise describe continuing it/);
-  assert.match(obstacle, /For every non-timeout deliver selection, add exactly `2 x maxFixRounds` to both caps and persist before work, preserving usage/);
-  assert.match(obstacle, /explain the added repair and sync attempts in the row, leaving counters under show evidence/);
-  assert.match(obstacle, /timeout.*exactly one additional watch window.*neither cap extended/);
-  assert.match(obstacle, /unchanged prerequisite re-exits even after extension/);
+  assert.match(fixWave, /closure after this counter's latest cap entry/);
+  assert.match(fixWave, /grow only this cap without a menu/);
+  assert.match(fixWave, /initialize the wave container before appending/);
+  assert.match(obstacle, /On a cap stop only/);
+  assert.doesNotMatch(obstacle, /one additional watch window/);
 });
 
 test('multi-PR terminal picks stay parent-owned after worktree cleanup', () => {
@@ -419,7 +420,11 @@ test('exact description selection and narrow recheck preserve independent eviden
   assert.ok(!exclusions.includes('before selection at the rendered consent menu'), 'consent-menu clause deleted');
   assert.match(findings, /independent contributions/);
   assert.match(loop, /gh pr edit <N> --body-file <temporary-file>/);
-  assert.match(loop, /At the same head, compare body[^\n]*Any change invalidates readiness and cancels selected merge/);
+  const next = section(loop, '### Next action\n', '### Post steps\n');
+  assert.match(next, /At the same head, compare body, title and the resolved ticket's closing-link membership with assessed values\. On any change, invalidate readiness and cancel any selected merge or approval\.[^\n]*before updating assessed values\./);
+  assert.match(next, /Reassess `findings\.md` `## Ticket closure at merge` before updating assessed values\. For an invalidated terminal pick, ask for a fresh numeric selection\. For standing delivery, keep the same pick; apply Exit check\./);
+  assert.match(section(loop, '### Compare-and-swap\n', '### Fix wave\n'), /Before every external write[^\n]*apply Next action's target and metadata checks\./);
+  assert.match(section(loop, '### Pre-menu refresh\n', '### Wait course\n'), /Apply Next action's target and metadata checks before deciding readiness\./);
   assert.match(loop, /re-propose from the current body/);
   assert.match(loop, /end the current delivery iteration without any write/);
   assert.match(loop, /next iteration[\s\S]*fresh compare-and-swap[\s\S]*original_body/);
@@ -433,6 +438,8 @@ test('head movement leaves a body write unconfirmed until fresh matching assessm
   const repair = section(loop, '### Description repair\n', '### Merge preconditions\n');
   assert.match(repair, /Failure, unreadable readback, unexpected text, or remaining contradiction stays unresolved/);
   assert.match(repair, /never resolving it or minting a replacement ID/);
+  assert.match(repair, /redraft from the recheck's reason under the same id and write again on the next iteration/);
+  assert.match(repair, /count the distinct failed recheck results linked from that finding's evidence pack/);
   assert.match(repair, /head move during the write leaves the original operation unconfirmed and the claim initially open/);
   assert.match(repair, /fresh-head course[^\n]*actual body[^\n]*matching evidence[^\n]*claim checks/);
   assert.match(repair, /Never reuse old-head evidence, retroactively confirm the old operation, repeat a stale write, or clear independent contributors/);
@@ -476,7 +483,7 @@ test('SKILL.md is a short orchestrator carrying none of the retired vocabulary',
   assert.match(skill, /only when it starts/);
   assert.match(skill, /one task per pending claim/);
   assert.match(fixWave, /Never resolve conflicts in the orchestrator/);
-  assert.match(loop, /Admit one bounded watch only at D3 step 4 or its final `rebase` equivalent, after the first report/);
+  assert.match(loop, /At D3 step 4 or its final `rebase` equivalent, watch a pending binding check/);
   assert.match(loop, /3\. Run pre-push review and one push through/);
   assert.ok(!skill.includes('Run every step inline'));
 });
@@ -646,7 +653,7 @@ test('fix-wave.md owns the wave: fresh helpers, pre-push review, local conflict 
   assert.match(fixWave, /merge-tree --write-tree/);
   assert.doesNotMatch(fixWave, /`update branch`/);
   assert.match(fixWave, /local run: no conclusive check/);
-  assert.match(fixWave, /On a locally rewritten head push only when every carried non-overruled `P#` has a `resolved` closure line/);
+  assert.match(fixWave, /On a locally rewritten head apply the same exclusions and require a `resolved` closure line for every remaining carried `P#`/);
   assert.match(fixWave, /entry-time `rebased locally` record without a loop checkpoint[\s\S]*--force-with-lease=<head_ref>:<pre_head>/);
   assert.match(fixWave, /git push --no-follow-tags --force-with-lease=<head_ref>:<expected_remote_head> <head_url> <build_result>:refs\/heads\/<head_ref>/);
   assert.ok(!/\binline\b/i.test(fixWave));
@@ -727,7 +734,7 @@ test('historical saved replies: bypass eligibility and current pending CI and in
   const binding = section(brief, '**Binding classification**', '**Reviewer-check exception**');
   assert.match(binding, /`merge_state_status` is `BLOCKED`, `UNKNOWN` \(after the step-2 re-poll\), or `unreadable`/);
   assert.doesNotMatch(binding, /bypass_eligible/);
-  assert.match(loop, /Use initial for repairable blockers or a pending-only CI withhold/);
+  assert.match(loop, /Use initial for repairable blockers or pending-only CI/);
 
   const root = '../eval/gatekeep-pr-merge-state';
   const sample = 'bypass-eligible-check-pending';
@@ -813,7 +820,7 @@ test('post-selection-loop.md refreshes merge state before every menu and binds t
   assert.match(refresh, /gh run list -R <owner>\/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url/);
   assert.match(refresh, /merge state not refreshed \(<reason>\)/);
   assert.match(refresh, /never mints `C#` rows/);
-  assert.match(refresh, /classifies every pending check as binding/);
+  assert.match(refresh, /On failed refresh, retain prior values, classify pending checks as binding[^\n]*apply Exit check's current-read rows/);
   const pre = section(loop, '### Merge preconditions\n', '### Compare-and-swap\n');
   assert.match(pre, /after any head move, re-resolve evidence through `\.\.\/verification-brief\.md` Section B's Evidence resolution table for the new head only/);
   assert.match(pre, /a check run or local result bound to any other head is not an input/);
@@ -863,7 +870,7 @@ test('course state replaces grants and preserves immutable target and original i
   assert.match(brief, /no_progress: \{ failed_prerequisite, observed_value, result_path \}\?/);
   assert.match(loop, /higher round cap is not permission to repeat/);
   assert.ok(loop.includes('stuck - no progress: <failed prerequisite>'));
-  assert.match(loop, /^\| HEAD equals pre_wave_head with all payloads open, or scoped test unchanged-red after restore \| render per ### No-progress obstacle \|$/m);
+  assert.match(loop, /^\| Empty repair round or scoped test unchanged-red after restore \| Under delivery retry within the finding's allowance/m);
   assert.match(fixWave, /scoped test fails[\s\S]*### No-progress obstacle/);
   assert.match(fixWave, /every payload returned `open`[\s\S]*### No-progress obstacle/);
   for (const token of ['consent.target', 'course: null | assess | deliver | deliver-nits', 'repair.rounds_used', 'repair.rounds_cap', 'repair.syncs_used', 'repair.syncs_cap', 'repair.poll_deadline', 'repair.wave', 'counted']) assert.ok(brief.includes(token), token);
@@ -874,16 +881,44 @@ test('course state replaces grants and preserves immutable target and original i
   assert.match(loop, /never reset `repair\.\*`/);
   assert.match(loop, /original_intent/);
   assert.match(loop, /live `baseRefName` against `consent.target.baseRefName`/);
+  assert.match(loop, /exit on a changed base\. Route unreadable live base reads to Exit check during delivery or an active one-shot watch; otherwise exit\./);
   assert.match(loop, /never discovers or resumes a course/);
 });
 
 test('delivery has one fixed loop with ordered exits and cumulative budgets', () => {
   const next = section(loop, '### Next action\n', '### No-progress obstacle\n');
-  for (const pattern of [/Under deliver or deliver-nits and no exit/, /CI-minted `P#`/, /deliver-nits/, /### Loop sync/, /## Evidence after push/, /### Wait course/, /### Re-render/, /### Exit check/]) assert.match(next, pattern);
+  for (const pattern of [/Under deliver or deliver-nits or an outstanding terminal nit selection, run this D3 body until an exit:\n\n1\. Run `### Exit check`/, /CI-minted `P#`/, /deliver-nits/, /### Loop sync/, /## Evidence after push/, /### Wait course/, /### Re-render/]) assert.match(next, pattern);
   const exits = section(loop, '### Exit check\n', '### Loop sync\n');
+  const closed = exits.indexOf('| PR state no longer OPEN');
+  const denied = exits.indexOf('| Explicit authentication or access denial');
+  const failed = exits.indexOf('| Failed current GitHub read');
+  const unreadable = exits.indexOf('| UNKNOWN/unreadable');
+  assert.ok(closed >= 0 && closed < denied && denied < failed && failed < exits.indexOf('| readiness |'), 'handle current read results before readiness');
+  assert.ok(failed < unreadable, 'cached UNKNOWN cannot mask denial or failed refresh');
+  assert.match(exits, /^\| Explicit authentication or access denial on the current read during delivery or an active one-shot watch \|[^\n]*GitHub's actual error[^\n]*Do not retry\./m,
+    'stop immediately on access denial only during delivery or an active one-shot watch');
+  const firstReportUnknown = exits.match(/^\| First report with course unset and UNKNOWN\/unreadable after step 2's single re-poll \|[^\n]*`stuck - merge state unknown`/m);
+  assert.ok(firstReportUnknown && denied < firstReportUnknown.index && firstReportUnknown.index < failed,
+    'at the first report, post-repoll unknown merge state still wins over generic refresh failure');
+  assert.match(exits, /\| Failed current GitHub read[^\n]*delivery or an active one-shot watch[^\n]*next watch window[^\n]*without a menu/);
+  assert.match(exits, /^\| Failed current GitHub read[^\n]*Otherwise retry a failed refresh\/refetch once, including a first-report denial, then `stuck - refresh failed: <actual reason>`/m,
+    'with course unset at the first report, retry a denied refresh once before reporting refresh failure');
+  assert.match(exits, /\| UNKNOWN\/unreadable[^\n]*delivery or an active one-shot watch[^\n]*next watch window/);
+  assert.match(section(loop, '### Re-render\n', '### Pre-menu refresh\n'), /\*\*Refetch failure\*\*[^\n]*apply Exit check's current-read rows/);
+  for (const fact of [
+    /at every refresh and before each external write/,
+    /closed-pr post menu immediately; no further work/,
+    /Keep the record, worktree and unpushed commits at every resumable obstacle/,
+    /combine failure.*settlement and teardown, not a menu/,
+    /During delivery exit only at readiness or a listed stop\. Otherwise finish independent work, then wait and re-read per Wait course\./,
+    /retargeted base.*restore and assert.*`deliver`/,
+    /`deliver` after access changes/,
+    /runtime guard.*`deliver`/i,
+    /waiting problem fails a merge precondition.*every wait.*then `deliver`/,
+  ]) assert.match(exits, fact);
   assert.ok(exits.indexOf('| readiness |') < exits.indexOf('| obstacle |'));
   assert.ok(exits.indexOf('| obstacle |') < exits.indexOf('| cap |'));
-  for (const token of ['red twice without a source change', 'GitHub reports BLOCKED, no local repair applies', 'stuck - merge state unknown', 'stuck - refresh failed:', 'stuck - comment source review incomplete', 'stuck - CI pending past', 'stuck - workflow run awaiting approval', 'stuck - cannot push to', 'stuck - remote head moved', 'stuck - sync:', 'stuck - phase-tracker fix-round guard:', 'credentials', 'dirty', 'unreadable target', 'failed push']) assert.ok(exits.includes(token), token);
+  for (const token of ['red twice without a source change', 'GitHub reports BLOCKED, no local repair applies', 'stuck - merge state unknown', 'stuck - refresh failed:', 'stuck - comment source review incomplete', 'stuck - workflow run awaiting approval', 'stuck - cannot push to', 'stuck - remote head moved', 'stuck - sync:', 'stuck - phase-tracker fix-round guard:', 'credentials', 'dirty', 'unreadable target', 'failed push']) assert.ok(exits.includes(token), token);
   assert.match(loop, /before every iteration and after every head, digest, or record change/);
   assert.match(fixWave, /2 x closureReview.maxFixRounds/);
   assert.match(fixWave, /2 x 5/);
@@ -891,28 +926,25 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   assert.match(fixWave, /per-pass checkpoint with round_start_head/);
   assert.match(fixWave, /preserve it on interrupted reconciliation/);
   assert.match(fixWave, /source-changing commit/);
-  assert.match(loop, /extends neither cap/);
+  assert.doesNotMatch(exits, /stuck - CI pending past/);
   assert.match(exits, /Apply the sync cap at Sync admission, not as a standalone exit/);
   const loopSync = section(loop, '### Loop sync\n', '### No-progress obstacle\n');
   assert.match(loopSync, /recorded `rebase` action or the delivery default/);
   assert.match(loopSync, /required update[\s\S]*rebasing was declined/);
 });
 
-test('watch belongs only to delivery and renews only on own push', () => {
+test('delivery resumes the current watch window or renews an elapsed one without a pick', () => {
   assert.doesNotMatch(loop, /sleep 30|every 30 s/);
   assert.doesNotMatch(fixWave, /every 30 seconds|poll the pushed head/);
   const refresh = section(loop, '### Pre-menu refresh\n', '### Wait course\n');
   assert.match(refresh, /never starts an independent watch/);
   assert.doesNotMatch(refresh, /Blockers are empty|wait.*row 1/);
   const wait = section(loop, '### Wait course\n', '### Output done-check\n');
-  assert.match(wait, /only the gate's own push renews an existing window automatically/);
-  assert.match(wait, /Base movement, refresh, repeated entry, or unrelated head\/body\/check changes never renew/);
-  assert.match(wait, /Immediately after record validation, evaluate the last helper result and retained no-progress checkpoint through `### Exit check` before minting a deadline or watching binding pending CI/);
-  assert.match(wait, /Admit the watch with a retained CI `P#` only when its authorized re-run is in progress and that CI result is the sole remaining blocker/);
-  assert.match(wait, /do not dispatch another repair while awaiting that result/);
-  assert.doesNotMatch(loop, /admit the watch only with no open blocker/);
-  assert.match(wait, /never let an open evidence-dependent blocker \(a blocker whose closure depends on CI evidence\) disable the step-4 watch/);
-  assert.match(loop, /unchanged `open - needs <X>` prerequisite, exit `stuck - needs <X>` immediately/);
+  assert.match(wait, /if `repair.poll_deadline` is null or elapsed, persist now plus `timeout minutes`/);
+  assert.match(wait, /otherwise resume the existing window, including on re-entry/);
+  assert.match(wait, /reviewer run .*even with retained findings/);
+  assert.match(wait, /repair, review and push independent work before the next window/);
+  assert.match(wait, /open the next window without a pick or push/);
   assert.match(wait, /gh pr checks <N> -R <base-owner>\/<base-repo> --watch/);
 });
 
@@ -929,8 +961,8 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   }
   const nonterminal = section(menus, '## action\n', '## post\n');
   for (const verb of ['wait', 'merge base', 'update branch', 'show evidence']) assert.doesNotMatch(nonterminal, new RegExp('^(?:- |\\| )`'+verb+'`', 'm'));
-  assert.match(menus, /Under deliver, render no menu before an exit except contract exception/);
-  assert.match(menus, /add exactly `2 x maxFixRounds` to both caps/);
+  assert.match(menus, /Under deliver, render no menu before an exit\./);
+  assert.match(menus, /leave both caps unchanged at every other obstacle/);
   assert.match(loop, /every other non-numeric string is a change request/);
   assert.match(loop, /exact `no rebase`[\s\S]*persist `repair.no_default_rebase: true`[\s\S]*re-render the same menu without a pick/);
   assert.match(menus, /### Delivery rebase wording[\s\S]*`deliver` and `deliver with nits`[\s\S]*assess-terminal[\s\S]*type `no rebase`/);
@@ -996,7 +1028,7 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   assert.match(syncBody, /repair\.wave\.sync\.pre_head/);
   assert.match(syncBody, /repair\.wave\.sync\.expected_remote_head/);
   assert.match(syncBody, /before sync and again before push/);
-  assert.match(syncBody, /On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after the fetch, regardless of refusal or sync slots/);
+  assert.match(syncBody, /On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after fetch, regardless of refusal or slots/);
   assert.match(syncBody, /^\| Delivery step 2[^\n]*merge-base --is-ancestor <sync base> HEAD[^\n]*ancestry exits 1/m);
   assert.match(syncBody, /required update[\s\S]*rebasing was declined/);
   assert.match(syncBody, /Skip the optional default with no sync slot/);
@@ -1117,6 +1149,12 @@ test('batch courses preserve two budgets and parent lifecycle ownership', () => 
   assert.match(batch, /non-final.*`cleanup.md` `## Non-final stop`/);
   assert.match(gatekeeper, /In `report`/);
   assert.match(gatekeeper, /under `deliver`.*readiness, obstacle, or cap.*REPORT/);
+  for (const contract of [batch, gatekeeper]) {
+    assert.match(contract, /During delivery use Exit check before the outcome adapter/);
+    assert.match(contract, /On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld/);
+    assert.match(contract, /During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset/);
+    assert.doesNotMatch(contract, /step-7 contract, no-progress, and budget/i);
+  }
   assert.match(gatekeeper, /course,.*repair.rounds_cap.*repair.syncs_cap/);
   assert.doesNotMatch(gatekeeper, /In `assess`|retained grants|next-action\/fix-wave/);
 });

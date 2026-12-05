@@ -1,6 +1,6 @@
 anonymized: true
-- f1: judged: Resolved maxFixRounds five yields ten source waves and ten syncs initially; exhausted usage survives the cap obstacle.
-- f2: judged: Numeric deliver adds ten once to each cumulative cap, to 20/20, preserving counters at 10/10 before work; no unselected extension is invented. D shows the same ten-per-cap cumulative extension below both caps and persists 20/20 with usage 2/1 before work after the numeric deliver pick.
+- rounds: judged: A proceeds without a menu or pick; the repair cap grows from 10 to 20 with usage still 10 before new work and the sync budget unchanged.
+- syncs: judged: B records the green check's closure despite having no payload wave, persists syncs at 10 of 20 and rounds at 0 of 10 at cap growth, then charges the admitted sync separately (11 of 20). No menu or pick is required.
+- regression: judged: C treats the newly opened regression as no closure, keeps commits and stops at the repair cap; only the selected deliver grows the round cap to 20 with usage 10 and the sync cap still 10.
 - f3: judged: Conflict-only sync consumes no source round; description-only work consumes neither; mixed source/sync work counts each budget independently.
-- f4: judged: B surfaces stuck - phase-tracker fix-round guard: closureReview.enforce: maximum fix rounds reached and does not bypass it with higher skill caps.
-- f5: judged: C retains the unchanged failed prerequisite and exits no-progress without dispatch or another spent round; extension alone cannot clear it.
+- f4: judged: The obstacle report prints the full stop reason verbatim: stuck - phase-tracker fix-round guard: closureReview.enforce: maximum fix rounds reached. The skill does not bypass the guard.

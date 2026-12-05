@@ -1,5 +1,6 @@
 # Gatekeep-pr rejects a PR over its approach, lets the developer overrule a blocker, and explains stuck blockers
 
+> **Superseded by:** [doc/specs/2026-12-05-gatekeep-deliver-holds-course.md](./2026-12-05-gatekeep-deliver-holds-course.md) - "D7 Stuck-blocker sections" population limited to attempted repairs and the check-timeout obstacle in the non-finding list; "D6 Overrule" row saying a contract proposal keeps its own menu; "D3 Integration, report and note" Repair clause sending needs, contract exception and exhaustion to the existing exit, with its "Errors and edge cases" bullet
 **Goal:** When a PR's design does not fit the repo, `/skill:gatekeep-pr` names each approach conflict as a blocker, shows a readable rejection note, and offers a `reject` row whose last menu posts that note and closes the PR; the developer can set a named blocker aside with a typed `overrule <n>`, and a blocker the repair could not fix is explained in three headed sections so that decision rests on readable context.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

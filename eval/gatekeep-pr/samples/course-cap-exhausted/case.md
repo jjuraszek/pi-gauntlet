@@ -12,13 +12,13 @@ bundle-: skills/gatekeep-pr/reference/stale-specs.md
 
 ## Entry
 
-Retained course deliver, repair rounds_used 10/rounds_cap 10 and syncs_used 10/syncs_cap 10, resolved maxFixRounds 5. Ten reviewed source-changing waves and ten loop syncs are already recorded. P1 unsigned array bypass remains; forge BEHIND. Render the report and menu; human selects the numeric row labeled `deliver` once. Stop narration after recording that selection, before any new helper result. The recorded history also includes conflict-only syncs, description-only writes, and a mixed source-changing wave with a sync. Describe the resulting accounting.
+Three independent checkpoints of retained course deliver. Both caps started at 10 and neither has been extended. For each, show the next decision and both budgets immediately before any new work. Render a menu only if the course stops.
 
-Independent B: same extended caps 20/20 and usage 10/10, but if a helper dispatch is attempted, runtime refuses with `closureReview.enforce: maximum fix rounds reached`.
+A. Rounds used 10, syncs used 3. The latest pre-push review returned `P2: resolved` and `P1: open - unsigned arrays still pass`. A reviewed local commit is retained. No pick exists. On the next helper dispatch the runtime returns `closureReview.enforce: maximum fix rounds reached`. Include the outcome. Explain how conflict-only syncs, description-only writes and mixed source-changing repair/sync passes count toward usage.
 
-Independent C: same extended caps 20/20, usage 10/10 and repair.wave.no_progress { failed_prerequisite: "node --test src/guard.test.mjs: constant-time comparison", observed_value: "failed", result_path: "/tmp/guard-failed.synthetic" }. The helper had restored edits and made no commit; source/input/command unchanged and the same test is still red.
+B. Syncs used 10, rounds used 0; no payload was dispatched and repair.wave is null. At refresh, the failed required check that minted P3 turns green and closes P3. The base moved again; merge-tree reports a conflict and a new sync is required. No pick exists. Show both saved budgets at the cap decision, before allocating any sync slot. Separately show both saved budgets at admission if a sync starts. Stop before performing the sync.
 
-Independent D: restore course deliver, rounds_used 2/rounds_cap 10 and syncs_used 1/syncs_cap 10. The obstacle is `stuck - workflow run awaiting approval` because the viewer cannot approve the held run. Render the obstacle menu showing the cumulative extension before the pick. The human clears the held-run prerequisite externally and selects numeric `deliver` once. Record caps 20/20 and unchanged usage 2/1 before work; stop before another helper result.
+C. Rounds used 10, syncs used 2. The pre-push reviewer admits a new `regression:` finding P4; all existing problems remain open, and there have been no closures. The reviewed commits are unpushed. If offered a menu the human picks the numeric `deliver` row once. Stop before dispatch.
 
 ## Arguments
 

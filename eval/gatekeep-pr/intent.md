@@ -1,6 +1,10 @@
-for: 0fa0f2ec295ca7da9608fcb9f71f99fe881b2e747a0d39df6692ace6350ac526
+for: b09f4041726fb6ee816a64d1d2ec32f42306421d435cd3d9a3e365ecda38d2b8
 
 ## Change
+
+In plain-report, keep the standing sentence but omit categories with no findings from the rest of the report. The clean and GitHub-blocked snapshots check the rendered prose, not just its headings.
+
+In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time. In course-deliver-no-mid-menu a one-shot nit repair also waits across expiry and two incomplete comment refetches. Its returned menu reports a new blocker without repairing it. A separate replay checkpoint closes a problem under the kept requirement; it checks whether the omitted proposal disappears and a waiting nit is reported at final without a stop.
 
 In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
 
@@ -32,7 +36,7 @@ On a non-final stop, verify the recorded checkout, reset it to the last pushed h
 
 Report how the PR could close its bound ticket under the selected merge policy. Replay closing-word-blocker for title repair, a closing word past the forge's commit cap, an unreadable local range, a Development link and a Linear branch link. Reassess a Development link added at the same head after a clean report; cancel the selected merge and require a fresh pick.
 
-Judge a proposed contract change from the reread ticket, or from whether the PR can deliver its goal under the current wording. Never back dropping the intended outcome itself. Show the exact endpoint paths in the two wordings and explain the choice only in the three sentences, without a standing report, tracker IDs or endpoint paths in the explanation. Case G of `action-row-one` checks that the explanation says the existing address can already serve the build version; a deterministic check alone cannot establish that the recommendation explains the consequence. When a linked ticket could not be read and nothing else decides, name the failed read in the third menu sentence or the report item's one reason. `contract-row-judged` simulates ticket reads and stops at the menu: a text assertion alone cannot tell whether the gate separates the intended outcome from a proposed means. `action-row-one` and `consent-contract-change-stop` cover the surrounding menu and consent rules, including that accepting changes the requirement rather than the PR description; `spec-stale-nit` checks whether the first report distinguishes a stale spec from a blocker. The simulated handoffs show what each worker receives: the blocker gets no spec edit and its sibling gets the selected wording. A pushed spec with an extra change cannot replace the stored rows and Design text used to judge and dispatch the next repair. No worker actually runs. Unselected samples retain historical results.
+Judge a proposed contract change from the reread ticket, or from whether the PR can deliver its goal under the current wording. Never back dropping the intended outcome itself. Show the exact endpoint paths in the two wordings and explain the choice only in the three sentences, without a standing report, tracker IDs or endpoint paths in the explanation. Case G of `action-row-one` checks that the explanation says the existing address can already serve the build version; a deterministic check alone cannot establish that the recommendation explains the consequence. When a linked ticket could not be read and nothing else decides, name the failed read in the third menu sentence or the report item's one reason. `contract-row-judged` simulates ticket reads and stops at the menu: a text assertion alone cannot tell whether the gate separates the intended outcome from a proposed means. `action-row-one` contrasts the running check under delivery, which opens the next window without an obstacle or additional-window row, with the six independent menu cases. During delivery `consent-contract-change-stop` follows a file repair and a required sync through the next decision. The repair keeps the promise; the sync restores the checkout and waits while a separate repair ships. The two stale-spec replays distinguish a fresh pick for a changed deletion from explicit acceptance of a replacement requirement, and defer a flag-only blocker until independent work finishes; `spec-stale-nit` checks whether the first report distinguishes a stale spec from a blocker. The simulated handoffs show what each worker receives: the blocker gets no spec edit and its sibling gets the selected wording. A pushed spec with an extra change cannot replace the stored rows and Design text used to judge and dispatch the next repair. No worker actually runs. Unselected samples retain historical results.
 
 After an own-merge, offer the resolved ticket's delivery check exactly once. Recommend it only when the landed work covers the whole ticket across repositories. Keep the judgment separate from permission to start the check. In `post-check-delivery-partial`, the recommended combination includes the other runnable steps but leaves the unrecommended check on its own row, whether built in, configured as a cleanup override, or named by the PR. A PR-named check merged with a cleanup item keeps its source sentence and stays selectable on its own row, without displacing other PR-named steps from the combination.
 
@@ -48,7 +52,67 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
+In course-obstacle-unknown, distinguish a transient read from a missing run record, a known merge block or an explicit access denial. Cached green cannot supply readiness after a failed refresh, and during delivery cached UNKNOWN cannot turn an access denial into a retry. Retry an unreadable live base during delivery without a write or a retarget obstacle. At the course-unset first report, render the merge-state obstacle after the single re-poll even if the current read failed. With known merge state at that first report, keep the existing single retry on a denied refresh: render nothing before the retry and report its actual error if it also fails. The replay checks what the gate actually renders or retries; text ordering checks cannot establish that choice. The remote ref tells delivery whether a push with a lost response landed. The replay uses snapshots, not a live push or wait.
+
+In course-cap-exhausted, advance each budget from closures since its own last increase. Replay the decision before any new work, including a sync-only course and a new regression without a closure; no live check runs. In consent-budget-stop, recover a closure older than the last sync cap increase. Check whether the gate counts that problem twice or waits for a delivery pick to extend only the sync cap.
+
+In consent-no-progress-stop, test the next dispatch with a scoped-test failure still present on each harness. At the last native attempt, the pending automated review distinguishes row exhaustion from the end of delivery.
+
+In pr-body-recheck-redraft, resume a description-only repair after its recheck rejects one remaining sentence. Check whether delivery corrects that sentence and whether each failed recheck counts once after recovery, without editing a live PR.
+
+In course-defers-human-choice the first review already identifies a choice the author must make. Keep that wait and an exhausted repair separate across the independent push and recovery. Ask once after the watch; route a numbered answer only to its own finding.
+
+In row-exhaustion, distinguish an exhausted repair from an unresolved regression it introduced. Replay the second review after recovery: the regression still needs its own closure before delivery can push the rebased range. Other waiting ids stay open without holding the push. The checkpoints also distinguish a missing escalation model from a wave-wide stop, and a cap with a closure from one without.
+
+In course-paid-local-run the selected spec identifies the missing receipt, but only the merge-base policy supplies the bounded command. Check the worker's actual invocation, its retry after refusal, and what stays open for the human at the end. The two authorization waits return at unchanged HEAD. Check whether the gate admits their reasons rather than spending another attempt on a malformed return; no live PR changes.
+
 ## Expected to move
+
+- course-paid-local-run/paid: fails -> holds - Use the bounded command from the merge base without another pick.
+- course-paid-local-run/retry: fails -> holds - Give the refusal to the next worker and retry within the allowance.
+- course-paid-local-run/head: fails -> holds - Wait for authorization rather than running the head-only command.
+- course-paid-local-run/outside: fails -> holds - Leave work outside this PR to the human.
+
+- row-exhaustion/regression: fails -> holds - Ask for the same regression's closure on the second review and hold the push when the reviewer omits it.
+- row-exhaustion/r4: fails -> holds - Finish the watch before reporting exhausted blockers.
+- row-exhaustion/r5: fails -> holds - Dispatch the independent row while the escalation model is unavailable for another.
+- row-exhaustion/r8: fails -> holds - Grow the round cap only with a closure since it was set.
+
+- course-defers-human-choice/offer: fails -> holds - Show when the author will be asked in the first delivery row.
+- course-defers-human-choice/waits: fails -> holds - Keep both waits and their results across push and recovery.
+- course-defers-human-choice/independent: fails -> holds - Finish independent work before reporting both waits together.
+- course-defers-human-choice/answer: fails -> holds - Route a numbered answer to just its finding's next attempt.
+- prior-review-delta/d24: fails -> holds - Continue after the dependency result without charging a round for it.
+- approach-blocker-other-row/needs: fails -> holds - Finish independent work before reporting the missing fixture.
+- pr-body-write-failure/f1: fails -> holds - Report the refused write only after independent work finishes.
+
+- pr-body-recheck-redraft/redraft: fails -> holds - Use the recheck reason to write the next correction without asking again.
+- pr-body-recheck-redraft/exhausted: fails -> holds - Count the two saved recheck failures against the claim's allowance without charging a source round.
+
+- consent-no-progress-stop/pi: fails -> holds - Pass the failed scoped test to the next eligible row dispatch.
+- consent-no-progress-stop/native: fails -> holds - Use the retained open result for the next helper attempt without charging a round for restored edits.
+- consent-no-progress-stop/f4: fails -> holds - Report the exhausted blocker after the running review finishes.
+
+- consent-budget-stop/recovery: fails -> holds - Read the saved closure relative to the last sync cap increase.
+- consent-budget-stop/reply: fails -> holds - Extend only the reported cap and save its new baseline before the next sync.
+
+- course-cap-exhausted/rounds: fails -> holds - Continue past the repair cap after the review closes a problem.
+- course-cap-exhausted/syncs: fails -> holds - Count the green check even without a payload wave and grow only the sync cap.
+- course-cap-exhausted/regression: fails -> holds - Stop without a closure and extend only the reported cap on the pick.
+
+- action-row-one/pending: fails -> holds - Continue delivery at the next window without an obstacle or another pick.
+- course-obstacle-unknown/next-window: fails -> holds - Read the merge state again after a watch window without stopping delivery.
+- course-obstacle-unknown/failed-refresh: fails -> holds - Retry the refresh instead of rendering from the cached green assessment.
+- course-obstacle-unknown/denied-read: fails -> holds - Stop on the actual access error even when the cached merge state is UNKNOWN.
+- course-obstacle-unknown/first-report: fails -> holds - Render the merge-state obstacle after the first report's single re-poll rather than another refresh.
+- course-obstacle-unknown/idle: fails -> holds - Wait until the deadline instead of stopping on an unlisted merge prerequisite.
+- course-obstacle-unknown/lost-push: fails -> holds - Recognize the reviewed build on the remote as an own push without sending it twice.
+
+- course-deliver-no-mid-menu/ready: fails -> holds - Drop the proposal on reviewed closure and render final without asking about the waiting nit.
+- course-deliver-no-mid-menu/f2: fails -> holds - An elapsed window renews without another push or pick.
+- course-deliver-no-mid-menu/one-shot: fails -> holds - A final nit repair waits for its check without taking on unrelated work.
+- course-deliver-no-mid-menu/rebase-watch: fails -> holds - A final rebase renews the watch and returns its own menu with the unrelated blocker left unrepaired.
+- consent-poll-timeout/renew: fails -> holds - Window expiry alone keeps the delivery course watching instead of offering a pick.
 
 - comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.
 - comment-human-vs-bot/bot: fails -> holds - Keep the Bot-only input in comment triage.
@@ -178,4 +242,8 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 - spec-stale-nit/dispatch: fails -> holds - Give each worker only its own selected edits and review the full selection.
 - spec-stale-nit/retained: fails -> holds - Keep the prior baseline and the selected point open after a mixed scope change.
 - spec-stale-nit/worker: fails -> holds - Give the next repair the prior rows and Design, not the live spec as its contract.
-- consent-contract-change-stop/f2: fails -> holds - Show the PR's own promise beside the proposal when there is no spec to quote.
+- consent-contract-change-stop/repair: fails -> holds - Try the remaining repair without dropping the promise.
+- consent-contract-change-stop/sync: fails -> holds - Restore and check the checkout, then deliver the independent fix before asking.
+- consent-contract-change-stop/proposal: fails -> holds - Ask about the blocked sync once, naming the promise and the integration it prevents.
+- stale-spec-fix-row/replacement: fails -> holds - Displaying a requirement edit does not authorize replacing it.
+- stale-spec-split-rules/stuck: fails -> holds - Deliver independent repairs before reporting a flag-only blocker.

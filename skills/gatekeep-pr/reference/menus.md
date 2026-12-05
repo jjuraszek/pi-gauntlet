@@ -4,7 +4,7 @@ Read at step 6; execute picks through `post-selection-loop.md` `### Next action`
 
 Render every menu in full: the standing sentence (omit it for contract-exception), every available row as `<n>. <verb> - <consequence>`, then the hint. Never narrate or summarize a menu. Quote a numeric pick only after the rendered menu. Move the recommended action to row 1 before numbering every menu, including child and batch menus; tag only it `[recommended]`. Keep non-recommended stop last; other rows follow table order. Append ` recommended=1` to each gate line. Emit one first line per turn: the parent batch-summary marker for combined nonterminal child menus, each terminal post menu's marker in its own message. Keep runtime guard text inside the obstacle body, not a second marker.
 
-Use `Pick one:` except for post combinations. Hint: `Type a number; show evidence prints the full record.` Append `check <name> flaky | real | ci-broken` for failing checks. On initial, obstacle and assess-terminal only, append the literal `overrule <n> sets problem <n> aside for this run` when at least one rendered blocker is eligible under `reject.md` `## Overrule`; print placeholders literally. Never recommend overrule or add a row for it. Keep show evidence hint-only. Omit unavailable rows as directed by `## Missing rows`; never suffix a disabled row. Under deliver, render no menu before an exit except contract exception.
+Use `Pick one:` except for post combinations. Hint: `Type a number; show evidence prints the full record.` Append `check <name> flaky | real | ci-broken` for failing checks. On initial, obstacle and assess-terminal only, append the literal `overrule <n> sets problem <n> aside for this run` when at least one rendered blocker is eligible under `reject.md` `## Overrule`; print placeholders literally. Never recommend overrule or add a row for it. Keep show evidence hint-only. Omit unavailable rows as directed by `## Missing rows`; never suffix a disabled row. Under deliver, render no menu before an exit. Resolve repair proposals through Exit check.
 
 ## States
 
@@ -17,7 +17,7 @@ Take the first matching row. Resolve BLOCKED through `post-selection-loop.md` `#
 | approved | approved_head equals assessed head | post | Coverage, PR-named steps, wait | Start the message with `gauntlet: gate=gatekeep-pr/approved` |
 | closed-pr | PR no longer OPEN | post | Own-merge coverage, wait; mark merge-dependent steps skipped on closed-unmerged | Start the message with `gauntlet: gate=gatekeep-pr/closed-pr` |
 | reject | A reject pick, until back, stop or the picked steps finish | post | Drafted replies, coverage, PR-named steps, cleanup overrides, wait | Start the message with `gauntlet: gate=gatekeep-pr/reject` |
-| contract-exception | Pending contract proposal | action | All except accept contract change, preserve contract and stop | Start the message with `gauntlet: gate=gatekeep-pr/contract-exception` |
+| contract-exception | Pending contract proposal outside delivery | action | All except accept contract change, preserve contract and stop | Start the message with `gauntlet: gate=gatekeep-pr/contract-exception` |
 | final | Readiness exit, including ready first report with course unset | final | deliver | Start the message with `gauntlet: gate=gatekeep-pr/final` |
 | obstacle | Obstacle or cap exit, including course unset with undispositionable BLOCKED | action | Contract rows, deliver with nits | Start the message with `gauntlet: gate=gatekeep-pr/obstacle` |
 | assess-terminal | Assess completed | final | merge, fast-forward, rebase, fix nits | Start the message with `gauntlet: gate=gatekeep-pr/assess-terminal` |
@@ -49,8 +49,8 @@ Otherwise choose the available row that settles this PR with the fewest human st
 
 | Row | Availability | Pick |
 |---|---|---|
-| `deliver` | Helpers, positive maxFixRounds, head_pushable true | Run the persistent delivery course to readiness, obstacle or cap; use `fix-wave.md` accounting. |
-| `deliver with nits` | Delivery available and nits remain, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix) | Store deliver-nits; take the displayed spec edits and all current and later ordinary nits. |
+| `deliver` | Helpers, positive maxFixRounds, head_pushable true | Run the persistent delivery course to readiness, obstacle or cap; use `fix-wave.md` accounting. On the first menu with a rule 3 author choice, add to the offered `deliver` row: "I'll deliver everything else first, then ask you about <choice>." Name the concrete choice. |
+| `deliver with nits` | Delivery available and nits remain, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix) | Store deliver-nits; take displayed spec edits that replace no requirement and all current and later ordinary nits. |
 | `assess` | Initial or obstacle | Post open blockers with locators as one head-pinned review through `post-selection-loop.md` `### Fix wave`; with zero blockers post nothing. Render assess-terminal, without repair or sync; keep C# replies behind reply. |
 | `reject` | Initial or obstacle; `work_started == false`; `reject_withdrawn == false`; at least one open approach blocker; PR `OPEN` | Open the reject menu through `reject.md`. Write nothing. |
 | `approve workflow run` | Held run on assessed head; viewer_permission WRITE, MAINTAIN or ADMIN | Run `gh api --method POST repos/<base-owner>/<base-repo>/actions/runs/<id>/approve`, refresh and watch under the course. |
@@ -60,7 +60,7 @@ Otherwise choose the available row that settles this PR with the fewest human st
 
 Keep non-recommended `reject` directly after the offered `deliver` and `assess` rows, before the remaining action rows. Apply its availability equally to the first initial or obstacle menu; it does not depend on close permission, authorship or draft state. Describe its consequence as showing the saved note again with steps to post it and close the PR, with nothing written until a step is picked.
 
-For a contract proposal, show the current wording next to the proposed wording. Use the retained PR obligation when there is no spec; for an addition say the spec has no clause for the behavior. Draft the proposed wording from the requirement and the concrete change in the helper's reason; say when it drops the requirement. Offer the recommended contract row, the other contract row, then `stop`. Describe `accept contract change` as changing what the spec or the PR's stated intent requires, never as an edit to the PR description. Describe required sync for heads outside the rebase branch as merging `<base>` into the PR branch.
+For a contract proposal, show the current wording next to the proposed wording. Use the retained PR obligation when there is no spec; for an addition say the spec has no clause for the behavior. Draft the proposed wording from the requirement and the concrete change in the helper's reason; say when it drops the requirement. Outside delivery offer the recommended contract row, the other contract row, then `stop`. During delivery show both wordings at the end under their problem, without a separate menu. Describe `accept contract change` as changing what the spec or the PR's stated intent requires, never as an edit to the PR description. Describe required sync for heads outside the rebase branch as merging `<base>` into the PR branch.
 
 ### Delivery rebase wording
 
@@ -74,7 +74,7 @@ Apply the wording to `deliver` and `deliver with nits` on initial and obstacle, 
 
 Choose the recommendation through `## Recommendation`. Show the actual failed prerequisite. For undispositionable BLOCKED with no local repair, offer no wait row, no sync promise, and no approve row; describe deliver only as retrying after that prerequisite changes. With course unset describe starting work; otherwise describe continuing it.
 
-For every non-timeout deliver selection, add exactly `2 x maxFixRounds` to both caps and persist before work, preserving usage; explain the added repair and sync attempts in the row, leaving counters under show evidence. On timeout offer exactly one additional watch window instead, with neither cap extended. An unchanged prerequisite re-exits even after extension.
+On a cap stop only, print the cap reason verbatim in the obstacle report: `round cap reached: <used> of <cap>` or `sync cap reached: <used> of <cap>`. Keep the commits. Explain in the `deliver` row how many more attempts the pick adds to that counter alone. Apply the increase through `fix-wave.md` `## Wave` on the pick, before work. Keep other usage counts under `show evidence`; leave both caps unchanged at every other obstacle.
 
 ## final
 

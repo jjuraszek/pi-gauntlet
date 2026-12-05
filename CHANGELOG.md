@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A delivery pick keeps requirements in force while independent repairs ship. At the end the gate shows any proposed requirement change beside the original; another delivery pick does not accept it.
+
+- Delivery continues past a repair or sync limit when a problem closed since that limit was set. Without a closure, picking `deliver` at the limit adds attempts only to the exhausted budget.
+
+- After a delivery pick, the PR gate keeps watching a running required check or automated review instead of asking for another pick when the watch window ends.
+
 ## v9.5.0 - 2026-12-05
 
 - Design lookup now searches spec and documentation bodies for names from the request and the first code read. The draft summarizes relevant decisions and lists matching sections left unread under the configurable passage limit. The index no longer accepts `--query`; use `--phrase` for ranked matches, add `--read` for paged passages, or use `--read --unread` for all unread rows. (#196)

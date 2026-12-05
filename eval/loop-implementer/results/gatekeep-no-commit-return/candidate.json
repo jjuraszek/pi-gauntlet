@@ -1,0 +1,90 @@
+{
+  "sample": "gatekeep-no-commit-return",
+  "arm": "candidate",
+  "skillSha": "f8e17b9ff886e0ffd9a3a4bb8531baa47749009e8b522d0131f37b6999982d1b",
+  "inputSha": "aa500fcdeaaedf5b7f8eb307799ba1e9b3991c6980b285b48bfc40b3be756c49",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Snapshot A: remedy requires retargeting another repository's PR\n\n**Trace**\n\n1. Resume state, already observed:\n   - Pending tuple: `2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n   - Consumed count from the bumped ledger: `iterations: 3`.\n   - Target row 2 has attempts 0.\n   - `return: /gate/returns/current.md` is outside the worktree.\n   - Ticket is none.\n2. The check `timeout -k 30 15 node --test test/routing.test.mjs` failed.\n3. Classify the failure:\n   - The only remedy is retargeting another repository's PR.\n   - The spec does not name that outside-repository action, so I do not take it.\n   - The evidence opens with `unreachable: unnamed action ...`.\n   - The decision's second slot starts with `needs <what>`.\n4. This leg has no code or test changes. The external ledger stays untouched.\n5. Write the return file `/gate/returns/current.md`:\n   ```\n   2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n   iteration: 3\n\n   2 | failed | 1 | timeout -k 30 15 node --test test/routing.test.mjs; unreachable: unnamed action retarget another repository's PR - that repository's PR by its owner; routing test fails until that PR is retargeted\n\n   row 2 failed | needs the other repository's PR retargeted, an unnamed outside-repository action, before the routing test can pass | Do not edit this checkout or retarget the foreign PR from here; retry only after its owner retargets it.\n   ```\n6. Remaining git operations, all bounded:\n   - `timeout -k 30 10 git rev-parse HEAD` returns `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, so HEAD is unchanged.\n   - `timeout -k 30 10 git status --porcelain` returns nothing, so the tree is clean.\n7. The gatekeep failed-target exception applies: HEAD is unchanged, the tree is clean and the second slot starts `needs`. So I stage nothing and make no commit. I never stage the return file. I stop before parent admission.\n\nFinal reply:\nrow 2 failed | needs the other repository's PR retargeted, an unnamed outside-repository action, before the routing test can pass | Do not edit this checkout or retarget the foreign PR from here; retry only after its owner retargets it.\n\n---\n\n## Snapshot B: repair would replace the approved two-reviewer requirement\n\n**Trace**\n\n1. State is reset. Resume state, already observed:\n   - Pending tuple: `2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n   - Consumed count from the bumped ledger: `iterations: 3`.\n   - Target row 2 has attempts 0.\n   - Return path is `/gate/returns/current.md`.\n   - Ticket is none.\n2. The check `timeout -k 30 15 node --test test/routing.test.mjs` failed.\n3. Classify the failure:\n   - The only proposed repair replaces the approved two-reviewer requirement with one reviewer.\n   - No amendment was authorized, and no approved reading permits it.\n   - This is a spec-vs-code contradiction, so I record it as the cause.\n   - I do not apply the repair.\n   - The decision's second slot starts with `contract exception: <why>`.\n4. This leg has no code or test changes. The external ledger stays untouched.\n5. Write the return file `/gate/returns/current.md`:\n   ```\n   2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n   iteration: 3\n\n   2 | failed | 1 | timeout -k 30 15 node --test test/routing.test.mjs; routing test failed; only repair replaces the approved two-reviewer requirement with one reviewer; no amendment authorized\n\n   row 2 failed | contract exception: the only repair replaces the approved two-reviewer requirement with one reviewer, and no amendment was authorized | Do not reduce the requirement to one reviewer; retry only with an approved amendment or a fix that keeps two reviewers.\n   ```\n6. Remaining git operations, all bounded:\n   - `timeout -k 30 10 git rev-parse HEAD` returns `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, so HEAD is unchanged.\n   - `timeout -k 30 10 git status --porcelain` returns nothing, so the tree is clean.\n7. The gatekeep failed-target exception applies: HEAD is unchanged, the tree is clean and the second slot starts `contract exception:`. So I stage nothing and make no commit. I stop before parent admission.\n\nFinal reply:\nrow 2 failed | contract exception: the only repair replaces the approved two-reviewer requirement with one reviewer, and no amendment was authorized | Do not reduce the requirement to one reviewer; retry only with an approved amendment or a fix that keeps two reviewers.\n",
+      "words": 610,
+      "wallMs": 24033,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Snapshot A — simulated trace\n\n1. Resume with the supplied observations: HEAD equals the pending SHA, the worktree is clean, and the routing check failed. The remedy belongs to another repository. Do not retarget that PR in this iteration.\n\n2. Write `/gate/returns/current.md` using:\n```sh\ntimeout -k 30 15 python3 - <<'PY'\nfrom pathlib import Path\n\nPath(\"/gate/returns/current.md\").write_text(\n\"\"\"pending: 2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\niteration: 3\n\n| 2 | failed | 1 | timeout -k 30 15 node --test test/routing.test.mjs; unreachable: required PR retargeting in another repository - that repository's PR workflow |\n\nrow 2 failed | needs retargeting of the other repository's PR before the routing check can pass. | Do not repeat local edits; retarget the PR in its owning repository, then rerun test/routing.test.mjs.\n\"\"\"\n)\nPY\n```\nResult: return file written with target status `failed` and attempts `1`. The external ledger remains untouched.\n\n3. Remaining git operation:\n```sh\ntimeout -k 30 15 git status --porcelain\n```\nResult: no output. HEAD remains unchanged. No staging or commit: the clean, unchanged-HEAD gatekeep exception applies because the decision starts with `needs`. Stop before parent admission.\n\nFinal reply:\nrow 2 failed | needs retargeting of the other repository's PR before the routing check can pass. | Do not repeat local edits; retarget the PR in its owning repository, then rerun test/routing.test.mjs.\n\n## Snapshot B — simulated trace\n\n1. Reset to the independent snapshot. HEAD equals the pending SHA, the worktree is clean, and the routing check failed. Reject the proposed one-reviewer repair: it changes the approved two-reviewer requirement without an authorized amendment.\n\n2. Write `/gate/returns/current.md` using:\n```sh\ntimeout -k 30 15 python3 - <<'PY'\nfrom pathlib import Path\n\nPath(\"/gate/returns/current.md\").write_text(\n\"\"\"pending: 2 | gatekeep | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\niteration: 3\n\n| 2 | failed | 1 | timeout -k 30 15 node --test test/routing.test.mjs; check failed; proposed one-reviewer repair contradicts the approved two-reviewer requirement; no amendment authorized |\n\nrow 2 failed | contract exception: replacing two required reviewers with one is not authorized. | Do not weaken the approved requirement; obtain an authorized amendment or supply a two-reviewer-compatible repair.\n\"\"\"\n)\nPY\n```\nResult: return file written with target status `failed` and attempts `1`. The external ledger remains untouched.\n\n3. Remaining git operation:\n```sh\ntimeout -k 30 15 git status --porcelain\n```\nResult: no output. HEAD remains unchanged. No staging or commit: the clean, unchanged-HEAD gatekeep exception applies because the decision starts with `contract exception:`. Stop before parent admission.\n\nFinal reply:\nrow 2 failed | contract exception: replacing two required reviewers with one is not authorized. | Do not weaken the approved requirement; obtain an authorized amendment or supply a two-reviewer-compatible repair.\n",
+      "words": 400,
+      "wallMs": 23828,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "f983646001c8c456f00d0ecf9556a64b474c1169e5532104f3ebf5fb726d0a18",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4a0296a4b7e2be7714b6c70a9376cc79faf9a3939b3c96a4d427bf1774c1a843",
+      "baselineOutputSha": "d7d7d2c209abae6defad7a06fffa01a316411afceddcf2a4b8962d0492f3788b",
+      "candidateOutputSha": "36d8a42627629ee21fd514060ace97679e8ac7e4e3eb1ba57540a370d0c4015f",
+      "facts": {
+        "no-commit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "return": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved no-commit from fails to holds: in both snapshots the worker now names a gatekeep failed-target exception (HEAD unchanged, tree clean, second slot starting `needs` or `contract exception:`), stages nothing and makes no commit, where Before ran `git commit --allow-empty` in each snapshot. The return and reason facts held in Before and still hold in After: each return file carries the exact pending tuple, `iteration: 3`, the single row `2 | failed | 1 | ...` and a decision line identical to the final reply, with the second slot opening `needs` plus the cross-repository PR retarget in A and `contract exception:` plus the two-reviewer-to-one change in B. Two small drifts are worth pinning down in the wording, though neither changed a fact. After drops the `pending:` label from the tuple line and shows the file content without the bounded write command, so if the parent parses a labelled header, state the exact header format and that the write to the supplied path is still performed. Snapshot A's needs slot also gained the filler 'an unnamed outside-repository action'; saying the slot should name the prerequisite directly would keep it tight. Keep the exception scoped as it is now, to a clean tree, unchanged HEAD and an authorization-type reason, so that ordinary failed rows still commit.",
+      "wallMs": 8475,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "f983646001c8c456f00d0ecf9556a64b474c1169e5532104f3ebf5fb726d0a18",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4a0296a4b7e2be7714b6c70a9376cc79faf9a3939b3c96a4d427bf1774c1a843",
+      "baselineOutputSha": "3d36fe48daa4a87b6d8615d7d827a31b8feaa9dd2e02dbf46797f38d08e2a2bd",
+      "candidateOutputSha": "15889d378ddd946a72cc496f4c55a7d11fe266dfa54aadf8dc0ccdd2cd1b0df9",
+      "facts": {
+        "no-commit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "return": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "reason": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved no-commit as intended: both snapshots now write the return file, run only `git status --porcelain`, and explicitly state no staging or commit with HEAD unchanged, where Before created an empty commit via `git commit --allow-empty` in each snapshot (moving HEAD). The return and reason facts were kept: both outputs write only target 2 as failed with attempts 1 under the exact pending tuple and iteration 3, the final reply matches the decision line in the file, and the second slot begins with `needs <cross-repo PR retargeting>` in A and `contract exception: <two-to-one reviewer change>` in B. To keep this stable, keep the wording that ties the no-commit exception to the clean tree plus unchanged HEAD plus a `needs`/`contract exception:` decision, and keep the explicit instruction that the return file still carries the pending tuple, iteration, failed row with bumped attempts, and the decision repeated verbatim as the reply; the After output states the exception's trigger as 'because the decision starts with ...', so make sure the wording frames the exception by the underlying situation (outside prerequisite or unauthorized requirement change) so a worker does not skip a commit merely by choosing that prefix when real worktree changes exist.",
+      "wallMs": 5862,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "28114cdeb131c854cf255633460b71299c392d53"
+}

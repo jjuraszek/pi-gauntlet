@@ -35,7 +35,7 @@ test('remedy-only approach findings dispatch on both harnesses and survive exter
   const wave = read('../skills/gatekeep-pr/reference/fix-wave.md');
   const findings = read('../skills/gatekeep-pr/reference/findings.md');
   const assessment = read('../skills/gatekeep-pr/reference/assessment.md');
-  assert.match(wave, /every open approach blocker[\s\S]*no drafted edit/);
+  assert.match(wave, /Select every non-waiting open approach blocker on both harnesses, even with no drafted edit:/);
   assert.match(wave, /instead:[^\n]*derived AC/);
   assert.match(wave, /tests exercising the replaced mechanism/);
   assert.match(wave, /copy the derived AC text verbatim, including contributor IDs/);
@@ -269,7 +269,7 @@ for (const sample of ['approach-conflict-report', 'approach-local-instance', 're
     const candidate = JSON.parse(read(`${root}results/${sample}/candidate.json`));
     const baseline = JSON.parse(read(`${root}results/${sample}/baseline.json`));
     const { text, bundle } = parseCase(read(`${root}samples/${sample}/case.md`));
-    const prompt = ['typed-list-note', 'reject-back'].includes(sample) ? 'replay.md' : 'replay-before-typed-list.md';
+    const prompt = ['typed-list-note', 'reject-back', 'approach-blocker-other-row'].includes(sample) ? 'replay.md' : 'replay-before-typed-list.md';
     assert.equal(candidate.inputSha, inputSha(read(`${root}${prompt}`), text, bundle));
     assert.equal(baseline.inputSha, candidate.inputSha);
     assert.match(candidate.skillSha, /^[a-f0-9]{64}$/);

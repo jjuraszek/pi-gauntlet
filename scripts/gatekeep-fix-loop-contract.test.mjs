@@ -4,6 +4,20 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 
+test('delivery reconciles an uncertain push against the receipt before retrying', () => {
+  const wave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
+  const evidence = wave.split('\n## Evidence after push\n')[1];
+  for (const [read, action] of [
+    ['`<build_result>`', /record.*own push/i],
+    ['`expected_remote`', /same guarded push.*next window/i],
+    ['Any other SHA', /remote head moved/],
+    ['Unreadable', /wait.*read again/i],
+  ]) {
+    const row = evidence.split('\n').find(line => line.startsWith(`| ${read} |`));
+    assert.match(row ?? '', action, read);
+  }
+});
+
 test('row budgets stop exhausted retries and escalate once before dispatch', () => {
   const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
   const budgets = fixWave.split('\n### Budgets\n')[1]?.split('\n### Row dispatch\n')[0];
@@ -36,6 +50,21 @@ test('review closure aggregates required ids once per row before carried retries
     'same row as the next carried-set retry target',
   ]) assert.ok(review.includes(token), `review aggregation requires ${token}`);
   assert.doesNotMatch(review, /When HEAD equals `pre_wave_head`/);
+  assert.match(review, /For a one-shot pick, use Exit check for the unsuccessful selected repair instead of a carried retry/);
+  assert.match(review, /every carried `regression:` id in every reviewer task/);
+  assert.match(review, /require its `resolved` closure on the reviewed range at every pass, even after exhaustion/);
+  assert.match(review, /exclude waiting ids from required closure IDs, carried retries and both push conditions too, but leave them open/);
+  const push = fixWave.split('\n## Evidence after push\n')[1];
+  assert.match(push, /locally rewritten head apply the same exclusions/);
+  assert.match(push, /On a second required trigger, end the iteration without pushing\. Only in standing delivery \(`deliver`, `deliver-nits`\), take the next iteration's Sync admission\. Otherwise \(including on a final pick\), restore any outstanding rewrite through Sync and report the obstacle\./);
+});
+
+test('sync admission excludes only the unchanged retained sync prerequisite at both checks', () => {
+  const wave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
+  const sync = wave.split('\n## Sync\n')[1].split('\n### Final rebase\n')[0];
+  assert.match(sync, /before wave work and again before push[\s\S]*Exclude only the unchanged retained sync prerequisite/);
+  assert.match(sync, /new or changed trigger[\s\S]*required/i);
+  assert.match(wave.split('\n## Evidence after push\n')[1], /^\nRun Sync's local merge-tree check and apply its trigger exclusions\./);
 });
 
 test('finding artifacts separate ordinary blockers, group stale-spec blockers and batch selected nits', () => {
@@ -60,8 +89,8 @@ test('finding artifacts separate ordinary blockers, group stale-spec blockers an
   const staleSpecs = readFileSync(new URL('skills/gatekeep-pr/reference/stale-specs.md', root), 'utf8');
   assert.match(staleSpecs, /After ordinary blocker ACs group all selected stale-spec blockers into one `stale specs:[^`]+` AC and one ledger row/);
   assert.match(artifacts, /Description-target and reply payloads never become ACs or ledger rows/);
-  assert.match(artifacts, /missing tool.*never guess/);
-  assert.match(fixWave, /settle only per-pass wave fields; retain `repair\.wave\.spec` and `repair\.wave\.ledger` and all row history until terminal teardown/);
+  assert.match(artifacts, /unavailable resolver leaves pi file work waiting on that tool, without guessing budgets; continue independent work/);
+  assert.match(fixWave, /settle only per-pass wave fields; retain `repair\.wave\.spec`, `repair\.wave\.ledger`, `repair\.wave\.checkpoint_history` and all row history until terminal teardown/);
   for (const path of ['post-selection-loop.md', 'batch.md']) {
     const owner = readFileSync(new URL(`skills/gatekeep-pr/reference/${path}`, root), 'utf8');
     for (const token of ['repair.wave.spec', 'repair.wave.ledger', 'missing', 'stuck - run record unreadable']) {
@@ -95,6 +124,13 @@ test('admission preserves failed companion work and charges only ordinary source
     assert.ok(companion.includes(workerRule), `persona result requires ${workerRule}`);
     assert.ok(admission.includes(callerRule), `caller admits ${callerRule}`);
   }
+  const [preflight, attribution, evidence, commitGate] = admission.split(/^\d+\. /m).slice(1, 5);
+  assert.doesNotMatch(preflight, /exactly one new commit|zero commits.*validation miss/i);
+  assert.match(attribution, /dispatched `pending:` tuple and `iteration: <i \+ 1>`/);
+  assert.match(evidence, /Require command-first evidence/);
+  assert.match(commitGate, /HEAD == HEAD_BEFORE.*only the failed target.*second slot starts `needs <what>` or `contract exception: <why>`/);
+  assert.match(commitGate, /Otherwise require exactly one new commit and a nonempty tracked diff/);
+  assert.match(companion, /gatekeep.*unchanged HEAD.*without a commit/);
   assert.match(admission, /target attempts = saved attempts \+ 1/);
   assert.match(admission, /writing its row and extras.*appending its decision lines.*clearing `pending:`/);
   assert.match(admission, /Keep failed partial work and tests on the branch/);
@@ -118,7 +154,8 @@ test('shared context leaves solution and commit contracts to each harness tail',
   const pi = tails.split('| pi |')[1].split('\n')[0];
   const claude = tails.split('| Claude Code |')[1].split('\n')[0];
   assert.match(pi, /choose the fix/);
-  assert.match(pi, /commit and reply.*Outside-ledger result/);
+  assert.match(pi, /Outside-ledger result/);
+  assert.match(pi, /no tracked change.*without a commit/);
   assert.ok(pi.includes('write the attributed result at `return:` before committing'));
   assert.match(claude, /Apply the course-authorized drafted payload/);
   assert.match(claude, /Commit once/);

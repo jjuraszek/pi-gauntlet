@@ -14,7 +14,8 @@ for (const sample of ['overrule-approach', 'overrule-stuck-blocker', 'stuck-bloc
     const candidate = JSON.parse(read(`${root}results/${sample}/candidate.json`));
     const baseline = JSON.parse(read(`${root}results/${sample}/baseline.json`));
     assert.match(candidate.skillSha, /^[a-f0-9]{64}$/);
-    assert.equal(candidate.inputSha, inputSha(read(`${root}replay-before-typed-list.md`), text, bundle));
+    const replay = ['consent-no-progress-stop', 'row-exhaustion'].includes(sample) ? 'replay.md' : 'replay-before-typed-list.md';
+    assert.equal(candidate.inputSha, inputSha(read(`${root}${replay}`), text, bundle));
     assert.equal(baseline.inputSha, candidate.inputSha);
     assert.equal(Object.keys(candidate.outputs).length, 2);
     for (const [model, output] of Object.entries(candidate.outputs)) {
@@ -52,4 +53,5 @@ test('stuck findings explain the observed failed repair and only available choic
   for (const phrase of ['Problem <n>', '### What is blocked', '### Why the repair stopped', '### What you can do', 'under 180 words', 'Same check red twice', 'unknown', 'blocker_numbers', 'Copy the three heading lines byte-for-byte', 'Include one item for every offered', 'Include `deliver` when the menu offers it even at row exhaustion']) assert.ok(report.includes(phrase), phrase);
   assert.match(report, /failing.check[\s\S]*no `overrule`/i);
   assert.match(report, /not finding-based/);
+  assert.match(report, /Under each numbered problem with a pending requirement proposal, show the current and proposed wording together and state both answers: accept the change or keep the requirement\. Add no menu for the proposal\./);
 });

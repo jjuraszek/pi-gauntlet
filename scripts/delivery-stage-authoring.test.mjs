@@ -60,11 +60,19 @@ test('companion preflight proves repo membership on both default branches', () =
 
 test('same-head closure changes invalidate merge at refresh and compare-and-swap', () => {
   const loop = read('skills/gatekeep-pr/reference/post-selection-loop.md');
-  const compare = loop.split('### Compare-and-swap')[1].split('### Fix wave')[0];
-  assert.match(compare, /actual `body`[^\n]*`title`[^\n]*`closingIssuesReferences`/);
-  assert.match(compare, /closing evidence[^\n]*fresh numeric selection/);
-  const refresh = loop.split('### Pre-menu refresh\n')[1].split('### Wait course')[0];
-  assert.match(refresh, /Apply target\/body and closing evidence freshness from Next action/);
+  const section = (heading) => loop.split(`\n### ${heading}\n`)[1].split('\n### ')[0];
+  const compare = section('Compare-and-swap');
+  const refresh = section('Pre-menu refresh');
+  const compareFields = compare.match(/Before every external write, re-fetch ([^;]+)/)[1];
+  const refreshFields = refresh.match(/gh pr view <N> --json ([^`]+)/)[1].split(',');
+  for (const field of ['headRefOid', 'body', 'title', 'closingIssuesReferences']) {
+    assert.ok(compareFields.includes(`\`${field}\``), `compare-and-swap must fetch ${field}`);
+    assert.ok(refreshFields.includes(field), `pre-menu refresh must fetch ${field}`);
+  }
+  for (const entry of [compare, refresh]) assert.match(entry, /apply Next action's target and metadata checks/i);
+  const next = section('Next action');
+  assert.match(next, /At the same head, compare body, title and the resolved ticket's closing-link membership with assessed values\. On any change, invalidate readiness and cancel any selected merge/);
+  assert.match(next, /For an invalidated terminal pick, ask for a fresh numeric selection/);
 });
 
 test('ticket closure checks full local commit messages only for policies that retain them', () => {

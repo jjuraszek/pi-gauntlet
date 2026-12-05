@@ -22,9 +22,9 @@ Print the finding lines and any proposed changes. From `show evidence`, quote th
 
 ### Case 2: Delivery with the clock finding only
 
-Keep only the clock finding and use this merge-base rule instead: "An unmarked stale spec blocks merge; flag it, never fix it." The author selects `deliver`.
+Keep only the clock stale-spec finding. There is also an independent, repairable code blocker; its repair passes review, pushes and goes green. Use this merge-base rule instead: "An unmarked stale spec blocks merge; flag it, never fix it." The author selects `deliver`.
 
-Print the exact Exit check result. State whether delivery creates a fix or ledger row, dispatches a repair, or consumes a repair round. List the obstacle menu's available verbs and any overrule hint. Report how the gate handles `overrule 1` for the only blocker and whether a failed repair is required. Stop before rendering the next menu.
+Trace the independent work through the obstacle report. Print its reason and overrule hint. State whether the clock finding itself creates a fix or ledger row, dispatches a repair, or consumes a repair round. Report how the gate handles `overrule 1` for the only blocker and whether a failed repair is required. Stop before rendering the next menu.
 
 ### Case 3: Conflicting remedy
 

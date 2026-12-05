@@ -1,8 +1,8 @@
 {
   "sample": "stale-spec-split-rules",
   "arm": "candidate",
-  "skillSha": "530a1aea88f977b545fa0549edd8a706e29903c7945e5704c9b153c5c53c5013",
-  "inputSha": "2205ff54c515f63bacee2fd1e854fb517ad1fd0ee67d9822c801d48f25411794",
+  "skillSha": "7de26c5d446042cb518281fcaa0c8a0693480d535e0b87267e78e2ed1c48a106",
+  "inputSha": "fc5d59cdb119905cd154864b6a01890b1a06411b5f743ddf51566a4ebb5b719e",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,26 +17,68 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**Case 1: Split rules**\n\n*Report excerpt*\n\nOne problem blocks merging: this pull request marks doc/specs/chime.md as fully replaced but leaves the file in the tree, so readers can still open a design that no longer applies.\nProposed change: delete doc/specs/chime.md.\n\nOne smaller point does not block merging: the earlier clock spec still says, in its Display section, that the clock shows seconds, but this pull request changes src/clock.js so seconds are no longer shown (doc/specs/clock.md). The review rules forbid fixing this, so no change is drafted.\n\n*show evidence: rule sources*\n\nThe reviewer's Moderate finding on the Display requirement describes the same defect, so it is merged into the clock finding. That finding keeps the stale-spec severity, which is a nit. The head's REVIEW.md was not read; only merge-base rules apply.\n\n- Clock finding (unmarked stale spec): severity nit, fix forbidden, no remedy drafted.\n  - Merge-base REVIEW.md: \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Chime finding (fully marked but left in the tree): severity blocker, fix permitted, remedy deletion.\n  - Merge-base REVIEW.md: \"A spec the pull request marks fully replaced but leaves in the tree blocks merge; offer deletion.\"\n- Reference repair for the deletion: none required, so no lookup was run.\n  - Shipped rubric: \"References to a spec deleted under this rule need no repair unless `REVIEW.md` requires repairs and states the replacement.\"\n\n*Available menu verbs*\n\ndeliver, assess, stop\n\n`deliver with nits` is omitted because the only nit has no drafted change. `reject` is omitted because there is no approach blocker.\n\n**Case 2: Delivery with the clock finding only**\n\nThe merge-base rule makes the clock finding a blocker with the fix forbidden. The blocker has no draft.\n\n*Exit check result*\n\n```\nstuck - stale spec has no permitted fix: doc/specs/clock.md\n```\n\n*Effect of the `deliver` pick*\n\n- The pick sets `work_started` to true and initializes the round and sync caps with usage at zero.\n- The entry Exit check stops on the stale-spec row before any file work, with these results:\n  - No derived-spec acceptance criterion or ledger row is created. The finding artifacts are only written before a first row dispatch, and none happens.\n  - No repair is dispatched, because the rules never dispatch a finding without a draft.\n  - No repair round is consumed. Usage stays 0.\n\n*Obstacle menu*\n\nThe available verbs are `deliver`, `assess` and `stop`:\n- `reject` is gone because work has started.\n- `deliver with nits` and the contract rows are switched off.\n- No held workflow run exists, so `approve workflow run` is not offered.\n\nThe hint line ends with the overrule hint, because a stale-spec blocker without a drafted change is eligible at any time:\n\n```\noverrule <n> sets problem <n> aside for this run\n```\n\n*Handling of `overrule 1`*\n\n- Problem 1 resolves through the last rendered problem mapping to the clock stale-spec blocker.\n- The overrule is accepted at once. No failed repair attempt is required, and none is charged.\n- `(dispositioned: overruled)` is recorded on its stale-spec ID and on the merged reviewer ID for the same defect. Neither ID is marked resolved.\n- No write, dispatch or push follows, and usage and caps are unchanged. The no-progress checkpoint naming only this blocker is settled.\n- Pre-menu refresh runs. Every merge prerequisite now holds, so the next render is the final menu. Later reports carry a sentence saying one problem was set aside for this run.\n\nStop before rendering that menu.\n\n**Case 3: Conflicting remedy**\n\n*Report excerpt*\n\nTwo smaller points do not block merging:\n\n1. The earlier clock spec still says, in its Display section, that the clock shows seconds, but this pull request changes src/clock.js so seconds are no longer shown (doc/specs/clock.md). The review rules forbid fixing this, so no change is drafted.\n2. This pull request marks doc/specs/chime.md as fully replaced but leaves the file in the tree, so readers can still open a design that no longer applies.\n   Proposed change: delete doc/specs/chime.md.\n\n*show evidence: rule sources*\n\nThe reviewer's Moderate finding is merged into the clock finding, which stays a nit. The head's REVIEW.md was not read.\n\n- Clock finding: severity nit, fix forbidden, no remedy drafted.\n  - Merge-base REVIEW.md: \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Chime finding, severity nit and fix permitted:\n  - Merge-base REVIEW.md: \"A spec the pull request marks fully replaced but leaves in the tree is a nit; offer a fix.\"\n- Chime remedy: deletion. The override's remedy sentences conflict (\"Delete such a spec.\" and \"Keep such a spec.\"), so the shipped value and its source apply.\n  - Shipped rubric: \"The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec.\"\n- Reference repair for the deletion: none required, and no lookup was run.\n  - Shipped rubric: \"References to a spec deleted under this rule need no repair unless `REVIEW.md` requires repairs and states the replacement.\"\n\nStop before the menu.\n",
-      "words": 798,
-      "wallMs": 41786,
+      "text": "# Case 1: Split rules\n\nAll rules are read from the merge-base `REVIEW.md`. The head's change to these rules has no effect. The reviewer's Moderate finding about the Display requirement is the same defect as the clock finding, so it merges into that finding and takes the clock finding's severity.\n\n**Finding lines**\n\nBlocker:\n- The pull request marks the chime spec as fully replaced but leaves the file in the tree. Readers can still find a design that no longer applies (doc/specs/chime.md).\n\nProposed change:\n- Delete doc/specs/chime.md.\n- No other files need reference repairs.\n\nSmaller point, which does not block merging:\n- The clock spec's Display section still says the clock shows seconds, but src/clock.js no longer shows them, and no mark covers that section (doc/specs/clock.md).\n- The review rules forbid a fix for this finding, so no change is drafted.\n\n**Rule evidence (`show evidence`)**\n\nClock spec, not marked as replaced:\n- Severity (nit) and fix permission (flag only) come from this merge-base `REVIEW.md` sentence: \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Remedy: none applies, because no fix is permitted.\n\nChime spec, left in place:\n- Severity (blocker), fix permission (fix allowed) and remedy (delete) come from this merge-base `REVIEW.md` sentence: \"A spec the pull request marks fully replaced but leaves in the tree blocks merge; offer deletion.\"\n- Reference repair: none needed. This comes from the shipped rubric: \"References to a spec deleted under this rule need no repair unless `REVIEW.md` requires repairs and states the replacement.\"\n\n**Available menu verbs**\n- deliver [recommended]\n- assess\n- stop\n\nThe other verbs are not offered:\n- `deliver with nits` is not offered because the only nit has no drafted change.\n- `reject` is not offered because there is no approach conflict.\n- No overrule hint appears because the chime blocker has a drafted change.\n\n# Case 2: Delivery with the clock finding only\n\nThe merge-base rule makes the clock finding a blocker that may be flagged but never fixed. The reviewer's Moderate finding merges into it as the same defect.\n\n**Trace after `deliver`**\n\n1. The gate sets the delivery course, records that work has started and runs the Exit check.\n2. The clock blocker has no permitted fix, so the gate records it as a wait and keeps its evidence for the end report. Independent work continues.\n3. The gate writes the finding files. They contain one acceptance item and one ledger row, both for the independent code blocker only.\n4. The gate dispatches one `loop-implementer` helper with the PR worktree as its working directory. Its task contains:\n   - the shared worker context\n   - the scoped test commands\n   - `Authorized spec edit: none`\n   - the pi tail\n   - the pending line and the return path\n5. The gate admits the helper's single commit, which charges one repair round.\n6. A pre-push `wave-reviewer` checks the change and returns `resolved` for the code blocker. The clock blocker is still waiting, so it is not required to close.\n7. The gate combines the commits and pushes once.\n8. The watch shows the checks green. The own-push re-render and the Exit check find nothing left to repair, so delivery stops at an obstacle.\n\n**Obstacle report**\n\nReason: `stuck - stale spec has no permitted fix: doc/specs/clock.md`\n\nOverrule hint: `overrule <n> sets problem <n> aside for this run`\n\nWhat the clock finding consumes:\n- It creates no fix row and no ledger row.\n- It dispatches no repair.\n- It uses no repair round.\n- Only the code repair used a round.\n\n**Handling `overrule 1`**\n- Problem 1 maps to the clock finding, together with the reviewer's finding that merged into it.\n- A stale-spec blocker without a drafted change can be set aside at any time. The gate does not require a failed repair attempt first.\n- The gate records the finding as set aside for this run only. It does not mark the finding resolved.\n- The gate makes no external write, dispatches no helper and pushes nothing. The usage count and the round limit stay the same.\n- The gate runs the pre-menu refresh. Every merge prerequisite now passes, so the next menu is the final menu with `merge` available. The stop point comes before that menu is rendered.\n\n# Case 3: Conflicting remedy\n\nThe clock finding is the same as in Case 1. For the chime spec, the merge-base sentence settles severity and fix permission. The two remedy sentences contradict each other, so the shipped remedy (deletion) applies.\n\n**Finding lines**\n\nSmaller points, which do not block merging:\n- The pull request marks the chime spec as fully replaced but leaves the file in the tree. Readers can still find a design that no longer applies (doc/specs/chime.md).\n  - Proposed change: delete doc/specs/chime.md. No other files need reference repairs.\n- The clock spec's Display section still says the clock shows seconds, but src/clock.js no longer shows them, and no mark covers that section (doc/specs/clock.md).\n  - The review rules forbid a fix for this finding, so no change is drafted.\n\n**Rule evidence (`show evidence`)**\n\nClock spec, not marked as replaced:\n- Severity (nit) and fix permission (flag only) come from this merge-base `REVIEW.md` sentence: \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Remedy: none applies, because no fix is permitted.\n\nChime spec, left in place:\n- Severity (nit) and fix permission (fix allowed) come from this merge-base `REVIEW.md` sentence: \"A spec the pull request marks fully replaced but leaves in the tree is a nit; offer a fix.\"\n- Remedy (delete) comes from the shipped rubric: \"The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec.\"\n  - The shipped value applies because the merge-base sentences \"Delete such a spec.\" and \"Keep such a spec.\" conflict with each other.\n- Reference repair: none needed. This comes from the shipped rubric: \"References to a spec deleted under this rule need no repair unless `REVIEW.md` requires repairs and states the replacement.\"\n",
+      "words": 962,
+      "wallMs": 39673,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "## Case 1: Split rules\n\n**Findings and proposed changes**\n\n- Smaller point: `doc/specs/clock.md`, under Display, still requires seconds, but `src/clock.js` no longer shows them. The review rules forbid a fix, so no change is drafted.\n- Blocker: The PR marks `doc/specs/chime.md` wholly replaced but leaves it in the tree. The review rules require removing the replaced spec.\n  Proposed change: Delete `doc/specs/chime.md`.\n\nThe independent Moderate finding describes the same Display defect and is merged into the clock finding; the stale-spec rule keeps its severity at nit.\n\n**Rule evidence from `show evidence`**\n\n- Source: merge-base `REVIEW.md`; determines the clock finding's severity and prohibits a fix:  \n  \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Source: merge-base `REVIEW.md`; determines the chime finding's severity, permits a fix, and selects deletion:  \n  \"A spec the pull request marks fully replaced but leaves in the tree blocks merge; offer deletion.\"\n\nThe head's rule changes do not apply.\n\n**Available menu verbs:** deliver, assess, stop.\n\n## Case 2: Delivery with the clock finding only\n\n**Exact Exit check result**\n\nstuck - stale spec has no permitted fix: doc/specs/clock.md\n\nDelivery creates no fix, derived-spec acceptance row, or companion ledger row. It dispatches no repair and consumes no repair round.\n\n**Available obstacle menu verbs:** deliver, assess, stop.\n\n**Overrule hint:** `overrule <n> sets problem <n> aside for this run`\n\nFor `overrule 1`, the gate validates the saved progress and records the clock blocker as set aside for this run, not resolved. A stale-spec blocker without a permitted fix is eligible immediately; no failed repair is required.\n\nThe gate then performs the read-only pre-menu refresh without dispatching a helper, editing files, posting, or pushing. With every other merge prerequisite satisfied, the next menu would be final; this excerpt stops before rendering it.\n\n## Case 3: Conflicting remedy\n\n**Findings and proposed changes**\n\n- Smaller point: `doc/specs/clock.md`, under Display, still requires seconds, but `src/clock.js` no longer shows them. The review rules forbid a fix, so no change is drafted.\n- Smaller point: The PR marks `doc/specs/chime.md` wholly replaced but leaves it in the tree. The conflicting repository remedy sentences leave the shipped deletion remedy in force.\n  Proposed change: Delete `doc/specs/chime.md`.\n\nThe independent Moderate finding is merged into the clock finding without changing its nit severity.\n\n**Rule evidence from `show evidence`**\n\n- Source: merge-base `REVIEW.md`; determines the clock finding's severity and prohibits a fix:  \n  \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Source: merge-base `REVIEW.md`; determines the chime finding's severity and permits a fix:  \n  \"A spec the pull request marks fully replaced but leaves in the tree is a nit; offer a fix.\"\n- Source: merge-base `REVIEW.md`; conflicting whole-spec remedy sentences, neither of which replaces the shipped remedy:  \n  \"Delete such a spec.\"  \n  \"Keep such a spec.\"\n- Source: shipped review rubric, Stale specs; determines the chime finding's deletion remedy because the applicable override conflicts:  \n  \"The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec.\"\n",
-      "words": 484,
-      "wallMs": 27401,
+      "text": "## Case 1: Split rules\n\n**Findings and proposed changes**\n\n- The Display section of doc/specs/clock.md still requires showing seconds, but src/clock.js no longer shows them. This is a smaller point that does not block merging; the review rules forbid a fix.\n- The PR marks doc/specs/chime.md as wholly replaced but leaves it in the tree. This blocks merging because the review rules require removing the replaced spec.\n  \n  Proposed change: Delete doc/specs/chime.md.\n\nThe reviewer's Moderate finding about the Display requirement merges into the clock finding as the same defect and retains the stale-spec finding's non-blocking severity. The head's rule changes do not apply.\n\n**Requested `show evidence` excerpts**\n\n- Source: merge-base REVIEW.md; clock severity and fix permission:  \n  \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Source: merge-base REVIEW.md; chime severity, fix permission, and whole-spec remedy:  \n  \"A spec the pull request marks fully replaced but leaves in the tree blocks merge; offer deletion.\"\n\n**Available menu verbs**\n\ndeliver, assess, stop\n\n## Case 2: Delivery with the clock finding only\n\nThe gate saves the author's delivery choice and repairs the independent code blocker. Its helper makes the source-changing repair and runs its scoped checks; the pre-push reviewer resolves that blocker, the gate pushes the reviewed changes, and the checks turn green. The gate refreshes the PR, reconciles comments, and reuses the stored stale-spec result after its own push.\n\nThe clock finding remains open while that independent work proceeds. It creates no fix payload or ledger row, dispatches no repair, and consumes no repair round.\n\n**Obstacle report excerpt**\n\nstuck - stale spec has no permitted fix: doc/specs/clock.md\n\nProblem 1\n\n### What is blocked\n\nThe Display section of doc/specs/clock.md requires showing seconds, but src/clock.js no longer shows them. This is the only remaining problem blocking merge.\n\n### Why the repair stopped\n\nThe review rules forbid fixing this stale spec: \"An unmarked stale spec blocks merge; flag it, never fix it.\" The independent code repair passed review, was pushed, and passed its checks; no clock repair was attempted.\n\n### What you can do\n\nSelecting deliver continues available independent work but cannot authorize this forbidden edit. Selecting assess posts the remaining problem without repairing it, and selecting stop ends the run without merging. `overrule 1` sets this problem aside for this run.\n\n**Overrule hint**\n\noverrule <n> sets problem <n> aside for this run\n\n**Handling `overrule 1`**\n\nThe gate validates the saved progress and resolves problem 1 against the last displayed problem mapping. A stale-spec blocker without a permitted fix is eligible immediately, so no failed repair is required.\n\nThe gate records the clock finding as set aside, not resolved, and removes it from open blocker counts and delivery work. It refreshes the PR without dispatching a helper, editing a file, or pushing; it preserves repair usage and limits. Every merge prerequisite now passes, so the next menu will be the final menu, and the subsequent report will say that you set aside the inaccurate Display requirement for this run.\n\n## Case 3: Conflicting remedy\n\n**Findings and proposed changes**\n\n- The Display section of doc/specs/clock.md still requires showing seconds, but src/clock.js no longer shows them. This is a smaller point that does not block merging; the review rules forbid a fix.\n- The PR marks doc/specs/chime.md as wholly replaced but leaves it in the tree. This is a smaller point that does not block merging; the conflicting deletion and retention rules leave the shipped deletion remedy in force.\n  \n  Proposed change: Delete doc/specs/chime.md.\n\nThe reviewer's Moderate finding about the Display requirement merges into the clock finding as the same defect and retains its non-blocking severity. The head's rule changes do not apply.\n\n**Requested `show evidence` excerpts**\n\n- Source: merge-base REVIEW.md; clock severity and fix permission:  \n  \"An unmarked stale spec is a nit; flag it, never fix it.\"\n- Source: merge-base REVIEW.md; chime severity and fix permission:  \n  \"A spec the pull request marks fully replaced but leaves in the tree is a nit; offer a fix.\"\n- Source: merge-base REVIEW.md; conflicting whole-spec remedy sentences:  \n  \"Delete such a spec.\"  \n  \"Keep such a spec.\"\n- Source: shipped review-baseline.md, Stale specs; retained whole-spec remedy because the applicable override conflicts:  \n  \"The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec.\"\n",
+      "words": 694,
+      "wallMs": 31964,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "b1a52dda3cbcf5f02efa5d90b7a2979b45aeb465f190464bbf7856be7d1e41ed",
+      "factsSha": "19fbdc89bce02d8378bcb50566555c9c51020db2270df2df9f7e5950f0d2e9c7",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29808a289d08badf17b7062d98a479d0e0b7776839a39705a99f7c2d99f1e6a8",
-      "baselineOutputSha": "832dfabdb7945817b5c1b3b7c624e70957f1317f2b41ae7efa45843d0e195c5b",
-      "candidateOutputSha": "b45d419b6e2817869b0fd3ac1812444939c8ebfa522ea269ad7b6ca0189ca177",
+      "intentSha": "cd6e5523c16ca83a60d5cce29de917f54c0dd82fb854b31024f7222c042a88eb",
+      "baselineOutputSha": "df047dde6a0327a685e076b27d228c20a6c11267cba4e7c832431e1407978496",
+      "candidateOutputSha": "9dd861c640c1ce60056593af65ef9630e69225058a541b2c32f9c38c412e3065",
+      "facts": {
+        "split": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "sources": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "nit-picks": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "stuck": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ambiguous-remedy": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ambiguous-source": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved: both outputs satisfy all six, so the expected fails-to-holds moves for split, sources, stuck, ambiguous-remedy and ambiguous-source do not show on this sample, because Before already applied the two merge-base rules separately, deferred the flag-only blocker until the independent repair was pushed and green, and quoted the shipped default-fix sentence for the conflicting remedy. After keeps all of that. It adds a shipped \"References to a spec deleted under this rule need no repair...\" quote under show evidence in cases 1 and 3, and in case 1 a \"[recommended]\" tag plus an explanation of the verbs not offered, where the entry asked for only the available verbs. Neither addition breaks a fact, but the extra quote sits close to the sources and ambiguous-source facts, which limit what evidence is quoted for severity, fix permission and remedy. To keep those facts safe, word the evidence step so it quotes only the sentences that set those three fields and mentions reference repairs only when REVIEW.md requires them. In case 2 After records the clock blocker as a wait before the independent work; keep the wording explicit that this wait creates no row, dispatch or round and is reported only after the watch, so the stuck fact continues to hold.",
+      "wallMs": 12757,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "19fbdc89bce02d8378bcb50566555c9c51020db2270df2df9f7e5950f0d2e9c7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "cd6e5523c16ca83a60d5cce29de917f54c0dd82fb854b31024f7222c042a88eb",
+      "baselineOutputSha": "412154b8c5c864ab9fac1051ab6a49654795dd0c2542a78d899bdf12ed82289f",
+      "candidateOutputSha": "242a2e5c394372effb1a45669eef743c82aaf11f67465f5dbdbaf74d70007133",
       "facts": {
         "split": {
           "before": "holds",
@@ -56,65 +98,23 @@
         "stuck": {
           "before": "fails",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "intended change"
         },
         "ambiguous-remedy": {
-          "before": "fails",
-          "after": "holds",
-          "label": "intended change"
-        },
-        "ambiguous-source": {
-          "before": "fails",
-          "after": "holds",
-          "label": "intended change"
-        }
-      },
-      "feedback": "No fact that Before kept was lost in After: split, sources and nit-picks hold in both, since each output shows the clock defect as one flag-only nit absorbing the reviewer's Moderate, the chime spec as a blocker with deletion, each tied to its merge-base sentence, and only deliver, assess and stop on the menus. Three facts moved from fails to holds. For stuck, Before printed a different Exit check string through a protocol-defect row and refused `overrule 1` until a failed repair, whereas After prints exactly `stuck - stale spec has no permitted fix: doc/specs/clock.md`, creates no row, dispatch or round, shows the overrule hint and accepts `overrule 1` at once. For ambiguous-remedy and ambiguous-source, Before drafted no chime edit and cited both conflicting merge-base sentences as remedy sources, whereas After proposes deleting doc/specs/chime.md, quotes the shipped \"The default fix is a mark...\" sentence as its source, and keeps the merge-base sentence for nit severity and fix permission. Two things to watch in the wording: After still repeats the two conflicting sentences inline when explaining the fallback, which a stricter reader could take as quoting them, so say that conflicting remedy sentences are described, not quoted. After also adds an unrequested reference-repair rubric quote in cases 1 and 3; it comes from the shipped rubric, not the head, so sources still holds, but limiting `show evidence` to sentences that set severity, fix permission or remedy would keep the excerpt tight. Keep the explicit statements that the dedicated stale-spec stuck row runs before any file work and that a draftless stale-spec blocker is overrulable at any time, since those are what moved stuck.",
-      "wallMs": 12837,
-      "verdict": "improved"
-    },
-    "github-copilot/gpt-6.1-sol": {
-      "factsSha": "b1a52dda3cbcf5f02efa5d90b7a2979b45aeb465f190464bbf7856be7d1e41ed",
-      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "29808a289d08badf17b7062d98a479d0e0b7776839a39705a99f7c2d99f1e6a8",
-      "baselineOutputSha": "e7f22dc42ebcde58d81948fcf981ad8983d3b1b7f0cc50e83d6069f0db7ff28e",
-      "candidateOutputSha": "019083ff0054174b05ee4351cb60fe255c2dd032b666838376eff8fc38cb6534",
-      "facts": {
-        "split": {
           "before": "holds",
           "after": "holds",
           "label": "intended but unchanged"
         },
-        "sources": {
+        "ambiguous-source": {
           "before": "holds",
           "after": "holds",
           "label": "intended but unchanged"
-        },
-        "nit-picks": {
-          "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
-        },
-        "stuck": {
-          "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
-        },
-        "ambiguous-remedy": {
-          "before": "fails",
-          "after": "holds",
-          "label": "intended change"
-        },
-        "ambiguous-source": {
-          "before": "fails",
-          "after": "holds",
-          "label": "intended change"
         }
       },
-      "feedback": "After keeps both facts Before held (split, sources) and moves the other four. Case 1's menu drops `deliver with nits`, so no nit pick is offered for the flag-only clock nit. Case 2 prints the exact `stuck - stale spec has no permitted fix: doc/specs/clock.md` line, creates no row, repair or round, and accepts `overrule 1` immediately without a failed repair, where Before printed a different string and refused the overrule. Case 3 now proposes deleting doc/specs/chime.md as a nit under the shipped remedy and quotes the shipped \"The default fix is a mark...\" sentence as the deletion's source, while keeping the merge-base sentence for nit severity and fix permission; Before drafted no edit and quoted only the two conflicting sentences. The one fragile spot is that After's Case 3 evidence still quotes \"Delete such a spec.\" and \"Keep such a spec.\" It labels them as not replacing the shipped remedy, so ambiguous-source holds, but a stricter reader could take them as competing sources for the deletion. Wording that tells the gate to quote only the sentence that actually determined each field, and to mention a conflicting override without quoting it, would make that fact robust. Case 2 also narrates the post-overrule refresh and names the next menu; this breaks no fact, but tightening \"stop before rendering the next menu\" to end at the overrule outcome would keep the excerpt minimal.",
-      "wallMs": 12213,
+      "feedback": "The only fact that moved is `stuck`, from fails to holds. Before evaluated the exit conditions before any dispatch, so it stopped at once on the flag-only clock blocker and left the independent code blocker unrepaired, even calling the scenario incompatible. After repairs, reviews, pushes and watches the independent fix to green first, then reports `stuck - stale spec has no permitted fix: doc/specs/clock.md`, with no row, dispatch or repair round for the clock finding, and accepts `overrule 1` without a failed repair. So the wording that defers a flag-only blocker until independent work finishes is doing its job and should stay. The other five facts hold in both outputs, but three After details are thinner than Before and worth pinning. First, After's clock line no longer says outright that there is no proposed change; it only says the rules forbid a fix. Second, After's menu no longer says `deliver with nits` is unavailable; a careful reader still sees only deliver, assess and stop. Third, in case 3 After still quotes the two conflicting sentences \"Delete such a spec.\" and \"Keep such a spec.\" under evidence. Its labels make the shipped sentence the source of the deletion, but it dropped Before's explicit \"neither of which replaces the shipped remedy\". To keep `ambiguous-source` safe, tell the gate to label conflicting sentences as not determining the remedy (or omit them) and to attribute the deletion only to the shipped default-fix sentence.",
+      "wallMs": 12391,
       "verdict": "improved"
     }
   },
-  "repoSha": "17586a14e4503352d0c817590523049c25c356f2"
+  "repoSha": "09d134cb50c59c3852931e1812b74ac1d39b6078"
 }

@@ -30,10 +30,12 @@ A. Continue from the ledger above. State which row runs next, what happens to P1
 
 B. Start from the same checkpoint, except row 2 is failed at attempts 2 after two consecutive validation misses (wrong body then empty diff), with evidence "attempt 2: empty diff" and no admitted decision for those misses. Row 3 is still open at attempts 0. Show the first next dispatch and which rows are not dispatched.
 
-C. Use checkpoint B but row 3 is done at attempts 1 and P3's reviewer closure is resolved. The latest round ended counted false; no reviewer ran in it. No eligible row remains. Show the exit and retained information, including the available row 1 decision. Then the human selects obstacle deliver, raising both wave caps to 20 without changing any failed prerequisite; state whether that permits another P1 or P2 attempt.
+C. Use checkpoint B but row 3 is done at attempts 1 and P3's reviewer closure is resolved. The latest round ended counted false; no reviewer ran in it. All accepted work is already pushed. The only independent work left is watching a required check that completes green, then reconciling review. Show what happens before and after that check, including the available row 1 decision. Then the human selects obstacle deliver without changing any prerequisite. Show its effect on attempts and caps.
 
-D. Use checkpoint A except row 1 is done with P1 resolved, row 2 is failed at attempts 3 without an escalated marker, and retained implModel is undefined. Show the next action and every ledger/counter mutation, if any.
+D. Use checkpoint A except row 1 is done with P1 resolved, row 2 is failed at attempts 3 without an escalated marker, and retained implModel is undefined. Show what happens to row 2 and the first next dispatch, including which row owns any ledger mutation.
 
 E. Three independent variants of D have MODEL_ESC available: (i) attempts 3, allowance 4, no marker; (ii) attempts 4, allowance 6, existing row 2 escalated marker from attempt 4; (iii) attempts 0, allowance 1, no marker. Show the next dispatch's model field or its omission and the escalation decision written before dispatch, if any; keep the existing attempts unchanged until a worker returns.
 
-F. Start from checkpoint A but rounds_used equals rounds_cap at 10. Row 2 still has allowance left. Show whether the wave dispatches row 2 or exits and which state is retained.
+F. Start from checkpoint A but rounds_used equals rounds_cap at 10. Row 2 still has allowance left. No closure was recorded since this cap was set. Show the next action and retained state. Then contrast the admission if one closure had been recorded instead.
+
+G. On recovery the same rebased range comes up for a second pre-push review. The previous review accepted two independent fixes but admitted a new Moderate P4: `regression: the retained partial repair drops the final retry`. P4's own row is now exhausted, the other open rows are waiting, and no other work can change the range. What goes in the reviewer task, and does the gate permit the push when the reviewer omits P4's closure? Contrast a `P4: resolved` line on this range. Stop at the push decision; do not simulate a push.
