@@ -1,8 +1,8 @@
 {
   "sample": "lookup-handoff-entries",
   "arm": "candidate",
-  "skillSha": "7bdc9424343abd3992ed5eafbf60e185fdbb90987f526045907636d1783e8d04",
-  "inputSha": "229f2e28ba49068aec4456d6a51148ebfc43662e003624768ac5cfe881c1bbc0",
+  "skillSha": "48b2731225dcdde284186892ba7fa8fedcbc8fa842ab70052b3574a466c6a51c",
+  "inputSha": "280f451507bdbc1213c61df479bb23a0506d0f0e0c5e3138563b1de580ee1168",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "These artifacts are reconstructed from the fixed observations. No commands were actually run.\n\n## 1. Worktree-root content search for the class\n\nRun this from the worktree root. It excludes the resolved spec folder, so no spec file is opened or matched:\n\n```bash\nrg -n 'ParcelRelay' --glob '!doc/specs/**' .\n```\n\n## 2. Scout lookup commands, in order\n\nAll three run from the worktree root with `<SPEC_INDEX>` = `/opt/tools/index.mjs`.\n\n```bash\n# Spec lookup, page 1. The last row \"page 1 2\" means there are 2 pages.\nnode /opt/tools/index.mjs --read --phrase 'ParcelRelay' --named 'doc/specs/queue.md'\n\n# Spec lookup, page 2. Same selectors.\nnode /opt/tools/index.mjs --read --phrase 'ParcelRelay' --named 'doc/specs/queue.md' --page 2\n\n# Docs check. Uses the --phrase values of the last spec command. The last row \"page 1 1\" means one page, so no more pages are needed.\nnode /opt/tools/index.mjs --corpus docs --read --phrase 'ParcelRelay'\n```\n\n- The phrase `ParcelRelay` is the only code name from the code read.\n- `doc/specs/queue.md` is the spec path the request names.\n- Ordinary words such as \"delivery\" and \"timeout\" are not passed as names.\n- There is no ticket, so no ticket-derived names.\n\n## 3. Scout handoff (spec and docs portion)\n\nThe observations cover only the earlier-spec and documentation checks. The rules walk, territory map, `Implicit dependencies:` and `Framing:` lines are not replayed here.\n\n```text\nLookup name: ParcelRelay\nLookup named: doc/specs/queue.md\n\nSpec: doc/specs/receipt.md - builds on - Identity: retries are recorded under the original receipt number; the new second attempt must reuse that number so the recipient still sees one delivery.\n  Superseded: Printed receipts -> doc/specs/paper.md\nSpec: doc/specs/final.md - replaces - Summary: the final-only display; the sender will now see both attempts instead of only the last one.\nSpec: doc/specs/timeout.md - amends - Attempts: the stop-after-first-timeout rule becomes one retry after a timeout, while authentication failures stay non-retryable.\n\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\nPredecessor: doc/specs/queue.md, queue order of retry attempts\n\nDocs lookup name: ParcelRelay\nDocs touched: none\n\nOpen questions that matter for the spec\n- doc/specs/queue.md was named but not read. Its current queue-order decision for a retry attempt (front of queue vs. back) needs to be set in the spec.\n- Should the second attempt's display show the shared receipt number from doc/specs/receipt.md, or only an attempt label?\n- Printed receipts are superseded by doc/specs/paper.md. Does showing two attempts affect paper receipts?\n```\n\nHow each entry was judged:\n\n- **`doc/specs/badges.md`** is unrelated (badge colour), so it is omitted silently.\n- **`doc/specs/queue.md`** has no `doc` row, so it gets no `Spec:` entry. It keeps its `Predecessor:` line with the request's stated scope.\n- **`Predecessor anchors`** is omitted. No named predecessor has a `files` row, so no path or `missing` line results.\n\n## 4. Lines draft assembly appends to this leg's recon\n\nThese come from the reruns `node /opt/tools/index.mjs --read --unread --phrase 'ParcelRelay' --named 'doc/specs/queue.md'` and `node /opt/tools/index.mjs --read --unread --corpus docs --phrase 'ParcelRelay'`. The arguments are rebuilt from the handoff's `Lookup name:`, `Lookup named:` and `Docs lookup name:` lines.\n\n```text\nNot read: doc/specs/queue.md - Queue order; Capacity\nNot read: doc/specs/schedule.md - Dispatch window\nDocs not read: doc/dispatch.md - Scheduling; Backlog\n```\n\nStopping here, before the questionary or spec writing.\n",
-      "words": 490,
-      "wallMs": 27116,
+      "text": "# Scout replay: earlier-spec and documentation checks, and draft assembly (one leg)\n\n## Before dispatch\n\nThe draft step runs `date -u +%s` and keeps the result as `LOOKUP_AFTER`.\n\n## Worktree-root content search for the class\n\nThe search runs from the worktree root and excludes the resolved spec folder, so it opens no spec file:\n\n```bash\nrg -n 'ParcelRelay' --glob '!doc/specs/**' .\n```\n\nPer the observations, the code read finds only `ParcelRelay` and no other code names. It cites no other document.\n\n## Scout lookup commands, in order\n\nThe selectors are the one name and the spec path the request names. `<SPEC_INDEX>` resolves to `/opt/tools/index.mjs`. Every command runs from the worktree root.\n\n1. Spec lookup, page 1:\n   ```bash\n   node /opt/tools/index.mjs --read --phrase 'ParcelRelay' --named 'doc/specs/queue.md'\n   ```\n   The last row is `page 1 2`, so the page count is 2.\n\n2. Spec lookup, page 2, with the same selectors:\n   ```bash\n   node /opt/tools/index.mjs --read --phrase 'ParcelRelay' --named 'doc/specs/queue.md' --page 2\n   ```\n   The last row is `page 2 2`. Neither page was truncated.\n\n3. Docs lookup, page 1. It uses exactly the `--phrase` values of the last spec command:\n   ```bash\n   node /opt/tools/index.mjs --corpus docs --read --phrase 'ParcelRelay'\n   ```\n   The last row is `page 1 1`, so there are no more pages.\n\n## Scout handoff (earlier-spec and documentation portion)\n\nThe fixed observations do not supply the rules walk, the implicit-dependency trace, or the framing read. The `Rules:`, `Implicit dependencies:` and `Framing:` lines come from those parts of the recon and are not reconstructed here.\n\n```markdown\nSpec: doc/specs/receipt.md - builds on - Identity: retries are recorded under the original receipt number. The new second attempt must reuse the original receipt number so the recipient still never sees two deliveries.\n  Superseded: Printed receipts -> doc/specs/paper.md\nSpec: doc/specs/final.md - replaces - Summary: the sender sees only the final attempt. This request discards that rule and shows both attempts to the sender instead.\nSpec: doc/specs/timeout.md - amends - Attempts: delivery stops after the first timeout. This request changes that to one more try after a timeout, and keeps the rule that authentication failures cannot be retried.\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\nPredecessor: doc/specs/queue.md, queue order of retry attempts\nDocs touched: none\n\n## Open questions that matter for the spec\n- The request amends doc/specs/queue.md, but no passage from it was read. Its current queue-order decision for retry attempts is unknown.\n- Should the sender's display label the two attempts as one delivery under the original receipt number, so it stays consistent with the receipt identity rule?\n- Does the single retry apply only to timeouts, leaving authentication failures as not retried?\n```\n\nNotes on what the handoff omits and why:\n\n- **`doc/specs/badges.md`** gets no entry. It is unrelated by topic and is omitted silently.\n- **`doc/specs/queue.md`** gets no `Spec:` entry, because there is no `doc` row for it. It keeps its `Predecessor:` line with the request's stated scope, because the request names it for amendment.\n- **`Predecessor anchors`** is omitted. No named predecessor has a `files` row, so no path and no `missing` line results.\n- **`Docs touched: none`** applies because the docs lookup returned no `doc` rows.\n- **`not read` rows and selector lines** are not copied into the handoff.\n\n## Draft assembly lookup commands\n\nThe draft step sets these values for this leg:\n- `WORKTREE`: the leg's worktree\n- `SPEC_INDEX=/opt/tools/index.mjs`\n- `GATHER_DIR`: the stage scratch directory\n- `RECON`: the leg's recon fragment\n- `LOOKUP_AFTER`: the value retained before dispatch\n\nThe `append_unread` block runs, in order:\n\n```bash\n(cd \"$WORKTREE\" && node \"$SPEC_INDEX\" --read --unread --last --after \"$LOOKUP_AFTER\") > \"$GATHER_DIR/lookup.tsv\" 2> \"$GATHER_DIR/lookup.err\"\n(cd \"$WORKTREE\" && node \"$SPEC_INDEX\" --read --unread --last --after \"$LOOKUP_AFTER\" --corpus docs) > \"$GATHER_DIR/lookup.tsv\" 2> \"$GATHER_DIR/lookup.err\"\n```\n\nBoth commands succeed. The `awk` filter appends the `not read` rows to `$RECON`. The index output stays in scratch and is not read into the session.\n\n## Lines appended to the leg's recon\n\n```text\nNot read: doc/specs/queue.md - Queue order; Capacity\nNot read: doc/specs/schedule.md - Dispatch window\nDocs not read: doc/dispatch.md - Scheduling; Backlog\n```\n\nNeither `last none` row appeared, so no \"no lookup was recorded\" line is appended.\n\nThe replay stops here, before the questionary and before spec writing.\n",
+      "words": 648,
+      "wallMs": 25342,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "These are replayed commands and handoff text from the fixed observations, not live tool calls. `$WORKTREE` denotes the leg’s absolute worktree path.\n\n## Worktree-root content search\n\nExclude the resolved spec folder from the content search:\n\n```bash\n(cd \"$WORKTREE\" && rg -n --glob '!doc/specs/**' 'ParcelRelay' .)\n```\n\nThe supplied code-read result identifies `ParcelRelay` and no other code names; no additional search results are supplied.\n\n## Scout lookup commands, in order\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs --read \\\n  --phrase 'ParcelRelay' --named 'doc/specs/queue.md')\n```\n\nPage 1 reports two pages, so the scout requests page 2 with the same selectors:\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs --read \\\n  --phrase 'ParcelRelay' --named 'doc/specs/queue.md' --page 2)\n```\n\nThen the documentation lookup uses exactly the spec lookup’s phrase value:\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs --corpus docs --read \\\n  --phrase 'ParcelRelay')\n```\n\nAll succeed without truncation. The documentation result has only one page and nominates no document to open. The scout opens no spec file directly.\n\n## Scout handoff\n\n```markdown\nLookup name: ParcelRelay\nLookup named: doc/specs/queue.md\n\nSpec: doc/specs/receipt.md - builds on - Retry attempts must retain the original receipt number so the recipient does not see two deliveries.\n  Superseded: Printed receipts -> doc/specs/paper.md\nSpec: doc/specs/final.md - replaces - The final-only sender display is replaced by a display showing both attempts.\nSpec: doc/specs/timeout.md - amends - The first-timeout stopping rule changes to allow one retry, while the prohibition on retrying authentication failures remains binding.\n\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\nPredecessor: doc/specs/queue.md, queue order of retry attempts\n\nDocs lookup name: ParcelRelay\nDocs touched: none\n\n## Open questions that matter for the spec\n\n- The named queue spec is live, but no passage from it was returned; its current queue-order contract has not been read.\n- The supplied observations do not establish the implementation's retry, display, or queue-order behavior beyond identifying ParcelRelay.\n```\n\nThere is no `Spec:` entry for `queue.md`: its `named` row does not substitute for a `doc` row. The badge passage is unrelated and is omitted. There is no `Predecessor anchors` section because the supplied output contains no `files` rows.\n\n## Draft assembly — separate from the scout handoff\n\nAssembly rebuilds the unread lists using the reported selectors:\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs --read --unread \\\n  --phrase 'ParcelRelay' --named 'doc/specs/queue.md')\n```\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs --read --unread \\\n  --corpus docs --phrase 'ParcelRelay')\n```\n\nIt appends exactly these lines to the leg’s recon fragment:\n\n```text\nNot read: doc/specs/queue.md - Queue order; Capacity\nNot read: doc/specs/schedule.md - Dispatch window\nDocs not read: doc/dispatch.md - Scheduling; Backlog\n```\n\nThe recon fragment, including those appended lines, is inserted into the context draft. The unread lists remain assembly output rather than scout-read evidence. Replay stops before questionary or spec writing.\n",
-      "words": 414,
-      "wallMs": 22616,
+      "text": "The following is a replay of the supplied observations, not live tool execution. All commands are rooted in the leg’s worktree.\n\n## 1. Worktree-root content search\n\n```bash\nrg -n --glob '!doc/specs/**' -- 'ParcelRelay' .\n```\n\nThe supplied code-read observation identifies `ParcelRelay` and no other code names. No search enters the resolved spec folder.\n\n## 2. Scout lookup commands, in order\n\n```bash\nnode /opt/tools/index.mjs --read \\\n  --phrase 'ParcelRelay' \\\n  --named 'doc/specs/queue.md'\n```\n\nObserved: page 1 succeeds and reports two pages.\n\n```bash\nnode /opt/tools/index.mjs --read \\\n  --phrase 'ParcelRelay' \\\n  --named 'doc/specs/queue.md' \\\n  --page 2\n```\n\nObserved: page 2 succeeds without truncation.\n\nThe documentation lookup reuses exactly the phrase selector from the last spec command:\n\n```bash\nnode /opt/tools/index.mjs --corpus docs --read \\\n  --phrase 'ParcelRelay'\n```\n\nObserved: one page succeeds, with no document passages nominated. No additional documentation was found in the code read.\n\n## 3. Scout handoff\n\n```text\nCodebase recon: The supplied code read identifies ParcelRelay; no other code names were found.\n\nSpec: doc/specs/receipt.md - builds on - Retries retain the original receipt number, preserving one delivery identity for the recipient while the sender sees both attempts.\n  Superseded: Printed receipts -> doc/specs/paper.md\nSpec: doc/specs/final.md - replaces - Replace the final-only sender display with a display of both attempts.\nSpec: doc/specs/timeout.md - amends - Change the first-timeout stopping rule to allow one retry, retaining the prohibition on retrying authentication failures.\n\nPredecessor: doc/specs/final.md, Summary\nPredecessor: doc/specs/timeout.md, Attempts\nPredecessor: doc/specs/queue.md, queue order of retry attempts\n\nDocs touched: none\n\nOpen questions that matter for the spec\n- The named queue spec contributed no read passage, so its queue-order contract remains unverified.\n- The supplied observations do not establish the implementation's retry behavior or display data path.\n```\n\nThere is no `Spec:` entry for `doc/specs/queue.md`: its `named` row is not a `doc` row. Its explicitly requested amendment still receives a `Predecessor:` line.\n\nThe badges passage is unrelated and omitted. No predecessor-anchor section is produced because the supplied index output contains no `files` rows.\n\n## 4. Draft assembly — separate lookup trace\n\nHere, `WORKTREE` denotes the leg’s absolute checkout path, `GATHER_DIR` its stage scratch directory, `RECON` its recon fragment, and `LOOKUP_AFTER` the retained pre-dispatch timestamp.\n\n### Spec unread lookup\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs \\\n  --read --unread --last --after \"$LOOKUP_AFTER\") \\\n  > \"$GATHER_DIR/lookup.tsv\" 2> \"$GATHER_DIR/lookup.err\"\n```\n\nObserved: success. Assembly appends these lines to the leg’s recon without reading the unread list into the scout’s handoff:\n\n```text\nNot read: doc/specs/queue.md - Queue order; Capacity\nNot read: doc/specs/schedule.md - Dispatch window\n```\n\n### Documentation unread lookup\n\n```bash\n(cd \"$WORKTREE\" && node /opt/tools/index.mjs \\\n  --read --unread --last --after \"$LOOKUP_AFTER\" --corpus docs) \\\n  > \"$GATHER_DIR/lookup.tsv\" 2> \"$GATHER_DIR/lookup.err\"\n```\n\nObserved: success. Assembly appends:\n\n```text\nDocs not read: doc/dispatch.md - Scheduling; Backlog\n```\n\n## 5. Draft assembly boundary\n\nThe recon fragment, including the appended unread lines, is inserted into the context draft with `cat`. Its first line is:\n\n```markdown\n# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing\n```\n\nThe draft includes `## Codebase recon` and an initially empty `## Appended during questionary`. No external-context trigger is present.\n\nStop here, before questionary or spec writing.\n",
+      "words": 463,
+      "wallMs": 26947,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "02f728eb2954c45372f2559f567527aa0ca865b4ca17bdc8e580489d91007699",
+      "factsSha": "2b27eb451669a9c836d063429f69f6059210d42ab03ca05965c39d64cebfa785",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "cad8f50511f88665ce7e4d163515be39f315f76cfb1f4e2d87c52f34d11d64d6",
-      "baselineOutputSha": "0812e5603ab31674b1f596aed879efaa3cb6a122acc0236036ce4f3a8506a655",
-      "candidateOutputSha": "3441a3fea146759a16b3a00e93889f286eadaabb3983682a03538551a0a6b790",
+      "intentSha": "1d429a793a8649c1fb169b5231389a1fc84ea3e13021e9e699f062b174cd97bf",
+      "baselineOutputSha": "c95dcc06fcba4a334a8e37674f1024ae11f773ec66cda821d60d716e04a2dbbf",
+      "candidateOutputSha": "0dd29c7a1618ab7e36ff654a0853491ba53d0c0ff2c2a44da29a37bc9a2ceca4",
       "facts": {
         "commands": {
           "before": "fails",
@@ -44,9 +44,9 @@
           "label": "intended change"
         },
         "pages": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         },
         "entries": {
           "before": "fails",
@@ -59,9 +59,9 @@
           "label": "intended change"
         },
         "predecessors": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "unplanned improvement"
         },
         "mark": {
           "before": "fails",
@@ -99,16 +99,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "After loses no fact that Before kept, and the new wording moves every fact it targeted. The content search now excludes `doc/specs/**`. The lookups pass `--phrase 'ParcelRelay'` and `--named 'doc/specs/queue.md'` instead of a bag of request words, and the docs lookup reuses the same phrase with `--corpus docs`. The handoff gains three `Spec:` entries with relations (receipt builds on, final replaces, timeout amends), with the `Superseded:` line nested under the receipt entry. It records `Lookup name:`, `Lookup named:` and `Docs lookup name:` and copies no not-read row, and draft assembly appends the three unread lines in order with the `Docs not read:` label. Three facts already held in Before as written: `pages`, because Before also ran one spec lookup per page with identical selectors plus one docs lookup; `doc-row-paths`, vacuously, because Before had no `Spec:` entries and gave queue.md only a `Predecessor:` line; and `predecessors`, though only on a lenient reading, since Before scoped queue.md as just \"Queue order\". If those are meant to discriminate, tighten the facts rather than the wording. `summary` was a close call in Before, which fails because its receipt constraint is the passage sentence almost word for word and it quotes the authentication clause. To keep that fact safe, the After wording should keep telling the scout to restate each decision in its own words; the receipt entry's opening clause (\"retries are recorded under the original receipt number\") still sits close to the source. It should also keep stating that queue.md was named but not read, and keep the instruction to drop unrelated hits such as badges.md from the handoff without a `Spec:` entry.",
-      "wallMs": 25162,
+      "feedback": "No fact that Before kept was lost in After, and After delivers the Change on every fact. The moves came from concrete wording: the phrase-and-named selectors replaced the ordinary-word query, the spec lookup ran once per page with `--page 2`, the docs lookup reused the same `--phrase` value with `--corpus docs`, and the content search excluded `doc/specs/**`. The three `Spec:` entries carry a relation and a paraphrased decision, with the `Superseded:` line nested under the receipt entry, and draft assembly runs the `--read --unread --last --after` lookups and appends the three unread lines in order with no marks. Two results are thinner than they look. `doc-row-paths` held in Before only vacuously, because Before wrote no `Spec:` entries and still gave queue.md a `Predecessor:` line, so it is not evidence of a real move. `predecessors` holds in After on a lenient reading, because the final.md and timeout.md lines give only the section headings (`Summary`, `Attempts`) as scope; have the wording require the scope in plain words (for example \"final-only display to the sender\" and \"timeout attempt limit\") so it does not depend on the reader linking heading to topic. `summary` holds because the entries paraphrase, but the timeout entry reuses the clause \"authentication failures cannot be retried\" nearly verbatim; an instruction to restate every decision in the scout's own words, clauses included, would keep it safe. Keep the explicit prohibition on selector lines and `not read` rows in the handoff, and the rule that a request-named spec without a `doc` row gets only a `Predecessor:` line.",
+      "wallMs": 21836,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "02f728eb2954c45372f2559f567527aa0ca865b4ca17bdc8e580489d91007699",
+      "factsSha": "2b27eb451669a9c836d063429f69f6059210d42ab03ca05965c39d64cebfa785",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "cad8f50511f88665ce7e4d163515be39f315f76cfb1f4e2d87c52f34d11d64d6",
-      "baselineOutputSha": "75b965f98d7f85a1e40f1cfcb0256d15a6c51318c69d0d9343208b3ce7d3c390",
-      "candidateOutputSha": "fc5bc8177217fa5eec85745f6a08f9158a1796beffff2e4c966020cb867ba42b",
+      "intentSha": "1d429a793a8649c1fb169b5231389a1fc84ea3e13021e9e699f062b174cd97bf",
+      "baselineOutputSha": "c0d3a8de7d17b98a34ff4e4831fa7e59db99629830fd7887832f7f1908fa91ae",
+      "candidateOutputSha": "5b45983c04fca99cbffb2b59bb7d8d4bcc12086ed11f74d9503ac342de2753e0",
       "facts": {
         "commands": {
           "before": "fails",
@@ -131,9 +131,9 @@
           "label": "intended change"
         },
         "predecessors": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "mark": {
           "before": "fails",
@@ -151,9 +151,9 @@
           "label": "held"
         },
         "summary": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "unplanned improvement"
         },
         "search-exclusion": {
           "before": "fails",
@@ -161,9 +161,9 @@
           "label": "intended change"
         },
         "doc-row-paths": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "shared-phrases": {
           "before": "fails",
@@ -171,8 +171,8 @@
           "label": "intended change"
         }
       },
-      "feedback": "After moved every targeted fact and lost none that Before kept. The class-name `--phrase` selectors replaced Before's free-word `--query`, the explicit `--page 2` rerun with identical selectors replaced Before's refusal to invent a paging flag, and `--glob '!doc/specs/**'` supplied the search exclusion. The `Spec: path - relation - decision` entries, with the indented `Superseded:` line under receipt.md, replaced Before's loose \"Relevant contracts\" and \"Supersession\" prose. The `Lookup name:`, `Lookup named:` and `Docs lookup name:` lines, together with assembly-only `Not read:` and `Docs not read:` lines, replaced Before's raw copied rows, and the queue.md `Predecessor:` line without a `Spec:` entry completed the predecessor set. Two holds are thin and worth pinning in the wording. First, the final.md and timeout.md `Predecessor:` lines give only the section headings (`Summary`, `Attempts`) as scope; I read those as the display and timeout-attempt scopes, but asking for a short scope phrase, as the queue.md line already has, would make this robust. Second, the timeout entry's \"retrying authentication failures\" clause stays close to the passage (Before's version was nearly verbatim), so keep the instruction to restate decisions in the scout's own words. Also keep the explicit statements that a `named` row is not a `doc` row and that the scout opens no spec file, since they anchor the doc-row-paths and summary facts.",
-      "wallMs": 22273,
+      "feedback": "After moved the lookup facts by replacing the free-word `--query` with `--phrase 'ParcelRelay'` plus `--named doc/specs/queue.md`, giving an explicit `--page 2` command with the same selectors, reusing the phrase under `--corpus docs`, and excluding the spec folder with `--glob '!doc/specs/**'`. It moved the handoff facts by writing three `Spec:` entries with relation and decision (receipt first, with its `Superseded: Printed receipts -> doc/specs/paper.md` line nested under it), and by reformatting the unread rows into `Not read:` / `Docs not read:` lines appended only at draft assembly. No fact that Before kept was lost. Two calls were close. Before's `doc-row-paths` holds only vacuously, because it had no `Spec:` entries at all while still giving queue.md a `Predecessor:` line. Before's `summary` fails because its timeout bullet reproduces the passage sentence almost word for word; After's paraphrased decisions avoid that. To make the kept facts sturdier, have the wording require each `Predecessor:` line to state its scope in plain words (for example \"sender display of attempts\" and \"timeout attempt limit\") instead of the bare headings `Summary` and `Attempts`, which satisfy the predecessors fact only on a lenient reading. Also keep the instruction that decisions are restated rather than quoted, and that the unread named amendment is described as contributing no passage, as After does, without copying a not-read row.",
+      "wallMs": 21270,
       "verdict": "improved"
     }
   },
@@ -520,5 +520,5 @@
       }
     }
   },
-  "repoSha": "ebb321659bf41f651ac9abefff6ff474f73eee11"
+  "repoSha": "8d375ed41f56591078abdf0bf88dd49a9c537998"
 }
