@@ -14,7 +14,8 @@ for (const sample of ['overrule-approach', 'overrule-stuck-blocker', 'stuck-bloc
     const candidate = JSON.parse(read(`${root}results/${sample}/candidate.json`));
     const baseline = JSON.parse(read(`${root}results/${sample}/baseline.json`));
     assert.match(candidate.skillSha, /^[a-f0-9]{64}$/);
-    assert.equal(candidate.inputSha, inputSha(read(`${root}replay-before-typed-list.md`), text, bundle));
+    const replay = sample === 'consent-no-progress-stop' ? 'replay.md' : 'replay-before-typed-list.md';
+    assert.equal(candidate.inputSha, inputSha(read(`${root}${replay}`), text, bundle));
     assert.equal(baseline.inputSha, candidate.inputSha);
     assert.equal(Object.keys(candidate.outputs).length, 2);
     for (const [model, output] of Object.entries(candidate.outputs)) {

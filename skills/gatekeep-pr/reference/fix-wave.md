@@ -129,7 +129,7 @@ SCOPED_TEST_COMMANDS: <resolved commands or none>
 wording: <absolute shared reference path>
 ticket: <reference or none>
 After the subject, write one to three whole sentences saying what was wrong and how the fix repairs it, with no finding id or ledger row number, even when you cannot read the wording file.
-For every finding, use the smallest in-repo payload that turns it green and keeps the promised behavior; it never adds infrastructure, a dependency, or a new module. For an approach finding, treat the reviewer's instead: remedy as the finding to close, using its builds:, base evidence or smaller alternative and mechanism tests; replace the main mechanism when the remedy requires it, even without a drafted edit, inside that limit. For an outside-repo failure, use the smallest in-repo workaround and state its reason in one sentence. Never remove a test an AC row relies on through a skip.
+For every finding, use the smallest in-repo payload that turns it green and keeps the promised behavior; it never adds infrastructure, a dependency, or a new module. For an approach finding, treat the reviewer's instead: remedy as the finding to close, using its builds:, base evidence or smaller alternative and mechanism tests; replace the main mechanism when the remedy requires it, even without a drafted edit, inside that limit. A refused command, failed tool run or cost is a failed attempt, not `needs <what>`; report the concrete failure for the next worker. For an outside-repo failure, use the smallest in-repo workaround and state its reason in one sentence. Never remove a test an AC row relies on through a skip.
 Output path: <per-dispatch output path>.
 scratch: <absolute RUN_DIR>
 Write all controllers, logs, jobs files and other scratch in this directory; never re-derive it from the PR worktree. Keep outside-ledger return files on their existing checkout-local transport.
@@ -144,12 +144,14 @@ Append only the matching harness tail:
 
 ### Budgets
 
+During delivery on Claude Code, use `loopEngine.maxIterationsPerRow` helper attempts per finding (4 without a settings tool). Count each dispatch once from its result linked in that finding's evidence pack, including on recovery. For a clean empty return retain `open - empty result`. Pass the last `open - <why>` to the next helper while attempts remain. At exhaustion leave the finding open; continue independent work, including pending watches, before reporting it.
+
 On pi, apply the row's `allowance` and the wave's `repair.rounds_cap`, whichever binds first. Preserve attempts, consecutive validation misses and escalation history across continuation. Apply the loop's ordered Exit check before dispatch; a raised wave cap never resets a row's budget.
 
 | Observed row state | Action |
 |---|---|
 | `attempts >= allowance` or two consecutive validation misses | Exhaust the row: never dispatch it again, preserve its history and report `open - <last decision line>` under its ids. Continue other eligible rows within the wave budget. |
-| No eligible row remains and the carried set holds a Critical or Moderate | Persist `stuck - no progress: row <n> exhausted (<ids>)` through `post-selection-loop.md` `### No-progress obstacle`; quote the last decision line when no reviewer ran this round. Exit through the ordered Exit check with commits retained. |
+| No eligible row remains and the carried set holds a Critical or Moderate | During delivery retain each exhausted row and its last decision, then finish other work. Report an exhausted blocker only at the end through `post-selection-loop.md` `### No-progress obstacle`. Outside delivery retain the `stuck - no progress: row <n> exhausted (<ids>)` exit. |
 
 For an eligible row with no `row <n> escalated` line, compute `threshold = min(escalateAfter, allowance - 1)`. At pre-dispatch `attempts >= threshold`, require the retained `implModel` (the resolver's main-loop fallback counts). With it undefined, dispatch nothing, leave attempts and the ledger unchanged, and exit `stuck - escalationLoop.implModel unavailable` through Exit check; never fabricate a failed attempt. Otherwise append `row <n> escalated | implModel round | allowed attempts <allowance>` once and pass `model: <implModel>` on that attempt only. Leave model unset on every other attempt; treat the marker as spent escalation, not the current model. Keep model selection parent-owned.
 
@@ -172,7 +174,7 @@ ledger: <absolute ledger>
 base: <MB>
 target: <row>
 previous decision: <row's latest admitted or reopened line, or none>
-hint: none
+hint: <concrete failure from the last validation miss during delivery, otherwise none>
 Leg: gatekeep
 mapped original AC: row <n> -> AC <n> (<P#/L# ids>), leg gatekeep
 Rules: <repo-relative path or none>
@@ -202,7 +204,7 @@ On both harnesses, never check out files. Permit orchestrator commits and one so
 
 ## Review before push
 
-With no dispatched file payload and no retained local commits beyond the pushed head, skip file review/push and continue to sync/watch; description-only success is not no progress. On a sync rewrite, review the replay before pushing even with no file payload or later wave commits. For a round with dispatched file work whose checkpoint ends with `counted` false, skip the review and push even when a failed attempt moved HEAD without changing tracked source. Persist the completed empty-round result (on Claude Code, every payload returned `open`) through `post-selection-loop.md` `### No-progress obstacle`, using each failed row's last decision line as its failed prerequisite on pi and the restored scoped-test failure on Claude Code. Re-render with those open reasons; do not automatically dispatch unchanged work again.
+With no dispatched file payload and no retained local commits beyond the pushed head, skip file review/push and continue to sync/watch; description-only success is not no progress. On a sync rewrite, review the replay before pushing even with no file payload or later wave commits. For a round with dispatched file work whose checkpoint ends with `counted` false, skip the review and push even when a failed attempt moved HEAD without changing tracked source. Persist the completed empty-round result (on Claude Code, every payload returned `open`) through `post-selection-loop.md` `### No-progress obstacle`, using each failed row's last decision line as its failed prerequisite on pi and the restored scoped-test failure on Claude Code. During delivery return to Budgets without a menu: dispatch each eligible failed row with its previous decision, or each native helper with its last open reason. Neither an empty round nor an unchanged input ends the pass. Outside delivery re-render with the open reasons instead of retrying.
 
 After the round's payloads, pin `REVIEWED` from `git -C <worktree> rev-parse HEAD` and `BOUNDARY` from `<pushed_head>` before dispatch. Give one fresh read-only reviewer helper, `cwd` the PR worktree, the immutable range `BOUNDARY..REVIEWED`, where `pushed_head` is the digest's `headRefOid` (the assessed head), or Sync's recorded pushed_head_after_replay under a rewrite, so commits a previous round left unpushed are always inside the reviewed range. Pass the stored scope baseline, the digest's fetched `issue` and its human-authored comments and review bodies by content. Use them as sources for the input bar; a ticket shows inputs inside that scope, never new requirements. For `action: rebase`, review Sync's replay delta, follow Final rebase for the result and skip the repair re-review below.
 

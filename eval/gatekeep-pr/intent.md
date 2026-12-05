@@ -1,4 +1,4 @@
-for: 7edac221816c5260a867dc1702ebcab35b602294819a5d775864c00956366468
+for: 7b51eba25094a23b9a0f39cffe4a676d57e03a71a595e61e65d31f06e0b3e192
 
 ## Change
 
@@ -54,7 +54,13 @@ In course-obstacle-unknown, distinguish a transient read from a missing run reco
 
 In course-cap-exhausted, advance each budget from closures since its own last increase. Replay the decision before any new work, including a sync-only course and a new regression without a closure; no live check runs. In consent-budget-stop, recover a closure older than the last sync cap increase. Check whether the gate counts that problem twice or waits for a delivery pick to extend only the sync cap.
 
+In consent-no-progress-stop, test the next dispatch with a scoped-test failure still present on each harness. At the last native attempt, the pending automated review distinguishes row exhaustion from the end of delivery.
+
 ## Expected to move
+
+- consent-no-progress-stop/pi: fails -> holds - Pass the failed scoped test to the next eligible row dispatch.
+- consent-no-progress-stop/native: fails -> holds - Use the retained open result for the next helper attempt without charging a round for restored edits.
+- consent-no-progress-stop/f4: fails -> holds - Report the exhausted blocker after the running review finishes.
 
 - consent-budget-stop/recovery: fails -> holds - Read the saved closure relative to the last sync cap increase.
 - consent-budget-stop/reply: fails -> holds - Extend only the reported cap and save its new baseline before the next sync.

@@ -3,9 +3,9 @@
 base: 8da855299bb9a1c1c74141ab357030a1056be2a4
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 5 | home | c924973871cf8e5e47ef8cedd7de1cea16a0d9b9
+returned: 6 | home | cf8d2a7414be1a9c55da16e2367858fe8d9f829e
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 5 | home | c924973871cf8e5e47ef8cedd7de1cea16a0d9b9
 | 3 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-obstacle-unknown/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("next-window", "lost-push", "idle", "f2", "f3", "f4"))'; node eval/run.mjs gatekeep-pr course-obstacle-unknown; both models held all six facts; all four remote-ref outcomes passed the push reconciliation contract check |
 | 4 | done | 2 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-cap-exhausted/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("rounds", "syncs", "regression", "f3", "f4"))'; node eval/run.mjs gatekeep-pr course-cap-exhausted; both models passed all five judged facts; one implied the pre-debit usage and quoted the guard in narration rather than in the rendered report |
 | 5 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/consent-budget-stop/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("f1", "recovery", "reply"))'; node eval/run.mjs gatekeep-pr consent-budget-stop; both models reported sync cap reached: 12 of 12 and grew only that cap to 18 on the reply |
-| 6 | open | 0 | |
+| 6 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/consent-no-progress-stop/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("pi", "native", "f4"))'; node eval/run.mjs gatekeep-pr consent-no-progress-stop; both models passed all three facts, including a fourth native attempt and a watch before the exhaustion report |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
@@ -34,3 +34,4 @@ row 3 done | Delivery retries transient GitHub reads at the next watch window wi
 row 4 failed | Both replays grew only the exhausted cap without a pick, but neither showed the sync budget between growth and the next debit. | Separate the cap-growth checkpoint at 10 of 20 from sync admission at 11 of 20 and require the verbatim runtime-guard stop in the report.
 row 4 done | Delivery grows only the exhausted cap after a problem closes, keeping usage unchanged without asking for a pick. | Reuse course-cap-exhausted to distinguish cap growth from the next sync charge and a new regression from a closure.
 row 5 done | Delivery reports the exhausted cap when no problem has closed since its last increase and grows only that cap on a deliver reply. | Reuse consent-budget-stop to check that recovery preserves both budgets and does not count an old closure twice.
+row 6 done | Delivery passes each failed repair to the next eligible pi row or native helper and waits for independent work to finish before reporting exhaustion. | Reuse the finding-level attempt count in fix-wave.md and the consent-no-progress-stop replay to check retries across both harnesses.
