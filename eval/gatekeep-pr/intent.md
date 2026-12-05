@@ -1,8 +1,8 @@
-for: 4ae8bc90283940451fd2b86a22a11b27ca80fc39f568db45c79e2e3e33744620
+for: 23e52cf01923e167a4bc043b6d8e0c01ff033d723d0e46e69e60cdd32216b686
 
 ## Change
 
-In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time.
+In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time. In course-deliver-no-mid-menu a one-shot nit repair also waits across expiry. Its returned menu reports a new blocker without repairing it.
 
 In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
 
@@ -52,6 +52,8 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 ## Expected to move
 
+- course-deliver-no-mid-menu/f2: fails -> holds - An elapsed window renews without another push or pick.
+- course-deliver-no-mid-menu/one-shot: fails -> holds - A final nit repair waits for its check without taking on unrelated work.
 - consent-poll-timeout/renew: fails -> holds - Window expiry alone keeps the delivery course watching instead of offering a pick.
 
 - comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.

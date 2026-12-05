@@ -3,14 +3,14 @@
 base: 8da855299bb9a1c1c74141ab357030a1056be2a4
 verification: npm test
 checks: commands
-iterations: 2
+iterations: 3
 allowance: 10
-returned: 1 | home | 3446dd7c166f8dc4c4a12e00290d983c513fbe0a
+returned: 2 | home | 68a8f43735ca877c9c54af1164775a3f50ef6d2a
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/consent-poll-timeout/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"]["renew"]["after"] == "holds" for m in r["models"]["replay"])'; node eval/run.mjs gatekeep-pr consent-poll-timeout; renew changed from fails to holds for both replay models |
-| 2 | open | 0 | |
+| 2 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-deliver-no-mid-menu/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get("one-shot", {}).get("after") == "holds" and r["judge"][m]["facts"]["f2"]["after"] == "holds" for m in r["models"]["replay"])'; node eval/run.mjs gatekeep-pr course-deliver-no-mid-menu; both replay models renewed the watch and reported the unrelated blocker without repairing it |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
@@ -29,3 +29,4 @@ returned: 1 | home | 3446dd7c166f8dc4c4a12e00290d983c513fbe0a
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
 row 1 done | Delivery renews an elapsed watch without a menu while required CI or automated review is still running. | Reuse Wait course in post-selection-loop.md for deadline admission and the consent-poll-timeout replay to check renewal without a push.
+row 2 done | Final fix nits and rebase picks keep watching across windows and report unrelated blockers without repairing them. | Reuse checkpoint E in course-deliver-no-mid-menu to test that renewing a one-shot watch does not widen the pick.
