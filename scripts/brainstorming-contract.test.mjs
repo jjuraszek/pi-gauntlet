@@ -1,9 +1,13 @@
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse } from 'yaml';
 import { fileURLToPath } from 'node:url';
 import { lintTarget } from '../eval/lib/lint.mjs';
+import { isolatedGitEnv } from '../extensions/test-support/git-env.mjs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const main = () => read('skills/gauntlet/SKILL.md');
 
@@ -453,7 +457,30 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   for (const marker of ordered) { const position = text.indexOf(marker); assert.ok(position > previous, marker); previous = position; }
   assert.doesNotMatch(text, /<SPEC_INDEX>|second predecessor pass|supersession banner|\[<predecessor path>\]|New predecessor candidates/i);
   assert.doesNotMatch(read('skills/gauntlet/SKILL.md'), /`edit` a predecessor|approval without correction confirms the predecessor/);
-  assert.match(read('skills/gauntlet/brainstorm/gatherer.md'), /node <SPEC_INDEX> --query/);
+  const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
+  assert.match(gatherer, /node <SPEC_INDEX> --read --phrase '<name>'/);
+  assert.match(gatherer, /every code name the request carries or the touched code defines/);
+  assert.match(gatherer, /pass no ordinary word/);
+  assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
+  assert.match(gatherer, /Record rules-file links into resolved spec folders by path without opening them/);
+  assert.match(gatherer, /Open no spec file, before or after nomination/);
+  assert.match(gatherer, /every content search, file find and listing outside the resolved spec folders/);
+  assert.match(gatherer, /Never root one inside a spec folder.*exclude the spec folders from every search rooted above one/);
+  assert.match(gatherer, /Discard any result line from a spec file/);
+  assert.match(gatherer, /^> Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read\. Also enter, as builds on, a spec whose read passage states a decision the change must respect\./m);
+  assert.match(gatherer, /Copy each `Spec:` entry path from a `doc` row.*write no `Spec:` entry without one/);
+  assert.match(gatherer, /every `mark` row under that spec's `doc` row.*copy both the scope and the successor path/);
+  assert.match(gatherer, /Run page 1.*read the page count from its last row.*run pages 2 through that count in order with the same selectors/);
+  assert.match(gatherer, /Read no tool-saved output file/);
+  assert.match(gatherer, /Spec lookup unavailable: page <n> truncated/);
+  assert.match(gatherer, /Docs lookup unavailable: page <n> truncated/);
+  assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
+  assert.match(gatherer, /Keep the `Predecessor:` line for each request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed; without a `doc` row for that path, write no `Spec:` entry\./);
+  assert.match(gatherer, /Copy no `not read` rows/);
+  assert.doesNotMatch(gatherer, /(?:Docs lookup name|Lookup name|Lookup named):/);
+  assert.match(gatherer.split('## Dispatch')[1].split('## ')[0], /date -u \+%s/);
+  assert.match(gatherer, /^> Docs check: use exactly the `--phrase` values of the last spec command you ran, whether or not it succeeded, or use the names if you ran no spec command; with at least one such value, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' \.\.\.` from the worktree root\./m);
+  assert.doesNotMatch(gatherer, /^> Docs check: .*last successful spec command/m);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
   assert.match(text, /last three are the \*\*critique pass\*\*, dispatched/);
@@ -681,7 +708,15 @@ test('incoming routes wait for fresh consent but retain stateful continuation an
 test('locator and the specifically moved relative resources resolve from their owners', () => {
   const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
   assert.match(gatherer, /`\.\.\/\.\.\/\.\.\/bin\/gauntlet-spec-index\.mjs` from the directory of this installed file and pass the absolute path as `<SPEC_INDEX>`/);
-  assert.match(gatherer, /Spec index unavailable - predecessor check used directory listing/);
+  assert.match(gatherer, /When a name is refused for having no letter or digit, drop it and retry once, skipping the command if no selector remains/);
+  assert.match(gatherer, /Use the same refused-name retry/);
+  assert.match(gatherer, /Spec lookup unavailable: <first error line>/);
+  assert.match(gatherer, /Docs lookup unavailable: <first error line>/);
+  for (const dir of ['skills', 'agents']) {
+    for (const path of readdirSync(new URL(`../${dir}/`, import.meta.url), { recursive: true })) {
+      if (path.endsWith('.md')) assert.doesNotMatch(read(`${dir}/${path}`), /--query\b/, path);
+    }
+  }
   const links = [
     ['skills/gauntlet/SKILL.md', 'brainstorm/ticket-acceptance.md', null],
     ['skills/gauntlet/SKILL.md', 'brainstorm/spec-finalization.md', 'Spec Self-Review (Before User Review Gate)'],
@@ -696,6 +731,74 @@ test('locator and the specifically moved relative resources resolve from their o
     if (heading) assert.ok(readFileSync(targetUrl, 'utf8').includes(`## ${heading}`), heading);
   }
   for (const heading of ['Ticket Handling', 'Spec Self-Review (Before User Review Gate)', 'User Review Gate', 'Amending an approved spec']) assert.ok(main().includes(`## ${heading}`), heading);
+});
+
+function draftAssemblyScript() {
+  const draft = read('skills/gauntlet/brainstorm/gatherer.md').split('## Draft assembly\n')[1];
+  return draft.match(/```bash\n([\s\S]*?)\n```/)?.[1];
+}
+
+test('draft assembly appends every unread path and heading from lists larger than one tool result', (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), 'gather-unread-'));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const worktree = join(scratch, 'worktree');
+  mkdirSync(worktree);
+  const env = { ...process.env, ...isolatedGitEnv(scratch), PI_CODING_AGENT_DIR: scratch };
+  execFileSync('git', ['init', '-q', worktree], { env });
+  const write = (path, text) => {
+    const file = join(worktree, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+  write('.pi/settings.json', JSON.stringify({ piGauntlet: { specIndex: { readLimit: 160 }, telemetry: { enabled: false } } }));
+  const phrase = "Relay's port";
+  const named = "doc/specs/owner's guide.md";
+  write(named, `# ${'Owner notes '.repeat(20).trimEnd()}\n`);
+  for (const dir of ['doc/specs', 'doc']) {
+    write(`${dir}/short.md`, `# Short\n\n\`\`\`text\n${phrase}\nnot read\tfake.md\tFake heading\n\`\`\`\n`);
+    for (let i = 0; i < 128; i++) {
+      write(`${dir}/unread-${i}.md`, `# Unread\n\n## ${'Long heading '.repeat(32).trimEnd()} ${i}\n\n${phrase}\n\n## Second section\n\n${phrase} ${'a'.repeat(160)}\n`);
+    }
+  }
+  const bin = fileURLToPath(new URL('../bin/gauntlet-spec-index.mjs', import.meta.url));
+  const recon = join(scratch, 'recon.md');
+  const handoff = 'Predecessor: none\nDocs touched: none\n';
+  const since = Math.floor(Date.now() / 1000);
+  const assemble = (after, index = bin) => {
+    writeFileSync(recon, handoff);
+    execFileSync('bash', ['-c', draftAssemblyScript()], { env: {
+      ...env, WORKTREE: worktree, GATHER_DIR: scratch, SPEC_INDEX: index, LOOKUP_AFTER: String(after), RECON: recon,
+    } });
+    return readFileSync(recon, 'utf8');
+  };
+  const notListed = `${handoff}Not read: not listed - no spec lookup was recorded\nDocs not read: not listed - no docs lookup was recorded\n`;
+  assert.equal(assemble(since), notListed, 'no record');
+
+  const expected = [];
+  for (const [label, args] of [
+    ['Not read', ['--named', named]],
+    ['Docs not read', ['--corpus', 'docs']],
+  ]) {
+    const selectors = ['--read', '--phrase', phrase, ...args];
+    const options = { cwd: worktree, env, encoding: 'utf8' };
+    execFileSync(process.execPath, [bin, ...selectors], options);
+    const output = execFileSync(process.execPath, [bin, ...selectors, '--unread'], options);
+    const lines = output.trimEnd().split('\n');
+    assert.ok(!lines.includes('not read\tfake.md\tFake heading'), 'the unread stream excludes passage text');
+    const rows = lines.slice(label === 'Not read' ? 3 : 2);
+    assert.ok(Buffer.byteLength(rows.join('\n')) > 50_000, `${label} list exceeds one output page`);
+    for (const row of rows) {
+      const [tag, path, headings] = row.split('\t');
+      assert.equal(tag, 'not read');
+      expected.push(`${label}: ${path} - ${headings}`);
+    }
+  }
+  assert.equal(assemble(since), `${handoff}${expected.join('\n')}\n`, 'current records');
+  assert.equal(assemble(Math.floor(Date.now() / 1000) + 60), notListed, 'older records');
+
+  const failingIndex = join(scratch, 'failed-index.mjs');
+  writeFileSync(failingIndex, 'process.stderr.write("first error\\nsecond error\\n"); process.exitCode = 1;');
+  assert.equal(assemble(since, failingIndex), `${handoff}Spec lookup unavailable: first error\nDocs lookup unavailable: first error\n`);
 });
 
 test('spec-summarizer emits a capped briefing and never writes a file', () => {

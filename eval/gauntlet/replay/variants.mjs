@@ -4,16 +4,17 @@ import { CONFIG, HERE, VARIANTS, ISO_HOME, ensure, sha256, sh, writeJson } from 
 
 export function prepareVariants() {
   rmSync(VARIANTS, { recursive: true, force: true });
+  const index = "bin/gauntlet-spec-index.mjs";
   const before = ensure(join(VARIANTS, "skills-a"));
-  sh("bash", ["-c", `git -C "${CONFIG.gauntletWorktree}" archive "${CONFIG.gauntletBaseCommit}" skills | tar -x -C "${before}"`]);
+  sh("bash", ["-o", "pipefail", "-c", `git -C "${CONFIG.gauntletWorktree}" archive "${CONFIG.gauntletBaseCommit}" skills ${index} | tar -x -C "${before}"`]);
   const after = ensure(join(VARIANTS, "skills-b"));
   cpSync(join(CONFIG.gauntletWorktree, "skills"), join(after, "skills"), { recursive: true });
-  const specIndex = join(VARIANTS, "gauntlet-spec-index.mjs");
-  cpSync(join(CONFIG.gauntletWorktree, "bin/gauntlet-spec-index.mjs"), specIndex);
+  ensure(join(after, dirname(index)));
+  cpSync(join(CONFIG.gauntletWorktree, index), join(after, index));
   cpSync(join(CONFIG.gauntletWorktree, "node_modules/yaml"), join(VARIANTS, "node_modules/yaml"), { recursive: true, dereference: true });
-  const record = { specIndex };
-  for (const v of ["before", "after"]) {
-    const dir = join(v === "before" ? before : after, "skills");
+  const record = {};
+  for (const [v, root] of Object.entries({ before, after })) {
+    const dir = join(root, "skills");
     const gatherers = globSync("**/gatherer.md", { cwd: dir });
     if (gatherers.length !== 1) throw new Error(`${v}: expected one context gatherer, found ${gatherers.length}`);
     const gathererPath = join(dir, gatherers[0]);
@@ -23,6 +24,7 @@ export function prepareVariants() {
     const skillPath = join(owner, "SKILL.md");
     record[v] = {
       skillsDir: dir, skillPath, gathererPath,
+      specIndex: join(root, index),
       skillMd: sha256(skillPath),
       gathererMd: sha256(gathererPath),
     };

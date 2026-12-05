@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { isolatedGitEnv } from "../extensions/test-support/git-env.mjs";
+import { parseWriterMark } from "../src/bins/spec-mark-format.mjs";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "gauntlet-spec-index.mjs");
 const EMPTY_AGENT = mkdtempSync(join(tmpdir(), "gsi-empty-agent-"));
@@ -30,8 +31,6 @@ const telemetry = (root, path, text, key = "gauntlet") => {
   git(root, ["update-ref", "refs/telemetry/records", commit]);
 };
 const DRAFT = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
-const HEADER = ["score", "path", "service", "title", "status", "shipped_at", "state", "files", "snippet"];
-const DOCS_HEADER = ["score", "path", "title", "snippet"];
 const docFiller = (n) => `# Filler ${n}\n\n## Design\n\nnothing of note here\n`;
 const decoy = "# ptarmigan gannet decoy\n\n## ptarmigan gannet\n\nbody\n";
 const docsRepo = () => {
@@ -67,19 +66,7 @@ const commit = (root) => {
   git(root, ["add", "-A"]);
   git(root, ["commit", "-q", "-m", "fixture"]);
 };
-// Fillers keep the corpus large enough that two-document probe terms stay below N/2.
 const filler = (n) => `# Filler ${n}\n\n**Goal:** filler goal ${n}.\n\n## Design\n\nnothing of note here\n`;
-const boundaryRepo = (fillers) => {
-  const root = gitRepo();
-  const common = (n) => `# Plain spec ${n}\n\n**Goal:** plain goal ${n}.\n\nThe body mentions the common shared vocabulary.\n`;
-  write(root, "doc/specs/strong.md", "# Strong heron ibis\n\n**Goal:** heron ibis jackal.\n\nbody\n");
-  for (let n = 1; n <= 5; n++) write(root, `doc/specs/p${n}.md`, common(n));
-  for (const f of fillers) write(root, `doc/specs/filler-${f}.md`, filler(f));
-  commit(root);
-  return root;
-};
-const NOTE = "too small for the confidence rule; no rows returned";
-
 const repo = () => {
   const root = gitRepo();
   write(root, "doc/specs/a.md", "# Alpha zephyr widget\n\n**Goal:** rank the widget.\n\n## Design\n\nbody text\n");
@@ -98,7 +85,7 @@ const run = (cwd, args, { cli = CLI, nodeArgs = [] } = {}) => {
   const lines = r.stdout.split("\n").filter(Boolean);
   return { status: r.status, stderr: r.stderr, stdout: r.stdout, header: lines[0]?.split("\t"), rows: lines.slice(1).map((l) => l.split("\t")) };
 };
-const paths = (res) => res.rows.map((r) => r[1]);
+const paths = (res) => res.rows.filter(([rank]) => /^\d+$/.test(rank)).map((r) => r[1]);
 const withDb = (root, fn) => {
   const database = new DatabaseSync(join(root, ".pi/gauntlet/index.sqlite"));
   try {
@@ -148,12 +135,208 @@ test("phrase search returns the old threshold under an unrelated title in a serv
     ...phrases.map((p) => ["phrase", p, "2"]), ["rank", "path", "title", "phrases", "snippet"], ...ranked,
   ]);
   assert.deepEqual(run(root, [...args, "--limit", "1"]).rows.slice(-2), [ranked[0], ["more", "1"]]);
-  for (const incompatible of [["--query", "12 retries"], ["--corpus", "docs"]]) {
-    for (const mode of [["--named", hit], ["--phrase", "retry"]]) assert.equal(run(root, [...mode, ...incompatible]).status, 1);
-  }
+  for (const mode of [["--named", hit], ["--phrase", "retry"]]) assert.equal(run(root, [...mode, "--query", "12 retries"]).status, 1);
+  assert.equal(run(root, ["--named", hit, "--corpus", "docs"]).status, 1);
   const invalid = run(root, ["--phrase", "!?"]);
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /!\?/);
+});
+
+test("design lookup nominates all twelve body-only class hits among thirty specs", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const name = "ParcelRelay";
+  write(root, "src/forward.js", `export class ${name} {}\n`);
+  const hits = [];
+  for (let i = 0; i < 30; i++) {
+    const path = `doc/specs/archive-${i}.md`;
+    const body = i < 12 ? `Use ${name} for dispatch.` : "Try again when delivery fails.";
+    write(root, path, `# Archive ${i}\n\n**Goal:** Record an earlier decision.\n\n## Design\n\n${body}\n`);
+    if (i < 12) hits.push(path);
+  }
+  const result = run(root, ["--read", "--phrase", name]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.header, ["corpus", "30"]);
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "phrase"), [["phrase", name, "12"]]);
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "doc").map((row) => row[1]).sort(), hits.sort());
+});
+
+test("documentation uses body names in both the read and ranked output", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/operation.md";
+  write(root, path, "# Operations\n\n## Timeouts\n\nUse ParcelRelay after failure.\n");
+  write(root, "doc/decoy.md", "# Operations\n\nTry again when delivery fails.\n");
+  const args = ["--corpus", "docs", "--phrase", "ParcelRelay"];
+  const read = run(root, [...args, "--read"]);
+  assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(read.header, ["corpus", "2"]);
+  assert.deepEqual(read.rows.filter(([kind]) => kind === "doc"), [["doc", path, "Operations"]]);
+  assert.match(read.stdout, /Use ParcelRelay after failure/);
+  assert.doesNotMatch(read.stdout, /^(mark|files)\t/m);
+  assert.deepEqual(run(root, args).rows.at(-1), ["1", path, "Operations", "ParcelRelay", "Use ParcelRelay after failure."]);
+  for (const incompatible of [["--named", path], ["--full-mark", "fully"], ["--prepared"]]) assert.equal(run(root, [...args, ...incompatible]).status, 1);
+});
+
+test("read admits ranked passages within one checkout limit regardless of selector order", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/archive.md";
+  write(root, path, `# Archive\n\n## Earlier\n\nParcelRelay.\n\n## Unrelated\n\n${"padding ".repeat(100)}\n\n## Later\n\nParcelRelay calls ShipPort.\n`);
+  const args = ["--read", "--phrase", "ShipPort", "--phrase", "ParcelRelay"];
+  assert.deepEqual(run(root, args).rows.filter(([k]) => k === "passage").map(r => r[2]), ["Earlier", "Later"]);
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 90 } } }));
+  const limited = run(root, args);
+  assert.equal(limited.status, 0, limited.stderr);
+  assert.deepEqual(limited.rows, [["phrase", "ParcelRelay", "1"], ["phrase", "ShipPort", "1"], ["doc", path, "Archive"],
+    ["passage", path, "Later", "3"], ["## Later"], ["ParcelRelay calls ShipPort."], ["page", "1", "1"]]);
+  assert.deepEqual(run(root, [...args, "--unread"]).rows, [["phrase", "ParcelRelay", "1"], ["phrase", "ShipPort", "1"], ["not read", path, "Earlier"]]);
+  for (const selectors of [args, ["--read", "--phrase", "ParcelRelay", "--phrase", "ShipPort", "--phrase", "ParcelRelay"]]) {
+    assert.equal(run(root, selectors).stdout, limited.stdout);
+  }
+  for (const retired of [["--unit", "block"], ["--order", "rarity"], ["--pass", "1"], ["--added-phrase", "ShipPort"]]) {
+    const result = run(root, [...args, ...retired]);
+    assert.equal(result.status, 1, retired.join(" "));
+    assert.match(result.stderr, /usage:/);
+  }
+});
+
+test("read admits each spec's rare-name passage before either common-name passage", t => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const a = "doc/specs/a.md", b = "doc/specs/b.md";
+  for (const [path, name] of [[a, "ShipPort"], [b, "LandPort"]]) {
+    write(root, path, `# Archive\n\n## First\n\nMainPort\n\n## Later\n\n${name}\n`);
+  }
+  // Equal-sized passages: the budget fits any two, but not three.
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 110 } } }));
+  const args = ["--read", "--phrase", "MainPort", "--phrase", "ShipPort", "--phrase", "LandPort"];
+  const read = run(root, args);
+  assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(read.rows.filter(([kind]) => kind === "passage"), [["passage", a, "Later", "3"], ["passage", b, "Later", "3"]]);
+  const unread = run(root, [...args, "--unread"]);
+  assert.equal(unread.status, 0, unread.stderr);
+  assert.deepEqual(unread.rows.filter(([kind]) => kind === "not read"), [["not read", a, "First"], ["not read", b, "First"]]);
+});
+
+test("read keeps headings and fenced blocks intact and skips oversized passages", t => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/archive.md";
+  const tilde = ["~~~text", "~~~example", "", "# Not a title", "> **Superseded by:** [next.md](next.md) - Limits", "Relay", "~~~~ \t"];
+  const backtick = ["````text", "`````example", "", "```", "~~~~", "Relay", "   ```` \t"];
+  write(root, path, [
+    ...tilde, "", "# Relay", "", "## Fenced", "", ...backtick, "",
+    "## Large", "", `Relay ${"x".repeat(512)}`, "", "Relay after large block", "",
+  ].join("\n"));
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 400 } } }));
+  const result = run(root, ["--read", "--phrase", "Relay"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "7"], ["Relay", "1"], ["Fenced", "9"], ["Large", "1"]]);
+  for (const fence of [tilde, backtick]) assert.ok(result.stdout.includes(fence.join("\n")));
+  assert.deepEqual(result.rows.filter(([k]) => k === "doc" || k === "mark"), [["doc", path, "Relay"]]);
+  assert.deepEqual(run(root, ["--phrase", "Relay"]).rows.at(-1), ["1", path, "Relay", "Relay", "Relay"]);
+  assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay"]).rows.at(-1), ["not read", path, "Large"]);
+  write(root, path, "# Archive\n\nRelay\n\nPort\n");
+  assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay\n\nPort"]).rows, [["phrase", "Relay Port", "1"], ["not read", path, "(match spans passages)"]]);
+});
+
+test("prepared lookup reads cached marks and passages even after file removal", t => {
+  const root = gitRepo(); t.after(() => rmSync(root, {recursive:true, force:true}));
+  const p = 'doc/specs/archive.md', successor = 'doc/specs/routes.md';
+  write(root, p, `  # Archive\n\n> **Superseded by:** [${successor}](routes.md) - Limits\n\n## Delivery\n\nForward with ParcelRelay.\n`);
+  assert.equal(run(root,['--prepare']).status,0);
+  rmSync(join(root,p));
+  const args = ['--read','--phrase','ParcelRelay'];
+  const cached = run(root,['--prepared',...args]);
+  assert.equal(cached.status,0,cached.stderr);
+  assert.ok(cached.stdout.includes(`mark\t${p}\tLimits\t${successor}\n`));
+  assert.match(cached.stdout,/Forward with ParcelRelay/);
+  assert.deepEqual(run(root,args).header,['corpus','0']);
+});
+
+test("read lookup uses the writer's default-format successor and scope", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cases = [
+    ["doc/specs/routing.md", "doc/specs/routes.md", "./routes.md", '"Routing" section only'],
+    ["doc/specs/exports.md", "doc/specs/transport.md", "./transport.md", '"Exports" section only'],
+    ["doc/specs/retired.md", "doc/specs/transport.md", "./transport.md", "fully"],
+    ["service/doc/specs/legacy.md", "doc/specs/transport.md", "../../../doc/specs/transport.md", "fully"],
+    ["doc/specs/retry.md", "doc/specs/New Rate.md", "./New Rate.md", "Retry"],
+    ["doc/specs/rates.md", "doc/specs/Rate](1) - 2.md", "./Rate](1) - 2.md", "Retries (HTTP) - fully"],
+  ];
+  for (const [path, successor, href, scope] of cases) {
+    const mark = `> **Superseded by:** [${successor}](${href}) - ${scope}`;
+    assert.deepEqual(parseWriterMark(mark, path), { successor, scope }, path);
+    write(root, path, `# Title\n\n${mark}\n`);
+  }
+  const custom = "doc/specs/custom.md";
+  write(root, custom, "# Title\n\n> **Superseded by:** [doc/specs/transport.md](./transport.md) (fully)\n");
+  const result = run(root, ["--read", ...cases.flatMap(([path]) => ["--named", path]), "--named", custom]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "named").sort(), [
+    ...cases.map(([path, , , scope]) => ["named", path, scope === "fully" ? "superseded" : "live"]),
+    ["named", custom, "live"],
+  ].sort());
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "mark").sort(), cases
+    .filter(([, , , scope]) => scope !== "fully")
+    .map(([path, successor, , scope]) => ["mark", path, scope, successor]).sort());
+});
+
+test("a request-named amendment needs no phrase hit and still obeys the passage limit", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/archive.md", successor = "doc/x/b_(v2).md";
+  const scope = "Retries (HTTP) - Fallback";
+  const mark = `> **Superseded by:** [${successor}](../x/b_(v2).md) - ${scope}`;
+  write(root, path, `## Preface\n\nIntro.\n\n# Actual title\n\n${mark}\n\n## Attempts\n\nStop after one try.\n`);
+  const args = ["--read", "--named", path];
+  const named = ["named", path, "live"];
+  assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Actual title"], ["mark", path, scope, successor],
+    ["passage", path, "Actual title", "3"], ["# Actual title"], [mark], ["page", "1", "1"]]);
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
+  assert.deepEqual(run(root, [...args, "--unread"]).rows, [named, ["not read", path, "Actual title"]]);
+});
+
+test("named selectors keep their row order but spend the read budget in indexed path order", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const a = "doc/specs/a.md", z = "doc/specs/z.md";
+  write(root, a, "# A\n\nUse A.\n");
+  write(root, z, "# Z\n\nUse Z.\n");
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 50 } } }));
+  const ranked = run(root, ["--named", a, "--named", `./${z}`]);
+  assert.equal(ranked.status, 0, ranked.stderr);
+  assert.equal(ranked.stdout, `corpus\t2\nnamed\t${a}\tlive\nnamed\t./${z}\tlive\n`);
+  const result = run(root, ["--read", "--named", `./${z}`, "--named", a]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `corpus\t2\nnamed\t./${z}\tlive\nnamed\t${a}\tlive\ndoc\t${a}\tA\n`
+    + `passage\t${a}\tA\t3\n# A\n\nUse A.\npage\t1\t1\n`);
+  assert.equal(run(root, ["--read", "--unread", "--named", `./${z}`, "--named", a]).stdout,
+    `corpus\t2\nnamed\t./${z}\tlive\nnamed\t${a}\tlive\nnot read\t${z}\tZ\n`);
+});
+
+test("ordinary request words in a spec do not nominate it for an absent code name", t => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, "doc/specs/archive.md", "# Delivery\n\nTry again when delivery fails.\n");
+  const result = run(root, ["--read", "--phrase", "ParcelRelay"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual([result.header, ...result.rows], [["corpus", "1"], ["phrase", "ParcelRelay", "0"], ["page", "1", "1"]]);
+});
+
+test("design nomination requires literal identifier punctuation without changing ranked hits", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, "doc/specs/hit.md", "# History\n\nUse READ_limit for #196.\n");
+  write(root, "doc/specs/decoy.md", "# History\n\nThe reading limits apply to 196 specs.\n");
+  const args = ["--phrase", "#196", "--phrase", "read_limit"];
+  for (const [mode, count] of [[[], "2"], [["--read"], "1"]]) {
+    const result = run(root, [...mode, ...args]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.rows.filter(([kind]) => kind === "phrase"), [["phrase", "#196", count], ["phrase", "read_limit", count]]);
+  }
 });
 
 test("phrase ranking ignores fully marked and excluded specs", (t) => {
@@ -358,7 +541,7 @@ test("S1: a repo with only docs/specs/ is indexed under the default dirs", (t) =
   write(root, "docs/specs/a.md", "# Alpha zephyr widget\n\n**Goal:** rank the widget.\n");
   for (const n of ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]) write(root, `docs/specs/filler-${n}.md`, filler(n));
   commit(root);
-  const r = run(root, ["--query", "zephyr widget"]);
+  const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["docs/specs/a.md"]);
 });
@@ -371,7 +554,7 @@ test("S2: repo flowGuards.specDirs replaces the defaults for the specs corpus", 
   write(root, "docs/specs/decoy2.md", "# zephyr widget decoy two\n");
   for (const n of ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]) write(root, `design/specs/filler-${n}.md`, filler(n));
   commit(root);
-  const r = run(root, ["--query", "zephyr widget"]);
+  const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["design/specs/a.md"]);
 });
@@ -384,10 +567,10 @@ test("S3: docs corpus excludes configured spec and plan dirs by literal path com
   write(root, "docs/guide.md", "# Guide\n\n## Configuring the ptarmigan gannet\n\nprose\n");
   for (let n = 1; n <= 4; n++) write(root, `docs/filler-${n}.md`, docFiller(n));
   commit(root);
-  const r = run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
+  const r = run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["docs/guide.md"]);
-  const specs = run(root, ["--query", "ptarmigan gannet"]);
+  const specs = run(root, ["--phrase", "ptarmigan gannet"]);
   assert.equal(specs.status, 0, specs.stderr);
   assert.ok(withDb(root, (db) => db.prepare("SELECT path FROM specs").all().map((x) => x.path)).includes("docs/[draft]/specs/s.md"));
 });
@@ -395,39 +578,32 @@ test("S3: docs corpus excludes configured spec and plan dirs by literal path com
 test("1: corpus boundary, ordering, draft skip, git status clean, exclude written once", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const r1 = run(root, ["--query", "zephyr widget"]);
+  const r1 = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r1.status, 0, r1.stderr);
   assert.deepEqual(paths(r1), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.deepEqual(r1.rows.map((r) => r[2]), ["root", "svc-a"]);
   const status = git(root, ["status", "--porcelain"]);
   assert.equal(status, "");
-  run(root, ["--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
   const exclude = readFileSync(join(root, ".git/info/exclude"), "utf8");
   assert.equal(exclude.split("\n").filter((l) => l === "/.pi/gauntlet/index.sqlite*").length, 1);
-});
-
-test("2: title outranks goal; --limit 1", (t) => {
-  const root = repo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  assert.deepEqual(paths(run(root, ["--query", "zephyr widget", "--limit", "1"])), ["doc/specs/a.md"]);
 });
 
 test("3: incremental refresh updates only the edited row; delete removes rows", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  run(root, ["--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
   const before = withDb(root, (database) => Object.fromEntries(database.prepare("SELECT path, mtime_ms, size FROM files").all().map((r) => [r.path, `${r.mtime_ms}:${r.size}`])));
   const b = join(root, "svc-a/doc/specs/b.md");
   writeFileSync(b, "# Beta service wombat kudu\n\n**Goal:** zephyr widget for the beta service.\n\nDeep in the body a zephyr appears.\n");
   utimesSync(b, new Date(), new Date(Date.now() + 5000));
-  assert.deepEqual(paths(run(root, ["--query", "wombat kudu"])), ["svc-a/doc/specs/b.md"]);
+  assert.deepEqual(paths(run(root, ["--phrase", "wombat kudu"])), ["svc-a/doc/specs/b.md"]);
   const after = withDb(root, (database) => Object.fromEntries(database.prepare("SELECT path, mtime_ms, size FROM files").all().map((r) => [r.path, `${r.mtime_ms}:${r.size}`])));
   assert.equal(after["doc/specs/a.md"], before["doc/specs/a.md"]);
   assert.notEqual(after["svc-a/doc/specs/b.md"], before["svc-a/doc/specs/b.md"]);
   const count = (root, sql, path) => withDb(root, (database) => Object.values(database.prepare(sql).get(path))[0]);
   assert.equal(count(root, "SELECT count(*) FROM specs WHERE path = ?", "svc-a/doc/specs/b.md"), 1);
   rmSync(b);
-  run(root, ["--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
   assert.equal(count(root, "SELECT count(*) FROM specs WHERE path = ?", "svc-a/doc/specs/b.md"), 0);
   assert.equal(count(root, "SELECT count(*) FROM files WHERE path = ?", "svc-a/doc/specs/b.md"), 0);
 });
@@ -435,46 +611,44 @@ test("3: incremental refresh updates only the edited row; delete removes rows", 
 test("4: schema_version mismatch rebuilds the db", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  run(root, ["--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
   withDb(root, (database) => database.prepare("UPDATE meta SET value = '999' WHERE key = 'schema_version'").run());
-  const r = run(root, ["--query", "zephyr widget"]);
+  const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(paths(r).length, 2);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "3");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "8");
 });
 
 test("5: a non-SQLite database is rebuilt", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, ".pi/gauntlet/index.sqlite", "not a sqlite database");
-  const r = run(root, ["--query", "zephyr widget"]);
+  const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "3");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "8");
 });
 
 test("6: telemetry join is output-only and tolerant", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  run(root, ["--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
   const filesBefore = withDb(root, (database) => JSON.stringify(database.prepare("SELECT * FROM files ORDER BY path").all()));
   write(root, "x", "x\n");
   write(root, "y", "y\n");
   telemetry(root, "doc/specs/a.yaml", "status: abandoned\n", "brainstorming");
-  assert.equal(run(root, ["--query", "zephyr widget"]).rows[0][4], "");
-  telemetry(root, "doc/specs/a.yaml", "status: shipped\nshipped_at: 2026-09-17T10:00:00Z\nderived:\n  modified_files:\n    - x\n    - y\n");
-  let r = run(root, ["--query", "zephyr widget"]);
-  assert.deepEqual(r.rows[0].slice(4, 8), ["shipped", "2026-09-17T10:00:00Z", "live", "x;y"]);
-  assert.equal(r.rows[0].length, 9);
-  assert.equal(r.rows[1][7], "");
+  const files = (r) => r.rows.filter(([kind]) => kind === "files");
+  const lookup = () => run(root, ["--read", "--phrase", "zephyr widget"]);
+  assert.deepEqual(files(lookup()), []);
+  telemetry(root, "doc/specs/a.yaml", "derived: { modified_files: [x, y] }");
+  assert.deepEqual(files(lookup()), [["files", "doc/specs/a.md", "x;y"]]);
   assert.equal(withDb(root, (database) => JSON.stringify(database.prepare("SELECT * FROM files ORDER BY path").all())), filesBefore);
-  telemetry(root, "doc/specs/a.yaml", "status: in_progress\nshipped_at: 2026-09-18T10:00:00Z\n");
-  r = run(root, ["--query", "zephyr widget"]);
-  assert.deepEqual(r.rows[0].slice(4, 8), ["in_progress", "2026-09-18T10:00:00Z", "live", "missing"]);
-  telemetry(root, "doc/specs/a.yaml", "status: [unclosed\n");
-  r = run(root, ["--query", "zephyr widget"]);
-  assert.equal(r.status, 0);
-  assert.deepEqual(r.rows[0].slice(4, 8), ["", "", "live", ""]);
+  telemetry(root, "doc/specs/a.yaml", "status: shipped");
+  assert.deepEqual(files(lookup()), [["files", "doc/specs/a.md", "missing"]]);
+  telemetry(root, "doc/specs/a.yaml", "status: [unclosed");
+  const r = lookup();
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(files(r), []);
   assert.match(r.stderr, /a\.yaml/);
 });
 
@@ -488,19 +662,18 @@ test("6b: files cell is the AC fixture - present paths kept, gone paths dropped,
   telemetry(root, "doc/specs/a.yaml", "status: shipped\nderived:\n  modified_files:\n    - src/x.ts\n    - src/gone.ts\n");
   telemetry(root, "doc/specs/b.yaml", "status: shipped\n");
   commit(root);
-  const r = run(root, ["--query", "quokka wallaby"]);
+  const r = run(root, ["--read", "--phrase", "quokka wallaby"]);
   assert.equal(r.status, 0, r.stderr);
-  const cells = Object.fromEntries(r.rows.map((row) => [row[1], row[7]]));
+  const cells = Object.fromEntries(r.rows.filter(([kind]) => kind === "files").map((row) => [row[1], row[2]]));
   assert.equal(cells["doc/specs/a.md"], "src/x.ts");
   assert.equal(cells["doc/specs/b.md"], "missing");
-  for (const row of r.rows) assert.equal(row.length, 9);
 });
 
 test("6c: files cell edge cases - order, spaces kept, all gone, non-array, null record", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const yaml = "doc/specs/a.yaml";
-  const files = () => run(root, ["--query", "zephyr widget"]).rows[0][7];
+  const files = () => run(root, ["--read", "--phrase", "zephyr widget"]).rows.find(([k]) => k === "files")?.[2] ?? "";
   write(root, "b.js", "");
   write(root, "a.js", "");
   write(root, "sp  aced.txt", "");
@@ -509,7 +682,6 @@ test("6c: files cell edge cases - order, spaces kept, all gone, non-array, null 
   write(root, "tab\there.js", "");
   telemetry(root, yaml, 'status: shipped\nderived:\n  modified_files:\n    - a.js\n    - "tab\\there.js"\n');
   assert.equal(files(), "a.js;tab here.js");
-  assert.equal(run(root, ["--query", "zephyr widget"]).rows[0].length, 9);
   telemetry(root, yaml, "status: shipped\nderived:\n  modified_files:\n    - 'sp  aced.txt'\n    - 7\n");
   assert.equal(files(), "sp  aced.txt");
   telemetry(root, yaml, "status: shipped\nderived:\n  modified_files:\n    - nope1\n    - nope2\n");
@@ -526,23 +698,22 @@ test("7: query sanitising tolerates embedded quotes", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "doc/specs/q.md", '# Quotes foo"bar ocelot\n\n**Goal:** "plain" ocelot words\n');
-  let r = run(root, ["--query", 'foo"bar ocelot']);
+  let r = run(root, ["--phrase", 'foo"bar ocelot']);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(paths(r).includes("doc/specs/q.md"));
-  r = run(root, ["--query", '"plain" ocelot']);
+  r = run(root, ["--phrase", '"plain" ocelot']);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(paths(r).includes("doc/specs/q.md"));
 });
 
-test("8: one line per hit, nine tab-separated fields, whitespace collapsed", (t) => {
+test("8: one ranked row per hit, five tab-separated fields, whitespace collapsed", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "doc/specs/t.md", "# Tab\tin\ttitle narwhal manatee\n\n**Goal:** narwhal manatee.\n\nbody narwhal\nline two\twith tab narwhal\r\nmore\n");
-  const r = run(root, ["--query", "narwhal manatee"]);
-  assert.deepEqual(r.header, HEADER);
-  assert.equal(r.rows.length, 1);
-  assert.equal(r.rows[0].length, 9);
-  assert.equal(r.rows[0][3], "Tab in title narwhal manatee");
+  const r = run(root, ["--phrase", "narwhal manatee"]);
+  assert.equal(paths(r).length, 1);
+  assert.equal(r.rows.at(-1).length, 5);
+  assert.equal(r.rows.at(-1)[2], "Tab in title narwhal manatee");
 });
 
 test("9: state is superseded only for a `- fully` banner in the title block", (t) => {
@@ -558,12 +729,19 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   write(root, "doc/specs/old-fenced.md", `# Old five\n\n\`\`\`markdown\n${banner}\n\`\`\`\n`);
   write(root, "doc/specs/old-h2.md", `# Old six\n\n## History\n\n${banner}\n`);
   write(root, "doc/specs/old-h3.md", `# Old seven\n\n### Detail\n\n${banner}\n`);
-  const r = run(root, ["--query", "kestrel marmot"]);
+  write(root, "doc/specs/old-scope-ends-fully.md", "# Old\n\n> **Superseded by:** [doc/specs/a.md](../x/b.md) - Retries (HTTP) - fully\n");
+  // The pre-read full-mark regex accepted these links without validating the label or href.
+  const baseFullMarks = [
+    ["href-whitespace", "doc/specs/New Rate.md", "./New Rate.md"],
+    ["href-unbalanced", "doc/specs/a.md", "./a).md"],
+    ["empty-link", "", ""],
+  ];
+  for (const [name, successor, href] of baseFullMarks) {
+    write(root, `doc/specs/old-${name}.md`, `# Old kestrel marmot\n\n> **Superseded by:** [${successor}](${href}) - fully\n`);
+  }
+  const r = run(root, ["--phrase", "kestrel marmot"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.header, HEADER);
-  assert.equal(r.header[6], "state");
-  assert.deepEqual(paths(r), ["doc/specs/old-fully.md"]);
-  assert.equal(r.rows[0][6], "superseded");
+  assert.deepEqual(paths(r), []);
   const states = withDb(root, (database) => Object.fromEntries(database.prepare("SELECT path, state FROM specs WHERE path LIKE 'doc/specs/old-%'").all().map((row) => [row.path, row.state])));
   assert.deepEqual(states, {
     "doc/specs/old-fully.md": "superseded",
@@ -574,243 +752,256 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
     "doc/specs/old-fenced.md": "live",
     "doc/specs/old-h2.md": "live",
     "doc/specs/old-h3.md": "superseded",
+    "doc/specs/old-scope-ends-fully.md": "live",
+    ...Object.fromEntries(baseFullMarks.map(([name]) => [`doc/specs/old-${name}.md`, "superseded"])),
   });
   assert.equal(withDb(root, (database) => database.prepare("SELECT state FROM specs WHERE path = 'doc/specs/a.md'").get().state), "live");
   assert.equal(withDb(root, (database) => database.prepare("SELECT title FROM specs WHERE path = 'doc/specs/blank-title.md'").get().title), "blank-title");
+
+  const live = "doc/specs/live.md", retired = "doc/specs/retired.md";
+  const partial = "> **Superseded by:** [doc/specs/b.md](./b.md) - Delivery";
+  const example = "> **Superseded by:** [doc/specs/example.md](./example.md) - Example";
+  write(root, live, `# Live\n\n~~~\n~~~text\n${banner}\n${example}\n~~~\n\n${partial}\n\nRelay.\n`);
+  write(root, retired, `# Retired\n\n~~~\n~~~text\n~~~\n\n${banner}\n\nRelay.\n`);
+  const read = run(root, ["--read", "--named", live, "--named", retired, "--phrase", "Relay"]);
+  assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(read.rows.filter(([kind]) => ["named", "phrase", "doc"].includes(kind)), [
+    ["named", live, "live"], ["named", retired, "superseded"], ["phrase", "Relay", "1"], ["doc", live, "Live"],
+  ]);
+  assert.deepEqual(read.rows.filter(([kind]) => kind === "mark"), [["mark", live, "Delivery", "doc/specs/b.md"]]);
+  assert.ok(read.rows.some(([line]) => line === "Relay."));
 });
 
-test("query and named lookups recognize a pull request as the full successor", (t) => {
-  const root = repo();
+test("ranked search preserves pre-read spec states and ranks around title blocks", (t) => {
+  const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const spec = "doc/specs/beacon.md";
+  const banner = "> **Superseded by:** [next.md](next.md) - fully";
+  const path = (name) => `doc/specs/${name}.md`;
+  const cases = [
+    ["bare-h2", `# Title\n##\n${banner}`, "superseded"],
+    ["blank-line", `# Title\n\n${banner}`, "superseded"],
+    ["h2", `# Title\n## History\n${banner}`, "live"],
+    ["setext", `Title\n=====\n${banner}`, "live"],
+    ["blockquote", `# Title\n> Context.\n${banner}`, "superseded"],
+    ["indent-h2", `# Title\n  ## History\n${banner}`, "superseded"],
+    ["tab-h2", `# Title\n##\tHistory\n${banner}`, "superseded"],
+    ["bare-h1", `#\n${banner}\n# Title`, "live"],
+    ["tab-h1", `#\tTitle\n${banner}`, "live"],
+  ];
+  for (const [name, text] of cases) write(root, path(name), `${text}\n\nRelay.\n`);
+  const result = run(root, ["--phrase", "Relay", ...cases.flatMap(([name]) => ["--named", path(name)])]);
+  assert.equal(result.status, 0, result.stderr);
+  // States and ranks were captured from the pre-read bundle.
+  assert.deepEqual([result.header, ...result.rows], [
+    ["corpus", "4"],
+    ...cases.map(([name, , state]) => ["named", path(name), state]),
+    ["phrase", "Relay", "4"],
+    ["rank", "path", "title", "phrases", "snippet"],
+    ["1", path("bare-h1"), "Title", "Relay", "Relay."],
+    ["2", path("setext"), "setext", "Relay", "Relay."],
+    ["3", path("tab-h1"), "tab-h1", "Relay", "Relay."],
+    ["4", path("h2"), "Title", "Relay", "Relay."],
+  ]);
+});
+
+test("read pages preserve every ordered row and admit before cutting passage lines", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const path = "doc/specs/a.md", successor = "doc/specs/b.md";
+  const mark = `> **Superseded by:** [${successor}](b.md) - Limits`;
+  write(root, "file", "data\n");
+  telemetry(root, "doc/specs/a.yaml", "derived: { modified_files: [file] }");
+  const prefix = "Relay " + "x".repeat(7993);
+  const tail = "é" + "x".repeat(7998);
+  const shortLines = Array.from({ length: 1500 }, (_, i) => String(i));
+  const text = ["# Title", "", mark, "~~~", prefix + tail.repeat(4), ...shortLines, "~~~"];
+  write(root, path, text.join("\n") + "\n");
+  const header = `passage\t${path}\tTitle\t`;
+  const readLimit = [...text.join("\n")].length + header.length + String(text.length).length + 2;
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit } } }));
+  const args = ["--read", "--named", path, "--phrase", "Relay"];
+  const joined = [];
+  let previous;
+  for (let n = 1; n <= 3; n++) {
+    const result = run(root, n === 1 ? args : [...args, "--page", String(n)]);
+    assert.equal(result.status, 0, result.stderr);
+    const lines = result.stdout.slice(0, -1).split("\n");
+    assert.ok(Buffer.byteLength(result.stdout) <= 40000);
+    assert.ok(lines.length <= 1500);
+    assert.equal(lines.pop(), `page\t${n}\t3`);
+    if (previous) {
+      const bytesWithNextLine = Buffer.byteLength([...previous, lines[0], ""].join("\n")) + 64;
+      assert.ok(bytesWithNextLine > 40000 || previous.length + 2 > 1500);
+    }
+    previous = lines;
+    joined.push(...lines);
+  }
+  assert.deepEqual(joined, ["corpus\t1", `named\t${path}\tlive`, "phrase\tRelay\t1", `doc\t${path}\tTitle`,
+    `files\t${path}\tfile`, `mark\t${path}\tLimits\t${successor}`, header + (text.length + 4),
+    ...text.slice(0, 4), prefix, ...Array(4).fill(tail), ...text.slice(5)]);
+  const unavailable = run(root, [...args, "--page", "4"]);
+  assert.equal(unavailable.status, 1);
+  assert.match(unavailable.stderr, /page 4 out of range: 3 pages/);
+});
+
+test("last unread lookup uses each corpus's last successful non-prepared read", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
+  write(root, "doc/specs/a.md", "# Queue\n\n## Limits\n\nRelay\n");
+  write(root, "doc/guide.md", "# Guide\n\n## Setup\n\nPort\n");
+  const unread = ["--read", "--unread"], last = [...unread, "--last"];
+  const docs = ["--corpus", "docs"], specSelectors = ["--named", "doc/specs/a.md", "--phrase", "Relay"];
+  const docSelectors = [...docs, "--phrase", "Port"];
+  const check = (args, expected) => {
+    const result = run(root, args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, expected);
+  };
+  const none = "last\tnone\n";
+  check(last, none);
+  assert.equal(run(root, ["--prepared", "--read", ...specSelectors]).status, 0);
+  check(last, none);
+
+  const since = Math.floor(Date.now() / 1000);
+  assert.equal(run(root, ["--read", ...specSelectors, "--phrase", "Relay"]).status, 0);
+  assert.equal(run(root, ["--read", ...docSelectors]).status, 0);
+  assert.equal(run(root, ["--read", "--page", "2", "--phrase", "Missing"]).status, 1);
+  const specsOutput = run(root, [...unread, ...specSelectors]).stdout;
+  const docsOutput = run(root, [...unread, ...docSelectors]).stdout;
+  assert.match(specsOutput, /^not read\tdoc\/specs\/a\.md\tQueue; Limits$/m);
+  assert.match(docsOutput, /^not read\tdoc\/guide\.md\tSetup$/m);
+  check([...last, "--after", String(since)], specsOutput);
+  check([...last, ...docs], docsOutput);
+  check([...last, "--after", String(Math.floor(Date.now() / 1000) + 60)], none);
+  check(last, specsOutput);
+
+  const replacement = ["--phrase", "Missing"];
+  assert.equal(run(root, ["--read", ...replacement]).status, 0);
+  check(last, run(root, [...unread, ...replacement]).stdout);
+  check([...last, ...docs], docsOutput);
+});
+
+test("ranked and named gate lookups recognize a pull request as the full successor", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const spec = "doc/specs/beacon.md", phrase = "copper beacon";
   write(root, spec, "# Copper beacon\n\n> **Superseded by:** [acme/widgets#12](https://github.com/acme/widgets/pull/12) - fully\n");
-  const query = run(root, ["--query", "copper beacon"]);
-  assert.equal(query.status, 0, query.stderr);
-  assert.deepEqual(query.rows.map(row => [row[1], row[6]]), [[spec, "superseded"]]);
-  const named = run(root, ["--prepared", "--named", spec]);
+  commit(root);
+  const cache = join(root, ".git/gate/index.sqlite");
+  const prep = run(root, ["--prepare", "--spec-dir", "doc/specs", "--rev", "HEAD", "--cache", cache]);
+  assert.equal(prep.status, 0, prep.stderr);
+  const db = new DatabaseSync(cache, { readOnly: true });
+  t.after(() => db.close());
+  assert.equal(db.prepare("SELECT state FROM specs WHERE path = ?").get(spec)?.state, "superseded");
+  const ranked = run(root, ["--prepared", "--cache", cache, "--phrase", phrase]);
+  assert.equal(ranked.status, 0, ranked.stderr);
+  assert.deepEqual(paths(ranked), []);
+  const named = run(root, ["--prepared", "--cache", cache, "--named", spec]);
   assert.equal(named.status, 0, named.stderr);
   assert.deepEqual(named.rows, [["named", spec, "superseded"]]);
+});
+
+test("prepared gate reads use the committed title block and passages without recording a lookup", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const spec = "doc/specs/relay.md", phrase = "mail queue";
+  write(root, spec, `# Relay\n\n> **Superseded by:** [Next](./next.md) - Limits\n\n## Routing\n\nUse the ${phrase}.\n`);
+  commit(root);
+  const selectors = ["--phrase", phrase, "--read"];
+  const working = run(root, selectors);
+  assert.equal(working.status, 0, working.stderr);
+  const cache = join(root, ".git/gate/index.sqlite");
+  write(root, spec, "# Changed in the working tree\n");
+  const prep = run(root, ["--prepare", "--spec-dir", "doc/specs", "--rev", "HEAD", "--cache", cache]);
+  assert.equal(prep.status, 0, prep.stderr);
+  const prepared = ["--prepared", "--cache", cache];
+  const read = run(root, [...prepared, ...selectors]);
+  assert.equal(read.status, 0, read.stderr);
+  assert.equal(read.stdout, working.stdout);
+  assert.deepEqual([read.header, ...read.rows], [
+    ["corpus", "1"], ["phrase", phrase, "1"], ["doc", spec, "Relay"],
+    ["mark", spec, "Limits", "Next"], ["passage", spec, "Routing", "3"],
+    ["## Routing"], ["Use the mail queue."], ["page", "1", "1"],
+  ]);
+  const last = run(root, [...prepared, "--read", "--unread", "--last"]);
+  assert.equal(last.status, 0, last.stderr);
+  assert.equal(last.stdout, "last\tnone\n");
 });
 
 test("10: usage errors exit 1, environment errors exit 2", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  assert.equal(run(root, []).status, 1);
-  assert.equal(run(root, ["--query", "zephyr widget", "--limit", "0"]).status, 1);
-  assert.equal(run(root, ["--query", "zephyr widget", "--limit", "x"]).status, 1);
-  assert.equal(run(root, ["--query", "zephyr widget", "--json"]).status, 1);
-  assert.equal(run(root, ["--query", "zephyr widget", "--exclude"]).status, 1);
-  assert.equal(run(root, ["--query", "a"]).status, 1);
+  const phrase = ["--phrase", "zephyr"];
+  for (const args of [[], ["--read"], ["--query", "zephyr widget"], ["--read", "--limit", "1", ...phrase],
+    [...phrase, "--page", "1"], [...phrase, "--unread"], [...phrase, "--read", "--unread", "--page", "1"],
+    [...phrase, "--read", "--page", "0"], [...phrase, "--read", "--page", "1.5"], [...phrase, "--read", "--page"],
+    [...phrase, "--last"], [...phrase, "--after", "0"], ["--read", "--last"],
+    ["--read", "--unread", "--last", ...phrase], ["--read", "--unread", "--last", "--named", "doc/specs/a.md"],
+    ["--read", "--unread", "--after", "0", ...phrase], ["--read", "--unread", "--last", "--after", "bad"]]) {
+    const result = run(root, args);
+    assert.equal(result.status, 1, JSON.stringify(args));
+    assert.match(result.stderr, /usage:/);
+  }
+  assert.equal(run(root, ["--phrase", "zephyr widget", "--limit", "0"]).status, 1);
+  assert.equal(run(root, ["--phrase", "zephyr widget", "--limit", "x"]).status, 1);
+  assert.equal(run(root, ["--phrase", "zephyr widget", "--json"]).status, 1);
+  assert.equal(run(root, ["--phrase", "zephyr widget", "--exclude"]).status, 1);
   const bare = mkdtempSync(join(tmpdir(), "gsi-bare-"));
   t.after(() => rmSync(bare, { recursive: true, force: true }));
-  assert.equal(run(bare, ["--query", "zephyr widget"]).status, 2);
+  assert.equal(run(bare, ["--phrase", "zephyr widget"]).status, 2);
 });
 
-test("11: AC1 fixture - exactly the strong row; no-match and all-common queries return header only", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const common = (n) => `# Plain spec ${n}\n\n**Goal:** plain goal ${n}.\n\nThe body mentions the common shared vocabulary.\n`;
-  write(root, "doc/specs/strong.md", "# Strong heron ibis\n\n**Goal:** heron ibis jackal.\n\nbody\n");
-  for (let n = 1; n <= 5; n++) write(root, `doc/specs/p${n}.md`, common(n));
-  commit(root);
-  const strong = run(root, ["--query", "heron ibis jackal common", "--limit", "10"]);
-  assert.equal(strong.status, 0, strong.stderr);
-  assert.deepEqual(paths(strong), ["doc/specs/strong.md"]);
-  for (const q of ["yeti unicorn", "common shared"]) {
-    const r = run(root, ["--query", q]);
-    assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(r.header, HEADER);
-    assert.deepEqual(r.rows, []);
-  }
-});
-
-test("12: evidence identity - stem variants of one word are one term", (t) => {
+test("D1: --corpus specs and omitted --corpus are byte-identical", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/specs/cfg.md", "# Configuration lemur index\n\n**Goal:** configure the lemur index.\n\nbody\n");
-  for (const q of ["configuration configuration", "Configuration configure", "index indexing"]) {
-    const r = run(root, ["--query", q]);
-    assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(r.rows, [], q);
-  }
-  assert.deepEqual(paths(run(root, ["--query", "configuration lemur"])), ["doc/specs/cfg.md"]);
-});
-
-test("13: ratio - a row far below the best live score is dropped; an equal pair is kept", (t) => {
-  const root = repo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/specs/r1.md", "# Otter pangolin vole yak emu dingo\n\n**Goal:** otter pangolin vole yak emu dingo.\n\nbody\n");
-  write(root, "doc/specs/r2.md", "# Otter pangolin service\n\n**Goal:** otter pangolin.\n\nbody\n");
-  write(root, "doc/specs/weak-super.md", "# Otter pangolin service archive\n\n> **Superseded by:** [doc/specs/r1.md](./r1.md) - fully\n\n**Goal:** otter pangolin.\n\nbody\n");
-  write(root, "doc/specs/e1.md", "# Quail raccoon\n\n**Goal:** quail raccoon.\n\nbody\n");
-  write(root, "doc/specs/e2.md", "# Quail raccoon\n\n**Goal:** quail raccoon.\n\nbody\n");
-  const r = run(root, ["--query", "otter pangolin vole yak emu dingo"]);
-  assert.deepEqual(paths(r), ["doc/specs/r1.md"]);
-  const pair = run(root, ["--query", "quail raccoon"]);
-  assert.deepEqual(paths(pair).sort(), ["doc/specs/e1.md", "doc/specs/e2.md"]);
-  assert.equal(pair.rows[0][0], pair.rows[1][0]);
-});
-
-test("14: superseded rows sort after live rows and never set the ratio bar", (t) => {
-  const root = repo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/specs/old.md", "# Otter pangolin vole yak emu dingo\n\n> **Superseded by:** [doc/specs/new.md](./new.md) - fully\n\n**Goal:** otter pangolin vole yak emu dingo.\n");
-  write(root, "doc/specs/new.md", "# Otter pangolin service\n\n**Goal:** otter pangolin.\n\nbody\n");
-  const r = run(root, ["--query", "otter pangolin vole yak emu dingo"]);
-  assert.deepEqual(paths(r), ["doc/specs/new.md", "doc/specs/old.md"]);
-  assert.deepEqual(r.rows.map((row) => row[6]), ["live", "superseded"]);
-  assert.ok(Math.abs(Number(r.rows[1][0])) > Math.abs(Number(r.rows[0][0])));
-  assert.deepEqual(paths(run(root, ["--query", "otter pangolin vole yak emu dingo", "--limit", "1"])), ["doc/specs/new.md"]);
-  assert.deepEqual(paths(run(root, ["--query", "vole yak"])), ["doc/specs/old.md"]);
-});
-
-test("15: --exclude removes a path before the filter so it never sets the bar", (t) => {
-  const root = repo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/specs/self.md", "# Sloth tapir vole yak emu dingo\n\n**Goal:** sloth tapir vole yak emu dingo.\n\nbody\n");
-  write(root, "doc/specs/pred.md", "# Sloth tapir service\n\n**Goal:** sloth tapir.\n\nbody\n");
-  const q = ["--query", "sloth tapir vole yak emu dingo"];
-  assert.deepEqual(paths(run(root, q)), ["doc/specs/self.md"]);
-  assert.deepEqual(paths(run(root, [...q, "--exclude", "doc/specs/self.md"])), ["doc/specs/pred.md"]);
-  assert.deepEqual(paths(run(root, [...q, "--exclude", "doc/specs/nope.md"])), ["doc/specs/self.md"]);
-});
-
-test("16: punctuation splits into distinct evidence terms and query order does not change rows", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/specs/cfg.md", "# Configuration lemur index\n\n**Goal:** configure the lemur index.\n\nbody\n");
-  write(root, "doc/specs/cf.md", "# Config file lynx\n\n**Goal:** config file.\n\nbody\n");
-  for (let n = 1; n <= 5; n++) write(root, `doc/specs/p${n}.md`, `# Plain spec ${n}\n\n**Goal:** plain goal ${n}.\n\nthe plain body\n`);
-  commit(root);
-  const common = run(root, ["--query", "the-lemur"]);
-  assert.equal(common.status, 0, common.stderr);
-  assert.deepEqual(common.header, HEADER);
-  assert.deepEqual(common.rows, []);
-  const distinct = run(root, ["--query", "configuration-lemur"]);
-  assert.equal(distinct.status, 0, distinct.stderr);
-  assert.deepEqual(paths(distinct), ["doc/specs/cfg.md"]);
-  assert.deepEqual(paths(run(root, ["--query", "config config-file"])), paths(run(root, ["--query", "config-file config"])));
-});
-
-test("21: three-spec corpus, no match - header only plus the small-corpus note", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const n of ["one", "two", "three"]) write(root, `doc/specs/filler-${n}.md`, filler(n));
-  commit(root);
-  const r = run(root, ["--query", "yeti unicorn"]);
-  assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.header, HEADER);
-  assert.deepEqual(r.rows, []);
-  assert.equal(r.stderr, `gauntlet-spec-index: specs corpus has 3 documents - ${NOTE}\n`);
-});
-
-test("22: MIN_CORPUS boundary - note at N = 9, silent at N = 10, rows unaffected", (t) => {
-  const root = boundaryRepo(["one", "two", "three"]);
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const nine = run(root, ["--query", "yeti unicorn"]);
-  assert.equal(nine.status, 0, nine.stderr);
-  assert.deepEqual(nine.rows, []);
-  assert.equal(nine.stderr, `gauntlet-spec-index: specs corpus has 9 documents - ${NOTE}\n`);
-  write(root, "doc/specs/filler-four.md", filler("four"));
-  commit(root);
-  for (const q of ["yeti unicorn", "common shared"]) {
-    const r = run(root, ["--query", q]);
-    assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(r.header, HEADER);
-    assert.deepEqual(r.rows, []);
-    assert.equal(r.stderr, "");
-  }
-  const strong = run(root, ["--query", "heron ibis jackal common", "--limit", "10"]);
-  assert.equal(strong.status, 0, strong.stderr);
-  assert.deepEqual(paths(strong), ["doc/specs/strong.md"]);
-  assert.equal(strong.stderr, "");
-});
-
-test("23: n is the table count before --exclude", (t) => {
-  const root = boundaryRepo(["one", "two", "three", "four"]);
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const r = run(root, ["--query", "yeti unicorn", "--exclude", "doc/specs/p1.md"]);
-  assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.header, HEADER);
-  assert.deepEqual(r.rows, []);
-  assert.equal(r.stderr, "");
-});
-
-test("D1: --corpus specs and omitted --corpus are byte-identical; nine columns", (t) => {
-  const root = repo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const plain = run(root, ["--query", "zephyr widget"]);
-  const explicit = run(root, ["--query", "zephyr widget", "--corpus", "specs"]);
+  const plain = run(root, ["--phrase", "zephyr widget"]);
+  const explicit = run(root, ["--phrase", "zephyr widget", "--corpus", "specs"]);
   assert.equal(explicit.status, 0, explicit.stderr);
   assert.equal(explicit.stdout, plain.stdout);
-  assert.deepEqual(explicit.header, HEADER);
 });
 
 test("D11: unknown --corpus exits 1 with usage", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const r = run(root, ["--query", "zephyr widget", "--corpus", "notes"]);
+  const r = run(root, ["--phrase", "zephyr widget", "--corpus", "notes"]);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /usage:/);
-  assert.equal(run(root, ["--query", "zephyr widget", "--corpus"]).status, 1);
+  assert.equal(run(root, ["--phrase", "zephyr widget", "--corpus"]).status, 1);
 });
 
-test("D12: a schema 2 cache is rebuilt to 3 with both tables present", (t) => {
+for (const schema of [3, 4, 5, 6, 7]) test(`D12: a schema ${schema} cache is rejected in prepared mode and rebuilt on refresh`, (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  run(root, ["--query", "zephyr widget"]);
-  withDb(root, (database) => database.prepare("UPDATE meta SET value = '2' WHERE key = 'schema_version'").run());
-  const r = run(root, ["--query", "zephyr widget"]);
+  const args = ["--phrase", "zephyr widget"];
+  run(root, args);
+  withDb(root, (database) => {
+    database.prepare("UPDATE meta SET value = ? WHERE key = 'schema_version'").run(String(schema));
+    database.prepare("UPDATE specs SET state = 'superseded' WHERE path = 'doc/specs/a.md'").run();
+  });
+  const prepared = run(root, ["--prepared", ...args]);
+  assert.equal(prepared.status, 2);
+  assert.match(prepared.stderr, /--prepare/);
+  const r = run(root, args);
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "3");
+  assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "8");
   const tables = withDb(root, (database) => database.prepare("SELECT name FROM sqlite_master WHERE name IN ('specs', 'docs') ORDER BY name").all().map((row) => row.name));
   assert.deepEqual(tables, ["docs", "specs"]);
   const cols = withDb(root, (database) => database.prepare("PRAGMA table_info(files)").all().map((row) => row.name));
   assert.deepEqual(cols, ["corpus", "path", "mtime_ms", "size"]);
 });
 
-test("D10-specs: a `## ` line inside a code fence is not a heading", (t) => {
-  const root = repo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/specs/fenced.md", "# Fenced pelican\n\n**Goal:** pelican.\n\n```markdown\n## Not a heading pelican\n```\n\n## Real heading\n");
-  run(root, ["--query", "zephyr widget"]);
-  const h = withDb(root, (database) => database.prepare("SELECT headings FROM specs WHERE path = 'doc/specs/fenced.md'").get().headings);
-  assert.equal(h, "Real heading");
-});
-
 test("D2: docs include defaults and fixed exclusions", (t) => {
   const root = docsRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const r = run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
+  const r = run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(r.header, DOCS_HEADER);
   assert.deepEqual(paths(r), ["doc/guide.md"]);
-  assert.equal(r.rows[0].length, 4);
   assert.deepEqual(docsPaths(root), ["README.md", ...[1, 2, 3, 4].map((n) => `doc/filler-${n}.md`), "doc/guide.md"]);
   overrides(root, [".pi/**/*.md", ".worktrees/**/*.md", "doc/**/*.md"]);
-  assert.equal(run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]).status, 0);
+  assert.equal(run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]).status, 0);
   assert.deepEqual(docsPaths(root), [".pi/gauntlet.md", ...[1, 2, 3, 4].map((n) => `doc/filler-${n}.md`), "doc/guide.md"]);
-  const two = gitRepo();
-  t.after(() => rmSync(two, { recursive: true, force: true }));
-  write(two, "doc/x.md", decoy);
-  write(two, "doc/y.md", decoy);
-  commit(two);
-  const tiny = run(two, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
-  assert.equal(tiny.status, 0, tiny.stderr);
-  assert.deepEqual(tiny.header, DOCS_HEADER);
-  assert.deepEqual(tiny.rows, []);
-  assert.equal(tiny.stderr, `gauntlet-spec-index: docs corpus has 2 documents - ${NOTE}\n`);
-});
-
-test("D3: shared confidence rejects common body-only hits", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/strong.md", "# Strong heron ibis\n\n## jackal\n\nbody\n");
-  for (let n = 1; n <= 5; n++) write(root, `doc/p${n}.md`, `# Plain doc ${n}\n\nThe body mentions the common shared vocabulary.\n`);
-  commit(root);
-  const r = run(root, ["--corpus", "docs", "--query", "heron ibis jackal common", "--limit", "10"]);
-  assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(paths(r), ["doc/strong.md"]);
 });
 
 test("D4: no cross-corpus leakage", (t) => {
@@ -818,24 +1009,23 @@ test("D4: no cross-corpus leakage", (t) => {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "doc/guide.md", "# zephyr widget guide\n\n## zephyr widget\n");
   for (let n = 1; n <= 4; n++) write(root, `doc/filler-${n}.md`, docFiller(n));
-  assert.deepEqual(paths(run(root, ["--query", "zephyr widget"])), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  const docs = run(root, ["--corpus", "docs", "--query", "zephyr widget"]);
+  assert.deepEqual(paths(run(root, ["--phrase", "zephyr widget"])), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
+  const docs = run(root, ["--corpus", "docs", "--phrase", "zephyr widget"]);
   assert.deepEqual(paths(docs), ["doc/guide.md"]);
-  assert.deepEqual(docs.header, DOCS_HEADER);
 });
 
 test("D5: independent cache refresh in both directions", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "doc/guide.md", "# Guide\n\n## zephyr widget\n");
-  run(root, ["--query", "zephyr widget"]);
-  run(root, ["--corpus", "docs", "--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
+  run(root, ["--corpus", "docs", "--phrase", "zephyr widget"]);
   const files = () => withDb(root, (db) => Object.fromEntries(db.prepare("SELECT corpus, path, mtime_ms FROM files").all().map((r) => [`${r.corpus}:${r.path}`, r.mtime_ms])));
   const before = files();
   utimesSync(join(root, "doc/specs/a.md"), new Date(), new Date(Date.now() + 5000));
-  run(root, ["--corpus", "docs", "--query", "zephyr widget"]);
+  run(root, ["--corpus", "docs", "--phrase", "zephyr widget"]);
   assert.deepEqual(files(), before);
-  run(root, ["--query", "zephyr widget"]);
+  run(root, ["--phrase", "zephyr widget"]);
   assert.notEqual(files()["specs:doc/specs/a.md"], before["specs:doc/specs/a.md"]);
   assert.equal(files()["docs:doc/guide.md"], before["docs:doc/guide.md"]);
   assert.deepEqual(docsPaths(root), ["doc/guide.md"]);
@@ -849,7 +1039,7 @@ test("D6: overrides replace defaults but cannot bypass exclusions", (t) => {
   write(root, "svc/CONTRIBUTING.md", decoy);
   write(root, "svc/doc/inner.md", decoy);
   commit(root);
-  const search = () => run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
+  const search = () => run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]);
   overrides(root, ["notes/**/*.md"]);
   assert.equal(search().status, 0);
   assert.deepEqual(docsPaths(root), ["notes/a.md"]);
@@ -872,7 +1062,7 @@ test("D6b: overrides file resolution order", (t) => {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "doc/gauntlet.md", "# shared\n## spec-index\n- docs: `notes/**/*.md`\n");
   write(root, "notes/a.md", decoy);
-  const search = () => run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
+  const search = () => run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]);
   assert.equal(search().status, 0);
   assert.deepEqual(docsPaths(root), ["notes/a.md"]);
   write(root, "gauntlet.md", "# shared\n## spec-index\n- docs: `other/**/*.md`\n");
@@ -884,69 +1074,19 @@ test("D6b: overrides file resolution order", (t) => {
   assert.deepEqual(docsPaths(root), ["doc/filler-1.md", "doc/filler-2.md", "doc/filler-3.md", "doc/filler-4.md", "doc/gauntlet.md", "doc/guide.md"]);
 });
 
-test("D7: heading hits are strong, body-only hits are not", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/h.md", "# H\n\n## Setup\n\n## Feeding the kudu wombat\n\nprose\n");
-  write(root, "doc/b.md", "# B\n\n## Setup\n\nkudu wombat in the body only\n");
-  for (let n = 1; n <= 4; n++) write(root, `doc/filler-${n}.md`, docFiller(n));
-  commit(root);
-  const r = run(root, ["--corpus", "docs", "--query", "kudu wombat"]);
-  assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(paths(r), ["doc/h.md"]);
-});
-
-test("D8: snippet selects heading line or body fallback", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const longHeading = "Feeding the wandering herds across twelve distant valleys before finally finding the kudu wombat";
-  write(root, "doc/h.md", `# H\n\n## Setup\n\n## ${longHeading}\n\nprose\n`);
-  write(root, "doc/t.md", "# lynx ocelot title\n\n## Unrelated\n\nbody says lynx ocelot here\n");
-  for (let n = 1; n <= 4; n++) write(root, `doc/filler-${n}.md`, docFiller(n));
-  commit(root);
-  const heading = run(root, ["--corpus", "docs", "--query", "kudu wombat"]);
-  assert.deepEqual(paths(heading), ["doc/h.md"]);
-  assert.equal(heading.rows[0][3], longHeading);
-  const body = run(root, ["--corpus", "docs", "--query", "lynx ocelot"]);
-  assert.deepEqual(paths(body), ["doc/t.md"]);
-  assert.match(body.rows[0][3], /body says lynx ocelot/);
-  assert.doesNotMatch(body.rows[0][3], /[\u0001\u0002]/);
-});
-
 test("D9: deleted files and symlinks are skipped, stale rows removed", (t) => {
   const root = docsRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   write(root, "doc/gone.md", "# Gone\n\n## ptarmigan gannet\n");
   commit(root);
-  run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
+  run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]);
   assert.ok(docsPaths(root).includes("doc/gone.md"));
   rmSync(join(root, "doc/gone.md"));
   symlinkSync(join(root, "doc/specs/a.md"), join(root, "doc/link.md"));
   symlinkSync(join(root, "doc/nowhere.md"), join(root, "doc/dangling.md"));
-  const r = run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
+  const r = run(root, ["--corpus", "docs", "--phrase", "ptarmigan gannet"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/guide.md"]);
   for (const p of ["doc/gone.md", "doc/link.md", "doc/dangling.md"]) assert.ok(!docsPaths(root).includes(p), p);
   assert.equal(withDb(root, (db) => db.prepare("SELECT count(*) AS c FROM files WHERE corpus = 'docs' AND path = 'doc/gone.md'").get().c), 0);
-});
-
-test("D10: fenced headings and shorter nested fences are ignored", (t) => {
-  const root = docsRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/f.md", "# F\n\n```\n## kudu wombat\n```\n\nbody\n");
-  write(root, "doc/nested.md", "# N\n\n````markdown\n```js\n## inner heading\n```\n## still fenced\n````\n");
-  run(root, ["--corpus", "docs", "--query", "ptarmigan gannet"]);
-  for (const p of ["doc/f.md", "doc/nested.md"]) assert.equal(withDb(root, (db) => db.prepare("SELECT headings FROM docs WHERE path = ?").get(p).headings), "");
-});
-
-test("D13: five-document docs corpus with rare heading terms returns rows and no note", (t) => {
-  const root = gitRepo();
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, "doc/strong.md", "# Strong doc\n\n## heron ibis\n\n## jackal\n\nbody\n");
-  for (let n = 1; n <= 4; n++) write(root, `doc/p${n}.md`, `# Plain doc ${n}\n\nThe body mentions the common shared vocabulary.\n`);
-  commit(root);
-  const r = run(root, ["--corpus", "docs", "--query", "heron ibis jackal common", "--limit", "10"]);
-  assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(paths(r), ["doc/strong.md"]);
-  assert.equal(r.stderr, "");
 });

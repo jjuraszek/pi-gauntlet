@@ -21,6 +21,8 @@ Expand the scout task below once per leg, home first, using that leg's worktree
 as `cwd` and a distinct `<GATHER_DIR>/scout-<index>.md` output. Preserve one scout
 for a single-member run. Keep context-builder home-owned and conditional.
 
+Before dispatching the scouts, run `date -u +%s` and retain its output as `LOOKUP_AFTER` for draft assembly.
+
 Set the substep, then dispatch one foreground parallel-tasks `subagent` call (`async: false`; no
 `model:` — pi-cohort `agentOverrides` owns builder models). Preserve the parallel batch and await
 its terminal result before assembling the draft:
@@ -52,6 +54,7 @@ Scout (always dispatched):
 
 > Recon for an upcoming design discussion. The request: `<initial prompt verbatim>`.
 > Owning leg: `<repo>`; touched paths in this leg: `<paths or unresolved>`.
+> Use only index output for specs. Open no spec file, before or after nomination, including during the rules walk and code read. Keep every content search, file find and listing outside the resolved spec folders. Never root one inside a spec folder, and exclude the spec folders from every search rooted above one. Use a tool that supports those exclusions, or split the operation across roots that do not contain spec folders. Discard any result line from a spec file. Record rules-file links into resolved spec folders by path without opening them.
 > Apply `../legs.md`'s rules walk: root and touched-directory `AGENTS.md`
 > and `CLAUDE.md`, one hop of local documentation links in prose, bullets, and
 > tables, deduped by `realpath`; linked documents contribute no more links.
@@ -71,40 +74,16 @@ Scout (always dispatched):
 > `Framing: <the strongest cited case that the request as framed is the wrong change - a path that already covers it, a sound convention it cuts across, an existing convention it would extend that is itself the debt, a band-aid where the root cause is reachable, or a smaller change with the same outcome>`
 > or `Framing: no objection - checked <what was read>`; this line is
 > evidence for the design discussion, not a verdict - the main loop decides. Cite
-> exact paths and line ranges. If a spec you cite carries a supersession marker
-> (default: a `> **Superseded by:**` banner; the project's overrides may define
-> another format), follow the successor for the superseded scope and cite it
-> instead; cite the old spec only for its unsuperseded sections (banner contract:
-> `superseding.md`). Predecessor check: compose a 5-15 term keyword query
-> from the request (topic nouns, component names, file names - not stop words; if
-> the request is only a ticket reference, take the terms from the ticket title, body,
-> and every `Reporter note:` labeled section in its comments via the resolved tracker
-> CLI when a fetch path exists, otherwise use the fallback below). Fetch comments
-> independently of context-builder, in pages of 50 until a short page. Match sections
-> anywhere in each comment regardless of author; accept either ordering with
-> `Overlap evidence:` and exclude that evidence part. Include every matched section's
-> terms in the query, keeping literal file paths intact rather than shortening them
-> to stems. Run
-> `node <SPEC_INDEX> --query '<keywords>' --limit 10` from the worktree root,
-> keeping the keywords inside single quotes, and treat its rows as the candidate
-> list; zero rows means the index found no evidence, not that no predecessor exists -
-> judge `Predecessor: none` from the code recon. When the command output contains a line
-> ending "too small for the confidence rule; no rows returned" (a diagnostic, not a row) and
-> the code recon names no predecessor, write
-> `Predecessor: none (specs corpus too small: <n> documents)`, copying <n> from that
-> line. If the command fails, fall back to
-> listing the project's spec directory
-> and reading titles and `**Goal:**` lines, and write
-> `Spec index unavailable - predecessor check used directory listing.` in your
-> handoff. Either way open at
-> most five candidates whose topic matches this request, and name any whose design
-> this request replaces or amends with the section(s) affected - `Predecessor:
-> <path>, <scope>` - or `Predecessor: none`.
+> exact paths and line ranges. Predecessor check: after the code read, list every code name the request carries or the touched code defines: classes, functions, tables, settings, flags, file names and ticket ids. Keep broad names; pass no ordinary word.
+> For a ticket-only request, also take names from its title, body and every `Reporter note:` section when a fetch path exists; otherwise use the code read alone. Fetch comments independently through the resolved tracker CLI in pages of 50 until a short page. Match sections anywhere regardless of author; accept either ordering with `Overlap evidence:` and leave that evidence part out. Keep literal file paths whole.
+> Run `node <SPEC_INDEX> --read --phrase '<name>' ... --named '<path>' ...` from the worktree root. Pass every name and every spec path the request names; single-quote each value and omit absent selectors. With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line.
+> Request a spec by path through `--named`. The index nominates every searchable body hit. Run page 1, read the page count from its last row (`page`, page number, page count), then run pages 2 through that count in order with the same selectors and `--page <n>`. Read each result as printed. Read no tool-saved output file and write none. If the shell tool reports truncating a spec page, stop the spec lookup, use only predecessors cited by the code read, and write `Spec lookup unavailable: page <n> truncated`.
+> When a name is refused for having no letter or digit, drop it and retry once, skipping the command if no selector remains. On failure write `Spec lookup unavailable: <first error line>` and use only predecessors cited by the code read.
+> Copy no `not read` rows from either lookup and write no lookup selector lines in the handoff.
+> Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read. Also enter, as builds on, a spec whose read passage states a decision the change must respect. Use `replaces` when the request discards the earlier decision, `amends` when it changes part of the decision and keeps the rest. Copy each `Spec:` entry path from a `doc` row and write no `Spec:` entry without one. Use `Spec: <path> - <builds on | replaces | amends> - <decision contributed or sections replaced or amended>`; state what the decision means for this request in one sentence of your own. Keep passage text out of the draft and omit unrelated hits silently, including from notes. Under the entry, write one `  Superseded: <scope> -> <successor path>` line for every `mark` row under that spec's `doc` row; copy both the scope and the successor path, and cite that successor for the superseded scope.
+> Write `Predecessor: <path>, <scope>` for each replaced or amended spec, or `Predecessor: none`. Keep the `Predecessor:` line for each request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed; without a `doc` row for that path, write no `Spec:` entry.
 > Judge by topic; shared file paths never decide.
-> The `files` column of each candidate row is the `;`-separated list of repo-relative
-> paths that predecessor's ship modified and that still exist, or the literal `missing`,
-> or blank; do not recompute it from git or telemetry. The `state` column is `live` or
-> `superseded`; cite a `superseded` row only through its successor. After the `Predecessor:` line(s),
+> Use the `files` rows of named predecessors for their `;`-separated modified paths or `missing`; do not recompute them from git or telemetry. After the `Predecessor:` line(s),
 > and only when at least one predecessor is named, render a `Predecessor anchors`
 > section: list every attributed path exactly once, attributed to the first named
 > predecessor in index output order whose cell lists it, with no per-path commentary
@@ -112,29 +91,12 @@ Scout (always dispatched):
 > predecessor whose cell is `missing`, write one line
 > `<spec>: modified file list missing for this spec`, where `<spec>` is the path exactly
 > as written in its `Predecessor:` line. A blank cell contributes nothing for that spec;
-> a named predecessor with no index row (reached through a supersession banner, or named
-> from the directory-listing fallback) contributes no path and no `missing` line. When
+> a predecessor with no `files` row contributes no path and no `missing` line. When
 > no path and no `missing` line results - including whenever the index was unavailable -
 > omit the section entirely; `Predecessor: none` produces no anchors section. The anchors
 > are a recon hint, never a selection input.
-> Docs check: run `node <SPEC_INDEX> --corpus docs --query '<the same keywords>' --limit 10`
-> from the worktree root. Its rows are project documentation that already speaks about the
-> request's topic; open at most five whose topic matches and let them inform the "already
-> solves this?" finding and the current-contract recon. If the command fails, write
-> `Docs index unavailable - docs check used recon only.` in your handoff and continue. After
-> the `Predecessor:` line(s) and any `Predecessor anchors` section, render at most
-> five `Docs touched: <path> - <section heading>` lines, one per document that
-> genuinely covers the request's topic - an opened index row or a document your own
-> recon found - where
-> `<section heading>` is the `##`/`###` heading of the covering section as read in the
-> document (the row's `snippet` column is a hint to it), or the document title when no single
-> section applies; or `Docs touched: none`. Judge by topic; a lexical hit alone is not
-> coverage. Zero rows means the index found no evidence, not that no document covers the
-> topic. When the docs command output contains that same diagnostic line and the recon
-> found no covering document, write
-> `Docs touched: none (docs corpus too small: <n> documents)` instead. This query
-> supplements the code and documentation recon you already perform; it
-> never replaces it - keep reading the files the request touches. End with an
+> Docs check: use exactly the `--phrase` values of the last spec command you ran, whether or not it succeeded, or use the names if you ran no spec command; with at least one such value, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' ...` from the worktree root. Use the same refused-name retry and page loop; for a truncated docs page stop the docs lookup, use only documents cited by the code read, and write `Docs lookup unavailable: page <n> truncated`. Both lookups read matching passages in rank order, up to `piGauntlet.specIndex.readLimit` characters per corpus (default `100000`). Open nominated project documentation to check current coverage. On failure write `Docs lookup unavailable: <first error line>` and use only documents cited by the code read.
+> After any predecessor anchors write one `Docs touched: <path> - <section heading>` per document that covers the topic, or `Docs touched: none`. Use the title when no single section applies. End with an
 > "Open questions that matter for the spec"
 > section. Compact handoff, not a dump.
 
@@ -239,14 +201,35 @@ time:
 ## Draft assembly
 
 Read every leg's temp file in member order, retaining each leg's repo identifier,
-Rules lines, recon and degraded status independently. Write the draft **to the spec path** (normal filename
-convention; slug minted from the initial prompt):
+Rules lines, recon and degraded status independently. For each leg, prepare its recon fragment in its `GATHER_DIR`, ending with a newline. Set `WORKTREE`, `SPEC_INDEX`, `GATHER_DIR` and `RECON` to the absolute paths of that leg's worktree, the installed index, the stage scratch directory and the recon fragment. Set `LOOKUP_AFTER` to the time retained before dispatch. Run this Bash block to append the unread rows from the last recorded lookup for each corpus in output order. Keep the index output in scratch; do not read it or the appended lists into the session.
+
+```bash
+append_unread() {
+  local label="$1" error_label="$2" missing="$3" lookup="$GATHER_DIR/lookup.tsv" errors="$GATHER_DIR/lookup.err"
+  shift 3
+  if (cd "$WORKTREE" && node "$SPEC_INDEX" --read --unread --last --after "$LOOKUP_AFTER" "$@") > "$lookup" 2> "$errors"; then
+    awk -F '\t' -v label="$label" -v missing="$missing" '
+      $1 == "not read" { printf "%s: %s - %s\n", label, $2, $3 }
+      $1 == "last" && $2 == "none" { print missing }
+    ' "$lookup" >> "$RECON"
+  else
+    local first_error
+    first_error=$(head -n 1 "$errors")
+    printf '%s lookup unavailable: %s\n' "$error_label" "$first_error" >> "$RECON"
+  fi
+}
+
+append_unread 'Not read' Spec 'Not read: not listed - no spec lookup was recorded'
+append_unread 'Docs not read' Docs 'Docs not read: not listed - no docs lookup was recorded' --corpus docs
+```
+
+Write the draft **to the spec path** (normal filename convention; slug minted from the initial prompt). Insert each recon fragment with `cat` in member order so every unread row reaches the draft without being transcribed:
 
 ```markdown
 # CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing
 
 ## Codebase recon
-<scout output, or the degraded text>
+<recon fragments with appended unread rows, including degraded recon>
 
 ## PR under rework
 <rework PR subject only: every per-PR scout subsection, ordered original heads, threads,

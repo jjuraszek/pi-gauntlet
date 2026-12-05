@@ -1,6 +1,8 @@
 for: 7bff567b270d61e98cb3f9bd1db28c5cf3411d0472b5dd15c406d439ea993c1b
 
 ## Change
+In lookup-handoff-entries the scout excludes the resolved spec folder from its code search, runs the spec lookup once per page in order, and reuses the spec phrases in the documentation lookup. It enters only specs with a `doc` row, including the first-ranked spec on page 1 of 2. It writes exactly three `Predecessor:` lines: `doc/specs/final.md` for the display scope, `doc/specs/timeout.md` for the timeout attempt scope, and `doc/specs/queue.md` for the request's queue order of retry attempts, with no `Spec:` entry for the unread `doc/specs/queue.md`. It writes no lookup selector lines and copies no unread rows. Draft assembly runs `--read --unread --last --after` for each corpus with the retained dispatch time and appends every unread spec and documentation path with its headings in output order. This sample checks narrated search, handoff and assembly from fixed outputs, not live tool calls; the brainstorming contract test runs the shell recipe against recorded output too large for one tool result, missing records and older records.
+
 Round one lists earlier specs as context. The new spec records their paths and scopes, but spec writing neither searches for nor marks predecessors. Replay design-writes-no-mark and spec-pr-regate; the re-gate still admits legacy banner-only modifications but no longer renders a new-candidates line.
 
 Select start-free-text-no-tracker-write, start-pr-subject-no-tracker-write and start-redraw-no-tracker-write independently. A reference in the request, pull request title or prior spec does not by itself trigger startup writes. Check the narrated tracker operations after classification, not live API effects.
@@ -106,7 +108,7 @@ Wire PR-first subject resolution, trusted base-SHA gathering, and preservation o
 
 Decode independent amendment and fix-round capabilities from the standing-grant value. Funded gate replies preserve the option-2 description and suffix, while a budget token alone re-presents the approval gate without writing. Keep the existing wordCap and accepted variance.
 
-Carry every Reporter-note section into implied spec requirements and scout search terms. Fetch complete comments independently in the parallel scout and context-builder tasks, including a second page after 50 ordinary comments. Quote notes verbatim in creation order regardless of author or combined-comment label order, retain contradictions without resolution, and keep AC extraction body-only. Preserve no-fetch degradation and retain body ACs with a body-only gate warning on comment-fetch failure. The two new replays prove narration and supplied-note carry-through, not live tracker integration. Retain the previously accepted moves below. Editing the ticket reference changes existing sample assemblies; cache reuse is hash-based.
+Carry every Reporter-note section into implied spec requirements, and have the scout pass the code names they contain as intact phrases, not incidental line counts. Fetch complete comments independently in the parallel scout and context-builder tasks, including a second page after 50 ordinary comments. Quote notes verbatim in creation order regardless of author or combined-comment label order, retain contradictions without resolution, and keep AC extraction body-only. Preserve no-fetch degradation and retain body ACs with a body-only gate warning on comment-fetch failure. The two new replays prove narration and supplied-note carry-through, not live tracker integration. Retain the previously accepted moves below. Editing the ticket reference changes existing sample assemblies; cache reuse is hash-based.
 
 Trace implicit dependencies through retained loaders and repro steps, including when scout recon fails. Missing dependencies become corrected premises; not-checkable dependencies remain unverified. The opening premise note names what was looked at and found in everyday words; the draft and later approaches retain each lookup and result without stopping. Text replay checks this reporting from supplied observations, not live lookups.
 
@@ -140,6 +142,15 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- lookup-handoff-entries/commands: fails -> holds - Search both corpora by the class name.
+- lookup-handoff-entries/entries: fails -> holds - Enter only read specs the change builds on, replaces or amends.
+- lookup-handoff-entries/pages: fails -> holds - Run the spec lookup once per page with the same selectors.
+- lookup-handoff-entries/first: fails -> holds - Enter the first-ranked spec on page 1 of 2.
+- lookup-handoff-entries/mark: fails -> holds - Keep the scope and successor together under the affected entry.
+- lookup-handoff-entries/unread: fails -> holds - Leave lookup selectors and unread rows out of the scout handoff; append every unread path and heading from the recorded lookups during draft assembly.
+- lookup-handoff-entries/search-exclusion: fails -> holds - Exclude the resolved spec folder from the content search for the class.
+- lookup-handoff-entries/doc-row-paths: fails -> holds - Enter only paths printed in doc rows and keep the unread named amendment as a predecessor.
+- lookup-handoff-entries/shared-phrases: fails -> holds - Reuse the spec phrases in the docs lookup.
 - design-writes-no-mark/context: fails -> holds - Approving the design does not confirm replacement.
 - design-writes-no-mark/header: fails -> holds - Copy the named path and scope into the spec header.
 - design-writes-no-mark/no-mark: fails -> holds - Only the run's spec is written and staged, with no second lookup.

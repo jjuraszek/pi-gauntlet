@@ -10,4 +10,4 @@ Keep `cases.json` in OS scratch while running the synthetic evals: their hygiene
 
 The corpus is the spec folders at the commit's parent plus the change's own spec. All three diff views hide deleted specs and banner additions that point to the change's own spec. Other changes in a file with a hidden banner remain visible. Explicit predecessor headers still seed the judge in header order, as in verify; a header by itself does not establish that a design is stale.
 
-The comparison is the union of the scout-style lookup (limit 10, deterministic keywords from the commit subject as a stand-in for the original request) and the second lookup (limit 5, title, non-template H2 headings, and goal, excluding the change spec). Explicit `Predecessor:` headers are masked in that query source. Both arms use the same staged corpus. The human reference set is not exhaustive: an unmarked stale spec can still be a correct finding.
+The replay scores the judge against the human reference set. That set is not exhaustive: an unmarked stale spec can still be a correct finding.

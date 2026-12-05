@@ -2,6 +2,8 @@
 
 > **Superseded by:** [doc/specs/2026-09-26-gh-54-docs-corpus-index.md](./2026-09-26-gh-54-docs-corpus-index.md) - Component 1 Query steps 1, 3, 4, 5, 6-7 (table name, strong fields, weights and state-aware sort become corpus-descriptor driven) and the Scope-limit sentence "the bin reads no overrides file" only
 > **Superseded by:** [doc/specs/2026-12-03-gh-197-mark-stale-specs-in-verify.md](./2026-12-03-gh-197-mark-stale-specs-in-verify.md) - "Component 3" (the second predecessor pass at spec-writing), its acceptance row, the spec-written half of "Data flow" and their tests
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Component 1" Constants (the three confidence constants), Query steps 2 and 8 and Output; "Component 2"; acceptance rows 1-2 (confidence rule, TSV `state` column, superseded-last sort); scout half of "Data flow"; the query rows of "Errors and edge cases"; Tests 1-4, 6, 7
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Component 1" Query lead-in (`tokens`/`toMatch`/`query()`, no adjacency phrase); Tests 5 column-position clause and Tests 8; acceptance row 4's sort-order and confidence-rule README clause
 
 **Ticket:** jjuraszek/pi-gauntlet#53
 **Goal:** Make `bin/gauntlet-spec-index.mjs` return only rows that are real predecessor evidence - fewer than `--limit`, down to zero - label fully superseded specs `superseded` and sort them after live rows, and re-run the predecessor query at spec-writing from the finished spec's own title, goal, and headings.

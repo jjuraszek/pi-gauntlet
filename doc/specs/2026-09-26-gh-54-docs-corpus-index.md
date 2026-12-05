@@ -1,6 +1,8 @@
 # Spec index: project documentation as a second corpus
 
 > **Superseded by:** [doc/specs/2026-09-27-spec-index-small-corpus-note.md](./2026-09-27-spec-index-small-corpus-note.md) - the `## Edge cases` small-corpus row only (a docs corpus of two or fewer files: the scout now writes `Docs touched: none (docs corpus too small: <n> documents)` and the bin prints a stderr note)
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - The shared-confidence-rule paragraph of "Design"; "Component 1" descriptor rows for strong fields, weights, snippet, `hasState` and TSV header, plus "Docs snippet" and `--query` in CLI; "Component 3" docs-check passage; "Data flow"; the header-only and docs-unavailable rows of "Errors and edge cases"; Tests 1, 3, 4, 7, 8, 12
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Component 1" FTS columns row, descriptor-functions paragraph (`query`, `confidenceFilter`) and "Docs extraction" `headings` field; the no-`# `-heading row of "Errors and edge cases"; Tests 2 and 10; acceptance rows 1 and 3 and row 4's five-entry reading
 
 **Ticket:** jjuraszek/pi-gauntlet#54
 **Goal:** Give `bin/gauntlet-spec-index.mjs` a `--corpus docs` mode that indexes a project's Markdown documentation (default: `doc/`, `docs/`, `README.md`, `AGENTS.md`; overridable per project) into a second FTS5 table in the same cache, ranks and filters it through the same corpus-agnostic confidence rule the specs corpus uses, and gives the brainstorming scout a fixed `Docs touched:` line so `## Documentation impact` starts from evidence instead of memory.

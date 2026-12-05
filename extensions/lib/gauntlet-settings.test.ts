@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   mergeGauntlet,
   resolveSpecCouncil,
+  resolveSpecIndex,
   resolveLoopEngine,
   resolveClosureReview,
   resolveEscalationLoop,
@@ -18,6 +19,13 @@ import {
   settingsErrorWarning,
   type PiGauntlet,
 } from "./gauntlet-settings.ts";
+
+test("specIndex counts characters with an integer limit of at least one", () => {
+  assert.deepEqual(resolveSpecIndex({}), { readLimit: 100000 });
+  for (const [readLimit, expected] of [[4200, 4200], [0, 1], [-3, 1], [1.5, 100000], ["4200", 100000]] as const) {
+    assert.deepEqual(resolveSpecIndex({ specIndex: { readLimit } }), { readLimit: expected });
+  }
+});
 
 test("loopEngine resolves defaults, integers, clamps, and malformed values", () => {
   for (const [key, fallback] of [["maxIterationsPerRow", 4], ["escalateAfter", 3]] as const) {

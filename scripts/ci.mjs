@@ -257,16 +257,19 @@ const tokenChecks = [
   ["skills/gauntlet/SKILL.md", "200-300-word sections", false],
   ["skills/gauntlet/SKILL.md", "## Marking superseded specs", false],
   ["skills/gauntlet/SKILL.md", "#marking-superseded-specs", false],
-  ["skills/gauntlet/brainstorm/gatherer.md", "node <SPEC_INDEX> --query", true],
+  ["skills/gauntlet/brainstorm/gatherer.md", "node <SPEC_INDEX> --read --phrase", true],
   ["skills/gauntlet/brainstorm/spec-finalization.md", "node <SPEC_INDEX>", false],
   ["skills/gauntlet/plan/plan.md", "the spec is frozen once planning starts", false],
   // #52 scout predecessor anchors
   ["skills/gauntlet/brainstorm/gatherer.md", "Predecessor anchors", true],
   ["skills/gauntlet/brainstorm/gatherer.md", "modified file list missing for this spec", true],
   ["skills/gauntlet/brainstorm/gatherer.md", "Judge by topic; shared file paths never decide.", true],
-  ["skills/gauntlet/brainstorm/gatherer.md", "too small for the confidence rule; no rows returned", true],
-  ["skills/gauntlet/brainstorm/gatherer.md", "Predecessor: none (specs corpus too small:", true],
-  ["skills/gauntlet/brainstorm/gatherer.md", "Docs touched: none (docs corpus too small:", true],
+  ["skills/gauntlet/brainstorm/gatherer.md", "Spec lookup unavailable: <first error line>", true],
+  ["skills/gauntlet/brainstorm/gatherer.md", "node <SPEC_INDEX> --corpus docs --read --phrase", true],
+  ["README.md", "readLimit", true],
+  ["README.md", "100000", true],
+  ["skills/gauntlet/brainstorm/gatherer.md", "readLimit", true],
+  ["skills/gauntlet/brainstorm/gatherer.md", "100000", true],
   // absent (retired rules)
   ["skills/gauntlet/conformance-check.md", "always** defers to the finish gate", false],
   ["skills/gauntlet/conformance-check.md", "`accept`/`rescope`/`UNAUTHORIZED`", false],
@@ -552,7 +555,7 @@ try {
 }
 
 try {
-  execFileSync(process.execPath, ["--test", "--test-reporter=dot", R("scripts/happy-path-run.test.mjs"), R("scripts/implement-amendment.test.mjs"), R("scripts/skill-size-lint.test.mjs"), R("scripts/ac-definition-owner.test.mjs"), R("scripts/pi-cohort-floor-lint.test.mjs"), R("scripts/wave-review.test.mjs"), R("scripts/worktree-removal.test.mjs"), R("scripts/implement-failure-paths.test.mjs"), R("scripts/anchored-task.test.mjs"), R("scripts/gatekeep-comment-reconcile.test.mjs"), R("scripts/gatekeep-obstacle-recommendation.test.mjs"), R("scripts/gatekeep-discovery-answered.test.mjs"), R("scripts/gate-teardown.test.mjs"), R("scripts/housekeeping-spec-age.test.mjs"), R("scripts/gatekeep-fix-loop-contract.test.mjs"), R("scripts/gatekeep-combine-fixes.test.mjs"), R("scripts/gatekeep-reject.test.mjs"), R("scripts/gatekeep-overrule.test.mjs"), R("scripts/brainstorming-contract.test.mjs"), R("scripts/brainstorming-plan-approval.test.mjs"), R("scripts/brainstorming-loop-approval.test.mjs"), R("scripts/brainstorming-funded-approval.test.mjs"), R("scripts/brainstorming-budget-only-approval.test.mjs"), R("scripts/brainstorming-allowance-approval.test.mjs"), R("scripts/brainstorming-rejected-replies.test.mjs"), R("scripts/brainstorming-pr-subject-gate.test.mjs"), R("scripts/brainstorming-worker-gate.test.mjs"), R("scripts/brainstorming-bare-approve.test.mjs"), R("scripts/brainstorming-council-reply.test.mjs"), R("scripts/brainstorming-draft-publication.test.mjs"), R("scripts/brainstorming-pr-regate-approval.test.mjs"), R("scripts/delivery-stage-authoring.test.mjs"), R("scripts/entry-phase-evals.test.mjs"), R("eval/conformance-reviewer/ci-step-is-the-change.test.mjs"), R("eval/conformance-reviewer/legs-verification-line.test.mjs"), R("eval/conformance-reviewer/prompt-stage-sentence.test.mjs"), R("eval/conformance-reviewer/stage-exclusion.test.mjs"), R("eval/spec-council-applier/pr-description-finding.test.mjs"), R("eval/stale-spec-judge/replay/run-all.test.mjs"), ...readdirSync(R("eval/lib")).filter((f) => f.endsWith(".test.mjs")).sort().map((f) => R(`eval/lib/${f}`))], { stdio: "pipe" });
+  execFileSync(process.execPath, ["--test", "--test-reporter=dot", R("scripts/happy-path-run.test.mjs"), R("scripts/implement-amendment.test.mjs"), R("scripts/skill-size-lint.test.mjs"), R("scripts/ac-definition-owner.test.mjs"), R("scripts/pi-cohort-floor-lint.test.mjs"), R("scripts/wave-review.test.mjs"), R("scripts/worktree-removal.test.mjs"), R("scripts/implement-failure-paths.test.mjs"), R("scripts/anchored-task.test.mjs"), R("scripts/gatekeep-comment-reconcile.test.mjs"), R("scripts/gatekeep-obstacle-recommendation.test.mjs"), R("scripts/gatekeep-discovery-answered.test.mjs"), R("scripts/gate-teardown.test.mjs"), R("scripts/housekeeping-spec-age.test.mjs"), R("scripts/gatekeep-fix-loop-contract.test.mjs"), R("scripts/gatekeep-combine-fixes.test.mjs"), R("scripts/gatekeep-reject.test.mjs"), R("scripts/gatekeep-overrule.test.mjs"), R("scripts/brainstorming-contract.test.mjs"), R("scripts/brainstorming-plan-approval.test.mjs"), R("scripts/brainstorming-loop-approval.test.mjs"), R("scripts/brainstorming-funded-approval.test.mjs"), R("scripts/brainstorming-budget-only-approval.test.mjs"), R("scripts/brainstorming-allowance-approval.test.mjs"), R("scripts/brainstorming-rejected-replies.test.mjs"), R("scripts/brainstorming-pr-subject-gate.test.mjs"), R("scripts/brainstorming-worker-gate.test.mjs"), R("scripts/brainstorming-bare-approve.test.mjs"), R("scripts/brainstorming-council-reply.test.mjs"), R("scripts/brainstorming-draft-publication.test.mjs"), R("scripts/brainstorming-pr-regate-approval.test.mjs"), R("scripts/delivery-stage-authoring.test.mjs"), R("scripts/entry-phase-evals.test.mjs"), R("eval/conformance-reviewer/ci-step-is-the-change.test.mjs"), R("eval/conformance-reviewer/legs-verification-line.test.mjs"), R("eval/conformance-reviewer/prompt-stage-sentence.test.mjs"), R("eval/conformance-reviewer/stage-exclusion.test.mjs"), R("eval/spec-council-applier/pr-description-finding.test.mjs"), R("eval/stale-spec-judge/replay/run-all.test.mjs"), R("eval/gauntlet/replay/lookup/lookup.test.mjs"), ...readdirSync(R("eval/lib")).filter((f) => f.endsWith(".test.mjs")).sort().map((f) => R(`eval/lib/${f}`))], { stdio: "pipe" });
   ok("happy-path and wave-review shell fixtures, PR comment, brainstorming source, delivery-stage authoring and eval contracts pass");
 } catch (e) {
   fail(`happy-path, wave-review, PR comment, brainstorming, delivery-stage authoring or eval regression checks failed:\n    ${String(e.stdout || e.stderr || e).trimEnd().replaceAll("\n", "\n    ")}`);

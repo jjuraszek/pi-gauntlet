@@ -103,7 +103,7 @@ test("legacy and stamped records remain in separate repo groups in every perform
   }
 });
 
-test("migration preserves the files column bytes for the committed checkout corpus", t => {
+test("migration preserves the files rows for the committed checkout corpus", t => {
   const f = fixture();
   const sources = new Map([["doc/specs/example.yaml", record("example")]]);
   const listed = spawnSync("git", ["ls-files", "-z", "--", legacyDir], { cwd: sourceRoot, encoding: "utf8", timeout: 10_000 });
@@ -112,29 +112,23 @@ test("migration preserves the files column bytes for the committed checkout corp
     sources.set(relative(legacyDir, path), readFileSync(join(sourceRoot, path), "utf8"));
   }
   const expected = new Map();
-  const query = [];
-  let i = 0;
   for (const [path, bytes] of sources) {
     const rec = parseRecord(bytes);
     if (!rec) continue;
     f.write(`${legacyDir}/${path}`, bytes);
     const spec = path.replace(/\.yaml$/, ".md");
-    // Equal-length unique titles select every record under the index's confidence rule.
-    const terms = `Amber${String(i).padStart(4, "0")} Cobalt${String(i++).padStart(4, "0")}`;
-    f.write(spec, `# ${terms}\n`); query.push(terms);
+    f.write(spec, "# MigrationFixture\n");
     const files = rec.derived.modified_files;
     if (Array.isArray(files)) for (const name of files) {
       if (typeof name === "string" && existsSync(join(sourceRoot, name)) && !existsSync(join(f.root, name))) f.write(name, "existing\n");
     }
     expected.set(spec, Array.isArray(files) ? files.filter(name => typeof name === "string" && (name === "code.txt" || existsSync(join(sourceRoot, name)))).join(";").replace(/[\t\r\n]+/g, " ") : "missing");
   }
-  // More than two documents keep the synthetic record selectable after corpus retirement.
-  for (let n = 0; n < 3; n++) f.write(`doc/specs/filler${n}.md`, `# Filler ${n}\n`);
   f.cli("telemetry-seal", ["--migrate"]);
-  const output = f.cli("spec-index", ["--query", query.join(" "), "--limit", String(expected.size)]).stdout;
-  const actual = output.trimEnd().split("\n").slice(1).map(line => { const columns = line.split("\t"); return [columns[1], columns[7]]; });
+  const output = f.cli("spec-index", ["--read", "--phrase", "MigrationFixture"]).stdout;
+  const actual = output.split("\n").filter(line => line.startsWith("files\t")).map(line => line.split("\t").slice(1));
   const project = entries => [...entries].sort(([a], [b]) => a.localeCompare(b)).map(([path, files]) => `${path}\t${files}\n`).join("");
-  assert.equal(project(actual), project(expected), "files column output must be byte-identical to the working-tree record projection");
+  assert.equal(project(actual), project([...expected].filter(([, files]) => files !== "")), "files rows must match the working-tree record projection");
   assert.equal(f.git("ls-tree", "-r", "--name-only", ref).split("\n").length, expected.size);
-  t.diagnostic(`${expected.size} records copied with byte-identical files columns`);
+  t.diagnostic(`${expected.size} records copied with matching files rows`);
 });

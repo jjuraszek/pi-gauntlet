@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Design lookup now searches spec and documentation bodies for names from the request and the first code read. The draft summarizes relevant decisions and lists matching sections left unread under the configurable passage limit. The index no longer accepts `--query`; use `--phrase` for ranked matches, add `--read` for paged passages, or use `--read --unread` for all unread rows. (#196)
+
 ## v9.4.2 - 2026-12-04
 
 - The PR gate reports earlier specs whose design the diff makes false and specs the PR marks wholly replaced but leaves in the tree. Selecting the displayed fix marks the affected sections or deletes a wholly replaced spec by default. (#199)

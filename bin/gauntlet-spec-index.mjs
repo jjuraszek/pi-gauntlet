@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-spec-index.mjs
 import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
+import { join as join4, dirname as dirname3, basename as basename2, isAbsolute, matchesGlob, relative as relative2, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
@@ -13,6 +13,10 @@ function mergeGauntlet(preset, repo) {
 }
 var nonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 var joinWarn = (ws) => ws.length ? ws.join("; ") : void 0;
+function resolveSpecIndex(g) {
+  const value = g.specIndex?.readLimit;
+  return { readLimit: typeof value === "number" && Number.isInteger(value) ? Math.max(1, value) : 1e5 };
+}
 var DEFAULT_SPEC_DIRS = ["doc/specs", "docs/specs"];
 var normalizeDir = (d) => d.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 function resolveFlowGuards(g) {
@@ -172,8 +176,8 @@ var gitRun = runBinary("git");
 var TELEMETRY_REF = "refs/telemetry/records";
 function telemetryRepo(root) {
   const result = gitRun(["config", "--get", "remote.origin.url"], root);
-  const match = result.stdout.match(/^(?:https?:\/\/[^/]+\/|ssh:\/\/(?:[^@/]+@)?[^/]+\/|(?:[^@\s]+@)?[^:\s/]+:)(.+)$/);
-  const path = match?.[1].replace(/^\/+|\/+$/g, "").replace(/\.git$/, "");
+  const match2 = result.stdout.match(/^(?:https?:\/\/[^/]+\/|ssh:\/\/(?:[^@/]+@)?[^/]+\/|(?:[^@\s]+@)?[^:\s/]+:)(.+)$/);
+  const path = match2?.[1].replace(/^\/+|\/+$/g, "").replace(/\.git$/, "");
   if (result.ok && path) return path;
   const top = checkoutOfSync(root)?.toplevel ?? root;
   const section = readSharedSection(top, "issue-tracker");
@@ -284,33 +288,51 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
   }
 }
 
+// src/bins/spec-mark-format.mjs
+import { dirname as dirname2, relative } from "node:path";
+var DEFAULT_MARK_PREFIX = "> **Superseded by:**";
+var DEFAULT_MARK_OPEN = `${DEFAULT_MARK_PREFIX} [`;
+function defaultMarkScope(line, path, successor) {
+  const href = relative(dirname2(path), successor);
+  const start = `${DEFAULT_MARK_OPEN}${successor}](${href.startsWith("../") ? href : `./${href}`}) - `;
+  if (!line.startsWith(start) || /[\r\n\0]/.test(line)) return;
+  const scope = line.slice(start.length);
+  if (scope.trim()) return scope;
+}
+function parseWriterMark(line, path) {
+  if (!line.startsWith(DEFAULT_MARK_OPEN)) return;
+  for (let end = line.indexOf("](", DEFAULT_MARK_OPEN.length + 1); end !== -1; end = line.indexOf("](", end + 2)) {
+    const successor = line.slice(DEFAULT_MARK_OPEN.length, end);
+    const scope = defaultMarkScope(line, path, successor);
+    if (scope !== void 0) return { successor, scope };
+  }
+}
+
 // src/bins/gauntlet-spec-index.mjs
-var SCHEMA_VERSION = 3;
+var SCHEMA_VERSION = 8;
 var CACHE_SIDECARS = ["-journal", "-wal", "-shm"];
-var EVIDENCE_DF_FRACTION = 0.5;
-var MIN_EVIDENCE_TOKENS = 2;
-var SCORE_RATIO = 0.5;
-var MIN_CORPUS = 10;
+var LEGACY_MARK = /^([^\]]+)\]\((\S+)\) - (.+)$/s;
 var FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
 var MIN_NODE = [24, 15, 0];
 var DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 var EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
 var SKIP_DIRS = /* @__PURE__ */ new Set([".worktrees", "node_modules", "build"]);
-var FENCE = /^\s*(`{3,}|~{3,})/;
+var FENCE = /^ {0,3}(`{3,}|~{3,})/;
+var ATX_HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)/;
 var DOC_INCLUDES = ["**/doc/**/*.md", "**/docs/**/*.md", "README.md", "AGENTS.md"];
 var DOC_EXCLUDE_GLOBS = ["**/node_modules/**", ".pi/gauntlet/**", ".worktrees/**"];
 var SCHEMA = `
   CREATE TABLE IF NOT EXISTS meta  (key TEXT PRIMARY KEY, value TEXT);
   CREATE TABLE IF NOT EXISTS files (corpus TEXT NOT NULL, path TEXT NOT NULL, mtime_ms INTEGER, size INTEGER, PRIMARY KEY (corpus, path));
   CREATE VIRTUAL TABLE IF NOT EXISTS specs USING fts5(
-    path UNINDEXED, service UNINDEXED, title, goal, headings, body, state UNINDEXED,
+    path UNINDEXED, title UNINDEXED, body, state UNINDEXED,
     tokenize = 'porter unicode61');
   CREATE VIRTUAL TABLE IF NOT EXISTS docs USING fts5(
-    path UNINDEXED, title, headings, body,
+    path UNINDEXED, title UNINDEXED, body,
     tokenize = 'porter unicode61');
 `;
 var usage = () => {
-  process2.stderr.write('usage: gauntlet-spec-index (--query "<text>" [--corpus specs|docs] | --prepare [--spec-dir <dir> ... --rev <commit> --cache <absolute path>] | [--prepared [--cache <absolute path>]] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>]) [--limit N] [--exclude <repo-relative path>]...\n');
+  process2.stderr.write('usage: gauntlet-spec-index (--prepare [--spec-dir <dir> ... --rev <commit> --cache <absolute path>] | [--corpus specs|docs] [--prepared [--cache <absolute path>]] ([--phrase "<text>"]... [--named <path>]... [--full-mark <regex>] [--exclude <repo-relative path>]... [--read [--page N | --unread] | --limit N] | --read --unread --last [--after <epoch seconds>]))\n');
   process2.exit(1);
 };
 var die = (msg) => {
@@ -318,16 +340,16 @@ var die = (msg) => {
 `);
   process2.exit(2);
 };
+var compareCodePoints = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let query2, prepared, prepare, rev, cache;
+  let prepare, prepared, rev, cache, read, page, unread, last, after;
   const dirs = /* @__PURE__ */ new Set();
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--query" && argv[i + 1] !== void 0) query2 = argv[++i];
-    else if (argv[i] === "--prepare") prepare = true;
+    if (argv[i] === "--prepare") prepare = true;
     else if (argv[i] === "--prepared") prepared = true;
     else if (argv[i] === "--rev" && argv[i + 1]) rev = argv[++i];
     else if (argv[i] === "--cache" && isAbsolute(argv[i + 1] ?? "")) cache = argv[++i];
@@ -335,7 +357,12 @@ function parseArgs(argv) {
       const dir = argv[++i].trim().replace(/^\.\//, "").replace(/\/+$/, "");
       if (!dir || dir === "." || isAbsolute(dir) || dir.split("/").includes("..")) usage();
       dirs.add(dir);
-    } else if (argv[i] === "--phrase" && argv[i + 1] !== void 0) {
+    } else if (argv[i] === "--read") read = true;
+    else if (argv[i] === "--unread") unread = true;
+    else if (argv[i] === "--last") last = true;
+    else if (argv[i] === "--after" && /^\d+$/.test(argv[i + 1] ?? "") && Number.isSafeInteger(Number(argv[i + 1]))) after = Number(argv[++i]);
+    else if (argv[i] === "--page" && /^[1-9]\d*$/.test(argv[i + 1] ?? "")) page = argv[++i];
+    else if (argv[i] === "--phrase" && argv[i + 1] !== void 0) {
       const phrase = argv[++i];
       if (!/[\p{L}\p{N}]/u.test(phrase)) {
         process2.stderr.write(`phrase has no letter or digit: ${JSON.stringify(phrase)}
@@ -356,14 +383,17 @@ function parseArgs(argv) {
     else usage();
   }
   if (prepare) {
-    if (!rev || !dirs.size || !cache || prepared || query2 !== void 0 || corpus !== "specs" || limit || fullMark || exclude.length || phrases.length || named.length) usage();
+    if (!rev || !dirs.size || !cache || prepared || corpus !== "specs" || limit || fullMark || exclude.length || phrases.length || named.length || read || page || unread || last || after !== void 0) usage();
     return { prepare, corpus, dirs, rev, cache };
   }
   if (rev || dirs.size || cache && !prepared) usage();
-  if (phrases.length || named.length) {
-    if (query2 !== void 0 || corpus !== "specs") usage();
-  } else if (query2 === void 0 || fullMark || prepared) usage();
-  return { query: query2, corpus, limit, exclude, phrases, named, fullMark, prepared, cache };
+  if (last) {
+    if (!read || !unread || phrases.length || named.length || fullMark || exclude.length) usage();
+  } else if (after !== void 0 || !phrases.length && !named.length) usage();
+  if (corpus === "docs" && (named.length || fullMark || prepared)) usage();
+  if (read && limit !== void 0 || !read && (page || unread) || page && unread) usage();
+  const selectors = (xs) => read ? [...new Set(xs)].sort(compareCodePoints) : xs;
+  return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, cache, read, page, unread, last, after };
 }
 function nodeOk() {
   const cur = process2.versions.node.split(".").map(Number);
@@ -400,12 +430,12 @@ function discover(root) {
   const realRoot = realpathSync(root);
   const out = [];
   const seen = /* @__PURE__ */ new Set();
-  const collect = (relDir, service) => {
+  const collect = (relDir) => {
     const abs = join4(root, relDir);
     let real;
     try {
       real = realpathSync(abs);
-      const rel = relative(realRoot, real);
+      const rel = relative2(realRoot, real);
       if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return;
       if (!statSync2(real).isDirectory()) return;
     } catch {
@@ -417,14 +447,14 @@ function discover(root) {
       if (!name.endsWith(".md")) continue;
       const rel = `${relDir}/${name}`;
       const st = statSync2(join4(root, rel));
-      if (st.isFile()) out.push({ path: rel, service, mtime_ms: Math.trunc(st.mtimeMs), size: st.size });
+      if (st.isFile()) out.push({ path: rel, mtime_ms: Math.trunc(st.mtimeMs), size: st.size });
     }
   };
   const { specDirs } = specDirsFor(root);
   const svc = services(root).sort((a, b) => a.localeCompare(b));
   for (const d of specDirs) {
-    collect(d, "root");
-    for (const s of svc) collect(`${s}/${d}`, s);
+    collect(d);
+    for (const s of svc) collect(`${s}/${d}`);
   }
   return out;
 }
@@ -435,19 +465,19 @@ function discoverCommit(root, { rev, dirs }) {
     encoding: "utf8",
     maxBuffer: Infinity
   }).split("\0");
-  const folders = new Map([...dirs].map((dir) => [dir, "root"]));
+  const folders = new Set(dirs);
   for (const entry of tree()) {
     if (!entry.startsWith("040000 tree ")) continue;
     const service = entry.slice(entry.indexOf("	") + 1);
     if (service.startsWith(".") || SKIP_DIRS.has(service)) continue;
-    for (const dir of dirs) folders.set(`${service}/${dir}`, service);
+    for (const dir of dirs) folders.add(`${service}/${dir}`);
   }
   const found = [];
-  for (const entry of tree(...Array.from(folders.keys(), (dir) => `${dir}/`))) {
-    const match = /^100(?:644|755) blob ([a-f0-9]+)\t(.+\.md)$/s.exec(entry);
-    if (!match) continue;
-    const [, oid, path] = match;
-    found.push({ path, oid, service: folders.get(dirname2(path)), mtime_ms: null, size: null });
+  for (const entry of tree(...Array.from(folders, (dir) => `${dir}/`))) {
+    const match2 = /^100(?:644|755) blob ([a-f0-9]+)\t(.+\.md)$/s.exec(entry);
+    if (!match2) continue;
+    const [, oid, path] = match2;
+    found.push({ path, oid, mtime_ms: null, size: null });
   }
   return found;
 }
@@ -512,15 +542,17 @@ function ensureExclude(root) {
   const abs = isAbsolute(rel) ? rel : join4(root, rel);
   const cur = existsSync3(abs) ? readFileSync2(abs, "utf8") : "";
   if (cur.split("\n").includes(EXCLUDE_LINE)) return;
-  mkdirSync(dirname2(abs), { recursive: true });
+  mkdirSync(dirname3(abs), { recursive: true });
   appendFileSync(abs, `${cur.length && !cur.endsWith("\n") ? "\n" : ""}${EXCLUDE_LINE}
 `);
 }
 async function openDb(root, prepared, cache) {
   const { DatabaseSync } = await import("node:sqlite");
   const dbPath = cache ?? join4(root, ".pi/gauntlet/index.sqlite");
+  const schemaVersion = (db2) => Number(db2.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value);
   const openReadOnly = () => {
     const db2 = new DatabaseSync(dbPath, { readOnly: true });
+    if (!cache && schemaVersion(db2) !== SCHEMA_VERSION) die("gauntlet-spec-index: stale prepared index; run --prepare first");
     db2.exec("PRAGMA temp_store = MEMORY");
     return db2;
   };
@@ -540,14 +572,13 @@ async function openDb(root, prepared, cache) {
     db2.prepare("INSERT OR REPLACE INTO meta VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
     return db2;
   };
-  const schemaVersion = (db2) => Number(db2.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value);
   if (cache) {
     const entry = (path) => lstatSync(path, { throwIfNoEntry: false });
     try {
       if (CACHE_SIDECARS.some((suffix) => entry(dbPath + suffix))) throw new Error("SQLite sidecar exists");
       const existing = entry(dbPath);
       if (!existing && !prepared) {
-        mkdirSync(dirname2(dbPath), { recursive: true });
+        mkdirSync(dirname3(dbPath), { recursive: true });
         closeSync(openSync(dbPath, "wx"));
         return create();
       }
@@ -571,7 +602,7 @@ async function openDb(root, prepared, cache) {
     }
   }
   if (prepared) return openReadOnly();
-  mkdirSync(dirname2(dbPath), { recursive: true });
+  mkdirSync(dirname3(dbPath), { recursive: true });
   if (!existsSync3(dbPath)) ensureExclude(root);
   const rebuild = (db2) => {
     try {
@@ -602,33 +633,62 @@ function fenceMask(lines) {
   let open = null;
   for (let i = 0; i < lines.length; i++) {
     const m = FENCE.exec(lines[i]);
+    const suffix = m ? lines[i].slice(m[0].length) : "";
     if (open) {
       mask[i] = true;
-      if (m && m[1][0] === open.ch && m[1].length >= open.len) open = null;
-    } else if (m) {
+      if (m && m[1][0] === open.ch && m[1].length >= open.len && !/[^ \t]/.test(suffix)) open = null;
+    } else if (m && (m[1][0] === "~" || !suffix.includes("`"))) {
       mask[i] = true;
       open = { ch: m[1][0], len: m[1].length };
     }
   }
   return mask;
 }
-function fullyMarked(lines, h1, pattern) {
-  if (h1 < 0) return false;
+var headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
+function parseDefaultMark(line, path) {
+  if (!line.startsWith(DEFAULT_MARK_OPEN)) return;
+  const mark = parseWriterMark(line, path);
+  if (mark) return mark;
+  const match2 = LEGACY_MARK.exec(line.slice(DEFAULT_MARK_OPEN.length));
+  if (!match2) return;
+  const [, successor, href, scope] = match2;
+  let depth = 0;
+  for (const char of href) {
+    if (char === "(") depth++;
+    else if (char === ")" && --depth < 0) return;
+  }
+  if (depth === 0) return { successor, scope };
+}
+function* titleBlockLines(lines, fenced, h1) {
+  if (h1 < 0) return;
   for (let i = h1 + 1; i < lines.length; i++) {
-    if (/^## /.test(lines[i]) || FENCE.test(lines[i])) break;
-    if (pattern.test(lines[i])) return true;
+    if (fenced[i]) continue;
+    if (lines[i].startsWith("## ")) break;
+    yield lines[i];
+  }
+}
+function fullyMarked(lines, fenced, h1, path, pattern) {
+  for (const line of titleBlockLines(lines, fenced, h1)) {
+    if (pattern) {
+      if (pattern.test(line)) return true;
+    } else {
+      const mark = parseDefaultMark(line, path);
+      if (mark ? mark.scope === "fully" : FULLY_BANNER.test(line)) return true;
+    }
   }
   return false;
 }
-function extract(text, path, pattern = FULLY_BANNER) {
+function findTitle(lines, fenced, path) {
+  const h1 = lines.findIndex((line, i) => !fenced[i] && /^ {0,3}# /.test(line));
+  const title = h1 >= 0 ? lines[h1].trimStart().slice(2).trim() : "";
+  return { h1, title: title || basename2(path, ".md") };
+}
+function extract(text, path, pattern) {
   const lines = text.split(/\r?\n/);
   const fenced = fenceMask(lines);
-  const h1 = lines.findIndex((l, i) => !fenced[i] && l.startsWith("# "));
-  const title = (h1 >= 0 ? lines[h1].slice(2).trim() : "") || basename2(path, ".md");
-  const goal = lines.find((l) => l.startsWith("**Goal:**"))?.slice("**Goal:**".length).trim() ?? "";
-  const headings = lines.filter((l, i) => !fenced[i] && /^##{1,2} /.test(l)).map((l) => l.replace(/^#+ /, "")).join("\n");
-  const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
-  return { title, goal, headings, state };
+  const { h1, title } = findTitle(lines, fenced, path);
+  const state = fullyMarked(lines, fenced, h1, path, pattern) ? "superseded" : "live";
+  return { title, state };
 }
 function refresh(db, root, corpus, args) {
   const { table } = corpus;
@@ -663,90 +723,60 @@ function refresh(db, root, corpus, args) {
     throw e;
   }
 }
-var tokens = (query2) => query2.split(/[^\p{L}\p{N}\p{Co}]+/u).filter((t) => t.length >= 2);
 var quote = (t) => `"${t.replaceAll('"', '""')}"`;
-var toMatch = (toks) => toks.map(quote).join(" OR ");
-function representatives(db, toks) {
-  const mem = new db.constructor(":memory:");
-  try {
-    mem.exec("CREATE VIRTUAL TABLE q USING fts5(t, tokenize = 'porter unicode61'); CREATE VIRTUAL TABLE qi USING fts5vocab(q, 'instance')");
-    const ins = mem.prepare("INSERT INTO q (rowid, t) VALUES (?, ?)");
-    toks.forEach((t, i) => ins.run(i + 1, t));
-    const rep = /* @__PURE__ */ new Map();
-    for (const r of mem.prepare("SELECT term, doc FROM qi ORDER BY doc, offset").all()) if (!rep.has(r.term)) rep.set(r.term, toks[r.doc - 1]);
-    return rep;
-  } finally {
-    mem.close();
+var print = (...fields) => process2.stdout.write(fields.join("	") + "\n");
+var match = (phrase) => `body:${quote(phrase)}`;
+function identifierCheck(phrase) {
+  if (/^#\d+$/.test(phrase) || /[\p{L}\p{N}][^\p{L}\p{N}][\p{L}\p{N}]/u.test(phrase)) {
+    const literal = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "iu");
   }
 }
-function confidenceFilter(rows, evidence) {
-  return rows.filter((r) => {
-    const hits = evidence.filter((e) => e.all.has(r.rowid)).length;
-    const strong = evidence.filter((e) => e.strong.has(r.rowid)).length;
-    return hits >= MIN_EVIDENCE_TOKENS && strong >= MIN_EVIDENCE_TOKENS;
-  });
-}
-function query(db, corpus, toks, { limit, exclude }) {
-  const { table } = corpus;
-  const n = db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
-  const rowids = (match) => new Set(db.prepare(`SELECT rowid FROM ${table} WHERE ${table} MATCH ?`).all(match).map((r) => r.rowid));
-  const reps = representatives(db, toks);
-  const terms = [...new Set(reps.values())];
-  const evidence = [];
-  for (const tok of terms) {
-    const all = rowids(quote(tok));
-    if (all.size === 0 || all.size >= n * EVIDENCE_DF_FRACTION) continue;
-    evidence.push({ all, strong: rowids(corpus.strong.map((f) => `${f}:${quote(tok)}`).join(" OR ")) });
-  }
-  if (evidence.length < MIN_EVIDENCE_TOKENS) return { rows: [], n };
-  const rows = db.prepare(
-    `SELECT rowid, ${corpus.select}, bm25(${table}, ${corpus.weights.map((w) => w.toFixed(1)).join(", ")}) AS score
-     FROM ${table} WHERE ${table} MATCH ?`
-  ).all(toMatch(terms)).filter((r) => !exclude.includes(r.path));
-  const kept = confidenceFilter(rows, evidence);
-  const live = (r) => !corpus.hasState || r.state === "live";
-  kept.sort((a, b) => Number(!live(a)) - Number(!live(b)) || a.score - b.score);
-  const best = kept.find(live);
-  const cut = best ? kept.filter((r) => Math.abs(r.score) >= SCORE_RATIO * Math.abs(best.score)) : kept;
-  return { rows: cut.slice(0, limit), n };
-}
-function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
-  const keyFor = (path) => relative(root, resolve(root, path));
+async function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read, page, unread }) {
+  const keyFor = (path) => relative2(root, resolve(root, path));
   const excluded = new Set(exclude.map(keyFor));
   const states = /* @__PURE__ */ new Map();
   let eligible = 0;
   let insert;
-  if (phrases.length) {
+  if (phrases.length || read) {
     db.exec("CREATE VIRTUAL TABLE temp.phrase_specs USING fts5(path UNINDEXED, title UNINDEXED, body, tokenize = 'porter unicode61')");
     insert = db.prepare("INSERT INTO phrase_specs (path, title, body) VALUES (?, ?, ?)");
   }
   const fields = insert ? "path, state, title, body" : fullMark ? "path, state, body" : "path, state";
-  for (const row of db.prepare(`SELECT ${fields} FROM specs`).iterate()) {
-    const key = keyFor(row.path);
-    if (isAbsolute(row.path) || key.startsWith(`..${sep}`)) continue;
-    const state = fullMark && row.state === "live" ? extract(row.body, row.path, fullMark).state : row.state;
+  const selection = corpus === "docs" ? "path, 'live' AS state, title, body" : fields;
+  for (const row2 of db.prepare(`SELECT ${selection} FROM ${corpus}`).iterate()) {
+    const key = keyFor(row2.path);
+    if (isAbsolute(row2.path) || key.startsWith(`..${sep}`)) continue;
+    const state = fullMark && row2.state === "live" ? extract(row2.body, row2.path, fullMark).state : row2.state;
     states.set(key, state);
     if (state === "live" && !excluded.has(key)) {
       eligible++;
-      insert?.run(row.path, row.title, row.body);
+      insert?.run(row2.path, row2.title, row2.body);
     }
   }
-  const print = (...fields2) => process2.stdout.write(fields2.join("	") + "\n");
-  print("corpus", eligible);
-  for (const path of named) print("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
+  const lines = [];
+  const row = read ? (...fields2) => lines.push(fields2.join("	")) : print;
+  row("corpus", eligible);
+  for (const path of named) row("named", filesCell(path), states.get(keyFor(path)) ?? "not indexed");
+  if (read) {
+    const { readLimit } = resolveSpecIndex(settingsFor(root));
+    const namedPaths = named.map(keyFor).sort(compareCodePoints);
+    await readNominations(db, root, corpus, phrases, namedPaths, eligible, readLimit, unread, row);
+    if (unread) return print(lines.join("\n"));
+    return printPage(lines, page ?? "1");
+  }
   if (!phrases.length) return;
   const matches = /* @__PURE__ */ new Map();
-  const match = (phrase) => `body:${quote(phrase)}`;
   const hits = db.prepare("SELECT path, highlight(phrase_specs, 2, char(1), char(2)) AS marked FROM phrase_specs WHERE phrase_specs MATCH ?");
   for (const phrase of phrases) {
     let count = 0;
-    for (const row of hits.iterate(match(phrase))) {
+    for (const row2 of hits.iterate(match(phrase))) {
       count++;
-      if (!matches.has(row.path)) {
-        const line = row.marked.split("\n").find((l) => l.includes(""));
-        matches.set(row.path, { phrases: [], snippet: cell(line.replace(/[\u0001\u0002]/g, "")) });
+      if (!matches.has(row2.path)) {
+        const line = row2.marked.split("\n").find((l) => l.includes(""));
+        matches.set(row2.path, { phrases: [], snippet: cell(line.replace(/[\u0001\u0002]/g, "")) });
       }
-      matches.get(row.path).phrases.push(phrase);
+      matches.get(row2.path).phrases.push(phrase);
     }
     print("phrase", filesCell(phrase), count);
   }
@@ -760,6 +790,167 @@ function phraseSearch(db, root, { phrases, named, exclude, limit, fullMark }) {
   }
   if (limit !== void 0) print("more", matches.size - rank);
 }
+function cutPassages(lines, fenced) {
+  const out = [];
+  let heading = "(top)", start = -1, pendingHeading = false;
+  const flush = (end) => {
+    if (start >= 0) {
+      while (end > start + 1 && !lines[end - 1].trim()) end--;
+      out.push({ heading, start, text: lines.slice(start, end).join("\n"), lineCount: end - start, score: 0 });
+    }
+    start = -1;
+    pendingHeading = false;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const atx = headingAt(lines, fenced, i);
+    if (atx) {
+      flush(i);
+      heading = (atx[2] ?? "").replace(/(?:^|\s)#+\s*$/, "").trim();
+      start = i;
+      pendingHeading = true;
+    } else if (!fenced[i] && !lines[i].trim()) {
+      if (!pendingHeading) flush(i);
+    } else {
+      if (start < 0) start = i;
+      pendingHeading = false;
+    }
+  }
+  flush(lines.length);
+  return out;
+}
+function printPage(lines, requested) {
+  const pages = [[]];
+  let page = pages[0], bytes = 0;
+  for (const line of lines) {
+    const size = Buffer.byteLength(line) + 1;
+    if (page.length && (bytes + size + 64 > 4e4 || page.length + 2 > 1500)) {
+      page = [];
+      pages.push(page);
+      bytes = 0;
+    }
+    page.push(line);
+    bytes += size;
+  }
+  if (Number(requested) > pages.length) {
+    process2.stderr.write(`page ${requested} out of range: ${pages.length} pages
+`);
+    process2.exitCode = 1;
+    return;
+  }
+  const output = [...pages[Number(requested) - 1], `page	${requested}	${pages.length}`].join("\n") + "\n";
+  return new Promise((resolve2, reject) => process2.stdout.write(output, (error) => error ? reject(error) : resolve2()));
+}
+function passageLines(text) {
+  return text.split("\n").flatMap((line) => {
+    if (Buffer.byteLength(line) <= 8e3) return [line];
+    const chunks = [], bytes = Buffer.from(line);
+    for (let start = 0; start < bytes.length; ) {
+      let end = Math.min(start + 8e3, bytes.length);
+      while ((bytes[end] & 192) === 128) end--;
+      chunks.push(bytes.toString("utf8", start, end));
+      start = end;
+    }
+    return chunks;
+  });
+}
+async function readNominations(db, root, corpus, phrases, named, n, remaining, unread, row) {
+  const checks = new Map(phrases.map((p) => [p, identifierCheck(p)]));
+  const weights = /* @__PURE__ */ new Map();
+  const hits = /* @__PURE__ */ new Set();
+  const candidates = db.prepare("SELECT path, body FROM phrase_specs WHERE phrase_specs MATCH ?");
+  for (const phrase of phrases) {
+    let df = 0;
+    for (const { path, body } of candidates.iterate(match(phrase))) {
+      if (checks.get(phrase) && !checks.get(phrase).test(body)) continue;
+      df++;
+      hits.add(path);
+    }
+    row("phrase", filesCell(phrase), df);
+    if (df) weights.set(phrase, Math.log1p(n / df));
+  }
+  const docs = /* @__PURE__ */ new Map();
+  const add = (row2, isNamed) => {
+    if (!row2 || docs.has(row2.path)) return;
+    const lines = row2.body.split(/\r?\n/);
+    const fenced = fenceMask(lines);
+    const units2 = cutPassages(lines, fenced);
+    const { h1, title } = findTitle(lines, fenced, row2.path);
+    if (isNamed && units2.length) {
+      const preferred = units2.find((unit) => h1 >= 0 ? unit.start === h1 : headingAt(lines, fenced, unit.start)) ?? units2[0];
+      preferred.score = Infinity;
+    }
+    docs.set(row2.path, { path: row2.path, lines, fenced, h1, title, units: units2 });
+  };
+  const byPath = db.prepare("SELECT path, body FROM phrase_specs WHERE path = ?");
+  for (const path of named) add(byPath.get(path), true);
+  if (hits.size) {
+    const ranked = db.prepare("SELECT path, body FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
+    for (const row2 of ranked.iterate(phrases.map(match).join(" OR "))) {
+      if (hits.has(row2.path)) add(row2, false);
+    }
+  }
+  db.exec("CREATE VIRTUAL TABLE temp.units USING fts5(body, tokenize = 'porter unicode61')");
+  const insert = db.prepare("INSERT INTO units(rowid,body) VALUES (?,?)");
+  const units = [...docs.values()].flatMap((doc) => doc.units);
+  units.forEach((unit, i) => insert.run(i + 1, unit.text));
+  const matching = db.prepare("SELECT rowid FROM units WHERE units MATCH ?");
+  for (const [phrase, weight] of weights) {
+    for (const { rowid } of matching.iterate(match(phrase))) {
+      const unit = units[rowid - 1];
+      if (!checks.get(phrase) || checks.get(phrase).test(unit.text)) unit.score += weight;
+    }
+  }
+  for (const doc of docs.values()) {
+    doc.units = doc.units.filter((u) => u.score);
+    doc.plan = doc.units.toSorted((a, b) => b.score - a.score);
+  }
+  for (let pass = 0; ; pass++) {
+    let found = false;
+    for (const doc of docs.values()) {
+      const unit = doc.plan[pass];
+      if (!unit) continue;
+      found = true;
+      unit.cells = ["passage", filesCell(doc.path), filesCell(unit.heading)];
+      const header = [...unit.cells, unit.lineCount].join("	");
+      const cost = [...header].length + [...unit.text].length + 2;
+      if (cost <= remaining) {
+        unit.admitted = true;
+        remaining -= cost;
+      }
+    }
+    if (!found) break;
+  }
+  if (unread) {
+    for (const doc of docs.values()) {
+      const headings = [...new Set(doc.units.filter((u) => !u.admitted).map((u) => filesCell(u.heading)))];
+      if (!doc.units.length) headings.push("(match spans passages)");
+      if (headings.length) row("not read", filesCell(doc.path), headings.join("; "));
+    }
+    return;
+  }
+  let records;
+  for (const doc of docs.values()) {
+    const admitted = doc.units.filter((u) => u.admitted);
+    if (!admitted.length) continue;
+    row("doc", filesCell(doc.path), cell(doc.title));
+    if (corpus === "specs") {
+      records ??= telemetryCorpus(root);
+      const files = await modifiedFiles(root, doc.path, records);
+      if (files) row("files", filesCell(doc.path), filesCell(files));
+      const { lines, fenced, h1 } = doc;
+      for (const line of titleBlockLines(lines, fenced, h1)) {
+        if (!/^(?:>|\s*$)/.test(line)) break;
+        const mark = parseDefaultMark(line, doc.path);
+        if (mark && mark.scope !== "fully") row("mark", filesCell(doc.path), filesCell(mark.scope), filesCell(mark.successor));
+      }
+    }
+    for (const unit of admitted) {
+      const lines = passageLines(unit.text);
+      row(...unit.cells, lines.length);
+      for (const line of lines) row(line);
+    }
+  }
+}
 function telemetryCorpus(root) {
   const settings = resolveTelemetry(settingsFor(root));
   if (settings.warning) process2.stderr.write(`warning: ${settings.warning}
@@ -772,11 +963,10 @@ function telemetryCorpus(root) {
 `);
   return new Map(result.records.map(({ path, bytes }) => [path.slice(prefix.length), bytes]));
 }
-async function telemetry(root, specPath, records) {
-  const blank = { status: null, shipped_at: null, files: "" };
+async function modifiedFiles(root, specPath, records) {
   const p = specPath.replace(/\.md$/, ".yaml");
   const bytes = records.get(p);
-  if (bytes === void 0) return blank;
+  if (bytes === void 0) return "";
   const { parse: parseYaml } = await import("yaml");
   let rec;
   try {
@@ -784,78 +974,54 @@ async function telemetry(root, specPath, records) {
   } catch {
     process2.stderr.write(`gauntlet-spec-index: warning: unreadable telemetry ${p}
 `);
-    return blank;
+    return "";
   }
-  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return blank;
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return "";
   const mf = rec.derived?.modified_files;
-  const files = Array.isArray(mf) ? mf.filter((f) => typeof f === "string" && existsSync3(join4(root, f))).join(";") : "missing";
-  return { status: rec.status ?? null, shipped_at: rec.shipped_at ?? null, files };
+  return Array.isArray(mf) ? mf.filter((f) => typeof f === "string" && existsSync3(join4(root, f))).join(";") : "missing";
 }
 var cell = (v) => v === null || v === void 0 ? "" : String(v).replace(/\s+/g, " ").trim();
 var filesCell = (v) => v.replace(/[\t\r\n]+/g, " ");
-function docSnippet(r) {
-  if (!r.hsnip.includes("")) return r.bsnip;
-  const fragment = r.hsnip.split("\n").find((line) => line.includes("")).replace(/[\u0001\u0002]/g, "");
-  return r.headings.split("\n").find((line) => line.includes(fragment));
-}
 var CORPORA = {
   specs: {
     table: "specs",
-    columns: ["path", "service", "title", "goal", "headings", "body", "state"],
-    strong: ["title", "goal"],
-    weights: [0, 0, 10, 5, 2, 1, 0],
-    hasState: true,
-    header: ["score", "path", "service", "title", "status", "shipped_at", "state", "files", "snippet"],
-    select: "path, service, title, state, snippet(specs, 5, '', '', '...', 12) AS snippet",
+    columns: ["path", "title", "body", "state"],
     discover,
     row: (text, f) => {
-      const x = extract(text, f.path);
-      return [f.path, f.service, x.title, x.goal, x.headings, text, x.state];
-    },
-    format: async (root, r, records) => {
-      const t = await telemetry(root, r.path, records);
-      return [...[r.score.toFixed(3), r.path, r.service, r.title, t.status, t.shipped_at, r.state].map(cell), filesCell(t.files), cell(r.snippet)];
+      const { title, state } = extract(text, f.path);
+      return [f.path, title, text, state];
     }
   },
   docs: {
     table: "docs",
-    columns: ["path", "title", "headings", "body"],
-    strong: ["title", "headings"],
-    weights: [0, 10, 3, 1],
-    hasState: false,
-    header: ["score", "path", "title", "snippet"],
-    select: "path, title, headings, snippet(docs, 2, '', '', '', 12) AS hsnip, snippet(docs, 3, '', '', '...', 12) AS bsnip",
+    columns: ["path", "title", "body"],
     discover: (root) => discoverDocs(root, includes(root)),
-    row: (text, f) => {
-      const x = extract(text, f.path);
-      return [f.path, x.title, x.headings, text];
-    },
-    format: (root, r) => [r.score.toFixed(3), r.path, r.title, docSnippet(r)].map(cell)
+    row: (text, f) => [f.path, extract(text, f.path).title, text]
   }
 };
 async function main() {
   if (!nodeOk()) die(`gauntlet-spec-index needs Node >=24.15.0 (found ${process2.versions.node})`);
   const args = parseArgs(process2.argv.slice(2));
-  const { query: text, corpus: name, limit = 10, exclude } = args;
-  const toks = text === void 0 ? void 0 : tokens(text);
-  if (toks?.length === 0) usage();
   const root = repoRoot();
-  const corpus = CORPORA[name];
-  const db = await openDb(root, args.prepared, args.cache);
-  if (!args.prepared) refresh(db, root, corpus, args);
-  if (!toks) {
-    if (!args.prepare) phraseSearch(db, root, args);
-    db.close();
-    return;
-  }
-  const { rows, n } = query(db, corpus, toks, { limit, exclude });
-  const records = name === "specs" ? telemetryCorpus(root) : /* @__PURE__ */ new Map();
-  const out = [corpus.header.join("	")];
-  for (const r of rows) out.push((await corpus.format(root, r, records)).join("	"));
-  process2.stdout.write(out.join("\n") + "\n");
-  if (rows.length === 0 && n < MIN_CORPUS) {
-    process2.stderr.write(`gauntlet-spec-index: ${name} corpus has ${n} documents - too small for the confidence rule; no rows returned
-`);
+  const { corpus, prepared, prepare, cache, read, unread, last, after } = args;
+  const db = await openDb(root, prepared, cache);
+  if (!prepared) refresh(db, root, CORPORA[corpus], args);
+  const lastKey = `last_read_${corpus}`;
+  if (last) {
+    const record = db.prepare("SELECT value FROM meta WHERE key = ?").get(lastKey);
+    const lookup = record && JSON.parse(record.value);
+    if (!lookup || lookup.time < (after ?? 0)) print("last", "none");
+    else {
+      const { phrases, named, exclude, fullMark } = lookup;
+      await phraseSearch(db, root, { ...args, phrases, named, exclude, fullMark: fullMark && new RegExp(fullMark) });
+    }
+  } else if (!prepare) {
+    await phraseSearch(db, root, args);
+    if (read && !unread && !prepared && !cache && !process2.exitCode) {
+      const { phrases, named, exclude, fullMark } = args;
+      const lookup = { phrases, named, exclude, fullMark: fullMark?.source, time: Math.floor(Date.now() / 1e3) };
+      db.prepare("INSERT OR REPLACE INTO meta VALUES (?, ?)").run(lastKey, JSON.stringify(lookup));
+    }
   }
   db.close();
 }

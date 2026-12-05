@@ -110,29 +110,6 @@ function blind(git, base, head, spec, dir) {
   return truth;
 }
 
-const stop = new Set("the a an and or of to in on for with by from at as is are be it its this that when so not no every each into than then their them they one two can still instead only also after before under over out up off per via".split(" "));
-const template = new Set(["problem", "acceptance criteria", "design", "integration", "errors and edge cases", "tests", "documentation impact", "out of scope", "open questions", "legs", "rework record"]);
-const terms = (source) => unique(source.toLowerCase().split(/[^\p{L}\p{N}]+/u)
-  .filter((token) => token.length >= 2 && !stop.has(token) && !/^(?:ref|ope|\d+)$/.test(token))).slice(0, 15);
-
-function today(index, spec, subject, contract) {
-  const masked = contract.replace(/^\*\*Predecessor:\*\*.*$/gm, "");
-  const title = masked.match(/^# (.+)$/m)?.[1] ?? "";
-  const headings = [...masked.matchAll(/^## (.+)$/gm)].map(([, heading]) => heading)
-    .filter((heading) => !template.has(heading.trim().toLowerCase()));
-  const goal = masked.match(/^\*\*Goal:\*\* (.+)$/m)?.[1] ?? "";
-  const lookup = (source, n, exclude) => {
-    const tokens = terms(source);
-    if (!tokens.length) return [];
-    return index("--query", tokens.join(" "), "--limit", String(n), ...exclude).trimEnd().split("\n").slice(1)
-      .map((line) => line.split("\t")[1]).filter((path) => path && path !== spec);
-  };
-  return unique([
-    ...lookup(subject.replace(/\(ref [^)]*\)|\(#\d+\)/gi, ""), 10, []),
-    ...lookup([title, ...headings, goal].join(" "), 5, ["--exclude", spec]),
-  ]);
-}
-
 function score(reply, truth, index, searchArgs, named, spec, tree, contract, names) {
   const lines = reply.trimEnd().split("\n");
   const issues = [];
@@ -270,9 +247,6 @@ async function runCase(config, entry, dir) {
   const db = new DatabaseSync(join(tree, ".pi/gauntlet/index.sqlite"), { readOnly: true });
   const specsIndexed = db.prepare("SELECT count(*) AS n FROM specs WHERE path != ?").get(spec).n;
   db.close();
-  const todayFound = today(index, spec, git("show", "-s", "--format=%s", head), contract).filter((path) => truth.has(path)).length;
-  save(join(dir, "baseline.json"), { specsIndexed, humanMarked: truth.size, todayFound });
-
   const design = predecessorHeaders(contract);
   const named = design.map((value) => value.split(/,\s/, 1)[0]);
   const searchArgs = ["--prepared", "--exclude", spec, ...named.flatMap((path) => ["--named", path]), ...(entry.fullMark ? ["--full-mark", entry.fullMark] : [])];
@@ -314,7 +288,7 @@ async function runCase(config, entry, dir) {
     const cost = session.getSessionStats().cost;
     save(join(dir, "usage.json"), { model: modelSpec, thinking: thinkingLevel, cost });
     const result = score(reply, truth, index, searchArgs, named, spec, tree, contract, read(join(dir, "diff.names")));
-    save(join(dir, "score.json"), { specsIndexed, humanMarked: truth.size, todayFound, cost, ...result });
+    save(join(dir, "score.json"), { specsIndexed, humanMarked: truth.size, cost, ...result });
     if (result.issues.length) process.exitCode = 1;
   } finally {
     session.dispose();
