@@ -14,7 +14,7 @@ for (const [skill, items] of [
   ["shape-ticket", [{ kind: "ticket", key: "#83", outcome: "written" }]],
   ["gatekeep-pr", [
     { kind: "pr", key: `#31@${head}`, ticket: "#12", outcome: "merged" },
-    { kind: "pr", key: `#32@${otherHead}`, outcome: "stuck - CI pending past 15 minutes" },
+    { kind: "pr", key: `#32@${otherHead}`, outcome: "stuck - remote head moved" },
   ]],
   ["check-delivery", [{ kind: "ticket", key: "#52", outcome: "delivered" }]],
 ] as const) {

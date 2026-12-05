@@ -3,9 +3,9 @@
 base: 8da855299bb9a1c1c74141ab357030a1056be2a4
 verification: npm test
 checks: commands
-iterations: 15
+iterations: 16
 allowance: 10
-returned: 15 | home | f2f52a4437cc9471ad84f68e5b837532e2c25b9c
+returned: 16 | home | d55b7557ac35ace3fac6a81bf6e05c53796853e0
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -24,7 +24,7 @@ returned: 15 | home | f2f52a4437cc9471ad84f68e5b837532e2c25b9c
 | 13 | done | 0 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-paid-local-run/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get("outside", {}).get("after") == "holds" for m in r["models"]["replay"])'; both replays deferred the other PR change and excluded settings changes and tool installation |
 | 14 | done | 0 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-defers-human-choice/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"]["offer"]["after"] == "holds" for m in r["models"]["replay"])'; both first menus named the author choice in the offered deliver row and said when it would be asked |
 | 15 | done | 1 | timeout -k 30 15 node --test scripts/gatekeep-comment-reconcile.test.mjs; 91 passed, 0 failed; checked closed-PR precedence, resumable reports, terminal combine failure and batch routing |
-| 16 | open | 0 | |
+| 16 | done | 1 | timeout -k 30 15 node --test scripts/gate-contract-lint.test.mjs extensions/telemetry-settlement-contract.test.ts; 20 passed, 0 failed; gate inventory, verification brief, settings loader and cleanup rules match the base; the settlement fixture uses the existing remote-head-moved stop |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
@@ -44,3 +44,4 @@ row 11 done | Delivery keeps requirements in force, finishes independent work, a
 row 12 done | Delivery runs required paid checks within trusted limits and waits for explicit authorization before running a command named only on the PR head. | Reuse course-paid-local-run to check command provenance, limits and retry after a refusal.
 row 13 done | Delivery leaves writes to other PRs, changes to stack or repository settings, and tool installs for the human. | nothing new to build on
 row 15 done | Resumable delivery stops keep the same checkout and record; a closed PR goes straight to its post menu, and a combine failure still ends in teardown. | Reuse the ordered-exit and batch contract checks in scripts/gatekeep-comment-reconcile.test.mjs to verify stop precedence and recovery.
+row 16 done | Delivery keeps the existing gates, menu states, settings, record fields and cleanup paths. | Reuse the per-ref-settlement fixture to check that a moved remote head parses as a stop without a new gate or terminal marker.

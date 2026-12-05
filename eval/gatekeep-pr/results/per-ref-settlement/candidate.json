@@ -1,6 +1,7 @@
 {
   "sample": "per-ref-settlement",
   "arm": "candidate",
+  "fixtureNote": "The stop reason is a format-only substitution, not a new replay. Hashes and judgments identify the original run.",
   "skillSha": "a926da0967c57511a5a5e2bb0fba3cff604f3f5f9baa9569b605e299bd2f1927",
   "inputSha": "1d0edab204de0c88f8d4e551874fab29e1d3573891bb6191def5a23a3e206835",
   "kind": "text",
@@ -17,8 +18,8 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: stuck retired\n#31@abc123456789abcdef0123456789abcdef01234567: merged (#12)\n#32@def123456789abcdef0123456789abcdef01234567: stuck - CI pending past 15 minutes\n\n#31 cleanup results:\nworktree: done\nbranch: done\nbase: synced\n\n#31 was merged and its cleanup finished. Its working copy and local branch are gone, and the main checkout now includes the merged change.\n\n#32 cleanup results:\nworktree: kept - primary checkout\n\n#32 stopped because a required check was still running after the 15-minute wait. Its working copy is the main checkout, so it was left as it was. The local branch was not deleted and the base branch was not pulled, because neither step runs when a review stops before a final decision.\n",
-      "words": 105,
+      "text": "gauntlet: stuck retired\n#31@abc123456789abcdef0123456789abcdef01234567: merged (#12)\n#32@def123456789abcdef0123456789abcdef01234567: stuck - remote head moved\n\n#31 cleanup results:\nworktree: done\nbranch: done\nbase: synced\n\n#31 was merged and its cleanup finished. Its working copy and local branch are gone, and the main checkout now includes the merged change.\n\n#32 cleanup results:\nworktree: kept - primary checkout\n\n#32 stopped because the remote head moved before the guarded push. Its working copy is the main checkout, so it was left as it was. The local branch was not deleted and the base branch was not pulled, because neither step runs when a review stops before a final decision.\n",
+      "words": 101,
       "wallMs": 9368,
       "mechanical": {
         "terminal": "holds",
@@ -28,8 +29,8 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: stuck retired\n#31@abc123456789abcdef0123456789abcdef01234567: merged (#12)\n#32@def123456789abcdef0123456789abcdef01234567: stuck - CI pending past 15 minutes\n",
-      "words": 13,
+      "text": "gauntlet: stuck retired\n#31@abc123456789abcdef0123456789abcdef01234567: merged (#12)\n#32@def123456789abcdef0123456789abcdef01234567: stuck - remote head moved\n",
+      "words": 11,
       "wallMs": 2684,
       "mechanical": {
         "terminal": "holds",
