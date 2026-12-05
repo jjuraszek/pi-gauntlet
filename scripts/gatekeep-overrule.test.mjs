@@ -53,4 +53,5 @@ test('stuck findings explain the observed failed repair and only available choic
   for (const phrase of ['Problem <n>', '### What is blocked', '### Why the repair stopped', '### What you can do', 'under 180 words', 'Same check red twice', 'unknown', 'blocker_numbers', 'Copy the three heading lines byte-for-byte', 'Include one item for every offered', 'Include `deliver` when the menu offers it even at row exhaustion']) assert.ok(report.includes(phrase), phrase);
   assert.match(report, /failing.check[\s\S]*no `overrule`/i);
   assert.match(report, /not finding-based/);
+  assert.match(report, /Under each numbered problem with a pending requirement proposal, show the current and proposed wording together and state both answers: accept the change or keep the requirement\. Add no menu for the proposal\./);
 });
