@@ -895,10 +895,14 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   const unreadable = exits.indexOf('| UNKNOWN/unreadable');
   assert.ok(closed >= 0 && closed < denied && denied < failed && failed < exits.indexOf('| readiness |'), 'handle current read results before readiness');
   assert.ok(failed < unreadable, 'cached UNKNOWN cannot mask denial or failed refresh');
+  assert.match(exits, /^\| Explicit authentication or access denial on the current read during delivery or an active one-shot watch \|[^\n]*GitHub's actual error[^\n]*Do not retry\./m,
+    'stop immediately on access denial only during delivery or an active one-shot watch');
   const firstReportUnknown = exits.match(/^\| First report with course unset and UNKNOWN\/unreadable after step 2's single re-poll \|[^\n]*`stuck - merge state unknown`/m);
   assert.ok(firstReportUnknown && denied < firstReportUnknown.index && firstReportUnknown.index < failed,
-    'at the first report, post-repoll unknown merge state wins over generic refresh failure, not access denial');
+    'at the first report, post-repoll unknown merge state still wins over generic refresh failure');
   assert.match(exits, /\| Failed current GitHub read[^\n]*delivery or an active one-shot watch[^\n]*next watch window[^\n]*without a menu/);
+  assert.match(exits, /^\| Failed current GitHub read[^\n]*Otherwise retry a failed refresh\/refetch once, including a first-report denial, then `stuck - refresh failed: <actual reason>`/m,
+    'with course unset at the first report, retry a denied refresh once before reporting refresh failure');
   assert.match(exits, /\| UNKNOWN\/unreadable[^\n]*delivery or an active one-shot watch[^\n]*next watch window/);
   assert.match(section(loop, '### Re-render\n', '### Pre-menu refresh\n'), /\*\*Refetch failure\*\*[^\n]*apply Exit check's current-read rows/);
   for (const fact of [
