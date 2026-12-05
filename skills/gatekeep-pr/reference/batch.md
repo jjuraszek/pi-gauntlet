@@ -81,7 +81,7 @@ Use only these pre-report asks; stop at the ask without further writes:
 | Verification configuration rung 4 | `STOPPED - verification command - <subproject dirs seen>` | `verification command: <command>` |
 | Multiple spec candidates | `STOPPED - spec candidate - <paths>` | `spec: <path>` |
 
-Re-assess from steps 1-5 with the same record; substitute the answer at that ask only. Use `yes` confirmation as typed authority; `no` records `sync: declined - other author's branch`, stage skipped, then assesses unsynced. `not asked` covers same-author/no-op/skipped cases. Never ask the human from a child. With course unset, UNKNOWN after the single re-poll produces a report with merge withheld, not an ask. Return delivery's one end report for the parent menu after independent work finishes.
+Re-assess from steps 1-5 with the same record; substitute the answer at that ask only. Use `yes` confirmation as typed authority; `no` records `sync: declined - other author's branch`, stage skipped, then assesses unsynced. `not asked` covers same-author/no-op/skipped cases. Never ask the human from a child. On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld, not an ask. During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset. Return delivery's one end report for the parent menu after independent work finishes.
 
 ## Summary and menu round
 

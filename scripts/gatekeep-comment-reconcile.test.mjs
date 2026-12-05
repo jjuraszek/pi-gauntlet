@@ -1142,7 +1142,8 @@ test('batch courses preserve two budgets and parent lifecycle ownership', () => 
   assert.match(gatekeeper, /under `deliver`.*readiness, obstacle, or cap.*REPORT/);
   for (const contract of [batch, gatekeeper]) {
     assert.match(contract, /During delivery use Exit check before the outcome adapter/);
-    assert.match(contract, /With course unset, UNKNOWN/);
+    assert.match(contract, /On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld/);
+    assert.match(contract, /During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset/);
     assert.doesNotMatch(contract, /step-7 contract, no-progress, and budget/i);
   }
   assert.match(gatekeeper, /course,.*repair.rounds_cap.*repair.syncs_cap/);
