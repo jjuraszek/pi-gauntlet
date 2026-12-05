@@ -46,3 +46,4 @@ row 13 done | Delivery leaves writes to other PRs, changes to stack or repositor
 row 15 done | Resumable delivery stops keep the same checkout and record; a closed PR goes straight to its post menu, and a combine failure still ends in teardown. | Reuse the ordered-exit and batch contract checks in scripts/gatekeep-comment-reconcile.test.mjs to verify stop precedence and recovery.
 row 16 done | Delivery keeps the existing gates, menu states, settings, record fields and cleanup paths. | Reuse the per-ref-settlement fixture to check that a moved remote head parses as a stop without a new gate or terminal marker.
 repair verification | home e1fb0aa | iteration 17
+amended | 1 item(s) | File-size limit covers the edited skill and persona files

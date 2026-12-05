@@ -313,7 +313,7 @@ Dispositions under an active delivery course. Each existing `### Exit check` row
 | PR state no longer OPEN | D7 row 6, at once |
 | Paired task artifact; `CONFLICTING`, `BEHIND` or a repairable source, check or claim gap | Continue: repair or sync as today |
 
-Every edited file stays under 50,000 bytes. Edits follow `skills/forge-skill/SKILL.md` authoring rules. No file under `extensions/lib/` or `src/bins/` changes, so no bin rebuild.
+Every edited `skills/**/*.md` and `agents/*.md` file stays under 50,000 bytes. Edits follow `skills/forge-skill/SKILL.md` authoring rules. No file under `extensions/lib/` or `src/bins/` changes, so no bin rebuild.
 
 `doc/gate-contract.md` is unchanged: gate ids, the stop reports it describes and the `no rebase` reply keep their meaning.
 
