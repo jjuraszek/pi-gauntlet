@@ -9,7 +9,7 @@ import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolv
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 // Default banner grammar of skills/gauntlet/brainstorm/superseding.md; a named-section
 // scope or anything after `- fully` keeps the spec live.
 const FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
@@ -285,18 +285,17 @@ function fullyMarked(lines, fenced, h1, pattern) {
   for (let i = h1 + 1; i < lines.length; i++) {
     // A fenced example is opaque, not the end of the title section.
     if (fenced[i]) continue;
-    if (headingAt(lines, fenced, i)?.[1] === "##") break;
+    // Ranked search keeps the original title-block boundary, not the passage grammar.
+    if (lines[i].startsWith("## ")) break;
     if (pattern.test(lines[i])) return true;
   }
   return false;
 }
 
 function findTitle(lines, fenced, path) {
-  for (let i = 0; i < lines.length; i++) {
-    const atx = headingAt(lines, fenced, i);
-    if (atx?.[1] === "#") return { h1: i, title: atx[2]?.trim() || basename(path, ".md") };
-  }
-  return { h1: -1, title: basename(path, ".md") };
+  const h1 = lines.findIndex((line, i) => !fenced[i] && /^ {0,3}# /.test(line));
+  const title = h1 >= 0 ? lines[h1].trimStart().slice(2).trim() : "";
+  return { h1, title: title || basename(path, ".md") };
 }
 
 function extract(text, path, pattern = FULLY_BANNER) {

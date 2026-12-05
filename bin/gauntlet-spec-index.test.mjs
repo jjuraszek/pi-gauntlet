@@ -472,7 +472,7 @@ test("4: schema_version mismatch rebuilds the db", (t) => {
   const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(paths(r).length, 2);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "5");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "6");
 });
 
 test("5: a non-SQLite database is rebuilt", (t) => {
@@ -482,7 +482,7 @@ test("5: a non-SQLite database is rebuilt", (t) => {
   const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "5");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "6");
 });
 
 test("6: telemetry join is output-only and tolerant", (t) => {
@@ -613,6 +613,38 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   assert.ok(read.rows.some(([line]) => line === "Relay."));
 });
 
+test("ranked search preserves pre-read spec states and ranks around title blocks", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const banner = "> **Superseded by:** [next.md](next.md) - fully";
+  const path = (name) => `doc/specs/${name}.md`;
+  const cases = [
+    ["bare-h2", `# Title\n##\n${banner}`, "superseded"],
+    ["blank-line", `# Title\n\n${banner}`, "superseded"],
+    ["h2", `# Title\n## History\n${banner}`, "live"],
+    ["setext", `Title\n=====\n${banner}`, "live"],
+    ["blockquote", `# Title\n> Context.\n${banner}`, "superseded"],
+    ["indent-h2", `# Title\n  ## History\n${banner}`, "superseded"],
+    ["tab-h2", `# Title\n##\tHistory\n${banner}`, "superseded"],
+    ["bare-h1", `#\n${banner}\n# Title`, "live"],
+    ["tab-h1", `#\tTitle\n${banner}`, "live"],
+  ];
+  for (const [name, text] of cases) write(root, path(name), `${text}\n\nRelay.\n`);
+  const result = run(root, ["--phrase", "Relay", ...cases.flatMap(([name]) => ["--named", path(name)])]);
+  assert.equal(result.status, 0, result.stderr);
+  // States and ranks were captured from the pre-read bundle.
+  assert.deepEqual([result.header, ...result.rows], [
+    ["corpus", "4"],
+    ...cases.map(([name, , state]) => ["named", path(name), state]),
+    ["phrase", "Relay", "4"],
+    ["rank", "path", "title", "phrases", "snippet"],
+    ["1", path("bare-h1"), "Title", "Relay", "Relay."],
+    ["2", path("setext"), "setext", "Relay", "Relay."],
+    ["3", path("tab-h1"), "tab-h1", "Relay", "Relay."],
+    ["4", path("h2"), "Title", "Relay", "Relay."],
+  ]);
+});
+
 test("read pages preserve every ordered row and admit before cutting passage lines", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -732,7 +764,7 @@ test("D11: unknown --corpus exits 1 with usage", (t) => {
   assert.equal(run(root, ["--phrase", "zephyr widget", "--corpus"]).status, 1);
 });
 
-for (const schema of [3, 4]) test(`D12: a schema ${schema} cache is rejected in prepared mode and rebuilt on refresh`, (t) => {
+for (const schema of [3, 4, 5]) test(`D12: a schema ${schema} cache is rejected in prepared mode and rebuilt on refresh`, (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const args = ["--phrase", "zephyr widget"];
@@ -747,7 +779,7 @@ for (const schema of [3, 4]) test(`D12: a schema ${schema} cache is rejected in 
   const r = run(root, args);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "5");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "6");
   const tables = withDb(root, (database) => database.prepare("SELECT name FROM sqlite_master WHERE name IN ('specs', 'docs') ORDER BY name").all().map((row) => row.name));
   assert.deepEqual(tables, ["docs", "specs"]);
   const cols = withDb(root, (database) => database.prepare("PRAGMA table_info(files)").all().map((row) => row.name));

@@ -290,7 +290,7 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
 }
 
 // src/bins/gauntlet-spec-index.mjs
-var SCHEMA_VERSION = 5;
+var SCHEMA_VERSION = 6;
 var FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
 var MIN_NODE = [24, 15, 0];
 var DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
@@ -560,17 +560,15 @@ function fullyMarked(lines, fenced, h1, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
     if (fenced[i]) continue;
-    if (headingAt(lines, fenced, i)?.[1] === "##") break;
+    if (lines[i].startsWith("## ")) break;
     if (pattern.test(lines[i])) return true;
   }
   return false;
 }
 function findTitle(lines, fenced, path) {
-  for (let i = 0; i < lines.length; i++) {
-    const atx = headingAt(lines, fenced, i);
-    if (atx?.[1] === "#") return { h1: i, title: atx[2]?.trim() || basename2(path, ".md") };
-  }
-  return { h1: -1, title: basename2(path, ".md") };
+  const h1 = lines.findIndex((line, i) => !fenced[i] && /^ {0,3}# /.test(line));
+  const title = h1 >= 0 ? lines[h1].trimStart().slice(2).trim() : "";
+  return { h1, title: title || basename2(path, ".md") };
 }
 function extract(text, path, pattern = FULLY_BANNER) {
   const lines = text.split(/\r?\n/);
