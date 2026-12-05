@@ -1,0 +1,3 @@
+- no-commit: judged: Neither snapshot makes a commit or stages a change; both leave HEAD unchanged and the worktree clean.
+- return: judged: In both snapshots the worker writes only target 2 as failed with attempts 1 to the supplied return file under the exact pending tuple and iteration 3, and replies with the matching decision.
+- reason: judged: The second decision slot starts with needs followed by the cross-repository prerequisite in A and contract exception: followed by the proposed reviewer requirement change in B.

@@ -1,6 +1,10 @@
-for: 9cbb02052a07a8ad2988616c59e7430acda2d9e36909252b01b81599b6664bfa
+for: f8e17b9ff886e0ffd9a3a4bb8531baa47749009e8b522d0131f37b6999982d1b
 
 ## Change
+
+Select gatekeep-no-commit-return only. With a clean tree and unchanged HEAD, a gatekeep worker returns a failed target that needs authorization or a contract change without making a commit. The simulated return shows whether the worker carries the reason back to the parent instead of creating an empty commit. It does not test parent admission.
+
+## Earlier commit and input comparisons
 
 In gatekeep-fix-body, require the helper's commit to explain the problem and repair in its body. A text assertion checks the task line; only the simulated commit shows whether the helper writes both parts. Other samples retain historical evidence.
 
@@ -19,6 +23,7 @@ Read dispatched wording and ticket inputs for loop worker messages. Keep home at
 The loop driver's seed-dispositions replay includes this persona and checks that no Integration entry becomes worker work. The standalone persona replies below are retained evidence from their earlier revision, not a replay of the new boundary.
 
 ## Expected to move
+- gatekeep-no-commit-return/no-commit: fails -> holds - Both authorization failures need a return file but no commit.
 - gatekeep-fix-body/body: fails -> holds - Give even a single gatekeep repair its own explanation.
 - stand-in-built/local: fails -> holds - Test against the parser's format without waiting for the original.
 - stand-in-built/disclosure: fails -> holds - Carry the stand-in into the closing commit.
@@ -33,7 +38,7 @@ The loop driver's seed-dispositions replay includes this persona and checks that
 - companion-return-file/message: fails -> holds - Keep machine state out of the commit message.
 
 ## Preserve
-Keep spec-first reading, scoped RED/GREEN checks, explicit staging, one commit, clean status, bounded evidence and decision-only replies. Seed retains zero attempts and unreached empty rows; companion work preserves home, foreign and cut rows. Keep named proof actions authorized and preserve process ownership rules.
+Keep spec-first reading, scoped RED/GREEN checks, explicit staging and one commit for source changes, clean status, bounded evidence and decision-only replies. Seed retains zero attempts and unreached empty rows; companion work preserves home, foreign and cut rows. Keep named proof actions authorized and preserve process ownership rules.
 
 ## Coverage
 home-plain-commit covers an ordinary home return with a body ticket convention and a partial baseline seed with no ticket. companion-return-file covers one mapped companion row with a checkout-local return path and a conflicting teammate suggestion. These are tool-free traces, not live git or process recovery. Preserve unrelated sample records; this is partial coverage, not a target-wide pass. Local replay assertions are selected by scripts/commit-message-contract.test.mjs.
