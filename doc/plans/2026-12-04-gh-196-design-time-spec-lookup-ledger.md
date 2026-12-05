@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Which run measured which wording
+amended | 3 item(s) | Four runs in the record
