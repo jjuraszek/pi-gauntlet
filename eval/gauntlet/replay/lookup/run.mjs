@@ -96,7 +96,7 @@ function summary(arm,rows){
   const recall=ref?hit/ref:0,precision=count?relevant/count:0;
   const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0),rows.filter(r=>r.incomplete).length];
   row.push(...(arm.entry?[rows.filter(r=>r.specFolderResultsRemoved>0).length,rows.filter(r=>r.phraseMismatch).length]:['-','-']));
-  return row;
+  return {row,label:arm.entry??arm.name,ref,hit,count,relevant};
 }
 export async function pagedConfirmation({cases,concurrency,baseline,runCase,progress=()=>{},report=()=>{}}){
   const confirmation=cases.filter(c=>c.split==='confirmation');
@@ -114,9 +114,12 @@ export async function pagedConfirmation({cases,concurrency,baseline,runCase,prog
   }));
   const failure=workers.find(w=>w.status==='rejected');
   if(failure)throw failure.reason;
-  const rows=[today,e1,e2].map((arm,i)=>summary(arm,results.map(r=>r[i])));
-  report(rows);
-  return rows;
+  const arms=[today,e1,e2].map((arm,i)=>summary(arm,results.map(r=>r[i])));
+  report(arms.map(({row})=>row));
+  const [baselineScore,...candidates]=arms;
+  if(candidates.some(({hit,count,relevant})=>hit>baselineScore.hit&&count>0&&2*relevant>=count))return {exitCode:0};
+  const fractions=arms.map(({label,ref,hit,count,relevant})=>`${label}: recall ${hit}/${ref}, relevant ${relevant}/${count}`);
+  return {exitCode:1,message:`No candidate beats today's recall with at least half its scored items relevant. ${fractions.join('; ')}`};
 }
 
 function recordedBaseline(cfg,cases,persona){
@@ -222,10 +225,12 @@ async function experiment(){
         return scorePagedHandoff(c,record,scored=>votesFor(c,scored));
       });
     }
-    await pagedConfirmation({cases,concurrency,baseline:scoreBaseline,runCase,progress:console.log,report:writeResults});
+    return await pagedConfirmation({cases,concurrency,baseline:scoreBaseline,runCase,progress:console.log,report:writeResults});
   }finally{rmSync(work,{recursive:true,force:true});}
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
   if(process.argv.slice(2).join(' ')!=='--confirm-paged')throw Error('Usage: node run.mjs --confirm-paged');
-  await experiment();
+  const {exitCode,message}=await experiment();
+  if(message)console.error(message);
+  process.exitCode=exitCode;
 }

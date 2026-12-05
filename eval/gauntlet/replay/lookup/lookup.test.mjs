@@ -135,27 +135,49 @@ test('paged confirmation reports single-run rows without choosing an arm', async
   const p='doc/specs/old.md', cases=[{id:'B1',split:'confirmation'},{id:'B2',split:'confirmation'},{id:'B3',split:'tuning'}];
   const noEntry={refs:[p],paths:[],relevant:0,nominations:0,characters:0};
   const entry={...noEntry,paths:[p],relevant:1,nominations:1,characters:30};
-  for(const [label,baselineRow,baselineRecall] of [['candidate beats today',noEntry,'0/2 (0.0000)'],['candidate ties today',entry,'2/2 (1.0000)']]){
-    const calls=[],progress=[],reports=[];
-    const rows=await runner.pagedConfirmation({cases,concurrency:1,
-      async baseline(c){
-        calls.push([c.id,'today']);
-        return baselineRow;
-      },
-      runCase(c,arm){
-        calls.push([c.id,arm.entry]);
-        return arm.entry==='E1'?{...noEntry,incomplete:true,specFolderResultsRemoved:c.id==='B1'?3:0}:{...entry,phraseMismatch:true};
-      },
-      progress:line=>progress.push(line),report:(...args)=>reports.push(args),
+  const calls=[],progress=[],reports=[];
+  await runner.pagedConfirmation({cases,concurrency:1,
+    async baseline(c){
+      calls.push([c.id,'today']);
+      return noEntry;
+    },
+    runCase(c,arm){
+      calls.push([c.id,arm.entry]);
+      return arm.entry==='E1'?{...noEntry,incomplete:true,specFolderResultsRemoved:c.id==='B1'?3:0}:{...entry,phraseMismatch:true};
+    },
+    progress:line=>progress.push(line),report:(...args)=>reports.push(args),
+  });
+  assert.deepEqual(calls,[['B1','today'],['B1','E1'],['B1','E2'],['B2','today'],['B2','E1'],['B2','E2']]);
+  assert.equal(progress.length,2);
+  assert.equal(reports.length,1);
+  assert.equal(reports[0].length,1);
+  const [[rows]]=reports;
+  assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2,1,0]);
+  assert.deepEqual(rows[2].slice(-2),[0,2]);
+  assert.equal(rows[0][4],'0/2 (0.0000)');
+  assert.deepEqual(rows[0].slice(-2),['-','-']);
+});
+test('paged confirmation returns its exit status after reporting every arm', async t => {
+  const refs=['a.md','b.md'];
+  const score=(paths,relevant)=>({refs,paths,relevant,nominations:0,characters:0});
+  const empty=score([],0), miss=score(['other.md'],1), one=score(['a.md'],1), both=score(refs,2);
+  for(const [name,baseline,e1,e2,fractions] of [
+    ['both candidates below today',both,one,empty,'today: recall 2/2, relevant 2/2; E1: recall 1/2, relevant 1/1; E2: recall 0/2, relevant 0/0'],
+    ['one candidate ties today',one,one,miss,'today: recall 1/2, relevant 1/1; E1: recall 1/2, relevant 1/1; E2: recall 0/2, relevant 1/1'],
+    ['one candidate qualifies',one,empty,both],
+    ['higher recall and sufficient relevance occur in different arms',one,score([...refs,'other.md'],1),miss,
+      'today: recall 1/2, relevant 1/1; E1: recall 2/2, relevant 1/3; E2: recall 0/2, relevant 1/1'],
+    ['exactly half relevant qualifies',one,score(refs,1),empty],
+  ]) await t.test(name, async () => {
+    const reports=[];
+    const result=await runner.pagedConfirmation({cases:[{id:'A1',split:'confirmation'}],concurrency:1,
+      baseline:()=>baseline,runCase:(_c,arm)=>arm.entry==='E1'?e1:e2,
+      report:rows=>reports.push(rows.map(row=>row[1])),
     });
-    assert.deepEqual(calls,[['B1','today'],['B1','E1'],['B1','E2'],['B2','today'],['B2','E1'],['B2','E2']],label);
-    assert.equal(progress.length,2,label);
-    assert.deepEqual(reports,[[rows]],label);
-    assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2,1,0],label);
-    assert.deepEqual(rows[2].slice(-2),[0,2],label);
-    assert.equal(rows[0][4],baselineRecall,label);
-    assert.deepEqual(rows[0].slice(-2),['-','-'],label);
-  }
+    assert.deepEqual(reports,[['today','N1/passage/rank/E1','N1/passage/rank/E2']]);
+    assert.equal(result.exitCode,fractions?1:0);
+    assert.equal(result.message,fractions?`No candidate beats today's recall with at least half its scored items relevant. ${fractions}`:undefined);
+  });
 });
 test('rewriting the paged rows preserves tuning rows and the static confirmation section', () => {
   const tuning='| 2 | tuning |\n';

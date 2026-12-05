@@ -36,4 +36,6 @@ The first confirmation is void. The tuning half was not rerun.
 | 2 | spec-folder content withheld | 43/99 | 165/195 | 39/99 | 184/242 |
 | 3 | spec-folder content withheld, shipped wording | 41/99 | 160/201 | 48/99 | 196/251 |
 
+Run 3 measured the shipped wording except for one clause added afterwards, which keeps the documentation lookup running after a failed spec lookup; no run exercised a failed spec lookup.
+
 Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs, so N1/passage/rank/E2 is selected by summed recall across runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs.
