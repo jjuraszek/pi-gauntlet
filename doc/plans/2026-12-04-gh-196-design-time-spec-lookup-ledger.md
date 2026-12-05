@@ -1,2 +1,2 @@
 
-amended | 2 item(s) | Rework route inputs are outside the no-open rule
+amended | 1 item(s) | Cache schema 5
