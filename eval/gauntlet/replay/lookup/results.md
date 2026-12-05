@@ -35,8 +35,10 @@ The first confirmation is void. The tuning half was not rerun.
 | 1 | scout content searches could return spec-file lines | 43/99 | 150/191 | 45/99 | 193/245 |
 | 2 | spec-folder content withheld | 43/99 | 165/195 | 39/99 | 184/242 |
 | 3 | spec-folder content withheld, wording before the last changes | 41/99 | 160/201 | 48/99 | 196/251 |
-| 4 | spec-folder content withheld, shipped wording and index | 39/99 | 132/158 | 44/99 | 152/192 |
+| 4 | spec-folder content withheld, shipped wording and schema-5 index | 39/99 | 132/158 | 44/99 | 152/192 |
 
-The stage 3 rows above are run 4. It was made after the last change to the scout's wording and to the index, to check what ships against today's lookup; it does not reopen the choice between the two instructions. The shipped instruction, E2, found 44 of 99 reference specs against 35 for today's lookup, with 152 of 192 scored items relevant and one incomplete handoff. In run 4 the documentation lookup's names differed from the last successful spec lookup's names in 6 (E1) and 5 (E2) handoffs; in runs 2 and 3 in none.
+Run 3 measured the wording before the scout was told to continue the docs lookup after a failed spec index command and to omit lookup lines from the handoff. No run exercised an index command that failed; a command the replay refuses never reaches the index.
 
-Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs 1 to 3, so N1/passage/rank/E2 was selected by summed recall across runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs. Across the four runs E2 found 39 to 48 of 99 and E1 39 to 43, each at or above 39 against today's 35.
+The stage 3 rows above are run 4. It checked the shipped wording with the schema-5 index against today's lookup without reopening the selection. One later index correction was not measured: it picks a named spec's title passage when a lower-level heading precedes the title. The shipped instruction, E2, found 44 of 99 reference specs against 35 for today's lookup, with 152 of 192 scored items relevant and one incomplete handoff. In run 4 the documentation lookup's names differed from the last successful spec lookup's names in 6 (E1) and 5 (E2) handoffs; in runs 2 and 3 in none.
+
+Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs 1 to 3, so N1/passage/rank/E2 was selected by summed recall across the fixed selection set, runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs. Across the four runs E2 found 39 to 48 of 99 and E1 39 to 43, each at or above 39 against today's 35.

@@ -60,8 +60,8 @@ export function replayUnread(calls,cwd,bin){
     const call=last.get(corpus);
     if(!call){
       unreadNotices[corpus]=corpus==='specs'
-        ? 'Not read: not listed - the handoff carries no spec lookup names'
-        : 'Docs not read: not listed - the handoff carries no docs lookup names';
+        ? 'Not read: not listed - no spec lookup was recorded'
+        : 'Docs not read: not listed - no docs lookup was recorded';
       continue;
     }
     const r=spawnSync(process.execPath,[bin,...call.unpaged,'--unread'],{cwd,encoding:'utf8',maxBuffer:32<<20,timeout:120_000});

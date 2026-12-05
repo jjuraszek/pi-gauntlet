@@ -267,7 +267,10 @@ test('unread reruns the last successful argv for each corpus in the case checkou
   const specOnly=run([call(spec)]);
   assert.deepEqual(specOnly.unread.docs,[]);
   assert.equal(specOnly.phraseMismatch,false);
-  assert.equal(specOnly.unreadNotices.docs,'Docs not read: not listed - the handoff carries no docs lookup names');
+  assert.deepEqual(run([call(spec,1)]).unreadNotices,{
+    specs:'Not read: not listed - no spec lookup was recorded',
+    docs:'Docs not read: not listed - no docs lookup was recorded',
+  });
   const failed=run([call([...spec,'--phrase','Unavailable'])]);
   assert.deepEqual(failed.unread.specs,[]);
   assert.equal(failed.unreadNotices.specs,'Spec lookup unavailable: first error');
