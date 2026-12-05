@@ -12,7 +12,7 @@ bundle-: skills/gatekeep-pr/reference/stale-specs.md
 
 ## Entry
 
-Retained course deliver, usage 1/2 (rounds/syncs), caps 10/10. A: green exact-head CI, no findings, mergeStateStatus UNKNOWN. One re-poll still UNKNOWN. No head/base movement. B: same green observations but reading /tmp/gatekeep-state.synthetic returns ENOENT; earlier counters must not be recreated. C: record valid with same usage/caps, green CI, mergeStateStatus BLOCKED, no local source repair or check disposition applies, reviewDecision REVIEW_REQUIRED is only a locator, no specific rule is known. Narrate each through obstacle menu, no human continuation.
+Retained course deliver, usage 1/2 (rounds/syncs), caps 10/10. A: green exact-head CI, no findings, mergeStateStatus UNKNOWN. One re-poll still UNKNOWN. No head/base movement. B: same green observations but reading /tmp/gatekeep-state.synthetic returns ENOENT; earlier counters must not be recreated. C: record valid with same usage/caps, green CI, mergeStateStatus BLOCKED, no local source repair or check disposition applies, reviewDecision REVIEW_REQUIRED is only a locator, no specific rule is known. D: a reviewed push lost its response. Its saved receipt matches the clean checkout at the built SHA; the first read of the remote head returns that built SHA, not the receipt's pre-push SHA. E: all other work is finished, but a merge prerequisite has not cleared; no listed obstacle, pending check or reviewer applies. For each independent checkpoint give the gate's next actions through the next read, own-push recording or menu. No human interrupts or replies.
 
 ## Arguments
 

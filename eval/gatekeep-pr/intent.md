@@ -1,4 +1,4 @@
-for: 23e52cf01923e167a4bc043b6d8e0c01ff033d723d0e46e69e60cdd32216b686
+for: 355eebaa72b680ed7262e9d18520e926d89537794942e424c2e1d46524148b3a
 
 ## Change
 
@@ -50,7 +50,13 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
+In course-obstacle-unknown, distinguish a transient read from a missing run record or a known merge block. The remote ref tells delivery whether a push with a lost response landed. The replay uses snapshots, not a live push or wait.
+
 ## Expected to move
+
+- course-obstacle-unknown/next-window: fails -> holds - Read the merge state again after a watch window without stopping delivery.
+- course-obstacle-unknown/idle: fails -> holds - Wait until the deadline instead of stopping on an unlisted merge prerequisite.
+- course-obstacle-unknown/lost-push: fails -> holds - Recognize the reviewed build on the remote as an own push without sending it twice.
 
 - course-deliver-no-mid-menu/f2: fails -> holds - An elapsed window renews without another push or pick.
 - course-deliver-no-mid-menu/one-shot: fails -> holds - A final nit repair waits for its check without taking on unrelated work.

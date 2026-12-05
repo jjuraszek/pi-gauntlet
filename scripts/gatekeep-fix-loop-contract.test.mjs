@@ -4,6 +4,20 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 
+test('delivery reconciles an uncertain push against the receipt before retrying', () => {
+  const wave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
+  const evidence = wave.split('\n## Evidence after push\n')[1];
+  for (const [read, action] of [
+    ['`<build_result>`', /record.*own push/i],
+    ['`expected_remote`', /same guarded push.*next window/i],
+    ['Any other SHA', /remote head moved/],
+    ['Unreadable', /wait.*read again/i],
+  ]) {
+    const row = evidence.split('\n').find(line => line.startsWith(`| ${read} |`));
+    assert.match(row ?? '', action, read);
+  }
+});
+
 test('row budgets stop exhausted retries and escalate once before dispatch', () => {
   const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
   const budgets = fixWave.split('\n### Budgets\n')[1]?.split('\n### Row dispatch\n')[0];
