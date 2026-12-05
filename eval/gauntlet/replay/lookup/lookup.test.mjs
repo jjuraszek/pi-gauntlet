@@ -94,8 +94,10 @@ test('baseline items count every mentioned corpus spec once, except unread paths
   const mention=`${other} is linked from the README.`;
   const listed=`See \`${p}:8-10\` for details. It also covers retries.`;
   const contrast=`${p} was not opened, but ${other} was reviewed.`;
-  const readFirst=`I read ${p} but did not open ${other}.`;
-  const unreadFirst=`I did not open ${other} but read ${p}.`;
+  const mixed=['but','and'].flatMap(joiner=>[
+    [`read before unopened with ${joiner}`,`I read ${p} ${joiner} did not open ${other}.`],
+    [`read after unopened with ${joiner}`,`I did not open ${other} ${joiner} read ${p}.`],
+  ]);
   for (const [name,text,expected] of [
     ['decision and passing mention',`${decision} ${mention}`,[[p,decision],[other,mention]]],
     ['first mention wins',`- ${listed}\n${decision}`,[[p,listed]]],
@@ -103,8 +105,14 @@ test('baseline items count every mentioned corpus spec once, except unread paths
     ['not read',`${decision}\n${p} was not read. ${mention}`,[[other,mention]]],
     ['not opened',`The scout did not open ${p}.`,[]],
     ['unread path next to a reviewed path',contrast,[[other,contrast]]],
-    ['read path before an unopened path',readFirst,[[p,readFirst]]],
-    ['read path after an unopened path',unreadFirst,[[p,unreadFirst]]],
+    ...mixed.map(([name,text])=>[name,text,[[p,text]]]),
+    ...[
+      `I read ${p} and ${other} is reported as not read.`,
+      `${other} was not read and I read ${p}.`,
+      `I read ${p} and ${other} was not opened.`,
+      `I did not open ${other} and ${p} was reviewed.`,
+    ].map(text=>[text,text,[[p,text]]]),
+    ['one negation governs both paths',`I did not open ${p} or ${other}.`,[]],
     ['unread label',`Not read: ${p} - Links`,[]],
     ['corpus membership on label lines',`Rules: AGENTS.md\nDocs touched: doc/specs/unknown.md\nRules: ${other}`,[[other,`Rules: ${other}`]]],
     ['path boundaries',`See example/${p}, ${p}.bak, and ${p}-archive.`,[]],
@@ -191,6 +199,16 @@ test('rewriting the paged rows preserves tuning rows and the static confirmation
   const results=tuning+'| 3 | old today |\n| 3 | old E1 |\n| 3 | old E2 |\n'+confirmation;
   assert.equal(runner.replacePagedRows(results,[['3','today'],['3','E1'],['3','E2']]),
     tuning+'| 3 | today |\n| 3 | E1 |\n| 3 | E2 |\n'+confirmation);
+});
+test('rescoring today counts saved handoff items and reports items missing votes', () => {
+  const p='doc/specs/a.md', q='doc/specs/b.md', r='doc/specs/c.md';
+  const cases=[{split:'confirmation',refs:[p,q],paths:[p,q,r]},{split:'tuning'}];
+  const handoff=`I read ${p} and did not open ${q}.\nSee ${r}.`;
+  const votes=new Map([[`0:${p}`,false],[`1:${p}`,true],[`2:${p}`,false],[`0:${r}`,true]]);
+  assert.equal(runner.rescoreToday(cases,['judge','judge','judge'],c=>{
+    assert.equal(c,cases[0]);
+    return {handoff,savedVote:(item,i)=>votes.get(`${i}:${item.path}`)};
+  }), 'Today: 2 scored items; recall 1/2 (0.5000); items missing any cached vote: 1.');
 });
 test('baseline judging reuses exact votes and saves each new vote for a rerun', async t => {
   const cache=mkdtempSync(join(tmpdir(),'lookup-votes-')); t.after(()=>rmSync(cache,{recursive:true,force:true}));

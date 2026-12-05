@@ -63,6 +63,25 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   console.log(validateReads(calls));
 }
 
+const readVerbs=/\b(?:(?<negative>(?:not|never|didn't)\s+(?:read|open(?:ed)?))|(?<affirmative>read|open(?:ed)?|review(?:ed)?)|but|while|whereas)\b/gi;
+function* reportedUnread(clause,mentions){
+  const paths=[...clause.matchAll(mentions)];
+  let end=0, negated=false;
+  for(const [i,[match,path]] of paths.entries()){
+    const offset=paths[i].index, next=paths[i+1];
+    const prefix=clause.slice(end,offset);
+    end=offset+match.length;
+    const suffix=clause.slice(end,next?.index);
+    const after=[...suffix.matchAll(readVerbs)], first=after[0];
+    const passive=first && /^[\s`*]*(?:(?:is|are|was|were)\s+(?:reported as\s+)?|(?:reported|marked)\s+as\s+)$/i.test(suffix.slice(0,first.index));
+    const verb=passive?first:[...prefix.matchAll(readVerbs)].at(-1);
+    // A negated verb can govern a list; a passive predicate only describes its subject.
+    negated=verb?Boolean(verb.groups.negative):negated&&/^[\s`*,]*(?:(?:and|or)[\s`*]+)?$/i.test(prefix);
+    if(negated || (!next && !verb?.groups.affirmative && after.at(-1)?.groups.negative))yield path;
+    if(passive){end+=first.index+first[0].length;negated=false;}
+  }
+}
+
 function baselineItems(text,paths){
   if(!paths.length)return [];
   const names=paths.map(path=>RegExp.escape(path)).join('|');
@@ -91,14 +110,8 @@ function baselineItems(text,paths){
           found.set(path,decision);
         }
       }
-      const clauses=sentence.split(/;|,\s+(?:but|while|whereas)\s+/i).flatMap(clause=>{
-        const parts=clause.split(/\s+(?:but|while|whereas)\s+/i);
-        // A contrast without another path can still describe the path already named.
-        return parts.every(part=>part.match(mentions)) ? parts : [clause];
-      });
-      for(const clause of clauses){
-        if(!/\b(?:(?:not|never) (?:read|opened)|(?:did not|didn't) (?:read|open))\b/i.test(clause))continue;
-        for(const [,path] of clause.matchAll(mentions))unread.add(path);
+      for(const clause of sentence.split(';')){
+        for(const path of reportedUnread(clause,mentions))unread.add(path);
       }
     }
   }

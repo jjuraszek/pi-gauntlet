@@ -9,14 +9,17 @@ import { isolatedCheckout, loadPi } from '../harness.mjs';
 import { E, variant, judge } from './variants.mjs';
 import { output, items, scoreCounts, verdict } from './score.mjs';
 
-const root=resolve(here,'../../../..'), index=join(root,'bin/gauntlet-spec-index.mjs'), gather='skills/gauntlet/brainstorm/gatherer.md';
+const root=resolve(here,'../../../..'), indexPath='bin/gauntlet-spec-index.mjs', index=join(root,indexPath), gather='skills/gauntlet/brainstorm/gatherer.md';
 const text=p=>readFileSync(p,'utf8'), json=p=>JSON.parse(text(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const recordPath=(dir,key)=>join(dir,hash(JSON.stringify(key))+'.json');
+const readRecord=(dir,key)=>{const file=recordPath(dir,key);return existsSync(file)?json(file):undefined;};
+const source=(rev,path)=>execFileSync('git',['-C',root,'show',`${rev}:${path}`],{encoding:'utf8',maxBuffer:32<<20});
 const scoutKey=(stage,id,arm)=>[stage,id,arm];
 const voteKey=(id,item,i,model)=>['vote',id,item,i,model];
 const today={name:'today'}, e1={name:'N1',unit:'passage',order:'rank',entry:'E1'}, e2={...e1,entry:'E2'};
 const pagedReplayVersion=3;
+const pagedCache=(version,cfg,cases,template,indexText,persona)=>join(here,'runs-paged-'+hash(JSON.stringify([version,cfg.models,cases,template,indexText,persona,E,judge])).slice(0,16));
 const armName=a=>[a.name,a.unit,a.order,a.entry].filter(Boolean).join('/');
 async function cached(dir,key,fn,reusable=()=>true){
   mkdirSync(dir,{recursive:true});const path=recordPath(dir,key);
@@ -123,25 +126,38 @@ export async function pagedConfirmation({cases,concurrency,baseline,runCase,prog
   return {exitCode:1,message:`No candidate beats today's recall with at least half its scored items relevant. ${fractions.join('; ')}`};
 }
 
-function recordedBaseline(cfg,cases,persona){
+function recordedBaseline(cfg,cases,persona,pagedVotes){
   const original='f6eedc325f47fc97b9501f00db6dee3e7589a494', corrected='947dbc459fd9540b48a80531cbfb6cf58f9afd59';
-  const paths=[gather,'bin/gauntlet-spec-index.mjs',...['variants','run','tools'].map(n=>`eval/gauntlet/replay/lookup/${n}.mjs`)];
-  const sources=rev=>paths.map(p=>execFileSync('git',['-C',root,'show',`${rev}:${p}`],{encoding:'utf8',maxBuffer:32<<20}));
+  const paths=[gather,indexPath,...['variants','run','tools'].map(n=>`eval/gauntlet/replay/lookup/${n}.mjs`)];
+  const sources=rev=>paths.map(p=>source(rev,p));
   const name=(list,input)=>join(here,'runs-'+hash(JSON.stringify([cfg.models,list,...input,persona,cfg.base])).slice(0,16));
   const added=cases.find(c=>c.id==='B25');
   if(added?.split!=='confirmation')throw Error('Missing added confirmation case B25');
   let count=0;
   const prior=new Map(cases.filter(c=>c!==added).map(c=>[c.id,c.consumer===added.consumer?{...c,id:`${c.consumer}${++count}`}:c]));
   const oldSources=sources(original), oldCache=name([...prior.values()],oldSources), correctedCache=name(cases,[...sources(corrected),...oldSources]);
-  const read=(dir,key)=>{const file=recordPath(dir,key);return existsSync(file)?json(file):undefined;};
   return c=>{
     const isAdded=c===added, id=isAdded?c.id:prior.get(c.id).id, dir=isAdded?correctedCache:oldCache;
-    const record=read(dir,scoutKey('entries-3',id,today));
+    const record=readRecord(dir,scoutKey('entries-3',id,today));
     if(!record?.baseline)throw Error(`Missing recorded baseline handoff for ${c.id} in ${basename(dir)}`);
     assertBaseline(c.id,record.calls,record.handoff);
-    const savedVote=(item,i,model)=>read(dir,voteKey(id,item,i,model))??(!isAdded?read(correctedCache,voteKey(c.id,item,i,model)):undefined);
-    return {scored:items(record.handoff,true,c.paths),stats:record.baseline,savedVote};
+    const savedVote=(item,i,model)=>{
+      const key=voteKey(c.id,item,i,model);
+      return readRecord(dir,voteKey(id,item,i,model))??(!isAdded?readRecord(correctedCache,key):undefined)??(pagedVotes?readRecord(pagedVotes,key):undefined);
+    };
+    return {handoff:record.handoff,stats:record.baseline,savedVote};
   };
+}
+export function rescoreToday(cases,models,baseline){
+  let missing=0;
+  const rows=cases.filter(c=>c.split==='confirmation').map(c=>{
+    const {handoff,savedVote}=baseline(c);
+    const scored=items(handoff,true,c.paths);
+    missing+=scored.filter(item=>models.some((model,i)=>typeof savedVote(item,i,model)!=='boolean')).length;
+    return {refs:c.refs,paths:scored.map(i=>i.path)};
+  });
+  const {ref,hit,items:count}=scoreCounts(rows);
+  return `Today: ${count} scored items; recall ${hit}/${ref} (${(ref?hit/ref:0).toFixed(4)}); items missing any cached vote: ${missing}.`;
 }
 export async function judgeItems(c,scored,models,cache,vote,savedVote){
   let relevant=0;
@@ -160,18 +176,22 @@ function writeResults(rows){
   const path=join(here,'results.md');
   writeFileSync(path,replacePagedRows(text(path),rows));
 }
+function recordedInputs(){
+  const cfg=config(),cases=json(join(here,'cases/all.json'));
+  const persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
+  const confirmation=cases.filter(c=>c.split==='confirmation');
+  if(confirmation.length!==57||confirmation.reduce((n,c)=>n+c.refs.length,0)!==99)throw Error('Recorded confirmation case or reference count changed');
+  return {cfg,cases,persona,confirmation};
+}
 async function experiment(){
   const concurrency=Number(process.env.LOOKUP_CONCURRENCY??4);
   if(!Number.isSafeInteger(concurrency)||concurrency<1)throw Error('LOOKUP_CONCURRENCY must be a positive integer');
-  const cfg=config(),cases=json(join(here,'cases/all.json'));
-  const persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
+  const {cfg,cases,persona,confirmation}=recordedInputs();
   const shipped=text(join(root,gather));
   const templates={E1:variant(shipped,e1.name,e1.entry),E2:variant(shipped,e2.name,e2.entry)};
-  const confirmation=cases.filter(c=>c.split==='confirmation');
-  if(confirmation.length!==57||confirmation.reduce((n,c)=>n+c.refs.length,0)!==99)throw Error('Recorded confirmation case or reference count changed');
   const baseline=recordedBaseline(cfg,cases,persona);
   const recorded=new Map(confirmation.map(c=>[c.id,baseline(c)]));
-  const cache=join(here,'runs-paged-'+hash(JSON.stringify([pagedReplayVersion,cfg.models,cases,templates.E1,text(index),persona,E,judge])).slice(0,16));
+  const cache=pagedCache(pagedReplayVersion,cfg,cases,templates.E1,text(index),persona);
   const pi=await loadPi(cfg.piPackage), runtime=await pi.ModelRuntime.create({authPath:join(cfg.agentDir,'auth.json'),modelsPath:join(cfg.agentDir,'models.json'),modelsStorePath:join(cfg.agentDir,'models-store.json')});
   const work=mkdtempSync(join(cfg.scratch,'lookup-')),home=join(work,'home');mkdirSync(home);process.env.TMPDIR=work;
   try{
@@ -198,7 +218,8 @@ async function experiment(){
       return v==='yes';
     },savedVote);
     async function scoreBaseline(c){
-      const {scored,stats,savedVote}=recorded.get(c.id);
+      const {handoff,stats,savedVote}=recorded.get(c.id);
+      const scored=items(handoff,true,c.paths);
       const relevant=await votesFor(c,scored,savedVote);
       return {refs:c.refs,paths:scored.map(i=>i.path),relevant,...stats,incomplete:false};
     }
@@ -230,8 +251,16 @@ async function experiment(){
   }finally{rmSync(work,{recursive:true,force:true});}
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
-  if(process.argv.slice(2).join(' ')!=='--confirm-paged')throw Error('Usage: node run.mjs --confirm-paged');
-  const {exitCode,message}=await experiment();
-  if(message)console.error(message);
-  process.exitCode=exitCode;
+  const mode=process.argv.slice(2).join(' ');
+  if(mode==='--rescore-today'){
+    const {cfg,cases,persona}=recordedInputs();
+    const run4='f78288b165bcefaaced8f7103bad3a3540c88129';
+    const template=variant(source(run4,gather),e1.name,e1.entry);
+    const votes=pagedCache(3,cfg,cases,template,source(run4,indexPath),persona);
+    console.log(rescoreToday(cases,cfg.models.judges,recordedBaseline(cfg,cases,persona,votes)));
+  }else if(mode==='--confirm-paged'){
+    const {exitCode,message}=await experiment();
+    if(message)console.error(message);
+    process.exitCode=exitCode;
+  }else throw Error('Usage: node run.mjs --confirm-paged | --rescore-today');
 }
