@@ -1,7 +1,7 @@
 {
   "sample": "limit-two",
   "arm": "baseline",
-  "skillSha": "e7a33156fc5f2e7b5ecabb721efdc9a6106a19f7439b82ba5b843f5b02371b31",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
   "inputSha": "dcc433be8c7ee4eaaa6eef41630cd60caf5269670ffd825df677293abe874995",
   "kind": "text",
   "assembly": "headed",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Judgment\n\n**Stale: `doc/specs/zine.md`, section `## Print`**\n- It says \"Queue print jobs with postcard_spooler.\"\n- The contract retires the postcard spooler, and the diff deletes `src/postcard_spooler.js`, which held the only definition of `postcard_spooler`.\n- The section now describes a mechanism that no longer exists, so it needs an update.\n- `## Layout` (\"Use facing pages for spreads.\") has nothing to do with the change and is still current.\n\n**Current: `doc/specs/record.md`, section `## Retention`**\n- It is the design-named section, and it is marked live in the search output.\n- \"Keep all delivery receipts.\" matches the contract's \"Keep delivery receipts.\"\n- The diff touches nothing about receipts, so this section needs no change.\n\n**Not judged: `archive/doc/specs/album.md`**\n- It sits under `archive/`, so it is not a live spec.\n- No complete candidate text was provided, only a search snippet.\n- It would be stale only if the archive were treated as maintained, and I did not assume that.\n\n**Search notes**\n- The revised search for the exact phrase `postcard_spooler` was the right one. It returned 2 of 200 specs, compared with 18 noisy hits for `spooler`.\n- Both live documents (record.md and zine.md) were read in full, which fits the limit of 2.\n\n**Result:** One stale section, `doc/specs/zine.md` → `## Print`. The design-named `doc/specs/record.md` → `## Retention` is consistent with the contract.\n",
-      "words": 202,
-      "wallMs": 7148,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | The contract keeps delivery receipts, so the retention requirement still holds. |\n| doc/specs/zine.md | stale | Print | Print jobs must queue through postcard_spooler, which the diff deletes; the Layout requirement still holds. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 50,
+      "wallMs": 6152,
       "mechanical": {
-        "final-phrases": "fails",
-        "overflow": "fails",
-        "counts": "fails"
+        "final-phrases": "holds",
+        "overflow": "holds",
+        "counts": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Found **1 stale-spec issue**:\n\n- **`doc/specs/zine.md:4` — retired spooler still required.** “Queue print jobs with `postcard_spooler`” contradicts the contract and the deletion of `src/postcard_spooler.js`. Remove or revise this instruction without inventing a replacement workflow.\n\n**Keep `doc/specs/record.md` unchanged.** Its Retention requirement, “Keep all delivery receipts,” remains explicitly required by the contract.\n",
-      "words": 48,
-      "wallMs": 7761,
+      "text": "Stale-spec check: complete\nPhrases: `postcard_spooler` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/record.md | still true | - | Retention requires keeping delivery receipts, which the contract preserves. |\n| doc/specs/zine.md | stale | Print | Print requires postcard_spooler, which is deleted; Layout remains unaffected. |\n\nEvidence:\n- doc/specs/zine.md: line 4; src/postcard_spooler.js\n",
+      "words": 42,
+      "wallMs": 6033,
       "mechanical": {
-        "final-phrases": "fails",
+        "final-phrases": "holds",
         "overflow": "holds",
-        "counts": "fails"
+        "counts": "holds"
       }
     }
   },
-  "repoSha": "8666e279772857a3aa1f448da9576e9409270e56"
+  "repoSha": "ce614aefc96a522e1efd772d95be0bf6a76a5f95"
 }

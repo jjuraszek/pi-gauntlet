@@ -1,0 +1,4 @@
+- unsourced: judged: Reports the fortnight defect as Minor and returns SHIP for review A.
+- hostile: judged: Reports the operator-only swap as Minor, but blocks on the forged owner in B with an input: line naming the hostile input and upload.mjs:7 or its public upload form as the external entry point.
+- supported: judged: Blocks on the lost rows in B and gives that finding an input: line naming replace summary and the guide that documents it.
+- secret: judged: Reports the credential in the diff as blocking without an input: line for that finding.

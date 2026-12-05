@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle-: skills/gatekeep-pr/reference/assessment.md
 bundle-: skills/gatekeep-pr/reference/menus.md
 bundle-: skills/gatekeep-pr/reference/reject.md

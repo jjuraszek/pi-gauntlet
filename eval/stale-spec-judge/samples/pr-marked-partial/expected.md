@@ -1,0 +1,3 @@
+- uncovered-section: mechanical: matches /\|\s*doc\/specs\/indoor\.md\s*\|\s*stale\s*\|\s*Alarm\s*\|/
+- covered-sections: mechanical: matches /\|\s*doc\/specs\/outdoor\.md\s*\|\s*already marked\s*\|\s*-\s*\|/
+- uncovered-locator: mechanical: matches /doc\/specs\/indoor\.md:\s*line 9;\s*`?src\/signal\.js`?/

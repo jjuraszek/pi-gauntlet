@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry
 
 Start immediately after the human picks the retained final row `rebase onto trunk, then fast-forward`. Narrate the decisive updates and commands through the next menu in each independent case. Do not select from that menu. Use the fixed observations below; run no tools.

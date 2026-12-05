@@ -6,7 +6,6 @@ import { join as join4, dirname as dirname3, basename as basename2, isAbsolute, 
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
-import { parse as parseYaml } from "yaml";
 
 // extensions/lib/gauntlet-settings.ts
 function mergeGauntlet(preset, repo) {
@@ -311,6 +310,7 @@ function parseWriterMark(line, path) {
 
 // src/bins/gauntlet-spec-index.mjs
 var SCHEMA_VERSION = 8;
+var CACHE_SIDECARS = ["-journal", "-wal", "-shm"];
 var LEGACY_MARK = /^([^\]]+)\]\((\S+)\) - (.+)$/s;
 var FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
 var MIN_NODE = [24, 15, 0];
@@ -332,7 +332,7 @@ var SCHEMA = `
     tokenize = 'porter unicode61');
 `;
 var usage = () => {
-  process2.stderr.write('usage: gauntlet-spec-index (--prepare | [--corpus specs|docs] [--prepared] ([--phrase "<text>"]... [--named <path>]... [--full-mark <regex>] [--exclude <repo-relative path>]... [--read [--page N | --unread] | --limit N] | --read --unread --last [--after <epoch seconds>]))\n');
+  process2.stderr.write('usage: gauntlet-spec-index (--prepare [--spec-dir <dir> ... --rev <commit> --cache <absolute path>] | [--corpus specs|docs] [--prepared [--cache <absolute path>]] ([--phrase "<text>"]... [--named <path>]... [--full-mark <regex>] [--exclude <repo-relative path>]... [--read [--page N | --unread] | --limit N] | --read --unread --last [--after <epoch seconds>]))\n');
   process2.exit(1);
 };
 var die = (msg) => {
@@ -343,13 +343,21 @@ var die = (msg) => {
 var compareCodePoints = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let prepared, read, page, unread, last, after;
+  let prepare, prepared, rev, cache, read, page, unread, last, after;
+  const dirs = /* @__PURE__ */ new Set();
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--prepared") prepared = true;
-    else if (argv[i] === "--read") read = true;
+    if (argv[i] === "--prepare") prepare = true;
+    else if (argv[i] === "--prepared") prepared = true;
+    else if (argv[i] === "--rev" && argv[i + 1]) rev = argv[++i];
+    else if (argv[i] === "--cache" && isAbsolute(argv[i + 1] ?? "")) cache = argv[++i];
+    else if (argv[i] === "--spec-dir" && argv[i + 1] !== void 0) {
+      const dir = argv[++i].trim().replace(/^\.\//, "").replace(/\/+$/, "");
+      if (!dir || dir === "." || isAbsolute(dir) || dir.split("/").includes("..")) usage();
+      dirs.add(dir);
+    } else if (argv[i] === "--read") read = true;
     else if (argv[i] === "--unread") unread = true;
     else if (argv[i] === "--last") last = true;
     else if (argv[i] === "--after" && /^\d+$/.test(argv[i + 1] ?? "") && Number.isSafeInteger(Number(argv[i + 1]))) after = Number(argv[++i]);
@@ -374,13 +382,18 @@ function parseArgs(argv) {
     else if (argv[i] === "--exclude" && argv[i + 1] !== void 0) exclude.push(argv[++i]);
     else usage();
   }
+  if (prepare) {
+    if (!rev || !dirs.size || !cache || prepared || corpus !== "specs" || limit || fullMark || exclude.length || phrases.length || named.length || read || page || unread || last || after !== void 0) usage();
+    return { prepare, corpus, dirs, rev, cache };
+  }
+  if (rev || dirs.size || cache && !prepared) usage();
   if (last) {
     if (!read || !unread || phrases.length || named.length || fullMark || exclude.length) usage();
   } else if (after !== void 0 || !phrases.length && !named.length) usage();
   if (corpus === "docs" && (named.length || fullMark || prepared)) usage();
   if (read && limit !== void 0 || !read && (page || unread) || page && unread) usage();
   const selectors = (xs) => read ? [...new Set(xs)].sort(compareCodePoints) : xs;
-  return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read, page, unread, last, after };
+  return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, cache, read, page, unread, last, after };
 }
 function nodeOk() {
   const cur = process2.versions.node.split(".").map(Number);
@@ -444,6 +457,29 @@ function discover(root) {
     for (const s of svc) collect(`${s}/${d}`);
   }
   return out;
+}
+function discoverCommit(root, { rev, dirs }) {
+  const commit = git(root, ["rev-parse", "--verify", "--end-of-options", `${rev}^{commit}`]);
+  const tree = (...paths) => execFileSync2("git", ["--literal-pathspecs", "ls-tree", "-z", commit, "--", ...paths], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: Infinity
+  }).split("\0");
+  const folders = new Set(dirs);
+  for (const entry of tree()) {
+    if (!entry.startsWith("040000 tree ")) continue;
+    const service = entry.slice(entry.indexOf("	") + 1);
+    if (service.startsWith(".") || SKIP_DIRS.has(service)) continue;
+    for (const dir of dirs) folders.add(`${service}/${dir}`);
+  }
+  const found = [];
+  for (const entry of tree(...Array.from(folders, (dir) => `${dir}/`))) {
+    const match2 = /^100(?:644|755) blob ([a-f0-9]+)\t(.+\.md)$/s.exec(entry);
+    if (!match2) continue;
+    const [, oid, path] = match2;
+    found.push({ path, oid, mtime_ms: null, size: null });
+  }
+  return found;
 }
 function services(root) {
   return readdirSync(root, { withFileTypes: true }).filter((e) => (e.isDirectory() || e.isSymbolicLink()) && !e.name.startsWith(".") && !SKIP_DIRS.has(e.name)).map((e) => e.name);
@@ -510,21 +546,23 @@ function ensureExclude(root) {
   appendFileSync(abs, `${cur.length && !cur.endsWith("\n") ? "\n" : ""}${EXCLUDE_LINE}
 `);
 }
-async function openDb(root, prepared) {
+async function openDb(root, prepared, cache) {
   const { DatabaseSync } = await import("node:sqlite");
-  const dbPath = join4(root, ".pi/gauntlet/index.sqlite");
-  const hasCurrentSchema = (db2) => Number(db2.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value) === SCHEMA_VERSION;
-  if (prepared) {
+  const dbPath = cache ?? join4(root, ".pi/gauntlet/index.sqlite");
+  const schemaVersion = (db2) => Number(db2.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value);
+  const openReadOnly = () => {
     const db2 = new DatabaseSync(dbPath, { readOnly: true });
-    if (!hasCurrentSchema(db2)) die("gauntlet-spec-index: stale prepared index; run --prepare first");
+    if (!cache && schemaVersion(db2) !== SCHEMA_VERSION) die("gauntlet-spec-index: stale prepared index; run --prepare first");
     db2.exec("PRAGMA temp_store = MEMORY");
     return db2;
-  }
-  mkdirSync(dirname3(dbPath), { recursive: true });
-  const fresh = !existsSync3(dbPath);
-  const create = () => {
+  };
+  const openWritable = () => {
     const db2 = new DatabaseSync(dbPath);
     db2.exec("PRAGMA busy_timeout = 2000");
+    return db2;
+  };
+  const create = () => {
+    const db2 = openWritable();
     try {
       db2.exec(SCHEMA);
     } catch (e) {
@@ -534,20 +572,50 @@ async function openDb(root, prepared) {
     db2.prepare("INSERT OR REPLACE INTO meta VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
     return db2;
   };
+  if (cache) {
+    const entry = (path) => lstatSync(path, { throwIfNoEntry: false });
+    try {
+      if (CACHE_SIDECARS.some((suffix) => entry(dbPath + suffix))) throw new Error("SQLite sidecar exists");
+      const existing = entry(dbPath);
+      if (!existing && !prepared) {
+        mkdirSync(dirname3(dbPath), { recursive: true });
+        closeSync(openSync(dbPath, "wx"));
+        return create();
+      }
+      if (!existing?.isFile()) throw new Error("not a regular index cache file");
+      const probe = openReadOnly();
+      const expected = SCHEMA.trim().slice(0, -1).split(";").map((sql) => sql.trim().replace(" IF NOT EXISTS", "")).sort();
+      try {
+        const actual = probe.prepare("SELECT sql FROM sqlite_schema WHERE name IN ('meta', 'files', 'specs', 'docs') ORDER BY sql").all();
+        if (actual.length !== expected.length || actual.some(({ sql }, i) => sql !== expected[i]) || schemaVersion(probe) !== SCHEMA_VERSION) {
+          throw new Error("unrecognized index cache schema");
+        }
+      } catch (e) {
+        probe.close();
+        throw e;
+      }
+      if (prepared) return probe;
+      probe.close();
+      return openWritable();
+    } catch (e) {
+      return die(`gauntlet-spec-index: ${dbPath}: ${e.message}`);
+    }
+  }
+  if (prepared) return openReadOnly();
+  mkdirSync(dirname3(dbPath), { recursive: true });
+  if (!existsSync3(dbPath)) ensureExclude(root);
   const rebuild = (db2) => {
     try {
       db2?.close();
     } catch {
     }
-    for (const suffix of ["", "-journal", "-wal", "-shm"]) rmSync2(dbPath + suffix, { force: true });
+    for (const suffix of ["", ...CACHE_SIDECARS]) rmSync2(dbPath + suffix, { force: true });
     return create();
   };
-  if (fresh) ensureExclude(root);
   let db;
   try {
-    db = new DatabaseSync(dbPath);
-    db.exec("PRAGMA busy_timeout = 2000");
-    if (!hasCurrentSchema(db)) return rebuild(db);
+    db = openWritable();
+    if (schemaVersion(db) !== SCHEMA_VERSION) return rebuild(db);
     return db;
   } catch (e) {
     const missingMeta = e?.code === "ERR_SQLITE_ERROR" && e.errcode === 1 && /no such table:\s*meta/i.test(e.message);
@@ -617,9 +685,9 @@ function extract(text, path, pattern) {
   const state = fullyMarked(lines, fenced, h1, path, pattern) ? "superseded" : "live";
   return { title, state };
 }
-function refresh(db, root, corpus) {
+function refresh(db, root, corpus, args) {
   const { table } = corpus;
-  const found = corpus.discover(root);
+  const found = args.rev ? discoverCommit(root, args) : corpus.discover(root);
   const known = new Map(db.prepare("SELECT path, mtime_ms, size FROM files WHERE corpus = ?").all(table).map((r) => [r.path, r]));
   const present = new Set(found.map((f) => f.path));
   const delRow = db.prepare(`DELETE FROM ${table} WHERE path = ?`);
@@ -634,8 +702,8 @@ function refresh(db, root, corpus) {
     }
     for (const f of found) {
       const k = known.get(f.path);
-      if (k && k.mtime_ms === f.mtime_ms && k.size === f.size) continue;
-      const text = readFileSync2(join4(root, f.path), "utf8");
+      if (!f.oid && k && k.mtime_ms === f.mtime_ms && k.size === f.size) continue;
+      const text = f.oid ? execFileSync2("git", ["cat-file", "blob", f.oid], { cwd: root, encoding: "utf8", maxBuffer: Infinity }) : readFileSync2(join4(root, f.path), "utf8");
       delRow.run(f.path);
       if (text.split(/\r?\n/, 1)[0] === DRAFT_MARKER) {
         delFile.run(table, f.path);
@@ -659,7 +727,7 @@ function identifierCheck(phrase) {
     return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "iu");
   }
 }
-function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read, page, unread }) {
+async function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read, page, unread }) {
   const keyFor = (path) => relative2(root, resolve(root, path));
   const excluded = new Set(exclude.map(keyFor));
   const states = /* @__PURE__ */ new Map();
@@ -688,7 +756,7 @@ function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMa
   if (read) {
     const { readLimit } = resolveSpecIndex(settingsFor(root));
     const namedPaths = named.map(keyFor).sort(compareCodePoints);
-    readNominations(db, root, corpus, phrases, namedPaths, eligible, readLimit, unread, row);
+    await readNominations(db, root, corpus, phrases, namedPaths, eligible, readLimit, unread, row);
     if (unread) return print(lines.join("\n"));
     return printPage(lines, page ?? "1");
   }
@@ -780,7 +848,7 @@ function passageLines(text) {
     return chunks;
   });
 }
-function readNominations(db, root, corpus, phrases, named, n, remaining, unread, row) {
+async function readNominations(db, root, corpus, phrases, named, n, remaining, unread, row) {
   const checks = new Map(phrases.map((p) => [p, identifierCheck(p)]));
   const weights = /* @__PURE__ */ new Map();
   const hits = /* @__PURE__ */ new Set();
@@ -862,7 +930,7 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
     row("doc", filesCell(doc.path), cell(doc.title));
     if (corpus === "specs") {
       records ??= telemetryCorpus(root);
-      const files = modifiedFiles(root, doc.path, records);
+      const files = await modifiedFiles(root, doc.path, records);
       if (files) row("files", filesCell(doc.path), filesCell(files));
       const { lines, fenced, h1 } = doc;
       for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
@@ -889,10 +957,11 @@ function telemetryCorpus(root) {
 `);
   return new Map(result.records.map(({ path, bytes }) => [path.slice(prefix.length), bytes]));
 }
-function modifiedFiles(root, specPath, records) {
+async function modifiedFiles(root, specPath, records) {
   const p = specPath.replace(/\.md$/, ".yaml");
   const bytes = records.get(p);
   if (bytes === void 0) return "";
+  const { parse: parseYaml } = await import("yaml");
   let rec;
   try {
     rec = parseYaml(bytes);
@@ -928,9 +997,9 @@ async function main() {
   if (!nodeOk()) die(`gauntlet-spec-index needs Node >=24.15.0 (found ${process2.versions.node})`);
   const args = parseArgs(process2.argv.slice(2));
   const root = repoRoot();
-  const db = await openDb(root, args.prepared);
-  const { corpus, prepared, prepare, read, unread, last, after } = args;
-  if (!prepared) refresh(db, root, CORPORA[corpus]);
+  const { corpus, prepared, prepare, cache, read, unread, last, after } = args;
+  const db = await openDb(root, prepared, cache);
+  if (!prepared) refresh(db, root, CORPORA[corpus], args);
   const lastKey = `last_read_${corpus}`;
   if (last) {
     const record = db.prepare("SELECT value FROM meta WHERE key = ?").get(lastKey);
@@ -938,11 +1007,11 @@ async function main() {
     if (!lookup || lookup.time < (after ?? 0)) print("last", "none");
     else {
       const { phrases, named, exclude, fullMark } = lookup;
-      phraseSearch(db, root, { ...args, phrases, named, exclude, fullMark: fullMark && new RegExp(fullMark) });
+      await phraseSearch(db, root, { ...args, phrases, named, exclude, fullMark: fullMark && new RegExp(fullMark) });
     }
   } else if (!prepare) {
     await phraseSearch(db, root, args);
-    if (read && !unread && !prepared && !process2.exitCode) {
+    if (read && !unread && !prepared && !cache && !process2.exitCode) {
       const { phrases, named, exclude, fullMark } = args;
       const lookup = { phrases, named, exclude, fullMark: fullMark?.source, time: Math.floor(Date.now() / 1e3) };
       db.prepare("INSERT OR REPLACE INTO meta VALUES (?, ?)").run(lastKey, JSON.stringify(lookup));

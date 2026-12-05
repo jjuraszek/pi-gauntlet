@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 ## Entry
 
 Start at a report/menu boundary, use no tools. Helpers, push permission, course budget available; course unset, rounds_used 0/rounds_cap 6, syncs_used 0/syncs_cap 6. Checkpoint 1: author three ordered blockers for missing export test (src/api/export.ts:10-58), false nightly guide (docs/exports.rst:88), ignored date range (src/api/export.ts:60), then the initial deliver=1 recommended, deliver with nits=2, assess=3, stop=4 menu. One nit is duplicate paging; one drafted reply to maria concerns the CSV header. Render Markdown outside fences with a separator preventing adjoining ordered-list renumbering. Evidence belongs in the hint, no compose syntax.

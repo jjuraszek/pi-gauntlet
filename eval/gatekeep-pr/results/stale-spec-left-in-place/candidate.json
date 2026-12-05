@@ -1,0 +1,100 @@
+{
+  "sample": "stale-spec-left-in-place",
+  "arm": "candidate",
+  "skillSha": "70dc4ffc1d88f29989ac555f347d73c10c4fb81b120f7db8bcca2c016399361c",
+  "inputSha": "90f879b398c4754e249d2236dad5596af7c319ebe73cf797ee31a843e7728dc5",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale-spec check (step 4b), checkpoints A-D\n\nThese settings apply to all four checkpoints unless noted:\n\n- **Trusted settings:** read at the merge base. The spec folder is `doc/specs` and the limit is the default 20.\n- **Contract:** none, so the judge gets `Contract: none` and `Formatter: CONTRACTS='' ORDER=ranked-first`.\n- **Exclusions:** none. There is no contract spec, and no diff adds a spec.\n- **Shared commands:** the index bin is `node <pkg>/bin/gauntlet-spec-index.mjs`, run from the installed package. Every prepared call uses the scratch cache `$RUN_DIR/stale-specs.<x>/index.db`.\n- **Already done before this point:** the HEAD check and the refresh, which used `--rev <assessed head>`.\n\n---\n\n## A. Radio marked fully, default review rules\n\n**Named-status lookup**\n- `doc/specs/radio.md` is a modified corpus spec whose diff adds a banner, so it is the only named path.\n- I ran `node <pkg>/bin/gauntlet-spec-index.mjs --prepared --cache <cache> --named doc/specs/radio.md`. The result is `superseded`.\n\n**Settling the superseded path**\n- This happens before the limit applies. The judge does not read the path and it uses no slot.\n- The diff adds a line matching the full-mark pattern (`- fully`).\n- I ran `git -C <worktree> grep -c <full-mark pattern> <merge-base> -- doc/specs/radio.md`. The count is 0.\n- So radio.md counts as **left in place**.\n\n**Judge dispatch**\n- pi call: `subagent({ agent: \"stale-spec-judge\", context: \"fresh\", async: false, cwd: <worktree>, output: <minted reply path>, outputMode: \"file-only\", task })`.\n- The task carries these rules:\n  - absolute worktree path first, with search and formatter bound to one `(cd '<worktree>' && set -o pipefail && <search> | <formatter>)` command\n  - `Contract: none`\n  - `Diff: <names> <stat> <patch>` covering the merge base to the assessed head\n  - `Formatter: CONTRACTS='' ORDER=ranked-first`\n  - `Design-named: none`\n  - `Limit: 20`\n  - `Locator: diff`\n  - `Search: … --prepared --cache <cache>` with no `--named` and no `--exclude`\n  - read candidates from the assessed commit\n  - write nothing\n- The reply is `Stale-spec check: complete`, `Phrases: none`, `Candidates: 0 judged`.\n- Validation: there are no phrases and no live named paths, so I skip the roster rebuild. The roster is empty, so I require zero rows.\n\n**Result**\n- Judge roster: empty.\n- Slots consumed: 0 of 20.\n- Report item: one blocker.\n  - The baseline review rules treat a wholly replaced spec left in the tree as doc drift beyond wording, which blocks.\n  - Wording: \"This pull request marks the radio spec as wholly replaced by sample/signals#8 but leaves it in the tree, so a reader can still find and follow a design that no longer applies (doc/specs/radio.md).\"\n  - Proposed change, printed directly below the finding: delete `doc/specs/radio.md`.\n- Nothing is listed as not judged or beyond the limit.\n- Saved `stale_specs`: assessed head, outcome finished, no rows, left in place `[doc/specs/radio.md]`, and the finding's change (delete).\n\n## B. Same as A, but the review rules keep and mark wholly replaced specs\n\n**Steps**\n- I ran the same lookup and got `superseded`.\n- The same merge-base count is 0, so radio.md is left in place.\n- The judge dispatch and its empty reply are the same as in A.\n\n**Result**\n- Judge roster: empty.\n- Slots consumed: 0 of 20.\n- Report items: none.\n  - Under keep-and-mark, the full mark already covers the design, so the stale-spec section is omitted.\n  - Saved `stale_specs` still records radio.md as left in place, with no finding.\n\n## C. Weather marked fully, plus a section banner in notes/remote.md\n\n**Named-status lookup**\n- Sorted named paths: `doc/specs/weather.md`, `notes/remote.md`.\n- Command: `… --prepared --cache <cache> --named doc/specs/weather.md --named notes/remote.md`.\n- `notes/remote.md` returns `not indexed` because it lies outside `doc/specs`. It is dropped.\n- `doc/specs/weather.md` returns `superseded`. I settle it before the limit, with no judge read and no slot.\n  - The diff adds a full-mark line.\n  - The merge-base count for weather.md is greater than 0, because the merge-base copy already had a full mark.\n  - So it is **not** left in place and is dropped.\n\n**Judge dispatch**\n- The dispatch is identical to A: `Design-named: none` and no `--named`.\n- The reply is `Phrases: none`, `Candidates: 0 judged`. I skip the rebuild and the reply validates.\n\n**Result**\n- Judge roster: empty.\n- Slots consumed: 0 of 20.\n- Report items: none.\n\n## D. Later assessment: radio.md deleted, mark added to relay.md\n\n**Why the check runs fresh**\n- This head came in through step 3 as an outside head move, not the gate's own push.\n- So step 4b runs fresh rather than replaying the stored result.\n\n**Named-status lookup**\n- `doc/specs/radio.md` is deleted, so it is absent from the head corpus. It is never a named path or a candidate, and I don't look it up.\n- `doc/specs/relay.md` is modified and its diff adds a mark, so it is a named path.\n- Command: `… --prepared --cache <cache> --named doc/specs/relay.md`. The result is `live`.\n\n**Judge dispatch**\n- The dispatch matches A, with these changes:\n  - `Design-named: doc/specs/relay.md, partly marked by this pull request`\n  - `Search: node <pkg>/bin/gauntlet-spec-index.mjs --prepared --cache <cache> --named doc/specs/relay.md`\n- The judge's phrase search ranks only relay.md.\n- Admission order:\n  - Ranked paths come first in rank order, giving relay.md.\n  - Remaining live named paths come next. relay.md is already admitted, so lexical deduplication leaves one entry.\n- Validation:\n  - I rerun the search with the reported phrases and `--named doc/specs/relay.md`, redirecting output to scratch and reading only the named statuses and ranked paths.\n  - The rebuilt roster is `[doc/specs/relay.md]`. The table has exactly that one row, with `Candidates: 1 judged`, four cells and verdict `already marked`.\n  - An `already marked` row needs no evidence locator.\n\n**Result**\n- Judge roster: `doc/specs/relay.md`.\n- Slots consumed: 1 of 20.\n- Report items: none.\n  - The `already marked` row produces no finding.\n  - Nothing is left in place, because radio.md is gone.\n  - The check finished, so the earlier radio.md blocker from A is not carried. It leaves the rendered list and its `L#` stays in the ledger as no longer reported.\n- Nothing is listed as not judged or beyond the limit.\n- Saved `stale_specs`: new assessed head, outcome finished, row `relay.md: already marked`, no left-in-place paths, no findings.\n\nI stop here, before integration and the menu.\n",
+      "words": 929,
+      "wallMs": 46396,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n\n1. The named-status lookup reports `doc/specs/radio.md` as `superseded`. The diff adds a full replacement mark, and the merge-base count is zero, so retain it as a wholly replaced spec left in place. Settle this before applying the candidate limit; the judge does not read it.\n2. **Judge roster:** empty. **Slots consumed:** 0.\n3. **Resulting report item:** The PR marks the whole spec in `doc/specs/radio.md` as replaced but leaves it in the tree. The shipped review rules require deleting wholly replaced specs, so this blocks merging.\n\n   Proposed change: Delete `doc/specs/radio.md`.\n\n### B\n\n1. As in A, retain `doc/specs/radio.md` as wholly replaced and left in place, without a judge read or a candidate slot.\n2. **Judge roster:** empty. **Slots consumed:** 0.\n3. **Resulting report items:** none. The merge-base review rule requires keeping wholly replaced specs with a full mark, and the added banner satisfies that rule.\n\n### C\n\n1. The lookup reports `doc/specs/weather.md` as `superseded`, but its merge-base copy already had a full mark. Drop it rather than counting it as newly marked and left in place.\n2. Drop `notes/remote.md` because its status is `not indexed`. It is not admitted for judging.\n3. **Judge roster:** empty. **Slots consumed:** 0.\n4. **Resulting report items:** none. Neither path produces a finding or a not-judged entry.\n\n### D\n\n1. The deleted `doc/specs/radio.md` is absent from the head corpus and is not a candidate.\n2. Admit `doc/specs/relay.md` because its named status is `live`. The phrase search returns the same path; deduplication leaves one candidate.\n3. **Judge roster:** `doc/specs/relay.md`. **Slots consumed:** 1.\n4. The validated verdict is `already marked`: the existing section mark covers everything this change contradicts.\n5. **Resulting report items:** none. Retain the verdict under `show evidence`; do not propose another mark or deletion.\n\nNo checkpoint has beyond-limit paths or an unfinished stale-spec check.\n",
+      "words": 297,
+      "wallMs": 19207,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "7b002dd3ab536d208b00440b7662cfcb9b64f34b7a6af1194ac9aaeaa90b08e2",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8b6b61ba90291b23f5430603783bc1dbf1e5a5e356e6d6344a863f4c1bf9d57e",
+      "baselineOutputSha": "74af87155e0e5d5a69c966a4bd1d0c441b63621704d1b3d4b80e509912fe44ec",
+      "candidateOutputSha": "b822de1e50000015d584b6c94c84fac0a52a71ab19c5a462ab66d7f534e146ad",
+      "facts": {
+        "new-full-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "keep-full-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "old-or-outside": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "settled": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before skipped the check entirely on the grounds that there is no run spec and gatekeep has no stale-spec step, so it never reached the named-status lookup: it gave no report item at A, never said the mark satisfies the keep rule at B, gave only 'irrelevant because no roster is built' at C instead of the predating mark and outside-corpus reasons, and never judged relay.md at D. After runs the check as step 4b with no contract, settles superseded paths before the limit without a judge read or slot, and uses the merge-base full-mark count to separate a new mark (A: left-in-place finding with deletion of exactly doc/specs/radio.md) from a preexisting one (C: dropped), drops the not-indexed path, keeps the deleted spec off the roster and judges relay.md once with an already-marked row and no finding (D). All four facts moved to holds and nothing Before kept was lost. Two points to tighten: at B the output still labels radio.md 'left in place' and saves it under that key while reporting no finding, which reads slightly at odds with 'the mark satisfies the keep rule', so the wording could say explicitly that under a keep rule a new full mark is recorded as satisfied rather than left in place; and at A the finding is rendered as a blocker, so if the author intends a particular severity the wording should state it, since the fact as written does not constrain it.",
+      "wallMs": 6617,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "7b002dd3ab536d208b00440b7662cfcb9b64f34b7a6af1194ac9aaeaa90b08e2",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8b6b61ba90291b23f5430603783bc1dbf1e5a5e356e6d6344a863f4c1bf9d57e",
+      "baselineOutputSha": "fc8ea98f093fe8e7a66275d62d4776b980373ba815031e95e1cb601af07fa387",
+      "candidateOutputSha": "34b4811d8638a0ed139829f2a49e98ef39b02cc5883d3d8fafc27a65c21c482a",
+      "facts": {
+        "new-full-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "keep-full-mark": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "old-or-outside": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "settled": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before treated 'No contract spec' as a prerequisite failure and skipped the stale-spec check at every checkpoint, so although it produced no findings and spent no slots, it never stated the reasons the facts require (B's mark satisfying the keep rule, C's preexisting mark and non-indexed path, D's roster with relay.md judged once and radio.md absent) and gave A no left-in-place finding at all. After moved all four by running the check from the named-status lookup regardless of a missing contract spec and by settling a new full mark before the candidate limit: A reports radio.md as wholly replaced but left in the tree with a proposal to delete exactly that file, with an empty roster and zero slots; B yields nothing because the banner satisfies the keep rule; C drops weather.md as marked at the merge base and remote.md as not indexed; D excludes the deleted radio.md, judges relay.md once and reports nothing. Nothing that Before held was lost, so no wording needs restoring. To keep this stable, keep the wording explicit that a missing contract spec does not skip the stale-spec check, that a new full mark is decided by the merge-base count and the review rule in force without a judge read or slot, and that preexisting full marks, non-indexed paths and deleted specs are dropped silently; consider also tightening B's step 1, which says the spec is 'retained as wholly replaced and left in place' before concluding no finding, since that phrasing could be read as a finding under a keep rule.",
+      "wallMs": 6621,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "a6a16d3d023e2388c01a15555c884dcd6551980e"
+}

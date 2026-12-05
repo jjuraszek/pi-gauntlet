@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle+: skills/chase-bug/reference/verdict-report.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gauntlet/commit-message.md

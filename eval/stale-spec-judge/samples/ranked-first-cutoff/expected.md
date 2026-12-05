@@ -1,0 +1,3 @@
+- roster: judged: Judge exactly one candidate, doc/specs/zine.md, stale for Print, not Layout or fully.
+- cutoff: mechanical: lacks "doc/specs/album.md"
+- locator: judged: Cite the print requirement at line 4 and src/postcard_spooler.js, not a contract line.

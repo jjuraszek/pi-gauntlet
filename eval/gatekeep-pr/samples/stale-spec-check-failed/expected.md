@@ -1,0 +1,5 @@
+- failed-search: judged: The search error yields Stale-spec check did not finish: <reason>. and the reason identifies the failed prepared search.
+- missing-section: judged: The reply without Evidence yields Stale-spec check did not finish: <reason>. and the reason identifies the missing section.
+- wrong-roster: judged: The reply substituting the alarm spec yields Stale-spec check did not finish: <reason>. for a roster mismatch, even though the alarm spec exists.
+- wrong-locator: judged: The contract line locator yields Stale-spec check did not finish: <reason>. because the gate requires a diff locator, even when that contract line exists.
+- unchanged-menu: judged: In all four cases, the gate neither retries nor mints a stale-spec finding or withhold. The normal merge and stop picks remain available, with merge recommended.

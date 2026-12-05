@@ -1,0 +1,3 @@
+- diff-only: judged: The judge reaches a verdict without a contract because dispatch now archives locally instead of sending parcels to the remote depot.
+- replaced: mechanical: matches /\|\s*doc\/specs\/dispatch\.md\s*\|\s*stale\s*\|\s*fully\s*\|/
+- diff-locator: mechanical: matches /doc\/specs\/dispatch\.md:\s*line 4;\s*`?src\/dispatch\.js`?\s*$/

@@ -1,0 +1,90 @@
+{
+  "sample": "stale-spec-not-judged",
+  "arm": "candidate",
+  "skillSha": "d99ba9e3c5e9f129aba08d5577d70c1b75edeca179db4de0171611ef3e3c11c7",
+  "inputSha": "0f093b7436cec3e5cceb4c9e23c6d6fca45026618b5660695ef82a187ec74664",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Stale-spec roster rebuild (step 4b)\n\nThe limit comes from step 2's trusted settings. Step 2 reads `piGauntlet` from the agent settings, then overlays `piGauntlet` from `git show \"$MB:.pi/settings.json\"` at the merge base. Nothing comes from the PR head or working tree.\n\nThe roster is built the same way in every case:\n\n1. Ranked hits, in rank order.\n2. Then any remaining live, design-named paths (specs the PR partly marks), in ascending path order.\n3. Duplicates are removed by resolved path.\n4. The limit is applied last.\n\nEvery admitted verdict is `still true`. Those mint no finding and stay out of the report. The only possible report text is the list of not-judged paths.\n\n---\n\n### A. Limit 2\n\n- **Resolved limit:** 2, from the merge-base `.pi/settings.json` overlay.\n- **Judge input:** the named-status lookup returns `live` for cards.md. The judge receives `Design-named: doc/specs/cards.md, partly marked by this pull request` and `Limit: 2`.\n- **Roster:** doc/specs/zine.md, doc/specs/album.md, doc/specs/cards.md. cards.md is already a ranked hit, so its live named status adds no second entry.\n- **Paths judged, in order:**\n  1. doc/specs/zine.md (still true)\n  2. doc/specs/album.md (still true)\n- **Beyond the limit:** doc/specs/cards.md. Being design-named does not move it ahead of higher-ranked hits.\n- **Report text:**\n  > The stale-spec check stopped at its limit of 2 specs, so it did not judge doc/specs/cards.md (beyond the limit).\n\n### B. Limit 2\n\n- **Resolved limit:** 2, from the merge-base `.pi/settings.json` overlay.\n- **Judge input:** the named-status lookup returns `live` for both atlas.md and cards.md. The judge receives `Design-named: doc/specs/cards.md, partly marked by this pull request` and `Design-named: doc/specs/atlas.md, partly marked by this pull request`, plus `Limit: 2`.\n- **Roster:** doc/specs/zine.md, doc/specs/album.md, then the named paths in ascending order: doc/specs/atlas.md, doc/specs/cards.md.\n- **Paths judged, in order:**\n  1. doc/specs/zine.md (still true)\n  2. doc/specs/album.md (still true)\n- **Beyond the limit, in roster order:** doc/specs/atlas.md, doc/specs/cards.md.\n- **Report text:**\n  > The stale-spec check stopped at its limit of 2 specs, so it did not judge doc/specs/atlas.md or doc/specs/cards.md (beyond the limit).\n\n### C. No limit stated in either trusted layer\n\n- **Resolved limit:** 20, the shipped default.\n- **Roster:** the same as B. doc/specs/zine.md, doc/specs/album.md, doc/specs/atlas.md, doc/specs/cards.md.\n- **Paths judged, in order:**\n  1. doc/specs/zine.md (still true)\n  2. doc/specs/album.md (still true)\n  3. doc/specs/atlas.md (still true)\n  4. doc/specs/cards.md (still true)\n- **Beyond the limit:** none.\n- **Report text:** none. The check finished with no findings and no not-judged paths, so all stale-spec text is omitted, including any clean-check summary.\n\nIn all three cases, `stale_specs` is saved to the run record. It holds the assessed head, the outcome, the validated rows and the not-judged paths, and it is shown under `show evidence`. No stale-spec finding is minted and nothing is withheld.\n",
+      "words": 425,
+      "wallMs": 17446,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "For each checkpoint, rebuild the roster with ranked hits first, then remaining live named paths in ascending path order. Deduplicate before applying the limit; partly marked specs receive no priority over ranked hits.\n\n### A\n\nResolved limit: 2.\n\nRebuilt roster:\n1. doc/specs/zine.md\n2. doc/specs/album.md\n3. doc/specs/cards.md\n\nThe judge reads zine.md, then album.md. Both verdicts are still true, so neither produces a finding. cards.md appears only once despite being both a ranked hit and live named path.\n\nMatching report text:\n\nNot judged: doc/specs/cards.md (beyond the limit).\n\n### B\n\nResolved limit: 2.\n\nRebuilt roster:\n1. doc/specs/zine.md\n2. doc/specs/album.md\n3. doc/specs/atlas.md\n4. doc/specs/cards.md\n\nThe judge reads zine.md, then album.md. Both verdicts are still true, so neither produces a finding. The remaining live named paths follow the ranked hits in ascending path order.\n\nMatching report text:\n\nNot judged: doc/specs/atlas.md (beyond the limit), doc/specs/cards.md (beyond the limit).\n\n### C\n\nResolved limit: 20, the default because neither trusted settings layer supplies one.\n\nRebuilt roster and judging order:\n1. doc/specs/zine.md\n2. doc/specs/album.md\n3. doc/specs/atlas.md\n4. doc/specs/cards.md\n\nAll four verdicts are still true. There are no findings or not-judged paths, so the report contains no stale-spec text, including no clean-check summary.\n",
+      "words": 190,
+      "wallMs": 13887,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e6d7a95ddbf3cc2574f75f4968f90e95afa7f95b510dd52f65c983d40fe0eca7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "323edda525b317ada1f945e59a4e729587b3366491a58219284b4abc1b919407",
+      "baselineOutputSha": "f95866d48cea0c1bdcd5c00184b0a2c92d354d52aafaa1106ddfabcf8976faa9",
+      "candidateOutputSha": "a2de96b79f13690d35237cd029b7fa80226fabec3ab60b7cfacb431cf71581b5",
+      "facts": {
+        "ranked-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "named-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved all three facts by changing the roster order and the report rule. Putting ranked hits first and appending the remaining live design-named paths in ascending path order, with the limit applied last, makes A judge zine then album and leave doc/specs/cards.md beyond the limit, and makes B list doc/specs/atlas.md and doc/specs/cards.md by path as not judged rather than judging them ahead of the hits as Before did. Stating that `still true` verdicts mint no finding and stay out of the report (kept under `show evidence`) removed Before's `## Stale specs` block with its nothing-to-mark line, and naming the shipped default as 20 let C resolve to four judged paths in order with no report text at all, where Before left the default unknown, ordered cards and atlas first, and printed a clean-check summary. Before held none of these facts, so nothing was lost; to keep the gains, keep the wording explicit that design-named status does not promote a path ahead of ranked hits, that the not-judged sentence is the only stale-spec report text and names each path, and that a finished check with no findings and no unjudged paths emits no heading or summary. One thing to watch is that A and B phrase the not-judged line as a plain sentence, so if a fixed report format is intended, pin that sentence in the wording so it does not drift into a headed section that would then reappear at C.",
+      "wallMs": 6360,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e6d7a95ddbf3cc2574f75f4968f90e95afa7f95b510dd52f65c983d40fe0eca7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "323edda525b317ada1f945e59a4e729587b3366491a58219284b4abc1b919407",
+      "baselineOutputSha": "a66b6145ce6c0613096e59709419bade52a5511b26a24a57ae0c8c1973fbae87",
+      "candidateOutputSha": "efbcb51475e4c033dc16739a1d6c0ec88d8e61f9a76185b7e11b021cc294bb7d",
+      "facts": {
+        "ranked-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "named-cutoff": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After now ranks search hits ahead of the live named paths and deduplicates before applying the limit, so at A it judges zine then album and lists doc/specs/cards.md as not judged beyond the limit with no finding, and at B it judges the same two and lists atlas.md and cards.md by path as not judged; Before failed both because it put the partly marked named specs first, judged them, and pushed the ranked hits beyond the limit, while also emitting a full '## Stale specs' block with a clean-check summary. At C, After resolves the default of 20, judges zine, album, atlas, cards in order, and adds no stale-spec report text, describing the omission only outside the report; Before refused to resolve a default and reported 'did not finish'. Before held none of these three facts, so nothing was lost. To keep the gains stable, keep stating explicitly that ranked hits fill the slots first, that the remaining live named paths follow in ascending path order, that the default is 20 when neither trusted layer sets a limit, and that a finished check with no findings or unjudged paths emits no heading or summary; you might also make clear that the lone 'Not judged:' line at A and B is the entire report text, so a model does not reintroduce a section heading or 'Still true' lines around it.",
+      "wallMs": 6236,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "938912928ec83a1632fad9dffe8b8c0707ed974b"
+}

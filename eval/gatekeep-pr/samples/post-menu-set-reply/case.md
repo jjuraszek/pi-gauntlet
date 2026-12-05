@@ -1,3 +1,4 @@
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
 # Case: post-menu-set-reply
 
 ## Entry

@@ -1,0 +1,42 @@
+{
+  "sample": "pr-marked-partial",
+  "arm": "baseline",
+  "skillSha": "ace05c3a771d2febb185f7e2cb93c4d4f25686e0265e504b97218cbe438b507b",
+  "inputSha": "b8d69e6ea4a5abad85532a6ef1fec91be9add8c18328b7a90c72472898a4e109",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (2), `brass bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/indoor.md | stale | Alarm | The bell requirement now conflicts with the chime sound. The title-block mark covers only the Lamp section, and wall mounting still holds. |\n| doc/specs/outdoor.md | already marked | - | The title-block marks cover both false sections, the Lamp colour and the Alarm sound. Wall mounting is unchanged. |\n\nEvidence:\n- doc/specs/indoor.md: line 9; src/signal.js\n",
+      "words": 68,
+      "wallMs": 5343,
+      "mechanical": {
+        "uncovered-section": "holds",
+        "covered-sections": "holds",
+        "uncovered-locator": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `amber lamp` (2), `brass bell` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/indoor.md | stale | Alarm | The brass bell requirement conflicts with the wood chime; the Lamp mark does not cover Alarm. |\n| doc/specs/outdoor.md | already marked | - | The Lamp and Alarm marks cover both changed requirements; wall mounting remains unchanged. |\n\nEvidence:\n- doc/specs/indoor.md: line 9; src/signal.js\n",
+      "words": 57,
+      "wallMs": 4899,
+      "mechanical": {
+        "uncovered-section": "holds",
+        "covered-sections": "holds",
+        "uncovered-locator": "holds"
+      }
+    }
+  },
+  "repoSha": "a6a16d3d023e2388c01a15555c884dcd6551980e"
+}

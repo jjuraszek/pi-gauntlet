@@ -98,11 +98,11 @@ A failed fetch (tracker unreachable, bad ref) sets `issue: null` with `issue_not
 
 ## Select the scope contract
 
-For the initial scope baseline, select the spec at the assessed head when the PR carries one, else the PR's stated intent; the ticket is a cross-check source, never a contract here (`/skill:check-delivery` judges it after merge). Use the ticket in `findings.md` `## Contract judgment` to decide between the code and spec only for an existing mismatch. Spec dirs: `gauntlet_setting({ key: "flowGuards" })` -> `specDirs`; on a harness without that tool, `doc/specs` and `docs/specs`. Read every candidate from the assessed head with `git -C <worktree> show <headRefOid>:<path>`. Exclude the PR body's `## Integration` block, including its nested lines, from contract-path selection. Selection, first match wins:
+For the initial scope baseline, select the spec at the assessed head when the PR carries one, else the PR's stated intent; the ticket is a cross-check source, never a contract here (`/skill:check-delivery` judges it after merge). Use the ticket in `findings.md` `## Contract judgment` to decide between the code and spec only for an existing mismatch. Resolve [trusted stale-spec settings](stale-specs.md#resolve-trusted-settings-step-2) and use those folders for selection. Read every candidate from the assessed head with `git -C <worktree> show <headRefOid>:<path>`. Exclude the PR body's `## Integration` block, including its nested lines, from contract-path selection. Selection, first match wins:
 
 1. A spec-dir path named in the PR body -> that file; absent at the head -> one blocker ("the PR names a spec that is not at its head"); `source` stays `spec` with empty `rows` and `design`, never `source: pr`.
 2. Else the spec-dir file the diff adds.
-3. Else a spec-dir file the diff modifies on lines other than `> **Superseded by:**` banner lines (a predecessor banner edit is not a candidate).
+3. Else a spec-dir file the diff modifies on lines other than banner lines starting with `> **Superseded by:**` or the [resolved custom mark prefix](stale-specs.md#search-and-judge-inputs) (a predecessor banner edit is not a candidate).
 4. Two or more candidates after 2-3 -> STOP and ask which one, never guess. None -> `source: pr`.
 
 Record the result in the digest:

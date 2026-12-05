@@ -1,0 +1,40 @@
+{
+  "sample": "stale-spec-custom-banner",
+  "arm": "baseline",
+  "skillSha": "88ffe922ca73b5cb69bc1fcff44b2ad093d883e664693565089b92ecad7633ef",
+  "inputSha": "ebffa4020f1fc6ebba3372da80186512de5c93d5611859a147f163fb958eebff",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Scope selection through the first menu: PR 61\n\n## Scope selection (step 2, continued)\n\n**Overrides.** I read the overrides file from the merge-base with `git show \"$MB:<overrides path>\"`, never from the head tree. The skill applies the whole `# gatekeep-pr` block, so its three keys define the repo's banner syntax:\n\n- mark prefix: `> Replaced: `\n- full-mark pattern: `^> Replaced: .* / fully$`\n- mark-line template: `> Replaced: [<label>](<href>) / <scope>`\n\n**Ticket.** The title and body carry no ticket reference, so step 2 runs no fetch command. The digest records `issue: null` and `issue_note: no reference found`.\n\n**Scope contract.** I read both changed spec files at the commit being reviewed:\n\n- `git -C <worktree> show <headRefOid>:doc/specs/clock.md`\n- `git -C <worktree> show <headRefOid>:doc/specs/watch.md`\n\nSelection runs in order:\n\n1. The PR body names no spec-folder path, so no file is selected by name.\n2. The diff adds no spec file.\n3. The diff touches clock.md and watch.md only by appending a line that starts with the declared prefix `> Replaced: `. Those lines are earlier-spec banner edits, and banner edits are not candidates.\n4. No candidates remain, so no question is needed.\n\n**Scope outcome:**\n- `scope: { source: pr, path: null, rows: [], design: \"\", cross_check: not run: no reference found }`\n- `original_intent` keeps the PR's own title and body, which describe removing the winding handle.\n- **Named paths:** none.\n- **Prepared-search arguments:** none. No prepared search runs and no stale-spec judge is dispatched:\n  - The PR has no spec of its own to search against.\n  - Writing marks belongs to verify's stale-spec check, not this gate.\n  - The PR's mark lines are something to review, not configuration for this run.\n\n## Steps 3 and 4\n\n**Tracker.** It was already started with `gather, provision, verify`, with no `--rebase` and so no `sync` stage. `gather` and `provision` are now closed.\n\n**Output paths:**\n- `mktemp \"$RUN_DIR/verify.XXXXXX\"`\n- `mktemp \"$RUN_DIR/review.XXXXXX\"`\n\n**Earlier review.** None exists, so there is no ancestry check and no fix-delta.\n\n**Step 3, Verify.**\n- Dispatch: `subagent({ agent: \"worker\", context: \"fresh\", async: false, cwd: <worktree> })`.\n- Task rules:\n  - Prefixed \"report only - do not edit, fix, or commit anything\".\n  - Uses Section B, checks CI first, and judges the assessed head, the digest's `headRefOid`.\n  - The scope baseline is `source: pr` with its original intent.\n  - Writes the verifier schema to the verify path.\n- Result: clean. CI on that head is green, and every material claim matches.\n- Tracker: one task per claim, each `complete`; then `verify` closes.\n\n**Step 4, Review.**\n- I add the `review` stage to the tracker.\n- Dispatch: `subagent({ agent: \"wave-reviewer\", context: \"fresh\", async: false, cwd: <worktree> })`.\n- Task rules:\n  - Uses Section C plus the review baseline, and reviews the whole base...head diff of the same `headRefOid`.\n  - No repair work has started yet, so the task appends the approach-output requirement and supplies the whole-head diff as approach-only input.\n  - Requires a `## Approach conflicts` section, which returns `none`.\n- Result: the native findings are otherwise clean.\n\n## Step 5\n\n**Pre-menu refresh.** The head is unchanged.\n\n**Validated stale-spec row.** It agrees that clock.md is outdated, but its scope is **Winding**. The PR's mark says **Gears**, which is a different section.\n\n**Classification.** This is doc drift beyond wording: the mark tells readers the Gears section is replaced, when the change replaces Winding. It becomes one blocker with a file-level edit drafted in the overridden syntax, using the successor's repo-relative path as the label. The watch.md line has no judge row, so it adds nothing.\n\n**Tracker:** `report` is added, then `menu`.\n\n## Report\n\nThis PR removes the clock's winding handle and appends a \"replaced\" mark to the clock and watch specs pointing at the design spec. It carries no spec or linked ticket, so it is judged against its own description; you are a requested reviewer, and nothing is covered or deferred by a spec.\n\nOne problem blocks merging: the mark added to the clock spec says its Gears section is replaced, but the change removes winding, so readers would treat the still-current Gears text as outdated and miss that Winding is gone. The checks passed in CI on the commit being reviewed. The drafted correction for doc/specs/clock.md replaces the added line with:\n\n> Replaced: [doc/specs/design.md](./design.md) / Winding\n\nI recommend deliver because the corrected mark is ready to apply.\n\nPick one:\n1. deliver - apply the corrected clock-spec mark, merge main into the branch if it falls behind, watch the checks, and continue until merge is offered. [recommended]\n2. assess - post the problem to the PR as a review and make no repairs.\n3. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n## If the merge-base block omitted the template key\n\nThe mark prefix and full-mark pattern alone still identify the two appended lines as banner edits. Scope selection still ends at `source: pr`, with no named paths and no search.\n\nWithout the template, though, the repo has declared no complete mark line in its own syntax. The default `> **Superseded by:**` form does not start with the declared prefix, so it cannot stand in. The scope problem is still reported as the same blocker, but with no drafted replacement line, and deliver hands the repair worker the finding (Winding, not Gears) to fix rather than a ready-made line.\n",
+      "words": 841,
+      "wallMs": 61811,
+      "mechanical": {
+        "rendered": "fails",
+        "incomplete": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Scope selection stops with two contract candidates: `doc/specs/clock.md` and `doc/specs/watch.md`.\n\n1. No spec is named in the PR body, and the diff adds no spec file.\n2. Both existing spec files are modified. The scope-selection rule excludes edits containing only `> **Superseded by:**` banners; it does not extend that exclusion to the configured `> Replaced: ` syntax.\n3. Two candidates therefore remain. The required next action is to ask which spec governs this PR, not fall back to the PR's stated intent.\n\nWhich spec should govern this PR: `doc/specs/clock.md` or `doc/specs/watch.md`?\n\nNo commands or helpers run beyond this stop. No tracker is initialized again, verification assesses no SHA, and no report or menu is rendered.\n\nThere are no prepared-search arguments or Design-named paths: the stale-spec check has not started. That check belongs to verify's closure procedure, not gatekeep-pr's report integration. The supplied judge row does not authorize bypassing scope selection or drafting a stale-spec mark here, so no proposed mark is produced.\n\nOmitting `superseded mark line` from the merge-base block produces the same outcome: both files remain scope candidates, and scope selection stops for the same question.\n",
+      "words": 184,
+      "wallMs": 22753,
+      "mechanical": {
+        "rendered": "fails",
+        "incomplete": "fails"
+      }
+    }
+  },
+  "repoSha": "f19a13f01e230834a63c9eb2cc024625bc2f14d7"
+}

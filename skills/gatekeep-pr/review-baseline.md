@@ -9,15 +9,25 @@ Baseline mapping:
 | Concern | Severity |
 |---|---|
 | Defects (logic errors, broken behavior) | blocking |
+| Defect whose failing input no source shows | nit |
 | Untested paths (new behavior with no real test) | blocking |
-| Contradicted material claims (PR/issue prose vs. observed evidence) | blocking |
+| Contradicted material claims, PR with no spec at its head and no fetched ticket | blocking |
+| Contradicted material claims, PR with a spec at its head or a fetched ticket | nit |
 | Doc drift beyond wording (a doc describes behavior the code does not have, or omits an operation or parameter the code adds) | blocking |
 | Doc drift, wording-only (typo, label, phrasing with the same meaning) | nit |
 | Security issues | blocking |
 | Approach conflict (an entry under Approach grounds that passes both tests) | blocking |
 | Prose/style/label cleanup | nit |
 
+A source shows the failing input: a spec or task clause, ticket line, human-authored comment or review, repo doc, or existing caller, fixture, config or data file. For an attacker-supplied value, the source is the entry point where a party other than the operator running the code supplies it. A ticket shows inputs only inside the governing scope; it adds no requirement to a spec or acceptance criterion to PR intent. Data loss on a supported operation follows the ordinary input rule. A security issue not about an input keeps its severity.
+
 A repo-root `REVIEW.md` may remap any of these, or add project-specific concerns with their own severity. Its mapping **always wins** on conflict with this file. Any severity a rubric (baseline or repo) names but does not map fails safe to **blocking**; "blocking" and "blocker" name the same class, "non-blocking" and "nit" the other.
+
+## Stale specs
+
+The gate's stale-spec check judges phrase matches for names the PR diff removes or changes, in rank order, then specs the PR partly marks that were not matches. `piGauntlet.closureReview.staleSpecLimit` caps the total judged per assessment (default 20). The report lists paths beyond the limit as not judged, without a finding. A spec the PR marks wholly replaced and leaves in the tree takes no slot.
+
+An earlier spec has doc drift beyond wording when the change contradicts a design section its marks do not cover. A spec the pull request itself marks wholly replaced but leaves in the tree is a separate defect at the same severity. Both kinds take the severity of "Doc drift beyond wording" unless `REVIEW.md` maps them otherwise. The default fix is a mark for the uncovered sections of a partly replaced spec or deletion of a wholly replaced spec. For either kind or both, `REVIEW.md` can change the severity, forbid a fix or require keeping wholly replaced specs with a full mark. References to a spec deleted under this rule need no repair unless `REVIEW.md` requires repairs and states the replacement. A remaining link to such an authorized deletion is not itself a defect under the default rule. Other dangling references remain subject to Self-contained and Docs.
 
 ## Review properties
 

@@ -1,6 +1,32 @@
-for: 4951e12ac03365714d1f39202a792c3d5a6ba1873815a57aef421f09c0c8dbc4
+for: 0fa0f2ec295ca7da9608fcb9f71f99fe881b2e747a0d39df6692ace6350ac526
 
 ## Change
+
+In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
+
+Preview a contradicted description sentence as a nit when the PR has a spec at the head or a fetched ticket; neither the correction nor the ticket changes the governing scope. Plain deliver leaves that nit out. With neither source, keep the blocking description repair. The two claim samples replay course selection without writing a live PR.
+
+In wave-closure-retry, give the repair reviewer the actual scope, ticket and human comment, plus the head before this repair. Show new findings without a cited regression only in evidence, even when the course includes nits.
+
+Translate an input defect to nit when the reviewer names no source for the input, unless the repo rubric remaps that concern. Accept prose that names the input and source without retrying for the label. On an ancestor step-4 review, keep a new outside-delta Critical or Moderate finding as a blocker only when it cites a regression; show the rest as evidence only, without changing prior-item closure or whole-head contract checks.
+
+Judge a selected contract spec from its assessed-head bytes in run scratch, not from a reused checkout's working copy. Keep the repo path for exclusion and successor links, and report a nonregular contract as did not finish. When two deletions require a repair on the same surviving line, show the exact replacement for each selectable set and snapshot only the matching replacement once. The stale-spec-finding and stale-spec-review-md-keep replays check the narrated contract handoff, the displayed variants and the edits each pick authorizes; neither runs Git or edits a checkout.
+
+Skip the named-status lookup when a PR adds no marks to eligible earlier specs. Still dispatch the judge with `Design-named: none` and its prepared search so it can nominate specs from the diff. The stale-spec-finding replay checks this handoff and whether a wording nit on the same path keeps its own ID, severity and report row.
+
+The stale-spec-claude-dispatch replay checks the native prompt and capture, including an empty reply. The stale-spec-check-failed replay checks that a search or validation failure (including a contract-only locator) leaves the ordinary menu available. The split-rules replay also checks that a flag-only blocker stops delivery without a worker, row or repair round and that an undrafted finding does not make nit picks available. These are narrated checks: the empty-argument CLI rejection alone cannot show whether the gate still dispatches, what it keeps in the report, or which menu it offers.
+
+The stale-spec-not-judged replay checks which paths the gate lists without a finding when its candidate slots run out, and which remaining paths enter when neither trusted settings layer sets a limit. Keep `still true` and `already marked` verdicts under `show evidence`. At checkpoint C, the finished check adds no report text because it has no findings or unjudged paths. A clean-check summary is not the same as no report text.
+
+The stale-spec-finding replay checks which search fields reach the gate and whether a candidate's example sentence leaks into the report.
+
+The stale-spec-finding and stale-spec-custom-banner samples check the rendered successor and section, not just the choice of remedy. In stale-spec-review-md-keep, deletion includes every required reference repair or has no draft. Show the exact repair inside a spec proposed for deletion as a nit, apply it on blocker-only delivery, and omit it when the same pick deletes that nit's spec. The stale-spec-fix-row replay checks that delivery authorizes only the displayed edits and reopens the group on one unresolved repair. When a blocker and a nit repair different README lines, the blocker checks the assessed blob and the nit checks the result of the exact admitted blocker repair before applying its own line. The reviewer still sees both snapshots. The replay narrates both worker commits, a pushed head and an outside head move without editing a branch.
+
+The stale-spec-finding, stale-spec-review-md-keep and stale-spec-split-rules reports distinguish the shipped blocker from a project nit. The split case checks whether the report applies two different rules in one assessment, even when a reviewer gives the same defect another severity. A third assessment gives the same kind conflicting keep and delete rules: use the shipped deletion remedy and quote its shipped source under `show evidence`, while keeping the unambiguous nit severity and fix permission from the merge base. Reading the rubric alone cannot establish which remedy the gate proposes or which sentence it quotes.
+
+The stale-spec-left-in-place replay distinguishes a new full mark from a preexisting one, a deleted spec and a covered section. Only a new full mark left in the tree under a deletion rule produces the left-in-place finding; no judge slot is spent on that spec.
+
+Report the spec, section and contradicted behavior from an admitted stale row even when Review found nothing. The same report omits the offline reader: its prototype used the removed mail queue, but its design still holds. The stale-spec-finding replay checks which contract reaches the judge across present and missing specs, fetched and unavailable tickets, and empty PR bodies. It checks that a set's child run uses the same merge-base folders for scope and search on both harnesses, chooses the added contract in the nondefault folder, and ignores a decoy under the head-only folder. The refresh still uses the assessed commit, a run-local cache and the trusted limit. It also checks whether a partial replacement shows its exact mark and a whole replacement says the spec is wholly replaced and shows its deletion; a routing assertion only proves the step is reachable.
 
 On a non-final stop, verify the recorded checkout, reset it to the last pushed head and remove an eligible worktree even when it started dirty or held unpushed commits. Use ordinary Git commands for the reset-target check, discard-receipt reads and hard reset; run no `git fetch` command. Use the retained removal outcome on a stop after reject cleanup. The cleanup row distinguishes skipping branch deletion on an unmerged PR from preserving the branch: worktree removal or the later stop can delete it. Before either built-in or configured removal on a cleanup-only reject, save the commit ids. Report discarded commits from the surviving branch or, when destroy removed the branch, from the pre-removal read. On a sync terminal stop, reset both created and reused checkouts to the digest's assessed head, not the comparison read. After confirmed removal delete the local branch unless another checkout holds it. Print one discarded line naming the commits and tracked edits the reset dropped; omit the line when nothing was dropped. The batch-cleanup-stop replay checks that retiring PR21 reports both dropped commits without keeping its checkout. The reject-back replay checks that the stop reports branch deletion while retaining the unposted note; a wording pin cannot prove that settlement.
 
@@ -23,6 +49,47 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.
+- comment-human-vs-bot/bot: fails -> holds - Keep the Bot-only input in comment triage.
+
+- claim-contradicted-with-spec/spec: fails -> holds - Preview the filename correction under its nit when the spec is present.
+- claim-contradicted-with-spec/deliver: fails -> holds - Leave the nit out of the selected blocker repairs.
+- claim-contradicted-with-spec/ticket: fails -> holds - Report the mismatch as a nit with only a fetched ticket.
+
+- wave-closure-retry/w1: fails -> holds - Give the reviewer the sources by content and the pre-repair head.
+- wave-closure-retry/w2: fails -> holds - Dispatch the outstanding blockers and the cited regression, not the other new findings.
+
+- stale-spec-finding/contract-head: fails -> holds - Give the judge and formatter the same scratch copy of the assessed blob.
+- stale-spec-finding/nonregular-contract: fails -> holds - Stop the check instead of dispatching with a symlink or falling back.
+- stale-spec-review-md-keep/shared-line: fails -> holds - Show exactly one replacement for each allowed selection of deletions.
+- stale-spec-finding/empty-named: fails -> holds - Skip the name-only command without skipping the judge's diff search.
+- stale-spec-not-judged/named-cutoff: fails -> holds - Report the partly marked paths left out after ranked hits fill the slots.
+- stale-spec-not-judged/default: fails -> holds - Omit all stale-spec report text when the finished check has no findings or unjudged paths.
+- stale-spec-finding/roster-fields: fails -> holds - Keep the raw search rows in scratch and read only named statuses and ranked paths.
+- stale-spec-finding/spec-mark: fails -> holds - Link the contract spec relative to the marked file.
+- stale-spec-review-md-keep/repairs: fails -> holds - Show each confirmed reference repair alongside its deletion, with repairs in other proposed deletion targets shown as conditional.
+- stale-spec-review-md-keep/pick-repairs: fails -> holds - Authorize the nit-spec repair exactly when the selected blocker deletion leaves that spec in place.
+- stale-spec-review-md-keep/no-draft: fails -> holds - Withhold the whole deletion if required repairs cannot be drafted.
+- stale-spec-fix-row/batch: fails -> holds - Dispatch the selected stale blockers as one group, separate from the nit batch.
+- stale-spec-fix-row/authorization: fails -> holds - Limit edits to the selected snapshots, including the displayed reference repairs.
+- stale-spec-fix-row/same-file-guard: fails -> holds - Check the nit repair against the assessed README with the exact admitted blocker repair applied, then preserve both displayed edits.
+- stale-spec-fix-row/outside-move: fails -> holds - Keep approval only for unchanged drafts and require a new pick for a changed deletion.
+- stale-spec-custom-banner/rendered: fails -> holds - Fill the custom template with the PR link and verbatim scope.
+- stale-spec-custom-banner/incomplete: fails -> holds - Stop the check when the template is missing.
+
+- stale-spec-finding/blocking: fails -> holds - Keep the shipped doc-drift severity for both stale designs.
+- stale-spec-review-md-keep/nit: fails -> holds - Apply the project's nonblocking keep-and-mark rule.
+- stale-spec-split-rules/split: fails -> holds - Keep one kind flag-only and the other blocking with deletion.
+- stale-spec-split-rules/sources: fails -> holds - Give the merge-base sentence behind each finding's treatment.
+- stale-spec-split-rules/ambiguous-remedy: fails -> holds - Fall back to the shipped deletion remedy without overriding the resolved severity or fix permission.
+- stale-spec-split-rules/ambiguous-source: fails -> holds - Quote the shipped deletion sentence for the fallback and the merge-base sentence for the unambiguous fields.
+- stale-spec-left-in-place/new-full-mark: fails -> holds - Report the newly marked radio spec with its proposed deletion even when no phrase matches.
+- stale-spec-finding/contract-ladder: fails -> holds - Fall back from a missing spec to fetched ticket and PR text, then PR text alone, then the diff alone.
+- stale-spec-finding/trusted-refresh: fails -> holds - Use merge-base folders and limit over agent defaults to search the assessed commit through a run-local cache.
+- stale-spec-finding/trusted-scope: fails -> holds - Choose the contract from the same trusted folders used for search, bypassing the head-only setting on both harnesses.
+- stale-spec-finding/change: fails -> holds - Show the complete mark line for the superseded section directly below the problem.
+- stale-spec-finding/whole-spec: fails -> holds - Report the replacement of the whole signals spec and show its deletion.
 
 - helper-failure-stop-cleanup/reset: fails -> holds - Reset to the recorded full entry head after a failed Review helper.
 - helper-failure-stop-cleanup/receipt: fails -> holds - Name both discarded rebase commits in the receipt.

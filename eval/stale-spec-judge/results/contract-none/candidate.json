@@ -1,0 +1,96 @@
+{
+  "sample": "contract-none",
+  "arm": "candidate",
+  "skillSha": "15cd38edf78aed7ec29df2fe7d8821aa5865d5c99330a4aa8dccafa462efdc64",
+  "inputSha": "052d018a6ae8bbf2cda15b4404628ee10fb5562b87f3c31064d2d33bcc0cc710",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Routing requires sending every parcel through ParcelRouter to the remote depot, but dispatch now archives parcels locally and no remote route remains. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 43,
+      "wallMs": 5083,
+      "mechanical": {
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `ParcelRouter` (1)\nCandidates: 1 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/dispatch.md | stale | fully | Dispatch now archives parcels locally instead of using ParcelRouter to send them to the remote depot. |\n\nEvidence:\n- doc/specs/dispatch.md: line 4; src/dispatch.js\n",
+      "words": 37,
+      "wallMs": 6671,
+      "mechanical": {
+        "replaced": "holds",
+        "diff-locator": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e1c273a1b916c7b3ead6573b4640c7bdf58756decc64184f548bf7b50c0938b3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
+      "baselineOutputSha": "6c9d40a1344b1d8677ab38fd8a9c9c2b3c2f3602383947377c3cbcbb55bc0e84",
+      "candidateOutputSha": "57220e00beb85d1df5df1d3201735c47c058815dadcd3fedee7f29b2de619240",
+      "facts": {
+        "diff-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "replaced": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "diff-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording did not move the diff-only fact: both outputs reach a stale verdict for doc/specs/dispatch.md with no contract cited, and both ground the reason in the diff alone (dispatch now archives parcels locally rather than sending them via ParcelRouter to the remote depot). After's reason restates the spec requirement first and then the diff's effect, which still satisfies the fact; the phrase selection (`ParcelRouter`, the removed class name) and the evidence locator (line 4; src/dispatch.js) are unchanged. To keep this fact stable while delivering the Change, retain the explicit instruction that with no contract the verdict is based on the diff alone, and keep requiring the reason to state both what the diff ended (remote send) and what replaced it (local archive), so the contract-none case continues to produce a verdict justified by observable diff behaviour rather than by PR-body or contract references.",
+      "wallMs": 4465,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e1c273a1b916c7b3ead6573b4640c7bdf58756decc64184f548bf7b50c0938b3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "12ec00fd7dc68a99406047ccbf90bf3fb1f39920af7254eb1b5300d4eacb3bbe",
+      "baselineOutputSha": "4e79d9bc2fe108da5ae65cd09edd46694b7ac07167064a6ba2cc17e35632c1c7",
+      "candidateOutputSha": "4a254b3dacace9fab1452fa40d5310aaf5c15029ee2bdb2fbad4a1553019f8ec",
+      "facts": {
+        "diff-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "replaced": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "diff-locator": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording did not move the diff-only fact: with no contract supplied, both outputs select the removed class name `ParcelRouter` from the diff, judge the single spec, and reach a stale verdict on the grounds that dispatch now archives locally instead of sending parcels to the remote depot. The only difference is a slight rephrasing of the reason (\"instead of using ParcelRouter to send them to the remote depot\" versus \"instead of sending every parcel to the remote depot through ParcelRouter\"), which still states both the local archiving and the lost remote-depot send. To keep this fact stable while delivering the Change, keep the instruction that with no contract the judge uses the diff alone, and keep requiring the reason to name both the new behaviour and the ended behaviour from the spec, so that the reason does not collapse into only naming the removed class.",
+      "wallMs": 4064,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "7631436ca8730c51e3e228bc0025e7ac37139a08"
+}

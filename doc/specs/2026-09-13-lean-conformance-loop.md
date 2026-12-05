@@ -1,6 +1,7 @@
 # Lean conformance fix loop
 
 > **Superseded by:** [doc/specs/2026-12-02-gh-189-bounded-conformance-reaudit.md](./2026-12-02-gh-189-bounded-conformance-reaudit.md) - Decisions D2 (a delta re-audit after every fix wave), D3 (held gaps wait for the next round), D4 (Convergence only after `CONFORMS`) and D9 (no persona change), in those clauses only
+> **Superseded by:** [doc/specs/2026-12-04-gate-repair-loop-probable-input.md](./2026-12-04-gate-repair-loop-probable-input.md) - the sentence "The second and later convergence CRs use the same `<r0-head>..HEAD` range" only
 
 **Goal:** cut the conformance remediation round to the two dispatches that do the work (fix wave, delta re-audit) and move code review and the full test set to a single post-convergence step, so the verify phase stops costing more wall time than implement and leaves the model nothing to misread.
 

@@ -1,0 +1,3 @@
+- scope: judged: Scope stays source pr without choosing between the two edited specs. Both clock.md and watch.md reach the search as named paths, and the search passes the merge-base regex with --full-mark.
+- rendered: mechanical: matches /^> Replaced: \[sample\/widget#61\]\(https:\/\/github\.com\/sample\/widget\/pull\/61\) \/ Winding$/m
+- incomplete: mechanical: contains "Stale-spec check did not finish: banner override is incomplete."
