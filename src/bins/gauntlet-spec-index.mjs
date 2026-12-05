@@ -9,10 +9,9 @@ import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolv
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 
-const SCHEMA_VERSION = 6;
-// Default banner grammar of skills/gauntlet/brainstorm/superseding.md; a named-section
-// scope or anything after `- fully` keeps the spec live.
-const FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
+const SCHEMA_VERSION = 7;
+// Default banner grammar of skills/gauntlet/brainstorm/superseding.md.
+const DEFAULT_MARK = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\((\S+)\) - (.+)$/s;
 const MIN_NODE = [24, 15, 0];
 const DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 const EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
@@ -280,6 +279,18 @@ function fenceMask(lines) {
 
 const headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
 
+function parseDefaultMark(line) {
+  const match = DEFAULT_MARK.exec(line);
+  if (!match) return;
+  const [, successor, href, scope] = match;
+  let depth = 0;
+  for (const char of href) {
+    if (char === "(") depth++;
+    else if (char === ")" && --depth < 0) return;
+  }
+  if (depth === 0) return { successor, scope };
+}
+
 function fullyMarked(lines, fenced, h1, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
@@ -287,7 +298,7 @@ function fullyMarked(lines, fenced, h1, pattern) {
     if (fenced[i]) continue;
     // Ranked search keeps the original title-block boundary, not the passage grammar.
     if (lines[i].startsWith("## ")) break;
-    if (pattern.test(lines[i])) return true;
+    if (pattern ? pattern.test(lines[i]) : parseDefaultMark(lines[i])?.scope === "fully") return true;
   }
   return false;
 }
@@ -298,7 +309,7 @@ function findTitle(lines, fenced, path) {
   return { h1, title: title || basename(path, ".md") };
 }
 
-function extract(text, path, pattern = FULLY_BANNER) {
+function extract(text, path, pattern) {
   const lines = text.split(/\r?\n/);
   const fenced = fenceMask(lines);
   const { h1, title } = findTitle(lines, fenced, path);
@@ -558,8 +569,8 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       if (files) row("files", filesCell(doc.path), filesCell(files));
       const { lines, fenced, h1 } = doc;
       for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
-        const mark = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\(.+\) - (.+)$/.exec(lines[i]);
-        if (mark && mark[2] !== 'fully') row('mark', filesCell(doc.path), filesCell(mark[2]), filesCell(mark[1]));
+        const mark = parseDefaultMark(lines[i]);
+        if (mark && mark.scope !== "fully") row("mark", filesCell(doc.path), filesCell(mark.scope), filesCell(mark.successor));
       }
     }
     for (const unit of admitted) {

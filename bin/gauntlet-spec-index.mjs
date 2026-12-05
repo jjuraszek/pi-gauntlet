@@ -290,8 +290,8 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
 }
 
 // src/bins/gauntlet-spec-index.mjs
-var SCHEMA_VERSION = 6;
-var FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
+var SCHEMA_VERSION = 7;
+var DEFAULT_MARK = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\((\S+)\) - (.+)$/s;
 var MIN_NODE = [24, 15, 0];
 var DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 var EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
@@ -556,12 +556,23 @@ function fenceMask(lines) {
   return mask;
 }
 var headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
+function parseDefaultMark(line) {
+  const match2 = DEFAULT_MARK.exec(line);
+  if (!match2) return;
+  const [, successor, href, scope] = match2;
+  let depth = 0;
+  for (const char of href) {
+    if (char === "(") depth++;
+    else if (char === ")" && --depth < 0) return;
+  }
+  if (depth === 0) return { successor, scope };
+}
 function fullyMarked(lines, fenced, h1, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
     if (fenced[i]) continue;
     if (lines[i].startsWith("## ")) break;
-    if (pattern.test(lines[i])) return true;
+    if (pattern ? pattern.test(lines[i]) : parseDefaultMark(lines[i])?.scope === "fully") return true;
   }
   return false;
 }
@@ -570,7 +581,7 @@ function findTitle(lines, fenced, path) {
   const title = h1 >= 0 ? lines[h1].trimStart().slice(2).trim() : "";
   return { h1, title: title || basename2(path, ".md") };
 }
-function extract(text, path, pattern = FULLY_BANNER) {
+function extract(text, path, pattern) {
   const lines = text.split(/\r?\n/);
   const fenced = fenceMask(lines);
   const { h1, title } = findTitle(lines, fenced, path);
@@ -826,8 +837,8 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       if (files) row("files", filesCell(doc.path), filesCell(files));
       const { lines, fenced, h1 } = doc;
       for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
-        const mark = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\(.+\) - (.+)$/.exec(lines[i]);
-        if (mark && mark[2] !== "fully") row("mark", filesCell(doc.path), filesCell(mark[2]), filesCell(mark[1]));
+        const mark = parseDefaultMark(lines[i]);
+        if (mark && mark.scope !== "fully") row("mark", filesCell(doc.path), filesCell(mark.scope), filesCell(mark.successor));
       }
     }
     for (const unit of admitted) {
