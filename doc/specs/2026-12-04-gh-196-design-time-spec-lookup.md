@@ -326,6 +326,7 @@ In `bin/gauntlet-spec-index.test.mjs` unless another file is named; fixtures are
 - `gatherer.md` carries the nomination, the limit, its default, the entry grammar and the shared documentation search (row 11) - `scripts/brainstorming-contract.test.mjs` and `scripts/ci.mjs`
 - `README.md` names the configurable limit `readLimit` and its default `100000` (row 11) - `scripts/ci.mjs` presence rows; the rest of its wording - none: prose, read at conformance
 - `#196` is nominated by a body that writes `#196` and not by one that says "holds 196 specs"; `read_limit` by a body that writes `read_limit` and not by "the reading limits apply"; without `--read` both decoys still match as today - new case
+- A heading with a text block under it is one passage labeled with the heading text without `#` markers; a heading with no text before the next heading is a passage by itself; text before the first heading is labeled `(top)` - new cases
 - The `(top)` unit of the heading-block read unit - none: block mode existed only at the experiment revision, is deleted from the index, and its comparison is out of scope ("Known limits of the recorded tuning half")
 - A fenced block with blank lines stays one passage; a match spanning a blank line yields `(match spans passages)` - new cases
 - A passage larger than the limit lands in `not read` and a later smaller one is admitted - new case
