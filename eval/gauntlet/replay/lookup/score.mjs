@@ -91,8 +91,12 @@ function baselineItems(text,paths){
           found.set(path,decision);
         }
       }
-      // A contrasting clause can name a different spec from the unread one.
-      for(const clause of sentence.split(/;|,\s+(?:but|while|whereas)\s+/i)){
+      const clauses=sentence.split(/;|,\s+(?:but|while|whereas)\s+/i).flatMap(clause=>{
+        const parts=clause.split(/\s+(?:but|while|whereas)\s+/i);
+        // A contrast without another path can still describe the path already named.
+        return parts.every(part=>part.match(mentions)) ? parts : [clause];
+      });
+      for(const clause of clauses){
         if(!/\b(?:(?:not|never) (?:read|opened)|(?:did not|didn't) (?:read|open))\b/i.test(clause))continue;
         for(const [,path] of clause.matchAll(mentions))unread.add(path);
       }

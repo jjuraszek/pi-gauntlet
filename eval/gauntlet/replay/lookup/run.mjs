@@ -75,6 +75,7 @@ export function replayUnread(calls,cwd,bin){
   const phraseMismatch=last.size===2&&phrases('specs')!==phrases('docs');
   return {unread,unreadNotices,phraseMismatch};
 }
+const specFolderRefusalsOrRemovals = record => record.specFolderRefusalsOrRemovals ?? record.specFolderResultsRemoved;
 export async function scorePagedHandoff(c,record,votesFor){
   // Join pages before parsing passage counts: a passage may straddle a page boundary.
   const specs=record.calls.filter(({argv})=>parseRead(argv).corpus==='specs');
@@ -85,7 +86,7 @@ export async function scorePagedHandoff(c,record,votesFor){
   const delivered=scored.filter(item=>readPaths.has(item.path));
   return {refs:c.refs,paths:scored.map(i=>i.path),recallPaths:delivered.map(i=>i.path),
     relevant:delivered.length?await votesFor(delivered):0,nominations,characters:chars,
-    incomplete:record.incomplete,specFolderResultsRemoved:record.specFolderResultsRemoved,phraseMismatch:record.phraseMismatch};
+    incomplete:record.incomplete,specFolderRefusalsOrRemovals:specFolderRefusalsOrRemovals(record),phraseMismatch:record.phraseMismatch};
 }
 const median=noms=>{
   const sorted=noms.toSorted((a,b)=>a-b);
@@ -95,7 +96,7 @@ function summary(arm,rows){
   const {ref,hit,items:count,relevant}=scoreCounts(rows);
   const recall=ref?hit/ref:0,precision=count?relevant/count:0;
   const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0),rows.filter(r=>r.incomplete).length];
-  row.push(...(arm.entry?[rows.filter(r=>r.specFolderResultsRemoved>0).length,rows.filter(r=>r.phraseMismatch).length]:['-','-']));
+  row.push(...(arm.entry?[rows.filter(r=>specFolderRefusalsOrRemovals(r)>0).length,rows.filter(r=>r.phraseMismatch).length]:['-','-']));
   return {row,label:arm.entry??arm.name,ref,hit,count,relevant};
 }
 export async function pagedConfirmation({cases,concurrency,baseline,runCase,progress=()=>{},report=()=>{}}){
@@ -208,7 +209,7 @@ async function experiment(){
             const dir=mkdtempSync(join(work,'checkout-'));isolatedCheckout(c.repo,c.revision,dir);checkouts.set(c.id,dir);
           }
           const log=mkdtempSync(join(cache,'scout-')), wrapper=recordWrapper(log,index,[]), file=join(log,'trace.json'), pages=[];
-          const cwd=checkouts.get(c.id), recon={specFolderResultsRemoved:0};
+          const cwd=checkouts.get(c.id), recon={specFolderRefusalsOrRemovals:0};
           const tools=scoutTools(pi,cwd,wrapper,arm.name,pages,()=>readCalls(log).at(-1),recon);
           let failed=false;
           try{await ask(cfg.models.scout,persona,prompt(templates[arm.entry],c.ask,wrapper),tools,file);}

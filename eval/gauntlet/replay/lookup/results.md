@@ -4,7 +4,9 @@ Consumers A and B combined. Recall and precision are fractions. Characters count
 
 The tuning rows retain their historical scores. In 47 of 55 tuning cases, the replay credited N3 configurations with second-pass names their own first pass did not print. The heading-block cutter started a new scored block at a later level-1 heading instead of only ending the previous block. Stage 2 judged entries from handoffs based on partial lookup output. These rows do not establish that N1 beats N3 or that passages beat heading blocks.
 
-| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read | Incomplete | Handoffs with spec-folder results removed | Handoffs with a phrase mismatch |
+For each candidate arm, the spec-folder column counts a handoff once if the replay refused a read, listing or find inside a spec folder or removed search hits from one.
+
+| Stage | Variant | Cases | Reference specs | Recall | Precision | Median nominations | Characters read | Incomplete | Handoffs with spec-folder refusals or removals | Handoffs with a phrase mismatch |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | N1/passage/rank | 55 | 77 | 0.6753 | - | 386 | 4735440 | - | - | - |
 | 1 | N1/passage/rarity | 55 | 77 | 0.6623 | - | 386 | 4735271 | - | - | - |
@@ -39,6 +41,6 @@ The first confirmation is void. The tuning half was not rerun.
 
 Run 3 measured the wording before the scout was told to continue the docs lookup after a failed spec index command and to omit lookup lines from the handoff. No run exercised an index command that failed; a command the replay refuses never reaches the index.
 
-The stage 3 rows above are run 4. It checked the shipped wording with the schema-5 index against today's lookup without reopening the selection. One later index correction was not measured: it picks a named spec's title passage when a lower-level heading precedes the title. The shipped instruction, E2, found 44 of 99 reference specs against 35 for today's lookup, with 152 of 192 scored items relevant and one incomplete handoff. In run 4 the documentation lookup's names differed from the last successful spec lookup's names in 6 (E1) and 5 (E2) handoffs; in runs 2 and 3 in none.
+The stage 3 rows above are run 4. It checked the shipped wording with the schema-5 index against today's lookup without reopening the selection. It measured the passage-cutter correction that keeps a fenced block whole when a line inside starts with fence characters followed by other text. It also measured the related corrections to stored live or superseded state and to the title block, including recognition of indented titles. One later index correction was not measured: it picks a named spec's title passage when a lower-level heading precedes the title. The shipped instruction, E2, found 44 of 99 reference specs against 35 for today's lookup, with 152 of 192 scored items relevant and one incomplete handoff. In run 4 the documentation lookup's names differed from the last successful spec lookup's names in 6 (E1) and 5 (E2) handoffs; in runs 2 and 3 in none.
 
 Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs 1 to 3, so N1/passage/rank/E2 was selected by summed recall across the fixed selection set, runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs. Across the four runs E2 found 39 to 48 of 99 and E1 39 to 43, each at or above 39 against today's 35.

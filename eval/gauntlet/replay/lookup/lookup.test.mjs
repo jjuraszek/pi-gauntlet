@@ -94,6 +94,8 @@ test('baseline items count every mentioned corpus spec once, except unread paths
   const mention=`${other} is linked from the README.`;
   const listed=`See \`${p}:8-10\` for details. It also covers retries.`;
   const contrast=`${p} was not opened, but ${other} was reviewed.`;
+  const readFirst=`I read ${p} but did not open ${other}.`;
+  const unreadFirst=`I did not open ${other} but read ${p}.`;
   for (const [name,text,expected] of [
     ['decision and passing mention',`${decision} ${mention}`,[[p,decision],[other,mention]]],
     ['first mention wins',`- ${listed}\n${decision}`,[[p,listed]]],
@@ -101,6 +103,8 @@ test('baseline items count every mentioned corpus spec once, except unread paths
     ['not read',`${decision}\n${p} was not read. ${mention}`,[[other,mention]]],
     ['not opened',`The scout did not open ${p}.`,[]],
     ['unread path next to a reviewed path',contrast,[[other,contrast]]],
+    ['read path before an unopened path',readFirst,[[p,readFirst]]],
+    ['read path after an unopened path',unreadFirst,[[p,unreadFirst]]],
     ['unread label',`Not read: ${p} - Links`,[]],
     ['corpus membership on label lines',`Rules: AGENTS.md\nDocs touched: doc/specs/unknown.md\nRules: ${other}`,[[other,`Rules: ${other}`]]],
     ['path boundaries',`See example/${p}, ${p}.bak, and ${p}-archive.`,[]],
@@ -143,7 +147,9 @@ test('paged confirmation reports single-run rows without choosing an arm', async
     },
     runCase(c,arm){
       calls.push([c.id,arm.entry]);
-      return arm.entry==='E1'?{...noEntry,incomplete:true,specFolderResultsRemoved:c.id==='B1'?3:0}:{...entry,phraseMismatch:true};
+      return arm.entry==='E1'
+        ? {...noEntry,incomplete:true,specFolderRefusalsOrRemovals:c.id==='B1'?3:0}
+        : {...entry,phraseMismatch:true,specFolderResultsRemoved:c.id==='B2'?2:0};
     },
     progress:line=>progress.push(line),report:(...args)=>reports.push(args),
   });
@@ -153,7 +159,7 @@ test('paged confirmation reports single-run rows without choosing an arm', async
   assert.equal(reports[0].length,1);
   const [[rows]]=reports;
   assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2,1,0]);
-  assert.deepEqual(rows[2].slice(-2),[0,2]);
+  assert.deepEqual(rows[2].slice(-2),[1,2]);
   assert.equal(rows[0][4],'0/2 (0.0000)');
   assert.deepEqual(rows[0].slice(-2),['-','-']);
 });
@@ -222,7 +228,7 @@ test('scout tools cannot leave the case or chain a shell command onto the index'
   for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
   assert.throws(()=>checkedPath(import.meta.dirname,'..'));
 });
-test('scout recon withholds root and per-service spec folder results', async t => {
+test('scout recon counts refused paths and removed results from root and per-service spec folders', async t => {
   const dir=mkdtempSync(join(tmpdir(),'lookup-recon-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
   mkdirSync(join(dir,'.pi'));
   writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({piGauntlet:{flowGuards:{specDirs:['design/decisions']}}}));
@@ -231,21 +237,23 @@ test('scout recon withholds root and per-service spec folder results', async t =
     mkdirSync(join(dir,folder),{recursive:true});
     writeFileSync(join(dir,folder,'a.md'),body+'\n');
   }
-  const recon={specFolderResultsRemoved:0};
+  const recon={specFolderRefusalsOrRemovals:0};
   const tools=Object.fromEntries(scoutTools(pi,dir,'unused','N1',[],()=>{},recon).map(t=>[t.name,t]));
   const run=(tool,args)=>tools[tool].execute(tool,args);
+  await assert.rejects(()=>run('ls',{path:folders[1]}),/spec folder/i);
+  assert.equal(recon.specFolderRefusalsOrRemovals,1);
   const result=await run('grep',{pattern:'Name'});
   assert.equal(result.content[0].text,'src/a.md:1: Name from source');
-  assert.equal(recon.specFolderResultsRemoved,2);
+  assert.equal(recon.specFolderRefusalsOrRemovals,3);
   for(const [tool,args] of [
-    ['read',{path:folders[0]+'/a.md'}],['ls',{path:folders[1]}],['find',{path:folders[1],pattern:'*.md'}],
-  ]) await assert.rejects(async()=>run(tool,args),/spec folder/i);
-  assert.equal(recon.specFolderResultsRemoved,5);
+    ['read',{path:folders[0]+'/a.md'}],['find',{path:folders[1],pattern:'*.md'}],
+  ]) await assert.rejects(()=>run(tool,args),/spec folder/i);
+  assert.equal(recon.specFolderRefusalsOrRemovals,5);
   const found=await run('find',{pattern:'*.md'});
   assert.equal(found.content[0].text,'src/a.md');
   const listed=await run('ls',{path:'design'});
   assert.doesNotMatch(listed.content[0].text,/decisions/);
-  assert.equal(recon.specFolderResultsRemoved,8);
+  assert.equal(recon.specFolderRefusalsOrRemovals,8);
 });
 test('unread reruns the last successful argv for each corpus in the case checkout', t => {
   const dir=mkdtempSync(join(tmpdir(),'lookup-unread-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -283,12 +291,14 @@ test('candidate scoring counts unread nominations but gives undelivered entries 
     calls:[{argv:['--read'],stdout:`doc\t${read}\tTitle\npage\t1\t1\n`},
       {argv:['--corpus','docs','--read'],stdout:`doc\t${unread}\tTitle\npage\t1\t1\n`}],
     unread:{specs:[`not read\t${read}\tLinks`,`not read\t${unread}\tLimits`],docs:['not read\tdocs.md\tNotes']},
+    specFolderResultsRemoved:1,
   };
   const row=await runner.scorePagedHandoff(c,record,scored=>{
     assert.deepEqual(scored,[{path:read,decision:'amends - Retries once.'}]);
     return 1;
   });
   assert.equal(row.nominations,2);
+  assert.equal(row.specFolderRefusalsOrRemovals,1);
   assert.deepEqual(scores([row]),{recall:0.5,precision:0.5});
 });
 test('spec pages returned with stderr warnings count toward a complete handoff', async t => {

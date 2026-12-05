@@ -95,7 +95,7 @@ export function allPagesReturned(completed) {
     pageCount === pages.length && parseRead(argv).page === i + 1));
 }
 
-export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall, recon={specFolderResultsRemoved:0}) {
+export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall, recon={specFolderRefusalsOrRemovals:0}) {
   const root = realpathSync(cwd), folders = specFolders(root);
   const inFolder = path => {
     for (const folder of folders) if (inside(folder,path)) return true;
@@ -139,7 +139,7 @@ export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall, reco
     const tool=make(cwd);
     return {...tool, async execute(id,args,signal,update,ctx){
       if (hidden(resolve(root,args.path || '.'))) {
-        recon.specFolderResultsRemoved++;
+        recon.specFolderRefusalsOrRemovals++;
         throw Error('Path is inside a spec folder; use the index.');
       }
       const path=checkedPath(root,args.path), params={...args,path};
@@ -158,7 +158,7 @@ export function scoutTools(pi, cwd, wrapper, name, completed, readLastCall, reco
         });
         return {...part,text:lines.join('\n').trimEnd() || 'No results outside spec folders.'};
       });
-      recon.specFolderResultsRemoved+=removed;
+      recon.specFolderRefusalsOrRemovals+=removed;
       return removed ? {...result,content,details:undefined} : result;
     }};
   })];
