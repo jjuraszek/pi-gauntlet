@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { recordedCorpus } from './tools.mjs';
 
 export function output(s) {
   const read = [], nom = new Set(), lines = s.split('\n');
@@ -20,9 +21,9 @@ export function output(s) {
 export function baselineStats(calls, messages, paths) {
   const known = new Set(paths), nominated = new Set(), reads = new Set();
   let characters = 0;
-  for (const { argv, stdout } of calls) {
-    if (argv.includes('--corpus') && argv[argv.indexOf('--corpus') + 1] === 'docs') continue;
-    const [header, ...rows] = stdout.trimEnd().split('\n');
+  for (const call of calls) {
+    if (recordedCorpus(call) === 'docs') continue;
+    const [header, ...rows] = call.stdout.trimEnd().split('\n');
     const columns = header.split('\t');
     for (const row of rows) {
       const cells = row.split('\t'), path = cells[columns.indexOf('path')];
@@ -46,10 +47,7 @@ export function baselineStats(calls, messages, paths) {
 
 export function validateReads(calls, limit = 100000) {
   const totals = { specs: 0, docs: 0 };
-  for (const { argv, stdout } of calls) {
-    const corpus = argv.includes('--corpus') ? argv[argv.indexOf('--corpus') + 1] : 'specs';
-    totals[corpus] += output(stdout).chars;
-  }
+  for (const call of calls) totals[recordedCorpus(call)] += output(call.stdout).chars;
   for (const [corpus, cost] of Object.entries(totals)) {
     if (cost > limit) throw Error(`${corpus} read ${cost} characters across invocations; limit ${limit}`);
   }

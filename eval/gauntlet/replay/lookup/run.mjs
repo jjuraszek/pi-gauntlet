@@ -3,7 +3,7 @@ import { join, resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { scoutTools, allPagesReturned, parseRead } from './tools.mjs';
+import { scoutTools, allPagesReturned, parseRead, recordedCorpus } from './tools.mjs';
 import { config, here } from './cases.mjs';
 import { isolatedCheckout, loadPi } from '../harness.mjs';
 import { E, variant, judge } from './variants.mjs';
@@ -79,11 +79,13 @@ export function replayUnread(calls,cwd,bin){
   return {unread,unreadNotices,phraseMismatch};
 }
 const specFolderRefusalsOrRemovals = record => record.specFolderRefusalsOrRemovals ?? record.specFolderResultsRemoved;
-export async function scorePagedHandoff(c,record,votesFor){
+function pagedSpecOutput(calls){
   // Join pages before parsing passage counts: a passage may straddle a page boundary.
-  const specs=record.calls.filter(({argv})=>parseRead(argv).corpus==='specs');
-  const stream=specs.map(c=>c.stdout.replace(/(^|\n)page\t\d+\t\d+\n$/,'$1')).join('');
-  const {read,chars}=output(stream);
+  const specs=calls.filter(call=>recordedCorpus(call)==='specs');
+  return output(specs.map(c=>c.stdout.replace(/(^|\n)page\t\d+\t\d+\n$/,'$1')).join(''));
+}
+export async function scorePagedHandoff(c,record,votesFor){
+  const {read,chars}=pagedSpecOutput(record.calls);
   const nominations=new Set([...read,...output(record.unread.specs.join('\n')).nom]).size;
   const readPaths=new Set(read), scored=record.incomplete?[]:items(record.handoff,false,c.paths);
   const delivered=scored.filter(item=>readPaths.has(item.path));
@@ -158,6 +160,20 @@ export function rescoreToday(cases,models,baseline){
   });
   const {ref,hit,items:count}=scoreCounts(rows);
   return `Today: ${count} scored items; recall ${hit}/${ref} (${(ref?hit/ref:0).toFixed(4)}); items missing any cached vote: ${missing}.`;
+}
+export function recountStage3(cases,baseline,readScout){
+  const confirmation=cases.filter(c=>c.split==='confirmation');
+  // Today's lookup counts query snippets and direct reads, not paged phrases.
+  const baselineCharacters=confirmation.reduce((total,c)=>total+baseline(c).stats.characters,0);
+  return [[today.name,baselineCharacters],...[e1,e2].map(arm=>{
+    const label=armName(arm);
+    const characters=confirmation.reduce((total,c)=>{
+      const record=readScout(c.id,arm);
+      if(!record)throw Error(`Missing run 4 scout record for ${c.id} (${label})`);
+      return total+pagedSpecOutput(record.calls).chars;
+    },0);
+    return [label,characters];
+  })];
 }
 export async function judgeItems(c,scored,models,cache,vote,savedVote){
   let relevant=0;
@@ -252,15 +268,19 @@ async function experiment(){
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
   const mode=process.argv.slice(2).join(' ');
-  if(mode==='--rescore-today'){
+  if(mode==='--rescore-today'||mode==='--recount-stage-3'){
     const {cfg,cases,persona}=recordedInputs();
     const run4='f78288b165bcefaaced8f7103bad3a3540c88129';
     const template=variant(source(run4,gather),e1.name,e1.entry);
-    const votes=pagedCache(3,cfg,cases,template,source(run4,indexPath),persona);
-    console.log(rescoreToday(cases,cfg.models.judges,recordedBaseline(cfg,cases,persona,votes)));
+    const cache=pagedCache(3,cfg,cases,template,source(run4,indexPath),persona);
+    const baseline=recordedBaseline(cfg,cases,persona,cache);
+    if(mode==='--rescore-today')console.log(rescoreToday(cases,cfg.models.judges,baseline));
+    else for(const [arm,characters] of recountStage3(cases,baseline,(id,arm)=>readRecord(cache,scoutKey('scout',id,arm)))){
+      console.log(`${arm}: ${characters} characters read`);
+    }
   }else if(mode==='--confirm-paged'){
     const {exitCode,message}=await experiment();
     if(message)console.error(message);
     process.exitCode=exitCode;
-  }else throw Error('Usage: node run.mjs --confirm-paged | --rescore-today');
+  }else throw Error('Usage: node run.mjs --confirm-paged | --rescore-today | --recount-stage-3');
 }

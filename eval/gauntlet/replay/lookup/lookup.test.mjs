@@ -88,6 +88,14 @@ test('retries share one character budget per corpus', () => {
   assert.throws(()=>lookupPass('N3', [first], [...second,'--named','other.md']), /original selectors/);
   assert.throws(()=>lookupPass('N3', [first,{argv:second}], second), /already read/);
 });
+test('option-shaped phrases leave recorded reads in the spec corpus', () => {
+  const stdout='passage\told.md\tDesign\t1\nName\n';
+  for (const phrase of ['--corpus','docs','--read']) {
+    const argv=['--phrase',phrase,'--read'];
+    const args=[...argv,'--unit','passage','--order','rank'];
+    assert.deepEqual(validateReads([{argv,args,stdout}]),{specs:stdout.length,docs:0},phrase);
+  }
+});
 test('baseline items count every mentioned corpus spec once, except unread paths', () => {
   const p='doc/specs/old.md', other='decisions/b.md';
   const decision=`The exporter retries as required by ${p}.`;
@@ -137,7 +145,9 @@ test('historical lookup scores and selection rules use recall and the precision 
   assert.equal(eligible([arm])[0],arm); assert.throws(()=>eligible([{...arm,precision:0.4}]));
   assert.throws(()=>confirm(arm,0.6));
   assert.deepEqual(['Yes.','**no**','It depends'].map(verdict),['yes','no',undefined]);
-  const calls = [{argv:['--query','relay'],stdout:`score\tpath\tsnippet\n1\t${p}\tHit\n`}];
+  const stdout=`score\tpath\tsnippet\n1\t${p}\tHit\n`;
+  const calls = [{argv:['--query','relay'],stdout},
+    {argv:['--query','--corpus','--limit','10','--corpus','docs'],stdout}];
   const messages = [{role:'assistant',content:[{type:'toolCall',id:'r',name:'read',arguments:{path:p}}]},
     {role:'toolResult',toolCallId:'r',content:[{type:'text',text:'Four\n\n[2 more lines in file. Use offset=3 to continue.]'}]}];
   assert.deepEqual(baselineStats(calls, messages, [p]), {nominations:1,characters:7});
@@ -209,6 +219,25 @@ test('rescoring today counts saved handoff items and reports items missing votes
     assert.equal(c,cases[0]);
     return {handoff,savedVote:(item,i)=>votes.get(`${i}:${item.path}`)};
   }), 'Today: 2 scored items; recall 1/2 (0.5000); items missing any cached vote: 1.');
+});
+test('stage 3 recount totals delivered spec pages per arm without scoring handoffs', () => {
+  const cases=[{id:'A1',split:'confirmation'},{id:'A2',split:'confirmation'},{id:'A3',split:'tuning'}];
+  const header='passage\told.md\tTitle\t1\n', body='Name\n';
+  const record={calls:[
+    {argv:['--read','--phrase','--corpus'],stdout:header+'page\t1\t2\n'},
+    {argv:['--read','--phrase','docs','--corpus','docs'],stdout:header+body+'page\t1\t1\n'},
+    {argv:['--read','--phrase','--corpus','--page','2'],stdout:body+'page\t2\t2\n'},
+  ]};
+  assert.deepEqual(runner.recountStage3(cases,c=>{
+    assert.notEqual(c.split,'tuning');
+    return {stats:{characters:7}};
+  },(id,arm)=>{
+    assert.notEqual(id,'A3');
+    return arm.entry==='E1' || id==='A1' ? record : {calls:[],incomplete:true};
+  }),[
+    ['today',14],['N1/passage/rank/E1',2*(header.length+body.length)],
+    ['N1/passage/rank/E2',header.length+body.length],
+  ]);
 });
 test('baseline judging reuses exact votes and saves each new vote for a rerun', async t => {
   const cache=mkdtempSync(join(tmpdir(),'lookup-votes-')); t.after(()=>rmSync(cache,{recursive:true,force:true}));

@@ -46,13 +46,18 @@ function specFolders(root) {
   return folders;
 }
 
-export function parseRead(argv) {
+const recordedSwitches = new Set(['--prepare','--prepared','--unread','--last']);
+const recordedValues = new Set(['--query','--full-mark','--exclude','--limit','--unit','--order','--after']);
+
+export function parseRead(argv, {recorded=false} = {}) {
   const call = { corpus:'specs', pass:0, page:1, selectors:[], phrases:[], added:[], read:false, unpaged:[] };
   for (let i=0; i<argv.length; i++) {
     const flag = argv[i];
     if (flag === '--read') { call.read = true; call.unpaged.push(flag); continue; }
+    if (recorded && recordedSwitches.has(flag)) continue;
     const value = argv[++i];
-    if (!value) throw Error(`Missing value for ${flag}`);
+    if (value === undefined || (!recorded && !value)) throw Error(`Missing value for ${flag}`);
+    if (recorded && recordedValues.has(flag)) continue;
     if (flag !== '--page') call.unpaged.push(flag,value);
     if (flag === '--corpus' && ['docs','specs'].includes(value)) call.corpus = value;
     else if (flag === '--pass' && ['1','2'].includes(value)) call.pass = Number(value);
@@ -63,9 +68,11 @@ export function parseRead(argv) {
     else if (flag === '--added-phrase') call.added.push(value);
     else throw Error(`Unexpected lookup argument: ${flag}`);
   }
-  if (!call.read) throw Error('Use --read for the lookup.');
+  if (!recorded && !call.read) throw Error('Use --read for the lookup.');
   return call;
 }
+
+export const recordedCorpus = ({args,argv}) => parseRead(args ?? argv,{recorded:true}).corpus;
 
 const same = (a,b) => JSON.stringify(a.toSorted()) === JSON.stringify(b.toSorted());
 export function lookupPass(name, completed, argv) {

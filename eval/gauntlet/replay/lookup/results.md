@@ -28,6 +28,10 @@ For each candidate arm, the spec-folder column counts a handoff once if the repl
 | 3 | N1/passage/rank/E1 | 57 | 99 | 39/99 (0.3939) | 132/158 (0.8354) | 374 | 4666063 | 1 | 21 | 6 |
 | 3 | N1/passage/rank/E2 | 57 | 99 | 44/99 (0.4444) | 152/192 (0.7917) | 399 | 4601219 | 1 | 22 | 5 |
 
+The stage 1 and stage 2 character counts undercount reads where a searched name looked like an option. The audit recounted 4584104 characters for stage 2 N3/passage/rank/E1 and 4966950 for stage 2 N1/passage/rank/E1; it did not recount the stage 1 cells. Recall, precision and nominations are unaffected.
+
+Stage 3 character totals remain as recorded until the parent recounts them from the saved paged cache using the corrected accounting.
+
 The first confirmation is void. The tuning half was not rerun.
 
 ## Paged confirmation runs

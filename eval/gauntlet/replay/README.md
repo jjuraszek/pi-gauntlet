@@ -65,7 +65,7 @@ node eval/gauntlet/replay/lookup/cases.mjs
 LOOKUP_CONCURRENCY=4 node eval/gauntlet/replay/lookup/run.mjs --confirm-paged
 ```
 
-With the same configuration, built cases and saved `runs-*/` caches (plus the run 4 `runs-paged-*/` cache for its votes), run `node eval/gauntlet/replay/lookup/run.mjs --rescore-today` to print today's scored item count, recall and count of items missing any cached vote without making model calls or writing files.
+With the same configuration, built cases and saved `runs-*/` caches (plus the run 4 `runs-paged-*/` cache for its votes), run `node eval/gauntlet/replay/lookup/run.mjs --rescore-today` to print today's scored item count, recall and count of items missing any cached vote without making model calls or writing files. With those caches, run `node eval/gauntlet/replay/lookup/run.mjs --recount-stage-3` to print corrected stage 3 character totals per arm from the saved run 4 records without making model calls or writing files.
 
 `LOOKUP_CONCURRENCY` sets the number of cases in flight and defaults to 4. Each case scores today's handoff and runs N1/passage/rank/E1 and N1/passage/rank/E2. For the candidate arms, recon tools withhold results from resolved spec folders, including per-service folders. The scout reads each searched corpus page in order; a missing or truncated page makes the handoff incomplete and it scores no items. After the scout finishes, the runner replays its last successful command for each corpus with `--unread`. Spec nominations count distinct paths from the delivered `doc` rows and replayed `not read` rows. A `Spec:` entry without a delivered spec `doc` row counts as not relevant without a judge call or recall credit.
 
