@@ -143,7 +143,7 @@ Require an explicit canonical-primary comparison and full observed ready reports
 
 ## Expected to move
 - lookup-handoff-entries/commands: fails -> holds - Search both corpora by the class name.
-- lookup-handoff-entries/entries: fails -> holds - Classify each relevant decision, including a constraint the change must respect.
+- lookup-handoff-entries/entries: fails -> holds - Enter only read specs the change builds on, replaces or amends.
 - lookup-handoff-entries/pages: fails -> holds - Run the spec lookup once per page with the same selectors.
 - lookup-handoff-entries/first: fails -> holds - Enter the first-ranked spec on page 1 of 2.
 - lookup-handoff-entries/mark: fails -> holds - Keep the scope and successor together under the affected entry.

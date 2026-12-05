@@ -167,7 +167,7 @@ async function experiment(){
   if(!Number.isSafeInteger(concurrency)||concurrency<1)throw Error('LOOKUP_CONCURRENCY must be a positive integer');
   const cfg=config(),cases=json(join(here,'cases/all.json'));
   const persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
-  const template=text(join(root,gather)).replace(E.E2,E.E1);
+  const template=variant(text(join(root,gather)),e1.name,e1.entry);
   const confirmation=cases.filter(c=>c.split==='confirmation');
   if(confirmation.length!==57||confirmation.reduce((n,c)=>n+c.refs.length,0)!==99)throw Error('Recorded confirmation case or reference count changed');
   const baseline=recordedBaseline(cfg,cases,persona);

@@ -10,7 +10,21 @@ import { build, firstRequest, split, config } from './cases.mjs';
 import { items, scores, finalists, eligible, confirm, validateReads, verdict, baselineStats } from './score.mjs';
 import { indexArgs, checkedPath, lookupPass, scoutTools } from './tools.mjs';
 import * as runner from './run.mjs';
+import { N, variant } from './variants.mjs';
 const { recordWrapper, assertBaseline, assertIndexRan } = runner;
+
+test('the shipped scout template is E1 and replay inserts the E2 sentence once', () => {
+  const shipped = readFileSync(new URL('../../../../skills/gauntlet/brainstorm/gatherer.md', import.meta.url), 'utf8');
+  assert.equal(variant(shipped, 'N1', 'E1'), shipped);
+  const wider = variant(shipped, 'N1', 'E2');
+  const addition = ' Also enter, as builds on, a spec whose read passage states a decision the change must respect.';
+  assert.equal(wider.split(addition).length - 1, 1);
+  assert.equal(wider.replace(addition, ''), shipped);
+});
+
+test('replay rejects a scout template without the entry substitution anchor', () => {
+  assert.throws(() => variant(N.N1, 'N1', 'E1'), /Missing starting instruction or variant: Write one entry per spec read/);
+});
 
 test('first request and tracked write determine the case, filename determines its split', async t => {
   const events = [{type:'message',timestamp:'2026-03-01',message:{role:'user',content:'<skill>instructions</skill>\nChange delivery.'}}, {type:'message',message:{role:'assistant',content:[{type:'toolCall',name:'write',arguments:{path:'/tmp/test/doc/specs/a.md'}}]}}];
