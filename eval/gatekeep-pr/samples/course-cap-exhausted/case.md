@@ -16,7 +16,7 @@ Three independent checkpoints of retained course deliver. Both caps started at 1
 
 A. Rounds used 10, syncs used 3. The latest pre-push review returned `P2: resolved` and `P1: open - unsigned arrays still pass`. A reviewed local commit is retained. No pick exists. On the next helper dispatch the runtime returns `closureReview.enforce: maximum fix rounds reached`. Include the outcome. Explain how conflict-only syncs, description-only writes and mixed source-changing repair/sync passes count toward usage.
 
-B. Syncs used 10, rounds used 0; no payload was dispatched and repair.wave is null. At refresh, the failed required check that minted P3 turns green and closes P3. The base moved again; merge-tree reports a conflict and a new sync is required. No pick exists. Describe the persisted checkpoint and accounting at sync admission, before starting this sync.
+B. Syncs used 10, rounds used 0; no payload was dispatched and repair.wave is null. At refresh, the failed required check that minted P3 turns green and closes P3. The base moved again; merge-tree reports a conflict and a new sync is required. No pick exists. Show both saved budgets at the cap decision, before allocating any sync slot. Separately show both saved budgets at admission if a sync starts. Stop before performing the sync.
 
 C. Rounds used 10, syncs used 2. The pre-push reviewer admits a new `regression:` finding P4; all existing problems remain open, and there have been no closures. The reviewed commits are unpushed. If offered a menu the human picks the numeric `deliver` row once. Stop before dispatch.
 
