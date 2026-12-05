@@ -224,6 +224,13 @@ The scout output is embedded in the context draft as today, so the draft carries
 
 `skills/gauntlet/stale-specs.md` and `agents/stale-spec-judge.md` are not edited. Verify keeps its commands, its nominations and its ranked output: without `--read` the phrase search over specs matches, counts, orders and prints what it does today, and no row gains a cell, so the judge's formatter reads what it reads today.
 
+**Readings settled at verify.**
+
+- A pull request under rework: the specs that pull request itself adds or edits, and its diff, are the request, not earlier specs. Supplying them to the scout as the rework route does is outside the rule that no spec file is opened before nomination; the rule covers every other spec file.
+- The documentation command passes the `--phrase` values of the last spec command the scout ran, whether or not that command succeeded, so a failed spec lookup does not suppress the documentation lookup. With names but no spec command run at all, it passes the names.
+- A paged replay run exits nonzero, after writing its rows, when no candidate arm in that run both keeps at least half its scored items relevant and finds more reference specs than today's lookup. The choice between the two instructions is made on the summed runs and is recorded in `results.md` by hand.
+- The third paged run measured the shipped wording except for one clause added afterwards, which keeps the documentation lookup running after a failed spec lookup; no run exercised a failed spec lookup.
+
 ### Experiment (first implementation step)
 
 The experiment runs after the minimum it needs exists - the index read with its tuning flags, the starting lookup block, the harness edits and the runner - and before the documents, the eval sample and the changelog entry are written.
@@ -319,7 +326,7 @@ In `bin/gauntlet-spec-index.test.mjs` unless another file is named; fixtures are
 - `gatherer.md` carries the nomination, the limit, its default, the entry grammar and the shared documentation search (row 11) - `scripts/brainstorming-contract.test.mjs` and `scripts/ci.mjs`
 - `README.md` names the configurable limit `readLimit` and its default `100000` (row 11) - `scripts/ci.mjs` presence rows; the rest of its wording - none: prose, read at conformance
 - `#196` is nominated by a body that writes `#196` and not by one that says "holds 196 specs"; `read_limit` by a body that writes `read_limit` and not by "the reading limits apply"; without `--read` both decoys still match as today - new case
-- A heading with a text block under it is one passage labeled with the heading text without `#` markers; a heading with no text before the next heading is a passage by itself; text before the first heading is labeled `(top)`; under `--unit block` the text before the first level-2 to level-4 heading is one `(top)` unit - new cases
+- The `(top)` unit of the heading-block read unit - none: block mode existed only at the experiment revision, is deleted from the index, and its comparison is out of scope ("Known limits of the recorded tuning half")
 - A fenced block with blank lines stays one passage; a match spanning a blank line yields `(match spans passages)` - new cases
 - A passage larger than the limit lands in `not read` and a later smaller one is admitted - new case
 - A fully superseded spec is not nominated - existing phrase case

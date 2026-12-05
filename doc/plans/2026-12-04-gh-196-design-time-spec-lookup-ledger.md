@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Entry instruction chosen on the summed paged runs
+amended | 4 item(s) | Readings settled at verify
