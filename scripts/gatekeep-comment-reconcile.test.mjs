@@ -420,7 +420,11 @@ test('exact description selection and narrow recheck preserve independent eviden
   assert.ok(!exclusions.includes('before selection at the rendered consent menu'), 'consent-menu clause deleted');
   assert.match(findings, /independent contributions/);
   assert.match(loop, /gh pr edit <N> --body-file <temporary-file>/);
+  const next = section(loop, '### Next action\n', '### Post steps\n');
   assert.match(loop, /At the same head, compare body[^\n]*Any change invalidates readiness and cancels selected merge/);
+  assert.match(next, /Reassess `findings\.md` `## Ticket closure at merge` before updating assessed values\. For an invalidated terminal pick, ask for a fresh numeric selection\. For standing delivery, keep the same pick; apply Exit check\./);
+  assert.match(section(loop, '### Compare-and-swap\n', '### Fix wave\n'), /Before every external write[^\n]*apply Next action's target and metadata checks\./);
+  assert.match(section(loop, '### Pre-menu refresh\n', '### Wait course\n'), /Apply Next action's target and metadata checks before deciding readiness\./);
   assert.match(loop, /re-propose from the current body/);
   assert.match(loop, /end the current delivery iteration without any write/);
   assert.match(loop, /next iteration[\s\S]*fresh compare-and-swap[\s\S]*original_body/);
@@ -902,6 +906,7 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
     /closed-pr post menu immediately; no further work/,
     /Keep the record, worktree and unpushed commits at every resumable obstacle/,
     /combine failure.*settlement and teardown, not a menu/,
+    /During delivery exit only at readiness or a listed stop\. Otherwise finish independent work, then wait and re-read per Wait course\./,
     /retargeted base.*restore and assert.*`deliver`/,
     /`deliver` after access changes/,
     /runtime guard.*`deliver`/i,
