@@ -201,6 +201,24 @@ test("read admits ranked passages within one checkout limit regardless of select
   }
 });
 
+test("read admits each spec's rare-name passage before either common-name passage", t => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const a = "doc/specs/a.md", b = "doc/specs/b.md";
+  for (const [path, name] of [[a, "ShipPort"], [b, "LandPort"]]) {
+    write(root, path, `# Archive\n\n## First\n\nMainPort\n\n## Later\n\n${name}\n`);
+  }
+  // Equal-sized passages: the budget fits any two, but not three.
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 110 } } }));
+  const args = ["--read", "--phrase", "MainPort", "--phrase", "ShipPort", "--phrase", "LandPort"];
+  const read = run(root, args);
+  assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(read.rows.filter(([kind]) => kind === "passage"), [["passage", a, "Later", "3"], ["passage", b, "Later", "3"]]);
+  const unread = run(root, [...args, "--unread"]);
+  assert.equal(unread.status, 0, unread.stderr);
+  assert.deepEqual(unread.rows.filter(([kind]) => kind === "not read"), [["not read", a, "First"], ["not read", b, "First"]]);
+});
+
 test("read keeps headings and fenced blocks intact and skips oversized passages", t => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -741,13 +759,16 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   assert.equal(withDb(root, (database) => database.prepare("SELECT title FROM specs WHERE path = 'doc/specs/blank-title.md'").get().title), "blank-title");
 
   const live = "doc/specs/live.md", retired = "doc/specs/retired.md";
-  write(root, live, `# Live\n\n~~~\n~~~text\n${banner}\n~~~\n\nRelay.\n`);
+  const partial = "> **Superseded by:** [doc/specs/b.md](./b.md) - Delivery";
+  const example = "> **Superseded by:** [doc/specs/example.md](./example.md) - Example";
+  write(root, live, `# Live\n\n~~~\n~~~text\n${banner}\n${example}\n~~~\n\n${partial}\n\nRelay.\n`);
   write(root, retired, `# Retired\n\n~~~\n~~~text\n~~~\n\n${banner}\n\nRelay.\n`);
   const read = run(root, ["--read", "--named", live, "--named", retired, "--phrase", "Relay"]);
   assert.equal(read.status, 0, read.stderr);
   assert.deepEqual(read.rows.filter(([kind]) => ["named", "phrase", "doc"].includes(kind)), [
     ["named", live, "live"], ["named", retired, "superseded"], ["phrase", "Relay", "1"], ["doc", live, "Live"],
   ]);
+  assert.deepEqual(read.rows.filter(([kind]) => kind === "mark"), [["mark", live, "Delivery", "doc/specs/b.md"]]);
   assert.ok(read.rows.some(([line]) => line === "Relay."));
 });
 

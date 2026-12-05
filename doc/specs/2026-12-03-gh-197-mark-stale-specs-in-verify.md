@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-12-04-gh-199-gatekeep-stale-spec-cleanup.md](./2026-12-04-gh-199-gatekeep-stale-spec-cleanup.md) - "`superseding.md` after the change": verify as the only mark writer, mark never delete, and the coverage limit for changes landed without a run
 > **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Phrase mode of the index bin": the clause that `--phrase` with `--corpus docs` exits 1
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Tested against real repos": today's two-lookup comparison arm, and the `today found` count and first pass-bar bullet that depend on it
 **Goal:** A gauntlet run ends with every earlier spec its finished diff made false carrying a superseded mark that points at the run's spec, written once in verify by the run itself from the verdicts of one read-only helper that searches spec bodies by phrase and judges each hit against the run's spec and the diff; the design step builds context only and writes no mark.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

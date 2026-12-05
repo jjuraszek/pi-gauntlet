@@ -31,7 +31,21 @@ async function cached(dir,key,fn,reusable=()=>true){
 }
 export function recordWrapper(dir,bin,flags){
   const path=join(dir,'lookup.mjs'), file=join(dir,'commands.jsonl');
-  writeFileSync(path,`import {appendFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';\nconst argv=process.argv.slice(2),args=[...argv,...${JSON.stringify(flags)}];\nconst r=spawnSync(process.execPath,[${JSON.stringify(bin)},...args],{encoding:'utf8',maxBuffer:32<<20});\nappendFileSync(${JSON.stringify(file)},JSON.stringify({argv,args,status:r.status,stdout:r.stdout,stderr:r.stderr})+'\\n');\nprocess.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');process.exitCode=r.status??1;\n`);
+  if(bin===index){
+    // Observe the charge on a private descriptor, never in the scout's output.
+    const charge='remaining -= cost;', bundle=text(bin);
+    if(bundle.split(charge).length!==2)throw Error('Replay cannot locate the index admission charge');
+    bin=join(dir,'recording-index.mjs');
+    writeFileSync(bin,bundle.replace(charge,charge+` process.getBuiltinModule('node:fs').writeSync(3, cost+'\\n');`));
+  }
+  writeFileSync(path,`import {appendFileSync} from 'node:fs';import {spawnSync} from 'node:child_process';
+const argv=process.argv.slice(2),args=[...argv,...${JSON.stringify(flags)}];
+const r=spawnSync(process.execPath,[${JSON.stringify(bin)},...args],{encoding:'utf8',stdio:['ignore','pipe','pipe','pipe'],maxBuffer:32<<20});
+const charges=r.output?.[3]?.trim();
+const admissionCost=charges ? charges.split('\\n').reduce((sum,cost)=>sum+Number(cost),0) : undefined;
+appendFileSync(${JSON.stringify(file)},JSON.stringify({argv,args,status:r.status,stdout:r.stdout,stderr:r.stderr,admissionCost})+'\\n');
+process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');process.exitCode=r.status??1;
+`);
   return path;
 }
 // A usage refusal (exit 1) is shown to the scout, which corrects the command as in a real run.

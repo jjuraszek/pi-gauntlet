@@ -101,6 +101,29 @@ test('read accounting rejoins split passages across pages before applying the co
   assert.deepEqual(validateReads(calls,limit),{specs:limit,docs:doc.length});
   assert.throws(()=>validateReads(calls,limit-1),new RegExp(`specs read ${limit} characters`));
 });
+test('read accounting validates the uncut passage cost but reports delivered characters', t => {
+  const dir=mkdtempSync(join(tmpdir(),'lookup-charge-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  execFileSync('git',['init','-q',dir]);
+  mkdirSync(join(dir,'doc/specs'),{recursive:true}); mkdirSync(join(dir,'.pi'));
+  const path='doc/specs/a.md', header=`passage\t${path}\tTitle\t`;
+  const wrapper=recordWrapper(dir,join(import.meta.dirname,'../../../../bin/gauntlet-spec-index.mjs'),[]);
+  const prefix='Relay '+'x'.repeat(7993), tail='\u00e9'+'x'.repeat(7998);
+  for(const lastChunk of [tail.slice(0,-1),tail]){
+    const source=['# Title','','~~~',prefix+tail.repeat(3)+lastChunk,'0','~~~'];
+    const limit=[...`${header}${source.length}\n${source.join('\n')}\n`].length;
+    writeFileSync(join(dir,path),source.join('\n')+'\n');
+    writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({piGauntlet:{specIndex:{readLimit:limit},telemetry:{enabled:false}}}));
+    for(const page of [1,2])execFileSync(process.execPath,[wrapper,'--read','--phrase','Relay','--page',String(page)],
+      {cwd:dir,env:{...process.env,PI_CODING_AGENT_DIR:dir}});
+    const calls=readFileSync(join(dir,'commands.jsonl'),'utf8').trimEnd().split('\n').slice(-2).map(JSON.parse);
+    // Four wraps add four newlines and turn the row's one-digit count into two digits.
+    assert.deepEqual(validateReads(calls,limit),{specs:limit+5,docs:0});
+    assert.throws(()=>validateReads(calls,limit-1),new RegExp(`specs read ${limit} characters`));
+    const historical=calls.map(({admissionCost,...rest})=>rest);
+    assert.deepEqual(validateReads(historical,limit+5),{specs:limit+5,docs:0});
+    assert.throws(()=>validateReads(historical,limit-1),lastChunk===tail ? /indeterminate/ : /read at least/);
+  }
+});
 test('option-shaped phrases leave recorded reads in the spec corpus', () => {
   const stdout='passage\told.md\tDesign\t1\nName\n';
   for (const phrase of ['--corpus','docs','--read']) {

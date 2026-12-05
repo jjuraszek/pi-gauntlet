@@ -4,7 +4,7 @@ import { parseRead, recordedCorpus } from './tools.mjs';
 
 export function output(s) {
   const read = [], nom = new Set(), lines = s.split('\n');
-  let chars = 0;
+  let chars = 0, possibleWrapOverhead = 0;
   for (let i = 0; i < lines.length; i++) {
     const [kind, path, , count] = lines[i].split('\t');
     if (kind === 'doc') read.push(path);
@@ -12,10 +12,17 @@ export function output(s) {
     if (kind === 'passage') {
       const end = i + Number(count);
       chars += [...lines.slice(i, end + 1).join('\n')].length + 1;
+      // A break can be a wrap only if the next code point would overflow the chunk.
+      let wraps = 0;
+      for (let j = i + 1; j < end && lines[j + 1] !== undefined; j++) {
+        const bytes = Buffer.byteLength(lines[j]), next = lines[j + 1].codePointAt(0);
+        if (bytes <= 8000 && next !== undefined && bytes + Buffer.byteLength(String.fromCodePoint(next)) > 8000) wraps++;
+      }
+      possibleWrapOverhead += wraps + count.length - String(Number(count) - wraps).length;
       i = end;
     }
   }
-  return { read, nom: [...nom], chars };
+  return { read, nom: [...nom], chars, possibleWrapOverhead };
 }
 
 export function baselineStats(calls, messages, paths) {
@@ -46,28 +53,39 @@ export function baselineStats(calls, messages, paths) {
 }
 
 export function validateReads(calls, limit = 100000) {
-  const totals = { specs: 0, docs: 0 };
+  const totals = { specs: 0, docs: 0 }, minimum = {...totals}, maximum = {...totals};
   const lookups = [], paged = new Map();
-  for (const {args,argv,stdout} of calls) {
+  for (const {args,argv,stdout,admissionCost} of calls) {
     const {corpus,pass} = parseRead(args ?? argv,{recorded:true});
     const footer = /(^|\n)page\t(\d+)\t(\d+)\n?$/.exec(stdout);
     if (!footer) {
-      totals[corpus] += output(stdout).chars;
+      const {chars} = output(stdout);
+      totals[corpus] += chars;
+      minimum[corpus] += chars;
+      maximum[corpus] += chars;
       continue;
     }
     const key = `${corpus}/${pass}`;
     let lookup = footer[2] === '1' ? undefined : paged.get(key);
     if (!lookup) {
-      lookup = {corpus,pages:[]};
+      // Each page repeats the whole plan's charge. Count it once per lookup.
+      lookup = {corpus,pages:[],admissionCost};
       lookups.push(lookup);
     }
     lookup.pages.push(stdout.slice(0,footer.index + footer[1].length));
     if (footer[2] === footer[3]) paged.delete(key);
     else paged.set(key,lookup);
   }
-  for (const {corpus,pages} of lookups) totals[corpus] += output(pages.join('')).chars;
-  for (const [corpus, cost] of Object.entries(totals)) {
-    if (cost > limit) throw Error(`${corpus} read ${cost} characters across invocations; limit ${limit}`);
+  for (const {corpus,pages,admissionCost} of lookups) {
+    const {chars, possibleWrapOverhead} = output(pages.join(''));
+    totals[corpus] += chars;
+    minimum[corpus] += admissionCost ?? (chars - possibleWrapOverhead);
+    maximum[corpus] += admissionCost ?? chars;
+  }
+  for (const corpus of Object.keys(totals)) {
+    const min = minimum[corpus], max = maximum[corpus];
+    if (min > limit) throw Error(`${corpus} read ${min === max ? '' : 'at least '}${min} characters across invocations; limit ${limit}`);
+    if (max > limit) throw Error(`${corpus} admission cost indeterminate: ${min} to ${max} characters across invocations; limit ${limit}`);
   }
   return totals;
 }

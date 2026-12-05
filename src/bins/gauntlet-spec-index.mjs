@@ -363,19 +363,25 @@ function parseDefaultMark(line, path) {
   if (depth === 0) return { successor, scope };
 }
 
-function fullyMarked(lines, fenced, h1, path, pattern) {
-  if (h1 < 0) return false;
+function* titleBlockLines(lines, fenced, h1) {
+  if (h1 < 0) return;
   for (let i = h1 + 1; i < lines.length; i++) {
     // A fenced example is opaque, not the end of the title section.
     if (fenced[i]) continue;
     // Ranked search keeps the original title-block boundary, not the passage grammar.
     if (lines[i].startsWith("## ")) break;
+    yield lines[i];
+  }
+}
+
+function fullyMarked(lines, fenced, h1, path, pattern) {
+  for (const line of titleBlockLines(lines, fenced, h1)) {
     if (pattern) {
-      if (pattern.test(lines[i])) return true;
+      if (pattern.test(line)) return true;
     } else {
-      const mark = parseDefaultMark(lines[i], path);
+      const mark = parseDefaultMark(line, path);
       // The old banner pattern covers legacy links, but can mistake part of a parsed scope for the link.
-      if (mark ? mark.scope === "fully" : FULLY_BANNER.test(lines[i])) return true;
+      if (mark ? mark.scope === "fully" : FULLY_BANNER.test(line)) return true;
     }
   }
   return false;
@@ -646,8 +652,9 @@ async function readNominations(db, root, corpus, phrases, named, n, remaining, u
       const files = await modifiedFiles(root, doc.path, records);
       if (files) row("files", filesCell(doc.path), filesCell(files));
       const { lines, fenced, h1 } = doc;
-      for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
-        const mark = parseDefaultMark(lines[i], doc.path);
+      for (const line of titleBlockLines(lines, fenced, h1)) {
+        if (!/^(?:>|\s*$)/.test(line)) break;
+        const mark = parseDefaultMark(line, doc.path);
         if (mark && mark.scope !== "fully") row("mark", filesCell(doc.path), filesCell(mark.scope), filesCell(mark.successor));
       }
     }
