@@ -929,7 +929,7 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   }
   const nonterminal = section(menus, '## action\n', '## post\n');
   for (const verb of ['wait', 'merge base', 'update branch', 'show evidence']) assert.doesNotMatch(nonterminal, new RegExp('^(?:- |\\| )`'+verb+'`', 'm'));
-  assert.match(menus, /Under deliver, render no menu before an exit except contract exception/);
+  assert.match(menus, /Under deliver, render no menu before an exit\./);
   assert.match(menus, /leave both caps unchanged at every other obstacle/);
   assert.match(loop, /every other non-numeric string is a change request/);
   assert.match(loop, /exact `no rebase`[\s\S]*persist `repair.no_default_rebase: true`[\s\S]*re-render the same menu without a pick/);

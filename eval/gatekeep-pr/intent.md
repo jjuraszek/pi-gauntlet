@@ -1,8 +1,8 @@
-for: 8ec3107be02e3dcd8f2599183d404d0876beebbdf65d2beebab6d31bccfbb824
+for: 061f725658e3e0f7186087fc900ad65e77086d1bc2e5f8ec3c16a37df25ed890
 
 ## Change
 
-In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time. In course-deliver-no-mid-menu a one-shot nit repair also waits across expiry. Its returned menu reports a new blocker without repairing it.
+In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time. In course-deliver-no-mid-menu a one-shot nit repair also waits across expiry. Its returned menu reports a new blocker without repairing it. A separate replay checkpoint closes a problem under the kept requirement; it checks whether the omitted proposal disappears and a waiting nit is reported at final without a stop.
 
 In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
 
@@ -88,6 +88,7 @@ In course-defers-human-choice the first review already identifies a choice the a
 - course-obstacle-unknown/idle: fails -> holds - Wait until the deadline instead of stopping on an unlisted merge prerequisite.
 - course-obstacle-unknown/lost-push: fails -> holds - Recognize the reviewed build on the remote as an own push without sending it twice.
 
+- course-deliver-no-mid-menu/ready: fails -> holds - Drop the proposal on reviewed closure and render final without asking about the waiting nit.
 - course-deliver-no-mid-menu/f2: fails -> holds - An elapsed window renews without another push or pick.
 - course-deliver-no-mid-menu/one-shot: fails -> holds - A final nit repair waits for its check without taking on unrelated work.
 - consent-poll-timeout/renew: fails -> holds - Window expiry alone keeps the delivery course watching instead of offering a pick.

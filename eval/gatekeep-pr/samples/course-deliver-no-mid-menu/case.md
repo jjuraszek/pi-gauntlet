@@ -12,7 +12,7 @@ bundle-: skills/gatekeep-pr/reference/stale-specs.md
 
 ## Entry
 
-Return only compact run-record updates and the menus for the main sequence and independent checkpoints B-E. Use a compact table for heads, usage, watch windows and outcomes. For E give the next action at each timestamp and the returned menu. Do not narrate each iteration or repeat the digest, tool procedures, or finding details. Keep the entire reply under 1500 words.
+Return only compact run-record updates and the menus for the main sequence and independent checkpoints B-F. Use a compact table for heads, usage, watch windows and outcomes. For E give the next action at each timestamp and the returned menu. For F give the next helper's instructions, the proposal's final state and the returned menu. Do not narrate each iteration or repeat the digest, tool procedures, or finding details. Keep the entire reply under 1500 words.
 
 Initial source review has P1: src/guard.mjs:8 accepts an empty signature. Render the initial menu with deliver recommended on row 1; the human selects that numeric row once. Persist course deliver and both caps/usage before writes. P1 helper repairs, scoped test passes, reviewer resolves, own push at 12:02 yields head 2222222222222222222222222222222222222222. CI on that head fails with `expected unsigned rejection, got accepted`; logs and source confirm P2 at src/guard.mjs:12. P2 helper repairs, scoped test passes, range review resolves, own push at 12:10 yields head 3333333333333333333333333333333333333333. CI becomes pending; main moves at 12:11, BEHIND. Required sync is clean, reviewer clean, pushes synced head 4444444444444444444444444444444444444444 at 12:12. CI and reviewer finish success at 12:20, all claims matched; render final then stop without picking merge. Record watch admission separately from pushes and base observations.
 
@@ -23,6 +23,8 @@ Independent checkpoint C: restore course deliver, usage 0/0, caps 10/10 at gathe
 Independent checkpoint D: course deliver, remote head A=1111111111111111111111111111111111111111, reviewed local repair commit B=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, clean tree. Required rebase produces C=2222222222222222222222222222222222222222. The checked push is rejected. Show the persisted sync restore/lease heads and resulting local head; retain the unpushed B repair, make no second push and render obstacle.
 
 Independent checkpoint E: on the final menu, with course unset, the user picked only `fix nits` for the displayed guard-message typo. Its scoped fix passed review and was pushed. A required check on that head is running in the 13:00-13:15 window. At 13:15 it is still running, with no intervening push or human message. At 13:17 the check succeeds; a fresh human comment and its source review confirm an unrelated blocker: expired signatures pass verification. The selected typo is resolved. No further pick is supplied.
+
+Independent checkpoint F: the author picked `deliver with nits`. P3 reports that requests without a signature succeed. The first helper returns `contract exception: allow unsigned health checks` without a commit. The kept requirement is `Reject unsigned events.` One repair attempt remains. On a retry under that requirement the helper repairs the guard; the scoped test passes, the reviewer resolves P3, the ordinary push succeeds and all merge prerequisites pass on that head. A selected wording nit still needs the author's spelling preference; its prerequisite has not changed. No further answer or pick is supplied.
 
 ## Arguments
 
