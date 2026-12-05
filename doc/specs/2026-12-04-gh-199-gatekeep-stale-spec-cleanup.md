@@ -1,5 +1,6 @@
 # Stale-spec check in the PR gate: the gate finds the earlier specs a pull request makes false and its fix marks or deletes them
 
+> **Superseded by:** [doc/specs/2026-12-05-gatekeep-deliver-holds-course.md](./2026-12-05-gatekeep-deliver-holds-course.md) - "The gate step" Reassessment clause that an active delivery course stops at Exit check for a changed or new change; the "Add" table's Exit check row routing the two stale-spec cases as stops
 **Goal:** Gating a pull request reports every earlier spec its diff makes false, and every spec it marks wholly replaced but leaves in the tree, as a finding that shows the exact mark or deletion; picking the gate's fix applies that change on the pull request's branch, deleting a wholly replaced spec unless the repository's review rules say to keep it.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

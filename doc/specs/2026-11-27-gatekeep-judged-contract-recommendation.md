@@ -1,5 +1,6 @@
 # gatekeep-pr judges spec-versus-code from the ticket and the PR's goal
 
+> **Superseded by:** [doc/specs/2026-12-05-gatekeep-deliver-holds-course.md](./2026-12-05-gatekeep-deliver-holds-course.md) - "D2 The first report" Consent clause letting deliver with nits apply displayed spec-not-updated edits, and Handoff clause that a different spec edit renders the spec-change menu; the acceptance row on deliver with nits; the "Errors and edge cases" bullet on a kept blocker reaching the spec-change menu
 **Goal:** When a PR and its approved spec disagree, `/skill:gatekeep-pr` decides which one to back by rereading the ticket and, where the ticket is silent, by asking whether the PR's core idea can be delivered under the spec as written; the spec-change menu recommends the row that judgment returns with three plain sentences, and the first report lists a departure the judgment backs as a smaller point "the spec was not updated" instead of a blocker.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

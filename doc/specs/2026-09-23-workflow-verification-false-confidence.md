@@ -1,5 +1,6 @@
 # Prevent false confidence in workflow verification
 
+> **Superseded by:** [doc/specs/2026-12-05-gatekeep-deliver-holds-course.md](./2026-12-05-gatekeep-deliver-holds-course.md) - "Source-backed comment reconciliation" clause returning a stop menu when source review stays unresolved
 ## Problem
 
 The happy-path skill allowed separate shell calls while preserving only `HP_DIR` and `TO`. A later call lost `HP_CMD`: `bash -c ""` returned 0 without invoking the declared command. The PR gate refreshed comments after waiting but skipped source review on an unchanged head; a new, valid retry-loop defect could remain a neutral reply draft while merge became recommended. Its final pre-merge refresh also skipped source reconciliation.
