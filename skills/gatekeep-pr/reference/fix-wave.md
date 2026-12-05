@@ -117,7 +117,7 @@ Persist the absolute paths as `repair.wave.spec` and `repair.wave.ledger` in the
 
 Read [commit message](../../gauntlet/commit-message.md). Resolve its absolute path from this installed reference and the bound ticket through its Gatekeep rule, using the carried spec before the roster ticket. Pass `wording: <absolute path>` and `ticket: <reference or none>` to every committing helper, including Sync helpers and both harness tails; take words from the finding closed. Pass `scratch: <absolute RUN_DIR>` to Sync and pre-push review helpers too.
 
-Fill this shared block per dispatch on both harnesses, substituting the finding's evidence pack (`findings.md` `## Drafted payloads`), the stored scope baseline, and the resolved commands. Include the payload-limit sentence verbatim in every dispatch on both harnesses. Mint a fresh output path per dispatch with `mktemp "$RUN_DIR/row.XXXXXX"`.
+Fill this block for both harnesses from the finding's evidence pack, stored scope and resolved commands. Keep the payload limit verbatim. Mint each output with `mktemp "$RUN_DIR/row.XXXXXX"`.
 
 ```text
 Worktree: <absolute PR worktree>. Run every command as git -C <worktree> ... or (cd <worktree> && ...).
@@ -125,11 +125,12 @@ Before work, check git -C <worktree> rev-parse HEAD equals <HEAD_BEFORE>.
 Finding evidence: <symptom, location, failing test or no scoped test, P#/L# ids with their original input lines>.
 Scope baseline: <for source: pr, copy scope.original_intent; for source: spec, copy the stored scope.rows and scope.design verbatim as the contract and label the current spec path as the edit target only>.
 Authorized spec edit: <from the spec-edit pick snapshots whose IDs match findings assigned to this worker, copy each path and exact old-to-new wording or complete step 4b snapshot, including deletion and repairs; use none for no match, including an ordinary blocker>.
+Delivery authority: <for delivery, copy findings.md's Delivery authority rule and the finding's required local command with its arguments, limits and trusted source, or the missing authorization>.
 SCOPED_TEST_COMMANDS: <resolved commands or none>
 wording: <absolute shared reference path>
 ticket: <reference or none>
 After the subject, write one to three whole sentences saying what was wrong and how the fix repairs it, with no finding id or ledger row number, even when you cannot read the wording file.
-For every finding, use the smallest in-repo payload that turns it green and keeps the promised behavior; it never adds infrastructure, a dependency, or a new module. For an approach finding, treat the reviewer's instead: remedy as the finding to close, using its builds:, base evidence or smaller alternative and mechanism tests; replace the main mechanism when the remedy requires it, even without a drafted edit, inside that limit. A refused command, failed tool run or cost is a failed attempt, not `needs <what>`; report the concrete failure for the next worker. For an outside-repo failure, use the smallest in-repo workaround and state its reason in one sentence. Never remove a test an AC row relies on through a skip.
+For every finding, use the smallest in-repo payload that turns it green and keeps the promised behavior; it never adds infrastructure, a dependency, or a new module. For an approach finding, treat the reviewer's instead: remedy as the finding to close, using its builds:, base evidence or smaller alternative and mechanism tests; replace the main mechanism when the remedy requires it, even without a drafted edit, inside that limit. A refused or failed authorized run costs an attempt: pass the failure to the next worker, not `needs <what>`. For an outside-repo failure, use the smallest in-repo workaround and state its reason in one sentence. Never remove a test an AC row relies on through a skip.
 Output path: <per-dispatch output path>.
 scratch: <absolute RUN_DIR>
 Write all controllers, logs, jobs files and other scratch in this directory; never re-derive it from the PR worktree. Keep outside-ledger return files on their existing checkout-local transport.

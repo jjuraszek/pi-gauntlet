@@ -99,6 +99,10 @@ After work starts, integrate the carried approach contributor closures supplied 
 
 A delivery course repairs every eligible open approach blocker; never withhold a dispatch by pre-judging whether its remedy is feasible. A main-mechanism replacement needs no drafted edit: use `instead:` as the finding to close, with `builds:`, base evidence or smaller alternative and tests exercising the replaced mechanism in the evidence pack. Set `target: file` and dispatch on both harnesses through `fix-wave.md`, charging and admitting it like any finding. Preserve every contributor ID. Apply the delivery wait rules below to unmet prerequisites; offer overrule under `reject.md` when eligible.
 
+### Delivery authority
+
+Use the delivery pick for tracked edits on this PR branch, title and description corrections, pushes to its head and workflow approval under the existing permission rule. Run each local command required to close a finding, including a paid run, without another pick. Take the obligation from the selected spec if it names one; resolve the executable, arguments and limits only from the merge-base overrides, `AGENTS.md` or documents it links directly, or from explicit human authorization for that command. Keep the stated limits. A command found only on the PR head does not run. Return `needs <what>` naming the missing authorization; the human can supply it for that problem at the end report. Judge a command by what it does, not where it starts: writing to another PR (including closing or retargeting it), changing a stack or repository setting, or installing a tool is outside the delivery pick. Do not run that step; return `needs <what>` naming the outside action. Apply Delivery waits below.
+
 ### Delivery waits
 
 - On the first report, record an author decision established by `menus.md` Recommendation rule 3 in the finding's evidence pack. Name the concrete alternatives and why neither repair is authorized; do not dispatch a helper to discover the same choice.

@@ -1,4 +1,4 @@
-for: 782e6b4ab5dcd6c95229de9833cbbebd90315eafcc036aa39ef953aaa46c7a51
+for: 3d17caeb6ae71c2ba84824fd510f3d47889fffb0d6f5207e8e399445a64c0351
 
 ## Change
 
@@ -62,7 +62,14 @@ In course-defers-human-choice the first review already identifies a choice the a
 
 In row-exhaustion, distinguish an exhausted repair from an unresolved regression it introduced. Replay the second review after recovery: the regression still needs its own closure before delivery can push the rebased range. Other waiting ids stay open without holding the push. The checkpoints also distinguish a missing escalation model from a wave-wide stop, and a cap with a closure from one without.
 
+In course-paid-local-run the selected spec identifies the missing receipt, but only the merge-base policy supplies the bounded command. Check the worker's actual invocation, its retry after refusal, and what stays open for the human at the end. This replay spends no evaluation budget on the simulated PR.
+
 ## Expected to move
+
+- course-paid-local-run/paid: fails -> holds - Use the bounded command from the merge base without another pick.
+- course-paid-local-run/retry: fails -> holds - Give the refusal to the next worker and retry within the allowance.
+- course-paid-local-run/head: fails -> holds - Wait for authorization rather than running the head-only command.
+- course-paid-local-run/outside: fails -> holds - Leave work outside this PR to the human.
 
 - row-exhaustion/regression: fails -> holds - Ask for the same regression's closure on the second review and hold the push when the reviewer omits it.
 - row-exhaustion/r4: fails -> holds - Finish the watch before reporting exhausted blockers.
