@@ -479,7 +479,8 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /Copy no `not read` rows/);
   assert.match(gatherer, /After the last successful spec command, write one `Lookup name: <name>` line per `--phrase` value and one `Lookup named: <path>` line per `--named` value, exactly as passed/);
   assert.match(gatherer, /After the last successful docs command, write one `Docs lookup name: <name>` line per `--phrase` value, exactly as passed/);
-  assert.match(gatherer, /Reuse exactly the `--phrase` values of the last successful spec command/);
+  assert.match(gatherer, /^> Docs check: use exactly the `--phrase` values of the last spec command you ran, whether or not it succeeded, or use the names if you ran no spec command; with at least one such value, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' \.\.\.` from the worktree root\./m);
+  assert.doesNotMatch(gatherer, /^> Docs check: .*last successful spec command/m);
   assert.match(text, /Read all seven bullets first/);
   assert.match(text, /first four are the inline \*\*lint\*\*/);
   assert.match(text, /last three are the \*\*critique pass\*\*, dispatched/);
