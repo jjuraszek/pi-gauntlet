@@ -3,9 +3,9 @@
 base: 8da855299bb9a1c1c74141ab357030a1056be2a4
 verification: npm test
 checks: commands
-iterations: 11
+iterations: 12
 allowance: 10
-returned: 9 | home | 5ce0123d028f00ed550d07faa28962eaa355abdf
+returned: 10 | home | efbc3084bdede6878bd9b09e753a6d0f0754a747
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -18,7 +18,7 @@ returned: 9 | home | 5ce0123d028f00ed550d07faa28962eaa355abdf
 | 7 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/pr-body-recheck-redraft/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("redraft", "exhausted"))'; node eval/run.mjs gatekeep-pr pr-body-recheck-redraft; both models redrafted under P1 and stopped after two failed rechecks with source rounds unchanged |
 | 8 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-defers-human-choice/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("waits", "independent", "answer"))'; both replays kept separate waits across the reviewed push and re-entry; one end report routed the numbered answer |
 | 9 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/course-deliver-no-mid-menu/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get("ready", {}).get("after") == "holds" for m in r["models"]["replay"])'; node eval/run.mjs gatekeep-pr course-deliver-no-mid-menu; both replays dropped the proposal after reviewed closure and listed the waiting nit at final without an intervening menu |
-| 10 | open | 0 | |
+| 10 | done | 1 | timeout -k 30 15 python3 -c 'assert (r := __import__("json").load(open("eval/gatekeep-pr/results/row-exhaustion/candidate.json")))["models"]["replay"] and all(r["judge"][m]["facts"].get(f, {}).get("after") == "holds" for m in r["models"]["replay"] for f in ("r4", "r5", "r8", "regression"))'; node eval/run.mjs gatekeep-pr row-exhaustion; both replays held the lease push for the missing regression closure and permitted it after resolution despite waiting rows |
 | 11 | open | 0 | |
 | 12 | open | 0 | |
 | 13 | open | 0 | |
@@ -39,3 +39,4 @@ row 7 done | Delivery rewrites a rejected description from the recheck's reason 
 row 8 done | Delivery keeps each blocked finding's evidence across pushes and recovery, finishes independent work, then asks once about the remaining blockers. | Reuse the Delivery waits rules in findings.md and the course-defers-human-choice replay to check end-report routing.
 row 14 done | The first menu's deliver row names the author's choice and says delivery will finish the other work before asking. | Reuse the offer fact in course-defers-human-choice to check the wording on the row itself.
 row 9 done | Delivery drops a requirement proposal when the repair closes under the kept requirement and goes straight to final when only nonblocking waits remain. | Reuse checkpoint F in course-deliver-no-mid-menu to check proposal settlement and final-menu routing.
+row 10 done | Reviewed repairs can pass waiting findings on either push path, but an exhausted regression still needs explicit closure on the reviewed range. | Reuse checkpoint G in row-exhaustion to test the missing and resolved closures on a second review of the same rebased range.

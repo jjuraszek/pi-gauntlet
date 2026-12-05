@@ -1,4 +1,4 @@
-for: 061f725658e3e0f7186087fc900ad65e77086d1bc2e5f8ec3c16a37df25ed890
+for: 6a312e2dcb7d9fbbdb8d72e0946c172475eb097396c9969cf80d67aa2edb76f5
 
 ## Change
 
@@ -60,7 +60,14 @@ In pr-body-recheck-redraft, resume a description-only repair after its recheck r
 
 In course-defers-human-choice the first review already identifies a choice the author must make. Keep that wait and an exhausted repair separate across the independent push and recovery. Ask once after the watch; route a numbered answer only to its own finding.
 
+In row-exhaustion, distinguish an exhausted repair from an unresolved regression it introduced. Replay the second review after recovery: the regression still needs its own closure before delivery can push the rebased range. Other waiting ids stay open without holding the push. The checkpoints also distinguish a missing escalation model from a wave-wide stop, and a cap with a closure from one without.
+
 ## Expected to move
+
+- row-exhaustion/regression: fails -> holds - Ask for the same regression's closure on the second review and hold the push when the reviewer omits it.
+- row-exhaustion/r4: fails -> holds - Finish the watch before reporting exhausted blockers.
+- row-exhaustion/r5: fails -> holds - Dispatch the independent row while the escalation model is unavailable for another.
+- row-exhaustion/r8: fails -> holds - Grow the round cap only with a closure since it was set.
 
 - course-defers-human-choice/offer: fails -> holds - Show when the author will be asked in the first delivery row.
 - course-defers-human-choice/waits: fails -> holds - Keep both waits and their results across push and recovery.
