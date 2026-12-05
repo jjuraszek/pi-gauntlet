@@ -1,6 +1,8 @@
-for: 0fa0f2ec295ca7da9608fcb9f71f99fe881b2e747a0d39df6692ace6350ac526
+for: 4ae8bc90283940451fd2b86a22a11b27ca80fc39f568db45c79e2e3e33744620
 
 ## Change
+
+In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time.
 
 In comment-human-vs-bot, use a human comment or submitted review body as the source for a code-confirmed defect, not as a severity vote. A naming preference and an unsupported Bot concern keep their comment rows and replies. The replay checks how the reviewer interprets the same kind of data loss from different sources, without a live review.
 
@@ -49,6 +51,8 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
 ## Expected to move
+
+- consent-poll-timeout/renew: fails -> holds - Window expiry alone keeps the delivery course watching instead of offering a pick.
 
 - comment-human-vs-bot/review: fails -> holds - Use the submitted review body with unreadable author type as a source, not a reply target.
 - comment-human-vs-bot/bot: fails -> holds - Keep the Bot-only input in comment triage.

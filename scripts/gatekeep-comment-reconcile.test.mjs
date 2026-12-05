@@ -344,9 +344,9 @@ test('obstacle menus extend both caps even below their limits', () => {
   assert.match(report, /check conclusions, run URLs, head, prior-review and sync SHAs, pending-check counts, repair\/sync usage counters and raw field\/value pairs under `show evidence`/);
   assert.match(report, /Apply the same rule to obstacle and final reports/);
   assert.match(obstacle, /course unset describe starting work; otherwise describe continuing it/);
-  assert.match(obstacle, /For every non-timeout deliver selection, add exactly `2 x maxFixRounds` to both caps and persist before work, preserving usage/);
+  assert.match(obstacle, /On obstacle deliver, add exactly `2 x maxFixRounds` to both caps and persist before work, preserving usage/);
   assert.match(obstacle, /explain the added repair and sync attempts in the row, leaving counters under show evidence/);
-  assert.match(obstacle, /timeout.*exactly one additional watch window.*neither cap extended/);
+  assert.doesNotMatch(obstacle, /one additional watch window/);
   assert.match(obstacle, /unchanged prerequisite re-exits even after extension/);
 });
 
@@ -476,7 +476,7 @@ test('SKILL.md is a short orchestrator carrying none of the retired vocabulary',
   assert.match(skill, /only when it starts/);
   assert.match(skill, /one task per pending claim/);
   assert.match(fixWave, /Never resolve conflicts in the orchestrator/);
-  assert.match(loop, /Admit one bounded watch only at D3 step 4 or its final `rebase` equivalent, after the first report/);
+  assert.match(loop, /At D3 step 4 or its final `rebase` equivalent, watch a pending binding check/);
   assert.match(loop, /3\. Run pre-push review and one push through/);
   assert.ok(!skill.includes('Run every step inline'));
 });
@@ -883,7 +883,7 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   const exits = section(loop, '### Exit check\n', '### Loop sync\n');
   assert.ok(exits.indexOf('| readiness |') < exits.indexOf('| obstacle |'));
   assert.ok(exits.indexOf('| obstacle |') < exits.indexOf('| cap |'));
-  for (const token of ['red twice without a source change', 'GitHub reports BLOCKED, no local repair applies', 'stuck - merge state unknown', 'stuck - refresh failed:', 'stuck - comment source review incomplete', 'stuck - CI pending past', 'stuck - workflow run awaiting approval', 'stuck - cannot push to', 'stuck - remote head moved', 'stuck - sync:', 'stuck - phase-tracker fix-round guard:', 'credentials', 'dirty', 'unreadable target', 'failed push']) assert.ok(exits.includes(token), token);
+  for (const token of ['red twice without a source change', 'GitHub reports BLOCKED, no local repair applies', 'stuck - merge state unknown', 'stuck - refresh failed:', 'stuck - comment source review incomplete', 'stuck - workflow run awaiting approval', 'stuck - cannot push to', 'stuck - remote head moved', 'stuck - sync:', 'stuck - phase-tracker fix-round guard:', 'credentials', 'dirty', 'unreadable target', 'failed push']) assert.ok(exits.includes(token), token);
   assert.match(loop, /before every iteration and after every head, digest, or record change/);
   assert.match(fixWave, /2 x closureReview.maxFixRounds/);
   assert.match(fixWave, /2 x 5/);
@@ -891,28 +891,25 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   assert.match(fixWave, /per-pass checkpoint with round_start_head/);
   assert.match(fixWave, /preserve it on interrupted reconciliation/);
   assert.match(fixWave, /source-changing commit/);
-  assert.match(loop, /extends neither cap/);
+  assert.doesNotMatch(exits, /stuck - CI pending past/);
   assert.match(exits, /Apply the sync cap at Sync admission, not as a standalone exit/);
   const loopSync = section(loop, '### Loop sync\n', '### No-progress obstacle\n');
   assert.match(loopSync, /recorded `rebase` action or the delivery default/);
   assert.match(loopSync, /required update[\s\S]*rebasing was declined/);
 });
 
-test('watch belongs only to delivery and renews only on own push', () => {
+test('delivery resumes the current watch window or renews an elapsed one without a pick', () => {
   assert.doesNotMatch(loop, /sleep 30|every 30 s/);
   assert.doesNotMatch(fixWave, /every 30 seconds|poll the pushed head/);
   const refresh = section(loop, '### Pre-menu refresh\n', '### Wait course\n');
   assert.match(refresh, /never starts an independent watch/);
   assert.doesNotMatch(refresh, /Blockers are empty|wait.*row 1/);
   const wait = section(loop, '### Wait course\n', '### Output done-check\n');
-  assert.match(wait, /only the gate's own push renews an existing window automatically/);
-  assert.match(wait, /Base movement, refresh, repeated entry, or unrelated head\/body\/check changes never renew/);
-  assert.match(wait, /Immediately after record validation, evaluate the last helper result and retained no-progress checkpoint through `### Exit check` before minting a deadline or watching binding pending CI/);
-  assert.match(wait, /Admit the watch with a retained CI `P#` only when its authorized re-run is in progress and that CI result is the sole remaining blocker/);
-  assert.match(wait, /do not dispatch another repair while awaiting that result/);
-  assert.doesNotMatch(loop, /admit the watch only with no open blocker/);
-  assert.match(wait, /never let an open evidence-dependent blocker \(a blocker whose closure depends on CI evidence\) disable the step-4 watch/);
-  assert.match(loop, /unchanged `open - needs <X>` prerequisite, exit `stuck - needs <X>` immediately/);
+  assert.match(wait, /if `repair.poll_deadline` is null or elapsed, persist now plus `timeout minutes`/);
+  assert.match(wait, /otherwise resume the existing window, including on re-entry/);
+  assert.match(wait, /reviewer run .*even with retained findings/);
+  assert.match(wait, /repair, review and push independent work before the next window/);
+  assert.match(wait, /open the next window without a pick or push/);
   assert.match(wait, /gh pr checks <N> -R <base-owner>\/<base-repo> --watch/);
 });
 
