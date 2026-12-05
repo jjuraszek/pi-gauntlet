@@ -35,7 +35,7 @@ test('remedy-only approach findings dispatch on both harnesses and survive exter
   const wave = read('../skills/gatekeep-pr/reference/fix-wave.md');
   const findings = read('../skills/gatekeep-pr/reference/findings.md');
   const assessment = read('../skills/gatekeep-pr/reference/assessment.md');
-  assert.match(wave, /every open approach blocker[\s\S]*no drafted edit/);
+  assert.match(wave, /Select every non-waiting open approach blocker on both harnesses, even with no drafted edit:/);
   assert.match(wave, /instead:[^\n]*derived AC/);
   assert.match(wave, /tests exercising the replaced mechanism/);
   assert.match(wave, /copy the derived AC text verbatim, including contributor IDs/);

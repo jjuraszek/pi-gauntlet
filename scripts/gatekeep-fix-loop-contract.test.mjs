@@ -50,6 +50,7 @@ test('review closure aggregates required ids once per row before carried retries
     'same row as the next carried-set retry target',
   ]) assert.ok(review.includes(token), `review aggregation requires ${token}`);
   assert.doesNotMatch(review, /When HEAD equals `pre_wave_head`/);
+  assert.match(review, /For a one-shot pick, use Exit check for the unsuccessful selected repair instead of a carried retry/);
   assert.match(review, /every carried `regression:` id in every reviewer task/);
   assert.match(review, /require its `resolved` closure on the reviewed range at every pass, even after exhaustion/);
   assert.match(review, /exclude waiting ids from required closure IDs, carried retries and both push conditions too, but leave them open/);
