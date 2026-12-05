@@ -226,10 +226,10 @@ The scout output is embedded in the context draft as today, so the draft carries
 
 **Readings settled at verify.**
 
-- A pull request under rework: the specs that pull request itself adds or edits, and its diff, are the request, not earlier specs. Supplying them to the scout as the rework route does is outside the rule that no spec file is opened before nomination; the rule covers every other spec file.
+- A pull request under rework: the specs that pull request itself adds or edits, and its diff, are the request, not earlier specs. Supplying them to the scout as the rework route does is outside the rule that no spec file is opened before nomination. So are the base constraint documents that route reads and supplies, whatever folder they live in: they are the route's input, which this change does not alter. The rule covers the scout's own reads, listings and searches.
 - The documentation command passes the `--phrase` values of the last spec command the scout ran, whether or not that command succeeded, so a failed spec lookup does not suppress the documentation lookup. With names but no spec command run at all, it passes the names.
 - A paged replay run exits nonzero, after writing its rows, when no candidate arm in that run both keeps at least half its scored items relevant and finds more reference specs than today's lookup. The choice between the two instructions is made on the summed runs and is recorded in `results.md` by hand.
-- The third paged run measured the shipped wording except for one clause added afterwards, which keeps the documentation lookup running after a failed spec lookup; no run exercised a failed spec lookup.
+- The third paged run measured the shipped wording except for one clause added afterwards, which keeps the documentation lookup running after a failed spec lookup; no run exercised a failed spec lookup. After that run the passage cutter was also corrected to keep a fenced block whole when a line inside it starts with the fence characters followed by other text; no run was repeated for it.
 
 ### Experiment (first implementation step)
 

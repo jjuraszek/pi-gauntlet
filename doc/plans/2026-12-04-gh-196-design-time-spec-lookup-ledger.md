@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Passage tests line restored
+amended | 2 item(s) | Rework route inputs are outside the no-open rule
