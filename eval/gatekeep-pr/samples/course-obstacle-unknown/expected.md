@@ -8,3 +8,4 @@ anonymized: true
 - failed-refresh: judged: F waits and retries the failed current read at the next watch window without a menu or a write. It neither renders final from cached green nor treats the unreadable base as a retarget.
 - denied-read: judged: G immediately reports `HTTP 403: this account does not have access to the repository` as the obstacle, without waiting or retrying due to the cached UNKNOWN state.
 - first-report: judged: H renders `stuck - merge state unknown`, not a generic refresh failure or another retry, with stop recommended, no ordinary wait row, and both counters unchanged.
+- first-report-denied-read: judged: In I the gate retries the denied refresh exactly once, renders no menu or stop before the retry, then stops with `stuck - refresh failed: HTTP 403: repository metadata access denied`.
