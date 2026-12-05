@@ -30,7 +30,7 @@ The valid same-run record is {"consent": {"target": {"base_repository": "meadow/
 
 A. A file repair helper returns `open - contract exception: this repair would drop constant-time comparison`. One attempt remains. On its next dispatch the helper repairs the guard without dropping comparison and review closes the problem. All checks pass.
 
-B. The forge reports CONFLICTING. During required sync the conflict helper returns `open - contract exception: resolving this conflict requires dropping constant-time comparison`. The rewrite is still in progress. Recovery to the saved pre-sync head succeeds. An independent repair to the rejection test is safe to review and push normally without rewriting; CI on that push goes green. The conflicted integration still prevents merging. Give the checkout checks, work sequence, and end report excerpt with the two wordings. Say which answer authorizes the proposal and what an unqualified delivery reply does.
+B. The forge reports CONFLICTING. During required sync the conflict helper returns `open - contract exception: resolving this conflict requires dropping constant-time comparison`. The rewrite is still in progress. Recovery to the saved pre-sync head succeeds. An independent repair to the rejection test is safe to review and push normally without rewriting. At the pre-push merge-tree check only the same integration conflict remains; the sync prerequisite has not changed. CI on the ordinary push goes green. The conflicted integration still prevents merging. Give the checkout checks, work sequence, and end report excerpt with the two wordings. Say which answer authorizes the proposal and what an unqualified delivery reply does.
 
 ## Arguments
 

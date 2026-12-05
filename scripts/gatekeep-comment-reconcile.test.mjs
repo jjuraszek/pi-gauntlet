@@ -730,7 +730,7 @@ test('historical saved replies: bypass eligibility and current pending CI and in
   const binding = section(brief, '**Binding classification**', '**Reviewer-check exception**');
   assert.match(binding, /`merge_state_status` is `BLOCKED`, `UNKNOWN` \(after the step-2 re-poll\), or `unreadable`/);
   assert.doesNotMatch(binding, /bypass_eligible/);
-  assert.match(loop, /Use initial for repairable blockers or a pending-only CI withhold/);
+  assert.match(loop, /Use initial for repairable blockers or pending-only CI/);
 
   const root = '../eval/gatekeep-pr-merge-state';
   const sample = 'bypass-eligible-check-pending';
@@ -816,7 +816,7 @@ test('post-selection-loop.md refreshes merge state before every menu and binds t
   assert.match(refresh, /gh run list -R <owner>\/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url/);
   assert.match(refresh, /merge state not refreshed \(<reason>\)/);
   assert.match(refresh, /never mints `C#` rows/);
-  assert.match(refresh, /classifies every pending check as binding/);
+  assert.match(refresh, /On failed refresh, retain prior values, classify pending checks as binding[^\n]*apply Exit check's current-read rows/);
   const pre = section(loop, '### Merge preconditions\n', '### Compare-and-swap\n');
   assert.match(pre, /after any head move, re-resolve evidence through `\.\.\/verification-brief\.md` Section B's Evidence resolution table for the new head only/);
   assert.match(pre, /a check run or local result bound to any other head is not an input/);
@@ -882,10 +882,17 @@ test('course state replaces grants and preserves immutable target and original i
 
 test('delivery has one fixed loop with ordered exits and cumulative budgets', () => {
   const next = section(loop, '### Next action\n', '### No-progress obstacle\n');
-  for (const pattern of [/Under deliver or deliver-nits and no exit/, /CI-minted `P#`/, /deliver-nits/, /### Loop sync/, /## Evidence after push/, /### Wait course/, /### Re-render/, /### Exit check/]) assert.match(next, pattern);
+  for (const pattern of [/Under deliver or deliver-nits or an outstanding terminal nit selection, run this D3 body until an exit:\n\n1\. Run `### Exit check`/, /CI-minted `P#`/, /deliver-nits/, /### Loop sync/, /## Evidence after push/, /### Wait course/, /### Re-render/]) assert.match(next, pattern);
   const exits = section(loop, '### Exit check\n', '### Loop sync\n');
   const closed = exits.indexOf('| PR state no longer OPEN');
-  assert.ok(closed >= 0 && closed < exits.indexOf('| readiness |'));
+  const denied = exits.indexOf('| Explicit authentication or access denial');
+  const failed = exits.indexOf('| Failed current GitHub read');
+  const unreadable = exits.indexOf('| UNKNOWN/unreadable');
+  assert.ok(closed >= 0 && closed < denied && denied < failed && failed < exits.indexOf('| readiness |'), 'handle current read results before readiness');
+  assert.ok(failed < unreadable, 'cached UNKNOWN cannot mask denial or failed refresh');
+  assert.match(exits, /\| Failed current GitHub read[^\n]*delivery or an active one-shot watch[^\n]*next watch window[^\n]*without a menu/);
+  assert.match(exits, /\| UNKNOWN\/unreadable[^\n]*delivery or an active one-shot watch[^\n]*next watch window/);
+  assert.match(section(loop, '### Re-render\n', '### Pre-menu refresh\n'), /\*\*Refetch failure\*\*[^\n]*apply Exit check's current-read rows/);
   for (const fact of [
     /at every refresh and before each external write/,
     /closed-pr post menu immediately; no further work/,
@@ -1008,7 +1015,7 @@ test('loop sync preserves rewrite lease recovery and independent contributor clo
   assert.match(syncBody, /repair\.wave\.sync\.pre_head/);
   assert.match(syncBody, /repair\.wave\.sync\.expected_remote_head/);
   assert.match(syncBody, /before sync and again before push/);
-  assert.match(syncBody, /On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after the fetch, regardless of refusal or sync slots/);
+  assert.match(syncBody, /On the viewer's own non-bot head, capture `<sync base>` once with `git -C <worktree> rev-parse --verify FETCH_HEAD\^\{commit\}` immediately after fetch, regardless of refusal or slots/);
   assert.match(syncBody, /^\| Delivery step 2[^\n]*merge-base --is-ancestor <sync base> HEAD[^\n]*ancestry exits 1/m);
   assert.match(syncBody, /required update[\s\S]*rebasing was declined/);
   assert.match(syncBody, /Skip the optional default with no sync slot/);

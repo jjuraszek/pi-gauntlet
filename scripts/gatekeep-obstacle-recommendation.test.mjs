@@ -63,7 +63,7 @@ test('both worker tails apply the authorized spec edit and return exceptions for
   }
 });
 
-test('historical saved replies: actions cover authorship, safe repairs, contract proposals and obstacle progress', () => {
+test('saved replies: delivery continues without a menu before the six independent menu cases', () => {
   read(`${root}/samples/${sample}/case.md`);
   const expected = read(`${root}/samples/${sample}/expected.md`);
   const facts = parseExpected(expected).facts;
@@ -83,13 +83,18 @@ test('historical saved replies: actions cover authorship, safe repairs, contract
     assert.doesNotMatch(output.text, /^(?:Delivers|Role|Prior review|Sync|Verdict|Evidence|Not offered):/m, model);
     assert.doesNotMatch(output.text, /\b(?:rounds_used|rounds_cap|syncs_used|syncs_cap)\b|\b(?:rounds?|syncs?|attempts?)\s+(?:used\s*[:=]?\s*)?\d+\s*(?:of|\/)\s*\d+/i, model);
     assert.doesNotMatch(output.text, /9c1e4f2|7001|merge_state_status|reviewDecision|binding check/, model);
-    assert.match(judge.factsSha, /^[a-f0-9]{64}$/, 'historical saved replies: recorded facts hash');
+    const gates = [...output.text.matchAll(/gauntlet: gate=gatekeep-pr\/([\w-]+)([^\n]*)/g)];
+    assert.deepEqual(gates.map((gate) => gate[1]), ['obstacle', 'obstacle', 'initial', 'initial', 'initial', 'contract-exception'], model);
+    const pending = output.text.slice(0, gates[0].index);
+    assert.match(pending, /\bwatch window\b/i, model);
+    assert.doesNotMatch(pending, /^\s*(?:Pick one|[1-9]\. )/m, model);
+    for (const [index, action] of ['stop', 'stop', 'deliver', 'deliver', 'assess', 'preserve contract'].entries()) {
+      assert.match(gates[index][2], /\brecommended=1\b/, model);
+      const menu = output.text.slice(gates[index].index, gates[index + 1]?.index);
+      assert.match(menu, new RegExp(`^1\\. ${action}\\b.*\\[recommended\\]`, 'm'), model);
+    }
+    assert.equal(judge.factsSha, sha256(expected), `${model}: current facts`);
     assert.equal(judge.candidateOutputSha, sha256(output.text), model);
     for (const { id } of facts) assert.equal(judge.facts[id]?.after, 'holds', `${model}: ${id}`);
-    const menus = output.text.split(/gauntlet: gate=gatekeep-pr\/(?:obstacle|initial|contract-exception) recommended=1/).slice(1);
-    assert.equal(menus.length, 7, model);
-    for (const [index, action] of ['deliver', 'stop', 'stop', 'deliver', 'deliver', 'assess', 'preserve contract'].entries()) {
-      assert.match(menus[index], new RegExp(`^1\\. ${action}\\b.*\\[recommended\\]`, 'm'), model);
-    }
   }
 });

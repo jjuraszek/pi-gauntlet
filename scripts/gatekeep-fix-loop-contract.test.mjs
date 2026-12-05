@@ -58,6 +58,14 @@ test('review closure aggregates required ids once per row before carried retries
   assert.match(push, /second required trigger during delivery, end the iteration without pushing/);
 });
 
+test('sync admission excludes only the unchanged retained sync prerequisite at both checks', () => {
+  const wave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
+  const sync = wave.split('\n## Sync\n')[1].split('\n### Final rebase\n')[0];
+  assert.match(sync, /before wave work and again before push[\s\S]*Exclude only the unchanged retained sync prerequisite/);
+  assert.match(sync, /new or changed trigger[\s\S]*required/i);
+  assert.match(wave.split('\n## Evidence after push\n')[1], /^\nRun Sync's local merge-tree check and apply its trigger exclusions\./);
+});
+
 test('finding artifacts separate ordinary blockers, group stale-spec blockers and batch selected nits', () => {
   const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
   const artifacts = fixWave.split('\n### Finding artifacts\n')[1]?.split('\n### Shared worker context\n')[0];
