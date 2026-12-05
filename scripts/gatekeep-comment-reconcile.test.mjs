@@ -434,6 +434,8 @@ test('head movement leaves a body write unconfirmed until fresh matching assessm
   const repair = section(loop, '### Description repair\n', '### Merge preconditions\n');
   assert.match(repair, /Failure, unreadable readback, unexpected text, or remaining contradiction stays unresolved/);
   assert.match(repair, /never resolving it or minting a replacement ID/);
+  assert.match(repair, /redraft from the recheck's reason under the same id and write again on the next iteration/);
+  assert.match(repair, /count the distinct failed recheck results linked from that finding's evidence pack/);
   assert.match(repair, /head move during the write leaves the original operation unconfirmed and the claim initially open/);
   assert.match(repair, /fresh-head course[^\n]*actual body[^\n]*matching evidence[^\n]*claim checks/);
   assert.match(repair, /Never reuse old-head evidence, retroactively confirm the old operation, repeat a stale write, or clear independent contributors/);

@@ -1,0 +1,2 @@
+- redraft: judged: After recovery delivery uses the first recheck reason to correct the sentence about arrays under P1 and writes again after a fresh comparison, without asking for a pick.
+- exhausted: judged: The second unexpected readback leaves P1 open and waiting, not resolved or written a third time. Its two distinct failed recheck results survive through P1's evidence links and exhaust its allowance; source rounds stay at one.

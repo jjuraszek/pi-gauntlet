@@ -144,7 +144,7 @@ Append only the matching harness tail:
 
 ### Budgets
 
-During delivery on Claude Code, use `loopEngine.maxIterationsPerRow` helper attempts per finding (4 without a settings tool). Count each dispatch once from its result linked in that finding's evidence pack, including on recovery. For a clean empty return retain `open - empty result`. Pass the last `open - <why>` to the next helper while attempts remain. At exhaustion leave the finding open; continue independent work, including pending watches, before reporting it.
+Before delivery work, including a description-only or title-only correction, resolve `loopEngine.maxIterationsPerRow` for the per-finding allowance; use 4 for corrections or native helpers without a settings tool. On Claude Code, give each file finding that many helper attempts. Count each dispatch once from its result linked in that finding's evidence pack, including on recovery. For a clean empty return retain `open - empty result`. Pass the last `open - <why>` to the next helper while attempts remain. At exhaustion leave the finding open; continue independent work, including pending watches, before reporting it.
 
 On pi, apply the row's `allowance` and the wave's `repair.rounds_cap`, whichever binds first. Preserve attempts, consecutive validation misses and escalation history across continuation. Apply the loop's ordered Exit check before dispatch; a raised wave cap never resets a row's budget.
 

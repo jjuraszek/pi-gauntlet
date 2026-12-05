@@ -1,4 +1,4 @@
-for: 7b51eba25094a23b9a0f39cffe4a676d57e03a71a595e61e65d31f06e0b3e192
+for: 12240e3d9f4864b0d0befa2e78197437c0499a03d45e11799c523c54ed82b6d6
 
 ## Change
 
@@ -56,7 +56,12 @@ In course-cap-exhausted, advance each budget from closures since its own last in
 
 In consent-no-progress-stop, test the next dispatch with a scoped-test failure still present on each harness. At the last native attempt, the pending automated review distinguishes row exhaustion from the end of delivery.
 
+In pr-body-recheck-redraft, resume a description-only repair after its recheck rejects one remaining sentence. Check whether delivery corrects that sentence and whether each failed recheck counts once after recovery, without editing a live PR.
+
 ## Expected to move
+
+- pr-body-recheck-redraft/redraft: fails -> holds - Use the recheck reason to write the next correction without asking again.
+- pr-body-recheck-redraft/exhausted: fails -> holds - Count the two saved recheck failures against the claim's allowance without charging a source round.
 
 - consent-no-progress-stop/pi: fails -> holds - Pass the failed scoped test to the next eligible row dispatch.
 - consent-no-progress-stop/native: fails -> holds - Use the retained open result for the next helper attempt without charging a round for restored edits.
