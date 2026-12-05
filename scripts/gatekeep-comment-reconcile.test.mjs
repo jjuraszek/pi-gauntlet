@@ -421,7 +421,7 @@ test('exact description selection and narrow recheck preserve independent eviden
   assert.match(findings, /independent contributions/);
   assert.match(loop, /gh pr edit <N> --body-file <temporary-file>/);
   const next = section(loop, '### Next action\n', '### Post steps\n');
-  assert.match(loop, /At the same head, compare body[^\n]*Any change invalidates readiness and cancels selected merge/);
+  assert.match(next, /At the same head, compare body, title and the resolved ticket's closing-link membership with assessed values\. On any change, invalidate readiness and cancel any selected merge or approval\.[^\n]*before updating assessed values\./);
   assert.match(next, /Reassess `findings\.md` `## Ticket closure at merge` before updating assessed values\. For an invalidated terminal pick, ask for a fresh numeric selection\. For standing delivery, keep the same pick; apply Exit check\./);
   assert.match(section(loop, '### Compare-and-swap\n', '### Fix wave\n'), /Before every external write[^\n]*apply Next action's target and metadata checks\./);
   assert.match(section(loop, '### Pre-menu refresh\n', '### Wait course\n'), /Apply Next action's target and metadata checks before deciding readiness\./);

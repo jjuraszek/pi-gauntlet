@@ -56,7 +56,7 @@ test('review closure aggregates required ids once per row before carried retries
   assert.match(review, /exclude waiting ids from required closure IDs, carried retries and both push conditions too, but leave them open/);
   const push = fixWave.split('\n## Evidence after push\n')[1];
   assert.match(push, /locally rewritten head apply the same exclusions/);
-  assert.match(push, /second required trigger during delivery, end the iteration without pushing/);
+  assert.match(push, /On a second required trigger, end the iteration without pushing\. Only in standing delivery \(`deliver`, `deliver-nits`\), take the next iteration's Sync admission\. Otherwise \(including on a final pick\), restore any outstanding rewrite through Sync and report the obstacle\./);
 });
 
 test('sync admission excludes only the unchanged retained sync prerequisite at both checks', () => {
