@@ -653,13 +653,54 @@ test("read pages preserve every ordered row and admit before cutting passage lin
   assert.match(unavailable.stderr, /page 4 out of range: 3 pages/);
 });
 
+test("last unread lookup uses each corpus's last successful non-prepared read", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
+  write(root, "doc/specs/a.md", "# Queue\n\n## Limits\n\nRelay\n");
+  write(root, "doc/guide.md", "# Guide\n\n## Setup\n\nPort\n");
+  const unread = ["--read", "--unread"], last = [...unread, "--last"];
+  const docs = ["--corpus", "docs"], specSelectors = ["--named", "doc/specs/a.md", "--phrase", "Relay"];
+  const docSelectors = [...docs, "--phrase", "Port"];
+  const check = (args, expected) => {
+    const result = run(root, args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, expected);
+  };
+  const none = "last\tnone\n";
+  check(last, none);
+  assert.equal(run(root, ["--prepared", "--read", ...specSelectors]).status, 0);
+  check(last, none);
+
+  const since = Math.floor(Date.now() / 1000);
+  assert.equal(run(root, ["--read", ...specSelectors, "--phrase", "Relay"]).status, 0);
+  assert.equal(run(root, ["--read", ...docSelectors]).status, 0);
+  assert.equal(run(root, ["--read", "--page", "2", "--phrase", "Missing"]).status, 1);
+  const specsOutput = run(root, [...unread, ...specSelectors]).stdout;
+  const docsOutput = run(root, [...unread, ...docSelectors]).stdout;
+  assert.match(specsOutput, /^not read\tdoc\/specs\/a\.md\tQueue; Limits$/m);
+  assert.match(docsOutput, /^not read\tdoc\/guide\.md\tSetup$/m);
+  check([...last, "--after", String(since)], specsOutput);
+  check([...last, ...docs], docsOutput);
+  check([...last, "--after", String(Math.floor(Date.now() / 1000) + 60)], none);
+  check(last, specsOutput);
+
+  const replacement = ["--phrase", "Missing"];
+  assert.equal(run(root, ["--read", ...replacement]).status, 0);
+  check(last, run(root, [...unread, ...replacement]).stdout);
+  check([...last, ...docs], docsOutput);
+});
+
 test("10: usage errors exit 1, environment errors exit 2", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const phrase = ["--phrase", "zephyr"];
   for (const args of [[], ["--read"], ["--query", "zephyr widget"], ["--read", "--limit", "1", ...phrase],
     [...phrase, "--page", "1"], [...phrase, "--unread"], [...phrase, "--read", "--unread", "--page", "1"],
-    [...phrase, "--read", "--page", "0"], [...phrase, "--read", "--page", "1.5"], [...phrase, "--read", "--page"]]) {
+    [...phrase, "--read", "--page", "0"], [...phrase, "--read", "--page", "1.5"], [...phrase, "--read", "--page"],
+    [...phrase, "--last"], [...phrase, "--after", "0"], ["--read", "--last"],
+    ["--read", "--unread", "--last", ...phrase], ["--read", "--unread", "--last", "--named", "doc/specs/a.md"],
+    ["--read", "--unread", "--after", "0", ...phrase], ["--read", "--unread", "--last", "--after", "bad"]]) {
     const result = run(root, args);
     assert.equal(result.status, 1, JSON.stringify(args));
     assert.match(result.stderr, /usage:/);
@@ -691,13 +732,13 @@ test("D11: unknown --corpus exits 1 with usage", (t) => {
   assert.equal(run(root, ["--phrase", "zephyr widget", "--corpus"]).status, 1);
 });
 
-test("D12: a schema 4 cache is rejected in prepared mode and rebuilt on refresh", (t) => {
+for (const schema of [3, 4]) test(`D12: a schema ${schema} cache is rejected in prepared mode and rebuilt on refresh`, (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const args = ["--phrase", "zephyr widget"];
   run(root, args);
   withDb(root, (database) => {
-    database.prepare("UPDATE meta SET value = '4' WHERE key = 'schema_version'").run();
+    database.prepare("UPDATE meta SET value = ? WHERE key = 'schema_version'").run(String(schema));
     database.prepare("UPDATE specs SET state = 'superseded' WHERE path = 'doc/specs/a.md'").run();
   });
   const prepared = run(root, ["--prepared", ...args]);

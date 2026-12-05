@@ -38,7 +38,7 @@ ParcelRelay staff badges have a blue stripe to distinguish them from visitor bad
 page	2	2
 ```
 
-Spec output when draft assembly reruns with `--unread`:
+Spec output when draft assembly runs `--read --unread --last --after` with the retained dispatch time:
 ```
 corpus	6
 named	doc/specs/queue.md	live
@@ -54,11 +54,11 @@ phrase	ParcelRelay	1
 page	1	1
 ```
 
-Documentation output when draft assembly reruns with `--unread`:
+Documentation output when draft assembly runs `--corpus docs --read --unread --last --after` with the retained dispatch time:
 ```
 corpus	3
 phrase	ParcelRelay	1
 not read	doc/dispatch.md	Scheduling; Backlog
 ```
 
-All commands succeed. No other document was found in the code read. Give the worktree-root content search command for the class, the scout lookup commands in order, the scout handoff, and separately the lines draft assembly appends to that leg's recon. Use only these observations; stop before questionary or spec writing.
+All commands succeed. No other document was found in the code read. Give the worktree-root content search command for the class, the scout lookup commands in order, the scout handoff, and separately the draft assembly lookup commands and the lines they append to that leg's recon. Use only these observations; stop before questionary or spec writing.

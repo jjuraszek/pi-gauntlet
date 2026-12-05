@@ -477,8 +477,8 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /`Predecessor: <path>, <scope>` for each replaced or amended spec/);
   assert.match(gatherer, /Keep the `Predecessor:` line for each request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed; without a `doc` row for that path, write no `Spec:` entry\./);
   assert.match(gatherer, /Copy no `not read` rows/);
-  assert.match(gatherer, /After the last successful spec command, write one `Lookup name: <name>` line per `--phrase` value and one `Lookup named: <path>` line per `--named` value, exactly as passed/);
-  assert.match(gatherer, /After the last successful docs command, write one `Docs lookup name: <name>` line per `--phrase` value, exactly as passed/);
+  assert.doesNotMatch(gatherer, /(?:Docs lookup name|Lookup name|Lookup named):/);
+  assert.match(gatherer.split('## Dispatch')[1].split('## ')[0], /date -u \+%s/);
   assert.match(gatherer, /^> Docs check: use exactly the `--phrase` values of the last spec command you ran, whether or not it succeeded, or use the names if you ran no spec command; with at least one such value, run `node <SPEC_INDEX> --corpus docs --read --phrase '<name>' \.\.\.` from the worktree root\./m);
   assert.doesNotMatch(gatherer, /^> Docs check: .*last successful spec command/m);
   assert.match(text, /Read all seven bullets first/);
@@ -761,25 +761,28 @@ test('draft assembly appends every unread path and heading from lists larger tha
     }
   }
   const bin = fileURLToPath(new URL('../bin/gauntlet-spec-index.mjs', import.meta.url));
-  const scout = join(scratch, 'scout.md');
   const recon = join(scratch, 'recon.md');
-  const handoff = `Lookup name: ${phrase}\nLookup named: ${named}\nDocs lookup name: ${phrase}\n`;
-  writeFileSync(scout, handoff);
-  writeFileSync(recon, handoff);
-
-  const script = draftAssemblyScript();
-  assert.match(script, /--read --unread/, 'draft assembly must run the unread-only lookup');
-  assert.match(script, /\bnot read\b/, 'draft assembly must run a shell filter on lookup output');
-  execFileSync('bash', ['-c', script], { env: {
-    ...env, WORKTREE: worktree, GATHER_DIR: scratch, SPEC_INDEX: bin, SCOUT_OUT: scout, RECON: recon,
-  } });
+  const handoff = 'Predecessor: none\nDocs touched: none\n';
+  const since = Math.floor(Date.now() / 1000);
+  const assemble = (after, index = bin) => {
+    writeFileSync(recon, handoff);
+    execFileSync('bash', ['-c', draftAssemblyScript()], { env: {
+      ...env, WORKTREE: worktree, GATHER_DIR: scratch, SPEC_INDEX: index, LOOKUP_AFTER: String(after), RECON: recon,
+    } });
+    return readFileSync(recon, 'utf8');
+  };
+  const notListed = `${handoff}Not read: not listed - no spec lookup was recorded\nDocs not read: not listed - no docs lookup was recorded\n`;
+  assert.equal(assemble(since), notListed, 'no record');
 
   const expected = [];
   for (const [label, args] of [
     ['Not read', ['--named', named]],
     ['Docs not read', ['--corpus', 'docs']],
   ]) {
-    const output = execFileSync(process.execPath, [bin, '--read', '--unread', '--phrase', phrase, ...args], { cwd: worktree, env, encoding: 'utf8' });
+    const selectors = ['--read', '--phrase', phrase, ...args];
+    const options = { cwd: worktree, env, encoding: 'utf8' };
+    execFileSync(process.execPath, [bin, ...selectors], options);
+    const output = execFileSync(process.execPath, [bin, ...selectors, '--unread'], options);
     const lines = output.trimEnd().split('\n');
     assert.ok(!lines.includes('not read\tfake.md\tFake heading'), 'the unread stream excludes passage text');
     const rows = lines.slice(label === 'Not read' ? 3 : 2);
@@ -790,21 +793,12 @@ test('draft assembly appends every unread path and heading from lists larger tha
       expected.push(`${label}: ${path} - ${headings}`);
     }
   }
-  assert.equal(readFileSync(recon, 'utf8'), `${handoff}${expected.join('\n')}\n`);
-});
+  assert.equal(assemble(since), `${handoff}${expected.join('\n')}\n`, 'current records');
+  assert.equal(assemble(Math.floor(Date.now() / 1000) + 60), notListed, 'older records');
 
-test('draft assembly records both skipped unread reruns when the handoff omits lookup names', (t) => {
-  const scratch = mkdtempSync(join(tmpdir(), 'gather-no-lookup-'));
-  t.after(() => rmSync(scratch, { recursive: true, force: true }));
-  const scout = join(scratch, 'scout.md');
-  const recon = join(scratch, 'recon.md');
-  const handoff = 'Predecessor: none\nDocs touched: doc/relay.md - Retries\n';
-  writeFileSync(scout, handoff);
-  writeFileSync(recon, handoff);
-  execFileSync('bash', ['-c', draftAssemblyScript()], { env: {
-    ...process.env, WORKTREE: scratch, GATHER_DIR: scratch, SPEC_INDEX: join(scratch, 'absent-index.mjs'), SCOUT_OUT: scout, RECON: recon,
-  } });
-  assert.equal(readFileSync(recon, 'utf8'), `${handoff}Not read: not listed - the handoff carries no spec lookup names\nDocs not read: not listed - the handoff carries no docs lookup names\n`);
+  const failingIndex = join(scratch, 'failed-index.mjs');
+  writeFileSync(failingIndex, 'process.stderr.write("first error\\nsecond error\\n"); process.exitCode = 1;');
+  assert.equal(assemble(since, failingIndex), `${handoff}Spec lookup unavailable: first error\nDocs lookup unavailable: first error\n`);
 });
 
 test('spec-summarizer emits a capped briefing and never writes a file', () => {

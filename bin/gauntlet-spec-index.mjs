@@ -311,7 +311,7 @@ var SCHEMA = `
     tokenize = 'porter unicode61');
 `;
 var usage = () => {
-  process2.stderr.write('usage: gauntlet-spec-index (--prepare | [--corpus specs|docs] [--prepared] [--phrase "<text>"]... [--named <path>]... [--full-mark <regex>] [--read [--page N | --unread] | --limit N]) [--exclude <repo-relative path>]...\n');
+  process2.stderr.write('usage: gauntlet-spec-index (--prepare | [--corpus specs|docs] [--prepared] ([--phrase "<text>"]... [--named <path>]... [--full-mark <regex>] [--exclude <repo-relative path>]... [--read [--page N | --unread] | --limit N] | --read --unread --last [--after <epoch seconds>]))\n');
   process2.exit(1);
 };
 var die = (msg) => {
@@ -322,7 +322,7 @@ var die = (msg) => {
 var compareCodePoints = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 function parseArgs(argv) {
   if (argv.length === 1 && argv[0] === "--prepare") return { prepare: true, corpus: "specs" };
-  let prepared, read, page, unread;
+  let prepared, read, page, unread, last, after;
   let corpus = "specs";
   let limit, fullMark;
   const exclude = [], phrases = [], named = [];
@@ -330,6 +330,8 @@ function parseArgs(argv) {
     if (argv[i] === "--prepared") prepared = true;
     else if (argv[i] === "--read") read = true;
     else if (argv[i] === "--unread") unread = true;
+    else if (argv[i] === "--last") last = true;
+    else if (argv[i] === "--after" && /^\d+$/.test(argv[i + 1] ?? "") && Number.isSafeInteger(Number(argv[i + 1]))) after = Number(argv[++i]);
     else if (argv[i] === "--page" && /^[1-9]\d*$/.test(argv[i + 1] ?? "")) page = argv[++i];
     else if (argv[i] === "--phrase" && argv[i + 1] !== void 0) {
       const phrase = argv[++i];
@@ -351,11 +353,13 @@ function parseArgs(argv) {
     else if (argv[i] === "--exclude" && argv[i + 1] !== void 0) exclude.push(argv[++i]);
     else usage();
   }
-  if (!phrases.length && !named.length) usage();
+  if (last) {
+    if (!read || !unread || phrases.length || named.length || fullMark || exclude.length) usage();
+  } else if (after !== void 0 || !phrases.length && !named.length) usage();
   if (corpus === "docs" && (named.length || fullMark || prepared)) usage();
   if (read && limit !== void 0 || !read && (page || unread) || page && unread) usage();
   const selectors = (xs) => read ? [...new Set(xs)].sort(compareCodePoints) : xs;
-  return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read, page, unread };
+  return { corpus, limit, exclude, phrases: selectors(phrases), named: selectors(named), fullMark, prepared, read, page, unread, last, after };
 }
 function nodeOk() {
   const cur = process2.versions.node.split(".").map(Number);
@@ -647,9 +651,8 @@ function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMa
     const { readLimit } = resolveSpecIndex(settingsFor(root));
     const namedPaths = named.map(keyFor).sort(compareCodePoints);
     readNominations(db, root, corpus, phrases, namedPaths, eligible, readLimit, unread, row);
-    if (unread) print(lines.join("\n"));
-    else printPage(lines, page ?? "1");
-    return;
+    if (unread) return print(lines.join("\n"));
+    return printPage(lines, page ?? "1");
   }
   if (!phrases.length) return;
   const matches = /* @__PURE__ */ new Map();
@@ -723,7 +726,8 @@ function printPage(lines, requested) {
     process2.exitCode = 1;
     return;
   }
-  print([...pages[Number(requested) - 1], `page	${requested}	${pages.length}`].join("\n"));
+  const output = [...pages[Number(requested) - 1], `page	${requested}	${pages.length}`].join("\n") + "\n";
+  return new Promise((resolve2, reject) => process2.stdout.write(output, (error) => error ? reject(error) : resolve2()));
 }
 function passageLines(text) {
   return text.split("\n").flatMap((line) => {
@@ -887,8 +891,25 @@ async function main() {
   const args = parseArgs(process2.argv.slice(2));
   const root = repoRoot();
   const db = await openDb(root, args.prepared);
-  if (!args.prepared) refresh(db, root, CORPORA[args.corpus]);
-  if (!args.prepare) phraseSearch(db, root, args);
+  const { corpus, prepared, prepare, read, unread, last, after } = args;
+  if (!prepared) refresh(db, root, CORPORA[corpus]);
+  const lastKey = `last_read_${corpus}`;
+  if (last) {
+    const record = db.prepare("SELECT value FROM meta WHERE key = ?").get(lastKey);
+    const lookup = record && JSON.parse(record.value);
+    if (!lookup || lookup.time < (after ?? 0)) print("last", "none");
+    else {
+      const { phrases, named, exclude, fullMark } = lookup;
+      phraseSearch(db, root, { ...args, phrases, named, exclude, fullMark: fullMark && new RegExp(fullMark) });
+    }
+  } else if (!prepare) {
+    await phraseSearch(db, root, args);
+    if (read && !unread && !prepared && !process2.exitCode) {
+      const { phrases, named, exclude, fullMark } = args;
+      const lookup = { phrases, named, exclude, fullMark: fullMark?.source, time: Math.floor(Date.now() / 1e3) };
+      db.prepare("INSERT OR REPLACE INTO meta VALUES (?, ?)").run(lastKey, JSON.stringify(lookup));
+    }
+  }
   db.close();
 }
 main().catch((e) => {
