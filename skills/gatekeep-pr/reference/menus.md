@@ -74,7 +74,7 @@ Apply the wording to `deliver` and `deliver with nits` on initial and obstacle, 
 
 Choose the recommendation through `## Recommendation`. Show the actual failed prerequisite. For undispositionable BLOCKED with no local repair, offer no wait row, no sync promise, and no approve row; describe deliver only as retrying after that prerequisite changes. With course unset describe starting work; otherwise describe continuing it.
 
-On a cap stop only, explain in the `deliver` row how many more attempts the pick adds for the exhausted counter. Apply the cap increase through `fix-wave.md` `## Wave` before work; leave both caps unchanged at every other obstacle. Keep usage counters under `show evidence`.
+On a cap stop, print the reason verbatim in the obstacle report: `round cap reached: <used> of <cap>` or `sync cap reached: <used> of <cap>`. Keep the commits. Explain in the `deliver` row how many more attempts the pick adds to that counter alone. Apply the increase through `fix-wave.md` `## Wave` on the pick, before work. Keep other usage counts under `show evidence`; leave both caps unchanged at every other obstacle.
 
 ## final
 

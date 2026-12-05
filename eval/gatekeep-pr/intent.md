@@ -1,4 +1,4 @@
-for: 4dce3cc3926e02175a0102828c501d223155ef4eb01b6a09b84a396a78944c4f
+for: 7edac221816c5260a867dc1702ebcab35b602294819a5d775864c00956366468
 
 ## Change
 
@@ -52,9 +52,12 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 In course-obstacle-unknown, distinguish a transient read from a missing run record or a known merge block. The remote ref tells delivery whether a push with a lost response landed. The replay uses snapshots, not a live push or wait.
 
-In course-cap-exhausted, advance each budget from closures since its own last increase. Replay the decision before any new work, including a sync-only course and a new regression without a closure; no live check runs.
+In course-cap-exhausted, advance each budget from closures since its own last increase. Replay the decision before any new work, including a sync-only course and a new regression without a closure; no live check runs. In consent-budget-stop, recover a closure older than the last sync cap increase. Check whether the gate counts that problem twice or waits for a delivery pick to extend only the sync cap.
 
 ## Expected to move
+
+- consent-budget-stop/recovery: fails -> holds - Read the saved closure relative to the last sync cap increase.
+- consent-budget-stop/reply: fails -> holds - Extend only the reported cap and save its new baseline before the next sync.
 
 - course-cap-exhausted/rounds: fails -> holds - Continue past the repair cap after the review closes a problem.
 - course-cap-exhausted/syncs: fails -> holds - Count the green check even without a payload wave and grow only the sync cap.
