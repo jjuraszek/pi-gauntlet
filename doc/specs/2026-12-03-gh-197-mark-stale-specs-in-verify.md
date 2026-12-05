@@ -1,5 +1,6 @@
 # Stale-spec check in verify: a read-only judge finds the earlier specs a finished change made false, and verify marks them
 
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Phrase mode of the index bin": the clause that `--phrase` with `--corpus docs` exits 1
 **Goal:** A gauntlet run ends with every earlier spec its finished diff made false carrying a superseded mark that points at the run's spec, written once in verify by the run itself from the verdicts of one read-only helper that searches spec bodies by phrase and judges each hit against the run's spec and the diff; the design step builds context only and writes no mark.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

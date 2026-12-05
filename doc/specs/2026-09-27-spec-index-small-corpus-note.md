@@ -1,5 +1,6 @@
 # Spec index: small-corpus note on header-only results
 
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - fully
 **Goal:** When `gauntlet-spec-index` returns no rows because the queried corpus is too small for the shared confidence rule to judge, say so on stderr, and have the brainstorming scout carry that reason into its `Predecessor: none` / `Docs touched: none` lines.
 
 **Ticket:** none (post-release follow-up to jjuraszek/pi-gauntlet#54, found by the 5.23.0 sanity sweep).

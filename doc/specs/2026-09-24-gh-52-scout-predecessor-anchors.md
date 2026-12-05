@@ -1,5 +1,6 @@
 # Brainstorming scout: predecessor anchors from recorded modified files
 
+> **Superseded by:** [doc/specs/2026-12-04-gh-196-design-time-spec-lookup.md](./2026-12-04-gh-196-design-time-spec-lookup.md) - "Producer" placement rules (per result row of `--query`, between `shipped_at` and snippet, eight-column framing, no change to `--query`); acceptance row 1's `--query` run; "Consumer" items 1 and 5 (`files` column of each candidate row, directory-listing clause); "Data flow"
 **Goal:** Give the brainstorming scout the repo-relative paths each predecessor spec's ship modified, so the questionary opens the right files instead of rediscovering them.
 
 **Ticket:** [#52](https://github.com/jjuraszek/pi-gauntlet/issues/52)
