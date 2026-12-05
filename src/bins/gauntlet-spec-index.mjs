@@ -9,7 +9,7 @@ import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolv
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 // Default banner grammar of skills/gauntlet/brainstorm/superseding.md; a named-section
 // scope or anything after `- fully` keeps the spec live.
 const FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
@@ -17,8 +17,8 @@ const MIN_NODE = [24, 15, 0];
 const DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 const EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
 const SKIP_DIRS = new Set([".worktrees", "node_modules", "build"]);
-const FENCE = /^\s*(`{3,}|~{3,})/;
-const READ_FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const ATX_HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)/;
 const DOC_INCLUDES = ["**/doc/**/*.md", "**/docs/**/*.md", "README.md", "AGENTS.md"];
 const DOC_EXCLUDE_GLOBS = ["**/node_modules/**", ".pi/gauntlet/**", ".worktrees/**"];
 const SCHEMA = `
@@ -215,8 +215,10 @@ function ensureExclude(root) {
 async function openDb(root, prepared) {
   const { DatabaseSync } = await import("node:sqlite");
   const dbPath = join(root, ".pi/gauntlet/index.sqlite");
+  const hasCurrentSchema = (db) => Number(db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value) === SCHEMA_VERSION;
   if (prepared) {
     const db = new DatabaseSync(dbPath, { readOnly: true });
+    if (!hasCurrentSchema(db)) die("gauntlet-spec-index: stale prepared index; run --prepare first");
     db.exec("PRAGMA temp_store = MEMORY");
     return db;
   }
@@ -244,8 +246,7 @@ async function openDb(root, prepared) {
   try {
     db = new DatabaseSync(dbPath);
     db.exec("PRAGMA busy_timeout = 2000");
-    const row = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get();
-    if (Number(row?.value) !== SCHEMA_VERSION) return rebuild(db);
+    if (!hasCurrentSchema(db)) return rebuild(db);
     return db;
   } catch (e) {
     const missingMeta = e?.code === "ERR_SQLITE_ERROR" && e.errcode === 1 && /no such table:\s*meta/i.test(e.message);
@@ -256,14 +257,12 @@ async function openDb(root, prepared) {
   }
 }
 
-function fenceMask(lines, read = false) {
-  // Ranked lookup keeps the legacy fence rules for indexed titles and states.
-  const fence = read ? READ_FENCE : FENCE;
+function fenceMask(lines) {
   const mask = new Array(lines.length).fill(false);
   let open = null;
   for (let i = 0; i < lines.length; i++) {
-    const m = fence.exec(lines[i]);
-    const suffix = read && m ? lines[i].slice(m[0].length) : "";
+    const m = FENCE.exec(lines[i]);
+    const suffix = m ? lines[i].slice(m[0].length) : "";
     if (open) {
       mask[i] = true;
       if (m && m[1][0] === open.ch && m[1].length >= open.len && !/[^ \t]/.test(suffix)) open = null;
@@ -275,25 +274,32 @@ function fenceMask(lines, read = false) {
   return mask;
 }
 
-function fullyMarked(lines, h1, pattern) {
+const headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
+
+function fullyMarked(lines, fenced, h1, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
-    if (/^## /.test(lines[i]) || FENCE.test(lines[i])) break;
+    // A fenced example is opaque, not the end of the title section.
+    if (fenced[i]) continue;
+    if (headingAt(lines, fenced, i)?.[1] === "##") break;
     if (pattern.test(lines[i])) return true;
   }
   return false;
 }
 
 function findTitle(lines, fenced, path) {
-  const h1 = lines.findIndex((l, i) => !fenced[i] && l.startsWith("# "));
-  const title = (h1 >= 0 ? lines[h1].slice(2).trim() : "") || basename(path, ".md");
-  return { h1, title };
+  for (let i = 0; i < lines.length; i++) {
+    const atx = headingAt(lines, fenced, i);
+    if (atx?.[1] === "#") return { h1: i, title: atx[2]?.trim() || basename(path, ".md") };
+  }
+  return { h1: -1, title: basename(path, ".md") };
 }
 
 function extract(text, path, pattern = FULLY_BANNER) {
   const lines = text.split(/\r?\n/);
-  const { h1, title } = findTitle(lines, fenceMask(lines), path);
-  const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
+  const fenced = fenceMask(lines);
+  const { h1, title } = findTitle(lines, fenced, path);
+  const state = fullyMarked(lines, fenced, h1, pattern) ? "superseded" : "live";
   return { title, state };
 }
 
@@ -404,16 +410,16 @@ function cutPassages(lines, fenced) {
   const flush = (end) => {
     if (start >= 0) {
       while (end > start + 1 && !lines[end - 1].trim()) end--;
-      out.push({ heading, text: lines.slice(start, end).join("\n"), lineCount: end - start, score: 0 });
+      out.push({ heading, start, text: lines.slice(start, end).join("\n"), lineCount: end - start, score: 0 });
     }
     start = -1;
     pendingHeading = false;
   };
   for (let i = 0; i < lines.length; i++) {
-    const atx = !fenced[i] && /^ {0,3}#{1,6}(?:[ \t]+(.*)|$)/.exec(lines[i]);
+    const atx = headingAt(lines, fenced, i);
     if (atx) {
       flush(i);
-      heading = (atx[1] ?? "").replace(/(?:^|\s)#+\s*$/, "").trim();
+      heading = (atx[2] ?? "").replace(/(?:^|\s)#+\s*$/, "").trim();
       start = i;
       pendingHeading = true;
     } else if (!fenced[i] && !lines[i].trim()) {
@@ -482,11 +488,14 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
   const add = (row, isNamed) => {
     if (!row || docs.has(row.path)) return;
     const lines = row.body.split(/\r?\n/);
-    const fenced = fenceMask(lines, true);
+    const fenced = fenceMask(lines);
     const units = cutPassages(lines, fenced);
     const { h1, title } = findTitle(lines, fenced, row.path);
-    if (isNamed && units.length) units[0].score = Infinity;
-    docs.set(row.path, { path: row.path, lines, h1, title, units });
+    if (isNamed && units.length) {
+      const first = units.find((unit) => headingAt(lines, fenced, unit.start)) ?? units[0];
+      first.score = Infinity;
+    }
+    docs.set(row.path, { path: row.path, lines, fenced, h1, title, units });
   };
   const byPath = db.prepare("SELECT path, body FROM phrase_specs WHERE path = ?");
   for (const path of named) add(byPath.get(path), true);
@@ -543,8 +552,8 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       records ??= telemetryCorpus(root);
       const files = modifiedFiles(root, doc.path, records);
       if (files) row("files", filesCell(doc.path), filesCell(files));
-      const { lines, h1 } = doc;
-      for (let i=h1+1; h1>=0 && i<lines.length && /^(?:>|\s*$)/.test(lines[i]); i++) {
+      const { lines, fenced, h1 } = doc;
+      for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
         const mark = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\(.+\) - (.+)$/.exec(lines[i]);
         if (mark && mark[2] !== 'fully') row('mark', filesCell(doc.path), filesCell(mark[2]), filesCell(mark[1]));
       }

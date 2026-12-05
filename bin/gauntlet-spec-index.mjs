@@ -290,14 +290,14 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
 }
 
 // src/bins/gauntlet-spec-index.mjs
-var SCHEMA_VERSION = 4;
+var SCHEMA_VERSION = 5;
 var FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
 var MIN_NODE = [24, 15, 0];
 var DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 var EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
 var SKIP_DIRS = /* @__PURE__ */ new Set([".worktrees", "node_modules", "build"]);
-var FENCE = /^\s*(`{3,}|~{3,})/;
-var READ_FENCE = /^ {0,3}(`{3,}|~{3,})/;
+var FENCE = /^ {0,3}(`{3,}|~{3,})/;
+var ATX_HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)/;
 var DOC_INCLUDES = ["**/doc/**/*.md", "**/docs/**/*.md", "README.md", "AGENTS.md"];
 var DOC_EXCLUDE_GLOBS = ["**/node_modules/**", ".pi/gauntlet/**", ".worktrees/**"];
 var SCHEMA = `
@@ -488,8 +488,10 @@ function ensureExclude(root) {
 async function openDb(root, prepared) {
   const { DatabaseSync } = await import("node:sqlite");
   const dbPath = join4(root, ".pi/gauntlet/index.sqlite");
+  const hasCurrentSchema = (db2) => Number(db2.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value) === SCHEMA_VERSION;
   if (prepared) {
     const db2 = new DatabaseSync(dbPath, { readOnly: true });
+    if (!hasCurrentSchema(db2)) die("gauntlet-spec-index: stale prepared index; run --prepare first");
     db2.exec("PRAGMA temp_store = MEMORY");
     return db2;
   }
@@ -520,8 +522,7 @@ async function openDb(root, prepared) {
   try {
     db = new DatabaseSync(dbPath);
     db.exec("PRAGMA busy_timeout = 2000");
-    const row = db.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get();
-    if (Number(row?.value) !== SCHEMA_VERSION) return rebuild(db);
+    if (!hasCurrentSchema(db)) return rebuild(db);
     return db;
   } catch (e) {
     const missingMeta = e?.code === "ERR_SQLITE_ERROR" && e.errcode === 1 && /no such table:\s*meta/i.test(e.message);
@@ -534,13 +535,12 @@ async function openDb(root, prepared) {
     throw e;
   }
 }
-function fenceMask(lines, read = false) {
-  const fence = read ? READ_FENCE : FENCE;
+function fenceMask(lines) {
   const mask = new Array(lines.length).fill(false);
   let open = null;
   for (let i = 0; i < lines.length; i++) {
-    const m = fence.exec(lines[i]);
-    const suffix = read && m ? lines[i].slice(m[0].length) : "";
+    const m = FENCE.exec(lines[i]);
+    const suffix = m ? lines[i].slice(m[0].length) : "";
     if (open) {
       mask[i] = true;
       if (m && m[1][0] === open.ch && m[1].length >= open.len && !/[^ \t]/.test(suffix)) open = null;
@@ -551,23 +551,28 @@ function fenceMask(lines, read = false) {
   }
   return mask;
 }
-function fullyMarked(lines, h1, pattern) {
+var headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
+function fullyMarked(lines, fenced, h1, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
-    if (/^## /.test(lines[i]) || FENCE.test(lines[i])) break;
+    if (fenced[i]) continue;
+    if (headingAt(lines, fenced, i)?.[1] === "##") break;
     if (pattern.test(lines[i])) return true;
   }
   return false;
 }
 function findTitle(lines, fenced, path) {
-  const h1 = lines.findIndex((l, i) => !fenced[i] && l.startsWith("# "));
-  const title = (h1 >= 0 ? lines[h1].slice(2).trim() : "") || basename2(path, ".md");
-  return { h1, title };
+  for (let i = 0; i < lines.length; i++) {
+    const atx = headingAt(lines, fenced, i);
+    if (atx?.[1] === "#") return { h1: i, title: atx[2]?.trim() || basename2(path, ".md") };
+  }
+  return { h1: -1, title: basename2(path, ".md") };
 }
 function extract(text, path, pattern = FULLY_BANNER) {
   const lines = text.split(/\r?\n/);
-  const { h1, title } = findTitle(lines, fenceMask(lines), path);
-  const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
+  const fenced = fenceMask(lines);
+  const { h1, title } = findTitle(lines, fenced, path);
+  const state = fullyMarked(lines, fenced, h1, pattern) ? "superseded" : "live";
   return { title, state };
 }
 function refresh(db, root, corpus) {
@@ -677,16 +682,16 @@ function cutPassages(lines, fenced) {
   const flush = (end) => {
     if (start >= 0) {
       while (end > start + 1 && !lines[end - 1].trim()) end--;
-      out.push({ heading, text: lines.slice(start, end).join("\n"), lineCount: end - start, score: 0 });
+      out.push({ heading, start, text: lines.slice(start, end).join("\n"), lineCount: end - start, score: 0 });
     }
     start = -1;
     pendingHeading = false;
   };
   for (let i = 0; i < lines.length; i++) {
-    const atx = !fenced[i] && /^ {0,3}#{1,6}(?:[ \t]+(.*)|$)/.exec(lines[i]);
+    const atx = headingAt(lines, fenced, i);
     if (atx) {
       flush(i);
-      heading = (atx[1] ?? "").replace(/(?:^|\s)#+\s*$/, "").trim();
+      heading = (atx[2] ?? "").replace(/(?:^|\s)#+\s*$/, "").trim();
       start = i;
       pendingHeading = true;
     } else if (!fenced[i] && !lines[i].trim()) {
@@ -752,11 +757,14 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
   const add = (row2, isNamed) => {
     if (!row2 || docs.has(row2.path)) return;
     const lines = row2.body.split(/\r?\n/);
-    const fenced = fenceMask(lines, true);
+    const fenced = fenceMask(lines);
     const units2 = cutPassages(lines, fenced);
     const { h1, title } = findTitle(lines, fenced, row2.path);
-    if (isNamed && units2.length) units2[0].score = Infinity;
-    docs.set(row2.path, { path: row2.path, lines, h1, title, units: units2 });
+    if (isNamed && units2.length) {
+      const first = units2.find((unit) => headingAt(lines, fenced, unit.start)) ?? units2[0];
+      first.score = Infinity;
+    }
+    docs.set(row2.path, { path: row2.path, lines, fenced, h1, title, units: units2 });
   };
   const byPath = db.prepare("SELECT path, body FROM phrase_specs WHERE path = ?");
   for (const path of named) add(byPath.get(path), true);
@@ -814,8 +822,8 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       records ??= telemetryCorpus(root);
       const files = modifiedFiles(root, doc.path, records);
       if (files) row("files", filesCell(doc.path), filesCell(files));
-      const { lines, h1 } = doc;
-      for (let i = h1 + 1; h1 >= 0 && i < lines.length && /^(?:>|\s*$)/.test(lines[i]); i++) {
+      const { lines, fenced, h1 } = doc;
+      for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
         const mark = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\(.+\) - (.+)$/.exec(lines[i]);
         if (mark && mark[2] !== "fully") row("mark", filesCell(doc.path), filesCell(mark[2]), filesCell(mark[1]));
       }

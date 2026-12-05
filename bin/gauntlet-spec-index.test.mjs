@@ -216,7 +216,7 @@ test("read keeps headings and fenced blocks intact and skips oversized passages"
   assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "7"], ["Relay", "1"], ["Fenced", "9"], ["Large", "1"]]);
   for (const fence of [tilde, backtick]) assert.ok(result.stdout.includes(fence.join("\n")));
   assert.deepEqual(result.rows.filter(([k]) => k === "doc" || k === "mark"), [["doc", path, "Relay"]]);
-  assert.deepEqual(run(root, ["--phrase", "Relay"]).rows.at(-1), ["1", path, "Not a title", "Relay", "Relay"]);
+  assert.deepEqual(run(root, ["--phrase", "Relay"]).rows.at(-1), ["1", path, "Relay", "Relay", "Relay"]);
   assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay"]).rows.at(-1), ["not read", path, "Large"]);
   write(root, path, "# Archive\n\nRelay\n\nPort\n");
   assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay\n\nPort"]).rows, [["phrase", "Relay Port", "1"], ["not read", path, "(match spans passages)"]]);
@@ -225,7 +225,7 @@ test("read keeps headings and fenced blocks intact and skips oversized passages"
 test("prepared lookup reads cached marks and passages even after file removal", t => {
   const root = gitRepo(); t.after(() => rmSync(root, {recursive:true, force:true}));
   const p = 'doc/specs/archive.md', successor = 'doc/specs/routes.md';
-  write(root, p, `# Archive\n\n> **Superseded by:** [${successor}](routes.md) - Limits\n\n## Delivery\n\nForward with ParcelRelay.\n`);
+  write(root, p, `  # Archive\n\n> **Superseded by:** [${successor}](routes.md) - Limits\n\n## Delivery\n\nForward with ParcelRelay.\n`);
   assert.equal(run(root,['--prepare']).status,0);
   rmSync(join(root,p));
   const args = ['--read','--phrase','ParcelRelay'];
@@ -241,7 +241,7 @@ test("a request-named amendment needs no phrase hit and still obeys the passage 
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const path = "doc/specs/archive.md", successor = "doc/specs/routes.md";
   const mark = `> **Superseded by:** [${successor}](routes.md) - Limits`;
-  write(root, path, `# Delivery\n\n${mark}\n\n## Attempts\n\nStop after one try.\n`);
+  write(root, path, `<!-- generated -->\n\n# Delivery\n\n${mark}\n\n## Attempts\n\nStop after one try.\n`);
   const args = ["--read", "--named", path];
   const named = ["named", path, "live"];
   assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Delivery"], ["mark", path, "Limits", successor],
@@ -472,7 +472,7 @@ test("4: schema_version mismatch rebuilds the db", (t) => {
   const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(paths(r).length, 2);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "4");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "5");
 });
 
 test("5: a non-SQLite database is rebuilt", (t) => {
@@ -482,7 +482,7 @@ test("5: a non-SQLite database is rebuilt", (t) => {
   const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "4");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "5");
 });
 
 test("6: telemetry join is output-only and tolerant", (t) => {
@@ -601,6 +601,16 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   });
   assert.equal(withDb(root, (database) => database.prepare("SELECT state FROM specs WHERE path = 'doc/specs/a.md'").get().state), "live");
   assert.equal(withDb(root, (database) => database.prepare("SELECT title FROM specs WHERE path = 'doc/specs/blank-title.md'").get().title), "blank-title");
+
+  const live = "doc/specs/live.md", retired = "doc/specs/retired.md";
+  write(root, live, `# Live\n\n~~~\n~~~text\n${banner}\n~~~\n\nRelay.\n`);
+  write(root, retired, `# Retired\n\n~~~\n~~~text\n~~~\n\n${banner}\n\nRelay.\n`);
+  const read = run(root, ["--read", "--named", live, "--named", retired, "--phrase", "Relay"]);
+  assert.equal(read.status, 0, read.stderr);
+  assert.deepEqual(read.rows.filter(([kind]) => ["named", "phrase", "doc"].includes(kind)), [
+    ["named", live, "live"], ["named", retired, "superseded"], ["phrase", "Relay", "1"], ["doc", live, "Live"],
+  ]);
+  assert.ok(read.rows.some(([line]) => line === "Relay."));
 });
 
 test("read pages preserve every ordered row and admit before cutting passage lines", (t) => {
@@ -681,14 +691,22 @@ test("D11: unknown --corpus exits 1 with usage", (t) => {
   assert.equal(run(root, ["--phrase", "zephyr widget", "--corpus"]).status, 1);
 });
 
-test("D12: a schema 3 cache is rebuilt to 4 with both tables present", (t) => {
+test("D12: a schema 4 cache is rejected in prepared mode and rebuilt on refresh", (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  run(root, ["--phrase", "zephyr widget"]);
-  withDb(root, (database) => database.prepare("UPDATE meta SET value = '3' WHERE key = 'schema_version'").run());
-  const r = run(root, ["--phrase", "zephyr widget"]);
+  const args = ["--phrase", "zephyr widget"];
+  run(root, args);
+  withDb(root, (database) => {
+    database.prepare("UPDATE meta SET value = '4' WHERE key = 'schema_version'").run();
+    database.prepare("UPDATE specs SET state = 'superseded' WHERE path = 'doc/specs/a.md'").run();
+  });
+  const prepared = run(root, ["--prepared", ...args]);
+  assert.equal(prepared.status, 2);
+  assert.match(prepared.stderr, /--prepare/);
+  const r = run(root, args);
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "4");
+  assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "5");
   const tables = withDb(root, (database) => database.prepare("SELECT name FROM sqlite_master WHERE name IN ('specs', 'docs') ORDER BY name").all().map((row) => row.name));
   assert.deepEqual(tables, ["docs", "specs"]);
   const cols = withDb(root, (database) => database.prepare("PRAGMA table_info(files)").all().map((row) => row.name));
