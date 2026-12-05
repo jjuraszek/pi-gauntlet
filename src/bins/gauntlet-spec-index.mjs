@@ -18,6 +18,7 @@ const DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writ
 const EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
 const SKIP_DIRS = new Set([".worktrees", "node_modules", "build"]);
 const FENCE = /^\s*(`{3,}|~{3,})/;
+const READ_FENCE = /^ {0,3}(`{3,}|~{3,})/;
 const DOC_INCLUDES = ["**/doc/**/*.md", "**/docs/**/*.md", "README.md", "AGENTS.md"];
 const DOC_EXCLUDE_GLOBS = ["**/node_modules/**", ".pi/gauntlet/**", ".worktrees/**"];
 const SCHEMA = `
@@ -255,15 +256,18 @@ async function openDb(root, prepared) {
   }
 }
 
-function fenceMask(lines) {
+function fenceMask(lines, read = false) {
+  // Ranked lookup keeps the legacy fence rules for indexed titles and states.
+  const fence = read ? READ_FENCE : FENCE;
   const mask = new Array(lines.length).fill(false);
   let open = null;
   for (let i = 0; i < lines.length; i++) {
-    const m = FENCE.exec(lines[i]);
+    const m = fence.exec(lines[i]);
+    const suffix = read && m ? lines[i].slice(m[0].length) : "";
     if (open) {
       mask[i] = true;
-      if (m && m[1][0] === open.ch && m[1].length >= open.len) open = null;
-    } else if (m) {
+      if (m && m[1][0] === open.ch && m[1].length >= open.len && !/[^ \t]/.test(suffix)) open = null;
+    } else if (m && (m[1][0] === "~" || !suffix.includes("`"))) {
       mask[i] = true;
       open = { ch: m[1][0], len: m[1].length };
     }
@@ -280,11 +284,15 @@ function fullyMarked(lines, h1, pattern) {
   return false;
 }
 
-function extract(text, path, pattern = FULLY_BANNER) {
-  const lines = text.split(/\r?\n/);
-  const fenced = fenceMask(lines);
+function findTitle(lines, fenced, path) {
   const h1 = lines.findIndex((l, i) => !fenced[i] && l.startsWith("# "));
   const title = (h1 >= 0 ? lines[h1].slice(2).trim() : "") || basename(path, ".md");
+  return { h1, title };
+}
+
+function extract(text, path, pattern = FULLY_BANNER) {
+  const lines = text.split(/\r?\n/);
+  const { h1, title } = findTitle(lines, fenceMask(lines), path);
   const state = fullyMarked(lines, h1, pattern) ? "superseded" : "live";
   return { title, state };
 }
@@ -390,9 +398,7 @@ function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMa
   if (limit !== undefined) print("more", matches.size - rank);
 }
 
-function cutPassages(body) {
-  const lines = body.split(/\r?\n/);
-  const fenced = fenceMask(lines);
+function cutPassages(lines, fenced) {
   const out = [];
   let heading = "(top)", start = -1, pendingHeading = false;
   const flush = (end) => {
@@ -475,14 +481,17 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
   const docs = new Map();
   const add = (row, isNamed) => {
     if (!row || docs.has(row.path)) return;
-    const units = cutPassages(row.body);
+    const lines = row.body.split(/\r?\n/);
+    const fenced = fenceMask(lines, true);
+    const units = cutPassages(lines, fenced);
+    const { h1, title } = findTitle(lines, fenced, row.path);
     if (isNamed && units.length) units[0].score = Infinity;
-    docs.set(row.path, { ...row, units });
+    docs.set(row.path, { path: row.path, lines, h1, title, units });
   };
-  const byPath = db.prepare("SELECT path, title, body FROM phrase_specs WHERE path = ?");
+  const byPath = db.prepare("SELECT path, body FROM phrase_specs WHERE path = ?");
   for (const path of named) add(byPath.get(path), true);
   if (hits.size) {
-    const ranked = db.prepare("SELECT path, title, body FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
+    const ranked = db.prepare("SELECT path, body FROM phrase_specs WHERE phrase_specs MATCH ? ORDER BY bm25(phrase_specs), path");
     for (const row of ranked.iterate(phrases.map(match).join(" OR "))) {
       if (hits.has(row.path)) add(row, false);
     }
@@ -534,9 +543,8 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       records ??= telemetryCorpus(root);
       const files = modifiedFiles(root, doc.path, records);
       if (files) row("files", filesCell(doc.path), filesCell(files));
-      const lines = doc.body.split(/\r?\n/), fenced = fenceMask(lines);
-      const title = lines.findIndex((line,i) => !fenced[i] && line.startsWith('# '));
-      for (let i=title+1; title>=0 && i<lines.length && /^(?:>|\s*$)/.test(lines[i]); i++) {
+      const { lines, h1 } = doc;
+      for (let i=h1+1; h1>=0 && i<lines.length && /^(?:>|\s*$)/.test(lines[i]); i++) {
         const mark = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\(.+\) - (.+)$/.exec(lines[i]);
         if (mark && mark[2] !== 'fully') row('mark', filesCell(doc.path), filesCell(mark[2]), filesCell(mark[1]));
       }

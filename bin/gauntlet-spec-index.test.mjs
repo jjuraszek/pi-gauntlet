@@ -204,12 +204,19 @@ test("read keeps headings and fenced blocks intact and skips oversized passages"
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const path = "doc/specs/archive.md";
-  write(root, path, `Relay before title\n\n# Relay\n\n## Fenced\n\n~~~\nRelay\n\n## not a heading\n~~~\n\n## Large\n\nRelay ${"x".repeat(512)}\n\nRelay after large block\n`);
+  const tilde = ["~~~text", "~~~example", "", "# Not a title", "> **Superseded by:** [next.md](next.md) - Limits", "Relay", "~~~~ \t"];
+  const backtick = ["````text", "`````example", "", "```", "~~~~", "Relay", "   ```` \t"];
+  write(root, path, [
+    ...tilde, "", "# Relay", "", "## Fenced", "", ...backtick, "",
+    "## Large", "", `Relay ${"x".repeat(512)}`, "", "Relay after large block", "",
+  ].join("\n"));
   write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 400 } } }));
   const result = run(root, ["--read", "--phrase", "Relay"]);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "1"], ["Relay", "1"], ["Fenced", "7"], ["Large", "1"]]);
-  assert.ok(result.stdout.includes("~~~\nRelay\n\n## not a heading\n~~~"));
+  assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "7"], ["Relay", "1"], ["Fenced", "9"], ["Large", "1"]]);
+  for (const fence of [tilde, backtick]) assert.ok(result.stdout.includes(fence.join("\n")));
+  assert.deepEqual(result.rows.filter(([k]) => k === "doc" || k === "mark"), [["doc", path, "Relay"]]);
+  assert.deepEqual(run(root, ["--phrase", "Relay"]).rows.at(-1), ["1", path, "Not a title", "Relay", "Relay"]);
   assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay"]).rows.at(-1), ["not read", path, "Large"]);
   write(root, path, "# Archive\n\nRelay\n\nPort\n");
   assert.deepEqual(run(root, ["--read", "--unread", "--phrase", "Relay\n\nPort"]).rows, [["phrase", "Relay Port", "1"], ["not read", path, "(match spans passages)"]]);
