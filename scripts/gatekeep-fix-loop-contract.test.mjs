@@ -74,8 +74,8 @@ test('finding artifacts separate ordinary blockers, group stale-spec blockers an
   const staleSpecs = readFileSync(new URL('skills/gatekeep-pr/reference/stale-specs.md', root), 'utf8');
   assert.match(staleSpecs, /After ordinary blocker ACs group all selected stale-spec blockers into one `stale specs:[^`]+` AC and one ledger row/);
   assert.match(artifacts, /Description-target and reply payloads never become ACs or ledger rows/);
-  assert.match(artifacts, /missing tool.*never guess/);
-  assert.match(fixWave, /settle only per-pass wave fields; retain `repair\.wave\.spec` and `repair\.wave\.ledger` and all row history until terminal teardown/);
+  assert.match(artifacts, /unavailable resolver leaves pi file work waiting on that tool, without guessing budgets; continue independent work/);
+  assert.match(fixWave, /settle only per-pass wave fields; retain `repair\.wave\.spec`, `repair\.wave\.ledger`, `repair\.wave\.checkpoint_history` and all row history until terminal teardown/);
   for (const path of ['post-selection-loop.md', 'batch.md']) {
     const owner = readFileSync(new URL(`skills/gatekeep-pr/reference/${path}`, root), 'utf8');
     for (const token of ['repair.wave.spec', 'repair.wave.ledger', 'missing', 'stuck - run record unreadable']) {

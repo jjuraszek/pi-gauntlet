@@ -49,7 +49,7 @@ Otherwise choose the available row that settles this PR with the fewest human st
 
 | Row | Availability | Pick |
 |---|---|---|
-| `deliver` | Helpers, positive maxFixRounds, head_pushable true | Run the persistent delivery course to readiness, obstacle or cap; use `fix-wave.md` accounting. |
+| `deliver` | Helpers, positive maxFixRounds, head_pushable true | Run the persistent delivery course to readiness, obstacle or cap; use `fix-wave.md` accounting. On the first menu with a rule 3 author choice, add to the offered `deliver` row: "I'll deliver everything else first, then ask you about <choice>." Name the concrete choice. |
 | `deliver with nits` | Delivery available and nits remain, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix) | Store deliver-nits; take the displayed spec edits and all current and later ordinary nits. |
 | `assess` | Initial or obstacle | Post open blockers with locators as one head-pinned review through `post-selection-loop.md` `### Fix wave`; with zero blockers post nothing. Render assess-terminal, without repair or sync; keep C# replies behind reply. |
 | `reject` | Initial or obstacle; `work_started == false`; `reject_withdrawn == false`; at least one open approach blocker; PR `OPEN` | Open the reject menu through `reject.md`. Write nothing. |

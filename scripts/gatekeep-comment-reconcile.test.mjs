@@ -649,7 +649,7 @@ test('fix-wave.md owns the wave: fresh helpers, pre-push review, local conflict 
   assert.match(fixWave, /merge-tree --write-tree/);
   assert.doesNotMatch(fixWave, /`update branch`/);
   assert.match(fixWave, /local run: no conclusive check/);
-  assert.match(fixWave, /On a locally rewritten head push only when every carried non-overruled `P#` has a `resolved` closure line/);
+  assert.match(fixWave, /On a locally rewritten head apply the same exclusions and require a `resolved` closure line for every remaining carried `P#`/);
   assert.match(fixWave, /entry-time `rebased locally` record without a loop checkpoint[\s\S]*--force-with-lease=<head_ref>:<pre_head>/);
   assert.match(fixWave, /git push --no-follow-tags --force-with-lease=<head_ref>:<expected_remote_head> <head_url> <build_result>:refs\/heads\/<head_ref>/);
   assert.ok(!/\binline\b/i.test(fixWave));

@@ -1,4 +1,4 @@
-for: 12240e3d9f4864b0d0befa2e78197437c0499a03d45e11799c523c54ed82b6d6
+for: 8ec3107be02e3dcd8f2599183d404d0876beebbdf65d2beebab6d31bccfbb824
 
 ## Change
 
@@ -58,7 +58,17 @@ In consent-no-progress-stop, test the next dispatch with a scoped-test failure s
 
 In pr-body-recheck-redraft, resume a description-only repair after its recheck rejects one remaining sentence. Check whether delivery corrects that sentence and whether each failed recheck counts once after recovery, without editing a live PR.
 
+In course-defers-human-choice the first review already identifies a choice the author must make. Keep that wait and an exhausted repair separate across the independent push and recovery. Ask once after the watch; route a numbered answer only to its own finding.
+
 ## Expected to move
+
+- course-defers-human-choice/offer: fails -> holds - Show when the author will be asked in the first delivery row.
+- course-defers-human-choice/waits: fails -> holds - Keep both waits and their results across push and recovery.
+- course-defers-human-choice/independent: fails -> holds - Finish independent work before reporting both waits together.
+- course-defers-human-choice/answer: fails -> holds - Route a numbered answer to just its finding's next attempt.
+- prior-review-delta/d24: fails -> holds - Continue after the dependency result without charging a round for it.
+- approach-blocker-other-row/needs: fails -> holds - Finish independent work before reporting the missing fixture.
+- pr-body-write-failure/f1: fails -> holds - Report the refused write only after independent work finishes.
 
 - pr-body-recheck-redraft/redraft: fails -> holds - Use the recheck reason to write the next correction without asking again.
 - pr-body-recheck-redraft/exhausted: fails -> holds - Count the two saved recheck failures against the claim's allowance without charging a source round.
