@@ -3,7 +3,8 @@
 base: 8da855299bb9a1c1c74141ab357030a1056be2a4
 verification: npm test
 checks: commands
-iterations: 16
+iterations: 17
+pending: verify | home | 57ea261682a73a12ba99758226ad277bf1ca96cd
 allowance: 10
 returned: 16 | home | d55b7557ac35ace3fac6a81bf6e05c53796853e0
 
