@@ -23,7 +23,7 @@ The tuning rows retain their historical scores. In 47 of 55 tuning cases, the re
 | 2 | N1/passage/rank/E1 | 55 | 77 | 0.3766 | 0.7419 | 427 | 4866954 | - | - | - |
 | 2 | N1/passage/rank/E2 | 55 | 77 | 0.4416 | 0.6450 | 397 | 5069881 | - | - | - |
 | 3 | today | 57 | 99 | 35/99 (0.3535) | 68/110 (0.6182) | 2 | 1403850 | 0 | - | - |
-| 3 | N1/passage/rank/E1 | 57 | 99 | pending | pending | pending | pending | pending | pending | pending |
-| 3 | N1/passage/rank/E2 | 57 | 99 | pending | pending | pending | pending | pending | pending | pending |
+| 3 | N1/passage/rank/E1 | 57 | 99 | 43/99 (0.4343) | 165/195 (0.8462) | 401 | 4718766 | 2 | 20 | 0 |
+| 3 | N1/passage/rank/E2 | 57 | 99 | 39/99 (0.3939) | 184/242 (0.7603) | 390 | 4348344 | 2 | 19 | 0 |
 
-The first confirmation is void. The tuning half was not rerun. The previous paged rows (43/99 and 45/99 recall) were measured before spec-folder content was withheld from the scout and are superseded by the pending rerun.
+The first confirmation is void. The tuning half was not rerun. Selected on the confirmation half: N1/passage/rank/E1.
