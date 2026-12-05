@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A delivery pick keeps requirements in force while independent repairs ship. At the end the gate shows any proposed requirement change beside the original; another delivery pick does not accept it.
+
 - Delivery continues past a repair or sync limit when a problem closed since that limit was set. Without a closure, picking `deliver` at the limit adds attempts only to the exhausted budget.
 
 - After a delivery pick, the PR gate keeps watching a running required check or automated review instead of asking for another pick when the watch window ends.

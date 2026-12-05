@@ -28,7 +28,7 @@ Normalize the numeric selection to its rendered row; treat other strings through
 | `preserve contract` | Keep the baseline, omit only the rejected payload on this re-run, preserve every independent blocker and resume scope-preserving course work. |
 | `stop` | Run teardown's non-final stop. |
 
-`show evidence` displays the proposal without settling anything.
+During delivery preserve the requirement without a menu. For a file repair use Exit check's helper-result row. For a required sync, after restore and assert, retain the proposal with the blocked sync. Skip that sync until its prerequisite changes. Finish independent repairs, description corrections, review, safe ordinary push and watches. At the one end report show both wordings under the numbered problem and name the work the sync prevented. Only explicit acceptance for that problem invokes the amendment; an answer keeping the requirement settles only that proposal. `show evidence` settles nothing.
 
 ### Pick lifecycle
 
@@ -78,7 +78,7 @@ Evaluate before every iteration and after every head, digest, or record change. 
 |---|---|
 | readiness | Every `### Merge preconditions` holds and no outstanding terminal `fix-nits` or `rebase` action remains; deliver-nits requires resolved closure lines for authorized nits other than recorded waits. List remaining nonblocking waits without asking; render final directly, with omissions from `menus.md`. Permission never converts a repairable source gap into readiness. |
 | final apart from base lag | Outside the delivery body (course unset or a one-shot final pick has returned), with no outstanding terminal action, when `BEHIND` is the only failed merge precondition and `menus.md`'s `rebase` row qualifies, render final without `merge` or `fast-forward`. Never skip required sync under delivery. |
-| obstacle | Resolve the table below; render obstacle with its concrete reason, except contract exception and closed PR use their own templates. |
+| obstacle | Resolve the table below; render obstacle with its concrete reason, except contract exception outside delivery and closed PR use their own templates. |
 | cap | Skip the repair-round cap while `repair.wave.action: rebase` is outstanding. Otherwise, when rounds_used reaches rounds_cap apply the cap table in `fix-wave.md` `## Wave` to `rounds`. Apply the sync cap at Sync admission, not as a standalone exit. Finish an admitted sync's review and, when it passes, push, watch and re-review before any cap exit. |
 
 Resolve every unmet merge prerequisite; retain failed prerequisites and append checkpoint history. Translate the internal exit reasons below into the report's plain standing sentence; keep protocol markers and actual errors intact. During delivery an unlisted withhold is not a stop. Continue independent work; when none remains, wait through `### Wait course` and read the unmet prerequisite again.
@@ -100,7 +100,7 @@ Resolve every unmet merge prerequisite; retain failed prerequisites and append c
 | action_required | `viewer.is_author` true and `viewer_permission` at least `WRITE`: approve workflow run then watch under the course; otherwise use the held-run local fallback. If it yields no evidence, retain a wait during delivery; outside delivery report `stuck - workflow run awaiting approval`. |
 | Lost head_pushable | `stuck - cannot push to <head_url>:<head_ref>`; retain local commits and name destination/branch. |
 | Refused lease or moved remote under local rewrite | Compare remote against repair.wave.sync.expected_remote_head and reset to repair.wave.sync.pre_head for a loop rewrite (entry sync without that checkpoint uses its own pre_head), assert exact HEAD and tracked-clean state, then `stuck - remote head moved`; assertion failure hard-stops. |
-| Sync failed | Restore and assert before `stuck - sync: <reason>`; failed assertion hard-stops. |
+| Sync failed outside the delivery contract wait | Restore and assert before `stuck - sync: <reason>`; failed assertion hard-stops. |
 | Disabled merge policy at readiness | Read existing repository policy flags; `merge policy <policy> is disabled on <owner>/<repo>`. |
 | Paired task artifact present at the assessed head | Keep one file blocker per path from `### Plan-free head`; draft removal through `findings.md` and repair only under delivery authority. |
 | Assessed-head tree lookup failed | Exit `stuck - tree lookup failed` with the path and actual lookup error from `### Plan-free head`; retain the failed prerequisite. |

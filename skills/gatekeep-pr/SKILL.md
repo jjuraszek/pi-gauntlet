@@ -86,7 +86,7 @@ Before sending any report, menu or external payload, reread it for internal jarg
 ## Red flags - STOP
 
 - Merging around an undispositioned failing check or a binding pending check, or a merge-state withhold under `reference/post-selection-loop.md` `### Merge preconditions` - owner: `reference/findings.md` `## Dispositions`.
-- A menu rendered under deliver before an exit condition, other than the contract-exception template; a menu not rendered from `reference/menus.md`, two recommendations, a recommendation not on row 1 or no show evidence hint - owner: `reference/menus.md`.
+- A menu rendered under deliver before an exit condition; a menu not rendered from `reference/menus.md`, two recommendations, a recommendation not on row 1 or no show evidence hint - owner: `reference/menus.md`.
 - `cleanup` rendered on a non-terminal template, or cleanup steps 3-4 run on non-final stop - owner: `reference/cleanup.md` `## Non-final stop`.
 - Approving your own PR - owner: `reference/menus.md` `## final`.
 - A menu rendered without the pre-menu refresh - owner: `reference/post-selection-loop.md` `### Pre-menu refresh`.

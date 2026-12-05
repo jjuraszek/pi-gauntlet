@@ -50,7 +50,7 @@ Otherwise choose the available row that settles this PR with the fewest human st
 | Row | Availability | Pick |
 |---|---|---|
 | `deliver` | Helpers, positive maxFixRounds, head_pushable true | Run the persistent delivery course to readiness, obstacle or cap; use `fix-wave.md` accounting. On the first menu with a rule 3 author choice, add to the offered `deliver` row: "I'll deliver everything else first, then ask you about <choice>." Name the concrete choice. |
-| `deliver with nits` | Delivery available and nits remain, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix) | Store deliver-nits; take the displayed spec edits and all current and later ordinary nits. |
+| `deliver with nits` | Delivery available and nits remain, excluding [stale-spec nits without a draft](stale-specs.md#selection-and-fix) | Store deliver-nits; take displayed spec edits that replace no requirement and all current and later ordinary nits. |
 | `assess` | Initial or obstacle | Post open blockers with locators as one head-pinned review through `post-selection-loop.md` `### Fix wave`; with zero blockers post nothing. Render assess-terminal, without repair or sync; keep C# replies behind reply. |
 | `reject` | Initial or obstacle; `work_started == false`; `reject_withdrawn == false`; at least one open approach blocker; PR `OPEN` | Open the reject menu through `reject.md`. Write nothing. |
 | `approve workflow run` | Held run on assessed head; viewer_permission WRITE, MAINTAIN or ADMIN | Run `gh api --method POST repos/<base-owner>/<base-repo>/actions/runs/<id>/approve`, refresh and watch under the course. |
@@ -60,7 +60,7 @@ Otherwise choose the available row that settles this PR with the fewest human st
 
 Keep non-recommended `reject` directly after the offered `deliver` and `assess` rows, before the remaining action rows. Apply its availability equally to the first initial or obstacle menu; it does not depend on close permission, authorship or draft state. Describe its consequence as showing the saved note again with steps to post it and close the PR, with nothing written until a step is picked.
 
-For a contract proposal, show the current wording next to the proposed wording. Use the retained PR obligation when there is no spec; for an addition say the spec has no clause for the behavior. Draft the proposed wording from the requirement and the concrete change in the helper's reason; say when it drops the requirement. Offer the recommended contract row, the other contract row, then `stop`. Describe `accept contract change` as changing what the spec or the PR's stated intent requires, never as an edit to the PR description. Describe required sync for heads outside the rebase branch as merging `<base>` into the PR branch.
+For a contract proposal, show the current wording next to the proposed wording. Use the retained PR obligation when there is no spec; for an addition say the spec has no clause for the behavior. Draft the proposed wording from the requirement and the concrete change in the helper's reason; say when it drops the requirement. Outside delivery offer the recommended contract row, the other contract row, then `stop`. During delivery show both wordings at the end under their problem, without a separate menu. Describe `accept contract change` as changing what the spec or the PR's stated intent requires, never as an edit to the PR description. Describe required sync for heads outside the rebase branch as merging `<base>` into the PR branch.
 
 ### Delivery rebase wording
 
