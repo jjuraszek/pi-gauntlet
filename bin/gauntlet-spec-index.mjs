@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-spec-index.mjs
 import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync, openSync, readSync, closeSync } from "node:fs";
-import { join as join4, dirname as dirname2, basename as basename2, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
+import { join as join4, dirname as dirname3, basename as basename2, isAbsolute, matchesGlob, relative as relative2, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
@@ -289,9 +289,30 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
   }
 }
 
+// src/bins/spec-mark-format.mjs
+import { dirname as dirname2, relative } from "node:path";
+var DEFAULT_MARK_PREFIX = "> **Superseded by:**";
+var DEFAULT_MARK_OPEN = `${DEFAULT_MARK_PREFIX} [`;
+function defaultMarkScope(line, path, successor) {
+  const href = relative(dirname2(path), successor);
+  const start = `${DEFAULT_MARK_OPEN}${successor}](${href.startsWith("../") ? href : `./${href}`}) - `;
+  if (!line.startsWith(start) || /[\r\n\0]/.test(line)) return;
+  const scope = line.slice(start.length);
+  if (scope.trim()) return scope;
+}
+function parseWriterMark(line, path) {
+  if (!line.startsWith(DEFAULT_MARK_OPEN)) return;
+  for (let end = line.indexOf("](", DEFAULT_MARK_OPEN.length + 1); end !== -1; end = line.indexOf("](", end + 2)) {
+    const successor = line.slice(DEFAULT_MARK_OPEN.length, end);
+    const scope = defaultMarkScope(line, path, successor);
+    if (scope !== void 0) return { successor, scope };
+  }
+}
+
 // src/bins/gauntlet-spec-index.mjs
-var SCHEMA_VERSION = 7;
-var DEFAULT_MARK = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\((\S+)\) - (.+)$/s;
+var SCHEMA_VERSION = 8;
+var LEGACY_MARK = /^([^\]]+)\]\((\S+)\) - (.+)$/s;
+var FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
 var MIN_NODE = [24, 15, 0];
 var DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 var EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
@@ -401,7 +422,7 @@ function discover(root) {
     let real;
     try {
       real = realpathSync(abs);
-      const rel = relative(realRoot, real);
+      const rel = relative2(realRoot, real);
       if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return;
       if (!statSync2(real).isDirectory()) return;
     } catch {
@@ -485,7 +506,7 @@ function ensureExclude(root) {
   const abs = isAbsolute(rel) ? rel : join4(root, rel);
   const cur = existsSync3(abs) ? readFileSync2(abs, "utf8") : "";
   if (cur.split("\n").includes(EXCLUDE_LINE)) return;
-  mkdirSync(dirname2(abs), { recursive: true });
+  mkdirSync(dirname3(abs), { recursive: true });
   appendFileSync(abs, `${cur.length && !cur.endsWith("\n") ? "\n" : ""}${EXCLUDE_LINE}
 `);
 }
@@ -499,7 +520,7 @@ async function openDb(root, prepared) {
     db2.exec("PRAGMA temp_store = MEMORY");
     return db2;
   }
-  mkdirSync(dirname2(dbPath), { recursive: true });
+  mkdirSync(dirname3(dbPath), { recursive: true });
   const fresh = !existsSync3(dbPath);
   const create = () => {
     const db2 = new DatabaseSync(dbPath);
@@ -556,8 +577,11 @@ function fenceMask(lines) {
   return mask;
 }
 var headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
-function parseDefaultMark(line) {
-  const match2 = DEFAULT_MARK.exec(line);
+function parseDefaultMark(line, path) {
+  if (!line.startsWith(DEFAULT_MARK_OPEN)) return;
+  const mark = parseWriterMark(line, path);
+  if (mark) return mark;
+  const match2 = LEGACY_MARK.exec(line.slice(DEFAULT_MARK_OPEN.length));
   if (!match2) return;
   const [, successor, href, scope] = match2;
   let depth = 0;
@@ -567,12 +591,17 @@ function parseDefaultMark(line) {
   }
   if (depth === 0) return { successor, scope };
 }
-function fullyMarked(lines, fenced, h1, pattern) {
+function fullyMarked(lines, fenced, h1, path, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
     if (fenced[i]) continue;
     if (lines[i].startsWith("## ")) break;
-    if (pattern ? pattern.test(lines[i]) : parseDefaultMark(lines[i])?.scope === "fully") return true;
+    if (pattern) {
+      if (pattern.test(lines[i])) return true;
+    } else {
+      const mark = parseDefaultMark(lines[i], path);
+      if (mark ? mark.scope === "fully" : FULLY_BANNER.test(lines[i])) return true;
+    }
   }
   return false;
 }
@@ -585,7 +614,7 @@ function extract(text, path, pattern) {
   const lines = text.split(/\r?\n/);
   const fenced = fenceMask(lines);
   const { h1, title } = findTitle(lines, fenced, path);
-  const state = fullyMarked(lines, fenced, h1, pattern) ? "superseded" : "live";
+  const state = fullyMarked(lines, fenced, h1, path, pattern) ? "superseded" : "live";
   return { title, state };
 }
 function refresh(db, root, corpus) {
@@ -631,7 +660,7 @@ function identifierCheck(phrase) {
   }
 }
 function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read, page, unread }) {
-  const keyFor = (path) => relative(root, resolve(root, path));
+  const keyFor = (path) => relative2(root, resolve(root, path));
   const excluded = new Set(exclude.map(keyFor));
   const states = /* @__PURE__ */ new Map();
   let eligible = 0;
@@ -837,7 +866,7 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       if (files) row("files", filesCell(doc.path), filesCell(files));
       const { lines, fenced, h1 } = doc;
       for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
-        const mark = parseDefaultMark(lines[i]);
+        const mark = parseDefaultMark(lines[i], doc.path);
         if (mark && mark.scope !== "fully") row("mark", filesCell(doc.path), filesCell(mark.scope), filesCell(mark.successor));
       }
     }

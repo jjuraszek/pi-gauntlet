@@ -4,10 +4,23 @@
 import { execFileSync } from "node:child_process";
 import { chmodSync, linkSync, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname as dirname2, isAbsolute, join, relative as relative2, resolve } from "node:path";
 import { parseArgs } from "node:util";
+
+// src/bins/spec-mark-format.mjs
+import { dirname, relative } from "node:path";
+var DEFAULT_MARK_PREFIX = "> **Superseded by:**";
+var DEFAULT_MARK_OPEN = `${DEFAULT_MARK_PREFIX} [`;
+function defaultMarkScope(line, path, successor) {
+  const href = relative(dirname(path), successor);
+  const start = `${DEFAULT_MARK_OPEN}${successor}](${href.startsWith("../") ? href : `./${href}`}) - `;
+  if (!line.startsWith(start) || /[\r\n\0]/.test(line)) return;
+  const scope = line.slice(start.length);
+  if (scope.trim()) return scope;
+}
+
+// src/bins/gauntlet-spec-marks.mjs
 var utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-var defaultPrefix = "> **Superseded by:**";
 var fail = (message) => {
   throw new Error(message);
 };
@@ -60,7 +73,7 @@ function run() {
   const recovery = opt["recovery-file"];
   if (![...keys, "worktree", "successor", "spec-dir"].every((k) => opt[k]) || !isAbsolute(opt.worktree) || recovery !== void 0 && !isAbsolute(recovery)) fail(usage);
   const root = realpathSync(opt.worktree);
-  const prefix = opt["mark-prefix"] ?? defaultPrefix;
+  const prefix = opt["mark-prefix"] ?? DEFAULT_MARK_PREFIX;
   const successor = opt.successor;
   if (!prefix || /[\r\n\t]/.test(prefix) || !(action === "check" ? [opt.base, opt.commit] : [opt.head]).every((s) => /^[a-f0-9]{40}$/.test(s))) fail(usage);
   const gitInput = (input2, ...argv) => {
@@ -79,14 +92,11 @@ function run() {
   if (realpathSync(git("rev-parse", "--show-toplevel").trimEnd()) !== root) fail("not a worktree root");
   const allowed = (path) => path && !isAbsolute(path) && resolve(root, path).startsWith(`${root}/`) && !/[\x00-\x1f]/.test(path) && resolve(root, path) !== resolve(root, successor) && opt["spec-dir"].some((dir) => {
     const folder = dir.split("/").filter(Boolean).join("/");
-    return folder && `/${relative(root, dirname(resolve(root, path)))}/`.includes(`/${folder}/`);
+    return folder && `/${relative2(root, dirname2(resolve(root, path)))}/`.includes(`/${folder}/`);
   });
   const validMark = (line, path) => {
-    if (!line.startsWith(prefix) || /[\r\n\0]/.test(line)) return false;
-    if (opt["mark-prefix"] !== void 0) return line.split(/[^\w./-]+/).includes(successor) || line.includes(`[${successor}]`);
-    const href = relative(dirname(path), successor);
-    const start = `${prefix} [${successor}](${href.startsWith("../") ? href : `./${href}`}) - `;
-    return line.startsWith(start) && line.slice(start.length).trim() !== "";
+    if (opt["mark-prefix"] === void 0) return defaultMarkScope(line, path, successor) !== void 0;
+    return line.startsWith(prefix) && !/[\r\n\0]/.test(line) && (line.split(/[^\w./-]+/).includes(successor) || line.includes(`[${successor}]`));
   };
   const checkedChanges = (base, commit2) => {
     const reject = () => fail("not a mark-only commit");
@@ -194,7 +204,7 @@ function run() {
     const [path, mark, extra] = row.split("	");
     if (!path || !mark || extra !== void 0) fail("invalid marks file");
     const abs = resolve(root, path);
-    const key = relative(root, abs);
+    const key = relative2(root, abs);
     const entry = allowed(path) && /^(100(?:644|755)) blob ([a-f0-9]+)\t/.exec(git("ls-tree", "-z", opt.head, "--", key));
     if (entry && (!tracked(key) || git("diff", "--name-only", "-z", opt.head, "--", key))) fail(`modified target: ${path}`);
     const stat = entry && file(path, abs);
@@ -248,7 +258,7 @@ function run() {
     try {
       for (const item of batch) {
         if (!file(item.key, item.abs)) fail(`modified target: ${item.path}`);
-        const temp = join(dirname(item.abs), `.mark-${randomUUID()}`);
+        const temp = join(dirname2(item.abs), `.mark-${randomUUID()}`);
         writeFileSync(temp, "", { flag: "wx", mode: 384 });
         try {
           writeFileSync(temp, item.text);

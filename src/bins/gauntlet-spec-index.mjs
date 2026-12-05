@@ -8,10 +8,11 @@ import { parse as parseYaml } from "yaml";
 import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
+import { DEFAULT_MARK_OPEN, parseWriterMark } from "./spec-mark-format.mjs";
 
-const SCHEMA_VERSION = 7;
-// Default banner grammar of skills/gauntlet/brainstorm/superseding.md.
-const DEFAULT_MARK = /^> \*\*Superseded by:\*\* \[([^\]]+)\]\((\S+)\) - (.+)$/s;
+const SCHEMA_VERSION = 8;
+const LEGACY_MARK = /^([^\]]+)\]\((\S+)\) - (.+)$/s;
+const FULLY_BANNER = /^> \*\*Superseded by:\*\* \[.*\]\(.*\) - fully$/;
 const MIN_NODE = [24, 15, 0];
 const DRAFT_MARKER = "# CONTEXT DRAFT - NOT A SPEC - fully replaced at spec-writing";
 const EXCLUDE_LINE = "/.pi/gauntlet/index.sqlite*";
@@ -279,8 +280,11 @@ function fenceMask(lines) {
 
 const headingAt = (lines, fenced, i) => fenced[i] ? null : ATX_HEADING.exec(lines[i]);
 
-function parseDefaultMark(line) {
-  const match = DEFAULT_MARK.exec(line);
+function parseDefaultMark(line, path) {
+  if (!line.startsWith(DEFAULT_MARK_OPEN)) return;
+  const mark = parseWriterMark(line, path);
+  if (mark) return mark;
+  const match = LEGACY_MARK.exec(line.slice(DEFAULT_MARK_OPEN.length));
   if (!match) return;
   const [, successor, href, scope] = match;
   let depth = 0;
@@ -291,14 +295,20 @@ function parseDefaultMark(line) {
   if (depth === 0) return { successor, scope };
 }
 
-function fullyMarked(lines, fenced, h1, pattern) {
+function fullyMarked(lines, fenced, h1, path, pattern) {
   if (h1 < 0) return false;
   for (let i = h1 + 1; i < lines.length; i++) {
     // A fenced example is opaque, not the end of the title section.
     if (fenced[i]) continue;
     // Ranked search keeps the original title-block boundary, not the passage grammar.
     if (lines[i].startsWith("## ")) break;
-    if (pattern ? pattern.test(lines[i]) : parseDefaultMark(lines[i])?.scope === "fully") return true;
+    if (pattern) {
+      if (pattern.test(lines[i])) return true;
+    } else {
+      const mark = parseDefaultMark(lines[i], path);
+      // The old banner pattern covers legacy links, but can mistake part of a parsed scope for the link.
+      if (mark ? mark.scope === "fully" : FULLY_BANNER.test(lines[i])) return true;
+    }
   }
   return false;
 }
@@ -313,7 +323,7 @@ function extract(text, path, pattern) {
   const lines = text.split(/\r?\n/);
   const fenced = fenceMask(lines);
   const { h1, title } = findTitle(lines, fenced, path);
-  const state = fullyMarked(lines, fenced, h1, pattern) ? "superseded" : "live";
+  const state = fullyMarked(lines, fenced, h1, path, pattern) ? "superseded" : "live";
   return { title, state };
 }
 
@@ -569,7 +579,7 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
       if (files) row("files", filesCell(doc.path), filesCell(files));
       const { lines, fenced, h1 } = doc;
       for (let i = h1 + 1; h1 >= 0 && i < lines.length && !fenced[i] && /^(?:>|\s*$)/.test(lines[i]); i++) {
-        const mark = parseDefaultMark(lines[i]);
+        const mark = parseDefaultMark(lines[i], doc.path);
         if (mark && mark.scope !== "fully") row("mark", filesCell(doc.path), filesCell(mark.scope), filesCell(mark.successor));
       }
     }

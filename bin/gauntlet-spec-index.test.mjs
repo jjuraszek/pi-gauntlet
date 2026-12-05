@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { isolatedGitEnv } from "../extensions/test-support/git-env.mjs";
+import { parseWriterMark } from "../src/bins/spec-mark-format.mjs";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "gauntlet-spec-index.mjs");
 const EMPTY_AGENT = mkdtempSync(join(tmpdir(), "gsi-empty-agent-"));
@@ -234,6 +235,35 @@ test("prepared lookup reads cached marks and passages even after file removal", 
   assert.ok(cached.stdout.includes(`mark\t${p}\tLimits\t${successor}\n`));
   assert.match(cached.stdout,/Forward with ParcelRelay/);
   assert.deepEqual(run(root,args).header,['corpus','0']);
+});
+
+test("read lookup uses the writer's default-format successor and scope", (t) => {
+  const root = gitRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cases = [
+    ["doc/specs/routing.md", "doc/specs/routes.md", "./routes.md", '"Routing" section only'],
+    ["doc/specs/exports.md", "doc/specs/transport.md", "./transport.md", '"Exports" section only'],
+    ["doc/specs/retired.md", "doc/specs/transport.md", "./transport.md", "fully"],
+    ["service/doc/specs/legacy.md", "doc/specs/transport.md", "../../../doc/specs/transport.md", "fully"],
+    ["doc/specs/retry.md", "doc/specs/New Rate.md", "./New Rate.md", "Retry"],
+    ["doc/specs/rates.md", "doc/specs/Rate](1) - 2.md", "./Rate](1) - 2.md", "Retries (HTTP) - fully"],
+  ];
+  for (const [path, successor, href, scope] of cases) {
+    const mark = `> **Superseded by:** [${successor}](${href}) - ${scope}`;
+    assert.deepEqual(parseWriterMark(mark, path), { successor, scope }, path);
+    write(root, path, `# Title\n\n${mark}\n`);
+  }
+  const custom = "doc/specs/custom.md";
+  write(root, custom, "# Title\n\n> **Superseded by:** [doc/specs/transport.md](./transport.md) (fully)\n");
+  const result = run(root, ["--read", ...cases.flatMap(([path]) => ["--named", path]), "--named", custom]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "named").sort(), [
+    ...cases.map(([path, , , scope]) => ["named", path, scope === "fully" ? "superseded" : "live"]),
+    ["named", custom, "live"],
+  ].sort());
+  assert.deepEqual(result.rows.filter(([kind]) => kind === "mark").sort(), cases
+    .filter(([, , , scope]) => scope !== "fully")
+    .map(([path, successor, , scope]) => ["mark", path, scope, successor]).sort());
 });
 
 test("a request-named amendment needs no phrase hit and still obeys the passage limit", (t) => {
@@ -473,7 +503,7 @@ test("4: schema_version mismatch rebuilds the db", (t) => {
   const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(paths(r).length, 2);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "7");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "8");
 });
 
 test("5: a non-SQLite database is rebuilt", (t) => {
@@ -483,7 +513,7 @@ test("5: a non-SQLite database is rebuilt", (t) => {
   const r = run(root, ["--phrase", "zephyr widget"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "7");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "8");
 });
 
 test("6: telemetry join is output-only and tolerant", (t) => {
@@ -586,12 +616,15 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
   write(root, "doc/specs/old-fenced.md", `# Old five\n\n\`\`\`markdown\n${banner}\n\`\`\`\n`);
   write(root, "doc/specs/old-h2.md", `# Old six\n\n## History\n\n${banner}\n`);
   write(root, "doc/specs/old-h3.md", `# Old seven\n\n### Detail\n\n${banner}\n`);
-  for (const [name, href, scope] of [
-    ["scope-ends-fully", "../x/b.md", "Retries (HTTP) - fully"],
-    ["href-whitespace", "./a b.md", "fully"],
-    ["href-unbalanced", "./a).md", "fully"],
-  ]) {
-    write(root, `doc/specs/old-${name}.md`, `# Old\n\n> **Superseded by:** [doc/specs/a.md](${href}) - ${scope}\n`);
+  write(root, "doc/specs/old-scope-ends-fully.md", "# Old\n\n> **Superseded by:** [doc/specs/a.md](../x/b.md) - Retries (HTTP) - fully\n");
+  // The pre-read full-mark regex accepted these links without validating the label or href.
+  const baseFullMarks = [
+    ["href-whitespace", "doc/specs/New Rate.md", "./New Rate.md"],
+    ["href-unbalanced", "doc/specs/a.md", "./a).md"],
+    ["empty-link", "", ""],
+  ];
+  for (const [name, successor, href] of baseFullMarks) {
+    write(root, `doc/specs/old-${name}.md`, `# Old kestrel marmot\n\n> **Superseded by:** [${successor}](${href}) - fully\n`);
   }
   const r = run(root, ["--phrase", "kestrel marmot"]);
   assert.equal(r.status, 0, r.stderr);
@@ -607,8 +640,7 @@ test("9: state is superseded only for a `- fully` banner in the title block", (t
     "doc/specs/old-h2.md": "live",
     "doc/specs/old-h3.md": "superseded",
     "doc/specs/old-scope-ends-fully.md": "live",
-    "doc/specs/old-href-whitespace.md": "live",
-    "doc/specs/old-href-unbalanced.md": "live",
+    ...Object.fromEntries(baseFullMarks.map(([name]) => [`doc/specs/old-${name}.md`, "superseded"])),
   });
   assert.equal(withDb(root, (database) => database.prepare("SELECT state FROM specs WHERE path = 'doc/specs/a.md'").get().state), "live");
   assert.equal(withDb(root, (database) => database.prepare("SELECT title FROM specs WHERE path = 'doc/specs/blank-title.md'").get().title), "blank-title");
@@ -775,7 +807,7 @@ test("D11: unknown --corpus exits 1 with usage", (t) => {
   assert.equal(run(root, ["--phrase", "zephyr widget", "--corpus"]).status, 1);
 });
 
-for (const schema of [3, 4, 5, 6]) test(`D12: a schema ${schema} cache is rejected in prepared mode and rebuilt on refresh`, (t) => {
+for (const schema of [3, 4, 5, 6, 7]) test(`D12: a schema ${schema} cache is rejected in prepared mode and rebuilt on refresh`, (t) => {
   const root = repo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const args = ["--phrase", "zephyr widget"];
@@ -790,7 +822,7 @@ for (const schema of [3, 4, 5, 6]) test(`D12: a schema ${schema} cache is reject
   const r = run(root, args);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(paths(r), ["doc/specs/a.md", "svc-a/doc/specs/b.md"]);
-  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "7");
+  assert.equal(withDb(root, (database) => database.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get().value), "8");
   const tables = withDb(root, (database) => database.prepare("SELECT name FROM sqlite_master WHERE name IN ('specs', 'docs') ORDER BY name").all().map((row) => row.name));
   assert.deepEqual(tables, ["docs", "specs"]);
   const cols = withDb(root, (database) => database.prepare("PRAGMA table_info(files)").all().map((row) => row.name));

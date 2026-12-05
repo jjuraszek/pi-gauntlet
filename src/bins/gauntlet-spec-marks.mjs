@@ -4,9 +4,9 @@ import { chmodSync, linkSync, lstatSync, readFileSync, realpathSync, renameSync,
 import { createHash, randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { DEFAULT_MARK_PREFIX, defaultMarkScope } from './spec-mark-format.mjs';
 
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const defaultPrefix = '> **Superseded by:**';
 const fail = message => { throw new Error(message); };
 const usage = 'usage: gauntlet-spec-marks write|check|recover --worktree <abs> --successor <path> --spec-dir <dir> ...';
 const digest = text => createHash('sha256').update(text).digest('hex');
@@ -53,7 +53,7 @@ function run() {
   if (![...keys, 'worktree', 'successor', 'spec-dir'].every(k => opt[k]) || !isAbsolute(opt.worktree) ||
       (recovery !== undefined && !isAbsolute(recovery))) fail(usage);
   const root = realpathSync(opt.worktree);
-  const prefix = opt['mark-prefix'] ?? defaultPrefix;
+  const prefix = opt['mark-prefix'] ?? DEFAULT_MARK_PREFIX;
   const successor = opt.successor;
   if (!prefix || /[\r\n\t]/.test(prefix) || !(action === 'check' ? [opt.base, opt.commit] : [opt.head]).every(s => /^[a-f0-9]{40}$/.test(s))) fail(usage);
   const gitInput = (input, ...argv) => {
@@ -72,11 +72,9 @@ function run() {
       return folder && `/${relative(root, dirname(resolve(root, path)))}/`.includes(`/${folder}/`);
     });
   const validMark = (line, path) => {
-    if (!line.startsWith(prefix) || /[\r\n\0]/.test(line)) return false;
-    if (opt['mark-prefix'] !== undefined) return line.split(/[^\w./-]+/).includes(successor) || line.includes(`[${successor}]`);
-    const href = relative(dirname(path), successor);
-    const start = `${prefix} [${successor}](${href.startsWith('../') ? href : `./${href}`}) - `;
-    return line.startsWith(start) && line.slice(start.length).trim() !== '';
+    if (opt['mark-prefix'] === undefined) return defaultMarkScope(line, path, successor) !== undefined;
+    return line.startsWith(prefix) && !/[\r\n\0]/.test(line) &&
+      (line.split(/[^\w./-]+/).includes(successor) || line.includes(`[${successor}]`));
   };
   const checkedChanges = (base, commit) => {
     const reject = () => fail('not a mark-only commit');
