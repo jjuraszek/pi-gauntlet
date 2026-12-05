@@ -74,7 +74,7 @@ Apply the wording to `deliver` and `deliver with nits` on initial and obstacle, 
 
 Choose the recommendation through `## Recommendation`. Show the actual failed prerequisite. For undispositionable BLOCKED with no local repair, offer no wait row, no sync promise, and no approve row; describe deliver only as retrying after that prerequisite changes. With course unset describe starting work; otherwise describe continuing it.
 
-On obstacle deliver, add exactly `2 x maxFixRounds` to both caps and persist before work, preserving usage; explain the added repair and sync attempts in the row, leaving counters under show evidence. An unchanged prerequisite re-exits even after extension.
+On a cap stop only, explain in the `deliver` row how many more attempts the pick adds for the exhausted counter. Apply the cap increase through `fix-wave.md` `## Wave` before work; leave both caps unchanged at every other obstacle. Keep usage counters under `show evidence`.
 
 ## final
 

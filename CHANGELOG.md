@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Delivery continues past a repair or sync limit when a problem closed since that limit was set. Without a closure, picking `deliver` at the limit adds attempts only to the exhausted budget.
+
 - After a delivery pick, the PR gate keeps watching a running required check or automated review instead of asking for another pick when the watch window ends.
 
 ## v9.5.0 - 2026-12-05

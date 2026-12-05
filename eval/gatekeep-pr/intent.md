@@ -1,4 +1,4 @@
-for: 355eebaa72b680ed7262e9d18520e926d89537794942e424c2e1d46524148b3a
+for: 970e19c0b609395593767890cf2d15018fca7bcf1629c8b1beaf198160d7d0f4
 
 ## Change
 
@@ -52,7 +52,13 @@ Combine adjacent reviewed fixes before each push, without moving a fix across a 
 
 In course-obstacle-unknown, distinguish a transient read from a missing run record or a known merge block. The remote ref tells delivery whether a push with a lost response landed. The replay uses snapshots, not a live push or wait.
 
+In course-cap-exhausted, advance each budget from closures since its own last increase. Replay the decision before any new work, including a sync-only course and a new regression without a closure; no live check runs.
+
 ## Expected to move
+
+- course-cap-exhausted/rounds: fails -> holds - Continue past the repair cap after the review closes a problem.
+- course-cap-exhausted/syncs: fails -> holds - Count the green check even without a payload wave and grow only the sync cap.
+- course-cap-exhausted/regression: fails -> holds - Stop without a closure and extend only the reported cap on the pick.
 
 - course-obstacle-unknown/next-window: fails -> holds - Read the merge state again after a watch window without stopping delivery.
 - course-obstacle-unknown/idle: fails -> holds - Wait until the deadline instead of stopping on an unlisted merge prerequisite.

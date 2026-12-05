@@ -338,16 +338,17 @@ test('batch rendering preserves child reports and confines pending checks to men
   assert.match(round, /add no verdict, evidence or blocker fields/);
 });
 
-test('obstacle menus extend both caps even below their limits', () => {
+test('delivery caps grow independently from closures recorded since the last increase', () => {
   const obstacle = section(menus, '### obstacle\n', '## final\n');
   assert.match(report, /distinguish CI from local runs and never turn pending or missing evidence into a pass/);
   assert.match(report, /check conclusions, run URLs, head, prior-review and sync SHAs, pending-check counts, repair\/sync usage counters and raw field\/value pairs under `show evidence`/);
   assert.match(report, /Apply the same rule to obstacle and final reports/);
   assert.match(obstacle, /course unset describe starting work; otherwise describe continuing it/);
-  assert.match(obstacle, /On obstacle deliver, add exactly `2 x maxFixRounds` to both caps and persist before work, preserving usage/);
-  assert.match(obstacle, /explain the added repair and sync attempts in the row, leaving counters under show evidence/);
+  assert.match(fixWave, /closure after this counter's latest cap entry/);
+  assert.match(fixWave, /grow only this cap without a menu/);
+  assert.match(fixWave, /initialize the wave container before appending/);
+  assert.match(obstacle, /On a cap stop only/);
   assert.doesNotMatch(obstacle, /one additional watch window/);
-  assert.match(obstacle, /unchanged prerequisite re-exits even after extension/);
 });
 
 test('multi-PR terminal picks stay parent-owned after worktree cleanup', () => {
@@ -927,7 +928,7 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   const nonterminal = section(menus, '## action\n', '## post\n');
   for (const verb of ['wait', 'merge base', 'update branch', 'show evidence']) assert.doesNotMatch(nonterminal, new RegExp('^(?:- |\\| )`'+verb+'`', 'm'));
   assert.match(menus, /Under deliver, render no menu before an exit except contract exception/);
-  assert.match(menus, /add exactly `2 x maxFixRounds` to both caps/);
+  assert.match(menus, /leave both caps unchanged at every other obstacle/);
   assert.match(loop, /every other non-numeric string is a change request/);
   assert.match(loop, /exact `no rebase`[\s\S]*persist `repair.no_default_rebase: true`[\s\S]*re-render the same menu without a pick/);
   assert.match(menus, /### Delivery rebase wording[\s\S]*`deliver` and `deliver with nits`[\s\S]*assess-terminal[\s\S]*type `no rebase`/);
