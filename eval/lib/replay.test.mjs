@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { registerHooks } from "node:module";
 import * as replay from "./replay.mjs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -207,6 +208,57 @@ test("edit args", () => {
   const a = editArgs("github-copilot/gpt-6.1-sol", "/tmp/skilldir");
   assert.deepEqual(a, ["-p", "--no-skills", "--no-extensions", "--no-context-files", "--no-session", "--tools", "read,edit,write", "--skill", "/tmp/skilldir", "--model", "github-copilot/gpt-6.1-sol", "--thinking", "medium"]);
 });
+test("message-shape replay gives each scout the index from its skill revision", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "scout-index-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const worktree = join(root, "repo");
+  const git = (...args) => execFileSync("git", ["-C", worktree, ...args], { encoding: "utf8" });
+  const index = "bin/gauntlet-spec-index.mjs";
+  for (const dir of ["skills/x", "bin", "node_modules/yaml"]) mkdirSync(join(worktree, dir), { recursive: true });
+  writeFileSync(join(worktree, "skills/x/SKILL.md"), "# Scout owner\n");
+  const gatherer = mode => `Scout (always dispatched):\n> Run node <SPEC_INDEX> ${mode} for <initial prompt verbatim>\nContext-builder (conditional):\n`;
+  const gathererPath = join(worktree, "skills/x/gatherer.md");
+  writeFileSync(gathererPath, gatherer("before"));
+  writeFileSync(join(worktree, index), "// archived bundle\n");
+  git("init", "-q");
+  git("add", "skills", "bin");
+  git("-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "commit", "--no-verify", "-qm", "base");
+  const gauntletBaseCommit = git("rev-parse", "HEAD").trim();
+  writeFileSync(gathererPath, gatherer("after"));
+  writeFileSync(join(worktree, index), "// worktree bundle\n");
+
+  // Skip the private configuration and SDK setup; exercise the real archive, copy and template code.
+  const replayDir = new URL("../gauntlet/replay/", import.meta.url);
+  const variantsURL = new URL("variants.mjs", replayDir).href;
+  const scoutURL = new URL("scout.mjs", replayDir).href;
+  const source = `
+    import { mkdirSync } from "node:fs";
+    export { execFileSync as sh } from "node:child_process";
+    export const CONFIG = ${JSON.stringify({ gauntletWorktree: worktree, gauntletBaseCommit })};
+    export const HERE = ${JSON.stringify(root)}, VARIANTS = ${JSON.stringify(join(root, "variants"))};
+    export const ensure = dir => (mkdirSync(dir, { recursive: true }), dir);
+    export const sha256 = () => "", writeJson = () => {};
+    export let ISO_HOME, RUNS, CASES, pi, runtime, parseModelSpec, scratchAgentDir,
+      lastAssistantText, toolCallsOf, consumerWorktree, removeWorktree, readJson;
+  `;
+  const hooks = registerHooks({ resolve(specifier, context, next) {
+    if (specifier === "./lib.mjs" && [variantsURL, scoutURL].includes(context.parentURL)) {
+      return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(source)}` };
+    }
+    return next(specifier, context);
+  } });
+  t.after(() => hooks.deregister());
+  const { prepareVariants } = await import(variantsURL);
+  const { scoutTemplate } = await import(scoutURL);
+  const variants = prepareVariants();
+  assert.notEqual(variants.before.specIndex, variants.after.specIndex, "before and after must not share an index path");
+  for (const [arm, bundle] of [["before", "archived"], ["after", "worktree"]]) {
+    const variant = variants[arm];
+    assert.equal(readFileSync(variant.specIndex, "utf8"), `// ${bundle} bundle\n`, arm);
+    assert.ok(scoutTemplate(variant, "the request").startsWith(`Run node ${variant.specIndex} ${arm} for the request\n`), arm);
+  }
+});
+
 test("fixture commit and capture include a new untracked file and the tree", (t) => {
   const fx = mkdtempSync(join(tmpdir(), "fx-"));
   t.after(() => rmSync(fx, { recursive: true, force: true }));

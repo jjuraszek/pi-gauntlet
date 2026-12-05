@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG, RUNS, CASES, ensure, pi, runtime, parseModelSpec, scratchAgentDir, lastAssistantText, toolCallsOf, consumerWorktree, removeWorktree, readJson } from "./lib.mjs";
 
-export function scoutTemplate(gathererPath, ask, specIndex) {
+export function scoutTemplate({ gathererPath, specIndex }, ask) {
   const text = readFileSync(gathererPath, "utf8");
   const block = text.slice(text.indexOf("Scout (always dispatched):"), text.indexOf("Context-builder (conditional):"));
   const body = block.split("\n").filter((l) => l.startsWith(">")).map((l) => l.replace(/^>\s?/, "")).join("\n");
@@ -15,7 +15,6 @@ export function scoutTemplate(gathererPath, ask, specIndex) {
 export async function runScout(caseLabel, variant, variants) {
   const c = readJson(join(CASES, caseLabel, "case.json"));
   const ask = readFileSync(join(CASES, caseLabel, "ask.md"), "utf8").trim();
-  const { gathererPath } = variants[variant];
   const outDir = ensure(join(RUNS, caseLabel, "scout"));
   const wt = consumerWorktree(caseLabel, c.base, `scout-${variant}`);
   const agentDir = scratchAgentDir(`scout-${caseLabel}-${variant}`);
@@ -35,7 +34,7 @@ export async function runScout(caseLabel, variant, variants) {
     let handoff = "";
     let toolCalls = [];
     try {
-      await session.prompt(scoutTemplate(gathererPath, ask, variants.specIndex));
+      await session.prompt(scoutTemplate(variants[variant], ask));
       handoff = lastAssistantText(session);
       toolCalls = toolCallsOf(session, 0);
     } finally { session.dispose(); }

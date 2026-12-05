@@ -26,8 +26,8 @@ The top-level contract contains:
 - `agentDir`: agent directory containing `auth.json` and `models.json` for the model runtime.
 - `sessionsDir`: root of the historical Pi session store.
 - `scoutPersona`: absolute path to the scout persona Markdown file.
-- `gauntletWorktree`: checkout with the after-skill, bundled spec-index bin, and installed `node_modules/yaml`.
-- `gauntletBaseCommit`: immutable before-skill commit in that checkout.
+- `gauntletWorktree`: checkout with the after-scout's skill and bundled spec index, plus installed `node_modules/yaml`.
+- `gauntletBaseCommit`: immutable commit in that checkout containing the before-scout's skill and bundled spec index.
 - `consumerRepo`: local consumer Git repo with each case's base commit and shipped spec available at `HEAD`.
 - `models`: `candidates` array, `scout`, `judges` array, and `userSim`; values use `provider/model` with an optional `:thinking` suffix. Configure two candidates and three judges for the full comparison.
 - `reps` and `turnCap`: repetitions per variant and maximum driver turns.
