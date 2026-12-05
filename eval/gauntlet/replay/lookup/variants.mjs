@@ -8,7 +8,7 @@ export const N = {
 export const E = {E1: entries, E2: `${entries} Also enter, as builds on, a spec whose read passage states a decision the change must respect.`};
 export const grid = Object.keys(N).flatMap(name=>['passage','block'].flatMap(unit=>['rank','rarity'].map(order=>({name,unit,order}))));
 export function variant(template,name,entry){
-  for(const [a,b] of [[names,N[name]],[entries,E[entry]]]) {
+  for(const [a,b] of [[names,N[name]],[E.E2,E[entry]]]) {
     if(!template.includes(a)||!b)throw Error('Missing starting instruction or variant: '+a);
     template=template.replace(a,b);
   }

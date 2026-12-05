@@ -10,20 +10,19 @@ import { build, firstRequest, split, config } from './cases.mjs';
 import { items, scores, finalists, eligible, confirm, validateReads, verdict, baselineStats } from './score.mjs';
 import { indexArgs, checkedPath, lookupPass, scoutTools } from './tools.mjs';
 import * as runner from './run.mjs';
-import { N, variant } from './variants.mjs';
+import { E, N, variant } from './variants.mjs';
 const { recordWrapper, assertBaseline, assertIndexRan } = runner;
 
-test('the shipped scout template is E1 and replay inserts the E2 sentence once', () => {
+test('the shipped scout template is E2 and replay removes only the E2 sentence for E1', () => {
   const shipped = readFileSync(new URL('../../../../skills/gauntlet/brainstorm/gatherer.md', import.meta.url), 'utf8');
-  assert.equal(variant(shipped, 'N1', 'E1'), shipped);
-  const wider = variant(shipped, 'N1', 'E2');
   const addition = ' Also enter, as builds on, a spec whose read passage states a decision the change must respect.';
-  assert.equal(wider.split(addition).length - 1, 1);
-  assert.equal(wider.replace(addition, ''), shipped);
+  assert.equal(shipped.split(addition).length - 1, 1);
+  assert.equal(variant(shipped, 'N1', 'E1'), shipped.replace(addition, ''));
+  assert.equal(variant(shipped, 'N1', 'E2'), shipped);
 });
 
-test('replay rejects a scout template without the entry substitution anchor', () => {
-  assert.throws(() => variant(N.N1, 'N1', 'E1'), /Missing starting instruction or variant: Write one entry per spec read/);
+test('replay rejects an E1-only scout template missing the shipped entry anchor', () => {
+  assert.throws(() => variant(`${N.N1}\n${E.E1}`, 'N1', 'E1'), /Missing starting instruction or variant: Write one entry per spec read/);
 });
 
 test('first request and tracked write determine the case, filename determines its split', async t => {
@@ -118,18 +117,13 @@ test('new handoffs still score only Spec entries with their decision', () => {
   assert.deepEqual(items(`Spec: ${p} - amends - Retries once.\nNot read: ${other} - Links\nSee ${other}.`,false,[p,other]),
     [{path:p,decision:'amends - Retries once.'}]);
 });
-test('lookup scores and selection rules use recall and the precision floor', () => {
+test('historical lookup scores and selection rules use recall and the precision floor', () => {
   const p='doc/specs/old.md';
   assert.deepEqual(scores([{refs:['a','b'],paths:['a','c','d'],relevant:2}]),{recall:0.5,precision:2/3});
   const arm={name:'N1',unit:'passage',order:'rank',recall:0.6,nominations:20,precision:0.5};
   assert.equal(finalists([{...arm,unit:'block'},arm])[0],arm);
   assert.equal(eligible([arm])[0],arm); assert.throws(()=>eligible([{...arm,precision:0.4}]));
   assert.throws(()=>confirm(arm,0.6));
-  const e1={...arm,entry:'E1'}, e2={...arm,entry:'E2'}, today={recall:0.4};
-  assert.equal(runner.selectPagedArm(today,e1,e2), e1);
-  assert.equal(runner.selectPagedArm(today,e1,{...e2,recall:0.7}).entry, 'E2');
-  assert.equal(runner.selectPagedArm(today,e1,{...e2,recall:0.7,precision:0.49}), e1);
-  assert.equal(runner.selectPagedArm({recall:0.6},e1,e2), undefined);
   assert.deepEqual(['Yes.','**no**','It depends'].map(verdict),['yes','no',undefined]);
   const calls = [{argv:['--query','relay'],stdout:`score\tpath\tsnippet\n1\t${p}\tHit\n`}];
   const messages = [{role:'assistant',content:[{type:'toolCall',id:'r',name:'read',arguments:{path:p}}]},
@@ -137,13 +131,13 @@ test('lookup scores and selection rules use recall and the precision floor', () 
   assert.deepEqual(baselineStats(calls, messages, [p]), {nominations:1,characters:7});
   assert.deepEqual(baselineStats(calls, messages, []), {nominations:0,characters:0});
 });
-test('paged confirmation scores today and both candidates only for confirmation cases, then reports before deciding', async () => {
+test('paged confirmation reports single-run rows without choosing an arm', async () => {
   const p='doc/specs/old.md', cases=[{id:'B1',split:'confirmation'},{id:'B2',split:'confirmation'},{id:'B3',split:'tuning'}];
   const noEntry={refs:[p],paths:[],relevant:0,nominations:0,characters:0};
   const entry={...noEntry,paths:[p],relevant:1,nominations:1,characters:30};
-  for(const [label,baselineRow,qualifies] of [['winner',noEntry,true],['neither',entry,false]]){
+  for(const [label,baselineRow,baselineRecall] of [['candidate beats today',noEntry,'0/2 (0.0000)'],['candidate ties today',entry,'2/2 (1.0000)']]){
     const calls=[],progress=[],reports=[];
-    const run=runner.pagedConfirmation({cases,concurrency:1,
+    const rows=await runner.pagedConfirmation({cases,concurrency:1,
       async baseline(c){
         calls.push([c.id,'today']);
         return baselineRow;
@@ -152,19 +146,23 @@ test('paged confirmation scores today and both candidates only for confirmation 
         calls.push([c.id,arm.entry]);
         return arm.entry==='E1'?{...noEntry,incomplete:true,specFolderResultsRemoved:c.id==='B1'?3:0}:{...entry,phraseMismatch:true};
       },
-      progress:line=>progress.push(line),report:(rows,winner)=>reports.push([rows,winner]),
+      progress:line=>progress.push(line),report:(...args)=>reports.push(args),
     });
-    if(qualifies)await run;
-    else await assert.rejects(run,/today: recall.*N1\/passage\/rank\/E1: recall.*N1\/passage\/rank\/E2: recall/);
     assert.deepEqual(calls,[['B1','today'],['B1','E1'],['B1','E2'],['B2','today'],['B2','E1'],['B2','E2']],label);
     assert.equal(progress.length,2,label);
-    assert.equal(reports.length,1,label);
-    const [[rows,winner]]=reports;
+    assert.deepEqual(reports,[[rows]],label);
     assert.deepEqual(rows[1],['3','N1/passage/rank/E1',2,2,'0/2 (0.0000)','0/0 (0.0000)',0,0,2,1,0],label);
     assert.deepEqual(rows[2].slice(-2),[0,2],label);
+    assert.equal(rows[0][4],baselineRecall,label);
     assert.deepEqual(rows[0].slice(-2),['-','-'],label);
-    assert.equal(winner,qualifies?'E2':undefined,label);
   }
+});
+test('rewriting the paged rows preserves tuning rows and the static confirmation section', () => {
+  const tuning='| 2 | tuning |\n';
+  const confirmation='\n## Paged confirmation runs\n\n| 3 | historical |\n\nSelected on the summed runs.\n';
+  const results=tuning+'| 3 | old today |\n| 3 | old E1 |\n| 3 | old E2 |\n'+confirmation;
+  assert.equal(runner.replacePagedRows(results,[['3','today'],['3','E1'],['3','E2']]),
+    tuning+'| 3 | today |\n| 3 | E1 |\n| 3 | E2 |\n'+confirmation);
 });
 test('baseline judging reuses exact votes and saves each new vote for a rerun', async t => {
   const cache=mkdtempSync(join(tmpdir(),'lookup-votes-')); t.after(()=>rmSync(cache,{recursive:true,force:true}));

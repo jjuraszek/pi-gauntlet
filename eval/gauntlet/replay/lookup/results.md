@@ -26,4 +26,14 @@ The tuning rows retain their historical scores. In 47 of 55 tuning cases, the re
 | 3 | N1/passage/rank/E1 | 57 | 99 | 41/99 (0.4141) | 160/201 (0.7960) | 363 | 4320928 | 2 | 20 | 0 |
 | 3 | N1/passage/rank/E2 | 57 | 99 | 48/99 (0.4848) | 196/251 (0.7809) | 403 | 4802773 | 1 | 17 | 0 |
 
-The first confirmation is void. The tuning half was not rerun. Selected on the confirmation half: N1/passage/rank/E2.
+The first confirmation is void. The tuning half was not rerun.
+
+## Paged confirmation runs
+
+| Run | What differed | E1 recall | E1 relevant items | E2 recall | E2 relevant items |
+|---|---|---|---|---|---|
+| 1 | scout content searches could return spec-file lines | 43/99 | 150/191 | 45/99 | 193/245 |
+| 2 | spec-folder content withheld | 43/99 | 165/195 | 39/99 | 184/242 |
+| 3 | spec-folder content withheld, shipped wording | 41/99 | 160/201 | 48/99 | 196/251 |
+
+Today's lookup scored 35/99 with 68/110 items relevant in each run. The two instructions traded places between runs, so N1/passage/rank/E2 is selected by summed recall across runs 2 and 3 (E1 84/198, E2 87/198), a difference within the variation between runs.

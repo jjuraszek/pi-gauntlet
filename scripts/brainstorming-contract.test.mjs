@@ -467,8 +467,7 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /every content search, file find and listing outside the resolved spec folders/);
   assert.match(gatherer, /Never root one inside a spec folder.*exclude the spec folders from every search rooted above one/);
   assert.match(gatherer, /Discard any result line from a spec file/);
-  assert.match(gatherer, /^> Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read\./m);
-  assert.doesNotMatch(gatherer, /Also enter, as builds on, a spec whose read passage states a decision the change must respect\./);
+  assert.match(gatherer, /^> Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read\. Also enter, as builds on, a spec whose read passage states a decision the change must respect\./m);
   assert.match(gatherer, /Copy each `Spec:` entry path from a `doc` row.*write no `Spec:` entry without one/);
   assert.match(gatherer, /every `mark` row under that spec's `doc` row.*copy both the scope and the successor path/);
   assert.match(gatherer, /Run page 1.*read the page count from its last row.*run pages 2 through that count in order with the same selectors/);

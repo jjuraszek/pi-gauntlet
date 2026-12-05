@@ -96,10 +96,7 @@ function summary(arm,rows){
   const recall=ref?hit/ref:0,precision=count?relevant/count:0;
   const row=['3',armName(arm),rows.length,ref,`${hit}/${ref} (${recall.toFixed(4)})`,`${relevant}/${count} (${precision.toFixed(4)})`,median(rows.map(r=>r.nominations)),rows.reduce((n,r)=>n+r.characters,0),rows.filter(r=>r.incomplete).length];
   row.push(...(arm.entry?[rows.filter(r=>r.specFolderResultsRemoved>0).length,rows.filter(r=>r.phraseMismatch).length]:['-','-']));
-  return {entry:arm.entry,recall,precision,row};
-}
-export function selectPagedArm(baseline,first,second){
-  return [first,second].filter(a=>a.precision>=0.5&&a.recall>baseline.recall).sort((a,b)=>b.recall-a.recall)[0];
+  return row;
 }
 export async function pagedConfirmation({cases,concurrency,baseline,runCase,progress=()=>{},report=()=>{}}){
   const confirmation=cases.filter(c=>c.split==='confirmation');
@@ -117,12 +114,8 @@ export async function pagedConfirmation({cases,concurrency,baseline,runCase,prog
   }));
   const failure=workers.find(w=>w.status==='rejected');
   if(failure)throw failure.reason;
-  const recorded=summary(today,results.map(r=>r[0]));
-  const first=summary(e1,results.map(r=>r[1])), second=summary(e2,results.map(r=>r[2]));
-  const winner=selectPagedArm(recorded,first,second);
-  const rows=[recorded.row,first.row,second.row];
-  report(rows,winner?.entry);
-  if(!winner)throw Error(`Neither candidate qualifies; human decision required. ${rows.map(r=>`${r[1]}: recall ${r[4]}, precision ${r[5]}, incomplete ${r[8]}`).join('; ')}`);
+  const rows=[today,e1,e2].map((arm,i)=>summary(arm,results.map(r=>r[i])));
+  report(rows);
   return rows;
 }
 
@@ -155,24 +148,26 @@ export async function judgeItems(c,scored,models,cache,vote,savedVote){
   }
   return relevant;
 }
-function writeResults(rows,entry){
-  const path=join(here,'results.md');
-  const preserved=text(path).split(/^\| 3 \|/m)[0];
+export function replacePagedRows(results,rows){
   const table=rows.map(row=>'| '+row.join(' | ')+' |').join('\n');
-  const decision=entry?`Selected on the confirmation half: N1/passage/rank/${entry}.`:'Neither candidate qualifies; a human decision is required.';
-  writeFileSync(path,preserved+table+'\n\nThe first confirmation is void. The tuning half was not rerun. '+decision+'\n');
+  return results.replace(/^\| 3 \|.*(?:\n\| 3 \|.*)*/m,()=>table);
+}
+function writeResults(rows){
+  const path=join(here,'results.md');
+  writeFileSync(path,replacePagedRows(text(path),rows));
 }
 async function experiment(){
   const concurrency=Number(process.env.LOOKUP_CONCURRENCY??4);
   if(!Number.isSafeInteger(concurrency)||concurrency<1)throw Error('LOOKUP_CONCURRENCY must be a positive integer');
   const cfg=config(),cases=json(join(here,'cases/all.json'));
   const persona=text(cfg.scoutPersona).replace(/^---[\s\S]*?---\s*/,'');
-  const template=variant(text(join(root,gather)),e1.name,e1.entry);
+  const shipped=text(join(root,gather));
+  const templates={E1:variant(shipped,e1.name,e1.entry),E2:variant(shipped,e2.name,e2.entry)};
   const confirmation=cases.filter(c=>c.split==='confirmation');
   if(confirmation.length!==57||confirmation.reduce((n,c)=>n+c.refs.length,0)!==99)throw Error('Recorded confirmation case or reference count changed');
   const baseline=recordedBaseline(cfg,cases,persona);
   const recorded=new Map(confirmation.map(c=>[c.id,baseline(c)]));
-  const cache=join(here,'runs-paged-'+hash(JSON.stringify([pagedReplayVersion,cfg.models,cases,template,text(index),persona,E,judge])).slice(0,16));
+  const cache=join(here,'runs-paged-'+hash(JSON.stringify([pagedReplayVersion,cfg.models,cases,templates.E1,text(index),persona,E,judge])).slice(0,16));
   const pi=await loadPi(cfg.piPackage), runtime=await pi.ModelRuntime.create({authPath:join(cfg.agentDir,'auth.json'),modelsPath:join(cfg.agentDir,'models.json'),modelsStorePath:join(cfg.agentDir,'models-store.json')});
   const work=mkdtempSync(join(cfg.scratch,'lookup-')),home=join(work,'home');mkdirSync(home);process.env.TMPDIR=work;
   try{
@@ -213,7 +208,7 @@ async function experiment(){
           const cwd=checkouts.get(c.id), recon={specFolderResultsRemoved:0};
           const tools=scoutTools(pi,cwd,wrapper,arm.name,pages,()=>readCalls(log).at(-1),recon);
           let failed=false;
-          try{await ask(cfg.models.scout,persona,prompt(variant(template,arm.name,arm.entry),c.ask,wrapper),tools,file);}
+          try{await ask(cfg.models.scout,persona,prompt(templates[arm.entry],c.ask,wrapper),tools,file);}
           catch(error){if(!existsSync(file)||/Lock file is already being held/.test(error?.message))throw error;failed=true;}
           const trace=json(file), handoff=replyText(lastAssistant(trace));
           const incomplete=failed||!isCompleteHandoff(trace,pages);
