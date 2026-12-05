@@ -56,10 +56,13 @@ test('contract proposals use the contract judgment instead of a fixed preserve r
 
 test('both worker tails apply the authorized spec edit and return exceptions for other changes', () => {
   const wave = read('../skills/gatekeep-pr/reference/fix-wave.md');
-  for (const [harness, exception] of [['pi', 'contract exception: <why>'], ['Claude Code', 'open - contract exception: <why>']]) {
+  for (const [harness, exceptionRule] of [
+    ['pi', '`contract exception: <why>` for other contract changes'],
+    ['Claude Code', '`open - contract exception: <why>` for any other contract-changing fix'],
+  ]) {
     const tail = wave.split(`\n| ${harness} | `)[1]?.split('\n')[0];
     assert.match(tail, /apply the authorized spec edit exactly as displayed/i);
-    assert.ok(tail.includes(`\`${exception}\` for any other contract-changing fix`), harness);
+    assert.ok(tail.includes(exceptionRule), `${harness}: expected ${exceptionRule}`);
   }
 });
 

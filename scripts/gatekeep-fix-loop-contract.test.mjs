@@ -124,6 +124,13 @@ test('admission preserves failed companion work and charges only ordinary source
     assert.ok(companion.includes(workerRule), `persona result requires ${workerRule}`);
     assert.ok(admission.includes(callerRule), `caller admits ${callerRule}`);
   }
+  const [preflight, attribution, evidence, commitGate] = admission.split(/^\d+\. /m).slice(1, 5);
+  assert.doesNotMatch(preflight, /exactly one new commit|zero commits.*validation miss/i);
+  assert.match(attribution, /dispatched `pending:` tuple and `iteration: <i \+ 1>`/);
+  assert.match(evidence, /Require command-first evidence/);
+  assert.match(commitGate, /HEAD == HEAD_BEFORE.*only the failed target.*second slot starts `needs <what>` or `contract exception: <why>`/);
+  assert.match(commitGate, /Otherwise require exactly one new commit and a nonempty tracked diff/);
+  assert.match(companion, /gatekeep.*unchanged HEAD.*without a commit/);
   assert.match(admission, /target attempts = saved attempts \+ 1/);
   assert.match(admission, /writing its row and extras.*appending its decision lines.*clearing `pending:`/);
   assert.match(admission, /Keep failed partial work and tests on the branch/);
@@ -147,7 +154,8 @@ test('shared context leaves solution and commit contracts to each harness tail',
   const pi = tails.split('| pi |')[1].split('\n')[0];
   const claude = tails.split('| Claude Code |')[1].split('\n')[0];
   assert.match(pi, /choose the fix/);
-  assert.match(pi, /commit and reply.*Outside-ledger result/);
+  assert.match(pi, /Outside-ledger result/);
+  assert.match(pi, /no tracked change.*without a commit/);
   assert.ok(pi.includes('write the attributed result at `return:` before committing'));
   assert.match(claude, /Apply the course-authorized drafted payload/);
   assert.match(claude, /Commit once/);

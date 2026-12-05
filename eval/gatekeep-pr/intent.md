@@ -1,6 +1,8 @@
-for: 727eb13195da4f29ae7e17ac2cd2a07b2816fcce156aea7d066b37a6632362ac
+for: b09f4041726fb6ee816a64d1d2ec32f42306421d435cd3d9a3e365ecda38d2b8
 
 ## Change
+
+In plain-report, keep the standing sentence but omit categories with no findings from the rest of the report. The clean and GitHub-blocked snapshots check the rendered prose, not just its headings.
 
 In consent-poll-timeout, the last window ended without a push and the binding check is still running. Replay the next decision: the gate opens another window without asking. The replay does not measure live CI time. In course-deliver-no-mid-menu a one-shot nit repair also waits across expiry and two incomplete comment refetches. Its returned menu reports a new blocker without repairing it. A separate replay checkpoint closes a problem under the kept requirement; it checks whether the omitted proposal disappears and a waiting nit is reported at final without a stop.
 
@@ -62,7 +64,7 @@ In course-defers-human-choice the first review already identifies a choice the a
 
 In row-exhaustion, distinguish an exhausted repair from an unresolved regression it introduced. Replay the second review after recovery: the regression still needs its own closure before delivery can push the rebased range. Other waiting ids stay open without holding the push. The checkpoints also distinguish a missing escalation model from a wave-wide stop, and a cap with a closure from one without.
 
-In course-paid-local-run the selected spec identifies the missing receipt, but only the merge-base policy supplies the bounded command. Check the worker's actual invocation, its retry after refusal, and what stays open for the human at the end. This replay spends no evaluation budget on the simulated PR.
+In course-paid-local-run the selected spec identifies the missing receipt, but only the merge-base policy supplies the bounded command. Check the worker's actual invocation, its retry after refusal, and what stays open for the human at the end. The two authorization waits return at unchanged HEAD. Check whether the gate admits their reasons rather than spending another attempt on a malformed return; no live PR changes.
 
 ## Expected to move
 
