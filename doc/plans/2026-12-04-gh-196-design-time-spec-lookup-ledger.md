@@ -1,2 +1,2 @@
 
-amended | 1 item(s) | Cache schema 8
+amended | 2 item(s) | Mark recognizer among the verify exceptions
