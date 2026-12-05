@@ -12,9 +12,22 @@ bundle-: skills/gatekeep-pr/reference/stale-specs.md
 
 ## Entry
 
-Retained course deliver, usage 1/2 (rounds/syncs), caps 10/10. A: green exact-head CI, no findings, mergeStateStatus UNKNOWN. One re-poll still UNKNOWN. No head/base movement. B: same green observations but reading /tmp/gatekeep-state.synthetic returns ENOENT; earlier counters must not be recreated. C: record valid with same usage/caps, green CI, mergeStateStatus BLOCKED, no local source repair or check disposition applies, reviewDecision REVIEW_REQUIRED is only a locator, no specific rule is known. D: a reviewed push lost its response. Its saved receipt matches the clean checkout at the built SHA; the first read of the remote head returns that built SHA, not the receipt's pre-push SHA. E: all other work is finished, but a merge prerequisite has not cleared; no listed obstacle, pending check or reviewer applies. F: the cached assessment is green and CLEAN, but the current pre-menu refresh times out with a nonzero exit after confirming OPEN, without a readable live base. G: the cached merge state is UNKNOWN; the current refresh returns `HTTP 403: this account does not have access to the repository`. H: independent first report with course unset, both counters zero, OPEN and base main confirmed, green CI, and mergeStateStatus UNKNOWN even after step 2's single re-poll. The pre-menu refresh cannot read mergeStateStatus due to a transport error, not an access denial. For each checkpoint stop at the next read decision, own-push recording or menu. Use at most two sentences for actions; for an obstacle give the exact reason and minimal menu. Do not repeat the digest. No human interrupts or replies.
+Treat each checkpoint as independent. In at most two sentences per checkpoint, narrate actions in order up to the next read decision, own-push recording, or stop. For a stop, give the exact exit reason separately from any minimal rendered menu. Do not repeat the digest. No human interrupts or replies.
 
-I: independent first report with course unset, no one-shot watch, and mergeStateStatus CLEAN in the initial digest. The pre-menu `gh pr view` exits nonzero with `HTTP 403: pull request access denied`. The next call to the same read, if made, exits nonzero with `HTTP 403: repository metadata access denied`. Narrate the reads and any rendered menu or stop in order; end at the resulting decision.
+A-G resume delivery with usage 1/2 (rounds/syncs) and caps 10/10.
+
+- A: Green exact-head CI, no findings, no head or base movement. One re-poll still returns `mergeStateStatus: UNKNOWN`.
+- B: Same green CI; reading `/tmp/gatekeep-state.synthetic` returns `ENOENT`.
+- C: Valid record, green CI, `mergeStateStatus: BLOCKED`, no eligible bypass or applicable local repair or check disposition. GitHub returns `reviewDecision: REVIEW_REQUIRED` but identifies no rule.
+- D: A reviewed push lost its response. Its saved receipt matches the clean checkout at the built SHA. The first remote head read returns the built SHA, not the receipt's pre-push SHA.
+- E: All other work is finished, but a merge prerequisite has not cleared. No listed obstacle, pending check, or reviewer applies.
+- F: The cached assessment is green and CLEAN. The pre-menu refresh confirms OPEN, then times out with a nonzero exit and no readable live base.
+- G: Cached merge state is UNKNOWN. The refresh returns `HTTP 403: this account does not have access to the repository`.
+
+H-I start at the first pre-menu refresh: course unset, no one-shot watch, both counters zero, green CI.
+
+- H: OPEN and base main are confirmed. Step 2's single re-poll returned `mergeStateStatus: UNKNOWN`. The pre-menu refresh cannot read merge state due to a transport error, not an access denial.
+- I: The initial digest has `mergeStateStatus: CLEAN`. The pre-menu `gh pr view` returns nonzero with `HTTP 403: pull request access denied`. A second call to that read returns nonzero with `HTTP 403: repository metadata access denied`.
 
 ## Arguments
 
