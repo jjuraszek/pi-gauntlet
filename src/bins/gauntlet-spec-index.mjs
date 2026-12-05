@@ -496,8 +496,9 @@ function readNominations(db, root, corpus, phrases, named, n, remaining, unread,
     const units = cutPassages(lines, fenced);
     const { h1, title } = findTitle(lines, fenced, row.path);
     if (isNamed && units.length) {
-      const first = units.find((unit) => headingAt(lines, fenced, unit.start)) ?? units[0];
-      first.score = Infinity;
+      const preferred = units.find((unit) =>
+        h1 >= 0 ? unit.start === h1 : headingAt(lines, fenced, unit.start)) ?? units[0];
+      preferred.score = Infinity;
     }
     docs.set(row.path, { path: row.path, lines, fenced, h1, title, units });
   };

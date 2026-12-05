@@ -241,13 +241,13 @@ test("a request-named amendment needs no phrase hit and still obeys the passage 
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const path = "doc/specs/archive.md", successor = "doc/specs/routes.md";
   const mark = `> **Superseded by:** [${successor}](routes.md) - Limits`;
-  write(root, path, `<!-- generated -->\n\n# Delivery\n\n${mark}\n\n## Attempts\n\nStop after one try.\n`);
+  write(root, path, `## Preface\n\nIntro.\n\n# Actual title\n\n${mark}\n\n## Attempts\n\nStop after one try.\n`);
   const args = ["--read", "--named", path];
   const named = ["named", path, "live"];
-  assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Delivery"], ["mark", path, "Limits", successor],
-    ["passage", path, "Delivery", "3"], ["# Delivery"], [mark], ["page", "1", "1"]]);
+  assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Actual title"], ["mark", path, "Limits", successor],
+    ["passage", path, "Actual title", "3"], ["# Actual title"], [mark], ["page", "1", "1"]]);
   write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
-  assert.deepEqual(run(root, [...args, "--unread"]).rows, [named, ["not read", path, "Delivery"]]);
+  assert.deepEqual(run(root, [...args, "--unread"]).rows, [named, ["not read", path, "Actual title"]]);
 });
 
 test("named selectors keep their row order but spend the read budget in indexed path order", (t) => {
