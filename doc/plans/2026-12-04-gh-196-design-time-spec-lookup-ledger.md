@@ -1,2 +1,2 @@
 
-amended | 2 item(s) | One state rule for both search modes
+amended | 2 item(s) | Indented titles and nested fences in both search modes
