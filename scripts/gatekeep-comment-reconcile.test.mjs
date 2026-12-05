@@ -877,6 +877,7 @@ test('course state replaces grants and preserves immutable target and original i
   assert.match(loop, /never reset `repair\.\*`/);
   assert.match(loop, /original_intent/);
   assert.match(loop, /live `baseRefName` against `consent.target.baseRefName`/);
+  assert.match(loop, /exit on a changed base\. Route unreadable live base reads to Exit check during delivery or an active one-shot watch; otherwise exit\./);
   assert.match(loop, /never discovers or resumes a course/);
 });
 
@@ -890,6 +891,9 @@ test('delivery has one fixed loop with ordered exits and cumulative budgets', ()
   const unreadable = exits.indexOf('| UNKNOWN/unreadable');
   assert.ok(closed >= 0 && closed < denied && denied < failed && failed < exits.indexOf('| readiness |'), 'handle current read results before readiness');
   assert.ok(failed < unreadable, 'cached UNKNOWN cannot mask denial or failed refresh');
+  const firstReportUnknown = exits.match(/^\| First report with course unset and UNKNOWN\/unreadable after step 2's single re-poll \|[^\n]*`stuck - merge state unknown`/m);
+  assert.ok(firstReportUnknown && denied < firstReportUnknown.index && firstReportUnknown.index < failed,
+    'at the first report, post-repoll unknown merge state wins over generic refresh failure, not access denial');
   assert.match(exits, /\| Failed current GitHub read[^\n]*delivery or an active one-shot watch[^\n]*next watch window[^\n]*without a menu/);
   assert.match(exits, /\| UNKNOWN\/unreadable[^\n]*delivery or an active one-shot watch[^\n]*next watch window/);
   assert.match(section(loop, '### Re-render\n', '### Pre-menu refresh\n'), /\*\*Refetch failure\*\*[^\n]*apply Exit check's current-read rows/);

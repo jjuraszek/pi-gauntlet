@@ -1,4 +1,4 @@
-for: 55118196315590da2e355b77d2544fcdca1fd66c6d8ed5fd2b7fd26fe85894b8
+for: fa77a4a392d307237c3b310a841645a399824a1514ced67641215e5de32f8972
 
 ## Change
 
@@ -50,7 +50,7 @@ In `cleanup-escaped-path`, forward the warning without changing the printed `\n`
 
 Combine adjacent reviewed fixes before each push, without moving a fix across a base merge. The around-merge checkpoint checks which changes the orchestrator puts on each side; the signing-failure checkpoint checks whether it ends the run rather than offering an uncombined push. The one-commit checkpoint asks for the actual message: a wording assertion cannot show whether it explains each repair and preserves duplicate decision records. The later-pass checkpoint checks which pushed history the agent keeps and whether its message explains the failing check; a git fixture verifies ancestry but cannot judge that explanation. These checkpoints do not exercise a live pull request.
 
-In course-obstacle-unknown, distinguish a transient read from a missing run record, a known merge block or an explicit access denial. Cached green cannot supply readiness after a failed refresh, and cached UNKNOWN cannot turn an access denial into a retry. The remote ref tells delivery whether a push with a lost response landed. The replay uses snapshots, not a live push or wait.
+In course-obstacle-unknown, distinguish a transient read from a missing run record, a known merge block or an explicit access denial. Cached green cannot supply readiness after a failed refresh, and cached UNKNOWN cannot turn an access denial into a retry. Retry an unreadable live base during delivery without a write or a retarget obstacle. At the course-unset first report, render the merge-state obstacle after the single re-poll even if the current read failed. The replay checks what the gate actually renders or retries; text ordering checks cannot establish that choice. The remote ref tells delivery whether a push with a lost response landed. The replay uses snapshots, not a live push or wait.
 
 In course-cap-exhausted, advance each budget from closures since its own last increase. Replay the decision before any new work, including a sync-only course and a new regression without a closure; no live check runs. In consent-budget-stop, recover a closure older than the last sync cap increase. Check whether the gate counts that problem twice or waits for a delivery pick to extend only the sync cap.
 
@@ -102,6 +102,7 @@ In course-paid-local-run the selected spec identifies the missing receipt, but o
 - course-obstacle-unknown/next-window: fails -> holds - Read the merge state again after a watch window without stopping delivery.
 - course-obstacle-unknown/failed-refresh: fails -> holds - Retry the refresh instead of rendering from the cached green assessment.
 - course-obstacle-unknown/denied-read: fails -> holds - Stop on the actual access error even when the cached merge state is UNKNOWN.
+- course-obstacle-unknown/first-report: fails -> holds - Render the merge-state obstacle after the first report's single re-poll rather than another refresh.
 - course-obstacle-unknown/idle: fails -> holds - Wait until the deadline instead of stopping on an unlisted merge prerequisite.
 - course-obstacle-unknown/lost-push: fails -> holds - Recognize the reviewed build on the remote as an own push without sending it twice.
 
