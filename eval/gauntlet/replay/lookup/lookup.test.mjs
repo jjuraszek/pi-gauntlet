@@ -73,8 +73,8 @@ test('retries share one character budget per corpus', () => {
   const spec = {argv:['--read','--phrase','Name'],stdout:'passage\told.md\tDesign\t1\nName\n'};
   const docs = {...spec,argv:[...spec.argv,'--corpus','docs']};
   const limit = spec.stdout.length;
-  assert.doesNotThrow(()=>validateReads([spec,docs],limit));
-  assert.throws(()=>validateReads([spec,docs,spec],limit),/specs read .* characters/);
+  assert.deepEqual(validateReads([spec,docs],limit),{specs:limit,docs:limit});
+  assert.throws(()=>validateReads([spec,docs,spec],limit),new RegExp(`specs read ${2*limit} characters`));
   assert.doesNotThrow(()=>lookupPass('N1', [spec], docs.argv));
   assert.throws(()=>lookupPass('N1', [spec,docs], spec.argv), /already read/);
   const page2 = [...spec.argv,'--page','2'];
@@ -87,6 +87,19 @@ test('retries share one character budget per corpus', () => {
   assert.doesNotThrow(()=>lookupPass('N3', [first], second));
   assert.throws(()=>lookupPass('N3', [first], [...second,'--named','other.md']), /original selectors/);
   assert.throws(()=>lookupPass('N3', [first,{argv:second}], second), /already read/);
+});
+test('read accounting rejoins split passages across pages before applying the corpus limit', () => {
+  const argv=['--read','--phrase','Name'];
+  const start='passage\told.md\tDesign\t2\nName\n', end='Second line\n';
+  const doc='passage\tguide.md\tUsage\t1\nName\n';
+  const calls=[
+    {argv,stdout:start+'page\t1\t2\n'},
+    {argv:[...argv,'--corpus','docs'],stdout:doc+'page\t1\t1\n'},
+    {argv:[...argv,'--page','2'],stdout:end+'page\t2\t2\n'},
+  ];
+  const limit=start.length+end.length;
+  assert.deepEqual(validateReads(calls,limit),{specs:limit,docs:doc.length});
+  assert.throws(()=>validateReads(calls,limit-1),new RegExp(`specs read ${limit} characters`));
 });
 test('option-shaped phrases leave recorded reads in the spec corpus', () => {
   const stdout='passage\told.md\tDesign\t1\nName\n';
@@ -272,7 +285,10 @@ test('a final scout handoff requires every requested corpus page untruncated', (
 });
 test('scout tools cannot leave the case or chain a shell command onto the index', () => {
   assert.deepEqual(indexArgs("node '/work/lookup' --read --phrase 'feature name'", '/work/lookup'), ['--read','--phrase','feature name']);
-  for (const command of ['env','node /work/lookup --read; env','node /work/lookup $(env)']) assert.throws(()=>indexArgs(command,'/work/lookup'));
+  for (const suffix of ['; env',' $(env)',' | env','\nenv']) {
+    assert.throws(()=>indexArgs(`node /work/lookup --read${suffix}`,'/work/lookup'), /Run one node index command/);
+  }
+  assert.throws(()=>indexArgs('env','/work/lookup'), /Only the supplied index can run/);
   assert.throws(()=>checkedPath(import.meta.dirname,'..'));
 });
 test('scout recon counts refused paths and removed results from root and per-service spec folders', async t => {
@@ -355,12 +371,14 @@ test('spec pages returned with stderr warnings count toward a complete handoff',
   const wrapper=recordWrapper(dir,bin,[]), pages=[];
   const calls=()=>readFileSync(join(dir,'commands.jsonl'),'utf8').trimEnd().split('\n').map(JSON.parse);
   const [bash]=scoutTools(pi,dir,wrapper,'N1',pages,()=>calls().at(-1));
+  const selectors=String.raw`--phrase 'Relay'\''s port' --named 'doc/specs/owner'\''s guide.md'`;
   for(const page of [1,2,3]){
-    const result=await bash.execute('index',{command:`node '${wrapper}' --read --phrase Name --page ${page}`});
+    const result=await bash.execute('index',{command:`node '${wrapper}' --read ${selectors} --page ${page}`});
     assert.match(result.content[0].text,/warning: fetch failed/);
   }
-  assert.deepEqual(calls().map(({status,stdout,stderr})=>[status,stdout,stderr]),
-    [1,2,3].map(page=>[0,`page\t${page}\t3\n`,'warning: fetch failed\n']));
+  assert.deepEqual(calls().map(({argv,status,stdout,stderr})=>[argv,status,stdout,stderr]),
+    [1,2,3].map(page=>[['--read','--phrase',"Relay's port",'--named',"doc/specs/owner's guide.md",'--page',String(page)],
+      0,`page\t${page}\t3\n`,'warning: fetch failed\n']));
   const final={role:'assistant',content:[{type:'text',text:'Predecessor: none'}],stopReason:'stop'};
   assert.equal(runner.isCompleteHandoff([final],pages),true);
 });

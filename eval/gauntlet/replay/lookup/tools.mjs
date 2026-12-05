@@ -6,12 +6,13 @@ import { mergeGauntlet, resolveFlowGuards } from '../../../../extensions/lib/gau
 
 // Parse only the documented index invocation. No part of a scout command is evaluated by a shell.
 export function indexArgs(command, wrapper) {
-  const token = /\s*(?:'([^']*)'|"([^"`$]*)"|([^\s'"`$;&|<>()\\]+))/y;
-  const words = [];
-  while (token.lastIndex < command.trimEnd().length) {
-    const m = token.exec(command);
+  const segment = /([ \t]*)(?:'([^']*)'|"([^"`$]*)"|\\(')|([^\s'"`$;&|<>()\\]+))/y;
+  const words = [], end = command.trimEnd().length;
+  while (segment.lastIndex < end) {
+    const m = segment.exec(command);
     if (!m) throw Error('Run one node index command; use the other tools for code recon.');
-    words.push(m[1] ?? m[2] ?? m[3]);
+    if (m[1] || !words.length) words.push('');
+    words[words.length - 1] += m[2] ?? m[3] ?? m[4] ?? m[5];
   }
   if (words.shift() !== 'node' || words.shift() !== wrapper) throw Error('Only the supplied index can run.');
   return words;

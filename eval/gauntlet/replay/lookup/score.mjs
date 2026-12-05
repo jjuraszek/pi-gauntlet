@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { recordedCorpus } from './tools.mjs';
+import { parseRead, recordedCorpus } from './tools.mjs';
 
 export function output(s) {
   const read = [], nom = new Set(), lines = s.split('\n');
@@ -47,7 +47,25 @@ export function baselineStats(calls, messages, paths) {
 
 export function validateReads(calls, limit = 100000) {
   const totals = { specs: 0, docs: 0 };
-  for (const call of calls) totals[recordedCorpus(call)] += output(call.stdout).chars;
+  const lookups = [], paged = new Map();
+  for (const {args,argv,stdout} of calls) {
+    const {corpus,pass} = parseRead(args ?? argv,{recorded:true});
+    const footer = /(^|\n)page\t(\d+)\t(\d+)\n?$/.exec(stdout);
+    if (!footer) {
+      totals[corpus] += output(stdout).chars;
+      continue;
+    }
+    const key = `${corpus}/${pass}`;
+    let lookup = footer[2] === '1' ? undefined : paged.get(key);
+    if (!lookup) {
+      lookup = {corpus,pages:[]};
+      lookups.push(lookup);
+    }
+    lookup.pages.push(stdout.slice(0,footer.index + footer[1].length));
+    if (footer[2] === footer[3]) paged.delete(key);
+    else paged.set(key,lookup);
+  }
+  for (const {corpus,pages} of lookups) totals[corpus] += output(pages.join('')).chars;
   for (const [corpus, cost] of Object.entries(totals)) {
     if (cost > limit) throw Error(`${corpus} read ${cost} characters across invocations; limit ${limit}`);
   }
