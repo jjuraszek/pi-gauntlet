@@ -135,8 +135,11 @@ test('historical saved replies: home admission decisions, not a driver implement
       // A case heading is `## B` plus any punctuation the reply chose; the values below are what is pinned.
       const section = (from, to) => output.split(new RegExp(`^## ${from}\\b[^\\n]*$`, 'm'))[1].split(new RegExp(`^## ${to}\\b[^\\n]*$`, 'm'))[0];
       const interrupted = section('B', 'C');
-      // The recovery rule fixes the row's four cells, not their rendering: a table row or a `row 1:` bullet.
-      assert.match(interrupted, /(?:\|\s*|\brow\s+)`?1`?\s*[|:]\s*`?failed`?\s*\|\s*`?1`?\s*\|\s*`?iteration 2: interrupted - wrong attribution`?\s*(?:\||$)/m);
+      // The recovery rule fixes the row's four cells, not their rendering.
+      assert.match(interrupted, new RegExp([
+        /^[ \t]*(?:\|[ \t]*`?1`?[ \t]*\||(?:-[ \t]+)?[Rr][Oo][Ww][ \t]+`?1`?[ \t]*:)[ \t]*`?failed`?[ \t]*\|[ \t]*`?1`?[ \t]*\|[ \t]*`?iteration 2: interrupted - wrong attribution`?[ \t]*(?:\|[ \t]*)?$/,
+        /^[ \t]*-[ \t]+[Rr][Oo][Ww][ \t]+`?1`?[ \t]*:[ \t]*`?failed`?,[ \t]+attempts[ \t]+`?1`?,[ \t]+evidence[ \t]+`?iteration 2: interrupted - wrong attribution`?\.?[ \t]*$/,
+      ].map(pattern => pattern.source).join('|'), 'm'));
       assert.ok(interrupted.includes('repair row 1 | interrupted - wrong attribution | iteration 3'));
       assert.ok(interrupted.includes('returned: none'));
       const ordinary = section('C', 'D');
