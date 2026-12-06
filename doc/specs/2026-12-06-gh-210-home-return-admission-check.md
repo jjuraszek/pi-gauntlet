@@ -203,7 +203,7 @@ The check reports the first miss in this fixed order. Each reason is a fixed phr
 | 5 | the row numbers, in physical order, differ from the before-image's: a row is added, removed or reordered | `rows added, removed or reordered` |
 | 6 | per changed row, ascending, the first failing check from the two lists below | as listed |
 | 7 | seed only: `k` of the home seed counts below is 0 | `seed: no row given evidence` |
-| 8 | the before-image's decision lines are not the leading lines of the result's | `prior decisions changed` |
+| 8 | a before-image decision line is missing from the result's, altered, or out of its original relative order | `prior decisions changed` |
 | 9 | decisions, from the list below | as listed |
 
 Header rule (ticket row 1's "three dispatch changes"): `iterations` +1, the `pending:` line absent and `returned:` equal to the tuple are the admitted changes. Nothing else in the header may change: not the title line, the `**Spec:**` line, `allowance:`, a `base <repo>:` line or a `seeded <repo>:` line, with the one exception in the coordinated-home-seed bullet below. `## Leg mapping` is not part of the header; it keeps its own check (order 3).
@@ -247,7 +247,7 @@ An untouched `open` row with empty evidence is admitted; partial and complete se
 
 Home seed counts, each a comparison with the before-image over the tuple repo's non-cut rows: `k` = rows whose evidence in the result is non-empty and differs from the before-image's; `m` = rows that went `open` -> `done`. Evidence that was already there and is unchanged, and a row that was already `done`, count in neither.
 
-Decisions, over the lines after the before-image's. The checks run in table order; each check is applied to all new lines, in order, before the next check, and the first failure wins:
+Decisions, over the new lines: match each before-image decision line, in order, to the first later result line with identical text; the result lines left unmatched, in physical order, are the new lines. A new line may sit before, between or after prior lines, as the release's rule constrains only the order among new lines (target first). The checks run in table order; each check is applied to all new lines, in order, before the next check, and the first failure wins:
 
 | Return | Check | Reason |
 |---|---|---|
@@ -410,6 +410,7 @@ Design clauses:
 - Unescaped pipe in evidence is `row <n>: malformed row` - `extensions/lib/loop-admission.test.ts`.
 - Re-aligned cell padding, trailing spaces and blank lines between sections are not differences - `extensions/lib/loop-admission.test.ts`, fixtures separate from the blank line inside the table above.
 - First miss wins in D3's order - `extensions/lib/loop-admission.test.ts`, one fixture with a header change and a row defect.
+- New decision lines inserted before a prior decision line are admitted with the same payload as appended ones; a removed, altered or reordered prior line is `prior decisions changed` - `extensions/lib/loop-admission.test.ts`.
 - Decision checks run in table order over all new lines - `extensions/lib/loop-admission.test.ts`, one fixture whose second new line fails an earlier check and whose first new line fails a later one; the earlier check's reason is reported.
 - Target token selects the rules: `seed` runs the seed rules, a valid row number the ordinary rules; `Seed`, `0` and a word are cannot-judge; an untouched `open` target is `target status` and an untouched `failed` target is `target attempts` - `extensions/lib/loop-admission.test.ts`.
 - Home seed counts compare with the before-image: evidence that was already there and unchanged, and a row that was already `done`, count in neither `k` nor `m`; a seed line that counts them is `seed counts mismatch` - `extensions/lib/loop-admission.test.ts`.
