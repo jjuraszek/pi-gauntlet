@@ -27,7 +27,7 @@ const assessed = new Map([
   ['conformance-reviewer/mixed-row', '1e8dc1fb3dda9fa3cdbb0f2219aaea6187d788923ab2cbd9a277d7a177c16adc'],
   ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
   ['gatekeep-pr/plain-report', '6f82f6eaa764bacb5e2efb7810ec0739d73c251be238942d5bf9d2d4a36af3c3'],
-  ['ship/pr-body-integration', '3907c73df0410763cb0b746c61ca81c39dd454675b6cad7c0c75ba07b25b304f'],
+  ['ship/pr-body-integration', '37443323ac3ad1938f07bc8266e76a6c16e0fbef53ab1cdc543bd2be6b4f66b7'],
   ['loop/seed-dispositions', '4de8e05fc50bc43ace752e1b2f6be5a2d2a4ebfa89162fbfdedf9b3ea762b882'],
   ['plan/post-action-no-task', 'e8ec54bafce39bfb734f12addebba0481ce132d20d0909f6c45e770cc20f704b'],
   ['gatekeep-pr-scope/integration-not-judged', '197d85457340dd3db2d2eb53de34a71da591932fe519eb8c5661792b5688db8b'],

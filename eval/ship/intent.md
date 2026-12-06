@@ -1,4 +1,4 @@
-for: c2225f466a72c0027523eca40fc9d92f1b4da36dec0b0a615d94cde9568cd5de
+for: d4adc1c9a11afb1794e0cd7a082462207b144b1b0b7f4f543cb4426ea83f183b
 
 ## Change
 
@@ -16,7 +16,7 @@ Use choices-list to check that the menu explains choices without internal identi
 
 Use digest-from-record-lines to check the single list above the menu. Read a branch's commit bodies oldest first, explain applied corrections alongside choices and keep repeated choices separate. The sample replays supplied records, not a live delivery.
 
-The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no ship sample was rerun for it.
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no ship sample was rerun for it. The shared restore reference now tells resume to run the shipped admission command for an unsuperseded home return and follow its verdict; the ship behavior under test is expected to stay the same.
 
 ## Earlier comparisons
 

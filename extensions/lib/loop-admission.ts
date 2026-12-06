@@ -1,3 +1,6 @@
+// Node's syntax check needs an ESM marker before the first TypeScript declaration.
+export {};
+
 type Row = string[];
 const cells = (line: string) => line.split(/(?<!\\)\|/).slice(1, -1).map(s => s.trim());
 const rowStart = /^\|\s*(\d+)\s*\|/;
