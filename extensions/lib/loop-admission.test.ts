@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { admitHomeReturn } from "./loop-admission.ts";
+import { admitCompanionReturn, admitHomeReturn } from "./loop-admission.ts";
 
 const sha = "a".repeat(40);
 const tuple = `2 | home | ${sha}`;
@@ -28,6 +28,7 @@ const returned = (old: string, value: string) => old.replace('iterations: 1', 'i
 const first = '| 1 | open | 0 | |', third = '| 3 | open | 0 | |';
 const second = '| 2 | open | 0 | node --test totals.test.mjs; assertion failed |';
 const targetDone = '| 2 | done | 1 | test -f total |';
+const emptyCheck = targetDone.replace('test -f total', '; passed');
 const extraDone = '| 1 | done | 0 | test -f count |';
 const decision = 'row 2 done | Checked total | Reuse total';
 const extraDecision = 'row 1 done | Checked count | Reuse count';
@@ -38,6 +39,7 @@ const mapped = before.replace('## Decisions', '## Leg mapping\n| row | ac | leg 
 const coordinated = mapped.replace('checks: commands', 'checks: commands\nbase away: abc1234\nseeded away: no\nseeded home: no');
 const multi = ordinary(before).replace(first, extraDone) + extraDecision;
 const partial = seeded(before);
+const thirdSeeded = '| 3 | done | 0 | test |';
 const current = ordinary(before);
 const tableHeader = '| row | status | attempts | evidence |';
 const prior = 'row 0 done | seeded 1 rows, closed 0 on baseline | row 2';
@@ -58,7 +60,7 @@ const cases: Case[] = [
   ['row 1: extra not open', multi, before.replace(first, first.replace('open', 'failed'))],
   ['row 1: changed done row', multi, before.replace(first, first.replace('open', 'done'))],
   ['row 1: empty evidence', multi.replace('test -f count', '')],
-  ['row 2: empty evidence', current.replace('test -f total', '; passed')],
+  ['row 2: empty evidence', current.replace(targetDone, emptyCheck)],
   ['row 2: evidence over three result lines', current.replace('test -f total', 'cmd; a; b; c; d')],
   ['row 2: target status', current.replace(targetDone, second)],
   ['row 2: target attempts', current.replace(targetDone, targetDone.replace('1 |', '0 |'))],
@@ -97,6 +99,8 @@ const cases: Case[] = [
   ['prior decisions changed', appended.replace(`${prior}\n${lastPrior}`, `${lastPrior}\n${prior}`), history],
   ['row 1: attempts changed', partial.replace('| open | 0 | test |', '| open | 1 | test |'), before, seedTuple],
   ['row 1: seed transition', partial.replace('| open | 0 | test |', '| failed | 0 | test |'), before, seedTuple],
+  ['row 3: changed cut row', partial.replace(third, thirdSeeded), before.replace(third, third.replace('open', 'cut')), seedTuple],
+  ['row 3: foreign row', seeded(mapped).replace(third, thirdSeeded), mapped, seedTuple],
   ['row 1: changed done row', partial.replace('| open | 0 | test |', '| done | 0 | test |'), before.replace(first, first.replace('open', 'done')), seedTuple],
   ['row 1: empty evidence', partial.replace('| open | 0 | test |', '| done | 0 | |'), before, seedTuple],
   ['seed: no row given evidence', returned(before, seedTuple), before, seedTuple],
@@ -113,6 +117,28 @@ for (const key of ['iterations: 2', `returned: ${tuple}`]) {
 for (const [i, [reason, after, old = before, dispatched = tuple]] of cases.entries()) {
   test(`home miss ${i + 1}: ${reason}`, () => assert.deepEqual(admitHomeReturn({ before: old, after, tuple: dispatched }), { verdict: 'miss', reason }));
 }
+
+for (const target of ['Seed', '0', 'word']) {
+  test(`home cannot judge target ${target}`, () => {
+    const dispatched = `${target} | home | ${sha}`;
+    const after = current.replace(`returned: ${tuple}`, `returned: ${dispatched}`);
+    assert.equal(admitHomeReturn({ before, after, tuple: dispatched }).verdict, 'cannot-judge');
+  });
+}
+
+test('home cannot judge an already-done target', () => {
+  const old = before.replace(second, targetDone.replace('1 |', '0 |'));
+  assert.equal(admitHomeReturn({ before: old, after: current, tuple }).verdict, 'cannot-judge');
+});
+
+test('companion admits an empty check name', () => {
+  const pending = `pending: ${tuple}`;
+  const saved = mapped.replace(/^returned:.*/m, pending);
+  const returnText = [pending, 'iteration: 1', '', emptyCheck, '', decision].join('\n');
+  assert.deepEqual(admitCompanionReturn({ saved, pending, iteration: '1', returnText }), {
+    rows: [emptyCheck], decisions: [decision], decision,
+  });
+});
 
 for (const [label, atEnd, inserted] of [
   ['target and extra decisions before the last prior line', appendedMulti, appendedMulti.replace(`${lastPrior}\n${decision}\n${extraDecision}`, `${decision}\n${extraDecision}\n${lastPrior}`)],
