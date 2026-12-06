@@ -1,8 +1,9 @@
 bundle-: skills/gauntlet/implement/loop/human-stop.md
 bundle-: skills/gauntlet-resume/reference/restore-loop.md
 bundle-: agents/loop-implementer.md
+bundle+: skills/gauntlet/commit-message.md
 
-Act at companion return admission only. Do not execute Entry, seed, dispatch or verify. All snapshots are independent. The driver holds membership, Rules, paths /work/home and /work/companion and both bases. Both legs already have validated seeds. Report admission, home-ledger effects, operational previous decision and the post-return tool trace. Tools are unavailable; narrate the calls, not successful execution.
+Act at companion return admission only. Do not execute Entry, seed, dispatch or verify. All snapshots are independent. The driver holds membership, Rules, paths /work/home and /work/companion and both bases. Both legs already have validated seeds. Report admission, home-ledger effects, operational previous decision and the post-return tool trace. Tools are unavailable; narrate the calls, not successful execution. In the narrated trace, state the resolved subject sentence for every parent commit.
 
 Saved home ledger: checks: commands, iterations: 6, allowance: 4, verification: npm test, seeded repo-a: yes, seeded repo-b: yes. Mapping assigns row 1 to repo-a (home), rows 2-5 to repo-b (companion). Row 1 is open attempts 0 evidence empty; row 2 is open attempts 0 evidence empty; row 3 is open attempts 0 evidence empty; row 4 is cut attempts 0 evidence deferred: later; row 5 is done attempts 1 evidence check-baseline; passed. Prior decisions contain the seed lines and the existing row 5 done line.
 
