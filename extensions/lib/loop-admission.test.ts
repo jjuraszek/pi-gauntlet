@@ -41,6 +41,10 @@ const partial = seeded(before);
 const current = ordinary(before);
 const tableHeader = '| row | status | attempts | evidence |';
 const prior = 'row 0 done | seeded 1 rows, closed 0 on baseline | row 2';
+const lastPrior = 'row 3 retry | Check again | allowed attempts 5';
+const history = before + lastPrior + '\n';
+const appended = ordinary(history);
+const appendedMulti = appended.replace(first, extraDone) + extraDecision;
 const wrongCount = (s: string) => s.slice(0, s.lastIndexOf(seedLine)) + seedLine.replace('1 rows', '2 rows');
 
 type Case = [reason: string, after: string, before?: string, dispatched?: string];
@@ -68,6 +72,7 @@ const cases: Case[] = [
   ['row 1: unmatched decision', current + extraDecision],
   ['row 2: unmatched decision', current.replace(decision, decision.replace('done', 'failed'))],
   ['target decision not first', multi.replace(`${decision}\n${extraDecision}`, `${extraDecision}\n${decision}`)],
+  ['target decision not first', appendedMulti.replace(`${prior}\n${lastPrior}\n${decision}\n${extraDecision}`, `${extraDecision}\n${decision}\n${prior}\n${lastPrior}`), history],
   ['malformed ledger', current.replace('# Ledger', '# ledger')],
   ['malformed ledger', current.replace('# Ledger', '## Ledger')],
   ['malformed ledger', ' ' + current],
@@ -86,7 +91,9 @@ const cases: Case[] = [
   ['rows added, removed or reordered', current.replace(third, third + '\n| 4 | open | 0 | |')],
   ['rows added, removed or reordered', current.replace(first, third).replace(third + '\n\n##', first + '\n\n##')],
   ['leg mapping changed', ordinary(mapped).replace('3 | away', '3 | home'), mapped],
+  ['prior decisions changed', appended.replace(prior + '\n', ''), history],
   ['prior decisions changed', current.replace(prior, 'edited')],
+  ['prior decisions changed', appended.replace(`${prior}\n${lastPrior}`, `${lastPrior}\n${prior}`), history],
   ['row 1: attempts changed', partial.replace('| open | 0 | test |', '| open | 1 | test |'), before, seedTuple],
   ['row 1: seed transition', partial.replace('| open | 0 | test |', '| failed | 0 | test |'), before, seedTuple],
   ['row 1: changed done row', partial.replace('| open | 0 | test |', '| done | 0 | test |'), before.replace(first, first.replace('open', 'done')), seedTuple],
@@ -105,6 +112,15 @@ for (const key of ['iterations: 2', `returned: ${tuple}`]) {
 for (const [i, [reason, after, old = before, dispatched = tuple]] of cases.entries()) {
   test(`home miss ${i + 1}: ${reason}`, () => assert.deepEqual(admitHomeReturn({ before: old, after, tuple: dispatched }), { verdict: 'miss', reason }));
 }
+
+for (const [label, atEnd, inserted] of [
+  ['target and extra decisions before the last prior line', appendedMulti, appendedMulti.replace(`${lastPrior}\n${decision}\n${extraDecision}`, `${decision}\n${extraDecision}\n${lastPrior}`)],
+  ['one decision between prior lines', appended, appended.replace(`${lastPrior}\n${decision}`, `${decision}\n${lastPrior}`)],
+]) test(`admit ${label}`, () => {
+  const expected = admitHomeReturn({ before: history, after: atEnd, tuple });
+  assert.equal(expected.verdict, 'admitted', JSON.stringify(expected));
+  assert.deepEqual(admitHomeReturn({ before: history, after: inserted, tuple }), expected);
+});
 
 const full = partial.slice(0, partial.lastIndexOf(seedLine)).replace(third, third.replace('0 | |', '0 | cmd |')).replace('assertion failed', 'passed') + seedLine.replace('1 rows', '3 rows');
 const closure = partial.slice(0, partial.lastIndexOf(seedLine)).replace('| open | 0 | test |', '| done | 0 | test |') + seedLine.replace('closed 0', 'closed 1');

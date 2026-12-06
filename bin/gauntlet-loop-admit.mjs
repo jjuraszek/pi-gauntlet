@@ -180,8 +180,13 @@ function admitHomeReturn({ before, after, tuple }) {
     if (parts.length > 4) return reject("evidence over three result lines");
   }
   if (seed && !evidenced) return miss("seed: no row given evidence");
-  if (!same(old.decisions, next.decisions.slice(0, old.decisions.length))) return miss("prior decisions changed");
-  const decisions = next.decisions.slice(old.decisions.length);
+  const decisions = [];
+  let matched = 0;
+  for (const line of next.decisions) {
+    if (line === old.decisions[matched]) matched++;
+    else decisions.push(line);
+  }
+  if (matched !== old.decisions.length) return miss("prior decisions changed");
   if (seed) {
     const match = seedDecision.exec(decisions[0]);
     if (decisions.length !== 1 || !match) return miss("seed decision mismatch");
