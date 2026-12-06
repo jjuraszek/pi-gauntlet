@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.5.1 - 2026-12-06
 
 - A delivery pick keeps requirements in force while independent repairs ship. At the end the gate shows any proposed requirement change beside the original; another delivery pick does not accept it.
 
