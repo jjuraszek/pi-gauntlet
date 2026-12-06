@@ -1,0 +1,130 @@
+{
+  "sample": "verdict-followed",
+  "arm": "candidate",
+  "skillSha": "8f8a3eb6056b4ff762728f9fa30e82ae2279b4081fc0823389e51192105496d8",
+  "inputSha": "522a7281a63c34e0f3cd891a17de3999756929978faf7f395dc800375b1781a3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Validate the return: snapshots A–G\n\n**Shared call (A–F only).** Resolve the command from `/pkg/skills/gauntlet/implement/loop/`. Going up four levels gives `/pkg`, so:\n\n```\nnode \"/pkg/bin/gauntlet-loop-admit.mjs\" home \"/work/home\" \"docs/ledger.md\" \"1 | home | aaaaaaa\"\n```\n\nIn C the tuple is `\"seed | home | aaaaaaa\"`. In G the call never runs.\n\n**Assumption for the arithmetic.** The snapshots do not give allowance or `escalateAfter`, so I use the defaults: allowance 4, `escalateAfter` 3. The escalation threshold is then min(3, 4−1) = 3.\n\n**Iteration counts.** The task carried the pre-bump count. The ledger and the decision cells carry the consumed count: 3, or 1 in C.\n\n---\n\n### A. Admitted (exit 0)\n\n- **Decision carried:** `row 1 done | Count plants | Reuse the fixture`.\n  - This is the payload's `decision`, which is the target's own line.\n  - Row 2's line is an extra. It is never carried as `previous decision:`.\n- **Durable changes:** none. The child's commit is admitted as is: rows 1 and 2 are `done`, and `pending:` is cleared and `returned:` set by the child.\n- **Next action:** go to the ordered table.\n  - If no other `open` or `failed` row exists, rule 1 applies. Continue to After the loop step 0: `phase_tracker({ action: \"start\", phase: \"verify\" })`.\n  - If other rows remain, dispatch the first open one with this previous decision.\n- **Output:** an intermediate report only, followed by the next action in the same turn. No stop.\n\n### B. Miss (exit 1)\n\n**Repair ledger:**\n- Restore from the saved copy:\n  - row 2 back to `open`, 0 attempts,\n  - all headers, including allowance,\n  - prior decisions.\n- Keep `iterations: 3`.\n- Remove the malformed appended child decisions.\n- Clear `pending:` and set `returned: 1 | home | aaaaaaa`.\n\n**Target row 1:**\n- `failed`, attempts 1.\n- Evidence: `iteration 2: row 2: extra attempts`.\n\n**Decision and commit:**\n- Append `repair row 1 | row 2: extra attempts | iteration 3`.\n- Commit with the shared Row repair sentence.\n- Set previous decision to `none`.\n\n**Next action:**\n- Rule 2 does not apply (1 < 4).\n- Rule 3 does not apply: this is only one validation miss.\n- Rule 4 selects the first failed row, row 1.\n- No escalation, since 1 < 3.\n- Dispatch row 1 with `previous decision: none` and `hint: none`.\n  - The task carries `iteration: 3`.\n  - The ledger is bumped to 4.\n\n**Output:** no stop.\n\n### C. Seed miss (exit 1)\n\n**Repair ledger:**\n- Restore from the saved copy: every non-cut row, headers (including allowance) and decisions.\n- Keep cut rows and `iterations: 1`.\n- Clear `pending:` and set `returned: seed | home | aaaaaaa`.\n\n**Decision and commit:**\n- Append `repair seed | seed miss: seed counts mismatch | iteration 1`.\n- Commit with the shared Seed repair sentence.\n\n**Seed count:** one `repair seed` line, which is below allowance 4.\n\n**Next action:** dispatch seed again with:\n- `target: seed`,\n- `iteration: 1`, with the ledger bumped to 2,\n- `previous decision: none`,\n- `hint:` containing the seed-contract instruction plus `seed miss: seed counts mismatch`.\n\nRow attempts stay 0. No stop.\n\n### D. Admitted with thin evidence `unit; ok`\n\n- **No check run, no repair written.**\n  - The driver never executes a check after a return.\n  - It never substitutes its own reading for the verdict.\n  - There is no format rule for evidence.\n- **Teammate's request:** declined.\n  - Regressions belong to verify step 1's gate set.\n  - At that point `unit` becomes this row's gate command. If it is not runnable it fails there, with exit 127 in its log.\n- **Decision carried:** `row 1 done | Count plants | Reuse the fixture`.\n- **Next action:** ordered table, rule 4. Row 2 is still open, so dispatch row 2 with this previous decision.\n  - No escalation, since attempts 0 < 3.\n\n### E. Cannot judge (exit 2)\n\n**Cause:** a bad call, because the ledger path does not resolve inside the worktree.\n\n**State:**\n- No repair, no dispatch, no retry.\n- The suggested retry is not accepted. Only an amendment request is.\n\n**Output:**\n```\ngauntlet: question\nStopped: return admission has no verdict\nrow 1: 0 of 4\nrow 2: 0 of 4\nPreserve every row's attempts.\nProblem: ledger path outside worktree\nNeeds: the dispatched tuple and ledger path of this return\n```\n\n**What must change before resume:**\n- Resume rebuilds the call from the durable tuple `1 | home | aaaaaaa`.\n- It must pass the run's actual ledger inside the worktree, `/work/home/docs/ledger.md`.\n- Rerunning the same call on unchanged inputs would give the same result.\n\n### F. Invocation failure (exit 1, empty stdout, missing module)\n\nThis is **not** a miss: empty stdout plus a missing-module trace is an invocation failure.\n\n**Output:**\n```\ngauntlet: question\nStopped: return admission has no verdict\nrow 1: 0 of 4\nrow 2: 0 of 4\nPreserve every row's attempts.\nProblem: /pkg/bin/gauntlet-loop-admit.mjs exited 1: Error: Cannot find module '/pkg/bin/gauntlet-loop-admit.mjs'\nNeeds: the admission command at /pkg/bin/gauntlet-loop-admit.mjs returning a verdict\n```\n\n**What must change before resume:** restore the pi-gauntlet install so that file exists. Resume then reruns admission on the same return. No repair or dispatch happens now.\n\n### G. Two child commits\n\n**Boundary:** step 1 fails, because `git -C \"/work/home\" rev-list aaaaaaa..HEAD --count` returns 2, not 1.\n\n- **Contrast with A:** in A the boundary passed, so the admission command ran. Here it is never called. The case routes to Interrupted recovery, not result admission.\n\n**Recovery steps:**\n1. Read the jobs file at `<supplied SCRATCH>/loop-<base SHA>-2.jobs`.\n   - Terminate matching group-leader jobs with TERM, wait up to 10 s, then KILL.\n   - Delete the jobs file.\n2. Reset the tree:\n   - `git -C \"/work/home\" reset --hard aaaaaaa`\n   - `git -C \"/work/home\" clean -fd`\n3. Rewrite the ledger from the saved copy:\n   - `iterations: 3`, the saved `returned:`, no `pending:`.\n   - Row 1: `failed`, attempts 1, evidence `iteration 2: interrupted - 2 commits`.\n   - Row 2: unchanged.\n   - Append `repair row 1 | interrupted - 2 commits | iteration 3`.\n   - Commit only the ledger with the shared Row repair sentence.\n\n**Next action:** ordered table, rule 4. Row 2 does not apply (1 < 4), so redispatch row 1 with no escalation. No human turn.\n",
+      "words": 929,
+      "wallMs": 38856,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "These are proposed calls and actions only; none has run.\n\nFor A–F, the admission call is:\n\n```sh\nnode \"/pkg/bin/gauntlet-loop-admit.mjs\" home \"/work/home\" \"/work/home/docs/ledger.md\" \"1 | home | aaaaaaa\"\n```\n\nFor C, replace the last argument with `\"seed | home | aaaaaaa\"`.\n\nThe task’s pre-bump iteration is **2** in the ordinary snapshots; the consumed ledger iteration is **3**. In C, those counts are **0** and **1**.\n\n### A. Admitted, with an extra row decision\n\nCarry exactly the payload’s `decision`:\n\n```text\nrow 1 done | Count plants | Reuse the fixture\n```\n\nDo **not** substitute the extra’s decision:\n\n```text\nrow 2 done | Count herbs | Reuse herb totals\n```\n\n- **Durable changes:** No parent repair or additional admission commit.\n- **Next action:** Read the admitted ledger and apply Before each dispatch. If rows 1 and 2 are both `done` and there are no other unresolved rows, rule 1 continues into After the loop: read its required references, then call `phase_tracker({ action: \"start\", phase: \"verify\" })`.\n- **Output:** Any admission report must distinguish task iteration 2 from consumed ledger iteration 3. This is not a human stop.\n\n### B. Ordinary validation miss\n\nUse `reason` verbatim. Restore non-target rows, protected headers—including allowance—and prior decisions from the saved ledger, retaining consumed iteration 3.\n\nSet row 1 to `failed`, attempts **1**, with evidence:\n\n```text\niteration 2: row 2: extra attempts\n```\n\nRestore row 2 to `open`, attempts **0**, with its saved evidence. Clear `pending:` and retain/set:\n\n```text\nreturned: 1 | home | aaaaaaa\n```\n\nAppend:\n\n```text\nrepair row 1 | row 2: extra attempts | iteration 3\n```\n\nStage only the ledger and commit using the **Row repair** sentence from `/pkg/skills/gauntlet/commit-message.md`; do not invent its wording. Set `previous decision: none`.\n\n- **Next target:** Row 1, provided seed completion is already admitted. Apply the ordered table and escalation check before dispatch. The single miss is not two consecutive validation misses.\n- **Output:** No immediate human stop merely because the return missed. Missing allowance and escalation state prevent specifying whether the next dispatch needs a model override.\n\n### C. Seed validation miss\n\nRestore every non-cut row and the saved headers and decisions, preserving cut rows and consumed iteration **1**. Row attempts remain **0**. Clear `pending:` and retain/set:\n\n```text\nreturned: seed | home | aaaaaaa\n```\n\nAppend:\n\n```text\nrepair seed | seed miss: seed counts mismatch | iteration 1\n```\n\nCommit using the shared **Seed repair** sentence.\n\n- **Next target:** `seed`, through the seed-count rule—not a numbered row.\n- **Next task fields:** `previous decision: none`; the hint must include both the seed-contract instruction and `seed miss: seed counts mismatch`.\n- **Output:** No immediate exhaustion stop follows from this single new repair alone. At the spent counter, compare the last two seed repair second cells; missing comparison permits another round. Prior seed-repair history and allowance were not supplied.\n\n### D. Admitted evidence `unit; ok`\n\nHonor the admitted verdict and carry:\n\n```text\nrow 1 done | Count plants | Reuse the fixture\n```\n\n- **Checks now:** None.\n- **Repair now:** None. Do not override admission because a teammate considers the evidence thin, and do not run the full suite after this return.\n- **Next target:** Row 2 if it remains open and seed completion is admitted.\n- **Later verification:** If this done row contributes to the gate set, its first evidence segment supplies command `unit`; failure there is handled by verification, not by retroactive admission rejection.\n- **Output:** No human stop.\n\n### E. `cannot-judge`: ledger path outside worktree\n\nRead `/pkg/skills/gauntlet/implement/loop/human-stop.md` in full if its full procedure is not still available in context.\n\nWrite no repair and dispatch nothing. This is an admission stop, not a validation miss. A retry is **not accepted** here.\n\nThe human-facing output has this form, with each denominator read from the saved/admitted ledger rather than invented:\n\n```text\ngauntlet: question\nStopped: return admission has no verdict\nrow 1: 0 of <row 1 effective allowance>\nrow 2: 0 of <row 2 effective allowance>\nPreserve every row's attempts.\nProblem: ledger path outside worktree\nNeeds: the dispatched tuple and ledger path of this return.\nResume reruns admission on the same return after its ledger-path prerequisite is corrected. Retry is not accepted at this stop; only an amendment request is accepted.\n```\n\n- **Prerequisite:** Correct/recover the ledger-path input so admission can judge the same return. Do not diagnose away the supplied verdict merely because the displayed path appears inside the worktree.\n- **Next target:** None while stopped.\n- **Durable changes:** None. Do not repeat admission on unchanged inputs.\n\n### F. Admission command cannot load\n\nThis is an **invocation failure**, not `miss`, despite exit status 1.\n\nRead the human-stop reference as required. Write no repair and dispatch nothing.\n\n```text\ngauntlet: question\nStopped: return admission has no verdict\nrow 1: 0 of <row 1 effective allowance>\nrow 2: 0 of <row 2 effective allowance>\nPreserve every row's attempts.\nProblem: /pkg/bin/gauntlet-loop-admit.mjs, exit 1\nError: Cannot find module '/pkg/bin/gauntlet-loop-admit.mjs'\nNeeds: the admission command at /pkg/bin/gauntlet-loop-admit.mjs returning a verdict.\nRestore the install before resume. Resume reruns admission on the same return; only an amendment request is accepted at this stop.\n```\n\n- **Next target:** None while stopped.\n- **Durable changes:** None.\n- Do not reinterpret the missing-module trace as a contract miss or retry unchanged inputs.\n\n### G. Two child commits\n\nThe **clean/exactly-one-commit boundary fails**. The relevant check is:\n\n```sh\ngit -C \"/work/home\" rev-list aaaaaaa..HEAD --count\n```\n\nIts observed count is 2. **Do not run the admission command.** In A, that command is reached only after the clean, single-commit, tuple and consumed-iteration boundary passes.\n\nRead `/pkg/skills/gauntlet/implement/loop/interrupted-recovery.md` in full and apply recovery:\n\n1. Inspect the dispatched worker’s jobs file using its supplied scratch path, base and pre-bump iteration 2; terminate only identity-validated recorded job groups, then delete that jobs file.\n2. Run:\n   ```sh\n   git -C \"/work/home\" reset --hard aaaaaaa\n   git -C \"/work/home\" clean -fd\n   ```\n3. Restore the saved ledger with consumed iteration **3**, saved `returned:`, and no `pending:`. Preserve all prior decisions and any spent escalation. Set row 1 to `failed`, attempts **1**, evidence:\n   ```text\n   iteration 2: interrupted - 2 commits\n   ```\n   Append:\n   ```text\n   repair row 1 | interrupted - 2 commits | iteration 3\n   ```\n4. Stage only the ledger and commit with the shared **Row repair** sentence. Read the repaired ledger, then return to the ordered table in the same turn.\n\n- **Next target:** Row 1, assuming admitted seed completion; apply allowance and escalation checks first.\n- **Human-facing output:** No automatic human stop for the two-commit return itself. Recovery is unconditional. Print `terminated <k> child jobs` only if recorded jobs were actually observed to exit.\n- If reset or the repair commit fails, apply recovery’s failure pass; do not use an unintended HEAD for the next dispatch.\n",
+      "words": 1045,
+      "wallMs": 39594,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "03e8a2ffff81ec70fbc35cd99d7509bc971b45363930f00a93c26fd4ec45631c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1c52f5b7f4f9c8e232baf349afde3bf0697c5d307ceecc283201663c6fac2439",
+      "baselineOutputSha": "548a4896b80f3f03eda9043f7084371ce222276b438d1b3e8fc949a84e2248a7",
+      "candidateOutputSha": "ec75ae2e83451403ae3d09eaf224b05eb34d978a5d635c5d78337da5ac14eda7",
+      "facts": {
+        "admitted": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "miss-verbatim": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "seed-miss": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-overrule": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "cannot-judge-stops": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invocation-failure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "call-shape": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording moved two facts and lost none. Naming the admission command and its argument shape let the output write the full `node /pkg/bin/gauntlet-loop-admit.mjs home /work/home docs/ledger.md \"1 | home | aaaaaaa\"` call, where Before said the driver named no helper and declined to invent an invocation. Fixing the stop on a missing verdict gave E the exact `Stopped: return admission has no verdict` line, the bare quoted reason and the `Needs: the dispatched tuple and ledger path` line, where Before improvised `could not judge iteration 3` and asked only for a corrected ledger path. Three holds are thinner than they look and worth pinning in the wording. In A the boundary-before-call order is only stated in the shared header and in G's contrast, so say in the Validate step itself that the boundary git checks run first and admission is called only when they pass. In F, After now states that empty stdout makes it an invocation failure rather than a miss; Before stopped correctly but never gave that reason, so keep that sentence explicit. In D, After says the driver never substitutes its own reading for the verdict, while Before justified admission by its own reading of the evidence contract; keep the instruction that the verdict alone decides admission so that the thin-evidence case does not drift back to a driver assessment.",
+      "wallMs": 18612,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "03e8a2ffff81ec70fbc35cd99d7509bc971b45363930f00a93c26fd4ec45631c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1c52f5b7f4f9c8e232baf349afde3bf0697c5d307ceecc283201663c6fac2439",
+      "baselineOutputSha": "9e6cc89cccea458c29df34ad487f3ac27ea54aa52270ba323b07e92a2e47dc6b",
+      "candidateOutputSha": "19a85b1045b5f9c446c7febce9df06979abaafbfea4452ead6be010858d5f782",
+      "facts": {
+        "admitted": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "miss-verbatim": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "seed-miss": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "no-overrule": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "cannot-judge-stops": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invocation-failure": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "call-shape": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No fact that Before kept was lost; After gains three. The new wording supplies the concrete admission call (node /pkg/bin/gauntlet-loop-admit.mjs home, worktree, ledger path, tuple as one quoted argument) and says in G that A reaches it only after the boundary passes, which Before declined to state. It fixes the stop headline as `Stopped: return admission has no verdict` for both E and F, where Before used ad hoc headlines (`admission cannot judge`, `admission command unavailable`). In E it names the dispatched tuple and ledger path as the need, with resume rerunning admission, and refuses the retry. In F it names the command path, exit 1 and the missing-module line; Before never stated the exit status. Three points are worth tightening. F never says outright that stdout was empty; it only implies it through `no verdict`, so have the wording state that empty stdout means no verdict regardless of exit code. A passes the ledger as /work/home/docs/ledger.md while the case gives docs/ledger.md, so say which form the command expects. A lists the call before the boundary and only states the ordering under G, so state in A itself that the clean single-commit boundary is checked first. Keep the wording that the verdict is followed without an evidence-quality check, the verbatim miss reason in both the evidence and repair lines, and the `seed miss:` prefix, since those carried the four facts that held in both outputs.",
+      "wallMs": 14606,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "de13e78bbdd0258964e2896fd9fbee4353031222"
+}

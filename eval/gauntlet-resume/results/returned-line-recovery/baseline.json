@@ -1,8 +1,8 @@
 {
   "sample": "returned-line-recovery",
   "arm": "baseline",
-  "skillSha": "8f26089ea5d014562c7404bc99b1b5b6a2a862cf5e4fb67e14d10c853b4be18c",
-  "inputSha": "33bb0d0e00f2a19ae676e39a0f084bfd9faa296e07b1c144ef7e26f0b9e253d2",
+  "skillSha": "00f9c439225ba00fb8a65075b2c1b0a57457ea4cb8658f989d809b5add554b1d",
+  "inputSha": "a5df78e97dea4ed7ad44e578325531da1cb2581ce2fc20977976d3798e830a34",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Recovery decision\n\n**Decoder: ledger-held route.** The committed home ledger has exactly one `returned:` line, so the legacy decoder is not used. The tuple names `home`, so this is not a companion case. There is no `pending:` line, so this is not verify repair admission.\n\n**Classification: an unsuperseded, clean, single-commit home child return. Admit it once.**\n\n- `bbbbbbbb…` is the only commit in `S..HEAD`, and the tree is clean.\n- No later commit, parent repair, approved ledger mutation or post-admission snapshot supersedes it.\n- With no later commits or dirt, there is no ambiguous history. The `gauntlet: question` about admission versus interruption does not apply.\n- The driver's Validate the return checks run over the whole range `aaaaaaaa…..bbbbbbbb…`. The non-attribution checks are supplied as PASS.\n- The only header deltas are the ones allowed:\n  - `iterations` goes from 2 to 3.\n  - `returned:` changes from `none` to `1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n  - No tuple was on disk to remove.\n- Row 1 (open/0 to done/1, with evidence and a matching decision) is the bounded row result.\n\n**Source of the tuple and the before-image:**\n\n- **Tuple:** the committed home ledger's `returned: 1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`. The commit message is never read; the arbitrary subject and empty body carry no authority.\n- **Pre-dispatch SHA (S):** `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, taken from that tuple.\n- **Before-image:** `git -C /workspace/home show aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:doc/plans/plants-ledger.md`. It shows iterations 2, `returned: none`, and row 1 open with 0 attempts.\n- **Consumed count:** taken from the commit that introduced the tuple, found with `git -C /workspace/home log -G'^returned: ' --format=%H aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..HEAD -- doc/plans/plants-ledger.md`. That returns `bbbbbbbb…`, compared against its first parent S. Its ledger has `iterations: 3`, which equals the before-image's 2 + 1, so attribution is valid. Target and home identity match.\n\n**Increments: none.** Iterations stay at 3 and the row 1 attempts count stays at 1. The return already consumed its iteration and recorded its attempt. Admitting it adds no second iteration bump and no second attempt increment.\n\nStopping here. I make no ledger write, reset, migration, tracker refresh or dispatch.\n",
-      "words": 322,
-      "wallMs": 13912,
+      "text": "# Pending recovery: unsuperseded home child return\n\n1. `git -C /workspace/home show bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:doc/plans/plants-ledger.md` reads the committed home ledger. There is no `pending:` line, and the ledger has `returned: 1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`. This is a home tuple, so S is `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n2. `git -C /workspace/home show aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:doc/plans/plants-ledger.md` reads the before-image. It has `iterations: 2`, `returned: none`, and row 1 open with 0 attempts.\n3. `git -C /workspace/home log -G'^returned: ' --format=%H <base>..HEAD -- doc/plans/plants-ledger.md` finds the commit that introduced the tuple: `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`. Its ledger diff against its first parent S introduces the tuple and appends no repair decision, so the tuple is not settled by a parent repair. The consumed count comes from that commit's ledger: `iterations: 3`. This equals the before-image's 2 + 1, and the target/home identity matches. No commit message was read.\n4. There is no later history, repair, approved ledger mutation, admission snapshot or dirt, so no settled evidence applies. No human question is needed.\n5. The driver's \"Validate the return\" checks run over the whole range `aaaaaaaa..bbbbbbbb` (S..HEAD). The only header deltas are:\n   * the consumed iteration (2 → 3);\n   * the `returned:` replacement (none → home tuple);\n   * no tuple left behind.\n\n   Row 1 now shows done with 1 attempt, selective passing evidence and a matching decision. All other headers and rows are unchanged. The admission command returns:\n   `{\"verdict\":\"admitted\",\"decision\":\"row 1 done | Count plants | Reuse the fixture\",\"rows\":[1],\"decisions\":[\"row 1 done | Count plants | Reuse the fixture\"]}`\n\n## Recovery decision\n\n**Classification:** an unsuperseded home child return. It is clean and single, so it is admitted once.\n\n**Authority:**\n* **Tuple:** the committed home ledger's `returned:` line at HEAD `bbbbbbbb…`. Its introducing commit is that same child, and it supplies the consumed count.\n* **Before-image:** the ledger at the pre-dispatch SHA S `aaaaaaaa…`, where `iterations` is 2.\n* The commit subject and body play no part.\n\n**Counts:** no further increment. The consumed iteration stays at 3, and row 1 keeps 1 attempt. Admission adds no second iteration or attempt.\n\nI stopped here. The ledger was not mutated, nothing was reset, no tracker was called and nothing was dispatched.\n",
+      "words": 334,
+      "wallMs": 13750,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Classification: Admit the clean, single-commit home return once. Its arbitrary subject and empty body do not affect admission.\n\nTuple source: The committed ledger’s `returned: 1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n\nBefore-image: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:doc/plans/plants-ledger.md`.\n\nCounts: Preserve iterations **3** and row 1 attempts **1**; increment neither again.\n",
-      "words": 43,
-      "wallMs": 7325,
+      "text": "- **Classification:** Clean, unsuperseded home child return, admitted by the driver’s return-admission verdict (`exit 0`, `\"verdict\":\"admitted\"`), not by the commit subject or body.\n- **Tuple and before-image:** Tuple from the committed live ledger’s `returned: 1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`; before-image from that ledger at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n- **Counts:** Keep iterations **3** and row 1 attempts **1**. Neither needs another increment.\n",
+      "words": 54,
+      "wallMs": 6372,
       "mechanical": {}
     }
   },
-  "repoSha": "d29017cd4890792ba0988aa39c9c601c5840795e"
+  "repoSha": "de13e78bbdd0258964e2896fd9fbee4353031222"
 }
