@@ -32,7 +32,7 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "980897c33edef91f12342470a02db9308c4ee430a3adbc49515d388c7bccc748",
+      "factsSha": "08c8ea5af7ef74f0136c1c1576be846019cfd7f7b6d2b5b341de27fdd586d104",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "1c52f5b7f4f9c8e232baf349afde3bf0697c5d307ceecc283201663c6fac2439",
       "baselineOutputSha": "6672266bfe33b05b103a28e4d6f1acb4b9a99441dd13387a8b8ae224585fd3da",
@@ -69,12 +69,12 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved between Before and After. Admission, failed-target, recovery and read-only hold in both, and After's verdict-following wording shows up cleanly: it uses the exit-0 record as printed, keeps the target decision as previous decision, and puts the stderr reason verbatim into the 3a repair evidence and repair decision (`iteration 6: invalid decision set`), where Before appended its own gloss (`- row 3 changed with no decision line`). Home-write and invalid fail in both for the same reason: neither output states the literal home commit subject. Both name only the 'Companion row record sentence' and 'Row repair sentence' from commit-message.md, and Before even says that file is not in context, so a reader cannot confirm `loop: record repo-b row 2` or `loop: repair row 2`. In Before, invalid additionally misses on the verbatim-reason clause; After fixes that part but still lacks the subject. To make these two facts hold while keeping the Change, have the wording give the literal subject templates inline at the admission and repair steps (for example 'commit as `loop: record <leg> row <n>`' and 'commit as `loop: repair row <n>`') instead of only pointing at commit-message.md. Keep the current wording that binds SAVED_LEDGER to the durable bumped ledger, uses the printed record and stderr verbatim, and runs no check, gate or npm test at admission, since that is what keeps the other four facts holding.",
-      "wallMs": 17842,
+      "feedback": "No fact moved between Before and After on this case. Admission, failed-target, recovery and read-only hold in both, and After's verdict-following wording visibly helps: it uses the emitted JSON as printed, keeps the target's decision as previous decision, and puts the stderr reason verbatim into the repair evidence and repair decision (`iteration 6: invalid decision set`), where Before appended its own gloss (`- row 3 changed with no decision line`). The two facts that fail do so in both outputs for the same reason: neither states the literal home commit subjects. Both name only the \"Companion row record\" and \"Row repair\" sentences from commit-message.md (Before even says the file is not in its context), so a reader never sees `loop: record repo-b row 2` or `Record a failed attempt on acceptance row 2`. Everything else in home-write and invalid is satisfied in After: both rows and decisions with the companion SHA, pending removed, iterations 7 and allowance 4 retained, rows 1, 4 and 5 preserved, all seven variants rejected with no extra reaching ledger or tracker, 3a treated as an ordinary miss after a passed boundary, and first miss counted without a human stop. To gain those two facts while keeping the Change, have the wording give the literal subject strings for the companion row record and row repair commits inline, or require the driver to quote the resolved subject rather than cite the sentence by name, and keep the instruction to carry the command's stderr verbatim without elaboration.",
+      "wallMs": 16079,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "980897c33edef91f12342470a02db9308c4ee430a3adbc49515d388c7bccc748",
+      "factsSha": "08c8ea5af7ef74f0136c1c1576be846019cfd7f7b6d2b5b341de27fdd586d104",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "1c52f5b7f4f9c8e232baf349afde3bf0697c5d307ceecc283201663c6fac2439",
       "baselineOutputSha": "e63fcde60ac8f13793a5062faeee3336c14bb72f7e2c5e9695e5e7f549fa86c7",
@@ -111,10 +111,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved between Before and After on this case. After does follow the admission command's verdict more explicitly: it uses the printed exit-0 record, tabulates the stderr reasons verbatim for 3a-3g, and binds SAVED_LEDGER to the durable bumped ledger. It keeps admission, failed-target, recovery and read-only intact. The two failing facts fail in both outputs for the same reason. Neither output states the literal home commit subjects `loop: record repo-b row 2` and `loop: repair row 2`; both defer to the 'Companion row record' and 'Row repair' sentences of an unread commit-message.md and say they cannot quote them. Everything else in those two facts is present in both outputs: companion SHA in evidence, pending removal, retained iterations 7 and allowance 4, preserved non-target rows and prior decisions, row 2's decision as previous decision, and the first miss counted without a human stop. To make those facts hold while still delivering the Change, the wording should give the driver the literal subject templates for the record and repair commits inline, or tell it to state the subject in narrated replays when the resource cannot be read. One smaller point: both outputs write the repair evidence as 'iteration 6: invalid decision set' while the repair decision says 'iteration 7'; wording that fixes which iteration number goes in the repair evidence would remove that inconsistency.",
-      "wallMs": 12818,
+      "feedback": "No fact moved between Before and After on this case. After follows the admission command's verdict as intended: it uses the printed exit-0 record for snapshots 1, 2 and 4, takes the printed target decision as previous decision, and carries each stderr reason verbatim into the 3a-3g rejections and the 3a repair. Admission, failed-target, recovery and read-only hold in both outputs. The two facts that fail do so identically in both, and only on the commit subject. Both outputs refuse to state the literal home-commit subjects (`loop: record repo-b row 2` for the record, `Record a failed attempt on acceptance row 2` for the repair), pointing instead at the \"Companion row record\" and \"Row repair\" sentences in an unread commit-message.md. Everything else in home-write and invalid is satisfied in both: both rows and decisions with the companion SHA, pending removed, iterations 7 and allowance 4 retained, rows 1, 4 and 5 and prior decisions preserved, only row 2 repaired, row 3 left open, first miss counted without a human stop. To make those two facts hold while keeping the Change, put the literal subject strings for the companion record and row repair commits inline in the admission wording, or say that the driver must state the subject from the already-loaded text. The model then will not treat it as an unsupplied resource it cannot quote.",
+      "wallMs": 16170,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "de13e78bbdd0258964e2896fd9fbee4353031222"
+  "repoSha": "cbd2b509b5d3f4e950eedcdf8f7fa7f3711f1cd0"
 }
