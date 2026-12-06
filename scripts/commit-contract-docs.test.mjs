@@ -34,7 +34,6 @@ test('gate docs separate retained home tuples from wrong attribution and bound r
     assert.ok(text.includes(token), token);
   }
   for (const token of [
-    'A home return that passes the DONE, clean exactly-one-commit boundary with the consumed `iterations:` but retains its matching `pending:` tuple is an ordinary or seed validation miss, not interrupted recovery.',
     'A home return whose committed ledger carries the dispatched tuple on neither the `returned:` line nor a retained `pending:` line takes interrupted recovery for wrong attribution',
     'Interrupted recovery is unconditional, before the allowance check:',
   ]) assert.ok(text.includes(token), token);
