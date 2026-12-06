@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { lintTarget } from '../eval/lib/lint.mjs';
 import { STAGE_FILES, lintStageFiles } from './stage-skill-lint.mjs';
 import './loop-home-admission.test.mjs';
@@ -30,7 +31,7 @@ test('driver dispatch matches fresh persona and durable ledger contract', () => 
   const continuation = driver.slice(driver.indexOf('## After the loop'));
   assert.ok(driver.indexOf('action: "complete", phase: "implement"') < driver.indexOf('## After the loop'));
   assert.ok(continuation.indexOf('whole-diff `wave-reviewer`') < continuation.indexOf('separate fresh `conformance-reviewer`'));
-  for (const fact of ['effective allowance', 'count of that row', 'Two consecutive validation misses', 'only `open` -> `done`', 'attempts +1', 'zero or more other', 'attempts unchanged', 'exactly one new decision line, target first', 'No task reopen/update is awaited']) assert.ok(driver.includes(fact), fact);
+  for (const fact of ['effective allowance', 'count of that row', 'Two consecutive validation misses', 'No task reopen/update is awaited']) assert.ok(driver.includes(fact), fact);
   for (const token of [
     "Start each row's window after the later of its latest `row <n> retry` decision and the latest `amended` decision",
     'An admitted amendment starts new windows for every row',
@@ -51,7 +52,6 @@ test('driver dispatch matches fresh persona and durable ledger contract', () => 
   assert.match(driver, /Read seed completion from the ledger at HEAD, never commit messages/);
   assert.match(driver, /Never re-seed a validated partial seed to fill empty evidence cells/);
   assert.doesNotMatch(driver, /decision and evidence on every non-cut row survives/);
-  assert.match(driver, /Validate by dispatched `target`, not iteration number/);
   assert.match(driver, /For `target: seed`, explicitly instruct the child to apply its seed contract even when iteration is greater than 0/);
   assert.doesNotMatch(driver, /Select `seed` at iteration 0; otherwise/);
   assert.match(persona, /defaultContext: fresh/);
@@ -259,7 +259,7 @@ test('coordinated loop owns stable mappings, attributed returns and pending reco
   const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
   const reference = readFileSync(new URL('skills/gauntlet/implement/loop/coordinated-legs.md', root), 'utf8');
   const persona = readFileSync(new URL('agents/loop-implementer.md', root), 'utf8');
-  for (const token of ['missing/duplicate scope lines', 'duplicate indices within a list', 'malformed tokens', 'out-of-range original indices', 'cut original AC indices', 'absent from every valid list to home', 'repeat shared indices', 'independent of scope-list order', 'duplicate/missing mappings', 'All-cut ledgers exit without seed', 'unseeded leg with non-cut entries in membership order', 'wholly cut legs', 'scope: AC 1, AC 3', 'scope: none', 'original AC order', 'membership order', '## Leg mapping', 'row | ac | leg', 'base repo-a:', 'seeded repo-a:', 'allowance 4', 'pending: 2 | repo-b | abc1234', 'without another attempt or iteration bump', 'zero/multiple commits', 'foreign entry', 'disposition-only cut', 'design:']) assert.ok(reference.includes(token), token);
+  for (const token of ['missing/duplicate scope lines', 'duplicate indices within a list', 'malformed tokens', 'out-of-range original indices', 'cut original AC indices', 'absent from every valid list to home', 'repeat shared indices', 'independent of scope-list order', 'duplicate/missing mappings', 'All-cut ledgers exit without seed', 'unseeded leg with non-cut entries in membership order', 'wholly cut legs', 'scope: AC 1, AC 3', 'scope: none', 'original AC order', 'membership order', '## Leg mapping', 'row | ac | leg', 'base repo-a:', 'seeded repo-a:', 'allowance 4', 'pending: 2 | repo-b | abc1234', 'without another attempt or iteration bump', 'zero/multiple commits', 'disposition-only cut', 'design:']) assert.ok(reference.includes(token), token);
   for (const token of ['pending:', 'iteration:', 'four-column', 'leave the external ledger untouched', 'Write the supplied return file before committing: line 1 the exact dispatched `pending:` tuple, line 2 `iteration: <consumed count from the bumped ledger>`', 'Keep dispatch attribution, rows and decisions out of commit messages', 'mapped original AC', 'Rules:']) assert.ok(persona.includes(token), token);
   assert.match(reference, /`checks: commands`/);
   assert.match(reference, /gate set grouped by `## Leg mapping`/);
@@ -527,11 +527,8 @@ function returnCommit(f, { tuple = f.pending, iteration = 1, row = 2, extra = fa
   if (extra) git(f.companion, 'commit', '--allow-empty', '-qm', 'extra');
 }
 function validateCompanion(f) {
-  const reference = readFileSync(new URL('skills/gauntlet/implement/loop/coordinated-legs.md', root), 'utf8');
-  const block = reference.match(/<!-- companion-return-shell -->\s*```bash\n([\s\S]*?)\n```/);
-  assert.ok(block, 'reference must supply executable companion commit admission');
-  const script = block[1];
-  return spawnSync('bash', ['-c', script], { encoding: 'utf8', env: { ...process.env, CHECKOUT: f.companion, PENDING: f.pending, ITERATION: '1', SAVED_LEDGER: f.admissionLedger, RETURN_FILE: f.returnFile } });
+  const cli = new URL('bin/gauntlet-loop-admit.mjs', root);
+  return spawnSync(process.execPath, [fileURLToPath(cli), 'companion', f.companion, f.pending, '1', f.admissionLedger, f.returnFile], { encoding: 'utf8' });
 }
 
 test('partial companion seed requires all leg rows and counts only evidence', () => {
@@ -752,7 +749,7 @@ test('retired loop budgets yield to durable shared allowance and keep waves deco
   assert.match(before, /\| 3 \| .*two consecutive validation misses/);
   assert.match(before, /\| 4 \| Dispatch allowed/);
   assert.doesNotMatch(before, /\| 5 \|/);
-  for (const fact of ['including allowance', 'including the saved allowance']) assert.ok(driver.includes(fact), fact);
+  assert.ok(driver.includes('including the saved allowance'));
   for (const fact of ['saved allowance', 'without resetting attempts, iterations or allowance']) assert.ok(reference.includes(fact), fact);
   for (const fact of ['shared Allowance raise sentence', 'Preserve attempts, iterations and allowance', 'rows +50 |', '[1-9][0-9]*', 'rows +50x', 'rows +0', 'rows +x', 'rows -1', 'Raise the shared header allowance by N for every row and leg', 'leaving iterations and all attempts unchanged', 'Raising allowance resets neither window', "Use [Before each dispatch](loop.md#before-each-dispatch)'s window rule for retry and admitted amendments"]) assert.ok(stop.includes(fact), fact);
   assert.match(stop, /every human stop.*then print `Preserve every row's attempts\.`/);

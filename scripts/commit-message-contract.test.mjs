@@ -252,10 +252,7 @@ test('loop worker and dispatcher carry wording and ledger-held home attribution'
 });
 
 test('companion admission reads attributed return files regardless of commit wording', () => {
-  const source = read('skills/gauntlet/implement/loop/coordinated-legs.md');
-  const script = source.match(/<!-- companion-return-shell -->\s*```bash\n([\s\S]*?)\n```/)[1];
-  assert.match(script, /"\$RETURN_FILE"/);
-  assert.doesNotMatch(script, /%B|subject/);
+  const cli = join(root, 'bin/gauntlet-loop-admit.mjs');
   for (const [name, change, accepted] of [
     ['plain subject', {}, true],
     ['arbitrary subject', { subject: 'A human chose this message' }, true],
@@ -291,10 +288,7 @@ test('companion admission reads attributed return files regardless of commit wor
     const decision = change.seed ? 'row 0 done | seeded 1 rows, closed 1 on baseline | row 3' : `row ${row} done | Count imported plants | Reuse totals.test.mjs`;
     if (!change.missing) writeFileSync(returnFile, `${change.tuple ?? pending}\niteration: ${change.iteration ?? 6}\n\n${rows}\n\n${decision}\n`);
     git('commit', '--allow-empty', '-qm', change.subject ?? 'Count imported plants');
-    const result = spawnSync('bash', ['-c', script], {
-      encoding: 'utf8', timeout: 10000,
-      env: { ...process.env, CHECKOUT: checkout, PENDING: pending, ITERATION: '6', SAVED_LEDGER: saved, RETURN_FILE: returnFile },
-    });
+    const result = spawnSync(process.execPath, [cli, 'companion', checkout, pending, '6', saved, returnFile], { encoding: 'utf8', timeout: 10000 });
     assert.equal(result.status === 0, accepted, `${name}: ${result.stderr}`);
     if (accepted) assert.equal(JSON.parse(result.stdout).decision, decision, name);
     assert.equal(readFileSync(saved, 'utf8'), ledger, 'admission never mutates home');

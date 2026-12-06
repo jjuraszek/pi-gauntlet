@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-loop-admit.mjs
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 
 // extensions/lib/loop-admission.ts
@@ -57,6 +57,58 @@ function parseLedger(text) {
 var miss = (reason) => ({ verdict: "miss", reason });
 var cannot = (reason) => ({ verdict: "cannot-judge", reason });
 var iterations = (header) => header.filter((l) => l.startsWith("iterations:"));
+function checkCompanionDispatch(input) {
+  const tuple = /^pending: (seed|\d+) \| (\S+) \| ([a-f0-9]{7,40})$/.exec(input.pending);
+  if (!tuple) return miss("invalid pending");
+  const lines = input.saved.split("\n");
+  if (lines.filter((l) => l.startsWith("pending:")).length !== 1 || !lines.includes(input.pending) || !lines.includes(`iterations: ${input.iteration}`)) return miss("pending already applied or iteration mismatch");
+  return { target: tuple[1], leg: tuple[2], before: tuple[3] };
+}
+function admitCompanionReturn({ saved, pending, iteration, returnText }) {
+  const [target, leg] = pending.slice("pending: ".length).split(" | ");
+  const seed = target === "seed";
+  const [attribution, count, separator, ...body] = returnText.split("\n");
+  if (attribution !== pending) return miss("pending mismatch");
+  if (count !== `iteration: ${iteration}`) return miss("iteration mismatch");
+  if (separator !== "") return miss("missing result separator");
+  const table = (text) => text.split("\n").filter((l) => rowStart.test(l)).map(cells);
+  const [ledger, mapping] = saved.split("## Leg mapping\n");
+  if (!mapping) return miss("missing mapping");
+  const map = table(mapping.split("## Decisions")[0]), oldRows = table(ledger);
+  const ids = new Set(map.map((r) => r[0]));
+  if (ids.size !== map.length || map.length !== oldRows.length || !oldRows.every((r) => ids.has(r[0]))) return miss("invalid mapping");
+  const expected = oldRows.filter((r) => owns(map, r[0], leg) && (seed ? r[1] !== "cut" : r[0] === target));
+  if (!expected.length || expected.some((r) => r[1] === "cut")) return miss("foreign or cut target");
+  const lines = body.filter((l) => l.trim());
+  const start = lines.findIndex((l) => /^row \d+ /.test(l));
+  if (start <= 0) return miss("missing rows or decisions");
+  const rowLines = lines.slice(0, start), decisions = lines.slice(start), decision = decisions[0];
+  const rows = rowLines.map(cells);
+  if (!rowLines.every((l) => l.startsWith("|") && l.endsWith("|")) || rows.some((r) => r.length !== 4)) return miss("malformed row");
+  if (new Set(rows.map((r) => r[0])).size !== rows.length) return miss("duplicate row");
+  if (seed ? rows.length !== expected.length : !rows.some((r) => r[0] === target)) return miss("missing target or seed row");
+  for (const [id, status, attempts, evidence] of rows) {
+    const old = (seed ? expected : oldRows).find((r) => r[0] === id);
+    if (!old || !owns(map, id, leg)) return miss("foreign row");
+    const selected = id === target;
+    if (!(seed ? /^(open|done)$/ : selected ? /^(done|failed)$/ : /^done$/).test(status)) return miss("invalid status");
+    if (!(seed ? /^(open|done)$/ : selected ? /^(open|failed)$/ : /^open$/).test(old[1])) return miss("changed cut or closed row");
+    if (!/^\d+$/.test(attempts) || +attempts !== Number(old[2]) + Number(selected) || seed && +attempts !== 0) return miss("attempt mismatch");
+    if (!evidence && !(seed && status === "open" && evidence === old[3]) || segments(evidence).length > 4 || /[<>]/.test(evidence)) return miss("unbounded evidence");
+    if (seed && old[1] === "done" && status !== "done") return miss("lost baseline closure");
+  }
+  if (seed) {
+    if (decisions.length !== 1) return miss("seed decision mismatch");
+    const d = seedDecision.exec(decision);
+    if (!d || +d[1] < 1 || +d[1] !== rows.filter((r) => r[3]).length || +d[2] !== rows.filter((r) => r[1] === "done").length) return miss("seed counts mismatch");
+  } else {
+    const parsed = decisions.map((l) => ordinaryDecision.exec(l));
+    if (parsed.length !== rows.length || parsed.some((d) => !d)) return miss("invalid decision set");
+    if (parsed[0][1] !== target || new Set(parsed.map((d) => d[1])).size !== rows.length) return miss("decision order or duplicate");
+    if (!parsed.every((d) => rows.some((r) => r[0] === d[1] && r[1] === d[2]))) return miss("unmatched decision");
+  }
+  return { rows: rowLines, decisions, decision };
+}
 function admitHomeReturn({ before, after, tuple }) {
   const dispatch = /^(seed|[1-9]\d*) \| (\S+) \| [a-f0-9]{7,40}$/.exec(tuple);
   if (!dispatch) return cannot("invalid dispatched tuple");
@@ -165,13 +217,38 @@ function home(args2) {
   const snapshot = (rev) => git("show", `${rev}:${rel}`);
   return admitHomeReturn({ before: snapshot(sha), after: snapshot("HEAD"), tuple });
 }
-var [mode, ...args] = process.argv.slice(2);
-var result;
-try {
-  if (mode !== "home") throw new Error("expected home mode");
-  result = home(args);
-} catch (err) {
-  result = { verdict: "cannot-judge", reason: err.message };
+function companion([checkout, pending, iteration, savedPath, returnPath]) {
+  let saved;
+  const input = { pending, iteration, get saved() {
+    return saved ??= readFileSync(savedPath, "utf8");
+  } };
+  const dispatch = checkCompanionDispatch(input);
+  if (dispatch.reason) throw new Error(dispatch.reason);
+  const git = (...args2) => execFileSync("git", ["-C", checkout, ...args2], { encoding: "utf8", env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" }, stdio: ["ignore", "pipe", "pipe"] }).trim();
+  if (git("status", "--porcelain")) throw new Error("dirty companion");
+  if (git("merge-base", "--is-ancestor", dispatch.before, "HEAD")) throw new Error("unrelated HEAD");
+  if (git("rev-list", "--count", `${dispatch.before}..HEAD`) !== "1") throw new Error("expected one companion commit");
+  const sha = git("rev-parse", "HEAD");
+  const result = admitCompanionReturn({ ...input, returnText: readFileSync(returnPath, "utf8") });
+  if (result.reason) throw new Error(result.reason);
+  return { sha, ...result };
 }
-console.log(JSON.stringify(result));
-process.exitCode = { admitted: 0, miss: 1, "cannot-judge": 2 }[result.verdict];
+var [mode, ...args] = process.argv.slice(2);
+try {
+  if (mode === "companion") {
+    console.log(JSON.stringify(companion(args)));
+  } else {
+    if (mode !== "home") throw new Error("expected home or companion mode");
+    const result = home(args);
+    console.log(JSON.stringify(result));
+    process.exitCode = { admitted: 0, miss: 1, "cannot-judge": 2 }[result.verdict];
+  }
+} catch (err) {
+  if (mode === "companion") {
+    console.error(err.message.trimEnd());
+    process.exitCode = 1;
+  } else {
+    console.log(JSON.stringify({ verdict: "cannot-judge", reason: err.message }));
+    process.exitCode = 2;
+  }
+}

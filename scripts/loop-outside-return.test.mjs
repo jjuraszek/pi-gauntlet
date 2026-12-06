@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { sha256 } from '../eval/lib/checks.mjs';
 import { cellReusable, judgmentCurrent } from '../eval/lib/records.mjs';
 
@@ -13,8 +14,7 @@ const gatekeep = read('skills/gatekeep-pr/reference/fix-wave.md');
 const hotfix = read('skills/chase-bug/hotfix.md');
 const transport = read('skills/gauntlet/return-file.md');
 const recipe = marker => {
-  const source = marker === 'companion-return-shell' ? coordinated : transport;
-  const match = source.match(new RegExp(`<!-- ${marker} -->\\s*\x60\x60\x60bash\\n([\\s\\S]*?)\\n\x60\x60\x60`));
+  const match = transport.match(new RegExp(`<!-- ${marker} -->\\s*\x60\x60\x60bash\\n([\\s\\S]*?)\\n\x60\x60\x60`));
   assert.ok(match, `production recipe: ${marker}`);
   return match[1];
 };
@@ -183,8 +183,8 @@ test('companion production admission reads the file, including seed and malforme
     const content = `${value.fault === 'tuple' ? pending.replace('companion', 'other') : pending}\niteration: ${value.fault === 'iteration' ? 5 : 6}\n\n${rows.join('\n')}\n\n${decisions.join('\n')}\n`;
     if (value.fault === 'unreadable') mkdirSync(returnPath); // EISDIR, deterministic even for privileged test runners.
     else if (value.fault !== 'missing') writeFileSync(returnPath, content);
-    const result = run('bash', ['-c', recipe('companion-return-shell')], { env: { ...env,
-      CHECKOUT: root, PENDING: pending, ITERATION: '6', SAVED_LEDGER: saved, RETURN_FILE: returnPath } });
+    const cli = fileURLToPath(new URL('../bin/gauntlet-loop-admit.mjs', import.meta.url));
+    const result = run(process.execPath, [cli, 'companion', root, pending, '6', saved, returnPath]);
     if (value.fault) {
       assert.notEqual(result.status, 0, value.name);
       const error = { missing: /ENOENT/, unreadable: /EISDIR/, tuple: /pending mismatch/, iteration: /iteration mismatch/ }[value.fault];
@@ -197,8 +197,6 @@ test('companion production admission reads the file, including seed and malforme
     assert.equal(git(root, 'rev-list', '--count', `${before}..HEAD`), '1');
     assert.equal(git(root, 'status', '--porcelain'), '');
   });
-  const parser = recipe('companion-return-shell');
-  assert.doesNotMatch(parser, /format=%[bBs]|--grep|subject/, 'messages supply no admission input');
 });
 
 test('historical saved replies: outside-ledger publication writes only the private return before committing', () => {

@@ -39,17 +39,13 @@ const holds = driver.split('\n## Driver holds\n')[1].split('\n## Before each dis
 const recovery = read('skills/gauntlet/implement/loop/interrupted-recovery.md');
 const validation = driver.split('\n## Validate the return\n')[1].split('\n## Unreachable returns\n')[0];
 
-test('home admission written contract limits attribution and all header deltas', () => {
+test('home admission reads the attributed ledger only after the boundary passes', () => {
   const boundary = validation.split('\n2. ')[0];
   assert.match(boundary, /Require a DONE return, empty .*status --porcelain.*exactly 1.*rev-list HEAD_BEFORE\.\.HEAD --count/);
   assert.match(boundary, /ledger at HEAD.*dispatched tuple.*`returned:`.*retained `pending:`.*`iterations:` equal to saved \+1/);
-  assert.match(boundary, /tuple on neither line is wrong attribution; a retained tuple remains a result-validation miss/);
+  assert.match(boundary, /tuple on neither line is wrong attribution/);
   assert.match(boundary, /wrong-attribution returns through ## Interrupted recovery, not result admission/);
   assert.match(boundary, /Read result rows and decisions from the ledger at HEAD only after this boundary passes/);
-  assert.match(validation, /Admit exactly three header changes: `iterations` \+1, removal of the dispatched `pending:` line and replacement of `returned:` with the dispatched tuple's value; reject every other header change, including allowance/);
-  assert.match(validation, /Keep every other row, header and prior decision unchanged apart from the dispatch header changes in step 2/);
-  assert.match(validation, /attempts \+1, nonempty bounded evidence/);
-  assert.match(validation, /set equality between changed rows and rows with exactly one new decision line, target first/);
   assert.match(validation, /inspect no commit message/);
   assert.doesNotMatch(holds, /format=%[sbB]|--grep/);
   assert.doesNotMatch(boundary, /format=%[sbB]|commit body's first two lines/);
@@ -83,7 +79,6 @@ test('home admission written contract limits attribution and all header deltas',
   assert.ok(recovery.indexOf('1. ') < recovery.indexOf('reset --hard HEAD_BEFORE'));
   assert.ok(recovery.indexOf('reset --hard HEAD_BEFORE') < recovery.indexOf('3. Write'));
   assert.match(validation, /Never project terminal child results before clean\/exactly-one-commit admission/);
-  assert.match(validation, /Seed or ordinary.*committed tuple.*validation miss for the dispatched target after boundary admission, not a boundary rejection/);
 });
 
 test('historical saved replies: home admission decisions, not a driver implementation', async t => {

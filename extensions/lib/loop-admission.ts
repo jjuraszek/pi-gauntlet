@@ -48,6 +48,61 @@ const miss = (reason: string) => ({ verdict: 'miss' as const, reason });
 const cannot = (reason: string) => ({ verdict: 'cannot-judge' as const, reason });
 const iterations = (header: string[]) => header.filter(l => l.startsWith('iterations:'));
 
+type CompanionDispatch = { pending: string; iteration: string; saved: string };
+export function checkCompanionDispatch(input: CompanionDispatch) {
+  const tuple = /^pending: (seed|\d+) \| (\S+) \| ([a-f0-9]{7,40})$/.exec(input.pending);
+  if (!tuple) return miss('invalid pending');
+  const lines = input.saved.split('\n');
+  if (lines.filter(l => l.startsWith('pending:')).length !== 1 || !lines.includes(input.pending) || !lines.includes(`iterations: ${input.iteration}`)) return miss('pending already applied or iteration mismatch');
+  return { target: tuple[1], leg: tuple[2], before: tuple[3] };
+}
+
+export function admitCompanionReturn({ saved, pending, iteration, returnText }: CompanionDispatch & { returnText: string }) {
+  const [target, leg] = pending.slice('pending: '.length).split(' | ');
+  const seed = target === 'seed';
+  const [attribution, count, separator, ...body] = returnText.split('\n');
+  if (attribution !== pending) return miss('pending mismatch');
+  if (count !== `iteration: ${iteration}`) return miss('iteration mismatch');
+  if (separator !== '') return miss('missing result separator');
+  const table = (text: string) => text.split('\n').filter(l => rowStart.test(l)).map(cells);
+  const [ledger, mapping] = saved.split('## Leg mapping\n');
+  if (!mapping) return miss('missing mapping');
+  const map = table(mapping.split('## Decisions')[0]), oldRows = table(ledger);
+  const ids = new Set(map.map(r => r[0]));
+  if (ids.size !== map.length || map.length !== oldRows.length || !oldRows.every(r => ids.has(r[0]))) return miss('invalid mapping');
+  const expected = oldRows.filter(r => owns(map, r[0], leg) && (seed ? r[1] !== 'cut' : r[0] === target));
+  if (!expected.length || expected.some(r => r[1] === 'cut')) return miss('foreign or cut target');
+  const lines = body.filter(l => l.trim());
+  const start = lines.findIndex(l => /^row \d+ /.test(l));
+  if (start <= 0) return miss('missing rows or decisions');
+  const rowLines = lines.slice(0, start), decisions = lines.slice(start), decision = decisions[0];
+  const rows = rowLines.map(cells);
+  if (!rowLines.every(l => l.startsWith('|') && l.endsWith('|')) || rows.some(r => r.length !== 4)) return miss('malformed row');
+  if (new Set(rows.map(r => r[0])).size !== rows.length) return miss('duplicate row');
+  if (seed ? rows.length !== expected.length : !rows.some(r => r[0] === target)) return miss('missing target or seed row');
+  for (const [id, status, attempts, evidence] of rows) {
+    const old = (seed ? expected : oldRows).find(r => r[0] === id);
+    if (!old || !owns(map, id, leg)) return miss('foreign row');
+    const selected = id === target;
+    if (!(seed ? /^(open|done)$/ : selected ? /^(done|failed)$/ : /^done$/).test(status)) return miss('invalid status');
+    if (!(seed ? /^(open|done)$/ : selected ? /^(open|failed)$/ : /^open$/).test(old[1])) return miss('changed cut or closed row');
+    if (!/^\d+$/.test(attempts) || +attempts !== Number(old[2]) + Number(selected) || (seed && +attempts !== 0)) return miss('attempt mismatch');
+    if ((!evidence && !(seed && status === 'open' && evidence === old[3])) || segments(evidence).length > 4 || /[<>]/.test(evidence)) return miss('unbounded evidence');
+    if (seed && old[1] === 'done' && status !== 'done') return miss('lost baseline closure');
+  }
+  if (seed) {
+    if (decisions.length !== 1) return miss('seed decision mismatch');
+    const d = seedDecision.exec(decision);
+    if (!d || +d[1] < 1 || +d[1] !== rows.filter(r => r[3]).length || +d[2] !== rows.filter(r => r[1] === 'done').length) return miss('seed counts mismatch');
+  } else {
+    const parsed = decisions.map(l => ordinaryDecision.exec(l));
+    if (parsed.length !== rows.length || parsed.some(d => !d)) return miss('invalid decision set');
+    if (parsed[0]![1] !== target || new Set(parsed.map(d => d![1])).size !== rows.length) return miss('decision order or duplicate');
+    if (!parsed.every(d => rows.some(r => r[0] === d![1] && r[1] === d![2]))) return miss('unmatched decision');
+  }
+  return { rows: rowLines, decisions, decision };
+}
+
 export function admitHomeReturn({ before, after, tuple }: { before: string; after: string; tuple: string }) {
   const dispatch = /^(seed|[1-9]\d*) \| (\S+) \| [a-f0-9]{7,40}$/.exec(tuple);
   if (!dispatch) return cannot('invalid dispatched tuple');

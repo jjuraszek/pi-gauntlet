@@ -576,6 +576,7 @@ try {
   execFileSync(process.execPath, ["--test",
     R("scripts/tracker-refresh-instructions.test.mjs"),
     R("scripts/loop-engine-contract.test.mjs"),
+    R("scripts/loop-outside-return.test.mjs"),
     R("scripts/loop-boundary-integration.test.mjs"),
     R("scripts/loop-conformance-grant.test.mjs"),
     R("scripts/loop-companion-recovery.test.mjs"),
