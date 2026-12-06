@@ -21,3 +21,4 @@ row 2 done | Admission tests now run the shipped command and pin the companion r
 row 3 done | Immediate and resumed admission now follow the shipped command's verdict, quote its miss reason and stop without repair when no verdict is available. | Use eval/loop/samples/verdict-followed to replay admission, verbatim repair and stop behavior across seven snapshots.
 row 4 done | The existing ledger format, decision grammar and ordinary and seed repair writes passed their compatibility checks. | nothing new to build on
 amended | 1 item(s) | New decision lines among prior ones
+amended | 1 item(s) | Unconditional driver read on restore
