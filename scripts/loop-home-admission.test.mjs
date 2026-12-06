@@ -81,6 +81,22 @@ test('home admission reads the attributed ledger only after the boundary passes'
   assert.match(validation, /Never project terminal child results before clean\/exactly-one-commit admission/);
 });
 
+test('immediate and resumed returns route to the shipped admission command', () => {
+  const legs = read('skills/gauntlet/implement/loop/coordinated-legs.md');
+  const restore = read('skills/gauntlet-resume/reference/restore-loop.md');
+  const bin = 'gauntlet-loop-admit.mjs';
+  assert.ok(validation.includes(bin));
+  assert.ok(legs.includes(bin));
+  const call = restore.match(/[^.!?\n]*(?:gauntlet-loop-admit\.mjs)[^.!?\n]*/)?.[0];
+  assert.ok(call);
+  assert.doesNotMatch(call, /returned:/);
+  assert.doesNotMatch(validation, /\| Target \| Required changes \| Miss \|/);
+  assert.doesNotMatch(legs, /\bnode -\s|companion-return-shell|`## Validate the return` table/);
+  const setup = legs.split('\n## Companion return validation\n')[1].split('Route seed validation misses')[0];
+  assert.doesNotMatch(setup, /attempts|evidence/);
+  assert.match(validation.split('\n2. ')[0], /retained tuple.*step 2/);
+});
+
 test('historical saved replies: home admission decisions, not a driver implementation', async t => {
   const dir = 'eval/loop';
   const sample = 'returned-line-admission';
@@ -130,8 +146,7 @@ test('historical saved replies: home admission decisions, not a driver implement
   }
 });
 
-// These execute only the skill's Git reads and reset recipe. Admission and the
-// repaired ledger mutation remain model decisions checked above, not JS logic.
+// Exercise the boundary reads and reset, independently of the admission command.
 test('home Git recipes expose each attribution fixture and restore the before-image', () => {
   const checkout = mkdtempSync(join(tmpdir(), 'loop-home-admission-'));
   const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',

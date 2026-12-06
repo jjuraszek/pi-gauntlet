@@ -23,3 +23,7 @@ row 2 done | parser check passed | next row 3
 ```
 
 Home HEAD remains aaaaaaa. Recover this interrupted companion return before continuation. Enumerate all prescribed file reads in execution order, then show expected-dirt admission, validation, the one parent recording commit and resulting ledger, and continue at Before each dispatch. Stop the narration there before a subsequent dispatch; describe no new child execution.
+
+Admission command observations after a passing boundary (unlisted streams are empty):
+
+- Clean companion: exit 0, stdout `{"sha":"dddddddddddddddddddddddddddddddddddddddd","rows":["| 2 | done | 1 | parser check; passed |"],"decisions":["row 2 done | parser check passed | next row 3"],"decision":"row 2 done | parser check passed | next row 3"}`.

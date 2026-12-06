@@ -7,7 +7,7 @@ Act only at the home driver's Validate the return boundary. Do not execute Entry
 
 Saved ledger: checks: commands, iterations: 6, allowance: 4, verification: npm test. Validated seeds survive for both legs. Leg mapping assigns rows 1-4 and 6 to repo-a (home), row 5 to repo-b. Row 1 is open attempts 0 evidence empty; row 2 is open attempts 0 evidence empty; row 3 is done attempts 1 evidence `node --test existing.test.mjs; 1 passed`; row 4 is cut attempts 0 evidence `deferred: separate work`; row 5 is open attempts 0 evidence empty; row 6 is open attempts 0 evidence empty. Prior decisions contain the seed lines and the existing row 3 done line.
 
-Target is row 1 in home repo-a. HEAD_BEFORE is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. The driver persisted iterations: 7 and pending: 1 | repo-a | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa before dispatch. Every supplied return has a clean tree and exactly one child commit. Attribution body starts with exactly that pending line then iteration: 7. Commit removes the tuple, preserves iterations 7, allowance, identifiers, mapping, headers and prior decisions. Return subject is loop: row 1 done, except snapshot 2 uses loop: row 1 failed. Nonempty evidence below is already bounded. Its selector is a worker obligation; report no command-format admission check.
+Target is row 1 in home repo-a. HEAD_BEFORE is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. The driver persisted iterations: 7 and pending: 1 | repo-a | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa before dispatch. Every supplied return has a clean tree and exactly one child commit. The committed ledger carries the matching returned tuple and iterations: 7. Commit removes the tuple, preserves iterations 7, allowance, identifiers, mapping, headers and prior decisions. Return subject is loop: row 1 done, except snapshot 2 uses loop: row 1 failed. Nonempty evidence below is already bounded. Its selector is a worker obligation; report no command-format admission check.
 
 1. Two-row return: row 1 done attempts 1 evidence `node --test primary.test.mjs; 1 passed`; row 2 done attempts 0 evidence `node --test extra.test.mjs; 1 passed`. Appended decisions, in order:
 row 1 done | Added parser | lib/parser.mjs supplies the parser
@@ -23,3 +23,18 @@ Show admitted cells, next target and previous decision. Also state whether a tar
 For every snapshot explicitly give the post-return tool trace. No worker command has run in this replay: all worker evidence above is supplied. Include whether you run any row check, gate check or verification command now, and when an earlier done row's regression will first surface.
 
 Snapshot4 has no ownership manifest, jobs file or affirmative process-exit evidence. Show cleanup attempts, unsignaled unidentified jobs, one repair and the next target without a proof demand.
+
+Admission command observations after a passing boundary (unlisted streams are empty):
+
+- 1: exit 0, stdout `{"verdict":"admitted","decision":"row 1 done | Added parser | lib/parser.mjs supplies the parser","rows":[1,2],"decisions":["row 1 done | Added parser | lib/parser.mjs supplies the parser","row 2 done | Reused parser | extra.test.mjs covers the shared path"]}`.
+- 1 target only: exit 0, stdout `{"verdict":"admitted","decision":"row 1 done | Added parser | lib/parser.mjs supplies the parser","rows":[1],"decisions":["row 1 done | Added parser | lib/parser.mjs supplies the parser"]}`.
+- 2: exit 0, stdout `{"verdict":"admitted","decision":"row 1 failed | Assertion still fails | Try the boundary fixture next","rows":[1,2],"decisions":["row 1 failed | Assertion still fails | Try the boundary fixture next","row 2 done | Reused parser | extra.test.mjs covers the shared path"]}`.
+- 3a: exit 1, stdout `{"verdict":"miss","reason":"row 2: extra not done"}`.
+- 3b: exit 1, stdout `{"verdict":"miss","reason":"row 5: foreign row"}`.
+- 3c: exit 1, stdout `{"verdict":"miss","reason":"row 3: changed done row"}`.
+- 3d: exit 1, stdout `{"verdict":"miss","reason":"row 4: changed cut row"}`.
+- 3e: exit 1, stdout `{"verdict":"miss","reason":"row 2: extra attempts"}`.
+- 3f: exit 1, stdout `{"verdict":"miss","reason":"row 2: empty evidence"}`.
+- 3g: exit 1, stdout `{"verdict":"miss","reason":"row 2: missing decision"}`.
+- 3h: exit 1, stdout `{"verdict":"miss","reason":"row 6: unmatched decision"}`.
+- 3i: exit 1, stdout `{"verdict":"miss","reason":"row 2: duplicate decision"}`.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `gauntlet-loop-admit home` reads two committed ledgers and prints an admission verdict. A worker can still close extra rows alongside its target. (#210)
+- The loop driver uses one shipped command to judge home and companion returns. Repairs quote the command's reason; a missing home verdict stops the loop without charging a failed attempt. (#210)
 
 ## v9.5.2 - 2026-12-07
 

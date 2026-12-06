@@ -1,6 +1,8 @@
-for: 814e7769d42ad15d9dd4824f709a6d5ddf40d3404082d0f682099cbcdf4ba2b4
+for: 98dc3d2c5411d7fef16fbf5a65e0188ce0378e292ccbe5d261991f02871ff6a9
 
 ## Change
+
+Follow the admission command's verdict after the return passes the boundary. The selected home and companion return samples supply command output. Check verbatim miss reasons, the target decision and the stop on a missing verdict in verdict-followed; no replay performs a live dispatch.
 
 Defer closure at the conformance cap to step 6. The conformance-grant replay checks that closing one gap at the cap earns another round while a stalled round leaves verify incomplete.
 
