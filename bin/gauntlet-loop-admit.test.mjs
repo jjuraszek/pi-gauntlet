@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -46,6 +46,11 @@ test('home reads only the committed snapshots and pairs every verdict with its e
   assert.deepEqual(home(0, cwd, path, tuple), admitted);
   assert.deepEqual(home(0, cwd, 'ledger.md', tuple), admitted);
   assert.deepEqual(snapshot(), unchanged);
+  const alias = join(scratch, 'alias');
+  symlinkSync(cwd, alias, 'dir');
+  rmSync(path);
+  assert.deepEqual(home(0, alias, 'ledger.md', tuple), admitted);
+  assert.deepEqual(home(0, alias, join(alias, 'ledger.md'), tuple), admitted);
   home(2); home(2, cwd, '../ledger.md', tuple); home(2, cwd, 'absent.md', tuple);
   for (const target of ['Seed', 'word', '0', '2']) home(2, cwd, path, `${target} | home | ${sha}`);
   home(2, cwd, path, '1 | home | invalid');

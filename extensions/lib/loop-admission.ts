@@ -7,39 +7,39 @@ const segments = (s: string) => s.split(';');
 const owns = (map: Row[], id: string, repo: string) => map.some(r => r[0] === id && r[2] === repo);
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const malformed = (): never => { throw new Error('malformed ledger'); };
-const lineCells = (line: string, expected: string[]) => line?.startsWith('|') && line.endsWith('|') && same(cells(line), expected);
+const lineCells = (line: string, expected: string[]) => line?.startsWith('|') && line.trimEnd().endsWith('|') && same(cells(line), expected);
 
 export function parseLedger(text: string) {
-  const lines = text.split('\n').map(s => s.trim());
+  const lines = text.split('\n');
   if (lines[0] !== '# Ledger - loop engine') malformed();
-  let i = lines.findIndex(line => line.startsWith('|'));
+  let i = lines.findIndex(line => line.trimStart().startsWith('|'));
   if (i < 0 || !lineCells(lines[i], ['row', 'status', 'attempts', 'evidence'])) malformed();
-  const header = lines.slice(0, i).filter(Boolean);
+  const header = lines.slice(0, i).map(line => line.trim()).filter(Boolean);
   if (!lineCells(lines[++i], Array(4).fill('---'))) malformed();
   const rows = new Map<string, Row>();
-  while (lines[++i]) {
+  while (lines[++i]?.trim()) {
     const id = rowStart.exec(lines[i])?.[1];
     if (!id || rows.has(id)) return malformed();
     const row = cells(lines[i]);
-    if (!/(?<!\\)\|$/.test(lines[i]) || row.length !== 4) throw new Error(`row ${id}: malformed row`);
+    if (!/(?<!\\)\|$/.test(lines[i].trimEnd()) || row.length !== 4) throw new Error(`row ${id}: malformed row`);
     rows.set(id, row);
   }
-  const skipBlanks = () => { while (lines[i] === '') i++; };
+  const skipBlanks = () => { while (lines[i]?.trim() === '') i++; };
   skipBlanks();
   let mapping: Row[] | undefined;
-  if (lines[i] === '## Leg mapping') {
+  if (lines[i]?.trimEnd() === '## Leg mapping') {
     i++; skipBlanks();
     if (!lineCells(lines[i++], ['row', 'ac', 'leg']) || !lineCells(lines[i++], Array(3).fill('---'))) malformed();
     mapping = [];
     while (rowStart.test(lines[i] ?? '')) {
       const row = cells(lines[i]);
-      if (!/(?<!\\)\|$/.test(lines[i++]) || row.length !== 3) malformed();
+      if (!/(?<!\\)\|$/.test(lines[i++].trimEnd()) || row.length !== 3) malformed();
       mapping.push(row);
     }
     skipBlanks();
   }
-  if (lines[i++] !== '## Decisions') malformed();
-  const decisions = lines.slice(i).filter(Boolean);
+  if (lines[i++]?.trimEnd() !== '## Decisions') malformed();
+  const decisions = lines.slice(i).map(line => line.trim()).filter(Boolean);
   if (decisions.some(line => /^#+\s/.test(line))) malformed();
   return { header, rows, mapping, decisions };
 }

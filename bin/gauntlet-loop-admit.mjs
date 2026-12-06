@@ -3,7 +3,7 @@
 // src/bins/gauntlet-loop-admit.mjs
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
-import { relative, resolve, sep } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 // extensions/lib/loop-admission.ts
 var cells = (line) => line.split(/(?<!\\)\|/).slice(1, -1).map((s) => s.trim());
@@ -16,41 +16,41 @@ var same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 var malformed = () => {
   throw new Error("malformed ledger");
 };
-var lineCells = (line, expected) => line?.startsWith("|") && line.endsWith("|") && same(cells(line), expected);
+var lineCells = (line, expected) => line?.startsWith("|") && line.trimEnd().endsWith("|") && same(cells(line), expected);
 function parseLedger(text) {
-  const lines = text.split("\n").map((s) => s.trim());
+  const lines = text.split("\n");
   if (lines[0] !== "# Ledger - loop engine") malformed();
-  let i = lines.findIndex((line) => line.startsWith("|"));
+  let i = lines.findIndex((line) => line.trimStart().startsWith("|"));
   if (i < 0 || !lineCells(lines[i], ["row", "status", "attempts", "evidence"])) malformed();
-  const header = lines.slice(0, i).filter(Boolean);
+  const header = lines.slice(0, i).map((line) => line.trim()).filter(Boolean);
   if (!lineCells(lines[++i], Array(4).fill("---"))) malformed();
   const rows = /* @__PURE__ */ new Map();
-  while (lines[++i]) {
+  while (lines[++i]?.trim()) {
     const id = rowStart.exec(lines[i])?.[1];
     if (!id || rows.has(id)) return malformed();
     const row = cells(lines[i]);
-    if (!/(?<!\\)\|$/.test(lines[i]) || row.length !== 4) throw new Error(`row ${id}: malformed row`);
+    if (!/(?<!\\)\|$/.test(lines[i].trimEnd()) || row.length !== 4) throw new Error(`row ${id}: malformed row`);
     rows.set(id, row);
   }
   const skipBlanks = () => {
-    while (lines[i] === "") i++;
+    while (lines[i]?.trim() === "") i++;
   };
   skipBlanks();
   let mapping;
-  if (lines[i] === "## Leg mapping") {
+  if (lines[i]?.trimEnd() === "## Leg mapping") {
     i++;
     skipBlanks();
     if (!lineCells(lines[i++], ["row", "ac", "leg"]) || !lineCells(lines[i++], Array(3).fill("---"))) malformed();
     mapping = [];
     while (rowStart.test(lines[i] ?? "")) {
       const row = cells(lines[i]);
-      if (!/(?<!\\)\|$/.test(lines[i++]) || row.length !== 3) malformed();
+      if (!/(?<!\\)\|$/.test(lines[i++].trimEnd()) || row.length !== 3) malformed();
       mapping.push(row);
     }
     skipBlanks();
   }
-  if (lines[i++] !== "## Decisions") malformed();
-  const decisions = lines.slice(i).filter(Boolean);
+  if (lines[i++]?.trimEnd() !== "## Decisions") malformed();
+  const decisions = lines.slice(i).map((line) => line.trim()).filter(Boolean);
   if (decisions.some((line) => /^#+\s/.test(line))) malformed();
   return { header, rows, mapping, decisions };
 }
@@ -212,8 +212,14 @@ function home(args2) {
   if (!sha) throw new Error("invalid dispatched tuple");
   const git = (...args3) => execFileSync("git", ["-C", checkout, ...args3], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: Infinity });
   const root = realpathSync(git("rev-parse", "--show-toplevel").trimEnd());
-  const rel = relative(root, resolve(root, path));
-  if (rel === ".." || rel.startsWith(`..${sep}`)) throw new Error("ledger path outside worktree");
+  const outside = (rel2) => rel2 === ".." || rel2.startsWith(`..${sep}`);
+  let absolute = resolve(root, path);
+  if (isAbsolute(path)) {
+    const fromCheckout = relative(resolve(checkout), absolute);
+    if (!outside(fromCheckout)) absolute = resolve(realpathSync(checkout), fromCheckout);
+  }
+  const rel = relative(root, absolute);
+  if (outside(rel)) throw new Error("ledger path outside worktree");
   const snapshot = (rev) => git("show", `${rev}:${rel}`);
   return admitHomeReturn({ before: snapshot(sha), after: snapshot("HEAD"), tuple });
 }

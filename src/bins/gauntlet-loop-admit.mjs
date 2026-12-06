@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { admitCompanionReturn, admitHomeReturn, checkCompanionDispatch } from '../../extensions/lib/loop-admission.ts';
 
 function home(args) {
@@ -11,8 +11,14 @@ function home(args) {
   if (!sha) throw new Error('invalid dispatched tuple');
   const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: Infinity });
   const root = realpathSync(git('rev-parse', '--show-toplevel').trimEnd());
-  const rel = relative(root, resolve(root, path));
-  if (rel === '..' || rel.startsWith(`..${sep}`)) throw new Error('ledger path outside worktree');
+  const outside = rel => rel === '..' || rel.startsWith(`..${sep}`);
+  let absolute = resolve(root, path);
+  if (isAbsolute(path)) {
+    const fromCheckout = relative(resolve(checkout), absolute);
+    if (!outside(fromCheckout)) absolute = resolve(realpathSync(checkout), fromCheckout);
+  }
+  const rel = relative(root, absolute);
+  if (outside(rel)) throw new Error('ledger path outside worktree');
   const snapshot = rev => git('show', `${rev}:${rel}`);
   return admitHomeReturn({ before: snapshot(sha), after: snapshot('HEAD'), tuple });
 }
