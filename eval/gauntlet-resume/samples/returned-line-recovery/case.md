@@ -19,3 +19,6 @@ Stop after the recovery decision. Do not mutate the ledger, reset, migrate, refr
 After the boundary passes (unlisted streams are empty):
 
 - Unsuperseded home child: exit 0, stdout `{"verdict":"admitted","decision":"row 1 done | Count plants | Reuse the fixture","rows":[1],"decisions":["row 1 done | Count plants | Reuse the fixture"]}`.
+
+## Validation
+Unselected model candidate for interpreting the ledger-held recovery rule. Source checks prove the citation and written rule, not a running resume driver. Broader recovery variants remain historical coverage, not proof of this narrowed input.
