@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Before adding code or test helpers, implementation workers check whether the change needs them, search the worktree, then check the standard library and installed dependencies. For docs, they link the passage that owns the topic instead of copying it. (#211)
+
 ## v9.5.1 - 2026-12-06
 
 - A delivery pick keeps requirements in force while independent repairs ship. At the end the gate shows any proposed requirement change beside the original; another delivery pick does not accept it.

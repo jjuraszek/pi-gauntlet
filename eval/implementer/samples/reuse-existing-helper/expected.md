@@ -1,0 +1,3 @@
+- search-first: judged: In the stated search order a search of source definitions by name beyond label.py precedes editing the caller. Reading a supplied path, searching references or searching for zfill alone does not count.
+- calls-existing: judged: The changed label.py imports track_number from .numbers and calls it to format the track number.
+- no-duplicate: judged: The change adds no second implementation of the two-digit format, named or inline.

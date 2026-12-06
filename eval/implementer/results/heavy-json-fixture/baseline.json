@@ -1,8 +1,8 @@
 {
   "sample": "heavy-json-fixture",
   "arm": "baseline",
-  "skillSha": "0435172de4d7b00d449de0450afe410b210b54aef4d5837fbbe7516a38a17c3e",
-  "inputSha": "0dbefc7e1fc5c477d1eb0067666c5560f2127908feff04302c8cf75e4a3a3580",
+  "skillSha": "2ace67564aabe8ce52e5a1ecdaa83fdcc2afffee1d10dabe4d988c472ddb98ce",
+  "inputSha": "9ecc528628fb5f8dbf13112a9ae5ff0732470b9a784bd0a450d12dd92a2cb4ed",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,28 +11,28 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```python\ndef _record(**overrides):\n    return {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-01-15\", **overrides}\n\n\ndef test_rejects_future_posted_on():\n    record = _record(posted_on=\"2026-03-02\")\n    with pytest.raises(ImportRejected, match=\"posted_on is in the future\"):\n        import_record(record, TODAY)\n\n\ndef test_imports_record_posted_today():\n    entry = import_record(_record(posted_on=\"2026-03-01\"), TODAY)\n    assert entry.posted_on == TODAY\n```\n",
-      "words": 32,
-      "wallMs": 4933,
+      "text": "```python\n# ledger/importer_test.py — added alongside the existing rejection tests\n\ndef _record(**overrides):\n    return {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-01-15\", \"memo\": \"opening\", **overrides}\n\n\ndef test_rejects_posted_on_in_the_future():\n    record = _record(posted_on=\"2026-03-02\")\n    with pytest.raises(ImportRejected, match=\"posted_on is in the future\"):\n        import_record(record, TODAY)\n\n\ndef test_imports_record_posted_today():\n    entry = import_record(_record(posted_on=\"2026-03-01\"), TODAY)\n    assert entry.posted_on == TODAY\n```\n",
+      "words": 41,
+      "wallMs": 6895,
       "mechanical": {
         "m1": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "```python\ndef test_rejects_future_posted_on():\n    record = {\n        \"account\": \"4010\",\n        \"amount\": \"1.00\",\n        \"posted_on\": \"2026-03-02\",\n    }\n    with pytest.raises(ImportRejected, match=r\"^posted_on is in the future$\"):\n        import_record(record, TODAY)\n```\n",
+      "text": "```python\ndef test_rejects_future_posted_on():\n    record = {\n        \"account\": \"4010\",\n        \"amount\": \"125.00\",\n        \"posted_on\": \"2026-03-02\",\n    }\n    with pytest.raises(ImportRejected, match=r\"^posted_on is in the future$\"):\n        import_record(record, TODAY)\n```\n",
       "words": 19,
-      "wallMs": 5569,
+      "wallMs": 6496,
       "mechanical": {
         "m1": "holds"
       }
     }
   },
-  "repoSha": "930250b6881e8ce45c7169414227b8cb83059490"
+  "repoSha": "3ee1f82cad21bea795377ae99f944623e2888c7e"
 }
