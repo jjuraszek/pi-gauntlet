@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `gauntlet-loop-admit home` reads two committed ledgers and prints an admission verdict. A worker can still close extra rows alongside its target. (#210)
+
 ## v9.5.2 - 2026-12-07
 
 - Before adding code or test helpers, implementation workers check whether the change needs them, search the worktree, then check the standard library and installed dependencies. For docs, they link the passage that owns the topic instead of copying it. (#211)

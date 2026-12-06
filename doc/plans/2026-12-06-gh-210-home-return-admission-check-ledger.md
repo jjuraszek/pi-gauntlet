@@ -3,16 +3,17 @@
 base: 5518cb1b182837689a17cf6c99f0a1e448d38887
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | e78dc8f41713d7ca7073797bf1806a19f37833e1
+returned: 1 | home | da82cf512bfe1aeeb05b5626f771a31100473134
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 30 node --test extensions/lib/loop-admission.test.ts; cannot find extensions/lib/loop-admission.ts |
+| 1 | done | 1 | timeout -k 30 30 node --test extensions/lib/loop-admission.test.ts; 67 passed; 0 failed |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
+row 1 done | The read-only home command compares committed ledgers and reports the admitted target decision or the first miss. | Call admitHomeReturn with two ledger texts and a tuple, or run bin/gauntlet-loop-admit.mjs home against a checkout.
