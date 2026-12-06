@@ -20,11 +20,15 @@ export function parseLedger(text: string) {
   const header = lines.slice(0, i).map(line => line.trim()).filter(Boolean);
   if (!lineCells(lines[++i], Array(4).fill('---'))) malformed();
   const rows = new Map<string, Row>();
+  const seen = new Set<bigint>();
   while (lines[++i]?.trim()) {
     const id = rowStart.exec(lines[i])?.[1];
-    if (!id || rows.has(id)) return malformed();
+    if (!id) return malformed();
+    const numericId = BigInt(id);
+    if (seen.has(numericId)) return malformed();
     const row = cells(lines[i]);
     if (!/(?<!\\)\|$/.test(lines[i].trimEnd()) || row.length !== 4) throw new Error(`row ${id}: malformed row`);
+    seen.add(numericId);
     rows.set(id, row);
   }
   const skipBlanks = () => { while (lines[i]?.trim() === '') i++; };

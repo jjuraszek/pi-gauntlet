@@ -82,6 +82,7 @@ const cases: Case[] = [
   ['malformed ledger', current.replace(first, first + '\n')],
   ['malformed ledger', current.replace(first, first + '\ntext')],
   ['malformed ledger', current.replace(third, first)],
+  ['malformed ledger', current.replace(third, '| 01 | open | 0 | |')],
   ['malformed ledger', current.replace('## Decisions', 'text\n\n## Decisions')],
   ['malformed ledger', current.replace('## Decisions', '## Other')],
   ['malformed ledger', current.replace('## Decisions', '')],
