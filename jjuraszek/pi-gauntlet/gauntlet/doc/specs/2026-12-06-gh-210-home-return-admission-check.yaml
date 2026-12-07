@@ -1,0 +1,261 @@
+schema: 1
+spec: doc/specs/2026-12-06-gh-210-home-return-admission-check.md
+run_id: 21617239-8b0d-478b-9f33-d1bf78966e1d
+branch: gh-210-home-return-admission-check
+status: shipped
+created_at: 2026-12-06T19:01:09Z
+sessions:
+  - 01a24cba-7c07-7047-9b4d-0bd594ed53d4
+author:
+  name: Jacek Juraszek
+  email: jacek.juraszek@gmail.com
+versions:
+  pi: 1.8.0
+  pi-gauntlet: 9.5.1
+  pi-cohort: 8.6.1
+  pi-quiver: 6.19.0
+  pi-condense: 2.18.2
+agent_overrides:
+  oracle:
+    model: anthropic-fable/claude-fable-5-2
+    thinking: max
+  scout:
+    model: github-copilot/gpt-6.2-sol
+    thinking: medium
+  worker:
+    model: github-copilot/gpt-6.2-sol
+    thinking: medium
+  implementer:
+    model: github-copilot/gpt-6.2-sol
+    thinking: high
+  loop-implementer:
+    model: github-copilot/gpt-6.2-astra
+    thinking: high
+  context-builder:
+    model: github-copilot/gpt-6.2-sol
+    thinking: medium
+  ticket-reviewer:
+    model: github-copilot/gpt-6.2-sol
+    thinking: low
+  plan-writer:
+    model: github-copilot/gpt-6.2-astra
+    thinking: medium
+  wave-reviewer:
+    model: github-copilot/gpt-6.2-astra
+    thinking: medium
+approved_at: 2026-12-06T20:58:22Z
+repo: jjuraszek/pi-gauntlet
+tickets:
+  - "#210"
+shipped_at: 2026-12-07T09:13:06Z
+derived:
+  engine: loop
+  iterations: 4
+  duration_s: 51117
+  phases:
+    brainstorm: { started_at: 2026-12-06T19:01:09Z, model: anthropic-fable/claude-fable-5-2, thinking: high, completed_at: 2026-12-06T20:58:22Z, duration_s: 7033, tokens: { input: 524097, output: 416841, cache_read: 23504383, cache_write: 1750921, cost: 43.220786850000025 }, peak_context: 271173, parent_calls: [ [ 34342, 137, 137 ], [ 34479, 29553, 29553 ], [ 64032, 718, 718 ], [ 64750, 2873, 2873 ], [ 67623, 686, 686 ], [ 68309, 404, 404 ], [ 68713, 4923, 4923 ], [ 73636, 791, 791 ], [ 74427, 7101, 7101 ], [ 81528, 280, 280 ], [ 81808, 711, 711 ], [ 82519, 2268, 2268 ], [ 84787, 14517, 14517 ], [ 99304, 2009, 2009 ], [ 101313, 18352, 18352 ], [ 119665, 13070, 13070 ], [ 132735, 10095, 10095 ], [ 142830, 6019, 6019 ], [ 148849, 2666, 2666 ], [ 151515, 5843, 5843 ], [ 157358, 6795, 6795 ], [ 164153, 1801, 1801 ], [ 165954, 3834, 3834 ], [ 24330, 74217, 74217 ], [ 98547, 22234, 22234 ], [ 120781, 341, 341 ], [ 121122, 7046, 7046 ], [ 128168, 13454, 13454 ], [ 141622, 12306, 12306 ], [ 153928, 6730, 6730 ], [ 160658, 1616, 1616 ], [ 98547, 11933, 11933 ], [ 110480, 11278, 11278 ], [ 121758, 11823, 11823 ], [ 133581, 6465, 6465 ], [ 140046, 4987, 4987 ], [ 145033, 1371, 1371 ], [ 121758, 9846, 9846 ], [ 131604, 6806, 6806 ], [ 138410, 3788, 3788 ], [ 142198, 7798, 7798 ], [ 149996, 3909, 3909 ], [ 153905, 5638, 5638 ], [ 24330, 102316, 102316 ], [ 126646, 12196, 12196 ], [ 138842, 1586, 1586 ], [ 140428, 11747, 11747 ], [ 152175, 14365, 14365 ], [ 166540, 13386, 13386 ], [ 179926, 16426, 16426 ], [ 196352, 4280, 4280 ], [ 200632, 2413, 2413 ], [ 203045, 24235, 24235 ], [ 227280, 2333, 2333 ], [ 229613, 7244, 7244 ], [ 236857, 637, 637 ], [ 237494, 8716, 8716 ], [ 246210, 452, 452 ], [ 246662, 2550, 2550 ], [ 249212, 433, 433 ], [ 249645, 675, 675 ], [ 250320, 6288, 6288 ], [ 24330, 130325, 130325 ], [ 154655, 6579, 6579 ], [ 161234, 7696, 7696 ], [ 168930, 3299, 3299 ], [ 172229, 5220, 5220 ], [ 24330, 135663, 135663 ], [ 159993, 3198, 3198 ], [ 163191, 5533, 5533 ], [ 168724, 3272, 3272 ], [ 171996, 3927, 3927 ], [ 175923, 2624, 2624 ], [ 178547, 881, 881 ], [ 179428, 476, 476 ], [ 179904, 4813, 4813 ], [ 184717, 549, 549 ], [ 185266, 1849, 1849 ], [ 24330, 131000, 131000 ], [ 155330, 15937, 15937 ], [ 171267, 442, 442 ], [ 171709, 780, 780 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/brainstorm/ticket-acceptance.md, bytes: 15521 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/pr-subject.md, bytes: 15308 }, { path: pi-gauntlet:skills/gauntlet/worktrees.md, bytes: 20299 }, { path: pi-gauntlet:skills/gauntlet/legs.md, bytes: 13124 }, { path: pi-gauntlet:skills/shape-ticket/reference/tracker-ladder.md, bytes: 7599 }, { path: pi-gauntlet:skills/gauntlet/commit-message.md, bytes: 11133 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/gatherer.md, bytes: 19026 }, { path: pi-gauntlet:skills/gauntlet/return-file.md, bytes: 1342 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet/implement/loop/loop.md, bytes: 17020 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/opening-message.md, bytes: 6501 }, { path: pi-gauntlet:skills/gauntlet/menu-layout.md, bytes: 3812 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet/implement/loop/coordinated-legs.md, bytes: 15335 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet-resume/reference/restore-loop.md, bytes: 4317 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet/implement/loop/loop.md, bytes: 9890 }, { path: pi-gauntlet:skills/gauntlet/documentation-impact.md, bytes: 6621 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/spec-finalization.md, bytes: 33199 }, { path: pi-gauntlet:skills/shape-ticket/reference/ac-classes.md, bytes: 2843 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/council.md, bytes: 19586 }, { path: pi-gauntlet:skills/gauntlet/amendment-surface.md, bytes: 42073 } ] }
+    implement: { started_at: 2026-12-06T20:59:21Z, model: github-copilot/gpt-6.2-astra, thinking: low, completed_at: 2026-12-06T21:14:07Z, duration_s: 886, tokens: { input: 372, output: 39784, cache_read: 6160602, cache_write: 557462, cost: 4.8165984 }, peak_context: 212282, parent_calls: [ [ 0, 131009, 0 ], [ 131009, 212, 0 ], [ 131221, 239, 0 ], [ 131460, 388, 0 ], [ 131848, 480, 0 ], [ 132328, 208, 0 ], [ 132536, 409, 0 ], [ 132945, 548, 0 ], [ 133493, 245, 0 ], [ 133738, 441, 0 ], [ 134179, 625, 0 ], [ 134804, 239, 0 ], [ 135043, 449, 0 ], [ 135492, 772, 0 ] ] }
+    verify: { started_at: 2026-12-06T21:14:12Z, model: anthropic-fable/claude-fable-5-2, thinking: high, completed_at: 2026-12-06T23:09:23Z, duration_s: 6911, tokens: { input: 1283, output: 311732, cache_read: 45649987, cache_write: 3794589, cost: 53.49983790000001 }, peak_context: 350412, parent_calls: [ [ 24330, 197175, 197175 ], [ 24330, 160448, 160448 ], [ 184778, 19735, 19735 ], [ 204513, 6185, 6185 ], [ 210698, 3096, 3096 ], [ 213794, 4594, 4594 ], [ 218388, 4515, 4515 ], [ 222903, 3393, 3393 ], [ 226296, 3370, 3370 ], [ 229666, 3120, 3120 ], [ 232786, 1033, 1033 ], [ 233819, 1624, 1624 ], [ 235443, 2195, 2195 ], [ 237638, 710, 710 ], [ 238348, 11336, 11336 ], [ 249684, 1125, 1125 ], [ 250809, 2385, 2385 ], [ 253194, 2397, 2397 ], [ 255591, 1329, 1329 ], [ 256920, 2780, 2780 ], [ 259700, 1786, 1786 ], [ 261486, 6304, 6304 ], [ 267790, 4176, 4176 ], [ 271966, 2564, 2564 ], [ 274530, 2325, 2325 ], [ 276855, 2371, 2371 ], [ 279226, 4123, 4123 ], [ 283349, 4752, 4752 ], [ 288101, 5647, 5647 ], [ 293748, 1125, 1125 ], [ 294873, 1145, 1145 ], [ 296018, 787, 787 ], [ 296805, 989, 989 ], [ 297794, 2012, 2012 ], [ 24330, 204194, 204194 ], [ 228524, 5796, 5796 ], [ 234320, 3569, 3569 ], [ 237889, 3257, 3257 ], [ 241146, 5307, 5307 ], [ 246453, 4744, 4744 ], [ 251197, 3444, 3444 ], [ 254641, 2864, 2864 ], [ 257505, 2170, 2170 ], [ 259675, 3371, 3371 ], [ 263046, 1042, 1042 ], [ 264088, 1620, 1620 ], [ 265708, 1636, 1636 ], [ 267344, 1752, 1752 ], [ 269096, 1564, 1564 ], [ 270660, 803, 803 ], [ 271463, 740, 740 ], [ 272203, 899, 899 ], [ 273102, 1105, 1105 ], [ 274207, 2271, 2271 ], [ 276478, 2053, 2053 ], [ 278531, 1815, 1815 ], [ 280346, 2028, 2028 ], [ 282374, 630, 630 ], [ 283004, 5789, 5789 ], [ 288793, 7490, 7490 ], [ 296283, 4812, 4812 ], [ 24330, 226585, 226585 ], [ 250915, 3820, 3820 ], [ 254735, 3116, 3116 ], [ 257851, 3093, 3093 ], [ 260944, 698, 698 ], [ 261642, 602, 602 ], [ 262244, 667, 667 ], [ 262911, 2060, 2060 ], [ 264971, 2302, 2302 ], [ 267273, 984, 984 ], [ 268257, 1914, 1914 ], [ 270171, 1751, 1751 ], [ 271922, 2184, 2184 ], [ 274106, 11185, 11185 ], [ 285291, 2169, 2169 ], [ 287460, 3391, 3391 ], [ 290851, 1795, 1795 ], [ 292646, 4894, 4894 ], [ 297540, 1351, 1351 ], [ 24330, 237165, 237165 ], [ 261495, 12253, 12253 ], [ 273748, 1990, 1990 ], [ 275738, 6091, 6091 ], [ 281829, 1103, 1103 ], [ 282932, 4820, 4820 ], [ 287752, 1383, 1383 ], [ 289135, 991, 991 ], [ 290126, 996, 996 ], [ 291122, 1043, 1043 ], [ 292165, 1027, 1027 ], [ 24330, 254761, 254761 ], [ 279091, 10315, 10315 ], [ 289406, 1674, 1674 ], [ 291080, 2736, 2736 ], [ 293816, 4607, 4607 ], [ 289406, 5856, 5856 ], [ 295262, 6751, 6751 ], [ 295262, 7384, 7384 ], [ 302646, 743, 743 ], [ 303389, 802, 802 ], [ 304191, 714, 714 ], [ 304905, 347, 347 ], [ 305252, 658, 658 ], [ 305910, 1197, 1197 ], [ 307107, 1046, 1046 ], [ 308153, 868, 868 ], [ 309021, 1141, 1141 ], [ 310162, 1566, 1566 ], [ 311728, 761, 761 ], [ 312489, 2406, 2406 ], [ 314895, 1404, 1404 ], [ 316299, 1937, 1937 ], [ 318236, 17588, 17588 ], [ 335824, 9562, 9562 ], [ 345386, 6678, 6678 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/conformance-check.md, bytes: 41890 }, { path: pi-gauntlet:skills/gauntlet/implement/happy-path-run.md, bytes: 5649 }, { path: pi-gauntlet:skills/gauntlet/requesting-review.md, bytes: 6491 }, { path: pi-gauntlet:skills/gauntlet/implement/waves/waves.md, bytes: 5853 }, { path: pi-gauntlet:skills/gauntlet/wave-reviewer.md, bytes: 2755 }, { path: pi-gauntlet:skills/gauntlet/implement/loop/human-stop.md, bytes: 6985 }, { path: pi-gauntlet:skills/gauntlet/amendment-surface.md, bytes: 12589 }, { path: pi-gauntlet:skills/gauntlet/stale-specs.md, bytes: 9285 }, { path: pi-gauntlet:skills/gauntlet/whole-diff-minors.md, bytes: 1293 }, { path: pi-gauntlet:skills/gauntlet/ship/ship.md, bytes: 44426 }, { path: pi-gauntlet:skills/gauntlet/ship/verification-set.md, bytes: 5070 }, { path: pi-gauntlet:skills/gauntlet/ship/disposition-protocol.md, bytes: 9322 }, { path: pi-gauntlet:skills/gauntlet/ship/legs.md, bytes: 16197 } ] }
+    ship: { started_at: 2026-12-06T23:09:29Z, model: anthropic-fable/claude-fable-5-2, thinking: high, tokens: { input: 420, output: 74928, cache_read: 14955937, cache_write: 929788, cost: 15.735882500000004 }, user_messages: 1, peak_context: 389866, parent_calls: [ [ 359431, 1227, 1227 ], [ 24330, 319945, 319945 ], [ 344275, 2646, 2646 ], [ 346921, 2483, 2483 ], [ 349404, 2108, 2108 ], [ 351512, 3471, 3471 ], [ 354983, 1574, 1574 ], [ 356557, 1696, 1696 ], [ 358253, 872, 872 ], [ 359125, 3071, 3071 ], [ 362196, 2144, 2144 ], [ 364340, 582, 582 ], [ 364922, 1708, 1708 ], [ 366630, 2857, 2857 ], [ 369487, 1567, 1567 ], [ 371054, 262, 262 ], [ 371316, 669, 669 ], [ 371985, 874, 874 ], [ 372859, 1106, 1106 ], [ 373965, 996, 996 ], [ 374961, 619, 619 ], [ 375580, 1979, 1979 ], [ 377559, 1136, 1136 ], [ 378695, 1069, 1069 ], [ 379764, 637, 637 ], [ 380401, 1750, 1750 ], [ 382151, 1057, 1057 ], [ 383208, 2054, 2054 ], [ 385262, 738, 738 ], [ 386000, 1557, 1557 ] ] }
+    unphased: { tokens: { input: 23, output: 6550, cache_read: 2248750, cache_write: 47255, cost: 1.4651639999999997 }, peak_context: 359281, parent_calls: [ [ 172489, 219, 219 ], [ 172708, 5463, 5463 ], [ 178171, 13981, 13981 ], [ 192152, 11974, 11974 ], [ 204126, 3040, 3040 ], [ 207166, 3369, 3369 ], [ 210535, 917, 917 ], [ 211452, 171, 171 ], [ 211623, 536, 536 ], [ 136264, 218, 0 ], [ 352064, 7367, 7367 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/implement/loop/loop.md, bytes: 14675 } ] }
+  skill_read_coverage: complete
+  personas:
+    scout: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 45, output: 8736, cache_read: 429861, cache_write: 148505, cost: 0.25084930000000005 } }
+    context-builder: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 24, output: 5380, cache_read: 199924, cache_write: 42195, cost: 0.08966395 } }
+    spec-council-member: { dispatches: 4, models: [ github-copilot/grok-4.7:high, github-copilot/gemini-4-neon:high, github-copilot/gpt-6.2-astra:xhigh, anthropic-fable/claude-fable-5-2:high ], tokens: { input: 523775, output: 153466, cache_read: 9412522, cache_write: 224632, cost: 9.453721000000002 } }
+    spec-council-synthesizer: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 15, output: 3521, cache_read: 98134, cache_write: 31838, cost: 0.062324199999999996 } }
+    spec-council-applier: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 52, output: 86746, cache_read: 1860206, cache_write: 221821, cost: 7.3914332 } }
+    spec-summarizer: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 8, output: 3764, cache_read: 24393, cache_write: 26557, cost: 0.5804146 } }
+    loop-implementer: { dispatches: 4, models: [ github-copilot/gpt-6.2-astra:high ], tokens: { input: 330, output: 37152, cache_read: 4430506, cache_write: 421198, cost: 3.7364512 } }
+    wave-reviewer: { dispatches: 5, models: [ github-copilot/gpt-6.2-astra:medium ], tokens: { input: 129, output: 13578, cache_read: 1590036, cache_write: 348087, cost: 2.5817586 } }
+    implementer: { dispatches: 18, models: [ github-copilot/gpt-6.2-sol:high, github-copilot/gpt-6.2-astra:medium ], tokens: { input: 768, output: 83289, cache_read: 9756052, cache_write: 1321268, cost: 2.9765151999999997 } }
+    reviewer: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 30, output: 18887, cache_read: 808282, cache_write: 90670, cost: 2.3680963999999998 } }
+    conformance-reviewer: { dispatches: 6, models: [ github-copilot/gpt-6.2-astra:xhigh ], tokens: { input: 390, output: 61640, cache_read: 6447959, cache_write: 719780, cost: 8.6217512 } }
+    stale-spec-judge: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 48, output: 39962, cache_read: 1118216, cache_write: 243777, cost: 5.7229392 } }
+  reviews:
+    wave-reviewer: { dispatches: 5, nonzero_exit: 0, findings: { blocker: 0, major: 4, minor: 4 } }
+    conformance-reviewer: { dispatches: 6, nonzero_exit: 0 }
+  conformance_loops: 3
+  conformance_open_gaps: 0
+  gates: { spec_rounds: 1, plan_rounds: 2, fix_round_grants: 0, task_reopens: 0, ship_option: pr }
+  plan: { tasks: 4, complete: 4, failed: 0, skipped: 0 }
+  tests: { command: timeout -k 30 900 npm test) > "$LOG_DIR/npm-test-6.log" 2>&1, result: pass }
+  verification_runs: 6
+  amendments: 2
+  spec_edits_after_ship: 0
+  diff: { base: 3ba87a1317599596638d7163976ba70d0c4f3760, commits: 31, buckets: { docs: { files: 37, insertions: 254, deletions: 135 }, code: { files: 6, insertions: 543, deletions: 3 }, test: { files: 10, insertions: 369, deletions: 40 }, config: { files: 25, insertions: 629, deletions: 464 } } }
+  modified_files:
+    - AGENTS.md
+    - CHANGELOG.md
+    - bin/gauntlet-loop-admit.mjs
+    - bin/gauntlet-loop-admit.test.mjs
+    - doc/configuration.md
+    - doc/implement-engines.md
+    - eval/gauntlet-handoff/intent.md
+    - eval/gauntlet-resume/intent.md
+    - eval/gauntlet-resume/report.md
+    - eval/gauntlet-resume/results/returned-line-recovery/baseline.json
+    - eval/gauntlet-resume/results/returned-line-recovery/candidate.json
+    - eval/gauntlet-resume/samples/returned-line-recovery/case.md
+    - eval/gauntlet-resume/samples/returned-line-recovery/expected.md
+    - eval/loop/intent.md
+    - eval/loop/report.md
+    - eval/loop/results/allowance-10-escalate-after/baseline.json
+    - eval/loop/results/allowance-10-escalate-after/candidate.json
+    - eval/loop/results/companion-multi-row/baseline.json
+    - eval/loop/results/companion-multi-row/candidate.json
+    - eval/loop/results/decision-repair/baseline.json
+    - eval/loop/results/decision-repair/candidate.json
+    - eval/loop/results/leg-resume/baseline.json
+    - eval/loop/results/leg-resume/candidate.json
+    - eval/loop/results/multi-row-return/baseline.json
+    - eval/loop/results/multi-row-return/candidate.json
+    - eval/loop/results/partial-seed/baseline.json
+    - eval/loop/results/partial-seed/candidate.json
+    - eval/loop/results/returned-line-admission/baseline.json
+    - eval/loop/results/returned-line-admission/candidate.json
+    - eval/loop/results/seed-dispositions/baseline.json
+    - eval/loop/results/seed-dispositions/candidate.json
+    - eval/loop/results/seed-retry/baseline.json
+    - eval/loop/results/seed-retry/candidate.json
+    - eval/loop/results/spent-row-escalation/baseline.json
+    - eval/loop/results/spent-row-escalation/candidate.json
+    - eval/loop/results/verdict-followed/baseline.json
+    - eval/loop/results/verdict-followed/candidate.json
+    - eval/loop/samples/allowance-10-escalate-after/case.md
+    - eval/loop/samples/allowance-10-escalate-after/expected.md
+    - eval/loop/samples/companion-multi-row/case.md
+    - eval/loop/samples/companion-multi-row/expected.md
+    - eval/loop/samples/decision-repair/case.md
+    - eval/loop/samples/decision-repair/expected.md
+    - eval/loop/samples/leg-resume/case.md
+    - eval/loop/samples/leg-resume/expected.md
+    - eval/loop/samples/multi-row-return/case.md
+    - eval/loop/samples/multi-row-return/expected.md
+    - eval/loop/samples/partial-seed/case.md
+    - eval/loop/samples/partial-seed/expected.md
+    - eval/loop/samples/returned-line-admission/case.md
+    - eval/loop/samples/returned-line-admission/expected.md
+    - eval/loop/samples/seed-dispositions/case.md
+    - eval/loop/samples/seed-dispositions/expected.md
+    - eval/loop/samples/seed-retry/case.md
+    - eval/loop/samples/seed-retry/expected.md
+    - eval/loop/samples/spent-row-escalation/case.md
+    - eval/loop/samples/spent-row-escalation/expected.md
+    - eval/loop/samples/verdict-followed/case.md
+    - eval/loop/samples/verdict-followed/expected.md
+    - eval/ship/intent.md
+    - extensions/lib/loop-admission.test.ts
+    - extensions/lib/loop-admission.ts
+    - package.json
+    - scripts/build-bins.mjs
+    - scripts/ci.mjs
+    - scripts/commit-contract-docs.test.mjs
+    - scripts/commit-message-contract.test.mjs
+    - scripts/loop-companion-recovery.test.mjs
+    - scripts/loop-engine-contract.test.mjs
+    - scripts/loop-home-admission.test.mjs
+    - scripts/loop-home-resume.test.mjs
+    - scripts/loop-outside-return.test.mjs
+    - scripts/packed-install-smoke.test.mjs
+    - scripts/replay-facts.mjs
+    - skills/gauntlet-resume/reference/restore-loop.md
+    - skills/gauntlet/implement/loop/coordinated-legs.md
+    - skills/gauntlet/implement/loop/loop.md
+    - src/bins/gauntlet-loop-admit.mjs
+  spec_writes:
+    brainstorm: { count: 7, last_sha256: 610af59fd66d26e1c21b16495e481869690eda8cdf620f12653e4648ed4cf124 }
+    verify: { count: 2, last_sha256: 156909f82c93983f55242cd41ac9fa6f1d438b1969c21aee179d2b701a96f48c }
+    ship: { count: 1, last_sha256: a543bda36c0a284c32eaa3c47388445b42a8e4c7c20aa2df07fb60cb3aef2483 }
+  events_dropped: 0
+accumulators:
+  01a24cba-7c07-7047-9b4d-0bd594ed53d4:
+    phases:
+      brainstorm: { tokens: { input: 524097, output: 416841, cache_read: 23504383, cache_write: 1750921, cost: 43.220786850000025 }, peak_context: 271173, parent_calls: [ [ 34342, 137, 137 ], [ 34479, 29553, 29553 ], [ 64032, 718, 718 ], [ 64750, 2873, 2873 ], [ 67623, 686, 686 ], [ 68309, 404, 404 ], [ 68713, 4923, 4923 ], [ 73636, 791, 791 ], [ 74427, 7101, 7101 ], [ 81528, 280, 280 ], [ 81808, 711, 711 ], [ 82519, 2268, 2268 ], [ 84787, 14517, 14517 ], [ 99304, 2009, 2009 ], [ 101313, 18352, 18352 ], [ 119665, 13070, 13070 ], [ 132735, 10095, 10095 ], [ 142830, 6019, 6019 ], [ 148849, 2666, 2666 ], [ 151515, 5843, 5843 ], [ 157358, 6795, 6795 ], [ 164153, 1801, 1801 ], [ 165954, 3834, 3834 ], [ 24330, 74217, 74217 ], [ 98547, 22234, 22234 ], [ 120781, 341, 341 ], [ 121122, 7046, 7046 ], [ 128168, 13454, 13454 ], [ 141622, 12306, 12306 ], [ 153928, 6730, 6730 ], [ 160658, 1616, 1616 ], [ 98547, 11933, 11933 ], [ 110480, 11278, 11278 ], [ 121758, 11823, 11823 ], [ 133581, 6465, 6465 ], [ 140046, 4987, 4987 ], [ 145033, 1371, 1371 ], [ 121758, 9846, 9846 ], [ 131604, 6806, 6806 ], [ 138410, 3788, 3788 ], [ 142198, 7798, 7798 ], [ 149996, 3909, 3909 ], [ 153905, 5638, 5638 ], [ 24330, 102316, 102316 ], [ 126646, 12196, 12196 ], [ 138842, 1586, 1586 ], [ 140428, 11747, 11747 ], [ 152175, 14365, 14365 ], [ 166540, 13386, 13386 ], [ 179926, 16426, 16426 ], [ 196352, 4280, 4280 ], [ 200632, 2413, 2413 ], [ 203045, 24235, 24235 ], [ 227280, 2333, 2333 ], [ 229613, 7244, 7244 ], [ 236857, 637, 637 ], [ 237494, 8716, 8716 ], [ 246210, 452, 452 ], [ 246662, 2550, 2550 ], [ 249212, 433, 433 ], [ 249645, 675, 675 ], [ 250320, 6288, 6288 ], [ 24330, 130325, 130325 ], [ 154655, 6579, 6579 ], [ 161234, 7696, 7696 ], [ 168930, 3299, 3299 ], [ 172229, 5220, 5220 ], [ 24330, 135663, 135663 ], [ 159993, 3198, 3198 ], [ 163191, 5533, 5533 ], [ 168724, 3272, 3272 ], [ 171996, 3927, 3927 ], [ 175923, 2624, 2624 ], [ 178547, 881, 881 ], [ 179428, 476, 476 ], [ 179904, 4813, 4813 ], [ 184717, 549, 549 ], [ 185266, 1849, 1849 ], [ 24330, 131000, 131000 ], [ 155330, 15937, 15937 ], [ 171267, 442, 442 ], [ 171709, 780, 780 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/brainstorm/ticket-acceptance.md, bytes: 15521 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/pr-subject.md, bytes: 15308 }, { path: pi-gauntlet:skills/gauntlet/worktrees.md, bytes: 20299 }, { path: pi-gauntlet:skills/gauntlet/legs.md, bytes: 13124 }, { path: pi-gauntlet:skills/shape-ticket/reference/tracker-ladder.md, bytes: 7599 }, { path: pi-gauntlet:skills/gauntlet/commit-message.md, bytes: 11133 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/gatherer.md, bytes: 19026 }, { path: pi-gauntlet:skills/gauntlet/return-file.md, bytes: 1342 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet/implement/loop/loop.md, bytes: 17020 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/opening-message.md, bytes: 6501 }, { path: pi-gauntlet:skills/gauntlet/menu-layout.md, bytes: 3812 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet/implement/loop/coordinated-legs.md, bytes: 15335 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet-resume/reference/restore-loop.md, bytes: 4317 }, { path: source:44f2d8aaf7f77405a1daae68a2980761d0eabe19d68c92fd1962c01440c5537e:skills/gauntlet/implement/loop/loop.md, bytes: 9890 }, { path: pi-gauntlet:skills/gauntlet/documentation-impact.md, bytes: 6621 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/spec-finalization.md, bytes: 33199 }, { path: pi-gauntlet:skills/shape-ticket/reference/ac-classes.md, bytes: 2843 }, { path: pi-gauntlet:skills/gauntlet/brainstorm/council.md, bytes: 19586 }, { path: pi-gauntlet:skills/gauntlet/amendment-surface.md, bytes: 42073 } ] }
+      unphased: { peak_context: 359281, tokens: { input: 23, output: 6550, cache_read: 2248750, cache_write: 47255, cost: 1.4651639999999997 }, parent_calls: [ [ 172489, 219, 219 ], [ 172708, 5463, 5463 ], [ 178171, 13981, 13981 ], [ 192152, 11974, 11974 ], [ 204126, 3040, 3040 ], [ 207166, 3369, 3369 ], [ 210535, 917, 917 ], [ 211452, 171, 171 ], [ 211623, 536, 536 ], [ 136264, 218, 0 ], [ 352064, 7367, 7367 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/implement/loop/loop.md, bytes: 14675 } ] }
+      implement: { peak_context: 212282, tokens: { input: 372, output: 39784, cache_read: 6160602, cache_write: 557462, cost: 4.8165984 }, parent_calls: [ [ 0, 131009, 0 ], [ 131009, 212, 0 ], [ 131221, 239, 0 ], [ 131460, 388, 0 ], [ 131848, 480, 0 ], [ 132328, 208, 0 ], [ 132536, 409, 0 ], [ 132945, 548, 0 ], [ 133493, 245, 0 ], [ 133738, 441, 0 ], [ 134179, 625, 0 ], [ 134804, 239, 0 ], [ 135043, 449, 0 ], [ 135492, 772, 0 ] ] }
+      verify: { peak_context: 350412, tokens: { input: 1283, output: 311732, cache_read: 45649987, cache_write: 3794589, cost: 53.49983790000001 }, parent_calls: [ [ 24330, 197175, 197175 ], [ 24330, 160448, 160448 ], [ 184778, 19735, 19735 ], [ 204513, 6185, 6185 ], [ 210698, 3096, 3096 ], [ 213794, 4594, 4594 ], [ 218388, 4515, 4515 ], [ 222903, 3393, 3393 ], [ 226296, 3370, 3370 ], [ 229666, 3120, 3120 ], [ 232786, 1033, 1033 ], [ 233819, 1624, 1624 ], [ 235443, 2195, 2195 ], [ 237638, 710, 710 ], [ 238348, 11336, 11336 ], [ 249684, 1125, 1125 ], [ 250809, 2385, 2385 ], [ 253194, 2397, 2397 ], [ 255591, 1329, 1329 ], [ 256920, 2780, 2780 ], [ 259700, 1786, 1786 ], [ 261486, 6304, 6304 ], [ 267790, 4176, 4176 ], [ 271966, 2564, 2564 ], [ 274530, 2325, 2325 ], [ 276855, 2371, 2371 ], [ 279226, 4123, 4123 ], [ 283349, 4752, 4752 ], [ 288101, 5647, 5647 ], [ 293748, 1125, 1125 ], [ 294873, 1145, 1145 ], [ 296018, 787, 787 ], [ 296805, 989, 989 ], [ 297794, 2012, 2012 ], [ 24330, 204194, 204194 ], [ 228524, 5796, 5796 ], [ 234320, 3569, 3569 ], [ 237889, 3257, 3257 ], [ 241146, 5307, 5307 ], [ 246453, 4744, 4744 ], [ 251197, 3444, 3444 ], [ 254641, 2864, 2864 ], [ 257505, 2170, 2170 ], [ 259675, 3371, 3371 ], [ 263046, 1042, 1042 ], [ 264088, 1620, 1620 ], [ 265708, 1636, 1636 ], [ 267344, 1752, 1752 ], [ 269096, 1564, 1564 ], [ 270660, 803, 803 ], [ 271463, 740, 740 ], [ 272203, 899, 899 ], [ 273102, 1105, 1105 ], [ 274207, 2271, 2271 ], [ 276478, 2053, 2053 ], [ 278531, 1815, 1815 ], [ 280346, 2028, 2028 ], [ 282374, 630, 630 ], [ 283004, 5789, 5789 ], [ 288793, 7490, 7490 ], [ 296283, 4812, 4812 ], [ 24330, 226585, 226585 ], [ 250915, 3820, 3820 ], [ 254735, 3116, 3116 ], [ 257851, 3093, 3093 ], [ 260944, 698, 698 ], [ 261642, 602, 602 ], [ 262244, 667, 667 ], [ 262911, 2060, 2060 ], [ 264971, 2302, 2302 ], [ 267273, 984, 984 ], [ 268257, 1914, 1914 ], [ 270171, 1751, 1751 ], [ 271922, 2184, 2184 ], [ 274106, 11185, 11185 ], [ 285291, 2169, 2169 ], [ 287460, 3391, 3391 ], [ 290851, 1795, 1795 ], [ 292646, 4894, 4894 ], [ 297540, 1351, 1351 ], [ 24330, 237165, 237165 ], [ 261495, 12253, 12253 ], [ 273748, 1990, 1990 ], [ 275738, 6091, 6091 ], [ 281829, 1103, 1103 ], [ 282932, 4820, 4820 ], [ 287752, 1383, 1383 ], [ 289135, 991, 991 ], [ 290126, 996, 996 ], [ 291122, 1043, 1043 ], [ 292165, 1027, 1027 ], [ 24330, 254761, 254761 ], [ 279091, 10315, 10315 ], [ 289406, 1674, 1674 ], [ 291080, 2736, 2736 ], [ 293816, 4607, 4607 ], [ 289406, 5856, 5856 ], [ 295262, 6751, 6751 ], [ 295262, 7384, 7384 ], [ 302646, 743, 743 ], [ 303389, 802, 802 ], [ 304191, 714, 714 ], [ 304905, 347, 347 ], [ 305252, 658, 658 ], [ 305910, 1197, 1197 ], [ 307107, 1046, 1046 ], [ 308153, 868, 868 ], [ 309021, 1141, 1141 ], [ 310162, 1566, 1566 ], [ 311728, 761, 761 ], [ 312489, 2406, 2406 ], [ 314895, 1404, 1404 ], [ 316299, 1937, 1937 ], [ 318236, 17588, 17588 ], [ 335824, 9562, 9562 ], [ 345386, 6678, 6678 ] ], skill_reads: [ { path: pi-gauntlet:skills/gauntlet/conformance-check.md, bytes: 41890 }, { path: pi-gauntlet:skills/gauntlet/implement/happy-path-run.md, bytes: 5649 }, { path: pi-gauntlet:skills/gauntlet/requesting-review.md, bytes: 6491 }, { path: pi-gauntlet:skills/gauntlet/implement/waves/waves.md, bytes: 5853 }, { path: pi-gauntlet:skills/gauntlet/wave-reviewer.md, bytes: 2755 }, { path: pi-gauntlet:skills/gauntlet/implement/loop/human-stop.md, bytes: 6985 }, { path: pi-gauntlet:skills/gauntlet/amendment-surface.md, bytes: 12589 }, { path: pi-gauntlet:skills/gauntlet/stale-specs.md, bytes: 9285 }, { path: pi-gauntlet:skills/gauntlet/whole-diff-minors.md, bytes: 1293 }, { path: pi-gauntlet:skills/gauntlet/ship/ship.md, bytes: 44426 }, { path: pi-gauntlet:skills/gauntlet/ship/verification-set.md, bytes: 5070 }, { path: pi-gauntlet:skills/gauntlet/ship/disposition-protocol.md, bytes: 9322 }, { path: pi-gauntlet:skills/gauntlet/ship/legs.md, bytes: 16197 } ] }
+      ship: { peak_context: 389866, tokens: { input: 420, output: 74928, cache_read: 14955937, cache_write: 929788, cost: 15.735882500000004 }, parent_calls: [ [ 359431, 1227, 1227 ], [ 24330, 319945, 319945 ], [ 344275, 2646, 2646 ], [ 346921, 2483, 2483 ], [ 349404, 2108, 2108 ], [ 351512, 3471, 3471 ], [ 354983, 1574, 1574 ], [ 356557, 1696, 1696 ], [ 358253, 872, 872 ], [ 359125, 3071, 3071 ], [ 362196, 2144, 2144 ], [ 364340, 582, 582 ], [ 364922, 1708, 1708 ], [ 366630, 2857, 2857 ], [ 369487, 1567, 1567 ], [ 371054, 262, 262 ], [ 371316, 669, 669 ], [ 371985, 874, 874 ], [ 372859, 1106, 1106 ], [ 373965, 996, 996 ], [ 374961, 619, 619 ], [ 375580, 1979, 1979 ], [ 377559, 1136, 1136 ], [ 378695, 1069, 1069 ], [ 379764, 637, 637 ], [ 380401, 1750, 1750 ], [ 382151, 1057, 1057 ], [ 383208, 2054, 2054 ], [ 385262, 738, 738 ], [ 386000, 1557, 1557 ] ], user_messages: 1 }
+    personas:
+      scout: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 45, output: 8736, cache_read: 429861, cache_write: 148505, cost: 0.25084930000000005 } }
+      context-builder: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 24, output: 5380, cache_read: 199924, cache_write: 42195, cost: 0.08966395 } }
+      spec-council-member: { dispatches: 4, models: [ github-copilot/grok-4.7:high, github-copilot/gemini-4-neon:high, github-copilot/gpt-6.2-astra:xhigh, anthropic-fable/claude-fable-5-2:high ], tokens: { input: 523775, output: 153466, cache_read: 9412522, cache_write: 224632, cost: 9.453721000000002 } }
+      spec-council-synthesizer: { dispatches: 1, models: [ github-copilot/gpt-6.2-sol:medium ], tokens: { input: 15, output: 3521, cache_read: 98134, cache_write: 31838, cost: 0.062324199999999996 } }
+      spec-council-applier: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 52, output: 86746, cache_read: 1860206, cache_write: 221821, cost: 7.3914332 } }
+      spec-summarizer: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 8, output: 3764, cache_read: 24393, cache_write: 26557, cost: 0.5804146 } }
+      loop-implementer: { dispatches: 4, models: [ github-copilot/gpt-6.2-astra:high ], tokens: { input: 330, output: 37152, cache_read: 4430506, cache_write: 421198, cost: 3.7364512 } }
+      wave-reviewer: { dispatches: 5, models: [ github-copilot/gpt-6.2-astra:medium ], tokens: { input: 129, output: 13578, cache_read: 1590036, cache_write: 348087, cost: 2.5817586 } }
+      implementer: { dispatches: 18, models: [ github-copilot/gpt-6.2-sol:high, github-copilot/gpt-6.2-astra:medium ], tokens: { input: 768, output: 83289, cache_read: 9756052, cache_write: 1321268, cost: 2.9765151999999997 } }
+      reviewer: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 30, output: 18887, cache_read: 808282, cache_write: 90670, cost: 2.3680963999999998 } }
+      conformance-reviewer: { dispatches: 6, models: [ github-copilot/gpt-6.2-astra:xhigh ], tokens: { input: 390, output: 61640, cache_read: 6447959, cache_write: 719780, cost: 8.6217512 } }
+      stale-spec-judge: { dispatches: 1, models: [ anthropic-fable/claude-fable-5-2:high ], tokens: { input: 48, output: 39962, cache_read: 1118216, cache_write: 243777, cost: 5.7229392 } }
+    reviews:
+      wave-reviewer: { dispatches: 5, nonzero_exit: 0, findings: { blocker: 0, major: 4, minor: 4 } }
+      conformance-reviewer: { dispatches: 6, nonzero_exit: 0 }
+    spec_writes:
+      brainstorm: { count: 7, last_sha256: 610af59fd66d26e1c21b16495e481869690eda8cdf620f12653e4648ed4cf124 }
+      verify: { count: 2, last_sha256: 156909f82c93983f55242cd41ac9fa6f1d438b1969c21aee179d2b701a96f48c }
+      ship: { count: 1, last_sha256: a543bda36c0a284c32eaa3c47388445b42a8e4c7c20aa2df07fb60cb3aef2483 }
+    gates: { spec_rounds: 1, plan_rounds: 2, fix_round_grants: 0, task_reopens: 0 }
+    conformance_loops: 3
+    amendments: 2
+    spec_edits_after_ship: 0
+    events_dropped: 0
+    conformance_open_gaps: 0
+events:
+  - { ts: 2026-12-06T19:01:09Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: phase, action: start, name: brainstorm, model: anthropic-fable/claude-fable-5-2, thinking: high }
+  - { ts: 2026-12-06T19:05:03Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: scout, model: github-copilot/gpt-6.2-sol:medium }
+  - { ts: 2026-12-06T19:05:03Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: context-builder, model: github-copilot/gpt-6.2-sol:medium }
+  - { ts: 2026-12-06T19:44:21Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: github-copilot/grok-4.7:high }
+  - { ts: 2026-12-06T19:44:21Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: github-copilot/gemini-4-neon:high }
+  - { ts: 2026-12-06T19:44:21Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-06T19:44:21Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-council-member, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-06T19:45:15Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-council-synthesizer, model: github-copilot/gpt-6.2-sol:medium }
+  - { ts: 2026-12-06T19:59:20Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-council-applier, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-06T20:52:16Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: dispatch, agent: spec-summarizer, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-06T20:58:22Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: brainstorm, kind: phase, action: complete, name: brainstorm }
+  - { ts: 2026-12-06T20:58:22Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: engine, engine: loop }
+  - { ts: 2026-12-06T20:59:04Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: phase, action: skip, name: plan }
+  - { ts: 2026-12-06T20:59:14Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: plan_check, pass: false, plan: doc/plans/2026-12-06-gh-210-home-return-admission-check-ledger.md }
+  - { ts: 2026-12-06T20:59:16Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: plan_check, pass: true, spec: doc/specs/2026-12-06-gh-210-home-return-admission-check.md, plan: doc/plans/2026-12-06-gh-210-home-return-admission-check-ledger.md }
+  - { ts: 2026-12-06T20:59:21Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: phase, action: start, name: implement, model: github-copilot/gpt-6.2-astra, thinking: low }
+  - { ts: 2026-12-06T21:00:33Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-06T21:04:43Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-06T21:08:22Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-06T21:13:58Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: implement, kind: dispatch, agent: loop-implementer, model: github-copilot/gpt-6.2-astra:high }
+  - { ts: 2026-12-06T21:14:07Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: implement, kind: phase, action: complete, name: implement }
+  - { ts: 2026-12-06T21:14:12Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: phase, action: start, name: verify, model: anthropic-fable/claude-fable-5-2, thinking: high }
+  - { ts: 2026-12-06T21:18:27Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-06T21:21:15Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T21:24:03Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T21:27:42Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T21:36:47Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T21:45:02Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: reviewer, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-06T21:57:55Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T21:59:57Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:05:33Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:09:35Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-06T22:18:47Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:33:48Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-06T22:36:17Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:36:17Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:36:17Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:39:59Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:39:59Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:47:06Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-06T22:48:39Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-06T22:51:15Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-06T22:58:06Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-06T22:58:58Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-06T23:06:36Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: dispatch, agent: stale-spec-judge, model: anthropic-fable/claude-fable-5-2:high }
+  - { ts: 2026-12-06T23:09:23Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: verify, kind: phase, action: complete, name: verify }
+  - { ts: 2026-12-06T23:09:29Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: unphased, kind: phase, action: start, name: ship, model: anthropic-fable/claude-fable-5-2, thinking: high }
+  - { ts: 2026-12-07T08:54:23Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-07T08:55:57Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-07T08:57:56Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-07T09:00:20Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-07T09:02:34Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-sol:high }
+  - { ts: 2026-12-07T09:04:02Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: implementer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-07T09:09:07Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: conformance-reviewer, model: github-copilot/gpt-6.2-astra:xhigh }
+  - { ts: 2026-12-07T09:10:16Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: dispatch, agent: wave-reviewer, model: github-copilot/gpt-6.2-astra:medium }
+  - { ts: 2026-12-07T09:13:06Z, session: 01a24cba-7c07-7047-9b4d-0bd594ed53d4, phase: ship, kind: ship, option: pr }
