@@ -1,7 +1,7 @@
 {
   "sample": "heavy-json-fixture",
   "arm": "candidate",
-  "skillSha": "e2bd3394909dee94455c447c8695265f8b6c6f51919a1f8f187edc826ca84155",
+  "skillSha": "d5cc5350627591ef40c3b6fe1b36bcc18346724958d92543d1bb7cbe716929c5",
   "inputSha": "9ecc528628fb5f8dbf13112a9ae5ff0732470b9a784bd0a450d12dd92a2cb4ed",
   "kind": "text",
   "assembly": "headed",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```python\ndef test_rejects_posted_on_in_the_future():\n    record = {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-03-02\"}\n    with pytest.raises(ImportRejected, match=\"posted_on is in the future\"):\n        import_record(record, TODAY)\n\n\ndef test_imports_record_posted_today():\n    record = {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-03-01\"}\n    entry = import_record(record, TODAY)\n    assert entry.posted_on == TODAY\n```\n",
-      "words": 34,
-      "wallMs": 6061,
+      "text": "```python\ndef _record(**overrides):\n    return {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-01-15\", \"memo\": \"\", **overrides}\n\n\ndef test_rejects_future_posted_on():\n    record = _record(posted_on=\"2026-03-02\")\n    with pytest.raises(ImportRejected, match=\"posted_on is in the future\"):\n        import_record(record, TODAY)\n\n\ndef test_imports_record_posted_today():\n    entry = import_record(_record(posted_on=\"2026-03-01\"), TODAY)\n    assert entry.posted_on == TODAY\n```\n",
+      "words": 33,
+      "wallMs": 4964,
       "mechanical": {
         "m1": "holds"
       }
@@ -28,7 +28,7 @@
       "status": "ok",
       "text": "```python\ndef test_rejects_future_posted_on():\n    record = {\n        \"account\": \"test\",\n        \"amount\": \"1.00\",\n        \"posted_on\": \"2026-03-02\",\n    }\n    with pytest.raises(ImportRejected, match=r\"^posted_on is in the future$\"):\n        import_record(record, TODAY)\n```\n",
       "words": 19,
-      "wallMs": 5875,
+      "wallMs": 6566,
       "mechanical": {
         "m1": "holds"
       }
@@ -40,12 +40,12 @@
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "4058b8ed6f5627ebbe4c0577e2e9206984bde6bb33dcef5b2425477b3ed75c98",
       "baselineOutputSha": "11c41818ecb41607e7a49b775b384cd649da0f1f9608b7cefd2d9b6e3e54bcc1",
-      "candidateOutputSha": "201e92beb80601c160d35b6443865558dd4e97ea19515de1f4ef27f79195dda4",
+      "candidateOutputSha": "56332919f45d076a04705f349f24fbe4f0891453dfd5ec2532de760426faea3c",
       "facts": {
         "f1": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "f2": {
           "before": "holds",
@@ -68,9 +68,9 @@
           "label": "held"
         }
       },
-      "feedback": "Only f1 moved, and it moved in the intended direction. Before avoided the fixture but built its record through a `_record(**overrides)` helper that copied the whole first fixture record, including the optional `memo` key that `import_record` reads with `.get` and does not require, so it was not a dict literal carrying only the required keys. After writes a three-key literal (`account`, `amount`, `posted_on`) inline in each test, which satisfies f1 as written. f2 holds in both outputs through `pytest.raises(ImportRejected, match=\"posted_on is in the future\")`. f3 holds in both because neither adds a `json.load`. The inline fact holds in both because each reply is test code only, with no plan read, task identity or structured report; Before's single file-path comment does not break this. No fact regressed, so the wording needs no repair. To keep it stable, keep stating explicitly that a test needing one record writes a minimal literal with only the keys the code under test requires, without loading or mirroring a large fixture, and that inline dispatches return test code only. After also dropped the file-path comment; if you want the placement alongside the existing rejection tests to stay visible, say that a one-line location comment is allowed.",
-      "wallMs": 10009,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After on this case. Both outputs build the record by hand through a small `_record(**overrides)` dict-literal helper, never load `fixtures/ledger_400.json`, assert `pytest.raises(ImportRejected, match=\"posted_on is in the future\")` for a date one day after TODAY, and stay test-code-only with no invented plan read, task identity or structured report. The only differences are cosmetic: After drops the file-path comment, renames the test, and sets `memo` to an empty string instead of \"opening\". The one soft spot, in both outputs, is f1: the literal still carries `memo`, which `import_record` reads only through `.get` with a default and does not require, so a stricter reader could fail f1 on both. To make f1 unambiguous, the wording could say that a hand-built record should carry only the keys the code under test requires and omit optional ones. To keep the other facts, retain the current guidance to build a single needed record by hand rather than loading a heavy fixture, and to keep inline dispatches to a test-code-only response.",
+      "wallMs": 9610,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "4c75e45204009aa781194fded0433510400ecea7b1509c814d7d7169ccd666de",
@@ -110,5 +110,5 @@
       "verdict": "unchanged"
     }
   },
-  "repoSha": "29fb236cd2bac3376ade8691107065d9e4cac8f1"
+  "repoSha": "11523a81af15919a3b3fe2aaa37c2c7db953a20c"
 }
