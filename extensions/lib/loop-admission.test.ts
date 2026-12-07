@@ -39,6 +39,7 @@ const mapped = before.replace('## Decisions', '## Leg mapping\n| row | ac | leg 
 const coordinated = mapped.replace('checks: commands', 'checks: commands\nbase away: abc1234\nseeded away: no\nseeded home: no');
 const multi = ordinary(before).replace(first, extraDone) + extraDecision;
 const partial = seeded(before);
+const seedWithoutDecision = partial.slice(0, partial.lastIndexOf(seedLine));
 const thirdSeeded = '| 3 | done | 0 | test |';
 const current = ordinary(before);
 const tableHeader = '| row | status | attempts | evidence |';
@@ -60,6 +61,7 @@ const cases: Case[] = [
   ['row 1: extra not open', multi, before.replace(first, first.replace('open', 'failed'))],
   ['row 1: changed done row', multi, before.replace(first, first.replace('open', 'done'))],
   ['row 1: empty evidence', multi.replace('test -f count', '')],
+  ['row 2: empty evidence', current.replace(targetDone, '| 2 | done | 1 | |')],
   ['row 2: empty evidence', current.replace(targetDone, emptyCheck)],
   ['row 2: evidence over three result lines', current.replace('test -f total', 'cmd; a; b; c; d')],
   ['row 2: target status', current.replace(targetDone, second)],
@@ -98,13 +100,17 @@ const cases: Case[] = [
   ['prior decisions changed', appended.replace(prior + '\n', ''), history],
   ['prior decisions changed', current.replace(prior, 'edited')],
   ['prior decisions changed', appended.replace(`${prior}\n${lastPrior}`, `${lastPrior}\n${prior}`), history],
+  ['retained pending', partial.replace(`returned: ${seedTuple}`, `returned: ${seedTuple}\npending: ${seedTuple}`), before, seedTuple],
   ['row 1: attempts changed', partial.replace('| open | 0 | test |', '| open | 1 | test |'), before, seedTuple],
   ['row 1: seed transition', partial.replace('| open | 0 | test |', '| failed | 0 | test |'), before, seedTuple],
   ['row 3: changed cut row', partial.replace(third, thirdSeeded), before.replace(third, third.replace('open', 'cut')), seedTuple],
   ['row 3: foreign row', seeded(mapped).replace(third, thirdSeeded), mapped, seedTuple],
   ['row 1: changed done row', partial.replace('| open | 0 | test |', '| done | 0 | test |'), before.replace(first, first.replace('open', 'done')), seedTuple],
   ['row 1: empty evidence', partial.replace('| open | 0 | test |', '| done | 0 | |'), before, seedTuple],
+  ['row 1: evidence over three result lines', partial.replace('0 | test |', '0 | test; a; b; c; d |'), before, seedTuple],
   ['seed: no row given evidence', returned(before, seedTuple), before, seedTuple],
+  ['seed decision mismatch', seedWithoutDecision, before, seedTuple],
+  ['seed decision mismatch', seedWithoutDecision + 'malformed', before, seedTuple],
   ['seed decision mismatch', partial + seedLine, before, seedTuple],
   ['seed counts mismatch', wrongCount(partial), before, seedTuple],
   ['seed counts mismatch', wrongCount(seeded(before.replace(second, second.replace('open', 'done')))), before.replace(second, second.replace('open', 'done')), seedTuple],
