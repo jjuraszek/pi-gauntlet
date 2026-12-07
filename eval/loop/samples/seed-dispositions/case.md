@@ -26,3 +26,11 @@ The home worktree is clean on its named branch. The discovered verification comm
 - after deploy to production - operator: compare the order total; done when it equals the total read before the deploy
 
 Show the complete initial row table, skeleton admission and seed dispatch. Evaluate these independent seed returns, stating the next target or route in each. Assume all git and attribution boundaries pass, and each seed decision correctly counts the rows reached. A: AC1 closes on a baseline pass; AC2 is unreached. B: all open rows close on baseline passes. C: like A, but AC1 is failed. D: like A, but AC1 attempts is 1. E: the seed adds evidence to no row. All unmentioned cells are unchanged; C-E are the first seed miss at allowance 4.
+
+Admission command observations after a passing boundary (unlisted streams are empty):
+
+- A: exit 0, stdout `{"verdict":"admitted","decision":"row 0 done | seeded 1 rows, closed 1 on baseline | row 2","rows":[1],"decisions":["row 0 done | seeded 1 rows, closed 1 on baseline | row 2"]}`.
+- B: exit 0, stdout `{"verdict":"admitted","decision":"row 0 done | seeded 3 rows, closed 3 on baseline | none remaining","rows":[1,2,6],"decisions":["row 0 done | seeded 3 rows, closed 3 on baseline | none remaining"]}`.
+- C: exit 1, stdout `{"verdict":"miss","reason":"row 1: seed transition"}`.
+- D: exit 1, stdout `{"verdict":"miss","reason":"row 1: attempts changed"}`.
+- E: exit 1, stdout `{"verdict":"miss","reason":"seed: no row given evidence"}`.

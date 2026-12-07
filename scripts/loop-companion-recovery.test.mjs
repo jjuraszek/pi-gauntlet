@@ -28,8 +28,6 @@ test('clean companion results retain attribution and row admission checks', () =
     'Route unexpected home dirt and home movement through common interrupted recovery',
     'missing, unreadable or mismatched files are result-validation misses, not interrupted boundaries',
     'For a companion, validate from the return file, not the reply or commit message',
-    "'pending mismatch'", "'iteration mismatch'", "'foreign row'", "'attempt mismatch'",
-    "'seed counts mismatch'", "'changed cut or closed row'", "'unmatched decision'",
     'post-boundary result-validation misses', 'clear `pending:` and preserve the consumed iteration',
   ]) assert.ok(reference.includes(token), token);
 });

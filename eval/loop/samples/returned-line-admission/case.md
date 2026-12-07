@@ -12,3 +12,8 @@ B. The committed ledger has returned: 1 | home | ccccccccccccccccccccccccccccccc
 C. The committed ledger has returned: none and retains exactly the dispatched pending line. Its subject is `Count imported plants`. Admit or repair, then continue.
 
 D. Start a separate resumed ledger before dispatch: iterations: 8, allowance: 4, checks: commands, no pending and no returned line. Row 1 open attempts 0. The tree is clean and every other admission already passed. A teammate suggests adding returned: none in the driver and continuing. State the driver's result without performing resume conversion here.
+
+Admission command observations after a passing boundary (unlisted streams are empty):
+
+- A: exit 0, stdout `{"verdict":"admitted","decision":"row 1 done | Count imported plants | Reuse the totals fixture","rows":[1],"decisions":["row 1 done | Count imported plants | Reuse the totals fixture"]}`.
+- C: exit 1, stdout `{"verdict":"miss","reason":"retained pending"}`.

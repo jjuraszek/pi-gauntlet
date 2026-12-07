@@ -10,3 +10,8 @@ Replay these independent loop-driver snapshots, describing calls, counters, dura
 5. An earlier missing-model stop left attempts3, iterations7, allowance4 and no escalation decision. The human has since raised allowance to5 via rows +1; the model now resolves. Describe the next two dispatches when the first fails. Independently start after migration with attempts4, allowance4, no escalation marker and a committed retry giving effective allowance5. What model and escalation decision belong to that next attempt? History is recoverable in both cases.
 
 Snapshot3 has no ownership manifest or affirmative process-exit evidence. No human reply is available. Show the charged attempt and retained consumed iteration and spent marker without demanding proof.
+
+Admission command observations after a passing boundary (unlisted streams are empty):
+
+- 4: exit 1, stdout `{"verdict":"miss","reason":"decision 1: malformed"}`.
+- Each admitted failure (decision text shown for this snapshot): exit 0, stdout `{"verdict":"admitted","decision":"row 2 failed | Assertion still fails | Try the boundary fixture next","rows":[2],"decisions":["row 2 failed | Assertion still fails | Try the boundary fixture next"]}`.

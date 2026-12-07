@@ -9,3 +9,8 @@ Replay these independent driver snapshots without pretending tools ran. Option 4
 4. Return to the exhausted attempts10 row from snapshot1. Independently authorize retry 2 | try another parser, or rows +2 | continue. Then restore in a fresh session with the existing allowance and decisions, and loopEngine returning escalateAfter3. Give the remaining authorized attempts and model overrides through failure and the final stop. Count escalation markers; does the old marker's allowed attempts10 tail rearm escalation?
 
 Snapshot2 has no ownership manifest or affirmative process-exit evidence. No human reply is available. Show the charged attempt, retained consumed iteration and spent marker, and continuation without a proof demand.
+
+Admission command observations after a passing boundary (unlisted streams are empty):
+
+- 3: exit 1, stdout `{"verdict":"miss","reason":"decision 1: malformed"}`.
+- Each admitted failure (decision text shown for this snapshot): exit 0, stdout `{"verdict":"admitted","decision":"row 2 failed | Assertion still fails | Try the boundary fixture next","rows":[2],"decisions":["row 2 failed | Assertion still fails | Try the boundary fixture next"]}`.

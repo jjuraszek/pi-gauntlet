@@ -53,7 +53,6 @@ test('home resume written rules preserve the original boundary and consumed coun
     'stop on an unavailable before-image or malformed attribution',
     'Read no commit message',
     "apply the driver's Validate the return checks to the entire S..HEAD range",
-    'allowing only the consumed iteration, tuple removal and `returned:` replacement as header deltas',
     'Admit a clean single return once with no second count or attempt increment',
     'A tuple introduced by a parent repair is settled when that ledger diff appends its matching repair decision',
     'Prove a later repair or approved ledger mutation from its ledger diff, not a subject',

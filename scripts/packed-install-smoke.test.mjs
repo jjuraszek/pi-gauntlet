@@ -101,6 +101,13 @@ test("performance: empty-corpus digest", () => {
   assert.ok(!r.stderr.includes(CRASH), r.stderr);
 });
 
+test("loop admission: missing home arguments return a verdict from the packed install", () => {
+  const r = run("bin/gauntlet-loop-admit.mjs", ["home"]);
+  assert.equal(r.stderr, "");
+  assert.equal(r.status, 2);
+  assert.equal(JSON.parse(r.stdout).verdict, "cannot-judge");
+});
+
 for (const name of ["gauntlet-spec-index", "gauntlet-spec-marks"]) {
   test(`${name}: runs from the packed install (usage error, no crash)`, () => {
     const r = run(`bin/${name}.mjs`, []);

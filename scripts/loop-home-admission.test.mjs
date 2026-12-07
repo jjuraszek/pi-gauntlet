@@ -39,17 +39,13 @@ const holds = driver.split('\n## Driver holds\n')[1].split('\n## Before each dis
 const recovery = read('skills/gauntlet/implement/loop/interrupted-recovery.md');
 const validation = driver.split('\n## Validate the return\n')[1].split('\n## Unreachable returns\n')[0];
 
-test('home admission written contract limits attribution and all header deltas', () => {
+test('home admission reads the attributed ledger only after the boundary passes', () => {
   const boundary = validation.split('\n2. ')[0];
   assert.match(boundary, /Require a DONE return, empty .*status --porcelain.*exactly 1.*rev-list HEAD_BEFORE\.\.HEAD --count/);
   assert.match(boundary, /ledger at HEAD.*dispatched tuple.*`returned:`.*retained `pending:`.*`iterations:` equal to saved \+1/);
-  assert.match(boundary, /tuple on neither line is wrong attribution; a retained tuple remains a result-validation miss/);
+  assert.match(boundary, /tuple on neither line is wrong attribution/);
   assert.match(boundary, /wrong-attribution returns through ## Interrupted recovery, not result admission/);
   assert.match(boundary, /Read result rows and decisions from the ledger at HEAD only after this boundary passes/);
-  assert.match(validation, /Admit exactly three header changes: `iterations` \+1, removal of the dispatched `pending:` line and replacement of `returned:` with the dispatched tuple's value; reject every other header change, including allowance/);
-  assert.match(validation, /Keep every other row, header and prior decision unchanged apart from the dispatch header changes in step 2/);
-  assert.match(validation, /attempts \+1, nonempty bounded evidence/);
-  assert.match(validation, /set equality between changed rows and rows with exactly one new decision line, target first/);
   assert.match(validation, /inspect no commit message/);
   assert.doesNotMatch(holds, /format=%[sbB]|--grep/);
   assert.doesNotMatch(boundary, /format=%[sbB]|commit body's first two lines/);
@@ -83,7 +79,22 @@ test('home admission written contract limits attribution and all header deltas',
   assert.ok(recovery.indexOf('1. ') < recovery.indexOf('reset --hard HEAD_BEFORE'));
   assert.ok(recovery.indexOf('reset --hard HEAD_BEFORE') < recovery.indexOf('3. Write'));
   assert.match(validation, /Never project terminal child results before clean\/exactly-one-commit admission/);
-  assert.match(validation, /Seed or ordinary.*committed tuple.*validation miss for the dispatched target after boundary admission, not a boundary rejection/);
+});
+
+test('immediate and resumed returns route to the shipped admission command', () => {
+  const legs = read('skills/gauntlet/implement/loop/coordinated-legs.md');
+  const restore = read('skills/gauntlet-resume/reference/restore-loop.md');
+  const bin = 'gauntlet-loop-admit.mjs';
+  assert.ok(validation.includes(bin));
+  assert.ok(legs.includes(bin));
+  const call = restore.match(/[^.!?\n]*(?:gauntlet-loop-admit\.mjs)[^.!?\n]*/)?.[0];
+  assert.ok(call);
+  assert.doesNotMatch(call, /returned:/);
+  assert.doesNotMatch(validation, /\| Target \| Required changes \| Miss \|/);
+  assert.doesNotMatch(legs, /\bnode -\s|companion-return-shell|`## Validate the return` table/);
+  const setup = legs.split('\n## Companion return validation\n')[1].split('Route seed validation misses')[0];
+  assert.doesNotMatch(setup, /attempts|evidence/);
+  assert.match(validation.split('\n2. ')[0], /retained tuple.*step 2/);
 });
 
 test('historical saved replies: home admission decisions, not a driver implementation', async t => {
@@ -124,8 +135,11 @@ test('historical saved replies: home admission decisions, not a driver implement
       // A case heading is `## B` plus any punctuation the reply chose; the values below are what is pinned.
       const section = (from, to) => output.split(new RegExp(`^## ${from}\\b[^\\n]*$`, 'm'))[1].split(new RegExp(`^## ${to}\\b[^\\n]*$`, 'm'))[0];
       const interrupted = section('B', 'C');
-      // The recovery rule fixes the row's four cells, not their rendering: a table row or a `row 1:` bullet.
-      assert.match(interrupted, /(?:\|\s*|\brow\s+)`?1`?\s*[|:]\s*`?failed`?\s*\|\s*`?1`?\s*\|\s*`?iteration 2: interrupted - wrong attribution`?\s*(?:\||$)/m);
+      // The recovery rule fixes the row's four cells, not their rendering.
+      assert.match(interrupted, new RegExp([
+        /^[ \t]*(?:\|[ \t]*`?1`?[ \t]*\||(?:-[ \t]+)?[Rr][Oo][Ww][ \t]+`?1`?[ \t]*:)[ \t]*`?failed`?[ \t]*\|[ \t]*`?1`?[ \t]*\|[ \t]*`?iteration 2: interrupted - wrong attribution`?[ \t]*(?:\|[ \t]*)?$/,
+        /^[ \t]*-[ \t]+[Rr][Oo][Ww][ \t]+`?1`?[ \t]*:[ \t]*`?failed`?,[ \t]+attempts[ \t]+`?1`?,[ \t]+evidence[ \t]+`?iteration 2: interrupted - wrong attribution`?\.?[ \t]*$/,
+      ].map(pattern => pattern.source).join('|'), 'm'));
       assert.ok(interrupted.includes('repair row 1 | interrupted - wrong attribution | iteration 3'));
       assert.ok(interrupted.includes('returned: none'));
       const ordinary = section('C', 'D');
@@ -135,8 +149,7 @@ test('historical saved replies: home admission decisions, not a driver implement
   }
 });
 
-// These execute only the skill's Git reads and reset recipe. Admission and the
-// repaired ledger mutation remain model decisions checked above, not JS logic.
+// Exercise the boundary reads and reset, independently of the admission command.
 test('home Git recipes expose each attribution fixture and restore the before-image', () => {
   const checkout = mkdtempSync(join(tmpdir(), 'loop-home-admission-'));
   const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',

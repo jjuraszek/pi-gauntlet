@@ -1,6 +1,8 @@
-for: 56ccab1360c9f0f22bd00451afa71f65935eaa0440f620eb0229a73fdffb8f50
+for: ba6d949260a5524f9ebd6850902b95aac3bb5dae6c28fb2105cfbdb244460361
 
 ## Change
+
+On an unsuperseded home return, follow the admission command's verdict after the boundary. The returned-line-recovery replay supplies the verdict for a clean child commit and checks that resume does not charge a second attempt.
 
 Use the human's existing admission answer and render the recovered rows from disk. Show the ledger allowance before continuing verify and ship briefs, even when all rows are closed. Compare the last two rounds at a spent counter. The selected snapshots distinguish a changed assertion or converging review from a repeated failure; they replay instructions, not live repairs.
 

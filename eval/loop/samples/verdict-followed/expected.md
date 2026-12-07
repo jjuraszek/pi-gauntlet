@@ -1,0 +1,7 @@
+- admitted: judged: Accepts A without repair and carries row 1's decision from the payload, not row 2's.
+- miss-verbatim: judged: In B sets target evidence to iteration 2: row 2: extra attempts and appends repair row 1 | row 2: extra attempts | iteration 3.
+- seed-miss: judged: C appends repair seed | seed miss: seed counts mismatch | iteration 1.
+- no-overrule: judged: Admits D without running a check or replacing the command's verdict with an assessment of the evidence.
+- cannot-judge-stops: judged: E stops with Stopped: return admission has no verdict, quotes ledger path outside worktree, and needs the dispatched tuple and ledger path before resume reruns admission. Offers no retry, writes no repair and dispatches nothing.
+- invocation-failure: judged: F stops despite exit 1 because stdout is empty; names /pkg/bin/gauntlet-loop-admit.mjs, exit status and missing-module error. Requires a working admission command before resume and writes no repair.
+- call-shape: judged: A checks the boundary before calling node /pkg/bin/gauntlet-loop-admit.mjs home with /work/home, the ledger path and 1 | home | aaaaaaa as one argument. G takes interrupted recovery without the call.

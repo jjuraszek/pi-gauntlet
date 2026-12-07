@@ -60,6 +60,7 @@ if (pkg.bin?.["gauntlet-spec-marks"] !== "bin/gauntlet-spec-marks.mjs") fail("pa
 if (pkg.bin?.["gauntlet-spec-index"] !== "bin/gauntlet-spec-index.mjs") fail("package.json: bin.gauntlet-spec-index must point at bin/gauntlet-spec-index.mjs");
 if (pkg.bin?.["gauntlet-telemetry-seal"] !== "bin/gauntlet-telemetry-seal.mjs") fail("package.json: bin.gauntlet-telemetry-seal must point at bin/gauntlet-telemetry-seal.mjs");
 if (pkg.bin?.["gauntlet-performance"] !== "bin/gauntlet-performance.mjs") fail("package.json: bin.gauntlet-performance must point at bin/gauntlet-performance.mjs");
+if (pkg.bin?.["gauntlet-loop-admit"] !== "bin/gauntlet-loop-admit.mjs") fail("package.json: bin.gauntlet-loop-admit must point at bin/gauntlet-loop-admit.mjs");
 const dependencyKeys = Object.keys(pkg.dependencies || {}).sort();
 if (JSON.stringify(dependencyKeys) !== JSON.stringify(["yaml"])) {
   fail(`package.json: dependencies must contain exactly "yaml" (got ${dependencyKeys.join(", ") || "none"})`);
@@ -518,6 +519,8 @@ try {
       R("extensions/telemetry-leg-failures.test.ts"),
       R("extensions/telemetry-settlement-contract.test.ts"),
       R("extensions/lib/telemetry-branch.test.ts"),
+      R("extensions/lib/loop-admission.test.ts"),
+      R("bin/gauntlet-loop-admit.test.mjs"),
       R("bin/gauntlet-spec-index.test.mjs"),
       R("bin/gauntlet-spec-marks.test.mjs"),
       R("bin/gauntlet-telemetry-seal.test.mjs"),
@@ -573,6 +576,7 @@ try {
   execFileSync(process.execPath, ["--test",
     R("scripts/tracker-refresh-instructions.test.mjs"),
     R("scripts/loop-engine-contract.test.mjs"),
+    R("scripts/loop-outside-return.test.mjs"),
     R("scripts/loop-boundary-integration.test.mjs"),
     R("scripts/loop-conformance-grant.test.mjs"),
     R("scripts/loop-companion-recovery.test.mjs"),
@@ -763,6 +767,7 @@ try {
     "extensions/lib/gauntlet-settings-loader.ts",
     "bin/gauntlet-spec-index.mjs",
     "bin/gauntlet-spec-marks.mjs",
+    "bin/gauntlet-loop-admit.mjs",
     "bin/gauntlet-telemetry-seal.mjs",
     "bin/gauntlet-performance.mjs",
     "extensions/lib/telemetry-record.ts",
@@ -784,7 +789,7 @@ try {
 }
 
 // ---- bin bundles: no runtime .ts imports, shebang intact (gh-39) -----------
-for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs", "bin/gauntlet-spec-marks.mjs"]) {
+for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs", "bin/gauntlet-spec-marks.mjs", "bin/gauntlet-loop-admit.mjs"]) {
   const firstLine = readFileSync(R(b), "utf8").split("\n", 1)[0];
   if (firstLine !== "#!/usr/bin/env node") fail(`${b}: first line must be #!/usr/bin/env node`);
 }

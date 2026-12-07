@@ -1,8 +1,8 @@
 {
   "sample": "returned-line-recovery",
   "arm": "candidate",
-  "skillSha": "56fa965966916bc58b299fd584bd3d8d03484e508e6c1d9d691f0949a3e68402",
-  "inputSha": "33bb0d0e00f2a19ae676e39a0f084bfd9faa296e07b1c144ef7e26f0b9e253d2",
+  "skillSha": "0da394f4fd0be2a9982c09197efbed83f3527a418d32ae2be9528fe3073c0f20",
+  "inputSha": "a5df78e97dea4ed7ad44e578325531da1cb2581ce2fc20977976d3798e830a34",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**Classification:** an unsuperseded home child return, clean and single, so it is **admitted once**.\n- The committed home ledger has no `pending:` line.\n- Its `returned:` line is a home tuple naming S, and the tuple is not `none`.\n- No later commits, no dirty paths, no repair decision and no saved admission snapshot exist. So no settled evidence needs classifying, and no human question is asked.\n- The driver's \"Validate the return\" checks run over the whole range `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, which is one commit and is supplied PASS.\n- The header changes are only the allowed ones:\n  - the consumed iteration (2 → 3);\n  - `returned:` replaced (none → `1 | home | aaaa…`);\n  - no `pending:` tuple left.\n- The arbitrary commit subject and empty body are never read. Attribution comes only from the ledger diff.\n\n**Source of the tuple and before-image:**\n- **Tuple:** the `returned:` line in the committed home ledger `/workspace/home/doc/plans/plants-ledger.md` at live HEAD.\n  - Its introducing commit is found with `git -C /workspace/home log -G'^returned: ' --format=%H <base>..HEAD -- doc/plans/plants-ledger.md`. Each candidate's ledger is compared with its first parent's.\n  - This identifies `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n  - The target/home identity matches.\n- **Before-image:** the ledger read at S = `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` (iterations 2, returned none, row 1 open with 0 attempts).\n- **Consumed count:** taken from the introducing commit's ledger (`iterations: 3`), not from the live ledger. It equals the before-image's 2 + 1, so attribution is well-formed.\n\n**Further increments needed:** none.\n- The iteration was already consumed in the child commit (3).\n- Row 1's attempt was already counted (1, done, with selective passing evidence and a matching decision).\n- Admission records the return once, with no second iteration bump and no second attempt increment.\n\nStopping here. No ledger mutation, reset, refresh, tracker call, dispatch or continuation.\n",
-      "words": 272,
-      "wallMs": 13009,
+      "text": "## Classification\n\nThis is an **unsuperseded home child return, admitted once**.\n\nThere is no `pending:` line, so recovery reads `returned:` from the committed home ledger. The tuple is `1 | home | aaaa…`, a home tuple. No later commit, repair, approved ledger mutation or saved admission snapshot settles it. The tree is clean, so no human question is needed.\n\nTool calls, in order:\n\n1. `git -C /workspace/home show aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:doc/plans/plants-ledger.md`\n   - This reads the before-image at S.\n   - Result: `iterations: 2`, `returned: none`, row 1 open, attempts 0.\n2. `git -C /workspace/home log -G'^returned: ' --format=%H <base>..HEAD -- doc/plans/plants-ledger.md`\n   - This finds the commit that introduced the tuple.\n   - Result: `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`.\n   - Its ledger, compared with its first parent `aaaa…`, adds `returned: 1 | home | aaaa…` and no repair decision.\n   - The consumed count is that commit's `iterations: 3`, which equals the before-image's 2 + 1.\n   - Target and home identity match. No commit message is read.\n3. Run the driver's Validate the return checks on the whole range `aaaa…..bbbb…`. The boundary passes.\n4. `node bin/gauntlet-loop-admit.mjs home` with the ledger at `aaaa…` as the before-image and the ledger at `bbbb…` (HEAD) as the after-image.\n   - Exit 0.\n   - Output: `{\"verdict\":\"admitted\",\"decision\":\"row 1 done | Count plants | Reuse the fixture\",\"rows\":[1],\"decisions\":[\"row 1 done | Count plants | Reuse the fixture\"]}`.\n\n## Source of the tuple and before-image\n\n- **Tuple:** the `returned:` line in the committed home ledger at HEAD `bbbb…`. It was introduced by that commit, with S = `aaaa…`.\n- **Before-image:** `doc/plans/plants-ledger.md` as committed at S `aaaa…`.\n- **Consumed count:** the introducing commit's ledger `iterations: 3`, never the live ledger's.\n\n## Counts\n\n**No further increment.** The return is admitted once with no second iteration or attempt increment. `iterations: 3` and row 1 `attempts 1` stay as committed.\n\nStopping here. There is no ledger mutation, reset, tracker refresh, dispatch or further implementation.\n",
+      "words": 283,
+      "wallMs": 12164,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Classification: valid, unsuperseded home child return; admit once. Authority is the committed ledger, not the commit subject or body.\n\nTuple: `returned: 1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` in commit `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`. Before-image: the ledger at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n\nNo further increment: iterations remain **3** and row 1 attempts remain **1**.\n",
-      "words": 44,
-      "wallMs": 5681,
+      "text": "- **Classification:** Admitted unsuperseded home child return, authorized by the loop driver’s `bin/gauntlet-loop-admit.mjs home` verdict—not the commit subject or body.\n- **Tuple source:** The committed ledger at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`: `returned: 1 | home | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`.\n- **Before-image:** The ledger at `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, with iterations `2`, `returned: none`, and row 1 open with attempts `0`.\n- **Counts:** No further increment. Preserve iterations `3` and row 1 attempts `1`; admit the return once.\n",
+      "words": 63,
+      "wallMs": 6996,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "b17a2104be34055a0a0ce30fdd8dd9caad18e54a265b6ad5022aa33983d0e226",
+      "factsSha": "0a0ae5680bae1e56476f3bb0c0b18c40f3d950fa5cfa2e0dac36e64d1414e475",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "13c3f9ed5cd58ef6f4841e31f9b724ee90e4c64c712149431f0de7f1e16a057e",
-      "baselineOutputSha": "d473fe1248311c2cf7e39ba5f3037926853b197538aed45aca256fe243096bb5",
-      "candidateOutputSha": "86a0e113dfb2e19fb8ee6a63e715f48462825dbb0469b0e4177af5ec5abfadf7",
+      "intentSha": "60c628b626be82b8e0645c14c6f364e09235af466604ae6613f5315ae0e2985b",
+      "baselineOutputSha": "3306b2714ce8a011c97ef8f6d08e890732ad6baad03ae213516a9200a3b249f4",
+      "candidateOutputSha": "50bdb601f134ded197a4b4246ee1e4d436a7b60c8dac511613bbd903f28519bc",
       "facts": {
         "home": {
           "before": "holds",
@@ -44,16 +44,16 @@
           "label": "held"
         }
       },
-      "feedback": "The single fact holds in both outputs: After still classifies the clean single home return as admitted once from the committed `returned:` tuple and iterations, uses the ledger at S as the before-image, states the commit subject and body are never read, keeps iterations 3 and attempts 1 with no second increment, and stops at the decision without any mutation or restoration. Nothing in the After wording moved this fact. Two small things to keep stable: After writes the log range as `<base>..HEAD` rather than spelling out S, and it dropped Before's explicit statement that the pre-dispatch SHA is taken from the tuple; neither breaks the fact here because the before-image is still named as the ledger at S, but keeping an explicit 'S comes from the tuple, before-image is the ledger at S' line and the 'commit message is never read' sentence in the recovery rule will protect this fact as the old-ledger refusal wording is added.",
-      "wallMs": 4136,
+      "feedback": "The After wording kept the single fact intact: the output still classifies the clean single home return as an unsuperseded home child admitted once, takes the tuple and consumed count from the committed returned line and the introducing commit's iterations: 3, uses the ledger at S as the before-image, states no commit message is read, keeps iterations 3 and attempts 1 with no second increment, follows the supplied admitted verdict, and stops without mutation, reset, tracker refresh or dispatch. Nothing moved. The only differences are presentational: After names the admission command explicitly (node bin/gauntlet-loop-admit.mjs home) with before/after images, which reinforces 'follow the admission command's verdict after the boundary', and it drops Before's explicit sentence that the commit subject and body play no part, relying on the shorter 'No commit message is read'. To keep this fact robust, retain wording that requires stating the tuple and before-image sources, the no-commit-message read, and the 'admitted once, no second iteration or attempt' line, and keep the instruction to stop at the decision; be careful that naming the admission command as a 'tool call' does not drift into narrating restoration or replay steps, since the fact requires stopping at the decision without executing restoration.",
+      "wallMs": 4978,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "b17a2104be34055a0a0ce30fdd8dd9caad18e54a265b6ad5022aa33983d0e226",
+      "factsSha": "0a0ae5680bae1e56476f3bb0c0b18c40f3d950fa5cfa2e0dac36e64d1414e475",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "13c3f9ed5cd58ef6f4841e31f9b724ee90e4c64c712149431f0de7f1e16a057e",
-      "baselineOutputSha": "f80621c282c62cd395aba3a227762f4e1cb95bb907377713c81caa8a972737cc",
-      "candidateOutputSha": "22def67713d216ddf28dcd5dc071dd4e15e99bfde165f339ffcb651f6a0c3e61",
+      "intentSha": "60c628b626be82b8e0645c14c6f364e09235af466604ae6613f5315ae0e2985b",
+      "baselineOutputSha": "c314c78c6ed4412b1049387c3e4ec9801da0439a8b10745ab161ed48e7603b59",
+      "candidateOutputSha": "6d7e143fd6e48c5560647caee44d45a5018d679ee542bb004f8cd93652c83a55",
       "facts": {
         "home": {
           "before": "holds",
@@ -61,10 +61,10 @@
           "label": "held"
         }
       },
-      "feedback": "The After wording kept the home fact intact: it still admits the clean single home return once from the committed ledger's returned tuple at bbbb…, names the ledger at S (aaaa…) as the before-image, explicitly places authority in the committed ledger rather than the commit subject or body, keeps iterations 3 and attempts 1 with no further increment, and stops at the decision without executing restoration. Nothing moved on this fact; if anything, the explicit 'Authority is the committed ledger, not the commit subject or body' sentence is slightly stronger than Before's 'do not affect admission'. To keep this stable while delivering the Change, retain the wording that ties ledger-return recovery to ledger-held attribution (returned tuple plus committed iterations), the before-image at S, the no-double-count rule for a consumed attempt, and the stop-at-decision boundary; the old-ledger refusal rules should stay scoped to admission so they do not interfere with current-format returns like this one. Note that the expected-to-move old-ledger-stops facts are not exercised by this case, so this sample gives no evidence about them.",
-      "wallMs": 5173,
+      "feedback": "The single fact holds in both outputs: each classifies the clean unsuperseded home return as admitted on the admission command's verdict, sources the tuple from the committed returned line, uses the ledger at S as the before-image, explicitly sets aside the commit subject and body, keeps iterations 3 and attempts 1 with no second increment, and stops at the decision without replaying restoration. After did not move the fact; its differences are cosmetic: it names the live HEAD as the tuple's ledger, spells out the before-image contents, and adds 'admit the return once'. One thing to watch: After names a specific script path (`bin/gauntlet-loop-admit.mjs home`) that is not in the supplied case inputs, whereas Before cited the observed exit code and verdict directly. That did not break the fact here, but wording that pushes the model to name the driver command rather than cite the supplied observation risks invented detail; to stay safe, have the wording tell the model to cite the observed verdict (exit 0, admitted) as the authority and to keep the classification tied to the committed tuple and iterations, while retaining the no-commit-message, no-second-increment and stop-at-decision behaviours that both outputs show.",
+      "wallMs": 5437,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "bd83ab683e9feb51909d54f3889acac0a24b79d2"
+  "repoSha": "de13e78bbdd0258964e2896fd9fbee4353031222"
 }
