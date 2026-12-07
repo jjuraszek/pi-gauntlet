@@ -10,7 +10,7 @@ const segments = (s: string) => s.split(';');
 const owns = (map: Row[], id: string, repo: string) => map.some(r => r[0] === id && r[2] === repo);
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const malformed = (): never => { throw new Error('malformed ledger'); };
-const lineCells = (line: string, expected: string[]) => line?.startsWith('|') && line.trimEnd().endsWith('|') && same(cells(line), expected);
+const lineCells = (line: string, expected: string[]) => line?.startsWith('|') && /(?<!\\)\|$/.test(line) && same(cells(line), expected);
 
 export function parseLedger(text: string) {
   const lines = text.split('\n');

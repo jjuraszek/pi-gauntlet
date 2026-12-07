@@ -16,7 +16,7 @@ var same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 var malformed = () => {
   throw new Error("malformed ledger");
 };
-var lineCells = (line, expected) => line?.startsWith("|") && line.trimEnd().endsWith("|") && same(cells(line), expected);
+var lineCells = (line, expected) => line?.startsWith("|") && /(?<!\\)\|$/.test(line) && same(cells(line), expected);
 function parseLedger(text) {
   const lines = text.split("\n");
   if (lines[0] !== "# Ledger - loop engine") malformed();
