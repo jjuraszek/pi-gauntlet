@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.5.3 - 2026-12-07
 
 - The loop driver uses one shipped command to judge home and companion returns. Repairs quote the command's reason; a missing home verdict stops the loop without charging a failed attempt. (#210)
 
