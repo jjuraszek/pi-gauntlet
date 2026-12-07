@@ -22,3 +22,4 @@ row 3 done | Immediate and resumed admission now follow the shipped command's ve
 row 4 done | The existing ledger format, decision grammar and ordinary and seed repair writes passed their compatibility checks. | nothing new to build on
 amended | 1 item(s) | New decision lines among prior ones
 amended | 1 item(s) | Unconditional driver read on restore
+amended | 3 item(s) | Trailing spaces after a ledger row

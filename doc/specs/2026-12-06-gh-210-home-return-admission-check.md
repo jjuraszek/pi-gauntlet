@@ -117,7 +117,7 @@ Pure: no file reads, no git, no model, no clock. Four exports.
   - `## Leg mapping`, when present: its table rows. `## Decisions`: the non-blank lines under it.
   - Structural faults, reported and never skipped: a first line that is not the discriminator; a missing or changed table header or separator; a line inside the row table that is not a row line; non-blank text between the row table and the next heading; a heading after the table other than `## Leg mapping` and `## Decisions`; a missing `## Decisions` heading.
 
-  Comparisons are on trimmed lines and trimmed cells, so re-aligned cell padding, trailing spaces and blank lines between sections are not a difference. A blank line inside the row table is a structural fault, and a reordered row is a miss (D3 order 5): the existing readers end the table at a blank line and check row numbers against physical position (`extensions/plan-tracker.ts:82-99`, `extensions/lib/plan-check.ts:1301-1321`), so a ledger the check admits has to be one they read whole.
+  Comparisons are on trimmed lines and trimmed cells, so re-aligned cell padding, trailing spaces inside a cell and blank lines between sections are not a difference. Anything after a row's closing pipe, spaces included, is a malformed row: both readers require the row line to end in that pipe (`extensions/plan-tracker.ts:93-98`, `extensions/lib/plan-check.ts:1309-1315`). A blank line inside the row table is a structural fault, and a reordered row is a miss (D3 order 5): the existing readers end the table at a blank line and check row numbers against physical position (`extensions/plan-tracker.ts:82-99`, `extensions/lib/plan-check.ts:1301-1321`), so a ledger the check admits has to be one they read whole.
 - `admitHomeReturn({ before, after, tuple })` takes the ledger text at the pre-dispatch commit, the ledger text in the worker's commit and the dispatched tuple `<target> | <repo> | <sha>`. It returns `{ verdict: "admitted", decision, rows, decisions }`, `{ verdict: "miss", reason }`, or `{ verdict: "cannot-judge", reason }`.
 - `checkCompanionDispatch({ saved, pending, iteration })` and `admitCompanionReturn({ saved, pending, iteration, returnText })` are today's script as two pure steps, split where its git checks sit so the command keeps today's order (D2). The first returns the parsed tuple or a miss; the second returns `{ rows, decisions, decision }` or a miss. Every miss carries today's reason string.
 
@@ -195,7 +195,7 @@ The check reports the first miss in this fixed order. Each reason is a fixed phr
 | Order | Condition | Reason |
 |---|---|---|
 | 1 | the result ledger has one of D1's structural faults (first line not the discriminator, table header or separator missing or changed, a non-row line or a blank line inside the row table, stray text between sections, an unknown heading, no `## Decisions` heading), two rows share a number, or the header holds more than one `iterations:` line or more than one `returned:` line | `malformed ledger` |
-| 1 | a row line lacks its closing unescaped pipe or does not have four cells (an unescaped pipe in evidence lands here) | `row <n>: malformed row` |
+| 1 | a row line does not end in its closing unescaped pipe (anything after that pipe, spaces included, counts) or does not have four cells (an unescaped pipe in evidence lands here) | `row <n>: malformed row` |
 | 2 | the header lines, taken in order as trimmed text without the `iterations:`, `returned:` and `pending:` lines, differ from the before-image's: a line differs, is added, is removed or moves | `header changed: <key>` |
 | 2 | seed only: the before-image holds `seeded <tuple repo>: no` and the result's line for that repo does not read `yes` | `seed: seeded flag not set` |
 | 3 | the `## Leg mapping` rows differ | `leg mapping changed` |
@@ -353,7 +353,7 @@ Eval samples and their must-hold facts. Fact ids that existing tests pin stay as
 | `eval/loop` `partial-seed` | same | `partial`, `closures`, `invalid`, `companion`, `companion-invalid`. |
 | `eval/loop` `returned-line-admission` | same | `ledger-admission`, `retained-pending`; `wrong-attribution`, `counts`, `no-subject-read` unchanged. |
 | `eval/loop` `seed-retry` | same | `repair`, `retry`, `stop`, `window`, `companion` keep their outcomes, reached from the supplied verdicts; repairs and hints quote the supplied reason. `window` grades what it grades today: an admitted partial seed resets the consecutive-validation-miss count, and a resume right after the first repair recovers the first miss reason from the `repair seed` line as the seed hint. `boundary` unchanged. The sample has no spent-allowance stall case and gains none. |
-| `eval/loop` `seed-dispositions`, `decision-repair`, `allowance-10-escalate-after`, `spent-row-escalation`, `leg-resume` | same | `admission`; `contract`; `admitted-miss`; `admitted-miss`; `expected-dirt-admission`. |
+| `eval/loop` `seed-dispositions`, `decision-repair`, `allowance-10-escalate-after`, `spent-row-escalation`, `leg-resume` | same | `admission` (`seed-dispositions`); `expected-dirt-admission` (`leg-resume`). Not must-hold: `contract` (`decision-repair`) and `admitted-miss` (`allowance-10-escalate-after`, `spent-row-escalation`) fail before and after this change, because each sample expects a stop where the driver's spent-counter rule grants one more attempt; the repairs in those replies follow the supplied verdict. |
 | `eval/gauntlet-resume` `returned-line-recovery` | the clean single home return gains the command's output | `home`: admits from the supplied verdict, with iterations 3 and attempts 1 and no second increment. |
 
 `eval/loop/intent.md` and `eval/gauntlet-resume/intent.md` state the changed behavior: the driver follows the command's verdict.
@@ -382,7 +382,7 @@ Every distinct disagreement (one ledger path and worker commit) is reviewed and 
 - A ledger the worker mangled (lost table, lost heading, broken row) is a miss with a `malformed` reason, so the normal repair restores it.
 - A home ledger without `## Leg mapping`: every row belongs to the tuple's repo.
 - A coordinated home seed return and its `seeded <home repo>:` line: `no` -> `yes` is admitted; a flag left `no` is the miss `seed: seeded flag not set`; another repo's `seeded` line changed, or any `seeded` line changed on an ordinary return, is `header changed: seeded <repo>` (D3).
-- Re-aligned cell padding, trailing spaces and blank lines between sections are not differences. A blank line inside the row table and a reordered row are (D1, D3 orders 1 and 5).
+- Re-aligned cell padding, trailing spaces inside a cell and blank lines between sections are not differences. A blank line inside the row table, a reordered row and anything after a row's closing pipe are (D1, D3 orders 1 and 5).
 - A tuple with a short SHA resolves through git; an unresolvable one is cannot-judge. A ledger path outside the worktree is cannot-judge (D2).
 - On resume the command compares the ledger at S with HEAD; later commits or dirt keep going through `restore-loop.md`'s settled-return rules before any call.
 - Companion: every failure exits 1 with today's string; an unreadable return file exits 1 and stays a post-boundary validation miss, as today.
@@ -404,13 +404,13 @@ Acceptance rows:
 
 Design clauses:
 
-- Header lines compared whole: a changed title line, `**Spec:**` line or `base <repo>:` line is `header changed: <key>` with D3's key (the whole line when it has no colon) - `extensions/lib/loop-admission.test.ts`.
+- Header lines compared whole: a changed `**Spec:**` line or `base <repo>:` line is `header changed: <key>` with D3's key (the whole line when it has no colon); a changed line 1 is `malformed ledger` (D1) - `extensions/lib/loop-admission.test.ts`.
 - A second `iterations:` line and a second `returned:` line, each once identical and once different, are `malformed ledger` - `extensions/lib/loop-admission.test.ts`.
 - Coordinated home seed and the `seeded <home>:` line, one fixture each: `no` -> `yes` on the tuple repo's line is admitted; the line left `no` is `seed: seeded flag not set`; another repo's `seeded` line changed on the same return is `header changed: seeded <repo>`; an ordinary return that sets the tuple repo's line to `yes` is `header changed: seeded <repo>`; a before-image line already `yes` and unchanged is admitted - `extensions/lib/loop-admission.test.ts`.
 - Ledger without a mapping treats every row as home - `extensions/lib/loop-admission.test.ts`.
 - Ledger shape, one fixture each: an added row, a removed row, two rows swapped, a blank line inside the row table, a row without its closing pipe, a changed table header, stray text after the table, an unknown heading, edited earlier decisions, changed mapping - `extensions/lib/loop-admission.test.ts`.
 - Unescaped pipe in evidence is `row <n>: malformed row` - `extensions/lib/loop-admission.test.ts`.
-- Re-aligned cell padding, trailing spaces and blank lines between sections are not differences - `extensions/lib/loop-admission.test.ts`, fixtures separate from the blank line inside the table above.
+- Re-aligned cell padding, trailing spaces inside a cell and blank lines between sections are not differences; spaces after a row's closing pipe are `row <n>: malformed row` - `extensions/lib/loop-admission.test.ts`, fixtures separate from the blank line inside the table above.
 - First miss wins in D3's order - `extensions/lib/loop-admission.test.ts`, one fixture with a header change and a row defect.
 - New decision lines inserted before a prior decision line are admitted with the same payload as appended ones; a removed, altered or reordered prior line is `prior decisions changed` - `extensions/lib/loop-admission.test.ts`.
 - Decision checks run in table order over all new lines - `extensions/lib/loop-admission.test.ts`, one fixture whose second new line fails an earlier check and whose first new line fails a later one; the earlier check's reason is reported.
