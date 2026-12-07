@@ -92,6 +92,9 @@ const cases: Case[] = [
   ['malformed ledger', current.replace(third, first)],
   ['malformed ledger', current.replace(third, '| 01 | open | 0 | |')],
   ['malformed ledger', current.replace('## Decisions', 'text\n\n## Decisions')],
+  ['malformed ledger', current.replace('## Decisions', '$&  ')],
+  ['malformed ledger', ordinary(mapped).replace('## Leg mapping', '$&  '), mapped],
+  ['malformed ledger', ordinary(mapped).replace('| 2 | 2 | home |', '$&  '), mapped],
   ['malformed ledger', current.replace('## Decisions', '## Other')],
   ['malformed ledger', current.replace('## Decisions', '')],
   ['row 1: malformed row', current.replace(first, first.slice(0, -1))],
@@ -168,7 +171,7 @@ for (const [label, old, after, token] of [
   ['already seeded', coordinated.replace('home: no', 'home: yes'), seeded(coordinated).replace('home: no', 'home: yes'), seedTuple],
   ['seed preserves nonzero attempts', before.replace(first, first.replace('0 |', '1 |')), partial.replace('0 | test |', '1 | test |'), seedTuple],
   ['angle brackets and escaped pipe in evidence', before, current.replace('test -f total', 'test <ok> \\| check'), tuple],
-  ['cell padding and inter-section blanks', before, current.replace(targetDone, targetDone.replaceAll(' |', '   |')).replace('## Decisions', '\n \n## Decisions  '), tuple],
+  ['cell padding and inter-section blanks', before, current.replace(targetDone, targetDone.replaceAll(' |', '   |')).replace('## Decisions', '\n \n## Decisions'), tuple],
 ]) test(`admit ${label}`, () => {
   const result = admitHomeReturn({ before: old, after, tuple: token });
   assert.equal(result.verdict, 'admitted', JSON.stringify(result));

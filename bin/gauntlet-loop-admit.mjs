@@ -41,19 +41,19 @@ function parseLedger(text) {
   };
   skipBlanks();
   let mapping;
-  if (lines[i]?.trimEnd() === "## Leg mapping") {
+  if (lines[i] === "## Leg mapping") {
     i++;
     skipBlanks();
     if (!lineCells(lines[i++], ["row", "ac", "leg"]) || !lineCells(lines[i++], Array(3).fill("---"))) malformed();
     mapping = [];
     while (rowStart.test(lines[i] ?? "")) {
       const row = cells(lines[i]);
-      if (!/(?<!\\)\|$/.test(lines[i++].trimEnd()) || row.length !== 3) malformed();
+      if (!/(?<!\\)\|$/.test(lines[i++]) || row.length !== 3) malformed();
       mapping.push(row);
     }
     skipBlanks();
   }
-  if (lines[i++]?.trimEnd() !== "## Decisions") malformed();
+  if (lines[i++] !== "## Decisions") malformed();
   const decisions = lines.slice(i).map((line) => line.trim()).filter(Boolean);
   if (decisions.some((line) => /^#+\s/.test(line))) malformed();
   return { header, rows, mapping, decisions };

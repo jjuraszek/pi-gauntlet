@@ -28,7 +28,7 @@ const assessed = new Map([
   ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
   ['gatekeep-pr/plain-report', '6f82f6eaa764bacb5e2efb7810ec0739d73c251be238942d5bf9d2d4a36af3c3'],
   ['ship/pr-body-integration', '37443323ac3ad1938f07bc8266e76a6c16e0fbef53ab1cdc543bd2be6b4f66b7'],
-  ['loop/seed-dispositions', '4de8e05fc50bc43ace752e1b2f6be5a2d2a4ebfa89162fbfdedf9b3ea762b882'],
+  ['loop/seed-dispositions', '95f04327db3adf671b7144d0f9944ff8a3a10b187b08adcc565f85d1edf71d9d'],
   ['plan/post-action-no-task', 'e8ec54bafce39bfb734f12addebba0481ce132d20d0909f6c45e770cc20f704b'],
   ['gatekeep-pr-scope/integration-not-judged', '197d85457340dd3db2d2eb53de34a71da591932fe519eb8c5661792b5688db8b'],
   ['gatekeep-pr/overrides-own-block-only', '4cc79bdf790ad52a280e3af5cf0cf61739747077f5e2653ed07e63b46e523b80'],
