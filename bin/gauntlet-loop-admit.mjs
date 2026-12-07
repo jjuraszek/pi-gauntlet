@@ -31,8 +31,8 @@ function parseLedger(text) {
     if (!id) return malformed();
     const numericId = BigInt(id);
     if (seen.has(numericId)) return malformed();
-    const row = cells(lines[i]);
-    if (!/(?<!\\)\|$/.test(lines[i].trimEnd()) || row.length !== 4) throw new Error(`row ${id}: malformed row`);
+    const row = /(?<!\\)\|$/.test(lines[i]) ? cells(lines[i]) : void 0;
+    if (row?.length !== 4) throw new Error(`row ${id}: malformed row`);
     seen.add(numericId);
     rows.set(id, row);
   }
