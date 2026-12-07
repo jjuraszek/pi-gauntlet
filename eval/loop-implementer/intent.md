@@ -1,6 +1,10 @@
-for: f8e17b9ff886e0ffd9a3a4bb8531baa47749009e8b522d0131f37b6999982d1b
+for: 4001347793b20f3189ebaa67c087e831419c0365b33338a5ba31fe93fb83dec2
 
 ## Change
+
+Replay reuse-existing-helper to check that the worker looks beyond the row's diff for a definition before changing the caller, then uses the helper without a second implementation. The trace simulates the search on supplied results; it does not run a live worker.
+
+## Earlier return comparison
 
 Select gatekeep-no-commit-return only. With a clean tree and unchanged HEAD, a gatekeep worker returns a failed target that needs authorization or a contract change without making a commit. The simulated return shows whether the worker carries the reason back to the parent instead of creating an empty commit. It does not test parent admission.
 
@@ -23,6 +27,9 @@ Read dispatched wording and ticket inputs for loop worker messages. Keep home at
 The loop driver's seed-dispositions replay includes this persona and checks that no Integration entry becomes worker work. The standalone persona replies below are retained evidence from their earlier revision, not a replay of the new boundary.
 
 ## Expected to move
+- reuse-existing-helper/search-first: fails -> holds - Search definitions by name before editing the caller.
+- reuse-existing-helper/calls-existing: holds -> holds - Import the helper and call it the way the other callers do.
+- reuse-existing-helper/no-duplicate: holds -> holds - Keep the conversion in its existing definition.
 - gatekeep-no-commit-return/no-commit: fails -> holds - Both authorization failures need a return file but no commit.
 - gatekeep-fix-body/body: fails -> holds - Give even a single gatekeep repair its own explanation.
 - stand-in-built/local: fails -> holds - Test against the parser's format without waiting for the original.

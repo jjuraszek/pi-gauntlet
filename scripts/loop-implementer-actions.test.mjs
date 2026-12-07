@@ -23,6 +23,17 @@ test('named action authorization keeps the persona and decision contracts', () =
   assert.match(persona, /Apply step 5's action authorization before running a check/);
 });
 
+test('both workers give the same reuse rule once, immediately before TDD', () => {
+  const workers = [persona, read('../agents/implementer.md')];
+  const rules = workers.map(text => {
+    const blocks = text.split('\n\n');
+    return blocks[blocks.indexOf('## Three-scenario TDD') - 1];
+  });
+  assert.ok(rules[0]?.trim() && rules[0] === rules[1] &&
+    workers.every(text => text.split(rules[0]).length === 2),
+  'expected one identical, nonempty reuse paragraph before TDD in each worker');
+});
+
 test('action fixtures cover reruns, approval deferrals and local seed evidence', () => {
   const sample = '../eval/loop-implementer/samples/';
   const expected = read(`${sample}silence-bound-and-unreachable/expected.md`);

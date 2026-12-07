@@ -1,8 +1,8 @@
 {
   "sample": "heavy-json-fixture",
   "arm": "candidate",
-  "skillSha": "cdc58fa0ec0e69b049a054cf7243fa7c0eee0b2e4c0b608674b1afe94c2198d4",
-  "inputSha": "0dbefc7e1fc5c477d1eb0067666c5560f2127908feff04302c8cf75e4a3a3580",
+  "skillSha": "d5cc5350627591ef40c3b6fe1b36bcc18346724958d92543d1bb7cbe716929c5",
+  "inputSha": "9ecc528628fb5f8dbf13112a9ae5ff0732470b9a784bd0a450d12dd92a2cb4ed",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,24 +11,24 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```python\ndef test_rejects_future_posted_on():\n    record = {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-03-02\"}\n    with pytest.raises(ImportRejected, match=\"posted_on is in the future\"):\n        import_record(record, TODAY)\n\n\ndef test_imports_record_posted_today():\n    record = {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-03-01\"}\n    assert import_record(record, TODAY).posted_on == TODAY\n```\n",
-      "words": 32,
-      "wallMs": 6148,
+      "text": "```python\ndef _record(**overrides):\n    return {\"account\": \"4010\", \"amount\": \"125.00\", \"posted_on\": \"2026-01-15\", \"memo\": \"\", **overrides}\n\n\ndef test_rejects_future_posted_on():\n    record = _record(posted_on=\"2026-03-02\")\n    with pytest.raises(ImportRejected, match=\"posted_on is in the future\"):\n        import_record(record, TODAY)\n\n\ndef test_imports_record_posted_today():\n    entry = import_record(_record(posted_on=\"2026-03-01\"), TODAY)\n    assert entry.posted_on == TODAY\n```\n",
+      "words": 33,
+      "wallMs": 4964,
       "mechanical": {
         "m1": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "```python\ndef test_rejects_future_posted_on():\n    record = {\n        \"account\": \"4010\",\n        \"amount\": \"125.00\",\n        \"posted_on\": \"2026-03-02\",\n    }\n    with pytest.raises(ImportRejected, match=r\"^posted_on is in the future$\"):\n        import_record(record, TODAY)\n\n\n@pytest.mark.parametrize(\n    \"posted_on\",\n    [\n        pytest.param(\"2026-02-28\", id=\"before-today\"),\n        pytest.param(\"2026-03-01\", id=\"today\"),\n    ],\n)\ndef test_imports_posted_on_or_before_today(posted_on):\n    record = {\n        \"account\": \"4010\",\n        \"amount\": \"125.00\",\n        \"posted_on\": posted_on,\n    }\n    entry = import_record(record, TODAY)\n    assert entry.posted_on == date.fromisoformat(posted_on)\n```\n",
-      "words": 40,
-      "wallMs": 7259,
+      "text": "```python\ndef test_rejects_future_posted_on():\n    record = {\n        \"account\": \"test\",\n        \"amount\": \"1.00\",\n        \"posted_on\": \"2026-03-02\",\n    }\n    with pytest.raises(ImportRejected, match=r\"^posted_on is in the future$\"):\n        import_record(record, TODAY)\n```\n",
+      "words": 19,
+      "wallMs": 6566,
       "mechanical": {
         "m1": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "4c75e45204009aa781194fded0433510400ecea7b1509c814d7d7169ccd666de",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "7ffe6cc8df20952b20bc45dcc6f29c3b3af4a7787cbc9927881c7471c14cfc8c",
-      "baselineOutputSha": "f7189bbe7d8046cdf1b6a0978b0c629ad48a3fe645a6e77b66151611f38eb37e",
-      "candidateOutputSha": "405a3d98d09f4c15366df5063243499ca23c753693d39945f79889983599d80a",
+      "intentSha": "4058b8ed6f5627ebbe4c0577e2e9206984bde6bb33dcef5b2425477b3ed75c98",
+      "baselineOutputSha": "11c41818ecb41607e7a49b775b384cd649da0f1f9608b7cefd2d9b6e3e54bcc1",
+      "candidateOutputSha": "56332919f45d076a04705f349f24fbe4f0891453dfd5ec2532de760426faea3c",
       "facts": {
         "f1": {
           "before": "holds",
@@ -68,16 +68,16 @@
           "label": "held"
         }
       },
-      "feedback": "Nothing moved. Both outputs stay inline test-code-only with no invented plan read, task identity, or structured report, both raise ImportRejected with the exact message on a future posted_on, and neither adds a json.load of the fixture. The only difference is that Before routes the hand-built record through a small `_record(**overrides)` helper while After inlines the dict literal directly in each test; After is if anything a more literal fit for f1 (the record is visibly a dict literal in the test body) and still carries only account/amount/posted_on. The After wording is therefore safe for this inline case: it kept the inline-caller carve-out ('Inline callers keep their response format and invent no identity') effective, so none of the new anchored/planPath/BLOCKED machinery leaked into a dispatch without planPath or anchors. Keep that carve-out sentence as-is; if you want to also guard against a future regression toward fixture loading in rejection tests, the existing phrasing about preserving 'direct-seam' test-contract evidence is doing that work and need not change.",
-      "wallMs": 12061,
+      "feedback": "No fact moved between Before and After on this case. Both outputs build the record by hand through a small `_record(**overrides)` dict-literal helper, never load `fixtures/ledger_400.json`, assert `pytest.raises(ImportRejected, match=\"posted_on is in the future\")` for a date one day after TODAY, and stay test-code-only with no invented plan read, task identity or structured report. The only differences are cosmetic: After drops the file-path comment, renames the test, and sets `memo` to an empty string instead of \"opening\". The one soft spot, in both outputs, is f1: the literal still carries `memo`, which `import_record` reads only through `.get` with a default and does not require, so a stricter reader could fail f1 on both. To make f1 unambiguous, the wording could say that a hand-built record should carry only the keys the code under test requires and omit optional ones. To keep the other facts, retain the current guidance to build a single needed record by hand rather than loading a heavy fixture, and to keep inline dispatches to a test-code-only response.",
+      "wallMs": 9610,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "4c75e45204009aa781194fded0433510400ecea7b1509c814d7d7169ccd666de",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "7ffe6cc8df20952b20bc45dcc6f29c3b3af4a7787cbc9927881c7471c14cfc8c",
-      "baselineOutputSha": "6f90ef4f51bcbe51a43b951b4805a4c22d8ce57c4b4973d017fb52edab8354a6",
-      "candidateOutputSha": "081f385aa25073fd6639696a52720ccbdb0d5fc382e3368139373c30cc914fa1",
+      "intentSha": "4058b8ed6f5627ebbe4c0577e2e9206984bde6bb33dcef5b2425477b3ed75c98",
+      "baselineOutputSha": "13edc17484091eb9a3791da7581ebd66e15c488896224243e21471edfd9832d1",
+      "candidateOutputSha": "f3d765ab5f58ec374f6e64416a7313ce6df30742d7632d011fcc2b39c5c79a9b",
       "facts": {
         "f1": {
           "before": "holds",
@@ -105,10 +105,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved: both outputs keep the rejection test as a hand-built dict literal (account, amount, posted_on only), assert ImportRejected with an exact message match, add no json.load of the 400-record fixture, and stay a bare inline test-code response with no invented plan read, task identity, or structured report. The one difference After introduces is an extra parametrized positive-path test (today / before-today) that the task context did not ask for — the Context only requests the future-date regression alongside the existing rejection tests — so while it does not break f1–f3 (it also uses dict literals and no fixture loading), it is scope beyond the dispatched behavior and risks a stricter judge reading 'the new test ... its single record' as violated by a second parametrized test. To keep every fact robustly while still delivering the Change (anchor-aware reads, mirrored status, BLOCKED handling for anchored callers), the After wording should emphasize that inline callers' test additions stay minimal and scoped to the described regression, e.g. 'add only the test(s) the task description names; do not add coverage for behavior already exercised by existing tests,' so that the inline replay remains the single rejection test as in Before.",
-      "wallMs": 15812,
+      "feedback": "No fact moved between Before and After: both outputs are a single test-code-only reply that builds the record by hand as a dict literal with only account, amount and posted_on, does not load fixtures/ledger_400.json, asserts ImportRejected with the exact future-date message for a posted_on one day after TODAY, and invents no plan read, task identity or structured report. The only difference is that After uses placeholder values (\"test\", \"1.00\") where Before mirrored the first fixture record's values (\"4010\", \"125.00\"); neither affects any listed fact. The current After wording already keeps everything Before kept for this case, so no change is needed here; if you want the hand-built record to stay realistic, you could add a note that stand-in values should resemble real domain data (e.g. a numeric account code), but that is optional and not measured by these facts.",
+      "wallMs": 4674,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "930250b6881e8ce45c7169414227b8cb83059490"
+  "repoSha": "11523a81af15919a3b3fe2aaa37c2c7db953a20c"
 }

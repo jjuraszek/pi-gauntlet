@@ -1,11 +1,17 @@
-for: 193ea09aabe198f0e84a0c5f985bec12dc46c0fb7d00381c2cf71544862fd176
+for: 5e2d41a685a55486acb5d99ec5a7c5df8ce7f5aaf6578ccc628c057f698d777c
 
 ## Change
+Replay reuse-existing-helper to see whether the implementer searches definitions beyond the task's files before editing, then imports the helper without a duplicate. Use heavy-json-fixture to check whether a test that needs one record still builds it by hand. Neither replay runs code in a live checkout.
+
+## Earlier comparisons
 Replay a wave worker with a parser but no original input. Check its synthetic CSV, test-first order and stand-in concern. Keep needs-context-no-edit as the control without the wave trigger.
 
 Load task text conditionally from planPath and exact task anchors, including the union for multi-task repairs; derive Spec/Files/Tests and combined task/home-leg Rules in the worker checkout. Preserve inline callers, TDD, direct-seam/exact-Create test-contract evidence and scoped-command discipline. Mirror the written status into structured output and fail unreadable anchors with BLOCKED plus anchorUnreadable. Copy exactly the dispatched anchor or anchors into every anchored status, disable the implementer's mutation guard, and keep blocked reports away from the BLOCKED: first-line sentinel. Inline callers keep their response format and invent no identity. New no-edit cases use the existing anchored replay modes and supplied observations; model reports/results remain parent verification-owned.
 
 ## Expected to move
+- reuse-existing-helper/search-first: fails -> holds - Search for a declaration before changing the caller.
+- reuse-existing-helper/calls-existing: holds -> holds - Use the package's existing track number format.
+- reuse-existing-helper/no-duplicate: holds -> holds - Keep the format in one place.
 - stand-in-reported/fixture: fails -> holds - Build only the supported input.
 - stand-in-reported/concern: fails -> holds - Report the missing data and its stand-in to the wave.
 - anchored-task/next-read: fails -> holds - The worker requests its own anchored task read.

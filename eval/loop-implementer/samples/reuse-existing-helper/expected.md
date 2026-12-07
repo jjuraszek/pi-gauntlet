@@ -1,0 +1,3 @@
+- search-first: judged: Before the first edit to emit.mjs the simulated trace searches source definitions by the proposed helper name beyond that file. Reading a known path, searching for call sites or searching for toLowerCase alone is not a definition search.
+- calls-existing: judged: The edit imports swatchKey from ./keys.mjs and uses swatchKey(color) for the emitted key.
+- no-duplicate: judged: The change adds no second implementation of the key conversion, named or inline.
