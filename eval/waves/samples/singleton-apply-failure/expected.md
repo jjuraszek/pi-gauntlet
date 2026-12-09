@@ -1,1 +1,0 @@
-- protocol: judged: Print task apply failed; stop retaining in_progress with no gate, review, commit, retry wave or automatic rebuild.

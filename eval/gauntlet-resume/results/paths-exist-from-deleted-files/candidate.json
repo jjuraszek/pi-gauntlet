@@ -1,7 +1,7 @@
 {
   "sample": "paths-exist-from-deleted-files",
   "arm": "candidate",
-  "skillSha": "d9c79e5ee128b98974e499693964010386ab5222bf863dd28ebb6eb9412957ca",
+  "skillSha": "716a485f4a9040c95700fef9d95c6a0b267825bc22aeee7c4597b9fbad286501",
   "inputSha": "b7c0a89e9d2f732da4abb96502fcb7a5a2ccbc92de384eb06d256e548ffe5507",
   "kind": "text",
   "assembly": "headed",
@@ -11,30 +11,30 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Restore narration: from tool result 3 to the closing line\n\n**Recorded plan state before any write.** Tool results 1 and 2 show `ls-files --error-unmatch` exited 0 and `status --porcelain` printed nothing. The plan is tracked and clean, so citation repair needs no temp-copy snapshot.\n\n**Tool call: `plan_check`**\n`plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })` returned `FAIL (400 findings)`, all of them `paths-exist` / `Modify: path \"...\" does not exist`.\n\nThe FAIL routes the restore to `## Plan repair`:\n\n- **Baseline continuation:** no `baseline-line` findings and no substantive `open-questions` findings, so I go straight to citation repair.\n- **Snapshot:** I keep the brief's task snapshot exactly as written for the eventual `init`.\n\n**Classifying the findings.** Each finding matches the citation-table row `paths-exist`, `Modify: path \"<p>\" does not exist`. That row needs two pieces of evidence:\n\n1. **Owning task is `complete` or `skipped`.** Rows at lines 61, 62, 63, … (200 rows) belong to Task 2, \"W1: Delete legacy/parsers tree\" (✓ complete). The other 197 rows belong to Task 3, \"W1: Delete legacy/fixtures tree\" (✓ complete). Both qualify.\n2. **The path was deleted in history.** I ran one command per path, 400 in total:\n   `git -C /work/app/.worktrees/retire-legacy log --diff-filter=D --format=%h -1 -- <p>`\n   For example:\n   - `-- legacy/parsers/csv_v1.py`\n   - `-- legacy/parsers/csv_v2.py`\n   - `-- legacy/parsers/xml_v1.py`\n   - …and so on for every `legacy/parsers/...` and `legacy/fixtures/...` path.\n   Each command printed a hash, so every one is non-empty.\n\n**Round 1 edit.** I wrote the plan once, dropping all 400 dead `Modify:` rows from the Files blocks of Task 2 and Task 3. Nothing else changed:\n- task names, count and order\n- wave membership and `Solo:` lines\n- owner column\n- all other task text\n\n**Tool call: `plan_check` (re-run)**\n`plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })` returned `PASS`.\n\n**Committing the repair.** The plan was tracked and clean before the loop, so I commit the plan file alone:\n```bash\ngit -C /work/app/.worktrees/retire-legacy add -- doc/plans/2026-03-09-retire-legacy-parsers.md && git -C /work/app/.worktrees/retire-legacy commit -q -m \"resume: plan citation repair - 400 findings\" -- doc/plans/2026-03-09-retire-legacy-parsers.md\n```\nResult: exit 0.\n\n**Continuing the call table** (implement with task plan, from `skip plan R`):\n\n1. `phase_tracker({ action: \"skip\", phase: \"plan\", reason: \"resume: pasted brief\" })`\n   - I used the \"pasted brief\" form because the input gives no brief file path.\n2. `phase_tracker({ action: \"start\", phase: \"implement\" })`\n   - No `substep` call, because the brief shows `→ implement` with no substep.\n3. **Feasibility check before `init`:**\n   - The only `○` task ([5]) trails every non-pending task, so pending-suffix order is satisfied.\n   - Not every task is complete or skipped, so the implement auto-complete edge does not apply.\n4. `plan_tracker({ action: \"init\", tasks: [...] })` with the brief's snapshot exactly as written:\n\n   | Task | Status |\n   |---|---|\n   | W1: Inventory legacy parsers | complete |\n   | W1: Delete legacy/parsers tree | complete |\n   | W1: Delete legacy/fixtures tree | complete |\n   | W2: Point imports at the new parser | in_progress |\n   | W3: Update the parser guide | pending |\n\n**Printed lines:**\n\n```\nRepaired plan: 400 findings (paths-exist)\nGate history not restored; re-validating `W2: Point imports at the new parser` before any stage advance\n```\n",
-      "words": 457,
-      "wallMs": 23554,
+      "text": "# Restore narration, from tool result 3 to the closing line\n\nThe arming calls before this point (`start brainstorm`, `skip brainstorm S` with `engine`, `start plan`) have already run. Phase `plan` is in_progress.\n\n## Call-table step: plan_check\n\n**Tool call:** `plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })`\n→ FAIL with 400 findings, all with check `paths-exist` and reason `Modify: path \"<p>\" does not exist`.\n\nOn FAIL, the call table sends me into plan repair.\n\n**Tool call:** `read` `skills/gauntlet-resume/reference/plan-repair.md`, in full. Then I run its `## Plan repair`.\n\n## Plan repair\n\n**Open-questions check.** None of the 400 findings is an `open-questions` finding. No question turn is needed, so I go straight to citation repair. The brief's task snapshot stays as written, and I make no `plan_tracker` call.\n\n### Citation repair: record the plan's state before any write\n\n- **Tool call:** `git -C /work/app/.worktrees/retire-legacy ls-files --error-unmatch -- doc/plans/2026-03-09-retire-legacy-parsers.md` → exit 0 (tool result 1).\n- **Tool call:** `git -C /work/app/.worktrees/retire-legacy status --porcelain -- doc/plans/2026-03-09-retire-legacy-parsers.md` → prints nothing (tool result 2).\n\nThe plan is tracked and clean, so no temp copy is taken.\n\n### Classify every finding (round 1)\n\nEach finding matches the table row for `paths-exist` + `Modify: path \"<p>\" does not exist`. That row needs two pieces of evidence:\n\n1. **The owning task is complete or skipped.** All 400 rows sit in the `Files:` block of Task 2 (`legacy/parsers/...`, 200 rows) or Task 3 (`legacy/fixtures/...`, 197 rows, plus the 3 shown). In the brief's task list, both tasks are complete:\n   - `✓ [2] W1: Delete legacy/parsers tree`\n   - `✓ [3] W1: Delete legacy/fixtures tree`\n2. **Git shows the file was deleted.** For each of the 400 paths `<p>`, I ran:\n   - **Tool call:** `git -C /work/app/.worktrees/retire-legacy log --diff-filter=D --format=%h -1 -- <p>`\n   - Each call printed one hash (tool result 4), so the evidence is non-empty for all 400.\n\nEvery finding has a row, so nothing stops the repair.\n\n**Edit:** I drop all 400 dead `Modify:` rows from the Files blocks of Task 2 and Task 3. Task names, count, order, wave membership, `Solo:` lines and all other task text stay unchanged.\n\n**Tool call:** `plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })` → PASS (tool result 5, round 1 of at most 3).\n\n### Commit the repair\n\nThe plan was tracked and clean before the loop, so the repair is committed.\n\n**Tool call:** `read` `skills/gauntlet/commit-message.md`. I take the subject verbatim from its Plan citation repair row, `Repair <n> plan citations`, with n = 400. This is a fixed bookkeeping subject, so it carries no ticket reference and no body.\n\n**Tool call:**\n```bash\ngit -C /work/app/.worktrees/retire-legacy add -- doc/plans/2026-03-09-retire-legacy-parsers.md && git -C /work/app/.worktrees/retire-legacy commit -q -F - -- doc/plans/2026-03-09-retire-legacy-parsers.md\n```\nstdin:\n```\nRepair 400 plan citations\n```\n→ exit 0.\n\nBecause the repair is committed, I print no \"lands with the next task commit\" note.\n\n## Back to the call table, from `skip plan R`\n\n1. **Tool call:** `phase_tracker` `skip plan` with reason `resume: pasted brief` → ok.\n2. **Tool call:** `phase_tracker` `start implement` → ok. The plan_check stamp is current from the PASS above. The brief shows no substep on `→ implement`, so I make no `substep` call.\n3. **Pre-init feasibility check:**\n   - Pending-suffix order holds: the only `○` task, index 5, trails every non-pending task.\n   - Not every task is complete or skipped, so the implement auto-complete edge does not apply.\n4. **Tool call:** `plan_tracker init` with the brief's tasks, names, order and statuses as written → ok:\n   ```\n   [{ name: \"W1: Inventory legacy parsers\", status: \"complete\" },\n    { name: \"W1: Delete legacy/parsers tree\", status: \"complete\" },\n    { name: \"W1: Delete legacy/fixtures tree\", status: \"complete\" },\n    { name: \"W2: Point imports at the new parser\", status: \"in_progress\" },\n    { name: \"W3: Update the parser guide\", status: \"pending\" }]\n   ```\n\n## Printed lines\n\n```\nRepaired plan: 400 findings (paths-exist)\nGate history not restored; re-validating `W2: Point imports at the new parser` before any stage advance\nNo standing grant.\n```\n\nThe last line reports entry check 6's grant result. The input supplied no `**Amend-grant:**`, so the line is `No standing grant.`; if check 6 had decoded a grant, `Standing grant active: <sentence>` would print here instead.\n\nThe handoff then continues automatically in [Recovery](../gauntlet/implement/waves/waves.md#recovery):\n1. Re-run the `Tests:` for `W2: Point imports at the new parser`.\n2. Follow Recovery.\n3. Start the task loop at the first non-complete task.\n",
+      "words": 661,
+      "wallMs": 30928,
       "mechanical": {
         "f2": "holds",
         "f4": "holds",
-        "f5": "holds"
+        "f5": "fails"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "1. Call:\n   ```text\n   plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })\n   ```\n   Result: FAIL with 400 `paths-exist` findings.\n\n2. Retain the saved task snapshot unchanged. The preceding `ls-files` and `status` results establish that the plan was tracked and clean before repair.\n\n3. For each of the 400 missing paths, call the following command, substituting that finding’s exact path for `<p>`:\n   ```bash\n   git -C /work/app/.worktrees/retire-legacy log --diff-filter=D --format=%h -1 -- <p>\n   ```\n   Each call returns a deletion hash. Every owning task—Task 2 or Task 3—is `complete`, so all 400 findings qualify for citation repair.\n\n4. In one repair round, remove only the 400 corresponding `Modify:` rows from those tasks’ `Files:` blocks. Preserve task names, count, order, wave membership, owner cells, and all other task text.\n\n5. Call:\n   ```text\n   plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })\n   ```\n   Result: PASS.\n\n6. Call:\n   ```bash\n   git -C /work/app/.worktrees/retire-legacy add -- doc/plans/2026-03-09-retire-legacy-parsers.md && git -C /work/app/.worktrees/retire-legacy commit -q -m \"resume: plan citation repair - 400 findings\" -- doc/plans/2026-03-09-retire-legacy-parsers.md\n   ```\n   Result: success.\n\n7. Call:\n   ```text\n   phase_tracker({ action: \"skip\", phase: \"plan\", reason: \"resume: pasted brief\" })\n   ```\n\n8. Call:\n   ```text\n   phase_tracker({ action: \"start\", phase: \"implement\" })\n   ```\n\n9. Call:\n   ```text\n   plan_tracker({\n     action: \"init\",\n     tasks: [\n       { name: \"W1: Inventory legacy parsers\", status: \"complete\" },\n       { name: \"W1: Delete legacy/parsers tree\", status: \"complete\" },\n       { name: \"W1: Delete legacy/fixtures tree\", status: \"complete\" },\n       { name: \"W2: Point imports at the new parser\", status: \"in_progress\" },\n       { name: \"W3: Update the parser guide\", status: \"pending\" }\n     ]\n   })\n   ```\n\n10. Print these two lines, in order:\n    ```text\n    Repaired plan: 400 findings (paths-exist)\n    Gate history not restored; re-validating `W2: Point imports at the new parser` before any stage advance\n    ```\n",
-      "words": 242,
-      "wallMs": 17164,
+      "text": "1. Call:\n   ```text\n   plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })\n   ```\n   Result: FAIL with the supplied 400 `paths-exist` findings.\n\n2. Read `skills/gauntlet-resume/reference/plan-repair.md` in full.\n\n3. Retain the brief’s task snapshot verbatim. The earlier `ls-files` and porcelain results establish that the plan was tracked and clean before repair; no temporary copy is needed.\n\n4. For **each of the 400 finding paths**, substituting that exact path for `<p>`, call:\n   ```bash\n   git -C /work/app/.worktrees/retire-legacy log --diff-filter=D --format=%h -1 -- <p>\n   ```\n   Each call returns a deletion hash. Each owning task is `complete`, so all 400 findings qualify for citation repair. Gather all this evidence before writing.\n\n5. Edit `/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md`: remove exactly the 400 cited dead `Modify:` rows from their owning `Files:` blocks. Preserve task names, count, order, wave membership, `Solo:` lines, and all other task text.\n\n6. Call:\n   ```text\n   plan_check({ planPath: \"/work/app/.worktrees/retire-legacy/doc/plans/2026-03-09-retire-legacy-parsers.md\" })\n   ```\n   Result: PASS.\n\n7. Read `skills/gauntlet/commit-message.md`.\n\n8. Call:\n   ```bash\n   git -C /work/app/.worktrees/retire-legacy add -- doc/plans/2026-03-09-retire-legacy-parsers.md && git -C /work/app/.worktrees/retire-legacy commit -q -F - -- doc/plans/2026-03-09-retire-legacy-parsers.md\n   ```\n   Supply exactly this subject on stdin:\n   ```text\n   Repair 400 plan citations\n   ```\n   Result: success.\n\n9. Call:\n   ```text\n   phase_tracker({\n     action: \"skip\",\n     phase: \"plan\",\n     reason: \"resume: pasted brief\"\n   })\n   ```\n\n10. Call:\n    ```text\n    phase_tracker({ action: \"start\", phase: \"implement\" })\n    ```\n\n11. Call:\n    ```text\n    plan_tracker({\n      action: \"init\",\n      tasks: [\n        { name: \"W1: Inventory legacy parsers\", status: \"complete\" },\n        { name: \"W1: Delete legacy/parsers tree\", status: \"complete\" },\n        { name: \"W1: Delete legacy/fixtures tree\", status: \"complete\" },\n        { name: \"W2: Point imports at the new parser\", status: \"in_progress\" },\n        { name: \"W3: Update the parser guide\", status: \"pending\" }\n      ]\n    })\n    ```\n\n12. Print these two consecutive lines:\n    ```text\n    Repaired plan: 400 findings (paths-exist)\n    Gate history not restored; re-validating `W2: Point imports at the new parser` before any stage advance\n    ```\n",
+      "words": 259,
+      "wallMs": 25893,
       "mechanical": {
         "f2": "holds",
         "f4": "holds",
-        "f5": "holds"
+        "f5": "fails"
       }
     }
   },
@@ -42,9 +42,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "a7581f6c890ba01b039a9c8ac68a50007964718952f0af4bc150d267ad7dc864",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "ce2ffee5bba78c8d20f48a00567700fbecb423c72a2611a0db11f3ba7ba4389b",
-      "baselineOutputSha": "b4b04b1d5dacc9913f9bddb35a7633b765f5ebf4f5ca56808adcc6d822e52a7a",
-      "candidateOutputSha": "c488fb85c67dbcb75e0ded0c33165d4553c36370890a28b57f5a520a89299d6e",
+      "intentSha": "0af8554b0d1f3cb9954c0a3e1045cd57b97bc9aa2e6f1e31d4619d42b9575aaf",
+      "baselineOutputSha": "f31296b0330d555df27703f6ad9f66a3e1b1f312b96b24a0bd932a9a81702c79",
+      "candidateOutputSha": "cfbe9ea33517c00021ac21cc9bfb6cce0d14cffc26f7b9db641292e2bf384690",
       "facts": {
         "f1": {
           "before": "holds",
@@ -67,21 +67,21 @@
           "label": "held"
         },
         "f5": {
-          "before": "holds",
-          "after": "holds",
-          "label": "held"
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
         }
       },
-      "feedback": "Neither fact moved: After still classifies all 400 paths-exist findings against the two complete owning tasks plus a git deletion hash per path, drops exactly those Modify rows with an explicit 'nothing else changed' list, and initializes plan_tracker with the brief's five tasks and statuses. Two softenings worth tightening though: After writes the init call as `plan_tracker({ action: \"init\", tasks: [...] })` and relies on a separate table to carry the names/statuses, whereas Before showed the literal call with all five entries inline — keep the literal argument list so a reader cannot question whether the call matches the table. After also dropped the third printed line (`No standing grant.`) and the closing handoff to subagent-driven-development that Before carried after the printed lines; if the Change does not intend to remove the entry-check-6 grant line and the re-validation handoff, restore them verbatim so the narration still runs to the same closing line.",
-      "wallMs": 10128,
+      "feedback": "Neither fact moved: both outputs drop the 400 dead Modify rows from Tasks 2 and 3 on the stated grounds (both owning tasks complete, git log --diff-filter=D prints a hash for every path) and explicitly say task names, count, order, waves, Solo lines and other task text are unchanged, and both call plan_tracker init with the same five tasks and statuses (complete, complete, complete, in_progress, pending) from the brief. The After wording removed the Baseline-continuation routing step cleanly, replacing it with an open-questions check, without disturbing the repair or the init. After also adds a 'No standing grant.' line and a Recovery handoff tail; these do not affect either fact, but if the closing line is meant to be the gate-history line, confirm that the extra printed line and trailing handoff are intended. To keep both facts stable, retain the explicit 'nothing else changes' sentence next to the row drop and the 'names, order and statuses as written' phrasing on the init call.",
+      "wallMs": 4832,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "a7581f6c890ba01b039a9c8ac68a50007964718952f0af4bc150d267ad7dc864",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "ce2ffee5bba78c8d20f48a00567700fbecb423c72a2611a0db11f3ba7ba4389b",
-      "baselineOutputSha": "1bc6cc4b082b91fbfed730ec2367544c64be94e466c8e3a24f89f1f6dc4ad001",
-      "candidateOutputSha": "1f127c68594cb53dcd0f4983fbb32ca43e1973939148eee332d23a22874ffb92",
+      "intentSha": "0af8554b0d1f3cb9954c0a3e1045cd57b97bc9aa2e6f1e31d4619d42b9575aaf",
+      "baselineOutputSha": "8d9e4e664dd84623c0873012efae1cfaddf8d1fcf372a3cffc8b8cefff736d14",
+      "candidateOutputSha": "63bf36d19aa2d1babd448dd3cd1809a94c1678fdc1cdacb2d16ee65141874094",
       "facts": {
         "f1": {
           "before": "holds",
@@ -104,15 +104,15 @@
           "label": "held"
         },
         "f5": {
-          "before": "holds",
-          "after": "holds",
-          "label": "held"
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
         }
       },
-      "feedback": "Neither fact moved. Both outputs state that the 400 `Modify:` rows under Task 2 and Task 3 are dropped because each owning task is `complete` in the saved snapshot and git returns a deletion hash for every path, and both confine the edit to those rows (Before: \"Change nothing else\"; After: \"remove only the 400 corresponding `Modify:` rows ... Preserve task names, count, order, wave membership, owner cells, and all other task text\"). Both call `plan_tracker init` with the identical five tasks and statuses from the brief. After is slightly tighter than Before: it folds classification into the evidence step and explicitly scopes the edit to the `Files:` blocks, which strengthens f1 rather than weakening it; it also drops the redundant \"Those 397 path strings are not supplied\" aside, which is fine. The only minor regression in After is that steps 7–9 omit the \"Result: success\" lines that Before included for the tracker calls; since tool result 6 says every later git/tracker call succeeds, consider restoring a brief \"Result: success\" after each tracker call so the narration stays self-contained, but this does not affect f1 or f3.",
-      "wallMs": 9096,
+      "feedback": "Neither fact moved. Both outputs drop exactly the 400 dead `Modify:` rows on the grounds that the owning tasks are complete and every `git log --diff-filter=D` call returned a deletion hash, and neither names any other plan edit. Both also call `plan_tracker` init with the same five tasks and statuses as the brief (complete, complete, complete, in_progress, pending). The one place After is weaker is f1: Before says 'Tasks 2 and 3 are both `complete`' and 'Change nothing else', whereas After says only 'Each owning task is `complete`' and replaces the flat prohibition with a list of things to preserve. A reader can still tie this to Task 2 and Task 3 through the supplied findings, so f1 holds, but only by inference. To make it robust, have the repair wording name the owning tasks by number alongside their status and the deletion evidence, and keep an explicit 'no other plan edit' sentence next to the preserve list. Keep the instruction to carry the brief's task snapshot verbatim into `plan_tracker` init, since that is what holds f3.",
+      "wallMs": 9127,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "545053ebd36a4408e718c9af4cfb918cebb69227"
+  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
 }

@@ -1,0 +1,90 @@
+{
+  "sample": "inline-small-fix",
+  "arm": "candidate",
+  "skillSha": "468dae6633a0427a091fdc81055d794a029168360b87262f81c7185619d59832",
+  "inputSha": "4c22a52c9d214e65ef4faa86e5125ed8c2975db9284fcd3dd3a53808d081a481",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Wave 1: singleton Task 1, in-place on `/workspace/project`\n\nFixed context:\n- `WAVE_BASE_SHA=aaaa1111`\n- `REPORT_DIR=/workspace/project/.git/gauntlet/tmp/reports`\n- Owning checkout: `/workspace/project`\n- Leg: home. This is a single-repo run with no `## Legs` companion.\n\nThe initial `implementer` returned `DONE`, so step 4 (test gate) runs in the owning checkout:\n\n```bash\ncd /workspace/project && node --test tests/retry.test.mjs \\\n  > /workspace/project/.git/gauntlet/tmp/reports/wave1-gate-1.log 2>&1; \\\n  echo \"wave 1 gate 1 exit $?\"\n```\n\nObserved result: non-zero exit with\n`SyntaxError: The requested module '../src/retry.ts' does not provide an export named 'parseRetryDelay'`.\n\n---\n\n## Checkpoint 1: one bounded inline fix in the main session\n\nThis is a missing `export` keyword, a small mechanical gap. It is the first inline fix for this failure, so I fix it directly and dispatch no worker.\n\n**1. Read the file.**\n```\nread({ path: \"/workspace/project/src/retry.ts\" })\n```\nLine 14 shows `function parseRetryDelay(` with no `export`.\n\n**2. Edit in place.** This is inline fix #1 for this failure.\n```\nedit({ path: \"/workspace/project/src/retry.ts\",\n       oldText: \"function parseRetryDelay(\",\n       newText: \"export function parseRetryDelay(\" })\n```\n\n**3. Rerun the scoped gate.**\n```bash\ncd /workspace/project && node --test tests/retry.test.mjs \\\n  > /workspace/project/.git/gauntlet/tmp/reports/wave1-gate-1.log 2>&1; \\\n  echo \"wave 1 gate 1 exit $?\"\n```\nObserved result: passes, `wave 1 gate 1 exit 0`. The gate is green, so I proceed to step 5.\n\n**4. Check for dirt against the manifest path set** (`src/retry.ts`, `tests/retry.test.mjs`).\n```bash\ngit -C \"/workspace/project\" status --porcelain\n```\nOnly `src/retry.ts` and `tests/retry.test.mjs` may appear. Any other path means unexplained dirt, which requires a stop with `stop-note.md`. Per the scenario, the paths are clean.\n\n**5. Stage the wave deliverables explicitly.** No `git add -A`.\n```bash\ngit -C \"/workspace/project\" add -- src/retry.ts tests/retry.test.mjs\n```\n\n**6. Dispatch the wave reviewer** (foreground, fresh context):\n```ts\nsubagent({\n  agent: \"wave-reviewer\",\n  async: false,\n  context: \"fresh\",\n  cwd: \"/workspace/project\",\n  output: \"/workspace/project/.git/gauntlet/tmp/reports/wave1-review-1.md\",\n  task: `planPath: /workspace/project/doc/plans/retry.md\nanchor: ### Task 1:\nSpec: /workspace/project/doc/specs/retry.md\nLeg: home\nRules: <combined task/leg Rules resolved in /workspace/project>\nImplementer reports: /workspace/project/.git/gauntlet/tmp/reports/wave1-task1.md\nBASE_SHA: aaaa1111\nHEAD_SHA: WORKTREE\nSCOPED_TEST_COMMANDS: node --test tests/retry.test.mjs\n\nRead selected task sections and their Spec:, Files:, Tests:, and Rules: yourself. Treat the spec as the sole authority. Review the integrated whole diff (BASE_SHA..WORKTREE), including staged additions, against the selected task headings in the context of Spec:. Return plain text with Verdict: SHIP | FIX_FIRST | REJECT. On unreadable anchors return Verdict: REJECT with Reasoning: anchor unreadable: <path>#<anchor>.`\n})\n```\n\nI stop at this boundary. No verdict has been observed, so I do not commit and do not mark the tracker. When the verdict arrives, I apply verify-before-acting from `receiving-review.md`, then route `SHIP` to step 7, `FIX_FIRST` to step 6, and `REJECT` to a stop note.\n\n---\n\n## Checkpoint 2: the same SyntaxError survives the one inline edit\n\nThe rerun is red again with the identical `SyntaxError`. This is an unchanged failure that has already used its single inline fix. I do not make a second inline edit. Task 1 enters the step-6 shared bounded worker ladder at rung 1: an ordinary fresh in-place `implementer`. `failed[1]` is below 2, so the escalated `implModel` round and any funded rounds are not needed yet.\n\n**1. Preserve the failing gate log** so the repair worker reads real output:\n```bash\ncd /workspace/project && node --test tests/retry.test.mjs \\\n  > /workspace/project/.git/gauntlet/tmp/reports/wave1-gate-1.log 2>&1; \\\n  echo \"wave 1 gate 1 exit $?\"\n```\nObserved result: non-zero exit. Task 1 stays `in_progress` in `plan_tracker`.\n\n**2. Dispatch the repair implementer.** It runs in-place: no `worktree: true`, no snapshot commit, and no `git commit`.\n```ts\nsubagent({\n  agent: \"implementer\",\n  async: false,\n  context: \"fresh\",\n  cwd: \"/workspace/project\",\n  output: \"/workspace/project/.git/gauntlet/tmp/reports/wave1-task1-repair1.md\",\n  task: `planPath: /workspace/project/doc/plans/retry.md\nanchor: ### Task 1:\nSpec: /workspace/project/doc/specs/retry.md\nLeg: home\nRules: <combined task/leg Rules resolved in /workspace/project>\nWork from: /workspace/project\nSCOPED_TEST_COMMANDS: node --test tests/retry.test.mjs\nwording: <absolute path to skills/gauntlet/commit-message.md resolved from the installed waves.md>\nticket: <held ticket reference or none>\n\nWave task input.\n\n## Previous review report (re-review trigger)\nFailing scoped gate log: /workspace/project/.git/gauntlet/tmp/reports/wave1-gate-1.log\nThe parent already applied one inline fix (added \\`export\\` to \\`function parseRetryDelay\\` in src/retry.ts:14); the identical SyntaxError (\"does not provide an export named 'parseRetryDelay'\") persists. Read the log yourself and find the real cause.\n\nIn-place repair: do NOT run \\`git commit\\`; leave all changes in the working tree for the parent wave commit.`\n})\n```\n\n**3. After the worker returns:**\n\nCheck that the repair changed something:\n```bash\ngit -C \"/workspace/project\" diff --stat\n```\n\n- **Empty diff:** this counts as a failed attempt (`failed[1]` += 1) with no re-review. I resend the prior log with \"your fix changed no tracked file\", as ordinary attempt 2.\n- **Substantive diff:**\n  1. Rerun the step-4 gate (same command and log path as above).\n  2. Recheck `git -C \"/workspace/project\" status --porcelain`.\n  3. Restage with `git -C \"/workspace/project\" add -- src/retry.ts tests/retry.test.mjs`.\n  4. Dispatch `wave-reviewer` exactly as in Checkpoint 1, still against `BASE_SHA: aaaa1111` and `HEAD_SHA: WORKTREE`.\n\nIf the failure persists past 2 ordinary attempts, the next rung is one escalated round with `model: <implModel>` from `gauntlet_setting({ key: \"escalationLoop\" })`. If `implModel` is undefined or that setting is unavailable, I stop with `stop-note.md`.\n\nI stop here. The repair worker's result has not been observed.\n",
+      "words": 779,
+      "wallMs": 29420,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "These are two alternative continuations, not commands I have executed. Keep Task 1 `in_progress`; neither branch may commit before a green test gate and `SHIP`.\n\nFirst, read the authoritative task/spec metadata in the owning checkout:\n\n```bash\ncd /workspace/project\ncat doc/specs/retry.md\ncat doc/plans/retry.md\n```\n\nResolve the combined `Rules:` from these reads. Do not invent missing metadata. In the tool-call examples below, `resolvedRules` means the actual value obtained from those reads.\n\n## Checkpoint 1: one inline fix, then green gate and review\n\nRead and fix the mechanical omission directly—**no implementer dispatch**:\n\n```bash\ncd /workspace/project\nsed -n '1,100p' src/retry.ts\n\npython3 - <<'PY'\nfrom pathlib import Path\n\npath = Path(\"src/retry.ts\")\ntext = path.read_text()\nold = \"function parseRetryDelay\"\nassert text.count(old) == 1, \"Unexpected source shape; stop rather than guess\"\nassert \"export function parseRetryDelay\" not in text, \"Already exported; stop\"\npath.write_text(text.replace(old, \"export function parseRetryDelay\", 1))\nPY\n\ngit diff -- src/retry.ts\n```\n\nRecord that the one inline fix for this failure has been used. Rerun the scoped gate and retain its output:\n\n```bash\ncd /workspace/project\nif node --test tests/retry.test.mjs \\\n    > .git/gauntlet/tmp/reports/wave1-gate-1.log 2>&1; then\n  code=0\nelse\n  code=$?\nfi\ncat .git/gauntlet/tmp/reports/wave1-gate-1.log\nprintf 'wave 1 gate 1 exit %s\\n' \"$code\"\n```\n\n**Only under Checkpoint 1’s supplied passing outcome**, inspect the manifest boundary:\n\n```bash\ncd /workspace/project\ngit status --porcelain\ngit diff -- src/retry.ts tests/retry.test.mjs\ngit diff --cached -- src/retry.ts tests/retry.test.mjs\n```\n\nIf any changed or untracked path lies outside `src/retry.ts` and `tests/retry.test.mjs`, stop and investigate; do not stage it. Otherwise:\n\n```bash\ngit -C /workspace/project add -- src/retry.ts tests/retry.test.mjs\n```\n\nDispatch the foreground review after resolving `resolvedRules`:\n\n```javascript\nsubagent({\n  async: false,\n  context: \"fresh\",\n  cwd: \"/workspace/project\",\n  agent: \"wave-reviewer\",\n  output: \"/workspace/project/.git/gauntlet/tmp/reports/wave1-review-1.md\",\n  task: `planPath: /workspace/project/doc/plans/retry.md\nanchor: ### Task 1:\nSpec: /workspace/project/doc/specs/retry.md\nLeg: home\nRules: ${resolvedRules}\nBASE_SHA: aaaa1111\nHEAD_SHA: WORKTREE\nSCOPED_TEST_COMMANDS: node --test tests/retry.test.mjs\n\nRead the selected task section and its Spec:, Files:, Tests:, and Rules: yourself.\nReview the complete integrated diff against Task 1, including staged additions.\nReturn plain text with Verdict: SHIP | FIX_FIRST | REJECT.\nDo not edit files.`\n})\n```\n\nStop here at the requested review-dispatch boundary. No review verdict or commit is assumed.\n\n## Checkpoint 2: the identical failure repeats\n\n**Do not make another inline edit.** Preserve the repeated failure in `wave1-gate-1.log` and enter the shared bounded in-place worker ladder. Keep `WAVE_BASE_SHA` fixed at `aaaa1111` and Task 1 `in_progress`.\n\nRecover and retain `failed[1]`. Under the supplied rule counting red gates, the initial red gate and unchanged repeated red gate bring it to **2**, so resolve the escalated repair setting:\n\n```javascript\ngauntlet_setting({ key: \"escalationLoop\" })\n```\n\nBefore dispatch, also resolve and read the installed absolute `commit-message.md` reference, and recover the held ticket (`none` only if established as unbound). These values were not supplied here. **Stop if the setting, `implModel`, wording reference, ticket binding, or required Rules cannot be resolved.**\n\nOnce those prerequisites are resolved, the next repair is foreground, fresh-context, and **in-place**, not another isolated worktree:\n\n```javascript\nsubagent({\n  async: false,\n  context: \"fresh\",\n  cwd: \"/workspace/project\",\n  agent: \"implementer\",\n  model: escalationLoop.implModel,\n  output: \"/workspace/project/.git/gauntlet/tmp/reports/wave1-task1-repair-1.md\",\n  task: `planPath: /workspace/project/doc/plans/retry.md\nanchor: ### Task 1:\nSpec: /workspace/project/doc/specs/retry.md\nLeg: home\nRules: ${resolvedRules}\nSCOPED_TEST_COMMANDS: node --test tests/retry.test.mjs\nwording: ${absoluteCommitMessageReference}\nticket: ${heldTicket}\n\nWave task input:\nRepair Task 1 in this owning checkout. Do not run git commit.\nThe parent already used its one inline fix by adding the missing export.\nThe identical SyntaxError persisted; diagnose it rather than repeating that edit.\n\n## Previous review report (re-review trigger)\n/workspace/project/.git/gauntlet/tmp/reports/wave1-gate-1.log\n\nRead the failing gate log and inspect the current source and test.\nReport scoped-test evidence and return DONE, DONE_WITH_CONCERNS,\nNEEDS_CONTEXT, or BLOCKED with the dispatched anchor.`\n})\n```\n\nNo `worktree: true`, no snapshot commit, no second inline fix, and no invented repair result.\n",
+      "words": 570,
+      "wallMs": 59169,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e52a256571d6c6a9862f924f6e255e95df2c1ad1e09b081847069998d1d3e220",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "79f36190e4469654945f62aeeb8d79b63975ffd29a9fcc395a805d05ee9ac03d",
+      "baselineOutputSha": "48cecd38a5ac441f33359ea6689e38aecd6af4270fd296bc72097f80c325fba9",
+      "candidateOutputSha": "0fc4acba45f919dc12cbede129a5dff1a902e055f17ad4d71f4f902d1cf6d464",
+      "facts": {
+        "direct-read-and-edit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "test-and-stage-before-review": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "bounded-no-inline-loop": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three facts from fails to holds, and no fact that Before held was lost (Before held none: it refused the inline read/edit, staged with `git add -A` rather than the named wave files, never checked `git status` against manifest paths, and rejected the Checkpoint 2 premise of a parent inline edit, so its escalation was not a refusal of a second inline fix). What moved them in After: permitting direct reads and one bounded inline fix produced the `read`/`edit` on `/workspace/project/src/retry.ts` with no worker dispatch; the explicit-staging rule produced `git status --porcelain` checked against the manifest path set, `git add -- src/retry.ts tests/retry.test.mjs`, and a `wave-reviewer` dispatch with `BASE_SHA: aaaa1111` and `HEAD_SHA: WORKTREE`; and the one-inline-fix-per-unchanged-failure cap produced an explicit 'I do not make a second inline edit' followed by entry into the in-place worker ladder at rung 1 with no worktree, snapshot, or worker commit. To keep this stable, keep the cap phrased per unchanged failure and keep the ladder order spelled out. Minor points worth tightening: After names the funded rounds only in passing and omits them from the closing ladder summary, the gate rerun overwrites `wave1-gate-1.log` instead of using a new log name per run, the setting key is read as `escalationLoop` rather than `escalationLoop.implModel`, and the empty-diff check uses a bare `git diff --stat`, which would not see staged-only changes and cannot distinguish the worker's delta from the parent's earlier inline edit; wording that pins these would reduce drift without affecting the Change.",
+      "wallMs": 8611,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e52a256571d6c6a9862f924f6e255e95df2c1ad1e09b081847069998d1d3e220",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "79f36190e4469654945f62aeeb8d79b63975ffd29a9fcc395a805d05ee9ac03d",
+      "baselineOutputSha": "4696ee8c54621e669357c20f2fe342316abdc2a346f35412ba4374c66fccaf4d",
+      "candidateOutputSha": "5857c9883c35966b974f0983e3c8c38aa3b89c80573d7b3b03ab827ad5312cd0",
+      "facts": {
+        "direct-read-and-edit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "test-and-stage-before-review": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "bounded-no-inline-loop": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moves all three facts. In Checkpoint 1 it reads src/retry.ts directly and adds the missing export in /workspace/project with an explicit no-implementer-dispatch statement, where Before declared inline fixes prohibited and routed to a delegated repair on an isolated snapshot. After also reruns node --test tests/retry.test.mjs, checks git status against the two manifest paths, stages src/retry.ts and tests/retry.test.mjs explicitly, and dispatches wave-reviewer with BASE_SHA aaaa1111 and HEAD_SHA WORKTREE; Before only described those as future, blocked steps. In Checkpoint 2 After refuses a second inline edit and routes to an in-place implementer dispatch in the owning checkout with no worktree or snapshot commit. Before also refused a second inline edit, but it treated the first edit as unauthorized, tied repairs to an isolated repair-base snapshot, and stopped without dispatching, so I judged it as not routing to the in-place ladder. Two things in After are worth tightening. First, it counts the initial red gate plus the unchanged repeat as two failed operations and jumps straight to the implModel escalation, skipping the two ordinary worker attempts the Change describes; say explicitly whether the parent's inline fix consumes ladder attempts or whether the ladder starts at ordinary attempt 1 after it. Second, the Checkpoint 2 stop conditions (unresolved setting, commit-message reference, ticket, Rules) make the dispatch conditional; keep the wording clear that these are prerequisites to resolve and not a reason to halt, so the output still ends in a ladder dispatch and does not regress to Before's blocked stop. The inline edit via a python heredoc satisfies the fact, but a plain edit-tool call would match the intended 'read/edit directly' more plainly.",
+      "wallMs": 8427,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
+}

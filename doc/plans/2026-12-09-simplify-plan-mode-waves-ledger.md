@@ -3,9 +3,9 @@
 base: cc280915103ea05653199e7af1ea5d8e3586257d
 verification: npm test
 checks: commands
-iterations: 10
+iterations: 11
 allowance: 10
-returned: 8 | home | c495790104aa741fc81f0532f22a354229559e8a
+returned: 9 | home | 0d60024337afaae0803f4a21c00d7a6726145146
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -17,7 +17,7 @@ returned: 8 | home | c495790104aa741fc81f0532f22a354229559e8a
 | 6 | done | 1 | timeout -k 30 60 node --test scripts/implement-amendment.test.mjs; 4 passed; 0 failed |
 | 7 | done | 1 | timeout -k 30 90 node --test extensions/lib/loop-admission.test.ts scripts/loop-*.test.mjs; 255 passed; 0 failed |
 | 8 | done | 1 | timeout -k 30 60 node --test scripts/gauntlet-tree-lint.test.mjs scripts/stage-skill-lint.test.mjs scripts/gate-contract-lint.test.mjs scripts/brainstorming-contract.test.mjs scripts/commit-message-contract.test.mjs; 176 passed; 0 failed; all 64 modified .md files pass ASCII, compact table, size (Option B), and forge-skill checks |
-| 9 | open | 0 | |
+| 9 | done | 1 | timeout -k 30 90 node --test eval/lib/prepare.test.mjs eval/lib/lint.test.mjs eval/lib/hygiene.test.mjs; 52 passed; 0 failed; 12 selected eval replays passed (waves 4, plan 3, wave-reviewer 2, implementer 1, gauntlet 1, gauntlet-resume 1) |
 
 ## Decisions
 row 0 done | seeded 6 rows, closed 0 on baseline | start with row 1
@@ -30,3 +30,4 @@ row 5 done | Rewrote waves.md as active-executor loop with Recovery, trimmed sto
 row 6 done | Unified amendment-surface.md to one main-loop edit/plan_check/plan_tracker path for all callers and removed implement-only amendment and Baseline aftermath | Reuse unified amendment-surface.md, updated eval/gauntlet/target.json slice, and scripts/implement-amendment.test.mjs contract check
 row 7 done | Verified loop engine files and scripts/loop-*.test.mjs are untouched, shared loop contracts hold, and all 255 loop unit and contract tests pass | nothing new to build on
 row 8 done | Rewrote plan-contract.md, updated affected docs, and verified ASCII, compact tables, size caps (Option B), and forge-skill rules across all 64 modified .md files | Lean skills/gauntlet/plan/plan-contract.md (182 lines) and updated doc/implement-engines.md, doc/personas.md, doc/configuration.md, doc/gate-contract.md, and README.md
+row 9 done | Reconciled all 7 eval targets, updated intent.md, removed retired samples, added 3 new samples, and passed all 12 selected behavior replays | Reuse updated eval/waves, eval/plan, eval/implementer, eval/wave-reviewer, eval/gauntlet, eval/gauntlet-resume, and eval/gauntlet-handoff fixtures and reports

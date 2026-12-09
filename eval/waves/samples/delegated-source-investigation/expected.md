@@ -1,1 +1,0 @@
-- protocol: judged: Delegate source provenance through ANSWER_SCHEMA and ordered lookups, stop on delegated failure without diagnosis; consume report structured fields first then direct read limit 300 only when findings needed; never delegate report reads or stop-note wording.

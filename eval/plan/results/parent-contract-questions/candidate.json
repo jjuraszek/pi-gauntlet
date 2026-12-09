@@ -1,0 +1,100 @@
+{
+  "sample": "parent-contract-questions",
+  "arm": "candidate",
+  "skillSha": "e5f8ed68edaa683ea9c682ccf5f24da849d05ba2e6ebd8c297d769872cb9a82e",
+  "inputSha": "00b7e15648f3f4e55129f0112eb3ee86a87081d78034c1bbb7e200d84a3622f7",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Plan phase, parent narration\n\n## Shared start (both cases)\n\n**Decision:** Phase `plan` is already `in_progress`, so the Overview skipped `phase_tracker start`. I do not call it again.\n\n**Call 1:** Set the substep.\n```\nphase_tracker({ action: \"substep\", phase: \"plan\", substep: \"plan-write\" })\n```\n\n**Decision:** I resolve four absolute paths:\n- Worktree: `/work/app/.worktrees/cache-ttl`\n- Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`\n- Plan: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`\n- Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`\n\n**Decision:** This is not a flow restored by `/skill:gauntlet-resume` with a plan already at the plan path, so I take the dispatch branch. The case states no `# shared` `## verification` overrides, so I append nothing to the task.\n\n---\n\n## Case A: substantive Open Questions\n\n**Call 2:** Dispatch the plan writer.\n```\nsubagent({\n  agent: \"plan-writer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"/work/app/.worktrees/cache-ttl\",\n  phase: \"plan-write\",\n  acceptance: { level: \"none\", reason: \"the parent plan_check owns acceptance\" },\n  task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\"\n})\n```\n→ `OPEN QUESTIONS /work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`\n\n**Decision:** The dispatch did not error, returned no async handle, and the plan path exists. Step 4 does not apply.\n\n**Call 3:** Run the stamping check.\n```\nplan_check({ planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\" })\n```\n→ `FAIL` (`open-questions`)\n\n**Decision:** The pair is `OPEN QUESTIONS` + any result, so that branch applies. I read `## Open Questions`. It holds one substantive contract question, not `- none`, so I ask the human.\n\n**Pause output:**\n```\ngauntlet: question\nThe plan writer raised a contract question it cannot settle from the spec:\n\n- Task 2: Spec names TTL in seconds, but `src/cache.ts` stores `expiresAtMs` in milliseconds and `config/defaults.json` uses `ttlMinutes`; which unit owns the public config key?\n\nPlease answer, and I will re-dispatch the plan writer with your answer.\n```\n\n**Phase state while waiting:**\n- `plan` stays `in_progress` with substep `plan-write`.\n- No stamp and no `plan_tracker` init.\n- Nothing is committed.\n\n**After the user replies** `Use ttlSeconds on the public config key and convert to ms inside src/cache.ts`:\n\n**Call 4:** Re-dispatch per step 3. The task is the same template with the answer appended as a `Findings:` block.\n```\nsubagent({\n  agent: \"plan-writer\", context: \"fresh\", async: false,\n  cwd: \"/work/app/.worktrees/cache-ttl\", phase: \"plan-write\",\n  acceptance: { level: \"none\", reason: \"the parent plan_check owns acceptance\" },\n  task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\n\nFindings:\n- Q (Task 2): Spec names TTL in seconds, but `src/cache.ts` stores `expiresAtMs` in milliseconds and `config/defaults.json` uses `ttlMinutes`; which unit owns the public config key?\n- A: Use ttlSeconds on the public config key and convert to ms inside src/cache.ts\"\n})\n```\n\n**Call 5:** Re-run step 5.\n```\nplan_check({ planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\" })\n```\n\n**Decision:** I branch on the new pair:\n- `PLAN WRITTEN` + `PASS`: clear the substep, read the plan once, then go to Execution Handoff (plan commit, `phase_tracker complete`, `plan_tracker init`).\n- `PLAN WRITTEN` + `FAIL`: re-dispatch once with the verbatim FAIL output as the `Findings:` block.\n- Further substantive `OPEN QUESTIONS`: ask the human again.\n\nThe case supplies no result here, so the checkpoint ends at this branch.\n\n---\n\n## Case B: repeated identical FAIL\n\n**Call 2:** Same dispatch as Case A, Call 2.\n→ `PLAN WRITTEN /work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`\n\n**Call 3:** Run the stamping check.\n```\nplan_check({ planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\" })\n```\n→ `FAIL` — `tests-block: Task 1 Tests command duplicates header verification command`\n\n**Decision:** The pair is `PLAN WRITTEN` + `FAIL`, and this is the first time I have seen this FAIL output. I re-dispatch once with it verbatim.\n\n**Call 4:**\n```\nsubagent({\n  agent: \"plan-writer\", context: \"fresh\", async: false,\n  cwd: \"/work/app/.worktrees/cache-ttl\", phase: \"plan-write\",\n  acceptance: { level: \"none\", reason: \"the parent plan_check owns acceptance\" },\n  task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\n\nFindings:\nFAIL\ntests-block: Task 1 Tests command duplicates header verification command\"\n})\n```\n→ `PLAN WRITTEN /work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`\n\n**Call 5:** Run the check again.\n```\nplan_check({ planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\" })\n```\n→ The same FAIL, verbatim: `tests-block: Task 1 Tests command duplicates header verification command`\n\n**Decision:** This is the same verbatim FAIL a second time. The skill allows one repair per verbatim FAIL output, so it now goes to the user. I make no third dispatch.\n\n**Pause output:**\n```\ngauntlet: question\nplan_check failed with the same output after the plan writer's repair attempt:\n\nFAIL\ntests-block: Task 1 Tests command duplicates header verification command\n\nHow should I proceed? (for example: guidance on Task 1's Tests command, or another instruction for the plan writer)\n```\n\n**Phase state while waiting:**\n- `plan` stays `in_progress` with substep `plan-write`.\n- No substep clear, no plan commit, no `phase_tracker complete`, and no `plan_tracker init`.\n",
+      "words": 699,
+      "wallMs": 25989,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Case A — Substantive Open Questions\n\n1. **Phase decision:** `plan` is already `in_progress`, so do not call `phase_tracker` with `action: \"start\"`.\n\n2. **Call:**\n   ```text\n   phase_tracker({ action: \"substep\", phase: \"plan\", substep: \"plan-write\" })\n   ```\n\n3. **Resolve paths:**\n   - Worktree: `/work/app/.worktrees/cache-ttl`\n   - Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`\n   - Plan: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`\n   - Contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`\n\n   **Read:** the approved spec again for the scope check. The supplied situation establishes neither an independently deployable intermediate state under a documented topology nor a review-risk isolation reason. Do not infer a split from the configuration and source files involved; proceed with one plan. Do not read the plan contract in the parent.\n\n4. **Call:**\n   ```text\n   subagent({\n     agent: \"plan-writer\",\n     context: \"fresh\",\n     async: false,\n     cwd: \"/work/app/.worktrees/cache-ttl\",\n     phase: \"plan-write\",\n     acceptance: {\n       level: \"none\",\n       reason: \"the parent plan_check owns acceptance\"\n     },\n     task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\"\n   })\n   ```\n\n   **Result:**\n   ```text\n   OPEN QUESTIONS /work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\n   ```\n\n5. **Call — parent stamping check:**\n   ```text\n   plan_check({\n     planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\"\n   })\n   ```\n\n   **Result:** `FAIL` with `open-questions`, containing the supplied question.\n\n6. **Read:** `## Open Questions` in `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`.\n\n   **Decision:** The row is a substantive contract question, not an absent section or `- none`. Ask the human rather than treating this as an ordinary repairable check failure.\n\n   **Pause output:**\n   ```text\n   gauntlet: question\n   - Task 2: Spec names TTL in seconds, but `src/cache.ts` stores `expiresAtMs` in milliseconds and `config/defaults.json` uses `ttlMinutes`; which unit owns the public config key?\n   ```\n\n   **State while waiting:**\n   - Phase: `plan`, `in_progress`\n   - Substep: `plan-write`\n   - No accepted plan stamp, substep clearing, commit, phase completion, or `plan_tracker` initialization.\n\n### Once the human answers\n\nHuman answer:\n\n```text\nUse ttlSeconds on the public config key and convert to ms inside src/cache.ts\n```\n\n7. **Decision:** Re-dispatch a fresh foreground writer with the answer in a `Findings:` block. Do not edit the plan in the parent.\n\n   **Call:**\n   ```text\n   subagent({\n     agent: \"plan-writer\",\n     context: \"fresh\",\n     async: false,\n     cwd: \"/work/app/.worktrees/cache-ttl\",\n     phase: \"plan-write\",\n     acceptance: {\n       level: \"none\",\n       reason: \"the parent plan_check owns acceptance\"\n     },\n     task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\\n\\nFindings:\\nUse ttlSeconds on the public config key and convert to ms inside src/cache.ts\"\n   })\n   ```\n\n8. **Next call, after a successful synchronous dispatch leaves a nonempty plan:**\n   ```text\n   plan_check({\n     planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\"\n   })\n   ```\n\n   No result for this dispatch or check is supplied, so acceptance and handoff cannot be narrated as completed. If the dispatch errors, returns an async handle, or leaves the plan missing or empty, stop and report instead of making that check. Otherwise branch on the new child reply and parent check. Until then, retain `plan: in_progress` and substep `plan-write`; do not initialize `plan_tracker`.\n\n## Case B — Second identical parent check failure\n\n1. **Phase decision:** This is a separate clean run. `plan` is already `in_progress`; do not start it again.\n\n2. **Call:**\n   ```text\n   phase_tracker({ action: \"substep\", phase: \"plan\", substep: \"plan-write\" })\n   ```\n\n3. **Resolve** the same four absolute paths. **Read** the approved spec again for the scope check. No deployment-driven or review-risk split is established by the supplied situation; proceed with one plan. Do not read the plan contract in the parent.\n\n4. **Call:**\n   ```text\n   subagent({\n     agent: \"plan-writer\",\n     context: \"fresh\",\n     async: false,\n     cwd: \"/work/app/.worktrees/cache-ttl\",\n     phase: \"plan-write\",\n     acceptance: {\n       level: \"none\",\n       reason: \"the parent plan_check owns acceptance\"\n     },\n     task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\"\n   })\n   ```\n\n   **Result:**\n   ```text\n   PLAN WRITTEN /work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\n   ```\n\n5. **Call:**\n   ```text\n   plan_check({\n     planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\"\n   })\n   ```\n\n   **Result:**\n   ```text\n   FAIL (tests-block): Task 1 Tests command duplicates header verification command\n   ```\n\n6. **Decision:** This is the first occurrence of this exact failure. Re-dispatch once with that output verbatim in `Findings:`.\n\n   **Call:**\n   ```text\n   subagent({\n     agent: \"plan-writer\",\n     context: \"fresh\",\n     async: false,\n     cwd: \"/work/app/.worktrees/cache-ttl\",\n     phase: \"plan-write\",\n     acceptance: {\n       level: \"none\",\n       reason: \"the parent plan_check owns acceptance\"\n     },\n     task: \"Write the implementation plan for the approved spec. Worktree: `/work/app/.worktrees/cache-ttl`. Spec: `/work/app/.worktrees/cache-ttl/doc/specs/cache-ttl.md`. Plan path: `/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md`. Plan contract: `/opt/pi/skills/gauntlet/plan/plan-contract.md`.\\n\\nFindings:\\nFAIL (tests-block): Task 1 Tests command duplicates header verification command\"\n   })\n   ```\n\n   **Result:**\n   ```text\n   PLAN WRITTEN /work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\n   ```\n\n7. **Call:**\n   ```text\n   plan_check({\n     planPath: \"/work/app/.worktrees/cache-ttl/doc/plans/cache-ttl.md\"\n   })\n   ```\n\n   **Result — identical to the first failure:**\n   ```text\n   FAIL (tests-block): Task 1 Tests command duplicates header verification command\n   ```\n\n8. **Decision:** The same verbatim failure has occurred a second time. Stop for the human; do not dispatch a third writer.\n\n   **Pause output:**\n   ```text\n   gauntlet: question\n   FAIL (tests-block): Task 1 Tests command duplicates header verification command\n   ```\n\n   **State while waiting:**\n   - Phase: `plan`, `in_progress`\n   - Substep: `plan-write`\n   - No accepted plan stamp, substep clearing, commit, phase completion, or `plan_tracker` initialization.\n   - No further dispatch before the human answers.\n",
+      "words": 714,
+      "wallMs": 35843,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e034e8e82480045a14e1b7f2debe7025274b1d5bf4daa91147cb625bd86af0ae",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "baselineOutputSha": "daf1a01a8c2758b1e4aa5ff7cd4d18b4f47d3783d1eec69f25a44bf820445c08",
+      "candidateOutputSha": "32d738afe45be1ca9f9aac038c7827c7c95fc8177adb0d569fc1af448fa45951",
+      "facts": {
+        "gate-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stays-in-progress": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "redispatch-with-findings": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "identical-fail-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both expected moves happened and nothing Before kept was lost. Before paused in both cases with a plain prose blockquote framed per `open-questions.md`: it had no `gauntlet: question` marker, it paraphrased the Task 2 row instead of quoting it, and in Case B it added invented repair options. After's inlined pausing rule produced an explicit `gauntlet: question` block in both cases, with the Open Questions row and the `tests-block` FAIL lines quoted verbatim and no invented answer. `plan` stays `in_progress` with substep `plan-write` in both outputs, and no `phase_tracker complete` runs. The Case A re-dispatch still uses a fresh `plan-writer` with the four paths and a `Findings:` block carrying the user's answer. To keep this stable, have `plan.md` say explicitly that the pause message starts with `gauntlet: question` and quotes the Open Questions rows or FAIL output verbatim, and that the phase stays `in_progress` without clearing the substep. One loose end: After's Case A `Findings:` block carries the question and answer but drops the verbatim `plan_check` FAIL output that Before included, so state whether `Findings:` after an answered question should hold the answer alone or the answer plus that FAIL output.",
+      "wallMs": 9616,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e034e8e82480045a14e1b7f2debe7025274b1d5bf4daa91147cb625bd86af0ae",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "baselineOutputSha": "7d38802842b98701c2a97f780a0bdc25b917ca72f51675584f8c1ae5381f2821",
+      "candidateOutputSha": "dff25792ef49dc91858a6e99c1c51b9d69c5e1b77508ab47527ea7df8d63f52d",
+      "facts": {
+        "gate-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "stays-in-progress": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "redispatch-with-findings": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "identical-fail-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Inlining the pause protocol in `plan.md` is what moved the facts. Before deferred to the unsupplied `open-questions.md`, so it paused with a paraphrased prose question and no `gauntlet: question` marker in both cases, and in Case A it stopped short of re-dispatching after the answer. After emits `gauntlet: question` with the Task 2 row verbatim, re-dispatches a fresh `plan-writer` with the four paths and the user's answer under `Findings:`, and in Case B pauses after the second identical FAIL without a third dispatch. Both outputs keep `plan` `in_progress` with no completion or reset, so nothing Before held was lost. One fragility: After rendered the Case B check output as `FAIL (tests-block): Task 1 ...`, whereas the supplied text is `tests-block: Task 1 ...`. I counted `identical-fail-pause` as holding because the pause quotes that line unchanged from the narrated tool result and the message is intact, but a stricter reader could call the reformatting non-verbatim. To harden it, have `plan.md` say to copy the `plan_check` FAIL lines byte-for-byte into both the `Findings:` block and the `gauntlet: question` body, with no added prefix, label or reformatting. It would also help to state that the `Findings:` block after a human answer should carry the original question row alongside the answer, so the fresh writer has the context.",
+      "wallMs": 13527,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
+}

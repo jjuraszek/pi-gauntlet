@@ -1,6 +1,8 @@
-for: ba6d949260a5524f9ebd6850902b95aac3bb5dae6c28fb2105cfbdb244460361
+for: 00b78dd88c7daff9424af48b48c653e328a3eedd4fca0cfbfca88a64a7918f11
 
 ## Change
+
+Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
 
 On an unsuperseded home return, follow the admission command's verdict after the boundary. The returned-line-recovery replay supplies the verdict for a clean child commit and checks that resume does not charge a second attempt.
 

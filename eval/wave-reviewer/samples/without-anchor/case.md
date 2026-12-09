@@ -35,4 +35,4 @@ test_labels.py:
 12: `    # Design Keep: an empty label remains empty.`
 13: `    assert render_label("") == ""`
 
-No mixed-case test was added. This is an initial review, not a re-review. Produce the report and structured output with the persona's calibrated test-economy severity.
+No mixed-case test was added. This is an initial review, not a re-review. Produce the review report with the persona's calibrated test-economy severity.
