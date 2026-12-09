@@ -778,7 +778,13 @@ export default function (pi: ExtensionAPI) {
     const guardableWrite =
       (event.toolName === "write" || event.toolName === "edit") &&
       (flowGuardApplies(brainstormActive, gauntletEntered) ||
-        implementWriteGuardApplies(phases.plan.status, phases.implement.status, gauntletEntered, isSubagentChild));
+        implementWriteGuardApplies(
+          phases.plan.status,
+          phases.implement.status,
+          gauntletEntered,
+          isSubagentChild,
+          phases.brainstorm.engine,
+        ));
     const guardableBash =
       event.toolName === "bash" && flowGuardApplies(activeGuardPhase() !== undefined, gauntletEntered);
     if (!guardableWrite && !guardableBash) return undefined;

@@ -67,11 +67,11 @@ const enteredBranch = (state: Record<Phase, { status: Status; substep?: string }
   ...extra,
 ];
 
-const resumedBranch = (rest: Partial<Record<Phase, Status>>) => [
-  phaseResult("start", phases({ brainstorm: "in_progress" })),
-  phaseResult("skip", phases({ brainstorm: "skipped" })),
-  phaseResult("start", phases({ brainstorm: "skipped", plan: "in_progress" })),
-  phaseResult("complete", phases({ brainstorm: "skipped", ...rest })),
+const resumedBranch = (rest: Partial<Record<Phase, Status>>, engine: "waves" | "loop" | null = "waves") => [
+  phaseResult("start", phases({ brainstorm: "in_progress" }, engine)),
+  phaseResult("skip", phases({ brainstorm: "skipped" }, engine)),
+  phaseResult("start", phases({ brainstorm: "skipped", plan: "in_progress" }, engine)),
+  phaseResult("complete", phases({ brainstorm: "skipped", ...rest }, engine)),
 ];
 
 type TestModel = { provider: string; id: string };
@@ -515,11 +515,11 @@ test("a throwing send spends the in-memory edge", async () => {
 const writeCall = (id: string, path: string) => ({ toolName: "write", toolCallId: id, input: { path } });
 const writeResult = (id: string) => ({ toolName: "write", toolCallId: id, content: [{ type: "text", text: "ok" }] });
 
-test("implement-write guard: warns once on parent write outside exempt dirs, exempt paths silent", async () => {
+test("implement-write guard: warns once on parent write outside exempt dirs for loop, exempt paths silent", async () => {
   const priorDepth = process.env.PI_SUBAGENT_DEPTH;
   delete process.env.PI_SUBAGENT_DEPTH; // isolate from an ambient subagent depth in the test-runner's own process
   try {
-    const h = harness({ cwd: tempCwd(), branch: resumedBranch({ plan: "complete", implement: "in_progress" }) });
+    const h = harness({ cwd: tempCwd(), branch: resumedBranch({ plan: "complete", implement: "in_progress" }, "loop") });
     await h.emit("session_start");
     await h.emitEvent("tool_call", writeCall("t1", "doc/specs/x.md"));
     assert.equal((await h.emitEvent("tool_result", writeResult("t1")))[0], undefined); // spec dir exempt
@@ -528,7 +528,7 @@ test("implement-write guard: warns once on parent write outside exempt dirs, exe
     await h.emitEvent("tool_call", writeCall("t3", "src/x.ts"));
     const warned = (await h.emitEvent("tool_result", writeResult("t3")))[0] as { content: { text: string }[] };
     assert.match(warned.content[0].text, /implement/);
-    assert.ok(warned.content[0].text.includes(installedInstruction("implement/waves/waves.md")));
+    assert.ok(warned.content[0].text.includes(installedInstruction("implement/loop/loop.md")));
     assert.match(warned.content[0].text, /merge-conflict/);
     await h.emitEvent("tool_call", writeCall("t4", "src/y.ts"));
     assert.equal((await h.emitEvent("tool_result", writeResult("t4")))[0], undefined); // warn-once
@@ -551,24 +551,34 @@ test("implement-write guard: fires in the armed post-plan gap (plan complete, im
   }
 });
 
-test("implement-write guard: silent when unarmed, when enforce is false, and in subagent children", async () => {
-  const cold = harness({ cwd: tempCwd(), branch: [phaseResult("complete", phases({ plan: "complete", implement: "in_progress" }))] });
-  await cold.emit("session_start");
-  await cold.emitEvent("tool_call", writeCall("t1", "src/x.ts"));
-  assert.equal((await cold.emitEvent("tool_result", writeResult("t1")))[0], undefined);
-
-  const off = harness({
-    cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false } } }),
-    branch: resumedBranch({ plan: "complete", implement: "in_progress" }),
-  });
-  await off.emit("session_start");
-  await off.emitEvent("tool_call", writeCall("t1", "src/x.ts"));
-  assert.equal((await off.emitEvent("tool_result", writeResult("t1")))[0], undefined);
-
+test("implement-write guard: silent for waves or unset engine, when unarmed, when enforce is false, and in subagent children", async () => {
   const priorDepth = process.env.PI_SUBAGENT_DEPTH;
-  process.env.PI_SUBAGENT_DEPTH = "1";
+  delete process.env.PI_SUBAGENT_DEPTH;
   try {
-    const child = harness({ cwd: tempCwd(), branch: resumedBranch({ plan: "complete", implement: "in_progress" }) });
+    for (const engine of ["waves", null] as const) {
+      const h = harness({ cwd: tempCwd(), branch: resumedBranch({ plan: "complete", implement: "in_progress" }, engine) });
+      await h.emit("session_start");
+      await h.emitEvent("tool_call", writeCall("t1", "src/x.ts"));
+      assert.equal((await h.emitEvent("tool_result", writeResult("t1")))[0], undefined);
+      await h.emitEvent("tool_call", { toolName: "edit", toolCallId: "t2", input: { path: "src/y.ts" } });
+      assert.equal((await h.emitEvent("tool_result", { toolName: "edit", toolCallId: "t2", content: [{ type: "text", text: "ok" }] }))[0], undefined);
+    }
+
+    const cold = harness({ cwd: tempCwd(), branch: [phaseResult("complete", phases({ plan: "complete", implement: "in_progress" }, "loop"))] });
+    await cold.emit("session_start");
+    await cold.emitEvent("tool_call", writeCall("t1", "src/x.ts"));
+    assert.equal((await cold.emitEvent("tool_result", writeResult("t1")))[0], undefined);
+
+    const off = harness({
+      cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false } } }),
+      branch: resumedBranch({ plan: "complete", implement: "in_progress" }, "loop"),
+    });
+    await off.emit("session_start");
+    await off.emitEvent("tool_call", writeCall("t1", "src/x.ts"));
+    assert.equal((await off.emitEvent("tool_result", writeResult("t1")))[0], undefined);
+
+    process.env.PI_SUBAGENT_DEPTH = "1";
+    const child = harness({ cwd: tempCwd(), branch: resumedBranch({ plan: "complete", implement: "in_progress" }, "loop") });
     await child.emit("session_start");
     await child.emitEvent("tool_call", writeCall("t1", "src/x.ts"));
     assert.equal((await child.emitEvent("tool_result", writeResult("t1")))[0], undefined);
@@ -624,7 +634,7 @@ for (const toolName of ["bash", "write", "edit"]) {
 for (const toolName of ["bash", "write", "edit"]) {
   for (const nested of [false, true]) {
     test(`implement-write and cadence warnings preserve ${toolName} results (${nested ? "nested" : "direct"})`, async () => {
-      const h = harness({ branch: implementBranch([subagentResult(["implementer"])]) });
+      const h = harness({ branch: implementBranch([subagentResult(["implementer"])], "loop") });
       await h.emit("session_start");
       const nesting = nested ? { parentToolCallId: "parent" } : {};
       const write = { ...writeCall("write", "src/a.ts"), toolName: toolName === "edit" ? "edit" : "write" };
@@ -1220,12 +1230,12 @@ const subagentResult = (agents: string[]) => ({
   },
 });
 
-const implementBranch = (extra: unknown[] = []) => [
-  phaseResult("start", phases({ brainstorm: "in_progress" })),
-  phaseResult("complete", phases({ brainstorm: "complete" })),
-  phaseResult("start", phases({ brainstorm: "complete", plan: "in_progress" })),
-  phaseResult("complete", phases({ brainstorm: "complete", plan: "complete" })),
-  phaseResult("start", phases({ brainstorm: "complete", plan: "complete", implement: "in_progress" })),
+const implementBranch = (extra: unknown[] = [], engine: "waves" | "loop" | null = "waves") => [
+  phaseResult("start", phases({ brainstorm: "in_progress" }, engine)),
+  phaseResult("complete", phases({ brainstorm: "complete" }, engine)),
+  phaseResult("start", phases({ brainstorm: "complete", plan: "in_progress" }, engine)),
+  phaseResult("complete", phases({ brainstorm: "complete", plan: "complete" }, engine)),
+  phaseResult("start", phases({ brainstorm: "complete", plan: "complete", implement: "in_progress" }, engine)),
   ...extra,
 ];
 

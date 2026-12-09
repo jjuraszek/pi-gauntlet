@@ -314,24 +314,23 @@ test("closureModelGuardApplies: requires both an entered flow and closure enforc
 });
 
 test("implementWriteGuardApplies: window is implement in_progress or plan-complete/implement-pending", () => {
-  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, false), true);
-  assert.equal(implementWriteGuardApplies("complete", "pending", true, false), true); // armed post-plan gap (incident window)
-  assert.equal(implementWriteGuardApplies("skipped", "in_progress", true, false), true); // window is implement itself
-  assert.equal(implementWriteGuardApplies("in_progress", "pending", true, false), false); // still planning
-  assert.equal(implementWriteGuardApplies("skipped", "pending", true, false), false); // plan skipped: accepted residual gap (spec Edge cases)
-  assert.equal(implementWriteGuardApplies("complete", "complete", true, false), false); // implement done
+  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, false, "loop"), true);
+  assert.equal(implementWriteGuardApplies("complete", "pending", true, false, "loop"), true); // armed post-plan gap (incident window)
+  assert.equal(implementWriteGuardApplies("skipped", "in_progress", true, false, "loop"), true); // window is implement itself
+  assert.equal(implementWriteGuardApplies("in_progress", "pending", true, false, "loop"), false); // still planning
+  assert.equal(implementWriteGuardApplies("skipped", "pending", true, false, "loop"), false); // plan skipped: accepted residual gap (spec Edge cases)
+  assert.equal(implementWriteGuardApplies("complete", "complete", true, false, "loop"), false); // implement done
 });
 
 test("implementWriteGuardApplies: requires an armed flow and a parent process", () => {
-  assert.equal(implementWriteGuardApplies("complete", "in_progress", false, false), false); // unarmed
-  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, true), false); // subagent child
+  assert.equal(implementWriteGuardApplies("complete", "in_progress", false, false, "loop"), false); // unarmed
+  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, true, "loop"), false); // subagent child
 });
 
 test("implementWriteGuardApplies: scopes Guard 4 to engine === loop", () => {
-  const guard = implementWriteGuardApplies as (...args: unknown[]) => boolean;
-  assert.equal(guard("complete", "in_progress", true, false, "loop"), true);
-  assert.equal(guard("complete", "in_progress", true, false, "waves"), false);
-  assert.equal(guard("complete", "in_progress", true, false, undefined), false);
+  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, false, "loop"), true);
+  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, false, "waves"), false);
+  assert.equal(implementWriteGuardApplies("complete", "in_progress", true, false, undefined), false);
 });
 
 test("implementExemptDirs: adds each spec dir's sibling plans dir, deduped", () => {

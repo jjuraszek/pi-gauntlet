@@ -202,20 +202,24 @@ export function flowGuardApplies(phaseActive: boolean, gauntletEntered: boolean)
   return phaseActive && gauntletEntered;
 }
 
-// Implement-write guard window (spec 2026-08-07-resume-spec-in-hand). Fires while
-// implement runs, or in the armed post-plan gap (plan complete, implement not yet
-// started) - the incident window where neither recoverableEdge (needs an idle
-// session) nor an implement-scoped check could fire. Marker-first like every other
-// surface; the enforce + path + fired conjuncts stay at the call site (settings and
-// ledger live there). isSubagentChild: implementer forks inherit extensions and
-// replay the parent's phase state, so without it every implementer's first write
-// would trip a spurious advisory.
+// Implement-write guard window (spec 2026-08-07-resume-spec-in-hand, scoped to
+// loop in 2026-12-09-simplify-plan-mode-waves). Fires while implement runs, or in
+// the armed post-plan gap (plan complete, implement not yet started) - the incident
+// window where neither recoverableEdge (needs an idle session) nor an
+// implement-scoped check could fire. Marker-first like every other surface; the
+// enforce + path + fired conjuncts stay at the call site (settings and ledger live
+// there). isSubagentChild: implementer forks inherit extensions and replay the
+// parent's phase state, so without it every implementer's first write would trip a
+// spurious advisory. Scoped to engine === "loop" before settings load so waves main
+// sessions edit worktree files freely without triggering warnings or settings I/O.
 export function implementWriteGuardApplies(
   planStatus: string,
   implementStatus: string,
   gauntletEntered: boolean,
   isSubagentChild: boolean,
+  engine?: string,
 ): boolean {
+  if (engine !== "loop") return false;
   const windowOpen =
     implementStatus === "in_progress" || (planStatus === "complete" && implementStatus === "pending");
   return windowOpen && gauntletEntered && !isSubagentChild;
