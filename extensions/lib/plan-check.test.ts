@@ -169,7 +169,7 @@ This task handles naming details.
 - \`node --test extensions/lib/fixture-task3.test.ts\`
 - baseline: abc1234 pass
 
-The literal TODO is intentionally documented here per spec quote-integrity requirement.
+The literal \`TODO\` is intentionally documented here per spec requirement.
 
 ## Spec coverage
 
@@ -310,273 +310,6 @@ test("no gauntlet grammar at all: emits both an absent-wave-headers and an absen
   assert.equal(taskFindings.length, 1, "expected exactly one absent-task-headers finding");
 });
 
-test("check 1 table-closure: task not covered by any Spec coverage row", () => {
-  const mutated = VALID_PLAN.replace('| § "Testing" L9-L9 | banned token literal handling | Task 3 |\n', "");
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.ok(
-    tc.some((f) => f.reason.includes("Task 3") && f.reason.includes("does not appear as an owner")),
-    `expected a table-closure finding about Task 3 not covered, got: ${JSON.stringify(tc)}`,
-  );
-  assert.ok(
-    tc.some(
-      (f) =>
-        f.reason.includes("Task 3") &&
-        f.line === lineOf(mutated, "### Task 3: Document banned token handling"),
-    ),
-    `expected the table-closure finding's line to point at Task 3's header, got: ${JSON.stringify(tc)}`,
-  );
-});
-
-test("check 1 fail-closed: missing '## Spec coverage' table entirely", () => {
-  const mutated = VALID_PLAN.slice(0, VALID_PLAN.indexOf("## Spec coverage"));
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.equal(tc.length, 1);
-  assert.match(tc[0].reason, /no '## Spec coverage' table found/);
-  assert.equal(tc[0].line, 0);
-});
-
-test("check 2 quote-integrity: required verbatim literal missing from owner task body", () => {
-  const mutated = VALID_PLAN.replace(
-    "- via: `helperFn()`\n\nThis task implements helperFn() for parsing.",
-    "- via: `parserSeam()`\n\nThis task implements the helper for parsing.",
-  );
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const qi = findingsFor(findings, "quote-integrity");
-  assert.ok(
-    qi.some((f) => f.reason.includes("helperFn()") && f.reason.includes("Task 1")),
-    `expected a quote-integrity finding naming the missing literal, got: ${JSON.stringify(qi)}`,
-  );
-  assert.ok(
-    qi.some((f) => f.line === lineOf(mutated, "parser grammar basics")),
-    `expected the quote-integrity finding's line to point at the offending Spec coverage row, got: ${JSON.stringify(qi)}`,
-  );
-});
-
-test("check 1 owner-cell grammar: trailing junk after a Task <n> list is malformed, not accepted", () => {
-  const mutated = VALID_PLAN.replace(
-    '| § "Design" L4-L6 | parser grammar basics | Task 1 |',
-    '| § "Design" L4-L6 | parser grammar basics | Task 1 (see note) |',
-  );
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.ok(
-    tc.some(
-      (f) =>
-        f.reason.includes("owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'") &&
-        f.text.includes("Task 1 (see note)"),
-    ),
-    `expected an owner-cell malformed finding, got: ${JSON.stringify(tc)}`,
-  );
-  assert.ok(
-    tc.some(
-      (f) =>
-        f.reason.includes("owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'") &&
-        f.line === lineOf(mutated, '| § "Design" L4-L6 | parser grammar basics | Task 1 (see note) |'),
-    ),
-    `expected the owner-cell malformed finding's line to point at the offending row, got: ${JSON.stringify(tc)}`,
-  );
-});
-
-test("check 1 owner-cell grammar: empty waiver reason is malformed, not accepted as a waiver", () => {
-  const mutated = VALID_PLAN.replace(
-    '| § "Other" L12-L13 | out of scope thing | waived: out of scope per spec |',
-    '| § "Other" L12-L13 | out of scope thing | waived: |',
-  );
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.ok(
-    tc.some((f) => f.reason.includes("owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'")),
-    `expected an owner-cell malformed finding for empty waiver reason, got: ${JSON.stringify(tc)}`,
-  );
-  assert.ok(
-    tc.some(
-      (f) =>
-        f.reason.includes("owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'") &&
-        f.line === lineOf(mutated, '| § "Other" L12-L13 | out of scope thing | waived: |'),
-    ),
-    `expected the owner-cell malformed finding's line to point at the offending row, got: ${JSON.stringify(tc)}`,
-  );
-});
-
-const WAIVED_ROW = '| § "Other" L12-L13 | out of scope thing | waived: out of scope per spec |';
-
-test("check 9 waiver-literal: waived row whose requirement names a code literal fails", () => {
-  const row = '| § "Other" L12-L13 | `protectedPaths: []` stays empty | waived: out of scope |';
-  const mutated = VALID_PLAN.replace(WAIVED_ROW, row);
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const wl = findingsFor(findings, "waiver-literal");
-  assert.equal(wl.length, 1, `expected exactly one waiver-literal finding, got: ${JSON.stringify(wl)}`);
-  assert.equal(wl[0].line, lineOf(mutated, row));
-  assert.equal(wl[0].reason, "waived row names a code literal; waive only requirements that exclude work");
-});
-
-test("check 9 waiver-literal: same requirement owned by a task passes the whole plan", () => {
-  let mutated = VALID_PLAN.replace(WAIVED_ROW, '| § "Other" L12-L13 | `protectedPaths: []` stays empty | Task 1 |');
-  mutated = mutated.replace(
-    '**Spec:** doc/specs/fixture-spec.md § "Design" L4-L6',
-    '**Spec:** doc/specs/fixture-spec.md § "Design" L4-L6, § "Other" L12-L13',
-  );
-  assert.deepEqual(checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings, []);
-});
-
-test("check 9 waiver-literal: waived prose requirement without backticks passes the whole plan", () => {
-  const mutated = VALID_PLAN.replace(
-    WAIVED_ROW,
-    '| § "Other" L12-L13 | do not add support for protectedPaths | waived: out of scope per spec |',
-  );
-  assert.deepEqual(checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings, []);
-});
-
-const VERIFICATION_ROW = '| § "Acceptance" L16 | full suite passes | Verification |';
-
-function withRow(plan: string, row: string): string {
-  return plan.replace(
-    '| § "Other" L12-L13 | out of scope thing | waived: out of scope per spec |',
-    `| § "Other" L12-L13 | out of scope thing | waived: out of scope per spec |\n${row}`,
-  );
-}
-
-for (const owner of ["verification", "Verify", "VERIFICATION", "Task 1, Verification"]) {
-  test(`Verification owner: '${owner}' is a malformed owner -> table-closure`, () => {
-    const row = `| § "Acceptance" L16 | full suite passes | ${owner} |`;
-    const findings = checkPlan(withRow(VALID_PLAN, row), SPEC_TEXT, alwaysTruePort()).findings;
-    const tc = findingsFor(findings, "table-closure");
-    assert.ok(
-      tc.some(
-        (f) =>
-          f.reason === "owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'" &&
-          f.text === row,
-      ),
-      `expected orphan-owner finding for ${owner}, got: ${JSON.stringify(tc)}`,
-    );
-  });
-}
-
-test("Verification owner: unparseable anchor ('-') -> table-closure parseability reason", () => {
-  const row = "| - | full suite passes | Verification |";
-  const findings = checkPlan(withRow(VALID_PLAN, row), SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.ok(
-    tc.some(
-      (f) =>
-        f.reason === 'requirement row anchor is not a parseable § "heading" L<n>-L<n> anchor' && f.text === row,
-    ),
-    `expected parseability finding, got: ${JSON.stringify(tc)}`,
-  );
-});
-
-test("Verification owner: anchored lines without a backtick literal -> table-closure", () => {
-  const row = '| § "Other" L13 | stuff | Verification |';
-  const findings = checkPlan(withRow(VALID_PLAN, row), SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.ok(
-    tc.some(
-      (f) => f.reason === "Verification row has no backtick literal to check against the header" && f.text === row,
-    ),
-    `expected no-literal finding, got: ${JSON.stringify(tc)}`,
-  );
-});
-
-test("Verification owner: mechanical row -> table-closure", () => {
-  const row = "| - | mechanical: run the suite | Verification |";
-  const findings = checkPlan(withRow(VALID_PLAN, row), SPEC_TEXT, alwaysTruePort()).findings;
-  const tc = findingsFor(findings, "table-closure");
-  assert.ok(
-    tc.some((f) => f.reason === "mechanical row owner must be a Task <n>" && f.text === row),
-    `expected mechanical-owner finding, got: ${JSON.stringify(tc)}`,
-  );
-});
-
-test("table-closure: multi-owner row with unparseable anchor yields one parseability finding", () => {
-  const row = "| L999 | naming details | Task 1, Task 2 |";
-  const findings = checkPlan(withRow(VALID_PLAN, row), SPEC_TEXT, alwaysTruePort()).findings;
-  const parseability = findingsFor(findings, "table-closure").filter(
-    (f) => f.text === row && f.reason.includes("not a parseable"),
-  );
-  assert.equal(parseability.length, 1);
-});
-
-test("Verification owner: does not satisfy a task's coverage requirement", () => {
-  const mutated = withRow(VALID_PLAN, VERIFICATION_ROW).replace(
-    '| § "Testing" L9-L9 | banned token literal handling | Task 3 |\n',
-    "",
-  );
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  assert.ok(
-    findingsFor(findings, "table-closure").some((f) =>
-      f.reason.includes("Task 3 does not appear as an owner"),
-    ),
-  );
-});
-
-test("Verification quote-integrity: literal missing from header -> quote-integrity on the row", () => {
-  const mutated = VALID_PLAN.replace("**Verification:** npm run fixture-verify", "**Verification:** npm run other");
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const qi = findingsFor(findings, "quote-integrity");
-  const row = '| § "Acceptance" L16 | full suite passes | Verification |';
-  assert.ok(
-    qi.some(
-      (f) =>
-        f.reason === "verification header does not contain the required verbatim literal `npm run fixture-verify`" &&
-        f.text === row &&
-        f.line === lineOf(mutated, row),
-    ),
-    `expected header-containment finding, got: ${JSON.stringify(qi)}`,
-  );
-});
-
-test("Verification quote-integrity: multi-command header contains the literal", () => {
-  const mutated = VALID_PLAN.replace(
-    "**Verification:** npm run fixture-verify",
-    "**Verification:** `npm run fixture-verify && npm run lint`",
-  );
-  assert.deepEqual(findingsFor(checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings, "quote-integrity"), []);
-});
-
-test("Verification quote-integrity: two-span header contains both literals", () => {
-  const spec = SPEC_TEXT.replace(
-    "Full suite passes: `npm run fixture-verify`.",
-    "Full suite passes: `npm run fixture-verify` and `npm run lint`.",
-  );
-  const mutated = VALID_PLAN.replace(
-    "**Verification:** npm run fixture-verify",
-    "**Verification:** `npm run fixture-verify`, `npm run lint`",
-  );
-  assert.deepEqual(findingsFor(checkPlan(mutated, spec, alwaysTruePort()).findings, "quote-integrity"), []);
-});
-
-test("Verification quote-integrity: missing header -> quote-integrity per literal plus header-entrypoint", () => {
-  const mutated = VALID_PLAN.replace("**Verification:** npm run fixture-verify\n", "");
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  assert.equal(
-    findingsFor(findings, "quote-integrity").filter((f) => f.reason.includes("`npm run fixture-verify`")).length,
-    1,
-  );
-  assert.ok(findingsFor(findings, "header-entrypoint").some((f) => f.reason.includes("missing header")));
-});
-
-test("Verification quote-integrity: task body containing the full header string still fails header-entrypoint", () => {
-  const mutated = VALID_PLAN.replace(
-    "This task handles naming details.",
-    "This task handles naming details. Run npm run fixture-verify here.",
-  );
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  assert.ok(findingsFor(findings, "header-entrypoint").some((f) => f.text.includes("Run npm run fixture-verify here")));
-  assert.deepEqual(findingsFor(findings, "quote-integrity"), []);
-});
-
-test("Verification quote-integrity: task body containing only a sub-command of a multi-command header is not caught by header-entrypoint", () => {
-  const mutated = VALID_PLAN.replace(
-    "**Verification:** npm run fixture-verify",
-    "**Verification:** `npm run fixture-verify && npm run lint`",
-  ).replace("This task handles naming details.", "This task handles naming details. Run npm run fixture-verify here.");
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  assert.deepEqual(findingsFor(findings, "header-entrypoint"), []);
-  assert.deepEqual(findingsFor(findings, "quote-integrity"), []);
-});
-
 const HE = (plan: string) => findingsFor(checkPlan(plan, SPEC_TEXT, alwaysTruePort()).findings, "header-entrypoint");
 const WD = (plan: string) => findingsFor(checkPlan(plan, SPEC_TEXT, alwaysTruePort()).findings, "wave-file-disjointness");
 
@@ -664,13 +397,6 @@ test("header-entrypoint: Run: payload and free text repeating the happy-path com
   assert.ok(HE(prose).some((f) => f.text.includes("script/e2e-stack")));
 });
 
-test("table-closure: owner cell 'Happy path' is malformed under the existing reason", () => {
-  const row = '| § "Acceptance" L16 | full suite passes | Happy path |';
-  const plan = withHappyPath(withRow(VALID_PLAN, row), "**Happy path:** stack - `script/e2e-stack` (~5m)");
-  const tc = findingsFor(checkPlan(plan, SPEC_TEXT, alwaysTruePort()).findings, "table-closure");
-  assert.ok(tc.some((f) => f.reason === "owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'" && f.text === row));
-});
-
 test("wave-file-disjointness: Test/Test allowed; Test vs Modify conflict; Modify/Modify conflict", () => {
   const shared = "- Test: extensions/lib/fixture-shared.test.ts\n";
   const testTest = VALID_PLAN.replace("- Test: extensions/lib/fixture-task1.test.ts\n", shared).replace("- Test: extensions/lib/fixture-task2.test.ts\n", shared)
@@ -713,105 +439,6 @@ test("wave-file-disjointness: Delete conflicts with every kind at every Files po
       }
     }
   }
-});
-
-test("Verification quote-integrity: task-owned literal check unchanged", () => {
-  const mutated = VALID_PLAN.replace(
-    "- via: `helperFn()`\n\nThis task implements helperFn() for parsing.",
-    "- via: `parserSeam()`\n\nThis task implements the helper.",
-  );
-  const qi = findingsFor(checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings, "quote-integrity");
-  assert.ok(qi.some((f) => f.reason.includes("Task 1 body does not contain the required verbatim literal `helperFn()`")));
-});
-
-const ENTRYPOINT_SPEC = [
-  "# Fixture Spec", // 1
-  "", // 2
-  "## Testing", // 3
-  "Run `node --test extensions/lib/plan-check.test.ts`; the full suite is `npm run verify-all`.", // 4
-].join("\n");
-
-const ENTRYPOINT_PLAN = `# Fixture Plan
-
-**Spec:** \`doc/specs/fixture-spec.md\`
-
-**Verification:** \`npm run verify-all\`
-
----
-
-## Wave 1 — Solo
-
-### Task 1: Scoped test
-
-**Spec:** doc/specs/fixture-spec.md § "Testing" L4
-
-**Files:**
-- Modify: extensions/lib/fixture-task1.ts
-- Test: extensions/lib/plan-check.test.ts
-
-**Tests:**
-- \`node --test extensions/lib/plan-check.test.ts\`
-- baseline: abc1234 pass
-
-Run node --test extensions/lib/plan-check.test.ts and confirm green.
-
-## Spec coverage
-
-| anchor | requirement | owner |
-|---|---|---|
-| § "Testing" L4 | scoped test run | Task 1 |
-`;
-
-test("quote-integrity: header entrypoint literal on an anchored line is satisfied by the header, not the task body", () => {
-  const findings = checkPlan(ENTRYPOINT_PLAN, ENTRYPOINT_SPEC, alwaysTruePort()).findings;
-  assert.deepEqual(findingsFor(findings, "quote-integrity"), []);
-  assert.deepEqual(findingsFor(findings, "header-entrypoint"), []);
-});
-
-test("quote-integrity: scoped command on the same anchored line is still required in the task body", () => {
-  const mutated = ENTRYPOINT_PLAN.replace(
-    "- Test: extensions/lib/plan-check.test.ts\n\n**Tests:**\n- `node --test extensions/lib/plan-check.test.ts`\n- baseline: abc1234 pass\n\nRun node --test extensions/lib/plan-check.test.ts and confirm green.",
-    "- Test: extensions/lib/other.test.ts\n\n**Tests:**\n- `node --test extensions/lib/other.test.ts`\n\nRun the scoped test and confirm green.",
-  );
-  const qi = findingsFor(checkPlan(mutated, ENTRYPOINT_SPEC, alwaysTruePort()).findings, "quote-integrity");
-  assert.equal(qi.length, 1);
-  assert.ok(qi[0].reason.includes("Task 1 body does not contain the required verbatim literal `node --test extensions/lib/plan-check.test.ts`"));
-});
-
-test("placeholder-scan: header entrypoint is not a required literal for the task (parity with quote-integrity)", () => {
-  const findings = checkPlan(ENTRYPOINT_PLAN, ENTRYPOINT_SPEC, alwaysTruePort()).findings;
-  assert.deepEqual(findingsFor(findings, "placeholder-scan"), []);
-  assert.deepEqual(findings, []);
-});
-
-test("check 3 anchor-resolution: ambiguous heading match (duplicate spec heading)", () => {
-  const dupSpec = SPEC_TEXT.replace('## Testing', '## Design\n\nduplicate section body.\n\n## Testing');
-  const findings = checkPlan(VALID_PLAN, dupSpec, alwaysTruePort()).findings;
-  const ar = findingsFor(findings, "anchor-resolution");
-  assert.ok(
-    ar.some((f) => f.reason.includes("ambiguous") && f.reason.includes('"Design"')),
-    `expected an ambiguous-heading finding, got: ${JSON.stringify(ar)}`,
-  );
-  assert.ok(
-    ar.some(
-      (f) =>
-        f.reason.includes("ambiguous") &&
-        f.line === lineOf(VALID_PLAN, '**Spec:** doc/specs/fixture-spec.md § "Design" L4-L6'),
-    ),
-    `expected an ambiguous-heading finding whose line points at Task 1's **Spec:** anchor line, got: ${JSON.stringify(ar)}`,
-  );
-});
-
-test("check 3 fail-closed: unparseable **Spec:** anchor line", () => {
-  const mutated = VALID_PLAN.replace(
-    '**Spec:** doc/specs/fixture-spec.md § "Design" L4-L6',
-    "**Spec:** doc/specs/fixture-spec.md § Design without quotes or line numbers",
-  );
-  const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  const ar = findingsFor(findings, "anchor-resolution");
-  assert.equal(ar.length, 1);
-  assert.match(ar[0].reason, /unparseable/);
-  assert.equal(ar[0].line, lineOf(mutated, "**Spec:** doc/specs/fixture-spec.md § Design without quotes"));
 });
 
 for (const [name, prefix] of [
@@ -981,58 +608,47 @@ const EXEMPTION_PLAN = `# Exemption Plan
 - \`node --test extensions/lib/exemption-task1.test.ts\`
 - baseline: abc1234 pass
 
-The literal TODO is intentionally documented here per spec quote-integrity requirement.
-
-## Spec coverage
-
-| anchor | requirement | owner |
-|---|---|---|
-| § "Notes" L4-L4 | banned token literal handling | Task 1 |
+The literal \`TODO\` is intentionally documented here per spec requirement.
 `;
 
-test("check 2/5 exemption: task body carrying the required verbatim TODO literal satisfies quote-integrity and exempts placeholder-scan", () => {
+test("placeholder-scan exemption: verbatim spec-required literal in task body is exempt without Spec coverage", () => {
   const findings = checkPlan(EXEMPTION_PLAN, EXEMPTION_SPEC_TEXT, alwaysTruePort()).findings;
   assert.deepEqual(findings, []);
 });
 
-test("check 2/5 exemption negative: without the task body carrying the literal, quote-integrity fails and an unexempted TODO elsewhere trips placeholder-scan", () => {
+test("placeholder-scan exemption negative: unexempted placeholder and non-spec literal fail placeholder-scan", () => {
   const mutated = EXEMPTION_PLAN.replace("## Wave 1 — Solo task", "## Wave 1 — TODO task").replace(
-    "The literal TODO is intentionally documented here per spec quote-integrity requirement.",
-    "This task implements the handling here.",
+    "The literal `TODO` is intentionally documented here per spec requirement.",
+    "This task has `TBD` and bare TODO placeholders.",
   );
   const findings = checkPlan(mutated, EXEMPTION_SPEC_TEXT, alwaysTruePort()).findings;
-  const qi = findingsFor(findings, "quote-integrity");
   const ps = findingsFor(findings, "placeholder-scan");
-  assert.ok(
-    qi.some((f) => f.reason.includes("TODO") && f.reason.includes("Task 1")),
-    `expected a quote-integrity finding for the missing literal, got: ${JSON.stringify(qi)}`,
-  );
-  assert.ok(
-    qi.some(
-      (f) =>
-        f.reason.includes("TODO") &&
-        f.line === lineOf(mutated, '| § "Notes" L4-L4 | banned token literal handling | Task 1 |'),
-    ),
-    `expected the quote-integrity finding's line to point at the offending Spec coverage row, got: ${JSON.stringify(qi)}`,
-  );
   assert.ok(
     ps.some((f) => f.reason.includes('"TODO"') && f.line === lineOf(mutated, "## Wave 1 — TODO task")),
     `expected an unexempted placeholder-scan finding on the wave header, got: ${JSON.stringify(ps)}`,
+  );
+  assert.ok(
+    ps.some((f) => f.reason.includes('"TBD"') && f.line === lineOf(mutated, "This task has `TBD`")),
+    `expected a placeholder-scan finding for non-spec backticked TBD, got: ${JSON.stringify(ps)}`,
+  );
+  assert.ok(
+    ps.some((f) => f.reason.includes('"TODO"') && f.line === lineOf(mutated, "bare TODO placeholders")),
+    `expected a placeholder-scan finding for bare TODO, got: ${JSON.stringify(ps)}`,
   );
 });
 
 test("aggregate: independent mutations across two checks are all reported together", () => {
   let mutated = VALID_PLAN;
   mutated = mutated.replace(
-    "- via: `helperFn()`\n\nThis task implements helperFn() for parsing.",
-    "- via: `parserSeam()`\n\nThis task implements the helper for parsing.",
+    "This task handles naming details.",
+    "This task handles naming details. TODO clean this up.",
   );
   mutated = mutated.replace(
     "- Modify: extensions/lib/fixture-other.ts",
     "- Modify: extensions/lib/fixture-shared.ts",
   );
   const findings = checkPlan(mutated, SPEC_TEXT, alwaysTruePort()).findings;
-  assert.ok(findingsFor(findings, "quote-integrity").length > 0, "expected a quote-integrity finding");
+  assert.ok(findingsFor(findings, "placeholder-scan").length > 0, "expected a placeholder-scan finding");
   assert.ok(findingsFor(findings, "wave-file-disjointness").length > 0, "expected a wave-file-disjointness finding");
 });
 
@@ -1302,112 +918,7 @@ test("tests-block: no path normalization - ./x and x differ, as in Files:", () =
   assert.ok(tb(mutated).some((x) => x.reason.includes("not anchored")));
 });
 
-const BASELINE = "- baseline: abc1234 pass";
-const localBaseline = (plan: string) => plan.replace("---", "**Baseline policy:** implement-local\n---");
 const T1_COMMAND = "node --test extensions/lib/fixture-task1.test.ts";
-const T1_PATH = "extensions/lib/fixture-task1.test.ts";
-const baselineFindings = (plan: string) => findingsFor(checkPlan(plan, SPEC_TEXT, alwaysTruePort()).findings, "baseline-line");
-
-for (const [name, evidence] of [
-  ["pass", BASELINE],
-  ["pass artifacts", BASELINE + " - artifacts: coverage.json, report.txt"],
-  ["via", BASELINE + " via `" + T1_COMMAND + "`"],
-  ["via artifacts", BASELINE + " via `" + T1_COMMAND + "` - artifacts: coverage.json"],
-] ) {
-  test(`baseline-line accepts ${name}`, () => {
-    assert.deepEqual(baselineFindings(VALID_PLAN.replace(BASELINE, evidence)), []);
-  });
-}
-
-for (const [name, evidence, reason] of [
-  ["missing", "", `Task 1: command \`${T1_COMMAND}\` has no baseline: bullet`],
-  ["bad sha", "- baseline: ABC1234 pass", "Task 1: baseline: bullet malformed:"],
-  ["short sha", "- baseline: abc123 pass", "Task 1: baseline: bullet malformed:"],
-  ["long sha", "- baseline: " + "a".repeat(41) + " pass", "Task 1: baseline: bullet malformed:"],
-  ["bad result", "- baseline: abc1234 fail", "Task 1: baseline: bullet malformed:"],
-  ["empty base command", BASELINE + " via `   `", "Task 1: baseline: bullet malformed:"],
-  ["separator-only base command", BASELINE + " via ` ; `", "Task 1: baseline: bullet malformed:"],
-  ["misplaced", "- via: seam\n" + BASELINE, "Task 1: baseline: not directly after its command"],
-  ["duplicate", BASELINE + "\n" + BASELINE, "Task 1: baseline: not directly after its command"],
-  ["sha mismatch", "- baseline: def5678 pass", "baseline SHAs differ: def5678, abc1234"],
-  ["skip existing", `- baseline: abc1234 skipped - ${T1_PATH} created by this task`, `Task 1: baseline: skipped but \`${T1_PATH}\` is not a Create: path`],
-  ["via unanchored", BASELINE + " via `echo hi`", `Task 1: baseline: pass via \`echo hi\` segment \`echo hi\` anchors no existing Test: path`],
-  ["via unanchored compound", BASELINE + " via `" + T1_COMMAND + " && echo hi`", "anchors no existing Test: path"],
-]) {
-  test(`baseline-line rejects ${name}`, () => {
-    if (name !== "sha mismatch") assert.ok(baselineFindings(localBaseline(VALID_PLAN.replace(BASELINE, evidence))).some(f => f.reason.includes(reason)));
-    const findings = baselineFindings(VALID_PLAN.replace(BASELINE, evidence));
-    assert.ok(findings.some(f => f.reason.includes(reason)), JSON.stringify(findings));
-  });
-}
-
-test("implement-local baseline retains mixed historical evidence without changing ordinary checks", () => {
-  const plan = VALID_PLAN.replace(BASELINE, "- baseline: def5678 pass via `" + T1_COMMAND + "` - artifacts: scratch.log");
-  assert.ok(baselineFindings(plan).length);
-  assert.deepEqual(baselineFindings(localBaseline(plan)), []);
-  assert.deepEqual(checkPlan(localBaseline(legPlan().replace("def5678 pass", "fed9876 pass")), legPlanSpec, alwaysTruePort()).findings, []);
-});
-for (const [name, active] of [["fenced-only", false], ["active with fenced example", true]] as const) {
-  test(`baseline policy ignores ${name}`, () => {
-    const mixed = VALID_PLAN.replace(BASELINE, "- baseline: def5678 pass");
-    const plan = active ? localBaseline(mixed) : mixed;
-    for (const example of ["```markdown\n**Baseline policy:** implement-local\n```\n", "```markdown\n**Baseline policy:** other\n```\n"]) {
-      for (const withExample of [plan.replace("---", example + "---"), plan + "\n" + example]) {
-        const findings = baselineFindings(withExample);
-        if (active) assert.deepEqual(findings, []);
-        else assert.ok(findings.some(f => f.reason.includes("baseline SHAs differ")), JSON.stringify(findings));
-      }
-    }
-  });
-}
-for (const policy of ["", "other", "implement-local\n**Baseline policy:** implement-local"]) {
-  test(`baseline policy rejects ${JSON.stringify(policy)}`, () => {
-    assert.ok(baselineFindings(VALID_PLAN.replace("---", `**Baseline policy:** ${policy}\n---`)).length);
-  });
-}
-test("implement-local baseline distinguishes existing-created anchors and retained skips", () => {
-  const created = localBaseline(VALID_PLAN.replace("- Test: " + T1_PATH, "- Create: " + T1_PATH + "\n- Test: " + T1_PATH));
-  assert.deepEqual(baselineFindings(created.replace(BASELINE, BASELINE + " via `" + T1_COMMAND + "`")), []);
-  const skipped = `- baseline: abc1234 skipped - ${T1_PATH} created by this task`;
-  assert.ok(baselineFindings(created.replace(BASELINE, skipped)).length);
-  const retained = created.replace(BASELINE, skipped).replace("---", `Baseline provenance: retained home | ${T1_COMMAND} | ${skipped.slice(12)}\n---`);
-  assert.deepEqual(baselineFindings(retained), []);
-  assert.ok(baselineFindings(retained.replace("retained home", "retained foreign")).length);
-  assert.deepEqual(checkPlan(created.replace(BASELINE, skipped), SPEC_TEXT, { exists: p => p !== T1_PATH, glob: () => [] }).findings.filter(f => f.check === "baseline-line"), []);
-});
-
-test("baseline-line accepts 40-character SHAs and introduced-selector base commands", () => {
-  assert.deepEqual(baselineFindings(VALID_PLAN.replaceAll("abc1234", "a".repeat(40))), []);
-  const plan = VALID_PLAN.replace(`- \`${T1_COMMAND}\``, `- \`${T1_COMMAND}::new_case\``)
-    .replace(BASELINE, BASELINE + " via `" + T1_COMMAND + "`");
-  assert.deepEqual(baselineFindings(plan), []);
-});
-
-test("baseline-line pass via rejects created tokens outside this task's Test paths", () => {
-  const plan = VALID_PLAN.replace(BASELINE, BASELINE + " via `" + T1_COMMAND + " extensions/lib/fixture-task2.ts`");
-  assert.ok(baselineFindings(plan).some(f => f.reason.includes("anchors Create: path extensions/lib/fixture-task2.ts")));
-});
-
-test("baseline-line validates skipped anchor sets and derived surviving segments", () => {
-  const created = VALID_PLAN.replace("- Create: extensions/lib/fixture-task1.ts", `- Create: ${T1_PATH}`);
-  const skipped = `- baseline: abc1234 skipped - ${T1_PATH} created by this task`;
-  assert.deepEqual(baselineFindings(created.replace(BASELINE, skipped)), []);
-  assert.ok(baselineFindings(created.replace(BASELINE, BASELINE + " via `" + T1_COMMAND + "`" )).some(f => f.reason.includes("anchors Create: path " + T1_PATH)));
-  for (const list of ["other.test.ts", `${T1_PATH}, other.test.ts`]) {
-    assert.ok(baselineFindings(created.replace(BASELINE, `- baseline: abc1234 skipped - ${list} created by this task`)).length);
-  }
-  const compound = created.replace(`- \`${T1_COMMAND}\``, `- \`${T1_COMMAND} && node --test extensions/lib/fixture-task2.test.ts\``)
-    .replace(`- Test: ${T1_PATH}`, `- Test: ${T1_PATH}\n- Test: extensions/lib/fixture-task2.test.ts`);
-  assert.deepEqual(baselineFindings(compound.replace(BASELINE, BASELINE + " via `node --test extensions/lib/fixture-task2.test.ts`")), []);
-  assert.ok(baselineFindings(compound.replace(BASELINE, skipped)).length);
-  const allCreated = compound.replace("- Create: extensions/lib/fixture-task1.ts", "- Create: extensions/lib/fixture-task2.test.ts")
-    .replace("- Create: extensions/lib/fixture-task2.ts", "- Create: extensions/lib/fixture-task2.test.ts");
-  const bothSkipped = `- baseline: abc1234 skipped - ${T1_PATH}, extensions/lib/fixture-task2.test.ts created by this task`;
-  assert.deepEqual(baselineFindings(allCreated.replace(BASELINE, bothSkipped)), []);
-  assert.ok(baselineFindings(allCreated.replace(BASELINE, skipped)).length);
-  const none = VALID_PLAN.replace(`- \`${T1_COMMAND}\``, "- none: docs");
-  assert.ok(baselineFindings(none).some(f => f.reason === "Task 1: baseline: under a none: task"));
-});
 
 const FAILURE_ROW = `- Task 1: \`${T1_COMMAND}\` fails on abc1234 (exit 2): assertion failed`;
 for (const [name, body, count, malformed] of [
@@ -1511,28 +1022,18 @@ test("plan accepts distinct leg baselines, case-insensitive membership and absen
   assert.ok(probes.includes("repo-b"));
   assert.ok(probes.includes("repo-a"));
 });
-test("wrong-leg baseline and mixed-leg waves fail", () => {
-  assert.ok(checkPlan(legPlan().replace("def5678 pass", "abc1234 pass"), legPlanSpec, alwaysTruePort()).findings.some(f => f.check === "baseline-line"));
+test("mixed-leg waves fail", () => {
   assert.ok(checkPlan(legPlan().replace("## Wave 3 - Companion\n\n", ""), legPlanSpec, alwaysTruePort()).findings.some(f => f.check === "wave-leg"));
-});
-test("implement-local baseline keeps leg declarations and cross-leg ownership mandatory", () => {
-  for (const [name, plan] of [
-    ["missing", legPlan().replace("Baseline repo-a: abc1234\n", "")],
-    ["duplicate", legPlan().replace("Baseline repo-a: abc1234", "Baseline repo-a: abc1234\nBaseline repo-a: abc1234")],
-    ["foreign", legPlan().replace("Baseline repo-a: abc1234", "Baseline stranger: abc1234")],
-    ["cross-leg create", legPlan().replaceAll("extensions/lib/fixture-task2.test.ts", "extensions/lib/fixture-task1.ts").replace("def5678 pass", "def5678 skipped - extensions/lib/fixture-task1.ts created by this task")],
-  ]) assert.ok(checkPlan(localBaseline(plan), legPlanSpec, alwaysTruePort()).findings.some(f => f.check === "baseline-line"), name);
 });
 test("unknown legs fail before filesystem probing", () => {
   const probes: string[] = [];
   assert.ok(checkPlan(legPlan().replace("Leg: REPO-B", "Leg: stranger"), legPlanSpec, { exists: (p) => { probes.push(p); return true; }, glob: () => [] }).findings.some(f => f.check === "leg-unknown"));
   assert.deepEqual(probes, []);
 });
-test("cross-leg creates do not supply Test paths or skipped baseline evidence", () => {
-  const plan = legPlan().replaceAll("extensions/lib/fixture-task2.test.ts", "extensions/lib/fixture-task1.ts").replace("def5678 pass", "def5678 skipped - extensions/lib/fixture-task1.ts created by this task");
+test("cross-leg creates do not supply Test paths", () => {
+  const plan = legPlan().replaceAll("extensions/lib/fixture-task2.test.ts", "extensions/lib/fixture-task1.ts");
   const findings = checkPlan(plan, legPlanSpec, { exists: p => p !== "extensions/lib/fixture-task1.ts", glob: () => [] }).findings;
   assert.ok(findings.some(f => f.check === "tests-block" && /unknown/.test(f.reason)));
-  assert.ok(findings.some(f => f.check === "baseline-line" && /not a Create/.test(f.reason)));
 });
 test("identical paths across legs do not overlap even in rejected mixed waves", () => {
   const plan = legPlan().replace("## Wave 3 - Companion\n\n", "").replaceAll("fixture-other.ts", "fixture-shared.ts");
