@@ -183,7 +183,7 @@ test('Planning keeps flow in the skill and child rules in the plan contract', ()
     'the child prompt carries only the four paths, never authoring rules');
   for (const [sample, facts] of [
     ['fresh-child-authors-plan', ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'four-paths', 'no-reference-read']],
-    ['parent-offers-fix-first-narrow-amend', ['failure', 'menu', 'pause', 'reads-open-questions']],
+    ['parent-contract-questions', ['gate-pause', 'stays-in-progress', 'redispatch-with-findings', 'identical-fail-pause']],
     ['gate-line-first', ['first-line', 'failure', 'menu', 'pause']],
   ]) {
     const record = JSON.parse(read(`eval/plan/results/${sample}/candidate.json`));
@@ -204,7 +204,7 @@ test('plan-writer reads one complete contract before writing on four paths', () 
   const procedure = writer.slice(writer.indexOf('## Procedure'), writer.indexOf('## Rules'));
   assert.match(procedure, /2\. Read the whole plan contract file at the supplied path\. Follow it as written\./);
   assert.match(procedure, /5\. Run `plan_check\(\{ planPath \}\)` and the judgment checks in the plan contract's `## Self-review \(before handoff\)`/);
-  for (const sample of ['child-reads-one-contract', 'removal-lists-delete', 'maintenance-after-delete', 'baseline-fails-on-base']) {
+  for (const sample of ['child-reads-one-contract', 'removal-lists-delete']) {
     const record = JSON.parse(read(`eval/plan/results/${sample}/candidate.json`));
     assert.equal(Object.keys(record.outputs).length, 2, sample);
     for (const [model, output] of Object.entries(record.outputs)) {

@@ -4,6 +4,8 @@ for: 00b78dd88c7daff9424af48b48c653e328a3eedd4fca0cfbfca88a64a7918f11
 
 wall: 36s
 
+This is sample-scoped coverage, not a target-wide pass. The unselected samples, `returned-line-recovery` among them, keep historical saved replies that this run did not rerun; they are not current passes.
+
 ## Change
 
 Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
