@@ -66,8 +66,8 @@ test('gate and procedure references point to the current owners', () => {
   assert.equal(hits.status, 1, hits.stdout + hits.stderr);
 });
 
-test('initial missing and empty patches fail admission while nonempty apply failures still stop', () => {
-  const integration = skill.match(/3\. \*\*Read and integrate\.\*\*[^\n]*/)[0];
+test('initial missing and empty patches fail admission and route to inline/bounded repair', () => {
+  const integration = skill.match(/3\. \*\*Integrate\.\*\*[^\n]*/)[0];
   assert.match(integration, /`test -s <patch>`/);
   const check = integration.match(/`(test -s <patch>)`/)[1];
   const patch = join(scratch, 'task.patch');
@@ -76,9 +76,8 @@ test('initial missing and empty patches fail admission while nonempty apply fail
     const result = spawnSync('bash', ['-c', check.replace('<patch>', '"$1"'), 'patch-admission', patch]);
     assert.equal(result.status === 0, accepted, name);
   }
-  assert.match(skill, /\| Missing or zero-byte initial patch[^\n]*\| \+1[^\n]*your work produced no patch/);
-  assert.match(integration, /nonempty initial patch[^\n]*fails[^\n]*staged[^\n]*stops/);
-  assert.match(integration, /In-place waves: nothing to apply/);
+  assert.match(integration, /missing, empty, or unappliable patch[^\n]*failed attempt/);
+  assert.match(integration, /singleton and in-place waves, nothing to apply/i);
 });
 
 test('home-relative HEAD reads retain plan and spec originals across dirty retries', () => {

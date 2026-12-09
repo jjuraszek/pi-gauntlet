@@ -1151,12 +1151,11 @@ test('planning completes interrupted sync and persists pending outcomes before f
   assert.match(plan, /Place a rebase-form Task 1 alone in Wave 1 marked `in-place`; keep the merge-form Task 1 as an ordinary wave task\./);
   const sdd = read('skills/gauntlet/implement/waves/waves.md');
   for (const clause of [
-    'For manifest `"mode":"in-place"`: `cwd` the branch checkout, no `worktree:`, the wave union as `SCOPED_TEST_COMMANDS`.',
-    'In-place waves: nothing to apply; the checkout already carries the work.',
-    '*In-place waves* dispatch with `cwd` the branch checkout and no `worktree:`; the child edits the checkout directly; apply no patch and run no snapshot recipe; print the same line with `delta none applied n/a`.',
-    "After the round: `git -C <worktree> add -A`; `git -C <worktree> diff --stat` against the recorded pre-repair tree decides emptiness; re-run the test gate for the touched tasks' `tests`;",
-    'Only when the gate is green and the latest `wave-reviewer` verdict is `SHIP`:',
-    'in-place waves commit a descendant commit without amending or `reset --soft`. Then mark every index of the original wave `complete` together;',
+    'Singleton wave (N == 1) or manifest `"mode":"in-place"`',
+    'For singleton and in-place waves, nothing to apply; the checkout already carries the work.',
+    'no `worktree: true`, no detached-HEAD snapshot commit, no `Rebuild`',
+    'Only when the scoped test gate is green and the latest `wave-reviewer` verdict is `SHIP`:',
+    'Run `git -C "<owning checkout>" commit -F -` supplying the message on stdin. Mark every wave index `complete` in `plan_tracker` together,',
   ]) assert.ok(sdd.includes(clause), clause);
   for (const marker of ['merge: unresolved', 'preserve the original commits', 'sync: unresolved', 'rebase --no-rebase-merges origin/<base>', 'Member replay: #<N> unresolved', 'every `pending` member in listed order', 'update-ref refs/gauntlet/rework-base/pr-<home> HEAD', 'Rework base: <sha>', 'final `Member replay:` outcomes', 'amendment path', 'before finishing', '../pr-head.md']) assert.ok(plan.includes(marker), marker);
 });

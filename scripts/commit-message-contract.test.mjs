@@ -236,7 +236,7 @@ test('loop worker and dispatcher carry wording and ledger-held home attribution'
   assert.match(worker, /Design states wins.*smaller change/);
   assert.match(worker, /one `choice` line per reading/);
   const waveCommit = read('skills/gauntlet/implement/waves/waves.md').split('7. **Commit.**')[1].split('\n')[0];
-  assert.match(waveCommit, /one `choice` line per recommendation/);
+  assert.match(waveCommit, /one `- choice \| <what the run chose> \| <why>` line per recommendation/);
   assert.match(driver, /no reading inside the approved spec resolves.*amendment surface/);
   assert.match(worker, /wording:.*absolute path/);
   assert.match(worker, /ticket:/);
@@ -380,7 +380,7 @@ test('plan task, plan handoff and wave commit sites delegate wording without tem
   const plan = read('skills/gauntlet/plan/plan.md');
   const contract = read('skills/gauntlet/plan/plan-contract.md');
   const wave = read('skills/gauntlet/implement/waves/waves.md');
-  const prerequisites = wave.split('## Prerequisites')[1].split('## Fix delta')[0];
+  const prerequisites = wave.split('## Prerequisites')[1].split('## Direct Access')[0];
   assert.match(prerequisites, /Read \[Subject, Body and Word sources\]/);
   for (const text of [plan, contract, wave, prerequisites]) assert.doesNotMatch(text, /commit -m "plan:|<imperative subject> \(ref/);
   assert.match(contract.slice(contract.indexOf('**Step 6: Commit**'), contract.indexOf('## Spec anchors')), /commit-message\.md/);
@@ -390,5 +390,5 @@ test('plan task, plan handoff and wave commit sites delegate wording without tem
   assert.match(wave, /manifest.*heading|heading.*manifest/);
   assert.match(wave, /ticket:/);
   assert.match(wave, /wording:/);
-  assert.ok(wave.includes('-m "wave integrated snapshot"'));
+  assert.doesNotMatch(wave, /wave integrated snapshot/);
 });
