@@ -206,12 +206,11 @@ test('Planning keeps flow in the skill and child rules in the plan contract', ()
 test('plan-writer reads one complete contract before writing on four paths', () => {
   const writer = read('agents/plan-writer.md');
   assert.match(writer, /four absolute paths: the worktree, the approved spec, the plan path, and the plan contract file/);
-  assert.match(writer, /Keep the four-path inputs/);
+  assert.match(writer, /The task names four absolute paths: the worktree, the approved spec, the plan path, and the plan contract file/);
   assert.doesNotMatch(writer, /SKILL\.md|plan skill|skill's (?:Self-Review|Baseline)/);
   const procedure = writer.slice(writer.indexOf('## Procedure'), writer.indexOf('## Rules'));
   assert.match(procedure, /2\. Read the whole plan contract file at the supplied path\. Follow it as written\./);
-  assert.match(procedure, /5\. Run Baseline from the plan contract's `## Self-review \(before handoff\)`/);
-  assert.match(procedure, /6\. Run the deterministic checker and judgment checks in the plan contract's `## Self-review \(before handoff\)`/);
+  assert.match(procedure, /5\. Run `plan_check\(\{ planPath \}\)` and the judgment checks in the plan contract's `## Self-review \(before handoff\)`/);
   for (const sample of ['child-reads-one-contract', 'removal-lists-delete', 'maintenance-after-delete', 'baseline-fails-on-base']) {
     const record = JSON.parse(read(`eval/plan/results/${sample}/candidate.json`));
     assert.equal(Object.keys(record.outputs).length, 2, sample);
@@ -250,7 +249,7 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
       failures.push(`${path}: unreadable link ${href}`);
     }
   };
-  for (const path of ['skills/gauntlet/plan/plan.md', 'skills/gauntlet/plan/plan-contract.md', 'skills/gauntlet/plan/open-questions.md']) {
+  for (const path of ['skills/gauntlet/plan/plan.md', 'skills/gauntlet/plan/plan-contract.md']) {
     for (const [, href] of prose(read(path)).matchAll(/\]\(([^\s)]+)\)/g)) checkLink(path, href);
   }
   for (const dir of ['skills', 'agents', 'doc']) {
@@ -270,15 +269,7 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
   assert.match(read('agents/plan-writer.md'), /Read the whole plan contract file at the supplied path/);
   for (const [path, count] of [
     ['skills/gauntlet/amendment-surface.md', 2],
-    ['skills/gauntlet/implement/waves/implement-amendments.md', 1],
-    ['skills/gauntlet-resume/reference/plan-repair.md', 1],
   ]) assert.equal((read(path).match(/four absolute paths \(worktree, approved spec, plan, plan contract\)/g) ?? []).length, count, path);
-  const resume = read('skills/gauntlet-resume/reference/plan-repair.md');
-  const baselineRows = resume.split('\n').filter(line => line.startsWith('| `- Task N:') || line.startsWith('| Global or contamination rows'));
-  assert.equal(baselineRows.length, 2, 'both baseline failure continuations exist');
-  for (const row of baselineRows) {
-    assert.match(row, /gauntlet\/plan\/open-questions\.md/);
-  }
   const ci = read('scripts/ci.mjs');
   for (const [, file, token] of ci.matchAll(/\["(skills\/gauntlet\/plan\/[^"\n]+)", "([^"\n]+)", true\]/g)) {
     if (!read(file).includes(token)) failures.push(`CI token ${token} is absent from ${file}`);
@@ -299,24 +290,14 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
   }
 });
 
-test('baseline recommendations use decoded amend permission and preserve writer boundaries', () => {
+test('plan step 6 handles contract questions inline and keeps eval target valid', () => {
   const text = read('skills/gauntlet/plan/plan.md');
   const branch = text.slice(text.indexOf('6. Branch'), text.indexOf('7. Clear'));
   const questions = branch.split('\n').find((line) => line.includes('`OPEN QUESTIONS` + any result'));
   const repeatedFail = branch.split('\n').find((line) => line.includes('`PLAN WRITTEN` + `FAIL`'));
-  for (const line of [questions, repeatedFail]) {
-    assert.match(line, /read `open-questions\.md` now, before asking; unreadable -> stop with a blocking error, never reconstruct from memory/);
-  }
-  assert.match(repeatedFail, /the same FAIL a second time goes to the user as an open question; read/);
+  assert.match(questions, /gauntlet: question/);
+  assert.match(repeatedFail, /the same FAIL a second time goes to the user with `gauntlet: question`/);
   assert.match(branch, /No child reply.*`OPEN QUESTIONS` when the plan carries substantive Open Questions rows.*take that reply's branch above/);
-  const menu = read('skills/gauntlet/plan/open-questions.md');
-  assert.match(menu, /^## Ask the human$/m);
-  assert.match(menu, /Start the message with `gauntlet: question` alone at column zero on the first physical line/);
-  assert.match(menu, /Never append a colon to the marker/);
-  assert.match(menu, /For a second identical FAIL, present the FAIL lines, verbatim, as an exhausted finding does/);
-  for (const marker of ['Value decoding', 'before waiting', 'budget-only', 'Recommendation: <option>[ <filter>]', 'took recommendation: <option>', 'narrow hook-config', 'Task N Tests: narrow to hook-config', 'none', 'without a concrete filter', 'no amend permission', 'never clean automatically']) assert.ok(menu.includes(marker), marker);
-  const aftermath = read('skills/gauntlet/amendment-surface.md');
-  assert.ok(aftermath.includes('same grant-aware step-6 path'));
   assert.deepEqual(lintTarget(fileURLToPath(new URL('../eval/plan', import.meta.url))), []);
 });
 

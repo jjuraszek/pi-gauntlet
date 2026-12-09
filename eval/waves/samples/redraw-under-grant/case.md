@@ -1,4 +1,3 @@
-bundle-: skills/gauntlet/implement/waves/chain-recovery.md
 bundle+: skills/gauntlet/amendment-surface.md
 # New component under permission
 

@@ -29,9 +29,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | brainstorm/user-review-gate | gate | skills/gauntlet/brainstorm/spec-pr.md | ## Publish row 4 | 4 - create-only retry |
 | brainstorm/human-batch | gate | skills/gauntlet/amendment-surface.md | ## 4. Human batch - one menu | item-letter |
 | brainstorm/human-batch | gate | skills/gauntlet/amendment-surface.md | ## Worked example | item-letter |
-| plan/step-6-baseline-failure | question | skills/gauntlet/plan/open-questions.md | ## Ask the human | X) options |
-| plan/step-6-baseline-dirty | question | skills/gauntlet/plan/open-questions.md | ## Ask the human | X) options |
-| plan/step-6-contract-questions | question | skills/gauntlet/plan/open-questions.md | ## Ask the human | X) options |
+| plan/step-6-contract-questions | question | skills/gauntlet/plan/plan.md | ## Author the plan | free |
 | implement/stop-note | question | skills/gauntlet/implement/waves/stop-note.md | ### Template | free |
 | implement/human-stop | question | skills/gauntlet/implement/loop/human-stop.md | # Human stop | free |
 | implement/discard-authorization | question | skills/gauntlet/implement/loop/human-stop.md | # Human stop | free |

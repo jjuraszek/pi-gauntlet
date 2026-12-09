@@ -32,7 +32,7 @@ Needs: <the input that unblocks delivery, in everyday words>
 
 ### Rules
 
-- Apply the [takeable-decision ladder](./escalation.md#escalation-and-funding) before emitting an execution decision note. Put repeated evidence in `Problem:`. For a stalled task or a task with no way forward, end with `Needs:` and no menu. Only a question about discard, redraw, a correction requiring review, or an unnamed paid or outside-repository action keeps its options and final `Recommendation:` line. For those questions apply [menu-layout](../../menu-layout.md).
+- Apply the [takeable-decision ladder](./waves.md#the-wave-loop) before emitting an execution decision note. Put repeated evidence in `Problem:`. For a stalled task or a task with no way forward, end with `Needs:` and no menu. Only a question about discard, redraw, a correction requiring review, or an unnamed paid or outside-repository action keeps its options and final `Recommendation:` line. For those questions apply [menu-layout](../../menu-layout.md).
 - Bracketed header clause only when an escalated round actually ran; omit it when no model was resolvable or the dispatch errored.
 - For review stalls, quote only residual issues from the final review report; do not summarize history.
 - For fact asks, put one `Searched: <where> - <result>` line per lookup directly under `Problem:`, in lookup order. For an unavailable named tool, write `Searched: <tool> - not available`. Omit `Searched:` for decisions.

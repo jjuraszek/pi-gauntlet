@@ -236,7 +236,6 @@ const tokenChecks = [
   ["agents/conformance-reviewer.md", "This is the only exception to", false],
   ["agents/wave-reviewer.md", "met | unmet | out-of-scope", true],
   ["skills/gauntlet/implement/waves/wave-reviewer-prompt.md", "TRAJECTORY: CONVERGING", true],
-  ["skills/gauntlet/implement/waves/dispatch-contract.md", "WAVE_VERDICT_SCHEMA", true],
   ["skills/gauntlet/plan/plan-contract.md", "is never waivable", true],
   // council provenance / probe-before-apply / standing amend approval
   ["agents/spec-council-member.md", "probed:", true],
@@ -279,7 +278,6 @@ const tokenChecks = [
   // absent (spec-in-hand resume path and pi-intercom are gone)
   ["skills/gauntlet/plan/plan.md", "spec in hand", false],
   ["skills/gauntlet/plan/plan.md", "Resuming with", false],
-  ["skills/gauntlet/implement/waves/parallel-agents.md", "intercom", false],
   ["skills/gauntlet/SKILL.md", "intercom", false],
   ["doc/configuration.md", "intercom", false],
   // unchanged surface (must still be present)

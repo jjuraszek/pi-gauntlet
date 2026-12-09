@@ -30,10 +30,7 @@ function historicalReplies(record) {
 const skill = readFileSync(new URL('../skills/gauntlet/implement/waves/waves.md', import.meta.url), 'utf8');
 const template = readFileSync(new URL('../skills/gauntlet/wave-reviewer.md', import.meta.url), 'utf8');
 const wave = skill.split('## The Wave Loop')[1].split('## When a Subagent Fails')[0];
-
 const loadReference = name => { const path = new URL(`../skills/gauntlet/implement/waves/${name}.md`, import.meta.url); return existsSync(path) ? readFileSync(path, 'utf8') : ''; };
-const dispatch = loadReference('dispatch-contract');
-const amendments = loadReference('implement-amendments');
 
 test('integrated wave contract uses implementers then one post-gate wave review', () => {
   assert.doesNotMatch(wave, /agent: "(?:spec-reviewer|code-reviewer)"|SPEC_VERDICT_SCHEMA|CODE_VERDICT_SCHEMA/);
@@ -77,16 +74,6 @@ test('review points route findings to the orchestrator for verification before r
     assert.match(beforeRepair, scope, caller);
     assert.match(beforeRepair, /check each finding against [^.]*assigned diff/, caller);
   }
-});
-test('unified schema requires counted findings and preserves amendment carriers', () => {
-  const schema = JSON.parse(dispatch.match(/const WAVE_VERDICT_SCHEMA = (.*);/)[1]);
-  assert.deepEqual(schema.required, ['verdict', 'reasoning', 'findingCount', 'findings']);
-  assert.deepEqual(schema.properties.verdict.enum, ['SHIP', 'FIX_FIRST', 'REJECT']);
-  assert.equal(schema.additionalProperties, false);
-  for (const severity of ['critical','moderate','minor']) assert.equal(schema.properties.findings.properties[severity].minimum, 0);
-  assert.doesNotMatch(dispatch, /SPEC_VERDICT_SCHEMA|CODE_VERDICT_SCHEMA|behaviourChange/);
-  for (const name of ['IMPLEMENTER_STATUS_SCHEMA','ANSWER_SCHEMA','DIAGNOSIS_SCHEMA','PREPARE_SCHEMA','APPLY_SCHEMA']) assert.ok(dispatch.includes(name));
-  for (const token of ['redraws','previousApplyReport','failLines']) assert.ok(amendments.includes(token));
 });
 test('replacement samples and retired protocol inventory', () => {
   for (const name of ['one-review-per-wave','direct-report-read','repair-on-top','gate-repair-before-review','empty-delta-attempt','apply-failure-rebuild','escalation-same-tree','convergence-exception','funded-failure-stop','reject-stop','blocked-resume-tree']) {
@@ -376,53 +363,6 @@ test('repair snapshot exports only the repair delta and runs teardown after appl
   assert.equal(JSON.parse(readFileSync(observed + '.json', 'utf8')).worktreePath, tree);
   assert.ok(readFileSync(observed + '.list', 'utf8').split('\n').includes(`worktree ${tree}`));
   assert.equal(readFileSync(observed + '.index', 'utf8'), 'repaired\n');
-});
-
-test('rebuild restores base-owned Delete paths without touching siblings or passing empty path lists', () => {
-  const rebuild = loadReference('escalation').split('\n## Rebuild\n')[1];
-  assert.ok(rebuild.includes('rebuild: task <n> - delta apply failed'));
-  for (const token of ['trailing `:N[-M]` stripped', '`Delete` paths', 'ls-tree -r --name-only "$WAVE_BASE_SHA" -- <Delete paths>', 'Skip a command with no paths']) assert.ok(rebuild.includes(token), token);
-  assert.match(rebuild, /deduplicated and excluding every `Create` path/);
-  assert.match(skill, /only Test\/Test may share a path/);
-  assert.ok(Buffer.byteLength(skill) < 50000);
-  const commands = Object.fromEntries(['rm', 'ls-tree', 'restore'].map(command => [command, rebuild.match(new RegExp('`(git -C <worktree> ' + command + '[^`]+)`'))[1]]));
-  const cases = [
-    { name: 'present and absent Delete with suffixes', paths: { Create: ['new.txt:1'], Modify: ['existing.txt:1-2'], Test: ['new.txt:2', 'existing.txt:3'], Delete: ['removed.txt:1-2', 'absent.txt:4'] }, restore: ['existing.txt', 'removed.txt'], calls: ['rm', 'ls-tree', 'restore'] },
-    { name: 'no Delete', paths: { Create: ['new.txt'], Modify: ['existing.txt'], Test: ['new.txt', 'existing.txt'] }, restore: ['existing.txt'], calls: ['rm', 'restore'] },
-    { name: 'absent Delete only', paths: { Delete: ['absent.txt:1'] }, restore: [], calls: ['ls-tree'] },
-    { name: 'Create wins over Delete and Test', paths: { Create: ['new.txt', 'removed.txt'], Test: ['new.txt'], Delete: ['removed.txt'] }, restore: [], calls: ['rm', 'ls-tree'] },
-  ];
-  for (const scenario of cases) {
-    const f = fixture();
-    writeFileSync(join(f.repo, 'sibling.txt'), 'accepted sibling\n');
-    git(f.repo, 'add', '-A');
-    const siblingBlob = git(f.repo, 'rev-parse', ':sibling.txt');
-    const paths = Object.fromEntries(Object.entries(scenario.paths).map(([kind, values]) => [kind, [...new Set(values.map(p => p.replace(/:\d+(?:-\d+)?$/, '')))]]));
-    const calls = [];
-    function run(command, values) {
-      if (!values.length) return '';
-      calls.push(command);
-      const script = commands[command].replaceAll('<worktree>', quote(f.repo)).replaceAll('$WAVE_BASE_SHA', f.base).replace(/<(?:Delete )?paths>/, values.map(quote).join(' '));
-      const result = spawnSync('bash', ['-e', '-c', script], { encoding: 'utf8' });
-      assert.equal(result.status, 0, `${scenario.name}: ${result.stderr}`);
-      return result.stdout.trim();
-    }
-    const create = paths.Create ?? [];
-    run('rm', create);
-    const deletedAtBase = run('ls-tree', paths.Delete ?? []).split('\n').filter(Boolean);
-    const restore = [...new Set([...(paths.Modify ?? []), ...(paths.Test ?? []), ...deletedAtBase])].filter(p => !create.includes(p));
-    assert.deepEqual(restore, scenario.restore, scenario.name);
-    run('restore', restore);
-    assert.deepEqual(calls, scenario.calls, scenario.name);
-    for (const path of restore) {
-      assert.equal(readFileSync(join(f.repo, path), 'utf8'), git(f.repo, 'show', `${f.base}:${path}`) + '\n', scenario.name);
-      assert.equal(git(f.repo, 'rev-parse', `:${path}`), git(f.repo, 'rev-parse', `${f.base}:${path}`), scenario.name);
-    }
-    for (const path of create) assert.equal(existsSync(join(f.repo, path)), false, scenario.name);
-    assert.equal(existsSync(join(f.repo, 'absent.txt')), false, scenario.name);
-    assert.equal(readFileSync(join(f.repo, 'sibling.txt'), 'utf8'), 'accepted sibling\n', scenario.name);
-    assert.equal(git(f.repo, 'rev-parse', ':sibling.txt'), siblingBlob, scenario.name);
-  }
 });
 
 test('rebuild Delete sample retains passing candidate facts for successful replay models', () => {

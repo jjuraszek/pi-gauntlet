@@ -25,7 +25,8 @@ If no spec exists, recommend `/skill:gauntlet` and await the user's explicit cho
 ## Boundaries
 
 - Read code and docs: yes
-- Dispatch `plan-writer` to write the plan to the sibling `plans/` dir of the spec: yes; the main loop never writes it
+- Dispatch `plan-writer` for initial plan authoring to the sibling `plans/` dir of the spec: yes; the main loop never writes the initial plan
+- Use bounded parent `edit` on an existing plan for small fixes and amendments (then re-run `plan_check({ planPath })`): yes
 - Edit or create any other files: no
 - Write implementation code: never inside this skill.
 - Commit the plan on the worktree branch (same branch as the spec) at Execution Handoff; never land it on `main`.
@@ -64,8 +65,8 @@ The main loop never writes the plan. One fresh `plan-writer` child does the reco
 5. `plan_check({ planPath: "<abs plan path>" })` in the parent. This is the stamping call; run it whichever line the child replied with.
 6. Branch on the pair (child reply, parent check).
    - `PLAN WRITTEN` + `PASS` -> step 7.
-   - `OPEN QUESTIONS` + any result -> read the section; absent or exactly `- none` takes the `PLAN WRITTEN` branch. For substantive rows, read `open-questions.md` now, before asking; unreadable -> stop with a blocking error, never reconstruct from memory.
-   - `PLAN WRITTEN` + `FAIL` -> re-dispatch per step 3 with the verbatim `FAIL (...)` output as the `Findings:` block, then step 5. Once per verbatim FAIL output: the same FAIL a second time goes to the user as an open question; read `open-questions.md` now, before asking; unreadable -> stop with a blocking error, never reconstruct from memory.
+   - `OPEN QUESTIONS` + any result -> read `## Open Questions`; absent or exactly `- none` takes the `PLAN WRITTEN` branch. For substantive rows (contract questions), ask the human. Start the message with `gauntlet: question` alone on the first physical line followed by a newline (per [menu-layout.md](../menu-layout.md)), present the rows, wait for answers (keeping phase `plan` as `in_progress` and its substep, with no stamp or `plan_tracker` init), then re-dispatch per step 3 with the answers as the `Findings:` block and re-run step 5.
+   - `PLAN WRITTEN` + `FAIL` -> re-dispatch per step 3 with the verbatim `FAIL (...)` output as the `Findings:` block, then step 5. Once per verbatim FAIL output: the same FAIL a second time goes to the user with `gauntlet: question` alone on the first physical line followed by a newline and the verbatim FAIL lines (keeping phase `plan` as `in_progress` and its substep).
    - No child reply (the step 3 entry branch on a restored plan) -> read the result as if the reply were `OPEN QUESTIONS` when the plan carries substantive Open Questions rows, else `PLAN WRITTEN` (section absent or exactly `- none`), and take that reply's branch above; a `FAIL` re-dispatch overwrites the restored plan with a repaired one.
 7. Clear the substep (`phase_tracker({ action: "substep", phase: "plan", substep: null })`). Read the plan once, then follow [Execution Handoff](#execution-handoff).
 
@@ -87,7 +88,7 @@ After `plan_tracker` initializes the tasks, read the file named by the phase tra
 ## Red Flags — STOP
 
 - About to start executing the plan yourself
-- A `scout` recon dispatch, or a parent `write`/`edit` on the plan path
+- A `scout` recon dispatch, or a parent `write` creating the initial plan path
 
 ## Project overrides
 
