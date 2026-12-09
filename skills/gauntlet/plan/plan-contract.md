@@ -38,6 +38,8 @@ Split mixed waves into consecutive leg-homogeneous waves, preserving dependencie
 
 ## Waves and tasks
 
+Give `## Integration` entries no plan task. For an acceptance row or Design clause that pairs repository work with an external action, task only the repository-delivered functionality and keep the external command out of every task step and `Tests:` block.
+
 Group tasks into nonempty **waves** (`## Wave N - <label>`). Every `### Task N` sits inside a wave; an empty wave or an orphan task outside any wave fails `plan_check`. A wave is a maximal set of tasks that (a) have no ordering dependency on each other, (b) own **pairwise-disjoint files**, and (c) contend on **no shared mutable runtime resource** (same DB/schema, port, fixture file, external service, shared temp path).
 
 - Group independent tasks into the same wave by default.
