@@ -327,6 +327,13 @@ test("implementWriteGuardApplies: requires an armed flow and a parent process", 
   assert.equal(implementWriteGuardApplies("complete", "in_progress", true, true), false); // subagent child
 });
 
+test("implementWriteGuardApplies: scopes Guard 4 to engine === loop", () => {
+  const guard = implementWriteGuardApplies as (...args: unknown[]) => boolean;
+  assert.equal(guard("complete", "in_progress", true, false, "loop"), true);
+  assert.equal(guard("complete", "in_progress", true, false, "waves"), false);
+  assert.equal(guard("complete", "in_progress", true, false, undefined), false);
+});
+
 test("implementExemptDirs: adds each spec dir's sibling plans dir, deduped", () => {
   assert.deepEqual(implementExemptDirs(["doc/specs"]), ["doc/specs", "doc/plans"]);
   assert.deepEqual(implementExemptDirs(["specs"]), ["specs", "plans"]);

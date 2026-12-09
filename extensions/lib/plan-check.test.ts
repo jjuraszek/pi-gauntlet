@@ -1660,3 +1660,66 @@ test("manifest uses normalized legs and omits unmarked prose and no-tests comman
   assert.deepEqual(JSON.parse(renderManifest(noTests.parsed, '/p', '/s').split('\n')[1]), { task: 9, wave: 1, heading: 'Docs', files: [{kind: 'Modify', path: 'README.md'}], tests: [] });
   assert.equal(checkPlan(ledger(), ledgerSpec, emptyPort).ledger, true);
 });
+
+test("lean task plans pass without anchors, coverage table, or baseline bullets, and enforce wave/task/verification structure", () => {
+  const leanPlan = [
+    "# Lean Plan",
+    "**Spec:** `doc/specs/fixture-spec.md`",
+    "**Verification:** npm run fixture-verify",
+    "",
+    "---",
+    "",
+    "## Wave 1 - Implementation",
+    "",
+    "### Task 1: Implement helper",
+    "",
+    "**Files:**",
+    "- Create: extensions/lib/fixture-task1.ts",
+    "- Test: extensions/lib/fixture-task1.test.ts",
+    "",
+    "**Tests:**",
+    "- `node --test extensions/lib/fixture-task1.test.ts`",
+    "",
+    "Ensure `TODO` handling matches the spec.",
+  ].join("\n");
+  const leanResult = checkPlan(leanPlan, SPEC_TEXT, alwaysTruePort());
+  assert.deepEqual(leanResult.findings, []);
+
+  const retiredChecks = new Set([
+    "anchor-resolution",
+    "table-closure",
+    "waiver-literal",
+    "quote-integrity",
+    "baseline-line",
+  ]);
+  const legacyPlan = [
+    "# Legacy Plan",
+    "**Spec:** `doc/specs/fixture-spec.md`",
+    "**Verification:** npm run fixture-verify",
+    "",
+    "## Wave 1 - Legacy",
+    "### Task 1: Legacy task",
+    '**Spec:** doc/specs/fixture-spec.md § "Nonexistent" L999-L1000',
+    "**Files:**",
+    "- Modify: extensions/lib/fixture-task1.ts",
+    "**Tests:**",
+    "- `node --test extensions/lib/fixture-task1.test.ts`",
+    "- baseline: invalid-line-format",
+    "",
+    "## Spec coverage",
+    "| anchor | requirement | owner |",
+    "|---|---|---|",
+    '| § "Nonexistent" L999-L1000 | old | Task 1 |',
+  ].join("\n");
+  const legacyResult = checkPlan(legacyPlan, SPEC_TEXT, alwaysTruePort());
+  assert.deepEqual(legacyResult.findings.filter((f) => retiredChecks.has(f.check)), []);
+
+  const emptyWave = leanPlan + "\n\n## Wave 2 - Empty\n";
+  assert.ok(checkPlan(emptyWave, SPEC_TEXT, alwaysTruePort()).findings.length > 0, "empty wave must fail");
+
+  const orphanTask = leanPlan.replace("## Wave 1 - Implementation\n", "");
+  assert.ok(checkPlan(orphanTask, SPEC_TEXT, alwaysTruePort()).findings.length > 0, "orphan task outside wave must fail");
+
+  const emptyVerification = leanPlan.replace("**Verification:** npm run fixture-verify", "**Verification:**   ");
+  assert.ok(checkPlan(emptyVerification, SPEC_TEXT, alwaysTruePort()).findings.length > 0, "empty Verification must fail");
+});
