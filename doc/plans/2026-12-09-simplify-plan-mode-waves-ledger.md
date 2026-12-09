@@ -6,7 +6,6 @@ checks: commands
 iterations: 12
 allowance: 10
 returned: 9 | home | 0d60024337afaae0803f4a21c00d7a6726145146
-pending: verify | home | 69eeed2778f64efa9b578c33c160d15d2c7f8857
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -32,3 +31,4 @@ row 6 done | Unified amendment-surface.md to one main-loop edit/plan_check/plan_
 row 7 done | Verified loop engine files and scripts/loop-*.test.mjs are untouched, shared loop contracts hold, and all 255 loop unit and contract tests pass | nothing new to build on
 row 8 done | Rewrote plan-contract.md, updated affected docs, and verified ASCII, compact tables, size caps (Option B), and forge-skill rules across all 64 modified .md files | Lean skills/gauntlet/plan/plan-contract.md (182 lines) and updated doc/implement-engines.md, doc/personas.md, doc/configuration.md, doc/gate-contract.md, and README.md
 row 9 done | Reconciled all 7 eval targets, updated intent.md, removed retired samples, added 3 new samples, and passed all 12 selected behavior replays | Reuse updated eval/waves, eval/plan, eval/implementer, eval/wave-reviewer, eval/gauntlet, eval/gauntlet-resume, and eval/gauntlet-handoff fixtures and reports
+repair verification | home 69a2813 | iteration 12
