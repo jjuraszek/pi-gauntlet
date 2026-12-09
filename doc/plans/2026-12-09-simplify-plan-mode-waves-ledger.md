@@ -3,9 +3,9 @@
 base: cc280915103ea05653199e7af1ea5d8e3586257d
 verification: npm test
 checks: commands
-iterations: 8
+iterations: 9
 allowance: 10
-returned: 6 | home | acdee1eb26e1769babcec0b274822f161efb8b4b
+returned: 7 | home | 5960cede1ee0edb795a3a380e934d75508f49c48
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ returned: 6 | home | acdee1eb26e1769babcec0b274822f161efb8b4b
 | 4 | done | 1 | timeout -k 30 60 node --test scripts/implement-failure-paths.test.mjs; 4 passed; 0 failed |
 | 5 | done | 1 | timeout -k 30 60 node --test scripts/wave-review.test.mjs; 9 passed; 0 failed |
 | 6 | done | 1 | timeout -k 30 60 node --test scripts/implement-amendment.test.mjs; 4 passed; 0 failed |
-| 7 | open | 0 | |
+| 7 | done | 1 | timeout -k 30 90 node --test extensions/lib/loop-admission.test.ts scripts/loop-*.test.mjs; 255 passed; 0 failed |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
 
@@ -28,3 +28,4 @@ row 3 done | Added edit to plan-writer tools, scoped write to missing plans and 
 row 4 done | Deleted the six retired plan/waves reference files, moved Fix fan-out into requesting-review.md, and cleared live references across skills, docs, scripts, and eval inputs | Reuse requesting-review.md #fix-fan-out and updated plan.md/plan-repair.md/implement-failure-paths.test.mjs
 row 5 done | Rewrote waves.md as active-executor loop with Recovery, trimmed stop-note.md, dropped outputSchema/Clauses from implementer and wave-reviewer, and updated contract tests | Reuse active-executor waves.md (196 lines), stop-note.md (38 lines), and updated wave-review/anchored-task tests
 row 6 done | Unified amendment-surface.md to one main-loop edit/plan_check/plan_tracker path for all callers and removed implement-only amendment and Baseline aftermath | Reuse unified amendment-surface.md, updated eval/gauntlet/target.json slice, and scripts/implement-amendment.test.mjs contract check
+row 7 done | Verified loop engine files and scripts/loop-*.test.mjs are untouched, shared loop contracts hold, and all 255 loop unit and contract tests pass | nothing new to build on
