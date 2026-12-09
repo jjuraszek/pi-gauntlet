@@ -1,5 +1,6 @@
 # Implement failure-path recovery: read the originals
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - 1. Implementer return carries identity; guard off, 2. Failed-chain recovery reads the original, 3. Amend-apply derives the inventory from the committed originals, Documentation rows
 **Goal:** Make an implement run survive an implementer returning `NEEDS_CONTEXT`/`BLOCKED` and an amend batch applying, by deleting the three second copies that break today - the agent-less diagnosis carrier, the report-carried plan inventory, and the implementer completion guard - and reading the original state each already has (the structured-output capture file, the committed plan and spec, the wave loop's own patch check); add a spec-council check that no spec requirement is sourced from a PR title or body.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.; fund 2 fix rounds
 **Engine:** waves

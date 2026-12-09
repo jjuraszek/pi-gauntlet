@@ -1,5 +1,6 @@
 # Conditional gauntlet rules load on demand; always-read satellite files fold back
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - D2. Four on-demand files, D3. What stays in the main files, D5. References
 **Goal:** A gauntlet run stops loading rules for situations it never reaches. The rules for pushing rework to an open pull request, for a loop human stop or spec amendment, and for a failed, escalated, rebuilt or resumed wave move out of `ship.md`, `loop.md` and `waves.md` into four files, each one meaningful group of related instructions read when any of its listed triggers is entered. Three small files that every run of their engine reads anyway fold back into their main file, so they stop costing a read call. No rule changes meaning; only where it lives and when it is read.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

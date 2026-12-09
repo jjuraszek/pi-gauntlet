@@ -1,5 +1,6 @@
 # Final-verification ownership in plan coverage (gh-24)
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - fully
 **Ticket:** jjuraszek/pi-gauntlet#24
 **Amends:** `doc/specs/2026-08-31-gh-19-deterministic-plan-checker.md` - the "Plan parser" owner-grammar bullet ("Requirement rows: owner = comma-separated `Task <n>` list, or `waived: <reason>`") and check catalog rows `table-closure` and `quote-integrity`. Replacement owner grammar: `Task <n>` list, or `Verification`, or `waived: <reason>`. Everything else in gh-19 stays binding. The predecessor banner is already applied in-tree (line 3 of gh-19, uncommitted); commit it, do not re-author.
 

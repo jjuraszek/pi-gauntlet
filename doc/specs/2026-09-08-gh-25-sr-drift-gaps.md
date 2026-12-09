@@ -1,5 +1,6 @@
 # Close the SR/CR drift gaps that conformance catches a phase late (#25)
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - fully
 Ticket: GitHub issue [#25](https://github.com/jjuraszek/pi-gauntlet/issues/25). Verbatim ask: "make sure each change is surgical and minimal. less code/md instruction = less to maintain."
 
 ## Problem
