@@ -155,15 +155,8 @@ test('evidenced drafted corrections are amend items while redraws retain the gat
     for (const marker of ['approved drafted acceptance-criteria row', 'quoted test, assertion, or code line', '`BLOCKED`/`NEEDS_CONTEXT`', 'reviewer-only or taste', 'ticket rows', 'row add/remove', 'problem statement', 'component boundary', 'full gate', 'disposition-only change', 'keeps the cut question']) assert.ok(text.includes(marker), `${path}: ${marker}`);
   }
   const aftermath = read('skills/gauntlet/amendment-surface.md');
-  for (const marker of ['row identity', 'iterations and allowance', 'including each `granted` record', 'reopened by amendment', 'at most two aftermath items', 'evidence repeating an already-applied', 'without restoration']) assert.ok(aftermath.includes(marker), marker);
+  for (const marker of ['row identity', 'iterations and allowance', 'including each `granted` record', 'reopened by amendment']) assert.ok(aftermath.includes(marker), marker);
   assert.ok(!aftermath.includes('Never auto-edit ticket or approved drafted AC row texts'));
-});
-
-test('baseline implement-only maintenance preserves staged repairs and truthful execution identity', () => {
-  const surface = read('skills/gauntlet/amendment-surface.md');
-  for (const marker of ['preserve staged repairs', 'no test execution', 'failing command, assertion or path', 'corresponding repair evidence', 'unrelated regressions', 'budget-only', 'malformed', 'redraw', 'existing task gate loop', 'Repeated authorized intermediate evidence']) assert.ok(surface.includes(marker), marker);
-  const skill = read('skills/gauntlet/plan/plan-contract.md');
-  for (const marker of ['identified execution tree', 'nonzero executed-test count', 'zero tests', 'original per-leg declarations', 'no endpoint-tree equivalence']) assert.ok(skill.includes(marker), marker);
 });
 
 test('Planning keeps flow in the skill and child rules in the plan contract', () => {
@@ -267,9 +260,6 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
   }
   assert.deepEqual(failures, []);
   assert.match(read('agents/plan-writer.md'), /Read the whole plan contract file at the supplied path/);
-  for (const [path, count] of [
-    ['skills/gauntlet/amendment-surface.md', 2],
-  ]) assert.equal((read(path).match(/four absolute paths \(worktree, approved spec, plan, plan contract\)/g) ?? []).length, count, path);
   const ci = read('scripts/ci.mjs');
   for (const [, file, token] of ci.matchAll(/\["(skills\/gauntlet\/plan\/[^"\n]+)", "([^"\n]+)", true\]/g)) {
     if (!read(file).includes(token)) failures.push(`CI token ${token} is absent from ${file}`);

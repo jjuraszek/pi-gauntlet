@@ -44,3 +44,32 @@ test('handoff and implement entry establish originals with path-scoped staging',
   assert.match(prerequisites, /status --porcelain -- "<home-relative plan path>" "<home-relative spec path>"/);
   assert.match(prerequisites, /add -- "<home-relative plan path>" "<home-relative spec path>"/);
 });
+
+test('amendment-surface uses one unified main-loop path for every caller', () => {
+  const text = read('skills/gauntlet/amendment-surface.md');
+  for (const retired of [
+    '## Implement-local maintenance boundaries',
+    'Implement callers only, with a task plan',
+    'Amend-prepare:',
+    'Amend-apply:',
+    'APPLY_SCHEMA',
+    'the main loop never edits the plan text',
+    'anchor repair (the `plan-writer` amend dispatch',
+  ]) {
+    assert.equal(text.includes(retired), false, `retired token still present: ${retired}`);
+  }
+  for (const required of [
+    'edit affected plan entries directly with `edit`',
+    'dispatch `plan-writer`',
+    '`Amend:`',
+    'plan_check({ planPath })',
+    'reconcile `plan_tracker`',
+    'Commit spec + plan together',
+    '**Amend-grant:**',
+    '**Value decoding**',
+    '# Ledger - loop engine',
+    'Preserve scope indices on disposition-only amendments',
+  ]) {
+    assert.ok(text.includes(required), `missing required token: ${required}`);
+  }
+});

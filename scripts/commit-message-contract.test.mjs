@@ -137,7 +137,7 @@ test('spec, consent, housekeeping and citation-repair commits delegate wording',
   const spec = read('skills/gauntlet/brainstorm/spec-finalization.md');
   assert.match(spec.slice(spec.indexOf('Then commit the spec'), spec.indexOf('Evaluate the summary')), /commit-message\.md/);
   assert.match(spec, /same subject as the home spec commit/);
-  const consent = read('skills/gauntlet/amendment-surface.md').split('## Implement-local maintenance boundaries')[0];
+  const consent = read('skills/gauntlet/amendment-surface.md').split('## 1. Prepare - never apply yet')[0];
   assert.match(consent, /commit-message\.md/);
   assert.doesNotMatch(consent, /printf 'grant:|batch's `amend:` commit/);
   const fix = read('skills/housekeeping/reference/fix.md');

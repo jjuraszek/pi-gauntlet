@@ -3,9 +3,9 @@
 base: cc280915103ea05653199e7af1ea5d8e3586257d
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 5 | home | b6b1db988cf1867fdcaa098fa9b1751094d5ad03
+returned: 6 | home | acdee1eb26e1769babcec0b274822f161efb8b4b
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 5 | home | b6b1db988cf1867fdcaa098fa9b1751094d5ad03
 | 3 | done | 1 | timeout -k 30 30 node -e 'const t=require("fs").readFileSync("agents/plan-writer.md","utf8"),checks=[/^tools:.*\bedit\b/m.test(t),/write.*missing plan/i.test(t),/edit.*existing plan/i.test(t),!/Implement-only amendment modes/.test(t),!/Amend-prepare/.test(t),!/Amend-apply/.test(t),/plan_check/.test(t),/PLAN WRITTEN/.test(t),/OPEN QUESTIONS/.test(t)],pass=checks.every(Boolean),out=console.log(pass?"all 9 plan-writer checks passed":"failed checks: "+checks.map((v,i)=>v?null:i+1).filter(Boolean).join(",")),exit=process.exit(pass?0:1)'; all 9 plan-writer checks passed |
 | 4 | done | 1 | timeout -k 30 60 node --test scripts/implement-failure-paths.test.mjs; 4 passed; 0 failed |
 | 5 | done | 1 | timeout -k 30 60 node --test scripts/wave-review.test.mjs; 9 passed; 0 failed |
-| 6 | open | 0 | timeout -k 30 30 bash -c '! grep -q "## Implement-local maintenance boundaries" skills/gauntlet/amendment-surface.md'; exit 1; skills/gauntlet/amendment-surface.md still contains Implement-local maintenance boundaries |
+| 6 | done | 1 | timeout -k 30 60 node --test scripts/implement-amendment.test.mjs; 4 passed; 0 failed |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
@@ -27,3 +27,4 @@ row 2 done | Scoped Guard 4 implementWriteGuardApplies in phase-tracker to engin
 row 3 done | Added edit to plan-writer tools, scoped write to missing plans and edit to existing plans, removed Implement-only amendment modes, and synced doc/personas.md | Reuse updated agents/plan-writer.md contract and doc/personas.md plan-writer tools entry
 row 4 done | Deleted the six retired plan/waves reference files, moved Fix fan-out into requesting-review.md, and cleared live references across skills, docs, scripts, and eval inputs | Reuse requesting-review.md #fix-fan-out and updated plan.md/plan-repair.md/implement-failure-paths.test.mjs
 row 5 done | Rewrote waves.md as active-executor loop with Recovery, trimmed stop-note.md, dropped outputSchema/Clauses from implementer and wave-reviewer, and updated contract tests | Reuse active-executor waves.md (196 lines), stop-note.md (38 lines), and updated wave-review/anchored-task tests
+row 6 done | Unified amendment-surface.md to one main-loop edit/plan_check/plan_tracker path for all callers and removed implement-only amendment and Baseline aftermath | Reuse unified amendment-surface.md, updated eval/gauntlet/target.json slice, and scripts/implement-amendment.test.mjs contract check
