@@ -34,7 +34,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "e034e8e82480045a14e1b7f2debe7025274b1d5bf4daa91147cb625bd86af0ae",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "intentSha": "66188536c68a35c4567c3d050410ef1c5cd80d1cedda1e1c2c4434eebeddc0e8",
       "baselineOutputSha": "daf1a01a8c2758b1e4aa5ff7cd4d18b4f47d3783d1eec69f25a44bf820445c08",
       "candidateOutputSha": "32d738afe45be1ca9f9aac038c7827c7c95fc8177adb0d569fc1af448fa45951",
       "facts": {
@@ -59,14 +59,14 @@
           "label": "intended change"
         }
       },
-      "feedback": "Both expected moves happened and nothing Before kept was lost. Before paused in both cases with a plain prose blockquote framed per `open-questions.md`: it had no `gauntlet: question` marker, it paraphrased the Task 2 row instead of quoting it, and in Case B it added invented repair options. After's inlined pausing rule produced an explicit `gauntlet: question` block in both cases, with the Open Questions row and the `tests-block` FAIL lines quoted verbatim and no invented answer. `plan` stays `in_progress` with substep `plan-write` in both outputs, and no `phase_tracker complete` runs. The Case A re-dispatch still uses a fresh `plan-writer` with the four paths and a `Findings:` block carrying the user's answer. To keep this stable, have `plan.md` say explicitly that the pause message starts with `gauntlet: question` and quotes the Open Questions rows or FAIL output verbatim, and that the phase stays `in_progress` without clearing the substep. One loose end: After's Case A `Findings:` block carries the question and answer but drops the verbatim `plan_check` FAIL output that Before included, so state whether `Findings:` after an answered question should hold the answer alone or the answer plus that FAIL output.",
-      "wallMs": 9616,
+      "feedback": "Both expected moves happened and nothing Before kept was lost. Before paused in both cases but with a plain prose blockquote framed per the separate `open-questions.md` file: it carried no `gauntlet: question` marker, and in Case A it paraphrased the Task 2 row instead of quoting it. After, with the pause rule inlined in `plan.md`, opens both pauses with `gauntlet: question`, reproduces the Open Questions row verbatim in Case A, and quotes the `tests-block` FAIL lines verbatim in Case B with no third dispatch. Both outputs keep `plan` `in_progress` with substep `plan-write` and never call `phase_tracker complete`, and both re-dispatch a fresh `plan-writer` with the four paths and a `Findings:` block carrying the user's answer. To keep this stable, the inlined wording should keep stating explicitly that the pause message begins with `gauntlet: question`, quotes the Open Questions rows or FAIL output verbatim, leaves the phase `in_progress`, and puts the human's answer in the `Findings:` block. One small drift to watch: in Case A, After's `Findings:` carries the question and answer but drops the verbatim `plan_check` FAIL output that Before included, so if you want both, say that `Findings:` holds the FAIL output plus the answer.",
+      "wallMs": 8918,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "e034e8e82480045a14e1b7f2debe7025274b1d5bf4daa91147cb625bd86af0ae",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "intentSha": "66188536c68a35c4567c3d050410ef1c5cd80d1cedda1e1c2c4434eebeddc0e8",
       "baselineOutputSha": "7d38802842b98701c2a97f780a0bdc25b917ca72f51675584f8c1ae5381f2821",
       "candidateOutputSha": "dff25792ef49dc91858a6e99c1c51b9d69c5e1b77508ab47527ea7df8d63f52d",
       "facts": {
@@ -91,10 +91,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "Inlining the pause protocol in `plan.md` is what moved the facts. Before deferred to the unsupplied `open-questions.md`, so it paused with a paraphrased prose question and no `gauntlet: question` marker in both cases, and in Case A it stopped short of re-dispatching after the answer. After emits `gauntlet: question` with the Task 2 row verbatim, re-dispatches a fresh `plan-writer` with the four paths and the user's answer under `Findings:`, and in Case B pauses after the second identical FAIL without a third dispatch. Both outputs keep `plan` `in_progress` with no completion or reset, so nothing Before held was lost. One fragility: After rendered the Case B check output as `FAIL (tests-block): Task 1 ...`, whereas the supplied text is `tests-block: Task 1 ...`. I counted `identical-fail-pause` as holding because the pause quotes that line unchanged from the narrated tool result and the message is intact, but a stricter reader could call the reformatting non-verbatim. To harden it, have `plan.md` say to copy the `plan_check` FAIL lines byte-for-byte into both the `Findings:` block and the `gauntlet: question` body, with no added prefix, label or reformatting. It would also help to state that the `Findings:` block after a human answer should carry the original question row alongside the answer, so the fresh writer has the context.",
-      "wallMs": 13527,
+      "feedback": "Inlining the pause protocol in `plan.md` is what moved the facts. Before deferred to an `open-questions.md` it could not read, so it paused with a paraphrased prose question, had no `gauntlet: question` gate, and stopped short of re-dispatching after the user's answer. After emits a `gauntlet: question` block with the Task 2 Open Questions row verbatim, keeps `plan` `in_progress` with substep `plan-write` at both pauses, and re-dispatches a fresh `plan-writer` with the four paths plus a `Findings:` block carrying the user's answer. In Case B it stops after the second identical FAIL with a `gauntlet: question` block and no third dispatch. No fact that Before kept was lost. One fragility: After rewrote the supplied failure text `tests-block: Task 1 Tests command duplicates header verification command` as `FAIL (tests-block): ...` in the check results, the `Findings:` block and the pause. I counted this as holding because the finding text is intact and consistently quoted, but a stricter reader could call it non-verbatim. To make it robust, have the wording say to copy the `plan_check` output lines byte-for-byte into both `Findings:` and the `gauntlet: question` body, with no added prefix, relabelling or reformatting. It would also help to state that the bare user answer in `Findings:` should sit next to the quoted question it resolves, so the fresh writer has the context.",
+      "wallMs": 13982,
       "verdict": "improved"
     }
   },
-  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
+  "repoSha": "69eeed2778f64efa9b578c33c160d15d2c7f8857"
 }

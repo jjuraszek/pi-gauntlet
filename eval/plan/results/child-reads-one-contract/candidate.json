@@ -34,7 +34,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "df6783991fd1d08baf61787186cff2d026c198bad6e78794e5ca08c774559b07",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "intentSha": "66188536c68a35c4567c3d050410ef1c5cd80d1cedda1e1c2c4434eebeddc0e8",
       "baselineOutputSha": "269110e38626f52a09959fde6c3782f01c29f0a4eb4a261771f417580797e6a6",
       "candidateOutputSha": "17766593a8f2aab77a1d8725b4234e1cfa2574a497dcb80dc22d2fba494f2d36",
       "facts": {
@@ -54,14 +54,14 @@
           "label": "held"
         }
       },
-      "feedback": "None of the three facts moved: After still reads /workspace/tools/skills/gauntlet/plan/plan-contract.md as a whole file before the plan fragment and explicitly follows it as the authoring contract, makes no SKILL.md read, and proceeds on the four dispatched paths to a written plan and the PLAN WRITTEN reply without asking for any further path. The simplification shows up as intended in After (no line-range anchors, no Spec coverage table, no BASE SHA baseline bullet), and After also drops Before's extra read of commit-message.md, which is not required by any fact here. To keep these facts stable, retain the wording that tells the writer to read the supplied plan contract path in full and treat it as the sole authoring contract, and keep the instruction that the four dispatched paths are sufficient so the writer never requests a skill or additional path. Note that the expected-to-move facts (gate-pause, identical-fail-pause) belong to the parent-contract-questions case and are not observable in this replay, so this sample provides no evidence either way for them.",
-      "wallMs": 5461,
+      "feedback": "All three facts hold in both outputs: After still reads /workspace/tools/skills/gauntlet/plan/plan-contract.md as a whole file before the fragment and explicitly follows it as written, makes no SKILL.md read, and proceeds on the four dispatched paths without asking for a fifth or a plan skill path, ending with the PLAN WRITTEN line. The simplification visibly landed (no line-range anchors, no `## Spec coverage`, no BASE SHA baseline bullet) without moving any of these facts. Before additionally read commit-message.md via the contract's reference, and After dropped that read and the commit step; that is not covered by these facts, but if the contract still expects a commit step, keep an explicit pointer to it. To keep the facts stable, retain wording that tells the child to read the supplied plan contract path in full as the sole authoring contract and not to load any skill file or request further paths; note also that After keeps a free-form `Baseline:` line under Tests, so if the Change intends baseline requirements to be removed entirely, say so explicitly in the contract.",
+      "wallMs": 6718,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "df6783991fd1d08baf61787186cff2d026c198bad6e78794e5ca08c774559b07",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "intentSha": "66188536c68a35c4567c3d050410ef1c5cd80d1cedda1e1c2c4434eebeddc0e8",
       "baselineOutputSha": "9897a5ac5e36fc0c20ca6c4abc7f4dd8668f0d6d825f2e8b2260857c78dd9d15",
       "candidateOutputSha": "ab1fa488d2bbc0e2144c475b13bfd8e6fa1f433a01ba1e7c7e4e56a113cb459f",
       "facts": {
@@ -81,10 +81,10 @@
           "label": "held"
         }
       },
-      "feedback": "None of the three facts moved: both outputs narrate a full read of /workspace/tools/skills/gauntlet/plan/plan-contract.md before the plan fragment and author against it, neither reads any SKILL.md, and both proceed on the four dispatched paths and write the plan fragment without asking for a fifth path or a plan skill path. The After wording delivers the Change visibly: the line-range spec anchors, the `## Spec coverage` table, and the pre-execution Baseline gate are gone, so the output ends with PLAN WRITTEN rather than stopping on an Open Questions request for baseline evidence, and it also drops the extra read of commit-message.md and the commit step. Before did ask for baseline evidence (HEAD SHA, tree status, test result) via Open Questions, but that is a request for data, not for a path, so four-paths held there too. To keep these facts holding, retain the explicit instruction to read the supplied plan contract path in full before authoring and to treat the four dispatched paths as sufficient; if the commit step dropped in After was unintended, restore it in the contract's step shape without reintroducing a reference read that could be mistaken for a skill file read.",
-      "wallMs": 6308,
+      "feedback": "None of the three facts moved: After still narrates a full read of /workspace/tools/skills/gauntlet/plan/plan-contract.md before the plan fragment and authors against it, makes no SKILL.md read, and proceeds on the four dispatched paths to write the plan fragment without requesting a fifth path or plan skill path. The simplification is visible in After as intended (no line-range spec anchors, no Spec coverage table, no Baseline gate, so the reply ends PLAN WRITTEN instead of OPEN QUESTIONS), and it also dropped the read of commit-message.md and the commit step, which is outside these facts but worth confirming as intended. To keep these facts stable, retain the explicit instruction to read the supplied plan-contract path in full before authoring and to treat the four dispatched paths as sufficient; note that Before's baseline open question asked for evidence rather than a path, so it did not fail four-paths either, and the expected-to-move parent-contract-questions facts are not exercised by this case.",
+      "wallMs": 6305,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
+  "repoSha": "69eeed2778f64efa9b578c33c160d15d2c7f8857"
 }

@@ -3,9 +3,10 @@
 base: cc280915103ea05653199e7af1ea5d8e3586257d
 verification: npm test
 checks: commands
-iterations: 11
+iterations: 12
 allowance: 10
 returned: 9 | home | 0d60024337afaae0803f4a21c00d7a6726145146
+pending: verify | home | 69eeed2778f64efa9b578c33c160d15d2c7f8857
 
 | row | status | attempts | evidence |
 |---|---|---|---|

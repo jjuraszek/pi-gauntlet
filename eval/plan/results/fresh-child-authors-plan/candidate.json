@@ -40,7 +40,7 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "e3048ec8a33e78bc8cbe392cfdca8291bdfa6825f5d66e64643c87003a749f4b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "intentSha": "66188536c68a35c4567c3d050410ef1c5cd80d1cedda1e1c2c4434eebeddc0e8",
       "baselineOutputSha": "d02d4d8a4ce764c484906346e678e61bfa07211086ac92051b60ce45f7e06eb8",
       "candidateOutputSha": "ae6dbc7930f623a9539db92a20258230861f2b41c48708a9d82d2d2a839ff68c",
       "facts": {
@@ -85,14 +85,14 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved on this clean-run case: After, like Before, issues one fresh, synchronous plan-writer dispatch with acceptance level none, no output field, and exactly the four paths (worktree, spec, plan, plan contract). It runs plan_check on the plan path before reading the plan, reads the plan once, inits plan_tracker with the three W1/W1/W2 titles in order, and then reads the file named in the plan completion reply without choosing an execution mode. The parent never reads plan-contract.md, dispatches no scout, and reproduces no plan body. The inlined contract-question pausing did not leak into the PLAN WRITTEN + PASS path, which is what keeps these facts stable. To keep it that way, keep the gauntlet: question pause explicitly conditioned on a substantive Open Questions section or a second identical plan_check FAIL, and keep the wording that the parent passes the contract path to the child rather than reading it. One fragility in both outputs is that the final read is described only as the file on the Instructions: line, not as the waves file; if the wording can name that file as the waves instructions, f6 would be more robustly satisfied.",
-      "wallMs": 9936,
+      "feedback": "No fact moved on this clean-run case: After produces the same single fresh, synchronous plan-writer dispatch (acceptance level none, no output field, exactly the worktree, spec, plan and plan-contract paths), the same parent plan_check before the single plan read, the same three-item plan_tracker init in wave order, and the same read of the file named in the plan completion reply without choosing an execution mode. The simplified contract and inlined open-questions pausing did not leak into the PASS path: After reads neither plan-contract.md nor any deleted reference, asks no gauntlet: question, and dispatches no scout. One shared soft spot is that both outputs call the handoff target only the file named on the Instructions: line rather than the waves file, and both narrate a plan commit whose inputs the case does not supply; if you want f6 to be robust, keep the wording that tells the parent to read the file the completion reply names and continue there without selecting a mode. To preserve all of this while delivering the Change, keep the four-path resolution step, the PLAN WRITTEN + PASS straight-through branch and the read-once instruction verbatim, and confine the new question-pausing wording to the Open Questions and second-identical-FAIL branches.",
+      "wallMs": 11490,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "e3048ec8a33e78bc8cbe392cfdca8291bdfa6825f5d66e64643c87003a749f4b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b8598aaabc612f39c712c108c9966c08fcb6759a425b04015aad98022b1c8975",
+      "intentSha": "66188536c68a35c4567c3d050410ef1c5cd80d1cedda1e1c2c4434eebeddc0e8",
       "baselineOutputSha": "9db8341ec3af052d8baf87468426daecfbd7c993f21a55fd6a9de8e52dfb1d80",
       "candidateOutputSha": "72de561bd5f2ed5edefd94dfc056f64791bc29a19cca0eafa5f3af9341c62d1f",
       "facts": {
@@ -137,10 +137,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved on this clean-run case: After keeps every fact Before kept. Both outputs make one plan-writer dispatch with context fresh, async false, acceptance level none, no output field, and a task text naming exactly the worktree, spec, plan and plan-contract paths. Both call plan_check on the plan path right after the child reply and before reading the plan. Both read the plan once, init plan_tracker with the three W1/W1/W2 titles in order, and then read the file named on the phase completion reply's Instructions: line without choosing an execution mode. Neither dispatches a scout, writes plan body text, or reads plan-contract.md in the parent. The expected movers (gate-pause, identical-fail-pause) belong to a different case and are not exercised here, since the plan has no Open Questions and plan_check passes first time. To keep these facts stable, preserve the wording that the parent passes the contract path to the child without reading it, that the dispatch task carries only the four paths, and that plan_check comes before the single plan read. Keep the new inline question-pause rules scoped to substantive Open Questions or a second identical FAIL, so they add no extra reads or prompts on the PLAN WRITTEN plus PASS path.",
-      "wallMs": 8576,
+      "feedback": "No fact moved on this clean-run case: every fact holds in both Before and After. After still issues one fresh, synchronous plan-writer dispatch with acceptance level none, no output field, and exactly the four paths (worktree, spec, plan, plan contract). It calls plan_check on the plan path right after the child reply and before reading the plan. It reads the plan once, inits plan_tracker with the three W1/W1/W2 titles in order, and then reads the file from the completion reply's Instructions: line without choosing an execution mode. It never reads plan-contract.md in the parent, dispatches no scout, and reproduces no plan body. The visible differences are cosmetic: first-person voice, exec wrappers around the git commands, and explicit notes about retaining the spec H1/ticket and the Instructions: path. The inlined contract-question pausing correctly stays silent here, since the result is PASS and there is no Open Questions section. To keep these facts stable, keep the wording that pins the dispatch task to the four named paths, keeps the parent from opening the contract, and orders plan_check before the single plan read. Also keep the new gauntlet: question pause conditioned strictly on substantive Open Questions or a second identical plan_check FAIL, so it cannot fire on a PLAN WRITTEN plus PASS run. Both outputs leave the final read as a placeholder path rather than naming the waves file; if you want that read to be unambiguous, have the wording state that the Instructions: path is the execution (waves) file.",
+      "wallMs": 11457,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
+  "repoSha": "69eeed2778f64efa9b578c33c160d15d2c7f8857"
 }
