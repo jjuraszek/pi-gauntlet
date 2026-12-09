@@ -235,7 +235,6 @@ const tokenChecks = [
   ["agents/conformance-reviewer.md", "(over-spec)", true],
   ["agents/conformance-reviewer.md", "This is the only exception to", false],
   ["skills/gauntlet/implement/waves/wave-reviewer-prompt.md", "TRAJECTORY: CONVERGING", true],
-  ["skills/gauntlet/plan/plan-contract.md", "is never waivable", true],
   // council provenance / probe-before-apply / standing amend approval
   ["agents/spec-council-member.md", "probed:", true],
   ["agents/spec-council-member.md", "End every finding with `probed:`", true],
@@ -311,7 +310,6 @@ const tokenChecks = [
   ["agents/spec-council-member.md", "no human input to match", true],
   ["agents/conformance-reviewer.md", "recorded in spec? yes", true],
   ["skills/gauntlet/conformance-check.md", "The spec's `## Acceptance criteria` section", true],
-  ["skills/gauntlet/plan/plan-contract.md", "deviates:", true],
   ["skills/gauntlet/ship/ship.md", "## Acceptance criteria", true],
   ["skills/gauntlet/ship/ship.md", "- deferred: <where>", true],
   // #40 gauntlet-handoff ownership boundary: delegates the core brief to cohort, never copies it

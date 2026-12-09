@@ -3,9 +3,9 @@
 base: cc280915103ea05653199e7af1ea5d8e3586257d
 verification: npm test
 checks: commands
-iterations: 9
+iterations: 10
 allowance: 10
-returned: 7 | home | 5960cede1ee0edb795a3a380e934d75508f49c48
+returned: 8 | home | c495790104aa741fc81f0532f22a354229559e8a
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 7 | home | 5960cede1ee0edb795a3a380e934d75508f49c48
 | 5 | done | 1 | timeout -k 30 60 node --test scripts/wave-review.test.mjs; 9 passed; 0 failed |
 | 6 | done | 1 | timeout -k 30 60 node --test scripts/implement-amendment.test.mjs; 4 passed; 0 failed |
 | 7 | done | 1 | timeout -k 30 90 node --test extensions/lib/loop-admission.test.ts scripts/loop-*.test.mjs; 255 passed; 0 failed |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 60 node --test scripts/gauntlet-tree-lint.test.mjs scripts/stage-skill-lint.test.mjs scripts/gate-contract-lint.test.mjs scripts/brainstorming-contract.test.mjs scripts/commit-message-contract.test.mjs; 176 passed; 0 failed; all 64 modified .md files pass ASCII, compact table, size (Option B), and forge-skill checks |
 | 9 | open | 0 | |
 
 ## Decisions
@@ -29,3 +29,4 @@ row 4 done | Deleted the six retired plan/waves reference files, moved Fix fan-o
 row 5 done | Rewrote waves.md as active-executor loop with Recovery, trimmed stop-note.md, dropped outputSchema/Clauses from implementer and wave-reviewer, and updated contract tests | Reuse active-executor waves.md (196 lines), stop-note.md (38 lines), and updated wave-review/anchored-task tests
 row 6 done | Unified amendment-surface.md to one main-loop edit/plan_check/plan_tracker path for all callers and removed implement-only amendment and Baseline aftermath | Reuse unified amendment-surface.md, updated eval/gauntlet/target.json slice, and scripts/implement-amendment.test.mjs contract check
 row 7 done | Verified loop engine files and scripts/loop-*.test.mjs are untouched, shared loop contracts hold, and all 255 loop unit and contract tests pass | nothing new to build on
+row 8 done | Rewrote plan-contract.md, updated affected docs, and verified ASCII, compact tables, size caps (Option B), and forge-skill rules across all 64 modified .md files | Lean skills/gauntlet/plan/plan-contract.md (182 lines) and updated doc/implement-engines.md, doc/personas.md, doc/configuration.md, doc/gate-contract.md, and README.md

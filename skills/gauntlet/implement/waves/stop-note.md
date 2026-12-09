@@ -2,7 +2,7 @@
 
 ## Whole-diff review
 
-Keep `verify` active and leave task states unchanged. Open with `gauntlet: question` alone on line 1 and `Stopped on whole-diff review.` on line 2. Quote residual findings under `Problem:` and end with the unblocking input under `Needs:` with no options.
+Keep `verify` active and leave task states unchanged. Start the message with `gauntlet: question` alone on the first line and `Stopped on whole-diff review.` on the next. Quote residual findings under `Problem:` and end with the unblocking input under `Needs:` with no options.
 
 ## Implementation task
 

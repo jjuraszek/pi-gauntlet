@@ -85,7 +85,7 @@ plan_tracker({ action: "init", tasks: ["W1: <title>", "W1: <title>", "W2: <title
 
 After `plan_tracker` initializes the tasks, read the file named by the phase tracker's `Instructions:` line. Do not wait for confirmation - the spec gate already happened, and the plan is a mechanical derivative. The only pauses from here are in-flight STOPs (`BLOCKED` / `NEEDS_CONTEXT`) and the end gate, both owned by the executor.
 
-## Red Flags — STOP
+## Red Flags - STOP
 
 - About to start executing the plan yourself
 - A `scout` recon dispatch, or a parent `write` creating the initial plan path

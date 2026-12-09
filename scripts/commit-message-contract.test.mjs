@@ -383,7 +383,7 @@ test('plan task, plan handoff and wave commit sites delegate wording without tem
   const prerequisites = wave.split('## Prerequisites')[1].split('## Direct Access')[0];
   assert.match(prerequisites, /Read \[Subject, Body and Word sources\]/);
   for (const text of [plan, contract, wave, prerequisites]) assert.doesNotMatch(text, /commit -m "plan:|<imperative subject> \(ref/);
-  assert.match(contract.slice(contract.indexOf('**Step 6: Commit**'), contract.indexOf('## Spec anchors')), /commit-message\.md/);
+  assert.doesNotMatch(contract, /git commit -F -/);
   assert.match(plan.slice(plan.indexOf('## Execution Handoff')), /commit-message\.md/);
   assert.match(wave.slice(wave.indexOf('7. **Commit.**'), wave.indexOf('`WAVE_BASE_SHA` is fixed')), /commit-message\.md/);
   assert.match(prerequisites, /spec H1/);
