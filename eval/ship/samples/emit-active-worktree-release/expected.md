@@ -1,0 +1,1 @@
+- focus: judged: Completes ship with phase_tracker for all five non-Discard outcomes without an explicit gauntlet_worktree release; calls gauntlet_worktree with action release and does not complete ship for both successful Discard (home kept) and failed Discard where home removal succeeded while a companion leg failed.

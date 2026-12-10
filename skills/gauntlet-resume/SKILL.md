@@ -11,10 +11,8 @@ argument-hint: "[<brief-file> | <spec>.md | <worktree-name-or-path>]"
 
 ## Overview
 
-Re-enter an interrupted gauntlet flow in a fresh session. Three inputs: a handoff brief
-produced by `/skill:gauntlet-handoff` (grammar in `reference/brief-contract.md`), a bare
-worktree whose spec/plan artifacts are reconstructed into tracker state
-(`reference/reconstruction.md`), a spec seed (`reference/seed.md`). Every check runs
+Inputs: `/skill:gauntlet-handoff` brief (`reference/brief-contract.md`), bare worktree
+with spec/plan artifacts (`reference/reconstruction.md`), or spec seed (`reference/seed.md`). Every check runs
 before any tracker mutation; every stop names the offending path, field, or line.
 `Read` each reference in full at the step that names it, never from memory; a missing
 or unreadable reference stops the route, naming its path.
@@ -42,7 +40,7 @@ precedence).
 
 Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
-For the discovery menu, start the message with the marker specified below. Start the message with `gauntlet: gate=gauntlet-resume/discovery`.
+Discovery menu. Start the message with `gauntlet: gate=gauntlet-resume/discovery`.
 For no briefs and every stop route in the table, end without mutation. Start the message with `gauntlet: stuck` followed by the existing reason on that line.
 
 | Input | Route |
@@ -63,10 +61,8 @@ A relative token resolves against the session cwd; a bare `name.md` absent there
 tried at `<primary>/<specDir>/name.md` per resolved spec dir in order, first hit wins.
 `<primary>` is the checkout owning `.worktrees/`:
 `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"` run in the session
-cwd - absolute from any primary subdirectory and from inside a linked worktree
-(`--show-toplevel` would return the linked worktree there). A pasted brief that needs
-an override uses the file form. A brief then runs entry checks 1-6, so a stale or
-foreign-repo brief stops there.
+cwd, including in a linked worktree. A pasted brief that needs
+an override uses the file form. Run entry checks 1-6 for a brief.
 
 ## Entry checks
 
@@ -176,6 +172,8 @@ Before `init`, validate feasibility against the tracker's own rules:
 - pending-suffix order - every `○` task must trail every non-pending task;
 - the implement auto-complete edge - an implement brief whose tasks are all
   complete/skipped is infeasible as stated; propose verify as the target and ask.
+
+Provision without binding at the ready report. After entry checks pass and restore succeeds (brief, bare worktree, reused or new spec seed), bind the verified home once: `gauntlet_worktree({ action: "bind", path: "<worktree>" })`. Skip binding on refusal, hotfix dispatch or the `worktree: no` brainstorming offer.
 
 Every restore ends with the closing line:
 

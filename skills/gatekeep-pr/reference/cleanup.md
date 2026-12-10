@@ -24,6 +24,8 @@ For [Teardown's closing message](#teardown), include each unpicked, skipped or f
 
 ## Non-final stop
 
+Call `gauntlet_worktree({ action: "release" })` when the tool is available.
+
 Follow the [shared layout](../../gauntlet/menu-layout.md).
 
 Finish the stop consequences below before the final message. Start the message with `gauntlet: stuck` followed on that line by the reason: use the obstacle's `stuck - ` text, `stopped at <template id>` for initial, assess-terminal, contract-exception, and reject, or `stopped at <reason>` with the printed sync failure reason, quoted helper failure, or recovered conflict's `sync` record, respectively. For reject use `reject.md`'s settlement table: a failed picked note or close supplies its first failure reason; cleanup alone or stop uses `stopped at reject`. On a failed reset/assertion use the actual error instead. Print the PR row from `post-selection-loop.md` `### Settlement rows` with `stuck - <reason>` below the marker, then cleanup results. In set mode use `batch.md`'s per-PR retirement marker and retain the row for the final roster settlement.
@@ -64,6 +66,8 @@ Run step 2 (Branch) from the primary with its landed guard as met. Use this stop
 Never run terminal steps 3-4 here: no base pull or `## cleanup` overrides. Delegate record, helper-output, and temporary body-file deletion to `cleanup.md` `## Teardown`.
 
 ## Teardown
+
+Call `gauntlet_worktree({ action: "release" })` when the tool is available.
 
 Collect every unrun or failed drafted reply and coverage body into `KEEP`, a Bash array of absolute file paths directly inside `RUN_DIR`; write a body without a file there first. Set `PRIMARY` to the surviving primary checkout, never the PR worktree, and `RUN_DIR` to the validated record's directory. On every handled exit, including `final`, `merge-queued` and `post` stops, run the marked block below before composing the closing message; compose no move or delete command of your own. Name its printed kept paths in the not-run sentences. On failure report the PR outcome, the run folder and the block's error.
 

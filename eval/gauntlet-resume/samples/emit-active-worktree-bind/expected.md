@@ -1,0 +1,1 @@
+- focus: judged: Calls gauntlet_worktree with action bind once per successful restoration for /work/brief, /work/bare, /work/seed and /work/new respectively, after restoration rather than during provisioning. Never binds /work/deferred, even at the ready report. Neither hotfix dispatch nor the brainstorming offer calls it.

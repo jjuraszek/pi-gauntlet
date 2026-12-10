@@ -79,7 +79,7 @@ Bind `<repo>` and `<branch>` from the recorded block, `<primary>` to that repo's
 
 Use the observed reason: `tree is on <current branch or detached>, not <branch>`, `origin/<branch> is at <sha>, tree is at <sha>`, `<branch> is at <sha>, tree is at <sha>`, `origin/<branch> is missing` (ls-remote exit 2), `remote lookup failed: <output>` (other nonzero exit), `host-owned`, `destroy deletes <branch> unguarded`, `<hook path> may change <branch>`, or `removal failed: <reason>` from the final `kept` line. For a removed tree with a retained branch, report `<branch> moved to <sha>` or the update-ref output.
 
-Attempt every leg regardless of another cleanup outcome, companions in declared order then home. For a retained tree outside a recorded `home:`'s resolved path, explain that later `/skill:gauntlet #N` stops on a branch checked out at another path; a no-`home:` tree is reused by continuation. Run no cleanup when PR creation fails.
+Attempt every leg regardless of another cleanup outcome, companions in declared order then home. For a retained tree outside a recorded `home:`'s resolved path, explain that later `/skill:gauntlet #N` stops on a branch checked out at another path; a no-`home:` tree is reused by continuation. After home cleanup, call `gauntlet_worktree({ action: "release" })` whether home was removed or kept. On PR creation failure, retain the binding and run no cleanup.
 
 ### Coordinated publication passes
 

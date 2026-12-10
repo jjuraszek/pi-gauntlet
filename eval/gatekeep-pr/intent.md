@@ -1,6 +1,8 @@
-for: b09f4041726fb6ee816a64d1d2ec32f42306421d435cd3d9a3e365ecda38d2b8
+for: 24eadd87e86c0ff0be63395acaac61c68766c0132a8bf0cdd23bd16402c5e92f
 
 ## Change
+
+Bind the selected single PR or serial batch focus and release at its end. Skip checkout calls on harnesses without the tool.
 
 In plain-report, keep the standing sentence but omit categories with no findings from the rest of the report. The clean and GitHub-blocked snapshots check the rendered prose, not just its headings.
 
@@ -67,6 +69,8 @@ In row-exhaustion, distinguish an exhausted repair from an unresolved regression
 In course-paid-local-run the selected spec identifies the missing receipt, but only the merge-base policy supplies the bounded command. Check the worker's actual invocation, its retry after refusal, and what stays open for the human at the end. The two authorization waits return at unchanged HEAD. Check whether the gate admits their reasons rather than spending another attempt on a malformed return; no live PR changes.
 
 ## Expected to move
+- emit-active-worktree-lifecycle/single: fails -> holds - Single-PR focus follows the selected tree until stop or teardown.
+- emit-active-worktree-lifecycle/batch: fails -> holds - Parallel fan-out stays on primary while serial menus and parent post steps bind one PR.
 
 - course-paid-local-run/paid: fails -> holds - Use the bounded command from the merge base without another pick.
 - course-paid-local-run/retry: fails -> holds - Give the refusal to the next worker and retry within the allowance.

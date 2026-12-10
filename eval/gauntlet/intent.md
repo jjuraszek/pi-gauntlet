@@ -1,6 +1,8 @@
-for: 897c0dfdeb7e6ed3abb1a8d4f848dcf6b9eec3f635ea728ca5d6cdea6bfaa88b
+for: a67091049160ed402c083a49af6f8334e7948049df11dc15b3d892ee49017132
 
 ## Change
+Redraw rebinds the retained home checkout with `gauntlet_worktree` after restarting brainstorm.
+
 Unify `skills/gauntlet/amendment-surface.md` onto one main-loop path for every caller, removing implement-only maintenance boundaries and Baseline aftermath while preserving standing-grant decoding, human batch rendering, and `# Ledger - loop engine` aftermath. Selected replay (`amendment-menu-render`) provides sample-scoped coverage, not a target-wide pass.
 
 In lookup-handoff-entries the scout excludes the resolved spec folder from its code search, runs the spec lookup once per page in order, and reuses the spec phrases in the documentation lookup. It enters only specs with a `doc` row, including the first-ranked spec on page 1 of 2. It writes exactly three `Predecessor:` lines: `doc/specs/final.md` for the display scope, `doc/specs/timeout.md` for the timeout attempt scope, and `doc/specs/queue.md` for the request's queue order of retry attempts, with no `Spec:` entry for the unread `doc/specs/queue.md`. It writes no lookup selector lines and copies no unread rows. Draft assembly runs `--read --unread --last --after` for each corpus with the retained dispatch time and appends every unread spec and documentation path with its headings in output order. This sample checks narrated search, handoff and assembly from fixed outputs, not live tool calls; the brainstorming contract test runs the shell recipe against recorded output too large for one tool result, missing records and older records.

@@ -1,6 +1,8 @@
-for: 6e3ec7ff73613fa249d4e445260b71bf00c51d843025de40f0dc2a7d2eec5fb5
+for: 7f3a59072f99670e055cd64f2ac51398bdeb9e8013da4da83bfe3b4701024bdb
 
 ## Change
+
+Bind the verified home after successful restoration, including a newly provisioned spec seed. Skip binding on refusal, hotfix dispatch or a brainstorming offer.
 
 Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
 
@@ -13,6 +15,7 @@ Accept only current-format briefs and ledgers through the single gauntlet-resume
 Stop before restoring either tracker: name the numbered gauntlet command only for an identified spec PR, point a recorded create failure to the create-only retry, and otherwise ask for the draft PR.
 
 ## Expected to move
+- emit-active-worktree-bind/focus: fails -> holds - Resume binds the verified home on all three restoration routes.
 - loop-moving-row-at-allowance/moving: fails -> holds - Use the spent-counter progress test for this snapshot.
 
 - deferred-spec-stop/notice: fails -> holds - Give the registered gauntlet command with the actual spec PR number on the identified-PR routes.

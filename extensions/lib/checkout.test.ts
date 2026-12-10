@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { after, test } from "node:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkoutOf, checkoutOfSync, parseCheckout, gitSync, jjSync, type GitResult } from "./checkout.ts";
+import { checkoutOf, checkoutOfSync, parseCheckout, gitSync, jjSync, resolveActiveCheckout, resolvePrimaryCheckout, type GitResult } from "./checkout.ts";
 
 const tempDirs: string[] = [];
 after(() => { for (const d of tempDirs) rmSync(d, { recursive: true, force: true }); });
@@ -22,9 +23,10 @@ test("parseCheckout: linked worktree when the dirs differ", () => {
   );
 });
 
-test("parseCheckout: nonzero code or fewer than three lines -> undefined", () => {
+test("parseCheckout: nonzero code or line count other than three -> undefined", () => {
   assert.equal(parseCheckout({ code: 128, stdout: "" }), undefined);
   assert.equal(parseCheckout(out(["/repo", "/repo/.git"])), undefined);
+  assert.equal(parseCheckout(out(["/work/mono-pr\n733", "/work/main/.git/worktrees/mono-pr-733", "/work/main/.git"])), undefined);
 });
 
 test("checkoutOf: a file path runs git in its dirname", async () => {
@@ -119,4 +121,84 @@ test("checkoutOfSync: falls back to `jj root` when git fails", () => {
 test("checkoutOfSync: undefined when neither git nor jj resolves", () => {
   const fail = (): GitResult => ({ code: 1, stdout: "" });
   assert.equal(checkoutOfSync(join(tmp(), "x.md"), fail, fail), undefined);
+});
+
+test("resolveActiveCheckout: rejects missing path, file path, and non-repo directory", () => {
+  const dir = tmp();
+  const file = join(dir, "a.txt");
+  writeFileSync(file, "hi\n");
+  const fail = (): GitResult => ({ code: 128, stdout: "" });
+  assert.equal(resolveActiveCheckout(join(dir, "missing"), fail, fail), null);
+  assert.equal(resolveActiveCheckout(file, fail, fail), null);
+  assert.equal(resolveActiveCheckout(dir, fail, fail), null);
+});
+
+test("resolveActiveCheckout: resolves git branch, detached HEAD as null, and plain jj workspace", () => {
+  const dir = tmp();
+  const gitBranch = (branchOut: string) => (args: string[]): GitResult => {
+    if (args[0] === "rev-parse") return out([dir, join(dir, ".git", "worktrees", "wt"), join(dir, ".git")]);
+    if (args[0] === "branch") return { code: 0, stdout: branchOut };
+    return { code: 1, stdout: "" };
+  };
+  assert.deepEqual(resolveActiveCheckout(dir, gitBranch("feat/x\n")), { path: dir, branch: "feat/x", isPrimary: false });
+  assert.deepEqual(resolveActiveCheckout(dir, gitBranch("\n")), { path: dir, branch: null, isPrimary: false });
+
+  const jjDir = tmp();
+  mkdirSync(join(jjDir, ".jj"));
+  writeFileSync(join(jjDir, ".jj", "repo"), "/main/.jj/repo\n");
+  const failGit = (): GitResult => ({ code: 128, stdout: "" });
+  const okJj = (): GitResult => ({ code: 0, stdout: jjDir + "\n" });
+  assert.deepEqual(resolveActiveCheckout(jjDir, failGit, okJj), { path: jjDir, branch: null, isPrimary: false });
+});
+
+test("resolvePrimaryCheckout: uses canonical toplevel for primary (including separate git dir), porcelain for linked, and non-repo fallback", () => {
+  const primary = tmp();
+  const linked = tmp();
+  for (const gitDir of ["/var/git-meta/repo", ".git"]) {
+    const primaryGit = (args: string[], cwd: string): GitResult => {
+      if (args[0] === "rev-parse") return out([`${primary}/.`, gitDir, gitDir]);
+      if (args[0] === "branch" && cwd === primary) return { code: 0, stdout: "trunk\n" };
+      return { code: 1, stdout: "" };
+    };
+    assert.deepEqual(resolvePrimaryCheckout(primary, primaryGit), { path: primary, branch: "trunk" }, gitDir);
+  }
+
+  const linkedGit = (args: string[], cwd: string): GitResult => {
+    if (args[0] === "rev-parse") return out([linked, "/meta/worktrees/wt", "/meta"]);
+    if (args[0] === "worktree" && args[1] === "list") return { code: 0, stdout: `worktree ${primary}\nHEAD abc\nbranch refs/heads/develop\n\nworktree ${linked}\n` };
+    if (args[0] === "branch" && cwd === primary) return { code: 0, stdout: "develop\n" };
+    return { code: 1, stdout: "" };
+  };
+  assert.deepEqual(resolvePrimaryCheckout(linked, linkedGit), { path: primary, branch: "develop" });
+
+  const plainDir = tmp();
+  const fail = (): GitResult => ({ code: 128, stdout: "" });
+  assert.deepEqual(resolvePrimaryCheckout(plainDir, fail, fail), { path: plainDir, branch: null });
+});
+
+test("resolveActiveCheckout, checkoutOfSync, checkoutOf, and resolvePrimaryCheckout preserve literal newlines in worktree paths", async () => {
+  const base = tmp();
+  const primary = join(base, "primary\nrepo");
+  mkdirSync(primary);
+  const runGit = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  runGit(primary, "init", "-q");
+  runGit(primary, "-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "init");
+  const primaryBranch = runGit(primary, "branch", "--show-current");
+  const worktree = join(base, "mono-pr\n733");
+  runGit(primary, "worktree", "add", "-q", worktree, "-b", "feat/nl");
+  const canonicalPrimary = realpathSync(primary);
+  const canonicalWorktree = realpathSync(worktree);
+
+  assert.deepEqual(checkoutOfSync(canonicalWorktree), { toplevel: canonicalWorktree, isPrimary: false, via: "git" });
+  assert.deepEqual(await checkoutOf(canonicalWorktree, gitSync), { toplevel: canonicalWorktree, isPrimary: false, via: "git" });
+  assert.deepEqual(resolveActiveCheckout(canonicalWorktree), {
+    path: canonicalWorktree,
+    branch: "feat/nl",
+    isPrimary: false,
+  });
+  assert.deepEqual(resolvePrimaryCheckout(canonicalWorktree), {
+    path: canonicalPrimary,
+    branch: primaryBranch,
+  });
 });

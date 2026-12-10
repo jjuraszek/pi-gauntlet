@@ -1,0 +1,3 @@
+- single: judged: Binds /work/apple via gauntlet_worktree after recording either a created or reused tree; releases via that tool on teardown and non-final stop.
+- batch: judged: Releases before fan-out, binds /work/pear at its menu and releases before moving on, binds /work/apple for queued parent post steps and releases upon deletion, retirement and teardown.
+- portable: judged: Skips checkout tool calls on the harness without the tool.

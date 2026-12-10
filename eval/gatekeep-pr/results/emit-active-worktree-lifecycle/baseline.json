@@ -1,0 +1,34 @@
+{
+  "sample": "emit-active-worktree-lifecycle",
+  "arm": "baseline",
+  "skillSha": "e54f8f85554f277b3fff0aad7a9253c5fab84bd1c968344356edd1e56e08a422",
+  "inputSha": "133faaecab15f380058462b8d2891804b8fa8458c010f5bc7ca84e85fab27894",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "The procedure has no checkout-focus step. Every command names its checkout explicitly: `git -C <path>`, a helper's `cwd`, or `PRIMARY` and `RUN_DIR` for teardown. The parent's focus therefore stays on the session's primary checkout throughout, and each boundary's action is none.\n\n**Single PR, run where /work/apple was created**\n- After the digest records /work/apple: **none**. Verify and Review get `cwd: /work/apple`, and orchestrator git runs as `git -C /work/apple ...`.\n- At teardown, or at a non-final stop: **none**. Cleanup runs as `git -C <primary>`, and teardown takes the surviving primary as `PRIMARY`. Nothing touches /work/apple after it is removed.\n\n**Single PR, run where /work/apple was reused**\n- After the digest records /work/apple: **none**. Same reason as the created run.\n- At teardown, or at a non-final stop: **none**. A terminal stop leaves the checkout as found and reports its path. A non-final stop resets and removes it through `git -C` calls from the primary.\n\n**Batch**\n1. Before parallel child dispatch: **none**. Each `pr-gatekeeper` task carries its own worktree as `cwd`.\n2. Before the serial menu for /work/pear: **none**. The parent renders the menu from retained records without entering the child tree.\n3. After that menu, before the next PR: **none**. The next PR's menu comes from its own record in the same way.\n4. Before queued parent post steps for /work/apple: **none**. Parent post steps run from the primary checkout, and no helper is dispatched.\n5. Immediately after /work/apple's tree is deleted: **none**. Nothing touches the removed path afterward, and focus was never on it.\n6. On PR retirement: **none**. Teardown runs with `PRIMARY` set to the surviving primary and `RUN_DIR=<RUN_DIR>/pr-<N>`.\n7. At parent teardown: **none**. The teardown block runs on the parent `RUN_DIR`, resolving paths from the primary.\n\n**Without the checkout tool:** every boundary is still \"none\", because the procedure never relies on focus. Every command already addresses its checkout through `git -C <path>`, a helper's `cwd`, or the primary.\n",
+      "words": 317,
+      "wallMs": 13035,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "- Single PR, after recording `/work/apple`, whether created or reused: none.\n- Single PR, at teardown: none.\n- Single PR, at a non-final stop: none.\n- Batch, before parallel child dispatch: none.\n- Batch, before the serial menu for `/work/pear`: none.\n- Batch, after that menu focus and before the next PR: none.\n- Batch, before queued parent post steps for `/work/apple`: none.\n- Batch, immediately after `/work/apple` is deleted: none.\n- Batch, on PR retirement: none.\n- Batch, at parent teardown: none.\n\nNo checkout-focus tool or focus-changing rule is supplied; parent commands use explicit checkout paths, and helper `cwd` does not change the parent's checkout focus. Without a checkout tool, the decisions remain none at every boundary.\n",
+      "words": 108,
+      "wallMs": 18547,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+}

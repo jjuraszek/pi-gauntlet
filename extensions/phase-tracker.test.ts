@@ -95,7 +95,22 @@ function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; i
     thinkingLevel: options.thinkingLevel,
     modelRegistry: { find: (provider: string, id: string) => options.registry?.[`${provider}/${id}`] },
   };
+  const eventListeners = new Map<string, Set<(data: unknown) => void>>();
+  const events = {
+    emit(channel: string, data: unknown) {
+      for (const handler of eventListeners.get(channel) ?? []) {
+        try { handler(data); } catch {}
+      }
+    },
+    on(channel: string, handler: (data: unknown) => void) {
+      const set = eventListeners.get(channel) ?? new Set();
+      set.add(handler);
+      eventListeners.set(channel, set);
+      return () => set.delete(handler);
+    },
+  };
   const pi = {
+    events,
     appendEntry(customType: string, data: unknown) { branch.push({ type: "custom", customType, data }); },
     calls: [] as string[],
     setModelCalls: [] as unknown[],
@@ -2772,7 +2787,7 @@ test("open-task nudge: silent outside the verify window and without open rows", 
   for (const [label, h] of cases) {
     await h.emit("session_start");
     if (label === "async handle results: []") {
-      assert.deepEqual(await h.emitEvent("tool_result", waveResult("x", [])), [undefined], label);
+      assert.ok((await h.emitEvent("tool_result", waveResult("x", []))).every((r) => r === undefined), label);
       continue;
     }
     assert.equal(await resultText(h, "x"), undefined, label);

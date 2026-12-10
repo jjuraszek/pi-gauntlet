@@ -1,6 +1,8 @@
-for: 332e5352389d6ea7008118b250c014643fac4466d6354345258bb2b9aea83a7e
+for: 4c06e394f209f4a78364b8812f69e471ef018c7d0c297e02257318c9031a878e
 
 ## Change
+
+Bind the reported home checkout, never a companion. Leave resume provisioning unbound until restoration succeeds.
 
 Name new Linear feature branches after the work without the ticket ID. Replay linear-branch-omits-ticket-id to check the branch used for creation and reporting.
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.
@@ -14,6 +16,7 @@ For recorded no-home companion and marked-home legs, locate the branch's single 
 For pr-head-caller-root, replace unconditional missing-remote push advice with the local primary's file-scoped log check. Offer push only when it prints the leg-file commit; no branch and unrelated-branch/no-file observations require remote restoration from another clone, with nothing regenerated. Extend the existing missing row and fact without changing other assertions or the word cap. Run only this selected sample for narrated recovery, not live remote operations or target-wide coverage.
 
 ## Expected to move
+- emit-active-worktree-bind/focus: fails -> holds - Step 4 explicitly binds home.
 - linear-branch-omits-ticket-id/branch: fails -> holds - Keep the Linear ID out of the new branch.
 - ignore-subject/wording: fails -> holds - Use the shared path-free bookkeeping sentence without a ticket.
 - pr-head-caller-root/missing: fails -> holds - Prove the local branch holds the leg file before offering a push; otherwise require remote restoration.

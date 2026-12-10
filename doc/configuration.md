@@ -257,6 +257,12 @@ Only a confirmed plain jj workspace without Git metadata uses the stage fallback
 
 Set `piGauntlet.specIndex.readLimit` in `.pi/settings.json` to bound the number of characters `gauntlet-spec-index --read` returns in passage text and passage headers. Each checkout has a separate budget for specs and for documentation. The default is `100000`; a non-integer uses the default and an integer below 1 becomes 1. A passage that does not fit appears by heading under `not read`; a smaller passage later in rank order can still fit.
 
+## Active worktree event
+
+Subscribe to `pi.events.on("gauntlet:worktree", handler)` at extension factory load time, before `session_start` can publish restored focus. The bus does not replay events. Until the first event, use the session's own checkout; cold idle startup publishes nothing. Each payload replaces the current focus: `{ path, branch }` gives the canonical checkout directory and its live Git branch (`null` for detached HEAD, plain jj or an unavailable branch).
+
+Binding or switching publishes the selected checkout. Release publishes the primary checkout and its current branch, even when the linked tree stays on disk. Reset and terminal ship transitions release automatically. Session replacement releases the outgoing binding on shutdown; the fresh bus publishes the restored checkout or primary on new, resume or fork. Tree navigation likewise restores focus or releases a stale binding. Sessions rooted in linked checkouts and nested children publish no override. No listener is required; the [compact footer (jjuraszek/pi-quiver#53)](https://github.com/jjuraszek/pi-quiver/issues/53) is one consumer.
+
 ## Phase models
 
 `piGauntlet.phaseModels` switches the parent session's model and thinking level when a phase starts. Keys: `plan`, `implement`, `verify`, `ship` (no `brainstorm` - the user picks the model the session starts on). Each value is `provider/id` or `provider/id:level`, where `level` is a pi thinking level (`off|minimal|low|medium|high|xhigh|max`); a trailing `:suffix` that is not a level is part of the model id (`ollama/qwen2.5-coder:7b`). A switch is persistent: pi records it in the session, replays it on resume, and nothing reverts it at phase end, so with only `implement` set the verify and ship phases keep the implement model. A phase without a key leaves the active model and thinking level unchanged, including a model the user picked by hand. Without `:level` the thinking level is pi's default for the new model. Whole-object precedence applies (repo `.pi/settings.json` replaces the preset block).
@@ -273,7 +279,7 @@ Each failure prints one warning in the `phase_tracker` result and leaves the mod
 
 ## Extensions
 
-`phase_tracker`, `plan_check`, and `plan_tracker` are model-only (not callable from codemode scripts) because session reconstruction requires their own transcript tool results, which nested calls do not persist. `subagent` dispatch is direct-only because both pi-cohort registrations (main and child-safe) are model-only in pi-cohort >= 7.7.0. Direct dispatch remains available under codemode `on` and `only` because model-only tools stay declared in `only`.
+`phase_tracker`, `plan_check`, `gauntlet_worktree`, and `plan_tracker` are model-only (not callable from codemode scripts) because session reconstruction requires their own transcript tool results, which nested calls do not persist. `subagent` dispatch is direct-only because both pi-cohort registrations (main and child-safe) are model-only in pi-cohort >= 7.7.0. Direct dispatch remains available under codemode `on` and `only` because model-only tools stay declared in `only`.
 
 `gauntlet_setting` keeps its default exposure and is the one gauntlet tool a script may call.
 

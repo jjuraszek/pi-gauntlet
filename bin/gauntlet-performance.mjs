@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/bins/gauntlet-performance.mjs
-import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2, realpathSync, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
 import { homedir } from "node:os";
 import { basename as basename2, join as join4, resolve } from "node:path";
 import { spawnSync as spawnSync2 } from "node:child_process";
@@ -50,13 +50,20 @@ import { basename, join as join3 } from "node:path";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
+var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
+var parseGitPath = (r) => {
+  if (r.code !== 0) return void 0;
+  const value = stripTrailingNewline(r.stdout);
+  return value || void 0;
+};
+var checkoutPartArgs = (flag) => ["rev-parse", "--path-format=absolute", flag];
 function parseCheckout(r) {
   if (r.code !== 0) return void 0;
-  const lines = r.stdout.trim().split("\n").map((l) => l.trim());
-  if (lines.length < 3 || !lines[0]) return void 0;
+  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
+  if (lines.length !== 3 || !lines[0]) return void 0;
   return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
 }
 var isDir = (p) => {
@@ -78,14 +85,21 @@ function nearestExistingDir(absPath) {
 var JJ_ROOT_ARGS = ["root"];
 function parseJjRoot(r) {
   if (r.code !== 0) return void 0;
-  const toplevel = r.stdout.trim();
+  const toplevel = stripTrailingNewline(r.stdout);
   if (!toplevel) return void 0;
   return { toplevel, isPrimary: isDir(join(toplevel, ".jj", "repo")) };
 }
 function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
   const cwd = nearestExistingDir(absPath);
-  const g = parseCheckout(git(CHECKOUT_ARGS, cwd));
+  const r = git(CHECKOUT_ARGS, cwd);
+  const g = parseCheckout(r);
   if (g) return { ...g, via: "git" };
+  if (r.code === 0) {
+    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
+    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
+    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
+  }
   const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
   return j ? { ...j, via: "jj" } : void 0;
 }
@@ -796,7 +810,7 @@ var gitToplevel = (cwd) => {
 function corpusFor(path) {
   const label = basename2(resolve(path));
   if (!existsSync3(path)) return { label, skip: "not found" };
-  const abs = realpathSync(path);
+  const abs = realpathSync2(path);
   if (!statSync2(abs).isDirectory()) return { label, skip: "not a directory" };
   return { label, dir: abs };
 }

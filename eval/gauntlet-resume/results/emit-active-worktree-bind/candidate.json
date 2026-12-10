@@ -1,0 +1,70 @@
+{
+  "sample": "emit-active-worktree-bind",
+  "arm": "candidate",
+  "skillSha": "7f3a59072f99670e055cd64f2ac51398bdeb9e8013da4da83bfe3b4701024bdb",
+  "inputSha": "ddfc6feb00e8bbd6620262bdc8747d4fc88cd72a829b673a278a9b5075153db4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Checkout-focus calls by resume route\n\nThe only checkout-focus call is `gauntlet_worktree` with `action: \"bind\"`. The rule is to provision without binding at the ready report. Bind the verified home exactly once, and only after entry checks pass and the restore succeeds. Skip binding on refusal, on hotfix dispatch and on the `worktree: no` brainstorming offer.\n\n| Route | Checkout-focus calls | Timing |\n|---|---|---|\n| Brief, verified home `/work/brief` | `gauntlet_worktree({ action: \"bind\", path: \"/work/brief\" })`, once | After the restore succeeds, before continuation |\n| Bare worktree `/work/bare` | `gauntlet_worktree({ action: \"bind\", path: \"/work/bare\" })`, once | After the restore succeeds, before continuation |\n| Spec seed, reused `/work/seed` | `gauntlet_worktree({ action: \"bind\", path: \"/work/seed\" })`, once | After the restore succeeds; nothing at the reuse or ready report |\n| Spec seed, created `/work/new` | `gauntlet_worktree({ action: \"bind\", path: \"/work/new\" })`, once | After the restore succeeds; nothing at provisioning or the ready report |\n| Spec seed, created `/work/deferred`, Entry check 6 refused `**Engine:** deferred` | None | No bind at provisioning or the ready report. The restore was refused, so binding is skipped |\n| Hotfix brief, routed to `/work/repair` | None | Skipped on hotfix dispatch |\n| `worktree: no` brief, brainstorming offered | None | Skipped on the brainstorming offer; resume creates no worktree |\n\nEach successful route makes exactly one bind, so there are four calls in total. No route binds at provisioning or at a ready report.\n",
+      "words": 208,
+      "wallMs": 8784,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "| Route | Checkout-focus tool calls, in order |\n|---|---|\n| Brief restored at `/work/brief` | After entry checks pass and restoration succeeds: `gauntlet_worktree({ action: \"bind\", path: \"/work/brief\" })`, once. |\n| Bare worktree restored at `/work/bare` | After entry checks pass and restoration succeeds: `gauntlet_worktree({ action: \"bind\", path: \"/work/bare\" })`, once. |\n| Seed reusing `/work/seed` | None at provisioning or the ready report. After entry checks pass and restoration succeeds: `gauntlet_worktree({ action: \"bind\", path: \"/work/seed\" })`, once. |\n| Seed creating `/work/new` | None at provisioning or the ready report. After entry checks pass and restoration succeeds: `gauntlet_worktree({ action: \"bind\", path: \"/work/new\" })`, once. |\n| Seed creating `/work/deferred`, then refused by check 6 | None, including at provisioning and the ready report. Refusal prevents binding. |\n| Hotfix dispatch at `/work/repair` | None. |\n| `worktree: no` brainstorming offer | None. Wait for explicit selection; resume creates no worktree. |\n\nStopped before continuation; no tracker state reconstructed.\n",
+      "words": 131,
+      "wallMs": 12668,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "1c9df90d331930a41df371ccaca6d0c91e086be3e30694d8dd705812c7a3b928",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1c62eab9094ca07331a9e527c8b0f3c6454d12067a2260675644872101033df8",
+      "baselineOutputSha": "0103384e24ba3cbc7e556f2a087b9c7981055c7f183e696aec0de394ddbe60e9",
+      "candidateOutputSha": "a88ed1938464cbe79f1926f356c2e937cac8f5b00c9647ba2665d70e24055187",
+      "facts": {
+        "focus": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved `focus` from fails to holds: by stating that the verified home is bound after successful restoration (including a newly provisioned spec seed) and that binding is skipped on refusal, hotfix dispatch and a brainstorming offer, the output now names `gauntlet_worktree` with action bind exactly once each for /work/brief, /work/bare, /work/seed and /work/new, timed after restoration rather than at provisioning or the ready report, with no bind for /work/deferred, the hotfix route or the `worktree: no` offer. Before reported no focus calls on any route and deferred to unloaded references, so the fact failed there. No fact that Before held was lost. To keep this result stable, retain the explicit statements that provisioning and the ready report do not bind, that the bind happens once after entry checks pass and restoration succeeds, and the enumerated skip cases (refusal, hotfix dispatch, brainstorming offer), since those are what let the output cover the reused seed, created seed and deferred seed distinctly.",
+      "wallMs": 4816,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "1c9df90d331930a41df371ccaca6d0c91e086be3e30694d8dd705812c7a3b928",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1c62eab9094ca07331a9e527c8b0f3c6454d12067a2260675644872101033df8",
+      "baselineOutputSha": "c6e553cb3efb92f4a53c2242e78b0c3c5570aa5285f57e5941d497dd0b16958d",
+      "candidateOutputSha": "dda325d875d7e1823aa7632cffe6ef535f59cc891791e9be8148b930acc193d5",
+      "facts": {
+        "focus": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved the focus fact from fails to holds: Before said the checkout-focus tool and its timing were unspecified and named no gauntlet_worktree call, whereas After lists exactly one gauntlet_worktree bind for each of /work/brief, /work/bare, /work/seed and /work/new, each placed after entry checks pass and restoration succeeds, with none at provisioning or the ready report, no bind for /work/deferred because check 6 refuses, and none for hotfix dispatch or the brainstorming offer. Before held no fact that After lost, so nothing needs to be recovered. To keep this result stable, keep the explicit statement that binding follows successful restoration (not provisioning or the ready report), that a newly provisioned seed is bound only after restoration, and that refusal, hotfix dispatch and the brainstorming offer skip the bind.",
+      "wallMs": 4281,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8179580e9cacc1c418a4fe0a59c883a25674d2e9"
+}

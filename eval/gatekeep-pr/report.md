@@ -1,10 +1,12 @@
-# eval report: gatekeep-pr (partial run: plain-report)
+# eval report: gatekeep-pr (partial run: emit-active-worktree-lifecycle)
 
-for: b09f4041726fb6ee816a64d1d2ec32f42306421d435cd3d9a3e365ecda38d2b8
+for: 24eadd87e86c0ff0be63395acaac61c68766c0132a8bf0cdd23bd16402c5e92f
 
-wall: 72s
+wall: 24s
 
 ## Change
+
+Bind the selected single PR or serial batch focus and release at its end. Skip checkout calls on harnesses without the tool.
 
 In plain-report, keep the standing sentence but omit categories with no findings from the rest of the report. The clean and GitHub-blocked snapshots check the rendered prose, not just its headings.
 
@@ -74,12 +76,19 @@ In course-paid-local-run the selected spec identifies the missing receipt, but o
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| plain-report | anthropic/claude-opus-5-5 | unchanged | 22765 | prose: holds -> holds (held); role: holds -> holds (held); sync: holds -> holds (held); scope: holds -> holds (held); findings: holds -> holds (held); standing: holds -> holds (held); language: holds -> holds (held); choices: holds -> holds (held) |
-| plain-report | github-copilot/gpt-6.1-sol | unchanged | 21792 | prose: holds -> holds (held); role: holds -> holds (held); sync: holds -> holds (held); scope: holds -> holds (held); findings: holds -> holds (held); standing: holds -> holds (held); language: holds -> holds (held); choices: holds -> holds (held) |
+| emit-active-worktree-lifecycle | anthropic/claude-opus-5-5 | improved | 5345 | single: fails -> holds (intended change); batch: fails -> holds (intended change); portable: holds -> holds (held) |
+| emit-active-worktree-lifecycle | github-copilot/gpt-6.1-sol | improved | 5232 | single: fails -> holds (intended change); batch: fails -> holds (intended change); portable: holds -> holds (held) |
 
 ## Feedback
 
-- plain-report / anthropic/claude-opus-5-5: No fact moved between Before and After on this case. Both keep the three unlabeled parts, the author-plus-other-reviewers sentence, the prose sync result, the scope behaviours without row numbers, the full show-evidence record with an unchanged re-rendered menu, and the right marker and row-1 recommendation per snapshot. After delivers the change cleanly: B and C keep the standing sentence and carry no empty comments, nits or blockers sections, and C says GitHub does not name the rule rather than inventing one. The weakest point is A's standing sentence. Before said "Two problems block merging, and a required check is still running", while After opens with only "Two problems block merging:" and mentions the running required check several sentences later. A reader can still infer that the check must finish before merge, from the word "required" and from "watch the checks ... until merge is offered", so I judged the standing fact as holding, but it is close. To make it robust, keep the running required check in the standing sentence itself. Also keep the exact failing-test name export_header beside the header blocker, and keep raw values (SHAs, run IDs, the log path, usage counters) only inside the show-evidence response, as After does now.
-- plain-report / github-copilot/gpt-6.1-sol: No fact moved between Before and After on this case. Both outputs keep the two-sentence change/scope opening, a standing sentence that leads the second part, a separate recommendation directly above Pick one, the author role with robin and acme/reviewers, the prose rebase result in A, the scope outcomes, the correct markers and a recommended row 1. Both also keep raw SHAs, run IDs, the log path and usage counters confined to A's show evidence response. After's clean and GitHub-blocked reports still omit empty comment, nit and blocker categories while keeping the standing sentence, so the plain-report change is delivered here without loss. Three wordings in After carry facts and are worth pinning so later edits do not drop them: (1) A's standing now splits across two sentences ('Two problems need fixing before merging' and then the running required unit check), so keep the check in that second part so that fixes and the check both visibly precede merge; (2) C's 'The cause of GitHub's block is unknown' and 'you cannot use an admin override' are fine, but keep them free of any named rule or raw merge-state value; (3) B and C should keep saying the passing checks came from CI and that verification did not run on this machine. The evidence response in After adds 'verdict: fixable' and a 'Prior review:' group; that is acceptable only because it sits inside the requested inspection, so keep such labels out of the re-rendered report.
+- emit-active-worktree-lifecycle / anthropic/claude-opus-5-5: The After wording moved both lifecycle facts in the intended direction. For single, it now binds /work/apple with gauntlet_worktree after the digest records the tree, whether created or reused, and releases with the same tool at teardown and at a non-final stop; Before answered "none" at every boundary. For batch, After releases before fan-out, binds /work/pear at its serial menu and releases before the next PR, binds /work/apple for the queued parent post steps, and releases on tree deletion, PR retirement and parent teardown; Before again answered "none" throughout. The portable fact held in Before only incidentally, because it made no checkout tool calls on any harness, and it still holds in After because the output explicitly skips each bind and release when gauntlet_worktree is unavailable. Nothing that Before kept was lost. To keep it that way, retain the explicit 'skip when the tool is unavailable' sentence next to the bind/release rule, and keep stating that the bind applies to both created and reused trees and that release applies to both teardown and non-final stop, since those are the parts of the facts most likely to drop out under a future rewording.
+- emit-active-worktree-lifecycle / github-copilot/gpt-6.1-sol: The After wording moved both lifecycle facts as intended: it now binds /work/apple through gauntlet_worktree after recording either a created or reused tree and releases on teardown and non-final stop, and in the batch it releases before fan-out, binds /work/pear at its serial menu and releases before the next PR, binds /work/apple for queued parent post steps, and releases on deletion, retirement and teardown. Before reported none at every boundary because it saw no checkout-focus tool or rule, so both facts failed there. The portable fact held in both: Before said the decisions stay none without a checkout tool, and After explicitly says the action is none at every boundary for single and batch runs on the harness without the tool. Nothing regressed; to keep it that way, keep the explicit sentence that harnesses lacking the checkout tool skip every bind and release call, and keep the bind-on-record (created or reused) and release-at-end (teardown, non-final stop, deletion, retirement, before fan-out) statements stated as separate boundaries so a model does not collapse them or issue a release only at teardown.
 
 exit: 0
+
+## Previous partial run (not rerun)
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| plain-report | anthropic/claude-opus-5-5 | unchanged | 22765 | prose: holds -> holds (held); role: holds -> holds (held); sync: holds -> holds (held); scope: holds -> holds (held); findings: holds -> holds (held); standing: holds -> holds (held); language: holds -> holds (held); choices: holds -> holds (held) |
+| plain-report | github-copilot/gpt-6.1-sol | unchanged | 21792 | prose: holds -> holds (held); role: holds -> holds (held); sync: holds -> holds (held); scope: holds -> holds (held); findings: holds -> holds (held); standing: holds -> holds (held); language: holds -> holds (held); choices: holds -> holds (held) |

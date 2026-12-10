@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // src/bins/gauntlet-telemetry-seal.mjs
-import { existsSync as existsSync3, mkdtempSync as mkdtempSync2, readdirSync, readFileSync as readFileSync2, realpathSync, rmSync as rmSync2, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync as existsSync3, mkdtempSync as mkdtempSync2, readdirSync, readFileSync as readFileSync2, realpathSync as realpathSync2, rmSync as rmSync2, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir as tmpdir2 } from "node:os";
 import { spawnSync as spawnSync2 } from "node:child_process";
 import { isAbsolute as isAbsolute2, join as join5, relative as relative2, resolve as resolve2 } from "node:path";
@@ -157,13 +157,20 @@ import { spawnSync } from "node:child_process";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname as dirname2, join as join2 } from "node:path";
 var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
+var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
+var parseGitPath = (r) => {
+  if (r.code !== 0) return void 0;
+  const value = stripTrailingNewline(r.stdout);
+  return value || void 0;
+};
+var checkoutPartArgs = (flag) => ["rev-parse", "--path-format=absolute", flag];
 function parseCheckout(r) {
   if (r.code !== 0) return void 0;
-  const lines = r.stdout.trim().split("\n").map((l) => l.trim());
-  if (lines.length < 3 || !lines[0]) return void 0;
+  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
+  if (lines.length !== 3 || !lines[0]) return void 0;
   return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
 }
 var isDir = (p) => {
@@ -185,14 +192,21 @@ function nearestExistingDir(absPath) {
 var JJ_ROOT_ARGS = ["root"];
 function parseJjRoot(r) {
   if (r.code !== 0) return void 0;
-  const toplevel = r.stdout.trim();
+  const toplevel = stripTrailingNewline(r.stdout);
   if (!toplevel) return void 0;
   return { toplevel, isPrimary: isDir(join2(toplevel, ".jj", "repo")) };
 }
 function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
   const cwd = nearestExistingDir(absPath);
-  const g = parseCheckout(git(CHECKOUT_ARGS, cwd));
+  const r = git(CHECKOUT_ARGS, cwd);
+  const g = parseCheckout(r);
   if (g) return { ...g, via: "git" };
+  if (r.code === 0) {
+    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
+    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
+    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
+  }
   const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
   return j ? { ...j, via: "jj" } : void 0;
 }
@@ -900,7 +914,7 @@ async function main() {
   const root = vcs.root;
   let rel;
   if (opts.spec) {
-    const specAbs = isAbsolute2(opts.spec) && existsSync3(opts.spec) ? realpathSync(opts.spec) : opts.spec;
+    const specAbs = isAbsolute2(opts.spec) && existsSync3(opts.spec) ? realpathSync2(opts.spec) : opts.spec;
     rel = repoRelativeToolPath(root, root, specAbs);
     if (!rel) usage();
   }

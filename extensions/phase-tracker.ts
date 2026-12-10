@@ -34,6 +34,7 @@ import { loadGauntletSettings } from "./lib/gauntlet-settings-loader.ts";
 import { textOf } from "./lib/telemetry-collect.ts";
 import { createPendingWarnings } from "./lib/tool-result-warnings.ts";
 import { checkoutOf, gitSync } from "./lib/checkout.ts";
+import { registerActiveWorktree } from "./lib/active-worktree.ts";
 import { checkPlan, renderManifest, legOwnership, sha256, type FsPort, type PlanCheckFinding } from "./lib/plan-check.ts";
 import {
   checkSubstep,
@@ -1535,4 +1536,6 @@ export default function (pi: ExtensionAPI) {
       }
     },
   });
+
+  registerActiveWorktree(pi);
 }

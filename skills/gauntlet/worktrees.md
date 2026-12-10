@@ -203,6 +203,8 @@ Ready to implement <feature>
 
 When the user chose to proceed past a dirty source, the base line is `Base: <ref> (dirty - proceeded after ask)` instead. When the provenance check fired (fresh paths only), append its `Note: branching from <ref>, not <default>.` line after the base line. `<ref>` per path: fresh creation — the branch/commit the worktree was created from (the user-requested base when one was given); Step 0 — the current branch/HEAD of the existing worktree, with no provenance line.
 
+When provisioning for `gauntlet-resume`, leave binding to resume after successful restoration. Otherwise, immediately after the ready report for the single checkout or coordinated home, call `gauntlet_worktree({ action: "bind", path: "<full-path>" })`. Never bind a companion.
+
 Every later skill takes `<full-path>` as a value: dispatch `cwd: "<full-path>"`, `git -C <full-path> ...`, or `(cd "<full-path>" && <cmd>)` for other cwd-bound commands. Never change the process cwd.
 
 ## Detached HEAD
