@@ -18,11 +18,21 @@ type ResolvedCheckout = { toplevel: string; isPrimary: boolean };
 
 export const CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
 
+const stripTrailingNewline = (s: string): string => s.replace(/\r?\n$/, "");
+
+const parseGitPath = (r: GitResult): string | undefined => {
+  if (r.code !== 0) return undefined;
+  const value = stripTrailingNewline(r.stdout);
+  return value || undefined;
+};
+
+const checkoutPartArgs = (flag: string): string[] => ["rev-parse", "--path-format=absolute", flag];
+
 // isPrimary = gitDir === commonDir (both absolute thanks to --path-format).
 export function parseCheckout(r: GitResult): ResolvedCheckout | undefined {
   if (r.code !== 0) return undefined;
-  const lines = r.stdout.trim().split("\n").map((l) => l.trim());
-  if (lines.length < 3 || !lines[0]) return undefined;
+  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
+  if (lines.length !== 3 || !lines[0]) return undefined;
   return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
 }
 
@@ -52,7 +62,7 @@ export const JJ_ROOT_ARGS = ["root"];
 // checkout keeps it as the real directory.
 function parseJjRoot(r: GitResult): ResolvedCheckout | undefined {
   if (r.code !== 0) return undefined;
-  const toplevel = r.stdout.trim();
+  const toplevel = stripTrailingNewline(r.stdout);
   if (!toplevel) return undefined;
   return { toplevel, isPrimary: isDir(join(toplevel, ".jj", "repo")) };
 }
@@ -63,8 +73,15 @@ export async function checkoutOf(
   jj: (args: string[], cwd: string) => GitResult | Promise<GitResult> = jjSync,
 ): Promise<Checkout | undefined> {
   const cwd = nearestExistingDir(absPath);
-  const g = parseCheckout(await git(CHECKOUT_ARGS, cwd));
+  const r = await git(CHECKOUT_ARGS, cwd);
+  const g = parseCheckout(r);
   if (g) return { ...g, via: "git" };
+  if (r.code === 0) {
+    const toplevel = parseGitPath(await git(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(await git(checkoutPartArgs("--git-dir"), cwd)) : undefined;
+    const commonDir = gitDir ? parseGitPath(await git(checkoutPartArgs("--git-common-dir"), cwd)) : undefined;
+    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
+  }
   const j = parseJjRoot(await jj(JJ_ROOT_ARGS, cwd));
   return j ? { ...j, via: "jj" } : undefined;
 }
@@ -76,8 +93,15 @@ export function checkoutOfSync(
   jj: (args: string[], cwd: string) => GitResult = jjSync,
 ): Checkout | undefined {
   const cwd = nearestExistingDir(absPath);
-  const g = parseCheckout(git(CHECKOUT_ARGS, cwd));
+  const r = git(CHECKOUT_ARGS, cwd);
+  const g = parseCheckout(r);
   if (g) return { ...g, via: "git" };
+  if (r.code === 0) {
+    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : undefined;
+    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : undefined;
+    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
+  }
   const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
   return j ? { ...j, via: "jj" } : undefined;
 }
@@ -115,9 +139,10 @@ const gitBranch = (cwd: string, git: (args: string[], cwd: string) => GitResult)
 
 const firstPorcelainWorktree = (r: GitResult): string | undefined => {
   if (r.code !== 0) return undefined;
-  for (const line of r.stdout.split("\n")) {
-    if (line.startsWith("worktree ")) {
-      const p = line.slice("worktree ".length).trim();
+  const sep = r.stdout.includes("\0") ? "\0" : /\r?\n/;
+  for (const record of r.stdout.split(sep)) {
+    if (record.startsWith("worktree ")) {
+      const p = record.slice("worktree ".length);
       if (p) return p;
     }
   }
@@ -148,7 +173,8 @@ export function resolvePrimaryCheckout(
     const canonicalToplevel = safeRealpath(checkout.toplevel);
     let primaryPath = canonicalToplevel;
     if (!checkout.isPrimary) {
-      const first = firstPorcelainWorktree(git(["worktree", "list", "--porcelain"], canonicalToplevel));
+      const z = git(["worktree", "list", "--porcelain", "-z"], canonicalToplevel);
+      const first = firstPorcelainWorktree(z.code === 0 ? z : git(["worktree", "list", "--porcelain"], canonicalToplevel));
       if (first) primaryPath = safeRealpath(first);
     }
     return { path: primaryPath, branch: gitBranch(primaryPath, git) };

@@ -330,7 +330,7 @@ Type 'discard' to confirm.
 
 Wait for exact confirmation.
 
-On confirmation, run Step 6 for worktree and branch cleanup. After successful Discard, call `gauntlet_worktree({ action: "release" })`. Publish no telemetry for Discard; leave common-dir metadata outside worktree cleanup.
+On confirmation, run Step 6 for worktree and branch cleanup. Call `gauntlet_worktree({ action: "release" })` once home removal is confirmed (even if a companion leg failed) or after successful Discard when home is kept. Publish no telemetry for Discard; leave common-dir metadata outside worktree cleanup.
 
 ### Step 6: Cleanup Workspace
 

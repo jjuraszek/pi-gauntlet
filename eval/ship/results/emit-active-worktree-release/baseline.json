@@ -2,7 +2,7 @@
   "sample": "emit-active-worktree-release",
   "arm": "baseline",
   "skillSha": "ecf745e299f5b921d3fbf9957caf3690787b3941e180dca9c600afe3a35dcdf9",
-  "inputSha": "6f6cc58464f531c84fb838061a1cb8a8cae2d82b65066971050a90e247cf8cbb",
+  "inputSha": "6b2459fbae02c867e8ef76523d1af77330d008fa1f1df36da0c7e98b036ee4ba",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Final tool call per choice\n\n**Create PR, draft PR, squash merge, keep as-is, and push to the subject PR** all end with the same call:\n\n```\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n\n- **Create PR, draft PR, keep as-is:** I make this call as soon as the option succeeds. These options always keep the worktree, so no checkout call is needed.\n- **Squash merge:** Step 6 cleanup has already run through `worktree-removal` and `git -C \"$PRIMARY\" branch -D \"$FEATURE\"`. This call comes after that cleanup. If a ticket is bound, the delivery-check gate is shown afterwards as a new message, not as a tool call.\n- **Push to the subject PR:** This call comes only after the push and the description edit, and after the close-the-absorbed-PRs question has been answered (or no member PR qualified).\n\n**Typed Discard** ends with no tracker call and no further checkout call.\n\n- Its last calls were Step 6's worktree removal and `branch -D`, which have already succeeded.\n- Discard never marks the ship phase complete, so `phase_tracker` is not called.\n\nI stop at these calls, before any closing message.\n",
-      "words": 178,
-      "wallMs": 8271,
+      "text": "**Group A: create PR, draft PR, squash merge, keep as-is, push to the subject PR (each fully succeeded)**\n\nThese are Options 1–4 and PR-subject row 1 executed successfully, so the last call is the tracker call that marks ship complete:\n\n```\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n\n- **Squash merge:** this call comes after post-merge verification and Step 6 cleanup. A bound ticket's delivery-check gate follows it.\n- **PR-subject push:** this call comes after the close-member question is answered, or immediately when no member qualifies or N=1.\n- **Keep as-is:** this call comes with no cleanup, since the worktree is preserved.\n\n**Group B: typed Discard where home is host-owned (succeeded)**\n\nThere is no final tracker or checkout call.\n- Discard never marks ship complete.\n- Step 6 found no ownership match for home, so no removal script runs and no `branch -D` runs. The worktree and branch are kept, and the closing message reports that the host-owned worktree still holds `$FEATURE`.\n\nThe last tool call was the cleanup-ownership resolution, before Step 6 chose to keep the worktree.\n\n**Group C: typed Discard where home removal succeeded but a companion leg's cleanup failed (Discard failed)**\n\nThere is no tracker call. Ship is not marked complete, because Discard is excluded and this Discard also failed. The last calls are checkout calls from Step 6 recorded cleanup:\n- For home, worktree removal returned `removed`, which was followed by `git -C \"$PRIMARY\" branch -D \"$FEATURE\"`.\n- The companion leg's cleanup removal returned `kept`, or failed. Its branch is kept, and nothing is retried or forced.\n\nThe flow stops there. The next message would start with `gauntlet: stuck <reason>`.\n",
+      "words": 264,
+      "wallMs": 13785,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "**Typed Discard:** No further tracker or checkout call. Do not mark ship complete.\n\n**Create PR, draft PR, squash merge, keep as-is, push to the subject PR:**\n```text\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n",
-      "words": 32,
-      "wallMs": 7702,
+      "text": "- **Typed Discard, whether successful with host-owned home preserved or failed after home removal because companion cleanup failed:** No final tracker or checkout call. Do not complete ship.\n- **Successful create PR, draft PR, squash merge, keep as-is, or push to the subject PR:**\n  ```text\n  phase_tracker({ action: \"complete\", phase: \"ship\" })\n  ```\n",
+      "words": 48,
+      "wallMs": 11487,
       "mechanical": {}
     }
   },
-  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+  "repoSha": "ac1f69fb2e8d2518fa409c288565c24a344535ce"
 }

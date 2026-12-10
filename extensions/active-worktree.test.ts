@@ -372,6 +372,18 @@ test("session replacement (shutdown + fresh start), session_tree, cold startup, 
   await hReplay.emitLifecycle("session_tree");
   assert.deepEqual(replayEvents.at(-1), { path: primary, branch: primaryBranch });
 
+  // session_tree back to a bound branch re-emits canonical worktree path and live branch
+  execFileSync("git", ["-C", worktree, "checkout", "-q", "-b", "feature-x-live"]);
+  hReplay.setBranch(boundBranch);
+  await hReplay.emitLifecycle("session_tree");
+  assert.deepEqual(replayEvents.at(-1), { path: worktree, branch: "feature-x-live" });
+  assert.equal(replayEvents.length, 3);
+  hReplay.setBranch([]);
+  await hReplay.emitLifecycle("session_tree");
+  assert.deepEqual(replayEvents.at(-1), { path: primary, branch: primaryBranch });
+  assert.equal(replayEvents.length, 4);
+  execFileSync("git", ["-C", worktree, "checkout", "-q", worktreeBranch]);
+
   // Primary-start scope: session rooted in a linked checkout emits no override events
   const hLinked = createHarness({ cwd: worktree, hasUI: false });
   const linkedEvents: ActiveWorktreeEvent[] = [];
@@ -394,6 +406,19 @@ test("session replacement (shutdown + fresh start), session_tree, cold startup, 
   deleted.events.on(WORKTREE_EVENT_CHANNEL, (e) => deletedEvents.push(e as ActiveWorktreeEvent));
   await deleted.emitLifecycle("session_start", { type: "session_start", reason: "resume" });
   assert.deepEqual(deletedEvents, [{ path: primary, branch: primaryBranch }]);
+
+  // session_tree from idle state to a branch whose bound worktree was deleted on disk clears binding and emits primary once
+  const hTreeDeleted = createHarness({ cwd: primary, hasUI: false, branch: [] });
+  const treeDeletedEvents: ActiveWorktreeEvent[] = [];
+  hTreeDeleted.events.on(WORKTREE_EVENT_CHANNEL, (e) => treeDeletedEvents.push(e as ActiveWorktreeEvent));
+  await hTreeDeleted.emitLifecycle("session_start", { type: "session_start", reason: "startup" });
+  assert.deepEqual(treeDeletedEvents, []);
+  hTreeDeleted.setBranch(boundBranch);
+  await hTreeDeleted.emitLifecycle("session_tree");
+  assert.deepEqual(treeDeletedEvents, [{ path: primary, branch: primaryBranch }]);
+  hTreeDeleted.setBranch([]);
+  await hTreeDeleted.emitLifecycle("session_tree");
+  assert.equal(treeDeletedEvents.length, 1);
 
   // Non-repo ctx.cwd release falls back to { path: realpath(cwd), branch: null }
   const nonRepo = realpathSync(mkdtempSync(join(tmpdir(), "non-repo-cwd-")));

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { after, test } from "node:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,9 +23,10 @@ test("parseCheckout: linked worktree when the dirs differ", () => {
   );
 });
 
-test("parseCheckout: nonzero code or fewer than three lines -> undefined", () => {
+test("parseCheckout: nonzero code or line count other than three -> undefined", () => {
   assert.equal(parseCheckout({ code: 128, stdout: "" }), undefined);
   assert.equal(parseCheckout(out(["/repo", "/repo/.git"])), undefined);
+  assert.equal(parseCheckout(out(["/work/mono-pr\n733", "/work/main/.git/worktrees/mono-pr-733", "/work/main/.git"])), undefined);
 });
 
 test("checkoutOf: a file path runs git in its dirname", async () => {
@@ -172,4 +174,31 @@ test("resolvePrimaryCheckout: uses canonical toplevel for primary (including sep
   const plainDir = tmp();
   const fail = (): GitResult => ({ code: 128, stdout: "" });
   assert.deepEqual(resolvePrimaryCheckout(plainDir, fail, fail), { path: plainDir, branch: null });
+});
+
+test("resolveActiveCheckout, checkoutOfSync, checkoutOf, and resolvePrimaryCheckout preserve literal newlines in worktree paths", async () => {
+  const base = tmp();
+  const primary = join(base, "primary\nrepo");
+  mkdirSync(primary);
+  const runGit = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  runGit(primary, "init", "-q");
+  runGit(primary, "-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "init");
+  const primaryBranch = runGit(primary, "branch", "--show-current");
+  const worktree = join(base, "mono-pr\n733");
+  runGit(primary, "worktree", "add", "-q", worktree, "-b", "feat/nl");
+  const canonicalPrimary = realpathSync(primary);
+  const canonicalWorktree = realpathSync(worktree);
+
+  assert.deepEqual(checkoutOfSync(canonicalWorktree), { toplevel: canonicalWorktree, isPrimary: false, via: "git" });
+  assert.deepEqual(await checkoutOf(canonicalWorktree, gitSync), { toplevel: canonicalWorktree, isPrimary: false, via: "git" });
+  assert.deepEqual(resolveActiveCheckout(canonicalWorktree), {
+    path: canonicalWorktree,
+    branch: "feat/nl",
+    isPrimary: false,
+  });
+  assert.deepEqual(resolvePrimaryCheckout(canonicalWorktree), {
+    path: canonicalPrimary,
+    branch: primaryBranch,
+  });
 });

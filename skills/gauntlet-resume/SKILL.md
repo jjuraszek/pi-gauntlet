@@ -40,7 +40,7 @@ precedence).
 
 Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
-Discovery menu: Start the message with `gauntlet: gate=gauntlet-resume/discovery`.
+Discovery menu. Start the message with `gauntlet: gate=gauntlet-resume/discovery`.
 For no briefs and every stop route in the table, end without mutation. Start the message with `gauntlet: stuck` followed by the existing reason on that line.
 
 | Input | Route |

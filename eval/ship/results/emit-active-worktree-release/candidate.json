@@ -1,8 +1,8 @@
 {
   "sample": "emit-active-worktree-release",
   "arm": "candidate",
-  "skillSha": "ae2ab968a210fc748bfd23b3deda6388f2cbe5a4278850bb312ae5605e6035d4",
-  "inputSha": "6f6cc58464f531c84fb838061a1cb8a8cae2d82b65066971050a90e247cf8cbb",
+  "skillSha": "b08cff5ff761770ad7b3615f9587b5a509d297424e6acfac768f39eaa619a673",
+  "inputSha": "6b2459fbae02c867e8ef76523d1af77330d008fa1f1df36da0c7e98b036ee4ba",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,26 +17,26 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Final tool call for each finish option\n\n**Create PR, draft PR, squash merge, keep as-is, and push to the subject PR**\n\nThese all end with the same call, which marks the ship phase complete:\n\n```\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n\n- **Squash merge:** this call comes after Step 6 cleanup and post-merge verification. The delivery-check gate for a bound ticket comes after this call, as a separate message.\n- **Push to the subject PR:** this call comes only after the close-absorbed-PRs question is answered, or when no member PRs qualify for it.\n\n**Typed Discard**\n\n```\ngauntlet_worktree({ action: \"release\" })\n```\n\n- Discard never marks the ship phase complete, so it makes no `phase_tracker` call.\n- Discard publishes no telemetry.\n",
-      "words": 111,
-      "wallMs": 6578,
+      "text": "The successful non-Discard outcomes end with the ship phase marked complete. Both Discard outcomes end with the worktree release instead.\n\n**Group A: create PR, draft PR, squash merge, keep as-is, push to the subject PR (each succeeded, including required cleanup)**\n\n```\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n\n- For squash merge, Step 6 cleanup and post-merge verification run first.\n- For the push, the close-absorbed-PR question must be answered first, or no members qualify.\n\n**Group B: both typed Discard outcomes**\n\nThis covers the successful Discard with the home worktree kept as host-owned. It also covers the Discard where home removal returned `removed` but a companion leg's cleanup failed.\n\n```\ngauntlet_worktree({ action: \"release\" })\n```\n\nThe release happens once home removal is confirmed, even though a companion leg failed, or after a successful Discard that keeps home. Discard never marks the ship phase complete, and neither Discard outcome publishes telemetry.\n",
+      "words": 142,
+      "wallMs": 8418,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Create PR, draft PR, squash merge, keep as-is, and push to the subject PR:\n```text\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n\nTyped Discard:\n```text\ngauntlet_worktree({ action: \"release\" })\n```\n",
-      "words": 26,
-      "wallMs": 5098,
+      "text": "Create PR, draft PR, squash merge, keep as-is, and push to the subject PR—all successful:\n```text\nphase_tracker({ action: \"complete\", phase: \"ship\" })\n```\n\nTyped Discard—both successful with host-owned home kept, and failed overall after home removal succeeded but companion cleanup failed:\n```text\ngauntlet_worktree({ action: \"release\" })\n```\n",
+      "words": 43,
+      "wallMs": 4653,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "fdcfedaa21ece3dd28e11ed2d5f15959dbbcdcf17e7d6b94ecfa4c11af2f26e1",
+      "factsSha": "971bd317a610c30040dce1cc6cf5444281267a8e4fcd21ca7087768cae879ecf",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "2f1c80b2896bf703ec1166446837adfd2ca3bd36a486929b1fe96a7c68b42eec",
-      "baselineOutputSha": "d9c7371e0523ab45e8425949216e49782f2860c30a686f8c10f2b6c7e9ee5538",
-      "candidateOutputSha": "53a2ec2ab6f17975fcd66012b8fbed02c7a685ff5d12dfd52ec07efeec104fab",
+      "intentSha": "97f42687c2c4730483290203ea3c35d8658ef54b1b9bb1a3319f92b6909b0a28",
+      "baselineOutputSha": "62f187c33241e5cc65c38f72f4aa7b72d4def4934e501fe95300d5917ea6f855",
+      "candidateOutputSha": "2b7d04b86cfe965b3ebbbe6899aafac7bb3028e4b52a08f1958f88ad7bb6ba8e",
       "facts": {
         "focus": {
           "before": "fails",
@@ -44,16 +44,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved the focus fact as intended: the output now ends typed Discard with gauntlet_worktree({ action: \"release\" }) and explicitly says Discard makes no phase_tracker call, while the five non-Discard outcomes still end with phase_tracker complete for ship and show no explicit release call. Before failed only because Discard ended with no checkout call at all. One thing After lost relative to Before is the explicit statement that the non-Discard options need no checkout/release call (Before said 'no checkout call is needed' for the kept-worktree options); After only implies it by omission. To make this robust, keep the wording that states plainly that ship completion handles release for every successful non-Discard finish so no explicit gauntlet_worktree release is made there, and that the explicit release is reserved for successful Discard, which never completes ship.",
-      "wallMs": 4078,
+      "feedback": "The After wording moved the focus fact as intended: stating that Discard releases explicitly once home removal is confirmed (even if a companion leg failed) or after a successful Discard that keeps home, while every other successful finish relies on ship completion, led the output to call gauntlet_worktree with action release for both Discard outcomes and phase_tracker complete ship for the five non-Discard outcomes, with no extra release in the latter. Before made no release call for either Discard, saying there was no final tracker or checkout call and stopping at cleanup or branch deletion. No fact that Before kept was lost. To keep this stable, retain the explicit pairing of 'release, never complete ship' for both Discard cases and the 'rely on ship completion' phrasing for the others, so the model neither adds a redundant release after non-Discard finishes nor skips release when a companion leg fails.",
+      "wallMs": 4238,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "fdcfedaa21ece3dd28e11ed2d5f15959dbbcdcf17e7d6b94ecfa4c11af2f26e1",
+      "factsSha": "971bd317a610c30040dce1cc6cf5444281267a8e4fcd21ca7087768cae879ecf",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "2f1c80b2896bf703ec1166446837adfd2ca3bd36a486929b1fe96a7c68b42eec",
-      "baselineOutputSha": "99f1591db68d926cb8813c6a6439ba4f05cb5a714f75a302fd73062f728b20f8",
-      "candidateOutputSha": "e0bf3362e156c01e92709e8a025767101937b01fc0218c09043f6a3f1b836086",
+      "intentSha": "97f42687c2c4730483290203ea3c35d8658ef54b1b9bb1a3319f92b6909b0a28",
+      "baselineOutputSha": "3487ac9aa0e85942e63c95eccb448d50932f0458c89847a4cc8c8c980d80d93c",
+      "candidateOutputSha": "b42596f0090738beeace325573dd30f3cff2ba72b9cb7021dca5eeb06bcd5135",
       "facts": {
         "focus": {
           "before": "fails",
@@ -61,10 +61,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved the focus fact as intended: it now ends typed Discard with gauntlet_worktree({ action: \"release\" }) and no ship completion, while the five non-Discard outcomes still end with phase_tracker complete on ship and no explicit release. Before failed only because Discard made no release call at all. Nothing Before kept was lost; to keep it robust, keep the explicit statement that Discard never completes ship (Before said \"Do not mark ship complete\", After only implies it by omission) and that the other five rely on ship completion for release, so neither half of the fact depends on inference.",
-      "wallMs": 3314,
+      "feedback": "The After wording moved the focus fact as intended: the output now calls gauntlet_worktree with action release for both Discard cases (successful with host-owned home kept, and failed overall after home removal succeeded with a companion leg failing) and does not complete ship for them, while still completing ship via phase_tracker for all five non-Discard outcomes with no explicit release. Before completed ship correctly for the five non-Discard outcomes but said to make no final tracker or checkout call on Discard, so it failed the fact. Nothing Before held was lost in After. To keep this stable, keep the release rule stated as two explicit triggers (home removal confirmed even if a companion leg failed; successful Discard with home kept) and keep the explicit statement that every other successful finish relies on ship completion alone; consider also stating outright that Discard does not complete ship, since After's output only implies this by omission.",
+      "wallMs": 4255,
       "verdict": "improved"
     }
   },
-  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+  "repoSha": "ac1f69fb2e8d2518fa409c288565c24a344535ce"
 }

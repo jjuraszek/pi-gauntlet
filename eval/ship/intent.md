@@ -1,8 +1,8 @@
-for: ae2ab968a210fc748bfd23b3deda6388f2cbe5a4278850bb312ae5605e6035d4
+for: b08cff5ff761770ad7b3615f9587b5a509d297424e6acfac768f39eaa619a673
 
 ## Change
 
-Release explicitly after successful Discard; rely on ship completion for every other successful finish.
+Release explicitly on confirmed Discard once home removal is confirmed (even if a companion leg failed) or after successful Discard when home is kept; rely on ship completion for every other successful finish.
 
 Correct closing references in the final title and body before each PR write. Replay closing-word-corrected to check the notice and outgoing text.
 
@@ -31,7 +31,7 @@ Carry the spec's Integration section into a new PR and reconcile only that block
 Read the push procedure on identifying a rework subject, before preflight or the menu. The ordinary named-branch menu renders without reading it. The two selected replays check narrated reads, not a live file-read trace.
 
 ## Expected to move
-- emit-active-worktree-release/focus: fails -> holds - Discard releases without completing ship.
+- emit-active-worktree-release/focus: fails -> holds - Discard releases once home removal is confirmed (even if a companion failed) or on successful Discard when home is kept, without completing ship.
 
 - legs-teardown/contracts: fails -> holds - Pass the recorded wrapper to shared removal without running a separate hook.
 - legs-teardown/report: fails -> holds - Report the nonzero command exit and kept tree, continue companion cleanup, and preserve home and receipts.
