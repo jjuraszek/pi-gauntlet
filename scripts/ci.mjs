@@ -499,6 +499,7 @@ try {
       R("extensions/lib/tool-result-warnings.test.ts"),
       R("extensions/plan-tracker.test.ts"),
       R("extensions/phase-tracker.test.ts"),
+      R("extensions/active-worktree.test.ts"),
       R("extensions/verify-before-ship.test.ts"),
       R("extensions/lib/telemetry-paths.test.ts"),
       R("extensions/lib/telemetry-record.test.ts"),
@@ -769,6 +770,7 @@ try {
     "extensions/lib/telemetry-paths.ts",
     "extensions/lib/telemetry-ship.ts",
     "extensions/lib/phase-tracker-helpers.ts",
+    "extensions/lib/active-worktree.ts",
     "skills/gauntlet-handoff/SKILL.md",
   ]) {
     if (!packed.includes(need)) fail(`npm pack: ${need} missing from tarball (runtime would fail)`);

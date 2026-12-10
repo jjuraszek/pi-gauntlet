@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/bins/gauntlet-performance.mjs
-import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2, realpathSync, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
 import { homedir } from "node:os";
 import { basename as basename2, join as join4, resolve } from "node:path";
 import { spawnSync as spawnSync2 } from "node:child_process";
@@ -50,7 +50,7 @@ import { basename, join as join3 } from "node:path";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
 function parseCheckout(r) {
@@ -796,7 +796,7 @@ var gitToplevel = (cwd) => {
 function corpusFor(path) {
   const label = basename2(resolve(path));
   if (!existsSync3(path)) return { label, skip: "not found" };
-  const abs = realpathSync(path);
+  const abs = realpathSync2(path);
   if (!statSync2(abs).isDirectory()) return { label, skip: "not a directory" };
   return { label, dir: abs };
 }

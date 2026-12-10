@@ -5,13 +5,15 @@
 // resolver falls back to `jj root`; colocated jj repos still resolve through git first.
 // checkoutOfSync is the same resolution for sync callers (the settings loader).
 import { execFileSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export type GitResult = { code: number; stdout: string };
 // `via` records which binary resolved the checkout, so callers with git-only follow-ups
 // (telemetry's checkpoint commit) can skip them in a plain jj workspace.
 export type Checkout = { toplevel: string; isPrimary: boolean; via: "git" | "jj" };
+export type ActiveCheckout = { path: string; branch: string | null; isPrimary: boolean };
+export type PrimaryCheckout = { path: string; branch: string | null };
 type ResolvedCheckout = { toplevel: string; isPrimary: boolean };
 
 export const CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
@@ -95,3 +97,64 @@ const commandSync =
 
 export const gitSync = commandSync("git");
 export const jjSync = commandSync("jj");
+
+const safeRealpath = (p: string): string => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+
+const gitBranch = (cwd: string, git: (args: string[], cwd: string) => GitResult): string | null => {
+  const r = git(["branch", "--show-current"], cwd);
+  if (r.code !== 0) return null;
+  const branch = r.stdout.trim();
+  return branch || null;
+};
+
+const firstPorcelainWorktree = (r: GitResult): string | undefined => {
+  if (r.code !== 0) return undefined;
+  for (const line of r.stdout.split("\n")) {
+    if (line.startsWith("worktree ")) {
+      const p = line.slice("worktree ".length).trim();
+      if (p) return p;
+    }
+  }
+  return undefined;
+};
+
+export function resolveActiveCheckout(
+  targetPath: string,
+  git: (args: string[], cwd: string) => GitResult = gitSync,
+  jj: (args: string[], cwd: string) => GitResult = jjSync,
+): ActiveCheckout | null {
+  if (!isDir(targetPath)) return null;
+  const canonicalTarget = safeRealpath(targetPath);
+  const checkout = checkoutOfSync(canonicalTarget, git, jj);
+  if (!checkout) return null;
+  const path = safeRealpath(checkout.toplevel);
+  const branch = checkout.via === "git" ? gitBranch(path, git) : null;
+  return { path, branch, isPrimary: checkout.isPrimary };
+}
+
+export function resolvePrimaryCheckout(
+  sessionCwd: string,
+  git: (args: string[], cwd: string) => GitResult = gitSync,
+  jj: (args: string[], cwd: string) => GitResult = jjSync,
+): PrimaryCheckout {
+  const checkout = checkoutOfSync(sessionCwd, git, jj);
+  if (checkout?.via === "git") {
+    const canonicalToplevel = safeRealpath(checkout.toplevel);
+    let primaryPath = canonicalToplevel;
+    if (!checkout.isPrimary) {
+      const first = firstPorcelainWorktree(git(["worktree", "list", "--porcelain"], canonicalToplevel));
+      if (first) primaryPath = safeRealpath(first);
+    }
+    return { path: primaryPath, branch: gitBranch(primaryPath, git) };
+  }
+  if (checkout?.via === "jj" && checkout.isPrimary) {
+    return { path: safeRealpath(checkout.toplevel), branch: null };
+  }
+  return { path: safeRealpath(sessionCwd), branch: null };
+}

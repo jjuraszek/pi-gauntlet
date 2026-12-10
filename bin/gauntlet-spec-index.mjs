@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // src/bins/gauntlet-spec-index.mjs
-import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync, openSync, readSync, closeSync } from "node:fs";
+import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync as realpathSync2, openSync, readSync, closeSync } from "node:fs";
 import { join as join4, dirname as dirname3, basename as basename2, isAbsolute, matchesGlob, relative as relative2, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
@@ -95,7 +95,7 @@ import { basename, join as join3 } from "node:path";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
-import { existsSync as existsSync2, statSync } from "node:fs";
+import { existsSync as existsSync2, realpathSync, statSync } from "node:fs";
 import { dirname, join as join2 } from "node:path";
 var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
 function parseCheckout(r) {
@@ -427,14 +427,14 @@ function specDirsFor(root) {
   return { specDirs, planDirs: planDirsFor(specDirs) };
 }
 function discover(root) {
-  const realRoot = realpathSync(root);
+  const realRoot = realpathSync2(root);
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const collect = (relDir) => {
     const abs = join4(root, relDir);
     let real;
     try {
-      real = realpathSync(abs);
+      real = realpathSync2(abs);
       const rel = relative2(realRoot, real);
       if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return;
       if (!statSync2(real).isDirectory()) return;

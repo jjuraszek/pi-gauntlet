@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { after, test } from "node:test";
-import { registerActiveWorktree, WORKTREE_EVENT_CHANNEL, type ActiveWorktreeDeps, type WorktreeToolDetails } from "./lib/active-worktree.ts";
+import {
+  registerActiveWorktree,
+  WORKTREE_EVENT_CHANNEL,
+  type ActiveWorktreeDeps,
+  type ActiveWorktreeEvent,
+  type WorktreeToolDetails,
+} from "./lib/active-worktree.ts";
+import type { GitResult } from "./lib/checkout.ts";
 import registerPhaseTracker from "./phase-tracker.ts";
 
 const tempDirs: string[] = [];
@@ -169,4 +176,218 @@ test("standalone phase-tracker registration completes worktree bind and release 
     if (prevDepth === undefined) delete process.env.PI_SUBAGENT_DEPTH;
     else process.env.PI_SUBAGENT_DEPTH = prevDepth;
   }
+});
+
+function phaseSnapshot(overrides: Partial<Record<"brainstorm" | "plan" | "implement" | "verify" | "ship", string>> = {}) {
+  const base: Record<string, { status: string }> = {
+    brainstorm: { status: "not_started" },
+    plan: { status: "not_started" },
+    implement: { status: "not_started" },
+    verify: { status: "not_started" },
+    ship: { status: "not_started" },
+  };
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v) base[k] = { status: v };
+  }
+  return base;
+}
+
+test("bind handles relative path, switching worktrees, primary bind, and rejects missing/non-dir/non-repo paths", async () => {
+  const { primary, primaryBranch, worktree, worktreeBranch } = createGitFixture();
+  const worktree2 = join(primary, ".worktrees", "feature-y");
+  execFileSync("git", ["-C", primary, "worktree", "add", "-q", worktree2, "-b", "feature-y"]);
+  const realWorktree2 = realpathSync(worktree2);
+  const nonRepo = realpathSync(mkdtempSync(join(tmpdir(), "non-repo-")));
+  tempDirs.push(nonRepo);
+  const filePath = join(primary, "file.txt");
+  writeFileSync(filePath, "hello\n");
+
+  const h = createHarness({ cwd: primary, hasUI: false });
+  const emitted: ActiveWorktreeEvent[] = [];
+  h.events.on(WORKTREE_EVENT_CHANNEL, (e) => emitted.push(e as ActiveWorktreeEvent));
+
+  // Relative path against ctx.cwd
+  const rel = relative(primary, worktree);
+  const b1 = await h.callWorktree({ action: "bind", path: rel });
+  assert.equal(b1.details.error, undefined);
+  assert.deepEqual(emitted, [{ path: worktree, branch: worktreeBranch }]);
+
+  // Switch to another linked worktree
+  const b2 = await h.callWorktree({ action: "bind", path: realWorktree2 });
+  assert.equal(b2.details.isPrimary, false);
+  assert.deepEqual(emitted.at(-1), { path: realWorktree2, branch: "feature-y" });
+
+  // Invalid binds emit nothing and preserve prior state
+  for (const bad of [undefined, join(primary, "does-not-exist"), filePath, nonRepo]) {
+    const res = await h.callWorktree({ action: "bind", path: bad });
+    assert.ok(res.details.error);
+    assert.equal(res.details.path, undefined);
+    assert.equal(res.details.isPrimary, undefined);
+  }
+  assert.equal(emitted.length, 2);
+
+  // Bind on primary emits primary with isPrimary: true
+  const bp = await h.callWorktree({ action: "bind", path: primary });
+  assert.deepEqual(bp.details, { action: "bind", path: primary, branch: primaryBranch, isPrimary: true });
+  assert.deepEqual(emitted.at(-1), { path: primary, branch: primaryBranch });
+});
+
+test("release after deletion, phase_tracker transitions, redraw, refused skip ship, force-restart, and gatekeep-pr marker", async () => {
+  const { primary, primaryBranch, worktree, worktreeBranch } = createGitFixture();
+  const h = createHarness({ cwd: primary, hasUI: false });
+  const emitted: ActiveWorktreeEvent[] = [];
+  h.events.on(WORKTREE_EVENT_CHANNEL, (e) => emitted.push(e as ActiveWorktreeEvent));
+
+  // Start gauntlet run and bind worktree
+  await h.emitLifecycle("tool_result", {
+    type: "tool_result",
+    toolName: "phase_tracker",
+    isError: false,
+    details: { action: "start", phases: phaseSnapshot({ brainstorm: "in_progress" }) },
+  });
+  await h.callWorktree({ action: "bind", path: worktree });
+
+  // Sticky gauntletRunActive: assistant terminal marker during gauntlet does not release
+  await h.emitLifecycle("tool_result", {
+    type: "tool_result",
+    toolName: "phase_tracker",
+    isError: false,
+    details: { action: "complete", phases: phaseSnapshot({ brainstorm: "complete" }) },
+  });
+  await h.emitLifecycle("message_end", {
+    type: "message_end",
+    message: { role: "assistant", content: [{ type: "text", text: "gauntlet: done\n" }] },
+  });
+  assert.deepEqual(emitted, [{ path: worktree, branch: worktreeBranch }]);
+
+  // Refused skip ship (details.error) leaves binding intact
+  await h.emitLifecycle("tool_result", {
+    type: "tool_result",
+    toolName: "phase_tracker",
+    isError: false,
+    details: { action: "skip", error: "reason required", phases: phaseSnapshot({ brainstorm: "complete" }) },
+  });
+  assert.equal(emitted.length, 1);
+
+  // Reset emits primary, then redraw rebinds (linked -> primary -> linked)
+  await h.emitLifecycle("tool_result", {
+    type: "tool_result",
+    toolName: "phase_tracker",
+    isError: false,
+    details: { action: "reset", phases: phaseSnapshot() },
+  });
+  assert.deepEqual(emitted.at(-1), { path: primary, branch: primaryBranch });
+  await h.callWorktree({ action: "bind", path: worktree });
+  assert.deepEqual(emitted.at(-1), { path: worktree, branch: worktreeBranch });
+
+  // Accepted skip ship emits primary; subsequent force start stays released until explicit bind
+  await h.emitLifecycle("tool_result", {
+    type: "tool_result",
+    toolName: "phase_tracker",
+    isError: false,
+    details: { action: "skip", phases: phaseSnapshot({ ship: "skipped" }) },
+  });
+  assert.deepEqual(emitted.at(-1), { path: primary, branch: primaryBranch });
+  const countAfterSkip = emitted.length;
+  await h.emitLifecycle("tool_result", {
+    type: "tool_result",
+    toolName: "phase_tracker",
+    isError: false,
+    details: { action: "start", phases: phaseSnapshot({ implement: "in_progress", ship: "skipped" }) },
+  });
+  assert.equal(emitted.length, countAfterSkip);
+
+  // gatekeep-pr flow (no active gauntlet run): terminal marker releases automatically
+  await h.callWorktree({ action: "release" });
+  await h.callWorktree({ action: "bind", path: worktree });
+  const countBeforeMarker = emitted.length;
+  await h.emitLifecycle("message_end", {
+    type: "message_end",
+    message: { role: "assistant", content: [{ type: "text", text: "\ngauntlet: stuck\n#12: stuck - blocked\n" }] },
+  });
+  assert.equal(emitted.length, countBeforeMarker + 1);
+  assert.deepEqual(emitted.at(-1), { path: primary, branch: primaryBranch });
+
+  // Release succeeds even after linked worktree is deleted on disk
+  await h.callWorktree({ action: "bind", path: worktree });
+  execFileSync("git", ["-C", primary, "worktree", "remove", "--force", worktree]);
+  const relAfterDelete = await h.callWorktree({ action: "release" });
+  assert.deepEqual(relAfterDelete.details, { action: "release", path: primary, branch: primaryBranch, isPrimary: true });
+});
+
+test("session replacement (shutdown + fresh start), session_tree, cold startup, primary-start scope, and subagent guard", async () => {
+  const { primary, primaryBranch, worktree, worktreeBranch } = createGitFixture();
+
+  // Cold idle startup emits nothing
+  const hCold = createHarness({ cwd: primary, hasUI: false, branch: [] });
+  const coldEvents: ActiveWorktreeEvent[] = [];
+  hCold.events.on(WORKTREE_EVENT_CHANNEL, (e) => coldEvents.push(e as ActiveWorktreeEvent));
+  await hCold.emitLifecycle("session_start", { type: "session_start", reason: "startup" });
+  assert.deepEqual(coldEvents, []);
+
+  // Active session shutdown emits primary on outgoing bus
+  await hCold.callWorktree({ action: "bind", path: worktree });
+  await hCold.emitLifecycle("session_shutdown");
+  assert.deepEqual(coldEvents, [
+    { path: worktree, branch: worktreeBranch },
+    { path: primary, branch: primaryBranch },
+  ]);
+
+  // Fresh instance session_start with reason "new" / "resume" / "fork" on idle branch emits primary
+  for (const reason of ["new", "resume", "fork"] as const) {
+    const hFresh = createHarness({ cwd: primary, hasUI: false, branch: [] });
+    const freshEvents: ActiveWorktreeEvent[] = [];
+    hFresh.events.on(WORKTREE_EVENT_CHANNEL, (e) => freshEvents.push(e as ActiveWorktreeEvent));
+    await hFresh.emitLifecycle("session_start", { type: "session_start", reason });
+    assert.deepEqual(freshEvents, [{ path: primary, branch: primaryBranch }]);
+  }
+
+  // Fresh instance session_start with active branch replays live worktree; session_tree navigates away -> primary
+  const boundBranch = [
+    {
+      type: "message",
+      message: {
+        role: "toolResult",
+        toolName: "gauntlet_worktree",
+        isError: false,
+        details: { action: "bind", path: worktree, branch: worktreeBranch, isPrimary: false },
+      },
+    },
+  ];
+  const hReplay = createHarness({ cwd: primary, hasUI: false, branch: boundBranch });
+  const replayEvents: ActiveWorktreeEvent[] = [];
+  hReplay.events.on(WORKTREE_EVENT_CHANNEL, (e) => replayEvents.push(e as ActiveWorktreeEvent));
+  await hReplay.emitLifecycle("session_start", { type: "session_start", reason: "resume" });
+  assert.deepEqual(replayEvents, [{ path: worktree, branch: worktreeBranch }]);
+
+  hReplay.setBranch([]);
+  await hReplay.emitLifecycle("session_tree");
+  assert.deepEqual(replayEvents.at(-1), { path: primary, branch: primaryBranch });
+
+  // Primary-start scope: session rooted in a linked checkout emits no override events
+  const hLinked = createHarness({ cwd: worktree, hasUI: false });
+  const linkedEvents: ActiveWorktreeEvent[] = [];
+  hLinked.events.on(WORKTREE_EVENT_CHANNEL, (e) => linkedEvents.push(e as ActiveWorktreeEvent));
+  await hLinked.callWorktree({ action: "bind", path: worktree });
+  await hLinked.callWorktree({ action: "release" });
+  assert.deepEqual(linkedEvents, []);
+
+  // Nested subagent (PI_SUBAGENT_DEPTH > 0) returns normal details without emitting
+  const hSub = createHarness({ cwd: primary, hasUI: false, deps: { env: { PI_SUBAGENT_DEPTH: "1" } } });
+  const subEvents: ActiveWorktreeEvent[] = [];
+  hSub.events.on(WORKTREE_EVENT_CHANNEL, (e) => subEvents.push(e as ActiveWorktreeEvent));
+  const subBind = await hSub.callWorktree({ action: "bind", path: worktree });
+  assert.deepEqual(subBind.details, { action: "bind", path: worktree, branch: worktreeBranch, isPrimary: false });
+  assert.deepEqual(subEvents, []);
+
+  // Non-repo ctx.cwd release falls back to { path: realpath(cwd), branch: null }
+  const nonRepo = realpathSync(mkdtempSync(join(tmpdir(), "non-repo-cwd-")));
+  tempDirs.push(nonRepo);
+  const fail = (): GitResult => ({ code: 128, stdout: "" });
+  const hNonRepo = createHarness({ cwd: nonRepo, hasUI: false, deps: { gitFn: fail, jjFn: fail } });
+  const nonRepoEvents: ActiveWorktreeEvent[] = [];
+  hNonRepo.events.on(WORKTREE_EVENT_CHANNEL, (e) => nonRepoEvents.push(e as ActiveWorktreeEvent));
+  const nonRepoRel = await hNonRepo.callWorktree({ action: "release" });
+  assert.deepEqual(nonRepoRel.details, { action: "release", path: nonRepo, branch: null, isPrimary: true });
+  assert.deepEqual(nonRepoEvents, [{ path: nonRepo, branch: null }]);
 });
