@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.5.5 - 2026-12-10
 
 - Gauntlet and `gatekeep-pr` runs now publish `gauntlet:worktree` events carrying the active checkout path and live branch on Pi's shared event bus whenever a top-level, primary-checkout session binds, switches, or releases a linked worktree, emitting the primary checkout and its live branch on release. (#215)
 - Raise the required `pi-cohort` peer dependency floor to `8.7.0`.
