@@ -152,12 +152,14 @@ test("resolveActiveCheckout: resolves git branch, detached HEAD as null, and pla
 test("resolvePrimaryCheckout: uses canonical toplevel for primary (including separate git dir), porcelain for linked, and non-repo fallback", () => {
   const primary = tmp();
   const linked = tmp();
-  const sepGit = (args: string[], cwd: string): GitResult => {
-    if (args[0] === "rev-parse") return out([primary, "/var/git-meta/repo", "/var/git-meta/repo"]);
-    if (args[0] === "branch" && cwd === primary) return { code: 0, stdout: "trunk\n" };
-    return { code: 1, stdout: "" };
-  };
-  assert.deepEqual(resolvePrimaryCheckout(primary, sepGit), { path: primary, branch: "trunk" });
+  for (const gitDir of ["/var/git-meta/repo", ".git"]) {
+    const primaryGit = (args: string[], cwd: string): GitResult => {
+      if (args[0] === "rev-parse") return out([`${primary}/.`, gitDir, gitDir]);
+      if (args[0] === "branch" && cwd === primary) return { code: 0, stdout: "trunk\n" };
+      return { code: 1, stdout: "" };
+    };
+    assert.deepEqual(resolvePrimaryCheckout(primary, primaryGit), { path: primary, branch: "trunk" }, gitDir);
+  }
 
   const linkedGit = (args: string[], cwd: string): GitResult => {
     if (args[0] === "rev-parse") return out([linked, "/meta/worktrees/wt", "/meta"]);
