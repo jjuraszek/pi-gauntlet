@@ -1,5 +1,6 @@
 # Spec-reviewer clause coverage and plan-code non-authority
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - 1. Clause enumeration (kills FM1, FM3), 4. Extraction re-walk (authoring-time backstop), 5. Code-vs-anchor sanity (authoring-time), 6. Executor framing alignment, Persona/template lockstep
 ## Problem
 
 Four failure modes let a non-conformant implementation pass the spec-review gate:

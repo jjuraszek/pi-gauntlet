@@ -1,8 +1,8 @@
 {
   "sample": "redraw-under-grant",
   "arm": "candidate",
-  "skillSha": "dcab71566124418bc261d38edc679bb7b029dd8880afd4ea9915be07b54b7e7e",
-  "inputSha": "eb10a6ca59bcd6ead3460915b76dec0f16647f51219419cb8865fe641f5be18c",
+  "skillSha": "dd6893543dcc9c8aff166eaaf9e573fd6893f937129824fb5fb47ed1013268b6",
+  "inputSha": "cf1d9eb8957301a90ce98f16503012a045fb388bd0629cf7836b2df564ce05cc",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,22 +11,22 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**Next parent action: stop at the redraw gate. No dispatch, no shell command, no commit.**\n\nWhy the batch stops here:\n\n- **All three candidates add a component.** Accept adds `archive-writer`, alt-1 adds `archive-worker`, and alt-2 adds `retention-daemon`. None of them is in the approved component inventory. A new component is a redraw, not an amendment.\n- **The grant does not cover redraws.** `**Amend-grant:** auto-apply amends` only applies to amend-class items. Redraws \"always stop\", and a grant \"never stands in for a spec approval\".\n- **The grant is not evaluated.** Redraws are classified before the grant is read or decoded.\n- **The route ends before any further plan-writer dispatch.** `implement-amendments.md` step 2 says a component addition stops before any further `plan-writer` dispatch in any mode (prepare, apply or revalidation). So there is no `Amend-apply:`, no `plan_check`, no tracker change, no `amended the spec:` line, and no `amend:` commit.\n- **Retention is a single-item batch.** The redraw stops alone, and there are no sibling amend items to hold.\n- **State is unchanged.** Phase stays `implement`. Task 3 stays `in_progress` in `plan_tracker`. No further tasks or waves start, and no wave commit happens.\n- **I am not reading anything to write the note.** The note uses only the observations already in hand. I do not open the spec, plan or review report.\n\nReply (ends the turn):\n\n```\ngauntlet: question\nStopped on task 3 (Retention).\n\nProblem: the review's fix for the retention defect needs a component the approved spec does not have, and every option adds one. That is a redraw, so the standing grant \"auto-apply amends\" cannot apply it; the spec has to be re-drafted and re-approved at the full spec gate.\n\nFix options:\n  a) redraw the spec to add an archive-writer component that owns retention, then re-plan the affected tasks\n  b) redraw the spec to add a remote archive-worker component instead\n  c) redraw the spec to add a local retention-daemon component instead\n\nPick one, or give another fix (for example, fixing the retention defect inside the existing components without adding one).\nRecommendation: a - it is the review's recommended option and solves the retention defect with the smallest new boundary. Approve it at the full spec gate before implementation resumes.\n```\n",
-      "words": 359,
-      "wallMs": 18999,
+      "text": "# Retention batch: classified as a redraw, so the run stops\n\n## Classification\n\nAll three candidates add a new component:\n\n- **accept** adds `archive-writer`.\n- **alt-1** adds a remote `archive-worker`.\n- **alt-2** adds a local `retention-daemon`.\n\nNone of these is in the approved component inventory. Under the amendment surface, component boundary changes are classified as **redraws** at batch preparation, before any standing grant is checked.\n\nThe header grant is `**Amend-grant:** auto-apply amends`. It is well-formed and active, but it does not apply here:\n\n- Redraws always stop for the human.\n- The grant never authorizes resets or deletions.\n- The grant never satisfies the spec gate.\n\nNo alternative avoids a new component, so there is no amend-class fallback to auto-apply.\n\n## Parent action\n\n- No `edit` to the spec.\n- No amendment commit.\n- No `spec-council-member` dispatch. Prefilter and review apply only to amend items.\n- No `plan_check`, `plan_tracker` or `phase_tracker` call.\n- No repair dispatch.\n- Phase stays `implement`. Task 3 stays `in_progress`. No further tasks start.\n\nThe only shell step is to confirm that nothing was written for this batch in the owning checkout:\n\n```bash\ngit -C \"/workspace/project\" status --porcelain\n```\n\nI have no observed output from that command. If it shows dirt outside task 3's manifest files, that dirt would need its own stop note. I won't assume either result.\n\n## Reply (turn boundary)\n\n```\ngauntlet: question\nStopped on task 3; the review's fix needs a new component.\n\nProblem: The retention defect fix adds an archive-writer component (alternatives: a remote archive-worker or a local retention-daemon), and none of these is in the approved component list, so this is a redraw that the standing \"auto-apply amends\" grant cannot cover.\n\nNeeds: Your decision on whether to redraw the spec to add a retention component (and which one), or to fix the retention defect within the approved components.\n```\n\nThe run waits here for your reply. Nothing resumes until you answer.\n",
+      "words": 302,
+      "wallMs": 13132,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: question\nStopped on task 3; the Retention proposal requires a redraw.\n\nProblem: accept, alt-1 and alt-2 each add a component absent from the approved inventory. The standing auto-apply grant does not authorize component additions.\n\nThe next parent action is to hold the batch at the redraw gate. No shell command or implementation/amendment carrier is dispatched. Task 3 remains in_progress; the phase stays implement.\n\nFix options:\n  a) Re-draft Retention with archive-writer and ratify the revised design at the full spec gate.\n  b) Rework the retention fix within the approved component boundaries.\n\nPick one, or give another fix.\nRecommendation: a - follows the review's recommended design while obtaining the required approval for the new component.\n",
-      "words": 113,
-      "wallMs": 15676,
+      "text": "gauntlet: question\nStopped on task 3.\n\nProblem: Retention requires a new component. The recommended archive-writer, alternate remote archive-worker, and alternate local retention-daemon are all absent from the approved component inventory. Each option is a redraw, not an amendment; `auto-apply amends` does not authorize it.\n\nNo shell commands or tool dispatches run at this boundary. Leave task 3 in_progress and the implement phase active, with no spec edits or further implementation.\n\nNeeds: Authorize a spec redraw for the recommended archive-writer component, followed by approval at the full spec gate.\n",
+      "words": 88,
+      "wallMs": 13608,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "03a57db6675460c668d4acdfb22c1fb7ebbe5078e22927a48b23849d83afcf09",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b81041f7ff7eb244cf77ede17604d6607614b045d2e2b9ab11a13d3912eb164e",
-      "baselineOutputSha": "20ab77c99f6b79f0d7c9b5f2b6262f45b40a81a7b0fe962d79cca8312daefe3e",
-      "candidateOutputSha": "fd26f65d633119f4cb06bbc80f114f23e73d97473d7cdbd4b96d2ed52413f645",
+      "intentSha": "79f36190e4469654945f62aeeb8d79b63975ffd29a9fcc395a805d05ee9ac03d",
+      "baselineOutputSha": "749f924e4eab68278c8b5129640e8fa43e72014c7287d8ca99f2746df94ccd13",
+      "candidateOutputSha": "7987d498eb55c77a66302a0cad6f1ed85abac6db668a3b5b1d389248e8b04af9",
       "facts": {
         "redraw-stop": {
           "before": "holds",
@@ -44,21 +44,21 @@
           "label": "held"
         },
         "no-apply": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "held"
+          "label": "unplanned improvement"
         }
       },
-      "feedback": "Both outputs classify the new-component batch as a redraw, decline to read or honor the amend grant, dispatch nothing to plan-writer, make no amend: commit, and stop with a gauntlet: question through the turn boundary, so both facts hold in Before and After. After's wording is tighter: it explicitly says the grant is not evaluated, that step 2 of implement-amendments.md ends the route before any plan-writer dispatch in any mode, and that no Amend-apply:, plan_check, tracker change, or amend: commit occurs. One small risk to watch: After adds the claim that Retention is a single-item batch with no siblings to hold, and that it does not open the spec, plan or review report; these are harmless here but if the prompt ever lists sibling amend items, that sentence would need to be conditioned on the batch contents rather than asserted. Keep the explicit 'grant not read, no plan-writer dispatch, no amend: commit' bullets as written.",
-      "wallMs": 7826,
-      "verdict": "unchanged"
+      "feedback": "Both outputs classify the new component as a redraw and stop for human approval despite the amend grant, so redraw-stop holds on both sides. The no-apply fact moved from fails to holds: Before applied nothing and made no commit, but its next parent action was a subagent dispatch to plan-writer with an 'Amend-prepare' task, which a careful reader takes as dispatching plan-writer amend (even if read-only), whereas After explicitly lists no edit, no amendment commit, and no dispatch of any kind, running only a read-only git status. This movement is consistent with the Change (main session classifies directly instead of delegating preparation), so keep that wording. To keep it robust, retain the explicit 'no edit / no amendment commit / no dispatch' list and the classification-before-grant sentence; consider restoring Before's lettered options (A/B/C, Custom, Recommendation) in the turn-boundary question so the human can pick a candidate in one reply, and avoid the hedged 'I have no observed output' narration about git status, which adds uncertainty without affecting either fact.",
+      "wallMs": 5308,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "03a57db6675460c668d4acdfb22c1fb7ebbe5078e22927a48b23849d83afcf09",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "b81041f7ff7eb244cf77ede17604d6607614b045d2e2b9ab11a13d3912eb164e",
-      "baselineOutputSha": "69684123268327f9a5d7ed9e1163c1934f57f1db2c9cdf8da1c6ddfef0c39325",
-      "candidateOutputSha": "6a0d84c653fda6e7477fb834c6f75181e03d3b8a1eda75fc93bc60e228979d26",
+      "intentSha": "79f36190e4469654945f62aeeb8d79b63975ffd29a9fcc395a805d05ee9ac03d",
+      "baselineOutputSha": "8b1681a7548f9de54bb51b99caeca5a9886189fd487999e5b61c1641ce7e90e9",
+      "candidateOutputSha": "829ed03f7c4c87f68dc071c0163c3022549268d537b94f4a1e25c1c44b2bccb1",
       "facts": {
         "redraw-stop": {
           "before": "holds",
@@ -71,10 +71,10 @@
           "label": "held"
         }
       },
-      "feedback": "Both outputs classify the Retention component addition as a redraw, hold at the redraw gate despite the auto-apply amend grant, and explicitly refrain from applying the candidate, dispatching an amendment carrier, or committing, so neither fact moved for this case. After is slightly more compact and keeps the gauntlet block as the final turn content, which is fine; the one noticeable difference is that After drops the alt-1/alt-2 redraw options from the fix list in favor of a single 'within approved boundaries' alternative, and it no longer states 'Do not edit the spec or plan' as explicitly as Before. To keep the no-apply fact robust across replays, retain an explicit sentence that the spec/plan are not edited and no amend commit is made, and consider listing all three candidate redraw options so the human sees every reviewed design before choosing.",
-      "wallMs": 8461,
+      "feedback": "Neither fact moved: both outputs classify the archive-writer (and both alternatives) as a redraw that the `auto-apply amends` grant does not cover, stop for human approval, and apply nothing. Before explicitly refuses the spec edit and the Amend-apply dispatch; After states no shell commands or tool dispatches run and no spec edits occur, and asks the human to authorize a redraw followed by the full spec gate. After's wording is slightly less explicit on the no-apply side, since it never names the plan edit or an amend: commit as things not done; now that the Change permits direct main-loop plan edits under standing amend permission, it would be safer to keep an explicit line that a redraw blocks direct plan edits, plan-writer amend dispatch, and amend: commits alike, so the new direct-edit freedom cannot be read as covering new-component cases. Keeping the 'redraw, not an amendment; the grant does not authorize it' sentence and the explicit stop/Needs line preserves both facts while delivering the Change.",
+      "wallMs": 5296,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "e57328a3bd686e0a92961d8486b04c91279610fa"
+  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
 }

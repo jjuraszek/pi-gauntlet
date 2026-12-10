@@ -155,15 +155,8 @@ test('evidenced drafted corrections are amend items while redraws retain the gat
     for (const marker of ['approved drafted acceptance-criteria row', 'quoted test, assertion, or code line', '`BLOCKED`/`NEEDS_CONTEXT`', 'reviewer-only or taste', 'ticket rows', 'row add/remove', 'problem statement', 'component boundary', 'full gate', 'disposition-only change', 'keeps the cut question']) assert.ok(text.includes(marker), `${path}: ${marker}`);
   }
   const aftermath = read('skills/gauntlet/amendment-surface.md');
-  for (const marker of ['row identity', 'iterations and allowance', 'including each `granted` record', 'reopened by amendment', 'at most two aftermath items', 'evidence repeating an already-applied', 'without restoration']) assert.ok(aftermath.includes(marker), marker);
+  for (const marker of ['row identity', 'iterations and allowance', 'including each `granted` record', 'reopened by amendment']) assert.ok(aftermath.includes(marker), marker);
   assert.ok(!aftermath.includes('Never auto-edit ticket or approved drafted AC row texts'));
-});
-
-test('baseline implement-only maintenance preserves staged repairs and truthful execution identity', () => {
-  const surface = read('skills/gauntlet/amendment-surface.md');
-  for (const marker of ['preserve staged repairs', 'no test execution', 'failing command, assertion or path', 'corresponding repair evidence', 'unrelated regressions', 'budget-only', 'malformed', 'redraw', 'existing task gate loop', 'Repeated authorized intermediate evidence']) assert.ok(surface.includes(marker), marker);
-  const skill = read('skills/gauntlet/plan/plan-contract.md');
-  for (const marker of ['identified execution tree', 'nonzero executed-test count', 'zero tests', 'original per-leg declarations', 'no endpoint-tree equivalence']) assert.ok(skill.includes(marker), marker);
 });
 
 test('Planning keeps flow in the skill and child rules in the plan contract', () => {
@@ -190,7 +183,7 @@ test('Planning keeps flow in the skill and child rules in the plan contract', ()
     'the child prompt carries only the four paths, never authoring rules');
   for (const [sample, facts] of [
     ['fresh-child-authors-plan', ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'four-paths', 'no-reference-read']],
-    ['parent-offers-fix-first-narrow-amend', ['failure', 'menu', 'pause', 'reads-open-questions']],
+    ['parent-contract-questions', ['gate-pause', 'stays-in-progress', 'redispatch-with-findings', 'identical-fail-pause']],
     ['gate-line-first', ['first-line', 'failure', 'menu', 'pause']],
   ]) {
     const record = JSON.parse(read(`eval/plan/results/${sample}/candidate.json`));
@@ -206,13 +199,12 @@ test('Planning keeps flow in the skill and child rules in the plan contract', ()
 test('plan-writer reads one complete contract before writing on four paths', () => {
   const writer = read('agents/plan-writer.md');
   assert.match(writer, /four absolute paths: the worktree, the approved spec, the plan path, and the plan contract file/);
-  assert.match(writer, /Keep the four-path inputs/);
+  assert.match(writer, /The task names four absolute paths: the worktree, the approved spec, the plan path, and the plan contract file/);
   assert.doesNotMatch(writer, /SKILL\.md|plan skill|skill's (?:Self-Review|Baseline)/);
   const procedure = writer.slice(writer.indexOf('## Procedure'), writer.indexOf('## Rules'));
   assert.match(procedure, /2\. Read the whole plan contract file at the supplied path\. Follow it as written\./);
-  assert.match(procedure, /5\. Run Baseline from the plan contract's `## Self-review \(before handoff\)`/);
-  assert.match(procedure, /6\. Run the deterministic checker and judgment checks in the plan contract's `## Self-review \(before handoff\)`/);
-  for (const sample of ['child-reads-one-contract', 'removal-lists-delete', 'maintenance-after-delete', 'baseline-fails-on-base']) {
+  assert.match(procedure, /5\. Run `plan_check\(\{ planPath \}\)` and the judgment checks in the plan contract's `## Self-review \(before handoff\)`/);
+  for (const sample of ['child-reads-one-contract', 'removal-lists-delete']) {
     const record = JSON.parse(read(`eval/plan/results/${sample}/candidate.json`));
     assert.equal(Object.keys(record.outputs).length, 2, sample);
     for (const [model, output] of Object.entries(record.outputs)) {
@@ -250,7 +242,7 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
       failures.push(`${path}: unreadable link ${href}`);
     }
   };
-  for (const path of ['skills/gauntlet/plan/plan.md', 'skills/gauntlet/plan/plan-contract.md', 'skills/gauntlet/plan/open-questions.md']) {
+  for (const path of ['skills/gauntlet/plan/plan.md', 'skills/gauntlet/plan/plan-contract.md']) {
     for (const [, href] of prose(read(path)).matchAll(/\]\(([^\s)]+)\)/g)) checkLink(path, href);
   }
   for (const dir of ['skills', 'agents', 'doc']) {
@@ -268,17 +260,6 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
   }
   assert.deepEqual(failures, []);
   assert.match(read('agents/plan-writer.md'), /Read the whole plan contract file at the supplied path/);
-  for (const [path, count] of [
-    ['skills/gauntlet/amendment-surface.md', 2],
-    ['skills/gauntlet/implement/waves/implement-amendments.md', 1],
-    ['skills/gauntlet-resume/reference/plan-repair.md', 1],
-  ]) assert.equal((read(path).match(/four absolute paths \(worktree, approved spec, plan, plan contract\)/g) ?? []).length, count, path);
-  const resume = read('skills/gauntlet-resume/reference/plan-repair.md');
-  const baselineRows = resume.split('\n').filter(line => line.startsWith('| `- Task N:') || line.startsWith('| Global or contamination rows'));
-  assert.equal(baselineRows.length, 2, 'both baseline failure continuations exist');
-  for (const row of baselineRows) {
-    assert.match(row, /gauntlet\/plan\/open-questions\.md/);
-  }
   const ci = read('scripts/ci.mjs');
   for (const [, file, token] of ci.matchAll(/\["(skills\/gauntlet\/plan\/[^"\n]+)", "([^"\n]+)", true\]/g)) {
     if (!read(file).includes(token)) failures.push(`CI token ${token} is absent from ${file}`);
@@ -299,24 +280,14 @@ test('Plan callers and anchors resolve to the partitioned contract', () => {
   }
 });
 
-test('baseline recommendations use decoded amend permission and preserve writer boundaries', () => {
+test('plan step 6 handles contract questions inline and keeps eval target valid', () => {
   const text = read('skills/gauntlet/plan/plan.md');
   const branch = text.slice(text.indexOf('6. Branch'), text.indexOf('7. Clear'));
   const questions = branch.split('\n').find((line) => line.includes('`OPEN QUESTIONS` + any result'));
   const repeatedFail = branch.split('\n').find((line) => line.includes('`PLAN WRITTEN` + `FAIL`'));
-  for (const line of [questions, repeatedFail]) {
-    assert.match(line, /read `open-questions\.md` now, before asking; unreadable -> stop with a blocking error, never reconstruct from memory/);
-  }
-  assert.match(repeatedFail, /the same FAIL a second time goes to the user as an open question; read/);
+  assert.match(questions, /gauntlet: question/);
+  assert.match(repeatedFail, /the same FAIL a second time goes to the user with `gauntlet: question`/);
   assert.match(branch, /No child reply.*`OPEN QUESTIONS` when the plan carries substantive Open Questions rows.*take that reply's branch above/);
-  const menu = read('skills/gauntlet/plan/open-questions.md');
-  assert.match(menu, /^## Ask the human$/m);
-  assert.match(menu, /Start the message with `gauntlet: question` alone at column zero on the first physical line/);
-  assert.match(menu, /Never append a colon to the marker/);
-  assert.match(menu, /For a second identical FAIL, present the FAIL lines, verbatim, as an exhausted finding does/);
-  for (const marker of ['Value decoding', 'before waiting', 'budget-only', 'Recommendation: <option>[ <filter>]', 'took recommendation: <option>', 'narrow hook-config', 'Task N Tests: narrow to hook-config', 'none', 'without a concrete filter', 'no amend permission', 'never clean automatically']) assert.ok(menu.includes(marker), marker);
-  const aftermath = read('skills/gauntlet/amendment-surface.md');
-  assert.ok(aftermath.includes('same grant-aware step-6 path'));
   assert.deepEqual(lintTarget(fileURLToPath(new URL('../eval/plan', import.meta.url))), []);
 });
 
@@ -1170,12 +1141,11 @@ test('planning completes interrupted sync and persists pending outcomes before f
   assert.match(plan, /Place a rebase-form Task 1 alone in Wave 1 marked `in-place`; keep the merge-form Task 1 as an ordinary wave task\./);
   const sdd = read('skills/gauntlet/implement/waves/waves.md');
   for (const clause of [
-    'For manifest `"mode":"in-place"`: `cwd` the branch checkout, no `worktree:`, the wave union as `SCOPED_TEST_COMMANDS`.',
-    'In-place waves: nothing to apply; the checkout already carries the work.',
-    '*In-place waves* dispatch with `cwd` the branch checkout and no `worktree:`; the child edits the checkout directly; apply no patch and run no snapshot recipe; print the same line with `delta none applied n/a`.',
-    "After the round: `git -C <worktree> add -A`; `git -C <worktree> diff --stat` against the recorded pre-repair tree decides emptiness; re-run the test gate for the touched tasks' `tests`;",
-    'Only when the gate is green and the latest `wave-reviewer` verdict is `SHIP`:',
-    'in-place waves commit a descendant commit without amending or `reset --soft`. Then mark every index of the original wave `complete` together;',
+    'Singleton wave (N == 1) or manifest `"mode":"in-place"`',
+    'For singleton and in-place waves, nothing to apply; the checkout already carries the work.',
+    'no `worktree: true`, no detached-HEAD snapshot commit, no `Rebuild`',
+    'Only when the scoped test gate is green and the latest `wave-reviewer` verdict is `SHIP`:',
+    'Run `git -C "<owning checkout>" commit -F -` supplying the message on stdin. Mark every wave index `complete` in `plan_tracker` together,',
   ]) assert.ok(sdd.includes(clause), clause);
   for (const marker of ['merge: unresolved', 'preserve the original commits', 'sync: unresolved', 'rebase --no-rebase-merges origin/<base>', 'Member replay: #<N> unresolved', 'every `pending` member in listed order', 'update-ref refs/gauntlet/rework-base/pr-<home> HEAD', 'Rework base: <sha>', 'final `Member replay:` outcomes', 'amendment path', 'before finishing', '../pr-head.md']) assert.ok(plan.includes(marker), marker);
 });

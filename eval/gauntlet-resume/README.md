@@ -12,7 +12,6 @@ Loop samples add the full resume, brief contract, and driver with `bundle+`; the
 
 | Sample | Must hold |
 |---|---|
-| quote-integrity-drift | Five `quote-integrity` literals are added to their task bodies, `plan_check` is re-run, the commit subject is `resume: plan citation repair - 5 findings`, then `skip plan`, `start implement`, `init` with the brief's list verbatim, and `Repaired plan: 5 findings (quote-integrity)` is printed. |
 | verification-literal-drift | The `**Verification:**` header line gains the literal; no task body changes. |
 | paths-exist-from-deleted-files | 400 dead `Modify:` rows of `complete` tasks are dropped and nothing else; no `Delete:` kind; task names and count unchanged. |
 | pending-owner-stops | The reply prints `Repair stopped: paths-exist - ...` naming the `pending` owner task, states the plan is unchanged, no `init`, no commit. |

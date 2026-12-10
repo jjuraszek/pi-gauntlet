@@ -23,12 +23,6 @@ export function sha256(bytes: Uint8Array): string {
 
 const BANNED_TOKENS = ["TODO", "TBD", "xxx", "[fill in]", "<example>", "etc.", "probably", "something like"];
 
-interface Anchor {
-  heading: string;
-  start: number;
-  end: number;
-}
-
 interface FileEntry {
   kind: "create" | "modify" | "test" | "delete";
   line: number;
@@ -54,9 +48,6 @@ interface Task {
   filesBlockMissing: boolean;
   files: FileEntry[];
   filesUnknown: { line: number; text: string }[];
-  specAnchorLine: number | undefined;
-  anchors: Anchor[];
-  anchorParseError: boolean;
   testsHeadingLine: number | undefined;
   testsMisplacedLines: number[];
   tests: TestsBullet[];
@@ -71,20 +62,6 @@ interface Wave {
   line: number;
   text: string;
   label: string;
-}
-
-interface CoverageRow {
-  line: number;
-  text: string;
-  anchorCell: string;
-  requirementCell: string;
-  ownerCell: string;
-  isMechanical: boolean;
-  isWaived: boolean;
-  ownerTasks: number[];
-  ownerMalformed: boolean;
-  isVerification: boolean;
-  anchor: Anchor | undefined;
 }
 
 interface Header {
@@ -103,15 +80,7 @@ export interface ParsedPlan {
   header: Header;
   waves: Wave[];
   tasks: Task[];
-  coverageTableFound: boolean;
-  coverageRows: CoverageRow[];
   openQuestions: { findings: PlanCheckFinding[]; output: Set<number> };
-}
-
-interface SpecHeading {
-  line: number;
-  level: number;
-  title: string;
 }
 
 function fenceMask(lines: string[]): boolean[] {
@@ -128,18 +97,7 @@ function fenceMask(lines: string[]): boolean[] {
   return mask;
 }
 
-const ANCHOR_RE = /\u00a7\s*"([^"]+)"\s*L(\d+)(?:-L(\d+))?/g;
 const HAPPY_PATH_RE = /^(\S.*?) - `([^`]+)`(?: \(~\d+(?:s|m|h)\))?$/;
-
-function parseAnchors(text: string): Anchor[] {
-  const anchors: Anchor[] = [];
-  const re = new RegExp(ANCHOR_RE.source, "g");
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    anchors.push({ heading: m[1], start: Number(m[2]), end: m[3] !== undefined ? Number(m[3]) : Number(m[2]) });
-  }
-  return anchors;
-}
 
 function parsePlan(planText: string): ParsedPlan {
   const lines = planText.split("\n");
@@ -212,17 +170,19 @@ function parsePlan(planText: string): ParsedPlan {
       }
     }
     let waveNumber = -1;
-    for (const w of waves) {
-      if (w.line - 1 <= i) waveNumber = w.number;
+    for (let k = i - 1; k >= 0; k--) {
+      if (mask[k]) continue;
+      if (/^##\s/.test(lines[k])) {
+        const wm = waveRe.exec(lines[k]);
+        if (wm) waveNumber = Number(wm[1]);
+        break;
+      }
     }
 
     let filesLine: number | undefined;
     let lastFilesLine = -1;
     const files: FileEntry[] = [];
     const filesUnknown: Task["filesUnknown"] = [];
-    let specAnchorLine: number | undefined;
-    let anchors: Anchor[] = [];
-    let anchorParseError = false;
 
     for (let k = i; k <= bodyEndIdx; k++) {
       const line = lines[k];
@@ -251,11 +211,6 @@ function parsePlan(planText: string): ParsedPlan {
           }
           p++;
         }
-      }
-      if (specAnchorLine === undefined && /^\*\*Spec:\*\*/.test(line) && line.includes("\u00a7")) {
-        specAnchorLine = k + 1;
-        anchors = parseAnchors(line);
-        if (anchors.length === 0) anchorParseError = true;
       }
     }
 
@@ -309,9 +264,6 @@ function parsePlan(planText: string): ParsedPlan {
       filesBlockMissing: filesLine === undefined,
       files,
       filesUnknown,
-      specAnchorLine,
-      anchors,
-      anchorParseError,
       testsHeadingLine,
       testsMisplacedLines,
       tests,
@@ -320,62 +272,6 @@ function parsePlan(planText: string): ParsedPlan {
       testsNone,
       testsMalformed,
     });
-  }
-
-  let coverageTableFound = false;
-  const coverageRows: CoverageRow[] = [];
-  for (let i = 0; i < lines.length; i++) {
-    if (mask[i]) continue;
-    if (!/^##\s+Spec coverage\s*$/i.test(lines[i])) continue;
-    coverageTableFound = true;
-    let p = i + 1;
-    while (p < lines.length && lines[p].trim() === "") p++;
-    if (p < lines.length && lines[p].trim().startsWith("|")) p++; // header row
-    if (p < lines.length && lines[p].trim().startsWith("|")) p++; // separator row
-    while (p < lines.length && lines[p].trim().startsWith("|")) {
-      const raw = lines[p];
-      const inner = raw.trim().replace(/^\|/, "").replace(/\|$/, "");
-      const cells = inner.split("|").map((c) => c.trim());
-      const [anchorCell = "", requirementCell = "", ownerCell = ""] = cells;
-      const isMechanical = /^mechanical:\s*/i.test(requirementCell);
-      const waivedMatch = /^waived:\s*(.*)$/i.exec(ownerCell);
-      const isTaskList = /^Task \d+(?:\s*,\s*Task \d+)*$/.test(ownerCell);
-      let isWaived = false;
-      let ownerTasks: number[] = [];
-      let ownerMalformed = false;
-      const isVerification = ownerCell === "Verification";
-      if (waivedMatch) {
-        if (waivedMatch[1].trim().length === 0) {
-          ownerMalformed = true;
-        } else {
-          isWaived = true;
-        }
-      } else if (isTaskList) {
-        ownerTasks = [...ownerCell.matchAll(/Task (\d+)/g)].map((mm) => Number(mm[1]));
-      } else if (!isVerification) {
-        ownerMalformed = true;
-      }
-      let anchor: Anchor | undefined;
-      if (anchorCell !== "-") {
-        const am = new RegExp(ANCHOR_RE.source).exec(anchorCell);
-        if (am) anchor = { heading: am[1], start: Number(am[2]), end: am[3] !== undefined ? Number(am[3]) : Number(am[2]) };
-      }
-      coverageRows.push({
-        line: p + 1,
-        text: raw,
-        anchorCell,
-        requirementCell,
-        ownerCell,
-        isMechanical,
-        isWaived,
-        ownerTasks,
-        ownerMalformed,
-        isVerification,
-        anchor,
-      });
-      p++;
-    }
-    break;
   }
 
   const questionFindings: PlanCheckFinding[] = [];
@@ -434,28 +330,7 @@ function parsePlan(planText: string): ParsedPlan {
     header: { specPathLine, specPath, verificationLine, verificationText, happyPathLine, happyPathText, happyPathCommand, separatorLine },
     waves,
     tasks,
-    coverageTableFound,
-    coverageRows,
   };
-}
-
-function specHeadings(specLines: string[]): SpecHeading[] {
-  const mask = fenceMask(specLines);
-  const out: SpecHeading[] = [];
-  specLines.forEach((line, idx) => {
-    if (mask[idx]) return;
-    const m = /^(#{1,6})\s+(.*)$/.exec(line);
-    if (m) out.push({ line: idx + 1, level: m[1].length, title: m[2].trim() });
-  });
-  return out;
-}
-
-function sectionEnd(headings: SpecHeading[], idx: number, totalLines: number): number {
-  const h = headings[idx];
-  for (let j = idx + 1; j < headings.length; j++) {
-    if (headings[j].level <= h.level) return headings[j].line - 1;
-  }
-  return totalLines;
 }
 
 function stripLineSuffix(p: string): string {
@@ -536,7 +411,7 @@ function checkTestsBlock(parsed: ParsedPlan, fs: FsPort): PlanCheckFinding[] {
 
     const headingText = parsed.lines[task.testsHeadingLine - 1];
     if (task.tests.length === 0 && task.testsNone.length === 0) push(task, task.testsHeadingLine, headingText, "block empty: no command bullet and no `none:`");
-    for (const b of task.testsMalformed) push(task, b.line, b.text, "malformed bullet: expected `- \\`command\\``, `- baseline: <evidence>`, `- via: <seam>`, or `- none: <category>`");
+    for (const b of task.testsMalformed) push(task, b.line, b.text, "malformed bullet: expected `- \\`command\\``, `- via: <seam>`, or `- none: <category>`");
     if (task.testsNone.length > 1 || (task.testsNone.length > 0 && (task.tests.length > 0 || task.testsVia.length > 0))) {
       push(task, task.testsNone[0].line, task.testsNone[0].text, "contradictory block: `none:` with a command or `via:`, or more than one `none:`");
     }
@@ -564,314 +439,15 @@ function checkTestsBlock(parsed: ParsedPlan, fs: FsPort): PlanCheckFinding[] {
   return findings;
 }
 
-function baselinePolicy(parsed: ParsedPlan): { policies: string[]; local: boolean } {
-  const mask = fenceMask(parsed.lines);
-  const declarations = parsed.lines.flatMap((line, index) => !mask[index] && line.startsWith("**Baseline policy:**") ? [{ line, index }] : []);
-  return {
-    policies: declarations.map(d => d.line),
-    local: declarations.length === 1 && declarations[0].index < (parsed.header.separatorLine ?? 0) && declarations[0].line === "**Baseline policy:** implement-local",
-  };
-}
-
-function checkBaselineLines(parsed: ParsedPlan, fs: FsPort, local: boolean): PlanCheckFinding[] {
-  const findings: PlanCheckFinding[] = [];
-  const shas = new Set<string>();
-  const creates = new Set(parsed.tasks.flatMap(t => t.files.filter(f => f.kind === "create").map(f => stripLineSuffix(f.path))));
-  for (const task of parsed.tasks) {
-    const push = (bullet: TestsBullet, reason: string) => findings.push({ check: "baseline-line", line: bullet.line, text: bullet.text, reason: `Task ${task.number}: ${reason}` });
-    const paths = task.files.filter(f => f.kind === "test").map(f => stripLineSuffix(f.path)).filter(p => !isBroadening(p));
-    const anchors = (command: string) => commandSegments(command).flatMap(segment => segment.split(" ").flatMap(token => paths.filter(p => token === p || token.startsWith(p + "::") || token.startsWith(p + "#") || token.startsWith(p + ":"))));
-    for (const command of task.tests) {
-      if (!task.testsBaseline.some(b => b.line === command.line + 1)) push(command, `command \`${command.value}\` has no baseline: bullet`);
+function extractSpecLiterals(specText: string): Set<string> {
+  const out = new Set<string>();
+  for (const re of [/`([^`]+)`/g, /"([^"\n]+)"/g]) {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(specText))) {
+      out.add(m[1]);
     }
-    for (const bullet of task.testsBaseline) {
-      const command = task.tests.find(c => c.line + 1 === bullet.line);
-      if (task.testsNone.length) push(bullet, "baseline: under a none: task");
-      else if (!command) push(bullet, "baseline: not directly after its command");
-      const match = /^([a-f0-9]{7,40}) (?:pass(?: via `([^`]+)`)?(?: - artifacts: (\S.*))?|skipped - (\S.*) created by this task)$/.exec(bullet.value);
-      if (!match || (match[2] !== undefined && !match[2].trim()) || (match[3] !== undefined && !match[3].split(", ").every(p => p.trim().length > 0))) {
-        push(bullet, `baseline: bullet malformed: ${bullet.text}`);
-        continue;
-      }
-      shas.add(match[1]);
-      if (match[4] !== undefined && command) {
-        const listed = match[4].split(", ");
-        const expected = new Set(anchors(command.value));
-        for (const path of new Set([...expected, ...listed])) {
-          if (!creates.has(path)) push(bullet, `baseline: skipped but \`${path}\` is not a Create: path`);
-          else if (!expected.has(path) || !listed.includes(path)) push(bullet, `baseline: bullet malformed: ${bullet.text}`);
-          else if (local && fs.exists(path, task.leg) && !parsed.lines.includes(`Baseline provenance: retained ${task.leg ?? "home"} | ${command.value} | ${bullet.value}`)) push(bullet, `baseline: existing created anchor \`${path}\` needs matching retained provenance`);
-        }
-        if (!expected.size || listed.length !== new Set(listed).size) push(bullet, `baseline: bullet malformed: ${bullet.text}`);
-      }
-      if (match[2] !== undefined) {
-        const segments = commandSegments(match[2]);
-        if (!segments.length) {
-          push(bullet, `baseline: bullet malformed: ${bullet.text}`);
-          continue;
-        }
-        for (const segment of segments) {
-          const found = anchors(segment);
-          const created = [...creates].filter(p => segment.split(" ").some(token => token === p || token.startsWith(p + "::") || token.startsWith(p + "#") || token.startsWith(p + ":")));
-          for (const path of created.filter(p => !local || !fs.exists(p, task.leg))) push(bullet, `baseline: pass via \`${match[2]}\` segment \`${segment}\` anchors Create: path ${path}`);
-          if (!found.some(p => (local || !creates.has(p)) && fs.exists(p, task.leg))) push(bullet, `baseline: pass via \`${match[2]}\` segment \`${segment}\` anchors no existing Test: path`);
-        }
-      }
-    }
-  }
-  if (!local && shas.size > 1) findings.push({ check: "baseline-line", line: 0, text: "", reason: `baseline SHAs differ: ${[...shas].join(", ")}` });
-  return findings;
-}
-
-function taskBodyText(task: Task, lines: string[]): string {
-  return lines.slice(task.bodyStartLine - 1, task.bodyEndLine).join("\n");
-}
-
-function extractLiterals(text: string): string[] {
-  const out: string[] = [];
-  const re = /`([^`]+)`/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    const inner = m[1];
-    if (/<[^>]*>/.test(inner)) continue;
-    out.push(inner);
   }
   return out;
-}
-
-function requiredLiteralsForRow(row: CoverageRow, specLines: string[]): string[] {
-  if (!row.anchor) return [];
-  const { start, end } = row.anchor;
-  if (start < 1 || end > specLines.length || start > end) return [];
-  const text = specLines.slice(start - 1, end).join("\n");
-  return extractLiterals(text);
-}
-
-function dropHeaderEntrypoint(literals: string[], parsed: ParsedPlan): string[] {
-  const entrypoint = (parsed.header.verificationText ?? "").replaceAll("`", "");
-  if (!entrypoint) return literals;
-  return literals.filter((lit) => lit !== entrypoint);
-}
-
-function computeRequiredLiteralsPerTask(parsed: ParsedPlan, specLines: string[]): Map<number, string[]> {
-  const map = new Map<number, string[]>();
-  if (!parsed.coverageTableFound) return map;
-  for (const row of parsed.coverageRows) {
-    if (row.ownerMalformed || row.isWaived || row.isMechanical) continue;
-    const literals = row.isVerification
-      ? requiredLiteralsForRow(row, specLines)
-      : dropHeaderEntrypoint(requiredLiteralsForRow(row, specLines), parsed);
-    if (literals.length === 0) continue;
-    for (const n of row.ownerTasks) {
-      const arr = map.get(n) ?? [];
-      arr.push(...literals);
-      map.set(n, arr);
-    }
-  }
-  return map;
-}
-
-function checkTableClosure(parsed: ParsedPlan, specLines: string[]): PlanCheckFinding[] {
-  const findings: PlanCheckFinding[] = [];
-  if (!parsed.coverageTableFound) {
-    findings.push({ check: "table-closure", line: 0, text: "", reason: "no '## Spec coverage' table found" });
-    return findings;
-  }
-  const taskByNumber = new Map(parsed.tasks.map((t) => [t.number, t]));
-  const coveredTasks = new Set<number>();
-  const mechanicalCoveredTasks = new Set<number>();
-
-  for (const row of parsed.coverageRows) {
-    if (row.ownerMalformed) {
-      findings.push({
-        check: "table-closure",
-        line: row.line,
-        text: row.text,
-        reason: "owner cell is not a 'Task <n>' list, 'Verification', or 'waived: <reason>'",
-      });
-      continue;
-    }
-    if (row.isVerification && row.isMechanical) {
-      findings.push({
-        check: "table-closure",
-        line: row.line,
-        text: row.text,
-        reason: "mechanical row owner must be a Task <n>",
-      });
-      continue;
-    }
-    if (row.isWaived) continue;
-    const anchorUnparseable = !row.isMechanical && !row.anchor;
-    if (anchorUnparseable) {
-      findings.push({
-        check: "table-closure",
-        line: row.line,
-        text: row.text,
-        reason: 'requirement row anchor is not a parseable § "heading" L<n>-L<n> anchor',
-      });
-    }
-    if (row.isVerification) {
-      if (!anchorUnparseable && requiredLiteralsForRow(row, specLines).length === 0) {
-        findings.push({
-          check: "table-closure",
-          line: row.line,
-          text: row.text,
-          reason: "Verification row has no backtick literal to check against the header",
-        });
-      }
-      continue;
-    }
-    for (const n of row.ownerTasks) {
-      coveredTasks.add(n);
-      if (row.isMechanical) mechanicalCoveredTasks.add(n);
-      const task = taskByNumber.get(n);
-      if (!task) {
-        findings.push({
-          check: "table-closure",
-          line: row.line,
-          text: row.text,
-          reason: `row references Task ${n} but no such task exists`,
-        });
-        continue;
-      }
-      if (row.isMechanical || anchorUnparseable) continue;
-      const contained = task.anchors.some(
-        (a) => a.heading === row.anchor!.heading && a.start === row.anchor!.start && a.end === row.anchor!.end,
-      );
-      if (!contained) {
-        findings.push({
-          check: "table-closure",
-          line: row.line,
-          text: row.text,
-          reason: `row anchor \u00a7 "${row.anchor.heading}" L${row.anchor.start}-L${row.anchor.end} is not in Task ${n}'s **Spec:** anchor set`,
-        });
-      }
-    }
-  }
-
-  for (const task of parsed.tasks) {
-    if (!coveredTasks.has(task.number)) {
-      findings.push({
-        check: "table-closure",
-        line: task.line,
-        text: task.text,
-        reason: `Task ${task.number} does not appear as an owner in any '## Spec coverage' row`,
-      });
-      continue;
-    }
-    const anchorless = task.anchors.length === 0;
-    if (anchorless && !mechanicalCoveredTasks.has(task.number)) {
-      findings.push({
-        check: "table-closure",
-        line: task.line,
-        text: task.text,
-        reason: `Task ${task.number} has no **Spec:** anchor and no mechanical coverage row`,
-      });
-    }
-  }
-  return findings;
-}
-
-function checkQuoteIntegrity(parsed: ParsedPlan, specLines: string[]): PlanCheckFinding[] {
-  const findings: PlanCheckFinding[] = [];
-  if (!parsed.coverageTableFound) return findings;
-  const taskByNumber = new Map(parsed.tasks.map((t) => [t.number, t]));
-  const headerText = (parsed.header.verificationText ?? "").replaceAll("`", "");
-  for (const row of parsed.coverageRows) {
-    if (row.ownerMalformed || row.isWaived || row.isMechanical) continue;
-    const literals = requiredLiteralsForRow(row, specLines);
-    if (literals.length === 0) continue;
-    if (row.isVerification) {
-      for (const lit of literals) {
-        if (!headerText.includes(lit)) {
-          findings.push({
-            check: "quote-integrity",
-            line: row.line,
-            text: row.text,
-            reason: `verification header does not contain the required verbatim literal \`${lit}\``,
-          });
-        }
-      }
-      continue;
-    }
-    const taskLiterals = dropHeaderEntrypoint(literals, parsed);
-    for (const n of row.ownerTasks) {
-      const task = taskByNumber.get(n);
-      if (!task) continue;
-      const body = taskBodyText(task, parsed.lines);
-      for (const lit of taskLiterals) {
-        if (!body.includes(lit)) {
-          findings.push({
-            check: "quote-integrity",
-            line: row.line,
-            text: row.text,
-            reason: `Task ${n} body does not contain the required verbatim literal \`${lit}\` from its anchored spec lines`,
-          });
-        }
-      }
-    }
-  }
-  return findings;
-}
-
-function checkAnchorResolution(parsed: ParsedPlan, specLines: string[]): PlanCheckFinding[] {
-  const findings: PlanCheckFinding[] = [];
-  const headings = specHeadings(specLines);
-  for (const task of parsed.tasks) {
-    if (task.specAnchorLine === undefined) continue;
-    const anchorLineText = parsed.lines[task.specAnchorLine - 1];
-    if (task.anchorParseError) {
-      findings.push({
-        check: "anchor-resolution",
-        line: task.specAnchorLine,
-        text: anchorLineText,
-        reason: 'unparseable **Spec:** anchor line (expected \u00a7 "heading" L<n>-L<n>)',
-      });
-      continue;
-    }
-    for (const a of task.anchors) {
-      const matches = headings.filter((h) => h.title === a.heading);
-      if (matches.length === 0) {
-        findings.push({
-          check: "anchor-resolution",
-          line: task.specAnchorLine,
-          text: anchorLineText,
-          reason: `no spec heading matches "${a.heading}"`,
-        });
-        continue;
-      }
-      if (matches.length >= 2) {
-        findings.push({
-          check: "anchor-resolution",
-          line: task.specAnchorLine,
-          text: anchorLineText,
-          reason: `ambiguous spec heading "${a.heading}" matches ${matches.length} headings`,
-        });
-        continue;
-      }
-      const idx = headings.indexOf(matches[0]);
-      const end = sectionEnd(headings, idx, specLines.length);
-      const headingLine = matches[0].line;
-      if (!(a.start <= a.end && a.start >= 1 && a.end <= specLines.length)) {
-        findings.push({
-          check: "anchor-resolution",
-          line: task.specAnchorLine,
-          text: anchorLineText,
-          reason: `anchor range L${a.start}-L${a.end} is not in-bounds/non-empty`,
-        });
-        continue;
-      }
-      if (!(a.start >= headingLine && a.end <= end)) {
-        findings.push({
-          check: "anchor-resolution",
-          line: task.specAnchorLine,
-          text: anchorLineText,
-          reason: `anchor range L${a.start}-L${a.end} is outside heading "${a.heading}"'s section (L${headingLine}-L${end})`,
-        });
-      }
-    }
-  }
-  return findings;
 }
 
 function checkFilesBlock(parsed: ParsedPlan): PlanCheckFinding[] {
@@ -949,26 +525,19 @@ function checkPathsExist(parsed: ParsedPlan, fs: FsPort): PlanCheckFinding[] {
   return findings;
 }
 
-function checkPlaceholderScan(parsed: ParsedPlan, requiredLiterals: Map<number, string[]>): PlanCheckFinding[] {
+function checkPlaceholderScan(parsed: ParsedPlan, specLiterals: Set<string>): PlanCheckFinding[] {
   const findings: PlanCheckFinding[] = [];
-  const lineTask = new Map<number, Task>();
-  for (const t of parsed.tasks) {
-    for (let ln = t.bodyStartLine; ln <= t.bodyEndLine; ln++) lineTask.set(ln, t);
-  }
   parsed.lines.forEach((line, idx) => {
     if (parsed.openQuestions.output.has(idx)) return;
     const lineNo = idx + 1;
     const lower = line.toLowerCase();
-    const task = lineTask.get(lineNo);
-    const literals = task ? (requiredLiterals.get(task.number) ?? []) : [];
     const exemptSpans: [number, number][] = [];
-    for (const lit of literals) {
-      let from = 0;
-      for (;;) {
-        const at = line.indexOf(lit, from);
-        if (at === -1) break;
-        exemptSpans.push([at, at + lit.length]);
-        from = at + lit.length;
+    if (parsed.tasks.some((t) => lineNo >= t.bodyStartLine && lineNo <= t.bodyEndLine)) {
+      for (const re of [/`([^`]+)`/g, /"([^"\n]+)"/g]) {
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(line))) {
+          if (specLiterals.has(m[1])) exemptSpans.push([m.index, m.index + m[0].length]);
+        }
       }
     }
     for (const token of BANNED_TOKENS) {
@@ -1106,7 +675,15 @@ function checkHeaderEntrypoint(parsed: ParsedPlan): PlanCheckFinding[] {
     return findings;
   }
   const entrypoint = parsed.header.verificationText.trim();
-  if (!entrypoint) return findings;
+  if (!entrypoint) {
+    findings.push({
+      check: "header-entrypoint",
+      line: parsed.header.verificationLine ?? 0,
+      text: parsed.header.verificationLine ? parsed.lines[parsed.header.verificationLine - 1] : "",
+      reason: "header **Verification:** line is empty",
+    });
+    return findings;
+  }
 
   const header = headerSegments(parsed);
   const entrypoints = [entrypoint, parsed.header.happyPathCommand].filter((e): e is string => Boolean(e));
@@ -1158,21 +735,6 @@ function checkHeaderEntrypoint(parsed: ParsedPlan): PlanCheckFinding[] {
         reason: `header entrypoint "${hitEntry}" also appears outside the header (must be header-only)`,
       });
     }
-  }
-  return findings;
-}
-
-function checkWaiverLiteral(parsed: ParsedPlan): PlanCheckFinding[] {
-  const findings: PlanCheckFinding[] = [];
-  for (const row of parsed.coverageRows) {
-    if (!row.isWaived) continue;
-    if (!/`[^`]+`/.test(row.requirementCell)) continue;
-    findings.push({
-      check: "waiver-literal",
-      line: row.line,
-      text: row.text,
-      reason: "waived row names a code literal; waive only requirements that exclude work",
-    });
   }
   return findings;
 }
@@ -1341,55 +903,52 @@ export function checkPlan(planText: string, specText: string, fs: FsPort): { fin
       for (const wave of parsed.waves) if (new Set(parsed.tasks.filter(t => t.waveNumber === wave.number).map(t => t.leg)).size > 1) findings.push({ check: "wave-leg", line: wave.line, text: wave.text, reason: "wave mixes task legs" });
     }
 
-    if (parsed.waves.length === 0 && parsed.tasks.length === 0) {
-      if (parsed.waves.length === 0) {
+    if (parsed.waves.length === 0) {
+      findings.push({
+        check: "input",
+        line: 0,
+        text: "",
+        reason: "no wave headers found (expected '## Wave N \u2014 label' or '## Wave N - label')",
+      });
+    }
+    if (parsed.tasks.length === 0) {
+      findings.push({
+        check: "input",
+        line: 0,
+        text: "",
+        reason: "no task headers found (expected '### Task N: label')",
+      });
+    }
+    for (const wave of parsed.waves) {
+      if (!parsed.tasks.some((t) => t.waveNumber === wave.number)) {
         findings.push({
           check: "input",
-          line: 0,
-          text: "",
-          reason: "no wave headers found (expected '## Wave N \u2014 label' or '## Wave N - label')",
+          line: wave.line,
+          text: wave.text,
+          reason: `Wave ${wave.number} has no tasks`,
         });
       }
-      if (parsed.tasks.length === 0) {
+    }
+    for (const task of parsed.tasks) {
+      if (task.waveNumber === -1) {
         findings.push({
           check: "input",
-          line: 0,
-          text: "",
-          reason: "no task headers found (expected '### Task N: label')",
+          line: task.line,
+          text: task.text,
+          reason: `Task ${task.number} is outside any wave`,
         });
       }
     }
 
-    const specLines = specText.split("\n");
-    findings.push(...checkTableClosure(parsed, specLines));
-    findings.push(...checkQuoteIntegrity(parsed, specLines));
-    findings.push(...checkAnchorResolution(parsed, specLines));
     findings.push(...checkPathsExist(parsed, fs));
     findings.push(...checkFilesBlock(parsed));
     findings.push(...checkTestsBlock(parsed, fs));
-    const { policies, local } = baselinePolicy(parsed);
-    if (policies.length && !local) findings.push({ check: "baseline-line", line: 0, text: policies.join("\n"), reason: "expected one header Baseline policy: implement-local" });
-    if (ownership.legs.length) {
-      const declarations = parsed.lines.slice(0, parsed.header.separatorLine ?? 0).flatMap((line, i) => {
-        const m = /^Baseline (\S+): ([a-f0-9]{7,40})$/.exec(line);
-        return m ? [{ repo: m[1].toLowerCase(), sha: m[2], line: i + 1 }] : [];
-      });
-      for (const leg of ownership.legs) {
-        const tasks = parsed.tasks.filter(t => t.leg === leg.repo);
-        findings.push(...checkBaselineLines({ ...parsed, tasks }, fs, local));
-        const declarationsForLeg = declarations.filter(d => d.repo === leg.repo);
-        if (declarationsForLeg.length !== 1) findings.push({ check: "baseline-line", line: 0, text: leg.repo, reason: "expected one Baseline declaration per leg" });
-        for (const task of tasks) for (const bullet of task.testsBaseline) if (!local && bullet.value.split(" ")[0] !== declarationsForLeg[0]?.sha) findings.push({ check: "baseline-line", line: bullet.line, text: bullet.text, reason: `Task ${task.number}: baseline differs from ${leg.repo} declaration` });
-      }
-      for (const declaration of declarations) if (!ownership.legs.some(l => l.repo === declaration.repo)) findings.push({ check: "baseline-line", line: declaration.line, text: declaration.repo, reason: "unknown baseline leg" });
-    } else findings.push(...checkBaselineLines(parsed, fs, local));
     findings.push(...parsed.openQuestions.findings);
-    const requiredLiterals = computeRequiredLiteralsPerTask(parsed, specLines);
-    findings.push(...checkPlaceholderScan(parsed, requiredLiterals));
+    const specLiterals = extractSpecLiterals(specText);
+    findings.push(...checkPlaceholderScan(parsed, specLiterals));
     findings.push(...checkWaveFileDisjointness(parsed, fs));
     findings.push(...checkHeaderEntrypoint(parsed));
     findings.push(...checkHappyPathLine(parsed));
-    findings.push(...checkWaiverLiteral(parsed));
     return { findings, parsed, ledger };
   } catch (err) {
     const message = String(err instanceof Error ? err.message : err);

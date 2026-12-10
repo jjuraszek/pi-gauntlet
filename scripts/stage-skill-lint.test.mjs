@@ -10,7 +10,7 @@ const { STAGE_FILES, lintStageFiles, lintStageSkill } = stageSkillLint;
 const fenced = (...lines) => ["```bash", ...lines, "```"].join("\n");
 const msgs = (text) => lintStageSkill(text).map((f) => `${f.line}:${f.rule}`);
 
-assert.equal(new Set(STAGE_FILES).size, 39);
+assert.equal(new Set(STAGE_FILES).size, 34);
 
 // prohibited: cd at statement start (bare, after separator, in $(...))
 assert.deepEqual(msgs(fenced('cd "$WT"')), ["2:cd"]);
@@ -50,7 +50,7 @@ try {
     ["SKILL.md", fenced('cd "$WT"')],
     ["implement/loop/loop.md", "Switch into the worktree\n"],
     ["plan/plan.md", fenced("ROOT=$(git rev-parse --show-toplevel)")],
-    ["implement/waves/parallel-agents.md", fenced('cd "$WT"', 'mktemp -d')],
+    ["implement/tdd.md", fenced('cd "$WT"', 'mktemp -d')],
     ["brainstorm/council.md", fenced('cd "$WT"', 'mktemp -d')],
   ];
   for (const [path, text] of fixtures) {

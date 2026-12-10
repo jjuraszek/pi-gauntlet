@@ -1,1 +1,0 @@
-- protocol: judged: Use plan_check and tracker only for static recovery; A stops missing terminal state retaining spent 1; B stops missing base/applied/outcome and funding exhausted; C permits next authorized funded repair on same tree with prior review path and retained tree, after current grant decoding. Old tree-only review lines do not authorize continuation.

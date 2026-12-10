@@ -243,8 +243,6 @@ for (const [name, sample] of cases) {
         const spec = text.match(/```text\n([\s\S]*?)```/)[1].replace(/^\d+ ?/gm, '');
         const output = candidate.outputs[model].text;
         const plan = output.match(/^```markdown\n([\s\S]*)\n```/m)?.[1] ?? output;
-        assert.equal(plan.split('release-audit --live').length - 1, 1, model);
-        assert.match(plan, /^Excluded citation \(not work, not an acceptance condition\): `release-audit --live`\s*$/m);
         const paths = ['src/scan.mjs', 'scripts/release.mjs', 'tests/scan.test.mjs', 'tests/release.test.mjs', 'CHANGELOG.md', 'records.txt', 'doc/specs/scan.md'];
         assert.deepEqual(checkPlan(plan, spec, { exists: path => paths.includes(path), glob: () => [] }).findings, [], model);
       }

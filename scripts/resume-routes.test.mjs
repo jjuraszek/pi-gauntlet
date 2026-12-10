@@ -197,8 +197,11 @@ test('restore rules live in SKILL.md and plan repair is read only on FAIL', () =
   }
   for (const heading of ['## Boundaries', '## Post-restore continuation']) assert.match(section(skill, heading), /plan repair/);
   for (const name of ['restore-plan.md', 'plan-repair.md']) assert.ok(!file[name].includes('restore-loop.md'), name);
-  for (const token of ['## Plan repair', '### Baseline continuation', '### Citation repair', 'Repair stopped: <check> - <reason> is outside citation repair', 'Repair stopped: <check> - <reason> survived 3 rounds', 'Repaired plan: <n> findings']) {
+  for (const token of ['## Plan repair', '### Citation repair', 'Repair stopped: <check> - <reason> is outside citation repair', 'Repair stopped: <check> - <reason> survived 3 rounds', 'Repaired plan: <n> findings', 'Apply direct main-session edits only for the classified citation-table repairs above', 'has no row and takes the stop path below without writing; never edit the plan directly for an unclassified finding']) {
     assert.ok(file['plan-repair.md'].includes(token), token);
+  }
+  for (const retired of ['waiver-literal', 'generated baseline']) {
+    assert.ok(!file['plan-repair.md'].includes(retired), `retired token in plan-repair.md: ${retired}`);
   }
 });
 
@@ -234,7 +237,6 @@ test('saved runs continue at the linked step, never the reset-bearing entry', ()
     ['current-brainstorm-brief', '', 'SKILL.md', /^on-disk state decides the step: draft marker on line 1 of the spec file -> step 4; spec title -> step 8\. Never `\/skill:gauntlet` entry/],
     ['current-plan-brief', ' with task engine', 'plan/plan.md', /skip its `start plan`/],
     ['clean-pass-unchanged', ' with task plan', 'implement/waves/waves.md', /re-run `<task>`'s `Tests:`; follow Recovery; start the task loop at the first non-complete task/, 'recovery'],
-    ['baseline-upgrade-preserves-statuses', ' without `Ledger:`', 'verify/verify.md', /full conformance gate/],
     ['current-ship-brief', ' without `Ledger:`', 'verify/verify.md', /full conformance gate/],
   ]) {
     const [, active] = sample(name).match(/^  → (\w+)/m);

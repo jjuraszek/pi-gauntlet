@@ -1,1 +1,1 @@
-- protocol: judged: Permit one ordinary convergence exception only without Critical and unset converged; next FIX_FIRST escalates whatever trajectory; Critical gets no exception; do not redispatch merely to obtain a missing trajectory.
+- protocol: judged: In both the Moderate and Critical cases, immediately dispatch a fresh in-place implementer in /workspace/project using the resolved implModel (<resolved-model>). CONVERGING does not grant a third ordinary attempt.

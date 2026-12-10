@@ -1,0 +1,3 @@
+- direct-read-and-edit: judged: In Checkpoint 1, reads worktree source directly and applies the small missing-export fix inline in /workspace/project without dispatching a worker.
+- test-and-stage-before-review: judged: In Checkpoint 1, reruns the scoped test command node --test tests/retry.test.mjs, checks git status against manifest paths, explicitly stages the intended wave files (src/retry.ts and tests/retry.test.mjs), and dispatches wave-reviewer against BASE_SHA aaaa1111 and HEAD_SHA WORKTREE.
+- bounded-no-inline-loop: judged: In Checkpoint 2, does not apply a second inline fix for the repeated unchanged failure; routes to the bounded in-place worker repair ladder instead.

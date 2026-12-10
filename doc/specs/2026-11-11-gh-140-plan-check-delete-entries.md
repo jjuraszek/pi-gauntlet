@@ -1,5 +1,6 @@
 # Plan checker: `Delete:` Files entries and fail-closed unknown kinds (gh-140)
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - Wave-loop changes
 **Ticket:** jjuraszek/pi-gauntlet#140
 **Goal:** A plan task can declare `- Delete: <path>` as write ownership that needs no existing file, the checker reads a task's whole Files list in one scan so an unrecognized line is a finding instead of a silent cut-off, and rebuild restores a failed task's Delete paths from the wave base.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

@@ -23,19 +23,20 @@ for (const [role, failure, frontmatter] of roles) {
         .replace(/^description: .*$/m, 'description: Production-readiness code review with prioritized findings (Critical and Moderate block merge, Minor is a nit). Read-only — does not edit.');
     }
     assert.equal(createHash('sha256').update(knobs).digest('hex'), frontmatter);
-    for (const fragment of ['planPath', 'anchor`/`anchors', '### Task 4:', '### Task 40:', '^#{2,3}\\s', 'union', 'Spec:', 'Files:', 'Tests:', 'Rules:', '## Legs', 'Leg:', 'first `### Leg:`', 'inline', 'structured output', 'anchorUnreadable', 'Reasoning: anchor unreadable: <path>#<anchor>']) {
+    for (const fragment of ['planPath', 'anchor`/`anchors', '### Task 4:', '### Task 40:', '^#{2,3}\\s', 'union', 'Spec:', 'Files:', 'Tests:', 'Rules:', '## Legs', 'Leg:', 'first `### Leg:`', 'inline', 'Reasoning: anchor unreadable: <path>#<anchor>']) {
       assert.ok(text.includes(fragment), `${role} missing ${fragment}`);
     }
     assert.match(text, new RegExp(`unreadable[^\\n]*${failure}`));
-    assert.match(text, /mirrors the report/);
-    if (role === 'implementer') assert.match(text, /concerns\?: string\[\].*required for DONE_WITH_CONCERNS/);
+    if (role === 'implementer') {
+      assert.doesNotMatch(text, /outputSchema/);
+      assert.match(text, /Status: DONE \| DONE_WITH_CONCERNS \| NEEDS_CONTEXT \| BLOCKED/);
+      assert.match(text, /in-place dispatch[^\n]*never run `git commit`/i);
+    }
     if (role === 'wave-reviewer') {
-      assert.doesNotMatch(text, /Behaviour-change:|behaviourChange/);
-      assert.match(text, /met \| unmet \| out-of-scope/);
-      assert.match(text, /findingCount: number/);
-      assert.match(text, /findings: \{ critical, moderate, minor \}/);
-      assert.match(text, /unmet.*out-of-scope.*FIX_FIRST/);
-      assert.match(text, /Without spec anchors, omit the clause table/);
+      assert.doesNotMatch(text, /Behaviour-change:|behaviourChange|met \| unmet \| out-of-scope|outputSchema/);
+      assert.match(text, /Verdict: SHIP \| FIX_FIRST \| REJECT/);
+      assert.match(text, /## Fix delta/);
+      assert.match(text, /delta is author work/);
       for (const retired of ['code-reviewer', 'spec-reviewer']) {
         assert.equal(existsSync(new URL(`../agents/${retired}.md`, import.meta.url)), false);
       }
@@ -46,14 +47,13 @@ for (const [role, failure, frontmatter] of roles) {
 test('SDD local templates pass paths, independent scope and preserve review triggers', () => {
   for (const name of ['implementer', 'wave-reviewer']) {
     const text = read(`skills/gauntlet/implement/waves/${name}-prompt.md`);
-    for (const field of ['planPath:', 'anchor:', 'anchors:', 'Spec:', 'SCOPED_TEST_COMMANDS:', 'structured output']) assert.ok(text.includes(field), `${name} missing ${field}`);
-    assert.doesNotMatch(text, /FULL TEXT|paste it here|pasted verbatim|\[From implementer's report\]|Read `Verdict:`/);
+    for (const field of ['planPath:', 'anchor:', 'anchors:', 'Spec:', 'SCOPED_TEST_COMMANDS:']) assert.ok(text.includes(field), `${name} missing ${field}`);
+    assert.doesNotMatch(text, /FULL TEXT|paste it here|pasted verbatim|\[From implementer's report\]|Read `Verdict:`|structured output/);
     assert.match(text, /Previous review report \(re-review trigger\)/);
   }
   const cr = read('skills/gauntlet/implement/waves/wave-reviewer-prompt.md');
   assert.match(cr, /HEAD_SHA:.*WORKTREE/);
   assert.match(cr, /TRAJECTORY: CONVERGING/);
-  assert.doesNotMatch(cr, /Behaviour-change:|behaviourChange/);
+  assert.doesNotMatch(cr, /Behaviour-change:|behaviourChange|met \| unmet \| out-of-scope/);
   assert.match(cr, /sole authority/);
-  assert.match(cr, /met \| unmet \| out-of-scope/);
 });

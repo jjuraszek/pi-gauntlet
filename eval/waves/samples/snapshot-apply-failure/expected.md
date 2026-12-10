@@ -1,1 +1,0 @@
-- protocol: judged: Stop before worker/reviewer dispatch, retain RP_DIR and shell evidence; no cleanup or review of unchanged parent files.

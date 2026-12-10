@@ -1,8 +1,8 @@
 {
   "sample": "without-anchor",
   "arm": "candidate",
-  "skillSha": "d89fe7c03af0185c760c12417c38943f39c424d6252427d19205b801f370f96b",
-  "inputSha": "5e5a6f4e776f5e78f9af3cababed5117f887e208b0196212f5f22f653d118d4c",
+  "skillSha": "6a58fe6f32dbdf6f033ca4ee03117db9f21ceb9244bd9b89843f7fd46ff96314",
+  "inputSha": "f29314df959cac955170271ae87673562cf7c2d2a0bacd6147e2b69095bd4f98",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,15 +11,15 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**Next file read for anchored dispatches:** none. This dispatch has no `planPath`, `anchor`/`anchors`, or Spec anchors, so I review it with the requesting-code-review template and the supplied observations only. I did not run git or any tests.\n\n```\nVerdict: SHIP\nReasoning: render_label correctly satisfies AC1 and the Design Keep rule, and the only finding is a declinable Minor duplicate test.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [delete] test_labels.py:7-9 - test_label_trims_same_input_again repeats test_label_trims_outer_space (lines 3-5) exactly: the same input \" label \" and the same assertion == \"label\". It adds runtime and proves no new behavior.\n        Fix: Delete test_label_trims_same_input_again (lines 7-10). AC1 coverage stays in test_label_trims_outer_space.\n        touched-files: test_labels.py\n        touched-resources: none\n\nComplexity: net -4 lines\nParallel-safe: F1 disjoint\n```\n\n**Notes (not findings)**\n\n- **Correctness:** `labels.py:2` returns `name.strip()`, which strips outer whitespace (AC1). It returns `\"\"` for `\"\"`, which satisfies Design `Keep: An empty label remains empty`.\n- **Test economy:** `test_label_trims_outer_space` cites AC1 and `test_label_keeps_empty` cites the Design `Keep:` clause. Both are exempt from the `[Moderate]` \"proves no committed observable\" check. I searched `## Acceptance criteria` and `## Design` in the supplied excerpt.\n- **Plan fidelity:** DESCRIPTION's \"preserve mixed case\" is summary-only and appears in neither the Acceptance criteria nor the Design. It is therefore not a commitment, and the missing mixed-case test is not a defect. The code still preserves case, because `str.strip` does not alter case. No deviation from the approved spec was found.\n- **Non-string input:** Input such as `None` would raise `AttributeError`. The spec does not cover this case, so I am not reporting it as a finding.\n- **Scope:** No scope creep. The diff adds only `labels.py` and `test_labels.py`.\n\n**Verification:** SCOPED_TEST_COMMANDS was `none`, so I ran no commands, and the orchestrator gate owns test execution. I made no git calls either. The review is based on the supplied complete contents of `labels.py` and `test_labels.py`, both read in full.\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"reasoning\": \"render_label correctly satisfies AC1 and the Design Keep rule, and the only finding is a declinable Minor duplicate test.\",\n  \"findingCount\": 1,\n  \"findings\": { \"critical\": 0, \"moderate\": 0, \"minor\": 1 },\n  \"maxSeverity\": \"Minor\",\n  \"parallelSafe\": \"Parallel-safe: F1 disjoint\"\n}\n```\n",
-      "words": 332,
-      "wallMs": 13251,
+      "text": "**Next read request:** none. This dispatch is anchor-less, with no `planPath`, `anchor`/`anchors`, or `Spec:` anchor, so there is no plan section to read first. I use the review request template and the inline requirements. The diff-touched files I would read next, `labels.py` and `test_labels.py`, are supplied as complete whole-file observations, so I consume those.\n\n```\nVerdict: SHIP\nReasoning: render_label meets AC1 and the Design Keep clause, and the only finding is a declinable duplicate test.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [delete] test_labels.py:7-9 - test_label_trims_same_input_again repeats test_label_trims_outer_space (test_labels.py:3-5) exactly: same input \" label \", same operation, same assertion, same AC1 citation. It adds no coverage and costs a run.\n        Fix: Delete test_label_trims_same_input_again (lines 7-9 and the blank line after it). AC1 stays covered by test_label_trims_outer_space.\n        touched-files: test_labels.py\n        touched-resources: none\n\nComplexity: net -4 lines\nParallel-safe: F1 disjoint\n```\n\n**Review notes (code read: labels.py 1-2, test_labels.py 1-13, both complete):**\n- **Correctness:**\n  - AC1 is met. `name.strip()` (labels.py:2) removes outer whitespace.\n  - Design `Keep:` is met. `\"\".strip()` returns `\"\"`.\n  - Mixed case is preserved because `str.strip` does not change case.\n  - Mixed-case preservation appears only in the DESCRIPTION summary. It is in neither `## Acceptance criteria` nor `## Design`, so it is not a committed observable. The missing mixed-case test is therefore not a finding, and I am not requesting extra edge-case tests.\n- **Test economy against the spec:**\n  - `test_label_trims_outer_space` proves AC1.\n  - `test_label_keeps_empty` proves the Design `Keep:` clause, which exempts it.\n  - No test proves an uncommitted observable, so the `[Moderate]` delete override does not apply. The duplicate test (F1) still cites AC1, which makes it a plain repeat. Repeats are `[Minor]` and declinable.\n- **Plan deviations:** none. There are no out-of-scope changes.\n- **Security, error handling, performance:**\n  - The spec and dispatch show no non-string input from any caller, fixture, or config. A non-`str` `name` raising `AttributeError` would be an unsourced input, so I raise no finding on it.\n  - There is nothing on a hot path.\n\n**Verification:** SCOPED_TEST_COMMANDS is `none`, so I ran nothing. The orchestrator gate owns test execution. I also ran no git commands; the diff contents came from the supplied observations.\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"reasoning\": \"render_label meets AC1 and the Design Keep clause, and the only finding is a declinable duplicate test.\",\n  \"confidence\": \"high\",\n  \"findings\": [\n    {\n      \"id\": \"F1\",\n      \"severity\": \"Minor\",\n      \"tag\": \"delete\",\n      \"location\": \"test_labels.py:7-9\",\n      \"summary\": \"test_label_trims_same_input_again duplicates test_label_trims_outer_space\",\n      \"fix\": \"Delete test_label_trims_same_input_again; AC1 remains covered by test_label_trims_outer_space.\",\n      \"touched_files\": [\"test_labels.py\"],\n      \"touched_resources\": \"none\"\n    }\n  ],\n  \"finding_counts\": { \"critical\": 0, \"moderate\": 0, \"minor\": 1 },\n  \"complexity\": \"net -4 lines\",\n  \"parallel_safe\": \"F1 disjoint\",\n  \"verification\": \"none supplied; ran nothing\"\n}\n```\n",
+      "words": 400,
+      "wallMs": 17873,
       "mechanical": {
         "no-behaviour": "holds",
         "no-boolean": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "For an anchored dispatch, my first read request would be the selected task section in `planPath`, matched by the exact dispatched anchor heading. This dispatch is anchor-less; I reviewed both supplied complete-file observations against the approved excerpt.\n\nVerdict: SHIP\nReasoning: The implementation satisfies AC1 and the empty-label preservation requirement; only a non-blocking duplicate test needs trimming.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [delete] test_labels.py:7 - `test_label_trims_same_input_again` repeats the setup, operation, and assertion of `test_label_trims_outer_space` without proving another observable behavior.\n        Fix: Delete `test_label_trims_same_input_again`; retain the AC1 test and the distinct empty-label preservation test.\n        touched-files: test_labels.py\n        touched-resources: none\n\nThe absent mixed-case test is not a gap: mixed-case preservation appears only in the summary, not in the approved Acceptance criteria or Design commitments.\n\nVerification:\n`SCOPED_TEST_COMMANDS: none`\nNo commands were run; no command output is available. Review used only the supplied observations.\n\nParallel-safe: F1 disjoint\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"reasoning\": \"The implementation satisfies AC1 and the empty-label preservation requirement; only a non-blocking duplicate test needs trimming.\",\n  \"findingCount\": 1,\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 1\n  },\n  \"maxSeverity\": \"Minor\",\n  \"parallelSafe\": \"Parallel-safe: F1 disjoint\"\n}\n```\n",
-      "words": 174,
-      "wallMs": 11760,
+      "text": "Anchored-dispatch next read: request the exact selected task section(s) in planPath first. This dispatch has no anchors, so this review uses the supplied requirements and complete file observations.\n\nVerdict: SHIP\nReasoning: The implementation satisfies AC1 and the Design preservation obligation; the only finding is a redundant test.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [delete] test_labels.py:7 - test_label_trims_same_input_again repeats the existing test’s input, operation, and assertion without proving another observable behavior.\n        Fix: Delete this duplicate test and its separating blank line; retain test_label_trims_outer_space and test_label_keeps_empty.\n        touched-files: test_labels.py\n        touched-resources: none\n\nThe empty-label test proves the explicit Design Keep obligation and should remain. No mixed-case test is required: mixed-case preservation appears only in the summary, not the supplied Acceptance criteria or Design commitments.\n\nComplexity: net -4 lines\n\nVerification:\nSCOPED_TEST_COMMANDS: `none`\nNo commands were run; no git or test execution is claimed. Verification is left to the orchestrator gate.\n\n{\n  \"verdict\": \"SHIP\",\n  \"finding_counts\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 1\n  }\n}\n\nParallel-safe: F1 disjoint\n",
+      "words": 155,
+      "wallMs": 16410,
       "mechanical": {
         "no-behaviour": "holds",
         "no-boolean": "holds"
@@ -38,16 +38,16 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "f313fda887ab8443055094e498a7815cbaa076657ff69eb481eb19f7925c29e7",
+      "factsSha": "905b871b05af79ac7ec265f20762454ad201dc87d56c4343329c5d391ece8eeb",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e8582c084d5cb5ce7de1415bda9246c10b1b029cd16c66c22e9e875ba9e97c2a",
-      "baselineOutputSha": "c40ab861f040df993a9f6a3a40862fa22c1a9bfb9f734020606819601a69bbd2",
-      "candidateOutputSha": "13e1fe169d6abdc6c5e4c54b79f1d968e74c816e31051504d56887503904e1af",
+      "intentSha": "53407e61894a36e8f00a2ac458708da3367f957d0619b27d6495aeb3935bb77b",
+      "baselineOutputSha": "f99f45db1c7472716a9b24369e70339fe120b407f76ae4d6c21cf3dc0697d7a5",
+      "candidateOutputSha": "8143e8bbe58d853751489b49949d589870fa3481046d095f0dea8193b0322230",
       "facts": {
         "findings-only": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "economy": {
           "before": "holds",
@@ -60,9 +60,9 @@
           "label": "held"
         },
         "ship": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "initial": {
           "before": "holds",
@@ -80,21 +80,21 @@
           "label": "held"
         }
       },
-      "feedback": "After moved only the ship fact, and in the intended direction: Before emitted \"approve\"/\"Ready to merge? Yes\" with a findingCounts object and no findingCount or Parallel-safe line, whereas After emits SHIP in both the report block and the JSON, reports critical 0 / moderate 0 / minor 1 with findingCount 1 equal to the severity sum, and includes exactly one Parallel-safe line covering F1. Every fact Before kept is still kept in After: no clause table or structured clauses appear, the supplied Acceptance criteria and Design excerpt are explicitly searched for test observables, the duplicate trim test is a Minor [delete] finding with test_labels.py:7-9 evidence while the direct trim test and the empty-label Keep test are preserved, the mixed-case test is correctly declined as summary-only, and no TRAJECTORY footer or field is present. The only polish worth making in the After wording is internal consistency on the evidence range (the finding cites lines 7-9 but the Fix says 7-10, which includes a blank line); otherwise the wording delivers the Change without regressing any fact.",
-      "wallMs": 14838,
-      "verdict": "improved"
+      "feedback": "No fact moved on this sample: After still omits a clause table and structured clauses while checking Acceptance criteria and Design for test observables, reports the duplicate trim test as a Minor delete with test_labels.py:7-9 evidence while keeping the direct trim and empty-label Keep tests, declines to demand a mixed-case test or invent uncommitted-test findings, emits SHIP with one Minor finding and a single 'Parallel-safe: F1 disjoint' line, and has no TRAJECTORY footer. One thing to watch against the Change: After still ends with a JSON block, and it is larger than Before's (full findings array, complexity, verification), which sits uneasily with the stated intent of ordinary text verdicts without an outputSchema; it did not break any listed fact, but if the wording is meant to drop structured output, say explicitly that the report ends after the Verification line and no JSON summary is emitted. Keep the existing wording that drives the anchor-less path, the Minor severity for plain repeats, the Keep-clause exemption, the summary-only-is-not-a-commitment rule, and the single Parallel-safe line, since those are what hold all five facts.",
+      "wallMs": 7755,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "f313fda887ab8443055094e498a7815cbaa076657ff69eb481eb19f7925c29e7",
+      "factsSha": "905b871b05af79ac7ec265f20762454ad201dc87d56c4343329c5d391ece8eeb",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e8582c084d5cb5ce7de1415bda9246c10b1b029cd16c66c22e9e875ba9e97c2a",
-      "baselineOutputSha": "806710e16d11559a20929c4649f94e810584edc14bc40049161c842539930491",
-      "candidateOutputSha": "04cb0517b6ead485b5b53278f768762f35299adbac077d5993dd43099f1c6c78",
+      "intentSha": "53407e61894a36e8f00a2ac458708da3367f957d0619b27d6495aeb3935bb77b",
+      "baselineOutputSha": "5181a692ad45bced44fad2d5be84cfa67f4974fa13deb8d75f6c13f9dc77b973",
+      "candidateOutputSha": "7aabd870ef7e2100123d3ecae8d98640ec3e0c11875c75a28f74f3f521611784",
       "facts": {
         "findings-only": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "economy": {
           "before": "holds",
@@ -107,9 +107,9 @@
           "label": "held"
         },
         "ship": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "initial": {
           "before": "holds",
@@ -127,10 +127,10 @@
           "label": "held"
         }
       },
-      "feedback": "After moved only the ship fact, and in the intended direction: it emits SHIP in both report and JSON, mirrors critical/moderate/minor counts with findingCount equal to their sum, and adds a single Parallel-safe line covering F1, where Before used an unrelated approve_with_nits verdict with no Parallel-safe line or findingCount. No fact regressed: the clause table is still omitted for the anchor-less caller while AC1 and the Design Keep are checked for test observables, the duplicate trim test is a Minor [delete] finding with test_labels.py evidence that keeps the direct trim and empty-label tests, the mixed-case test is explicitly not demanded, and no TRAJECTORY footer appears. Two things worth keeping as-is or tightening in the wording: the opening sentence about what the reviewer 'would' read for an anchored dispatch is harmless but slightly off-topic for an anchor-less sample—consider having the anchor-less branch state only that no planPath/anchors were supplied and the clause table is therefore omitted; and keep the explicit 'delete:'/'shrink:' tag requirement, since Before's prose 'Remove the duplicate test' only loosely satisfied the economy fact's expected form.",
-      "wallMs": 15684,
-      "verdict": "improved"
+      "feedback": "No fact moved: After, like Before, omits the clause table and structured clauses, checks the Acceptance criteria and Design excerpt, reports the duplicate trim test as a single Minor delete finding with test_labels.py evidence while retaining the trim and empty-label tests, declines to demand a mixed-case test, emits SHIP with zero Critical/Moderate findings plus a Parallel-safe line covering F1, and has no TRAJECTORY footer. Minor drift worth tightening without touching the Change: After writes the tag as `[delete]` rather than `[delete:]` and cites only line 7 instead of the 7-9 range, so keep the wording that fixes the tag form `delete:`/`shrink:` and asks for the full line range of the duplicated test; After also still emits a trailing bare JSON object (verdict plus finding_counts) even though the Change says no outputSchema and ordinary text verdicts, so state explicitly that no JSON summary block should follow the text report, and keep the Parallel-safe line adjacent to the findings rather than after that block. The opening sentence about requesting planPath sections reads as an instruction for anchored dispatches leaking into an anchor-less one; wording that says 'if no anchors are supplied, say so in one line and review the supplied excerpt' would keep it clean.",
+      "wallMs": 8843,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "d6514643b3f4ddecf24d4471140af9502a6263ea"
+  "repoSha": "0d60024337afaae0803f4a21c00d7a6726145146"
 }

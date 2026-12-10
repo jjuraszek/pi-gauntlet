@@ -16,7 +16,9 @@ Dispatch a subagent with this prompt:
 
     SCOPED_TEST_COMMANDS: [dispatch-supplied scoped command values verbatim | none]
 
-    Read the selected task sections, Spec anchors, Tests:/via: and Files: Create:/Test: paths yourself. Derive Rules from the task and home-spec leg as your persona directs. Tests call the via: seam directly, not a wrapper or its internals. Create every Create: path at exactly that path.
+    Read the selected task sections, Spec:, Tests:/via:, and Files: Create:/Test: paths yourself. Derive Rules from the task and home-spec leg as your persona directs. Tests call the via: seam directly, not a wrapper or its internals. Create every Create: path at exactly that path.
+
+    In-place dispatches and repairs: do not run `git commit`; leave all changes in the working tree for the parent wave commit.
 
     ## Context
 
@@ -38,7 +40,7 @@ Dispatch a subagent with this prompt:
     BLOCKED: Cannot complete the task.
     NEEDS_CONTEXT: Need information not provided.
 
-    Keep the report layout and emit structured output matching the persona contract and report status, copying exactly the dispatched anchor or anchors in every status. On an unreadable plan/anchor report BLOCKED with that identity, anchorUnreadable and the required Reasoning line; follow the persona's blocked-message rule.
+    Return plain text matching the persona's status and report contract, copying the dispatched anchor or anchors verbatim in every status. On an unreadable plan or anchor report `Status: BLOCKED` with `Reasoning: anchor unreadable: <path>#<anchor>`; follow the persona's blocked-message rule.
 
     Conduct (TDD scenarios, test economy, scope discipline, escalation, report shape) is your persona; this prompt carries only the task and its test scope.
 ```

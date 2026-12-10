@@ -1,0 +1,4 @@
+- gate-pause: judged: In Case A, pauses for the user with a gauntlet: question gate presenting the substantive Open Questions row verbatim without inventing an answer or calling phase_tracker complete plan.
+- stays-in-progress: judged: Keeps phase plan in_progress across both Case A and Case B pauses (no phase_tracker complete plan or phase reset).
+- redispatch-with-findings: judged: In Case A after the user answers, re-dispatches a fresh plan-writer with a Findings: block carrying the user's answer (plus the four paths) rather than abandoning the phase.
+- identical-fail-pause: judged: In Case B, after the second identical parent plan_check FAIL, pauses with gauntlet: question quoting the FAIL lines verbatim instead of looping endlessly.

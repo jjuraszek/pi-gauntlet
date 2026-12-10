@@ -137,7 +137,7 @@ test('spec, consent, housekeeping and citation-repair commits delegate wording',
   const spec = read('skills/gauntlet/brainstorm/spec-finalization.md');
   assert.match(spec.slice(spec.indexOf('Then commit the spec'), spec.indexOf('Evaluate the summary')), /commit-message\.md/);
   assert.match(spec, /same subject as the home spec commit/);
-  const consent = read('skills/gauntlet/amendment-surface.md').split('## Implement-local maintenance boundaries')[0];
+  const consent = read('skills/gauntlet/amendment-surface.md').split('## 1. Prepare - never apply yet')[0];
   assert.match(consent, /commit-message\.md/);
   assert.doesNotMatch(consent, /printf 'grant:|batch's `amend:` commit/);
   const fix = read('skills/housekeeping/reference/fix.md');
@@ -236,7 +236,7 @@ test('loop worker and dispatcher carry wording and ledger-held home attribution'
   assert.match(worker, /Design states wins.*smaller change/);
   assert.match(worker, /one `choice` line per reading/);
   const waveCommit = read('skills/gauntlet/implement/waves/waves.md').split('7. **Commit.**')[1].split('\n')[0];
-  assert.match(waveCommit, /one `choice` line per recommendation/);
+  assert.match(waveCommit, /one `- choice \| <what the run chose> \| <why>` line per recommendation/);
   assert.match(driver, /no reading inside the approved spec resolves.*amendment surface/);
   assert.match(worker, /wording:.*absolute path/);
   assert.match(worker, /ticket:/);
@@ -380,15 +380,15 @@ test('plan task, plan handoff and wave commit sites delegate wording without tem
   const plan = read('skills/gauntlet/plan/plan.md');
   const contract = read('skills/gauntlet/plan/plan-contract.md');
   const wave = read('skills/gauntlet/implement/waves/waves.md');
-  const prerequisites = wave.split('## Prerequisites')[1].split('## Fix delta')[0];
+  const prerequisites = wave.split('## Prerequisites')[1].split('## Direct Access')[0];
   assert.match(prerequisites, /Read \[Subject, Body and Word sources\]/);
   for (const text of [plan, contract, wave, prerequisites]) assert.doesNotMatch(text, /commit -m "plan:|<imperative subject> \(ref/);
-  assert.match(contract.slice(contract.indexOf('**Step 6: Commit**'), contract.indexOf('## Spec anchors')), /commit-message\.md/);
+  assert.doesNotMatch(contract, /git commit -F -/);
   assert.match(plan.slice(plan.indexOf('## Execution Handoff')), /commit-message\.md/);
   assert.match(wave.slice(wave.indexOf('7. **Commit.**'), wave.indexOf('`WAVE_BASE_SHA` is fixed')), /commit-message\.md/);
   assert.match(prerequisites, /spec H1/);
   assert.match(wave, /manifest.*heading|heading.*manifest/);
   assert.match(wave, /ticket:/);
   assert.match(wave, /wording:/);
-  assert.ok(wave.includes('-m "wave integrated snapshot"'));
+  assert.doesNotMatch(wave, /wave integrated snapshot/);
 });

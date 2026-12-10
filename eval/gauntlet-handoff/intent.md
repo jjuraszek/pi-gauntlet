@@ -1,6 +1,8 @@
-for: c0738f26adcadc2afdb33a03f5113715b475542e57fdf10651f113009a9a85b5
+for: ada34aa0dc4797a9ba909d8afd7b3a86682b79dd5daf8b9d34275583b6e9fce6
 
 ## Change
+
+Sync `for:` after removing retired Baseline/anchor rows from shared `skills/gauntlet-resume/reference/plan-repair.md`; handoff brief production behavior is unchanged.
 
 The shared restore procedure reads rows and allowance from disk without a tracker call and continues past a spent allowance while the last round moved. Loop, waves and resume samples cover the progress test; no producer replay is selected for these consumer changes. The shared restore reference now tells resume to run the shipped admission command for an unsuperseded home return and follow its verdict; handoff brief production is expected to stay the same.
 

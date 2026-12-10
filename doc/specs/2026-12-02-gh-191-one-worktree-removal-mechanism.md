@@ -1,5 +1,6 @@
 # One worktree removal procedure: every skill removes a worktree through one shared shell block that runs the project's teardown hook
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - D6 - Callers
 **Goal:** Every worktree removal in the package runs through one procedure file, `skills/gauntlet/worktree-removal.md`, whose single shell block runs the project's removal command or its teardown hook, removes the tree, and reports what remains; each caller keeps only its own ownership, force and branch decisions, so the wave repair base stops leaking consumer resources and no skill carries its own removal commands.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

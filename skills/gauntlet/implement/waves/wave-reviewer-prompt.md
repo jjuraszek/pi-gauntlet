@@ -14,17 +14,16 @@ BASE_SHA: <fixed WAVE_BASE_SHA>
 HEAD_SHA: WORKTREE
 SCOPED_TEST_COMMANDS: <wave manifest tests union; none for docs>
 
-Read selected task sections and their Spec:, Files:, Tests: and Rules: yourself. Treat the spec as the sole authority. Review the integrated whole diff, including additions. Return clause rows met | unmet | out-of-scope with evidence before findings. On first review, return at least FIX_FIRST for any unmet or out-of-scope clause. On repair re-review, apply that veto only to a still-open clause or a new clause finding with a regression: line showing what the repair broke. Report other new clause findings as Minor. Emit structured output matching WAVE_VERDICT_SCHEMA and the saved report. On unreadable anchors return REJECT with anchorUnreadable and Reasoning: anchor unreadable: <path>#<anchor>.
+Read selected task sections and their Spec:, Files:, Tests:, and Rules: yourself. Treat the spec as the sole authority. Review the integrated whole diff (BASE_SHA..WORKTREE), including staged additions, against the selected task headings in the context of Spec:. Return plain text with Verdict: SHIP | FIX_FIRST | REJECT. On unreadable anchors return Verdict: REJECT with Reasoning: anchor unreadable: <path>#<anchor>.
 ```
 
-For re-reviews append the prior saved path under `## Previous review report (re-review trigger)` and `## Fix delta` with tree-before/tree-after object IDs. Run `git diff --binary <tree-before> <tree-after>` in the integrated checkout yourself to inspect only the repair delta; retain BASE_SHA for the whole-wave review. Never substitute a worker commit range or a working-tree diff for the Fix delta tree pair.
+For re-reviews append the prior saved path under `## Previous review report (re-review trigger)` and compare `BASE_SHA..WORKTREE` directly.
 
 ## Re-review: trajectory verdict
 
 Include the following in the reviewer's task text on every re-review, after
 the prior review report path under a
-`## Previous review report (re-review trigger)` heading.
-Read the saved report yourself; retain the supplied `## Fix delta` block:
+`## Previous review report (re-review trigger)` heading:
 
 If your task contains a "Previous review report (re-review trigger)" section
 and you found issues, append exactly one more line after the verdict footer; make it the true final line of the report:

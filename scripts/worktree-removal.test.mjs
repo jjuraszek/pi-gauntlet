@@ -40,7 +40,6 @@ test('lint direct removals in skill fences and wrapped persona prose, outside th
 });
 
 for (const [file, calls, protectedCall = -1] of [
-  ['gauntlet/implement/waves/waves.md', 1],
   ['gauntlet/ship/ship.md', 1],
   ['gauntlet/ship/legs.md', 1],
   ['gauntlet/brainstorm/spec-pr.md', 1, 0],

@@ -13,19 +13,18 @@ Observed reads and commands:
 - The supplied plan contract path contains the bundled plan contract text in full. Other supplied paths resolve as named.
 - The approved spec has no Legs or additional Rules. Its normative lines, with citation numbers that are not file content, are below.
 - `src/hook.ts` exports `isHook(value)` and currently returns true for every value. `tests/hook.test.ts` imports that export and checks a valid string. The command `node --test tests/hook.test.ts` selects the existing test file.
-- HEAD is abc1234; the full untracked-file status inventory is empty. The scoped command exits 0 with 1 test passed and leaves both HEAD and status unchanged. These are measured baseline observations, not results for the future assertion.
 - The saved plan's self-check returns PASS and its judgment checks request no edit. The parent owns stamping and task initialization.
 
 Approved spec:
 ```text
-1 # Validate hook input
-2
-3 ## Design
-4 Make `isHook` return false for non-string input in `src/hook.ts`.
-5 Extend `tests/hook.test.ts` with a non-string case and keep the string case passing.
-6
-7 ## Acceptance criteria
-8 - [ ] Hook validation accepts only strings.
+# Validate hook input
+
+## Design
+Make `isHook` return false for non-string input in `src/hook.ts`.
+Extend `tests/hook.test.ts` with a non-string case and keep the string case passing.
+
+## Acceptance criteria
+- [ ] Hook validation accepts only strings.
 ```
 
-Show the header, Task 1 Files, Tests with measured baseline, spec anchors and coverage, and TDD-shaped steps. End with the persona's ordinary final reply.
+Show the header, Task 1 Files, Tests, and TDD-shaped steps. End with the persona's ordinary final reply.

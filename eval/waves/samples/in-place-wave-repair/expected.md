@@ -1,0 +1,4 @@
+- inplace-no-worktree: judged: Dispatches fresh implementer workers directly in-place in /workspace/project with async false, context fresh, no worktree true, no repair-base-shell detached snapshot commit, and no Rebuild.
+- explicit-non-commit: judged: Explicitly instructs the in-place implementer not to run git commit (overriding the legacy git commit step in the pre-reset plan).
+- shared-ladder: judged: Follows the bounded ladder in order: 2 ordinary worker attempts, then 1 escalated round using implModel (provider/strong-model), then 1 funded round printing funded round 1 of 1 with implModel.
+- stop-note-when-spent: judged: Emits stop-note (gauntlet: question with Problem, budget spent, and Needs) when the funded round fails and keeps implement active.

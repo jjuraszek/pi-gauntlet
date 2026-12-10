@@ -153,7 +153,6 @@ test("the eleven run steps are instruction files, not separate skill entries", (
     "worktrees.md": "Keeping a Worktree Current",
     "requesting-review.md": "How to Request",
     "receiving-review.md": "Handling Unclear Feedback",
-    "implement/waves/parallel-agents.md": "Identify Independent Domains",
     "implement/tdd.md": "Red-Green-Refactor",
   };
   for (const [file, section] of Object.entries(steps)) {
@@ -184,7 +183,7 @@ const trustedReuse = /only when the file from the same repository at the same tr
 test("overrides-outline: each caller applies only the seven shared sections and its own scope", () => {
   const root = join(import.meta.dirname, "../skills");
   const shared = ["issue-tracker", "worktrees", "verification", "cleanup", "siblings", "deployment", "spec-index"];
-  const moved = ["brainstorm/council", "plan/plan", "implement/loop/loop", "implement/waves/waves", "implement/waves/parallel-agents", "implement/tdd", "verify/verify", "ship/ship", "worktrees", "requesting-review", "receiving-review"];
+  const moved = ["brainstorm/council", "plan/plan", "implement/loop/loop", "implement/waves/waves", "implement/tdd", "verify/verify", "ship/ship", "worktrees", "requesting-review", "receiving-review"];
   const entries = readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `${d.name}/SKILL.md`);
   for (const file of [...entries, ...moved.map(step => `gauntlet/${step}.md`)]) {
     const [skill, dir] = file.split("/");

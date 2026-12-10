@@ -1,5 +1,6 @@
 # Plan fidelity: spec anchors, verbatim quotes, mechanical coverage (gh-13)
 
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - 1. skills/writing-plans/SKILL.md - five touch points, 2. skills/subagent-driven-development/SKILL.md - SR contract, 3. skills/subagent-driven-development/spec-reviewer-prompt.md
 Ticket: [jjuraszek/pi-gauntlet#13](https://github.com/jjuraszek/pi-gauntlet/issues/13)
 
 ## Problem

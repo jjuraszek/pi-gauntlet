@@ -6,23 +6,7 @@ Read only after `plan_check` returns FAIL on a task plan. A ledger never enters 
 
 Entered from `restore-plan.md` when `plan_check` returns FAIL: its call table's implement, verify and ship rows, and `## Spec with plan` step 2. Inputs: the findings, and the task list with statuses (the brief's, or the confirmed reconstruction snapshot) - read it for evidence, never rewrite it.
 
-Before citation-table classification, route `baseline-line` and substantive `open-questions` findings through the continuation below. Keep the brief's or confirmed reconstruction's task snapshot (names, order, statuses) verbatim throughout; skip the fresh-plan initialization in [Execution Handoff](../../gauntlet/plan/plan.md#execution-handoff).
-
-### Baseline continuation
-
-On `baseline-line` or a substantive baseline-form `open-questions` finding, bring a landed fix named by the brief or human into the worktree through `../../gauntlet/worktrees.md` "the base branch advances" (rebase, or merge for a shared branch). Without a named fix, proceed directly to the rerun. Dispatch `plan-writer` per `../../gauntlet/plan/plan.md` "Author the plan" step 3: `agent: "plan-writer"`, `context: "fresh"`, `async: false`, `cwd: <absolute worktree>`, `phase: "plan-write"`, `acceptance: { level: "none", reason: "the parent plan_check owns acceptance" }`. Fill its fixed task template with the four absolute paths (worktree, approved spec, plan, plan contract), then append `Findings: rerun baseline`. Let the writer run Baseline and regenerate its rows; never synthesize evidence or SHAs. On dispatch error, async handle, or missing/empty plan, stop and report without a parent-authored fallback.
-
-Run `plan_check({ planPath })` in the parent after either child reply. Route the result:
-
-| Result / substantive row | Continuation |
-|---|---|
-| `PLAN WRITTEN` + `PASS`, section absent or exactly `- none` | Return to the originating restore's remaining steps: the call table from `skip plan R` through the appropriate implement/verify continuation (ship restores at verify), or `## Spec with plan` step 3. Initialize `plan_tracker` only from the saved task snapshot, never the generated fresh-plan list. |
-| `- Task N: ... fails on <sha>` | Present the task, command, base SHA and exit code, then `../../gauntlet/plan/open-questions.md`'s three options, one per line: **fix-first** - `/skill:shape-ticket` for the base failure (its gate applies), then pause; **narrow** - human supplies filter or path text, re-dispatch with `Findings: Task N Tests: narrow to <text>`; **amend** - brainstorming's `../../gauntlet/amendment-surface.md` section 5. Print a `Recommendation:` line and wait for selection. |
-| Global or contamination rows (`Baseline: worktree dirty`, `Baseline: in-flight source edits`, `dirtied tracked source`, `moved HEAD`) | Take `../../gauntlet/plan/open-questions.md`'s restore-and-rerun path, not the menu. Name paths and causes; the parent's own in-flight work uses its own commit step (doc-only paths can be listed under `In-flight:`); ask the human to commit, discard, or move other paths and test-produced dirt. Never clean automatically. After restoration re-dispatch with `Findings: rerun baseline`, then parent check. |
-| Other substantive `open-questions` rows (contract questions) | Present the rows, wait for answers, re-dispatch per step 3 with answers in `Findings:`, then parent check and this same return route. |
-| Other checks | Use the citation table and its three-round rollback below. |
-
-End a turn awaiting selection, restoration, or answers with phase `plan` retained in_progress and no tracker initialization of any kind. Keep the snapshot for the eventual return. Resolved failure rows disappear only through the writer's Baseline rerun; resume writes no Open Questions rows. Plans without `baseline:` bullets intentionally enter this continuation on their `baseline-line` finding.
+Before citation-table classification, check for substantive `open-questions` findings: present the rows with `gauntlet: question` alone on the first physical line, wait for answers (keeping phase `plan` in_progress and no `plan_tracker` init), then edit the plan or re-dispatch `plan-writer` per `../../gauntlet/plan/plan.md` "Author the plan" step 3 with the answers in `Findings:` and re-run `plan_check({ planPath })`. Keep the brief's or confirmed reconstruction's task snapshot (names, order, statuses) verbatim throughout; skip the fresh-plan initialization in [Execution Handoff](../../gauntlet/plan/plan.md#execution-handoff).
 
 ### Citation repair
 
@@ -32,14 +16,10 @@ Classify every finding against the table by its `check` and `reason`, gathering 
 
 | Finding (`check`, `reason`) | Evidence | Edit |
 |---|---|---|
-| `anchor-resolution`, range outside section or line shift | the anchor's heading string matches exactly one current spec heading | set the `**Spec:**` `L<n>-L<m>` range to the current span of that section that holds the task body's existing literals |
-| `quote-integrity`, task-owned row | the row's anchor already resolves (repair anchors first) | add the missing backtick literal to the owning task's body; never replace or remove task text |
-| `quote-integrity`, `Verification`-owned row | as above | add the missing literal to the header `**Verification:**` line |
-| `table-closure`, row anchor not in the owner's `**Spec:**` set | the owner cell names an existing task whose body does the row's requirement | move the row's anchor together with that same owner's `**Spec:**` anchor; the owner cell never changes |
 | `paths-exist`, `Modify: path "<p>" does not exist` | the owning task is `complete` or `skipped` in the task list, and `git -C <worktree> log --diff-filter=D --format=%h -1 -- <p>` is non-empty | drop that `Modify:` row |
 | `paths-exist` or `tests-block`, a `Test:` path that does not exist or a `Tests:` segment not anchored | `git -C <worktree> log --diff-filter=R --format= --name-status -M -1 -- <old> <new>` shows the rename `<old>` -> `<new>` | substitute `<new>` for `<old>` in the `Test:` line and in the `Tests:` command; nothing else in the command changes |
 
-Every other `check` (`input`, `placeholder-scan`, `header-entrypoint`, `header-happy-path`, `waiver-literal`, `wave-file-disjointness`, `internal`) and every reason not listed (a missing `Files:` block, an invalid or empty glob, a missing or ambiguous heading, a `pending`/`in_progress` owner of a dead `Modify:` row, a command broadening) has no row. Task names, count, order, wave membership, `Solo:` lines, the owner column, and task text beyond an added literal or a substituted path never change.
+Apply direct main-session edits only for the classified citation-table repairs above and re-run `plan_check({ planPath })`. Every other `check` (`input`, `placeholder-scan`, `header-entrypoint`, `header-happy-path`, `wave-file-disjointness`, `internal`) and every reason not listed (a missing `Files:` block, an invalid or empty glob, a `pending`/`in_progress` owner of a dead `Modify:` row, a command broadening) has no row and takes the stop path below without writing; never edit the plan directly for an unclassified finding. Task names, count, order, wave membership, `Solo:` lines, and task text beyond a substituted path never change during citation repair.
 
 Loop: write every classified edit, re-run `plan_check({ planPath })`, classify any new finding the same way; at most 3 rounds.
 
@@ -56,6 +36,6 @@ Stop (a finding with no row, or a finding surviving the third round): when a rou
 - no row: `Repair stopped: <check> - <reason> is outside citation repair; the plan file is unchanged. Edit the plan (task changes allowed), then re-run /skill:gauntlet-resume.`
 - third round: `Repair stopped: <check> - <reason> survived 3 rounds. Edit the plan, then re-run /skill:gauntlet-resume.`
 
-Resume never edits the spec or writes an Open Question itself; the dispatched plan-writer owns generated baseline rows.
+Resume never edits the spec or writes an Open Question itself.
 
 A restore that ran `## Plan repair` prints `Repaired plan: <n> findings (<comma-separated check names, deduplicated>)` on its own line directly before the closing line; the `Standing grant` line (../SKILL.md "Post-restore continuation") keeps its place after the closing line. A first-check PASS prints no receipt and makes no commit.

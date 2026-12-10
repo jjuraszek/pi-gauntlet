@@ -63,7 +63,7 @@ Predicate (shared with replay): `subagent` result, `isError !== true`, `details.
 ### 3.5 Prose
 
 - `skills/gauntlet/conformance-check.md`: line 176 `default \`2\``/`coerces non-integers to \`2\`` -> `3`; the cap sentence names the runtime block ("the phase tracker blocks the wave after the cap"); the retry/conflict-rerun path inside the loop (lines 154-162) states the shape explicitly: a one-task `tasks` wave, which counts as a wave against the cap.
-- `skills/gauntlet/implement/waves/parallel-agents.md` "Review and Integrate": the retry line gains "inside the conformance loop the retry is a one-task `tasks` wave".
+- `skills/gauntlet/requesting-review.md` "Fix fan-out": the retry line gains "inside the conformance loop the retry is a one-task `tasks` wave".
 
 ### 3.6 Why the distinction needs no metadata
 
