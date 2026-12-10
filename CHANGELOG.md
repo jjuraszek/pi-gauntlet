@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.5.4 - 2026-12-10
 
 - Plan validation now focuses on wave structure, file ownership, tests, verification headers, placeholders, open questions, legs, and ledgers while exempting verbatim spec literals. Waves mode runs directly in the main session with bounded inline fixes, in-place worker repairs, and one shared amendment path, while loop mode keeps the parent-write warning and its existing behavior unchanged. (#214)
 
