@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Plan validation now focuses on wave structure, file ownership, tests, verification headers, placeholders, open questions, legs, and ledgers while exempting verbatim spec literals. Waves mode runs directly in the main session with bounded inline fixes, in-place worker repairs, and one shared amendment path, while loop mode keeps the parent-write warning and its existing behavior unchanged. (#214)
+
 ## v9.5.3 - 2026-12-07
 
 - The loop driver uses one shipped command to judge home and companion returns. Repairs quote the command's reason; a missing home verdict stops the loop without charging a failed attempt. (#210)
