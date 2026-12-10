@@ -195,9 +195,8 @@ function phaseSnapshot(overrides: Partial<Record<"brainstorm" | "plan" | "implem
 
 test("bind handles relative path, switching worktrees, primary bind, and rejects missing/non-dir/non-repo paths", async () => {
   const { primary, primaryBranch, worktree, worktreeBranch } = createGitFixture();
-  const worktree2 = join(primary, ".worktrees", "feature-y");
-  execFileSync("git", ["-C", primary, "worktree", "add", "-q", worktree2, "-b", "feature-y"]);
-  const realWorktree2 = realpathSync(worktree2);
+  const wrapperPath = join("wrapper-checkouts", "run-42");
+  execFileSync("git", ["-C", primary, "worktree", "add", "-q", wrapperPath, "-b", "feature-y"]);
   const nonRepo = realpathSync(mkdtempSync(join(tmpdir(), "non-repo-")));
   tempDirs.push(nonRepo);
   const filePath = join(primary, "file.txt");
@@ -213,10 +212,10 @@ test("bind handles relative path, switching worktrees, primary bind, and rejects
   assert.equal(b1.details.error, undefined);
   assert.deepEqual(emitted, [{ path: worktree, branch: worktreeBranch }]);
 
-  // Switch to another linked worktree
-  const b2 = await h.callWorktree({ action: "bind", path: realWorktree2 });
+  // Switch to a wrapper-managed checkout whose directory name differs from its branch
+  const b2 = await h.callWorktree({ action: "bind", path: wrapperPath });
   assert.equal(b2.details.isPrimary, false);
-  assert.deepEqual(emitted.at(-1), { path: realWorktree2, branch: "feature-y" });
+  assert.deepEqual(emitted.at(-1), { path: realpathSync(join(primary, wrapperPath)), branch: "feature-y" });
 
   // Invalid binds emit nothing and preserve prior state
   for (const bad of [undefined, join(primary, "does-not-exist"), filePath, nonRepo]) {
