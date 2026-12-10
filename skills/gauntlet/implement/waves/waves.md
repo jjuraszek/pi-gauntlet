@@ -150,6 +150,10 @@ On resume or compaction before any dispatch:
 3. Inspect `git -C "<owning checkout>" status --porcelain` and `git -C "<owning checkout>" rev-parse HEAD`. Confirm any dirty files belong to the active uncommitted wave; stop with [stop-note.md](./stop-note.md) on unexplained dirt.
 4. Rerun the active wave's scoped tests and `wave-reviewer` without redoing already-committed sibling waves.
 
+## PR-Subject Rework Verification
+
+Before entering [After All Tasks Complete](#after-all-tasks-complete), check whether the approved spec carries `## Rework record`. When it does, resolve step 1's verification command set to the union of every plan task's `Tests:` commands (excluding `none:` entries) plus any actual lint and format commands in the plan header's `**Verification:**` line; treat `none - PR subject, scoped` as no header command, never as a shell command. Use that same resolved command set for initial parent verification and for every rerun after verification or review repairs. Without `## Rework record`, run the plan header's `**Verification:**` command set as written.
+
 ## After All Tasks Complete
 
 For a coordinated run, execute verification and the following reviews for every leg in its own checkout against its owned original ACs and recorded verification contract, under home flow policy. Keep freshness per leg and route repairs to their owning checkout; repeat invalidated gates there. After every leg passes, finish the coordinated run once from home. Keep legacy and single-member execution free of companion loops, leg files, `legs:` briefs and `--leg` arguments.

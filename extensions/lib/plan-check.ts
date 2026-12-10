@@ -444,9 +444,7 @@ function extractSpecLiterals(specText: string): Set<string> {
   for (const re of [/`([^`]+)`/g, /"([^"\n]+)"/g]) {
     let m: RegExpExecArray | null;
     while ((m = re.exec(specText))) {
-      const inner = m[1];
-      if (/<[^>]*>/.test(inner)) continue;
-      out.add(inner);
+      out.add(m[1]);
     }
   }
   return out;

@@ -233,3 +233,17 @@ test('CI rejects retired dispatches only on instruction surfaces and validates s
   assert.equal(supersessionTarget(predecessor), expectedTarget);
   assert.ok(read('../doc/specs/2026-10-30-slim-subagent-dispatch.md').length > 0);
 });
+
+test('wave-reviewer distinguishes whole-wave WORKTREE re-reviews from Git-backed re-reviews', () => {
+  const persona = read('../agents/wave-reviewer.md');
+  assert.match(
+    persona,
+    /When the task supplies a prior review head or `## Fix delta`[\s\S]*only for a regression[\s\S]*`regression:`/,
+  );
+  assert.match(persona, /`\(outside fix delta\)`/);
+  assert.match(persona, /`delta is author work`/);
+  assert.match(
+    persona,
+    /whole-wave `WORKTREE` re-review with no prior immutable review head and no `## Fix delta`[\s\S]*ordinary severity[\s\S]*without requiring a `regression:` line/,
+  );
+});

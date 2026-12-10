@@ -19,7 +19,7 @@ Classify every finding against the table by its `check` and `reason`, gathering 
 | `paths-exist`, `Modify: path "<p>" does not exist` | the owning task is `complete` or `skipped` in the task list, and `git -C <worktree> log --diff-filter=D --format=%h -1 -- <p>` is non-empty | drop that `Modify:` row |
 | `paths-exist` or `tests-block`, a `Test:` path that does not exist or a `Tests:` segment not anchored | `git -C <worktree> log --diff-filter=R --format= --name-status -M -1 -- <old> <new>` shows the rename `<old>` -> `<new>` | substitute `<new>` for `<old>` in the `Test:` line and in the `Tests:` command; nothing else in the command changes |
 
-Every other `check` (`input`, `placeholder-scan`, `header-entrypoint`, `header-happy-path`, `waiver-literal`, `wave-file-disjointness`, `internal`) and every reason not listed (a missing `Files:` block, an invalid or empty glob, a `pending`/`in_progress` owner of a dead `Modify:` row, a command broadening) has no row. The main session may edit the plan directly for those mechanical fixes and re-run `plan_check({ planPath })`. Task names, count, order, wave membership, `Solo:` lines, and task text beyond a substituted path never change during citation repair.
+Apply direct main-session edits only for the classified citation-table repairs above and re-run `plan_check({ planPath })`. Every other `check` (`input`, `placeholder-scan`, `header-entrypoint`, `header-happy-path`, `wave-file-disjointness`, `internal`) and every reason not listed (a missing `Files:` block, an invalid or empty glob, a `pending`/`in_progress` owner of a dead `Modify:` row, a command broadening) has no row and takes the stop path below without writing; never edit the plan directly for an unclassified finding. Task names, count, order, wave membership, `Solo:` lines, and task text beyond a substituted path never change during citation repair.
 
 Loop: write every classified edit, re-run `plan_check({ planPath })`, classify any new finding the same way; at most 3 rounds.
 
@@ -36,6 +36,6 @@ Stop (a finding with no row, or a finding surviving the third round): when a rou
 - no row: `Repair stopped: <check> - <reason> is outside citation repair; the plan file is unchanged. Edit the plan (task changes allowed), then re-run /skill:gauntlet-resume.`
 - third round: `Repair stopped: <check> - <reason> survived 3 rounds. Edit the plan, then re-run /skill:gauntlet-resume.`
 
-Resume never edits the spec or writes an Open Question itself; the dispatched plan-writer owns generated baseline rows.
+Resume never edits the spec or writes an Open Question itself.
 
 A restore that ran `## Plan repair` prints `Repaired plan: <n> findings (<comma-separated check names, deduplicated>)` on its own line directly before the closing line; the `Standing grant` line (../SKILL.md "Post-restore continuation") keeps its place after the closing line. A first-check PASS prints no receipt and makes no commit.

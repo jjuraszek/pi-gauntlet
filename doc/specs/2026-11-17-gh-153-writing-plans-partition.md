@@ -1,6 +1,7 @@
 # Partition writing-plans by reader
 
 > **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - Three files, one reader each
+> **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - Word-for-word rule (Merged passages, final text), Data flow, Add, Errors and edge cases
 **Goal:** `/skill:writing-plans` loads only the planning flow into the main session; every plan-authoring rule lives once in one file that only the `plan-writer` child reads, and the main session's open-questions handling lives in one file read on the branch that needs it.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

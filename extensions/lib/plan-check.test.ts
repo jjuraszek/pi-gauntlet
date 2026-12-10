@@ -584,6 +584,7 @@ const EXEMPTION_SPEC_TEXT = [
   "", // 2
   "## Notes", // 3
   "This mentions `TODO` as a banned placeholder example.", // 4
+  "Missing source output must be `source missing: <example>`.", // 5
 ].join("\n");
 
 const EXEMPTION_PLAN = `# Exemption Plan
@@ -609,6 +610,7 @@ const EXEMPTION_PLAN = `# Exemption Plan
 - baseline: abc1234 pass
 
 The literal \`TODO\` is intentionally documented here per spec requirement.
+Output \`source missing: <example>\` when the source link is absent.
 `;
 
 test("placeholder-scan exemption: verbatim spec-required literal in task body is exempt without Spec coverage", () => {
@@ -617,10 +619,15 @@ test("placeholder-scan exemption: verbatim spec-required literal in task body is
 });
 
 test("placeholder-scan exemption negative: unexempted placeholder and non-spec literal fail placeholder-scan", () => {
-  const mutated = EXEMPTION_PLAN.replace("## Wave 1 — Solo task", "## Wave 1 — TODO task").replace(
-    "The literal `TODO` is intentionally documented here per spec requirement.",
-    "This task has `TBD` and bare TODO placeholders.",
-  );
+  const mutated = EXEMPTION_PLAN.replace("## Wave 1 — Solo task", "## Wave 1 — TODO task")
+    .replace(
+      "The literal `TODO` is intentionally documented here per spec requirement.",
+      "This task has `TBD` and bare TODO placeholders.",
+    )
+    .replace(
+      "Output `source missing: <example>` when the source link is absent.",
+      "Output `other: <example>` when the source link is absent.",
+    );
   const findings = checkPlan(mutated, EXEMPTION_SPEC_TEXT, alwaysTruePort()).findings;
   const ps = findingsFor(findings, "placeholder-scan");
   assert.ok(
@@ -634,6 +641,10 @@ test("placeholder-scan exemption negative: unexempted placeholder and non-spec l
   assert.ok(
     ps.some((f) => f.reason.includes('"TODO"') && f.line === lineOf(mutated, "bare TODO placeholders")),
     `expected a placeholder-scan finding for bare TODO, got: ${JSON.stringify(ps)}`,
+  );
+  assert.ok(
+    ps.some((f) => f.reason.includes('"<example>"') && f.line === lineOf(mutated, "Output `other: <example>`")),
+    `expected a placeholder-scan finding for unmatched angle-bracket placeholder, got: ${JSON.stringify(ps)}`,
   );
 });
 

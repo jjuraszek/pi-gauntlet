@@ -197,8 +197,11 @@ test('restore rules live in SKILL.md and plan repair is read only on FAIL', () =
   }
   for (const heading of ['## Boundaries', '## Post-restore continuation']) assert.match(section(skill, heading), /plan repair/);
   for (const name of ['restore-plan.md', 'plan-repair.md']) assert.ok(!file[name].includes('restore-loop.md'), name);
-  for (const token of ['## Plan repair', '### Citation repair', 'Repair stopped: <check> - <reason> is outside citation repair', 'Repair stopped: <check> - <reason> survived 3 rounds', 'Repaired plan: <n> findings']) {
+  for (const token of ['## Plan repair', '### Citation repair', 'Repair stopped: <check> - <reason> is outside citation repair', 'Repair stopped: <check> - <reason> survived 3 rounds', 'Repaired plan: <n> findings', 'Apply direct main-session edits only for the classified citation-table repairs above', 'has no row and takes the stop path below without writing; never edit the plan directly for an unclassified finding']) {
     assert.ok(file['plan-repair.md'].includes(token), token);
+  }
+  for (const retired of ['waiver-literal', 'generated baseline']) {
+    assert.ok(!file['plan-repair.md'].includes(retired), `retired token in plan-repair.md: ${retired}`);
   }
 });
 
