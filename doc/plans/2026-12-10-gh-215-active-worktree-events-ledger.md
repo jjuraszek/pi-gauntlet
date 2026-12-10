@@ -17,3 +17,4 @@ returned: 3 | home | a332597760526f29d76e585d73062bf3b8e893ca
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 3
 row 3 done | Added active-worktree event publishing in extensions/lib/active-worktree.ts and checkout helpers wired into phase-tracker so headless zero-listener runs complete cleanly. | Reuse resolveActiveCheckout/resolvePrimaryCheckout in extensions/lib/checkout.ts and registerActiveWorktree/WORKTREE_EVENT_CHANNEL in extensions/lib/active-worktree.ts.
+amended | 1 item(s) | Defer Step 4 bind when provisioning for resume
