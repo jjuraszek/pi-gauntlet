@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Gauntlet and `gatekeep-pr` runs now publish `gauntlet:worktree` events carrying the active checkout path and live branch on Pi's shared event bus whenever a top-level, primary-checkout session binds, switches, or releases a linked worktree, emitting the primary checkout and its live branch on release. (#215)
+- Raise the required `pi-cohort` peer dependency floor to `8.7.0`.
+
 ## v9.5.4 - 2026-12-10
 
 - Plan validation now focuses on wave structure, file ownership, tests, verification headers, placeholders, open questions, legs, and ledgers while exempting verbatim spec literals. Waves mode runs directly in the main session with bounded inline fixes, in-place worker repairs, and one shared amendment path, while loop mode keeps the parent-write warning and its existing behavior unchanged. (#214)
