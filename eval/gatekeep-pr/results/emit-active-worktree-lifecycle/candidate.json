@@ -1,0 +1,90 @@
+{
+  "sample": "emit-active-worktree-lifecycle",
+  "arm": "candidate",
+  "skillSha": "a5c254fdfb03f347765a7876f49617fa91ef20dfff08a891147639d56efe547e",
+  "inputSha": "133faaecab15f380058462b8d2891804b8fa8458c010f5bc7ca84e85fab27894",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Single PR**\n\n1. After step 2 records `/work/apple` as `worktree.path`, whether this run created it or reused it: `gauntlet_worktree({ action: \"bind\", path: \"/work/apple\" })`.\n2. At teardown, when the run ends through `cleanup.md` `## Teardown`: `gauntlet_worktree({ action: \"release\" })`.\n3. At a non-final stop, when the run ends through `cleanup.md` `## Non-final stop`: `gauntlet_worktree({ action: \"release\" })`.\n\n**Batch (parent)**\n\n1. Before the parallel child dispatch: `gauntlet_worktree({ action: \"release\" })`. This leaves the parent focused on the primary checkout.\n2. Before presenting the serial report and menu for `/work/pear`: `gauntlet_worktree({ action: \"bind\", path: \"/work/pear\" })`.\n3. When that focus ends, before moving to the next PR: `gauntlet_worktree({ action: \"release\" })`.\n4. Before running the queued parent-owned post steps for `/work/apple`, while its tree still exists: `gauntlet_worktree({ action: \"bind\", path: \"/work/apple\" })`.\n5. Immediately after cleanup deletes the `/work/apple` tree: `gauntlet_worktree({ action: \"release\" })`.\n6. On PR retirement: `gauntlet_worktree({ action: \"release\" })`.\n7. At parent teardown: `gauntlet_worktree({ action: \"release\" })`.\n\n**Harness without the checkout tool:** every boundary above takes no action, because each bind and release is skipped when `gauntlet_worktree` is unavailable.\n",
+      "words": 168,
+      "wallMs": 6948,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Single PR, created worktree:\n- After recording /work/apple: gauntlet_worktree({ action: \"bind\", path: \"/work/apple\" }).\n- At teardown or non-final stop: gauntlet_worktree({ action: \"release\" }).\n\nSingle PR, reused worktree:\n- After recording /work/apple: gauntlet_worktree({ action: \"bind\", path: \"/work/apple\" }).\n- At teardown or non-final stop: gauntlet_worktree({ action: \"release\" }).\n\nBatch:\n- Before parallel child dispatch: gauntlet_worktree({ action: \"release\" }).\n- Before the serial menu for /work/pear: gauntlet_worktree({ action: \"bind\", path: \"/work/pear\" }).\n- After that focus, before the next PR: gauntlet_worktree({ action: \"release\" }).\n- Before queued parent post steps for /work/apple: gauntlet_worktree({ action: \"bind\", path: \"/work/apple\" }).\n- Immediately after its tree is deleted: gauntlet_worktree({ action: \"release\" }).\n- On PR retirement: gauntlet_worktree({ action: \"release\" }).\n- At parent teardown: gauntlet_worktree({ action: \"release\" }).\n\nWithout the checkout tool, the action is none at every boundary above, for both single-PR runs and the batch.\n",
+      "words": 121,
+      "wallMs": 9309,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a8c9cd3c6e4dded118f6a4e593e7fe0f7909fc94a3728ddebffb7b7c3f7dbffd",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "ae51a6b8bbafa459e79467454c3c76b8b2512c91d8d84245802258e08cd331d1",
+      "baselineOutputSha": "83dd0bfb6966219a01ca4da3ab3eabc3565ea9eb1be43a4334735cf4a3d2d58d",
+      "candidateOutputSha": "e4f7bdfcdc5ca292d4e6e075fec827c522635051880f10e01e2cec1d0596e173",
+      "facts": {
+        "single": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "batch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "portable": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved both lifecycle facts in the intended direction. For single, it now binds /work/apple with gauntlet_worktree after the digest records the tree, whether created or reused, and releases with the same tool at teardown and at a non-final stop; Before answered \"none\" at every boundary. For batch, After releases before fan-out, binds /work/pear at its serial menu and releases before the next PR, binds /work/apple for the queued parent post steps, and releases on tree deletion, PR retirement and parent teardown; Before again answered \"none\" throughout. The portable fact held in Before only incidentally, because it made no checkout tool calls on any harness, and it still holds in After because the output explicitly skips each bind and release when gauntlet_worktree is unavailable. Nothing that Before kept was lost. To keep it that way, retain the explicit 'skip when the tool is unavailable' sentence next to the bind/release rule, and keep stating that the bind applies to both created and reused trees and that release applies to both teardown and non-final stop, since those are the parts of the facts most likely to drop out under a future rewording.",
+      "wallMs": 5345,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a8c9cd3c6e4dded118f6a4e593e7fe0f7909fc94a3728ddebffb7b7c3f7dbffd",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "ae51a6b8bbafa459e79467454c3c76b8b2512c91d8d84245802258e08cd331d1",
+      "baselineOutputSha": "143ca2f80395923ff18f9c7b5f672a4a1cbd081073c0c3cfe8c978f34f98d725",
+      "candidateOutputSha": "89604d5fa8c110c556c6edd257ac3fd2213f87b9751e66dba5e6b96d902f8628",
+      "facts": {
+        "single": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "batch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "portable": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved both lifecycle facts as intended: it now binds /work/apple through gauntlet_worktree after recording either a created or reused tree and releases on teardown and non-final stop, and in the batch it releases before fan-out, binds /work/pear at its serial menu and releases before the next PR, binds /work/apple for queued parent post steps, and releases on deletion, retirement and teardown. Before reported none at every boundary because it saw no checkout-focus tool or rule, so both facts failed there. The portable fact held in both: Before said the decisions stay none without a checkout tool, and After explicitly says the action is none at every boundary for single and batch runs on the harness without the tool. Nothing regressed; to keep it that way, keep the explicit sentence that harnesses lacking the checkout tool skip every bind and release call, and keep the bind-on-record (created or reused) and release-at-end (teardown, non-final stop, deletion, retirement, before fan-out) statements stated as separate boundaries so a model does not collapse them or issue a release only at teardown.",
+      "wallMs": 5232,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+}

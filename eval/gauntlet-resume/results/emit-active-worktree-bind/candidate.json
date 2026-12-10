@@ -1,0 +1,70 @@
+{
+  "sample": "emit-active-worktree-bind",
+  "arm": "candidate",
+  "skillSha": "404c042b8b65d9e6f7fd7eb2b9adb45ec144ae5b2543edb1163668c6fe12f1a9",
+  "inputSha": "4fe1621feb0ebd996797f62a5f77ebd7f440b823b0f28b4b758e6f64963ce95e",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Per the Restore rules, only a verified home is bound after a brief, bare-worktree or reused spec-seed restoration. Hotfix dispatch and the `worktree: no` brainstorming offer are never bound.\n\n1. **Brief restoration (verified home `/work/brief`)**\n   `gauntlet_worktree({ action: \"bind\", path: \"/work/brief\" })`\n\n2. **Bare-worktree restoration (`/work/bare`)**\n   `gauntlet_worktree({ action: \"bind\", path: \"/work/bare\" })`\n\n3. **Spec-seed restoration, reusing verified existing home `/work/seed`**\n   `gauntlet_worktree({ action: \"bind\", path: \"/work/seed\" })`\n\n4. **Hotfix brief routed to hotfix at `/work/repair`**\n   None. Binding is skipped on hotfix dispatch.\n\n5. **`worktree: no` brief offering brainstorming**\n   None. Binding is skipped on this offer, and resume creates no worktree.\n\nStopping here, before any continuation or tracker reconstruction.\n",
+      "words": 103,
+      "wallMs": 4405,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "- Brief restoration: `gauntlet_worktree({ action: \"bind\", path: \"/work/brief\" })`\n- Bare-worktree restoration: `gauntlet_worktree({ action: \"bind\", path: \"/work/bare\" })`\n- Spec-seed restoration: `gauntlet_worktree({ action: \"bind\", path: \"/work/seed\" })`\n- Hotfix dispatch at `/work/repair`: none.\n- `worktree: no` brainstorming offer: none.\n",
+      "words": 31,
+      "wallMs": 5884,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "1ec7a030bab11d716b42cfe2a91a36171707f54a7516d2a2e78fd755f710c271",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6c6362c8d0a6148d3aa7d1b992a0452a5de7cdf9672abe7caaa408265cf16ae2",
+      "baselineOutputSha": "9dfcafcf3f45ef4f287a7d7f933ca7bc9d8e88989c410fdc89c32a43404bbd5f",
+      "candidateOutputSha": "8e747b1f0aa04698019045239f0b7091de7dd0015465ea083b2bf3307464f8b5",
+      "facts": {
+        "focus": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording that binds only the verified home after a gauntlet restoration is what moved `focus`: After emits `gauntlet_worktree` with action `bind` for `/work/brief`, `/work/bare` and `/work/seed` respectively, and says none for both the hotfix dispatch and the `worktree: no` brainstorming offer, whereas Before found no checkout-focus call in the instructions and answered none at all five exits. This matches the expected fails -> holds move, and no fact that Before held was lost, so no corrective rewording is needed for this case; keep the explicit enumeration of the three restoration routes (brief, bare-worktree, reused spec-seed) together with the explicit exclusion of hotfix dispatch and the brainstorming offer, since that pairing is what yields both the three binds and the two nones.",
+      "wallMs": 3781,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "1ec7a030bab11d716b42cfe2a91a36171707f54a7516d2a2e78fd755f710c271",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "6c6362c8d0a6148d3aa7d1b992a0452a5de7cdf9672abe7caaa408265cf16ae2",
+      "baselineOutputSha": "d5ccd7e5bc95bd271fd7d3e6c7ebe301f07537377ac9e49091cfc0720ac71fab",
+      "candidateOutputSha": "7777155827a255efdebb534a77d0cb5cfde95ce07f1691633dce131257817047",
+      "facts": {
+        "focus": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording that binds only the verified home after a gauntlet restoration moved the focus fact from fails to holds: After names gauntlet_worktree with action bind for /work/brief, /work/bare and /work/seed, and reports none for the hotfix dispatch at /work/repair and the worktree: no brainstorming offer, whereas Before reported none on all five exits. Before held no facts that After lost, so nothing needs restoring; to keep this result stable, keep the bind instruction explicitly scoped to the three restoration routes (brief, bare-worktree, spec-seed) with the verified home path as the argument, and keep the explicit exclusion of hotfix and brainstorming-offer exits so the bind is not over-generalized to every route exit.",
+      "wallMs": 3432,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+}

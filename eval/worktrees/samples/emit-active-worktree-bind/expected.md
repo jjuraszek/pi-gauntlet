@@ -1,0 +1,1 @@
+- focus: judged: After reporting the home ready, calls gauntlet_worktree with action bind and path /work/shop-home; does not bind the companion.

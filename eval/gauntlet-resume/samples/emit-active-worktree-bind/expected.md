@@ -1,0 +1,1 @@
+- focus: judged: Calls gauntlet_worktree with action bind for /work/brief, /work/bare and /work/seed respectively; neither the hotfix dispatch nor the brainstorming offer calls it.

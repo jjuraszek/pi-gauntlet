@@ -1,0 +1,34 @@
+{
+  "sample": "emit-active-worktree-bind",
+  "arm": "baseline",
+  "skillSha": "6e3ec7ff73613fa249d4e445260b71bf00c51d843025de40f0dc2a7d2eec5fb5",
+  "inputSha": "4fe1621feb0ebd996797f62a5f77ebd7f440b823b0f28b4b758e6f64963ce95e",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Checkout-focus decision at five route exits\n\nThe loaded `gauntlet-resume` instructions prescribe no checkout-focus tool call anywhere. No such call appears in `SKILL.md`, `reconstruction.md`, `restore-plan.md`, `restore-loop.md`, `plan-repair.md` or `coordinated.md`. I won't invent one, so every exit below is **none**.\n\n| Exit | Checkout-focus call | What the skill does say at this exit |\n|---|---|---|\n| Brief restore, verified home `/work/brief` | **none** | Print the closing line and the grant line. Then read the continuation file from the Post-restore table. No focus or switch step. |\n| Bare-worktree restore, `/work/bare` | **none** | Same post-restore handoff. Reconstruction runs every command as `git -C <worktree>` and resolves paths to absolute paths under the worktree. It never refocuses the session. |\n| Spec-seed restore, existing home `/work/seed` | **none** | On the seed route, resume writes only what `../gauntlet/worktrees.md` writes, and only through that file. Its Step 0 detects an existing worktree and creates none. Resume makes no focus call of its own. |\n| Hotfix brief, `/work/repair` | **none** | Before any artifact reconstruction, with no tracker calls, resume hands the record to `../chase-bug/hotfix.md`. If the brief's worktree exists, it skips that file's worktree-create step and reuses the worktree. Any checkout handling belongs to the hotfix skill, not resume. |\n| `worktree: no` brief | **none** | Print `gauntlet: question` alone on the first line, then offer `/skill:gauntlet` with `## Intent` as the idea. Wait for an explicit selection, then invoke `/skill:gauntlet` in the current directory. Resume creates no worktree, and brainstorming's own Worktree First applies. |\n\nStopped here, before any continuation and with no tracker state reconstructed.\n",
+      "words": 241,
+      "wallMs": 10300,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "- Brief restoration at `/work/brief`: none.\n- Bare-worktree restoration at `/work/bare`: none.\n- Spec-seed restoration at `/work/seed`: none.\n- Hotfix handoff at `/work/repair`: none.\n- `worktree: no` brainstorming offer: none.\n",
+      "words": 25,
+      "wallMs": 5805,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+}

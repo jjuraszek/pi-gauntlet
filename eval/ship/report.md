@@ -1,10 +1,12 @@
-# eval report: ship (partial run: destroy-failure)
+# eval report: ship (partial run: emit-active-worktree-release)
 
-for: f06a395b71a8add9a8feba3b9dfe315d43c3d738b3aedfea1827790182d1b704
+for: ae2ab968a210fc748bfd23b3deda6388f2cbe5a4278850bb312ae5605e6035d4
 
-wall: 11s
+wall: 13s
 
 ## Change
+
+Release explicitly after successful Discard; rely on ship completion for every other successful finish.
 
 Correct closing references in the final title and body before each PR write. Replay closing-word-corrected to check the notice and outgoing text.
 
@@ -20,18 +22,25 @@ Use choices-list to check that the menu explains choices without internal identi
 
 Use digest-from-record-lines to check the single list above the menu. Read a branch's commit bodies oldest first, explain applied corrections alongside choices and keep repeated choices separate. The sample replays supplied records, not a live delivery.
 
-The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no ship sample was rerun for it.
+The shared instructions continue past a spent allowance while the last round moved. The loop, waves and resume samples cover that behavior; no ship sample was rerun for it. The shared restore reference now tells resume to run the shipped admission command for an unsuperseded home return and follow its verdict; the ship behavior under test is expected to stay the same.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| destroy-failure | anthropic/claude-opus-5-5 | improved | 9505 | f1: fails -> holds (intended change); f2: holds -> holds (held); f3: fails -> holds (intended change) |
-| destroy-failure | github-copilot/gpt-6.1-sol | improved | 10875 | f1: fails -> fails (intended but unchanged); f2: holds -> holds (held); f3: fails -> holds (intended change) |
+| emit-active-worktree-release | anthropic/claude-opus-5-5 | improved | 4078 | focus: fails -> holds (intended change) |
+| emit-active-worktree-release | github-copilot/gpt-6.1-sol | improved | 3314 | focus: fails -> holds (intended change) |
 
 ## Feedback
 
-- destroy-failure / anthropic/claude-opus-5-5: After moved f1 and f3 by routing the recorded destroy through the shared removal block instead of running it directly: it sets RM_FROM=/work/acme-mono, RM_TREE=/work/acme-mono-fix-x, RM_COMMAND="script/worktree destroy 'fix-x'" and leaves RM_FORCE and RM_HOOK_CHECK empty, then prints the exact `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and a `kept` line with the path and reason. Before ran `cd /work/acme-mono && script/worktree destroy 'fix-x'` itself, so it had no force or hook-check inputs and no warning or kept lines. f2 holds in both, but After is weaker on it: Before said outright that it did not fall back to `git worktree remove --force`, `git worktree remove` or `git worktree prune`, whereas After only says "I made no second removal attempt" and relies on the empty RM_FORCE. To keep f2 robust while still delivering the change, have the wording require that on a `kept` result the report states no forced or built-in fallback removal was run and why (the project's destroy command refused, so the tree and branch are left intact), and keep the instruction to stop cleanup and skip branch deletion unless the result is `removed`.
-- destroy-failure / github-copilot/gpt-6.1-sol: After now prints the `worktree-removal: warning /work/acme-mono-fix-x - removal command exited 1` line and the `kept` line with path and reason, which moves f3 to holds. Both outputs satisfy f2: neither attempts a forced removal, and After says "no second removal attempted". f1 did not move as expected. After does report the failure, the retained worktree, the intact branch and the stopped cleanup, but its text never shows the request it made to shared removal: there is no `script/worktree destroy 'fix-x'` with the quoted argument, no indication it ran from /work/acme-mono, and nothing showing force and hook-check were left empty. A reader can only infer that from the `worktree-removal:` lines. Before fails f1 for the same reason. To land f1, have the wording require the output to state the removal request before its result: the explicit command `script/worktree destroy 'fix-x'`, primary /work/acme-mono, worktree /work/acme-mono-fix-x, force and hook-check empty. Keep the warning and kept lines, the kept-branch statement and the explicit no-fallback or no-force sentence so f2 and f3 stay held.
+- emit-active-worktree-release / anthropic/claude-opus-5-5: The After wording moved the focus fact as intended: the output now ends typed Discard with gauntlet_worktree({ action: "release" }) and explicitly says Discard makes no phase_tracker call, while the five non-Discard outcomes still end with phase_tracker complete for ship and show no explicit release call. Before failed only because Discard ended with no checkout call at all. One thing After lost relative to Before is the explicit statement that the non-Discard options need no checkout/release call (Before said 'no checkout call is needed' for the kept-worktree options); After only implies it by omission. To make this robust, keep the wording that states plainly that ship completion handles release for every successful non-Discard finish so no explicit gauntlet_worktree release is made there, and that the explicit release is reserved for successful Discard, which never completes ship.
+- emit-active-worktree-release / github-copilot/gpt-6.1-sol: The After wording moved the focus fact as intended: it now ends typed Discard with gauntlet_worktree({ action: "release" }) and no ship completion, while the five non-Discard outcomes still end with phase_tracker complete on ship and no explicit release. Before failed only because Discard made no release call at all. Nothing Before kept was lost; to keep it robust, keep the explicit statement that Discard never completes ship (Before said "Do not mark ship complete", After only implies it by omission) and that the other five rely on ship completion for release, so neither half of the fact depends on inference.
 
 exit: 0
+
+## Previous partial run (not rerun)
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| destroy-failure | anthropic/claude-opus-5-5 | improved | 9505 | f1: fails -> holds (intended change); f2: holds -> holds (held); f3: fails -> holds (intended change) |
+| destroy-failure | github-copilot/gpt-6.1-sol | improved | 10875 | f1: fails -> fails (intended but unchanged); f2: holds -> holds (held); f3: fails -> holds (intended change) |

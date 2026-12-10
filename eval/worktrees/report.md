@@ -1,10 +1,12 @@
-# eval report: worktrees (partial run: linear-branch-omits-ticket-id)
+# eval report: worktrees (partial run: emit-active-worktree-bind)
 
-for: 5a5c0b7b4655c7087d3a359459d27e3720da2b96542fe74bc2f85993cbd3ee2f
+for: 8e6ea102ac6f54b78895cbca1df22909e7c26884139602ac04c63fdc707874f7
 
-wall: 38s
+wall: 19s
 
 ## Change
+
+Bind the reported home checkout without switching focus to a companion.
 
 Name new Linear feature branches after the work without the ticket ID. Replay linear-branch-omits-ticket-id to check the branch used for creation and reporting.
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.
@@ -21,12 +23,19 @@ For pr-head-caller-root, replace unconditional missing-remote push advice with t
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| linear-branch-omits-ticket-id | anthropic/claude-opus-5-5 | improved | 4725 | branch: fails -> holds (intended change) |
-| linear-branch-omits-ticket-id | github-copilot/gpt-6.1-sol | improved | 4715 | branch: fails -> holds (intended change) |
+| emit-active-worktree-bind | anthropic/claude-opus-5-5 | improved | 3725 | focus: fails -> holds (intended change) |
+| emit-active-worktree-bind | github-copilot/gpt-6.1-sol | improved | 3275 | focus: fails -> holds (intended change) |
 
 ## Feedback
 
-- linear-branch-omits-ticket-id / anthropic/claude-opus-5-5: Before chose `orc-45-save-orders` and used it in the worktree add call, the path, and the ready report, so the ticket ID appeared in the branch throughout; After chose `save-orders` and used it consistently in the announcement, the `git worktree add ... -b "save-orders"` call, the post-create check, and the report, so the fact now holds. The only place After mentions `ORC-45`/`orc-45` is the explanatory sentence saying the ID is left out, which is not part of the branch name, creation call, or report; that is fine, but if you want to avoid any chance of a stricter reader tripping on it, phrase the instruction as 'name the branch after the work only; keep the ticket bound via the spec's Ticket line' without having the output spell the lowercase ID form. No other fact was in scope for this case, and After preserved the surrounding behaviors (clean-base check, ignore-before-create ordering, no commit when already ignored, advisory read-back, ready report), so the wording needs no further change to keep what Before kept.
-- linear-branch-omits-ticket-id / github-copilot/gpt-6.1-sol: After moved the branch fact by adding an explicit branch-selection step that sets BRANCH=save-orders from the title alone and states that the Linear ticket ID is omitted, then uses save-orders consistently in the announcement, the `git worktree add ... -b save-orders` create call, the worktree-list confirmation, and the Step 4 report; Before used orc-45-save-orders in all of those places, so it fails. Mentioning ORC-45 as the ticket on a separate line and pointing its binding to the spec's Ticket line and PR reference does not put the ID in the branch, so it is fine. To keep this stable, keep the wording that the branch is named after the work only (title-derived slug, no ticket ID in any letter case) and that the same name must flow through NAME, HOME, the create call and the report; no other fact was in scope here, and the rest of the provisioning narrative (clean check, ignore check before create, keyed-contract built-in creator, ready report) is unchanged in substance between Before and After.
+- emit-active-worktree-bind / anthropic/claude-opus-5-5: The After wording moved the focus fact as intended: the output reports the home ready, then immediately emits gauntlet_worktree with action bind and path /work/shop-home, and explicitly states that /work/receipt-tree is never passed to gauntlet_worktree, with no tool call after the companion report. Before emitted no workflow tool calls at all, so the fact failed there. Nothing Before held was lost: home-first ordering, both four-line ready reports, clean trunk base, no re-run of read-backs, and stopping before spec or implementation are all preserved. To keep this stable, keep the Step 4 wording explicit that the bind happens once, right after the home ready report, with the home path only, and that companion reports never trigger or feed a bind call.
+- emit-active-worktree-bind / github-copilot/gpt-6.1-sol: The After wording moved the focus fact as intended: the output now reports the home ready, then immediately states the gauntlet_worktree call with action bind and path /work/shop-home, and explicitly says not to bind the companion or make further workflow tool calls. Before stated there were no workflow tool calls between or after the reports, so the fact failed there. Nothing Before held was lost; both ready reports, their order, the branch/base lines and the stop before implementation are all preserved. To keep this stable, retain the explicit instruction that the bind follows the home ready report, targets only the home path, and that the companion is reported but never bound.
 
 exit: 0
+
+## Previous partial run (not rerun)
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| linear-branch-omits-ticket-id | anthropic/claude-opus-5-5 | improved | 4725 | branch: fails -> holds (intended change) |
+| linear-branch-omits-ticket-id | github-copilot/gpt-6.1-sol | improved | 4715 | branch: fails -> holds (intended change) |

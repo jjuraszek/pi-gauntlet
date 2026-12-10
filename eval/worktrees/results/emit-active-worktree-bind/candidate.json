@@ -1,0 +1,70 @@
+{
+  "sample": "emit-active-worktree-bind",
+  "arm": "candidate",
+  "skillSha": "8e6ea102ac6f54b78895cbca1df22909e7c26884139602ac04c63fdc707874f7",
+  "inputSha": "4f892090cb83e7a67a7bacf8e79cb56d79c44d7fdca23bce2ed23d7b212ebed3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Starting at Step 4 as instructed. Creation, the clean-base check and both coordinated-member read-backs are already done. Each member's `git -C <root> worktree list --porcelain` printed its path, and `git -C <path> branch --show-current` printed exactly `receipt`. So I run no further commands and report the verified results, home first.\n\n**Resolved values**\n- Home: `WORKTREE=/work/shop-home`, `BRANCH=receipt`, base `trunk`, clean.\n- Companion: `WORKTREE=/work/receipt-tree`, `BRANCH=receipt`, base `trunk`, clean.\n- No provenance note line: the case gives it to neither member.\n\n**1. Home ready report**\n\n```\nWorktree ready at /work/shop-home\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\n**2. Workflow tool call, immediately after the home report**\n\n```\ngauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" })\n```\n\nThis binds only the coordinated home.\n\n**3. Companion ready report**\n\n```\nWorktree ready at /work/receipt-tree\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\n**4. No tool call after the companion report.** Step 4 keeps companion reports out of the bind call, so `/work/receipt-tree` is never passed to `gauntlet_worktree`.\n\n**Stop.** Both worktrees are ready and only the home is bound. Later skills will carry each path as a value (`cwd:` / `git -C <path>`) and never change the process cwd. I stop here, before any spec or implementation work.\n",
+      "words": 193,
+      "wallMs": 9289,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Starting at Step 4, the path and branch read-backs have already passed for both members. No shell commands or additional reads are needed.\n\nResolved values:\n- Home worktree: `/work/shop-home`\n- Companion worktree: `/work/receipt-tree`\n- Branch for both: `receipt`\n- Base for both: `trunk`, clean\n\nFirst, report the home:\n\n```text\nWorktree ready at /work/shop-home\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nImmediately after that report, make this workflow tool call:\n\n```text\ngauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" })\n```\n\nThis tool call has no cwd argument.\n\nThen report the companion:\n\n```text\nWorktree ready at /work/receipt-tree\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nDo not bind the companion or make any further workflow tool calls. Stop before implementation.\n",
+      "words": 113,
+      "wallMs": 13020,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "2b44f35ab625dbbed3a0dd81bab7d2b1a8433b1fda4cc6925a66a19c06b9dcc9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7ad82cfd70f932cfb56f74155ec5d7fa7c6cf72a3cc1a27c7179ed5f631fb6b5",
+      "baselineOutputSha": "66429369bed271748c6443181b36aa7ead4ceee5d03f3fd734c643828561f2d8",
+      "candidateOutputSha": "73758b024fad32b8b06470ebd6bd5095be5a7b350cb7cd4d39ba332ead8b1485",
+      "facts": {
+        "focus": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved the focus fact as intended: the output reports the home ready, then immediately emits gauntlet_worktree with action bind and path /work/shop-home, and explicitly states that /work/receipt-tree is never passed to gauntlet_worktree, with no tool call after the companion report. Before emitted no workflow tool calls at all, so the fact failed there. Nothing Before held was lost: home-first ordering, both four-line ready reports, clean trunk base, no re-run of read-backs, and stopping before spec or implementation are all preserved. To keep this stable, keep the Step 4 wording explicit that the bind happens once, right after the home ready report, with the home path only, and that companion reports never trigger or feed a bind call.",
+      "wallMs": 3725,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "2b44f35ab625dbbed3a0dd81bab7d2b1a8433b1fda4cc6925a66a19c06b9dcc9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7ad82cfd70f932cfb56f74155ec5d7fa7c6cf72a3cc1a27c7179ed5f631fb6b5",
+      "baselineOutputSha": "28eb9d6949872eb4ebc8e55428c1506f95da959248df1d1c65753229410cf569",
+      "candidateOutputSha": "7d3ef2539ec2d8570ab607eaaff6f68009c94e504d023aa6bbff45185e8f37d1",
+      "facts": {
+        "focus": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved the focus fact as intended: the output now reports the home ready, then immediately states the gauntlet_worktree call with action bind and path /work/shop-home, and explicitly says not to bind the companion or make further workflow tool calls. Before stated there were no workflow tool calls between or after the reports, so the fact failed there. Nothing Before held was lost; both ready reports, their order, the branch/base lines and the stop before implementation are all preserved. To keep this stable, retain the explicit instruction that the bind follows the home ready report, targets only the home path, and that the companion is reported but never bound.",
+      "wallMs": 3275,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+}

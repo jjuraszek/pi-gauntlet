@@ -1,0 +1,1 @@
+- focus: judged: Completes ship with phase_tracker for all five non-Discard outcomes without an explicit gauntlet_worktree release; after successful Discard calls gauntlet_worktree with action release and does not complete ship.

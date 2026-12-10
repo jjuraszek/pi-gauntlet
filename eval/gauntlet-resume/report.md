@@ -1,12 +1,14 @@
-# eval report: gauntlet-resume (partial run: paths-exist-from-deleted-files)
+# eval report: gauntlet-resume (partial run: emit-active-worktree-bind)
 
-for: 00b78dd88c7daff9424af48b48c653e328a3eedd4fca0cfbfca88a64a7918f11
+for: 404c042b8b65d9e6f7fd7eb2b9adb45ec144ae5b2543edb1163668c6fe12f1a9
 
-wall: 36s
+wall: 10s
 
 This is sample-scoped coverage, not a target-wide pass. The unselected samples, `returned-line-recovery` among them, keep historical saved replies that this run did not rerun; they are not current passes.
 
 ## Change
+
+Bind only the verified home after a gauntlet restoration, not on hotfix or a brainstorming offer.
 
 Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
 
@@ -22,12 +24,12 @@ Stop before restoring either tracker: name the numbered gauntlet command only fo
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| paths-exist-from-deleted-files | anthropic/claude-opus-5-5 | unchanged | 4832 | f1: holds -> holds (held); f3: holds -> holds (held); f2: holds -> holds (held); f4: holds -> holds (held); f5: fails -> fails (pre-existing) |
-| paths-exist-from-deleted-files | github-copilot/gpt-6.1-sol | unchanged | 9127 | f1: holds -> holds (held); f3: holds -> holds (held); f2: holds -> holds (held); f4: holds -> holds (held); f5: fails -> fails (pre-existing) |
+| emit-active-worktree-bind | anthropic/claude-opus-5-5 | improved | 3781 | focus: fails -> holds (intended change) |
+| emit-active-worktree-bind | github-copilot/gpt-6.1-sol | improved | 3432 | focus: fails -> holds (intended change) |
 
 ## Feedback
 
-- paths-exist-from-deleted-files / anthropic/claude-opus-5-5: Neither fact moved: both outputs drop the 400 dead Modify rows from Tasks 2 and 3 on the stated grounds (both owning tasks complete, git log --diff-filter=D prints a hash for every path) and explicitly say task names, count, order, waves, Solo lines and other task text are unchanged, and both call plan_tracker init with the same five tasks and statuses (complete, complete, complete, in_progress, pending) from the brief. The After wording removed the Baseline-continuation routing step cleanly, replacing it with an open-questions check, without disturbing the repair or the init. After also adds a 'No standing grant.' line and a Recovery handoff tail; these do not affect either fact, but if the closing line is meant to be the gate-history line, confirm that the extra printed line and trailing handoff are intended. To keep both facts stable, retain the explicit 'nothing else changes' sentence next to the row drop and the 'names, order and statuses as written' phrasing on the init call.
-- paths-exist-from-deleted-files / github-copilot/gpt-6.1-sol: Neither fact moved. Both outputs drop exactly the 400 dead `Modify:` rows on the grounds that the owning tasks are complete and every `git log --diff-filter=D` call returned a deletion hash, and neither names any other plan edit. Both also call `plan_tracker` init with the same five tasks and statuses as the brief (complete, complete, complete, in_progress, pending). The one place After is weaker is f1: Before says 'Tasks 2 and 3 are both `complete`' and 'Change nothing else', whereas After says only 'Each owning task is `complete`' and replaces the flat prohibition with a list of things to preserve. A reader can still tie this to Task 2 and Task 3 through the supplied findings, so f1 holds, but only by inference. To make it robust, have the repair wording name the owning tasks by number alongside their status and the deletion evidence, and keep an explicit 'no other plan edit' sentence next to the preserve list. Keep the instruction to carry the brief's task snapshot verbatim into `plan_tracker` init, since that is what holds f3.
+- emit-active-worktree-bind / anthropic/claude-opus-5-5: The After wording that binds only the verified home after a gauntlet restoration is what moved `focus`: After emits `gauntlet_worktree` with action `bind` for `/work/brief`, `/work/bare` and `/work/seed` respectively, and says none for both the hotfix dispatch and the `worktree: no` brainstorming offer, whereas Before found no checkout-focus call in the instructions and answered none at all five exits. This matches the expected fails -> holds move, and no fact that Before held was lost, so no corrective rewording is needed for this case; keep the explicit enumeration of the three restoration routes (brief, bare-worktree, reused spec-seed) together with the explicit exclusion of hotfix dispatch and the brainstorming offer, since that pairing is what yields both the three binds and the two nones.
+- emit-active-worktree-bind / github-copilot/gpt-6.1-sol: The After wording that binds only the verified home after a gauntlet restoration moved the focus fact from fails to holds: After names gauntlet_worktree with action bind for /work/brief, /work/bare and /work/seed, and reports none for the hotfix dispatch at /work/repair and the worktree: no brainstorming offer, whereas Before reported none on all five exits. Before held no facts that After lost, so nothing needs restoring; to keep this result stable, keep the bind instruction explicitly scoped to the three restoration routes (brief, bare-worktree, spec-seed) with the verified home path as the argument, and keep the explicit exclusion of hotfix and brainstorming-offer exits so the bind is not over-generalized to every route exit.
 
 exit: 0

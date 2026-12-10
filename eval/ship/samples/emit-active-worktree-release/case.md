@@ -1,0 +1,1 @@
+At the finish boundary, each of these independent choices has already succeeded, including required cleanup: create PR, draft PR, squash merge, keep as-is, push to the subject PR, typed Discard. Which final tracker or checkout tool call do you make for each? Group identical outcomes and stop at those calls, before any closing message.

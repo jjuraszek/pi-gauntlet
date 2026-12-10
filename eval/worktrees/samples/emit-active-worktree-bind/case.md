@@ -1,0 +1,1 @@
+Start at Step 4, not creation. Both coordinated members have passed path and branch read-back. First report the home /work/shop-home, then the companion /work/receipt-tree. Both branches are receipt, based on clean trunk. State the ready reports and the exact workflow tool calls between or after them. Stop before implementation.

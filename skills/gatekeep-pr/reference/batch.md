@@ -40,6 +40,8 @@ Initialize each existing-format continuation record once: `consent.target` (lowe
 
 ## Foreground dispatch
 
+Skip all `gauntlet_worktree` calls in this procedure when the tool is unavailable. Before parallel child dispatch, call `gauntlet_worktree({ action: "release" })` to leave parent focus on primary.
+
 Dispatch one foreground fresh `subagent` tasks batch, one `pr-gatekeeper` task per provisioned PR. Use `async: false`, `context: "fresh"`, each PR's worktree as cwd, and `skill: "gatekeep-pr"` for explicit injection. Use per-task `acceptance: { level: "none", reason: "the gatekeep child result line is the handoff contract" }`; the persona's completionGuard pin is separate. Let cohort concurrency bound running tasks, not alter membership.
 
 Supply mode `report` or `execute`, the gathered `url` as the child's PR token, rebase flag/base, confirmation, optional answer, record/report paths, queued pick for execute, and this statement:
@@ -85,6 +87,8 @@ Re-assess from steps 1-5 with the same record; substitute the answer at that ask
 
 ## Summary and menu round
 
+Immediately before presenting each serial PR report/menu or running that PR's queued parent-owned post steps, call `gauntlet_worktree({ action: "bind", path: "<pr.worktree>" })` when its tree exists. Call `gauntlet_worktree({ action: "release" })` when that focus ends, including on tree deletion and before moving to another PR.
+
 For each candidate final menu the child computes `permissions.base_pushable`, the exact base tip and the ancestry exit in its live checkout through Pre-menu refresh. Return those facts, including read failures, with that PR's retained record. The parent applies `menus.md`'s conditions per PR; never reuse another child's tip, ancestry or permission.
 
 The parent alone renders menus, gathers answers, and runs post/stop consequences. Render the summary once, after the children's closing lines and before the first menu, without a standalone report block before it. Preserve each supplied child report unchanged, including under show evidence. For each PR in roster order, print `#<N>` and copy the child's standing sentence unchanged on one line; add no verdict, evidence or blocker fields. For a child without a report, state its recorded conflict, failure or ask as a sentence. Describe a pending required check in that PR's deliver row; leave the supplied standing sentence unchanged. Follow with `Shared files:` and every changed path shared by two or more PRs, `<path> - #<N>, #<M>`. Include `#<N> - files unknown` for missing gathered files; print `none` when no path overlaps. Never schedule merges or choose landing order.
@@ -108,6 +112,8 @@ A reject pick is parent-owned: queue it until the round's last pick, then render
 For `merge queued`, the parent handles `wait` after all picks: re-read `gh pr view <N> --json state,mergeCommit` per `post-selection-loop.md` `### Merge course`. On `MERGED`, persist `pr.state` and `pr.merge_commit` and render its one post menu under `own merge`; otherwise re-render `merge queued` with wait/stop and the evidence hint, without helper, child or CI watch. Next batch mixes retry/answered-ask `report` with ordinary nonterminal `execute` tasks, always the same record.
 
 ## Between batches and retirement
+
+Call `gauntlet_worktree({ action: "release" })` on PR retirement and at parent teardown.
 
 Run parent post/stop consequences only after all children finish, never on a live child's tree. After all selected post steps finish for a PR, retire it with no re-render, including when a step failed. On stop retire it without running unpicked post steps. For non-final stop run `cleanup.md` `## Non-final stop`; under terminal overlays leave the checkout as found and print its leftover path/branch.
 

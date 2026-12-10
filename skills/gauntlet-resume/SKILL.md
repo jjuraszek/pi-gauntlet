@@ -1,6 +1,6 @@
 ---
 name: gauntlet-resume
-description: Use when a human wants to continue an interrupted gauntlet flow in a fresh session - from a gauntlet-handoff brief (file, pasted, or picked from the default handoff directory), from a bare worktree that already holds a spec, or from a spec tracked on main (creates or reuses its worktree via `../gauntlet/worktrees.md`). Human-only; the sole resume entry point. Restores phase/plan tracker state through the legal arming sequence, never infers approval.
+description: Human-only entry for resuming an interrupted gauntlet flow in a fresh session from a handoff brief (file, paste, or discovery), a worktree holding a spec, or a spec tracked on main.
 disable-model-invocation: true
 argument-hint: "[<brief-file> | <spec>.md | <worktree-name-or-path>]"
 ---
@@ -176,6 +176,8 @@ Before `init`, validate feasibility against the tracker's own rules:
 - pending-suffix order - every `○` task must trail every non-pending task;
 - the implement auto-complete edge - an implement brief whose tasks are all
   complete/skipped is infeasible as stated; propose verify as the target and ask.
+
+After brief, bare-worktree or reused spec-seed restoration, bind only the verified home: `gauntlet_worktree({ action: "bind", path: "<worktree>" })`. Skip binding on hotfix dispatch and the `worktree: no` brainstorming offer.
 
 Every restore ends with the closing line:
 

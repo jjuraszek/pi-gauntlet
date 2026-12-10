@@ -58,7 +58,7 @@ export function reduceActiveWorktreeState(
 ): ActiveWorktreeState {
   if (event.kind === "assistant_message") {
     if (state.boundPath !== null && !state.gauntletRunActive) {
-      const firstLine = event.text.split(/\r?\n/).find((line) => line.trim().length > 0)?.trim() ?? "";
+      const firstLine = event.text.split(/\r?\n/).find((line) => line.trim().length > 0) ?? "";
       if (TERMINAL_MARKER_RE.test(firstLine)) {
         return { ...state, boundPath: null };
       }

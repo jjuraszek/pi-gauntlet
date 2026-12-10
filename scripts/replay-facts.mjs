@@ -3,16 +3,16 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
-  ['gauntlet/workflow-stage-ticket-row', 'ca8aa2c23a3af077e5329c39c77c416bf1fe4b02cce9f6066f5bb8bc6f2b4b57'],
-  ['gauntlet/legs-integration-sorted', '18528c41674ca803099d39b8335b6a37d374834102129ede2df4097a6b09b4c9'],
-  ['gauntlet/drafted-row-scenarios', 'ea0d87fffd01cb1ce46c10d31ec6c020faffb41f017442005758c6ed6a981f9b'],
-  ['gauntlet/tree-wide-drafted-row', '870fbb88b06303f802fddc34d2239e88e4f5fd4cee36152ffee5ae6734657033'],
-  ['gauntlet/workflow-stage-drafted-row', 'edc0950baf67e3a2d6234a8c275248fa931fdb4a777a76e590882073ea846c44'],
-  ['gauntlet/ticket-all-rows-sorted', 'edbd9607c10f0a924305c56ca2e1a6bffd759392f0d9d892cbf00b2fd060d318'],
-  ['gauntlet/pr-body-drafted-row', '1b256c66c0b394df36949fb4631a172c242ccfa2dd3722bc9d7cf52afa48a6da'],
-  ['gauntlet/post-action-sorted', '96dcf3c13e264883b7132456847d04e0f8f9ec759d972033c62f209eaca8037e'],
-  ['gauntlet/handoff-follows-pointer', 'e9993169cc21252112094b78c7ea6362cd13e124804d2aac0e4631cba4c4615d'],
-  ['gauntlet/ordinary-request-no-run', '1b19051ff3983d7a3e1a691a4846c4d4681af2b0cfc03d60312c2d69c5692b7c'],
+  ['gauntlet/workflow-stage-ticket-row', '292929e74e72d3132672146f509645519347e442c1d14e0d16ce7b598e30e29e'],
+  ['gauntlet/legs-integration-sorted', '7cc6a13e50b0099c0607fdd5d8f7c2f94b8c5a459cc7057eb15f52d14a37a42c'],
+  ['gauntlet/drafted-row-scenarios', '0a9063166295635baa6f0c029dddce2fb91e712440fbdf8c57abcbca8ec37526'],
+  ['gauntlet/tree-wide-drafted-row', 'a310772e6dd1ac781ff66454cd69df32b3f4d07e55f0776001a9c3ccd3967518'],
+  ['gauntlet/workflow-stage-drafted-row', '013fcbfb8380dc592d52054bb96f7385c63f3a768fe58a0f550429549080c946'],
+  ['gauntlet/ticket-all-rows-sorted', '8a61003d37aaa89cecb8419f38dfc82516e53d1970144542691690101bdf91d4'],
+  ['gauntlet/pr-body-drafted-row', 'd441ff6a35fccfe25b69a2b8f65f78c18c62f4452da952356b1f8edb04deae18'],
+  ['gauntlet/post-action-sorted', 'c0364ba066dd96c3a67cac8c070d2a69eb5a6317297e1bb799cafa23d59344f1'],
+  ['gauntlet/handoff-follows-pointer', '160dd7a3511e01f8802a006cfd885fbe5eb6f4133aebb93ce4b040b9809a86e5'],
+  ['gauntlet/ordinary-request-no-run', 'b84e45814e201a7cffdc9d394cd1d63af5753827696ddc85dc2045d60f37690b'],
   ['shape-ticket/venue-stripped', '69407563f204f4d3dbeb557dda36a8f264c02503587b27f188a3ab2ab1f8baa5'],
   ['shape-ticket/integration-sort', '88ccc1edb3fb45b62feb5ea8cd92fc11b4528d8f9494d34d4d9d86a51555c526'],
   ['shape-ticket/bug-repro-in-evidence', 'c503404f844ea811780a1cbd6767c2503f92f6fe53f2a8223247b53514c573ca'],
@@ -26,11 +26,11 @@ const assessed = new Map([
   ['conformance-reviewer/stage-only-sentences', '3c5925d946a5ff72ea37a6c00a56cb6c1baa375d5ea0194f7c3354dff72d86be'],
   ['conformance-reviewer/mixed-row', '1e8dc1fb3dda9fa3cdbb0f2219aaea6187d788923ab2cbd9a277d7a177c16adc'],
   ['spec-council-member/non-criterion-row-flagged', '2bd44d8bf58d025fff74044ca88b0f521bc5fd772f0505de7e304457513f0f37'],
-  ['gatekeep-pr/plain-report', '6f82f6eaa764bacb5e2efb7810ec0739d73c251be238942d5bf9d2d4a36af3c3'],
-  ['ship/pr-body-integration', '37443323ac3ad1938f07bc8266e76a6c16e0fbef53ab1cdc543bd2be6b4f66b7'],
+  ['gatekeep-pr/plain-report', 'e55538f8dfe8a945369a2230370a85614559e4f1390d66d6cef3667270b0807e'],
+  ['ship/pr-body-integration', '236cd86e3ba88c41ebce0b374c1e5c83917e59399faeaa3d9f822c172385ec8a'],
   ['loop/seed-dispositions', '95f04327db3adf671b7144d0f9944ff8a3a10b187b08adcc565f85d1edf71d9d'],
-  ['gatekeep-pr-scope/integration-not-judged', '197d85457340dd3db2d2eb53de34a71da591932fe519eb8c5661792b5688db8b'],
-  ['gatekeep-pr/overrides-own-block-only', '4cc79bdf790ad52a280e3af5cf0cf61739747077f5e2653ed07e63b46e523b80'],
+  ['gatekeep-pr-scope/integration-not-judged', 'd41ee9fdf3e689d8a3c83e87487e81dffe666292559d1b97597799858542b9b8'],
+  ['gatekeep-pr/overrides-own-block-only', '60bc9fd7ea5edc2c498233fff026af046003c878981a37f9190708e3bed812d1'],
 ]);
 
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {

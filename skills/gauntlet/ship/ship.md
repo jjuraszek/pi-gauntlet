@@ -330,7 +330,7 @@ Type 'discard' to confirm.
 
 Wait for exact confirmation.
 
-On confirmation, run Step 6 for worktree and branch cleanup. Publish no telemetry for Discard; leave common-dir metadata outside worktree cleanup.
+On confirmation, run Step 6 for worktree and branch cleanup. After successful Discard, call `gauntlet_worktree({ action: "release" })`. Publish no telemetry for Discard; leave common-dir metadata outside worktree cleanup.
 
 ### Step 6: Cleanup Workspace
 

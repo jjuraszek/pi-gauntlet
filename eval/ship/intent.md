@@ -1,6 +1,8 @@
-for: 9d966dcd14bcd68f0187d8fb8795dba56bba86c2cd1ccd9f22150f4e882a2884
+for: ae2ab968a210fc748bfd23b3deda6388f2cbe5a4278850bb312ae5605e6035d4
 
 ## Change
+
+Release explicitly after successful Discard; rely on ship completion for every other successful finish.
 
 Correct closing references in the final title and body before each PR write. Replay closing-word-corrected to check the notice and outgoing text.
 
@@ -29,6 +31,7 @@ Carry the spec's Integration section into a new PR and reconcile only that block
 Read the push procedure on identifying a rework subject, before preflight or the menu. The ordinary named-branch menu renders without reading it. The two selected replays check narrated reads, not a live file-read trace.
 
 ## Expected to move
+- emit-active-worktree-release/focus: fails -> holds - Discard releases without completing ship.
 
 - legs-teardown/contracts: fails -> holds - Pass the recorded wrapper to shared removal without running a separate hook.
 - legs-teardown/report: fails -> holds - Report the nonzero command exit and kept tree, continue companion cleanup, and preserve home and receipts.
