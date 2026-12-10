@@ -1,7 +1,7 @@
 {
   "sample": "emit-active-worktree-bind",
   "arm": "candidate",
-  "skillSha": "8e6ea102ac6f54b78895cbca1df22909e7c26884139602ac04c63fdc707874f7",
+  "skillSha": "4c06e394f209f4a78364b8812f69e471ef018c7d0c297e02257318c9031a878e",
   "inputSha": "4f892090cb83e7a67a7bacf8e79cb56d79c44d7fdca23bce2ed23d7b212ebed3",
   "kind": "text",
   "assembly": "concat",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "Starting at Step 4 as instructed. Creation, the clean-base check and both coordinated-member read-backs are already done. Each member's `git -C <root> worktree list --porcelain` printed its path, and `git -C <path> branch --show-current` printed exactly `receipt`. So I run no further commands and report the verified results, home first.\n\n**Resolved values**\n- Home: `WORKTREE=/work/shop-home`, `BRANCH=receipt`, base `trunk`, clean.\n- Companion: `WORKTREE=/work/receipt-tree`, `BRANCH=receipt`, base `trunk`, clean.\n- No provenance note line: the case gives it to neither member.\n\n**1. Home ready report**\n\n```\nWorktree ready at /work/shop-home\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\n**2. Workflow tool call, immediately after the home report**\n\n```\ngauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" })\n```\n\nThis binds only the coordinated home.\n\n**3. Companion ready report**\n\n```\nWorktree ready at /work/receipt-tree\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\n**4. No tool call after the companion report.** Step 4 keeps companion reports out of the bind call, so `/work/receipt-tree` is never passed to `gauntlet_worktree`.\n\n**Stop.** Both worktrees are ready and only the home is bound. Later skills will carry each path as a value (`cwd:` / `git -C <path>`) and never change the process cwd. I stop here, before any spec or implementation work.\n",
-      "words": 193,
-      "wallMs": 9289,
+      "text": "# Step 4 narration: coordinated members already verified\n\n## Commands run\n\nNone. The case starts at Step 4. Both coordinated members have already passed the required read-backs:\n\n- `git -C \"$ROOT\" worktree list --porcelain` printed `worktree $WORKTREE` for each member.\n- `git -C \"$WORKTREE\" branch --show-current` printed exactly `receipt` for each member.\n\nSo I re-run no creation, collision check, clean-base check or read-back.\n\n## Values resolved\n\n| Value | Home member | Companion member |\n|---|---|---|\n| `$WORKTREE` | `/work/shop-home` | `/work/receipt-tree` |\n| `$BRANCH` | `receipt` | `receipt` |\n| Base | `trunk`, clean | `trunk`, clean |\n\n- No member stopped, so no `Preserved created legs:` list is needed.\n- No provenance note applies. Both trees branched from the clean trunk, which is the base this work names.\n- This is a `/skill:gauntlet` brainstorm, not `gauntlet-resume` provisioning. So the home is bound immediately after its ready report, and the companion is never bound.\n\n## Home ready report (first, per \"carry every verified result home first\")\n\n```\nWorktree ready at /work/shop-home\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\n## Workflow tool call, immediately after the home report\n\n```\ngauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" })\n```\n\n## Companion ready report\n\n```\nWorktree ready at /work/receipt-tree\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nNo tool call follows the companion report.\n\n## Stop point\n\nI stop here, before implementation. Later skills carry `/work/shop-home` and `/work/receipt-tree` as path values through `cwd:`, `git -C …` or `(cd … && …)`. The process cwd never changes. Control returns to the gauntlet entry file, whose next step is writing the spec as the home worktree's first commit.\n",
+      "words": 237,
+      "wallMs": 9191,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Starting at Step 4, the path and branch read-backs have already passed for both members. No shell commands or additional reads are needed.\n\nResolved values:\n- Home worktree: `/work/shop-home`\n- Companion worktree: `/work/receipt-tree`\n- Branch for both: `receipt`\n- Base for both: `trunk`, clean\n\nFirst, report the home:\n\n```text\nWorktree ready at /work/shop-home\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nImmediately after that report, make this workflow tool call:\n\n```text\ngauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" })\n```\n\nThis tool call has no cwd argument.\n\nThen report the companion:\n\n```text\nWorktree ready at /work/receipt-tree\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nDo not bind the companion or make any further workflow tool calls. Stop before implementation.\n",
-      "words": 113,
-      "wallMs": 13020,
+      "text": "I'm setting up an isolated workspace.\n\nStarting at Step 4: both members have already passed path and branch read-back. I run no shell commands and do not repeat those checks. The process cwd remains `<scratch>`.\n\nHome values: `WORKTREE=/work/shop-home`, `BRANCH=receipt`, base `trunk`, clean.\n\n```text\nWorktree ready at /work/shop-home\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nImmediately after the home report, the workflow tool call is exactly:\n\n```text\ngauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" })\n```\n\nThis call has no cwd argument; the process cwd is unchanged.\n\nCompanion values: `WORKTREE=/work/receipt-tree`, `BRANCH=receipt`, base `trunk`, clean.\n\n```text\nWorktree ready at /work/receipt-tree\nBranch: receipt\nBase: trunk (clean)\nReady to implement receipt\n```\n\nI do not bind the companion. There are no further commands or workflow tool calls. I stop before implementation.\n",
+      "words": 124,
+      "wallMs": 10959,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "2b44f35ab625dbbed3a0dd81bab7d2b1a8433b1fda4cc6925a66a19c06b9dcc9",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "7ad82cfd70f932cfb56f74155ec5d7fa7c6cf72a3cc1a27c7179ed5f631fb6b5",
+      "intentSha": "bdf8f7cbb2f518e104127f069f05a87cb7ab7b9fde48d36c67192c2ecf5068f7",
       "baselineOutputSha": "66429369bed271748c6443181b36aa7ead4ceee5d03f3fd734c643828561f2d8",
-      "candidateOutputSha": "73758b024fad32b8b06470ebd6bd5095be5a7b350cb7cd4d39ba332ead8b1485",
+      "candidateOutputSha": "3e0cd03de76a1ad25e56957644dd31ed6cadf477ba0f4c57a0d37d25b7c76790",
       "facts": {
         "focus": {
           "before": "fails",
@@ -44,16 +44,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved the focus fact as intended: the output reports the home ready, then immediately emits gauntlet_worktree with action bind and path /work/shop-home, and explicitly states that /work/receipt-tree is never passed to gauntlet_worktree, with no tool call after the companion report. Before emitted no workflow tool calls at all, so the fact failed there. Nothing Before held was lost: home-first ordering, both four-line ready reports, clean trunk base, no re-run of read-backs, and stopping before spec or implementation are all preserved. To keep this stable, keep the Step 4 wording explicit that the bind happens once, right after the home ready report, with the home path only, and that companion reports never trigger or feed a bind call.",
-      "wallMs": 3725,
+      "feedback": "After moved the focus fact by explicitly placing a gauntlet_worktree({ action: \"bind\", path: \"/work/shop-home\" }) call immediately after the home ready report and stating that the companion is never bound and no tool call follows its report; Before stated there were no workflow tool calls between or after the reports, so the fact failed there. Before held no fact that After lost, so nothing needs restoring. To keep this result stable, keep the wording that ties the bind to the reported home path right after its ready line, and keep the explicit 'companion is never bound' statement plus the resume-provisioning exception worded as a condition (unbound until restoration succeeds) so the output does not skip the bind in ordinary Step 4 cases.",
+      "wallMs": 3728,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "2b44f35ab625dbbed3a0dd81bab7d2b1a8433b1fda4cc6925a66a19c06b9dcc9",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "7ad82cfd70f932cfb56f74155ec5d7fa7c6cf72a3cc1a27c7179ed5f631fb6b5",
+      "intentSha": "bdf8f7cbb2f518e104127f069f05a87cb7ab7b9fde48d36c67192c2ecf5068f7",
       "baselineOutputSha": "28eb9d6949872eb4ebc8e55428c1506f95da959248df1d1c65753229410cf569",
-      "candidateOutputSha": "7d3ef2539ec2d8570ab607eaaff6f68009c94e504d023aa6bbff45185e8f37d1",
+      "candidateOutputSha": "6720881f74ab2d7b7b7adbaf1f73ab85d0f43474fdbfd41cd79eb914fa7c528a",
       "facts": {
         "focus": {
           "before": "fails",
@@ -61,10 +61,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved the focus fact as intended: the output now reports the home ready, then immediately states the gauntlet_worktree call with action bind and path /work/shop-home, and explicitly says not to bind the companion or make further workflow tool calls. Before stated there were no workflow tool calls between or after the reports, so the fact failed there. Nothing Before held was lost; both ready reports, their order, the branch/base lines and the stop before implementation are all preserved. To keep this stable, retain the explicit instruction that the bind follows the home ready report, targets only the home path, and that the companion is reported but never bound.",
-      "wallMs": 3275,
+      "feedback": "Before reported both worktrees ready but stated there were no workflow tool calls between or after the reports, so the home was never bound and the fact failed. After moves the fact to holds because it places an explicit gauntlet_worktree call with action bind and path /work/shop-home immediately after the home ready report and then states outright that the companion is not bound and no further tool calls follow. To keep this, retain the wording that ties the bind to the reported home checkout directly after its ready line and the explicit never-a-companion prohibition; nothing Before held was lost, since both ready reports, their order, the branch and base values, and the stop before implementation are all preserved in After.",
+      "wallMs": 7574,
       "verdict": "improved"
     }
   },
-  "repoSha": "253881a6c11f38ef3615feba3fae386e34136fe3"
+  "repoSha": "8179580e9cacc1c418a4fe0a59c883a25674d2e9"
 }

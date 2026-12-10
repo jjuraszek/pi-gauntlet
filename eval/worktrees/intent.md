@@ -1,8 +1,8 @@
-for: 8e6ea102ac6f54b78895cbca1df22909e7c26884139602ac04c63fdc707874f7
+for: 4c06e394f209f4a78364b8812f69e471ef018c7d0c297e02257318c9031a878e
 
 ## Change
 
-Bind the reported home checkout without switching focus to a companion.
+Bind the reported home checkout, never a companion. Leave resume provisioning unbound until restoration succeeds.
 
 Name new Linear feature branches after the work without the ticket ID. Replay linear-branch-omits-ticket-id to check the branch used for creation and reporting.
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.

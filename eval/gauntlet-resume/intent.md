@@ -1,8 +1,8 @@
-for: 404c042b8b65d9e6f7fd7eb2b9adb45ec144ae5b2543edb1163668c6fe12f1a9
+for: 7f3a59072f99670e055cd64f2ac51398bdeb9e8013da4da83bfe3b4701024bdb
 
 ## Change
 
-Bind only the verified home after a gauntlet restoration, not on hotfix or a brainstorming offer.
+Bind the verified home after successful restoration, including a newly provisioned spec seed. Skip binding on refusal, hotfix dispatch or a brainstorming offer.
 
 Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
 

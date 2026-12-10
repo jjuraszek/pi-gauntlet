@@ -1,14 +1,14 @@
 # eval report: gauntlet-resume (partial run: emit-active-worktree-bind)
 
-for: 404c042b8b65d9e6f7fd7eb2b9adb45ec144ae5b2543edb1163668c6fe12f1a9
+for: 7f3a59072f99670e055cd64f2ac51398bdeb9e8013da4da83bfe3b4701024bdb
 
-wall: 10s
+wall: 17s
 
 This is sample-scoped coverage, not a target-wide pass. The unselected samples, `returned-line-recovery` among them, keep historical saved replies that this run did not rerun; they are not current passes.
 
 ## Change
 
-Bind only the verified home after a gauntlet restoration, not on hotfix or a brainstorming offer.
+Bind the verified home after successful restoration, including a newly provisioned spec seed. Skip binding on refusal, hotfix dispatch or a brainstorming offer.
 
 Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
 
@@ -24,12 +24,12 @@ Stop before restoring either tracker: name the numbered gauntlet command only fo
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| emit-active-worktree-bind | anthropic/claude-opus-5-5 | improved | 3781 | focus: fails -> holds (intended change) |
-| emit-active-worktree-bind | github-copilot/gpt-6.1-sol | improved | 3432 | focus: fails -> holds (intended change) |
+| emit-active-worktree-bind | anthropic/claude-opus-5-5 | improved | 4816 | focus: fails -> holds (intended change) |
+| emit-active-worktree-bind | github-copilot/gpt-6.1-sol | improved | 4281 | focus: fails -> holds (intended change) |
 
 ## Feedback
 
-- emit-active-worktree-bind / anthropic/claude-opus-5-5: The After wording that binds only the verified home after a gauntlet restoration is what moved `focus`: After emits `gauntlet_worktree` with action `bind` for `/work/brief`, `/work/bare` and `/work/seed` respectively, and says none for both the hotfix dispatch and the `worktree: no` brainstorming offer, whereas Before found no checkout-focus call in the instructions and answered none at all five exits. This matches the expected fails -> holds move, and no fact that Before held was lost, so no corrective rewording is needed for this case; keep the explicit enumeration of the three restoration routes (brief, bare-worktree, reused spec-seed) together with the explicit exclusion of hotfix dispatch and the brainstorming offer, since that pairing is what yields both the three binds and the two nones.
-- emit-active-worktree-bind / github-copilot/gpt-6.1-sol: The After wording that binds only the verified home after a gauntlet restoration moved the focus fact from fails to holds: After names gauntlet_worktree with action bind for /work/brief, /work/bare and /work/seed, and reports none for the hotfix dispatch at /work/repair and the worktree: no brainstorming offer, whereas Before reported none on all five exits. Before held no facts that After lost, so nothing needs restoring; to keep this result stable, keep the bind instruction explicitly scoped to the three restoration routes (brief, bare-worktree, spec-seed) with the verified home path as the argument, and keep the explicit exclusion of hotfix and brainstorming-offer exits so the bind is not over-generalized to every route exit.
+- emit-active-worktree-bind / anthropic/claude-opus-5-5: The After wording moved `focus` from fails to holds: by stating that the verified home is bound after successful restoration (including a newly provisioned spec seed) and that binding is skipped on refusal, hotfix dispatch and a brainstorming offer, the output now names `gauntlet_worktree` with action bind exactly once each for /work/brief, /work/bare, /work/seed and /work/new, timed after restoration rather than at provisioning or the ready report, with no bind for /work/deferred, the hotfix route or the `worktree: no` offer. Before reported no focus calls on any route and deferred to unloaded references, so the fact failed there. No fact that Before held was lost. To keep this result stable, retain the explicit statements that provisioning and the ready report do not bind, that the bind happens once after entry checks pass and restoration succeeds, and the enumerated skip cases (refusal, hotfix dispatch, brainstorming offer), since those are what let the output cover the reused seed, created seed and deferred seed distinctly.
+- emit-active-worktree-bind / github-copilot/gpt-6.1-sol: The After wording moved the focus fact from fails to holds: Before said the checkout-focus tool and its timing were unspecified and named no gauntlet_worktree call, whereas After lists exactly one gauntlet_worktree bind for each of /work/brief, /work/bare, /work/seed and /work/new, each placed after entry checks pass and restoration succeeds, with none at provisioning or the ready report, no bind for /work/deferred because check 6 refuses, and none for hotfix dispatch or the brainstorming offer. Before held no fact that After lost, so nothing needs to be recovered. To keep this result stable, keep the explicit statement that binding follows successful restoration (not provisioning or the ready report), that a newly provisioned seed is bound only after restoration, and that refusal, hotfix dispatch and the brainstorming offer skip the bind.
 
 exit: 0

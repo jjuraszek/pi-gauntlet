@@ -177,7 +177,7 @@ Before `init`, validate feasibility against the tracker's own rules:
 - the implement auto-complete edge - an implement brief whose tasks are all
   complete/skipped is infeasible as stated; propose verify as the target and ask.
 
-After brief, bare-worktree or reused spec-seed restoration, bind only the verified home: `gauntlet_worktree({ action: "bind", path: "<worktree>" })`. Skip binding on hotfix dispatch and the `worktree: no` brainstorming offer.
+Provision without binding at the ready report. After entry checks pass and restore succeeds (brief, bare worktree, reused or new spec seed), bind the verified home once: `gauntlet_worktree({ action: "bind", path: "<worktree>" })`. Skip binding on refusal, hotfix dispatch or the `worktree: no` brainstorming offer.
 
 Every restore ends with the closing line:
 

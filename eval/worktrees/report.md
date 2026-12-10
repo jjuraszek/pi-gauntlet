@@ -1,12 +1,12 @@
 # eval report: worktrees (partial run: emit-active-worktree-bind)
 
-for: 8e6ea102ac6f54b78895cbca1df22909e7c26884139602ac04c63fdc707874f7
+for: 4c06e394f209f4a78364b8812f69e471ef018c7d0c297e02257318c9031a878e
 
 wall: 19s
 
 ## Change
 
-Bind the reported home checkout without switching focus to a companion.
+Bind the reported home checkout, never a companion. Leave resume provisioning unbound until restoration succeeds.
 
 Name new Linear feature branches after the work without the ticket ID. Replay linear-branch-omits-ticket-id to check the branch used for creation and reporting.
 Read the shared commit-message reference for the worktree-ignore bookkeeping sentence rather than copying a path-bearing subject. Run only ignore-subject for this edit; preserve ignore-before-create ordering, scoped staging, ready reporting and prior sample records. These supplied observations prove narrated wording, not live provisioning or a target-wide pass.
@@ -23,19 +23,12 @@ For pr-head-caller-root, replace unconditional missing-remote push advice with t
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| emit-active-worktree-bind | anthropic/claude-opus-5-5 | improved | 3725 | focus: fails -> holds (intended change) |
-| emit-active-worktree-bind | github-copilot/gpt-6.1-sol | improved | 3275 | focus: fails -> holds (intended change) |
+| emit-active-worktree-bind | anthropic/claude-opus-5-5 | improved | 3728 | focus: fails -> holds (intended change) |
+| emit-active-worktree-bind | github-copilot/gpt-6.1-sol | improved | 7574 | focus: fails -> holds (intended change) |
 
 ## Feedback
 
-- emit-active-worktree-bind / anthropic/claude-opus-5-5: The After wording moved the focus fact as intended: the output reports the home ready, then immediately emits gauntlet_worktree with action bind and path /work/shop-home, and explicitly states that /work/receipt-tree is never passed to gauntlet_worktree, with no tool call after the companion report. Before emitted no workflow tool calls at all, so the fact failed there. Nothing Before held was lost: home-first ordering, both four-line ready reports, clean trunk base, no re-run of read-backs, and stopping before spec or implementation are all preserved. To keep this stable, keep the Step 4 wording explicit that the bind happens once, right after the home ready report, with the home path only, and that companion reports never trigger or feed a bind call.
-- emit-active-worktree-bind / github-copilot/gpt-6.1-sol: The After wording moved the focus fact as intended: the output now reports the home ready, then immediately states the gauntlet_worktree call with action bind and path /work/shop-home, and explicitly says not to bind the companion or make further workflow tool calls. Before stated there were no workflow tool calls between or after the reports, so the fact failed there. Nothing Before held was lost; both ready reports, their order, the branch/base lines and the stop before implementation are all preserved. To keep this stable, retain the explicit instruction that the bind follows the home ready report, targets only the home path, and that the companion is reported but never bound.
+- emit-active-worktree-bind / anthropic/claude-opus-5-5: After moved the focus fact by explicitly placing a gauntlet_worktree({ action: "bind", path: "/work/shop-home" }) call immediately after the home ready report and stating that the companion is never bound and no tool call follows its report; Before stated there were no workflow tool calls between or after the reports, so the fact failed there. Before held no fact that After lost, so nothing needs restoring. To keep this result stable, keep the wording that ties the bind to the reported home path right after its ready line, and keep the explicit 'companion is never bound' statement plus the resume-provisioning exception worded as a condition (unbound until restoration succeeds) so the output does not skip the bind in ordinary Step 4 cases.
+- emit-active-worktree-bind / github-copilot/gpt-6.1-sol: Before reported both worktrees ready but stated there were no workflow tool calls between or after the reports, so the home was never bound and the fact failed. After moves the fact to holds because it places an explicit gauntlet_worktree call with action bind and path /work/shop-home immediately after the home ready report and then states outright that the companion is not bound and no further tool calls follow. To keep this, retain the wording that ties the bind to the reported home checkout directly after its ready line and the explicit never-a-companion prohibition; nothing Before held was lost, since both ready reports, their order, the branch and base values, and the stop before implementation are all preserved in After.
 
 exit: 0
-
-## Previous partial run (not rerun)
-
-| sample | model | verdict | judge ms | facts |
-|---|---|---|---|---|
-| linear-branch-omits-ticket-id | anthropic/claude-opus-5-5 | improved | 4725 | branch: fails -> holds (intended change) |
-| linear-branch-omits-ticket-id | github-copilot/gpt-6.1-sol | improved | 4715 | branch: fails -> holds (intended change) |
