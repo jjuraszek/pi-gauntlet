@@ -317,8 +317,10 @@ test("release after deletion, phase_tracker transitions, redraw, refused skip sh
   // Release succeeds even after linked worktree is deleted on disk
   await h.callWorktree({ action: "bind", path: worktree });
   execFileSync("git", ["-C", primary, "worktree", "remove", "--force", worktree]);
+  execFileSync("git", ["-C", primary, "checkout", "-q", "-B", "release-2"]);
   const relAfterDelete = await h.callWorktree({ action: "release" });
-  assert.deepEqual(relAfterDelete.details, { action: "release", path: primary, branch: primaryBranch, isPrimary: true });
+  assert.deepEqual(emitted.at(-1), { path: primary, branch: "release-2" });
+  assert.deepEqual(relAfterDelete.details, { action: "release", path: primary, branch: "release-2", isPrimary: true });
 });
 
 test("session replacement (shutdown + fresh start), session_tree, cold startup, primary-start scope, and subagent guard", async () => {
