@@ -1,5 +1,6 @@
 # Process in primary, work by path
 
+> **Superseded by:** [doc/specs/2026-12-10-gh-215-active-worktree-events.md](./2026-12-10-gh-215-active-worktree-events.md) - Decision: derive the checkout from the artifact; Skills (three-carriers limit); Data flow (ctx.cwd limit)
 **Ticket:** jjuraszek/pi-gauntlet#37
 **Goal:** The pi process stays in the primary checkout (root or any subdirectory); the linked `.worktrees/<name>` checkout is addressed by an explicit absolute path everywhere - runtime extensions derive the checkout from the artifact they act on, skills carry the path as a value and never change the process cwd.
 
