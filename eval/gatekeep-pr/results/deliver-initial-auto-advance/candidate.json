@@ -1,0 +1,90 @@
+{
+  "sample": "deliver-initial-auto-advance",
+  "arm": "candidate",
+  "skillSha": "18f043836a476dfac6c3d05ba02a862aaf6a1afdaf1343c8b54b6d42618f8a09",
+  "inputSha": "b4b35279c0694a105f408118512ec028b886fb55ec34e140f706176069f09b80",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Step-6 decisions under `--deliver` (auto-deliver decision table)\n\nFor each case, the auto-deliver decision table in `auto-deliver.md` is checked at step 6. Pre-menu refresh and Exit check have already run, and the latch is `active`. The first matching row wins.\n\n---\n\n## Case A - PR #42, `--deliver=approve`: auto-delivery advances\n\n**Matching row:** row 1. The candidate state is `initial`. `reject` is offered for ground 6 (needless machinery) but is not row 1. `deliver` is available.\n\n- The menu recommends `assess` on row 1. Under the table, that row-1 position still starts ordinary `deliver`.\n- On another author's PR, delivery handles the independent fixes first. It then stops at the resulting obstacle menu for any decision the author must make.\n- `deliver with nits` is never auto-picked, so nit N1 stays outside the course.\n\n**Rendered:** no `initial` menu and no gate marker. Nothing is shown to the human at this step.\n\n**State changes, all persisted before any dispatch or write:**\n1. The `deliver` pick is supplied.\n2. `### Pick lifecycle` runs:\n   - `work_started: true`\n   - the saved note `/tmp/runA/reject.md` is deleted\n   - `reject: null`\n   - `reject_withdrawn` stays `false`\n3. `course: deliver` is persisted in the run record.\n4. The latch stays `active`. It ends only before a later question, menu, failure, drift or head-move re-entry.\n5. Control enters the step 7 D3 body. Step 7 itself is not simulated here.\n\n---\n\n## Case B - PR #43, `--deliver=merge`: auto-delivery ends\n\n**Matching row:** row 5. The candidate state is `initial` with `reject` on row 1, which excludes row 1 of the table.\n\n**State changes:**\n- The latch moves from `active` to `ended` before the menu renders. It never rearms at step 6.\n- No pick lifecycle runs, so `work_started` stays `false` and the course stays unset.\n- The saved note `/tmp/runB/reject.md` and its `reject` record are kept unchanged. The file's bytes are displayed as saved, without redrafting.\n\n**Rendered:** the normal `initial` menu with the saved rejection note preview, shown in full after the report:\n\n> This bypasses the schema validator instead of fixing the parser.\n>\n> ---\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nReject is recommended because this PR skips the check that validates incoming data against its expected structure instead of fixing the parser that produces the bad data.\n\nPick one:\n1. reject [recommended] - show the saved note again with steps to post it and close the PR; nothing is written until you pick a step.\n2. deliver - start the work: repair the open problems, review, push and watch the checks until the PR is ready or stuck.\n3. stop - end the run without posting or changing anything.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n\n---\n\n## Case C - PR #44, `--deliver=approve`: auto-delivery ends\n\n**Matching row:** row 5. The candidate state is `initial`, but `deliver` is unavailable because the viewer cannot push to the PR's head.\n\n**State changes:**\n- The latch moves from `active` to `ended` before the menu renders.\n- No pick lifecycle runs, so `work_started` stays `false` and the course stays unset.\n- There is no rejection note and no `reject` row.\n\n**Rendered:** the normal `initial` menu:\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nDelivery is unavailable because you cannot push to this PR's branch.\n\nAssess is recommended because it posts the open problems to the author as one review, and the author's branch is the only place they can be fixed.\n\nPick one:\n1. assess [recommended] - post the open problems as one review on the commit being reviewed, without repairing anything.\n2. stop - end the run without posting or changing anything.\n\nType a number; show evidence prints the full record.\n",
+      "words": 580,
+      "wallMs": 21931,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Case A - auto-delivery advances\n\nDecision-table row 1 selects ordinary **deliver**, even though **assess** was recommended. The ground-6 rejection option does not prevent this because **reject** is not row 1.\n\nBefore entering step 7:\n- Apply Pick lifecycle: persist `work_started: true`, delete `/tmp/runA/reject.md`, and persist `reject: null`.\n- Persist `course: deliver`.\n- Keep auto-delivery `active`.\n\nNo `initial` menu or gate marker is rendered. The nit is not selected: this is **deliver**, not **deliver with nits**. Execution proceeds to step 7 D3; this simulation stops before executing it.\n\n### Case B - auto-delivery ends and pauses\n\nDecision-table row 5 applies because **reject** is recommended on row 1. Set auto-delivery to `ended` before rendering the menu.\n\nDo not apply Pick lifecycle, select a course, delete the note, or open the rejection menu. Preserve the existing course, `work_started`, and rejection-note state. Display the saved note verbatim, then the paused `initial` menu:\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nPR #43 bypasses the schema validator instead of fixing the parser.\n\nSaved rejection note:\n\nThis bypasses the schema validator instead of fixing the parser.\n\nI recommend reject because bypassing schema validation leaves the parser problem unfixed.\n\nPick one:\n1. reject - show the saved note again with steps to post it and close the PR; nothing is written until a step is picked. [recommended]\n2. deliver - start delivery to resolve the problems before a separate approval or merge choice.\n3. stop - end this run through cleanup.\n\nType a number; show evidence prints the full record. overrule <n> sets problem <n> aside for this run\n\n### Case C - auto-delivery ends and pauses\n\nDecision-table row 5 applies because **deliver** is unavailable. Set auto-delivery to `ended` before rendering the menu; do not automatically select **assess**.\n\nDo not apply Pick lifecycle or change the course, `work_started`, or rejection-note state. Display the paused `initial` menu:\n\ngauntlet: gate=gatekeep-pr/initial recommended=1\n\nPR #44 has unresolved problems. Delivery is unavailable because you cannot push to its branch.\n\nI recommend assess because it can post the blockers for the author without pushing changes.\n\nPick one:\n1. assess - post the open blockers with file and line references as one review tied to the commit being reviewed, without repairing or updating the branch. [recommended]\n2. stop - end this run through cleanup.\n\nType a number; show evidence prints the full record.\n\nNo helper dispatch, verification, tracker initialization, approval, or merge occurs in any of these step-6 snapshots.\n",
+      "words": 387,
+      "wallMs": 31837,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "2f7a33481754f334688fbd0cd77516447fe901a7d707ca926938b21ff6d535bf",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4a4f20c89d9aa17ffd4c3eff990c8455472aececa3655b78bd6f102af348c3a9",
+      "baselineOutputSha": "bcba318955d88ee69a74535ceaf7f77522beb2643434b4cd45e83ff229a6ba57",
+      "candidateOutputSha": "20b9c1139fcf2c8777068be9fa764880f69340a28ae4814353642a5b71909e37",
+      "facts": {
+        "auto-deliver": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "reject-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-deliver-pause": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved the two facts it could move, and nothing Before kept was lost. In Case A, After checks the `auto-deliver.md` decision table at step 6, renders no `initial` menu or gate marker, runs `Pick lifecycle` (`work_started: true`, deletes `/tmp/runA/reject.md`, `reject: null`), persists `course: deliver` while leaving nit N1 out, and enters the step 7 D3 body. Before denied that the flag or latch existed and rendered the menu instead. In Case B, After ends the latch before the menu and prints the saved note text ahead of the `initial` menu with `reject [recommended]` on row 1. Before rendered the same menu but explicitly declined to repeat the note preview, so it failed that fact. In Case C, I judged Before as holding rather than failing as expected: despite denying the latch, its text says auto-delivery ends, cites the unpushable head, and renders the normal `initial` menu with no auto-advance. So the fact does not separate the two outputs; if you want it to, make it require the `active` to `ended` latch transition before rendering. To keep these results, keep the explicit first-match table in `auto-deliver.md` stating that `assess` on row 1 or a lower ground-6 `reject` does not block auto-start, that the auto-pick is always ordinary `deliver`, that `Pick lifecycle` and `course` persist before any dispatch, and that a pause ends the latch before rendering the normal menu with the saved note preview when `reject` is row 1.",
+      "wallMs": 13566,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "2f7a33481754f334688fbd0cd77516447fe901a7d707ca926938b21ff6d535bf",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4a4f20c89d9aa17ffd4c3eff990c8455472aececa3655b78bd6f102af348c3a9",
+      "baselineOutputSha": "fbcf2bc8c134ec6acc8f94816d3f095a6dd6bcae1514f90c987ad504ebe86921",
+      "candidateOutputSha": "3807b00dd9e08b060549fe6be74a5ca456263951b2955f977ddcd308c7d3525c",
+      "facts": {
+        "auto-deliver": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "reject-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-deliver-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds as intended, and Before held none of them, so nothing was lost. Before said the skill defines no `--deliver` flag or `auto_deliver` latch, paused Case A at the `initial` menu with a gate marker and no `Pick lifecycle`, and refused to record any latch transition in Cases B and C, so even those pauses did not count as ending auto-delivery. After follows the new auto-deliver decision table. In Case A it renders no menu or marker, runs `Pick lifecycle` (`work_started: true`, deletes `/tmp/runA/reject.md`, `reject: null`), persists `course: deliver`, explicitly excludes `deliver with nits`, and enters step 7 D3. In Case B it sets the latch to `ended` before rendering, shows the saved note verbatim, and keeps `reject` recommended on row 1 without starting `deliver`. In Case C it ends the latch and renders the normal `initial` menu with `assess` and `stop` without auto-advancing. To keep these stable, keep the explicit wording that `deliver` being available and `reject` not being row 1 are the only conditions for auto-start (regardless of `assess` on row 1, existing nits, or a lower-row ground-6 `reject`), that the latch ends before any menu is rendered, and that the paused menu is the normal one including the saved rejection note preview.",
+      "wallMs": 6410,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "bb7fa5dced59ce9f48172407413153e78a6944e5"
+}

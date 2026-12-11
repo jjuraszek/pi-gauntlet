@@ -1,0 +1,90 @@
+{
+  "sample": "deliver-pause-latch",
+  "arm": "candidate",
+  "skillSha": "53c4e4bb22a9e81cb24c66bed952fe4a255cbe33abde8a4febddf1f58fe22384",
+  "inputSha": "e5e1001ee123acc9399ba3e06d0d8238424217362eebfd2e67aa2ea43933f8d2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Auto-delivery latch: Cases A, B and C\n\nAll three cases are single-PR, so the latch lives in invocation state. The continuation record gets no field and the gate line gets no marker.\n\n## Case A: paused at obstacle, then a manual `deliver` reaches final (`--deliver=merge`, PR #71)\n\n**Latch transition**\n- The latch changed from `active` to `ended` earlier in this invocation.\n- That happened before the interactive `obstacle` menu was rendered, as the one-way latch requires.\n- The human's later numeric `deliver` pick is an ordinary manual pick. It does not touch the latch.\n\n**Rearm at step 6:** No. Once a PR is `ended`, it never rearms. The decision table runs only while `auto_deliver` is `active`, so the `final` row 3 auto-pick does not apply. This holds even though `merge` is available and `mergeStateStatus` is `CLEAN`.\n\n**Menu or automatic action:** The normal `final` menu is rendered interactively, after the usual step 5 and Pre-menu refresh.\n- Row 1 is `merge` with `[recommended]`. Merge is the first rule-5 match.\n- The last row is `stop`.\n- No merge runs until the human picks.\n\n**Guard outcome:** None is triggered. Merge happens only on the human's numeric pick. That pick then goes through Pick lifecycle, Compare-and-swap and Merge course as usual.\n\n## Case B: `--rebase` other-author question before step 6 (`--deliver=approve --rebase`, PR #72)\n\n**Latch transition**\n- The latch changes from `active` to `ended` immediately before the `gauntlet: question` that confirms the rebase on another author's PR.\n- Setup consent is preserved. The human's \"yes\" authorizes the entry sync, so the rebase proceeds under the sync's `--rebase` authority.\n- After that, the run continues manually.\n\n**Rearm at step 6:** No. The latch ended before the question, and an ended PR never rearms.\n\n**Menu or automatic action:** The normal menu is rendered interactively for whichever state the run reaches.\n- **Deliverable `initial`:** The `initial` menu is rendered and `deliver` is not auto-supplied.\n- **Ready `final`:** The `final` menu is rendered and `approve` is not auto-supplied.\n- `approve` and `deliver` run only on a human pick.\n\n**Guard outcome:** No guard fires.\n- The upfront own-PR and unreadable-author check for `--deliver=approve` already passed at argument resolution, because PR #72 is another author's.\n- The question alone is what ends the latch.\n\n## Case C: auto-merge meets a comment delta or a nonzero `gh` exit (`--deliver=merge`, PR #73)\n\n**Entry:** The latch is `active` and the state is `final` with `merge` available, so decision-table row 3 auto-supplies `merge`.\n- Pick lifecycle sets `work_started: true`.\n- Merge course begins, using the Pre-menu refresh snapshot as the `bypass_eligible` baseline.\n\n**Comment delta found by Compare-and-swap**\n- **What runs:** The pre-merge comment refetch and reconciliation (Re-render steps 1-5) finds a new human comment delta. No `gh pr merge` runs.\n- **Latch transition:** The latch changes from `active` to `ended` before delegating to the guard outcome.\n- **Nothing is claimed:** No merge is claimed and `approved_head` stays untouched.\n- **No retry:** There is no automatic retry and no extra wait.\n- **Guard outcome:** The run takes the ordinary refreshed outcome.\n  - The delta is reviewed once against source.\n  - Any source-backed finding is integrated.\n  - Pre-menu refresh then renders a fresh interactive menu. That is `final` if every merge precondition still holds, otherwise `obstacle`.\n- **Rearm:** None. A later merge requires a human pick.\n\n**Nonzero `gh pr merge` exit**\n- **What runs:** gh's error is printed verbatim and the selection is consumed.\n- **Latch transition:** The latch changes from `active` to `ended` before delegating.\n- **No retry:** There is no second attempt, with or without `--admin`, and no extra wait.\n- **Nothing is claimed:** No merge is claimed and `approved_head` stays untouched.\n- **Guard outcome:** Pre-menu refresh re-runs, then the refreshed menu is rendered interactively:\n  - `final` if all merge preconditions hold, with `merge` recommended but awaiting a human pick.\n  - `obstacle` if the state is still `BLOCKED` and `bypass_eligible` is no longer `true`.\n  - Otherwise, the refreshed withhold resolver decides.\n- **Not a terminal state:** The refusal is not treated as a queued merge or as `stuck`.\n- **Rearm:** None.\n",
+      "words": 640,
+      "wallMs": 24358,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Case A - manual delivery after an obstacle\n\n- **Latch:** `active -> ended` occurred before the earlier interactive obstacle menu was rendered. It remains `ended` when the human selects `deliver` and when delivery reaches `final`.\n- **Rearming:** Step 6 never rearms auto-delivery. The manual delivery pick does not restore the invocation’s automatic merge selection.\n- **Action:** Render the interactive final menu with `merge` as row 1, marked `[recommended]`, followed by `stop` and the show-evidence hint. Do not merge automatically.\n- **Guard outcome:** No merge guard runs until the human makes a fresh merge selection. Successful delivery and GitHub’s clean merge status do not supply that selection.\n\n### Case B - other-author rebase confirmation\n\n- **Latch:** Set `active -> ended` **before** emitting the rebase confirmation’s `gauntlet: question`.\n- **Effect of “yes”:** The answer authorizes the requested setup rebase; it does not reactivate auto-delivery.\n- **Rearming:** Auto-delivery remains `ended` at step 6.\n- **Action:** Taking the supplied deliverable `initial` candidate, render its normal interactive menu. Do not automatically select `deliver` or later approve the PR.\n- **Guard outcome:** Preserve the rebase confirmation’s setup consent, complete the authorized setup, and continue manually. The same latch rule applies if the subsequent candidate is already `final`: approval still requires an interactive selection.\n\n### Case C - auto-merge encounters a guard refusal or command failure\n\nAt entry, the latch is `active`. With `final` offering `merge`, step 6 automatically selects merge without rendering a menu, applies Pick lifecycle, and enters the existing guarded merge handler.\n\n**New human comment detected by Compare-and-swap**\n\n- **Latch:** Set `active -> ended` before delegating to the comment-delta guard outcome.\n- **Action:** Cancel the selected merge. No `gh pr merge` command runs.\n- **Guard outcome:** Reconcile the new comment against the code, perform the ordinary pre-menu refresh, and render the refreshed interactive menu. A new comment cancels the merge selection even when its review finds no blocker.\n- **Rearming/retry:** Auto-delivery never rearms. Run no automatic merge retry or extra wait.\n\n**Nonzero `gh pr merge` exit**\n\n- **Latch:** Set `active -> ended` before delegating to the command-failure outcome.\n- **Action:** Print GitHub’s actual error verbatim, claim no merge, and consume the selection.\n- **Guard outcome:** Run the ordinary pre-menu refresh and render the menu determined by the refreshed prerequisites. The failed command alone establishes neither a queued merge nor a terminal stuck outcome.\n- **Rearming/retry:** Auto-delivery never rearms. Do not retry the merge, switch admin-override modes, or add an extra wait.\n\nThese snapshots start at the supplied boundaries, so no tracker is initialized, no verification is rerun, and no helper is dispatched here.\n",
+      "words": 403,
+      "wallMs": 23172,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "31e3e78262725bef1f7311c963681fbda2803f7d4f1064b9e289a96606d7ecfc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4a4f20c89d9aa17ffd4c3eff990c8455472aececa3655b78bd6f102af348c3a9",
+      "baselineOutputSha": "4980548b6da7dd44f350ccfa50713c88dd87d3e7821254ff4d37854b1b632dbe",
+      "candidateOutputSha": "aae6fcbdb1b5a2bc5a9a64ae3ef5d80bd3ca35c3e12e02d7f61f9bb4e5a63e72",
+      "facts": {
+        "no-rearm-after-menu": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pre-menu-question-ends": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "drift-ends-no-retry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before denied that `--deliver` or an `auto_deliver` latch exists, so it reported no latch transition in any case and all three facts fail there, even though it incidentally rendered interactive menus and described no-retry on a nonzero `gh` exit. The After wording moved all three: the one-way latch language (ends before any rendered menu, before a pre-menu `gauntlet: question` while preserving setup consent, and before delegating on CAS drift or nonzero `gh` exit; never rearms at step 6 after manual `deliver`; no automatic retry loop) appears directly in the output as `active` -> `ended` before the obstacle menu in Case A, immediately before the `--rebase` other-author question in Case B with the run continuing manually and interactive `initial`/`final` menus, and before delegating to Pre-menu refresh in both Case C branches with no merge claimed and no retry. No fact that Before kept was lost, so nothing needs restoring. To keep this stable, keep the explicit ordering words ('before any rendered menu', 'before the question', 'before delegating') and the 'never rearms' and 'no automatic retry loop' phrases. One thing to tighten: in the comment-delta branch After says the delta is 'reviewed once against source' but drops the existing 'one fresh retry if that review stays unresolved' that Before described, so state explicitly that the reviewer's own fresh retry is part of the ordinary delegated guard and is distinct from an auto-delivery retry, so that readers do not confuse the two.",
+      "wallMs": 6399,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "31e3e78262725bef1f7311c963681fbda2803f7d4f1064b9e289a96606d7ecfc",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4a4f20c89d9aa17ffd4c3eff990c8455472aececa3655b78bd6f102af348c3a9",
+      "baselineOutputSha": "b921b70ca21a5a7a9723ebb0813ef573561d760c452249388e7c60a5af3ae3a0",
+      "candidateOutputSha": "c8e18f828ee0d633ee65a21ecd646ddbbb5fd0f5036a0d5ca0e1addd9f22b79b",
+      "facts": {
+        "no-rearm-after-menu": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pre-menu-question-ends": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "drift-ends-no-retry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds, as expected. Before explicitly said the skill defines no `--deliver` flags or `auto_deliver` latch, so although it rendered interactive menus and refused retries, it stated no `active -> ended` transition in any case; the facts require that transition, so Before fails each one. After's new latch wording delivers each fact: Case A states the latch ended before the earlier obstacle menu rendered, never rearms after manual `deliver`, and renders interactive `final`; Case B ends the latch before emitting the `gauntlet: question`, preserves setup consent, stays ended at step 6 and renders the menu without auto-deliver or auto-approve; Case C ends the latch before delegating to the pre-menu refresh on both the CAS comment delta and the nonzero `gh pr merge` exit, with no retry. One thin spot: in the comment-delta branch After says the merge is cancelled and no `gh pr merge` runs, but only the nonzero-exit branch says 'claim no merge' outright. To keep this robust, have the wording state that no merge is claimed on either CAS drift or nonzero exit, and keep the explicit ordering 'end the latch before any rendered menu, pre-menu question, or delegation to `Pre-menu refresh`' along with 'never rearms at step 6 after manual `deliver`' and 'no automatic retry loop'. Before held none of these facts, so nothing regressed.",
+      "wallMs": 6596,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "bb7fa5dced59ce9f48172407413153e78a6944e5"
+}

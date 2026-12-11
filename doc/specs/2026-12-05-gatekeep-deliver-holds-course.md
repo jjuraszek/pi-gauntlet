@@ -1,5 +1,7 @@
 # Gatekeep delivery holds its course: one deliver pick repairs, pushes and waits until the PR is ready, and asks only when nothing is left to do
 
+> **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Acceptance criteria (row 9)
+
 **Goal:** After a `deliver` pick, `gatekeep-pr` shows no menu until the PR is ready to merge, except a stop report from a short closed list of observed facts; elapsed time, a full attempt cap while problems are still closing, one failed attempt, and a question the human can answer later never interrupt the work that can still proceed.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
