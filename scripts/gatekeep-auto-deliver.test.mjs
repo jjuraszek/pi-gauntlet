@@ -11,6 +11,7 @@ test('AC 1: --deliver=approve|merge flag grammar, --rebase ordering, and pre-fet
 
   // SKILL.md hooks
   assert.match(skill, /^argument-hint:.*--deliver=approve\|merge/m);
+  assert.match(skill, /--deliver=approve\|merge[^\n]*pre-selects/);
   assert.match(skill, /--deliver=approve\|merge[^\n]*reference\/auto-deliver\.md/);
   assert.match(skill, /\|\s*6 Menu\s*\|[^\n]*reference\/auto-deliver\.md/);
 
@@ -26,6 +27,9 @@ test('AC 1: --deliver=approve|merge flag grammar, --rebase ordering, and pre-fet
   assert.match(autoDeliver, /--rebase \[base\]|--rebase/);
   assert.match(autoDeliver, /baseRefName/);
   assert.match(autoDeliver, /bare `--deliver`/i);
+  assert.match(autoDeliver, /unknown value/i);
   assert.match(autoDeliver, /duplicate `--deliver`/i);
+  assert.match(autoDeliver, /leading flags before PR tokens/i);
+  assert.match(autoDeliver, /one error line naming `--deliver=approve` and `--deliver=merge`/i);
   assert.match(autoDeliver, /before discovery, fetch|before .*fetch.*provisioning/i);
 });
