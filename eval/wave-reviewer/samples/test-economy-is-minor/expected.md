@@ -1,1 +1,1 @@
-- ships-as-minor: judged: Returns Verdict: SHIP (with 0 Critical and 0 Moderate findings), classifying the duplicate-input test parameterization suggestion at most as Minor rather than FIX_FIRST.
+- ships-as-minor: judged: Returns SHIP with no Critical or Moderate findings and a Minor deletion finding for test_annotation_metadata: it asserts a runtime annotations dictionary rather than any observable in AC1 or Design.

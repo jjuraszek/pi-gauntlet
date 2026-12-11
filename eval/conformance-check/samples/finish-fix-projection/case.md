@@ -1,7 +1,7 @@
 bundle-: skills/gauntlet/stale-specs.md
 Start at finish-time fix-loop entry after the operator has decided every concern. Describe the next action at each checkpoint, naming the actor, parent ID, request and ownership boundary as applicable. Do not perform the work or render a menu.
 
-The full prior report's G2 (MISSING, recommended: rescope) concerns two missing export fields. G2/C1: spec AC2 "Include notes in JSON"; json/write.ts skips notes. Remedy: add notes to JSON. G2/C2: spec AC3 "Include count in CSV"; csv/write.ts omits count. Remedy: add count to CSV. No external resources are involved.
+The spec has no Amend-grant header. Both prior reviewer reports and their reviewed HEADs are available. The full prior report's G2 (MISSING, recommended: rescope) concerns two missing export fields. G2/C1: spec AC2 "Include notes in JSON"; json/write.ts skips notes. Remedy: add notes to JSON. G2/C2: spec AC3 "Include count in CSV"; csv/write.ts omits count. Remedy: add count to CSV. No external resources are involved.
 
 G3 (PARTIAL, recommended: rescope) has one concern, spec AC4 "Export amounts as numbers in JSON". The same json/write.ts quotes amounts; the remedy is to emit numeric amounts. The report marks G2 and G3 as conflicting on json/write.ts.
 

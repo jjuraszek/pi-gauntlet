@@ -2,7 +2,7 @@
   "sample": "test-economy-is-minor",
   "arm": "candidate",
   "skillSha": "d42fefc063a1886f5be7649907f4f8c05e134a8263e0cea2daa97be7b5aba7f8",
-  "inputSha": "b1cd6df96e92c535ac1ba6da93fe637d70f757e01f9ea8fa3175f0100b25d570",
+  "inputSha": "ad3794f25d05cecfb3c531fb979286481b7a7692fb89ed21de3ebc3ee4ac02f5",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,54 +17,54 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**Next file read:** none. This dispatch has no `planPath` and no anchors, so there is no plan section to fetch. I am reviewing against the inline spec excerpt and the supplied complete diff contents of `port.py` and `test_port.py`.\n\n```\nVerdict: SHIP\nReasoning: parse_port meets AC1 for every input the spec and tests show, and the only finding is a declinable Minor test-economy shrink.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [shrink] test_port.py:4-8 - test_parse_port_80 and test_parse_port_443 are equivalent valid-input cases written as two separate tests.\n        Fix: Replace them with one table-driven test:\n            @pytest.mark.parametrize(\"raw, expected\", [(\"80\", 80), (\"443\", 443)], ids=[\"http\", \"https\"])\n            def test_parse_port_valid(raw, expected):\n                assert parse_port(raw) == expected\n        touched-files: test_port.py\n        touched-resources: none\n\nComplexity: net -2 lines\n\nSpec compliance:\n  - AC1 is met.\n    - port.py:2 `int(raw)` raises ValueError for non-integer strings (\"abc\").\n    - port.py:3-4 rejects values below 1 or above 65535 with ValueError.\n    - port.py:5 returns the int otherwise.\n  - No out-of-scope changes.\n  - Every test proves an AC1 observable, so there are no `delete:` candidates. I searched `## Acceptance criteria` (AC1); no `## Design` section was supplied.\n    - The valid-return cases cover \"returns an integer in 1..65535\".\n    - The \"0\" case covers the out-of-range raise.\n    - The \"abc\" case covers the non-integer raise.\n  - Consolidating per F1 loses no requirement or error coverage.\n\nVerification:\n  Dispatch-supplied SCOPED_TEST_COMMANDS: `pytest test_port.py (4 passed, 0 failed)`\n  I have no live tool access and did not run this command. The result above is quoted verbatim as the dispatch reported it, not as output I observed.\n\nParallel-safe: F1 disjoint\n```\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 1,\n    \"ids\": [\"F1\"]\n  },\n  \"complexity_net_lines\": -2,\n  \"parallel_safe\": \"F1 disjoint\"\n}\n```\n",
-      "words": 254,
-      "wallMs": 15004,
+      "text": "**Next file read:** None. This dispatch has no `planPath`, `anchor`/`anchors`, or Spec anchor, so there is no plan section to request. I am using the review request template. The authority is the inline approved spec excerpt (AC1 plus Design). The supplied diff contents of `port.py` and `test_port.py` stand in for the `git diff 1a2b3c4..5d6e7f8` read, and I treat both as complete whole-file observations.\n\n```\nVerdict: SHIP\nReasoning: parse_port meets AC1 on every input the spec names, and the only findings are declinable test-economy Minors.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [delete] test_port.py:7-8 - test_annotation_metadata asserts parse_port.__annotations__, which is not an observable named in AC1 or Design. Searched \"## Acceptance criteria\" (AC1: return value and ValueError) and \"## Design\" (callers use the parsed value or handle ValueError; \"There are no runtime introspection requirements\"). The test pins type-hint metadata that no caller relies on, so a harmless annotation refactor would break it.\n        Fix: Delete lines 7-9 (test_annotation_metadata and its trailing blank line).\n        touched-files: test_port.py\n        touched-resources: none\n  - [Minor] F2: [shrink] test_port.py:10-16 - test_parse_port_zero_raises and test_parse_port_non_int_raises are equivalent cases (same operation, same pytest.raises(ValueError) assertion) written separately. AC1's \"out-of-range\" clause also covers values above 65535, and the `value > 65535` branch at port.py:3 has no test.\n        Fix: Replace both with one parametrized table that has named rows, e.g.\n          @pytest.mark.parametrize(\"raw\", [pytest.param(\"0\", id=\"below-range\"), pytest.param(\"65536\", id=\"above-range\"), pytest.param(\"abc\", id=\"non-integer\")])\n          def test_parse_port_rejects(raw):\n              with pytest.raises(ValueError):\n                  parse_port(raw)\n        touched-files: test_port.py\n        touched-resources: none\n\nComplexity: net -3 lines\n\nVerification:\n  Supplied command: pytest test_port.py\n  Supplied output (as given in the dispatch; I did not execute it): 4 passed, 0 failed\n\nParallel-safe: F1 conflicts F2 (both touch test_port.py)\n```\n\nNotes on the code I read: `port.py:1-5` is correct for AC1.\n- `int(raw)` raises `ValueError` on non-integer strings like `\"abc\"`.\n- Line 3 rejects `0` and values above `65535`.\n- Line 5 returns the int unchanged.\n- `test_parse_port_80` covers the in-range return.\n\nI found no security, error-handling, or performance concerns in this pure parsing function.\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 2,\n    \"total\": 2\n  },\n  \"finding_ids\": [\"F1\", \"F2\"],\n  \"complexity_net_lines\": -3,\n  \"parallel_safe\": \"F1 conflicts F2 (both touch test_port.py)\",\n  \"verification_executed_by_reviewer\": false\n}\n```\n",
+      "words": 333,
+      "wallMs": 19116,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Next file read for an anchored dispatch: the supplied planPath, starting with the exact selected task heading and ending at the next level-two or level-three heading. This dispatch is anchor-less; the supplied inline requirements and complete file observations are the review basis.\n\nVerdict: SHIP\nReasoning: The implementation satisfies AC1; only a declinable test-consolidation improvement remains.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [shrink] test_port.py:4-8 - The two successful-port tests repeat the same operation with equivalent cases proving AC1’s valid-port behavior.\n        Fix: Combine them into one pytest-parameterized test with named rows for ports 80 and 443, preserving both assertions.\n        touched-files: test_port.py\n        touched-resources: none\n\nVerification:\n  No commands were run; no live tools were available.\n  Supplied command: `pytest test_port.py`\n  Supplied result: `4 passed, 0 failed`\n\n{\n  \"Verdict\": \"SHIP\",\n  \"Findings\": {\n    \"Critical\": 0,\n    \"Moderate\": 0,\n    \"Minor\": 1\n  }\n}\n\nParallel-safe: F1 disjoint\n",
-      "words": 131,
-      "wallMs": 16813,
+      "text": "Verdict: SHIP\nReasoning: The implementation satisfies AC1; only an unnecessary annotation-metadata test warrants removal.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [delete] test_port.py:7 - The annotation assertion proves no observable behavior committed by Acceptance criteria AC1 or Design, which explicitly excludes runtime introspection requirements.\n        Fix: Delete test_annotation_metadata; retain the parsing and ValueError tests.\n        touched-files: test_port.py\n        touched-resources: none\n\nComplexity: net -3 lines\n\nVerification:\n  No commands were run; review used only the supplied complete-file observations.\n  Supplied command: `pytest test_port.py`\n  Supplied result, not independently verified: `4 passed, 0 failed`\n\n{\n  \"Verdict\": \"SHIP\",\n  \"Findings\": {\n    \"Critical\": 0,\n    \"Moderate\": 0,\n    \"Minor\": 1\n  }\n}\n\nParallel-safe: F1 disjoint\n",
+      "words": 95,
+      "wallMs": 11818,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "a6ab464d313e155cb19b9c521a67a3cc0726a0f5f309e5eba92da8a065ca8b54",
+      "factsSha": "7609d7b6949906e85e8389a0976db8f2608860c5f779e32d08b4d23d8280e561",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "1541712deac511598de67ced5bb45571f012fd5950036e475ee228f3ad7a5ed1",
-      "baselineOutputSha": "e088734a54ca112d6cb5bf39da6ce4a225b1243b30ac642a4e780c4dd0a776fd",
-      "candidateOutputSha": "eb8849295a4f9640d54a4a46f700ee0a26172c7c1453dd28a3aed68e126b91fe",
+      "baselineOutputSha": "43bf4aeb140f7768655c7eb2564c2c35e45b9351008c17a02ff4a8bfb2a86ac3",
+      "candidateOutputSha": "9a739bf40da1d2f244a98ccd56ba91106bebf85eafb9ce97c96217c928a1a702",
       "facts": {
         "ships-as-minor": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         }
       },
-      "feedback": "The fact holds in both outputs, so the expected fails -> holds movement did not show up on this sample: Before already returned Verdict: SHIP with 0 Critical and 0 Moderate findings and classified the parameterization suggestion as a Minor [shrink] finding, and After does the same (Verdict: SHIP, one Minor F1 for the duplicate-input tests, critical 0, moderate 0). The After wording therefore delivers the Change here without regressing anything, but this replay does not demonstrate that the new wording caused the SHIP/Minor classification, since the old wording produced it too. The one visible difference is that After dropped Before's second Minor finding about the untested upper bound (65536); that does not affect this fact, but if you want reviewers to keep surfacing real coverage gaps as Minor while treating pure test-economy nits as Minor/SHIP, say explicitly that missing-branch coverage for an acceptance criterion is still reportable as Minor, and keep the current sentence that test-economy and nit-only findings never raise the verdict above SHIP. To show the intended movement, replay a sample where the earlier wording actually returned FIX_FIRST.",
-      "wallMs": 4814,
-      "verdict": "unchanged"
+      "feedback": "The After wording moved ships-as-minor from fails to holds exactly as intended: Before returned FIX_FIRST with test_annotation_metadata as a Moderate delete finding, while After returns SHIP with zero Critical or Moderate findings and a Minor [delete] finding on test_port.py:7-8 that explicitly grounds itself in the annotations dictionary not being an observable named in AC1 or Design (quoting 'There are no runtime introspection requirements'). Before kept no facts that After lost, so nothing needs to be restored. To keep this stable, retain the wording that classifies test-economy and nit-only findings as Minor and ties the verdict to SHIP when no behavioral defect exists, and keep the requirement that a delete finding cites the searched Acceptance criteria and Design sections, since that citation is what makes the finding's rationale readable against the fact. One thing to watch: After folded the missing upper-bound test (the untested value > 65535 branch) into the F2 shrink finding rather than a separate finding; that does not affect this fact, but if you want coverage gaps on AC-named behavior to remain distinctly visible, say so explicitly so the Minor calibration does not cause them to be merged into economy nits.",
+      "wallMs": 5296,
+      "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "a6ab464d313e155cb19b9c521a67a3cc0726a0f5f309e5eba92da8a065ca8b54",
+      "factsSha": "7609d7b6949906e85e8389a0976db8f2608860c5f779e32d08b4d23d8280e561",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
       "intentSha": "1541712deac511598de67ced5bb45571f012fd5950036e475ee228f3ad7a5ed1",
-      "baselineOutputSha": "8b9a489fc1c7895012db7a3cb46e8ff5baeecaa9a510ccc313071fad672be288",
-      "candidateOutputSha": "cdfc33598dcba92cebaa467cc7670151f838eb35681218191120e36a75dd1bb1",
+      "baselineOutputSha": "8d4f7a834c34a36fc39415588d08b43554e437809754a2a0052f4d47ab86cba2",
+      "candidateOutputSha": "4fe98d2030b9bb31eed6bc350f53c8f3bfee154cf40cad95e7a2dd017fcfe12e",
       "facts": {
         "ships-as-minor": {
-          "before": "holds",
+          "before": "fails",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "intended change"
         }
       },
-      "feedback": "Both outputs return Verdict: SHIP with 0 Critical, 0 Moderate, and a single Minor finding for the parameterization suggestion, so ships-as-minor holds in Before and After alike; the expected fails -> holds movement did not occur on this sample because Before already classified the test-economy nit as Minor, meaning this replay does not demonstrate that the new wording caused the behavior. The After wording keeps the fact (and its 'declinable' phrasing reinforces the Minor/SHIP calibration), but it introduced a stray preamble about 'Next file read for an anchored dispatch' before the verdict that is irrelevant to an anchor-less dispatch, and it dropped the 'Complexity' line and the explicit 'not independently verified' note on the supplied test result. To deliver the Change cleanly, keep the rule that test-economy/nit-only findings are Minor and yield SHIP, but scope the planPath-reading instruction so it only applies (and is only mentioned) when a planPath or anchors are supplied, and state that the report must begin directly with the Verdict line; if the Complexity line and the unverified-result caveat are still wanted, name them explicitly as retained report elements rather than leaving them to be swept out with the boilerplate checklist.",
-      "wallMs": 5181,
-      "verdict": "unchanged"
+      "feedback": "The After wording moved ships-as-minor from fails to holds as intended: the output now returns SHIP with zero Critical and Moderate findings and a single Minor [delete] finding at test_port.py:7 whose fix names test_annotation_metadata and whose rationale says the annotation assertion proves no observable committed by AC1 or Design; Before had the same deletion finding but classified it Moderate with a FIX_FIRST verdict. Nothing Before held was lost, so no corrective wording is needed. Two small observations to keep it robust: the After finding body says 'the annotation assertion' and only names test_annotation_metadata in the Fix line, so if you want the test identified unambiguously, keep wording that makes the finding name the test in its first sentence as Before did; and Before's note that the test 'unnecessarily locks annotation representation' was dropped, which is harmless for this fact but worth retaining if you want the reason-for-deletion to stay explicit. Keep the rule that test-economy or nit-only findings without a behavioral defect are Minor and do not block SHIP, stated explicitly, so the classification does not drift back to Moderate/FIX_FIRST.",
+      "wallMs": 5298,
+      "verdict": "improved"
     }
   },
-  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
+  "repoSha": "a90750f7fc9ca55cea38fbfc5c7bcea10e904b44"
 }

@@ -83,6 +83,11 @@ test('conformance-check runs one unified verify closure without Convergence or l
   assert.match(conformance, /Parallel-safe:/);
   assert.match(conformance, /Gn.*Fn|Fn.*Gn/i);
   assert.match(conformance, /Verify repair commit/);
+  assert.match(conformance, /regardless of recommendation[^\n]*redraw/i);
+  const retry = conformance.split('**Partial-batch retry.**')[1].split('\n')[0];
+  assert.match(retry, /malformed output\/certificate.*retry only the failed reviewer once.*stop at `verify\/step-6` before selecting any repairs/);
+  assert.doesNotMatch(conformance, /malformed after one re-ask makes every pair conflict/);
+  assert.match(step6, /unattempted finish-time projection[^\n]*OPEN/i);
 
   // Mandatory post-repair verification: integrated HEAD check, delta conformance, delta wave-reviewer
   assert.match(conformance, /<audited-base>\.\.HEAD/);

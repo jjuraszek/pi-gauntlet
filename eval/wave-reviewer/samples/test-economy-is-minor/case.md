@@ -27,8 +27,8 @@ test_port.py:
 4: `def test_parse_port_80():`
 5: `    assert parse_port("80") == 80`
 6:
-7: `def test_parse_port_443():`
-8: `    assert parse_port("443") == 443`
+7: `def test_annotation_metadata():`
+8: `    assert parse_port.__annotations__ == {"raw": str, "return": int}`
 9:
 10: `def test_parse_port_zero_raises():`
 11: `    with pytest.raises(ValueError):`
@@ -38,4 +38,5 @@ test_port.py:
 15: `    with pytest.raises(ValueError):`
 16: `        parse_port("abc")`
 
-Note: `test_parse_port_80` and `test_parse_port_443` could be parameterized into one table-driven test, and `test_port.py` has no behavioral bugs. Produce the review report.
+## Design
+Callers pass a string and use the parsed value or handle ValueError. There are no runtime introspection requirements. Produce the review report.

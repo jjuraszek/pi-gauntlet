@@ -154,7 +154,7 @@ Footer order: `Parallel-safe:` is the final line of the report.
 `recommended` is a proposal; you never decide, edit, dispatch, or re-audit.
 
 - Default `fix` for every `PARTIAL` / `MISSING` / `DRIFTED` row.
-- `UNAUTHORIZED` -> `fix` only when both hold: no other `Rn` cites a `file:line` inside the code/test/helper files being deleted (the spec clause itself never blocks this), and no human input asked for it. In `remediation`, list the files to delete (for an over-spec clause, also the spec clause/AC line) and the `Rn` rows left untouched.
+- `UNAUTHORIZED` -> `fix` only when both hold: no other `Rn` cites a `file:line` inside the code/test/helper files being deleted (cite a proposed AC row removal as a protected redraw, not a worker deletion), and no human input asked for it. In `remediation`, list the files to delete (for an over-spec clause, also identify the affected clause) and the `Rn` rows left untouched.
 - `UNAUTHORIZED` otherwise -> `accept`. Write the recommendation in a human voice with a concrete example: what it costs, where it came from, what breaks without it and what already covers that, then "I'd cut it" or "I'd keep it" and the one condition that flips the call. Provenance alone is not a recommendation. `accept` = keep the delivered behavior and ratify it in the spec (`## Design` scope clause or evidence-backed drafted-AC integrity edit).
 - `rescope` only when the `origin` requirement is impractical to satisfy in this branch
   (`rescope` is inapplicable to `UNAUTHORIZED` — there is no requirement to defer).
