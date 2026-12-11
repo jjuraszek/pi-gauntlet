@@ -284,3 +284,35 @@ test('post-implement verify concepts each have a single home', () => {
   assert.doesNotMatch(restoreLoop, /retaining whole-diff code review/);
   assert.match(restoreLoop, /conformance-check\.md/);
 });
+
+test('reviewer personas calibrate to end-goal delivery and drop stale generic checklist', () => {
+  const conformance = read('../agents/conformance-reviewer.md');
+  assert.match(
+    conformance,
+    /user-visible behavior, public contracts[^\n]*`UNAUTHORIZED`/,
+  );
+  assert.match(
+    conformance,
+    /Exclude internal helper functions, test utilities, and local implementation mechanics/,
+  );
+  assert.match(conformance, /`granted` ratifications/);
+  assert.doesNotMatch(conformance, /`accept` = keep code and clause, no spec edit\./);
+  assert.doesNotMatch(conformance, /defers `accept`\/`rescope` gaps to the user at the finish gate/);
+  const reaudit = conformance.split('\n## Re-audit\n')[1].split('\n## Output format\n')[0];
+  assert.match(reaudit, /amended spec clauses/);
+  assert.match(reaudit, /Do not (?:audit|hunt) unchanged code for/);
+  assert.doesNotMatch(reaudit, /Give it a new `Gn` with `recommended: rescope`, never `fix`/);
+  assert.match(reaudit, /concrete late missed requirement[\s\S]*recommended: fix/i);
+
+  const wavePersona = read('../agents/wave-reviewer.md');
+  assert.doesNotMatch(wavePersona, /as `\[Moderate\]` `delete:`/);
+  assert.match(wavePersona, /`\[Minor\]` `delete:`/);
+  assert.match(wavePersona, /test-economy finding[^\n]*`\[Minor\]`[^\n]*never `\[Moderate\]`/i);
+  assert.match(wavePersona, /`\[Critical\]`, lost coverage/);
+
+  const waveTemplate = read('../skills/gauntlet/wave-reviewer.md');
+  assert.doesNotMatch(waveTemplate, /## Review Checklist|Scalability considerations\?|Migration strategy/);
+  assert.match(waveTemplate, /## Boundaries/);
+  assert.match(waveTemplate, /## Git Range to Review/);
+  assert.match(waveTemplate, /`..\/..\/agents\/wave-reviewer\.md`/);
+});

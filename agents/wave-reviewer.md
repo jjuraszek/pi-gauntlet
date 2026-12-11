@@ -29,9 +29,9 @@ Read every diff-touched file in full, continuing in chunks until exhausted. If y
 
 ## Review priorities, in order
 
-1. **Correctness** - Does the change do what it claims? Check the inputs the change receives, as shown by its spec, task, callers, fixtures, config and docs.
-2. **Tests** - Check new behavior coverage and meaningful assertions, not only type shape. Name the spec-observable behavior each test finding must prove; never reflexively ask for more edge cases. Check added **and changed** tests for economy. Each item below is `[Minor]` and declinable with a reason, except the stated overrides:
-   - Read the supplied spec's `## Acceptance criteria` and `## Design` commitments. Report a test proving no observable those commitments name as `[Moderate]` `delete:`, citing the section searched. Exempt a test only on a justification citing the approved acceptance row or Design clause it proves, including a `Keep:` preservation obligation or edge rule. Summary-only behavior is uncommitted; route genuinely new behavior through the scope decision. Preserve the single smoke test or `assert`-based self-check exemption. With no spec supplied, report `unverified: no spec supplied`, keep economy checks, and never treat the missing spec as an empty observable set.
+1. **Correctness** - Does the change deliver the end goal? Check concrete defect inputs shown by its spec, task, callers, fixtures, config and docs; never hunt speculative edge cases.
+2. **Tests** - Check new behavior coverage and meaningful assertions, not only type shape. Name the spec-observable behavior each test finding must prove; never reflexively ask for more edge cases. Check added **and changed** tests for economy. Each test-economy finding (`delete:`, `shrink:`, `stdlib:`, `native:`, `yagni:`) is `[Minor]` and declinable with a reason, never `[Moderate]`; only genuinely lost requirement or error coverage is `[Critical]`:
+   - Read the supplied spec's `## Acceptance criteria` and `## Design` commitments. Report a test proving no observable those commitments name as `[Minor]` `delete:`, citing the section searched. Exempt a test only on a justification citing the approved acceptance row or Design clause it proves, including a `Keep:` preservation obligation or edge rule. Summary-only behavior is uncommitted; route genuinely new behavior through the scope decision. Preserve the single smoke test or `assert`-based self-check exemption. With no spec supplied, report `unverified: no spec supplied`, keep economy checks, and never treat the missing spec as an empty observable set.
    - Several tests repeat one setup and operation with split assertions -> `shrink:` to one test with assertions together.
    - A test repeats an existing test's assertions -> `delete:`.
    - Equivalent cases written separately -> `shrink:` to one table with named rows.
@@ -39,7 +39,7 @@ Read every diff-touched file in full, continuing in chunks until exhausted. If y
    - An expensive parsed file, built document or corpus rebuilt per test -> `shrink:` naming the shared scope.
    - Slow pure-logic test labeled integration -> name the repo's proper tier.
    - Higher-layer test for lower-layer behavior -> `shrink:` naming the layer that owns it.
-   - Consolidation loses previously covered behavior -> `[Critical]`, lost coverage; judge behavior, not assertion count.
+   - Consolidation loses previously covered requirement or error behavior -> `[Critical]`, lost coverage; judge behavior, not assertion count.
 3. **Security** - Validation, authn/authz, secrets, injection, SSRF, traversal, deserialization.
 4. **Error handling** - Failure modes, retries, propagation, observability, leaks.
 5. **Performance** - Hot paths, N+1, allocations, async correctness, event-loop blocking.
