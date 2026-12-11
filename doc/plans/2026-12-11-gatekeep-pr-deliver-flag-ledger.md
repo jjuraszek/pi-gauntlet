@@ -30,3 +30,4 @@ row 6 done | Verified one-way latch termination on menus, questions, and CAS dri
 row 7 done | Verified multi-PR parent execute dispatch, roster-order terminal actions, and sibling drift contract tests and deliver-multi-pr-parent-loop eval results | nothing new to build on
 row 8 done | Verified harness portability, README documentation, skill-size-lint pass, and untouched protected internal files | nothing new to build on
 amended | 1 item(s) | Add CI test and scope-intent sync to moving parts
+amended | 1 item(s) | Refresh historical replay-facts pins for unaffected gatekeep samples
