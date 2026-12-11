@@ -87,7 +87,7 @@ Rules: skills/gauntlet/legs.md
 Rules: skills/gauntlet/ship/legs.md
 Rules: AGENTS.core.md
 scope: AC 1, AC 2, AC 3, AC 4, AC 5, AC 6, AC 7, AC 8
-design: Owns `skills/gatekeep-pr/reference/auto-deliver.md`, minimal hook and narrow-exception updates in `skills/gatekeep-pr/SKILL.md` and `skills/gatekeep-pr/reference/batch.md`, `README.md`, `scripts/gatekeep-auto-deliver.test.mjs`, `scripts/gatekeep-comment-reconcile.test.mjs`, `scripts/replay-facts.mjs`, `scripts/ci.mjs`, `eval/gatekeep-pr-scope/intent.md`, and `eval/gatekeep-pr/` (`target.json`, `intent.md`, six focused samples, their `results/<sample>/` records, and committed `report.md`). Keeps `verification-brief.md`, `menus.md`, `post-selection-loop.md`, `fix-wave.md`, `findings.md`, `cleanup.md`, `reject.md`, `report.md`, `assessment.md`, `sync.md`, `stale-specs.md`, and `agents/pr-gatekeeper.md` untouched.
+design: Owns `skills/gatekeep-pr/reference/auto-deliver.md`, minimal hook and narrow-exception updates in `skills/gatekeep-pr/SKILL.md` and `skills/gatekeep-pr/reference/batch.md`, `README.md`, `scripts/gatekeep-auto-deliver.test.mjs`, `scripts/gatekeep-comment-reconcile.test.mjs`, `scripts/replay-facts.mjs`, `scripts/ci.mjs`, `eval/gatekeep-pr-scope/intent.md`, and `eval/gatekeep-pr/` (`target.json`, `intent.md`, `samples/overrides-own-block-only/case.md` `bundle-:` exclusion, six focused samples, their `results/<sample>/` records, and committed `report.md`). Keeps `verification-brief.md`, `menus.md`, `post-selection-loop.md`, `fix-wave.md`, `findings.md`, `cleanup.md`, `reject.md`, `report.md`, `assessment.md`, `sync.md`, `stale-specs.md`, and `agents/pr-gatekeeper.md` untouched.
 
 ## Design
 
@@ -112,6 +112,7 @@ Unlisted changes route through `amendment-surface.md`.
   - `scripts/gatekeep-comment-reconcile.test.mjs` - update the two pre-flag `SKILL.md` regex assertions (`before any --rebase` and `| 6 Menu | \`reference/menus.md\` |`) to match the added `--deliver` hook text.
   - `eval/gatekeep-pr-scope/intent.md` - refresh its `for:` candidate hash after the `SKILL.md` edit, noting no change to `gatekeep-pr-scope` expected facts.
   - `scripts/replay-facts.mjs` - refresh the three historical assessed-candidate pins (`gatekeep-pr/plain-report`, `gatekeep-pr-scope/integration-not-judged`, `gatekeep-pr/overrides-own-block-only`) after the `SKILL.md` and `intent.md` hash updates, keeping their unaffected saved replay records pinned without a target-wide sweep.
+  - `eval/gatekeep-pr/samples/overrides-own-block-only/case.md` - add `bundle-: skills/gatekeep-pr/reference/auto-deliver.md` so that historical `SKILL.md`-only sample's reconstructed baseline excludes the new `auto-deliver.md` entry, matching its existing `stale-specs.md` exclusion.
   - `eval/gatekeep-pr/target.json` (adding `{ "path": "skills/gatekeep-pr/reference/auto-deliver.md", "new": true }`; leaving `skills/gatekeep-pr/reference/batch.md` out of default `skillFiles` so batch samples load it via `bundle+:`), `eval/gatekeep-pr/intent.md`, six focused single-boundary samples under `eval/gatekeep-pr/samples/`, their selected `eval/gatekeep-pr/results/<sample>/` records, and committed `eval/gatekeep-pr/report.md` (leaving other existing samples unrun without claiming target-wide currency):
     - `deliver-initial-auto-advance`
     - `deliver-merge-final`
