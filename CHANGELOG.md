@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.5.6 - 2026-12-11
 
 - Verify now runs conformance and whole-diff code review together under one closure owner, settles eligible standing-grant `accept` and `rescope` gaps inside verify without pausing at `ship/carried-open`, and verifies repairs and granted edits with bounded delta checks while removing the separate Convergence loop and dead conformance-entry funnel. Reviewer personas calibrate to end-goal delivery (internal helpers are not unauthorized and test-economy findings are Minor), and unavoidable loop human stops list concrete accepted options once. (#218)
 
