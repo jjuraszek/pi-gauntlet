@@ -1,5 +1,6 @@
 # Brainstorming: shared-path reuse candidate, moving-parts contract, and test-per-observable bar
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - 3. Reviewer - agents/code-reviewer.md Tests priority (Moderate delete: severity)
 **Goal:** Make every gauntlet design name the shared code it changes instead of copying, disclose the moving parts each approach removes and adds, carry that disclosure into the spec as Design imperatives both implement engines already read, and give the code reviewer a citable bar for tests that prove no spec-named observable.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** waves

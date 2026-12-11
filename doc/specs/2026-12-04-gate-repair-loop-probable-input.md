@@ -1,5 +1,6 @@
 # Review findings block on shown inputs; repair reviews close a fixed list
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - D6. skills/gauntlet/conformance-check.md Convergence, D7. Reviewer task templates under skills/gauntlet/ (requesting-review.md Fix rounds)
 **Goal:** A reviewer finding blocks only when a source shows its failing input, a review of repairs closes the listed findings on the inputs they named and adds a blocking finding only for something the repair broke, and a description sentence the code contradicts stops blocking a pull request that has a spec or a ticket - so the PR gate, the final check and implementation reviews stop growing their own repair lists.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

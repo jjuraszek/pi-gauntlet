@@ -1,5 +1,6 @@
 # Test economy in TDD, implementer, and code review
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - skills/requesting-code-review/code-reviewer.md (Review Checklist Testing block)
 **Goal:** Make the dispatched implementer and code-reviewer personas, their dispatch templates, and the TDD skill behind direct use treat test cost as a design input - extend before add, parametrize equivalent cases, minimal synthetic input, narrow setup, the repo's tier convention - as declinable defaults, and measure the change with persona-level eval samples.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 

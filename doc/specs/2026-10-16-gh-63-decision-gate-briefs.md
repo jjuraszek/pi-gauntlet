@@ -1,5 +1,6 @@
 # Decision briefs for mid-flow gates
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - amendment-surface.md (spec-amendment batch menu) (Conformance entry), finishing SKILL.md Step 3.5 (second carrier) (embedded representative render)
 **Goal:** the carried-open conformance menu and the spec-amendment batch menu render as numbered decision briefs - each item leads with the problem in plain words, letters its options with one-line consequences, and carries `Recommended: <letter> - <reason>` or `No recommendation - pick one` - and accept one reply line per item (`1. B`), so a returning human can decide without knowing the session's handle grammar; gates, availability, execute order, and durable audit records do not change.
 
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
