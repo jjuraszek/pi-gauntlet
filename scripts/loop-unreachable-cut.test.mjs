@@ -60,3 +60,15 @@ test('unreachable cuts reuse the amendment owner and preserve ledger accounting'
   assert.ok(Buffer.byteLength(section) < 50_000);
   assert.ok(driver.split('\n').length <= 500);
 });
+
+test('human-stop drops whole-diff review and prints concrete accepted options while unnamed-action stops remain', () => {
+  assert.doesNotMatch(stop, /Stopped on whole-diff review\./);
+  assert.doesNotMatch(stop, /print no options or recommendation/i);
+  assert.match(stop, /Needs:/);
+  assert.match(stop, /retry <n> \| <hint>/);
+  assert.match(stop, /rows \+N/);
+  assert.match(stop, /`stop`/);
+  assert.match(stop, /\| .*`stop`.* \|/);
+  assert.match(section, /unreachable: unnamed action/);
+  assert.match(section, /human batch before any write or dispatch, with or without amend permission/);
+});

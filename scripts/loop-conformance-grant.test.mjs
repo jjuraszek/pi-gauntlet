@@ -48,3 +48,17 @@ test('conformance closure and its callers do not treat exhaustion alone as a sto
     assert.match(text, /step 6/i, path);
   }
 });
+
+test('active Amend-grant settles eligible accept and rescope gaps in verify via amendment-surface', () => {
+  const amendment = readFileSync(new URL('skills/gauntlet/amendment-surface.md', root), 'utf8');
+  assert.match(conformance, /amendment-surface\.md/);
+  assert.match(conformance, /pre-grant eligibility/i);
+  assert.match(conformance, /\*\*Amend-grant:\*\*/);
+  assert.match(conformance, /granted/);
+  assert.match(conformance, /ship\/carried-open/);
+  assert.match(conformance, /unnamed.*external|external.*action/i);
+  assert.match(amendment, /pre-grant eligibility/i);
+  assert.match(amendment, /UNAUTHORIZED/);
+  assert.match(amendment, /deviates:/);
+  assert.match(amendment, /never deleting.*AC row|without deleting.*row/i);
+});
