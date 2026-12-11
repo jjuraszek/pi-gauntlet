@@ -1,5 +1,6 @@
 # gatekeep-pr: send the PR list as reply text and list changes-requested PRs whose request was answered
 
+> **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Discovery filter, Errors and edge cases
 **Goal:** Every `/skill:gatekeep-pr` run shows its formatted, linked list of PRs as visible reply text before any PR work, and no-argument discovery lists only other authors' PRs awaiting the viewer's review, hiding a changes-requested one only while its change request is unanswered.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

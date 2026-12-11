@@ -4,6 +4,7 @@
 > **Superseded by:** [doc/specs/2026-10-25-gatekeep-pr-persistent-disposition.md](./2026-10-25-gatekeep-pr-persistent-disposition.md) - the retained-consent grant model (`consent.fix`, `consent.merge_base`, revoke grammar, grant-covered Next-action rows)
 > **Superseded by:** [doc/specs/2026-12-05-gatekeep-deliver-holds-course.md](./2026-12-05-gatekeep-deliver-holds-course.md) - "D3 - Continue at the existing next-action boundary" sentence making deadline expiry, failed refresh and an unchanged unsuccessful attempt obstacles
 > **Superseded by:** [doc/specs/2026-12-05-gatekeep-deliver-holds-course.md](./2026-12-05-gatekeep-deliver-holds-course.md) - "D1 - Action-scoped consent, not menu automation" contract-exception pause with three choices
+> **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - D3 - Continue at the existing next-action boundary
 
 **Goal:** Keep authorized blocker fixes and base-conflict resolutions moving through one gatekeep-pr run until a freshly assessed merge-ready menu, and repair false PR-description claims through the same fix course without changing scope or inventing verification status.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
