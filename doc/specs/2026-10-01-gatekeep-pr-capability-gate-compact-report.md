@@ -3,6 +3,7 @@
 > **Superseded by:** [doc/specs/2026-10-06-gh-59-spec-disposition-coverage.md](./2026-10-06-gh-59-spec-disposition-coverage.md) - D2 ticket-AC scope and impossible-AC lifecycle, D3 scope creep source, D4/D6 `Delivers` and menu rows derived from them
 > **Superseded by:** [doc/specs/2026-11-10-gatekeep-three-menus.md](./2026-11-10-gatekeep-three-menus.md) - "D4. Report", "D5. Wording rules" and "D6. Menu" sections
 > **Superseded by:** [doc/specs/2026-12-04-gate-repair-loop-probable-input.md](./2026-12-04-gate-repair-loop-probable-input.md) - the sentence "`contradicted` stays a blocker" in D2's "Claims" paragraph, for a pull request with a spec or a fetched ticket only
+> **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - D1. Orchestrator and sibling layout (step 6 table row)
 
 **Goal:** gatekeep-pr judges whether a PR delivers the mechanism each acceptance criterion needs (code, unit tests, docs) and renders a short, terminal-friendly report whose last lines are a two-state verdict and a verb menu; post-merge observation stays with `/skill:check-delivery`, which takes no input from the gate.
 

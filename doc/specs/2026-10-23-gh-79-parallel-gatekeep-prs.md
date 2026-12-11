@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-11-10-gatekeep-three-menus.md](./2026-11-10-gatekeep-three-menus.md) - the summary line form in "Summary" and the terminal pick list in "Pick round" only
 > **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Entry and argument grammar, Components, Data flow, Private handoff, Pick round
+> **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Acceptance criteria (row 5), Summary (landing-order clause)
 
 **Goal:** `/skill:gatekeep-pr 12 15 18 [--rebase [base]]` gates a set of PRs through today's single-PR pipeline, each PR in its own worktree inside its own fresh child context, then shows the human one summary and each PR's unchanged decision menu in turn, queues the picks, and executes them in parallel.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-11-19-gatekeep-visible-roster.md](./2026-11-19-gatekeep-visible-roster.md) - the "own intermediate message" list rule, the blanket `CHANGES_REQUESTED` exclusion, the author query in "Discovery queries" and the author-query half of the `yours` rule in "Why an entry is listed" only
 > **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Typed PR numbers, Errors and edge cases
+> **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Acceptance criteria (rows 1, 3, 11, 12), The note, Why an entry is listed, Arguments and surface
 
 **Goal:** A no-argument `/skill:gatekeep-pr` run prints, right after discovery and without waiting, one linked list entry per PR it will gate (number, added and removed lines, why it is on the list, ticket, a short phrase); discovery also finds PRs whose review is requested from a team the viewer belongs to; every PR report says so when the viewer's team is the requested reviewer; and a run started with typed PR numbers prints the same linked list for the PRs typed.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

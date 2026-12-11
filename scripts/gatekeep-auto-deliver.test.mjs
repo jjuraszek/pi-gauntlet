@@ -10,9 +10,10 @@ test('AC 1: --deliver=approve|merge flag grammar, --rebase ordering, and pre-fet
   const autoDeliver = read('skills/gatekeep-pr/reference/auto-deliver.md');
 
   // SKILL.md hooks
-  assert.match(skill, /^argument-hint:.*--deliver=approve\|merge/m);
+  assert.match(skill, /^argument-hint: "\[no argument: PRs awaiting my review\] \| <pr> \[issue-ref\] \[--rebase \[base\]\] \[--deliver=approve\|merge\] \| <pr> <pr>\.\.\. \[--rebase \[base\]\] \[--deliver=approve\|merge\]/m);
   assert.match(skill, /--deliver=approve\|merge[^\n]*pre-selects/);
   assert.match(skill, /--deliver=approve\|merge[^\n]*reference\/auto-deliver\.md/);
+  assert.match(skill, /--deliver=approve\|merge[^\n]*explicit single PR[^\n]*multi-PR list[^\n]*PR-less/i);
   assert.match(skill, /\|\s*6 Menu\s*\|[^\n]*reference\/auto-deliver\.md/);
 
   const hooks = [...batch.matchAll(/\]\(([^)\s]*auto-deliver\.md#[^)\s]+)\)/g)];
@@ -29,15 +30,17 @@ test('AC 1: --deliver=approve|merge flag grammar, --rebase ordering, and pre-fet
     autoDeliver.indexOf('### Positional grammar and syntax rejection\n'),
     autoDeliver.indexOf('### One-way latch\n')
   );
-  assert.match(grammar, /Accept an optional positional prefix of `<pr> \[issue-ref\]` \(single-PR\), `<pr> <pr>\.\.\.` \(multi-PR; positional issue references remain disallowed in set mode\), or an empty prefix \(arg-less discovery\), followed by a flag suffix containing optional `--deliver=approve\|merge` and optional `--rebase \[base\]` in either order/);
+  assert.match(grammar, /Require a non-empty positional prefix of `<pr> \[issue-ref\]` \(single-PR\) or `<pr> <pr>\.\.\.` \(multi-PR; positional issue references remain disallowed in set mode\), followed by a flag suffix containing `--deliver=approve\|merge` and optional `--rebase \[base\]` in either order/);
+  assert.doesNotMatch(grammar, /empty prefix/i);
   assert.match(grammar, /When `--rebase` is immediately followed by `--deliver=\.\.\.`, parse `--deliver=\.\.\.` as the deliver flag and leave the rebase base omitted \(`baseRefName`\)/);
   assert.match(grammar, /When `--rebase <base>` precedes `--deliver=\.\.\.`, or `--deliver=\.\.\.` precedes `--rebase \[base\]`, keep `<base>`/);
+  assert.match(grammar, /PR-less[^\n]*--deliver[^\n]*requires an explicit PR or list of PRs/i);
   assert.match(autoDeliver, /bare `--deliver`/i);
   assert.match(autoDeliver, /unknown value/i);
   assert.match(autoDeliver, /duplicate `--deliver`/i);
   assert.match(autoDeliver, /leading flags before PR tokens/i);
   assert.match(autoDeliver, /one error line naming `--deliver=approve` and `--deliver=merge`/i);
-  assert.match(autoDeliver, /before discovery, fetch|before .*fetch.*provisioning/i);
+  assert.match(autoDeliver, /before discovery, fetch, `RUN_DIR` minting, or provisioning/i);
 });
 
 test('AC 2: --deliver=approve upfront fail-closed own-PR and unreadable-author rejection', () => {
@@ -51,7 +54,7 @@ test('AC 2: --deliver=approve upfront fail-closed own-PR and unreadable-author r
   assert.ok(gateIdx !== -1 && listIdx !== -1 && gateIdx < listIdx, 'batch.md must gate --deliver=approve before printing **PRs to gate:**');
   assert.match(admit, /cleanup\.md.*## Teardown/);
 
-  // auto-deliver.md upfront check table covers single-PR, typed multi-PR, and discovery
+  // auto-deliver.md upfront check table covers single-PR and typed multi-PR only (no arg-less discovery row)
   const upfront = autoDeliver.slice(
     autoDeliver.indexOf('### Upfront fail-closed own-PR and unreadable-author check'),
     autoDeliver.indexOf('## Decision table')
@@ -70,13 +73,7 @@ test('AC 2: --deliver=approve upfront fail-closed own-PR and unreadable-author r
   assert.match(upfront, /naming every known viewer-authored PR/i);
   assert.match(upfront, /cannot use --deliver=approve: your own PR\(s\) #<N>/);
 
-  assert.match(upfront, /Arg-less discovery/);
-  assert.match(upfront, /before running `gh pr list`/i);
-  assert.match(upfront, /cannot use --deliver=approve: viewer login is unreadable/);
-  const discovery = upfront.slice(upfront.indexOf('| Arg-less discovery'));
-  assert.match(discovery, /draft.*already-approved.*surviving.*author\.login/i);
-  assert.match(discovery, /unreadable author.*every known viewer-authored PR/i);
-  assert.match(upfront, /-author:@me/);
+  assert.doesNotMatch(upfront, /Arg-less discovery/);
 });
 
 test('AC 3: step-6 initial decision table auto-starts ordinary deliver or pauses on reject/no-deliver', () => {
@@ -176,12 +173,16 @@ test('AC 7: multi-PR parent outer loop dispatches execute deliver, runs roster-o
 
   // auto-deliver.md multi-PR loop
   const multi = autoDeliver.slice(autoDeliver.indexOf('## Multi-PR auto-pick\n'));
+  assert.match(multi, /Record each PR's provisioned head in parent state before Batch 1/);
   assert.match(multi, /Auto-delivery authorizes no writes in report mode; existing `--rebase` entry-sync authorization and confirmation rules stay unchanged/);
+  assert.match(multi, /returned `headRefOid` still equals the provisioned head \(or the head produced by an authorized `--rebase` entry sync recorded in `sync`\) before auto-advancing to step 2's `deliver` batch or step 3's terminal `approve`\/`merge`/);
+  assert.match(multi, /On an external head move during Batch 1, set `auto_deliver: ended` and hold the returned outcome for step 4/);
   assert.match(multi, /one parallel `mode: execute` batch/);
   assert.match(multi, /`queued pick: deliver`/);
   assert.match(multi, /direct human selection authorizing that pick/);
   assert.match(multi, /Never redispatch a consumed `deliver` pick/);
   assert.match(multi, /execute the parent-owned terminal action in roster order from the surviving primary checkout/);
+  assert.match(multi, /pass the roster PR's canonical URL \(`gh pr review <pr\.url> --approve`\), never bare `gh pr review --approve`/);
   assert.match(multi, /Persist `approved_head`/);
   assert.match(multi, /Render the normal `batch\.md` summary once, followed by serial per-PR menus \(one PR per turn\)/);
 });

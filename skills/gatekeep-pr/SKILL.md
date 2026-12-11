@@ -1,7 +1,7 @@
 ---
 name: gatekeep-pr
 description: Use only when explicitly asked to gatekeep, verify, or gate a named pull request before it merges - or on pi a set of them - ("gatekeep PR 123", "gatekeep PRs 123 124 125", a loop task naming the PR and the verb); post-merge delivery proof belongs to /skill:check-delivery.
-argument-hint: "[no argument: PRs awaiting my review] [--deliver=approve|merge] | <pr> [issue-ref] [--rebase [base]] [--deliver=approve|merge] | <pr> <pr>... [--rebase [base]] [--deliver=approve|merge]  (e.g. 123, 123 gh-45, 123 --rebase, 123 --deliver=merge, 123 124 125 --deliver=approve on pi only)"
+argument-hint: "[no argument: PRs awaiting my review] | <pr> [issue-ref] [--rebase [base]] [--deliver=approve|merge] | <pr> <pr>... [--rebase [base]] [--deliver=approve|merge]  (e.g. 123, 123 gh-45, 123 --rebase, 123 --deliver=merge, 123 124 125 --deliver=approve on pi only)"
 ---
 
 # gatekeep-pr
@@ -14,7 +14,7 @@ Judge whether code, tests and docs at the assessed head make each promised behav
 - For one typed PR number or URL, read `verification-brief.md` Section A during argument resolution and run the preamble in `### Gather fixed commands`. After Ticket display, put the linked entry in the reply carrying the first remaining Gather read (`gh run list`), then start Progress tracking. Keep the results for the rest of step 1. For a typed set, show the linked list in input order as soon as its metadata is gathered. With no PR token, discover other authors' open PRs in origin during argument resolution per verification-brief.md Section A: awaiting review from me or a team I am on, no drafts, approved PRs, or unanswered change requests, smallest first. Write the linked list in the visible reply text before gating, without waiting. One match gates on this path, two or more re-enter the set-routing row on pi and stop with the discovered list on Claude Code.
 - Optional issue reference; omitted -> resolved in step 1 (`verification-brief.md` Section A) and fetched in step 2; none found -> select the scope contract in step 2 (spec at the head, else the PR's stated intent), never invent acceptance criteria.
 - Optional `--rebase [base]`, parsed after `<pr> [issue-ref]`: the token after it, when present, is the base branch name (`123 --rebase gh-45` means base `gh-45`, not an issue ref); absent, the base is the digest's `baseRefName`. Step 2b fetches `origin/<base>` and validates it: a missing ref stops with a one-line error before any rebase or push. Without `--rebase` render no sync line and perform no additional fetch, rebase, or push before a menu pick except Pre-menu refresh's read-only fetch of a missing base tip for the final menu.
-- Optional `--deliver=approve|merge`, parsed in either order with `--rebase [base]` in the flag suffix after positional tokens: read `reference/auto-deliver.md` `## Flag and upfront check` before discovery, fetch, or provisioning. Apply it to every PR in scope (single-PR, multi-PR on pi, or arg-less discovery).
+- Optional `--deliver=approve|merge`, parsed in either order with `--rebase [base]` in the flag suffix after positional tokens: read `reference/auto-deliver.md` `## Flag and upfront check` before discovery, fetch, or provisioning. Requires an explicit single PR or explicit multi-PR list (on pi); reject PR-less invocations carrying `--deliver` before discovery, fetch, or provisioning.
 
 ## Steps
 
