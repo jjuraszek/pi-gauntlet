@@ -102,8 +102,7 @@ Take the words from the source for the commit situation, then apply the subject 
 | Plan commit | `Add the implementation plan for <spec H1, shortened to fit>` |
 | Plan task and wave commit | The wave's task titles in the plan, as one sentence naming what the wave delivers |
 | Housekeeping class commit | The card's title |
-| Conformance gap fix commit | The gap's title: what the fix makes true |
-| Convergence repair commit | The failing commands and review findings repaired, as one sentence |
+| Verify repair commit | The conformance gap title, failing commands, or verify code-review findings repaired, as one sentence |
 | Whole-diff minors fix commit | The selected Minor findings, as one sentence |
 | Member pull request merge commit | The member pull request's title, shortened to fit, with a trailing `(#<N>)` |
 | Base-sync merge commit | The fetched base being integrated: `Sync with the fetched base` |

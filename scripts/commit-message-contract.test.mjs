@@ -300,7 +300,7 @@ for (const [path, required, forbidden] of [
   ['skills/gatekeep-pr/reference/post-selection-loop.md', [/--subject/, /--body-file/, /squash_merge_commit_message/, /--match-head-commit/, /rebase.*neither/], /(?:--squash|--merge) -m/],
   ['skills/chase-bug/hotfix.md', [/wording:/, /ticket:/, /return:/, /--git-dir/, /commit -F -/, /--title/, /--body-file/], /subject `loop:|commit.body|malformed subject|commit -m "fix:/],
   ['skills/gauntlet-resume/reference/restore-loop.md', [/returned:.*pending:|pending:.*returned:/], /loop: (?:row|seed|migrate|repair)|commit bod|--format=%B/],
-  ['skills/gauntlet/conformance-check.md', [/Conformance gap fix/, /Convergence repair/, /wording:/, /ticket:/, /record.*SHA/i], /commit(?:s| name| with the message)?[^\n]*`conformance fix|oldest `conformance fix`/],
+  ['skills/gauntlet/conformance-check.md', [/Verify repair commit/, /wording:/, /ticket:/, /record.*SHA/i], /commit(?:s| name| with the message)?[^\n]*`conformance fix|oldest `conformance fix`/],
   ['skills/gauntlet/pr-head.md', [/Member pull request merge commit/, /merge --no-ff -F -/, /second parent/], /%H %P %s|canonical subject|merge PR #<N> head/],
 ]) {
   test(`${path} delegates commit wording without using messages as state`, () => {

@@ -16,7 +16,6 @@ test('a spent counter with no prior comparison permits one more round at every p
     ['seed', driver.split('\nCount seed attempts as ')[1].split('\n')[0]],
     ['verification repair', driver.split('\n   Rerun the failing checkout')[1].split('\n')[0]],
     ['wave task and re-review', wave.split('**Spent-counter test.**')[1].split('\n')[0]],
-    ['whole-diff review', read('requesting-review.md').split('**Fix rounds.**')[1]],
     ['conformance', step6],
   ]) assert.ok(section.includes(fallback), label);
   assert.match(wave, /Wave reaches `4 \+ N` re-reviews[^\n]+apply the same spent-counter test/);
@@ -38,7 +37,7 @@ test('both engines buy one more conformance round only on progress at the cap', 
 test('conformance closure and its callers do not treat exhaustion alone as a stop', () => {
   const read = path => readFileSync(new URL(`skills/gauntlet/${path}`, root), 'utf8');
   for (const [path, text] of [
-    ['implement/loop/loop.md', driver.split('\n4. Complete verify only')[1].split('\n')[0]],
+    ['implement/loop/loop.md', driver.split('\n3. Complete verify only')[1].split('\n')[0]],
     ['implement/waves/waves.md', read('implement/waves/waves.md').split('## After All Tasks Complete\n')[1].split('## Red Flags')[0]],
     ['verify/verify.md', read('verify/verify.md').split('| Intent delivered (loop closed) |')[1].split('\n')[0]],
     ['conformance-check.md (opt-out)', conformance.split('**`maxFixRounds: 0`**:')[1].split('\n\n')[0]],

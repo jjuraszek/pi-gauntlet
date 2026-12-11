@@ -5,9 +5,10 @@ The trailing section of every `## Closure / conformance` block
 change that introduced it.
 
 Then, in every block (a `CONFORMS` handoff too), the whole-diff review's Minor
-findings - the source is the final `SHIP` whole-diff report ([After All Tasks Complete](implement/waves/waves.md#after-all-tasks-complete)
-step 2; a `FIX_FIRST` whole-diff review's re-review `SHIP`
-report when one ran):
+findings - the source is the R0 and delta carry-forward collection rule in
+[conformance-check.md](conformance-check.md#parallel-r0-audit-primary-path)
+(preserving unresolved R0 Minors and appending delta Minors under unique stable
+selectors):
 
 ```text
 whole-diff minors: none

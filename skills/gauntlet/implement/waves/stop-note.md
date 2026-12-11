@@ -1,9 +1,5 @@
 # Stop note (`waves.md` companion)
 
-## Whole-diff review
-
-Keep `verify` active and leave task states unchanged. Start the message with `gauntlet: question` alone on the first line and `Stopped on whole-diff review.` on the next. Quote residual findings under `Problem:` and end with the unblocking input under `Needs:` with no options.
-
 ## Implementation task
 
 Emit when `escalationLoop.implModel` or `gauntlet_setting` is unavailable, [the wave loop](./waves.md#the-wave-loop) stalls or hits `REJECT`, unexplained dirt, funded `STAGNANT`, or an uncovered design decision, or a fact ask exhausts documented locations. Phase stays `implement`, task stays `in_progress`, and no further tasks start.

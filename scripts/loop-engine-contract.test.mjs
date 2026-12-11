@@ -25,12 +25,12 @@ test('driver dispatch matches fresh persona and durable ledger contract', () => 
     assert.ok(driver.includes(`${field}:`), field);
     assert.ok(persona.includes(field), field);
   }
-  for (const token of ['context: "fresh"', 'async: false', 'outputMode: "file-only"', 'the parent validates the ledger and the commit', '# Ledger - loop engine', 'iterations: 0', 'repair row <n> | <concrete miss> | iteration <consumed>', 'whole-diff minors:', 'audited-base:', 'plan_check']) assert.ok(driver.includes(token), token);
+  for (const token of ['context: "fresh"', 'async: false', 'outputMode: "file-only"', 'the parent validates the ledger and the commit', '# Ledger - loop engine', 'iterations: 0', 'repair row <n> | <concrete miss> | iteration <consumed>', 'whole-diff minors', 'audited-base:', 'plan_check']) assert.ok(driver.includes(token), token);
   const steps = ['## Before each dispatch', '## Dispatch', '## Validate the return', '## After the loop'];
   for (let i = 1; i < steps.length; i++) assert.ok(driver.indexOf('\n' + steps[i] + '\n') > driver.indexOf('\n' + steps[i - 1] + '\n'), steps[i]);
   const continuation = driver.slice(driver.indexOf('## After the loop'));
   assert.ok(driver.indexOf('action: "complete", phase: "implement"') < driver.indexOf('## After the loop'));
-  assert.ok(continuation.indexOf('whole-diff `wave-reviewer`') < continuation.indexOf('separate fresh `conformance-reviewer`'));
+  assert.match(continuation, /delegate directly to `\.\.\/\.\.\/conformance-check\.md`.*`conformance-reviewer`.*whole-diff `wave-reviewer`/);
   for (const fact of ['effective allowance', 'count of that row', 'Two consecutive validation misses', 'No task reopen/update is awaited']) assert.ok(driver.includes(fact), fact);
   for (const token of [
     "Start each row's window after the later of its latest `row <n> retry` decision and the latest `amended` decision",
@@ -403,7 +403,7 @@ test('verify owns the gate set, bounded repair and authorized ledger re-bound', 
   const reference = readFileSync(new URL('skills/gauntlet/implement/loop/coordinated-legs.md', root), 'utf8');
   const after = driver.split('\n## After the loop\n')[1];
   const gate = after.split('\n1. ')[1].split('\n2. ')[0];
-  for (const token of ['gate set', 'Commit verification-produced tracked changes', 'with or without amend permission', 'escalationLoop.implModel', 'repair verification | <repo> <child sha7> | iteration <consumed>', 'exactly one commit', 'all ledger rows, attempts, mapping, allowance, `returned:` and prior decisions unchanged', 'failing checkout', 'verify active and implement complete', 'print `Needs:`', 'accept only an amendment request without offering replies']) assert.ok(gate.includes(token), token);
+  for (const token of ['gate set', 'Commit verification-produced tracked changes', 'with or without amend permission', 'escalationLoop.implModel', 'repair verification | <repo> <child sha7> | iteration <consumed>', 'exactly one commit', 'all ledger rows, attempts, mapping, allowance, `returned:` and prior decisions unchanged', 'failing checkout', 'verify active and implement complete', 'print `Needs:`', "[human-stop.md](human-stop.md)'s options for verification failure stops"]) assert.ok(gate.includes(token), token);
   assert.match(stop, /Leave implement active for implementation stops/);
   assert.match(stop, /Accept retry and `rows \+N` only at row stops.*or seed exhaustion/);
   assert.match(stop, /verification-failure stop accepts only an amendment request/);
@@ -413,7 +413,7 @@ test('verify owns the gate set, bounded repair and authorized ledger re-bound', 
   assert.match(after, /Gn tasks.*same tracker/);
   const reopened = after.split('`reopened by amendment`')[1];
   assert.match(reopened, /with or without amend permission/i, 'an approved amendment authorizes returning the reopened row to implementation');
-  assert.match(after.split('\n3. ')[1].split('\n4. ')[0], /During verify, dispatch the reopened row as a one-task `tasks` call.*same `## Dispatch` fields.*no `worktree:`.*closure guard counts it as one fix round against the conformance cap/);
+  assert.match(after.split('\n2. ')[1].split('\n3. ')[0], /During verify, dispatch the reopened row as a one-task `tasks` call.*same `## Dispatch` fields.*no `worktree:`.*closure guard counts it as one fix round against the conformance cap/);
   assert.match(after, /including rule 2/);
   assert.doesNotMatch(reopened, /Stopped: row <n> reopened|authorize the row's return to ledger implementation or stop/);
   assert.match(after, /Dispatch.*Validate the return.*verify still active.*no phase reset/);
@@ -430,7 +430,7 @@ test('gate set owns membership, fail-fast logs and every loop verification site'
   const gate = driver.split('\n## Gate set\n')[1]?.split('\n## After the loop\n')[0];
   assert.ok(gate, 'Gate set section before After the loop');
   for (const token of [
-    'ledger has no checks: line - seeded under the old contract', '`stop` only',
+    'ledger has no checks: line - seeded under the old contract', 'missing-`checks:` options',
     'deduplicated union', '(owning checkout, command)', 'non-cut `done` row',
     'first unescaped semicolon', '`failed` rows contribute nothing',
     'ledger row number', 'first row', '## Leg mapping', 'row | ac | leg',
@@ -446,16 +446,14 @@ test('gate set owns membership, fail-fast logs and every loop verification site'
   assert.match(after, /1\. Run the gate set/);
   assert.match(after, /Rerun the failing checkout's gate pairs once/);
   assert.ok(after.includes("After that rerun passes, run the original fail-fast run's still-unexecuted pairs from other checkouts in ledger order before recording verified HEAD."));
-  assert.match(after, /2\. .*Rerun the complete gate set after every fix round/);
-  assert.match(after, /3\. .*gate set replacing plan Verification/);
+  assert.match(after, /2\. .*gate set replacing plan Verification/);
+  assert.match(after, /2\. .*Rerun the complete gate set after repairs/);
   assert.doesNotMatch(after, /Run the ledger's `verification:` command|rerun the full command|Rerun full verification|`contract:` `- verification:`/);
   for (const token of ['### Ledger subjects', 'never the ad-hoc no-plan path', '## Gate set', 'owning-checkout routing', 'LOG_DIR', 'exit code and log path', 'child reads the log']) assert.ok(conformance.includes(token), token);
-  assert.match(conformance, /SCOPED_TEST_COMMANDS`\s+to the gap block: for a ledger, the complete gate set/);
-  assert.match(conformance, /retain leg identity, remap the child's repaired leg to its actual isolated worktree.*mktemp -d "\$SCRATCH\/gates\.XXXXXX".*resolving `SCRATCH` for that isolated checkout.*preserve the parent's checkout set and session `LOG_DIR` for post-integration runs/);
-  assert.match(conformance, /4\. \*\*Scoped tests\*\*.*ledger.*gate set/);
-  assert.match(conformance, /a\. .*ledger.*gate set/);
-  assert.match(conformance, /Run the full plan-header `Verification` set once/);
-  assert.match(conformance, /round's `SCOPED_TEST_COMMANDS` union/);
+  assert.match(conformance, /SCOPED_TEST_COMMANDS`: for a ledger, the complete gate set/);
+  assert.match(conformance, /remapping the child's repaired leg to its isolated worktree and `LOG_DIR` from `mktemp -d "\$SCRATCH\/gates\.XXXXXX"`/);
+  assert.match(conformance, /4\. \*\*Engine verification.*complete gate set per Ledger subjects for a ledger/);
+  assert.match(conformance, /full plan verification set as `\(cd "<conformance-worktree>" && <command>\)` for waves/);
 });
 
 test('gate output stays in session logs through repair, conformance and finish', () => {

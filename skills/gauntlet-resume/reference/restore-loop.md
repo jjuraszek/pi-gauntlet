@@ -39,7 +39,7 @@ Then, stating the entire ordered sequence explicitly even when entry checks are 
 8. Print ../SKILL.md's closing line.
 9. Continue in `../../gauntlet/implement/loop/loop.md`, which owns execution; resume runs no gate itself. If a dispatch or `start verify` is refused with a ledger projection error, stop with its findings.
    - implement: loop step 5, the driver's `Before each dispatch`, with durable iterations and retry data. An all-closed ledger takes `After the loop` step 0. An unresolved row at or above its effective allowance uses rule 2: dispatch a moving row or one with no earlier comparison; keep a stalled row `failed`. Only at a missing-history stop, render a row whose `pending:` tuple stays on disk as `row <n> in_progress (pending tuple restored)`. Never reset counters or reseed a validated seed.
-   - verify or ship: after rendering `allowance: <value>` from disk in step 7, even for an all-closed ledger, read `After the loop` and its references and continue from `After the loop` step 1, the gate set per the loop skill's `## Gate set`, retaining whole-diff code review, happy path when triggered, fresh home conformance review and finishing; never synthesize Gn completion.
+   - verify or ship: after rendering `allowance: <value>` from disk in step 7, even for an all-closed ledger, read `After the loop` and its references and continue from `After the loop` step 1, the gate set per the loop skill's `## Gate set`, then happy path when triggered, unified [conformance-check.md](../../gauntlet/conformance-check.md) verify closure (reusing a stored `(report, reviewed HEAD)` pair for bounded delta checks when available, otherwise fresh R0), and finishing; never synthesize Gn completion.
 
 ### Ledger task names
 
