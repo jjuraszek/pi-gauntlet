@@ -5,7 +5,7 @@ import test from 'node:test';
 const root = new URL('../', import.meta.url);
 const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
 const conformance = readFileSync(new URL('skills/gauntlet/conformance-check.md', root), 'utf8');
-const step6 = conformance.split('6. **Converge or continue**')[1].split('**Convergence**')[0];
+const step6 = conformance.split('6. **Converge or continue**')[1].split(/\*\*Convergence\*\*|\*\*`maxFixRounds: 0`\*\*/)[0];
 
 test('a spent counter with no prior comparison permits one more round at every progress check', () => {
   const fallback = 'when the round before is not recoverable, take one round';
@@ -66,4 +66,41 @@ test('active Amend-grant settles eligible accept and rescope gaps in verify via 
   assert.match(amendment, /## Design/);
   assert.match(amendment, /deviates:/);
   assert.match(amendment, /never deleting.*AC row|without deleting.*row/i);
+});
+
+test('conformance-check runs one unified verify closure without Convergence or late demotion', () => {
+  // Parallel R0 audit, partial-batch retry, and REJECT guard
+  assert.match(conformance, /parallel/i);
+  assert.match(conformance, /wave-reviewer/);
+  assert.match(conformance, /previous-code-review-head/);
+  assert.match(conformance, /REJECT/);
+  assert.match(conformance, /retry only the failed reviewer once/i);
+
+  // Cross-report reconciliation and one-batch consecutive amend-only cycle limit
+  assert.match(conformance, /cross-report reconciliation/i);
+  assert.match(conformance, /one consecutive amend-only/i);
+
+  // Serial certificate groups and precondition-unavailable stop for blocking Fn/check failures
+  assert.match(conformance, /Parallel-safe:/);
+  assert.match(conformance, /Gn.*Fn|Fn.*Gn/i);
+  assert.match(conformance, /Verify repair commit/);
+
+  // Mandatory post-repair verification: integrated HEAD check, delta conformance, delta wave-reviewer
+  assert.match(conformance, /<audited-base>\.\.HEAD/);
+  assert.match(conformance, /<previous-code-review-head>\.\.HEAD/);
+  assert.match(conformance, /## Fix delta/);
+  assert.match(conformance, /delta is author work/);
+  assert.match(conformance, /whole-diff minors:/);
+  assert.match(conformance, /amended.*clause/i);
+  assert.match(conformance, /late missed requirement/i);
+
+  // Unified verify/step-6 cause-to-reply table
+  assert.match(conformance, /Stop cause/);
+  assert.match(conformance, /Accepted replies/);
+
+  // Convergence and late-finding recommended: none demotion removed; preflight and spec-marks retained
+  assert.doesNotMatch(conformance, /\bConvergence\b/);
+  assert.doesNotMatch(conformance, /first reported.*outside the repairs|late finding outside the repairs/i);
+  assert.match(conformance, /recommended: none/);
+  assert.match(conformance, /spec-marks:/);
 });
