@@ -106,31 +106,17 @@ Render the enumerated gap list — each as `Gn [VERDICT] origin — remediation
 (recommended: fix|accept|rescope)` — then partition and act, in this exact order.
 No prompt, no menu: this partition is deterministic and exhaustive.
 
-1. **Verdict `CONFORMS`** (no gaps) → record the verdict in the completion
-   summary's closure section and proceed. No loop.
-2. **Every gap** (`PARTIAL`/`MISSING`/`DRIFTED`/`UNAUTHORIZED` alike - an
-   `UNAUTHORIZED` gap follows its `recommended` value like any other):
-   - `recommended: fix` → auto-run the fix loop below — **unless a declared
-     fix-loop precondition is unavailable** (`maxFixRounds: 0`, or no eligible
-     named-branch worktree), in which case carry the gap **OPEN** and defer it
-     to the finish gate. This is the authoritative statement of the
-     precondition-unavailable carry-OPEN rule; the fix-loop precondition, the
-     `maxFixRounds: 0` note, the availability table, and the closure section
-     below all reference it.
-   - `recommended: accept` or `recommended: rescope` → carry the gap **OPEN**,
-     deferred to the finish gate. Do not apply a spec edit here — the finish
-     gate owns disposition of deferred gaps.
+1. **Verdict `CONFORMS`** (no gaps) - record the verdict in the completion summary's closure section and proceed. No loop.
+2. **Unnamed external-action guard** - before applying any amend or dispatching any repair, if any gap proposes authorizing an unnamed paid/external action or cutting a requirement because of one, route to the explicit name-or-cut decision (`SKILL.md`, `implement/loop/unreachable-returns.md`); `**Amend-grant:**` authorizes neither choice.
+3. **Every gap** (`PARTIAL`/`MISSING`/`DRIFTED`/`UNAUTHORIZED` alike - an `UNAUTHORIZED` gap follows its `recommended` value like any other):
+   - `recommended: accept` or `recommended: rescope` - classify every candidate through [amendment-surface.md](amendment-surface.md#pre-grant-eligibility)'s single-home pre-grant eligibility rule (protected redraws route through `SKILL.md` redraw and are never auto-applied), then re-read `**Amend-grant:**` via `amendment-surface.md` (stop immediately quoting the offending line(s) on a malformed header):
+     - **Standing amend permission active:** apply eligible amend-class items inside verify via `amendment-surface.md` Section 5 in one `granted` batch commit before any `worktree: true` dispatch (ratify eligible user-visible `UNAUTHORIZED` additions in an existing `## Design` scope clause, apply evidence-backed drafted-AC integrity corrections in place, and record `rescope` as a disposition-only `deviates:` mark or explicit `## Design` narrowing without deleting AC rows). Print `amended the spec: <title> - <what>` per applied item so `ship/ship.md` Step 4 surfaces them in `What the run decided on its own` without triggering `ship/carried-open`. Reconcile the loop ledger or plan per Section 5 and route any reopened row or task to the owning engine to repair, rerun gates/verification, and close before re-audit.
+     - **No standing amend permission (`none` or budget-only / `--amends-stop`):** carry `accept` and `rescope` gaps **OPEN** to `ship/carried-open` without editing the spec in verify.
+   - `recommended: fix` - auto-run the fix loop below, **unless a declared fix-loop precondition is unavailable** (`maxFixRounds: 0`, or no eligible named-branch worktree), in which case carry the gap **OPEN** to `ship/carried-open`. This is the authoritative statement of the precondition-unavailable carry-OPEN rule; the fix-loop precondition, the `maxFixRounds: 0` note, the availability table, and the closure section below all reference it.
 
-So the fast path (all gaps `recommended: fix`, cap > 0,
-eligible named-branch worktree) therefore auto-runs the fix loop with no menu,
-stop, or confirmation; any other mix carries the
-`accept`/`rescope` gaps OPEN while the `fix` gaps run. Record every gap's outcome (`CONFORMS`-closed or carried OPEN) in the
-`## Closure / conformance` block (schema below).
+So under an active `**Amend-grant:**` with cap > 0 and an eligible named-branch worktree, eligible `accept`/`rescope` gaps settle in verify and `fix` gaps auto-run without triggering `ship/carried-open`; without amend permission (`none` or `--amends-stop`), `accept`/`rescope` gaps carry OPEN while `fix` gaps run. Record every gap's outcome (`CONFORMS`-closed or carried OPEN) in the `## Closure / conformance` block (schema below).
 
-**Re-partition after every re-audit.** A re-audit can introduce `Gn+1` or flip a
-carried gap's `recommended`. Re-run steps 1-2 above over the **full current
-open-gap set** each time the reviewer returns a report — never reuse a stale
-partition from an earlier round.
+**Re-partition after every re-audit.** A re-audit can introduce `Gn+1` or flip a carried gap's `recommended`. Re-run steps 1-3 above over the **full current open-gap set** each time the reviewer returns a report - never reuse a stale partition from an earlier round.
 
 ### Ledger subjects
 

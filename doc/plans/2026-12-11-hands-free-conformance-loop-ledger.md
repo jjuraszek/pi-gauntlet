@@ -3,13 +3,13 @@
 base: 76424863a79a3092b9072992e8f6d374e94957eb
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 9712ffcdb9f56ac68833c3a32b0b3a0faa4a6505
+returned: 1 | home | 7b4d80efefc66e5918b36a46e1b012155fb3e975
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 60 node --test scripts/loop-conformance-grant.test.mjs; 3 passed; 1 failed; missing amendment-surface.md grant settlement in conformance-check.md |
+| 1 | done | 1 | timeout -k 30 60 node --test scripts/loop-conformance-grant.test.mjs; 4 passed; 0 failed |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
@@ -19,3 +19,4 @@ returned: seed | home | 9712ffcdb9f56ac68833c3a32b0b3a0faa4a6505
 
 ## Decisions
 row 0 done | seeded 2 rows, closed 0 on baseline | row 1
+row 1 done | Added single-home pre-grant eligibility in amendment-surface.md and verify-time standing-grant settlement in conformance-check.md. | Reuse amendment-surface.md#pre-grant-eligibility for verify-time accept/rescope classification and scripts/loop-conformance-grant.test.mjs for contract checks.

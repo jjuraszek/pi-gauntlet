@@ -57,8 +57,13 @@ test('active Amend-grant settles eligible accept and rescope gaps in verify via 
   assert.match(conformance, /granted/);
   assert.match(conformance, /ship\/carried-open/);
   assert.match(conformance, /unnamed.*external|external.*action/i);
+  assert.match(conformance, /What the run decided on its own/);
+  assert.match(conformance, /--amends-stop/);
+  assert.match(conformance, /reopened/);
   assert.match(amendment, /pre-grant eligibility/i);
+  assert.match(amendment, /Protected redraws/);
   assert.match(amendment, /UNAUTHORIZED/);
+  assert.match(amendment, /## Design/);
   assert.match(amendment, /deviates:/);
   assert.match(amendment, /never deleting.*AC row|without deleting.*row/i);
 });
