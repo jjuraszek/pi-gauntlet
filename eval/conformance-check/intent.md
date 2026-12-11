@@ -1,4 +1,4 @@
-for: 564cb76e544a34f6f3524107ccc3866383d7f5057dd3fc07c2d0a401b8cd192d
+for: 208ada6f95aa78c8a3696c6deb59154767cd54640a0f507ed1afa28771fc6d87
 
 ## Change
 Unify verify closure onto one primary path in `skills/gauntlet/conformance-check.md`: run `wave-reviewer` and `conformance-reviewer` in parallel at R0, remove Convergence and the whole-diff review stop, and run unified repair waves plus paired-HEAD delta reviews inside `conformance-check.md`. Under an active `**Amend-grant:**`, auto-apply eligible `accept` and `rescope` conformance gaps in verify via `amendment-surface.md` without pausing at `ship/carried-open`; with `--amends-stop` (no grant), carry them OPEN to `ship/carried-open`.
