@@ -33,3 +33,4 @@ amended | 1 item(s) | Add CI test and scope-intent sync to moving parts
 amended | 1 item(s) | Refresh historical replay-facts pins for unaffected gatekeep samples
 amended | 1 item(s) | Exclude auto-deliver.md from historical SKILL.md-only eval sample
 amended | 1 item(s) | Align spec discovery filter and execute-return head boundary with repaired adapter
+amended | 1 item(s) | Align set-mode positional issue ref edge case with Design items 1 and 3
