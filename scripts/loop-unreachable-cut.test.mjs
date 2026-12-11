@@ -68,7 +68,17 @@ test('human-stop drops whole-diff review and prints concrete accepted options wh
   assert.match(stop, /retry <n> \| <hint>/);
   assert.match(stop, /rows \+N/);
   assert.match(stop, /`stop`/);
-  assert.match(stop, /\| .*`stop`.* \|/);
+  assert.match(stop, /\| Stop \(`stop`\) \| End the run immediately without dispatching workers or making edits\. \|/);
+  for (const kind of [
+    'Row or seed exhaustion',
+    'Repeated evidence (`evidence repeats row <n>`)',
+    'Verify step-1 verification failure',
+    'Dirty tree with no dispatch pending',
+    'Admission stop',
+    'Missing-model stop',
+    'Missing-`checks:` stop',
+  ]) assert.ok(stop.includes(`| ${kind} |`), kind);
+  assert.match(stop, /\[amendment-surface\.md\]\(\.\.\/\.\.\/amendment-surface\.md#5-apply-aftermath-commit\)/);
   assert.match(section, /unreachable: unnamed action/);
   assert.match(section, /human batch before any write or dispatch, with or without amend permission/);
 });
