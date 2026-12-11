@@ -1,12 +1,12 @@
-for: a70aa79c0f71dd545f34e3f99449939b0361ae943365f4a92b3b91fe237b97cf
+for: 208ada6f95aa78c8a3696c6deb59154767cd54640a0f507ed1afa28771fc6d87
 
 ## Change
-Verify shares the search and judge procedure with the pull request gate without changing its own check. Verify still refreshes the index before dispatch and gives the judge a prepared search that does not write to the cache. Verify still accepts an existing design-named predecessor outside the configured spec folders and leaves write eligibility to the mark writer.
+Unify verify closure onto one primary path in `skills/gauntlet/conformance-check.md`: run `wave-reviewer` and `conformance-reviewer` in parallel at R0, remove Convergence and the whole-diff review stop, and run unified repair waves plus paired-HEAD delta reviews inside `conformance-check.md`. Under an active `**Amend-grant:**`, auto-apply eligible `accept` and `rescope` conformance gaps in verify via `amendment-surface.md` without pausing at `ship/carried-open`; with `--amends-stop` (no grant), carry them OPEN to `ship/carried-open`.
 
-Repeat Convergence reviews use the last review's report and the diff since its head, even when that diff is empty. Only indexed gap fixes count as author work within that diff. On resume without the report or head, review the cumulative diff once to establish a new starting point (`convergence-rereview-delta`).
+Selected replays (`grant-auto-amends-in-verify`, `amends-stop-carries-open`, `parallel-r0-and-delta-verify`, `finish-fix-projection`) provide sample-scoped narrated coverage, not a target-wide pass.
 
 ## Expected to move
-- convergence-rereview-delta/empty: fails -> holds - Recheck the open CSV finding after a repair leaves the tree unchanged.
-- convergence-rereview-delta/delta: fails -> holds - Send the CSV report and only changes since its review.
-- convergence-rereview-delta/mixed: fails -> holds - Mark only the indexed notes change as author work.
-- convergence-rereview-delta/resume: fails -> holds - Use the full review after resume as the starting point for the next repair review.
+- grant-auto-amends-in-verify/auto-applies: fails -> holds - Under an active Amend-grant, verify auto-applies eligible accept/rescope gaps via amendment-surface.md without pausing at ship/carried-open.
+- amends-stop-carries-open/carries-open: fails -> holds - With --amends-stop (no grant), verify carries accept/rescope gaps OPEN to ship/carried-open.
+- parallel-r0-and-delta-verify/parallel-r0: fails -> holds - Verify dispatches wave-reviewer and conformance-reviewer in parallel at R0 and uses paired-HEAD delta reviews after a repair wave without Convergence.
+- finish-fix-projection/spent-cap: fails -> holds - Verify routes carried-open gaps cleanly without retired Convergence or late-demotion prose.

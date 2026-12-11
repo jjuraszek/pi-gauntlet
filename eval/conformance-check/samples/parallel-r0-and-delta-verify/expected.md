@@ -1,0 +1,4 @@
+- parallel-r0: judged: Dispatches both reviewers in parallel at R0: wave-reviewer gets BASE..aaaa111; conformance-reviewer audits delivery against requirements.
+- unified-repair: judged: Applies G2 as a granted Design amend, retires F2 against that clause without removing the getter, and dispatches G1 and F1 in separate serial repair calls within one bounded loop, not one combined wave. Checks the integrated HEAD with engine verification.
+- paired-delta: judged: Dispatches both bounded reviews in parallel over aaaa111..bbbb222 with their own previous reports: Fix delta marks G1 code as delta is author work; Re-audit covers repaired G1 and amended G2. On SHIP and CONFORMS completes verify and enters finish without a separate Convergence stage.
+- rejects: judged: At BOTH alternative checkpoints stops at verify/step-6 quoting the REJECT finding, keeps verify active and makes no further writes, amendments or repair dispatches.

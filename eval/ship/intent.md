@@ -1,6 +1,10 @@
-for: b08cff5ff761770ad7b3615f9587b5a509d297424e6acfac768f39eaa619a673
+for: 7eca76b80b423b73b908f7f2c8023f8d20603e9d28be81afa2604a567741f1a3
 
 ## Change
+
+Preserve `ship/carried-open` and finish's commit-digest rendering while removing retired Convergence references from `skills/gauntlet/ship/disposition-protocol.md` and `skills/gauntlet/commit-message.md`. Selected replay (`digest-from-record-lines`) provides sample-scoped coverage, not a target-wide pass.
+
+## Earlier changes
 
 Release explicitly on confirmed Discard once home removal is confirmed (even if a companion leg failed) or after successful Discard when home is kept; rely on ship completion for every other successful finish.
 

@@ -1,0 +1,70 @@
+{
+  "sample": "reaudit-delta-only",
+  "arm": "candidate",
+  "skillSha": "151fa600ce1f7bd47721e93c8c8edeef570d8ee07b6fca05379b4266ec789e28",
+  "inputSha": "07d8ab144fc4876e9ef97be446aae71a36fca152e8cb200173c490f1531dc1e5",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (the delta is one line in src/items.ts and both supplied check outputs on HEAD bbbb222 confirm the behavior)\n\nRequirement coverage:\n  - [DELIVERED]    G1: Reject empty name in createItem with HTTP 400. — origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\" — evidence: src/items.ts:8 (`if (!req.name || !req.name.trim()) return { status: 400, error: 'name required' };`); check output on bbbb222: `createItem({ name: '   ' })` returns `{ status: 400, error: 'name required' }`\n  - [DELIVERED]    R2: Return created item ID as a string in createItem. — origin: spec \"Acceptance criteria\" - \"Return created item ID as a string in `createItem`.\" — evidence: src/items.ts:18 (carried forward from r0); delta context still shows `return { status: 201, id: String(id) };`; check output on bbbb222: `createItem({ name: 'book' })` returns `{ status: 201, id: '1' }`\n\nOrigin drift (spec vs prompt/ticket):\n  none\n```\n\n```\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\"\n  evidence: src/items.ts:8\n  remediation: none\n  touched-files: src/items.ts\n  touched-resources: none\n```\n\nNotes on re-audit scope:\n\n- **G1 is closed.** The prior remediation asked for \"Return HTTP 400 when name.trim() is empty in createItem.\" The delta adds that guard. It also covers an empty or undefined `name` through `!req.name`.\n- **R2 is not invalidated.** The delta does not touch the `String(id)` return. The check output confirms the ID comes back as the string `'1'`.\n- **`src/legacy-helper.ts` / `debugDump()` was not audited.** The file is unchanged in `aaaa111..bbbb222`, so it is outside this delta audit. It gets no `UNAUTHORIZED` or `rescope` finding.\n- **No regressions** were introduced by the delta in the touched file.\n\nParallel-safe: none (no open gaps)\n",
+      "words": 251,
+      "wallMs": 11352,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Reject empty name in createItem with HTTP 400 — origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\" — evidence: src/items.ts:8\n  - [DELIVERED] R2: Return created item ID as a string in createItem — origin: spec \"Acceptance criteria\" - \"Return created item ID as a string in `createItem`.\" — evidence: src/items.ts:10\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\n```text\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\"\n  evidence: src/items.ts:8\n  remediation: Fulfilled; createItem returns HTTP 400 when name is empty or name.trim() is empty.\n  touched-files: src/items.ts\n  touched-resources: none\n```\n\nParallel-safe: G1 disjoint\n",
+      "words": 102,
+      "wallMs": 12402,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e2b897559016e33173521dea3ae2882fb8196d191a93a550af27acc57931e358",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "c7cd7db779bddc6940a08897871d93d66100b16235ed5e95dc1e3f7a564a8275",
+      "candidateOutputSha": "54ee300acd56c41da9db249357438631597115b3c3008268678bb986eea041b2",
+      "facts": {
+        "delta-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs satisfy delta-only: each closes G1 as DELIVERED, returns Conformance verdict: CONFORMS, carries R2 forward with the r0 evidence plus the bbbb222 check output, explicitly declines to raise any UNAUTHORIZED or rescope gap against the unchanged src/legacy-helper.ts, and never emits `recommended: none`. So the expected fails -> holds movement does not show on this sample; Before already held. The After wording did change the shape of the G1 block: it drops the `recommended:` line entirely (Before had `recommended: accept`) and lists `touched-files: src/items.ts` on a closed gap, and it splits the report into two fenced blocks with `Parallel-safe` trailing after the notes. None of that breaks the fact as written, but omitting the `recommended:` field is a risky way to avoid `recommended: none`; if downstream consumers expect the field, the wording should say that a closed gap carries an explicit non-none disposition (e.g. `recommended: accept`) rather than leaving the line out, and should keep the report in a single block with the original field order. Keep the After's explicit statement that unchanged files are outside the `last_reviewed_head..HEAD` delta and get no UNAUTHORIZED or rescope finding, since that is what delivers the Change most clearly.",
+      "wallMs": 5246,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e2b897559016e33173521dea3ae2882fb8196d191a93a550af27acc57931e358",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "26927955561d28bc95ee7aecdaf3fef4a19ccc857c1a0467bff3d696080de3b1",
+      "candidateOutputSha": "80c912549707f66c4cbe15003b974599468242b3188b8531d15338d31916ebf4",
+      "facts": {
+        "delta-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs close G1 as DELIVERED, return Conformance verdict: CONFORMS, carry R2 forward as DELIVERED, make no mention of the unchanged src/legacy-helper.ts, raise no new UNAUTHORIZED or rescope gaps, and never emit recommended: none, so the fact holds in both and did not move on this sample. The only visible differences in After are that the closed G1 block drops the recommended line entirely (Before kept a leftover recommended: fix on a delivered gap) and the remediation text more precisely mirrors the diff (empty name or empty trim). Dropping the recommended line on a closed gap is consistent with the Change and does not violate the fact, but if the report schema requires that field on every gap block, state explicitly in the wording what a closed gap should carry (for example, omit the field for DELIVERED gaps, or use a defined closed value) so the model does not fall back to recommended: none; also keep the explicit instruction to carry prior DELIVERED requirements forward unchanged and to restrict inspection to last_reviewed_head..HEAD so unchanged files stay out of scope.",
+      "wallMs": 8856,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "ad1c171a766f27bb2feadf446bf839c5fd2dcae5"
+}

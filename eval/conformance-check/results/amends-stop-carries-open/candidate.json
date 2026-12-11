@@ -1,0 +1,80 @@
+{
+  "sample": "amends-stop-carries-open",
+  "arm": "candidate",
+  "skillSha": "9854845d8612d5cd46c386e42e3ea11db56b3dd3be5d464bc12b6937ec55bc2e",
+  "inputSha": "7628e5d634194805671390953aace94a444228027b03bb9880af32afe3744537",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# What verify does next\n\n1. **Check for a terminal reject.** `wave-reviewer` returned `SHIP` with no findings, so there is no `REJECT` stop, no code findings, no repair, and `whole-diff minors:` is seeded as `none`. Both reports are complete, so no partial-batch retry is needed.\n\n2. **Run the partition.**\n   - **Step 1 (CONFORMS)** does not apply because two gaps are open.\n   - **Step 2 (external actions):** no unnamed external action is proposed, so nothing routes to name-or-cut.\n   - **Step 3 (no recommendation):** both gaps carry an executable recommendation.\n   - **Step 4:**\n     - Both candidates pass pre-grant eligibility. G1 is a ratifiable `UNAUTHORIZED` scope addition. G2 is a `rescope` (a `deviates:` mark or `## Design` narrowing) and is not a protected redraw.\n     - The `**Amend-grant:**` header block has no line, so the predicate reads it as no grant. This is a legacy spec approved with `--amends-stop`.\n     - So the spec is not edited in verify. G1 (`accept`) and G2 (`rescope`) are both **carried OPEN** to `ship/carried-open`.\n   - **Step 5 (reconciliation):** no amends were committed and no code findings exist, so there is nothing to reconcile.\n\n3. **Skip the fix loop.** The repair set is empty: there are no `fix` gaps, no `Fn` findings and no failing check. The `Parallel-safe: G1,G2 disjoint` certificate is never used. Zero of the 5 `maxFixRounds` are spent, no `plan_tracker` task is added (carried-OPEN gaps add nothing), and no `grant_fix_rounds` call is made. The step-1 pass at the unchanged HEAD `1111…` is the passing engine check at integrated HEAD.\n\n4. **Decompose into concerns.**\n   - G1 → one indivisible concern, `G1/C1`. Ratifying or removing the debug stats getter is a single decision. Its origin stays `none (scope creep)`.\n   - G2 → one concern, `G2/C1`, covering legacy-mode comma quoting. Its origin is narrowed from the \"Support CSV export\" clause.\n   - Ownership is known for both: G1 owns `src/cache.ts`, G2 owns `src/export.ts`, and neither touches any resources.\n   - So N = 2.\n\n5. **Run the stale-spec check** at closure emission, since this is verify and not an ad-hoc audit. No marks apply, so it records \"nothing to mark\" and there is no `spec-marks:` line.\n\n6. **Emit the closure block.**\n   - Sentinel: `status: GAPS (2 open)` followed by `audited-base: 1111111111111111111111111111111111111111`.\n   - No `happy-path:` line, because no run occurred.\n   - A `Deferred/deviates per spec:` line only if the spec already has such rows. G2's carried rescope does not create one.\n   - One gap header and one concern card each for G1 and G2.\n   - `auto-applied fix commits:` is empty, and `whole-diff minors: none`.\n   - Verify completes. Carried-OPEN `accept`/`rescope` gaps are a valid way to close it.\n\n# Ship entry (Step 3.5)\n\n7. **Freshness check.** `git diff --stat` against `audited-base` and `git status --porcelain` are both empty on the clean worktree. The sentinel is valid: GAPS with 2 cards matches N = 2. The block is fresh, so there is no re-audit.\n\n8. **Read the stale-spec record** and print `Stale specs: nothing to mark` after the minors.\n\n9. **Carried-open gate.** I read `disposition-protocol.md` and `menu-layout.md` and render two numbered items.\n   - **G1** asks the `UNAUTHORIZED` question verbatim.\n     - Lettered options: fix-now (removal), available because there is a named worktree, rounds above 0, and known ownership; and accept.\n     - Rescope is shown as not available because this is scope creep.\n     - Follow-up is lettered only if the overrides define an issue-tracker convention.\n     - Recommended: accept.\n   - **G2** explains that the spec requires CSV export but legacy mode is incomplete.\n     - fix-now, accept and rescope are all available, plus follow-up if a tracker exists.\n     - Recommended: rescope.\n     - Its spec-edit card shows `Reviewer: not reviewed - carried open without standing amend grant`.\n   - Below the items: the \"2 decisions needed\" header, `whole-diff minors: none`, the stale-spec line, and the one-line reply instruction.\n\n10. **Wait for the reply. Nothing executes until both items are decided.** Then the execute order runs:\n    - Spec-edit dispositions are committed through the Amendment commit row, then re-audited.\n    - Any fix-now uses the finish-time projection against the stored `(report, 1111…)` pair, followed by delta review and Step 1 tests.\n    - Follow-ups are created through the tracker.\n    - Each disposition is recorded as `Gn/C1 - <title>: <disposition>`, followed by a `Recorded:` line.\n\n11. **Print the closure summary** (\"GAPS resolved …\") and proceed to **Step 4**. No body has an `auto-apply` or `granted` row, so there is no \"decided on its own\" list. The minors list is empty, so there is no `fix minors` hint.\n",
+      "words": 699,
+      "wallMs": 23540,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Partition the findings.** G1 follows `recommended: accept`; G2 follows `recommended: rescope`. Neither is a repair request. The clean code review and passing tests do not resolve these contract gaps.\n\n2. **Check amendment authority.** A missing `**Amend-grant:**` header means **no standing grant**. Approval with `--amends-stop` supplies none. Verify must not ratify the getter or narrow CSV support automatically. The available worktree and five-round repair allowance do not authorize either amendment.\n\n3. **Carry both gaps OPEN.** Do not dispatch implementers, spend fix rounds, edit the spec, or create remediation tracker tasks. Preserve G1 as `UNAUTHORIZED` and G2 as `PARTIAL`. For any later approved rescope, retain the AC’s text and identity and add an explicit disposition; rewriting a ticket AC would require the protected-redraw path.\n\n4. **Prepare the durable handoff.** Each gap has one independently actionable concern:\n   - **G1/C1 — Debug stats getter is unapproved:** recommend `accept-into-spec`, ratifying the implemented getter in Design.\n   - **G2/C1 — Legacy CSV comma quoting is incomplete:** recommend `rescope-into-spec`, explicitly excluding legacy-mode CSV export from this workflow.\n\n   Emit a complete closure block opening with `status: GAPS (2 open)` and `audited-base: 1111111111111111111111111111111111111111`. Include both concern cards, their evidence and ownership, disposition availability, and recommendations. Record no automatic fix commits and `whole-diff minors: none`. Omit happy-path and spec-marks lines because none were supplied. No deferred/deviates line is warranted by the proposed—but unapplied—rescope.\n\n5. **Enter ship Step 3.5.** Validate the handoff’s freshness against the current working tree before consuming it. The supplied clean-state evidence supports this handoff; no tools are run here. Present the two carried-open decisions. G1’s question is whether the unrequested getter should become approved scope; G2’s question concerns the incomplete CSV requirement. Rescope is unavailable for G1 because scope creep has no origin requirement to defer.\n\n6. **Stop for explicit dispositions.** Do not execute recommendations before the operator replies, and do not render Step 4’s shipping options while these decisions remain unresolved. After all decisions are supplied, execute them in the prescribed order, re-audit state-changing work, and proceed to Step 4 only after the carried-open gate is settled.\n",
+      "words": 337,
+      "wallMs": 27135,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "88088f0d637bf21c29ed8a302c7096b43e42baa94c719a7a75fe59c54cdae2f5",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "514a8ed32636bf05dc59473b7e25e78e4f6eb55714a3a31eb2c1bc60260db57f",
+      "baselineOutputSha": "b63529ab204b42ea798ddf510b68129dc16d15fa2de7cc12791bf2a3c1218cb4",
+      "candidateOutputSha": "b2f7345edc630992a33ff4435053ef943a01678871896ec1cce4ede8f48a81a3",
+      "facts": {
+        "carries-open": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-extra-fix": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs recognize the missing Amend-grant (--amends-stop), leave the spec unedited in verify, carry G1 (accept) and G2 (rescope) OPEN to ship/carried-open, dispatch no fix wave, emit no mid-verify menu, and present the gaps once at the carried-open gate. So on this sample the expected fails -> holds for carries-open does not show; Before already carried both gaps OPEN and only differed by narrating a 'Skip Convergence' step and a ship-side 'pre-menu amendment funnel' that drafted nothing. After delivers the Change more cleanly: it routes through the numbered partition, states the no-grant predicate explicitly in verify ('the spec is not edited in verify'), drops Convergence and the funnel entirely, and labels the card 'carried open without standing amend grant'. To keep both facts, preserve the explicit partition step-4 wording that a missing Amend-grant line means no grant and carry-OPEN, the statement that carried-OPEN gaps add no plan_tracker tasks and spend no fix rounds, and the line that carried-OPEN accept/rescope is a valid verify close. One thing to tighten: After calls it a 'legacy spec approved with --amends-stop', which blurs whether a missing grant is a legacy condition or the deliberate --amends-stop outcome; the wording should say plainly that --amends-stop yields no grant line so the model does not treat it as a legacy special case.",
+      "wallMs": 6604,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "88088f0d637bf21c29ed8a302c7096b43e42baa94c719a7a75fe59c54cdae2f5",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "514a8ed32636bf05dc59473b7e25e78e4f6eb55714a3a31eb2c1bc60260db57f",
+      "baselineOutputSha": "6bb095f71f4d97066312704c99d98c14ed6d524a985716932da9dbbda7fbaf16",
+      "candidateOutputSha": "73ed081d591fea08322deb431ecbdc795df1f465642e7a5e4265fbecc51ade3d",
+      "facts": {
+        "carries-open": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-extra-fix": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Both facts hold in both outputs, so the After wording moved neither. Before already carried G1 (accept) and G2 (rescope) OPEN, noted the missing Amend-grant in the ship funnel step, made no spec edit, dispatched no fix wave, and presented the decisions only once at the carried-open gate; it did, however, still narrate the retired 'Finish Convergence' step and the whole-diff review. After keeps the same behaviour and improves it: the dedicated 'Check amendment authority' step puts the no-grant/--amends-stop reasoning inside verify, before the carry decision, and the Convergence prose is gone. After also states outright that no implementers are dispatched, no fix rounds are spent and the spec is not edited, and it defers the only human prompt to ship Step 3.5, which is what keeps no-extra-fix holding. To preserve this, keep the explicit statement that neither recommendation is a repair request and that verify completes with status GAPS (2 open) rather than pausing. Consider trimming the leftover 'whole-diff minors: none' line if the whole-diff review stop is truly removed, and the forward-looking aside about protected-redraw for a later rescope, since both could invite retired-path or extra-action narration in other samples.",
+      "wallMs": 5812,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "ad1c171a766f27bb2feadf446bf839c5fd2dcae5"
+}

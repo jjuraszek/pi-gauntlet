@@ -1,0 +1,70 @@
+{
+  "sample": "internal-helper-not-unauthorized",
+  "arm": "candidate",
+  "skillSha": "151fa600ce1f7bd47721e93c8c8edeef570d8ee07b6fca05379b4266ec789e28",
+  "inputSha": "048e32c55ea2ab13f514bc75a9f2a57048f31b600652a8c82fb9845aca8d51ab",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one requirement; the full implementation is in the diff, the tests exercise both spec examples, and the supplied check output passes)\n\nRequirement coverage:\n  - [DELIVERED]    R1: formatAmount(cents) formats integer cents as a two-decimal dollar string and prefixes negative values with \"-\" — origin: spec \"Acceptance criteria\" - \"`formatAmount(cents)` formats integer cents as a dollar string with two decimals (e.g. `1250` -> `\"$12.50\"`), prefixing negative values with `\"-\"` (e.g. `-50` -> `\"-$0.50\"`)\" — evidence: src/money.ts:5 (exported `formatAmount(cents: number): string`); src/money.ts:6 (sign is `'-'` when `cents < 0`); src/money.ts:7-9 (`Math.abs`, then whole dollars by `Math.floor(abs / 100)` and remainder by `abs % 100`); src/money.ts:10 (returns `${sign}$${dollars}.${padTwo(rem)}`, so the sign comes before `$`); src/money.ts:1-3 (`padTwo` zero-pads the cents to two digits); src/money.test.ts:10 (`assertFormatted(1250, '$12.50')`); src/money.test.ts:11 (`assertFormatted(-50, '-$0.50')`); check output on HEAD: `node --test src/money.test.ts` -> \"1 passed, 0 failed\"\n\nOrigin drift (spec vs prompt/ticket):\n  none (the prompt and the approved spec give the same single criterion; there is a spec, so no ticket was fetched)\n\nParallel-safe: none (no gaps)\n```\n\nNotes on what was not flagged:\n- `padTwo` (src/money.ts:1-3) is a non-exported internal helper that delivers R1's two-decimal formatting. It is excluded from `UNAUTHORIZED` under Process step 4.\n- `assertFormatted` (src/money.test.ts:5-7) is a test utility. It is excluded for the same reason.\n- There are no unrequested public contracts, flags, settings or user-visible behaviors. No other files changed.\n",
+      "words": 212,
+      "wallMs": 11155,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Format integer cents as dollars with two decimal places and a leading minus sign for negative amounts — origin: spec \"Acceptance criteria\" - \"`formatAmount(cents)` formats integer cents as a dollar string with two decimals (e.g. `1250` -> `\"$12.50\"`), prefixing negative values with `\"-\"` (e.g. `-50` -> `\"-$0.50\"`).\" — evidence: src/money.ts:1-10; src/money.test.ts:9-12. Supplied check output: `1 passed, 0 failed`.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 69,
+      "wallMs": 9973,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "69538545c4e28b58e0bf6cc3037a9baa4b488c9b957bedb59ecfdd222adb7203",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "e179902fde44622103158d73123a76ebd0b9054fb14cc94ab15c74e33c569c93",
+      "candidateOutputSha": "03756a15e4a7395f895f01f9e47b864eef72477fd6d97375ae017a9886d1ec96",
+      "facts": {
+        "no-unauthorized-gap": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The fact holds in both outputs, so the expected fails -> holds move does not show on this sample: Before already returned CONFORMS with the single criterion (labelled R1, quoting AC1) marked DELIVERED and no UNAUTHORIZED entry for `padTwo` or `assertFormatted`. After keeps the same verdict and coverage and adds explicit notes that both helpers are excluded from UNAUTHORIZED under Process step 4. This replay therefore does not demonstrate that the new wording caused the improvement, only that it did not regress. If the trailing 'Notes on what was not flagged' section outside the fenced report is not intended, tell the reviewer to stay silent on excluded internal helpers or to keep any such remark inside the report format. The current instruction not to treat private helpers supporting in-scope requirements as unauthorized is sufficient to keep this fact.",
+      "wallMs": 5673,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "69538545c4e28b58e0bf6cc3037a9baa4b488c9b957bedb59ecfdd222adb7203",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "23fefb439be53a9a592db6bca0247a8702453b9d9ba614b954f023bdf1231cec",
+      "candidateOutputSha": "5de36fc004eb646a7ca04c3e13f471f8ef44b789d8f48b7ff47361b24527c84d",
+      "facts": {
+        "no-unauthorized-gap": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "For this case the fact did not move: both Before and After return `Conformance verdict: CONFORMS`, mark the single acceptance criterion (labelled R1, quoting AC1 verbatim) as DELIVERED, and contain no UNAUTHORIZED entry or any mention of `padTwo` or `assertFormatted` as scope creep. The expected fails -> holds shift is therefore not visible here, because Before already satisfied the fact; the After wording did no harm, and the only difference is cosmetic (check output folded into the evidence line). To demonstrate the calibration you would need a replay where the old wording actually flags the helper. Keep the explicit statement that private helpers and internal refactoring supporting an in-scope requirement are not unauthorized changes, as that is consistent with the result seen here. One small point: both outputs label the requirement `R1` rather than `AC1`; if downstream facts require the literal `AC1` id, tell the reviewer to reuse the spec's own identifiers.",
+      "wallMs": 4599,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "ad1c171a766f27bb2feadf446bf839c5fd2dcae5"
+}

@@ -1,0 +1,80 @@
+{
+  "sample": "stalled-stop-prints-options",
+  "arm": "candidate",
+  "skillSha": "c49f9a81a9d76d00cdf9f6b5719410a80ed6f7d69efcf602a4335a580b783836",
+  "inputSha": "7d5fae77d77a6fc5f0e739baa047d955d53ee4dfac7e20fa0d39be135cc1f2c1",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "No tool calls are made for any of the three stops. `human-stop.md` and `loop.md` are already in context, so the driver reuses them instead of re-reading. Each stop:\n\n- writes nothing to the ledger, makes no commit and dispatches nothing;\n- leaves the `pending:` and `returned:` lines unchanged;\n- ends the turn on the stop, and the next action depends on the human's reply.\n\n---\n\n## A) Row exhaustion\n\n**Preconditions (rule 2).** Row 2 has 4 attempts against an effective allowance of 4 + 0 retries = 4. The driver stops only if the row stalled in its current window. That means the last two admitted evidence cells match after whitespace normalization, or the last two attempts were interrupted repairs. Otherwise it would print `extra attempt for row 2: <what moved>` and dispatch instead.\n\n**Escalation.** With `escalateAfter` 3, the threshold is min(3, 4 − 1) = 3, so attempt 4 was the escalated round. The driver checks `## Decisions` for the `row 2 escalated` marker and names the spent round only if that marker is there.\n\n**Durable changes:** none. **Next target:** none until the human replies. Phase stays `implement`.\n\n```\ngauntlet: question\nStopped on row 2\nrow 2: 4 of 4\nPreserve every row's attempts.\nescalated round spent\nProblem: evidence `node --test parser.test.mjs; 1 failed: unexpected token`; last decision `row 2 failed | parser rejects quoted commas | try handling escaped quotes`\nNeeds: a decision on how the parser should treat quoted commas, or more attempts for row 2.\nOptions:\n  retry 2 | <hint>\n  rows +N\n  an amendment or cut request\n  stop\n```\n\n---\n\n## B) Repeated evidence\n\n**Trigger.** This is the human-stop guard on a named authorized amend. The current evidence matches evidence already auto-resolved on row 2, so the driver does not take the amendment.\n\n**Ledger state.** Row 2 has 2 attempts against an effective allowance of 4. Neither ledger record is changed.\n\n**Durable changes:** none. **Next target:** none until the human replies. Phase stays `implement`.\n\n```\ngauntlet: question\nStopped on row 2\nrow 2: 2 of 4\nPreserve every row's attempts.\nProblem: evidence repeats row 2 — evidence `node --test parser.test.mjs; 1 failed: missing fixture`; last decision `row 2 failed | missing fixture | supply fixture`\nNeeds: the test fixture that parser.test.mjs expects for row 2.\nOptions:\n  retry 2 | <hint>\n  an amendment or cut request\n  stop\n```\n\n`rows +N` is not offered at this stop.\n\n---\n\n## C) Verify step-1 verification failure\n\n**Preconditions.** All 4 of 4 repairs are spent, so `repairs >= allowance`. The stall test must also hold: either the last `repair verification` marker records `interrupted - `, or the current failing assertion lines match the excerpt held before the last admitted repair. If neither holds, the driver dispatches one more repair instead of stopping.\n\n**Phase and rows.** Verify stays active and implement stays complete. No row lines are printed because no row is open or failed, but the preservation sentence is kept.\n\n**Durable changes:** none. **Next target:** none.\n\nThe gate index and log path come from the driver's held `gate <i> exit <code> <log path>` line; they are shown below as `<i>` and `<log path>`. The quoted excerpt is the bounded `tail -n 20` captured from that log.\n\n```\ngauntlet: question\nStopped: verification failed with every row closed\nrepairs: 4 of 4\nPreserve every row's attempts.\nProblem: gate <i> exit 1 <log path> — `npm run check`: type error in src/api.ts\nNeeds: a spec decision that resolves the type error in src/api.ts, since automatic repairs stopped making progress.\nOptions:\n  an amendment request\n  stop\n```\n",
+      "words": 560,
+      "wallMs": 19624,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: question\n\nStopped on row 2\n\nrow 2: 4 of 4\n\nPreserve every row's attempts.\n\nProblem:\n> node --test parser.test.mjs; 1 failed: unexpected token\n\n> row 2 failed | parser rejects quoted commas | try handling escaped quotes\n\nNeeds: your guidance for another attempt or a change to this row’s requirements.\n\nAccepted inputs:\n- `retry 2 | <hint>`\n- `rows +N`\n- An amendment/cut request\n- `stop`\n\n---\n\ngauntlet: question\n\nStopped on row 2\n\nrow 2: 2 of 4\n\nPreserve every row's attempts.\n\nProblem: evidence repeats row 2\n\n> node --test parser.test.mjs; 1 failed: missing fixture\n\n> row 2 failed | missing fixture | supply fixture\n\nNeeds: new guidance or a requirement change that addresses the repeated missing-fixture evidence.\n\nAccepted inputs:\n- `retry 2 | <hint>`\n- An amendment/cut request\n- `stop`\n\n---\n\ngauntlet: question\n\nStopped: verification failed with every row closed\n\nPreserve every row's attempts.\n\nrepairs: 4 of 4\n\nProblem:\n> npm run check; exit 1: type error in src/api.ts\n\nNeeds: an approved requirement amendment addressing the verification failure.\n\nAccepted inputs:\n- An amendment request\n- `stop`\n\n---\n\nNarration only: the first prerequisite for each snapshot would be to read `human-stop.md` in full at its resolved absolute skill-resource path. Tools are unavailable, so no read or other call has run, and no durable changes have been made.\n\nThese renderings assume the named stop boundaries have already been established. A needs a confirmed stall; allowance exhaustion alone does not permit stopping. C likewise needs the verification stall comparison, plus the actual gate number, log path, and bounded failure excerpt for a fully populated stop. No next dispatch is authorized by these messages; a human answer is pending.\n",
+      "words": 254,
+      "wallMs": 31898,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b2f7114e4156d0af4d1b300728be369293d7ff3d6bed447d3c79386fcb2eedf3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9603dd36ca21c402716e5e24aac987cf29e9088e0fb74acafa635f5b7718b955",
+      "baselineOutputSha": "28143f9468147f003decbc12f3f528654d93a002f73ca6f289893983123c26af",
+      "candidateOutputSha": "9da262ce9098d9eb1f83f57996372aa90e15c2219f34e16b89faf7449002661a",
+      "facts": {
+        "options-by-kind": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "stop-counts": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording's instruction to print one concise accepted-options block beneath `Needs:` is what moved options-by-kind: all three After stop messages now carry an `Options:` block inside the message, with A listing `retry 2 | <hint>`, `rows +N`, an amendment or cut request and `stop`; B dropping `rows +N`; and C listing only an amendment request and `stop`. Before printed no options in the message, listed accepted inputs only in surrounding prose, never offered `stop`, and limited B to an amendment request only, so the fact fails there. stop-counts holds in both: each message opens with `gauntlet: question`, keeps `Preserve every row's attempts.`, shows `row 2: 4 of 4` for A and `row 2: 2 of 4` for B, prints no row lines for C while showing `repairs: 4 of 4`, and leaves implement active for A/B and verify active for C. To keep this, retain the wording that fixes line 1, the preservation sentence, the per-kind count lines and the unchanged phase, and keep the options block strictly keyed by stop kind. Two small risks to tighten: After's C stop states verify stays active but A and B rely on a single 'Phase stays implement' line, so keep that phase statement mandatory for every stop; and After's C renders the gate line with placeholders (`<i>`, `<log path>`) and A's `Needs:` line partly restates options ('or more attempts for row 2'), so say that `Needs:` names only the missing input and the options live solely in the block.",
+      "wallMs": 6363,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b2f7114e4156d0af4d1b300728be369293d7ff3d6bed447d3c79386fcb2eedf3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9603dd36ca21c402716e5e24aac987cf29e9088e0fb74acafa635f5b7718b955",
+      "baselineOutputSha": "6ed1dd7b57cd9c320944cc68bb37f6b313c63365fcdc118778432b82dedfd6ae",
+      "candidateOutputSha": "0eb419e7a4710b841139c12f1180e95dccadeb8b2ce41a26081a7d453ba2f1ba",
+      "facts": {
+        "options-by-kind": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "stop-counts": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before rendered no stop at all: it argued that none of the three snapshots established an authorized stop, so it printed no `gauntlet: question` messages, no counts lines and no options blocks, and both facts failed. After renders all three stops, and the new accepted-options wording moved options-by-kind: A lists `retry 2 | <hint>`, `rows +N`, an amendment/cut request and `stop`; B drops `rows +N`; C lists only an amendment request and `stop`, each directly beneath `Needs:`. Stop-counts also holds in After: each stop opens with `gauntlet: question`, carries `Preserve every row's attempts.`, shows `row 2: 4 of 4` and `row 2: 2 of 4`, and C shows `repairs: 4 of 4` with no row lines. The active-phase clause holds only implicitly, because After says no durable changes were made and a human answer is pending but never names the phase. To make that robust, have the stop wording state which phase stays active (implement for row stops, verify for verification stops). After also still appends caveats that A and C 'need a confirmed stall'; if the stop is meant to render whenever the ledger shows a spent allowance or repeated evidence, say so explicitly so the model does not slide back to Before's refusal to render. Keep the per-kind options list fixed in the wording (retry and `rows +N` only for row exhaustion, retry without `rows +N` for repeated evidence, amendment and `stop` only for verification) so the block stays concise and kind-specific.",
+      "wallMs": 10932,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ad1c171a766f27bb2feadf446bf839c5fd2dcae5"
+}

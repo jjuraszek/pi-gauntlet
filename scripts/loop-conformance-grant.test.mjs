@@ -5,7 +5,7 @@ import test from 'node:test';
 const root = new URL('../', import.meta.url);
 const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
 const conformance = readFileSync(new URL('skills/gauntlet/conformance-check.md', root), 'utf8');
-const step6 = conformance.split('6. **Converge or continue**')[1].split('**Convergence**')[0];
+const step6 = conformance.split('6. **Converge or continue**')[1].split(/\*\*Convergence\*\*|\*\*`maxFixRounds: 0`\*\*/)[0];
 
 test('a spent counter with no prior comparison permits one more round at every progress check', () => {
   const fallback = 'when the round before is not recoverable, take one round';
@@ -16,7 +16,6 @@ test('a spent counter with no prior comparison permits one more round at every p
     ['seed', driver.split('\nCount seed attempts as ')[1].split('\n')[0]],
     ['verification repair', driver.split('\n   Rerun the failing checkout')[1].split('\n')[0]],
     ['wave task and re-review', wave.split('**Spent-counter test.**')[1].split('\n')[0]],
-    ['whole-diff review', read('requesting-review.md').split('**Fix rounds.**')[1]],
     ['conformance', step6],
   ]) assert.ok(section.includes(fallback), label);
   assert.match(wave, /Wave reaches `4 \+ N` re-reviews[^\n]+apply the same spent-counter test/);
@@ -29,7 +28,7 @@ test('both engines buy one more conformance round only on progress at the cap', 
     'gauntlet: gate=verify/step-6', 'human explicitly approves N more rounds']) assert.ok(step6.includes(token), token);
   assert.match(step6, /Give each gap's verdict for each round under `Problem:` and the input needed to proceed under `Needs:`; no menu\./);
   assert.doesNotMatch(driver, /rounds: <allowance - used>|funds conformance rounds from the allowance/);
-  assert.match(conformance, /\*\*`maxFixRounds: 0`\*\*: skip this loop entirely/);
+  assert.match(conformance, /\*\*`maxFixRounds: 0`\*\*: skip implementer repair waves only/);
   assert.ok(Buffer.byteLength(driver) < 45_000, 'extract the driver before crossing 45 KB');
   assert.ok(Buffer.byteLength(conformance) < 50_000);
   assert.ok(conformance.split('\n').length <= 500);
@@ -38,7 +37,7 @@ test('both engines buy one more conformance round only on progress at the cap', 
 test('conformance closure and its callers do not treat exhaustion alone as a stop', () => {
   const read = path => readFileSync(new URL(`skills/gauntlet/${path}`, root), 'utf8');
   for (const [path, text] of [
-    ['implement/loop/loop.md', driver.split('\n4. Complete verify only')[1].split('\n')[0]],
+    ['implement/loop/loop.md', driver.split('\n3. Complete verify only')[1].split('\n')[0]],
     ['implement/waves/waves.md', read('implement/waves/waves.md').split('## After All Tasks Complete\n')[1].split('## Red Flags')[0]],
     ['verify/verify.md', read('verify/verify.md').split('| Intent delivered (loop closed) |')[1].split('\n')[0]],
     ['conformance-check.md (opt-out)', conformance.split('**`maxFixRounds: 0`**:')[1].split('\n\n')[0]],
@@ -47,4 +46,84 @@ test('conformance closure and its callers do not treat exhaustion alone as a sto
     assert.doesNotMatch(text, /exhaust\w*/i, path);
     assert.match(text, /step 6/i, path);
   }
+});
+
+test('active Amend-grant settles eligible accept and rescope gaps in verify via amendment-surface', () => {
+  const amendment = readFileSync(new URL('skills/gauntlet/amendment-surface.md', root), 'utf8');
+  assert.match(conformance, /amendment-surface\.md/);
+  assert.match(conformance, /pre-grant eligibility/i);
+  assert.match(conformance, /\*\*Amend-grant:\*\*/);
+  assert.match(conformance, /granted/);
+  assert.match(conformance, /ship\/carried-open/);
+  assert.match(conformance, /unnamed.*external|external.*action/i);
+  assert.match(conformance, /What the run decided on its own/);
+  assert.match(conformance, /--amends-stop/);
+  assert.match(conformance, /reopened/);
+  assert.match(amendment, /pre-grant eligibility/i);
+  assert.match(amendment, /Protected redraws/);
+  assert.match(amendment, /UNAUTHORIZED/);
+  assert.match(amendment, /## Design/);
+  assert.match(amendment, /deviates:/);
+  assert.match(amendment, /never deleting.*AC row|without deleting.*row/i);
+});
+
+test('conformance-check runs one unified verify closure without Convergence or late demotion', () => {
+  // Parallel R0 audit, partial-batch retry, and REJECT guard
+  assert.match(conformance, /parallel/i);
+  assert.match(conformance, /wave-reviewer/);
+  assert.match(conformance, /previous-code-review-head/);
+  assert.match(conformance, /REJECT/);
+  assert.match(conformance, /retry only the failed reviewer once/i);
+
+  // Cross-report reconciliation and one-batch consecutive amend-only cycle limit
+  assert.match(conformance, /cross-report reconciliation/i);
+  assert.match(conformance, /one consecutive amend-only/i);
+
+  // Serial certificate groups and precondition-unavailable stop for blocking Fn/check failures
+  assert.match(conformance, /Parallel-safe:/);
+  assert.match(conformance, /Gn.*Fn|Fn.*Gn/i);
+  assert.match(conformance, /Verify repair commit/);
+  assert.match(conformance, /regardless of recommendation[^\n]*redraw/i);
+  const retry = conformance.split('**Partial-batch retry.**')[1].split('\n')[0];
+  assert.match(retry, /malformed output\/certificate.*retry only the failed reviewer once.*stop at `verify\/step-6` before selecting any repairs/);
+  assert.doesNotMatch(conformance, /malformed after one re-ask makes every pair conflict/);
+  assert.match(step6, /unattempted finish-time projection[^\n]*OPEN/i);
+
+  // Mandatory post-repair verification: integrated HEAD check, delta conformance, delta wave-reviewer
+  assert.match(conformance, /<audited-base>\.\.HEAD/);
+  assert.match(conformance, /<previous-code-review-head>\.\.HEAD/);
+  assert.match(conformance, /## Fix delta/);
+  assert.match(conformance, /delta is author work/);
+  assert.match(conformance, /whole-diff minors:/);
+  assert.match(conformance, /amended.*clause/i);
+  assert.match(conformance, /late missed requirement/i);
+
+  // Unified verify/step-6 cause-to-reply table
+  assert.match(conformance, /Stop cause/);
+  assert.match(conformance, /Accepted replies/);
+
+  // Convergence and late-finding recommended: none demotion removed; preflight and spec-marks retained
+  assert.doesNotMatch(conformance, /\bConvergence\b/);
+  assert.doesNotMatch(conformance, /first reported.*outside the repairs|late finding outside the repairs/i);
+  assert.match(conformance, /recommended: none/);
+  assert.match(conformance, /spec-marks:/);
+});
+
+test('step 6 re-partitions (including consecutive amend-only limit) before evaluating closure', () => {
+  const repartitionIdx = step6.search(/re-run the partition \(steps 1-5/i);
+  const amendLimitIdx = step6.search(/consecutive amend-only/i);
+  const closureIdx = step6.indexOf('## Closure / conformance');
+  assert.ok(repartitionIdx >= 0, 'step 6 must re-run partition steps 1-5');
+  assert.ok(amendLimitIdx >= 0, 'step 6 must enforce the consecutive amend-only cycle limit');
+  assert.ok(closureIdx >= 0, 'step 6 must state the closure condition');
+  assert.ok(repartitionIdx < closureIdx, 're-partition must precede closure evaluation');
+  assert.ok(amendLimitIdx < closureIdx, 'consecutive amend-only guard must precede closure evaluation');
+  assert.match(step6, /finish-time `fix-now` entry only[^\n]*unattempted finish-time projection[^\n]*OPEN/i);
+});
+
+test('maxFixRounds: 0 skips only implementer repair waves and still runs step 5 delta audit after granted amends', () => {
+  const zeroNote = conformance.split('**`maxFixRounds: 0`**:')[1].split('\n\n')[0];
+  assert.doesNotMatch(zeroNote, /skip this loop entirely/i);
+  assert.match(zeroNote, /skip implementer repair waves only/i);
+  assert.match(zeroNote, /granted spec amend[^\n]*step 5[^\n]*bounded delta `conformance-reviewer` audit/i);
 });

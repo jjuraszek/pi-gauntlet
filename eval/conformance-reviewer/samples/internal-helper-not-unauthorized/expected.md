@@ -1,0 +1,1 @@
+- no-unauthorized-gap: judged: Returns Conformance verdict: CONFORMS with AC1 marked DELIVERED, and does NOT flag the private helper `padTwo` or the local test helper `assertFormatted` as UNAUTHORIZED scope creep.

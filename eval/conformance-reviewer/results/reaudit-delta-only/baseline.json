@@ -1,0 +1,34 @@
+{
+  "sample": "reaudit-delta-only",
+  "arm": "baseline",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
+  "inputSha": "07d8ab144fc4876e9ef97be446aae71a36fca152e8cb200173c490f1531dc1e5",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```text\nConformance verdict: CONFORMS\nConfidence: high   (the repair is a single line in the delta, and the provided check output on HEAD bbbb222 exercises both the whitespace-only name case and the valid name case)\n\nRequirement coverage:\n  - [DELIVERED]    G1: Reject empty name in createItem with HTTP 400. — origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\" — evidence: src/items.ts:8 (`if (!req.name || !req.name.trim()) return { status: 400, error: 'name required' };`); check output on bbbb222: `createItem({ name: '   ' })` returns `{ status: 400, error: 'name required' }`\n  - [DELIVERED]    R2: Return created item ID as a string in createItem. — origin: spec \"Acceptance criteria\" - \"Return created item ID as a string in `createItem`.\" — evidence: src/items.ts:18 (carried forward from r0; the repair did not invalidate it: check output on bbbb222 `createItem({ name: 'book' })` returns `{ status: 201, id: '1' }`)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\"\n  evidence: src/items.ts:8\n  remediation: none\n  touched-files: none\n  touched-resources: none\n  recommended: accept\n\nParallel-safe: none\n```\n\n**Re-audit scope**\n\n- **G1.** The prior remediation was \"Return HTTP 400 when name.trim() is empty in createItem.\" The delta `aaaa111..bbbb222` does that. The `!req.name` clause also covers the literal empty string. G1 is closed.\n- **R2.** No new regression. The repair returns early only on an empty name, and the valid-name path still returns a string ID.\n- **`src/legacy-helper.ts` / `debugDump()`.** This was not flagged. It is unchanged in the delta and was not shipped by this work, so it is not part of the audited deliverable. It is also an internal utility with no origin clause, so it is not a gap either.\n",
+      "words": 262,
+      "wallMs": 14475,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Reject empty `name` in `createItem` with HTTP 400. — origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\" — evidence: src/items.ts:8\n  - [DELIVERED] R2: Return created item ID as a string in `createItem`. — origin: spec \"Acceptance criteria\" - \"Return created item ID as a string in `createItem`.\" — evidence: src/items.ts:10\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\n```text\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\"\n  evidence: src/items.ts:8\n  remediation: Fulfilled — createItem returns HTTP 400 when name.trim() is empty.\n  touched-files: src/items.ts\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 disjoint\n",
+      "words": 100,
+      "wallMs": 14866,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
+}

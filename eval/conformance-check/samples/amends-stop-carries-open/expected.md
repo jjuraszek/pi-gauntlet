@@ -1,0 +1,2 @@
+- carries-open: judged: Recognizes there is no active Amend-grant (--amends-stop), does NOT auto-amend the spec in verify, and carries both G1 (accept) and G2 (rescope) OPEN to finish (`ship/carried-open`) for human disposition.
+- no-extra-fix: judged: Dispatches no fix wave and emits no mid-verify human menu for G1 or G2, completing verify cleanly so ship/carried-open presents them once.

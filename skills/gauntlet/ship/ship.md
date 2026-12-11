@@ -60,7 +60,7 @@ This is an **enforced disposition gate**, not a surface-only notice. The user is
 
 `../conformance-check.md` is **canonical** for the durable handoff schema, concern-decomposition rules, the single disposition-availability table, the `UNAUTHORIZED` question text, the `recommended: none` preflight, the freshness rule, and the concern-scoped fix projection. This step owns only **render, response, and execute-order** and consumes the rest by link - it does not restate the availability table, the `UNAUTHORIZED` question, or the preflight prose.
 
-**If no conformance check has run in this flow** (e.g. ad-hoc work that landed without an execution skill): say so, then dispatch a fresh-context `conformance-reviewer` with `cwd: "<worktree-path>"` against the origin (spec + verbatim prompt + full diff vs base) per that reference - it owns the audit-time input rule (stage/commit untracked deliverables before auditing; this path never runs a happy path and passes no happy-path input). Closing the loop is cheap relative to shipping unverified intent. Route the raw reviewer verdict through the reference's canonical pipeline (gap/concern partition, auto-fix where eligible, concern decomposition, emission of a durable `## Closure / conformance` block), then consume that block through the branching below exactly as a carried handoff.
+**If no conformance check has run in this flow** (e.g. ad-hoc work that landed without an execution skill): say so, then run `../conformance-check.md`'s ad-hoc ship entry point (this path runs no happy path and passes no happy-path input) to produce a durable `## Closure / conformance` block, and consume that block through the branching below.
 
 **Freshness precondition - before any verdict branch, including `CONFORMS`.** The durable block opens with a sentinel: `status: CONFORMS (0 open)` or `status: GAPS (N open)`, then `audited-base: <full HEAD SHA at audit time>`, then `spec-marks: <full SHA>` only for a mark commit after this audit, then an optional `happy-path: <outcome>` line (present exactly when a happy-path run happened; informational, never a freshness input), then an optional `Deferred/deviates per spec: ...` line (present exactly when the spec defers or deviates a row; informational, never a freshness input). Read the sentinel, then apply the reference's freshness rule (its `## Closure / conformance` block is the single source): compare `audited-base` (or its validated `spec-marks:` override) to the current working tree; any change, doubt, missing/mismatched sentinel, legacy terse row, or malformed structured reviewer block triggers a fresh audit and replacement of the closure block. Never infer `CONFORMS` from the absence of bullets. Only a clean, valid `status: CONFORMS (0 open)` handoff enters the zero-gap fast path.
 
@@ -78,57 +78,9 @@ then continue directly to Step 4 and render its menu in full, options included. 
 
 When the sentinel carries a `happy-path:` line, print it directly under `Closure / conformance: CONFORMS` as one informational, non-blocking line in the same shape as the `auto-applied fix commits` line: `happy-path: passed`, `happy-path: failed - unattributable`, or `happy-path: not run - <reason>` (a `failed - attributed to G<n>` value cannot reach this branch: its gaps are open). When the sentinel carries a `Deferred/deviates per spec:` line, print it verbatim as one informational line directly under the `happy-path:` line when present, else directly under `Closure / conformance: CONFORMS` or the `Conformance: N decisions needed before shipping.` header, and above the `whole-diff minors` line (both paths).
 
-**Pre-menu amendment funnel (GAPS only).** Before rendering the carried-open menu, `read` and run [`amendment-surface.md` § Conformance entry](../amendment-surface.md) over the inventory once: gaps with `recommended: accept`, verdict `DRIFTED` or `PARTIAL`, not `UNAUTHORIZED`, whose `origin` is not an acceptance criterion are drafted as `accept-into-spec` items (the edit built from `origin` + `evidence`) and sent to the reviewer in one call; cleared items apply and land as one batch commit, the spec is re-audited, the inventory regenerated. Only concerns the re-audit actually closed drop out; sibling concerns in the same gap keep their rows and dispositions. Survivors and every other gap render as ordinary rows below - one menu, never two.
+**Carried-open (`status: GAPS (N open)`).** Read [disposition-protocol.md](disposition-protocol.md) and follow it for the carried-open render grammar, the response grammar, and the 9-step execute order. If that reference file cannot be read, stop and surface a blocking error - do **not** improvise the grammar from memory. Read and apply [menu-layout](../menu-layout.md). Start the message with `gauntlet: gate=ship/carried-open` alone on the first output line, without `recommended=`; put item 1 on the next line, before summaries. Print the `Conformance: N decisions needed before shipping.` header below the item list, followed by the sentinel's informational lines (`happy-path:`, `Deferred/deviates per spec:`, `whole-diff minors:`) when present, in that order, above the reply instruction - a `failed - attributed to G<n>,...` value names the rows whose evidence is the transcript, and a `rescope` recommendation on such a row means the failure lies in code the change never owned.
 
-**Carried-open (`status: GAPS (N open)`).** Read `disposition-protocol.md` and follow it for the carried-open render grammar, the response grammar, and the 9-step execute order. Render the human decision menu in the shape below; print the `Conformance: N decisions needed before shipping.` header below the item list, followed by the sentinel's informational lines (`happy-path:`, `Deferred/deviates per spec:`, `whole-diff minors:`) when present, in that order, above the reply instruction - a `failed - attributed to G<n>,...` value names the rows whose evidence is the transcript, a `rescope` recommendation on such a row means the failure lies in code the change never owned - drive the dispositions per that reference, then print the summary render and continue to Step 4. If that reference file cannot be read, stop and surface a blocking error — do **not** improvise the grammar from memory. Read and apply [menu-layout](../menu-layout.md). Start the message with `gauntlet: gate=ship/carried-open` alone on the first output line, without `recommended=`; put item 1 on the next line, before summaries. Representative carried-open render (multi-concern gap split to `e2e`; single-concern gap `cache`; `UNAUTHORIZED` gap `auth`):
-
-```
-gauntlet: gate=ship/carried-open
-1. Source-image E2E validation - not run; blocked (HYDRA1.png, HTTP 401), so the branch ships without its end-to-end evidence.
-   The spec requires this validation, but HYDRA1.png is unavailable; decide whether it stays in scope for this branch.
-   what: The spec's Verification section gains a line deferring the source-image E2E run until the image is available.
-   why: The branch cannot produce that evidence without the image.
-   Example: Run the packed-image E2E before merge -> deferred until HYDRA1.png is available
-   Reviewer: not reviewed - the pre-menu funnel drafts only recommended-accept items
-   Impact: Verification: E2E evidence required before merge -> deferred until the image lands
-   A) accept - Ratify shipping without the end-to-end evidence in the spec.
-   B) rescope - Defer the validation requirement in the spec until the image is available.
-   C) follow-up - Transfer validation to separately owned work with a tracked ticket.
-   Custom: <your own answer> - Execute your disposition after clarifying its effect.
-   Recommended: B - Defer until the image is available.
-   Not available: fix-now - needs HYDRA1.png
-
-2. Cache coverage - implemented but the spec is silent on it, leaving the intended contract unclear.
-   Spec and code disagree; decide whether the implemented behavior is in scope.
-   what: The spec's Design section gains a clause ratifying the implemented cache coverage.
-   why: The behavior is intentional and the spec is silent.
-   Example: spec silent on cache coverage -> Design states the cache covers the rendered menu path
-   Reviewer: not reviewed - origin quotes an acceptance criterion
-   Impact: Design: no cache-coverage contract -> cache coverage is ratified as specified behavior
-   A) fix-now - Align the implementation with the current spec.
-   B) accept - Ratify the implemented cache behavior in the spec.
-   C) rescope - Explicitly remove or defer the origin requirement in the spec.
-   D) follow-up - Transfer the concern to separately owned work with a tracked ticket.
-   Custom: <your own answer> - Execute your disposition after clarifying its effect.
-   Recommended: B - The behavior is intentional.
-
-3. Unrequested admin bypass - adds an unlisted route, expanding the workflow beyond approved scope.
-   Should this unrequested behavior become part of the current workflow?
-   A) fix-now - Remove the unrequested admin bypass.
-   B) accept - Ratify the bypass as approved scope in the spec.
-   C) follow-up - Transfer the decision or removal task to separately owned work with a tracked ticket.
-   Custom: <your own answer> - Execute your disposition after clarifying its effect.
-   Recommended: A - Remove the unrequested behavior.
-   Not available: rescope - scope creep
-
-Conformance: 3 decisions needed before shipping.
-
-Reply with one line per item: `1. C`, `2. A`. Bare `1` takes every recommendation and re-asks items without one by number.
-```
-
-A single-concern render is identical minus the split: one numbered item, no siblings.
-
-Execute the chosen dispositions per `disposition-protocol.md` (Execute order), then print the closure summary and continue to Step 4:
+Execute the chosen dispositions per [disposition-protocol.md](disposition-protocol.md) (Execute order), then print the closure summary and continue to Step 4:
 
 ```
 Closure / conformance: CONFORMS

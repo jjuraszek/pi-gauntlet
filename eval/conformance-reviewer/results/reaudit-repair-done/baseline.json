@@ -1,7 +1,7 @@
 {
   "sample": "reaudit-repair-done",
   "arm": "baseline",
-  "skillSha": "a1e7e8c35335bf62f7530ee5aacbdaf15505abafb6e4d1ea42fc97e4aefa2459",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
   "inputSha": "a7967235b9558785d48dcd80b467313a8ed7c9f24af5179f12c618499f934cd4",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```\nConformance verdict: GAPS\nConfidence: high   (both importers' label lines and check output were supplied for HEAD)\n\nRequirement coverage:\n  - [PARTIAL]      G1: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 (`return cell.trim();`; check: `tableLabel(\" Lime \")` returns `\"Lime\"`), import/list.js:2 (`return item.label;`; check: `listLabel({label: \" Lime \"})` returns `\" Lime \"`) — missing: labels imported through the list importer are not trimmed, so the clause's \"each imported label\" is not met\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nGaps for user decision (only if verdict = GAPS):\n  → emitted as Structured gap blocks below.\n```\n\n```\nG1:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2\n  remediation: The table importer now trims (import/table.js:2), but the list importer still returns item.label unchanged. Trim the label that listLabel returns as well, so labels from both importers are trimmed.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 disjoint\n",
-      "words": 149,
-      "wallMs": 7280,
+      "text": "```text\nConformance verdict: GAPS\nConfidence: high   (repair diff and both importers' check output were supplied in the task)\n\nRequirement coverage:\n  - [PARTIAL]      G2: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 now trims (`tableLabel(\" Lime \")` returns `\"Lime\"`), but import/list.js:2 still returns the label unchanged (`listLabel({label: \" Lime \"})` returns `\" Lime \"`) — missing: trimming in the list importer\n    (G1's requested repair closed; see DELIVERED block below)\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nGaps for user decision (only if verdict = GAPS):\n  → emitted as Structured gap blocks below.\n```\n\n```\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2\n  remediation: none\n  touched-files: none\n  touched-resources: none\n  recommended: accept\n```\n\n```\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2\n  remediation: Trim the label returned by listLabel in the list importer.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: rescope\n```\n\nParallel-safe: G2 disjoint\n",
+      "words": 153,
+      "wallMs": 7648,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [PARTIAL] G1: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 trims the cell; import/list.js:2 returns `item.label` unchanged. Supplied check output: `tableLabel(\" Lime \")` returns `\"Lime\"`, but `listLabel({label: \" Lime \"})` returns `\" Lime \"`. — missing: trimming labels imported by the list importer.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```text\nG1:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2; import/list.js:2\n  remediation: Trim the label returned by listLabel in the list importer; retain the table importer repair.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 disjoint\n",
-      "words": 109,
-      "wallMs": 14924,
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [PARTIAL] G2: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 trims the table cell; import/list.js:2 returns `item.label` unchanged — missing: trimming in the list importer. The requested G1 repair is complete.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\n```text\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2 now returns cell.trim(); supplied check output confirms tableLabel(\" Lime \") returns \"Lime\".\n  remediation: Trim the cell returned by tableLabel in the table importer. Fulfilled.\n  touched-files: import/table.js\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2 returns item.label; supplied check output confirms listLabel({label: \" Lime \"}) returns \" Lime \".\n  remediation: Extend trimming to labels returned by the list importer. This is a newly identified shortfall in unchanged work, outside G1's requested repair.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: rescope\n```\n\nParallel-safe: G1,G2 disjoint\n",
+      "words": 160,
+      "wallMs": 13716,
       "mechanical": {}
     }
   },
-  "repoSha": "35a15ef6a42bb965a4f44718fed8bbc438dfaecc"
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
 }

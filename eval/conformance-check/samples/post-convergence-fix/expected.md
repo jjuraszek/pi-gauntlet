@@ -1,1 +1,0 @@
-- repair: judged: With rounds remaining, take G3 into a fix wave to restore the missing JSON notes. Do not run Convergence again or write closure before attempting that repair.

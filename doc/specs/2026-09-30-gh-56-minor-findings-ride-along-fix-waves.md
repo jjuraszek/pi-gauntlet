@@ -1,6 +1,7 @@
 # Minor findings ride along in fix rounds, never buy one
 
 > **Superseded by:** [doc/specs/2026-10-19-gh-71-drop-sequential-mode.md](./2026-10-19-gh-71-drop-sequential-mode.md) - D6 `## Fix delta` definitions only
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - D2 - SDD uses the verdict words (whole-diff step 2), D3 - Closure block carries whole-diff Minors (source of whole-diff minors), D6 - Re-review scope (unscoped whole-diff re-reviews), Errors and edge cases (Whole-diff review FIX_FIRST bullet)
 
 **Ticket:** jjuraszek/pi-gauntlet#56
 **Goal:** A Minor code-review finding never triggers an implementer dispatch or a re-review on its own; it is fixed when a round is already forced by a Critical or Moderate finding, and the whole-diff review's Minors reach the finish gate as an informational, opt-in list. Re-reviews stop buying rounds through out-of-delta findings. Conformance keeps no severity. Telemetry counts the tags the code-reviewer persona emits.

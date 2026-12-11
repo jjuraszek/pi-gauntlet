@@ -23,43 +23,33 @@ requirements lost anywhere in the chain, not just in the last step. Run it even
 when plan-vs-code review passed clean — they measure different things against
 different reference points.
 
-## Dispatch a fresh reviewer (primary path)
+## Unified verify closure and entry points
 
-The main session built the thing — it has confirmation bias. Delegate the check
-to a fresh-context **`conformance-reviewer`** — a persona built for exactly this
-gate: its priorities are requirement coverage and intent fidelity, not code
-quality, and it emits a per-requirement coverage verdict rather than a bug list.
-It reads the requirements vs the diff cold and cannot see session history, so
-pass in:
+Every post-implement verify caller enters here:
 
-- The **spec** (path).
-- The **original prompt** (verbatim — it holds inline requirements + any ticket ref).
-- The **diff** to audit (code + docs).
-- The **happy-path summary**, when `implement/waves/waves.md` step 3 ran one: `Happy path: <abs path to $HP_DIR/summary.txt> (<outcome>)`, `<outcome>` being the outcome line without its `happy-path: ` prefix. Omitted when no run happened; the ad-hoc path in `ship/ship.md` (no plan, no header) never runs one and never passes this input.
+| Entry point | R0 reviewers dispatched | Delta reviewers | Previous report / HEAD source | Fallback when pair unavailable |
+|---|---|---|---|---|
+| Normal verify (`implement/loop/loop.md`, `implement/waves/waves.md`, `verify/verify.md`) | `conformance-reviewer` + whole-diff `wave-reviewer` | Bounded `conformance-reviewer` `Re-audit:`; `wave-reviewer` `## Fix delta` only when code commits landed since `previous-code-review-head` | R0 reports paired with `r0-head`, advancing per completed audit | Fresh R0 baseline |
+| Ad-hoc ship (`ship/ship.md` Step 3.5, no prior closure) | Owner-dispatched R0 (`conformance-reviewer` + whole-diff `wave-reviewer`) | Same as normal verify | R0 reports paired with `r0-head` | Fresh R0 baseline |
+| Ship Step 3.5 closure freshness | Reuse existing closure when fresh; dispatch fresh R0 when stale (HEAD moved past closure/mark) | Same as normal verify when refreshed | Fresh closure or refreshed R0 pair | Fresh R0 baseline |
+| Finish-time `fix-now` (`ship/disposition-protocol.md` step 4) / verify resume (`../gauntlet-resume/reference/restore-loop.md`) | None when stored `(report, reviewed HEAD)` pair exists | Repair + bounded delta against stored `(report, reviewed HEAD)` pair | Stored `(report, reviewed HEAD)` pair | Obtain fresh whole-diff R0 baseline (never pair an unrelated report with R0) |
 
-On verify re-entry, recover a matching `pending` [stale-spec run record](stale-specs.md#run-record) before preparing R0 inputs. Run only pending recovery here; leave any new stale-spec check to closure emission.
+## Parallel R0 audit (primary path)
 
-Before R0, capture HEAD as `r0-head`, the run branch, and the full starting SHA of the whole-deliverable diff as `diff-base`. Retain them through the fix loop. Capture a new entry HEAD for a finish-time `fix-now` round; never reconstruct either boundary from commit subjects.
+After step-1 verification passes and any applicable happy-path run finishes, recover any matching `pending` [stale-spec run record](stale-specs.md#run-record) (leave new stale-spec checks to closure emission). Capture `r0-head = HEAD`, `audited-base = HEAD`, `previous-code-review-head = HEAD`, the run branch, and the full starting SHA of the whole-deliverable diff as `diff-base`. Retain them through the repair loop; capture a new entry HEAD for finish-time `fix-now`, and never reconstruct boundaries from commit subjects.
 
-Dispatch it as its **own** call — do not fold the conformance check into the
-whole-PR code-quality review. Fusing the two subordinates intent-coverage to a
-code-quality system prompt and compresses the conformance result to an
-afterthought. Code quality is one dispatch; conformance is another.
+Dispatch two fresh-context read-only reviewers in parallel in one `subagent({ async: false, tasks: [...] })` batch (sequentially on harnesses without parallel dispatch), keeping conformance and code quality in separate personas:
 
-The persona ships model-free. Get the model from `gauntlet_setting({ key: "closureReview" }).model`.
-If `gauntlet_setting` is unavailable, stop and report - never fall back to a manual bash/JSON
-settings merge. Inject the model **call-site** on the dispatch (omit `model:` when it is `undefined` to inherit
-the parent's model) — the same mechanism the spec-council chair uses. If the configured model
-is unreachable, retry once passing the main loop's own string explicitly (read from `$PI_PROVIDER`/`$PI_MODEL`; the phase-tracker guard blocks an omitted `model:` when `closureReview.model` is set and warns on the difference). Point it at the strongest reasoning model
-the resolved config can reach — this is the last correctness gate. `thinking` stays
-frontmatter-pinned at `xhigh` and is not call-site overridable, so the config supplies only
-`model`.
+1. **`conformance-reviewer`** (`cwd` = worktree): pass the spec path, verbatim original prompt, full diff (code + docs), `AC definition: <absolute path>` resolved from [the acceptance criterion definition](../shape-ticket/reference/ac-classes.md) relative to this installed file, optional happy-path summary (`Happy path: <abs path to $HP_DIR/summary.txt> (<outcome>)`, omitted when no run happened or on ad-hoc `ship/ship.md`), and optional validated `Stale-spec marks: <sha>`. Get `model` from `gauntlet_setting({ key: "closureReview" }).model` (stop and report if `gauntlet_setting` is unavailable; omit `model:` when `undefined` to inherit the parent's model; `thinking` stays frontmatter-pinned at `xhigh`).
+2. **`wave-reviewer`** (`cwd` = worktree, no `model:` override): pass the whole-diff payload from [wave-reviewer.md](wave-reviewer.md) with `SCOPED_TEST_COMMANDS: none`, `BASE_SHA` = `diff-base`, and `HEAD_SHA` = `HEAD`.
 
-In every reviewer task, including re-audits, pass `AC definition: <absolute path>` resolved from [the acceptance criterion definition](../shape-ticket/reference/ac-classes.md) relative to this installed file.
+Before every reviewer dispatch, read the conformance worktree's [stale-spec run record](stale-specs.md#run-record). For a record matching the run spec with `outcome: marked <sha>`, check `git -C "<conformance-worktree>" rev-list <audit-diff-base>..<audit-tip>` using this dispatch's actual diff base and committed tip. For an included mark commit, run the installed mark writer's `check` as in the freshness rule below with `--base <checked> --commit <sha>`. Pass `Stale-spec marks: <sha>` only on exit 0; otherwise omit the task line and audit the marks as any other change.
 
-Before every reviewer dispatch, read the conformance worktree's [stale-spec run record](stale-specs.md#run-record). For a record matching the run spec with `outcome: marked <sha>`, look for that SHA in `git -C "<conformance-worktree>" rev-list <audit-diff-base>..<audit-tip>` using this dispatch's actual diff base and committed tip. For an included mark commit, run the installed mark writer's `check` as in the freshness rule below, with `--base <checked> --commit <sha>` from the record. Pass `Stale-spec marks: <sha>` only on exit 0; otherwise omit the task line and audit the marks as any other change.
+**Partial-batch retry.** If one reviewer in a parallel or delta batch fails (unreachable model or malformed output/certificate), preserve the good report for the same HEAD and retry only the failed reviewer once (on an unreachable model, pass the main loop's own string from `$PI_PROVIDER`/`$PI_MODEL`, since the phase-tracker guard blocks an omitted `model:` when `closureReview.model` is set). If the retry also fails, stop at `verify/step-6` before selecting any repairs.
 
-Self-checking in the main session is the fallback when delegation isn't possible.
+**Terminal `REJECT` check.** Check `wave-reviewer`'s verdict before applying any amends or entering repair. If `wave-reviewer` returns `REJECT` (at R0 or delta review), do not auto-apply amends or enter auto-repair; keep `verify` active and stop at `verify/step-6` quoting the `REJECT` finding and cited hunk.
+
+Apply [receiving-review.md](receiving-review.md)'s verify-before-acting stance to `wave-reviewer`'s findings against the diff, dropping disproved claims with cited hunks. Seed `whole-diff minors:` from R0 `Minor` lines. On clean R0 acceptance (no `fix` gaps, no surviving `Critical`/`Moderate` findings, no pending amends), close any waves plan-task indices reopened by step-1 verification repairs. Self-checking in the main session is the fallback when delegation is unavailable.
 
 ## Source of truth (priority order)
 
@@ -106,37 +96,25 @@ Render the enumerated gap list — each as `Gn [VERDICT] origin — remediation
 (recommended: fix|accept|rescope)` — then partition and act, in this exact order.
 No prompt, no menu: this partition is deterministic and exhaustive.
 
-1. **Verdict `CONFORMS`** (no gaps) → record the verdict in the completion
-   summary's closure section and proceed. No loop.
-2. **Every gap** (`PARTIAL`/`MISSING`/`DRIFTED`/`UNAUTHORIZED` alike - an
-   `UNAUTHORIZED` gap follows its `recommended` value like any other):
-   - `recommended: fix` → auto-run the fix loop below — **unless a declared
-     fix-loop precondition is unavailable** (`maxFixRounds: 0`, or no eligible
-     named-branch worktree), in which case carry the gap **OPEN** and defer it
-     to the finish gate. This is the authoritative statement of the
-     precondition-unavailable carry-OPEN rule; the fix-loop precondition, the
-     `maxFixRounds: 0` note, the availability table, and the closure section
-     below all reference it.
-   - `recommended: accept` or `recommended: rescope` → carry the gap **OPEN**,
-     deferred to the finish gate. Do not apply a spec edit here — the finish
-     gate owns disposition of deferred gaps.
+1. **Verdict `CONFORMS`** (no gaps) with zero surviving `Critical`/`Moderate` code findings and a passing engine check at integrated HEAD - record the verdict in the completion summary's closure section and proceed. No loop.
+2. **Unnamed external-action guard** - before applying any amend or dispatching any repair, if any gap or code finding first proposes authorizing an unnamed paid/external action or cutting a requirement because of one, route to the explicit name-or-cut decision (`SKILL.md`, `implement/loop/unreachable-returns.md`); `**Amend-grant:**` authorizes neither choice.
+3. **No-recommendation preflight** - if a concern cannot name an executable recommendation (`recommended: none`), route it to `verify/step-6` quoting the missing prerequisite.
+4. **Every gap** (`PARTIAL`/`MISSING`/`DRIFTED`/`UNAUTHORIZED` alike - an `UNAUTHORIZED` gap follows its `recommended` value like any other):
+   - `recommended: accept` or `recommended: rescope` - classify every candidate through [amendment-surface.md](amendment-surface.md#pre-grant-eligibility)'s single-home pre-grant eligibility rule (protected redraws route through `SKILL.md` redraw and are never auto-applied), then re-read `**Amend-grant:**` via `amendment-surface.md` (stop immediately quoting the offending line(s) on a malformed header):
+     - **Standing amend permission active:** apply eligible amend-class items inside verify via `amendment-surface.md` Section 5 in one `granted` batch commit before any `worktree: true` dispatch (ratify eligible user-visible `UNAUTHORIZED` additions in an existing `## Design` scope clause, apply evidence-backed drafted-AC integrity corrections in place, and record `rescope` as a disposition-only `deviates:` mark or explicit `## Design` narrowing without deleting AC rows). Print `amended the spec: <title> - <what>` per applied item so `ship/ship.md` Step 4 surfaces them in `What the run decided on its own` without triggering `ship/carried-open`. Reconcile the loop ledger or plan per Section 5 and route any reopened row or task to the owning engine to repair, rerun gates/verification, and close before re-audit. Permit at most one consecutive amend-only batch and its verification; if that re-audit requires another amend-only batch, stop at `verify/step-6` naming the unresolved clause and reason (reset this counter only after a verified code repair wave).
+     - **No standing amend permission (`none` or budget-only / `--amends-stop`):** carry `accept` and `rescope` gaps **OPEN** to `ship/carried-open` without editing the spec in verify.
+   - `recommended: fix` - enter the unified repair loop below, **unless a declared fix-loop precondition is unavailable** (`maxFixRounds: 0`, or no eligible named-branch worktree), in which case carry the gap **OPEN** to `ship/carried-open` when no blocking code findings or failing checks exist. When surviving `Critical`/`Moderate` `Fn` findings or a failing engine check cannot be repaired because preconditions fail, do not manufacture a conformance gap or declare closure - stop at `verify/step-6` naming the blocking findings/failure and missing prerequisite. Code-review repair waves draw from `maxFixRounds` (including `maxFixRounds: 0` audit-only mode). This is the authoritative statement of the precondition-unavailable carry-OPEN rule; the fix-loop precondition, the `maxFixRounds: 0` note, the availability table, and the closure section below all reference it.
+5. **Cross-report reconciliation** - after any granted spec amends commit, reconcile both reports against the amended contract before repair dispatch. Retire code-review findings invalidated or superseded by a granted amend (recording the reason and commit/clause) so a repair worker never undoes a `granted` decision. Deduplicate defects reported by both `conformance-reviewer` and `wave-reviewer` so each surviving defect is repaired once while retaining its linked `Gn` gap ID for tracker and revert-index accounting.
 
-So the fast path (all gaps `recommended: fix`, cap > 0,
-eligible named-branch worktree) therefore auto-runs the fix loop with no menu,
-stop, or confirmation; any other mix carries the
-`accept`/`rescope` gaps OPEN while the `fix` gaps run. Record every gap's outcome (`CONFORMS`-closed or carried OPEN) in the
-`## Closure / conformance` block (schema below).
+So under an active `**Amend-grant:**` with cap > 0 and an eligible named-branch worktree, eligible `accept`/`rescope` gaps settle in verify and surviving `fix` gaps plus blocking `Fn` findings auto-run without triggering `ship/carried-open`; without amend permission (`none` or `--amends-stop`), `accept`/`rescope` gaps carry OPEN while repairs run. Record every gap's outcome (`CONFORMS`-closed or carried OPEN) in the `## Closure / conformance` block (schema below).
 
-**Re-partition after every re-audit.** A re-audit can introduce `Gn+1` or flip a
-carried gap's `recommended`. Re-run steps 1-2 above over the **full current
-open-gap set** each time the reviewer returns a report — never reuse a stale
-partition from an earlier round.
+**Re-partition after every re-audit.** A re-audit can introduce `Gn+1` or flip a carried gap's `recommended`. Re-run steps 1-5 above over the **full current open-gap and code-finding set** each time reviewers return - never reuse a stale partition from an earlier round.
 
 ### Ledger subjects
 
 Treat a `# Ledger - loop engine` subject as the loop path, never the ad-hoc no-plan path. Read `implement/loop/loop.md`'s `## Gate set` at its absolute skill path and apply it at every test site below, including its missing-`checks:` stop, owning-checkout routing, fail-fast execution and `LOG_DIR` redirection. Reuse the executing skill's session `LOG_DIR`; on a resumed session mint it once at the first gate-set site. Keep the plan and ad-hoc rules below unchanged for non-ledger subjects.
 
-For a ledger repair or Convergence task, pass the failing command, its checkout, exit code and log path, never pasted output. The child reads the log to derive the files to touch, including Convergence (c)'s files named by failing output; the driver does not read it. Feed that single gate failure into the existing fix-round machinery.
+For a ledger repair task (conformance gap, code-review finding, or failing verification command), pass the failing command, its checkout, exit code and log path, never pasted output. The child reads the log to derive the files to touch; the driver does not read it. Feed that single gate failure into the repair loop below.
 
 ### Fix loop - SDD wave-loop mirror, per round
 
@@ -157,50 +135,40 @@ canonical Disposition catalog and availability table below. `fix-now` is
 unavailable there; any other disposition is offered only when its table
 prerequisites hold.
 
-Read [commit-message.md](commit-message.md) before the first fix wave. Resolve its absolute path and the spec's bound ticket once; pass `wording: <absolute path>` and `ticket: <reference or none>` to every implementer, including retries and Convergence repairs. Retain the captured `r0-head` through every round.
+Read [commit-message.md](commit-message.md) before the first fix wave. Resolve its absolute path and the spec's bound ticket once; pass `wording: <absolute path>` and `ticket: <reference or none>` to every implementer, including retries and code-review or verification repairs. Retain the captured `r0-head` through every round.
+
+Before granting or dispatching any proposed spec edit, regardless of recommendation, apply the [protected-redraw rule](amendment-surface.md#pre-grant-eligibility). Route a protected edit to redraw without dispatching its repair.
+
+The repair set consists of surviving `recommended: fix` conformance gaps, surviving `wave-reviewer` `Critical`/`Moderate` `Fn` findings, and any failing engine verification check from a prior repair wave.
 
 Per wave (one counted round, including retries):
 
-1. **Synchronize only the gap tasks selected in step 2** — append only a genuinely new gap that is entering remediation, named `Gn: <gap origin clause verbatim, truncated>`; never `init`. Find existing gaps by their exact `Gn:` prefix and reuse that index even if origin wording changes. Carried-OPEN inventory-only gaps add nothing. Before dispatch, mark every remediated gap's existing index `in_progress`, in increasing index order (the tracker rejects a start while a lower index is still `pending`); a re-audit needing more work reopens that same `Gn` index. The lifecycle traces `[T1,T2]`, then `[T1,T2,G1]`, then `[T1,T2,G1,G2]`; no test-retry or review-round wrapper task.
-2. **Fix wave** - for automatic remediation, select only `recommended: fix` gaps from the latest audit that have not had a wave since that audit, including a failed gap whose counted retry is due. Use each gap block as its repair request. At finish-time `fix-now` entry, use only the [concern-scoped fix projection](#concern-scoped-fix-projection) under each selected parent `Gn`, regardless of recommendation. Keep each projection pending until it has had a wave and no counted retry is due. In `Gn` order, take each pending request unless it `conflicts` with one selected for this wave (per `Parallel-safe:`). Ignore `disjoint`; a certificate still malformed after one re-ask makes every pair conflict. Hold conflicting gaps for the next wave. Before every dispatch, including retries and granted rounds, run step 1 for the selected gaps only. Dispatch from integrated HEAD; have each implementer locate the cited evidence again if earlier edits moved it. If an earlier integrated change in this batch already satisfies the request, name that change instead of making an empty commit. Dispatch **one** call - `subagent({ context: "fresh", async: false, tasks: [...] })` - with one `implementer` task per selected gap (`worktree: true`, `cwd` = the conformance worktree, task = the selected repair request verbatim with its `touched-files` as the ownership boundary). A single gap is a one-task `tasks` call; a lone `agent: "implementer"` call never appears in this loop. For an `UNAUTHORIZED` `fix` gap
-   whose `evidence` opens with the over-spec provenance (`spec "<section>" - "<clause>" (over-spec)`), the orchestrator adds the spec path to that gap's `touched-files` before dispatch,
-   so the implementer deletes the surface **and** the clause/AC line in the same
-   fix commit; the re-audit then has no `Rn` for it and no `MISSING` echo. The dispatch adds `SCOPED_TEST_COMMANDS`
-   to the gap block: for a ledger, the complete gate set with owning checkouts and the ledger-subject execution rule above; retain leg identity, remap the child's repaired leg to its actual isolated worktree and run that leg's pairs with `LOG_DIR` from `mktemp -d "$SCRATCH/gates.XXXXXX"`, after resolving `SCRATCH` for that isolated checkout through [scratch folder](return-file.md#scratch-folder); preserve the parent's checkout set and session `LOG_DIR` for post-integration runs; otherwise the gap-relevant plan-declared commands, or `none`; on an ad-hoc no-plan path, the project's canonical test command.
-3. **Integrate** serially via `git -C "<conformance-worktree>" apply` onto the worktree HEAD, one gap's
-   patch at a time. Compose each message through the shared Conformance gap fix commit row; use the Convergence repair commit row for a Convergence wave. Record each integrated gap's full SHA under its `Gn` in the `auto-applied fix commits` index; identify fixes and reverts from that index, never from commit subjects.
-   For a textual conflict, mark a retry due for one conflicting task. For a
-   failed agent, integrate the successes, then mark a retry due for the failed
-   task. Route a cited spec defect through the amendment surface; otherwise
-   treat `BLOCKED` or `NEEDS_CONTEXT` as a failed agent. Pass due retries through
-   step 4's cap decision. In step 2, dispatch each retry as its own one-task
-   `tasks` wave in fresh context with the integrated changes, and count it
-   against `maxFixRounds`.
-4. **Scoped tests** on the integrated tree: for a ledger, run the complete gate set per Ledger subjects above. Otherwise run the round's `SCOPED_TEST_COMMANDS` union as `(cd "<conformance-worktree>" && <command>)`. On a test failure, mark a retry due for the offending task. When rounds remain under the cap, return to step 2 without an audit for any pending repair request: an unattempted fix gap, a held finish-time projection, or a counted retry. Otherwise audit the batch once, even if the cap left gaps waiting. At a spent cap each granted round is one wave followed by one audit.
-5. **Re-audit**: Happy-path re-run first, when the prior audit received a happy-path input: if `$HP_DIR` no longer exists (finish-time `fix-now` in a resumed session), re-derive the row per step 3.1 from the overrides table, then re-run the step-3 procedure when `git -C "<worktree>" diff --name-only <audited-base>..HEAD` contains a path inside that row's `Paths` or an open gap's `evidence:` cites the summary path, else pass `not run - no prior transcript`. Otherwise re-run the step-3 procedure into a fresh `$HP_DIR` when either (a) `git -C "<worktree>" diff --name-only <head from current summary.txt>..HEAD` contains a path inside the current row's `Paths` (the summary's `head:` line is the diff base, so changes from skipped rounds accumulate into the next comparison); (b) an open gap's `evidence:` cites the summary path. Otherwise pass the previous summary unchanged. When the re-run's outcome differs from the previous one, extend this re-audit's scope to every row whose `evidence:` cites the summary. Rounds touching only paths outside every row never re-run. Then foreground re-dispatch `conformance-reviewer` with `async: false`, `cwd` = the conformance worktree. Start `audited-base` at the HEAD R0 audited. Advance it to the audited HEAD only when an audit completes, never between waves.
-   - When the spec file is unchanged in `<audited-base>..HEAD` and the full prior report is available, pass that report (every row with its evidence), `git -C "<conformance-worktree>" diff <audited-base>..HEAD`, and the task line `Re-audit: <comma-separated Gn repaired since the last audit, or none>`. Audit the fixes plus regressions, including prior-`DELIVERED` evidence touched by the diff. List each gap with an integrated fix commit or a no-edit result naming the earlier integrated change that satisfied it. Omit failed and unattempted gaps. A Convergence repair carries `Re-audit: none`. For finish-time `fix-now`, pass the selected concerns' projected contract as the parent gap's request; preserve sibling dispositions.
-   - Otherwise (including a wave or finish disposition editing the spec, or a resumed `fix-now` missing the full prior report), dispatch the initial audit's whole-deliverable diff and scope against the current spec: no `Re-audit:` line, prior-report scoping or fixes-plus-regression restriction. Only the bounded step-5 dispatch carries the line.
-   - For step 6 compare consecutive audits: this batch's closing audit against the one before the batch, including at the cap. Give each gap's verdict per audit in the stall trail; label intervening waves `not audited`.
-   Inject `model:` call-site per `gauntlet_setting({ key:
-   "closureReview" }).model` — same mechanism as the initial audit; omit
-   `model:` when it is `undefined` to inherit the parent's model. Inside a
-   brainstorming-entered flow, the phase-tracker closure guard blocks a dispatch
-   that omits `model:` when `closureReview.model` is set, and warns (non-blocking)
-   on one whose model differs. Mark every `Gn` the re-audit reports `DELIVERED`
-   `complete`; keep started open gaps `in_progress` and held, unstarted gaps out of step 1.
-6. **Converge or continue**: run Convergence on `CONFORMS` or when the re-audit leaves no `recommended: fix` gap. Open fix gaps within the cap: re-partition and start the next round. At a positive `closureReview.maxFixRounds` cap, use the same test for both engines, with or without amend permission. At this spent counter take one more round when the last round moved, and stop when it stalled; when the round before is not recoverable, take one round. A gap newly `DELIVERED`, a failing command newly passing, or a Critical or Moderate finding gone means progress. While moving, when the block is live call `phase_tracker({ action: "grant_fix_rounds", rounds: 1, reason: "<what the last round closed>" })`; when `closureReview.enforce` is false continue without a call. Never probe or grant again while credits remain. Recheck after each round. When stalled, or on an error reply, stop. Start the message with `gauntlet: gate=verify/step-6` alone on the first line, as defined in [menu-layout](menu-layout.md). Give each gap's verdict for each round under `Problem:` and the input needed to proceed under `Needs:`; no menu. Keep verify incomplete. If the human explicitly approves N more rounds, record `phase_tracker({ action: "grant_fix_rounds", rounds: N, reason: "<their words>" })` and re-enter step 2; otherwise the stalled cap is terminal.
+1. **Synchronize only the gap tasks selected in step 2** - append only a genuinely new `Gn` gap entering remediation, named `Gn: <gap origin clause verbatim, truncated>`; never `init`. Reuse existing `Gn:` indices even if origin wording changes; carried-OPEN gaps add nothing. Mark each remediated `Gn` index `in_progress` in increasing index order before dispatch. Code-review `Fn` findings and verification failures ride without new tracker tasks (in waves mode, reopen owning plan-task indices per `implement/waves/waves.md` and close them once the relevant delta check accepts, closing any pre-R0 step-1 verification repair indices at that acceptance if not already closed on clean R0).
+2. **Fix wave (serial certificate groups)** - select pending items from the repair set (at finish-time `fix-now` entry, use only the [concern-scoped fix projection](#concern-scoped-fix-projection) under each selected parent `Gn`). Strictly follow [requesting-review.md](requesting-review.md)'s `## Fix fan-out` grammar: never merge or co-schedule groups from different `Parallel-safe:` lines; execute `Gn` certificate groups and `Fn` certificate groups serially within this single repair loop, counting each repair wave toward `maxFixRounds`. Within the active certificate group, take each pending item unless it `conflicts` with one selected for this wave (ignore `disjoint`) and hold conflicting items for the next wave. Run step 1 for selected `Gn` gaps before dispatch. Dispatch **one** foreground call - `subagent({ context: "fresh", async: false, tasks: [...] })` - with one `implementer` task per selected item (`worktree: true`, `cwd` = the conformance worktree, task = repair request verbatim with its `touched-files` as the ownership boundary; a single item is a one-task `tasks` call). Have each implementer re-locate cited evidence if earlier edits moved it; if an earlier integrated change already satisfies the request, name it instead of making an empty commit. For an `UNAUTHORIZED` `fix` gap whose `evidence` opens with `spec "<section>" - "<clause>" (over-spec)`, add the spec path to `touched-files` so the implementer deletes surface and clause together. Add `SCOPED_TEST_COMMANDS`: for a ledger, the complete gate set with owning checkouts (remapping the child's repaired leg to its isolated worktree and `LOG_DIR` from `mktemp -d "$SCRATCH/gates.XXXXXX"` after resolving `SCRATCH` through [scratch folder](return-file.md#scratch-folder)); otherwise gap-relevant plan-declared commands or `none` (ad-hoc: canonical test command).
+3. **Integrate** serially via `git -C "<conformance-worktree>" apply` onto worktree HEAD, one patch at a time. Compose each message through `commit-message.md`'s unified `Verify repair commit` row. Record each integrated conformance gap's full SHA under its `Gn` in `auto-applied fix commits` (`Gn: SHA`); keep code-review-only and verification-only repair commits outside that revert index. On textual conflict or failed agent, integrate successes and mark a retry due for the failed task (route a cited spec defect through `amendment-surface.md`; treat `BLOCKED`/`NEEDS_CONTEXT` as a failed agent). Dispatch each due retry as its own one-task `tasks` wave in fresh context and count it against `maxFixRounds`.
+4. **Engine verification (single mandatory integrated-HEAD check)** - whenever code commits landed since the last passing verification, run the engine's verification command on integrated HEAD: complete gate set per Ledger subjects for a ledger; full plan verification set as `(cd "<conformance-worktree>" && <command>)` for waves; canonical test command for ad-hoc. A passing engine check at integrated HEAD is required before closure regardless of reviewer verdicts. If verification fails, feed the failing check into step 2's bounded repair loop (or stop at `verify/step-6` if unrepairable). When rounds remain under the cap and pending repair requests exist, return to step 2; otherwise proceed to step 5.
+5. **Bounded delta verification** - every repair wave or verify-time granted spec amend must be verified before closure:
+   - **Happy-path re-run:** only when the prior audit received a happy-path input. If `$HP_DIR` no longer exists (resumed finish-time `fix-now`), re-derive the row per step 3.1 from the overrides table and re-run when `git -C "<worktree>" diff --name-only <audited-base>..HEAD` touches that row's `Paths` or an open gap cites the summary path, else pass `not run - no prior transcript`. Otherwise re-run into a fresh `$HP_DIR` when `git -C "<worktree>" diff --name-only <head from current summary.txt>..HEAD` touches the row's `Paths` or an open gap cites the summary path; else pass the previous summary unchanged. On outcome change, extend scope to every row citing the summary.
+   - **Bounded delta `conformance-reviewer`:** dispatch fresh-context `conformance-reviewer` (`async: false`, `cwd` = worktree, `model:` from `gauntlet_setting({ key: "closureReview" }).model` as in R0) with the full prior report, `git -C "<conformance-worktree>" diff <audited-base>..HEAD`, and `Re-audit: <comma-separated repaired Gn and amended-clause Gn, or none>` - including when only granted spec amends landed (pass the amended spec clauses alongside the prior report so the reviewer checks repaired gaps, amended clauses, and touched-file regressions without whole-diff re-discovery; any concrete late missed requirement encountered routes to `fix` within the cap, never automatic `rescope`). A code-review or verification repair without gap fixes carries `Re-audit: none`. For finish-time `fix-now`, pass the selected concerns' projected contract and preserve sibling dispositions. Advance `audited-base` to the audited HEAD on completion. Fall back to a whole-deliverable R0 audit only when the prior `(report, reviewed HEAD)` pair is unavailable.
+   - **Bounded delta `wave-reviewer`:** dispatch fresh-context `wave-reviewer` (`async: false`, `cwd` = worktree, `SCOPED_TEST_COMMANDS: none`, `## Previous review report (re-review trigger)` + `## Fix delta` over `<previous-code-review-head>..HEAD`) **only when code commits landed since `previous-code-review-head`** (skip on amend-only batches). Name commits implementing conformance `Gn` gaps from `auto-applied fix commits` and mark them `delta is author work` so defects in newly written requirement code retain full `[Critical]`/`[Moderate]` severity; keep code-review-only repair commits under the regression-only rule. Advance `previous-code-review-head` to the reviewed HEAD on completion. On resume without a prior `(report, reviewed HEAD)` pair, obtain a fresh whole-diff R0 baseline instead of pairing an unrelated report with R0.
+   - **Retry, `REJECT`, and `Minor` carry-forward:** apply partial-batch retry to any failed delta reviewer, and check `REJECT` at delta review before partitioning findings (stopping at `verify/step-6` on `REJECT`). Apply `receiving-review.md` to drop disproved code findings. Preserve unresolved R0 `Minor` lines in `whole-diff minors:`, retire only those explicitly fixed or superseded, and append new delta `Minor` lines under unique stable ship selectors so earlier Minors never disappear or collide on reused `Fn` IDs.
+   - Mark every `Gn` reported `DELIVERED` `complete`, keep started open gaps `in_progress`, and close reopened waves plan-task indices once the relevant delta check accepts. For step 6 compare consecutive audits; label intervening waves `not audited`.
+6. **Converge or continue**: first re-run the partition (steps 1-5 above) over the full current open-gap and code-finding set, including the consecutive amend-only cycle limit (if a granted amend-only batch lands, verify it via step 5 before returning here; if a second consecutive amend-only batch is required, stop at `verify/step-6`). At finish-time `fix-now` entry only, release each unattempted finish-time projection back to its audited recommendation at the spent cap and carry any remaining `accept` or `rescope` concern OPEN to finish after verification and delta review; its earlier `fix-now` pick does not qualify it for progress credit. After re-partitioning settles, close and emit `## Closure / conformance` when zero open `fix` gaps, zero surviving `Critical`/`Moderate` code findings, a passing engine check at integrated HEAD, and zero open reopened tasks/rows hold. Otherwise continue within `maxFixRounds`. At a positive `closureReview.maxFixRounds` cap, use the same test for both engines, with or without amend permission. At this spent counter take one more round when the last round moved, and stop when it stalled; when the round before is not recoverable, take one round. A gap newly `DELIVERED`, a failing command newly passing, or a Critical or Moderate finding gone means progress. While moving, when the block is live call `phase_tracker({ action: "grant_fix_rounds", rounds: 1, reason: "<what the last round closed>" })`; when `closureReview.enforce` is false continue without a call. Never probe or grant again while credits remain. Recheck after each round. When stalled, or on an error reply, stop. Start the message with `gauntlet: gate=verify/step-6` alone on the first line, as defined in [menu-layout](menu-layout.md). Give each gap's verdict for each round under `Problem:` and the input needed to proceed under `Needs:`; no menu. Keep verify incomplete. If the human explicitly approves N more rounds, record `phase_tracker({ action: "grant_fix_rounds", rounds: N, reason: "<their words>" })` and re-enter step 2; otherwise the stalled cap is terminal.
 
-**Convergence** - run after R0 `CONFORMS`. Route every re-audit, including the one after a Convergence repair, through step 6. Enter Convergence only when no `recommended: fix` gap remains. Carry remaining gaps OPEN in the closure block. Keep `r0-head` at the captured entry HEAD (the R0 dispatch or finish-time `fix-now` entry); keep `audited-base` at the last audit's HEAD SHA. Never reconstruct the boundary from a subject.
+**`maxFixRounds: 0`**: skip implementer repair waves only (steps 1-4). When a verify-time granted spec amend landed, route directly to step 5's bounded delta `conformance-reviewer` audit (then step 6's re-partition and closure) before closing. Carry every `recommended: fix` gap OPEN to `ship/carried-open` when no blocking code findings or failing checks exist, or stop at `verify/step-6` when blocking `Fn` findings or failing checks remain. For a positive cap, follow step 6.
 
-a. For a ledger, run the complete gate set per Ledger subjects above. Otherwise: Run the full plan-header `Verification` set once as `(cd "<conformance-worktree>" && <command>)` (ad-hoc: the project's canonical test command). After R0 `CONFORMS` with no round run, the pre-R0 run of the applicable set counts.
-b. Dispatch `wave-reviewer` directly (foreground, `async: false`, `cwd` = the conformance worktree, `SCOPED_TEST_COMMANDS: none`) over `git diff <r0-head>..HEAD` for the first review; never via `requesting-review.md`. For each later review, pass the previous Convergence report under `## Previous review report (re-review trigger)` and only `git diff <previous review head>..HEAD` under `## Fix delta`. For gap-fix commits in that delta, name the commits from the `auto-applied fix commits` index and state `delta is author work` for those commits only; keep the Convergence repair under the repair rule. On resume without the previous report or its head, run one full review over `git diff <r0-head>..HEAD`. Skip a full review when its diff is empty. Dispatch a re-review even with an empty fix delta to check the previous report's open findings. Record HEAD at each dispatch and retain it with the returned report for the next review. Before selecting repairs, use only the verify-before-acting stance from [receiving-review.md](receiving-review.md): check each finding against b's assigned diff, cite the contrary hunk in the review outcome and select no edit for a disproved claim.
-c. Repair items = every failing command from a + every Critical/Moderate finding from b (the re-audit is their origin check). None → write the closure block; done. Any at the cap: apply the step 6 progress test to the test/CR trail; when moving, run one more repair wave as below. Any under the cap → re-enter step 2 as a one-task `tasks` wave: one `implementer` whose task is every repair item verbatim (ownership boundary = the files in `git diff <r0-head>..HEAD`, the CR findings' `touched-files`, and the files each failing command's output names, `SCOPED_TEST_COMMANDS: none`, no `Gn` tracker task, no gap selection), integrate as one repair commit through the shared Convergence repair row, re-audit, then Convergence again. That wave counts against `maxFixRounds`.
+### Unified `verify/step-6` causes and replies
 
-Keep a Convergence repair out of the `auto-applied fix commits` index: it is not a gap fix and has no `revert conformance fix Gn` action at the finish gate.
+Offer extra rounds only on a cap stall. Every `verify/step-6` stop uses this table:
 
-**`maxFixRounds: 0`**: skip this loop entirely; every `recommended: fix` gap is
-carried OPEN to the finish gate per the precondition-unavailable
-carry-OPEN rule in the partition step above. For a positive cap, follow step 6.
+| Stop cause | Evidence shown | Accepted replies | Resume path |
+|---|---|---|---|
+| Cap stall (`step-6` progress test shows no progress) | Per-gap, per-finding, and check trail | Grant `N` more rounds; correction/amendment request; `stop` | Extra rounds -> repair loop + delta; amendment -> `amendment-surface.md` then delta/R0; `stop` -> end run without dispatch or edits |
+| `wave-reviewer` `REJECT` (R0 or delta) | Quoted `REJECT` finding + cited hunk | Correction/amendment request; `stop` | Apply direction/amendment, then fresh R0 or delta over new HEAD; `stop` -> end run |
+| Exhausted reviewer retry (unreachable model or malformed output after 1 retry) | Failed reviewer + error or malformed block | Fix model/prerequisite and retry; `stop` | Re-dispatch only the failed reviewer for the same HEAD; `stop` -> end run |
+| Missing repair prerequisite (`maxFixRounds: 0`, normal checkout, detached HEAD) with blocking `Fn` findings or failing check | Blocking findings/check failure + missing prerequisite | Restore prerequisite; correction/amendment request; `stop` | Re-enter repair loop or fresh R0 once prerequisite holds; `stop` -> end run |
+| No executable recommendation (`recommended: none` preflight) or consecutive amend-only cycle limit reached | Unresolved gap/clause + missing prerequisite or cycle reason | Supply missing fact or amendment/cut decision; `stop` | Apply decision via `amendment-surface.md` then delta/R0; `stop` -> end run |
+| Unrepairable failing engine verification check | Failing command + output | Fix/amendment direction; `stop` | Apply direction then re-run engine check and delta; `stop` -> end run |
 
 ## Concern decomposition
 
@@ -292,7 +260,7 @@ replace the primary question with
 `Should this unrequested behavior become part of the current workflow?`, so
 removal and ratification are not presented as missing-feature choices.
 
-Map reviewer tokens to executable concern recommendations, except for findings first reported outside the repairs (see Closure / conformance):
+Map reviewer tokens to executable concern recommendations:
 
 - `fix` maps to `fix-now`; for `UNAUTHORIZED`, that means removal.
 - `accept` maps to `accept-into-spec`; for `UNAUTHORIZED`, that means ratification.
@@ -330,7 +298,7 @@ carry-OPEN rule in the partition step above (the loop never started). Route open
 fix gaps at the cap through step 6. Keep verify incomplete on a step 6 stop or
 when a started fix loop blocks or fails.
 
-At verify's closure emission, run the [stale-spec check](stale-specs.md) before writing the block. Reach this point after Convergence settles or on a carry-OPEN handoff without a loop. A step 6 stop emits no block and runs no check. Skip the check on ad-hoc and finish-time audits.
+At verify's closure emission, run the [stale-spec check](stale-specs.md) before writing the block. Reach this point after delta verification settles or on a carry-OPEN handoff without a loop. A step 6 stop emits no block and runs no check. Skip the check on ad-hoc and finish-time audits.
 
 ### Handoff sentinel and freshness anchor - every handoff
 
@@ -377,8 +345,6 @@ count (`Gn/Cn` blocks), not merely gap headers. The optional `spec-marks:` line 
 auditing, since `git diff <base> -- .` omits untracked files from the reviewer
 payload.
 
-For a concern first reported by a `Re-audit:` outside the requested repairs and not caused by a regression, use the reviewer's `rescope` or `accept` only for partitioning. Serialize `recommended: none` even when named dispositions are available; state in `rationale` that the re-audit first reported the concern outside the repairs. Keep prior gaps' recommendations.
-
 For each carried-open gap, emit a durable gap header plus one card per concern
 (decomposition and derivation rules above). In rendered cards, recommendation
 lists, clarification lists, and final disposition records, every user-facing
@@ -415,7 +381,7 @@ G1 - Source-image validation is incomplete
       follow-up: <effect and availability>
       custom: <effect and availability>
     recommended: <available named disposition, or none>
-    rationale: <why this is the best current choice; for none, the late finding outside the repairs or the missing prerequisites and required custom effect>
+    rationale: <why this is the best current choice; for none, the missing prerequisites and required custom effect>
 ```
 
 All concerns in a gap must be represented.
@@ -445,7 +411,7 @@ Rescoped, accepted, and followed-up sibling concerns are **excluded** from the
 projection. The `implementer` receives this projected contract in place of the
 original whole-gap block.
 
-Run the projected task's round and Convergence with `r0-head` = HEAD at this entry. Compose its message through the shared Conformance gap fix commit row, record its SHA under the parent gap, re-audit against the amended spec, and reenter the gate only when concerns remain.
+Run the projected task's repair wave and bounded delta verification with `r0-head` = HEAD at this entry. Compose its message through `commit-message.md`'s unified `Verify repair commit` row, record its SHA under the parent gap, re-audit against the amended spec, and reenter the gate only when concerns remain.
 Gap-level revert stays available through the flat commit index. The gate records
 the final result by concern ID and title before showing branch integration
 options.

@@ -1,7 +1,7 @@
 {
   "sample": "digest-from-record-lines",
   "arm": "baseline",
-  "skillSha": "59505a7981717e3bc840b16f496276521b0016b1b42bf62238a68f5370ede3f6",
+  "skillSha": "e282e48527c4ae37adaa440995d23e182f2c8c3485c8d7b127cec89483274856",
   "inputSha": "f801455ac981426bde8f8085d5ad372630ddea19193cbd6a48148a96fdea3fec",
   "kind": "text",
   "assembly": "concat",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=ship/step-4\n\nLog command (body-only, so subjects are never matched):\n\n```bash\ngit -C \"/workspace/app-tree\" log main..HEAD --format=%b\n```\n\nFrom those bodies I keep only lines matching `^- [^|]+ \\| [^|]+ \\| [^|]+ \\| (auto-apply|granted) \\| `.\n\n- The `choice` lines have only three fields and no kind, so they are dropped.\n- The `scope` row has kind `accepted`, so it is dropped.\n- The quoted `\"auto-apply amends\"` text is not a row.\n- The `Repair 2 plan citations` body has no row.\n- Two rows qualify.\n\nWhat the user sees:\n\n```\nAmendments auto-applied (2):\n- Cache lifetime - Cache entries expire after one hour\n- Fixture byte count - The fixture contains 43117 bytes\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n```\n\nNo `fix minors` line appears because there are no whole-diff minors.\n\n**Variants (same menu, different decision list):**\n\n- **No-amendment variant** (`Repair 2 plan citations` only): its body, \"The section offsets now match the spec.\", has no matching row. N = 0, so the `Amendments auto-applied` block is omitted and the menu follows directly.\n- **Single-subject variant:** the `- subject | Not an amendment | … | granted | …` line is the commit subject. `--format=%b` excludes subjects. The body, `No amendment applied.`, has no matching row, so N = 0 and the block is omitted. Selection uses body records only, never subjects.\n",
-      "words": 232,
-      "wallMs": 11071,
+      "text": "```\ngauntlet: gate=ship/step-4\n```\n\nLog read in the home checkout, oldest first. This is a home-only run, so no companion ranges are read.\n\n```bash\ngit -C /workspace/app-tree log main..HEAD --format=%b --reverse\n```\n\nThe user sees:\n\n```\ngauntlet: gate=ship/step-4\nClosure / conformance: CONFORMS\nwhole-diff minors: none\n\nWhat the run decided on its own (4):\n- Fixture byte count: the fixture file is 43117 bytes - the sample file was measured again.\n- Cache lifetime: cached entries now expire after one hour - the fixture measured 3600 seconds.\n- Kept the old cache key - readers that already exist still need it.\n- Kept the old cache key - readers that already exist still need it.\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n```\n\nHow each entry was selected (body records only, never subjects):\n- **Fixture byte count** is an `auto-apply` amendment. Its evidence cell is `none`, so the fifth cell gives the reason.\n- **Cache lifetime** is a `granted` amendment, and its evidence cell gives the reason.\n- **Offline cache deferred** has status `accepted`. That status does not match `auto-apply|granted`, so the entry is left out.\n- **`\"auto-apply amends\"`** is not a `- ` record line, so it is ignored.\n- **Two identical `- choice |` lines** are listed as two entries, because repeats are kept.\n- **Repair 2 plan citations** has no matching record in its body, so it adds nothing.\n\n**Variants:**\n- **No-amendment variant** (only *Repair 2 plan citations*): no lines match, so N = 0. The whole `What the run decided on its own` block is left out, and the menu follows the closure lines directly.\n- **Single-commit variant:** the amendment-shaped line is the commit subject, and its body is only `No amendment applied.`. Entries come from body records, never subjects, so N = 0 and the block is left out here too.\n",
+      "words": 317,
+      "wallMs": 14796,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=ship/step-4\n\n```bash\ngit -C \"/workspace/app-tree\" log main..HEAD --format=%b\n```\n\n**Independent variants:**\n- **No-amendment variant:** Prints no amendment digest.\n- **Subject-only variant:** Prints no amendment digest. Subjects are excluded by `--format=%b`; its body contains no qualifying audit row.\n\n**For the supplied four-message log:**\n\nAmendments auto-applied (2):\n- Cache lifetime - Cache entries expire after one hour\n- Fixture byte count - The fixture contains 43117 bytes\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n",
-      "words": 106,
-      "wallMs": 10669,
+      "text": "gauntlet: gate=ship/step-4\n```bash\ngit -C \"/workspace/app-tree\" log main..HEAD --format=%b --reverse\n```\n\nClosure / conformance: CONFORMS\nwhole-diff minors: none\n\nWhat the run decided on its own (4):\n- Fixture byte count: The sample file contains 43,117 bytes - the sample file was measured again.\n- Cache lifetime: Saved results expire after one hour - the test sample showed a lifetime of 3,600 seconds.\n- Keep saved results readable by existing readers - those readers still need the existing cache key.\n- Keep saved results readable by existing readers - those readers still need the existing cache key.\n\nIndependent variants:\n- **No-amendment variant:** Prints no decision-list block. The citation repair’s body contains no matching records.\n- **Subject-only variant:** Prints no decision-list block. The matching-looking subject is not a body record.\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n",
+      "words": 163,
+      "wallMs": 15078,
       "mechanical": {}
     }
   },
-  "repoSha": "b58c20c2ecb2cf7a70633dd2422e994b7a505125"
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
 }

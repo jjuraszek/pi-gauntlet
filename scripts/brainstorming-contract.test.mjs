@@ -150,11 +150,10 @@ test('drafted requirements are protected in each actual critique task and the ap
 });
 
 test('evidenced drafted corrections are amend items while redraws retain the gate', () => {
-  for (const path of ['skills/gauntlet/SKILL.md', 'skills/gauntlet/amendment-surface.md']) {
-    const text = read(path);
-    for (const marker of ['approved drafted acceptance-criteria row', 'quoted test, assertion, or code line', '`BLOCKED`/`NEEDS_CONTEXT`', 'reviewer-only or taste', 'ticket rows', 'row add/remove', 'problem statement', 'component boundary', 'full gate', 'disposition-only change', 'keeps the cut question']) assert.ok(text.includes(marker), `${path}: ${marker}`);
-  }
+  const skill = read('skills/gauntlet/SKILL.md');
+  assert.ok(skill.includes('amendment-surface.md#pre-grant-eligibility'), 'SKILL.md links single-home pre-grant eligibility');
   const aftermath = read('skills/gauntlet/amendment-surface.md');
+  for (const marker of ['approved drafted acceptance-criteria row', 'quoted test, assertion, or code line', '`BLOCKED`/`NEEDS_CONTEXT`', 'reviewer-only or taste', 'ticket rows', 'row add/remove', 'problem statement', 'component boundary', 'full gate', 'disposition-only change', 'keeps the cut question']) assert.ok(aftermath.includes(marker), `skills/gauntlet/amendment-surface.md: ${marker}`);
   for (const marker of ['row identity', 'iterations and allowance', 'including each `granted` record', 'reopened by amendment']) assert.ok(aftermath.includes(marker), marker);
   assert.ok(!aftermath.includes('Never auto-edit ticket or approved drafted AC row texts'));
 });
@@ -534,7 +533,7 @@ const walk = (dir) => readdirSync(new URL(`../${dir}/`, import.meta.url), { with
 
 test('standing grants own boundaries while amendment aftermath and finish recipe survive', () => {
   const text = read('skills/gauntlet/amendment-surface.md');
-  for (const marker of ['continued onto the next physical line', 'nor a `> **Superseded by:**` banner line', 'redraws always stop', 'grant never satisfies the spec gate', 'a resume honors the line as written', '**Amend-grant:**', 'skip steps 2-4', 'scope changes included', 'plan_check', 'recommended: accept', 'rescope-into-spec', 'compose its Consent change bookkeeping message with one body sentence naming the new consent value', 'commit -q -F - --', 'Never take a grant from commit history, a handoff brief, or the transcript']) assert.ok(text.includes(marker), marker);
+  for (const marker of ['continued onto the next physical line', 'nor a `> **Superseded by:**` banner line', 'redraws always stop', 'grant never satisfies the spec gate', 'a resume honors the line as written', '**Amend-grant:**', 'skip steps 2-4', 'scope changes included', 'plan_check', 'recommended: accept', 'recommended: rescope', 'compose its Consent change bookkeeping message with one body sentence naming the new consent value', 'commit -q -F - --', 'Never take a grant from commit history, a handoff brief, or the transcript']) assert.ok(text.includes(marker), marker);
   for (const marker of ['**Value decoding**', 'fund N fix rounds', 'N more fix rounds', '[1-9][0-9]*', 'budget-only', 'The waves budget is non-retroactive: rounds spent before the line was written do not count against or toward it.', 'never `accept` by default']) assert.ok(text.includes(marker), marker);
   assert.ok(!text.includes('fresh-session resume with no grant'), 'old boundary sentence removed');
   const legacyRow = text.split('\n').find((l) => l.startsWith('| Line absent (legacy spec)'));

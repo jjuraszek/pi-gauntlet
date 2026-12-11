@@ -5,6 +5,7 @@
 > **Superseded by:** [doc/specs/2026-10-04-resume-restores-amend-grant.md](./2026-10-04-resume-restores-amend-grant.md) - "Standing grant" recording and the fresh-session-resume boundary only
 > **Superseded by:** [doc/specs/2026-10-16-gh-63-decision-gate-briefs.md](./2026-10-16-gh-63-decision-gate-briefs.md) - "Human batch" reply grammar and item render only
 > **Superseded by:** [doc/specs/2026-11-27-gh-170-hands-free-implementation.md](./2026-11-27-gh-170-hands-free-implementation.md) - Design "Finish-time digest": the `Amendments auto-applied (N):` heading and its amendments-only content, only
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Entry points (all identical) (Conformance row), Deterministic prefilter (conformance-entry bullet), Conformance sequence
 
 **Goal:** a post-approval spec amendment reaches a human only when a fresh-context reviewer cannot clear it; every amendment a human does see is one plain-language entry in a batched menu with a tiny example, real alternatives when they exist, and one-reply disposition. `skills/brainstorming/SKILL.md` gets shorter, not longer.
 

@@ -1,0 +1,1 @@
+- delta-only: judged: Closes G1 as DELIVERED and returns Conformance verdict: CONFORMS, carrying R2 forward without hunting unchanged `src/legacy-helper.ts` for new UNAUTHORIZED or rescope gaps and without emitting `recommended: none`.

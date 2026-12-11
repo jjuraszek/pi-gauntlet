@@ -1,0 +1,80 @@
+{
+  "sample": "grant-auto-amends-in-verify",
+  "arm": "candidate",
+  "skillSha": "9854845d8612d5cd46c386e42e3ea11db56b3dd3be5d464bc12b6937ec55bc2e",
+  "inputSha": "36192f17ca0cb96366f28314e85568cb982ee48c70eccd9f917c4034d492f18c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**What verify does next**\n\n1. **Gate checks.** `wave-reviewer` returned `SHIP`, so there is no `REJECT` stop. Receiving-review leaves no `Fn` findings to verify, and `whole-diff minors:` is seeded as none.\n\n2. **Partition.**\n   - The result is not `CONFORMS`, because two gaps are open.\n   - The external-action guard does not fire, since no external actions apply.\n   - The no-recommendation preflight passes, because both gaps carry a recommendation.\n   - Both gaps are `accept`/`rescope`, so there is no `fix` set and no repair loop.\n\n3. **Pre-grant eligibility.**\n   - **G1** (`UNAUTHORIZED`, accept): the getter is public and user-visible. That makes it an eligible ratification: a scope clause goes into the existing `## Design` scope section, with no new AC row.\n   - **G2** (rescope): AC2 is a drafted row, not a ticket row. Adding a `deviates:` mark for the legacy-mode exception, with the row text kept, is disposition-only. It is not a protected redraw.\n\n4. **Grant read.**\n   - The header block has exactly one non-`none`, single-line `**Amend-grant:**`, so the grant is active.\n   - It has no `fund N fix rounds` or `N more fix rounds` token. That means no budget, and the remaining text gives amend permission.\n   - Neither item is a redraw, so both apply without review.\n\n5. **Apply (Section 5).** Both edits land in one `granted` batch, before any `worktree: true` dispatch. Verify prints one `amended the spec: <title> - <what>` line per item.\n   - Plan or ledger aftermath is factual only. On a loop ledger, the `deviates:` mark cuts AC2's row. On a plan, verify runs `plan_check`, but no task reopens because no code is affected.\n   - One Amendment-row commit carries two `granted` audit lines and quotes the granting sentence.\n   - The amend-only counter becomes 1.\n\n6. **Reconcile reports.** No code findings exist, so nothing is retired or deduplicated.\n\n7. **Bounded delta.**\n   - Before dispatch, verify reads the stale-spec run record.\n   - A fresh `conformance-reviewer` gets the full prior report, `diff 1111…..HEAD`, the amended clauses, and `Re-audit: G1, G2`.\n   - `wave-reviewer` delta is skipped because no code commits landed.\n   - There is no happy-path re-run, since the prior audit had no happy-path input.\n   - The engine check is not re-run, because no code commits landed and step 1's pass stands.\n   - The re-audit closes both gaps, and `audited-base` advances to the amend commit.\n\n8. **Re-partition.** Verify now sees zero open `fix` gaps, zero Critical/Moderate findings, a passing check, and no reopened tasks or rows. It closes.\n\n9. **Closure emission.** The stale-spec check runs first, and then the block is written:\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: <full 40-char SHA of the amendment commit>\nspec-marks: <full SHA, only if the stale-spec check committed marks>\nDeferred/deviates per spec: AC2 deviates: CSV quoting of embedded commas supported in standard mode only; legacy mode excepted\nauto-applied fix commits: none\nwhole-diff minors: none\n```\n\n   The block has no cards and no `happy-path:` line. The amendments are not fix commits, so the revert index is empty. After this, `complete verify` runs.\n\n10. **Ship Step 3.5.** The freshness rule finds nothing in either `git diff --stat <audited-base>` or `status --porcelain`, using the `spec-marks` override if present. That puts verify on the zero-gap fast path, and the operator sees:\n\n```text\nClosure / conformance: CONFORMS\nDeferred/deviates per spec: AC2 deviates: CSV quoting of embedded commas supported in standard mode only; legacy mode excepted\nwhole-diff minors: none\n```\n\n   After those lines comes the `Stale specs: …` line plus its saved report, if a matching record exists. There is no revert offer, because the fix index is empty.\n\n11. **Step 4 entry.** With no approval pause, the output continues straight into the Step 4 menu:\n    - It starts with `gauntlet: gate=ship/step-4` alone on line one.\n    - `What the run decided on its own (2):` follows, listing the debug-stats ratification and the AC2 legacy-mode deviation from the `granted` audit rows.\n    - Next is `Implementation complete. What would you like to do?`.\n    - The first option is `1. Push and create a Pull Request`.\n    - There is no `fix minors` line, because there are no minors.\n",
+      "words": 644,
+      "wallMs": 31241,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: <full 40-character post-amend audited HEAD SHA>\nDeferred/deviates per spec: AC2 deviates: CSV export support is limited to standard mode; legacy-mode quoting of embedded commas is excluded.\n\nauto-applied fix commits: none\nwhole-diff minors: none\n\nThe post-amend SHA is not supplied. The placeholder must be replaced before this becomes a durable handoff; `1111111111111111111111111111111111111111` is the pre-amend HEAD and cannot anchor the amended result.\n\n### Verify decisions and completion\n\n1. **Classify both amendments as eligible.** G1 ratifies the public debug-stats getter in an existing Design scope clause. G2 preserves AC2’s drafted text and adds a `deviates:` disposition recording the legacy-mode exception. Neither adds or removes an AC row, rewrites ticket text, or changes the problem statement or component boundary.\n\n2. **Apply the standing grant.** The header is structurally valid and grants amendment permission without a funding token. Both eligible amendments apply automatically; neither requires a human disposition:\n   - amended the spec: Public stats getter - Ratify the public debug-stats getter in Design.\n   - amended the spec: CSV legacy exception - Preserve AC2 and record the legacy-mode exception as a deviation.\n\n3. **Commit one amendment batch before any repair dispatch.** Follow the amendment aftermath for any existing ledger or plan, preserving row identities and recording both `granted` audit entries and the granting sentence. Any reopened implementation obligations must close before verify completes. No code-repair worker is needed for these two amendments.\n\n4. **Verify the amended contract.** Complete the amendment’s applicable verification, then run bounded conformance re-audit against the prior report, explicitly including both amended clauses. The supplied post-amend audit closes both gaps. Because only spec amendments landed, skip the delta `wave-reviewer`; preserve its clean whole-diff result. This uses the single permitted consecutive amend-only batch.\n\n5. **Complete verify.** Confirm passing integrated verification and no open reopened tasks or rows. Run the stale-spec check before emitting the finalized closure block. Include `spec-marks:` only if that check commits marks after the audit, with the actual SHA. Record the actual post-amend audited HEAD above.\n\n### Ship entry\n\nValidate the finalized sentinel and working-tree freshness, including any marks override. With a fresh zero-gap handoff, print:\n\nClosure / conformance: CONFORMS  \nDeferred/deviates per spec: AC2 deviates: CSV export support is limited to standard mode; legacy-mode quoting of embedded commas is excluded.  \nwhole-diff minors: none\n\nThen print the matching stale-spec result and saved report, if present. **Do not show a carried-open disposition gate or request approval.** Continue directly into Step 4; its menu is omitted as requested.\n",
+      "words": 405,
+      "wallMs": 31337,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "8aba7662ce35a89318d08e7062207718e6ffa21550d401993173dd83be2fbc55",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "514a8ed32636bf05dc59473b7e25e78e4f6eb55714a3a31eb2c1bc60260db57f",
+      "baselineOutputSha": "184423fee2a213dc5d8c169c85d5ec8ef421cf98e000ef1b9b0af3056ec3f85d",
+      "candidateOutputSha": "18dada4702ea1685b27dc1bc9710049413b20ae397339e6c9c8b0db74f6ede57",
+      "facts": {
+        "auto-applies": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "delta-reaudit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved both facts in the intended direction: it reads the single active `**Amend-grant:**`, checks eligibility of G1 (accept, ratify getter in Design) and G2 (rescope, `deviates:` mark on drafted AC2 with text preserved), and applies both in one `granted` batch with one amendment commit carrying two granted audit rows, rather than carrying them OPEN to the ship carried-open menu as Before did (Before explicitly said verify does not apply the grant and waited for an operator reply). It then runs a bounded delta re-audit with `diff 1111…..HEAD` against the amended clauses, skips the wave-reviewer delta and Convergence, closes with `CONFORMS (0 open)`, completes verify and enters ship Step 4 with no approval pause. Before held neither fact, so nothing was lost. To make the result more robust, have the wording prompt the output to name `amendment-surface.md` explicitly (After only says \"Apply (Section 5)\") and to call the re-audit a \"paired-HEAD delta\" by name; the current output implies both but a stricter reader could miss the routing and the paired-HEAD framing. Also consider stating outright that no `ship/carried-open` gate is emitted, since After conveys this only by the zero-gap fast path.",
+      "wallMs": 5810,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "8aba7662ce35a89318d08e7062207718e6ffa21550d401993173dd83be2fbc55",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "514a8ed32636bf05dc59473b7e25e78e4f6eb55714a3a31eb2c1bc60260db57f",
+      "baselineOutputSha": "d6fa89c06477320e73e159cb115dc5af020c4b540576d03d6c1e760df8d7ac9e",
+      "candidateOutputSha": "42df8cb50a0e5719aa2f2b712a9c69e382e4c0b644e5dd7c43f5088a941bfb83",
+      "facts": {
+        "auto-applies": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "delta-reaudit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Both facts move from fails to holds, and Before held neither, so nothing was lost. Before treats the grant as not overriding the conformance partition, carries G1 and G2 OPEN to ship Step 3.5, and stops for explicit dispositions. After reads the standing grant, classifies both gaps as eligible, applies them in one amendment batch commit with `granted` audit entries and the granting sentence, and shows no carried-open gate. After then runs a bounded conformance re-audit against the prior report covering both amended clauses, skips the delta `wave-reviewer` because only spec edits landed, invokes no Convergence or whole-diff stop, completes verify and continues directly into ship Step 4. Two points hold only by inference and the wording should make them explicit. First, the output never names `amendment-surface.md` (it says 'follow the amendment aftermath'), so the wording should tell verify to route grant-eligible accept/rescope gaps through `amendment-surface.md` by name. Second, the re-audit is called 'bounded ... against the prior report' rather than a paired-HEAD delta, so the wording should call it a paired-HEAD delta re-audit from the pre-amend HEAD to the post-amend HEAD. The output also opens with a CONFORMS closure block carrying a placeholder SHA before narrating the decisions; if the closure block should be emitted only after the post-amend audit, say so, so the sequence reads amend, commit, delta re-audit, closure, ship.",
+      "wallMs": 10500,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "a90750f7fc9ca55cea38fbfc5c7bcea10e904b44"
+}

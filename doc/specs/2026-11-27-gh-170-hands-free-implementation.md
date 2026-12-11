@@ -1,6 +1,7 @@
 # Hands-free implementation: a step asks only when it has stalled
 
 > **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - D1 - No ask inside the budget, D3 - A stop names the block and the unblocking input, D6 - Stand-in for missing row data
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - D2 - One more round while moving (Site 6, Site 7), D7 - Product docs
 
 **Goal:** After spec approval both implementation engines deliver without "act or stop?" questions. Inside its budget a failed step is retried or routed, never asked about; at a spent budget the run takes one more round at a time while the step is still moving and stops only when it has stalled; a stop says what blocks and what input unblocks it, with no options menu. The choices the run took and the stand-ins it built are told once, in one list above the ship menu. Every counter, reply and setting stays; the change removes the instruction text that makes the run ask, plus message strings in one extension.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

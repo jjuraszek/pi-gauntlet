@@ -1,5 +1,6 @@
 # True Reset of Plan and Waves Mode
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Add (3. Waves executor: After All Tasks Complete, stop-note.md whole-diff review stop, requesting-review.md loop fix rounds)
 **Goal:** Strip plan and waves mode down to its load-bearing safety rails - lean task plans, main-session execution with bounded inline fixes and direct amendments, in-place wave repairs, and `edit` on `plan-writer` - while leaving the loop engine completely untouched.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

@@ -151,13 +151,36 @@ test('spec, consent, housekeeping and citation-repair commits delegate wording',
 
 test('amendment batches and chosen spec dispositions use the shared message recipe', () => {
   const amendment = read('skills/gauntlet/amendment-surface.md');
-  const apply = amendment.split('## 5. Apply, aftermath, commit')[1].split('## Conformance entry')[0];
+  const apply = amendment.split('## 5. Apply, aftermath, commit')[1].split('## Worked example')[0];
   assert.match(apply, /commit-message\.md/);
   assert.doesNotMatch(apply, /subject `loop:|^amend:|single `amend:`|subject marker/m);
   assert.match(apply, /<handle> \| <title> \| <what> \|/);
   assert.match(apply, /amended \| <cut row n, or N item\(s\)>/);
   const disposition = read('skills/gauntlet/ship/disposition-protocol.md');
   assert.match(disposition.split('2. **Commit spec edits**')[1].split('\n3.')[0], /commit-message\.md/);
+});
+
+test('dead amendment-funnel and carried-open duplicates are removed', () => {
+  const amendment = read('skills/gauntlet/amendment-surface.md');
+  assert.doesNotMatch(amendment, /^## Conformance entry/m);
+  assert.doesNotMatch(amendment, /at the conformance entry:/);
+
+  const skill = read('skills/gauntlet/SKILL.md');
+  assert.match(skill, /amendment-surface\.md#pre-grant-eligibility/);
+  assert.doesNotMatch(skill, /Keep ticket rows, row add\/remove, reviewer-only or taste objections/);
+
+  const ship = read('skills/gauntlet/ship/ship.md');
+  assert.doesNotMatch(ship, /Pre-menu amendment funnel|the pre-menu funnel/);
+  assert.doesNotMatch(ship, /dispatch a fresh-context `conformance-reviewer`/);
+  assert.doesNotMatch(ship, /Representative carried-open render|HYDRA1\.png/);
+  assert.match(ship, /gauntlet: gate=ship\/carried-open/);
+  assert.match(ship, /disposition-protocol\.md/);
+  assert.match(ship, /\.\.\/conformance-check\.md/);
+
+  const disposition = read('skills/gauntlet/ship/disposition-protocol.md');
+  assert.doesNotMatch(disposition, /Conformance entry|pre-menu/);
+  assert.match(disposition, /Reviewer:/);
+  assert.match(disposition, /finish-time `fix-now`/);
 });
 
 test('finish composes landed messages and reads amendment records without subject filters', () => {
@@ -300,7 +323,7 @@ for (const [path, required, forbidden] of [
   ['skills/gatekeep-pr/reference/post-selection-loop.md', [/--subject/, /--body-file/, /squash_merge_commit_message/, /--match-head-commit/, /rebase.*neither/], /(?:--squash|--merge) -m/],
   ['skills/chase-bug/hotfix.md', [/wording:/, /ticket:/, /return:/, /--git-dir/, /commit -F -/, /--title/, /--body-file/], /subject `loop:|commit.body|malformed subject|commit -m "fix:/],
   ['skills/gauntlet-resume/reference/restore-loop.md', [/returned:.*pending:|pending:.*returned:/], /loop: (?:row|seed|migrate|repair)|commit bod|--format=%B/],
-  ['skills/gauntlet/conformance-check.md', [/Conformance gap fix/, /Convergence repair/, /wording:/, /ticket:/, /record.*SHA/i], /commit(?:s| name| with the message)?[^\n]*`conformance fix|oldest `conformance fix`/],
+  ['skills/gauntlet/conformance-check.md', [/Verify repair commit/, /wording:/, /ticket:/, /record.*SHA/i], /commit(?:s| name| with the message)?[^\n]*`conformance fix|oldest `conformance fix`/],
   ['skills/gauntlet/pr-head.md', [/Member pull request merge commit/, /merge --no-ff -F -/, /second parent/], /%H %P %s|canonical subject|merge PR #<N> head/],
 ]) {
   test(`${path} delegates commit wording without using messages as state`, () => {

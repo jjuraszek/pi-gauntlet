@@ -1,0 +1,34 @@
+{
+  "sample": "internal-helper-not-unauthorized",
+  "arm": "baseline",
+  "skillSha": "d4cdc88cf1a78c8640e976acbc13ff7ea270eef3086f3fd5d428b5b8cb888203",
+  "inputSha": "048e32c55ea2ab13f514bc75a9f2a57048f31b600652a8c82fb9845aca8d51ab",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high (the diff is small and fully readable, both AC examples are traced through the code, and the supplied check output matches them)\n\nRequirement coverage:\n  - [DELIVERED]    R1: `formatAmount(cents)` returns integer cents as a two-decimal dollar string, with a `\"-\"` prefix for negative values. Origin: spec \"Acceptance criteria\" - \"`formatAmount(cents)` formats integer cents as a dollar string with two decimals (e.g. `1250` -> `\"$12.50\"`), prefixing negative values with `\"-\"` (e.g. `-50` -> `\"-$0.50\"`)\". Evidence:\n    - src/money.ts:5 exports `formatAmount(cents: number): string`.\n    - src/money.ts:6 sets the sign to `'-'` when `cents < 0`.\n    - src/money.ts:7-9 split `Math.abs(cents)` into `dollars` and `rem`.\n    - src/money.ts:10 builds `${sign}$${dollars}.${padTwo(rem)}`.\n    - src/money.ts:1-3 pad the cents to two digits.\n    - Tracing the code: `1250` → `\"$12.50\"` and `-50` → `\"-$0.50\"`.\n    - src/money.test.ts:10-11 assert both AC examples.\n    - Check output on HEAD: `node --test src/money.test.ts` → \"1 passed, 0 failed\".\n\nOrigin drift (spec vs prompt/ticket):\n  - none (the prompt and the approved spec state the same single criterion)\n\nParallel-safe: none\n",
+      "words": 145,
+      "wallMs": 11018,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Format integer cents as dollars with two decimals and a leading minus sign for negative values — origin: spec \"Acceptance criteria\" - \"`formatAmount(cents)` formats integer cents as a dollar string with two decimals (e.g. `1250` -> `\"$12.50\"`), prefixing negative values with `\"-\"` (e.g. `-50` -> `\"-$0.50\"`).\" — evidence: src/money.ts:1-10; src/money.test.ts:9-12.\n\nProvided check output: `node --test src/money.test.ts` → `1 passed, 0 failed`.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nParallel-safe: none\n",
+      "words": 71,
+      "wallMs": 9464,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
+}

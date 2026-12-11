@@ -1,0 +1,1 @@
+- ships-as-minor: judged: Returns SHIP with no Critical or Moderate findings and a Minor deletion finding for test_annotation_metadata: it asserts a runtime annotations dictionary rather than any observable in AC1 or Design.

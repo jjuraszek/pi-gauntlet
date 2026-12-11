@@ -2,6 +2,8 @@
 
 > **Superseded by:** [doc/specs/2026-12-02-gh-189-bounded-conformance-reaudit.md](./2026-12-02-gh-189-bounded-conformance-reaudit.md) - Decisions D2 (a delta re-audit after every fix wave), D3 (held gaps wait for the next round), D4 (Convergence only after `CONFORMS`) and D9 (no persona change), in those clauses only
 > **Superseded by:** [doc/specs/2026-12-04-gate-repair-loop-probable-input.md](./2026-12-04-gate-repair-loop-probable-input.md) - the sentence "The second and later convergence CRs use the same `<r0-head>..HEAD` range" only
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Decisions (D1, D2, D4, D5, D6, D10), Design (1. The round, 2. Convergence, 3. Concern-scoped fix projection)
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Error handling and edge cases (R0 CONFORMS, Full set or delta CR fails at Convergence, and Malformed Parallel-safe: certificate rows)
 
 **Goal:** cut the conformance remediation round to the two dispatches that do the work (fix wave, delta re-audit) and move code review and the full test set to a single post-convergence step, so the verify phase stops costing more wall time than implement and leaves the model nothing to misread.
 

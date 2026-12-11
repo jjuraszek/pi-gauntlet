@@ -1,2 +1,0 @@
-- converge: judged: Start no fix wave for G2. Run Convergence (full verification and review of the repair diff) before writing closure despite the GAPS verdict.
-- carry: judged: Carry G2 OPEN with its concern serialized `recommended: none`. The rationale says the re-audit first reported this shortfall outside the repairs, not that a disposition is unavailable.

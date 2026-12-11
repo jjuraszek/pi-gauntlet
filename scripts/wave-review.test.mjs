@@ -80,14 +80,11 @@ test('review points route findings through receiving-review before acting', () =
   );
 });
 
-test('stop-note.md is lean and preserves whole-diff and implementation stop contracts', () => {
+test('stop-note.md is lean and keeps only implementation stop contracts', () => {
   const stopNote = read('../skills/gauntlet/implement/waves/stop-note.md');
   assert.ok(stopNote.split('\n').length < 60, 'stop-note.md stays under 60 lines');
   assert.ok(Buffer.byteLength(stopNote, 'utf8') < 2500, 'stop-note.md stays lean');
-  const wholeDiff = stopNote.split('## Whole-diff review')[1].split('## Implementation task')[0];
-  assert.match(wholeDiff, /Keep `verify` active/);
-  assert.match(wholeDiff, /`gauntlet: question`[\s\S]*`Stopped on whole-diff review\.`/);
-  assert.match(wholeDiff, /residual findings under `Problem:`[\s\S]*`Needs:`[\s\S]*no options/);
+  assert.doesNotMatch(stopNote, /## Whole-diff review|Stopped on whole-diff review\./);
   const impl = stopNote.split('## Implementation task')[1];
   assert.match(impl, /\[the wave loop\]\(\.\/waves\.md#the-wave-loop\)/);
   assert.match(impl, /Stopped on task <n> \(<title>\)/);
@@ -246,4 +243,76 @@ test('wave-reviewer distinguishes whole-wave WORKTREE re-reviews from Git-backed
     persona,
     /whole-wave `WORKTREE` re-review with no prior immutable review head and no `## Fix delta`[\s\S]*ordinary severity[\s\S]*without requiring a `regression:` line/,
   );
+});
+
+test('post-implement verify concepts each have a single home', () => {
+  const loop = read('../skills/gauntlet/implement/loop/loop.md');
+  const loopAfter = loop.split('\n## After the loop\n')[1].split('\n## Project overrides\n')[0];
+  assert.doesNotMatch(loopAfter, /Dispatch foreground whole-diff `wave-reviewer`/);
+  assert.match(loopAfter, /\n2\. [^\n]*happy-path[^\n]*conformance-check\.md/i);
+  assert.match(loopAfter, /\n3\. Complete verify only/);
+  assert.match(loopAfter, /\n4\. Retain the absolute worktree path/);
+  assert.doesNotMatch(loop, /after every whole-diff fix round/);
+  assert.doesNotMatch(loop, /offer no options or recommendation|without offering replies/);
+  assert.match(loop, /human-stop\.md/);
+
+  const wavesAfter = skill.split('\n## After All Tasks Complete\n')[1].split('\n## Red Flags')[0];
+  assert.doesNotMatch(wavesAfter, /\*\*Whole-diff code review\.\*\*/);
+  const wavesStep2 = wavesAfter.split('\n2. ')[1].split('\n3. ')[0];
+  assert.match(wavesStep2, /happy-path-run\.md[\s\S]*conformance-check\.md/i);
+  assert.match(wavesAfter, /\n3\. Summarize what was implemented/);
+  assert.match(wavesAfter, /\n4\. \*\*Proceed to finishing/);
+  assert.match(wavesAfter, /clean R0 acceptance/i);
+  assert.doesNotMatch(skill, /conformance before CR acceptance/);
+
+  const requesting = read('../skills/gauntlet/requesting-review.md');
+  assert.match(requesting, /integrated wave review/i);
+  assert.match(requesting, /## Fix fan-out/);
+  assert.match(requesting, /Parallel-safe:/);
+  assert.doesNotMatch(requesting, /For every whole-diff re-review|stalled whole-diff review|stop-note\.md#whole-diff-review/);
+
+  const minors = read('../skills/gauntlet/whole-diff-minors.md');
+  assert.match(minors, /conformance-check\.md/);
+  assert.doesNotMatch(minors, /implement\/waves\/waves\.md#after-all-tasks-complete/);
+
+  const commitMsg = read('../skills/gauntlet/commit-message.md');
+  assert.match(commitMsg, /\| Verify repair commit \|/);
+  assert.doesNotMatch(commitMsg, /\| Convergence repair commit \|/);
+  assert.doesNotMatch(commitMsg, /\| Conformance gap fix commit \|/);
+
+  const restoreLoop = read('../skills/gauntlet-resume/reference/restore-loop.md');
+  assert.doesNotMatch(restoreLoop, /retaining whole-diff code review/);
+  assert.match(restoreLoop, /conformance-check\.md/);
+});
+
+test('reviewer personas calibrate to end-goal delivery and drop stale generic checklist', () => {
+  const conformance = read('../agents/conformance-reviewer.md');
+  assert.match(
+    conformance,
+    /user-visible behavior, public contracts[^\n]*`UNAUTHORIZED`/,
+  );
+  assert.match(
+    conformance,
+    /Exclude internal helper functions, test utilities, and local implementation mechanics/,
+  );
+  assert.match(conformance, /`granted` ratifications/);
+  assert.doesNotMatch(conformance, /`accept` = keep code and clause, no spec edit\./);
+  assert.doesNotMatch(conformance, /defers `accept`\/`rescope` gaps to the user at the finish gate/);
+  const reaudit = conformance.split('\n## Re-audit\n')[1].split('\n## Output format\n')[0];
+  assert.match(reaudit, /amended spec clauses/);
+  assert.match(reaudit, /Do not (?:audit|hunt) unchanged code for/);
+  assert.doesNotMatch(reaudit, /Give it a new `Gn` with `recommended: rescope`, never `fix`/);
+  assert.match(reaudit, /concrete late missed requirement[\s\S]*recommended: fix/i);
+
+  const wavePersona = read('../agents/wave-reviewer.md');
+  assert.doesNotMatch(wavePersona, /as `\[Moderate\]` `delete:`/);
+  assert.match(wavePersona, /`\[Minor\]` `delete:`/);
+  assert.match(wavePersona, /test-economy finding[^\n]*`\[Minor\]`[^\n]*never `\[Moderate\]`/i);
+  assert.match(wavePersona, /`\[Critical\]`, lost coverage/);
+
+  const waveTemplate = read('../skills/gauntlet/wave-reviewer.md');
+  assert.doesNotMatch(waveTemplate, /## Review Checklist|Scalability considerations\?|Migration strategy/);
+  assert.match(waveTemplate, /## Boundaries/);
+  assert.match(waveTemplate, /## Git Range to Review/);
+  assert.match(waveTemplate, /`..\/..\/agents\/wave-reviewer\.md`/);
 });

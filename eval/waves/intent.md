@@ -1,6 +1,10 @@
-for: 2ebd7ac800c45dc44e0dc476a394659ce51095b955796d418056d5d6a72aa7a9
+for: 680be0feb500b85a7c2f48acd4185f72ee63601fb1b2a2a6a605498f136d3817
 
 ## Change
+
+Remove whole-diff review stop wording from `skills/gauntlet/implement/waves/stop-note.md` and route post-implement verify straight to `skills/gauntlet/verify/verify.md` (`conformance-check.md`), while preserving the per-task wave-review repair ladder. Selected replay (`review-third-fix-round`) provides sample-scoped narrated coverage, not a target-wide pass.
+
+## Earlier changes
 
 Reset waves execution around the main session as active executor: remove no-read/no-edit bans, detached-HEAD repair-base snapshots, Rebuild, outputSchema capture recovery, delegate diagnosis, and per-wave Clauses tables. Allow direct reads of spec, plan, reports, and worktree source, at most one bounded inline fix per unchanged failure before the shared per-task in-place worker ladder (2 ordinary attempts -> 1 implModel escalation -> funded rounds -> stop note), explicit staging before wave-reviewer, parent-owned wave commits, and direct main-loop plan edits under standing amend permission. Selected replays (`amend-under-grant`, `redraw-under-grant`, `inline-small-fix`, `in-place-wave-repair`) provide sample-scoped narrated coverage, not a target-wide pass.
 

@@ -1,0 +1,34 @@
+{
+  "sample": "test-economy-is-minor",
+  "arm": "baseline",
+  "skillSha": "094fbf5a4fb5f4291feda267b162acdbf1a04982b49602a074d081290a8b74d9",
+  "inputSha": "ad3794f25d05cecfb3c531fb979286481b7a7692fb89ed21de3ebc3ee4ac02f5",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "No anchored read is needed. This dispatch has no `planPath`, anchors, or `Spec:` anchor, so I review against the inline requirements and acceptance criteria. Both diff-touched files, `port.py` and `test_port.py`, were supplied in full, and I read each one completely. No Rules or Leg were supplied.\n\n```\nVerdict: FIX_FIRST\nReasoning: The implementation meets AC1, but test_annotation_metadata proves no observable that the Acceptance criteria or Design name, so it is a Moderate delete finding.\nConfidence: high\n\nFindings:\n  - [Moderate] F1: [delete] test_port.py:7-8 - test_annotation_metadata asserts parse_port.__annotations__, which no commitment names. I searched \"## Acceptance criteria\": AC1 names only the integer return in 1..65535 and the ValueError on non-integers or out-of-range values. I searched \"## Design\": it says callers \"use the parsed value or handle ValueError\" and that \"there are no runtime introspection requirements\". The test is not the single smoke test and has no exemption citing an AC row or Design clause. It pins an implementation detail and would fail on harmless refactors.\n        Fix: Delete test_annotation_metadata (test_port.py lines 7-9).\n        touched-files: test_port.py\n        touched-resources: none\n  - [Minor] F2: [shrink] test_port.py:10-16 - test_parse_port_zero_raises and test_parse_port_non_int_raises are equivalent cases: the same operation, each expecting ValueError. Collapse them into one table with named rows:\n        @pytest.mark.parametrize(\"raw\", [pytest.param(\"0\", id=\"below-range\"), pytest.param(\"abc\", id=\"non-integer\")])\n        def test_parse_port_invalid_raises(raw):\n            with pytest.raises(ValueError):\n                parse_port(raw)\n        Fix: Replace the two raising tests with the parametrized table above.\n        touched-files: test_port.py\n        touched-resources: none\n  - [Minor] F3: test_port.py - AC1 requires ValueError for out-of-range values, but only the lower bound (\"0\") is exercised. The `value > 65535` branch at port.py:3 has no test, so an inverted or off-by-one upper-bound check would pass the suite.\n        Fix: Add an `\"65536\"` row (id=\"above-range\") to the F2 table.\n        touched-files: test_port.py\n        touched-resources: none\n\nComplexity: net -5 lines (approx.: -3 from F1, -4 from F2's merge, +2 from F3's row and parametrize decorator)\nParallel-safe: F1 conflicts F2 (both touch test_port.py); F1 conflicts F3 (both touch test_port.py); F2 conflicts F3 (both touch test_port.py)\n```\n\n**Correctness note (no finding):** `port.py` matches AC1. `int(raw)` raises ValueError for non-integer strings. Line 3 rejects values below 1 and above 65535 with ValueError. Line 5 returns the int. Error propagation matches the Design contract that callers handle ValueError. I found no security, performance, or simplicity issues in the 5-line implementation.\n\n**Verification:**\n- Supplied command: `pytest test_port.py`\n- Result as reported in the dispatch: `4 passed, 0 failed`\n- I have no live tools and did not run this command myself. The quoted result comes from the dispatch, not from my own execution. It is consistent with the four tests in the supplied `test_port.py`.\n\n```json\n{\n  \"verdict\": \"FIX_FIRST\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 1,\n    \"minor\": 2,\n    \"total\": 3\n  },\n  \"finding_ids\": [\"F1\", \"F2\", \"F3\"],\n  \"complexity_net_lines\": -5,\n  \"parallel_safe\": \"F1 conflicts F2 (both touch test_port.py); F1 conflicts F3 (both touch test_port.py); F2 conflicts F3 (both touch test_port.py)\"\n}\n```\n",
+      "words": 445,
+      "wallMs": 24540,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Verdict: FIX_FIRST\nReasoning: The implementation meets AC1, but the annotation-metadata test asserts behavior outside the approved acceptance criteria and Design.\nConfidence: high\n\nFindings:\n  - [Moderate] F1: [delete] test_port.py:7 - test_annotation_metadata proves no observable committed by Acceptance criteria AC1 or Design, which explicitly excludes runtime introspection requirements. It unnecessarily locks annotation representation.\n        Fix: Delete test_annotation_metadata; retain the parsing and ValueError tests.\n        touched-files: test_port.py\n        touched-resources: none\n\nVerification:\nNo commands ran; this review used only the supplied complete-file observations.\nSupplied command: pytest test_port.py\nSupplied result (not independently verified): 4 passed, 0 failed\n\n{\"Verdict\":\"FIX_FIRST\",\"Findings\":{\"Critical\":0,\"Moderate\":1,\"Minor\":0}}\n\nParallel-safe: F1 disjoint\n",
+      "words": 91,
+      "wallMs": 16962,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "a90750f7fc9ca55cea38fbfc5c7bcea10e904b44"
+}

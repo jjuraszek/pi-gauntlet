@@ -1,5 +1,6 @@
 # Lazy-load the conformance disposition protocol off finishing's CONFORMS fast path
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Approach (decided) (inline human menu), Kept inline in Step 3.5 (verbatim, unchanged behavior) (The carried-open human menu), New inline connective (the only new SKILL prose) (inline representative render)
 Source ticket: [jjuraszek/pi-gauntlet#5](https://github.com/jjuraszek/pi-gauntlet/issues/5).
 
 ## Context
