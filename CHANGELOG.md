@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `gatekeep-pr` now supports opt-in `--deliver=approve` and `--deliver=merge` flags on explicit single-PR runs (pi and Claude Code) and typed multi-PR sets (pi only), rejecting PR-less discovery runs and upfront viewer-authored or unreadable-author approval sets before provisioning. Active runs advance clean or deliverable PRs through ordinary delivery and terminal approval or merge while keeping posts separately selected, and end automation via a one-way latch on any reject recommendation, obstacle, pre-menu question, drift, or guard exit. (#217)
+
 ## v9.5.6 - 2026-12-11
 
 - Verify now runs conformance and whole-diff code review together under one closure owner, settles eligible standing-grant `accept` and `rescope` gaps inside verify without pausing at `ship/carried-open`, and verifies repairs and granted edits with bounded delta checks while removing the separate Convergence loop and dead conformance-entry funnel. Reviewer personas calibrate to end-goal delivery (internal helpers are not unauthorized and test-economy findings are Minor), and unavoidable loop human stops list concrete accepted options once. (#218)
