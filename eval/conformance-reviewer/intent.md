@@ -1,4 +1,4 @@
-for: 373efcd6bb4042a2a31143602b5d2f050faff74224d7d21fff128d90c2733689
+for: 3709c4b6c3ef783c2ed72628f1765db058a2644f47a39ba5bf32a7bea01de7b4
 
 ## Change
 Calibrate `conformance-reviewer` to end-goal delivery: do not treat internal refactoring or private helpers supporting in-scope requirements as unauthorized changes; keep re-audits delta-only over `last_reviewed_head..HEAD` with `Previous report:` and `Fix wave:` and never emit `recommended: none` unless a concrete prerequisite is missing; judge a named repair by the previous report's request and close its gap when the diff fulfills that request, reporting any remaining shortfall separately for a human decision without late demotion to `recommended: none`.

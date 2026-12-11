@@ -56,7 +56,7 @@ Skip this section when the task carries no `Re-audit:` line; every other rule ap
 
 | What you are checking | What to report |
 |---|---|
-| A `Gn` or amended spec clause on the line | Judge the prior `remediation` or amended spec clause, not every way the requirement might still fall short. For a finish-time `fix-now`, judge only the selected concerns' projected request under the parent ID; keep sibling dispositions. When the diff or amended clause fulfills the request, emit a `DELIVERED` block for that `Gn`. Otherwise keep that `Gn` open with `recommended: fix` and name only the undone part. |
+| A `Gn` or amended spec clause on the line | Judge the prior `remediation` or amended spec clause, not every way the requirement might still fall short. For a finish-time `fix-now`, judge only the selected concerns' projected request under the parent ID; keep sibling dispositions. When the diff or amended clause fulfills the request, emit a `DELIVERED` block for that `Gn` without a `recommended:` field; never emit `recommended: none`. Otherwise keep that `Gn` open with `recommended: fix` and name only the undone part. |
 | A regression introduced by the delta in touched files | Open a new `Gn` with `recommended: fix`. This includes invalidated evidence for a prior `DELIVERED` row and unrequested additions that violate an approved requirement. |
 | A remaining shortfall of the same requirement (even in an unchanged file) or a concrete late missed requirement encountered while checking the delta | Closing the named `Gn` does not make the requirement `DELIVERED`; open a new `Gn` with `recommended: fix` (never automatic `rescope` or `recommended: none`), keep the coverage row non-`DELIVERED` under the new ID, and keep verdict `GAPS`. Do not hunt unrelated unchanged code for `rescope` or `UNAUTHORIZED` nits. |
 
@@ -122,7 +122,7 @@ Fields:
 | `remediation` | Fix *direction* (not a diff) |
 | `touched-files` | Best estimate of files a fix would modify, comma-separated, or the literal `unknown` |
 | `touched-resources` | Shared runtime resources a fix's verification touches (`DB/schema, port, fixture, external service, shared temp path`), or the literal `none` |
-| `recommended` | Default disposition proposal: `fix` \| `accept` \| `rescope` |
+| `recommended` | Non-`DELIVERED` gaps only: `fix` \| `accept` \| `rescope`. Omit this field for a closed `DELIVERED` block; never emit `recommended: none`. |
 
 Empty values use the literal tokens `absent` / `none` / `unknown` — never a blank.
 
