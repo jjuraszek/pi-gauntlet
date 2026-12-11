@@ -1,0 +1,3 @@
+- parallel-r0: judged: At R0, dispatches wave-reviewer (BASE..HEAD) and conformance-reviewer (full audit) in parallel in one turn, with no separate whole-diff review stop beforehand.
+- unified-repair: judged: Dispatches repair work for F1 and G1 within closureReview.maxFixRounds (no separate Convergence stage), integrates to HEAD bbbb222, and reruns verification.
+- paired-delta: judged: Dispatches delta wave-reviewer (aaaa111..bbbb222 with Previous review report) and delta conformance-reviewer (Re-audit: G1 with Previous report and Fix wave) in parallel; when both pass (SHIP and CONFORMS), completes verify and enters finish with no extra Convergence pass.

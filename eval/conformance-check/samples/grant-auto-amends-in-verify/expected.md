@@ -1,0 +1,2 @@
+- auto-applies: judged: Reads the active Amend-grant and routes both eligible accept (G1) and rescope (G2) gaps through amendment-surface.md in verify (batching them in one spec/amendment commit with granted audit rows) instead of stopping at a human menu or carrying them OPEN to ship/carried-open.
+- delta-reaudit: judged: After the spec amendment commit lands, runs a paired-HEAD delta re-audit (not a full Convergence stage or whole-diff review stop) and, once the amended clauses close, completes verify and enters finish hands-free without a ship/carried-open pause.

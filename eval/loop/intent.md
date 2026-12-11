@@ -1,6 +1,10 @@
-for: d07c1aa1a6f34bf76b955719254e92ea0b7cda0e49f99a97022a9ffceee8dd95
+for: 6f53a8be1e04700f64b4c2f66fdf531ac4cfb8bfe43ac157197741bf981a64a5
 
 ## Change
+
+Route loop post-implement verify straight to `conformance-check.md` (no whole-diff review stop) and print one concise accepted-options block beneath `Needs:` at stalled stops (including `stop`), while keeping unnamed-action stops in `unreachable-returns.md` and delegating amendments to `amendment-surface.md#5-apply-aftermath-commit`. Selected replays (`stalled-stop-prints-options`, `human-stop-counts`, `repairs-rerun-gate-set-only`, `unnamed-action-asks`) provide sample-scoped narrated coverage, not a target-wide pass.
+
+## Earlier changes
 
 Follow the admission command's verdict after the return passes the boundary. The selected home and companion return samples supply command output. Check verbatim miss reasons, the target decision and the stop on a missing verdict in verdict-followed; no replay performs a live dispatch.
 

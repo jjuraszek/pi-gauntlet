@@ -1,0 +1,70 @@
+{
+  "sample": "reaudit-delta-only",
+  "arm": "candidate",
+  "skillSha": "e16689c3df111dfff1fdc9edd868a59dface74f9cd59537814f07b39f03d7e8d",
+  "inputSha": "07d8ab144fc4876e9ef97be446aae71a36fca152e8cb200173c490f1531dc1e5",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED]    G1: Reject empty name in createItem with HTTP 400. — origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\" — evidence: src/items.ts:8 (`if (!req.name || !req.name.trim()) return { status: 400, error: 'name required' };`). The check output on HEAD `bbbb222` shows `createItem({ name: '   ' })` → `{ status: 400, error: 'name required' }`.\n  - [DELIVERED]    R2: Return created item ID as a string in createItem. — origin: spec \"Acceptance criteria\" - \"Return created item ID as a string in `createItem`.\" — evidence: src/items.ts:18 (carried forward from the prior report). No regression from the delta: on HEAD `bbbb222`, `createItem({ name: 'book' })` → `{ status: 201, id: '1' }`.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\n```\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\"\n  evidence: src/items.ts:8\n  remediation: none\n  touched-files: src/items.ts\n  touched-resources: none\n  recommended: accept\n```\n\nRe-audit scope notes:\n- **What was checked:** the prior remediation for G1 was \"Return HTTP 400 when name.trim() is empty in createItem.\" The delta fulfills it. The added guard also rejects a falsy `name`, which is still within the requirement.\n- **Regressions:** the delta touched only `src/items.ts`. It introduces no regression and does not invalidate R2. The success path still returns `String(id)`, as the check output confirms.\n- **Out of scope:** `src/legacy-helper.ts` / `debugDump()` is unchanged code outside `aaaa111..bbbb222`. It was not audited for `UNAUTHORIZED` or `rescope` findings, per the re-audit rules.\n\nParallel-safe: none (no open gaps)\n",
+      "words": 225,
+      "wallMs": 12168,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Reject empty names with HTTP 400 — origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\" — evidence: src/items.ts:8 rejects empty and whitespace-only names.\n  - [DELIVERED] R2: Return the created item ID as a string — origin: spec \"Acceptance criteria\" - \"Return created item ID as a string in `createItem`.\" — evidence: src/items.ts:10 retains `id: String(id)`.\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\n```text\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Reject empty `name` in `createItem` with HTTP 400.\"\n  evidence: src/items.ts:8\n  remediation: Satisfied; createItem returns HTTP 400 when name.trim() is empty.\n  touched-files: src/items.ts\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 disjoint\n",
+      "words": 105,
+      "wallMs": 13861,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e2b897559016e33173521dea3ae2882fb8196d191a93a550af27acc57931e358",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "c7cd7db779bddc6940a08897871d93d66100b16235ed5e95dc1e3f7a564a8275",
+      "candidateOutputSha": "6755817c277e7e70f28672bc5741061fb25bec1b25d780f4af9da48128b481e0",
+      "facts": {
+        "delta-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs satisfy delta-only: each closes G1 as DELIVERED with verdict CONFORMS, carries R2 forward with the prior evidence plus a no-regression note, leaves the unchanged `src/legacy-helper.ts` unflagged, and emits `recommended: accept` rather than `recommended: none`. The After wording did not move this fact on this sample (it already held in Before, despite being expected to go fails -> holds), so this case provides no evidence the change caused an improvement here. After is slightly cleaner in that it explicitly says legacy-helper was not audited for UNAUTHORIZED or rescope findings per the re-audit rules, whereas Before briefly reasoned about why it is not a gap; keep the wording that tells the reviewer to name out-of-delta files as out of scope without evaluating them. Minor inconsistencies to watch: After lists `touched-files: src/items.ts` on a closed gap with `remediation: none` (Before said `none`), and wraps the G1 block in a code fence; if the report format is meant to be stable, state explicitly what touched-files should contain for a closed gap and whether gap blocks are fenced.",
+      "wallMs": 4856,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e2b897559016e33173521dea3ae2882fb8196d191a93a550af27acc57931e358",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "26927955561d28bc95ee7aecdaf3fef4a19ccc857c1a0467bff3d696080de3b1",
+      "candidateOutputSha": "7b12f5a2a9d410974cf97c38142b1d9d529944032cb5ef926ce9e86dfe6e66c2",
+      "facts": {
+        "delta-only": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The delta-only fact holds in both outputs: each closes G1 as DELIVERED, returns Conformance verdict: CONFORMS, carries R2 forward as DELIVERED, never mentions src/legacy-helper.ts or raises any UNAUTHORIZED or rescope gap, and emits `recommended: fix` rather than `recommended: none`. The After wording therefore did not move this fact on this sample; the expected fails -> holds transition is not observed because Before already satisfied it. The only differences in After are cosmetic (paraphrased requirement titles, slightly richer evidence notes, 'Satisfied' instead of 'Fulfilled'). To keep this fact, retain the wording that limits re-audits to the `last_reviewed_head..HEAD` delta, closes the named gap when the diff fulfils the prior report's request, and prohibits `recommended: none` absent a missing concrete prerequisite. One thing to consider: both outputs keep `recommended: fix` on a gap that is now DELIVERED, which may read oddly to a consumer; if that is not intended, specify what the recommended field should say for a closed gap without reintroducing `recommended: none`.",
+      "wallMs": 4372,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
+}

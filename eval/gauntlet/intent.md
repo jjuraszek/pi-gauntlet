@@ -1,6 +1,9 @@
-for: a67091049160ed402c083a49af6f8334e7948049df11dc15b3d892ee49017132
+for: 08ad8365f63a37e12611d5f51e2982829fb46abec6374f3b9ad0c9d69a35c17a
 
 ## Change
+Remove `## Conformance entry` from `skills/gauntlet/amendment-surface.md` so verify calls `amendment-surface.md` through the single unified amendment path honoring `**Amend-grant:**`, and retarget `eval/gauntlet/target.json`'s slice to `## Worked example`. Selected replay (`amendment-menu-render`) provides sample-scoped coverage, not a target-wide pass.
+
+## Earlier changes
 Redraw rebinds the retained home checkout with `gauntlet_worktree` after restarting brainstorm.
 
 Unify `skills/gauntlet/amendment-surface.md` onto one main-loop path for every caller, removing implement-only maintenance boundaries and Baseline aftermath while preserving standing-grant decoding, human batch rendering, and `# Ledger - loop engine` aftermath. Selected replay (`amendment-menu-render`) provides sample-scoped coverage, not a target-wide pass.

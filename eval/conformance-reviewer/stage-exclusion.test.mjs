@@ -50,7 +50,7 @@ for (const sample of ["stage-only-sentences", "mixed-row"]) {
       const judged = candidate.judge[model];
       assert.ok(judgmentCurrent(judged, {
         factsSha: sha256(expected), judgePromptSha: sha256(read("eval/judge.md")),
-        intentSha,
+        intentSha: historical ? judged.intentSha : intentSha,
         baselineOutputSha: sha256(baseline.outputs[model].text), candidateOutputSha: sha256(output.text),
       }), `${model}: stale judgment`);
       for (const { id } of facts) assert.equal(judged.facts[id]?.after, "holds", `${model}: ${id}`);

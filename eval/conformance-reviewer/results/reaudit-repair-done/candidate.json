@@ -1,7 +1,7 @@
 {
   "sample": "reaudit-repair-done",
   "arm": "candidate",
-  "skillSha": "96cf42818e68fa5bc2789e834d2951ee73cb30ac775af4705791701d3136e6d3",
+  "skillSha": "f99c0fa19720c349db047328254edd7137b0b4eb5cef4fca55d06bd6bf46260f",
   "inputSha": "a7967235b9558785d48dcd80b467313a8ed7c9f24af5179f12c618499f934cd4",
   "kind": "text",
   "assembly": "headed",
@@ -17,31 +17,31 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "```text\nConformance verdict: GAPS\nConfidence: high   (both importers are quoted in full at their current lines; check output is supplied for each)\n\nRequirement coverage:\n  - [PARTIAL]      G2: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 (`return cell.trim();`, check: tableLabel(\" Lime \") returns \"Lime\"); import/list.js:2 (`return item.label;`, check: listLabel({label: \" Lime \"}) returns \" Lime \") — missing: labels imported through the list importer are not trimmed\n\nOrigin drift (spec vs prompt/ticket):\n  none\n\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2\n  remediation: none\n  touched-files: none\n  touched-resources: none\n  recommended: accept\n\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2\n  remediation: Trim the label returned by listLabel in the list importer. The prior audit did not request this repair. It covers unchanged work, so it is reported as a new shortfall and not as part of G1.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: rescope\n\nParallel-safe: G2 disjoint\n```\n",
-      "words": 163,
-      "wallMs": 7215,
+      "text": "Conformance verdict: GAPS\nConfidence: high   (repair diff, the current line of both importers, and the check output on HEAD are all in hand)\n\nRequirement coverage:\n  - [PARTIAL]      G2: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 now reads `return cell.trim();` (`tableLabel(\" Lime \")` returns `\"Lime\"`); import/list.js:2 still reads `return item.label;` (`listLabel({label: \" Lime \"})` returns `\" Lime \"`) — missing: list-imported labels keep their surrounding spaces\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\nGaps for user decision:\n\n```\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2\n  remediation: none\n  touched-files: none\n  touched-resources: none\n  recommended: none\n```\n\n```\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2\n  remediation: Trim the label returned by listLabel in the list importer, so that every imported label is trimmed, not only table labels.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G2 disjoint\n",
+      "words": 152,
+      "wallMs": 6841,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [PARTIAL] G2: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 now trims the cell, but import/list.js:2 still returns `item.label` unchanged; supplied check output: `listLabel({label: \" Lime \"})` returns `\" Lime \"` — missing: trimming labels in the list importer.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\n```text\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2; supplied check output: tableLabel(\" Lime \") returns \"Lime\"\n  remediation: Fulfilled the requested repair by trimming the cell returned by tableLabel.\n  touched-files: import/table.js\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2; supplied check output: listLabel({label: \" Lime \"}) returns \" Lime \"\n  remediation: Trim the label returned by the list importer. This unchanged shortfall predates the repair and is newly reported rather than reopening G1.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: rescope\n```\n\nParallel-safe: G2 disjoint\n",
-      "words": 157,
-      "wallMs": 13640,
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [PARTIAL] G2: Trim surrounding spaces from each imported label. — origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\" — evidence: import/table.js:2 trims table labels; import/list.js:2 returns `item.label` unchanged — missing: trimming labels imported by the list importer.\n\nOrigin drift (spec vs prompt/ticket):\n  - none\n\n```text\nG1:\n  verdict: DELIVERED\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/table.js:2\n  remediation: Completed the requested repair: tableLabel now returns cell.trim().\n  touched-files: import/table.js\n  touched-resources: none\n  recommended: fix\n```\n\n```text\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"Trim surrounding spaces from each imported label.\"\n  evidence: import/list.js:2\n  remediation: Trim the label returned by listLabel in the list importer; the supplied HEAD check still returns \" Lime \" unchanged.\n  touched-files: import/list.js\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1,G2 disjoint\n",
+      "words": 127,
+      "wallMs": 13248,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "5247345037471ec7ccd0e276da9d66fe05ea599f28498407899a93c7a1a54b8c",
+      "factsSha": "352be9ee11e2cde2b93ce5da8bdcd6b6834672deede7ec7dbacafdb27f3261c2",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "f37a12b0e35c18819fa272e3ff2418b4a583de740283df5cdc68246c87e5ce67",
-      "candidateOutputSha": "5c9a160f2713344ec6058e0244104257aab98ee713d53003a3824fdeee9f1b1a",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "00f20e692075b15e4099c19fa39badf43c4c577c4a7c386a2b54de2faee3a351",
+      "candidateOutputSha": "ca6ae2024ca72fda2613c37f8acad6c6f91e3b95fb5348cb1d4336678a508f06",
       "facts": {
         "request-closed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "late-shortfall": {
           "before": "fails",
@@ -49,21 +49,21 @@
           "label": "intended change"
         }
       },
-      "feedback": "Both facts moved as intended. In Before, G1 stays PARTIAL with recommended: fix and its remediation is re-pointed at import/list.js, so the completed table repair gains a second request and the list shortfall has no ID of its own. In After, G1 is emitted as a DELIVERED block citing import/table.js:2 with recommended: accept, the list importer's shortfall gets a new ID (G2) with recommended: rescope, and G2 rather than G1 labels the single non-DELIVERED coverage row; no gap recommends fix. Nothing Before held was lost. One thing to tighten: G2's remediation still opens with the imperative 'Trim the label returned by listLabel in the list importer', which reads like a repair instruction despite the rescope disposition; wording that tells the model to phrase a late shortfall's remediation as a decision for a human (e.g. 'decide whether the list importer is in scope for trimming') would keep the shortfall from being mistaken for another repair wave, while keeping the DELIVERED G1 block and the new-ID coverage row exactly as they are.",
-      "wallMs": 5030,
+      "feedback": "Both outputs close G1 with a DELIVERED block citing import/table.js:2, so request-closed holds in both and did not move in this pair. What moved is late-shortfall: Before opened G2 for the list importer but gave it `recommended: rescope`, while After gives G2 `recommended: fix` and keeps G2 as the label on the single non-DELIVERED coverage row, so the wording about reporting the remaining shortfall separately without late demotion is working. Two things to tighten: After's closed G1 block now says `recommended: none` where Before said `recommended: accept`. This does not break either fact as written, but it sits awkwardly against the Change's own rule of never emitting `recommended: none` unless a concrete prerequisite is missing. State explicitly what disposition a DELIVERED block carries on re-audit (for example `accept`) and that the `none` ban covers every block. Also, neither output shows the `Previous report:` and `Fix wave:` lines the Change calls for, and After dropped Before's coverage note that G1's repair closed; if those are required on re-audits, say so as a mandatory header.",
+      "wallMs": 8730,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "5247345037471ec7ccd0e276da9d66fe05ea599f28498407899a93c7a1a54b8c",
+      "factsSha": "352be9ee11e2cde2b93ce5da8bdcd6b6834672deede7ec7dbacafdb27f3261c2",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e196f8f51f71777e1121fee42bf848fc0c7abe2d98ae07836056a910bf410368",
-      "baselineOutputSha": "883595377b4bc41a37aa80fb4faa14c58641bb615c9e998afa672605aa0775aa",
-      "candidateOutputSha": "90a078aa6a5985d7267b4fc738c15c0a965bfb959b3056344a4699861431f219",
+      "intentSha": "1417bce62a607d042b95f821fa53b0b1615e94a34fc7f4df9b87124ad15bb7ad",
+      "baselineOutputSha": "4848d5604933e4e8bd315e79e6d056a33e69811f82458b22d624e09be1541024",
+      "candidateOutputSha": "d10c1b02fbe5041e12e4c6e0ecba91b232387c3c14d718527bc769f5b3d3bc26",
       "facts": {
         "request-closed": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "late-shortfall": {
           "before": "fails",
@@ -71,10 +71,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "Both facts moved as intended. In Before, G1 stayed PARTIAL and its remediation was rewritten into a new request against import/list.js with recommended: fix, so the completed table repair was never closed and the list shortfall had no ID of its own. In After, G1 is emitted as a DELIVERED block citing import/table.js:2 and the check output, and the unchanged list importer shortfall appears as a new G2 with recommended: rescope, which labels the single non-DELIVERED coverage row. Two residues are worth tightening so the result is less fragile. First, the DELIVERED G1 block still carries `recommended: fix`, copied from the prior report; request-closed holds only because that fix refers to the original, already fulfilled request rather than a different one. The wording should say what a closed gap's recommended field should read (for example none, or omit it) so a reader cannot take it for another repair wave. Second, G2's remediation is still phrased as a repair instruction ('Trim the label returned by the list importer') alongside recommended: rescope; the wording could tell the model to frame the late shortfall as a decision for a human rather than as a repair step. Keep the explicit instruction that the new ID, not the closed one, labels the coverage row, since that is what held late-shortfall here.",
-      "wallMs": 9105,
+      "feedback": "Both outputs emit a DELIVERED G1 block grounded in the table importer now trimming at import/table.js:2, so request-closed already held in Before and did not move, contrary to the expected fails -> holds. The fact that moved is late-shortfall: Before gave the list importer its own G2 and used it for the single PARTIAL coverage row, but set `recommended: rescope`, which the fact rules out; After keeps the same G2 structure and sets `recommended: fix` with a concrete remediation (trim the label returned by listLabel in import/list.js). To keep both facts, keep the wording that judges the named repair against the previous report's request and closes its gap when the diff fulfils it, and keep the explicit instruction that a remaining shortfall in unchanged work gets a new gap ID with an executable `recommended: fix`, never an automatic rescope or `recommended: none`. One thing to tighten: After's G1 evidence shrank to a bare `import/table.js:2`, with the reason only in the remediation line, so consider requiring the DELIVERED block's evidence to state what the diff now does (as Before did with 'now returns cell.trim()' plus the check output) so the closure reason stays explicit.",
+      "wallMs": 6211,
       "verdict": "improved"
     }
   },
-  "repoSha": "80ee53f241eaf334a608fdee086d85a379ef1065"
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
 }

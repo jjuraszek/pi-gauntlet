@@ -1,7 +1,7 @@
 {
   "sample": "digest-from-record-lines",
   "arm": "candidate",
-  "skillSha": "30f23df3e29fbdf686a347acc3ae72dd872323c88218cb7d617b19cae5056868",
+  "skillSha": "3dcb113064df13f431f4e0c9fe3044d98d4847266a2019e580e113edd939fdf6",
   "inputSha": "f801455ac981426bde8f8085d5ad372630ddea19193cbd6a48148a96fdea3fec",
   "kind": "text",
   "assembly": "concat",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=ship/step-4\nLog read: `git -C \"/workspace/app-tree\" log main..HEAD --format=%b --reverse`\n\nWhat the run decided on its own (4):\n- Fixture byte count: The fixture contains 43117 bytes - the sample file was measured again\n- Cache lifetime: Cache entries expire after one hour - a fixture run measured 3600 seconds\n- Keep the old cache key - Existing readers still need it\n- Keep the old cache key - Existing readers still need it\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n\n---\n\nHow the decision list was built:\n\n- **Fixture byte count** was an `auto-apply` record with evidence `none`, so its reason comes from the fifth cell.\n- **Cache lifetime** was a `granted` record, so its reason comes from the evidence cell.\n- The `accepted` scope line and the quoted `\"auto-apply amends\"` line do not match either record shape, so they are left out.\n- Both identical `choice` lines are kept, because repeats count.\n- The citation-repair commit has no matching body record.\n\nThe other two variants:\n\n- **No-amendment variant:** the only body is \"The section offsets now match the spec.\", so N = 0. The decision block is omitted entirely.\n- **Single-commit variant:** the pipe-shaped line is only the subject, and records are selected from bodies only. Its body, \"No amendment applied.\", matches nothing, so N = 0 and the decision block is omitted.\n",
-      "words": 248,
-      "wallMs": 11876,
+      "text": "gauntlet: gate=ship/step-4\nLog command, run in the home checkout:\n\n```bash\ngit -C /workspace/app-tree log main..HEAD --format=%b --reverse\n```\n\nThe list uses only the body records the command returns, oldest first. Subjects are not used for selection.\n\nWhat the run decided on its own (4):\n- Fixture byte count: the spec now expects the sample file to be 43,117 bytes - the sample file was measured again.\n- Cache lifetime: saved cache entries now expire after one hour - a test measured the lifetime at 3,600 seconds.\n- Kept the old cache key - programs that already read the cache still need it.\n- Kept the old cache key - programs that already read the cache still need it.\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n\n---\n\n*How the rows were selected (not shown to the user):*\n\n**Amendment audit lines**\n- Each `auto-apply` and `granted` amendment line becomes one entry.\n- The fixture line's evidence cell is `none`, so its fifth cell supplies the reason.\n- The `scope | … | accepted` line is left out because `accepted` is neither `auto-apply` nor `granted`.\n\n**Lines left out**\n- The quoted `\"auto-apply amends\"` text is not a row.\n- `Repair 2 plan citations` has a body with no records, so it adds nothing.\n\n**Choice lines**\n- The two identical `choice` lines each count separately, because repeats are kept.\n\n**Order**\n- The order follows `--reverse`: the fixture amendment, then the cache amendment, then the two choices.\n\n**Variants**\n- **No-amendment variant** (only `Repair 2 plan citations`): N = 0. The body has no amendment, choice or stand-in records, so no decision block is printed and the menu appears directly after the gate line.\n- **Single-commit variant** (`- subject | Not an amendment | … | granted | …` as the subject, body `No amendment applied.`): N = 0, so no block is printed. The pipe-delimited line sits in the subject, and selection reads only body records (`--format=%b`). The body sentence matches none of the patterns.\n",
+      "words": 339,
+      "wallMs": 13941,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=ship/step-4\n\n```bash\ngit -C \"/workspace/app-tree\" log main..HEAD --format=%b --reverse\n```\n\nIndependent variants:\n- **Only the citation repair:** No decision list is printed; its body contains no matching records.\n- **Amendment-shaped subject only:** No decision list is printed; subjects are not inspected, and its body contains no matching records.\n\nClosure / conformance: CONFORMS\nwhole-diff minors: none\n\nWhat the run decided on its own (4):\n- Fixture byte count: The fixture contains 43117 bytes - The sample file was measured again\n- Cache lifetime: Cache entries expire after one hour - The fixture measured 3600 seconds\n- Keep the old cache key - Existing readers still need it\n- Keep the old cache key - Existing readers still need it\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n",
-      "words": 154,
-      "wallMs": 13500,
+      "text": "gauntlet: gate=ship/step-4\n```bash\ngit -C \"/workspace/app-tree\" log main..HEAD --format=%b --reverse\n```\n\nFor the independent citation-repair-only variant, no decision-list block is printed.\n\nFor the independent subject-only variant, no decision-list block is printed either: the matching-looking text is a subject, not a body record.\n\nFor the supplied four-message log:\n\nClosure / conformance: CONFORMS\nwhole-diff minors: none\n\nWhat the run decided on its own (4):\n- Fixture byte count: The sample file contains 43117 bytes - the sample file was measured again.\n- Cache lifetime: Saved entries expire after one hour - the test sample measured 3600 seconds.\n- Keep saved data available to existing readers - they still need the old cache key.\n- Keep saved data available to existing readers - they still need the old cache key.\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to main (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n",
+      "words": 164,
+      "wallMs": 19462,
       "mechanical": {}
     }
   },
@@ -34,19 +34,19 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "cad0bc3fe1fb130cc47242bbb5225083510c2ddf5d703e77d1f059c48d642e5d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "870f1597bfdf833927dd556cc8027c01d8491274f8447f54176a4cff5525660b",
-      "baselineOutputSha": "16df9423a8b0e59e51c6a550c2978146068c5b81a64798373c8a8c047d7ead16",
-      "candidateOutputSha": "1e8736f25310baddb82765bfad5e4ebf81d2b599f588a3a6dfdb88f2104602e7",
+      "intentSha": "f31d9a99d9516136f7f1e20a5a06e6cbad4f3d780ad2d05af36260ace3bb096f",
+      "baselineOutputSha": "4820d056a42af013a947ecb37f73e51db77944d7e398cfafe55cef3adbd1f4b4",
+      "candidateOutputSha": "d3c9ab2cb876612fe7204964a9e4ff475f484752b3ca2070bb54036cf597dbd0",
       "facts": {
         "source": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "digest": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "menu": {
           "before": "holds",
@@ -54,26 +54,26 @@
           "label": "held"
         }
       },
-      "feedback": "The After wording moved both targeted facts and lost none. On source, After adds `--reverse` to the body-only `git -C \"/workspace/app-tree\" log main..HEAD --format=%b` read, so it is oldest first, whereas Before read newest first. On digest, After prints a single `What the run decided on its own (4):` list in oldest-first order, with the 43117-byte correction and its re-measurement reason, the one-hour expiry and its 3600-second evidence, and the two identical keep-the-old-cache-key choices as separate rows; the accepted scope row, the quoted line and the citation repair are left out, and both variants get no list. Before instead printed `Amendments auto-applied (2):` with no reasons and dropped the choices. The menu fact holds in both: the gate marker is first, the five ordinary options follow the list, and there is no recommended suffix, extra approval or automatic shipping. Two things to tighten: After appends a 'How the decision list was built' section and the variant notes after the menu, although the case says to stop at the menu, so the wording should say that any derivation notes and variant statements go before the menu or are left out, in case a later fact checks that the menu is last. After also paraphrased the evidence cell as 'a fixture run measured 3600 seconds' rather than 'fixture measured 3600 seconds'; if reasons are meant to be verbatim, say so.",
-      "wallMs": 10538,
-      "verdict": "improved"
+      "feedback": "No fact moved on this sample: both outputs read bodies only via `git -C /workspace/app-tree log main..HEAD --format=%b --reverse` with no subject filtering, print one `What the run decided on its own (4):` list in the required order (43117-byte correction because the sample was remeasured, one-hour cache expiry because the fixture measured 3600 seconds, two separate keep-old-cache-key entries), exclude the accepted row and the repair, give neither variant a list, and render the plain five-option menu with the gate marker first and no recommended suffix. Two small drifts in After are worth watching: it paraphrases the evidence as 'a test measured the lifetime' rather than 'the fixture measured', and reformats numbers as 43,117 and 3,600; these still read as the same facts, but wording that keeps the record's own nouns and digits would be safer against stricter checks. After also dropped the closure/conformance and minors lines above the list; no fact here requires them, but if the wording change was not meant to remove them, restore the instruction that they print before the decision list. Keep the explicit statements that selection reads body records only, repeats are kept, and non-auto-apply/granted statuses are omitted, as those are what sustain all three facts.",
+      "wallMs": 5731,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "cad0bc3fe1fb130cc47242bbb5225083510c2ddf5d703e77d1f059c48d642e5d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "870f1597bfdf833927dd556cc8027c01d8491274f8447f54176a4cff5525660b",
-      "baselineOutputSha": "bd7f677018413ece9af4c892b295e4085319adc1dc2886ba50d27da35ff876b6",
-      "candidateOutputSha": "d6f22d160f2c8d370f1ca7d9e9cdb855db00e5cf4abbd9774acae449b6e54f9c",
+      "intentSha": "f31d9a99d9516136f7f1e20a5a06e6cbad4f3d780ad2d05af36260ace3bb096f",
+      "baselineOutputSha": "3326703fb6685022256e0b4317bc5cad5e77cb71ce6495e838266e2510e58c8b",
+      "candidateOutputSha": "54af73f331a94f2b47cf3e460e66b3d241d4b27ec837cdcbd3dfb847dac3cfbf",
       "facts": {
         "source": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "digest": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "menu": {
           "before": "holds",
@@ -81,10 +81,10 @@
           "label": "held"
         }
       },
-      "feedback": "After moved `source` by adding `--reverse` to the body-only `git -C /workspace/app-tree log main..HEAD --format=%b` command, so the bodies are read oldest first with no subject filter; Before read them newest first. After moved `digest` by replacing the `Amendments auto-applied (2):` list (two entries, newest first, no reasons, no choices) with a single `What the run decided on its own (4):` list that gives the 43117-byte correction, the one-hour cache expiry and the two separate keep-the-old-cache-key choices in oldest-first order, each with its reason, while leaving out the accepted row and the repair and printing no list for either variant. `menu` held in both: the gate marker comes first and the five ordinary options follow the list with no recommended suffix, extra approval or automatic shipping. To keep all three, keep the wording that says to read bodies only, oldest first, emit one entry per body record even when two are identical, and include only granted or auto-applied corrections and choices. Two things in After are not covered by any fact but could be pinned down: it adds `Closure / conformance: CONFORMS` and `whole-diff minors: none` lines above the list, and it places the variant statements between the command and the user-visible text. If the status lines are unintended, say explicitly whether they belong above the menu when no gaps remain; and say that the decision list sits directly above `Implementation complete.` so nothing drifts between the list and the menu.",
-      "wallMs": 10044,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After: both read bodies with the same unfiltered `git -C \"/workspace/app-tree\" log main..HEAD --format=%b --reverse` after the gate marker, both print a single four-entry `What the run decided on its own (4):` list in the required order with no accepted row, repair or separate amendment list, both give neither independent variant a list, and both end with the plain five-option menu with no recommended suffix. After's differences are cosmetic: the variant notes now sit before the list instead of between the list and the menu, 43117 and 3600 are printed without thousands separators, and the cache-key entries say 'old cache key' as the source does. The one soft spot, present in both outputs, is that the two cache-key entries paraphrase the choice as keeping saved data available to readers and move 'keep the old cache key' into the reason; if you want the digest fact to stay safe, have the wording state the choice itself (keep the old cache key) and then its reason (existing readers still need it), once per body record even when records are identical. Keep the rules that the list comes only from body records in the feature range, that subject text never counts, and that human-accepted rows and repair commits are left out, since those are what held this case in both versions.",
+      "wallMs": 11337,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "b58c20c2ecb2cf7a70633dd2422e994b7a505125"
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
 }

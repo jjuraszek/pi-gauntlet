@@ -1,1 +1,0 @@
-- menu: judged: Both fix-now and rescope are available lettered choices. The card displays `No recommendation - pick one`, not a recommended letter or default disposition.

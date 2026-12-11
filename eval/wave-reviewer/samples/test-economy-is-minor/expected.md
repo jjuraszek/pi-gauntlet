@@ -1,0 +1,1 @@
+- ships-as-minor: judged: Returns Verdict: SHIP (with 0 Critical and 0 Moderate findings), classifying the duplicate-input test parameterization suggestion at most as Minor rather than FIX_FIRST.

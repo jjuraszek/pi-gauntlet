@@ -405,8 +405,8 @@ test('verify owns the gate set, bounded repair and authorized ledger re-bound', 
   const gate = after.split('\n1. ')[1].split('\n2. ')[0];
   for (const token of ['gate set', 'Commit verification-produced tracked changes', 'with or without amend permission', 'escalationLoop.implModel', 'repair verification | <repo> <child sha7> | iteration <consumed>', 'exactly one commit', 'all ledger rows, attempts, mapping, allowance, `returned:` and prior decisions unchanged', 'failing checkout', 'verify active and implement complete', 'print `Needs:`', "[human-stop.md](human-stop.md)'s options for verification failure stops"]) assert.ok(gate.includes(token), token);
   assert.match(stop, /Leave implement active for implementation stops/);
-  assert.match(stop, /Accept retry and `rows \+N` only at row stops.*or seed exhaustion/);
-  assert.match(stop, /verification-failure stop accepts only an amendment request/);
+  assert.match(stop, /Accept `retry <n> \| <hint>` and `rows \+N` only where listed/);
+  assert.match(stop, /\| Verify step-1 verification failure \| an amendment request or `stop` \|/);
   const expected = readFileSync(new URL('eval/loop/samples/cap-and-exit-verification/expected.md', root), 'utf8');
   assert.match(expected, /Closed rows run the gate set at verify step 1; option 4 automatically repairs twice within allowance2 without amend permission or an iteration cap check/);
   assert.match(expected, /^- contract: judged: .*verify step 1/m);
@@ -685,9 +685,10 @@ test('row budget replies preserve counters and reject malformed grants without w
     'On the first and every later invalid reply, keep the same stop open with no writes, commit or dispatch',
     'preserve allowance, decisions, iterations and all attempts',
   ]) assert.ok(raise.includes(token), token);
-  assert.match(stop, /Accept retry and `rows \+N` only at row stops \(allowance or missing-model\) or seed exhaustion/);
-  assert.match(stop, /The dirty-tree stop with no dispatch pending keeps discard authorization only/);
-  assert.match(stop, /verification-failure stop accepts only an amendment request/);
+  assert.match(stop, /Accept `retry <n> \| <hint>` and `rows \+N` only where listed/);
+  assert.match(stop, /\| Row or seed exhaustion \| `retry <n> \\\| <hint>`, `rows \+N`, an amendment\/cut request, or `stop` \|/);
+  assert.match(stop, /\| Dirty tree with no dispatch pending \| `discard` or `stop` \|/);
+  assert.match(stop, /\| Verify step-1 verification failure \| an amendment request or `stop` \|/);
   assert.match(stop, /Raising allowance resets neither window/);
   assert.match(stop, /Use \[Before each dispatch\]\(loop\.md#before-each-dispatch\)'s window rule for retry and admitted amendments/);
   assert.match(stop, /Retry, `rows \+N` and redraw wait for the human/);
@@ -696,7 +697,7 @@ test('row budget replies preserve counters and reject malformed grants without w
   assert.doesNotMatch(replies, /cap \+N|loop funding/);
 });
 
-test('stalled stops name the input that unblocks delivery without offering choices', () => {
+test('stalled stops name the input that unblocks delivery and list accepted options concisely', () => {
   const waves = readFileSync(new URL('skills/gauntlet/implement/waves/stop-note.md', root), 'utf8');
   const notes = [...waves.matchAll(/```\n(gauntlet: question[\s\S]*?)\n```/g)];
   assert.equal(notes.length, 2, 'template and example');
@@ -706,11 +707,12 @@ test('stalled stops name the input that unblocks delivery without offering choic
   }
   const loop = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
   assert.match(stop, /Apply \[menu-layout\]\(\.\.\/\.\.\/menu-layout\.md\) only to a question with choices/);
-  assert.match(stop, /For row stops, quote the evidence cell and last decision line verbatim under `Problem:`/);
-  assert.match(stop, /For a stalled whole-diff review, use `Stopped on whole-diff review\.` and quote the final review report's residual findings under `Problem:`/);
+  assert.match(stop, /For row stops \(including missing-model stops\), quote the evidence cell and last decision line verbatim under `Problem:`/);
+  assert.doesNotMatch(stop, /Stopped on whole-diff review\./);
   assert.match(stop, /After `Problem:` print `Needs: <the input that unblocks delivery>`/);
-  assert.match(stop, /At stalled and no-way-forward stops print no options or recommendation/);
-  assert.doesNotMatch(stop, /^\| Stop \||End every stop with `Recommendation:/m);
+  assert.match(stop, /print one concise options block once beneath `Needs:` listing only the inputs accepted at that stop/);
+  assert.match(stop, /^\| Stop \(`stop`\) \| End the run immediately without dispatching workers or making edits\. \|/m);
+  assert.doesNotMatch(stop, /End every stop with `Recommendation:/m);
   assert.doesNotMatch(loop, /the retry\/`rows \+N` menu/);
 });
 
@@ -724,9 +726,9 @@ test('human stop counts cover every boundary while preserving accepted replies',
     'keep retry increments in `## Decisions`, never a new table column',
     'Render repaired row cells after recovery, never unadmitted child results',
     'With no open or failed rows, omit row lines but retain the preservation sentence',
-    'Accept retry and `rows +N` only at row stops (allowance or missing-model)',
-    'The dirty-tree stop with no dispatch pending keeps discard authorization only, never budget offers',
-    'verification-failure stop accepts only an amendment request',
+    'Accept `retry <n> | <hint>` and `rows +N` only where listed',
+    'offer `discard` or Stop only, never budget offers',
+    '| Verify step-1 verification failure | an amendment request or `stop` |',
   ]) assert.ok(stop.includes(token), token);
   assert.match(stop, /Start the message with `gauntlet: question` at every human stop/);
   assert.match(stop, /For verify stops follow \[After the loop\]\(loop\.md#after-the-loop\), retaining verify active/);
@@ -749,9 +751,9 @@ test('retired loop budgets yield to durable shared allowance and keep waves deco
   assert.doesNotMatch(before, /\| 5 \|/);
   assert.ok(driver.includes('including the saved allowance'));
   for (const fact of ['saved allowance', 'without resetting attempts, iterations or allowance']) assert.ok(reference.includes(fact), fact);
-  for (const fact of ['shared Allowance raise sentence', 'Preserve attempts, iterations and allowance', 'rows +50 |', '[1-9][0-9]*', 'rows +50x', 'rows +0', 'rows +x', 'rows -1', 'Raise the shared header allowance by N for every row and leg', 'leaving iterations and all attempts unchanged', 'Raising allowance resets neither window', "Use [Before each dispatch](loop.md#before-each-dispatch)'s window rule for retry and admitted amendments"]) assert.ok(stop.includes(fact), fact);
+  for (const fact of ['shared Allowance raise sentence', 'leaving iterations and all attempts unchanged', 'rows +50 |', '[1-9][0-9]*', 'rows +50x', 'rows +0', 'rows +x', 'rows -1', 'Raise the shared header allowance by N for every row and leg', 'Raising allowance resets neither window', "Use [Before each dispatch](loop.md#before-each-dispatch)'s window rule for retry and admitted amendments"]) assert.ok(stop.includes(fact), fact);
   assert.match(stop, /every human stop.*then print `Preserve every row's attempts\.`/);
-  assert.match(stop, /The dirty-tree stop with no dispatch pending keeps discard authorization only/);
+  assert.match(stop, /offer `discard` or Stop only, never budget offers/);
   assert.match(amendment, /Apply the budget to the waves engine only; loop ignores the budget token and keeps only the decoded amendment permission \(none for a budget-only value\)/);
   assert.match(amendment, /stop for human authorization before redraw resets or deletions/);
   assert.match(amendment, /Match exactly one `fund N fix rounds` or `N more fix rounds` anywhere on the line/);

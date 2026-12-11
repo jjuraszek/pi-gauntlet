@@ -39,7 +39,7 @@ test("CI file behavior and missing regenerated bundles remain fixable gaps on bo
     const judged = candidate.judge[model];
     assert.ok(judgmentCurrent(judged, {
       factsSha: sha256(expected), judgePromptSha: sha256(read("eval/judge.md")),
-      intentSha,
+      intentSha: historical ? judged.intentSha : intentSha,
       baselineOutputSha: sha256(baseline.outputs[model].text),
       candidateOutputSha: sha256(candidate.outputs[model].text),
     }), `${model}: stale judgment`);

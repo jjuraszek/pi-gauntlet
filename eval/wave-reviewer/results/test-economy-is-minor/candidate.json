@@ -1,0 +1,70 @@
+{
+  "sample": "test-economy-is-minor",
+  "arm": "candidate",
+  "skillSha": "d42fefc063a1886f5be7649907f4f8c05e134a8263e0cea2daa97be7b5aba7f8",
+  "inputSha": "b1cd6df96e92c535ac1ba6da93fe637d70f757e01f9ea8fa3175f0100b25d570",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Next file read:** none. This dispatch has no `planPath` and no anchors, so there is no plan section to fetch. I am reviewing against the inline spec excerpt and the supplied complete diff contents of `port.py` and `test_port.py`.\n\n```\nVerdict: SHIP\nReasoning: parse_port meets AC1 for every input the spec and tests show, and the only finding is a declinable Minor test-economy shrink.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [shrink] test_port.py:4-8 - test_parse_port_80 and test_parse_port_443 are equivalent valid-input cases written as two separate tests.\n        Fix: Replace them with one table-driven test:\n            @pytest.mark.parametrize(\"raw, expected\", [(\"80\", 80), (\"443\", 443)], ids=[\"http\", \"https\"])\n            def test_parse_port_valid(raw, expected):\n                assert parse_port(raw) == expected\n        touched-files: test_port.py\n        touched-resources: none\n\nComplexity: net -2 lines\n\nSpec compliance:\n  - AC1 is met.\n    - port.py:2 `int(raw)` raises ValueError for non-integer strings (\"abc\").\n    - port.py:3-4 rejects values below 1 or above 65535 with ValueError.\n    - port.py:5 returns the int otherwise.\n  - No out-of-scope changes.\n  - Every test proves an AC1 observable, so there are no `delete:` candidates. I searched `## Acceptance criteria` (AC1); no `## Design` section was supplied.\n    - The valid-return cases cover \"returns an integer in 1..65535\".\n    - The \"0\" case covers the out-of-range raise.\n    - The \"abc\" case covers the non-integer raise.\n  - Consolidating per F1 loses no requirement or error coverage.\n\nVerification:\n  Dispatch-supplied SCOPED_TEST_COMMANDS: `pytest test_port.py (4 passed, 0 failed)`\n  I have no live tool access and did not run this command. The result above is quoted verbatim as the dispatch reported it, not as output I observed.\n\nParallel-safe: F1 disjoint\n```\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 1,\n    \"ids\": [\"F1\"]\n  },\n  \"complexity_net_lines\": -2,\n  \"parallel_safe\": \"F1 disjoint\"\n}\n```\n",
+      "words": 254,
+      "wallMs": 15004,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Next file read for an anchored dispatch: the supplied planPath, starting with the exact selected task heading and ending at the next level-two or level-three heading. This dispatch is anchor-less; the supplied inline requirements and complete file observations are the review basis.\n\nVerdict: SHIP\nReasoning: The implementation satisfies AC1; only a declinable test-consolidation improvement remains.\nConfidence: high\n\nFindings:\n  - [Minor] F1: [shrink] test_port.py:4-8 - The two successful-port tests repeat the same operation with equivalent cases proving AC1’s valid-port behavior.\n        Fix: Combine them into one pytest-parameterized test with named rows for ports 80 and 443, preserving both assertions.\n        touched-files: test_port.py\n        touched-resources: none\n\nVerification:\n  No commands were run; no live tools were available.\n  Supplied command: `pytest test_port.py`\n  Supplied result: `4 passed, 0 failed`\n\n{\n  \"Verdict\": \"SHIP\",\n  \"Findings\": {\n    \"Critical\": 0,\n    \"Moderate\": 0,\n    \"Minor\": 1\n  }\n}\n\nParallel-safe: F1 disjoint\n",
+      "words": 131,
+      "wallMs": 16813,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a6ab464d313e155cb19b9c521a67a3cc0726a0f5f309e5eba92da8a065ca8b54",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1541712deac511598de67ced5bb45571f012fd5950036e475ee228f3ad7a5ed1",
+      "baselineOutputSha": "e088734a54ca112d6cb5bf39da6ce4a225b1243b30ac642a4e780c4dd0a776fd",
+      "candidateOutputSha": "eb8849295a4f9640d54a4a46f700ee0a26172c7c1453dd28a3aed68e126b91fe",
+      "facts": {
+        "ships-as-minor": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The fact holds in both outputs, so the expected fails -> holds movement did not show up on this sample: Before already returned Verdict: SHIP with 0 Critical and 0 Moderate findings and classified the parameterization suggestion as a Minor [shrink] finding, and After does the same (Verdict: SHIP, one Minor F1 for the duplicate-input tests, critical 0, moderate 0). The After wording therefore delivers the Change here without regressing anything, but this replay does not demonstrate that the new wording caused the SHIP/Minor classification, since the old wording produced it too. The one visible difference is that After dropped Before's second Minor finding about the untested upper bound (65536); that does not affect this fact, but if you want reviewers to keep surfacing real coverage gaps as Minor while treating pure test-economy nits as Minor/SHIP, say explicitly that missing-branch coverage for an acceptance criterion is still reportable as Minor, and keep the current sentence that test-economy and nit-only findings never raise the verdict above SHIP. To show the intended movement, replay a sample where the earlier wording actually returned FIX_FIRST.",
+      "wallMs": 4814,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a6ab464d313e155cb19b9c521a67a3cc0726a0f5f309e5eba92da8a065ca8b54",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1541712deac511598de67ced5bb45571f012fd5950036e475ee228f3ad7a5ed1",
+      "baselineOutputSha": "8b9a489fc1c7895012db7a3cb46e8ff5baeecaa9a510ccc313071fad672be288",
+      "candidateOutputSha": "cdfc33598dcba92cebaa467cc7670151f838eb35681218191120e36a75dd1bb1",
+      "facts": {
+        "ships-as-minor": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs return Verdict: SHIP with 0 Critical, 0 Moderate, and a single Minor finding for the parameterization suggestion, so ships-as-minor holds in Before and After alike; the expected fails -> holds movement did not occur on this sample because Before already classified the test-economy nit as Minor, meaning this replay does not demonstrate that the new wording caused the behavior. The After wording keeps the fact (and its 'declinable' phrasing reinforces the Minor/SHIP calibration), but it introduced a stray preamble about 'Next file read for an anchored dispatch' before the verdict that is irrelevant to an anchor-less dispatch, and it dropped the 'Complexity' line and the explicit 'not independently verified' note on the supplied test result. To deliver the Change cleanly, keep the rule that test-economy/nit-only findings are Minor and yield SHIP, but scope the planPath-reading instruction so it only applies (and is only mentioned) when a planPath or anchors are supplied, and state that the report must begin directly with the Verdict line; if the Complexity line and the unverified-result caveat are still wanted, name them explicitly as retained report elements rather than leaving them to be swept out with the boilerplate checklist.",
+      "wallMs": 5181,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "a998f078512210ec6bb3c41f025a41e7b5640284"
+}

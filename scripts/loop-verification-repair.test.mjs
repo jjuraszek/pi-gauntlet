@@ -88,7 +88,8 @@ test('verification repair markers append their ledger decisions for admitted and
 test('ledger amendments and cuts append one decision and use the patterned amendment subject', () => {
   assert.ok(wording.includes('| Amendment commit | `Amend the spec for <first item title, shortened to fit>`, adding ` and <N-1> more` for N > 1 within the subject limit |'));
   const decision = 'amended | <cut row n, or N item(s)> | <first item title>';
-  assert.ok(stop.includes(`Append \`${decision}\` and commit spec + ledger with the shared amendment source.`));
+  assert.ok(stop.includes('Follow [amendment-surface.md](../../amendment-surface.md#5-apply-aftermath-commit) for cuts, reopens, grant routing, and single-commit spec and ledger reconciliation.'));
+  assert.ok(stop.includes('delegate cuts, reopens, grant routing, ledger reconciliation, and commits to [amendment-surface.md](../../amendment-surface.md#5-apply-aftermath-commit)'));
   assert.ok(amendment.includes(`Append one \`${decision}\` decision to the ledger, using \`cut row n\` only for a single-cut batch.`));
   assert.ok(amendment.includes('Commit spec + ledger together using the shared amendment message below'));
   assert.ok(amendment.includes('compose one commit per batch from its Amendment commit row, including ledger cuts and human-selected spec dispositions'));

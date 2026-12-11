@@ -3,9 +3,9 @@
 base: 76424863a79a3092b9072992e8f6d374e94957eb
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 6 | home | 5c154aa9d86a3f61aa136820071cdf2fd105025c
+returned: 7 | home | a998f078512210ec6bb3c41f025a41e7b5640284
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ returned: 6 | home | 5c154aa9d86a3f61aa136820071cdf2fd105025c
 | 4 | done | 1 | timeout -k 30 60 node --test scripts/commit-message-contract.test.mjs; 58 passed; 0 failed |
 | 5 | done | 1 | timeout -k 30 60 node --test scripts/wave-review.test.mjs; 12 passed; 0 failed |
 | 6 | done | 1 | timeout -k 30 60 node --test scripts/loop-unreachable-cut.test.mjs; 4 passed; 0 failed |
-| 7 | open | 0 | |
+| 7 | done | 1 | timeout -k 30 90 node --test scripts/gate-contract-lint.test.mjs scripts/commit-message-contract.test.mjs scripts/loop-engine-contract.test.mjs scripts/loop-verification-repair.test.mjs scripts/loop-conformance-grant.test.mjs scripts/wave-review.test.mjs scripts/implement-failure-paths.test.mjs scripts/delivery-stage-authoring.test.mjs eval/conformance-reviewer/*.test.mjs eval/lib/*.test.mjs; 505 passed, 0 failed; stage-skill-lint, model-literal-lint, check-reaudit pass and all 16 modified files are under 500 lines and 50KB; 15 selected eval samples run across 7 targets (sample-scoped coverage) |
 
 ## Decisions
 row 0 done | seeded 2 rows, closed 0 on baseline | row 1
@@ -25,3 +25,4 @@ row 3 done | Simplified post-implement verify callers to delegate directly to co
 row 4 done | Removed dead Conformance entry, Step 3.5 pre-menu funnel, ad-hoc conformance dispatch, inline carried-open menu example, and duplicated pre-grant redraw text. | Reuse scripts/commit-message-contract.test.mjs's dead-funnel contract test and ship/disposition-protocol.md as the sole carried-open render owner.
 row 5 done | Calibrated conformance-reviewer and wave-reviewer to end-goal delivery with unchanged frontmatter and removed the generic checklist from wave-reviewer.md. | Reuse scripts/wave-review.test.mjs's reviewer calibration test and the narrowed UNAUTHORIZED/Re-audit/test-economy rules for eval samples.
 row 6 done | Removed whole-diff review stop wording from human-stop.md, added the accepted-options table with stop definition, and kept unnamed-action stops in unreachable-returns.md. | Reuse human-stop.md's stop-kind options table and scripts/loop-unreachable-cut.test.mjs when updating loop stop eval samples and contract tests.
+row 7 done | Updated invalidated docs, deterministic contract tests, eval targets, and 15 selected eval samples (7 new, 5 updated, 3 existing; 4 obsolete retired) for the simplified verify contract. | Reuse the new eval samples under eval/conformance-check, eval/conformance-reviewer, eval/wave-reviewer, and eval/loop plus scripts/replay-facts.mjs pins for future verify edits.
