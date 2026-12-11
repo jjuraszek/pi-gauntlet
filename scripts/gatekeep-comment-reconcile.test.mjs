@@ -222,7 +222,7 @@ test('all three PR list rules put the list in the visible text beside the next t
 
 test('PR sets route before the unchanged single-PR steps', () => {
   const args = section(skill, '## Arguments\n', '## Steps\n');
-  assert.match(args, /two or more PR tokens \(numbers or URLs, space-separated, before any `--rebase`\)/);
+  assert.match(args, /two or more PR tokens \(numbers or URLs, space-separated, before any `--rebase` or `--deliver`\)/);
   assert.match(args, /positional issue reference.*one-line error/);
   assert.match(args, /zero tokens discover.*before this row runs/);
   assert.match(args, /during argument resolution/);
@@ -837,7 +837,7 @@ test('post-selection-loop.md refreshes merge state before every menu and binds t
 
 test('SKILL.md names the pre-menu refresh at step 5 and in the red flags', () => {
   assert.match(skill, /\| 5 Integrate \+ report \| `reference\/post-selection-loop.md` `### Pre-menu refresh`, then `reference\/findings.md`/);
-  assert.match(skill, /\| 6 Menu \| `reference\/menus.md` \|/);
+  assert.match(skill, /\| 6 Menu \| `reference\/menus\.md` \(read `reference\/auto-deliver\.md` first when `--deliver` is active\) \|/);
   assert.match(skill, /an unchanged head re-enters step 5 through `reference\/post-selection-loop.md` `### Pre-menu refresh`/);
   assert.match(skill, /or a binding pending check, or a merge-state withhold under `reference\/post-selection-loop.md` `### Merge preconditions`/);
   assert.match(skill, /A menu rendered without the pre-menu refresh - owner: `reference\/post-selection-loop.md` `### Pre-menu refresh`/);
