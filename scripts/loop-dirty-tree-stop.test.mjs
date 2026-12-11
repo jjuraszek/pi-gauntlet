@@ -10,7 +10,19 @@ const stop = read('skills/gauntlet/implement/loop/human-stop.md');
 
 test('only stop and amendment triggers load the human stop rules', () => {
   assert.match(pointer, /At .*implement or verify.*discard authorization.*spec amendment.*auto-applied.*reuse the full procedure of `human-stop\.md` only if it is still available in the current context; otherwise read it in full now with `read` at its absolute path before acting\. Stop on an unreadable file naming its path; never reconstruct it\./);
-  assert.ok(!driver.replace(pointer, '').replaceAll('[human-stop.md](human-stop.md)', '').includes('human-stop.md'));
+  const stopLink = '[human-stop.md](human-stop.md)';
+  for (let section of driver.split(/(?=^## )/m)) {
+    if (section.startsWith('## Human stop\n')) {
+      section = section.replace('reuse the full procedure of `human-stop.md` only if', '');
+    } else if (section.startsWith('## Validate the return\n')) {
+      section = section.replace(`At the admission stop render \`Stopped: return admission has no verdict\` per ## Human stop (${stopLink}). Write no repair, dispatch nothing, and apply ${stopLink}'s options for admission stops.`, '');
+    } else if (section.startsWith('## Gate set\n')) {
+      section = section.replace(`On a missing line take ## Human stop (${stopLink}) with \`ledger has no checks: line - seeded under the old contract\``, '');
+    } else if (section.startsWith('## After the loop\n')) {
+      section = section.replace(`print \`Needs:\` and apply ${stopLink}'s options for verification failure stops.`, '');
+    }
+    assert.doesNotMatch(section, /human-stop\.md/);
+  }
   assert.doesNotMatch(driver, /\| Human choice \| Durable action \||Start the message with `gauntlet: question`/);
   assert.match(stop, /^# Human stop\n/);
   assert.match(stop, /\| Human choice \| Durable action \|/);
