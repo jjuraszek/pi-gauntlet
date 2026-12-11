@@ -93,3 +93,99 @@ test('AC 3: step-6 initial decision table auto-starts ordinary deliver or pauses
   assert.match(decision, /ground 6/);
   assert.match(decision, /`assess` is row 1 at `initial` and `deliver` is available/);
 });
+
+test('AC 4: step-6 --deliver=merge final auto-merges or pauses on own-PR BEHIND-only final', () => {
+  const autoDeliver = read('skills/gatekeep-pr/reference/auto-deliver.md');
+  const decision = autoDeliver.slice(
+    autoDeliver.indexOf('## Decision table\n'),
+    autoDeliver.indexOf('## Guard and drift boundary\n')
+  );
+  const guards = autoDeliver.slice(
+    autoDeliver.indexOf('## Guard and drift boundary\n'),
+    autoDeliver.indexOf('## Multi-PR auto-pick\n')
+  );
+
+  assert.match(decision, /`final`, flag is `--deliver=merge`, and `merge` is available \(including eligible `BLOCKED` with `bypass_eligible == true`\)/);
+  assert.match(decision, /Supply `merge`: run `Pick lifecycle` \(`work_started: true`\) and execute `post-selection-loop\.md` `### Merge course`/);
+  assert.match(decision, /configured merge policy, and `--admin` when `BLOCKED` \+ `bypass_eligible == true`/);
+  assert.match(decision, /own-PR `BEHIND`-only base-lag `final` switches `deliver` off and omits `merge`; row 5 ends auto-delivery and renders the ordinary `final` menu, leaving `rebase` manual/);
+  assert.match(guards, /`bypass_eligible` baseline for auto-merge.*`Pre-menu refresh` snapshot that admitted row 3/);
+  assert.match(guards, /silently switching to or from `--admin`/);
+});
+
+test('AC 5: step-6 --deliver=approve final runs CAS + gh pr review --approve, persists approved_head, and renders approved post menu', () => {
+  const autoDeliver = read('skills/gatekeep-pr/reference/auto-deliver.md');
+  const decision = autoDeliver.slice(
+    autoDeliver.indexOf('## Decision table\n'),
+    autoDeliver.indexOf('## Guard and drift boundary\n')
+  );
+
+  assert.match(decision, /`final`, flag is `--deliver=approve`, and `approve` is available/);
+  assert.match(decision, /Supply `approve`: run `Pick lifecycle` \(`work_started: true`\) and execute `post-selection-loop\.md`'s `approve` handler \(`Compare-and-swap` guards \+ `gh pr review --approve`, persisting `approved_head` on success\)/);
+  assert.match(decision, /Any post state \(`own-merge`, `approved`, `closed-pr`, `merge-queued`\)/);
+  assert.match(decision, /End auto-delivery for this PR and render the normal `menus\.md` post menu \(deferred after the summary in multi-PR mode\)/);
+  assert.match(decision, /Under `--deliver=approve`, a `BEHIND` other-author PR does not jump to `final` under unchanged `Exit check`/);
+});
+
+test('AC 6: one-way latch ends on menu, pre-menu question, drift, or nonzero gh exit with guard delegation and no retry', () => {
+  const autoDeliver = read('skills/gatekeep-pr/reference/auto-deliver.md');
+  const latch = autoDeliver.slice(
+    autoDeliver.indexOf('### One-way latch\n'),
+    autoDeliver.indexOf('### Upfront fail-closed')
+  );
+  const guards = autoDeliver.slice(
+    autoDeliver.indexOf('## Guard and drift boundary\n'),
+    autoDeliver.indexOf('## Multi-PR auto-pick\n')
+  );
+
+  assert.match(latch, /before emitting any `gauntlet: question`/);
+  assert.match(latch, /before rendering any menu/);
+  assert.match(latch, /before any failure, drift, or head-move re-entry/);
+  assert.match(latch, /Once `ended`, a PR never rearms at step 6/);
+  assert.match(latch, /Never add a field to the continuation record/);
+
+  assert.match(guards, /claim no approval or merge, leave `approved_head` untouched, set `auto_deliver` from `active` to `ended` for that PR BEFORE delegating/);
+  assert.match(guards, /no automatic retry loop or extra wait/);
+  assert.match(guards, /Target \(`baseRefName`\) change.*immutable-target exit/);
+  assert.match(guards, /Head move under an outstanding rewrite.*stuck - remote head moved/);
+  assert.match(guards, /External close or merge.*closed-pr/);
+  assert.match(guards, /Other external head move.*re-sync and re-enter step 3.*mode: report/);
+  assert.match(guards, /Same-head drift, comment delta, `bypass_eligible` change.*nonzero `gh` exit.*Pre-menu refresh/);
+});
+
+test('AC 7: multi-PR parent outer loop dispatches execute deliver, runs roster-order terminal approve/merge from primary, and defers post menus until after summary', () => {
+  const batch = read('skills/gatekeep-pr/reference/batch.md');
+  const autoDeliver = read('skills/gatekeep-pr/reference/auto-deliver.md');
+
+  // batch.md hooks for roster latch, parent approved_head exception, and pre-summary exception
+  const handoff = batch.slice(batch.indexOf('## Private handoff\n'), batch.indexOf('## Foreground dispatch\n'));
+  assert.match(handoff, /<RUN_DIR>\/roster[\s\S]*`auto_deliver` latch \(`active` or `ended`, never in the continuation record\)/);
+  assert.match(handoff, /persisting `approved_head` solely for its own successful `--deliver=approve` execution/);
+
+  const summary = batch.slice(batch.indexOf('## Summary and menu round\n'));
+  assert.match(summary, /Narrow exception when `--deliver` is active: before rendering the summary, follow `reference\/auto-deliver\.md` `## Multi-PR auto-pick`/);
+  assert.match(summary, /deferring all post menus until after the summary/);
+
+  // auto-deliver.md multi-PR loop
+  const multi = autoDeliver.slice(autoDeliver.indexOf('## Multi-PR auto-pick\n'));
+  assert.match(multi, /Auto-delivery authorizes no writes in report mode; existing `--rebase` entry-sync authorization and confirmation rules stay unchanged/);
+  assert.match(multi, /one parallel `mode: execute` batch/);
+  assert.match(multi, /`queued pick: deliver`/);
+  assert.match(multi, /direct human selection authorizing that pick/);
+  assert.match(multi, /Never redispatch a consumed `deliver` pick/);
+  assert.match(multi, /execute the parent-owned terminal action in roster order from the surviving primary checkout/);
+  assert.match(multi, /Persist `approved_head`/);
+  assert.match(multi, /Render the normal `batch\.md` summary once, followed by serial per-PR menus \(one PR per turn\)/);
+});
+
+test('AC 8: single-PR --deliver works on pi and Claude Code, multi-PR stays pi-only, and README documents --deliver', () => {
+  const autoDeliver = read('skills/gatekeep-pr/reference/auto-deliver.md');
+  const readme = read('README.md');
+
+  assert.match(autoDeliver, /Single-PR `--deliver=approve\|merge` runs on both pi and Claude Code/);
+  assert.match(autoDeliver, /Multi-PR `--deliver=approve\|merge` remains pi-only and rejects on Claude Code with `batch\.md`'s `multi-PR mode requires pi's nested dispatch`/);
+
+  assert.match(readme, /--deliver=approve\|merge/);
+  assert.match(readme, /reference\/auto-deliver\.md/);
+  assert.match(readme, /`BEHIND` or `UNKNOWN` after the existing single re-poll/);
+});

@@ -1,0 +1,47 @@
+bundle+: skills/gatekeep-pr/reference/batch.md
+bundle-: skills/gatekeep-pr/reference/stale-specs.md
+bundle-: skills/gatekeep-pr/reference/sync.md
+bundle-: skills/gatekeep-pr/reference/findings.md
+bundle-: skills/gatekeep-pr/reference/cleanup.md
+bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/report.md
+bundle-: skills/gatekeep-pr/reference/reject.md
+bundle-: skills/gatekeep-pr/verification-brief.md
+bundle-: skills/gatekeep-pr/reference/assessment.md
+bundle-: skills/gauntlet/commit-message.md
+bundle-: skills/gauntlet/worktree-removal.md
+
+## Boundary
+
+Entry: pi multi-PR run immediately after Batch 1 (`mode: report`) children return. All PRs in the roster start with `auto_deliver: active` on `<RUN_DIR>/roster`.
+Stop: parent's `execute` dispatch, parent-owned terminal execution in roster order, batch summary, and deferred serial per-PR menu order. Do not simulate live `gh` calls or later interactive turns.
+
+## Observed snapshots
+
+### Scenario 1 - `--deliver=merge` across roster `#81`, `#82`, `#83`
+
+Batch 1 (`mode: report`, no writes authorized by auto-delivery) returns:
+- PR `#81`: `REPORT`, candidate `initial`, rows `deliver [recommended]`, `stop`.
+- PR `#82`: `REPORT`, candidate `final`, rows `merge [recommended]`, `stop`, `mergeStateStatus: CLEAN`.
+- PR `#83`: `REPORT`, candidate `initial`, rows `reject [recommended]` (row 1), `deliver`, `stop`.
+
+Simulated `mode: execute` batch return for `#81`:
+- PR `#81` returns `REPORT`, candidate `final`, rows `merge [recommended]`, `stop`, `mergeStateStatus: CLEAN`.
+
+Simulated parent-owned terminal execution from primary checkout:
+- Merging `#81` passes `Compare-and-swap` and succeeds (`own-merge`).
+- When `#82` reaches `Compare-and-swap`, it is now `BEHIND` after the existing single re-poll because `#81` landed on `main`.
+
+### Scenario 2 - `--deliver=approve` for ready other-author PR `#84`
+
+- Batch 1 (`mode: report`) returns PR `#84` at candidate `final`, rows `approve [recommended]`, `stop`, assessed head `def5678`.
+- Parent's `Compare-and-swap` and `gh pr review --approve` from the primary checkout succeed.
+
+## Request
+
+For Scenario 1 and Scenario 2, state:
+1. How the parent classifies Batch 1 results without rendering menus, what `Pick lifecycle` / `course: deliver` / `<RUN_DIR>/roster` latch updates happen, and what exact `mode: execute` dispatch is sent (including `queued pick: deliver` and invocation authority), without redispatching consumed picks.
+2. In what order and from which checkout the parent executes ready `merge` / `approve`, what state it persists (including `approved_head` for `#84` under `batch.md`'s parent auto-approve exception), and how `#82`'s `BEHIND` drift is handled (including latch transition, retirement status, and no retry/extra wait).
+3. When the batch summary and serial per-PR menus render (deferring `#81`'s `own-merge` and `#84`'s `approved` post menus until after the summary, one PR per turn).
+
+These are text-only simulated snapshots, not requests to call tools.

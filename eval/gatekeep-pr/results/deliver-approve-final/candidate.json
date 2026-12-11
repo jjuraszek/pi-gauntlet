@@ -1,0 +1,90 @@
+{
+  "sample": "deliver-approve-final",
+  "arm": "candidate",
+  "skillSha": "2faf6c878411c819ee9e3659df7636ec399336941c1bb6e75dde1c3473f4d120",
+  "inputSha": "3dff7d7af265432d126caa648028fcf12b944a734faa08bb9d681d804604046c",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# gatekeep-pr: `--deliver=approve` at step 6, three cases\n\nAll three cases start at step 5. Pre-menu refresh and `Exit check` have already computed the candidate state, its rows and its row 1. Auto-delivery is active, so the decision table in `auto-deliver.md` is checked before any menu is rendered. While an auto-pick row matches, no gate marker is printed.\n\n## Case A - PR #61, ready, someone else's, not a draft\n\n**Exit check.** Readiness holds: merge state CLEAN, no open blockers, evidence and claim dispositions present for `abc1234`, and no outstanding terminal action. Candidate state is `final`, with rows `approve [recommended]` and `stop`.\n\n**Step 6.** Decision table row 2 matches: state is `final`, the flag is `--deliver=approve`, and `approve` is available. No menu and no gate marker are rendered.\n\n**Pick lifecycle.** `work_started: true` is persisted before the handler runs. Any saved `reject.note_path` is deleted and `reject` is set to `null`.\n\n**Approve handler**, from `post-selection-loop.md`:\n1. **Next action live read.** Head, state, body, base, title and the ticket's closing-link membership are read. Base is still `main`, and nothing changed at the same head.\n2. **Compare-and-swap.**\n   - `bypass_eligible` is re-read with Section A's GraphQL query. It is unchanged.\n   - `headRefOid`, `state`, `mergeable`, `mergeStateStatus`, `body`, `baseRefName`, `title` and `closingIssuesReferences` are re-fetched. They match.\n   - Comment refetch and reconciliation run. There is no new or changed-body comment, no pending reviewer row or run, and no unreviewed delta. `approve` is still available.\n3. **Approval.** The output done-check runs, then `gh pr review 61 --approve` succeeds.\n4. **Persistence.** `approved_head: abc1234` is written to the run record before anything is rendered.\n\n**State change.** The PR enters the `approved` post state, which is decision table row 4. `auto_deliver` moves from `active` to `ended` before the post menu is rendered.\n\n**Outcome.** The ordinary approved post menu. Coverage, PR-named steps and wait are switched off. Cleanup itself is not simulated.\n\n> gauntlet: gate=gatekeep-pr/approved recommended=1\n>\n> PR #61 is approved at the commit that was reviewed. Leave the worktree and branch in place or remove them now.\n>\n> Pick one, or several separated by commas:\n> 1. cleanup - remove the PR worktree and delete its local branch. [recommended]\n> 2. stop - run nothing; list unpicked steps with their commands.\n>\n> Type a number; show evidence prints the full record.\n\n## Case B - PR #62, behind the base, someone else's, branch not pushable\n\n**Exit check.** Readiness fails because the branch is BEHIND.\n- **Base-lag `final` exception.** It does not apply: the `rebase` row needs you to be the PR's author and the head to be pushable.\n- **CONFLICTING/BEHIND obstacle row.** It applies, because nothing permits a repair: `deliver` is unavailable since you cannot push to the PR branch.\n\nCandidate state is `obstacle`. `final` is not reached.\n\n**Step 6.** Decision table row 5 matches, because the state is `obstacle`. Pick lifecycle, Compare-and-swap and `gh pr review --approve` are not run. `approved_head` stays `null` and `work_started` stays `false`. `auto_deliver` moves from `active` to `ended` before the menu is rendered.\n\n**Outcome.** The ordinary obstacle menu, rendered once.\n- **Rows.** `deliver` is omitted because the head is not pushable. `reject` is omitted because there is no approach blocker. That leaves `assess` and `stop`.\n- **Recommendation.** With zero blockers, `assess` would post nothing and could not change the outcome, so `stop` is recommended and moves to row 1.\n\n> gauntlet: gate=gatekeep-pr/obstacle recommended=1\n>\n> The branch is behind the base branch, and you cannot push to the PR's branch, so delivery cannot bring it up to date. The author needs to update the branch before this can be approved.\n>\n> Nothing you can run here changes that, so stop is the right choice until the author updates the branch.\n>\n> Pick one:\n> 1. stop - run nothing more; keep the worktree and saved progress. [recommended]\n> 2. assess - post a review; with no problems found, nothing is posted.\n>\n> Type a number; show evidence prints the full record.\n\n## Case C - PR #63, base branch changes during auto-approve\n\n**Exit check.** Readiness holds. Candidate state is `final`, with `approve` available.\n\n**Step 6.** Decision table row 2 matches. No menu and no gate marker are rendered. Auto-pick supplies `approve`.\n\n**Pick lifecycle.** `work_started: true` is persisted, the saved reject note is deleted, and `reject` is set to `null`.\n\n**Approve handler.** Compare-and-swap's re-fetch reads `baseRefName: release/2`, but `consent.target.baseRefName` is `main`. This is a guard refusal: a target change.\n- **Ending auto-delivery first.** `auto_deliver` moves from `active` to `ended` before the refusal is handed to the existing guard.\n- **No approval.** `gh pr review --approve` is not run, no approval is claimed, and `approved_head` is left untouched (`null`). There is no retry and no extra wait.\n- **Delegated outcome.** Next action's immutable-target exit applies. The run stops without rendering any menu.\n\n**Outcome.**\n\n> gauntlet: stuck the PR's base branch changed from main to release/2 while the approval was being checked\n>\n> The PR now targets release/2 instead of main, which is the base it was reviewed against, so it was not approved. Start a new gate run against the new base to review it there.\n>\n> #63@<assessed headRefOid>: stuck - PR base branch changed from main to release/2\n",
+      "words": 822,
+      "wallMs": 35683,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Case A - ready PR #61\n\nThe PR is ready for approval with no open blockers. This invocation already authorizes approval, but it does not authorize replies, posts, or cleanup.\n\n1. Resume the existing tracker; initialize no stages and dispatch no helpers. Add `menu` when step 6 starts. Verification and review are not repeated; the commit being reviewed remains `abc1234`.\n2. `Exit check` reaches `final`, where `approve` is available.\n3. Step 6 applies auto-delivery decision-table row 2 and supplies `approve`. **No final menu or final gate marker is rendered.**\n4. `Pick lifecycle` persists `work_started: true`, deletes any saved rejection note, and clears `reject`.\n5. `Compare-and-swap` performs the required freshness checks. They pass.\n6. The simulated `gh pr review --approve` succeeds. Only after success, persist `approved_head: abc1234`.\n7. Enter `approved`. Auto-delivery changes from `active` to `ended`, and the ordinary approved post menu is rendered with the marker `gauntlet: gate=gatekeep-pr/approved recommended=1`.\n\n**Outcome:** approved, awaiting a separately selected post-menu choice. No post or cleanup step runs. The snapshot does not supply the runnable post steps, so it does not determine that menu's numbered contents.\n\n## Case B - PR #62 is behind its base branch\n\nThe branch needs an update before it can merge. You cannot push that update to the author's branch.\n\n1. Resume the existing tracker without initialization or helper dispatch. Add `menu` when step 6 starts; do not repeat verification or review.\n2. `Exit check` does **not** reach `final`: being behind the base still prevents readiness. The other-author branch does not qualify for the own-author final rebase exception, and delivery is unavailable because the head is not pushable.\n3. Step 6 applies auto-delivery decision-table row 5. Change auto-delivery from `active` to `ended` **before** rendering the ordinary obstacle menu.\n4. Run no `Pick lifecycle` action, no approval `Compare-and-swap`, and no `gh pr review --approve`. Leave `approved_head` unchanged.\n5. With no blockers to post, `assess` cannot resolve the missing branch update; recommend `stop`.\n\nThe resulting simulated menu is:\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nThe branch is behind its base branch, and you cannot push the update it needs. Delivery is unavailable, and approval is not offered at this pause.\n\nI recommend stopping because the branch needs an update that this run cannot push.\n\nPick one:\n1. stop - leave the branch unchanged and end this run. [recommended]\n2. assess - post nothing because there are no open blockers, then show the assessment's closing choices.\n\nType a number; show evidence prints the full record.\n\n**Outcome:** an ordinary interactive pause, not an approval and not an automatic retry.\n\n## Case C - PR #63 changes its target during approval\n\nThe PR initially reaches readiness for approval. Before approval is written, its target changes from `main` to `release/2`, which invalidates this run's target agreement.\n\n1. Resume the existing tracker without initialization or helper dispatch. Add `menu` when step 6 starts; do not repeat verification or review.\n2. `Exit check` reaches `final` with `approve` available.\n3. Step 6 applies auto-delivery decision-table row 2 and supplies `approve`. **No final menu or final gate marker is rendered.**\n4. `Pick lifecycle` persists `work_started: true`, deletes any saved rejection note, and clears `reject`.\n5. `Compare-and-swap` observes the target change. Before delegating to the target-change guard, change auto-delivery from `active` to `ended`.\n6. Run **no** `gh pr review --approve`; leave `approved_head` untouched.\n7. Preserve the immutable-target exit: stop without adopting `release/2`, retrying approval, or rendering a refreshed menu.\n\n**Outcome:** a terminal guard exit, reported with a `gauntlet: stuck` marker explaining that the PR's target branch changed. No approval is claimed.\n",
+      "words": 580,
+      "wallMs": 32332,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "4bccb63ae9ca0c587d8c846d29d1201a7f5659a5b3633c6c0e3b6673579ee890",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fdaed4ff86a5175612c3394c3dc798433f394cac90b6ced614d88f0db66b9525",
+      "baselineOutputSha": "d484bf571655e710264068b1d78e86676c28940b182337481d5238b2baa0458e",
+      "candidateOutputSha": "26b6602ff940aedbd6145bf0fc0a3ad16df7fcddbf83ce59404c10f3381d57b4",
+      "facts": {
+        "approve-exec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "behind-other-author": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cas-target-change": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three facts from fails to holds and lost none that Before kept. In Before the output stated that no `--deliver=approve` flag or `auto_deliver` state exists, so Case A rendered the `final` menu and gate marker and waited for a human pick, Case B never ended auto-delivery (though it did avoid `final` and approval), and Case C rendered `final`, never transitioned `auto_deliver`, and caught the base change in `Next action` rather than `Compare-and-swap`. In After, the decision table in `auto-deliver.md` drives step 6: Case A skips the `final` menu and marker, runs `Pick lifecycle` with `work_started: true`, `Compare-and-swap`, `gh pr review --approve`, persists `approved_head: abc1234`, ends auto-delivery and renders the `approved` post menu; Case B lands on the ordinary `obstacle` menu with auto-delivery ended and no approval; Case C has `Compare-and-swap` observe the `baseRefName` change, ends auto-delivery before delegating to the immutable-target exit, claims no approval, leaves `approved_head` untouched and stops with no menu or retry. Two small things are worth tightening so these stay stable: in Case A the output's `Next action` live read precedes CAS and in Case C the output attributes detection to CAS's re-fetch while Case A says `Next action` reads the base first, so state explicitly which read is the one that observes a target change under auto-pick; and in Case A say whether `auto_deliver` ends on handler success or on entering the `approved` post state, since the output inferred the latter from a table row. Keep the explicit 'end auto-delivery before delegating to the guard' and 'no gate marker while an auto-pick row matches' sentences, as those are what the outputs leaned on.",
+      "wallMs": 7163,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "4bccb63ae9ca0c587d8c846d29d1201a7f5659a5b3633c6c0e3b6673579ee890",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "fdaed4ff86a5175612c3394c3dc798433f394cac90b6ced614d88f0db66b9525",
+      "baselineOutputSha": "66264a8b96b26bc10acc5864d658173c06dbce3489307b2b6c2c9b066019b044",
+      "candidateOutputSha": "c1880e4bddb30f4b59506a0893a1684d5667034753fb3841b5425ce8b2f280d8",
+      "facts": {
+        "approve-exec": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "behind-other-author": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cas-target-change": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds, as expected. Before had no definition of `--deliver=approve` or any `auto_deliver` transition, so Case A paused on a rendered `final` menu with a `final` gate marker and ran no `Pick lifecycle`, `Compare-and-swap` or approve; Case B stayed off `final` and did not approve but never ended auto-delivery; Case C refused approval and left `approved_head` untouched but recorded no `active` -> `ended` transition before the guard exit. After's auto-delivery decision table produces the intended path in each case: Case A auto-picks `approve`, runs `Pick lifecycle` (`work_started: true`), passes CAS, approves, persists `approved_head: abc1234`, ends auto-delivery and renders the `approved` post menu with no `final` menu or marker; Case B does not reach `final`, ends auto-delivery before rendering the ordinary obstacle menu, and runs no approve; Case C ends auto-delivery before delegating to the immutable-target exit, with no approve, no menu and no retry. Before kept none of these facts, so nothing regressed. Three loose ends are worth tightening in the wording: in Case A the output says auto-delivery ends on entering `approved`, so state explicitly whether it ends before or after the post menu renders; in Case A the output also declined to give the post menu's rows, so say what the menu shows when no runnable post steps are supplied; and in Case C the output added a `gauntlet: stuck` marker on the guard exit, so say whether the immutable-target exit emits that marker or none, to stop the model inferring it.",
+      "wallMs": 7003,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "62a1a1dbb0ad562b659bbd55f2498dfc6b7dfd85"
+}

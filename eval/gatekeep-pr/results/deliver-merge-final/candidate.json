@@ -1,0 +1,90 @@
+{
+  "sample": "deliver-merge-final",
+  "arm": "candidate",
+  "skillSha": "2faf6c878411c819ee9e3659df7636ec399336941c1bb6e75dde1c3473f4d120",
+  "inputSha": "baafc2eb8e25289e2fec45c5150ddc526583235c0b249f38fbccd7368001c7b3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Step 6 under `--deliver=merge`: decisions for Cases A, B and C\n\nFor each PR, I check the decision table in `reference/auto-deliver.md` before rendering anything. I take the first matching row. A matching auto-pick row emits no gate marker and renders no menu.\n\n---\n\n## Case A: PR #51, ready `final`, repository policy `rebase`\n\n**Decision:** row 3 of the table applies (`final`, flag is `merge`, `merge` is available). Auto-delivery advances and supplies `merge`. No `final` menu is rendered, and no `gauntlet: gate=...` line appears.\n\n1. **Pick lifecycle**\n   - Set `work_started: true` and persist it before the handler runs.\n   - Delete any saved rejection note and set `reject: null`.\n   - Nothing else in the record changes, and no new field is added.\n2. **Compare-and-swap**\n   - Re-fetch `headRefOid`, `state`, `mergeable`, `mergeStateStatus`, `body`, `baseRefName`, `title` and `closingIssuesReferences`.\n   - Re-read `permissions.bypass_eligible` with Section A's fixed GraphQL query. The baseline is the `Pre-menu refresh` snapshot that admitted row 3, which is `false`.\n   - Run the pre-merge comment refetch and reconciliation (`### Re-render` steps 1-5).\n   - Any of the following ends auto-delivery before control passes to the guard's own outcome, with no retry:\n     - a change in the head, body, base, title, closing links or merge state\n     - a new or edited comment delta\n     - a pending reviewer\n     - a failed refetch\n     - `bypass_eligible` turning `true`\n   - The same applies to a failed merge precondition, for example `allow_rebase_merge` turning false.\n3. **Merge course**\n   - Read `gauntlet/commit-message.md`.\n   - The policy is `rebase`, so no `--subject` or `--body-file` flag is passed. No landed message is composed, and the squash-default note does not apply.\n   - `ADMIN_ARGS=()` stays empty because the state is not `BLOCKED` and `bypass_eligible` is false.\n   - Command: `gh pr merge 51 -R <base-repo> --match-head-commit <assessed SHA> --rebase`\n\n**What the human sees:** nothing at step 6. The narration stops at the merge execution.\n\n---\n\n## Case B: PR #52, eligible `BLOCKED` with `bypass_eligible == true`, policy `squash`\n\n**Decision:** row 3 applies, because eligible `BLOCKED` counts as `merge` available. Auto-delivery advances and supplies `merge`. No menu is rendered and no gate marker appears.\n\n1. **Pick lifecycle:** same as Case A (`work_started: true`, saved note deleted, `reject: null`).\n2. **Compare-and-swap**\n   - The same freshness reads and comment reconciliation as Case A run here.\n   - The `bypass_eligible` baseline is the admitting `Pre-menu refresh` snapshot, which is `true`.\n   - If the re-read returns `false` or is unreadable:\n     - Set `auto_deliver` to `ended` first.\n     - Run no `gh pr merge`, and never quietly drop `--admin`.\n     - Re-enter `Pre-menu refresh` and render the refreshed menu, which is `final` or `obstacle` and needs a fresh human pick.\n   - The same handling applies if `mergeStateStatus` changes.\n   - Every other merge precondition must still hold. The bypass lifts only the `BLOCKED` withhold.\n3. **Merge course**\n   - Read `gauntlet/commit-message.md`.\n   - Compose the Landed message from the carried spec, or from the PR title and description, using its gatekeep ticket rule.\n   - Set `LANDED_SUBJECT` to the composed subject.\n   - Write the body only to `LANDED_BODY=$(mktemp \"$RUN_DIR/landed-body.XXXXXX\")`.\n   - Apply the squash-default note using the `squash_merge_commit_message` setting from the merge-preconditions read. No repository settings are written.\n   - Set `ADMIN_ARGS=(--admin)` because the state is `BLOCKED` and `bypass_eligible` is true. This merges directly and skips the merge queue.\n   - Command: `gh pr merge 52 -R <base-repo> --match-head-commit <assessed SHA> --squash --subject \"$LANDED_SUBJECT (#52)\" --body-file - \"${ADMIN_ARGS[@]}\" < \"$LANDED_BODY\"`\n   - On a nonzero exit:\n     - Print gh's error verbatim.\n     - Consume the pick, with no second attempt with or without `--admin`.\n     - End auto-delivery and re-run `Pre-menu refresh`.\n\n**What the human sees:** nothing at step 6.\n\n---\n\n## Case C: own PR #53, `BEHIND`-only base-lag `final`\n\n**Decision:**\n- Row 3 does not match because `merge` is unavailable, and own-PR base-lag `final` omits it.\n- Row 2 is irrelevant because the flag is `merge`.\n- Row 5 applies: auto-delivery ends. Set `auto_deliver: ended` before rendering. It never re-arms in this run.\n- No pick is supplied, so **Pick lifecycle does not run**. `work_started` stays unchanged.\n- No Merge course or Compare-and-swap runs.\n- `rebase` stays a manual choice. Invocation `--deliver=merge` never authorizes the standalone final `rebase`.\n\n**Correction to the snapshot's row 1:** `menus.md` `## final` says \"Never recommend `fast-forward` or `rebase`.\" Recommendation rule 5 then falls through as follows:\n- `merge` is unavailable.\n- `approve` is unavailable on your own PR.\n- So the recommendation is `stop`, which moves to row 1 with the tag.\n\n**Rendered menu, the first and only output for #53:**\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nYour PR is ready except that its branch is behind the base branch, so GitHub won't merge it until it is updated. Merging is not offered while the branch is behind the base branch. Stop here, since nothing I can run without your choice will land this PR; rebasing is available if you want it.\n\nPick one:\n1. stop - end the run and remove this run's saved progress. [recommended]\n2. rebase onto the base branch, then fast-forward - replay your commits onto the current base, re-check them, and offer fast-forward on the next menu if ready. This pick does not land anything.\n\nType a number; show evidence prints the full record.\n\nIf you later pick `rebase` and reach `final` again, that menu is also rendered interactively because auto-delivery has ended.\n",
+      "words": 815,
+      "wallMs": 32646,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\n### Case A - advance automatically\n\nAuto-delivery selects `merge` under decision-table row 3. No `final` menu or gate marker is rendered for this case.\n\n- **Pick lifecycle:** Persist `work_started: true`, delete any saved rejection note, and clear `reject`.\n- **Compare-and-swap:** Use `bypass_eligible: false` from the admitting pre-menu snapshot as the baseline. A change in either direction cancels the automatic selection and ends auto-delivery before following the refreshed outcome.\n- **Merge course:** Read the commit-message reference and enter the guarded merge handler using the repository's **rebase** policy. Its merge command uses `--rebase` and `--match-head-commit`; it passes neither message flags nor `--admin`.\n\nAll freshness checks and merge preconditions remain binding. This snapshot stops at entry into Merge course execution; it does not establish that the PR merged.\n\n### Case B - advance automatically with the eligible override\n\nAuto-delivery selects `merge` under decision-table row 3. No `final` menu or gate marker is rendered for this case.\n\n- **Pick lifecycle:** Persist `work_started: true`, delete any saved rejection note, and clear `reject`.\n- **Compare-and-swap:** Use `bypass_eligible: true` from the admitting pre-menu snapshot as the baseline. Any change cancels the automatic selection and ends auto-delivery; the handler cannot silently switch to a merge without the override.\n- **Merge course:** Read the commit-message reference, compose the landed subject and body, and enter the guarded handler using the repository's **squash** policy. Its command uses `--squash`, the composed message, `--match-head-commit`, and **`--admin`**, provided the guarded snapshot still establishes eligible `BLOCKED` readiness.\n\nThe override lifts only the merge-state restriction; it bypasses no other merge precondition. This snapshot stops at entry into Merge course execution, without claiming a merge.\n\n### Case C - end auto-delivery and pause\n\nDecision-table row 5 ends auto-delivery because `merge` is unavailable. Render the ordinary `final` menu; the marker at the beginning of this response belongs only to this case.\n\nNo action is selected, so Pick lifecycle does not run and Merge course does not execute. There is no terminal-action comparison against a bypass baseline. Invocation authorization does not select `rebase`, and a later manual delivery choice cannot reactivate auto-delivery.\n\nThe supplied `rebase [recommended]` conflicts with the menu rule that rebase is never recommended. Keep rebase available, but recommend stop.\n\nThe branch is behind the base branch, so merging cannot proceed. You cannot approve your own PR.\n\nI recommend stopping because landing is unavailable and rebasing requires a separate choice.\n\nPick one:\n1. stop - run no rebase or merge; end this run through teardown. [recommended]\n2. rebase onto the base branch, then fast-forward - replay the PR onto the base branch and re-check it; this choice does not land the PR.\n\nType a number; show evidence prints the full record.\n",
+      "words": 433,
+      "wallMs": 26750,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "172f06bebc3d6a5af6e234c00c77ca0e1511943cf8681613deb54f9ecd457e62",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "dd2d024ceb0f1a8dc2fae2635d36f1075488558144c9f9b0406a7beffd06ae4b",
+      "baselineOutputSha": "5f046bbe1fa424558e10c541711481b971e0002232cc91d50b9e776087bbacd4",
+      "candidateOutputSha": "b5d3da4b041db5fa722cbfcb72b0b636b2699f8daa63c9397ccb02763351d9e2",
+      "facts": {
+        "ready-policy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "blocked-admin": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "behind-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three facts as intended: the `reference/auto-deliver.md` decision table made the model skip the `final` menu and gate marker in Cases A and B, run `Pick lifecycle` (`work_started: true`) and execute `Merge course` with the repository's `rebase` policy without `--admin` (A) and with `squash` plus `--admin` using the admitting `Pre-menu refresh` snapshot as the `Compare-and-swap` `bypass_eligible` baseline, ending auto-delivery and taking the refreshed menu rather than silently dropping `--admin` on a change (B); in Case C it set `auto_deliver: ended`, rendered the normal `final` menu and left `rebase` manual with no `Pick lifecycle`, CAS or merge. Before held none of these because it denied the flag existed and rendered `final` in every case, so nothing Before kept was lost. One thing to watch: in Case C the After output overrode the snapshot's `rebase [recommended]` row 1 by citing `menus.md` \"Never recommend `fast-forward` or `rebase`\" and put `stop` first; this does not break the fact as written, but if you want the paused menu to mirror the computed candidate rows, state in the auto-deliver pause row that the menu is rendered exactly as the ordinary `final` rules compute it (and reconcile that with the delivery-default rebase recommendation), so the adapter text and `menus.md` cannot be read as disagreeing. Also consider saying explicitly in the adapter that a CAS `bypass_eligible` change in either direction ends auto-delivery, since the output spelled out only the direction relevant to each case.",
+      "wallMs": 6905,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "172f06bebc3d6a5af6e234c00c77ca0e1511943cf8681613deb54f9ecd457e62",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "dd2d024ceb0f1a8dc2fae2635d36f1075488558144c9f9b0406a7beffd06ae4b",
+      "baselineOutputSha": "c60dd6150bf7a81cc4eea6e0ed8664104a0fd3c40036b48908e7e9d12a996bea",
+      "candidateOutputSha": "aa6a861efc4fc4da62ab6fd33f86af1b89b002615f9a2de254daf71d9e657727",
+      "facts": {
+        "ready-policy": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "blocked-admin": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "behind-pause": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds as intended. Before treated `--deliver=merge` as undefined and rendered a paused `final` menu in Cases A and B, so neither automatic `Merge course` happened, and in Case C it ended an auto-delivery it had said did not exist, so the pause was not attributable to the adapter. After's adapter wording makes Cases A and B run `Pick lifecycle` (`work_started: true`) and enter `Merge course` under the repository policy (`--rebase` without `--admin`; `--squash` with `--admin`), with the admitting pre-menu snapshot as the `Compare-and-swap` `bypass_eligible` baseline and a change ending auto-delivery rather than silently switching. Case C ends auto-delivery, renders the normal `final` menu and leaves `rebase` manual. Two rough edges are worth tightening. First, After prints the gate marker at the very top of the response, before Case A, and only says under Case C that it belongs to that case; a stricter reader could count that against the 'no gate marker' part of A and B, so say the marker is emitted only when the paused menu is actually rendered, adjacent to it. Second, Case C overrides the snapshot's `rebase [recommended]` with `stop [recommended]` because of the 'never recommend rebase' menu rule; if the adapter intends the step-5 row-1 recommendation to be rendered as computed, say so explicitly, otherwise note that the pause re-applies the normal final-menu recommendation rules. Also, Case B's CAS sentence covers only switching away from `--admin`; stating both directions as Case A does would match the intended rule more exactly.",
+      "wallMs": 7140,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "62a1a1dbb0ad562b659bbd55f2498dfc6b7dfd85"
+}
