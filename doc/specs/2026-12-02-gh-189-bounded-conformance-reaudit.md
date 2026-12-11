@@ -1,6 +1,7 @@
 # Bounded conformance re-audit: repair every recommended gap first, then check only the repairs
 
 > **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - D2 - Bounded re-audit dispatch (spec-change full-audit trigger), D3 - A re-audit that leaves no fix gap, D4 - The auditor's re-audit rule (out-of-repair findings and Closure boundary)
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Acceptance criteria (re-audit shortfall rows), D2 - The re-audit dispatch (Convergence repair), D4 - The auditor's re-audit rule (carried-open routing), Errors and edge cases (spec-change and Convergence rows)
 **Goal:** the verify fix loop repairs every `recommended: fix` gap of an audit before it audits again, and that re-audit judges only whether each repair did what the previous report asked and whether the repair diff broke a requirement. The first audit stays a full audit. Two instruction files change; no extension, bin or setting changes.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

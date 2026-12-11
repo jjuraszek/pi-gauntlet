@@ -28,7 +28,7 @@ test('both engines buy one more conformance round only on progress at the cap', 
     'gauntlet: gate=verify/step-6', 'human explicitly approves N more rounds']) assert.ok(step6.includes(token), token);
   assert.match(step6, /Give each gap's verdict for each round under `Problem:` and the input needed to proceed under `Needs:`; no menu\./);
   assert.doesNotMatch(driver, /rounds: <allowance - used>|funds conformance rounds from the allowance/);
-  assert.match(conformance, /\*\*`maxFixRounds: 0`\*\*: skip this loop entirely/);
+  assert.match(conformance, /\*\*`maxFixRounds: 0`\*\*: skip implementer repair waves only/);
   assert.ok(Buffer.byteLength(driver) < 45_000, 'extract the driver before crossing 45 KB');
   assert.ok(Buffer.byteLength(conformance) < 50_000);
   assert.ok(conformance.split('\n').length <= 500);
@@ -107,4 +107,23 @@ test('conformance-check runs one unified verify closure without Convergence or l
   assert.doesNotMatch(conformance, /first reported.*outside the repairs|late finding outside the repairs/i);
   assert.match(conformance, /recommended: none/);
   assert.match(conformance, /spec-marks:/);
+});
+
+test('step 6 re-partitions (including consecutive amend-only limit) before evaluating closure', () => {
+  const repartitionIdx = step6.search(/re-run the partition \(steps 1-5/i);
+  const amendLimitIdx = step6.search(/consecutive amend-only/i);
+  const closureIdx = step6.indexOf('## Closure / conformance');
+  assert.ok(repartitionIdx >= 0, 'step 6 must re-run partition steps 1-5');
+  assert.ok(amendLimitIdx >= 0, 'step 6 must enforce the consecutive amend-only cycle limit');
+  assert.ok(closureIdx >= 0, 'step 6 must state the closure condition');
+  assert.ok(repartitionIdx < closureIdx, 're-partition must precede closure evaluation');
+  assert.ok(amendLimitIdx < closureIdx, 'consecutive amend-only guard must precede closure evaluation');
+  assert.match(step6, /finish-time `fix-now` entry only[^\n]*unattempted finish-time projection[^\n]*OPEN/i);
+});
+
+test('maxFixRounds: 0 skips only implementer repair waves and still runs step 5 delta audit after granted amends', () => {
+  const zeroNote = conformance.split('**`maxFixRounds: 0`**:')[1].split('\n\n')[0];
+  assert.doesNotMatch(zeroNote, /skip this loop entirely/i);
+  assert.match(zeroNote, /skip implementer repair waves only/i);
+  assert.match(zeroNote, /granted spec amend[^\n]*step 5[^\n]*bounded delta `conformance-reviewer` audit/i);
 });

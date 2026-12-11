@@ -1,6 +1,7 @@
 # Parallel review fix waves
 
 > **Superseded by:** [doc/specs/2026-09-13-lean-conformance-loop.md](./2026-09-13-lean-conformance-loop.md) - conformance-loop rows of section 3 "Loop accounting" only
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - 1. Fix fan-out rule - defined once in dispatching-parallel-agents (Degradation in verify), Error handling and edge cases (malformed Parallel-safe: fallback)
 
 Reviewer-partitioned parallel fix dispatch for SR/CR fix loops, the final whole-diff
 code review, and the conformance fix loop - plus a `plan_tracker` `add` action so fix

@@ -4,6 +4,7 @@
 > **Superseded by:** [doc/specs/2026-09-17-gh-37-worktree-by-path.md](./2026-09-17-gh-37-worktree-by-path.md) - plan and `Modify:` path resolution root only
 > **Superseded by:** [doc/specs/2026-11-11-gh-140-plan-check-delete-entries.md](./2026-11-11-gh-140-plan-check-delete-entries.md) - "Plan parser" `**Files:**` block bullet only
 > **Superseded by:** [doc/specs/2026-12-09-simplify-plan-mode-waves.md](./2026-12-09-simplify-plan-mode-waves.md) - Part 1: plan_check tool + stamp + guard, Part 1: skill-body deltas, Check catalog (the 8 mechanical checks)
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Part 2: Parallel-safe: structural probe (prose, encouraged) (Fallback bullet for verify)
 
 **Ticket:** jjuraszek/pi-gauntlet#19
 **Predecessor context (not superseded):** `doc/specs/2026-08-23-gh-13-plan-fidelity-anchors.md` introduced the anchor grammar, the `## Spec coverage` table, and the Self-Review check content this spec mechanizes. This spec inlines the grammar it needs and is **authoritative** wherever the two disagree; the gh-13 spec remains history/rationale.

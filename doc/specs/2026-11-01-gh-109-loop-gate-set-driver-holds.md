@@ -1,5 +1,6 @@
 # Loop engine: gate on the rows' own checks, keep test output out of the driver
 
+> **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Driver: skills/loop-implementation/SKILL.md (Ledger header missing-checks: stop), Errors and edge cases (missing checks: line bullet)
 **Goal:** Replace every local run of the ledger's full `verification:` command in a loop flow with the gate set - the deduplicated union of the commands the rows' own checks recorded - run per owning checkout with output redirected to log files, so the driver's context holds exit codes and log paths instead of test output; CI on the push owns the full suite. Give the loop worker the same three-scenario TDD and test-economy rules the waves implementer carries, adapted to rows, so the quality bar stays while the loop gets faster.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
