@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.6.0 - 2026-12-11
 
 - `gatekeep-pr` now supports opt-in `--deliver=approve` and `--deliver=merge` flags on explicit single-PR runs (pi and Claude Code) and typed multi-PR sets (pi only), rejecting PR-less discovery runs and upfront viewer-authored or unreadable-author approval sets before provisioning. Active runs advance clean or deliverable PRs through ordinary delivery and terminal approval or merge while keeping posts separately selected, and end automation via a one-way latch on any reject recommendation, obstacle, pre-menu question, drift, or guard exit. (#217)
 
