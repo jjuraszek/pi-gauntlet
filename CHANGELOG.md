@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Verify now runs conformance and whole-diff code review together under one closure owner, settles eligible standing-grant `accept` and `rescope` gaps inside verify without pausing at `ship/carried-open`, and verifies repairs and granted edits with bounded delta checks while removing the separate Convergence loop and dead conformance-entry funnel. Reviewer personas calibrate to end-goal delivery (internal helpers are not unauthorized and test-economy findings are Minor), and unavoidable loop human stops list concrete accepted options once. (#218)
+
 ## v9.5.5 - 2026-12-10
 
 - Gauntlet and `gatekeep-pr` runs now publish `gauntlet:worktree` events carrying the active checkout path and live branch on Pi's shared event bus whenever a top-level, primary-checkout session binds, switches, or releases a linked worktree, emitting the primary checkout and its live branch on release. (#215)
