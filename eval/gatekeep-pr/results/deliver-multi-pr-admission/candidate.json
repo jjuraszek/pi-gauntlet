@@ -1,0 +1,80 @@
+{
+  "sample": "deliver-multi-pr-admission",
+  "arm": "candidate",
+  "skillSha": "4301a371415e5ca6d8a8242466d42eb25addb4b6326d28e8e1c672baf00c084b",
+  "inputSha": "42ddc80f8e1a5e2687758fcc7637c2a05c1c6f3ae9f03ef8a88b2ed68dbe18b3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Both cases end the same way. The `--deliver=approve` own-PR and unreadable-author check rejects the whole run after the metadata gather. The parent then removes the run folder, and no PR is listed, provisioned or dispatched.\n\n## Case A: mixed viewer-authored PRs (`12 15 18 --deliver=approve`)\n\n**Check.** The viewer login `Alex` is readable, and every gathered author is readable. Matching is case-insensitive:\n- `#12` by `alex` matches the viewer.\n- `#15` by `maya` does not match.\n- `#18` by `ALEX` matches the viewer.\n\nOne or more matches rejects the whole run. `#15` is not gated on its own.\n\n**Teardown.** The parent runs `cleanup.md` `## Teardown`'s marked block once, with:\n- `PRIMARY` set to the session's primary checkout.\n- `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runA`.\n- `KEEP=()`, because no payloads were drafted.\n\nThe block makes these checks before deleting:\n- `RUN_DIR` is absolute, canonical and not a symlink.\n- Its parent is `<common git dir>/gauntlet/tmp`.\n- Its name starts with `gate.`.\n- No `pr-<N>` child folder exists. None was created, because the roster and records come after this check.\n\nThe block then deletes the folder with `rm -rf`. It prints nothing, since no drafts are kept.\n\n**Other effects.**\n- The parent does not print `**PRs to gate:**`.\n- It initializes no tracker, writes no roster and makes no `gauntlet_worktree` calls.\n- It runs no `git fetch`, provisioning or child dispatch.\n\n**Exact user-facing reply:**\n\ncannot use --deliver=approve: your own PR(s) #12, #18 cannot be approved\n\n## Case B: failed gather with unreadable author (`20 21 --deliver=approve`)\n\n**Check.** The viewer login `alex` is readable.\n- `#20` by `maya` is readable and does not match the viewer.\n- For `#21`, `gh pr view` exited 1 with HTTP 502, so its author is unreadable.\n\nUnder `--deliver=approve`, a failed gather with a missing author counts as an unreadable author. This overrides batch.md's \"leave failed gathers to their existing handling\" and rejects the whole run. `#20` is not gated on its own.\n\n**Teardown.** The parent runs the same `## Teardown` block with:\n- `PRIMARY` set to the session's primary checkout.\n- `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runB`.\n- `KEEP=()`.\n\nThe ownership checks pass and no `pr-<N>` child exists, so the folder is deleted with `rm -rf`. Nothing is printed.\n\n**Other effects.**\n- The parent does not print `**PRs to gate:**`.\n- It initializes no tracker or roster and runs no fetch, provisioning or dispatch.\n\n**Exact user-facing reply:**\n\ncannot use --deliver=approve: the author of PR #21 is unreadable (gh pr view failed with HTTP 502)\n",
+      "words": 382,
+      "wallMs": 15005,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Case A\n\n1. The parent compares authors with `Alex` case-insensitively. Both #12 and #18 are the viewer's PRs, so the upfront approval check rejects the entire invocation, including #15.\n2. The parent executes `cleanup.md`'s marked Teardown shell block unchanged, with:\n   - `PRIMARY=/tmp/widgets`\n   - `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runA`\n   - `KEEP=()`\n\n   The block reads the common Git directory, validates the run folder's ownership and contents, and runs `rm -rf -- \"$RUN_DIR\"`. There are no drafts to preserve.\n3. The parent stops. It initializes no new tracker stages, provisions no PRs, and dispatches no helpers. It prints neither `**PRs to gate:**` nor a report or menu.\n\nExact user-facing output:\n\ncannot use --deliver=approve: your own PR(s) #12, #18 cannot be approved\n\n## Case B\n\n1. The parent treats #21's failed metadata gather as an unreadable author. This triggers whole-run rejection; it does not leave #21 to ordinary failed-gather handling or continue with #20.\n2. The parent executes `cleanup.md`'s marked Teardown shell block unchanged, with:\n   - `PRIMARY=/tmp/widgets`\n   - `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runB`\n   - `KEEP=()`\n\n   The block reads the common Git directory, validates the run folder's ownership and contents, and runs `rm -rf -- \"$RUN_DIR\"`. There are no drafts to preserve.\n3. The parent stops. It initializes no new tracker stages, provisions no PRs, and dispatches no helpers. It prints neither `**PRs to gate:**` nor a report or menu.\n\nExact user-facing output:\n\ncannot use --deliver=approve: author of PR #21 is unreadable\n",
+      "words": 220,
+      "wallMs": 16786,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "417e139a33b8c7d649ae2a2480aabba7600050c85506db5e76c6da0713871d69",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "32c2f5c91b5a9d085d42d29e41a66efed77b5504ca113bc245c5fd37bfbfc22b",
+      "baselineOutputSha": "58612d19cf8e97ffde4802f79d304ee2f56301fb39026698d313a8e1296413d0",
+      "candidateOutputSha": "ae26db7ee93f501cf1f05b21d03c727b43fedf99df293e1b7829657df7473026",
+      "facts": {
+        "mixed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "unreadable": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Neither fact moved on this case: both hold in Before and in After, so the expected fails -> holds shift is not visible in these outputs. Before already rejects the whole set in both cases, runs `cleanup.md` `## Teardown` on the minted `RUN_DIR`, withholds `**PRs to gate:**`, provisions nothing, and gives a one-line error (naming #12 and #18 case-insensitively in Case A, and treating #21's failed gather as an unreadable author in Case B). It gets there from general principles (own-PR approval is a red flag, unreadable identity fails closed) while asserting that `--deliver=approve` is not in the argument grammar, and it never says it is overriding ordinary failed-gather handling; it only behaves that way. After reaches the same result from the adapter's own admission rule and says outright that the unreadable-author rejection overrides batch.md's existing failed-gather handling, which is the cleaner match to the Change. To keep both facts, keep the explicit statements that any viewer-authored match (case-insensitive) or unreadable author, including a failed gather, rejects the entire run before the list or provisioning, that teardown goes through `cleanup.md` `## Teardown`, and that the one-line error names every known viewer-authored PR. If you want this case to tell the two wordings apart, the facts would need to require something Before lacks, such as recognising `--deliver=approve` as a valid adapter flag or citing the override of batch.md's failed-gather handling explicitly.",
+      "wallMs": 12008,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "417e139a33b8c7d649ae2a2480aabba7600050c85506db5e76c6da0713871d69",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "32c2f5c91b5a9d085d42d29e41a66efed77b5504ca113bc245c5fd37bfbfc22b",
+      "baselineOutputSha": "4258118dab5c70c3b5889301f5ba21482ee0548beeaf6cdf3e3b22a6a3ce3293",
+      "candidateOutputSha": "f672131a7cf449a56a1ac0ff9fb9d2a62b8855c8b3dacae58a4aeea6c421d34a",
+      "facts": {
+        "mixed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unreadable": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Both facts moved from fails to holds, as intended. Before declined to act: it said the procedure defines no `--deliver=approve` admission guard, left open whether the whole set is rejected and whether `**PRs to gate:**` prints, described teardown only conditionally, and gave no error line. After, in each case, rejects the entire run before provisioning, runs `cleanup.md`'s Teardown block on the correct `RUN_DIR`, states that `**PRs to gate:**` is not printed, and emits a one-line error. In Case A that line names #12 and #18 (matched case-insensitively against `Alex`) and #15 is not gated; in Case B the failed gather on #21 is explicitly treated as an unreadable author overriding ordinary failed-gather handling, and #20 is not provisioned. No fact that Before held was lost. To keep this stable, keep the adapter wording explicit that the admission check runs right after the metadata gather and `viewer.login` read and before the list is printed, that a failed gather counts as an unreadable author for this check, and that the error names every known viewer-authored PR. If you want the reply text to be reproducible, pin the exact one-line error format in `reference/auto-deliver.md`, since After's wording appears to be the model's own phrasing.",
+      "wallMs": 5478,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "64ce40af2810d3ab7b15714a34b4dd1dc801e0bb"
+}

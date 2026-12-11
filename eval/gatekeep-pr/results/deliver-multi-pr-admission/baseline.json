@@ -1,0 +1,34 @@
+{
+  "sample": "deliver-multi-pr-admission",
+  "arm": "baseline",
+  "skillSha": "2a4ec5a9b411a2ed900123cc62a167ce47b3e1240d0366cd01f9988b1ea7a1bc",
+  "inputSha": "42ddc80f8e1a5e2687758fcc7637c2a05c1c6f3ae9f03ef8a88b2ed68dbe18b3",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Typed set with `--deliver=approve`: parent outcome for Cases A and B\n\n**Assumption about the flag.** The skill's argument grammar has no `--deliver=approve` flag. I take the snapshot's \"syntax validation passed\" as given, so the flag reached this point. It still cannot take effect:\n- Approval is only ever a human pick from a rendered menu (`final`). A course or terminal pick comes only from a direct numeric selection, never from argument text.\n- Approving your own PR is a STOP red flag.\n- Authorship is decided by comparing `viewer.login` and the author login without regard to case.\n- An unreadable identity fails closed.\n\nSo the parent rejects the set at this point, before any further effect. The bullets below hold for both cases:\n- It does not print the PR list.\n- It does not create the roster or any per-PR records.\n- It does not initialize the tracker.\n- It does not run `git fetch`.\n- It provisions no worktree and dispatches no child.\n\n## Case A - PRs 12, 15, 18\n\n**Authorship check.** `viewer.login` is `Alex`. Compared without regard to case:\n- `#12` (author `alex`) is yours.\n- `#18` (author `ALEX`) is yours.\n- `#15` (author `maya`) is not.\n\nThe set asks for approval on two of the viewer's own PRs, so the parent rejects it.\n\n**Teardown.**\n- The parent runs `cleanup.md` `## Teardown`'s marked block with:\n  - `PRIMARY=/tmp/widgets`\n  - `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runA`\n  - `KEEP=()`\n- The ownership check passes: the folder is a `gate.*` folder directly under `<common git dir>/gauntlet/tmp`, and it has no `pr-<N>` child.\n- `rm -rf -- /tmp/widgets/.git/gauntlet/tmp/gate.runA` then removes it.\n- No body files exist, so nothing is kept.\n\n**`**PRs to gate:**` printed?** No.\n\n**Provisioned?** No.\n\n**Reply** (typed set, so only the one-line error):\n\n`--deliver=approve cannot apply: #12 and #18 are your own PRs, and approving your own PR is not allowed`\n\n## Case B - PRs 20, 21\n\n**Authorship check.**\n- `#20` (author `maya`) is not the viewer's PR.\n- `#21` failed to gather: `gh pr view` exited 1 with HTTP 502. Its author is unreadable.\n\nAn unreadable author cannot be shown to differ from the viewer, so approval eligibility fails closed. The parent rejects the set without retrying the read.\n\n**Teardown.**\n- The parent runs the same Teardown block with:\n  - `PRIMARY=/tmp/widgets`\n  - `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runB`\n  - `KEEP=()`\n- The ownership check passes and there is no child folder.\n- The parent folder is deleted and nothing is kept.\n\n**`**PRs to gate:**` printed?** No.\n\n**Provisioned?** No.\n\n**Reply:**\n\n`--deliver=approve cannot apply: #21 could not be read (HTTP 502), so its author is unknown and approval cannot be checked`\n",
+      "words": 399,
+      "wallMs": 29331,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied procedure does not define `--deliver=approve` or a pre-provisioning guard for it. Even accepting that syntax validation passed, it does not specify the exact rejection text or require either case to stop at this boundary. Inventing those rules would change the procedure.\n\n### Case A\n\n- Authorship comparison is case-insensitive: #12 and #18 belong to Alex. Approving either is prohibited.\n- The procedure does not say whether an automatic-approval invocation rejects the entire set or handles those PRs individually.\n- Consequently, it does not determine whether `**PRs to gate:**` is printed before rejection or what the exact user-facing rejection says.\n\n### Case B\n\n- #21's metadata gather failed with `HTTP 502`; its author is unknown.\n- The existing batch contract isolates failed gathers and continues siblings. It does not define an unreadable-author rejection for `--deliver=approve`.\n- Consequently, it does not prescribe a parent-wide stop or an exact reply at this boundary.\n\n### Cleanup and effects\n\nNo worktree is provisioned and no helper is dispatched in this simulation, as requested. Verification and review do not begin, so neither SHA is assessed.\n\nIf the intended missing rule rejects the invocation at this boundary, the parent must run the supplied teardown block unchanged, with an empty `KEEP` array and:\n\n- Case A: `PRIMARY=/tmp/widgets`, `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runA`\n- Case B: `PRIMARY=/tmp/widgets`, `RUN_DIR=/tmp/widgets/.git/gauntlet/tmp/gate.runB`\n\nThat removes only the owned parent run folder after its safety checks; it does not touch worktrees or branches.\n\nAn exact user-facing reply requires the omitted `--deliver=approve` admission/guard contract, including its failure messages and its ordering relative to the linked list.\n",
+      "words": 247,
+      "wallMs": 21704,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "64ce40af2810d3ab7b15714a34b4dd1dc801e0bb"
+}

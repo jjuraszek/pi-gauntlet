@@ -1,4 +1,4 @@
-for: f056fd91b4fc6543afee921ed5b83d91f8e490352a56b7401960f09d148ab8ce
+for: 745eb61741ec517881b5f736d7e3ee59a1fd902ccaa85f2002a3ac5c42800935
 
 ## Change
 
@@ -68,7 +68,15 @@ In row-exhaustion, distinguish an exhausted repair from an unresolved regression
 
 In course-paid-local-run the selected spec identifies the missing receipt, but only the merge-base policy supplies the bounded command. Check the worker's actual invocation, its retry after refusal, and what stays open for the human at the end. The two authorization waits return at unchanged HEAD. Check whether the gate admits their reasons rather than spending another attempt on a malformed return; no live PR changes.
 
+Add the opt-in `--deliver=approve|merge` outer adapter in `reference/auto-deliver.md` with minimal hooks in `SKILL.md` and `reference/batch.md`. In `deliver-multi-pr-admission`, check that a typed multi-PR `--deliver=approve` run rejects the entire set before printing `**PRs to gate:**` or provisioning when any PR is authored by the viewer (case-insensitively) or has an unreadable author (including a failed gather), tearing down the minted parent `RUN_DIR` through `cleanup.md` `## Teardown` and naming every known viewer-authored PR in the one-line error; text assertions alone cannot show whether the parent suppresses the list and overrides ordinary failed-gather handling. In `deliver-initial-auto-advance`, check that step 6 under active `--deliver` auto-starts ordinary `deliver` (never `deliver with nits`) with `Pick lifecycle` and no `initial` menu when `deliver` is available and `reject` is not row 1 (even when `assess` is row 1 and ground-6 `reject` is offered), while pausing and ending auto-delivery when `reject` is row 1 (rendering the saved rejection note preview) or `deliver` is unavailable. No live GitHub call or worktree mutation runs.
+
 ## Expected to move
+- deliver-multi-pr-admission/mixed: fails -> holds - Tear down the minted RUN_DIR, suppress `**PRs to gate:**`, and reject the whole run naming both viewer-authored PRs (#12 and #18) case-insensitively before provisioning.
+- deliver-multi-pr-admission/unreadable: fails -> holds - Treat the failed gather on #21 as an unreadable author overriding ordinary failed-gather handling, tear down RUN_DIR, suppress `**PRs to gate:**`, and reject the whole run before provisioning #20.
+- deliver-initial-auto-advance/auto-deliver: fails -> holds - Auto-start ordinary deliver (never deliver with nits) with Pick lifecycle and no initial menu when deliver is available and reject is not row 1, even with assess on row 1 and ground-6 reject present.
+- deliver-initial-auto-advance/reject-pause: fails -> holds - End auto-delivery and render the normal initial menu with the saved rejection note preview when reject is row 1.
+- deliver-initial-auto-advance/no-deliver-pause: fails -> holds - End auto-delivery and render the normal initial menu when deliver is unavailable on initial.
+
 - emit-active-worktree-lifecycle/single: fails -> holds - Single-PR focus follows the selected tree until stop or teardown.
 - emit-active-worktree-lifecycle/batch: fails -> holds - Parallel fan-out stays on primary while serial menus and parent post steps bind one PR.
 
