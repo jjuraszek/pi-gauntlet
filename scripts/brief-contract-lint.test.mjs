@@ -169,7 +169,7 @@ assert.match(heldRecovery, /later repair or approved ledger mutation from its le
 assert.match(heldRecovery, /Was home return <sha> admitted before the later commits or dirty changes/);
 assert.match(heldRecovery, /Keep bytes, counters and tasks unchanged until answered/);
 assert.match(ledgerRestore, /Only at a missing-history stop, render a row whose `pending:` tuple stays on disk as `row <n> in_progress \(pending tuple restored\)`/);
-assert.match(ledgerRestore, /verify or ship:[^\n]*fresh home conformance review/);
+assert.match(ledgerRestore, /verify or ship:[^\n]*\[conformance-check\.md\]\(\.\.\/\.\.\/gauntlet\/conformance-check\.md\) verify closure.*stored `\(report, reviewed HEAD\)` pair for bounded delta checks when available, otherwise fresh R0/);
 assert.match(ledgerRestore, /Stop for missing history only when the tuple or before-image is unrecoverable/);
 assert.match(ledgerRestore, /wrong attribution, unexpected home dirt and home movement as interrupted boundaries/);
 assert.match(ledgerRestore, /Never send a ledger task list through task-plan repair/);
@@ -196,7 +196,7 @@ assert.match(realHandoff, /Never refresh or mutate either tracker/);
 const amendment = real("skills/gauntlet/amendment-surface.md");
 assert.match(amendment, /skip `plan-writer` and `plan_check`/);
 assert.match(amendment, /Commit spec \+ ledger together/);
-assert.match(amendment, /During verify, return a row re-bound by an approved amendment to ledger implementation without a second authorization, with or without amend permission/);
+assert.match(amendment, /During verify, return a row re-bound by an approved amendment to the owning engine's ledger implementation without a second authorization, with or without amend permission/);
 assert.match(amendment, /## Dispatch[^\n]*## Validate the return/);
 assert.match(realHandoff, /copy the optional top-level rework base after the pairs as the contract specifies/);
 assert.match(candidateRules, /use its full `Rework base:` SHA as `<base>` when present, else the first pair's full `Pre-rework head:` SHA/);

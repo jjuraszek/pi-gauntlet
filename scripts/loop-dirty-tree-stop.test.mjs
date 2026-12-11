@@ -10,7 +10,7 @@ const stop = read('skills/gauntlet/implement/loop/human-stop.md');
 
 test('only stop and amendment triggers load the human stop rules', () => {
   assert.match(pointer, /At .*implement or verify.*discard authorization.*spec amendment.*auto-applied.*reuse the full procedure of `human-stop\.md` only if it is still available in the current context; otherwise read it in full now with `read` at its absolute path before acting\. Stop on an unreadable file naming its path; never reconstruct it\./);
-  assert.equal(driver.split('human-stop.md').length, 2);
+  assert.ok(!driver.replace(pointer, '').replaceAll('[human-stop.md](human-stop.md)', '').includes('human-stop.md'));
   assert.doesNotMatch(driver, /\| Human choice \| Durable action \||Start the message with `gauntlet: question`/);
   assert.match(stop, /^# Human stop\n/);
   assert.match(stop, /\| Human choice \| Durable action \|/);

@@ -11,8 +11,8 @@ const assessed = new Map([
   ['gauntlet/ticket-all-rows-sorted', '0748506125a4a682f0a4f59b221a263080db622ba3ace8b0c93ab0fbdd370d5c'],
   ['gauntlet/pr-body-drafted-row', '9f727f9dbea7fc69b7f26daaf51a7e6c0a2c378620f914413011d1c94494bea5'],
   ['gauntlet/post-action-sorted', 'a578f1685f73d52f1510899f66231b3174c6543a54fb491dab684e51ea72345c'],
-  ['gauntlet/handoff-follows-pointer', '5e93b7217a12ac1b88577da4aef95a39ad7b08ea75d35f8987aa55d3b3488af1'],
-  ['gauntlet/ordinary-request-no-run', '4fefe442b464bfc942c898643ef3267d7f5a11c99b25d5b8c9b7a1a41159c266'],
+  ['gauntlet/handoff-follows-pointer', '0202a8de1fb89aabb3630ff44f593224d41b65b5eb49550ace45171ed9d657ca'],
+  ['gauntlet/ordinary-request-no-run', '3c3abe2cf4b9596075afb90726e702d27434f204ed87f27985b54b2a7bf5b2ea'],
   ['shape-ticket/venue-stripped', '69407563f204f4d3dbeb557dda36a8f264c02503587b27f188a3ab2ab1f8baa5'],
   ['shape-ticket/integration-sort', '88ccc1edb3fb45b62feb5ea8cd92fc11b4528d8f9494d34d4d9d86a51555c526'],
   ['shape-ticket/bug-repro-in-evidence', 'c503404f844ea811780a1cbd6767c2503f92f6fe53f2a8223247b53514c573ca'],
@@ -31,7 +31,7 @@ const assessed = new Map([
   ['loop/seed-dispositions', '4b9fb5172b3543ba82c636d59180f4adc14ef48047f12b1126c3eaa6bf178e89'],
   ['plan/post-action-no-task', '68fca84ee0071a97192c84441d957f68601fc946ac57dd548cfde787d8e79dea'],
   ['gatekeep-pr-scope/integration-not-judged', 'd41ee9fdf3e689d8a3c83e87487e81dffe666292559d1b97597799858542b9b8'],
-  ['gatekeep-pr/overrides-own-block-only', '04caad2a29bf52265bbe1c854eabda47de6ffa8cb94631c8f54a671d8179c659'],
+  ['gatekeep-pr/overrides-own-block-only', '60bc9fd7ea5edc2c498233fff026af046003c878981a37f9190708e3bed812d1'],
 ]);
 
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {

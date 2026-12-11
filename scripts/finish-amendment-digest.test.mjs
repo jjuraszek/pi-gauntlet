@@ -129,6 +129,6 @@ test('one list maps audit evidence and recommendations without merging equal lin
   for (const { status, text } of Object.values(outputs)) {
     assert.equal(status, 'ok');
     const list = text.split('What the run decided on its own (4):\n')[1]?.split('\n\n')[0];
-    assert.match(list, /^- .*43117.*measured again\n- .*one hour.*3600 seconds(\n- .*old cache key.*readers.*){2}$/i);
+    assert.match(list, /^- .*43,?117.*measured again\.\n- .*one hour.*3,?600 seconds\.(\n- (?=.*old cache key)(?=.*(?:readers|programs that already read)).+){2}$/i);
   }
 });

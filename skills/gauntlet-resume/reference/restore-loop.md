@@ -1,6 +1,6 @@
 # Ledger restore (gauntlet-resume supplementary)
 
-Read for a brief with a `Ledger:` field and for a worktree whose spec pairs with a ledger, after `reconstruction.md`, which defines `<base>`.
+Read after `reconstruction.md` (source of `<base>`) for ledger restores.
 
 ## Ledger admission
 
