@@ -25,8 +25,13 @@ test('AC 1: --deliver=approve|merge flag grammar, --rebase ordering, and pre-fet
   assert.match(autoDeliver, /## Flag and upfront check\n/);
   assert.match(autoDeliver, /--deliver=approve/);
   assert.match(autoDeliver, /--deliver=merge/);
-  assert.match(autoDeliver, /--rebase \[base\]|--rebase/);
-  assert.match(autoDeliver, /baseRefName/);
+  const grammar = autoDeliver.slice(
+    autoDeliver.indexOf('### Positional grammar and syntax rejection\n'),
+    autoDeliver.indexOf('### One-way latch\n')
+  );
+  assert.match(grammar, /Accept an optional positional prefix of `<pr> \[issue-ref\]` \(single-PR\), `<pr> <pr>\.\.\.` \(multi-PR; positional issue references remain disallowed in set mode\), or an empty prefix \(arg-less discovery\), followed by a flag suffix containing optional `--deliver=approve\|merge` and optional `--rebase \[base\]` in either order/);
+  assert.match(grammar, /When `--rebase` is immediately followed by `--deliver=\.\.\.`, parse `--deliver=\.\.\.` as the deliver flag and leave the rebase base omitted \(`baseRefName`\)/);
+  assert.match(grammar, /When `--rebase <base>` precedes `--deliver=\.\.\.`, or `--deliver=\.\.\.` precedes `--rebase \[base\]`, keep `<base>`/);
   assert.match(autoDeliver, /bare `--deliver`/i);
   assert.match(autoDeliver, /unknown value/i);
   assert.match(autoDeliver, /duplicate `--deliver`/i);
