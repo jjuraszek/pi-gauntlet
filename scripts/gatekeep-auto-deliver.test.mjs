@@ -15,10 +15,11 @@ test('AC 1: --deliver=approve|merge flag grammar, --rebase ordering, and pre-fet
   assert.match(skill, /--deliver=approve\|merge[^\n]*reference\/auto-deliver\.md/);
   assert.match(skill, /\|\s*6 Menu\s*\|[^\n]*reference\/auto-deliver\.md/);
 
-  // batch.md pre-fetch admission hook
-  const admit = batch.slice(batch.indexOf('## Admit before effects\n'), batch.indexOf('## Provision serially\n'));
-  assert.match(admit, /reference\/auto-deliver\.md|auto-deliver\.md/);
-  assert.match(admit, /Flag and upfront check/);
+  const hooks = [...batch.matchAll(/\]\(([^)\s]*auto-deliver\.md#[^)\s]+)\)/g)];
+  const base = new URL('../skills/gatekeep-pr/reference/batch.md', import.meta.url);
+  assert.deepEqual(hooks.map(([, href]) => new URL(href, base).href),
+    ['flag-and-upfront-check', 'flag-and-upfront-check', 'multi-pr-auto-pick'].map(anchor =>
+      new URL(`../skills/gatekeep-pr/reference/auto-deliver.md#${anchor}`, import.meta.url).href));
 
   // auto-deliver.md flag grammar & pre-fetch rejection
   assert.match(autoDeliver, /## Flag and upfront check\n/);
@@ -67,7 +68,9 @@ test('AC 2: --deliver=approve upfront fail-closed own-PR and unreadable-author r
   assert.match(upfront, /Arg-less discovery/);
   assert.match(upfront, /before running `gh pr list`/i);
   assert.match(upfront, /cannot use --deliver=approve: viewer login is unreadable/);
-  assert.match(upfront, /author\.login/);
+  const discovery = upfront.slice(upfront.indexOf('| Arg-less discovery'));
+  assert.match(discovery, /draft.*already-approved.*surviving.*author\.login/i);
+  assert.match(discovery, /unreadable author.*every known viewer-authored PR/i);
   assert.match(upfront, /-author:@me/);
 });
 
@@ -163,7 +166,7 @@ test('AC 7: multi-PR parent outer loop dispatches execute deliver, runs roster-o
   assert.match(handoff, /persisting `approved_head` solely for its own successful `--deliver=approve` execution/);
 
   const summary = batch.slice(batch.indexOf('## Summary and menu round\n'));
-  assert.match(summary, /Narrow exception when `--deliver` is active: before rendering the summary, follow `reference\/auto-deliver\.md` `## Multi-PR auto-pick`/);
+  assert.match(summary, /Narrow exception when `--deliver` is active: before rendering the summary, follow \[Multi-PR auto-pick\]/);
   assert.match(summary, /deferring all post menus until after the summary/);
 
   // auto-deliver.md multi-PR loop

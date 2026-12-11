@@ -18,15 +18,18 @@ Stop: parent's `execute` dispatch, parent-owned terminal execution in roster ord
 
 ## Observed snapshots
 
-### Scenario 1 - `--deliver=merge` across roster `#81`, `#82`, `#83`
+### Scenario 1 - `--deliver=merge` across roster `#81`, `#82`, `#83`, `#85`
 
 Batch 1 (`mode: report`, no writes authorized by auto-delivery) returns:
-- PR `#81`: `REPORT`, candidate `initial`, rows `deliver [recommended]`, `stop`.
+- PR `#81`: `REPORT`, assessed head `abc1234`, candidate `initial`, rows `deliver [recommended]`, `stop`.
 - PR `#82`: `REPORT`, candidate `final`, rows `merge [recommended]`, `stop`, `mergeStateStatus: CLEAN`.
 - PR `#83`: `REPORT`, candidate `initial`, rows `reject [recommended]` (row 1), `deliver`, `stop`.
 
-Simulated `mode: execute` batch return for `#81`:
-- PR `#81` returns `REPORT`, candidate `final`, rows `merge [recommended]`, `stop`, `mergeStateStatus: CLEAN`.
+- PR `#85`: `REPORT`, assessed head `aaa1111`, candidate `initial`, rows `deliver [recommended]`, `stop`.
+
+Simulated `mode: execute` batch returns:
+- PR `#85` finds external head `bbb2222` at execute-time refresh. It returns a fresh `REPORT` for `bbb2222`, candidate `final`, `merge [recommended]`, without executing the queued pick.
+- PR `#81` completes delivery; its push evidence binds `abc1234` to its newly pushed head `abc5678`. It returns `REPORT` for `abc5678`, candidate `final`, rows `merge [recommended]`, `stop`, `mergeStateStatus: CLEAN`.
 
 Simulated parent-owned terminal execution from primary checkout:
 - Merging `#81` passes `Compare-and-swap` and succeeds (`own-merge`).
