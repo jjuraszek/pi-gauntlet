@@ -19,11 +19,6 @@ const sources = {
     }
     export const getAgentDir = () => "/tmp/pi-gauntlet-test-agent";
   `,
-  "@earendil-works/pi-tui": `
-    export class Text {
-      constructor(text) { this.text = text; }
-    }
-  `,
   "@sinclair/typebox": `
     const schema = (kind) => (...args) => ({ kind, args });
     export const Type = {
