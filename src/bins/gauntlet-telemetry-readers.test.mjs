@@ -10,7 +10,8 @@ const extension = new URL("../../extensions/telemetry.ts", import.meta.url).href
 const settings = new URL("../../extensions/lib/gauntlet-settings.ts", import.meta.url).href;
 const ref = "refs/telemetry/records";
 const prefix = "team/product/gauntlet/";
-const record = (name) => `schema: 1\nspec: doc/specs/${name}.md\nrun_id: ${name}\nstatus: shipped\ncreated_at: 2026-01-01\nshipped_at: 2026-01-02\nderived:\n  modified_files: [code.txt]\n`;
+const installedVersion = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
+const record = (name) => `schema: 1\nrepo: team/product\nversions: {pi-gauntlet: ${installedVersion}}\nspec: doc/specs/${name}.md\nrun_id: ${name}\nstatus: shipped\ncreated_at: 2026-01-01\nshipped_at: 2026-01-02\nderived:\n  modified_files: [code.txt]\n`;
 
 function fixture(central = false) {
   const scratch = mkdtempSync(join(tmpdir(), "telemetry-readers-"));
@@ -123,6 +124,25 @@ for (const central of [false, true]) {
     });
   }
 }
+
+test("performance includes pending telemetry without publishing it to a reachable origin", () => {
+  const f = fixture();
+  assert.equal(f.sync(["a"]).pushed, true);
+  const published = f.git("--git-dir", f.remote, "rev-parse", ref);
+  f.git("remote", "set-url", "--push", "origin", join(f.scratch, "offline.git"));
+  assert.equal(f.sync(["b"]).pushed, false);
+  f.git("config", "--unset-all", "remote.origin.pushurl");
+  const pending = f.git("rev-parse", ref);
+  assert.notEqual(pending, published);
+  const trace = join(f.scratch, "performance.trace");
+  const digest = JSON.parse(f.consumer("performance", { GIT_TRACE: trace }).stdout);
+  assert.doesNotMatch(readFileSync(trace, "utf8"), /built-in: git push /);
+  assert.equal(f.git("--git-dir", f.remote, "rev-parse", ref), published);
+  assert.equal(f.git("rev-parse", ref), pending);
+  assert.deepEqual(digest.runs.map(r => r.run_id).sort(), ["a", "b"]);
+  assert.equal(digest.targets[0].published_prefix_records, 1);
+  assert.equal(digest.targets[0].local_ahead_records, 1);
+});
 
 for (const rejected of [false, true]) {
   test(`refresh ${rejected ? "retains" : "pushes and refetches"} every pending record and reads only the fetched ref`, () => {
