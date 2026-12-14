@@ -1,6 +1,7 @@
 # gatekeep-pr: fast-forward landing, a final-menu rebase, and deliver's default rebase
 
 > **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - D6 Deliver's default rebase and `no rebase`
+> **Superseded by:** [doc/specs/2026-12-14-gh-223-gatekeep-ruleset-bypass-fallback.md](./2026-12-14-gh-223-gatekeep-ruleset-bypass-fallback.md) - D2 `permissions.base_pushable` (Compare-and-swap no-other-write reads clause)
 **Goal:** gatekeep's final menu lets a viewer who may push to the base branch land a ready PR by pushing its assessed commits to the base unchanged, and gives that viewer's own ready-but-behind PR a rebase row on the same menu; under `deliver`, the viewer's own PR is rebased onto the base by default unless the author types `no rebase`. `merge` stays the recommended row everywhere it is today, and no setting is added.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
