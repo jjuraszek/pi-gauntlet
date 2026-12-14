@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-11-18-gh-157-skill-read-telemetry.md](./2026-11-18-gh-157-skill-read-telemetry.md) - sections 5 and 6 per-run output and reply layout only
 > **Superseded by:** [doc/specs/2026-12-14-gh-220-performance-multi-repo-history.md](./2026-12-14-gh-220-performance-multi-repo-history.md) - 5. Performance bin sections (council.aggregate, council.renderText, JSON council shape), 6. Performance skill reply (older-roster comparison scope)
+> **Superseded by:** [doc/specs/2026-12-14-gh-220-performance-multi-repo-history.md](./2026-12-14-gh-220-performance-multi-repo-history.md) - 6. Performance skill reply (active-major scoping of no-data and five-run latest-roster gate)
 
 **Goal:** Record per-member and chair outcomes of the brainstorming spec council in the run telemetry record, and give `gauntlet-performance` a council section that aggregates them per roster and flags members that do not earn their place.
 

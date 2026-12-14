@@ -125,7 +125,7 @@ for (const [skill, section, lines] of [
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, bytes);
     };
-    // Reverse file order and repeat the corpus to exercise chronological sorting and identity deduplication.
+    // Reverse file order and repeat one leg to exercise chronological sorting and identity deduplication.
     for (const [i, bytes] of [...records.values()].reverse().entries()) write(join(root, `round-${i}.yaml`), bytes);
     const first = parse([...records.values()][0]);
     write(join(root, "z-duplicate.yaml"), stringify(first));
@@ -134,12 +134,12 @@ for (const [skill, section, lines] of [
     write(join(root, "bad-leg.yaml"), stringify({ skill, ts: timestamps[0] }));
     const cli = new URL("../src/bins/gauntlet-performance.mjs", import.meta.url).pathname;
     const invoke = (args: string[], entrypoint = cli) => {
-      const result = spawnSync(process.execPath, [entrypoint, "--dir", root, ...args], { encoding: "utf8" });
+      const result = spawnSync(process.execPath, [entrypoint, "--dir", root, ...args], { cwd: root, encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);
       return result.stdout;
     };
-    const digest = JSON.parse(invoke(["--dir", root, "--json"]));
-    assert.deepEqual(JSON.parse(invoke(["--dir", root, "--json"], new URL("../bin/gauntlet-performance.mjs", import.meta.url).pathname)), digest);
+    const digest = JSON.parse(invoke(["--all-versions", "--json"]));
+    assert.deepEqual(JSON.parse(invoke(["--all-versions", "--json"], new URL("../bin/gauntlet-performance.mjs", import.meta.url).pathname)), digest);
     assert.equal(digest.runs.length, 0, "legs are not brainstorming runs");
     assert.equal(digest[section].length, 2, "repo-local numbers must not merge across repositories");
     const group = digest[section].find((row: any) => row.repo === "team/product");
@@ -150,8 +150,8 @@ for (const [skill, section, lines] of [
       ["same-session", timestamps[1], skill === "shape-ticket" ? "no-op" : "merged"],
       ["third-session", timestamps[2], skill === "shape-ticket" ? "written" : "approved"],
     ]);
-    assert.equal(digest.skipped.filter((s: any) => s.reason === "not a leg record").length, 2);
-    assert.match(invoke([]), new RegExp(`${section}\\n[\\s\\S]*team/product#42\\s+3`));
+    assert.deepEqual(digest.skipped.map((s: any) => s.reason).sort(), ["duplicate leg", "not a leg record"]);
+    assert.match(invoke(["--all-versions"]), new RegExp(`${section}\\n[\\s\\S]*team/product#42\\s+3`));
     assert.deepEqual(JSON.parse(invoke(["--since", "8.2.2", "--json"]))[section], []);
   });
 }
