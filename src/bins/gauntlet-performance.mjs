@@ -10,7 +10,7 @@ import { mergeGauntlet, resolveTelemetry } from "../../extensions/lib/gauntlet-s
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 import { skillReadCoverage } from "../../extensions/lib/telemetry-record.ts";
 
-import { BIG_CACHE_WRITE, PHASES, TOKEN_KEYS, cmpSemver, num, obj, semver, str, sumOrNull } from "./performance/shared.mjs";
+import { PHASES, TOKEN_KEYS, cmpSemver, num, obj, semver, str, sumOrNull } from "./performance/shared.mjs";
 import * as runs from "./performance/runs.mjs";
 import * as versions from "./performance/versions.mjs";
 import * as council from "./performance/council.mjs";
@@ -111,42 +111,14 @@ function loadRecord(file, bytes, key) {
   const phases = obj(derived.phases) ?? {};
   const ph = (p) => obj(phases[p]);
   const tok = (p) => obj(ph(p)?.tokens);
-  const callsOf = (p) => {
-    const raw = ph(p)?.parent_calls;
-    if (!Array.isArray(raw)) return null;
-    return raw.filter((c) => Array.isArray(c) && c.length === 3 && c.every((v) => num(v) !== null));
-  };
-  const bigStats = (calls) => {
-    if (calls === null) return { big_calls: null, big_write_share: null };
-    const total = calls.reduce((a, c) => a + c[1], 0);
-    const bigs = calls.filter((c) => c[1] > BIG_CACHE_WRITE);
-    const big = bigs.reduce((a, c) => a + c[1], 0);
-    return { big_calls: bigs.length, big_write_share: total === 0 ? null : big / total };
-  };
-  const phaseKeys = [...PHASES, "unphased"];
-  const perPhase = Object.fromEntries(phaseKeys.map((p) => [p, callsOf(p)]).filter(([, c]) => c !== null).map(([p, c]) => [p, bigStats(c)]));
-  const allCalls = phaseKeys.map(callsOf).filter((c) => c !== null);
-  const runBig = allCalls.length ? bigStats(allCalls.flat()) : { big_calls: null, big_write_share: null };
+  const calls = [...PHASES, "unphased"].map(p => [p, runs.callsOf(ph(p))]).filter(([, c]) => c !== null);
+  const perPhase = Object.fromEntries(calls.map(([p, c]) => [p, runs.bigStats(c)]));
+  const runBig = runs.bigStats(calls.length ? calls.flatMap(([, c]) => c) : null);
   const personas = obj(derived.personas) ?? {};
   const reviews = obj(derived.reviews);
   const gates = obj(derived.gates) ?? {};
   const version = str(obj(d.versions)?.["pi-gauntlet"]);
-  const reviewEntries = reviews === null ? null : Object.values(reviews);
-  const findings = reviewEntries === null
-    ? null
-    : reviewEntries.length === 0
-      ? { blocker: 0, major: 0, minor: 0 }
-      : Object.fromEntries(["blocker", "major", "minor"].map((severity) => {
-        const counters = reviewEntries.map((r) => {
-          const review = obj(r);
-          if (review === null) return null;
-          if (!Object.hasOwn(review, "findings")) return 0;
-          const reviewFindings = obj(review.findings);
-          if (reviewFindings === null) return null;
-          return Object.hasOwn(reviewFindings, severity) ? num(reviewFindings[severity]) : 0;
-        });
-        return [severity, counters.includes(null) ? null : counters.reduce((a, b) => a + b, 0)];
-      }));
+  const findings = reviews === null ? null : runs.sumFindings(Object.values(reviews));
   const truncated = ph("ship") === null;
   const plan = obj(derived.plan);
   const tasks = num(plan?.tasks);
@@ -195,7 +167,10 @@ function loadRecord(file, bytes, key) {
       phases: Object.keys(perPhase).length ? perPhase : undefined,
     },
     skillReadCoverage: skillReadCoverage(d),
-    readPhases: derived.phases,
+    readPhases: phases,
+    personas, reviews,
+    events: Array.isArray(d.events) ? d.events.filter(e => e?.kind === "dispatch" || e?.kind === "config_change" || (e?.kind === "phase" && e.action === "start")) : [],
+    events_dropped: num(derived.events_dropped) ?? 0,
     council: derived.council ?? null,
   };
 }
@@ -241,6 +216,7 @@ function main() {
   }
   entries.sort((a, b) => (a.row.created_at ?? "").localeCompare(b.row.created_at ?? "") || a.row.run_id.localeCompare(b.row.run_id));
   const aggregates = SECTIONS.map((s) => [s, s.aggregate(entries)]);
+  const roles = runs.aggregateRoles(entries, legs);
   const hasRecords = entries.length + legs.length > 0;
   if (!hasRecords && seen.size && floor.source === "default-major") {
     warnings.push(`no records found for default floor ${floor.since} (installed ${floor.installed_major}); ${seen.size} earlier/unversioned record(s) excluded - pass --all-versions or --since <version>`);
@@ -249,6 +225,7 @@ function main() {
     for (const warning of warnings) console.error(`warning: ${warning}`);
     const out = { corpus, since: floor.since, floor, targets, warnings };
     for (const [s, agg] of aggregates) out[s.key] = agg;
+    out.roles = roles;
     Object.assign(out, aggregateCosts(entries, legs));
     out.skipped = skipped;
     console.log(JSON.stringify(out, null, 2));
@@ -265,7 +242,7 @@ function main() {
   if (!hasRecords) {
     console.log(`no records found in ${corpora.map((c) => c.dir ?? c.label).join(", ") || process.cwd()}`);
   } else {
-    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
+    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), runs.renderRoles(roles), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
   }
   if (hasRecords && skipped.length) console.log("");
   if (hasRecords) for (const s of skipped) console.log(`skipped: ${s.file}: ${s.reason}`);

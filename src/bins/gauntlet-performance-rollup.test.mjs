@@ -59,6 +59,79 @@ test("major pools combine repos for the five-run council gate and retain each re
   assert.match(text, /by repo\n[^\n]+\n8\.x[^\n]+\n9\.x\s+other\/app\s+3[^\n]+\n9\.x\s+team\/product\s+2/);
 });
 
+test("role history pools only proven assignments and keeps reviews with the whole dispatch bundle", () => {
+  const agent = "conformance-reviewer";
+  const model = "p/a:max";
+  const dispatch = { kind: "dispatch", agent, model };
+  const dir = corpus([
+    [1, [], 0], [2, [dispatch, dispatch], 0], [2, [dispatch, { ...dispatch, model: undefined }], 0],
+    [2, [dispatch, dispatch], 1], [2, [dispatch], 0], [2, [dispatch, { ...dispatch, model: "p/a:low" }], 0],
+  ].map(([dispatches, events, events_dropped], i) => ({
+    ...run(`r${i}`, 0, []), repo: i ? repo : "other/app", status: "shipped", events,
+    versions: { "pi-gauntlet": `9.${i}.0` },
+    derived: {
+      events_dropped, phases: i ? {} : { ship: { model: "p/main" } },
+      personas: {
+        [agent]: { dispatches, models: [model], tokens: { input: 10, cache_read: 4, cost: 0.25 } },
+        "spec-council-member": { dispatches: 2, models: ["p/z", model] },
+        "loop-implementer": { dispatches: 2, models: ["p/z", "p/b"] },
+        worker: { dispatches: 1 }, scout: { dispatches: 1, models: ["p/b"] },
+      },
+      reviews: { [agent]: { nonzero_exit: 1, findings: { blocker: 1, major: 0, minor: 2 } } },
+    },
+  })));
+  const { roles: [{ roles }], runs } = JSON.parse(invoke(cli, ["--dir", dir, "--json"]));
+  assert.deepEqual(roles.map(r => r.role), ["spec-council-member", "spec-council-synthesizer", agent,
+    "wave-reviewer", "plan-writer", "loop-implementer", "implementer", "phase:brainstorm", "phase:plan",
+    "phase:implement", "phase:verify", "phase:ship", "scout", "worker"]);
+  assert.equal(roles[3].status, "no_runs");
+  assert.equal(roles[3].runs, 0);
+  assert.equal(roles[12].assignments[0].thinking, "unrecorded");
+  assert.equal(roles[13].assignments[0].assignment, "unrecorded");
+  for (const i of [0, 5]) {
+    assert.equal(roles[i].assignments.length, 1);
+    assert.equal(roles[i].assignments[0].assignment, "mixed");
+    assert.equal(roles[i].assignments[0].dispatches, 12);
+    assert.equal(roles[i].assignments[0].cost, null);
+  }
+  assert.deepEqual(roles[0].assignments[0].models, [model, "p/z"]);
+  const { assignments, ...summary } = roles[2];
+  assert.deepEqual(summary, { role: agent, kind: "persona", status: "recorded", runs: 6, shipped: 1, truncated: 5,
+    per_repo: { [repo]: 5, "other/app": 1 } });
+  assert.equal(assignments.length, 3);
+  assert.deepEqual(assignments.find(a => a.assignment === "attributed"), {
+    assignment: "attributed", model: "p/a", thinking: "max", runs: 2, shipped: 1, truncated: 1,
+    per_repo: { [repo]: 1, "other/app": 1 }, dispatches: 3, tokens: 28, cost: 0.5,
+    reviews: { nonzero_exit: 2, findings: { blocker: 2, major: 0, minor: 4 } },
+  });
+  const incomplete = assignments.find(a => a.assignment === "unrecorded");
+  assert.deepEqual([incomplete.runs, incomplete.dispatches, incomplete.reviews.nonzero_exit], [3, 6, 3]);
+  const mixed = assignments.find(a => a.assignment === "mixed");
+  assert.deepEqual([mixed.models, mixed.reviews.findings.minor], [["p/a:low", model], 2]);
+  for (const field of ["personas", "reviews", "events", "events_dropped"]) assert.ok(!(field in runs[0]));
+  const text = invoke(cli, ["--dir", dir]);
+  assert.match(text, /conformance-reviewer.*other\/app=1.*team\/product=5/);
+  assert.match(text, /attributed.*p\/a:max.*dispatches=3.*nonzero_exit=2/);
+  assert.match(text, /wave-reviewer.*no_runs/);
+});
+
+test("leg-only major pools distinguish pooled skill spend from persona assignments", () => {
+  const dir = corpus([
+    run("legacy", 0, []),
+    { ...leg("gatekeep-pr", "a", 2, []), models: ["p/b"], tokens: { input: 30 } },
+    { ...leg("gatekeep-pr", "b", 1, []), models: ["p/a", "p/b"], tokens: { output: 20 } },
+    leg("check-delivery", "c", 0, []),
+    { ...leg("shape-ticket", "d", 3, []), gauntlet_version: "10.0.0" },
+  ]);
+  const { roles } = JSON.parse(invoke(cli, ["--dir", dir, "--json"]));
+  assert.deepEqual(roles.map(g => g.major), ["8.x", "10.x", "unknown"]);
+  assert.deepEqual(roles.map(g => g.roles.filter(r => r.status === "unmeasured_leg").map(r => r.role)),
+    [["pr-gatekeeper", "delivery-checker"], ["leg:shape-ticket"], []]);
+  assert.deepEqual(roles[0].roles.at(-2), { role: "pr-gatekeeper", kind: "leg", skill: "gatekeep-pr",
+    status: "unmeasured_leg", legs: 2, per_repo: { [repo]: 2 }, models: ["p/a", "p/b"], tokens: 50, cost: 3 });
+  assert.match(invoke(cli, ["--dir", dir]), /pr-gatekeeper.*unmeasured_leg.*legs=2.*tokens=50.*cost=3.00/);
+});
+
 test("ticket and PR costs join runs, split batches and isolate repos in text and JSON", () => {
   const dir = corpus([
     run("one", 6, ["#1", "#2"]), run("two", 3, ["team/product#1"]),

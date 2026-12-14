@@ -33,6 +33,44 @@ const phase = (extra) => `{ started_at: 2026-09-01T00:00:00Z, completed_at: 2026
 const tokens = (input, output, cacheRead, cacheWrite, cost) =>
   `tokens: { input: ${input}, output: ${output}, cache_read: ${cacheRead}, cache_write: ${cacheWrite}, cost: ${cost} }`;
 
+test("phase history separates parent calls from phase spend and keeps restarted or switched drivers mixed", t => {
+  const root = bareDir();
+  cleanup(t, root);
+  write(root, "drivers.yaml", `schema: 1
+spec: drivers.md
+run_id: drivers
+versions: { pi-gauntlet: 9.1.0 }
+derived:
+  phases:
+    brainstorm: { model: p/session }
+    plan: { model: p/driver, thinking: high, duration_s: 15, tokens: { input: 140000, cost: 6 }, parent_calls: [[1, 60000, 2], [1, 20000, 3]] }
+    implement: { model: p/new, thinking: high }
+    verify: { model: p/main, thinking: high }
+    ship: { parent_calls: [[2, 3, 4]], tokens: { output: 30 } }
+events:
+  - { kind: phase, action: start, name: implement, model: p/old, thinking: low }
+  - { kind: phase, action: start, name: implement, model: p/new, thinking: high }
+  - { kind: phase, action: start, name: verify, model: p/main, thinking: high }
+  - { kind: config_change, phase: verify, model: p/other }
+  - { kind: config_change, phase: plan, thinking: high }
+`);
+  const { roles, since } = json(root, ["--since", "9.0.0"]);
+  assert.equal(since, "9.0.0");
+  const drivers = Object.fromEntries(roles[0].roles.filter(r => r.kind === "phase").map(r => [r.role, r.assignments[0]]));
+  assert.equal(drivers["phase:brainstorm"].model, "p/session");
+  assert.deepEqual(drivers["phase:plan"], { assignment: "attributed", model: "p/driver", thinking: "high",
+    runs: 1, shipped: 0, truncated: 0, per_repo: { "unknown repo": 1 }, phase_duration_s: 15, phase_tokens: 140000,
+    phase_cost: 6, parent_calls: 2, big_calls: 1, big_write_share: 0.75 });
+  assert.deepEqual(drivers["phase:implement"].models, ["p/new:high", "p/old:low"]);
+  assert.equal(drivers["phase:verify"].assignment, "mixed");
+  assert.deepEqual(drivers["phase:verify"].models, ["p/main:high", "p/other:unrecorded"]);
+  assert.equal(drivers["phase:ship"].assignment, "unrecorded");
+  assert.equal(drivers["phase:ship"].parent_calls, 1);
+  const text = invoke(root).stdout;
+  assert.match(text, /p\/driver:high.*parent_calls=2.*phase-total \(incl\. subagents\).*cost=6.00/);
+  assert.doesNotMatch(text, /phaseModels\.brainstorm/);
+});
+
 // Complete run: cache-dominated tokens, an unphased block that must be ignored, two models.
 const COMPLETE = `schema: 1
 spec: doc/specs/a.md

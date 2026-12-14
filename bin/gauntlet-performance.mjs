@@ -551,9 +551,38 @@ var table = (header, rows) => {
 var runs_exports = {};
 __export(runs_exports, {
   aggregate: () => aggregate,
+  aggregateRoles: () => aggregateRoles,
+  bigStats: () => bigStats,
+  callsOf: () => callsOf,
   key: () => key,
-  renderText: () => renderText
+  renderRoles: () => renderRoles,
+  renderText: () => renderText,
+  sumFindings: () => sumFindings
 });
+function callsOf(phase) {
+  const raw = phase?.parent_calls;
+  if (!Array.isArray(raw)) return null;
+  return raw.filter((c) => Array.isArray(c) && c.length === 3 && c.every((v) => num(v) !== null));
+}
+function bigStats(calls) {
+  if (calls === null) return { big_calls: null, big_write_share: null };
+  const total = calls.reduce((a, c) => a + c[1], 0);
+  const bigs = calls.filter((c) => c[1] > BIG_CACHE_WRITE);
+  const big = bigs.reduce((a, c) => a + c[1], 0);
+  return { big_calls: bigs.length, big_write_share: total === 0 ? null : big / total };
+}
+function sumFindings(reviews) {
+  return Object.fromEntries(["blocker", "major", "minor"].map((severity) => {
+    const counters = reviews.map((review) => {
+      if (!obj(review)) return null;
+      if (!Object.hasOwn(review, "findings")) return 0;
+      const findings = obj(review.findings);
+      if (!findings) return null;
+      return Object.hasOwn(findings, severity) ? num(findings[severity]) : 0;
+    });
+    return [severity, counters.includes(null) ? null : counters.reduce((a, b) => a + b, 0)];
+  }));
+}
 var key = "runs";
 var HEADER = ["run_id", "repo", "spec", "version", "status", "engine", "iterations", "wall", "b/p/i/v/s min", "tokens", "cost", "models", "disp", "disp/task", "coord", "grants", "reopens", "loops", "findings", "council", "big"];
 var runRow = (r) => [
@@ -612,6 +641,160 @@ ${table(["path", "bytes", "reads", "share"], ranked)}` : header);
   }
   return blocks.join("\n\n");
 };
+var TARGETS = [
+  "spec-council-member",
+  "spec-council-synthesizer",
+  "conformance-reviewer",
+  "wave-reviewer",
+  "plan-writer",
+  "loop-implementer",
+  "implementer"
+];
+var LEG_ROLES = { "gatekeep-pr": "pr-gatekeeper", "check-delivery": "delivery-checker", "shape-ticket": "leg:shape-ticket" };
+var recordedModels = (item) => Array.isArray(item.models) ? item.models.filter((m) => str(m)) : [];
+function personaAssignment({ events, events_dropped }, role, persona) {
+  const models = recordedModels(persona);
+  if (!models.length) return { assignment: "unrecorded" };
+  const dispatches = events.filter((e) => e.kind === "dispatch" && e.agent === role);
+  const observed = /* @__PURE__ */ new Set([...models, ...dispatches.map((e) => str(e.model)).filter(Boolean)]);
+  if (observed.size > 1) return { assignment: "mixed", models: [...observed].sort() };
+  const count = num(persona.dispatches);
+  const covered = count > 1 && events_dropped === 0 && dispatches.length === count && dispatches.every((e) => e.model === models[0]);
+  if (count !== 1 && !covered) return { assignment: "unrecorded" };
+  const suffix = /:(off|minimal|low|medium|high|xhigh|max)$/.exec(models[0]);
+  return { assignment: "attributed", model: suffix ? models[0].slice(0, suffix.index) : models[0], thinking: suffix?.[1] ?? "unrecorded" };
+}
+function phaseAssignment({ events, events_dropped }, phase, data) {
+  const model = str(data.model);
+  if (!model) return { assignment: "unrecorded" };
+  const thinking = str(data.thinking) || "unrecorded";
+  const drivers = /* @__PURE__ */ new Set([`${model}:${thinking}`]);
+  let starts = 0, current = model, level = thinking;
+  for (const e of events) {
+    if (e.kind === "phase" && e.name === phase) {
+      starts++;
+      current = str(e.model) || "unrecorded";
+      level = str(e.thinking) || "unrecorded";
+    } else if (e.kind === "config_change" && e.phase === phase) {
+      if (str(e.model) && e.model !== current) {
+        current = e.model;
+        level = "unrecorded";
+      }
+      level = str(e.thinking) || level;
+    } else continue;
+    drivers.add(`${current}:${level}`);
+  }
+  if (starts > 1 || drivers.size > 1) return { assignment: "mixed", models: [...drivers].sort() };
+  if (events_dropped !== 0) return { assignment: "unrecorded" };
+  return { assignment: "attributed", model, thinking };
+}
+var repoCounts = (rows) => Object.fromEntries([...Map.groupBy(rows, (r) => r.repo)].map(([repo, group]) => [repo, group.length]));
+var totalTokens = (items) => sumOrNull(items.flatMap((item) => TOKEN_KEYS.map((k) => num(item.tokens?.[k]))));
+function roleCoverage(rows) {
+  return {
+    runs: rows.length,
+    shipped: rows.filter((r) => r.status === "shipped" && !r.truncated).length,
+    truncated: rows.filter((r) => r.truncated).length,
+    per_repo: repoCounts(rows)
+  };
+}
+function roleSummary(entries, name, kind) {
+  const phase = kind === "phase";
+  const role = phase ? `phase:${name}` : name;
+  const observations = [];
+  for (const entry of entries) {
+    const data = obj(phase ? entry.readPhases[name] : entry.personas[name]);
+    if (!data) continue;
+    const assignment = phase ? phaseAssignment(entry, name, data) : personaAssignment(entry, name, data);
+    observations.push({ assignment, data, row: entry.row, review: obj(entry.reviews?.[name]) });
+  }
+  const assignments = [];
+  for (const group of Map.groupBy(observations, (o) => JSON.stringify(o.assignment)).values()) {
+    const bucket = { ...group[0].assignment, ...roleCoverage(group.map((o) => o.row)) };
+    const items = group.map((o) => o.data);
+    const tokens = totalTokens(items);
+    const cost = sumOrNull(items.map((item) => num(item.tokens?.cost)));
+    if (phase) {
+      const recorded = items.map(callsOf).filter((c) => c !== null);
+      const calls = recorded.length ? recorded.flat() : null;
+      assignments.push({
+        ...bucket,
+        phase_duration_s: sumOrNull(items.map((p) => num(p.duration_s))),
+        phase_tokens: tokens,
+        phase_cost: cost,
+        parent_calls: calls?.length ?? null,
+        ...bigStats(calls)
+      });
+    } else {
+      const reviews = group.map((o) => o.review).filter(Boolean);
+      assignments.push({
+        ...bucket,
+        dispatches: sumOrNull(items.map((p) => num(p.dispatches))),
+        tokens,
+        cost,
+        reviews: reviews.length ? { nonzero_exit: sumOrNull(reviews.map((r) => num(r.nonzero_exit))), findings: sumFindings(reviews) } : null
+      });
+    }
+  }
+  return { role, kind, status: observations.length ? "recorded" : "no_runs", ...roleCoverage(observations.map((o) => o.row)), assignments };
+}
+function aggregateRoles(entries, legs) {
+  const byMajor = Map.groupBy(entries, (e) => majorOf(e.row.version));
+  const legGroups = Map.groupBy(legs, (leg) => majorOf(leg.gauntlet_version));
+  const majors = /* @__PURE__ */ new Set([...byMajor.keys(), ...legGroups.keys()]);
+  return [...majors].sort(compareMajor).map((major) => {
+    const pool = byMajor.get(major) ?? [];
+    const others = new Set(pool.flatMap((e) => Object.keys(e.personas).filter((name) => obj(e.personas[name]) && !TARGETS.includes(name))));
+    const roles = [
+      ...TARGETS.map((name) => roleSummary(pool, name, "persona")),
+      ...PHASES.map((name) => roleSummary(pool, name, "phase")),
+      ...[...others].sort().map((name) => roleSummary(pool, name, "persona"))
+    ];
+    for (const [skill, role] of Object.entries(LEG_ROLES)) {
+      const matches = (legGroups.get(major) ?? []).filter((leg) => leg.skill === skill);
+      if (!matches.length) continue;
+      roles.push({
+        role,
+        kind: "leg",
+        skill,
+        status: "unmeasured_leg",
+        legs: matches.length,
+        per_repo: repoCounts(matches),
+        models: [...new Set(matches.flatMap(recordedModels))].sort(),
+        tokens: totalTokens(matches),
+        cost: sumOrNull(matches.map((l) => num(l.cost)))
+      });
+    }
+    return { major, roles };
+  });
+}
+var formatRepos = (counts) => Object.keys(counts).sort().map((repo) => `${repo}=${counts[repo]}`).join(", ");
+var coverageText = (r) => `runs=${r.runs} shipped=${r.shipped} truncated=${r.truncated} ${formatRepos(r.per_repo)}`.trimEnd();
+function renderRoles(roleGroups) {
+  const lines = ["roles"];
+  for (const { major, roles } of roleGroups) {
+    lines.push(`major: ${major}`);
+    for (const r of roles) {
+      if (r.kind === "leg") {
+        lines.push(`${r.role} ${r.status} skill=${r.skill} legs=${r.legs} ${formatRepos(r.per_repo)} pooled models=${r.models.join(",") || "-"} tokens=${dash(r.tokens)} cost=${fmtCost(r.cost)}`);
+        continue;
+      }
+      const source = r.kind !== "phase" ? "" : r.role === "phase:brainstorm" ? " session-startup" : ` piGauntlet.phaseModels.${r.role.slice(6)}`;
+      lines.push(`${r.role}${source} ${r.status} ${coverageText(r)}`);
+      for (const a of r.assignments) {
+        const label = a.model ? `${a.model}:${a.thinking}` : a.models?.join(",") ?? "";
+        const prefix = `  ${a.assignment} ${label} ${coverageText(a)}`;
+        if (r.kind === "phase") {
+          lines.push(`${prefix} parent_calls=${dash(a.parent_calls)} big_calls=${dash(a.big_calls)} big_write_share=${dash(a.big_write_share)} phase-total (incl. subagents) duration_s=${dash(a.phase_duration_s)} tokens=${dash(a.phase_tokens)} cost=${fmtCost(a.phase_cost)}`);
+        } else {
+          const review = a.reviews ? ` nonzero_exit=${dash(a.reviews.nonzero_exit)} findings(b/M/m)=${findingsCell(a.reviews.findings)}` : "";
+          lines.push(`${prefix} dispatches=${dash(a.dispatches)} tokens=${dash(a.tokens)} cost=${fmtCost(a.cost)}${review}`);
+        }
+      }
+    }
+  }
+  return lines.join("\n");
+}
 
 // src/bins/performance/versions.mjs
 var versions_exports = {};
@@ -1052,38 +1235,14 @@ function loadRecord(file, bytes, key4) {
   const phases = obj(derived.phases) ?? {};
   const ph = (p) => obj(phases[p]);
   const tok = (p) => obj(ph(p)?.tokens);
-  const callsOf = (p) => {
-    const raw = ph(p)?.parent_calls;
-    if (!Array.isArray(raw)) return null;
-    return raw.filter((c) => Array.isArray(c) && c.length === 3 && c.every((v) => num(v) !== null));
-  };
-  const bigStats = (calls) => {
-    if (calls === null) return { big_calls: null, big_write_share: null };
-    const total = calls.reduce((a, c) => a + c[1], 0);
-    const bigs = calls.filter((c) => c[1] > BIG_CACHE_WRITE);
-    const big = bigs.reduce((a, c) => a + c[1], 0);
-    return { big_calls: bigs.length, big_write_share: total === 0 ? null : big / total };
-  };
-  const phaseKeys = [...PHASES, "unphased"];
-  const perPhase = Object.fromEntries(phaseKeys.map((p) => [p, callsOf(p)]).filter(([, c]) => c !== null).map(([p, c]) => [p, bigStats(c)]));
-  const allCalls = phaseKeys.map(callsOf).filter((c) => c !== null);
-  const runBig = allCalls.length ? bigStats(allCalls.flat()) : { big_calls: null, big_write_share: null };
+  const calls = [...PHASES, "unphased"].map((p) => [p, callsOf(ph(p))]).filter(([, c]) => c !== null);
+  const perPhase = Object.fromEntries(calls.map(([p, c]) => [p, bigStats(c)]));
+  const runBig = bigStats(calls.length ? calls.flatMap(([, c]) => c) : null);
   const personas = obj(derived.personas) ?? {};
   const reviews = obj(derived.reviews);
   const gates = obj(derived.gates) ?? {};
   const version = str(obj(d.versions)?.["pi-gauntlet"]);
-  const reviewEntries = reviews === null ? null : Object.values(reviews);
-  const findings = reviewEntries === null ? null : reviewEntries.length === 0 ? { blocker: 0, major: 0, minor: 0 } : Object.fromEntries(["blocker", "major", "minor"].map((severity) => {
-    const counters = reviewEntries.map((r) => {
-      const review = obj(r);
-      if (review === null) return null;
-      if (!Object.hasOwn(review, "findings")) return 0;
-      const reviewFindings = obj(review.findings);
-      if (reviewFindings === null) return null;
-      return Object.hasOwn(reviewFindings, severity) ? num(reviewFindings[severity]) : 0;
-    });
-    return [severity, counters.includes(null) ? null : counters.reduce((a, b) => a + b, 0)];
-  }));
+  const findings = reviews === null ? null : sumFindings(Object.values(reviews));
   const truncated = ph("ship") === null;
   const plan = obj(derived.plan);
   const tasks = num(plan?.tasks);
@@ -1129,7 +1288,11 @@ function loadRecord(file, bytes, key4) {
       phases: Object.keys(perPhase).length ? perPhase : void 0
     },
     skillReadCoverage: skillReadCoverage(d),
-    readPhases: derived.phases,
+    readPhases: phases,
+    personas,
+    reviews,
+    events: Array.isArray(d.events) ? d.events.filter((e) => e?.kind === "dispatch" || e?.kind === "config_change" || e?.kind === "phase" && e.action === "start") : [],
+    events_dropped: num(derived.events_dropped) ?? 0,
     council: derived.council ?? null
   };
 }
@@ -1172,6 +1335,7 @@ function main() {
   }
   entries.sort((a, b) => (a.row.created_at ?? "").localeCompare(b.row.created_at ?? "") || a.row.run_id.localeCompare(b.row.run_id));
   const aggregates = SECTIONS.map((s) => [s, s.aggregate(entries)]);
+  const roles = aggregateRoles(entries, legs);
   const hasRecords = entries.length + legs.length > 0;
   if (!hasRecords && seen.size && floor.source === "default-major") {
     warnings.push(`no records found for default floor ${floor.since} (installed ${floor.installed_major}); ${seen.size} earlier/unversioned record(s) excluded - pass --all-versions or --since <version>`);
@@ -1180,6 +1344,7 @@ function main() {
     for (const warning of warnings) console.error(`warning: ${warning}`);
     const out = { corpus, since: floor.since, floor, targets, warnings };
     for (const [s, agg] of aggregates) out[s.key] = agg;
+    out.roles = roles;
     Object.assign(out, aggregateCosts(entries, legs));
     out.skipped = skipped;
     console.log(JSON.stringify(out, null, 2));
@@ -1195,7 +1360,7 @@ function main() {
   if (!hasRecords) {
     console.log(`no records found in ${corpora.map((c) => c.dir ?? c.label).join(", ") || process2.cwd()}`);
   } else {
-    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
+    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderRoles(roles), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
   }
   if (hasRecords && skipped.length) console.log("");
   if (hasRecords) for (const s of skipped) console.log(`skipped: ${s.file}: ${s.reason}`);
