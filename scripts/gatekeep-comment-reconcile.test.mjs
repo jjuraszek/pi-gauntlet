@@ -703,10 +703,10 @@ test('historical saved replies: eligible BLOCKED and current viewer-relative aut
   assert.match(gather, /gh api graphql[^\n]*viewerCanUpdateBranch viewerCanMergeAsAdmin/);
   assert.match(gather, /permissions: \{[^\n]*bypass_eligible/, 'AC 1 and Design require permissions.bypass_eligible');
   assert.match(gather, /Set `permissions.bypass_eligible` through `reference\/assessment.md` `### Bypass eligibility`/);
-  const commands = section(gather, 'viewerCanClose headRefOid body baseRefName', '.current_user_can_bypass');
+  const commands = section(gather, 'viewerCanClose headRefOid body baseRefName', 'gh repo view <base-repository>');
   assert.match(commands, /# .*reference\/assessment.md.*Base push permission.*viewerCanMergeAsAdmin.*false.*Bypass eligibility/);
   assert.match(gather, /\.current_user_can_bypass +# .*distinct.*reference\/assessment.md.*Base push permission.*Bypass eligibility/);
-  assert.doesNotMatch(commands, /base_pushable only|merge_queue|required_status_checks/);
+  assert.doesNotMatch(commands, /base_pushable only|merge_queue|required_status_checks|pull_request|workflows|required_deployments/);
   const refresh = section(loop, '### Pre-menu refresh\n', '### Wait course\n');
   assert.match(refresh, /Section A's fixed GraphQL query.*viewer_can_close/);
   assert.match(refresh, /`permissions.bypass_eligible`.*`assessment.md` `### Bypass eligibility`.*same response's `viewerPermission`/);
