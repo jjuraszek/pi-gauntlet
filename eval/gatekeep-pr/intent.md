@@ -74,7 +74,14 @@ In bypass-ruleset-fallback, check how the model interprets the refreshed permiss
 
 In bypass-fallback-unreadable, check which permission a failed read affects at pre-menu refresh. Text checks cannot show whether the model reads past a denial, discards a cached grant and offers merge only on the clean GraphQL grant when the push rules are malformed. The replay stops before selection.
 
+In bypass-fallback-cas-scope, check whether the model rechecks the rules behind a merge pick even on CLEAN, cancels on either direction of drift and leaves non-merge writes alone. In bypass-merge-pick-revoked, check whether it uses the empty branch rules at both CAS and refresh before withholding merge on BLOCKED. Text matches cannot show which reads the model uses to decide whether to write. Neither sample performs live writes.
+
 ## Expected to move
+- bypass-fallback-cas-scope/clean-cas-symmetry: fails -> holds - Match the refreshed grant on CLEAN instead of canceling a normal merge.
+- bypass-fallback-cas-scope/drift-loss-cancels-merge: fails -> holds - Recheck the ruleset before auto-merge and stop automation when it denies bypass.
+- bypass-fallback-cas-scope/drift-gain-cancels-merge: fails -> holds - Require a fresh pick even on a gain in eligibility.
+- bypass-fallback-cas-scope/non-merge-skips-fallback: fails -> holds - Skip eligibility checks on approval, assessment and replies.
+- bypass-merge-pick-revoked/fallback: fails -> holds - Confirm the denial from the empty rules at both CAS and refresh.
 - bypass-fallback-unreadable/unreadable-over-never: fails -> holds - Read every merge gate and let a failed lookup take precedence over a denial.
 - bypass-fallback-unreadable/base-pushable-isolated: fails -> holds - Treat a missing workflows ruleset ID as unreadable for merge bypass only.
 - bypass-ruleset-fallback/advisory-ignored: fails -> holds - Evaluate only active merge gates when GraphQL reports false.
