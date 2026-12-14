@@ -356,22 +356,18 @@ test("aggregates: only shipped non-truncated rows feed p50/max; even-count p50 i
   const root = corpus(bareDir()); cleanup(t, root);
   write(root, `${TDIR}/g.yaml`, COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 99999999-0000-0000-0000-000000000009").replace("versions: { pi-gauntlet: 5.9.1 }", "versions: {}"));
   const d = json(root);
-  assert.deepEqual(d.by_version.map((g) => g.version), ["5.9.1", "5.10.0", "5.11.0", "unknown"]);
-  const v591 = d.by_version[0];
-  assert.equal(v591.n, 4);
-  assert.equal(v591.shipped, 3);
-  assert.equal(v591.truncated, 1);
-  assert.deepEqual(v591.wall_s, { p50: 3600, max: 7200 });
-  assert.deepEqual(v591.grants, { p50: 1, max: 3 });
-  assert.deepEqual(v591.dispatches, { p50: 7 });
-  assert.deepEqual(v591.findings, { blocker: { p50: 1 }, major: { p50: 2 }, minor: { p50: 3 } });
-  assert.deepEqual(v591.models, { "m/alpha": 3, "m/beta": 3 });
-  const v5110 = d.by_version[2];
-  assert.equal(v5110.n, 3);
-  assert.equal(v5110.shipped, 0);
-  assert.deepEqual(v5110.wall_s, { p50: null, max: null });
-  assert.deepEqual(v5110.models, {});
-  assert.equal(d.by_version[3].shipped, 1);
+  assert.deepEqual(d.by_version.map((g) => g.major), ["5.x", "unknown"]);
+  const metrics = {
+    major: "5.x", n: 8, shipped: 4, truncated: 4,
+    wall_s: { p50: 3600, max: 7200 }, tokens: { p50: 6586, max: 6586 },
+    cost: { p50: 2.25, max: 2.25 }, cost_total: 9, dispatches: { p50: 7 },
+    grants: { p50: 1, max: 3 }, reopens: { p50: 0, max: 0 }, loops: { p50: 2, max: 2 },
+    findings: { blocker: { p50: 1 }, major: { p50: 2 }, minor: { p50: 3 } },
+    models: { "m/alpha": 4, "m/beta": 4 },
+  };
+  assert.deepEqual(d.by_version[0], { ...metrics, repos: ["unknown repo"] });
+  assert.deepEqual(d.by_repo[0], { ...metrics, repo: "unknown repo" });
+  assert.equal(d.by_version[1].shipped, 1);
 });
 
 test("row order is created_at then run_id; skipped lists unparseable, schema, not a record", (t) => {
@@ -398,8 +394,9 @@ test("text output: header, shipped* marker, - cells, by version block, skipped l
   const aRow = r.lines.find((l) => l.startsWith("aaaaaaaa"));
   assert.match(aRow, /\sshipped\s+waves\s+60m\s+10\/10\/10\/10\/10\s+6\.6k\s+2\.25\s+m\/alpha,m\/beta\s+7\s+n\/a\s+no\s+1\s+0\s+2\s+1\/2\/3\s+4\s+-$/);
   assert.ok(r.lines.includes("by version"));
-  const v = r.lines.find((l) => /^unknown repo\s+5\.9\.1\s/.test(l));
-  assert.match(v, /^unknown repo\s+5\.9\.1\s+4\s+3\s+1\s+60m\/120m\s/);
+  for (const block of ["by version", "by repo"]) {
+    assert.match(r.lines[r.lines.indexOf(block) + 2], /^5\.x\s+unknown repo\s+8\s+4\s+4\s+60m\/120m\s+6\.6k\/6\.6k\s+2\.25\/2\.25\s+9\.00\s/);
+  }
   assert.ok(r.lines.some((l) => /^skipped: .*broken\.yaml: unparseable$/.test(l)));
 });
 
@@ -534,7 +531,7 @@ test("council section: rosters, sums, chairs and flags", (t) => {
   const at = r.lines.indexOf("council");
   assert.ok(at > 0);
   assert.equal(r.lines[at + 1], "severity is the chair's consolidated severity (highest any co-raiser assigned), not the member's own");
-  assert.equal(r.lines[at + 2], "repo: unknown repo");
+  assert.equal(r.lines[at + 2], "major: 5.x   repos: unknown repo=2");
   assert.equal(r.lines[at + 3], "roster (2 runs): p/alpha:xhigh, p/delta:high");
   assert.match(r.lines[at + 4], /^  member\s+total\s+unique\s+applied\s+uniq_appl\s+deferred\s+rejected\s+uniq_appl_nonminor\/run$/);
   assert.ok(r.lines.includes("  not enough runs to assess (2 of 5)"));

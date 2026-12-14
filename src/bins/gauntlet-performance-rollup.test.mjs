@@ -27,6 +27,38 @@ const corpus = records => {
 };
 const find = (rows, key, owner = repo) => rows.find(row => row.repo === owner && row.key === key);
 
+test("major pools combine repos for the five-run council gate and retain each repo's costs", () => {
+  const dir = corpus([
+    ["9.0.0", repo, 1], ["9.1.0", repo, 3], ["9.1.1", "other/app", 0],
+    ["9.1.1", "other/app"], ["9.2.0", "other/app"], ["8.0.0", repo], ["10.0.0", repo, 0], [undefined, repo],
+  ].map(([version, owner, cost], i) => ({
+    ...run(`run-${i}`, cost, []), repo: owner, status: "shipped", versions: { "pi-gauntlet": version },
+    derived: {
+      phases: { ship: { tokens: { cost } } },
+      council: { members: { reviewer: { dispatches: 1 } }, chair: { model: "chair" } },
+    },
+  })));
+  const digest = JSON.parse(invoke(cli, ["--dir", dir, "--json"]));
+  assert.deepEqual(digest.by_version.map(g => [g.major, g.n, g.cost_total]), [
+    ["8.x", 1, null], ["9.x", 5, 4], ["10.x", 1, 0], ["unknown", 1, null],
+  ]);
+  assert.deepEqual(digest.by_version[1].repos, ["other/app", repo]);
+  assert.deepEqual(digest.by_repo.map(g => [g.major, g.repo, g.n, g.cost_total, g.cost.p50]), [
+    ["8.x", repo, 1, null, null], ["9.x", "other/app", 3, 0, 0], ["9.x", repo, 2, 4, 2],
+    ["10.x", repo, 1, 0, 0], ["unknown", repo, 1, null, null],
+  ]);
+  assert.deepEqual(digest.council.map(g => [g.major, g.runs, g.assessed]), [
+    ["10.x", 1, false], ["9.x", 5, true], ["8.x", 1, false], ["unknown", 1, false],
+  ]);
+  const pooled = digest.council[1];
+  assert.deepEqual(pooled.repos, { "other/app": 3, [repo]: 2 });
+  assert.equal(pooled.chairs[0].runs, 5);
+  assert.equal(pooled.flags[0].rule, "low_unique_applied");
+  const text = invoke(cli, ["--dir", dir]);
+  assert.match(text, /major: 9\.x   repos: other\/app=3, team\/product=2\nroster \(5 runs\)/);
+  assert.match(text, /by repo\n[^\n]+\n8\.x[^\n]+\n9\.x\s+other\/app\s+3[^\n]+\n9\.x\s+team\/product\s+2/);
+});
+
 test("ticket and PR costs join runs, split batches and isolate repos in text and JSON", () => {
   const dir = corpus([
     run("one", 6, ["#1", "#2"]), run("two", 3, ["team/product#1"]),

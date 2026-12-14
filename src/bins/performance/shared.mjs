@@ -6,6 +6,16 @@ export const semver = (s) => {
   const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(typeof s === "string" ? s.trim() : "");
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : undefined;
 };
+export const majorOf = (version) => {
+  const parsed = semver(version);
+  return parsed ? `${parsed[0]}.x` : "unknown";
+};
+export const compareMajor = (a, b, descending = false) => {
+  if (a === b) return 0;
+  if (a === "unknown") return 1;
+  if (b === "unknown") return -1;
+  return (parseInt(a, 10) - parseInt(b, 10)) * (descending ? -1 : 1);
+};
 export const cmpSemver = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 export const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 export const str = (v) => (typeof v === "string" ? v : null);

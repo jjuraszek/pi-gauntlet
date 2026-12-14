@@ -509,6 +509,16 @@ var semver = (s) => {
   const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(typeof s === "string" ? s.trim() : "");
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : void 0;
 };
+var majorOf = (version) => {
+  const parsed = semver(version);
+  return parsed ? `${parsed[0]}.x` : "unknown";
+};
+var compareMajor = (a, b, descending = false) => {
+  if (a === b) return 0;
+  if (a === "unknown") return 1;
+  if (b === "unknown") return -1;
+  return (parseInt(a, 10) - parseInt(b, 10)) * (descending ? -1 : 1);
+};
 var cmpSemver = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
 var str = (v) => typeof v === "string" ? v : null;
@@ -607,36 +617,37 @@ ${table(["path", "bytes", "reads", "share"], ranked)}` : header);
 var versions_exports = {};
 __export(versions_exports, {
   aggregate: () => aggregate2,
+  aggregateByRepo: () => aggregateByRepo,
   key: () => key2,
+  renderByRepo: () => renderByRepo,
   renderText: () => renderText2
 });
 var key2 = "by_version";
-var HEADER2 = ["repo", "version", "n", "shipped", "truncated", "wall p50/max", "tokens p50/max", "cost p50/max", "disp p50", "grants p50/max", "reopens p50/max", "loops p50/max", "findings p50 b/M/m", "models"];
-var versionOrder = (a, b) => {
-  const x = semver(a), y = semver(b);
-  return x && y ? cmpSemver(x, y) : x ? -1 : y ? 1 : 0;
-};
-function aggregate2(entries) {
-  const rows = entries.map((e) => e.row);
+var HEADER2 = ["n", "shipped", "truncated", "wall p50/max", "tokens p50/max", "cost p50/max", "cost total", "disp p50", "grants p50/max", "reopens p50/max", "loops p50/max", "findings p50 b/M/m", "models"];
+var aggregate2 = (entries) => rollup(entries, false);
+var aggregateByRepo = (entries) => rollup(entries, true);
+function rollup(entries, byRepo) {
   const groups = /* @__PURE__ */ new Map();
-  for (const r of rows) {
-    const key4 = JSON.stringify([r.repo, r.version]);
-    if (!groups.has(key4)) groups.set(key4, []);
-    groups.get(key4).push(r);
+  for (const { row } of entries) {
+    const major = majorOf(row.version);
+    const key4 = byRepo ? JSON.stringify([major, row.repo]) : major;
+    if (!groups.has(key4)) groups.set(key4, { major, rows: [] });
+    groups.get(key4).rows.push(row);
   }
-  return [...groups.values()].sort(([a], [b]) => a.repo.localeCompare(b.repo) || versionOrder(a.version, b.version)).map((all) => {
+  return [...groups.values()].map(({ major, rows: all }) => {
     const shipped = all.filter((r) => r.status === "shipped" && !r.truncated);
     const models = {};
     for (const r of shipped) for (const m of r.models) models[m] = (models[m] ?? 0) + 1;
     return {
-      repo: all[0].repo,
-      version: all[0].version,
+      major,
+      ...byRepo ? { repo: all[0].repo } : { repos: [...new Set(all.map((r) => r.repo))].sort() },
       n: all.length,
       shipped: shipped.length,
       truncated: all.filter((r) => r.truncated).length,
       wall_s: stat(shipped, (r) => r.wall_s),
       tokens: stat(shipped, (r) => r.tokens),
       cost: stat(shipped, (r) => r.cost),
+      cost_total: sumOrNull(shipped.map((r) => num(r.cost))),
       dispatches: { p50: stat(shipped, (r) => r.dispatches).p50 },
       grants: stat(shipped, (r) => r.grants),
       reopens: stat(shipped, (r) => r.reopens),
@@ -648,17 +659,18 @@ function aggregate2(entries) {
       },
       models
     };
-  });
+  }).sort((a, b) => compareMajor(a.major, b.major) || (byRepo ? a.repo.localeCompare(b.repo) : 0));
 }
 var versionRow = (g) => [
-  g.repo,
-  g.version,
+  g.major,
+  g.repo ?? g.repos.join(", "),
   String(g.n),
   String(g.shipped),
   String(g.truncated),
   pair(g.wall_s, fmtMin),
   pair(g.tokens, fmtCount),
   pair(g.cost, fmtCost),
+  fmtCost(g.cost_total),
   dash(g.dispatches.p50),
   pair(g.grants, dash),
   pair(g.reopens, dash),
@@ -666,7 +678,8 @@ var versionRow = (g) => [
   `${dash(g.findings.blocker.p50)}/${dash(g.findings.major.p50)}/${dash(g.findings.minor.p50)}`,
   Object.entries(g.models).map(([m, n]) => `${m}:${n}`).join(",") || "-"
 ];
-var renderText2 = (agg) => ["by version", table(HEADER2, agg.map(versionRow))].join("\n");
+var renderText2 = (agg) => ["by version", table(["major", "repos", ...HEADER2], agg.map(versionRow))].join("\n");
+var renderByRepo = (agg) => ["by repo", table(["major", "repo", ...HEADER2], agg.map(versionRow))].join("\n");
 
 // src/bins/performance/council.mjs
 var council_exports = {};
@@ -709,17 +722,21 @@ function aggregate3(entries) {
     const members = obj(obj(e.council)?.members);
     if (!members) continue;
     const roster = Object.keys(members).sort();
-    const k = JSON.stringify([e.row.repo, roster]);
-    if (!groups.has(k)) groups.set(k, { repo: e.row.repo, roster, entries: [] });
+    const major = majorOf(e.row.version);
+    const k = JSON.stringify([major, roster]);
+    if (!groups.has(k)) groups.set(k, { major, roster, entries: [] });
     groups.get(k).entries.push(e);
     groups.get(k).last = i;
   }
-  return [...groups.values()].sort((a, b) => b.last - a.last).map((g) => {
+  return [...groups.values()].sort((a, b) => compareMajor(a.major, b.major, true) || b.last - a.last).map((g) => {
     const runs = g.entries.length;
+    const assessed = runs >= MIN_RUNS;
+    const repos = /* @__PURE__ */ Object.create(null);
     const members = {};
     for (const m of g.roster) members[m] = { dispatches: 0, ...Object.fromEntries(COUNTERS.map((c) => [c, zero()])) };
     const chairs = /* @__PURE__ */ new Map();
     for (const e of g.entries) {
+      repos[e.row.repo] = (repos[e.row.repo] ?? 0) + 1;
       for (const m of g.roster) {
         const src = obj(e.council.members[m]);
         members[m].dispatches += num(src?.dispatches) ?? 0;
@@ -736,21 +753,22 @@ function aggregate3(entries) {
     }
     for (const m of g.roster) members[m].unique_applied_nonminor_per_run = (members[m].unique_applied.blocker + members[m].unique_applied.major) / runs;
     const chairList = [...chairs.values()].sort((a, b) => b.runs - a.runs || a.model.localeCompare(b.model)).map((c) => ({ model: c.model, runs: c.runs, avg_clusters: c.clusters / c.runs, avg_members_reported: c.reported / c.runs, retried_runs: c.retried_runs }));
-    return { repo: g.repo, roster: g.roster, runs, members, chairs: chairList, flags: runs >= MIN_RUNS ? flagsFor(members, runs) : [] };
+    return { major: g.major, repos, roster: g.roster, runs, assessed, members, chairs: chairList, flags: assessed ? flagsFor(members, runs) : [] };
   });
 }
 function renderText3(agg) {
   if (!agg.length) return "council\nno council data in selected records";
   const out = ["council", "severity is the chair's consolidated severity (highest any co-raiser assigned), not the member's own"];
   for (const g of agg) {
-    out.push(`repo: ${g.repo}`, `roster (${g.runs} runs): ${g.roster.join(", ")}`);
+    const repos = Object.keys(g.repos).sort().map((repo) => `${repo}=${g.repos[repo]}`).join(", ");
+    out.push(`major: ${g.major}   repos: ${repos}`, `roster (${g.runs} runs): ${g.roster.join(", ")}`);
     const rows = g.roster.map((m) => {
       const x = g.members[m];
       return [m, cell(x.total), cell(x.unique), cell(x.applied), cell(x.unique_applied), cell(x.deferred), cell(x.rejected), x.unique_applied_nonminor_per_run.toFixed(2)];
     });
     for (const line of table(HEADER3, rows).split("\n")) out.push(`  ${line}`);
     for (const c of g.chairs) out.push(`  chair: ${c.model} - ${c.runs} runs, avg ${c.avg_clusters.toFixed(1)} clusters from ${c.avg_members_reported.toFixed(1)} members reported, retried in ${c.retried_runs}`);
-    if (g.runs < MIN_RUNS) out.push(`  not enough runs to assess (${g.runs} of ${MIN_RUNS})`);
+    if (!g.assessed) out.push(`  not enough runs to assess (${g.runs} of ${MIN_RUNS})`);
     for (const f of g.flags) out.push(`  flag: ${f.member} - ${f.detail}`);
   }
   return out.join("\n");
@@ -942,7 +960,12 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
 }
 
 // src/bins/gauntlet-performance.mjs
-var SECTIONS = [runs_exports, versions_exports, council_exports];
+var SECTIONS = [
+  runs_exports,
+  versions_exports,
+  { key: "by_repo", aggregate: aggregateByRepo, renderText: renderByRepo },
+  council_exports
+];
 var usage = () => {
   process2.stderr.write("usage: gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions] [--json]\n");
   process2.exit(1);

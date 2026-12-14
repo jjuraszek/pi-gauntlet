@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Digest committed gauntlet telemetry records: one row per run plus p50/max per pi-gauntlet
-// version. Parse and aggregate only; the gauntlet-performance skill reasons over the output.
+// Parse and aggregate only; the gauntlet-performance skill reasons over the output.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
@@ -18,7 +17,11 @@ import * as council from "./performance/council.mjs";
 import { LEG_SKILLS, legId, loadLeg } from "./performance/leg-rounds.mjs";
 import { aggregateCosts, renderCosts } from "./performance/costs.mjs";
 
-const SECTIONS = [runs, versions, council];
+const SECTIONS = [
+  runs, versions,
+  { key: "by_repo", aggregate: versions.aggregateByRepo, renderText: versions.renderByRepo },
+  council,
+];
 
 const usage = () => {
   process.stderr.write("usage: gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions] [--json]\n");
