@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `gatekeep-pr` offers `merge` on otherwise ready `BLOCKED` PRs when you can bypass every active merge gate, even if an advisory ruleset makes GitHub report no admin override. (#223)
+
 ## v9.6.1 - 2026-12-14
 
 - The task widget picks up Pi's new theme on the next render without waiting for a task update. (#219)

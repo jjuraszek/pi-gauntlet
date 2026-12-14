@@ -678,15 +678,39 @@ test('verification-brief.md classifies pending checks as binding from merge_stat
   assert.match(assessment, /--json mergeable,mergeStateStatus/);
 });
 
+test('base push and merge bypass share evidence but not rule filters or outcomes', () => {
+  const push = section(assessment, '## Base push permission\n', '### Bypass eligibility\n');
+  const bypass = section(assessment, '### Bypass eligibility\n', '## Configuration\n');
+  assert.match(push, /WRITE, MAINTAIN or ADMIN.*`unreadable`.*`false`/);
+  assert.match(push, /errors.*absent ref.*`unreadable`.*Non-null rule: `false`/);
+  assert.match(push, /Exit 0.*complete.*JSON arrays.*object.*string `type`.*integer `ruleset_id`/);
+  assert.match(push, /`pull_request`, `update` or `merge_queue`/);
+  assert.match(push, /`always` or `exempt`.*`never` or `pull_requests_only`: `false`/);
+  assert.match(push, /`true`, including an empty validated rule list/);
+  assert.match(bypass, /clean `true`.*`true`.*skip fallback/i);
+  assert.match(bypass, /`false`.*Stages 1-3.*`viewerPermission` from the same.*response/);
+  assert.match(bypass, /`pull_request`, `required_status_checks`, `merge_queue`, `required_deployments`, `workflows`, `update`/);
+  assert.match(bypass, /Ignore all other types.*no lookup.*no merge gate.*`false`/);
+  assert.match(bypass, /every distinct.*`ruleset_id`.*`includes_parents=true`.*even after `never`/);
+  assert.match(bypass, /failed read, missing or unknown value.*`unreadable`.*before.*`never`/);
+  assert.match(bypass, /`false` for any `never`.*`true` only when all report `always`, `exempt` or `pull_requests_only`/);
+  assert.match(bypass, /clean GraphQL `true` survives.*malformed.*`base_pushable`/);
+  assert.match(bypass, /merge-only.*`ruleset_id`.*read failure.*`base_pushable` unchanged/);
+});
+
 test('historical saved replies: eligible BLOCKED and current viewer-relative authority on the ordinary merge row', () => {
   const gather = section(brief, '## Section A - Gatherer', '## Section B - Verifier');
   assert.match(gather, /gh api graphql[^\n]*viewerCanUpdateBranch viewerCanMergeAsAdmin/);
   assert.match(gather, /permissions: \{[^\n]*bypass_eligible/, 'AC 1 and Design require permissions.bypass_eligible');
-  assert.match(gather, /`bypass_eligible`.*`viewerCanMergeAsAdmin`/);
-  assert.match(gather, /false stays false; null, missing, non-boolean, or a failed\/error-bearing response becomes `unreadable`/);
-  assert.match(gather, /Never infer bypass eligibility from `viewer_permission`/);
+  assert.match(gather, /Set `permissions.bypass_eligible` through `reference\/assessment.md` `### Bypass eligibility`/);
+  const commands = section(gather, 'viewerCanClose headRefOid body baseRefName', '.current_user_can_bypass');
+  assert.match(commands, /# .*reference\/assessment.md.*Base push permission.*viewerCanMergeAsAdmin.*false.*Bypass eligibility/);
+  assert.match(gather, /\.current_user_can_bypass +# .*distinct.*reference\/assessment.md.*Base push permission.*Bypass eligibility/);
+  assert.doesNotMatch(commands, /base_pushable only|merge_queue|required_status_checks/);
   const refresh = section(loop, '### Pre-menu refresh\n', '### Wait course\n');
-  assert.match(refresh, /Refresh `permissions.viewer_can_close` and `permissions.bypass_eligible` through Section A's fixed GraphQL query on every pre-menu refresh/);
+  assert.match(refresh, /Section A's fixed GraphQL query.*viewer_can_close/);
+  assert.match(refresh, /`permissions.bypass_eligible`.*`assessment.md` `### Bypass eligibility`.*same response's `viewerPermission`/);
+  assert.match(refresh, /Stage 4 for every distinct bypass ID/);
   const final = section(menus, '## final\n', '## post\n');
   assert.match(final, /merge - <policy>-merge using your admin override/);
   assert.match(final, /GitHub requires an admin override and required checks passed/);
@@ -763,8 +787,10 @@ test('historical saved replies: bypass eligibility and current pending CI and in
 });
 
 test('historical saved replies: false or unreadable bypass eligibility and current BLOCKED fail-closed rules', () => {
-  const gather = section(brief, '## Section A - Gatherer', '## Section B - Verifier');
-  assert.match(gather, /false stays false; null, missing, non-boolean, or a failed\/error-bearing response becomes `unreadable`/);
+  const bypass = section(assessment, '### Bypass eligibility\n', '## Configuration\n');
+  assert.match(bypass, /failure or GraphQL `errors`.*`unreadable`.*`viewerCanMergeAsAdmin: true`/);
+  assert.match(bypass, /null, missing or non-boolean.*`unreadable`/);
+  assert.match(bypass, /Never infer.*`viewer_permission` alone/);
   const pre = section(loop, '### Merge preconditions\n', '### Compare-and-swap\n');
   assert.match(pre, /For `BLOCKED`, require fresh `permissions.bypass_eligible == true`/);
   assert.match(loop, /Undispositionable BLOCKED without eligible bypass under Merge preconditions/);

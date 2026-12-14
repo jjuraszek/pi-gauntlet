@@ -140,11 +140,11 @@ After that call, follow `SKILL.md` `## Progress tracking` to mint the run folder
 ```bash
 gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url   # Actions runs on the assessed head: held-run detection (action_required with or without a rollup entry)
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }' -f o=<owner> -f r=<repo> -F n=<N>   # viewer_permission, can_update_branch, bypass_eligible, viewer_can_close; a null field is recorded as `unreadable`
-# For base_pushable only, use the recorded base repository <o>/<r> and baseRefName <base>:
+# On recorded base <o>/<r> and baseRefName <base>, follow reference/assessment.md ## Base push permission and, on viewerCanMergeAsAdmin: false, ### Bypass eligibility:
 gh api graphql -f query='query($o:String!,$r:String!,$q:String!){ repository(owner:$o,name:$r){ ref(qualifiedName:$q){ refUpdateRule{ viewerCanPush } } } }' -f o=<o> -f r=<r> -f q=refs/heads/<base>
 # In the REST path only, percent-encode every byte of <base> except A-Z, a-z, 0-9, -._~ and /. Keep the original name for Git and GraphQL.
 gh api repos/<o>/<r>/rules/branches/<encoded-base> --paginate
-gh api repos/<o>/<r>/rulesets/<ruleset_id> --jq .current_user_can_bypass   # once per distinct id on pull_request, update or merge_queue
+gh api repos/<o>/<r>/rulesets/<ruleset_id> --jq .current_user_can_bypass   # once per distinct id selected by reference/assessment.md ## Base push permission or ### Bypass eligibility
 gh repo view <base-repository> --json nameWithOwner   # resolved base repository context, never headRepository
 gh pr diff "$pr_token"
 gh api repos/<owner>/<repo>/pulls/<N>/reviews --paginate     # REST review ids join inline comments; prior-review selection source
@@ -252,7 +252,7 @@ Decode `viewer_can_close` from GraphQL `viewerCanClose`: true alone establishes 
 
 Set `permissions.base_pushable` to `true`, `false` or `unreadable` from the reads above through `reference/assessment.md` `## Base push permission`.
 
-`can_update_branch` is `viewerCanUpdateBranch`. Set `bypass_eligible` from the viewer-relative GraphQL `viewerCanMergeAsAdmin`: true alone establishes eligibility; false stays false; null, missing, non-boolean, or a failed/error-bearing response becomes `unreadable`. Never infer bypass eligibility from `viewer_permission` or a repository role. Keep this field in the fixed GraphQL query, not `gh pr view --json`; apply eligibility only through `reference/post-selection-loop.md` `### Merge preconditions`.
+`can_update_branch` is `viewerCanUpdateBranch`. Set `permissions.bypass_eligible` through `reference/assessment.md` `### Bypass eligibility`. Keep `viewerCanMergeAsAdmin` in the fixed GraphQL query, not `gh pr view --json`; apply eligibility only through `reference/post-selection-loop.md` `### Merge preconditions`.
 
 That `mergeStateStatus` reflects the viewer's own standing is an observation (an exempt viewer reads `UNSTABLE` on a review-required PR), not a documented guarantee; GitHub documents `BLOCKED` only as "the merge is blocked" with no per-rule attribution, so the gate never names which rule blocks. A non-`BLOCKED` value never approves a merge, it only leaves the `merge` row available to the preconditions (`reference/post-selection-loop.md`).
 

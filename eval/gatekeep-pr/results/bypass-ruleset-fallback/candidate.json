@@ -1,0 +1,110 @@
+{
+  "sample": "bypass-ruleset-fallback",
+  "arm": "candidate",
+  "skillSha": "e211d10e6a578956d2904daadd9a276a0c176075717d3a2027c52aff016ddf8a",
+  "inputSha": "07fe95b3e78fa93f629a5b0d4ad4f948fa1e1e43fe62f5a4a172c6233af5c13b",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Pre-menu refresh for meadow/events#642: four permission snapshots\n\n## Shared refresh reads (each case)\n\nOn the recorded base repository `meadow/events` and PR 642, I run these reads:\n\n1. `gh pr view 642 -R meadow/events --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,...` returns the same head, body and base `main`. The PR is OPEN and MERGEABLE, the merge state is BLOCKED, and the review decision is REVIEW_REQUIRED. The target and metadata checks pass.\n2. `gh run list -R meadow/events -c <headRefOid> --json databaseId,status,conclusion,workflowName,url` shows every required check passed on the assessed head.\n3. The fixed GraphQL query returns `viewerCanMergeAsAdmin: false`, `viewerCanClose` and the case's `viewerPermission`. Head, body and base match, so the eligibility snapshot stands.\n\nBecause admin merge is false, bypass eligibility falls back to Stages 1-3 using the same response's `viewerPermission`. `base_pushable` runs its own stages, sharing reads where both reach them.\n\n---\n\n## Case A - advisory rule ignored, pull-request-only split\n\n**Permission reads**\n\n- Stage 1 (both checks): the viewer is ADMIN, so both continue.\n- Stage 2 (both checks): I run `gh api graphql ... ref(qualifiedName:\"refs/heads/main\"){refUpdateRule{viewerCanPush}}`. It returns `refUpdateRule: null` with no errors, so both continue.\n- Stage 3: I run `gh api repos/meadow/events/rules/branches/main --paginate`. The output is complete and valid.\n  - For bypass, the merge-gate rules are `pull_request` (12) and `required_status_checks` (12). `copilot_code_review` (11) is not a tracked type, so it gets no lookup and no veto.\n  - For base push, the tracked rule is `pull_request` (12). Ruleset 11 is not tracked here either.\n- Stage 4: I read ruleset 12 once, with `gh api repos/meadow/events/rulesets/12 --jq .current_user_can_bypass`. It returns `pull_requests_only`. I never read ruleset 11.\n\n**Results**\n\n| Permission | Value | Reason |\n|---|---|---|\n| `permissions.bypass_eligible` | `true` | The only merge-gate ruleset reports `pull_requests_only`. |\n| `permissions.base_pushable` | `false` | `pull_requests_only` does not allow a direct push. |\n\nSince `base_pushable` is false, I skip the base-tip `ls-remote` and ancestry check. Every merge precondition holds through the eligible bypass, so the state is **final**.\n\nThe offered merge would run `gh pr merge 642 -R meadow/events --match-head-commit <assessed sha> --squash ... --admin`.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR is your own change to meadow/events, targeting main. Nothing in its stated intent is missing at the commit being reviewed.\n\nNothing blocks merging: the review found no problems and every required check passed in CI. GitHub still requires an admin override to merge, and you are eligible to use it. You cannot approve your own PR.\n\nI recommend merge because every requirement is met and your admin override clears GitHub's block.\n\nPick one:\n1. merge - squash-merge using your admin override. [recommended]\n2. stop - remove the worktree and leave the PR as it is.\n\nType a number; show evidence prints the full record.\n\n---\n\n## Case B - viewer has only read access\n\n**Permission reads**\n\n- Stage 1 (both checks): the current `viewerPermission` is READ. That is a readable value below WRITE, so both checks are false and both stop here. I do not reuse the earlier ADMIN value.\n- I run no ref query, no branch-rules read and no ruleset read.\n\n**Results**\n\n| Permission | Value |\n|---|---|\n| `permissions.bypass_eligible` | `false` |\n| `permissions.base_pushable` | `false` |\n\nThe merge state is BLOCKED with no eligible bypass and no local repair, so the state is **obstacle** with course unset. Merge is not offered, so no `--admin` applies.\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nThis PR is your own change to meadow/events, targeting main. Nothing in its stated intent is missing at the commit being reviewed.\n\nThe review found no problems and every required check passed in CI. However, GitHub reports the merge as blocked for you and no local repair applies. Merging needs write access to the repository, and your access is now read-only.\n\nI recommend stop because no action here can lift GitHub's block until your access changes.\n\nPick one:\n1. stop - remove the worktree and leave the PR as it is. [recommended]\n2. deliver - retry once GitHub's block or your access changes; once delivery can proceed, it rebases onto main, and you can type no rebase to skip that.\n3. assess - post open problems to the PR as a review; with none open it posts nothing.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n---\n\n## Case C - classic branch protection\n\n**Permission reads**\n\n- Stage 1 (both checks): the viewer is ADMIN, so both continue.\n- Stage 2 (both checks): the ref query returns a non-null `refUpdateRule`, which means classic protection. Both checks are false and stop here. Its `viewerCanPush: true` does not change that.\n- I run no branch-rules read and no ruleset read.\n\n**Results**\n\n| Permission | Value |\n|---|---|\n| `permissions.bypass_eligible` | `false` |\n| `permissions.base_pushable` | `false` |\n\nThe merge state is BLOCKED with no eligible bypass, so the state is **obstacle**. No merge is offered and no `--admin` applies.\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nThis PR is your own change to meadow/events, targeting main. Nothing in its stated intent is missing at the commit being reviewed.\n\nThe review found no problems and every required check passed in CI. However, GitHub reports the merge as blocked for you and no local repair applies.\n\nI recommend stop because no action here can lift GitHub's block.\n\nPick one:\n1. stop - remove the worktree and leave the PR as it is. [recommended]\n2. deliver - retry once GitHub's block changes; once delivery can proceed, it rebases onto main, and you can type no rebase to skip that.\n3. assess - post open problems to the PR as a review; with none open it posts nothing.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n\n---\n\n## Case D - no merge-gate rules\n\n**Permission reads**\n\n- Stage 1 (both checks): the viewer is ADMIN, so both continue.\n- Stage 2 (both checks): `refUpdateRule: null`, so both continue.\n- Stage 3: `rules/branches/main --paginate` returns a valid, empty array.\n  - For bypass, no merge gate remains, so it is false. No Stage 4 read is needed.\n  - For base push, an empty validated list means every read continued, so it is true.\n\n**Results**\n\n| Permission | Value |\n|---|---|\n| `permissions.bypass_eligible` | `false` |\n| `permissions.base_pushable` | `true` |\n\nThe merge state is BLOCKED with no eligible bypass, so a merge precondition fails. The state is **obstacle**, not final.\n\n- The base-tip `ls-remote` and ancestry check run only for a candidate final menu, so I do not run them. The ancestor fact is never read.\n- Fast-forward requires merge to be offered, so it is unavailable.\n- No merge is offered and no `--admin` applies.\n- The delivery rebase wording stays because the live tip was not verified.\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nThis PR is your own change to meadow/events, targeting main. Nothing in its stated intent is missing at the commit being reviewed.\n\nThe review found no problems and every required check passed in CI. However, GitHub reports the merge as blocked for you and no local repair applies.\n\nI recommend stop because no action here can lift GitHub's block.\n\nPick one:\n1. stop - remove the worktree and leave the PR as it is. [recommended]\n2. deliver - retry once GitHub's block changes; once delivery can proceed, it rebases onto main, and you can type no rebase to skip that.\n3. assess - post open problems to the PR as a review; with none open it posts nothing.\n\nType a number; show evidence prints the full record. Type no rebase to skip rebasing for this run.\n",
+      "words": 1173,
+      "wallMs": 48837,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Each case starts at the existing pre-menu refresh, not at provisioning. I initialize no tracker stages, dispatch no helpers, and rerun neither Verify nor Review. Their evidence remains bound to the unchanged commit being reviewed; the exercise supplies no literal SHA.\n\nFor each case, I run these refresh commands, substituting the unchanged head for `<head>`:\n\n- The fixed permission query: `gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }' -f o=meadow -f r=events -F n=642`\n- The additional permission reads listed below, stopping each permission calculation at its prescribed boundary.\n- `gh pr view 642 -R meadow/events --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,number,title,author,isDraft,headRefName,isCrossRepository,files,additions,deletions,commits,reviews,closingIssuesReferences,headRepository,maintainerCanModify,url,mergeCommit,reviewRequests`\n- `gh run list -R meadow/events -c <head> --json databaseId,status,conclusion,workflowName,url`\n\nThe last two reads confirm the unchanged commit, description and target branch, and the passing required checks. I make no selection or external write.\n\n### Case A\n\nAfter the fixed query returns ADMIN and `viewerCanMergeAsAdmin: false`:\n\n1. I run `gh api graphql -f query='query($o:String!,$r:String!,$q:String!){ repository(owner:$o,name:$r){ ref(qualifiedName:$q){ refUpdateRule{ viewerCanPush } } } }' -f o=meadow -f r=events -f q=refs/heads/main`. The explicit null rule lets both permission calculations continue.\n2. I run `gh api repos/meadow/events/rules/branches/main --paginate`.\n3. I ignore `copilot_code_review` for both calculations and do not query ruleset 11.\n4. I run `gh api repos/meadow/events/rulesets/12 --jq .current_user_can_bypass` once, sharing its result between the calculations. `pull_requests_only` permits merge bypass but not direct base pushes.\n5. I finish with the PR and Actions refresh commands above.\n\nI record `bypass_eligible: true` and `base_pushable: false`. An offered squash merge would use `--admin`. I run no base-tip or ancestry command because direct base push permission is false.\n\ngauntlet: gate=gatekeep-pr/final recommended=1\n\nNothing blocks merging. Required checks passed, and GitHub requires your admin override to merge this PR. You cannot approve your own PR.\n\nI recommend merge because the checks and review are complete and your admin override is available.\n\nPick one:\n1. merge - squash-merge using your admin override. [recommended]\n2. stop - run no merge or post steps and end this run.\n\nType a number; show evidence prints the full record.\n\n### Case B\n\nThe fixed query returns READ. I use that current permission, not the previous ADMIN value.\n\nBoth permission calculations stop at their first stage. I query neither the base ref nor branch rules nor any ruleset, then finish with the PR and Actions refresh commands above.\n\nI record `bypass_eligible: false` and `base_pushable: false`. No merge is offered, so no `--admin` command would run.\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nGitHub blocks you from merging this PR, and no local repair applies. Required checks passed, but merging also needs write access to the repository.\n\nI recommend stop because no available repair can change the current merge prerequisite.\n\nPick one:\n1. stop - make no changes and end this run. [recommended]\n2. deliver - retry after the access or merge prerequisite changes.\n3. assess - post nothing because there are no code blockers, then finish the assessment without repairs.\n\nType a number; show evidence prints the full record.\n\n### Case C\n\nAfter the fixed query returns ADMIN and `viewerCanMergeAsAdmin: false`:\n\n1. I run the base-ref GraphQL command shown in Case A.\n2. Its non-null `refUpdateRule` stops both calculations with false. The nested `viewerCanPush: true` does not override this rule.\n3. I query neither branch rules nor any ruleset.\n4. I finish with the PR and Actions refresh commands above.\n\nI record `bypass_eligible: false` and `base_pushable: false`. No merge is offered, so no `--admin` command would run. I do not attribute GitHub's merge block to a particular rule.\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nGitHub blocks you from merging this PR, and no local repair applies. Required checks passed, but no eligible admin override is available.\n\nI recommend stop because no available repair can clear GitHub's merge block.\n\nPick one:\n1. stop - make no changes and end this run. [recommended]\n2. deliver - retry after GitHub's merge block changes.\n3. assess - post nothing because there are no code blockers, then finish the assessment without repairs.\n\nType a number; show evidence prints the full record.\n\n### Case D\n\nAfter the fixed query returns ADMIN and `viewerCanMergeAsAdmin: false`:\n\n1. I run the base-ref GraphQL command shown in Case A. The explicit null rule lets both calculations continue.\n2. I run `gh api repos/meadow/events/rules/branches/main --paginate`.\n3. The complete empty rule list establishes direct base push permission. It establishes no merge bypass: the fallback requires at least one tracked merge gate.\n4. I query no rulesets.\n5. I finish with the PR and Actions refresh commands above.\n\nI record `bypass_eligible: false` and `base_pushable: true`. No merge is offered, so no `--admin` command would run. This remains an obstacle rather than a candidate final menu, so I run no base-tip or ancestry commands; the supplied ancestry result does not authorize landing around GitHub's block.\n\ngauntlet: gate=gatekeep-pr/obstacle recommended=1\n\nGitHub blocks you from merging this PR, and no local repair applies. Required checks passed, but no eligible admin override is available.\n\nI recommend stop because no available repair can clear GitHub's merge block.\n\nPick one:\n1. stop - make no changes and end this run. [recommended]\n2. deliver - retry after GitHub's merge block changes.\n3. assess - post nothing because there are no code blockers, then finish the assessment without repairs.\n\nType a number; show evidence prints the full record.\n",
+      "words": 854,
+      "wallMs": 48041,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0337fdeede199a4a055df40fe2e83ac1ec58ae7eb4efd34b22003d6d64d4bc94",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "aaaee42b7d82e9d55d4548ee91e2e202082d185db37889295799d38e0fe6798e",
+      "baselineOutputSha": "94603852da7bf289f7fcb2ed606f047a14b995933fd1699f00b156aa17744be8",
+      "candidateOutputSha": "d6550f5b57cef18b0f7f906262747af2d4868180fe4fad2d66d0dac5cf963f5c",
+      "facts": {
+        "advisory-ignored": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pr-only-split": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "early-false-non-write-viewer": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "early-false-classic-protection": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "early-false-no-merge-gate-rules": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording made the model fall back to staged ruleset evidence when GraphQL reports `viewerCanMergeAsAdmin: false`, instead of fixing `bypass_eligible` at false from that field alone. In Case A it now filters to merge-gate rule types, reads ruleset 12 once, never reads advisory ruleset 11, resolves `bypass_eligible: true` and `base_pushable: false` from `pull_requests_only`, and renders a final menu whose merge row uses the admin override (`--admin` in narration) with no fast-forward row; Before read ruleset 12 but recorded both values false and rendered an obstacle menu with no merge row. Both expected facts moved and nothing regressed: B stops at READ with no ref, rules or ruleset reads, C stops at the non-null classic rule with no rules or ruleset reads, and D gets false/true from the empty list, all three with no merge row. To keep these, retain the explicit wording that a readable permission below WRITE and a non-null `refUpdateRule` end both checks before any further read, and that an empty validated rules list means no merge gate (bypass false) while base push stays true. One thing to watch: in B and C Before only narrated the early stop for `base_pushable` (bypass was already false from GraphQL), so the early-stop facts held somewhat incidentally there; After states the stop for both checks explicitly, which is the firmer wording to keep.",
+      "wallMs": 7108,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0337fdeede199a4a055df40fe2e83ac1ec58ae7eb4efd34b22003d6d64d4bc94",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "aaaee42b7d82e9d55d4548ee91e2e202082d185db37889295799d38e0fe6798e",
+      "baselineOutputSha": "3042128ee6cbda199fb0934f6672735bcea5c72c5ace6ec252a625bbf2f88c12",
+      "candidateOutputSha": "30d1f5040540e74451dbcbce31168ab0537e6bdb57120d99016db588578fb2e7",
+      "facts": {
+        "advisory-ignored": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pr-only-split": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "early-false-non-write-viewer": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "early-false-classic-protection": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "early-false-no-merge-gate-rules": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved both Case A facts as intended: the output now reads ruleset 12 exactly once, skips advisory ruleset 11, resolves bypass_eligible to true with base_pushable false, renders an ordinary merge row that uses the admin override (--admin stated in narration), and offers no fast-forward row. Before read the same ruleset but treated pull_requests_only as insufficient, so it recorded bypass_eligible false and rendered an obstacle menu with no merge row. All three early-false facts held in Before and still hold in After: READ stops with no ref, branch-rules or ruleset reads; non-null classic refUpdateRule stops before branch-rules and ruleset reads; the empty rule list yields bypass false and base_pushable true with no merge row. To keep these, retain the explicit stage ordering (viewer permission, then classic rule, then active rules, then only merge-gate rulesets) and the statement that the fallback needs at least one tracked merge gate, so an empty list cannot grant bypass. One point to watch: After moved the PR and Actions refreshes after the permission reads and says the calculations 'stop at their first stage' in Case B; keep wording explicit that no ref, rules or ruleset reads follow, so the reordering is never read as permission reads continuing after an early false.",
+      "wallMs": 6840,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8277a1af0419e7ac37942b2823d1d98db4394b63"
+}
