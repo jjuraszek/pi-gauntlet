@@ -6,10 +6,247 @@ var __export = (target, all) => {
 };
 
 // src/bins/gauntlet-performance.mjs
-import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2 } from "node:fs";
 import { homedir } from "node:os";
-import { basename as basename2, join as join4, resolve } from "node:path";
-import { spawnSync as spawnSync2 } from "node:child_process";
+import { basename as basename2, join as join4 } from "node:path";
+
+// extensions/lib/checkout.ts
+import { execFileSync } from "node:child_process";
+import { existsSync as existsSync2, realpathSync, statSync } from "node:fs";
+import { dirname, join as join2, resolve } from "node:path";
+
+// extensions/lib/overrides.ts
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+var locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
+var disk = { exists: existsSync, readFile: (path) => readFileSync(path, "utf8") };
+function readSharedSection(root, section, fs = disk) {
+  const path = locations.map((file) => join(root, file)).find((file) => fs.exists(file));
+  if (!path) return "";
+  const lines = [];
+  let shared = false, selected = false, fence = "";
+  for (const line of (fs.readFile(path) ?? "").split(/\r?\n/)) {
+    if (fence) {
+      if (line.match(/^ {0,3}(`+|~+)[\t ]*$/)?.[1].startsWith(fence)) fence = "";
+    } else {
+      fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
+      const heading = /^(#{1,2})[\t ]+(.*)$/.exec(line);
+      if (heading) {
+        const [, level, name] = heading;
+        if (selected || shared && level === "#") break;
+        if (level === "#") shared = name.trim() === "shared";
+        else selected = shared && name.trim() === section;
+        continue;
+      }
+    }
+    if (selected) lines.push(line);
+  }
+  return lines.join("\n");
+}
+
+// extensions/lib/checkout.ts
+var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
+var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
+var parseGitPath = (r) => {
+  if (r.code !== 0) return void 0;
+  const value = stripTrailingNewline(r.stdout);
+  return value || void 0;
+};
+var checkoutPartArgs = (flag) => ["rev-parse", "--path-format=absolute", flag];
+function parseCheckout(r) {
+  if (r.code !== 0) return void 0;
+  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
+  if (lines.length !== 3 || !lines[0]) return void 0;
+  return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
+}
+var isDir = (p) => {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+};
+function nearestExistingDir(absPath) {
+  let p = absPath;
+  while (!(existsSync2(p) && isDir(p))) {
+    const parent = dirname(p);
+    if (parent === p) return p;
+    p = parent;
+  }
+  return p;
+}
+var JJ_ROOT_ARGS = ["root"];
+function parseJjRoot(r) {
+  if (r.code !== 0) return void 0;
+  const toplevel = stripTrailingNewline(r.stdout);
+  if (!toplevel) return void 0;
+  return { toplevel, isPrimary: isDir(join2(toplevel, ".jj", "repo")) };
+}
+function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
+  const cwd = nearestExistingDir(absPath);
+  const r = git(CHECKOUT_ARGS, cwd);
+  const g = parseCheckout(r);
+  if (g) return { ...g, via: "git" };
+  if (r.code === 0) {
+    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
+    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
+    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
+  }
+  const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
+  return j ? { ...j, via: "jj" } : void 0;
+}
+var commandSync = (bin, diagnostic = false) => (args, cwd) => {
+  try {
+    const stdout = execFileSync(bin, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", diagnostic ? "pipe" : "ignore"],
+      timeout: 5e3,
+      env: diagnostic ? { ...process.env, LC_ALL: "C" } : void 0
+    });
+    return { code: 0, stdout };
+  } catch (e) {
+    const { status, stderr } = e;
+    return { code: typeof status === "number" ? status : 1, stdout: "", ...diagnostic && { stderr } };
+  }
+};
+var gitSync = commandSync("git");
+var jjSync = commandSync("jj");
+var safeRealpath = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+var gitBranch = (cwd, git) => {
+  const r = git(["branch", "--show-current"], cwd);
+  if (r.code !== 0) return null;
+  const branch = r.stdout.trim();
+  return branch || null;
+};
+var firstPorcelainWorktree = (r) => {
+  if (r.code !== 0) return void 0;
+  const sep = r.stdout.includes("\0") ? "\0" : /\r?\n/;
+  for (const record of r.stdout.split(sep)) {
+    if (record.startsWith("worktree ")) {
+      const p = record.slice("worktree ".length);
+      if (p) return p;
+    }
+  }
+  return void 0;
+};
+function resolvePrimaryCheckout(sessionCwd, git = gitSync, jj = jjSync) {
+  const checkout = checkoutOfSync(sessionCwd, git, jj);
+  if (checkout?.via === "git") {
+    const canonicalToplevel = safeRealpath(checkout.toplevel);
+    let primaryPath = canonicalToplevel;
+    if (!checkout.isPrimary) {
+      const z = git(["worktree", "list", "--porcelain", "-z"], canonicalToplevel);
+      const first = firstPorcelainWorktree(z.code === 0 ? z : git(["worktree", "list", "--porcelain"], canonicalToplevel));
+      if (first) primaryPath = safeRealpath(first);
+    }
+    return { path: primaryPath, branch: gitBranch(primaryPath, git) };
+  }
+  if (checkout?.via === "jj" && checkout.isPrimary) {
+    return { path: safeRealpath(checkout.toplevel), branch: null };
+  }
+  return { path: safeRealpath(sessionCwd), branch: null };
+}
+function parseCloneUrl(value) {
+  if (/\s|\\/.test(value)) return null;
+  let host, path;
+  if (/^(ssh|https?|git):\/\//.test(value)) {
+    if (/^\w+:\/\/\//.test(value)) return null;
+    try {
+      const url = new URL(value);
+      host = url.hostname;
+      path = url.pathname.slice(1);
+      if (url.search || url.hash) return null;
+    } catch {
+      return null;
+    }
+  } else {
+    if (value.includes("://") || /^[a-z]:\//i.test(value)) return null;
+    const scp = /^(?:[^@/:\s]+@)?([^/:\s]+):([^\s]+)$/.exec(value);
+    if (!scp) return null;
+    [, host, path] = scp;
+  }
+  path = path.replace(/\/+$/, "").replace(/\.git$/, "");
+  const name = path.split("/").at(-1);
+  if (!host || !name || host === "." || host === ".." || name === "." || name === "..") return null;
+  return { name, identity: `${host}/${path}`.toLowerCase() };
+}
+function resolveDeclaredSiblings(primary) {
+  const section = readSharedSection(primary, "siblings");
+  return [...section.matchAll(/^- sibling:([^\n]*)$/gm)].map(([line, raw]) => {
+    const url = raw.trim();
+    const parsed = parseCloneUrl(url);
+    if (!parsed) return { line, url, status: "invalid-config" };
+    const path = join2(dirname(primary), parsed.name);
+    const sibling = { line, url, path, ...parsed };
+    if (!existsSync2(path)) return { ...sibling, status: "not-found" };
+    if (safeRealpath(path) === safeRealpath(primary)) return { ...sibling, status: "equals-home" };
+    const top = parseGitPath(gitSync(["rev-parse", "--show-toplevel"], path));
+    if (top !== safeRealpath(path)) return { ...sibling, status: "not-a-checkout" };
+    const origin = gitSync(["config", "--get", "remote.origin.url"], path);
+    if (origin.code !== 0) return { ...sibling, status: "no-origin" };
+    const actual = parseCloneUrl(origin.stdout.trim());
+    return { ...sibling, status: !actual ? "unparseable-origin" : actual.identity === parsed.identity ? "found" : "wrong-repo" };
+  });
+}
+var probeGit = commandSync("git", true);
+function resolveRepoTargets({ cwd, rawPaths }) {
+  const targets = [];
+  const warnings = [];
+  const seen = /* @__PURE__ */ new Set();
+  const add2 = (path, source) => {
+    if (!existsSync2(path)) return void warnings.push(`${path}: not found`);
+    if (!isDir(path)) return void warnings.push(`${path}: not a directory`);
+    let outside = false;
+    const co = checkoutOfSync(path, (args, dir) => {
+      const result = probeGit(args, dir);
+      outside = result.code === 128 && /^fatal: not a git repository \(or any (?:of the )?parent/.test(result.stderr ?? "");
+      return result;
+    });
+    if (co?.via !== "git") {
+      if (!outside || co || source === "sibling") return void warnings.push(`${path}: cannot confirm Git checkout`);
+      if (source === "cwd") {
+        if (!rawPaths.length) warnings.push(`no repository found at ${cwd}`);
+        return;
+      }
+      const canonical = safeRealpath(path);
+      if (!seen.has(canonical)) targets.push({ kind: "dir", path: canonical, source });
+      seen.add(canonical);
+      return;
+    }
+    const root = co.toplevel;
+    let primary = root;
+    try {
+      primary = resolvePrimaryCheckout(root).path || root;
+    } catch {
+    }
+    primary = safeRealpath(primary);
+    if (!seen.has(primary)) targets.push({ kind: "git", root, primary, source });
+    seen.add(primary);
+    return primary;
+  };
+  const home = add2(cwd, "cwd");
+  if (home && !rawPaths.length) {
+    for (const sibling of resolveDeclaredSiblings(home)) {
+      if (sibling.status === "found") add2(sibling.path, "sibling");
+      else warnings.push(`${sibling.line}: ${sibling.status}`);
+    }
+  }
+  for (const raw of rawPaths) {
+    const paths = existsSync2(resolve(cwd, raw)) ? [raw] : raw.split(",").map((p) => p.trim()).filter(Boolean);
+    for (const path of paths) add2(resolve(cwd, path), "explicit");
+  }
+  return { targets, warnings };
+}
+
+// src/bins/gauntlet-performance.mjs
 import process2 from "node:process";
 import { parse as parseYaml2 } from "yaml";
 
@@ -47,102 +284,6 @@ function resolveTelemetry(g) {
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join as join3 } from "node:path";
-
-// extensions/lib/checkout.ts
-import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
-var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
-var parseGitPath = (r) => {
-  if (r.code !== 0) return void 0;
-  const value = stripTrailingNewline(r.stdout);
-  return value || void 0;
-};
-var checkoutPartArgs = (flag) => ["rev-parse", "--path-format=absolute", flag];
-function parseCheckout(r) {
-  if (r.code !== 0) return void 0;
-  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
-  if (lines.length !== 3 || !lines[0]) return void 0;
-  return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
-}
-var isDir = (p) => {
-  try {
-    return statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-function nearestExistingDir(absPath) {
-  let p = absPath;
-  while (!(existsSync(p) && isDir(p))) {
-    const parent = dirname(p);
-    if (parent === p) return p;
-    p = parent;
-  }
-  return p;
-}
-var JJ_ROOT_ARGS = ["root"];
-function parseJjRoot(r) {
-  if (r.code !== 0) return void 0;
-  const toplevel = stripTrailingNewline(r.stdout);
-  if (!toplevel) return void 0;
-  return { toplevel, isPrimary: isDir(join(toplevel, ".jj", "repo")) };
-}
-function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
-  const cwd = nearestExistingDir(absPath);
-  const r = git(CHECKOUT_ARGS, cwd);
-  const g = parseCheckout(r);
-  if (g) return { ...g, via: "git" };
-  if (r.code === 0) {
-    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
-    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
-    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
-    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
-  }
-  const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
-  return j ? { ...j, via: "jj" } : void 0;
-}
-var commandSync = (bin) => (args, cwd) => {
-  try {
-    const stdout = execFileSync(bin, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 });
-    return { code: 0, stdout };
-  } catch (e) {
-    const status = e.status;
-    return { code: typeof status === "number" ? status : 1, stdout: "" };
-  }
-};
-var gitSync = commandSync("git");
-var jjSync = commandSync("jj");
-
-// extensions/lib/overrides.ts
-import { existsSync as existsSync2, readFileSync } from "node:fs";
-import { join as join2 } from "node:path";
-var locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
-var disk = { exists: existsSync2, readFile: (path) => readFileSync(path, "utf8") };
-function readSharedSection(root, section, fs = disk) {
-  const path = locations.map((file) => join2(root, file)).find((file) => fs.exists(file));
-  if (!path) return "";
-  const lines = [];
-  let shared = false, selected = false, fence = "";
-  for (const line of (fs.readFile(path) ?? "").split(/\r?\n/)) {
-    if (fence) {
-      if (line.match(/^ {0,3}(`+|~+)[\t ]*$/)?.[1].startsWith(fence)) fence = "";
-    } else {
-      fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
-      const heading = /^(#{1,2})[\t ]+(.*)$/.exec(line);
-      if (heading) {
-        const [, level, name] = heading;
-        if (selected || shared && level === "#") break;
-        if (level === "#") shared = name.trim() === "shared";
-        else selected = shared && name.trim() === section;
-        continue;
-      }
-    }
-    if (selected) lines.push(line);
-  }
-  return lines.join("\n");
-}
 
 // extensions/lib/vcs.ts
 import { spawnSync } from "node:child_process";
@@ -256,34 +397,77 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
-function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
+function readTelemetryBranch(root, { remote = "origin", prefix = "", publish = true } = {}) {
   const records = [];
-  let warning;
-  try {
-    const synced = syncTelemetryBranch(root, /* @__PURE__ */ new Map(), remote);
-    warning = synced.warning;
-    if (synced.pushed) {
-      const fetched = fetchBranch(root, remote);
-      warning = fetched.ok ? void 0 : `fetch failed: ${fetched.stderr}`;
-    }
-    const tip = gitRun(["rev-parse", "--verify", trackingRef(remote)], root);
-    if (!tip.ok) return { records, warning: [warning, "no telemetry ref fetched yet"].filter(Boolean).join("; ") };
-    const prefixes = Array.isArray(prefix) ? prefix : [prefix];
-    const tree = gitRun(["ls-tree", "-r", "-z", tip.stdout, "--", ...prefixes.filter(Boolean)], root);
-    if (!tree.ok) throw new Error(tree.stderr);
-    for (const entry of tree.stdout.split("\0").filter(Boolean)) {
+  const prefixes = Array.isArray(prefix) ? prefix : [prefix];
+  const git = (...args) => {
+    const result = gitRun(args, root, void 0, { raw: true });
+    if (!result.ok) throw new Error(result.stderr);
+    return result.stdout;
+  };
+  const readTree = (tip, localAhead = false, changed) => {
+    const tree = git("ls-tree", "-r", "-z", tip, "--", ...prefixes.filter(Boolean));
+    for (const entry of tree.split("\0").filter(Boolean)) {
       const tab = entry.indexOf("	");
       const path = entry.slice(tab + 1);
       const [, type, sha] = entry.slice(0, tab).split(" ");
       if (type !== "blob" || !prefixes.some((p) => path.startsWith(p)) || !path.endsWith(".yaml")) continue;
-      const blob = gitRun(["cat-file", "blob", sha], root, void 0, { raw: true });
-      if (!blob.ok) throw new Error(blob.stderr);
-      records.push({ path, bytes: blob.stdout });
+      if (changed && !changed.has(path)) continue;
+      records.push({ path, bytes: git("cat-file", "blob", sha), ...localAhead && { localAhead } });
     }
-    return { records, warning };
+  };
+  const tracking = trackingRef(remote);
+  const warnings = [];
+  const status = { source: "empty", warnings, publishedPrefixRecords: 0 };
+  try {
+    let fetchError;
+    if (publish) {
+      const synced = syncTelemetryBranch(root, /* @__PURE__ */ new Map(), remote);
+      if (synced.pushed) {
+        const fetched = fetchBranch(root, remote);
+        if (!fetched.ok) warnings.push(`fetch failed: ${fetched.stderr}`);
+      } else if (synced.warning) warnings.push(synced.warning);
+    } else {
+      const fetched = fetchBranch(root, remote);
+      if (!fetched.ok) fetchError = fetched.stderr;
+    }
+    const tip = gitRun(["rev-parse", "--verify", tracking], root);
+    if (fetchError) warnings.push(`offline refresh failed (${fetchError})${tip.ok ? "; using cached tracking ref" : ""}`);
+    if (tip.ok) {
+      readTree(tip.stdout);
+      status.publishedPrefixRecords = records.length;
+      status.source = fetchError ? "cached" : "fetched";
+    } else if (publish) warnings.push("no telemetry ref fetched yet");
+    if (!publish) {
+      const local = gitRun(["rev-parse", "--verify", TELEMETRY_REF], root);
+      if (local.ok && tip.ok) {
+        const [left, right] = git("rev-list", "--left-right", "--count", `${local.stdout}...${tip.stdout}`).trim().split(/\s+/).map(Number);
+        status.localAheadCommits = left;
+        if (left && right) {
+          status.diverged = true;
+          warnings.push(`local telemetry ref diverged from ${remote} (${left} local, ${right} remote); local ahead records take precedence`);
+        }
+        if (left) {
+          const changed = /* @__PURE__ */ new Set();
+          const commits = git("rev-list", "--reverse", "--topo-order", local.stdout, `^${tip.stdout}`);
+          for (const sha of commits.trim().split("\n")) {
+            const paths = git("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=AM", "-r", "-z", sha);
+            for (const path of paths.split("\0")) changed.add(path);
+          }
+          readTree(local.stdout, true, changed);
+        }
+      } else if (local.ok) {
+        readTree(local.stdout, true);
+        if (records.length) status.source = "local-only";
+      }
+      status.localAheadRecords = records.length - status.publishedPrefixRecords;
+      if (!records.length) status.source = "empty";
+      if (!status.publishedPrefixRecords) warnings.push(records.length ? "no published telemetry history found" : "no published or local telemetry history found");
+    }
   } catch (error) {
-    return { records, warning: [warning, `read failed: ${error.message}`].filter(Boolean).join("; ") };
+    warnings.push(`read failed: ${error.message}`);
   }
+  return { records, warning: warnings.join("; ") || void 0, ...!publish && { status } };
 }
 
 // extensions/lib/telemetry-record.ts
@@ -325,6 +509,16 @@ var semver = (s) => {
   const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(typeof s === "string" ? s.trim() : "");
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : void 0;
 };
+var majorOf = (version) => {
+  const parsed = semver(version);
+  return parsed ? `${parsed[0]}.x` : "unknown";
+};
+var compareMajor = (a, b, descending = false) => {
+  if (a === b) return 0;
+  if (a === "unknown") return 1;
+  if (b === "unknown") return -1;
+  return (parseInt(a, 10) - parseInt(b, 10)) * (descending ? -1 : 1);
+};
 var cmpSemver = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
 var str = (v) => typeof v === "string" ? v : null;
@@ -357,9 +551,38 @@ var table = (header, rows) => {
 var runs_exports = {};
 __export(runs_exports, {
   aggregate: () => aggregate,
+  aggregateRoles: () => aggregateRoles,
+  bigStats: () => bigStats,
+  callsOf: () => callsOf,
   key: () => key,
-  renderText: () => renderText
+  renderRoles: () => renderRoles,
+  renderText: () => renderText,
+  sumFindings: () => sumFindings
 });
+function callsOf(phase) {
+  const raw = phase?.parent_calls;
+  if (!Array.isArray(raw)) return null;
+  return raw.filter((c) => Array.isArray(c) && c.length === 3 && c.every((v) => num(v) !== null));
+}
+function bigStats(calls) {
+  if (calls === null) return { big_calls: null, big_write_share: null };
+  const total = calls.reduce((a, c) => a + c[1], 0);
+  const bigs = calls.filter((c) => c[1] > BIG_CACHE_WRITE);
+  const big = bigs.reduce((a, c) => a + c[1], 0);
+  return { big_calls: bigs.length, big_write_share: total === 0 ? null : big / total };
+}
+function sumFindings(reviews) {
+  return Object.fromEntries(["blocker", "major", "minor"].map((severity) => {
+    const counters = reviews.map((review) => {
+      if (!obj(review)) return null;
+      if (!Object.hasOwn(review, "findings")) return 0;
+      const findings = obj(review.findings);
+      if (!findings) return null;
+      return Object.hasOwn(findings, severity) ? num(findings[severity]) : 0;
+    });
+    return [severity, counters.includes(null) ? null : counters.reduce((a, b) => a + b, 0)];
+  }));
+}
 var key = "runs";
 var HEADER = ["run_id", "repo", "spec", "version", "status", "engine", "iterations", "wall", "b/p/i/v/s min", "tokens", "cost", "models", "disp", "disp/task", "coord", "grants", "reopens", "loops", "findings", "council", "big"];
 var runRow = (r) => [
@@ -418,41 +641,196 @@ ${table(["path", "bytes", "reads", "share"], ranked)}` : header);
   }
   return blocks.join("\n\n");
 };
+var TARGETS = [
+  "spec-council-member",
+  "spec-council-synthesizer",
+  "conformance-reviewer",
+  "wave-reviewer",
+  "plan-writer",
+  "loop-implementer",
+  "implementer"
+];
+var LEG_ROLES = { "gatekeep-pr": "pr-gatekeeper", "check-delivery": "delivery-checker", "shape-ticket": "leg:shape-ticket" };
+var recordedModels = (item) => Array.isArray(item.models) ? item.models.filter((m) => str(m)) : [];
+function personaAssignment({ events, events_dropped }, role, persona) {
+  const models = recordedModels(persona);
+  if (!models.length) return { assignment: "unrecorded" };
+  const dispatches = events.filter((e) => e.kind === "dispatch" && e.agent === role);
+  const observed = /* @__PURE__ */ new Set([...models, ...dispatches.map((e) => str(e.model)).filter(Boolean)]);
+  if (observed.size > 1) return { assignment: "mixed", models: [...observed].sort() };
+  const count = num(persona.dispatches);
+  const covered = count > 1 && events_dropped === 0 && dispatches.length === count && dispatches.every((e) => e.model === models[0]);
+  if (count !== 1 && !covered) return { assignment: "unrecorded" };
+  const suffix = /:(off|minimal|low|medium|high|xhigh|max)$/.exec(models[0]);
+  return { assignment: "attributed", model: suffix ? models[0].slice(0, suffix.index) : models[0], thinking: suffix?.[1] ?? "unrecorded" };
+}
+function phaseAssignment({ events, events_dropped }, phase, data) {
+  const model = str(data.model);
+  if (!model) return { assignment: "unrecorded" };
+  const thinking = str(data.thinking) || "unrecorded";
+  const drivers = /* @__PURE__ */ new Set([`${model}:${thinking}`]);
+  let starts = 0, current = model, level = thinking;
+  for (const e of events) {
+    if (e.kind === "phase" && e.name === phase) {
+      starts++;
+      current = str(e.model) || "unrecorded";
+      level = str(e.thinking) || "unrecorded";
+    } else if (e.kind === "config_change" && e.phase === phase) {
+      if (str(e.model) && e.model !== current) {
+        current = e.model;
+        level = "unrecorded";
+      }
+      level = str(e.thinking) || level;
+    } else continue;
+    drivers.add(`${current}:${level}`);
+  }
+  if (starts > 1 || drivers.size > 1) return { assignment: "mixed", models: [...drivers].sort() };
+  if (events_dropped !== 0) return { assignment: "unrecorded" };
+  return { assignment: "attributed", model, thinking };
+}
+var repoCounts = (rows) => Object.fromEntries([...Map.groupBy(rows, (r) => r.repo)].map(([repo, group]) => [repo, group.length]));
+var totalTokens = (items) => sumOrNull(items.flatMap((item) => TOKEN_KEYS.map((k) => num(item.tokens?.[k]))));
+function roleCoverage(rows) {
+  return {
+    runs: rows.length,
+    shipped: rows.filter((r) => r.status === "shipped" && !r.truncated).length,
+    truncated: rows.filter((r) => r.truncated).length,
+    per_repo: repoCounts(rows)
+  };
+}
+function roleSummary(entries, name, kind) {
+  const phase = kind === "phase";
+  const role = phase ? `phase:${name}` : name;
+  const observations = [];
+  for (const entry of entries) {
+    const data = obj(phase ? entry.readPhases[name] : entry.personas[name]);
+    if (!data) continue;
+    const assignment = phase ? phaseAssignment(entry, name, data) : personaAssignment(entry, name, data);
+    observations.push({ assignment, data, row: entry.row, review: obj(entry.reviews?.[name]) });
+  }
+  const assignments = [];
+  for (const group of Map.groupBy(observations, (o) => JSON.stringify(o.assignment)).values()) {
+    const bucket = { ...group[0].assignment, ...roleCoverage(group.map((o) => o.row)) };
+    const items = group.map((o) => o.data);
+    const tokens = totalTokens(items);
+    const cost = sumOrNull(items.map((item) => num(item.tokens?.cost)));
+    if (phase) {
+      const recorded = items.map(callsOf).filter((c) => c !== null);
+      const calls = recorded.length ? recorded.flat() : null;
+      assignments.push({
+        ...bucket,
+        phase_duration_s: sumOrNull(items.map((p) => num(p.duration_s))),
+        phase_tokens: tokens,
+        phase_cost: cost,
+        parent_calls: calls?.length ?? null,
+        ...bigStats(calls)
+      });
+    } else {
+      const reviews = group.map((o) => o.review).filter(Boolean);
+      assignments.push({
+        ...bucket,
+        dispatches: sumOrNull(items.map((p) => num(p.dispatches))),
+        tokens,
+        cost,
+        reviews: reviews.length ? { nonzero_exit: sumOrNull(reviews.map((r) => num(r.nonzero_exit))), findings: sumFindings(reviews) } : null
+      });
+    }
+  }
+  return { role, kind, status: observations.length ? "recorded" : "no_runs", ...roleCoverage(observations.map((o) => o.row)), assignments };
+}
+function aggregateRoles(entries, legs) {
+  const byMajor = Map.groupBy(entries, (e) => majorOf(e.row.version));
+  const legGroups = Map.groupBy(legs, (leg) => majorOf(leg.gauntlet_version));
+  const majors = /* @__PURE__ */ new Set([...byMajor.keys(), ...legGroups.keys()]);
+  return [...majors].sort(compareMajor).map((major) => {
+    const pool = byMajor.get(major) ?? [];
+    const others = new Set(pool.flatMap((e) => Object.keys(e.personas).filter((name) => obj(e.personas[name]) && !TARGETS.includes(name))));
+    const roles = [
+      ...TARGETS.map((name) => roleSummary(pool, name, "persona")),
+      ...PHASES.map((name) => roleSummary(pool, name, "phase")),
+      ...[...others].sort().map((name) => roleSummary(pool, name, "persona"))
+    ];
+    for (const [skill, role] of Object.entries(LEG_ROLES)) {
+      const matches = (legGroups.get(major) ?? []).filter((leg) => leg.skill === skill);
+      if (!matches.length) continue;
+      roles.push({
+        role,
+        kind: "leg",
+        skill,
+        status: "unmeasured_leg",
+        legs: matches.length,
+        per_repo: repoCounts(matches),
+        models: [...new Set(matches.flatMap(recordedModels))].sort(),
+        tokens: totalTokens(matches),
+        cost: sumOrNull(matches.map((l) => num(l.cost)))
+      });
+    }
+    return { major, roles };
+  });
+}
+var formatRepos = (counts) => Object.keys(counts).sort().map((repo) => `${repo}=${counts[repo]}`).join(", ");
+var coverageText = (r) => `runs=${r.runs} shipped=${r.shipped} truncated=${r.truncated} ${formatRepos(r.per_repo)}`.trimEnd();
+function renderRoles(roleGroups) {
+  const lines = ["roles"];
+  for (const { major, roles } of roleGroups) {
+    lines.push(`major: ${major}`);
+    for (const r of roles) {
+      if (r.kind === "leg") {
+        lines.push(`${r.role} ${r.status} skill=${r.skill} legs=${r.legs} ${formatRepos(r.per_repo)} pooled models=${r.models.join(",") || "-"} tokens=${dash(r.tokens)} cost=${fmtCost(r.cost)}`);
+        continue;
+      }
+      const source = r.kind !== "phase" ? "" : r.role === "phase:brainstorm" ? " session-startup" : ` piGauntlet.phaseModels.${r.role.slice(6)}`;
+      lines.push(`${r.role}${source} ${r.status} ${coverageText(r)}`);
+      for (const a of r.assignments) {
+        const label = a.model ? `${a.model}:${a.thinking}` : a.models?.join(",") ?? "";
+        const prefix = `  ${a.assignment} ${label} ${coverageText(a)}`;
+        if (r.kind === "phase") {
+          lines.push(`${prefix} parent_calls=${dash(a.parent_calls)} big_calls=${dash(a.big_calls)} big_write_share=${dash(a.big_write_share)} phase-total (incl. subagents) duration_s=${dash(a.phase_duration_s)} tokens=${dash(a.phase_tokens)} cost=${fmtCost(a.phase_cost)}`);
+        } else {
+          const review = a.reviews ? ` nonzero_exit=${dash(a.reviews.nonzero_exit)} findings(b/M/m)=${findingsCell(a.reviews.findings)}` : "";
+          lines.push(`${prefix} dispatches=${dash(a.dispatches)} tokens=${dash(a.tokens)} cost=${fmtCost(a.cost)}${review}`);
+        }
+      }
+    }
+  }
+  return lines.join("\n");
+}
 
 // src/bins/performance/versions.mjs
 var versions_exports = {};
 __export(versions_exports, {
   aggregate: () => aggregate2,
+  aggregateByRepo: () => aggregateByRepo,
   key: () => key2,
+  renderByRepo: () => renderByRepo,
   renderText: () => renderText2
 });
 var key2 = "by_version";
-var HEADER2 = ["repo", "version", "n", "shipped", "truncated", "wall p50/max", "tokens p50/max", "cost p50/max", "disp p50", "grants p50/max", "reopens p50/max", "loops p50/max", "findings p50 b/M/m", "models"];
-var versionOrder = (a, b) => {
-  const x = semver(a), y = semver(b);
-  return x && y ? cmpSemver(x, y) : x ? -1 : y ? 1 : 0;
-};
-function aggregate2(entries) {
-  const rows = entries.map((e) => e.row);
+var HEADER2 = ["n", "shipped", "truncated", "wall p50/max", "tokens p50/max", "cost p50/max", "cost total", "disp p50", "grants p50/max", "reopens p50/max", "loops p50/max", "findings p50 b/M/m", "models"];
+var aggregate2 = (entries) => rollup(entries, false);
+var aggregateByRepo = (entries) => rollup(entries, true);
+function rollup(entries, byRepo) {
   const groups = /* @__PURE__ */ new Map();
-  for (const r of rows) {
-    const key4 = JSON.stringify([r.repo, r.version]);
-    if (!groups.has(key4)) groups.set(key4, []);
-    groups.get(key4).push(r);
+  for (const { row } of entries) {
+    const major = majorOf(row.version);
+    const key4 = byRepo ? JSON.stringify([major, row.repo]) : major;
+    if (!groups.has(key4)) groups.set(key4, { major, rows: [] });
+    groups.get(key4).rows.push(row);
   }
-  return [...groups.values()].sort(([a], [b]) => a.repo.localeCompare(b.repo) || versionOrder(a.version, b.version)).map((all) => {
+  return [...groups.values()].map(({ major, rows: all }) => {
     const shipped = all.filter((r) => r.status === "shipped" && !r.truncated);
     const models = {};
     for (const r of shipped) for (const m of r.models) models[m] = (models[m] ?? 0) + 1;
     return {
-      repo: all[0].repo,
-      version: all[0].version,
+      major,
+      ...byRepo ? { repo: all[0].repo } : { repos: [...new Set(all.map((r) => r.repo))].sort() },
       n: all.length,
       shipped: shipped.length,
       truncated: all.filter((r) => r.truncated).length,
       wall_s: stat(shipped, (r) => r.wall_s),
       tokens: stat(shipped, (r) => r.tokens),
       cost: stat(shipped, (r) => r.cost),
+      cost_total: sumOrNull(shipped.map((r) => num(r.cost))),
       dispatches: { p50: stat(shipped, (r) => r.dispatches).p50 },
       grants: stat(shipped, (r) => r.grants),
       reopens: stat(shipped, (r) => r.reopens),
@@ -464,17 +842,18 @@ function aggregate2(entries) {
       },
       models
     };
-  });
+  }).sort((a, b) => compareMajor(a.major, b.major) || (byRepo ? a.repo.localeCompare(b.repo) : 0));
 }
 var versionRow = (g) => [
-  g.repo,
-  g.version,
+  g.major,
+  g.repo ?? g.repos.join(", "),
   String(g.n),
   String(g.shipped),
   String(g.truncated),
   pair(g.wall_s, fmtMin),
   pair(g.tokens, fmtCount),
   pair(g.cost, fmtCost),
+  fmtCost(g.cost_total),
   dash(g.dispatches.p50),
   pair(g.grants, dash),
   pair(g.reopens, dash),
@@ -482,7 +861,8 @@ var versionRow = (g) => [
   `${dash(g.findings.blocker.p50)}/${dash(g.findings.major.p50)}/${dash(g.findings.minor.p50)}`,
   Object.entries(g.models).map(([m, n]) => `${m}:${n}`).join(",") || "-"
 ];
-var renderText2 = (agg) => ["by version", table(HEADER2, agg.map(versionRow))].join("\n");
+var renderText2 = (agg) => ["by version", table(["major", "repos", ...HEADER2], agg.map(versionRow))].join("\n");
+var renderByRepo = (agg) => ["by repo", table(["major", "repo", ...HEADER2], agg.map(versionRow))].join("\n");
 
 // src/bins/performance/council.mjs
 var council_exports = {};
@@ -525,17 +905,21 @@ function aggregate3(entries) {
     const members = obj(obj(e.council)?.members);
     if (!members) continue;
     const roster = Object.keys(members).sort();
-    const k = JSON.stringify([e.row.repo, roster]);
-    if (!groups.has(k)) groups.set(k, { repo: e.row.repo, roster, entries: [] });
+    const major = majorOf(e.row.version);
+    const k = JSON.stringify([major, roster]);
+    if (!groups.has(k)) groups.set(k, { major, roster, entries: [] });
     groups.get(k).entries.push(e);
     groups.get(k).last = i;
   }
-  return [...groups.values()].sort((a, b) => b.last - a.last).map((g) => {
+  return [...groups.values()].sort((a, b) => compareMajor(a.major, b.major, true) || b.last - a.last).map((g) => {
     const runs = g.entries.length;
+    const assessed = runs >= MIN_RUNS;
+    const repos = /* @__PURE__ */ Object.create(null);
     const members = {};
     for (const m of g.roster) members[m] = { dispatches: 0, ...Object.fromEntries(COUNTERS.map((c) => [c, zero()])) };
     const chairs = /* @__PURE__ */ new Map();
     for (const e of g.entries) {
+      repos[e.row.repo] = (repos[e.row.repo] ?? 0) + 1;
       for (const m of g.roster) {
         const src = obj(e.council.members[m]);
         members[m].dispatches += num(src?.dispatches) ?? 0;
@@ -552,21 +936,22 @@ function aggregate3(entries) {
     }
     for (const m of g.roster) members[m].unique_applied_nonminor_per_run = (members[m].unique_applied.blocker + members[m].unique_applied.major) / runs;
     const chairList = [...chairs.values()].sort((a, b) => b.runs - a.runs || a.model.localeCompare(b.model)).map((c) => ({ model: c.model, runs: c.runs, avg_clusters: c.clusters / c.runs, avg_members_reported: c.reported / c.runs, retried_runs: c.retried_runs }));
-    return { repo: g.repo, roster: g.roster, runs, members, chairs: chairList, flags: runs >= MIN_RUNS ? flagsFor(members, runs) : [] };
+    return { major: g.major, repos, roster: g.roster, runs, assessed, members, chairs: chairList, flags: assessed ? flagsFor(members, runs) : [] };
   });
 }
 function renderText3(agg) {
   if (!agg.length) return "council\nno council data in selected records";
   const out = ["council", "severity is the chair's consolidated severity (highest any co-raiser assigned), not the member's own"];
   for (const g of agg) {
-    out.push(`repo: ${g.repo}`, `roster (${g.runs} runs): ${g.roster.join(", ")}`);
+    const repos = Object.keys(g.repos).sort().map((repo) => `${repo}=${g.repos[repo]}`).join(", ");
+    out.push(`major: ${g.major}   repos: ${repos}`, `roster (${g.runs} runs): ${g.roster.join(", ")}`);
     const rows = g.roster.map((m) => {
       const x = g.members[m];
       return [m, cell(x.total), cell(x.unique), cell(x.applied), cell(x.unique_applied), cell(x.deferred), cell(x.rejected), x.unique_applied_nonminor_per_run.toFixed(2)];
     });
     for (const line of table(HEADER3, rows).split("\n")) out.push(`  ${line}`);
     for (const c of g.chairs) out.push(`  chair: ${c.model} - ${c.runs} runs, avg ${c.avg_clusters.toFixed(1)} clusters from ${c.avg_members_reported.toFixed(1)} members reported, retried in ${c.retried_runs}`);
-    if (g.runs < MIN_RUNS) out.push(`  not enough runs to assess (${g.runs} of ${MIN_RUNS})`);
+    if (!g.assessed) out.push(`  not enough runs to assess (${g.runs} of ${MIN_RUNS})`);
     for (const f of g.flags) out.push(`  flag: ${f.member} - ${f.detail}`);
   }
   return out.join("\n");
@@ -758,9 +1143,14 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
 }
 
 // src/bins/gauntlet-performance.mjs
-var SECTIONS = [runs_exports, versions_exports, council_exports];
+var SECTIONS = [
+  runs_exports,
+  versions_exports,
+  { key: "by_repo", aggregate: aggregateByRepo, renderText: renderByRepo },
+  council_exports
+];
 var usage = () => {
-  process2.stderr.write("usage: gauntlet-performance [--dir <telemetry dir>]... [--since <version>] [--json]\n");
+  process2.stderr.write("usage: gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions] [--json]\n");
   process2.exit(1);
 };
 function parseArgs(argv) {
@@ -769,53 +1159,58 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === "--dir" && argv[i + 1] !== void 0 && !argv[i + 1].startsWith("--")) opts.dirs.push(argv[++i]);
     else if (a === "--since" && argv[i + 1] !== void 0 && !argv[i + 1].startsWith("--")) opts.since = argv[++i];
+    else if (a === "--all-versions") opts.all = true;
     else if (a === "--json") opts.json = true;
     else usage();
   }
-  if (opts.since !== void 0 && !semver(opts.since)) usage();
+  if (opts.since !== void 0 && (opts.all || !semver(opts.since))) usage();
   return opts;
 }
-function readLayer(file) {
+function versionFloor(opts) {
+  if (opts.since) return { since: opts.since, source: "since" };
+  if (opts.all) return { since: null, source: "all" };
+  const file = new URL(import.meta.url.endsWith("/src/bins/gauntlet-performance.mjs") ? "../../package.json" : "../package.json", import.meta.url);
+  try {
+    const [major] = semver(JSON.parse(readFileSync2(file, "utf8")).version);
+    return { since: `${major}.0.0`, source: "default-major", installed_major: `${major}.x` };
+  } catch {
+    process2.stderr.write("Cannot determine installed pi-gauntlet version; pass --since <version> or --all-versions\n");
+    process2.exit(1);
+  }
+}
+function readLayer(file, warnings) {
   if (!existsSync3(file)) return {};
   try {
     return JSON.parse(readFileSync2(file, "utf8"));
   } catch (e) {
-    process2.stderr.write(`warning: ${file}: ${e.message}; using {} for this layer
-`);
+    warnings.push(`${file}: ${e.message}; using {} for this layer`);
     return {};
   }
 }
-function branchCorpus(root) {
+function branchCorpus({ primary, kind, source }, warnings) {
   const agentDir = process2.env.PI_CODING_AGENT_DIR || join4(homedir(), ".pi", "agent");
-  const preset = readLayer(join4(agentDir, "settings.json"));
-  const repo = readLayer(join4(root, ".pi", "settings.json"));
+  const preset = readLayer(join4(agentDir, "settings.json"), warnings);
+  const repo = readLayer(join4(primary, ".pi", "settings.json"), warnings);
   const t = resolveTelemetry(mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet));
-  if (t.warning) process2.stderr.write(`warning: ${t.warning}
-`);
-  const label = telemetryRepo(root);
+  const label = telemetryRepo(primary);
+  if (t.warning) warnings.push(`${label}: ${t.warning}`);
+  const target = { kind, source, primary, repo: label };
   if (!t.enabled) {
-    process2.stderr.write("telemetry disabled\n");
-    return { label, records: [] };
+    warnings.push(`${label}: telemetry disabled in settings`);
+    return { label, records: [], target: { ...target, status: "disabled" } };
   }
   const prefix = ["gauntlet", ...LEG_SKILLS].map((key4) => `${label}/${key4}/`);
-  const result = readTelemetryBranch(root, { remote: t.remote, prefix });
-  if (result.warning) process2.stderr.write(`warning: ${result.warning}
-`);
-  return { label, records: result.records };
-}
-var gitToplevel = (cwd) => {
-  const r = spawnSync2("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", timeout: 1e4 });
-  return r.status === 0 ? r.stdout.trim() : void 0;
-};
-function corpusFor(path) {
-  const label = basename2(resolve(path));
-  if (!existsSync3(path)) return { label, skip: "not found" };
-  const abs = realpathSync2(path);
-  if (!statSync2(abs).isDirectory()) return { label, skip: "not a directory" };
-  return { label, dir: abs };
+  const { records, status } = readTelemetryBranch(primary, { remote: t.remote, prefix, publish: false });
+  for (const message of status.warnings) warnings.push(`${label}: ${message}`);
+  return { label, records, target: {
+    ...target,
+    status: status.source,
+    published_prefix_records: status.publishedPrefixRecords,
+    local_ahead_records: status.localAheadRecords ?? 0
+  } };
 }
 function* yamlFiles(dir) {
-  if (!existsSync3(dir)) return;
+  if (existsSync3(join4(dir, ".git")) || existsSync3(join4(dir, ".jj"))) return;
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const p = join4(dir, e.name);
     if (e.isDirectory()) yield* yamlFiles(p);
@@ -840,38 +1235,14 @@ function loadRecord(file, bytes, key4) {
   const phases = obj(derived.phases) ?? {};
   const ph = (p) => obj(phases[p]);
   const tok = (p) => obj(ph(p)?.tokens);
-  const callsOf = (p) => {
-    const raw = ph(p)?.parent_calls;
-    if (!Array.isArray(raw)) return null;
-    return raw.filter((c) => Array.isArray(c) && c.length === 3 && c.every((v) => num(v) !== null));
-  };
-  const bigStats = (calls) => {
-    if (calls === null) return { big_calls: null, big_write_share: null };
-    const total = calls.reduce((a, c) => a + c[1], 0);
-    const bigs = calls.filter((c) => c[1] > BIG_CACHE_WRITE);
-    const big = bigs.reduce((a, c) => a + c[1], 0);
-    return { big_calls: bigs.length, big_write_share: total === 0 ? null : big / total };
-  };
-  const phaseKeys = [...PHASES, "unphased"];
-  const perPhase = Object.fromEntries(phaseKeys.map((p) => [p, callsOf(p)]).filter(([, c]) => c !== null).map(([p, c]) => [p, bigStats(c)]));
-  const allCalls = phaseKeys.map(callsOf).filter((c) => c !== null);
-  const runBig = allCalls.length ? bigStats(allCalls.flat()) : { big_calls: null, big_write_share: null };
+  const calls = [...PHASES, "unphased"].map((p) => [p, callsOf(ph(p))]).filter(([, c]) => c !== null);
+  const perPhase = Object.fromEntries(calls.map(([p, c]) => [p, bigStats(c)]));
+  const runBig = bigStats(calls.length ? calls.flatMap(([, c]) => c) : null);
   const personas = obj(derived.personas) ?? {};
   const reviews = obj(derived.reviews);
   const gates = obj(derived.gates) ?? {};
   const version = str(obj(d.versions)?.["pi-gauntlet"]);
-  const reviewEntries = reviews === null ? null : Object.values(reviews);
-  const findings = reviewEntries === null ? null : reviewEntries.length === 0 ? { blocker: 0, major: 0, minor: 0 } : Object.fromEntries(["blocker", "major", "minor"].map((severity) => {
-    const counters = reviewEntries.map((r) => {
-      const review = obj(r);
-      if (review === null) return null;
-      if (!Object.hasOwn(review, "findings")) return 0;
-      const reviewFindings = obj(review.findings);
-      if (reviewFindings === null) return null;
-      return Object.hasOwn(reviewFindings, severity) ? num(reviewFindings[severity]) : 0;
-    });
-    return [severity, counters.includes(null) ? null : counters.reduce((a, b) => a + b, 0)];
-  }));
+  const findings = reviews === null ? null : sumFindings(Object.values(reviews));
   const truncated = ph("ship") === null;
   const plan = obj(derived.plan);
   const tasks = num(plan?.tasks);
@@ -917,82 +1288,79 @@ function loadRecord(file, bytes, key4) {
       phases: Object.keys(perPhase).length ? perPhase : void 0
     },
     skillReadCoverage: skillReadCoverage(d),
-    readPhases: derived.phases,
+    readPhases: phases,
+    personas,
+    reviews,
+    events: Array.isArray(d.events) ? d.events.filter((e) => e?.kind === "dispatch" || e?.kind === "config_change" || e?.kind === "phase" && e.action === "start") : [],
+    events_dropped: num(derived.events_dropped) ?? 0,
     council: derived.council ?? null
   };
 }
 function main() {
   const opts = parseArgs(process2.argv.slice(2));
-  const corpora = [];
+  const floor = versionFloor(opts);
+  const since = semver(floor.since);
+  const { targets: selected, warnings } = resolveRepoTargets({ cwd: process2.cwd(), rawPaths: opts.dirs });
+  const corpora = selected.map((target) => target.kind === "git" ? branchCorpus(target, warnings) : { label: basename2(target.path), dir: target.path, target });
+  const targets = corpora.map((c) => c.target);
   const skipped = [];
-  if (!opts.dirs.length) {
-    const top = gitToplevel(process2.cwd());
-    if (top === void 0) process2.stderr.write(`not a git checkout: ${process2.cwd()}
-`);
-    else corpora.push(branchCorpus(top));
-  }
-  for (const p of opts.dirs) {
-    const c = corpusFor(p);
-    if (c.skip) skipped.push({ file: p, reason: c.skip });
-    else corpora.push(c);
-  }
-  const since = opts.since === void 0 ? void 0 : semver(opts.since);
-  const seen = /* @__PURE__ */ new Set();
-  const seenLegs = /* @__PURE__ */ new Set();
-  const corpus = {};
-  const entries = [];
-  const legs = [];
+  const corpus = /* @__PURE__ */ Object.create(null);
+  const candidates = [];
   for (const c of corpora) {
-    corpus[c.label] = corpus[c.label] ?? 0;
+    corpus[c.label] ??= 0;
     const records = c.records ?? [...yamlFiles(c.dir)].map((path) => ({ path, bytes: readFileSync2(path, "utf8") }));
-    for (const { path: file, bytes } of records) {
+    for (const { path: file, bytes, localAhead = false } of records) {
       const key4 = c.records ? file.slice(c.label.length + 1).split("/", 1)[0] : void 0;
       const res = loadRecord(file, bytes, key4);
-      if (res.skip) {
-        skipped.push({ file, reason: res.skip });
-        continue;
-      }
-      if (res.leg) {
-        const id2 = legId(res.leg);
-        if (seenLegs.has(id2)) {
-          skipped.push({ file, reason: "duplicate leg" });
-          continue;
-        }
-        seenLegs.add(id2);
-        const v2 = semver(res.leg.gauntlet_version);
-        if (since && (!v2 || cmpSemver(v2, since) < 0)) continue;
-        corpus[c.label]++;
-        legs.push(res.leg);
-        continue;
-      }
-      const runId = JSON.stringify([res.row.repo, res.row.run_id]);
-      if (seen.has(runId)) {
-        skipped.push({ file, reason: "duplicate run_id" });
-        continue;
-      }
-      seen.add(runId);
-      const v = semver(res.row.version);
-      if (since && (!v || cmpSemver(v, since) < 0)) continue;
-      corpus[c.label]++;
-      entries.push(res);
+      if (res.skip) skipped.push({ file, reason: res.skip });
+      else candidates.push({ file, localAhead, label: c.label, res });
     }
+  }
+  candidates.sort((a, b) => b.localAhead - a.localAhead || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+  const seen = /* @__PURE__ */ new Set();
+  const entries = [];
+  const legs = [];
+  for (const { file, label, res } of candidates) {
+    const id2 = res.leg ? legId(res.leg) : JSON.stringify([res.row.repo, res.row.run_id]);
+    if (seen.has(id2)) {
+      skipped.push({ file, reason: res.leg ? "duplicate leg" : "duplicate run_id" });
+      continue;
+    }
+    seen.add(id2);
+    const v = semver(res.leg ? res.leg.gauntlet_version : res.row.version);
+    if (since && (!v || cmpSemver(v, since) < 0)) continue;
+    corpus[label]++;
+    if (res.leg) legs.push(res.leg);
+    else entries.push(res);
   }
   entries.sort((a, b) => (a.row.created_at ?? "").localeCompare(b.row.created_at ?? "") || a.row.run_id.localeCompare(b.row.run_id));
   const aggregates = SECTIONS.map((s) => [s, s.aggregate(entries)]);
+  const roles = aggregateRoles(entries, legs);
   const hasRecords = entries.length + legs.length > 0;
+  if (!hasRecords && seen.size && floor.source === "default-major") {
+    warnings.push(`no records found for default floor ${floor.since} (installed ${floor.installed_major}); ${seen.size} earlier/unversioned record(s) excluded - pass --all-versions or --since <version>`);
+  }
   if (opts.json) {
-    const out = { corpus, since: opts.since ?? null };
+    for (const warning of warnings) console.error(`warning: ${warning}`);
+    const out = { corpus, since: floor.since, floor, targets, warnings };
     for (const [s, agg] of aggregates) out[s.key] = agg;
+    out.roles = roles;
     Object.assign(out, aggregateCosts(entries, legs));
     out.skipped = skipped;
     console.log(JSON.stringify(out, null, 2));
     return;
   }
-  console.log(`corpus: ${Object.entries(corpus).map(([k, v]) => `${k}=${v}`).join(", ")}${opts.since === void 0 ? "" : `   since: ${opts.since}`}`);
+  const hint = floor.source === "default-major" ? ` (default: installed ${floor.installed_major}; pass --all-versions or --since <ver> to widen)` : "";
+  console.log(`corpus: ${Object.entries(corpus).map(([k, v]) => `${k}=${v}`).join(", ")}   since: ${floor.since ?? "all"}${hint}`);
+  for (const t of targets) {
+    const summary = t.kind === "dir" ? t.path : `${t.repo} (${t.primary}): ${t.status}` + (t.status === "disabled" ? "" : `, ${t.published_prefix_records} published, ${t.local_ahead_records} local ahead`);
+    console.log(`target: ${summary} [${t.source}]`);
+  }
+  for (const warning of warnings) console.log(`warning: ${warning}`);
   if (!hasRecords) {
     console.log(`no records found in ${corpora.map((c) => c.dir ?? c.label).join(", ") || process2.cwd()}`);
   } else {
-    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
+    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderRoles(roles), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
   }
   if (hasRecords && skipped.length) console.log("");
   if (hasRecords) for (const s of skipped) console.log(`skipped: ${s.file}: ${s.reason}`);

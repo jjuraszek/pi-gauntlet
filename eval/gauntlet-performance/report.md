@@ -1,11 +1,10 @@
 # eval report: gauntlet-performance (selected samples)
 
-for: df5bf4ada2ccfb4358937ca99becdfa067f17cd352e28b8ee6337f3d750bbf20
+for: 4a25f9de3fa5bc7fa5dce4411cccfc8c1261aa2158156d2e388d915ddcc02f5c
 
 | Partial report | Verdict | What the replies showed |
 |---|---|---|
-| [recurring-skill-reads](results/recurring-skill-reads/report.md) | improved | Both replies used the saved digest pages to cite the same reference at 66,000 bytes (82.5%) and 48,000 bytes (80.0%) and proposed one tuning action. |
-| [isolated-skill-reads](results/isolated-skill-reads/report.md) | improved | Both replies showed the rankings without recommending tuning for an isolated spike or a repeated 8-byte read. |
-| [gate-line-first](results/gate-line-first/report.md) | unchanged | Both replies kept the gate marker, sample-too-small conclusion and numbered menu for legacy records. |
+| [role-history-assessment](results/role-history-assessment/report.md) | improved | Both replies assessed the 2+3 council pool, identified the reviewer thinking controls and escalated worker setting, and separated parent calls from phase spend. |
+| [gate-line-first](results/gate-line-first/report.md) | unchanged | Both replies kept the gate marker, sample-too-small notice, absent council data and three choices without claiming a write. |
 
-These text replays cover the reply to a supplied digest, not live CLI invocation, file writes or follow-up menu actions.
+These text replays cover supplied digests, not CLI invocation, file writes or follow-up actions. The isolated and recurring skill-read samples have revised expectations but were not rerun.

@@ -1,39 +1,60 @@
 ---
 name: gauntlet-performance
-description: Use when a human asks how gauntlet runs perform across the recorded telemetry - explicit invocation only (/skill:gauntlet-performance [--dir <path>]... [--since <version>]).
+description: Use when a human asks which role assignments the recorded history supports, optionally across comma-separated repository paths - explicit invocation only (/skill:gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions]).
 disable-model-invocation: true
 ---
 
 # Gauntlet Performance
 
-The CLI parses and aggregates; you reason. Never open a telemetry YAML record yourself.
+The CLI parses and aggregates; you reason. Use only its read-only refresh of local tracking metadata. Never open telemetry YAML yourself, push, or edit settings or checkout files during assessment.
 
 ## Run the digest
 
 1. Resolve `<cli>` to `../../bin/gauntlet-performance.mjs` from the directory of this installed file.
-2. Run it from the repo root, passing the user's `--dir` and `--since` arguments verbatim:
-   `node <cli> [--dir <path>]... [--since <version>]`.
-   Default corpus is the current repo; each `--dir` adds a repo root or a telemetry dir.
-3. When bash reports truncated output, read the saved CLI output in bounded pages from the beginning through the end before comparing runs or rendering rankings. Use the complete digest, not just the visible tail.
-4. If the command is missing or the output contains `no records found`, relay that line and stop - no menu.
+2. Run it from the invocation working directory. Forward `--dir`, `--since` and `--all-versions` verbatim:
+   `node <cli> [--dir <path[,path...]>]... [--since <version> | --all-versions]`.
+   Pass plain comma- or whitespace-separated paths as `--dir` values. Leave paths out for the current checkout and its declared siblings; explicit paths replace the sibling list, not the current checkout.
+3. When bash reports truncated output, read the saved CLI output in bounded pages from the beginning through the end before comparing runs. Use the complete digest, not just the visible tail.
+4. If the command is missing or the output contains `no records found`, relay that line and all target, missing-history, disabled, stale-cache, divergence and floor-widening notices before stopping - no menu.
 
 ## Read the digest
 
-`runs` has one row per record; `shipped*` marks a truncated run (no ship phase recorded - an older salvage stamped it at landing; its `wall` is `-` and it feeds no aggregate). `by version` groups by pi-gauntlet version: `n` counts every row, `shipped` counts the rows behind the p50/max columns. `grants` is `fix_round_grants` - the fix-round proxy (human-granted extra review rounds); schema 1 has no code-review round count. Read `council` by roster: counts are blocker/major/minor, `uniq_appl_nonminor/run` counts unique-and-applied blocker/major findings per run, and `chair:` summarizes synthesis and retries. Read severity as the chair's consolidated severity (the highest any co-raiser assigned), not the member's own. A roster with fewer than five runs is not assessed, and older records can have no council data.
+Use the highest known pi-gauntlet major in the selected corpus for current advice. Treat older majors as history only. Keep `unknown` separate; without a known major, report coverage only. Read `by version` across repositories and `by repo` for differences within each major. Count all runs in `n`, but use only non-truncated shipped runs for p50/max and `shipped`. Treat `shipped*` as truncated and `grants` as a fix-round proxy.
+
+Use `roles` for assignment evidence. Keep `mixed` totals at role level and leave `unrecorded` models or thinking unknown. Use `council` for member outcomes: read blocker/major/minor at the chair's consolidated severity, `uniq_appl_nonminor/run` as unique applied blocker/major findings per run, and `chair:` for synthesis and retries.
+
+### Assignment settings
+
+Name the exact key for each supported adjustment. For pinned roles, label `:thinking` on the configured model string as a call-site override of frontmatter `xhigh`; preset `subagents.agentOverrides.<agent>.thinking` is ignored. For unpinned roles, name the deployable thinking preset. Use `provider/model[:thinking]` for council, closure, escalation and phase settings.
+
+| Role | Model key | Thinking and dispatch rules |
+|---|---|---|
+| `spec-council-member` | `piGauntlet.specCouncil.members[]` | Pinned |
+| `spec-council-synthesizer` | `piGauntlet.specCouncil.chair` | Pinned; unset model falls back to agent override then main loop |
+| `conformance-reviewer` | `piGauntlet.closureReview.model` | Pinned; unset model falls back to agent override then main loop |
+| `wave-reviewer` | `subagents.agentOverrides.wave-reviewer.model` | `subagents.agentOverrides.wave-reviewer.thinking` |
+| `plan-writer` | `subagents.agentOverrides.plan-writer.model` (default: plan driver) | `subagents.agentOverrides.plan-writer.thinking` |
+| `loop-implementer` ordinary attempts | `subagents.agentOverrides.loop-implementer.model` | `subagents.agentOverrides.loop-implementer.thinking` |
+| `implementer` ordinary waves | `subagents.agentOverrides.implementer.model` | `subagents.agentOverrides.implementer.thinking` |
+| Either implementer on escalation | `piGauntlet.escalationLoop.implModel` | Use this key and its `:thinking` suffix only with recorded proof of escalation; a mixed bucket is not proof. |
+| Parent `plan`, `implement`, `verify`, `ship` | `piGauntlet.phaseModels.<phase>` | Set `:thinking` directly on the phase model. |
+| `phase:brainstorm` | None | Report the operator's session-startup model and thinking, not a phase setting. |
+| Other unpinned personas | `subagents.agentOverrides.<agent>.model` | `subagents.agentOverrides.<agent>.thinking` |
 
 ## Reply - exactly this, in this order
 
 Start the message with `gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order`. Follow the [shared marker and reply mapping rules](../gauntlet/menu-layout.md); append `recommended=<row number>` only when a rendered row carries `[recommended]`.
 
-1. **Recommendation** (2-4 sentences). Make one claim. Compare file rankings within the same known repo and pi-gauntlet version across distinct complete, shipped, non-truncated runs. Look for an unusually large share **and** material byte volume for the same exact `pi-gauntlet:skills/...` key in at least two runs. Judge both against the rankings, not a fixed cutoff. When that pattern supports a specific tuning action, lead with the action and its example `spec` slug; identify both runs and quote the file's bytes and share in each. For example, inspect callers of a repeatedly loaded reference; the ranges can differ, so counts alone do not prove waste. Use other evidence only for the same claim. Recommend the action without applying it.
-   Without actionable file evidence, lead with the example run's `spec` slug, `run_id` and the 1-3 numbers behind the ordinary recommendation. Call `grants` the fix-round proxy when using it. With no version group at `shipped >= 2`, give "sample too small" and the `n`/`shipped` counts per version.
-2. **Cornerstones**: 3-5 bullets of aggregate facts from `by version` - corpus size, truncated count, the p50s and model tallies that moved between versions.
-3. **Skill reads**: Reproduce every `skill reads:` block from the digest, in order: full run ID, coverage, total bytes and every ranked row with its exact path, bytes, reads and share. Keep one decimal place on percentages. Show a measured zero's header; omit the section for unmeasured runs. Treat partial totals and shares as observed text only, not the whole run.
-4. **Council assessment**: Render this block independently of the version sample gate, even when item 1 says "sample too small". If the digest prints `no council data in selected records`, render only `council: no data`. If the most recent roster has fewer than 5 runs, render only `council: <roster> - not enough runs to assess (N of 5)`. Otherwise render one line per `flag:` of the most recent roster as the roster-change recommendations; when an older roster exists, add one line comparing the two rosters' `uniq_appl_nonminor/run` and rejected share as groups. Compare rosters as groups, never a member across rosters.
-5. **Menu**, numbered, at most 3 items, rendered exactly as:
-   - `1. render report` - ask for a target path; Start the message with `gauntlet: question` for this ask. Write markdown there: the digest verbatim, then the recommendation and cornerstones above. If the file exists, ask before overwriting. Start the message with `gauntlet: question` for this overwrite ask. Write nothing unless this item is chosen.
+1. **Role-assignment assessment**. Lead with concise keep, adjust or gather-more advice in table order: council and chair, verification, planning, implementation, parent drivers, then other recorded roles. Group similar takeaways. Cite models, thinking, sample counts, repositories and the numbers behind each action. When `shipped < 2`, say `sample too small` with the major (or supplied version), `n` and `shipped`.
+   - Distinguish `no_runs` (zero recorded runs) from `unmeasured_leg` (pooled usage only, including pr-gatekeeper and delivery-checker). Outside council, treat one or two runs or at most two shipped as weak evidence: gather more, don't change settings.
+   - Require a consistent cost, call-count or failure/proxy signal across at least three shipped runs for that assignment before suggesting a non-council setting trial. Never infer repetition from a pooled total alone. Report observations, not causes or quality wins. Cite parent-only `parent_calls` separately; phase duration, tokens and cost include subagents and never measure the driver alone.
+   - Add one secondary skill-read note only for an actionable pattern: the same exact `pi-gauntlet:skills/...` key with unusually high share and material bytes in at least two complete, shipped, non-truncated runs in one known repo and exact version. Cite both slugs, bytes and shares and suggest one action. Counts alone do not prove waste. Reserve full rankings for the report.
+2. **Cornerstones**: Give 3-5 bullets covering active-major run and repo counts, `by repo` highlights, truncated count, version floor and all digest warnings.
+3. **Council assessment**: Apply the five-run gate independently per roster within the active major, across repositories, even for a small shipped sample. With no active council data print `council: no data`. For a latest roster below five print `council: <roster> - not enough runs to assess (N of 5)`. Give each `flag:` for the most recent assessed roster. Compare it with the preceding assessed roster in this major as groups only (`uniq_appl_nonminor/run` and rejected share), never individual members across rosters. Label older assessed majors as historical context only.
+4. **Menu**, numbered, rendered exactly as:
+   - `1. render report` - ask for a target path; Start the message with `gauntlet: question` for this ask. Write markdown there: the digest verbatim, then the assessment and cornerstones above. If the file exists, ask before overwriting. Start the message with `gauntlet: question` for this overwrite ask. Write nothing unless this item is chosen.
    - `2. open recommendation as ticket` - hand the claim and its numbers to `/skill:shape-ticket`; never create a ticket directly.
-   - `3. drill into <slug>` - re-run the CLI with `--json` and show that run's fields.
+   - `3. drill into <slug>` - repeat the original command in the same working directory with `--json` added, preserving every path and version flag. Show that run's fields.
 
 Nothing else beyond the marker and prescribed body: no preamble, no restated digest, no file written before item 1 is chosen.
 

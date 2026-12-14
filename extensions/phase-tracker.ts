@@ -33,7 +33,7 @@ import { latestPlanSnapshot, planSnapshot } from "./lib/plan-snapshot.ts";
 import { loadGauntletSettings } from "./lib/gauntlet-settings-loader.ts";
 import { textOf } from "./lib/telemetry-collect.ts";
 import { createPendingWarnings } from "./lib/tool-result-warnings.ts";
-import { checkoutOf, gitSync } from "./lib/checkout.ts";
+import { checkoutOf, gitSync, parseCloneUrl } from "./lib/checkout.ts";
 import { registerActiveWorktree } from "./lib/active-worktree.ts";
 import { checkPlan, renderManifest, legOwnership, sha256, type FsPort, type PlanCheckFinding } from "./lib/plan-check.ts";
 import {
@@ -1041,27 +1041,7 @@ export default function (pi: ExtensionAPI) {
           const primary = /^worktree (.+)$/m.exec(worktrees.stdout)?.[1];
           if (worktrees.code !== 0 || !primary) return inputFailure("cannot resolve home primary");
           const section = readSharedSection(primary, "siblings");
-          const parseClone = (value: string) => {
-            let host: string, path: string;
-            if (/^(ssh|https?|git):\/\//.test(value)) {
-              try {
-                const url = new URL(value);
-                host = url.hostname;
-                path = url.pathname.slice(1);
-                if (url.search || url.hash) return undefined;
-              } catch { return undefined; }
-            } else {
-              if (value.includes("://")) return undefined;
-              const scp = /^(?:[^@/:\s]+@)?([^/:\s]+):([^\s]+)$/.exec(value);
-              if (!scp) return undefined;
-              [, host, path] = scp;
-            }
-            path = path.replace(/\/+$/, "").replace(/\.git$/, "");
-            const name = path.split("/").at(-1);
-            if (!host || !name || host === "." || host === ".." || name === "." || name === "..") return undefined;
-            return { name, identity: `${host}/${path}`.toLowerCase() };
-          };
-          const siblings = [...section.matchAll(/^- sibling:([^\n]*)$/gm)].map(m => ({ line: m[0], parsed: parseClone(m[1].trim()) }));
+          const siblings = [...section.matchAll(/^- sibling:([^\n]*)$/gm)].map(m => ({ line: m[0], parsed: parseCloneUrl(m[1].trim()) }));
           for (const leg of ownership.legs.slice(1)) {
             const identifier = leg.repo.toLowerCase();
             const byIdentity = siblings.filter(s => s.parsed?.identity.split("/").slice(-2).join("/") === identifier);
@@ -1077,7 +1057,7 @@ export default function (pi: ExtensionAPI) {
               if (top.code !== 0 || top.stdout.trim() !== realpathSync(path)) return reject("not a checkout");
               const origin = gitSync(["config", "--get", "remote.origin.url"], path);
               if (origin.code !== 0) return reject("no origin");
-              const parsedOrigin = parseClone(origin.stdout.trim());
+              const parsedOrigin = parseCloneUrl(origin.stdout.trim());
               if (!parsedOrigin) return reject("unparseable origin");
               if (parsedOrigin.identity !== sibling.parsed.identity) return reject("wrong repo");
               const repo = parsedOrigin.identity.split("/").slice(-2).join("/");

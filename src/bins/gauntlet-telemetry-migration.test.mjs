@@ -88,14 +88,14 @@ test("disabled migration does no branch IO and rejected migration retains the ba
   assert.equal(f.git("--git-dir", f.remote, "rev-parse", ref), tip);
 });
 
-test("legacy and stamped records remain in separate repo groups in every performance table", () => {
+test("legacy and stamped records retain distinct repo counts in pooled performance tables", () => {
   const f = fixture();
-  for (const [id, repo] of [["old", undefined], ["other-old", undefined], ["known", "team/product"]]) f.write(`fixtures/${id}.yaml`, record(id, repo));
-  const args = ["--dir", "fixtures"];
+  for (const [id, repo] of [["old", undefined], ["other-old", undefined], ["known", "team/product"]]) f.write(`../fixtures/${id}.yaml`, record(id, repo));
+  const args = ["--dir", "../fixtures", "--all-versions"];
   const result = JSON.parse(f.cli("performance", [...args, "--json"]).stdout);
   assert.deepEqual(result.runs.map(r => [r.run_id, r.repo]), [["known", "team/product"], ["old", "unknown repo"], ["other-old", "unknown repo"]]);
-  assert.deepEqual(result.by_version.map(r => [r.repo, r.n]), [["team/product", 1], ["unknown repo", 2]]);
-  assert.deepEqual(result.council.map(r => [r.repo, r.runs]).sort(), [["team/product", 1], ["unknown repo", 2]]);
+  assert.deepEqual(result.by_repo.map(r => [r.repo, r.n]), [["team/product", 1], ["unknown repo", 2]]);
+  assert.deepEqual(result.council.map(r => r.repos), [{ "team/product": 1, "unknown repo": 2 }]);
   const text = f.cli("performance", args).stdout;
   for (const section of [text.split("by version\n")[1].split("\ncouncil\n")[0], text.split("\ncouncil\n")[1]]) {
     assert.match(section, /unknown repo/);

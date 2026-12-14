@@ -4,7 +4,7 @@
 import { existsSync as existsSync3, mkdtempSync as mkdtempSync2, readdirSync, readFileSync as readFileSync2, realpathSync as realpathSync2, rmSync as rmSync2, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir as tmpdir2 } from "node:os";
 import { spawnSync as spawnSync2 } from "node:child_process";
-import { isAbsolute as isAbsolute2, join as join5, relative as relative2, resolve as resolve2 } from "node:path";
+import { isAbsolute as isAbsolute2, join as join5, relative as relative2, resolve as resolve3 } from "node:path";
 import process2 from "node:process";
 
 // extensions/lib/gauntlet-settings.ts
@@ -157,8 +157,39 @@ import { spawnSync } from "node:child_process";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, statSync } from "node:fs";
-import { dirname as dirname2, join as join2 } from "node:path";
+import { existsSync as existsSync2, realpathSync, statSync } from "node:fs";
+import { dirname as dirname2, join as join3, resolve as resolve2 } from "node:path";
+
+// extensions/lib/overrides.ts
+import { existsSync, readFileSync } from "node:fs";
+import { join as join2 } from "node:path";
+var locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
+var disk = { exists: existsSync, readFile: (path) => readFileSync(path, "utf8") };
+function readSharedSection(root, section, fs = disk) {
+  const path = locations.map((file) => join2(root, file)).find((file) => fs.exists(file));
+  if (!path) return "";
+  const lines = [];
+  let shared = false, selected = false, fence = "";
+  for (const line of (fs.readFile(path) ?? "").split(/\r?\n/)) {
+    if (fence) {
+      if (line.match(/^ {0,3}(`+|~+)[\t ]*$/)?.[1].startsWith(fence)) fence = "";
+    } else {
+      fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
+      const heading = /^(#{1,2})[\t ]+(.*)$/.exec(line);
+      if (heading) {
+        const [, level, name] = heading;
+        if (selected || shared && level === "#") break;
+        if (level === "#") shared = name.trim() === "shared";
+        else selected = shared && name.trim() === section;
+        continue;
+      }
+    }
+    if (selected) lines.push(line);
+  }
+  return lines.join("\n");
+}
+
+// extensions/lib/checkout.ts
 var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
 var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
 var parseGitPath = (r) => {
@@ -182,7 +213,7 @@ var isDir = (p) => {
 };
 function nearestExistingDir(absPath) {
   let p = absPath;
-  while (!(existsSync(p) && isDir(p))) {
+  while (!(existsSync2(p) && isDir(p))) {
     const parent = dirname2(p);
     if (parent === p) return p;
     p = parent;
@@ -194,7 +225,7 @@ function parseJjRoot(r) {
   if (r.code !== 0) return void 0;
   const toplevel = stripTrailingNewline(r.stdout);
   if (!toplevel) return void 0;
-  return { toplevel, isPrimary: isDir(join2(toplevel, ".jj", "repo")) };
+  return { toplevel, isPrimary: isDir(join3(toplevel, ".jj", "repo")) };
 }
 function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
   const cwd = nearestExistingDir(absPath);
@@ -210,17 +241,24 @@ function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
   const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
   return j ? { ...j, via: "jj" } : void 0;
 }
-var commandSync = (bin) => (args, cwd) => {
+var commandSync = (bin, diagnostic = false) => (args, cwd) => {
   try {
-    const stdout = execFileSync(bin, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 });
+    const stdout = execFileSync(bin, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", diagnostic ? "pipe" : "ignore"],
+      timeout: 5e3,
+      env: diagnostic ? { ...process.env, LC_ALL: "C" } : void 0
+    });
     return { code: 0, stdout };
   } catch (e) {
-    const status = e.status;
-    return { code: typeof status === "number" ? status : 1, stdout: "" };
+    const { status, stderr } = e;
+    return { code: typeof status === "number" ? status : 1, stdout: "", ...diagnostic && { stderr } };
   }
 };
 var gitSync = commandSync("git");
 var jjSync = commandSync("jj");
+var probeGit = commandSync("git", true);
 
 // extensions/lib/telemetry-ship.ts
 function modifiedFilesFrom(nameOnly, spec, dir, planDirs) {
@@ -312,37 +350,6 @@ function changedNames(vcs, base) {
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename as basename2, join as join4 } from "node:path";
-
-// extensions/lib/overrides.ts
-import { existsSync as existsSync2, readFileSync } from "node:fs";
-import { join as join3 } from "node:path";
-var locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
-var disk = { exists: existsSync2, readFile: (path) => readFileSync(path, "utf8") };
-function readSharedSection(root, section, fs = disk) {
-  const path = locations.map((file) => join3(root, file)).find((file) => fs.exists(file));
-  if (!path) return "";
-  const lines = [];
-  let shared = false, selected = false, fence = "";
-  for (const line of (fs.readFile(path) ?? "").split(/\r?\n/)) {
-    if (fence) {
-      if (line.match(/^ {0,3}(`+|~+)[\t ]*$/)?.[1].startsWith(fence)) fence = "";
-    } else {
-      fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
-      const heading = /^(#{1,2})[\t ]+(.*)$/.exec(line);
-      if (heading) {
-        const [, level, name] = heading;
-        if (selected || shared && level === "#") break;
-        if (level === "#") shared = name.trim() === "shared";
-        else selected = shared && name.trim() === section;
-        continue;
-      }
-    }
-    if (selected) lines.push(line);
-  }
-  return lines.join("\n");
-}
-
-// extensions/lib/telemetry-branch.ts
 var TELEMETRY_REF = "refs/telemetry/records";
 function trackerRefs(text) {
   const tokens = text.match(/https?:\/\/[^\s<>\])]+|[\w.-]+\/[\w.-]+#\d+|#\d+|\b[A-Z][A-Z0-9]*-\d+\b|\bgh-\d+\b/g) ?? [];
@@ -412,17 +419,17 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     fetchWarning = result.ok ? void 0 : `fetch failed: ${result.stderr}`;
     return result;
   };
-  const resolve3 = (ref) => {
+  const resolve4 = (ref) => {
     const result = gitRun(["rev-parse", "--verify", ref], root);
     return result.ok ? result.stdout : void 0;
   };
   const commit = (tree, parent, message) => git(["-c", "commit.gpgsign=false", "commit-tree", tree, ...parent ? ["-p", parent] : [], "-m", message]);
   let committed = false;
   try {
-    let tip = resolve3(TELEMETRY_REF);
+    let tip = resolve4(TELEMETRY_REF);
     committed = records.size === 0 && !!tip;
     fetch();
-    let upstream = resolve3(tracking);
+    let upstream = resolve4(tracking);
     if (records.size) {
       const parent = tip ?? upstream;
       git(parent ? ["read-tree", parent] : ["read-tree", "--empty"]);
@@ -443,7 +450,7 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     if (first.ok) return { ok: true, committed, pushed: true, warning: fetchWarning };
     const fetched = fetch();
     if (!fetched.ok) throw new Error(`${first.stderr}; refresh failed: ${fetched.stderr}`);
-    upstream = resolve3(tracking);
+    upstream = resolve4(tracking);
     let replayed = upstream;
     for (const sha of pending()) {
       git(replayed ? ["read-tree", replayed] : ["read-tree", "--empty"]);
@@ -781,7 +788,7 @@ ${retry}`);
     const local2 = gitRun(["rev-parse", "--verify", "--quiet", TELEMETRY_REF], root);
     if (!local2.ok && local2.code !== 1) throw new Error(local2.stderr || "git rev-parse failed");
     if (local2.ok && (!tip || required(["rev-list", "-1", `${tip}..${local2.stdout}`]))) {
-      throw new Error("Unpublished local telemetry: run gauntlet-performance to publish it, then re-run --migrate-records");
+      throw new Error(`Unpublished local telemetry: push ${TELEMETRY_REF} to the configured telemetry remote, then re-run --migrate-records`);
     }
     const repo = telemetryRepo(root);
     const from = `${repo}/brainstorming/`, to = `${repo}/gauntlet/`;
@@ -938,7 +945,7 @@ async function main() {
     process2.stderr.write("warning: telemetry needs a git store\n");
     return;
   }
-  if (opts.migrate !== void 0) return migrate(root, resolve2(opts.worktree, opts.migrate), repo, telemetry.remote);
+  if (opts.migrate !== void 0) return migrate(root, resolve3(opts.worktree, opts.migrate), repo, telemetry.remote);
   const o = { legs: opts.legs, option: opts.option, base: opts.base, dir, buckets: telemetry.buckets, planDirs, specDirs, repo, remote: telemetry.remote, store };
   if (opts.spec) return seal(vcs, recordPathFor(store, rel), o);
   const diff = changedNames(vcs, opts.base);

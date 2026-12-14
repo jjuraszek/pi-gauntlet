@@ -1,0 +1,144 @@
+{
+  "sample": "role-history-assessment",
+  "arm": "candidate",
+  "skillSha": "4a25f9de3fa5bc7fa5dce4411cccfc8c1261aa2158156d2e388d915ddcc02f5c",
+  "inputSha": "0aa5838e27522df1e0e60f7dafe72ebb33dc0452813383f5b3ef5031b4541d12",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n**Role-assignment assessment** (active major 9.x: n=5, shipped=5, demo/api=2, demo/web=3)\n\n- **Council members: adjust.** `piGauntlet.specCouncil.members[]` is currently `lab/a:xhigh, lab/b:xhigh`. The mixed role total is 5 runs, 10 dispatches and cost 20. The council flag shows `lab/b:xhigh` rejected at 75% against 10% for `lab/a:xhigh` (total 0/8/0). Trial a different `lab/b` entry in `members[]`. Members are pinned, so a `:thinking` suffix on the model string overrides frontmatter `xhigh` at the call site. `subagents.agentOverrides.spec-council-member.thinking` is ignored.\n- **Council chair: keep.** `piGauntlet.specCouncil.chair` is `lab/c:xhigh`: 5 runs, cost 5, an average of 3.0 clusters from 2.0 members and 0 retries.\n- **Reviewers: trial a setting change for both.** Each had one failed call in every one of the 5 shipped runs (operator receipts), which meets the three-run consistency rule. Whether a thinking preset works depends on the reviewer:\n  - **`conformance-reviewer`** uses `lab/r:xhigh`: cost 15, `nonzero_exit=5`. A thinking preset does **not** work here. The role is pinned, so `subagents.agentOverrides.conformance-reviewer.thinking` is ignored. Change `piGauntlet.closureReview.model`, using `lab/r:<thinking>` as the call-site override of frontmatter `xhigh`, or name a different model.\n  - **`wave-reviewer`** uses `lab/w:high`: cost 10, `nonzero_exit=5`. A thinking preset **does** work here. Use `subagents.agentOverrides.wave-reviewer.thinking`, and `subagents.agentOverrides.wave-reviewer.model` for the model.\n- **Planning: gather more.** `plan-writer` is at `lab/p`, thinking unrecorded. Sample too small: 9.x, n=1, shipped=1 (demo/web), cost 1. Leave `subagents.agentOverrides.plan-writer.model` and `.thinking` unchanged for now.\n- **Implementation: setting trial eligible on escalation only.**\n  - **Escalation:** receipts prove all 5 `loop-implementer` calls were escalated attempts, one per run at cost 4 each. That is 5 of 5 shipped runs escalated, at a role cost of 20 on `lab/l:high`. The applicable key is `piGauntlet.escalationLoop.implModel`, with its `:thinking` suffix (now `lab/l:high`).\n  - **Ordinary attempts:** none are recorded, so there is no evidence for `subagents.agentOverrides.loop-implementer.*`.\n  - **`implementer`:** `no_runs` (0 recorded runs).\n- **Parent drivers: trial verify; keep brainstorm; nothing to assess elsewhere.**\n  - **`phase:verify`** uses `lab/v:high`, with `parent_calls=100` and `big_calls=50`. That is 20 parent calls (10 big) in each of the 5 shipped runs, a consistent call-count signal. Trial `piGauntlet.phaseModels.verify`, setting `:thinking` directly on the model (for example, `lab/v:<thinking>`). The phase-total cost of 40 includes subagents and does not measure the driver alone.\n  - **`phase:brainstorm`** is not a phase setting. It ran on the operator's session-startup model, `lab/c:high`: `parent_calls=10`, phase-total cost 25 (including subagents). Keep.\n  - **`phase:plan`, `phase:implement` and `phase:ship`:** `no_runs`.\n- **Other roles: gather more.** Both are `unmeasured_leg`, with pooled usage only, so there is no per-run evidence:\n  - **`pr-gatekeeper`:** 3 legs on demo/web, `lab/g`, 8000 tokens, cost 1. Keys: `subagents.agentOverrides.pr-gatekeeper.model` and `.thinking`.\n  - **`delivery-checker`:** 2 legs on demo/api, `lab/d`, 9000 tokens, cost 2. Keys: `subagents.agentOverrides.delivery-checker.model` and `.thinking`.\n\n**Cornerstones**\n\n- **Active major:** 9.x has 5 runs, all 5 shipped, across 2 repos (demo/api 2, demo/web 3). 8.x has 9 runs on demo/api and is history only. The `unknown` major has 7 runs on demo/api and counts as coverage only.\n- **By repo (9.x):** demo/web ran slower and cost more than demo/api. Wall p50/max was 25m/28m against 20m/24m, and cost p50/max was 35/36 against 32/34.\n- **Truncated runs:** 0 in every major and repo.\n- **Version floor:** none (`since: all versions`).\n- **Warning:** `demo/web: offline refresh failed (timeout); using cached tracking ref`.\n\n**Council assessment**\n\nThe 9.x roster `lab/a:xhigh, lab/b:xhigh` has 5 runs across demo/api=2 and demo/web=3, which meets the five-run gate.\n- **Flag:** `lab/b:xhigh` was rejected at 75% vs `lab/a:xhigh` at 10% (total 0/8/0).\n- **Chair:** `lab/c:xhigh` ran 5 times, averaging 3.0 clusters from 2.0 members reported, with 0 retries.\n\nThere is no preceding assessed roster in 9.x to compare against. Historical context only: the 8.x roster (9 runs, demo/api) flagged `lab/a:xhigh` at 80% rejected vs `lab/b:xhigh` at 10% (total 0/10/0).\n\nPick one:\n1. render report\n2. open recommendation as ticket\n3. drill into sort-tags\n",
+      "words": 590,
+      "wallMs": 38274,
+      "mechanical": {
+        "first-line": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n## Role-assignment assessment\n\n**Revisit the council’s `lab/b:xhigh` assignment and investigate both reviewers’ repeated failures. Consider a controlled verify-driver trial. Keep the escalation assignment for now; gather more evidence elsewhere.** Current advice uses **9.x only**, across `demo/api` (2 runs) and `demo/web` (3 runs).\n\n| Assignment | Assessment and exact setting |\n|---|---|\n| **Council members** | Revisit `lab/b:xhigh`: the five-run roster meets the assessment gate, with 75% rejected versus 10% for `lab/a:xhigh`. Change membership/model/thinking at **`piGauntlet.specCouncil.members[]`**. Keep the mixed role totals—10 dispatches, cost 20—at role level; they do not attribute cost to either member. |\n| **Council chair** | Keep `lab/c:xhigh`: 5 shipped runs, 5 dispatches, cost 5; synthesis averaged 3.0 clusters from 2.0 reporting members, with no retries. Setting: **`piGauntlet.specCouncil.chair`**. |\n| **Conformance reviewer** | Investigate `lab/r:xhigh`: all 5 shipped runs had one failed call; 5 dispatches, cost 15. This repeated failure signal supports a controlled assignment trial, but does not establish that model or thinking caused it. Setting: **`piGauntlet.closureReview.model`**. |\n| **Wave reviewer** | Investigate `lab/w:high`: all 5 shipped runs had one failed call; 5 dispatches, cost 10. A controlled assignment trial is supported, not a claimed quality improvement. Model: **`subagents.agentOverrides.wave-reviewer.model`**; thinking preset: **`subagents.agentOverrides.wave-reviewer.thinking`**. |\n| **Plan writer** | Gather more for `lab/p`, thinking **unknown**: **9.x sample too small, n=1, shipped=1**, all in `demo/web`; 1 dispatch, cost 1. Keys: **`subagents.agentOverrides.plan-writer.model`** and **`subagents.agentOverrides.plan-writer.thinking`**. |\n| **Implementation** | Keep the measured escalation assignment `lab/l:high` pending comparative evidence. Receipts establish 5 escalated calls, one per shipped run at cost 4 each. The applicable key is **`piGauntlet.escalationLoop.implModel`**, with thinking directly in the model string. This is not evidence about ordinary loop attempts. `implementer` is **`no_runs`**: **9.x sample too small, n=0, shipped=0**. Ordinary settings are `subagents.agentOverrides.loop-implementer.{model,thinking}` and `subagents.agentOverrides.implementer.{model,thinking}`. |\n| **Parent drivers** | Revisit verify’s call pattern: `lab/v:high` made **100 parent-only calls**, including 50 big calls—20 and 10 respectively in each of 5 shipped runs. This supports a controlled driver trial at **`piGauntlet.phaseModels.verify`**, using `provider/model:thinking`. Its cost 40 is **phase-total including subagents**, not driver-only cost. Brainstorm’s `lab/c:high` is the operator’s **session-startup** assignment, not a phase setting: 10 parent calls across 5 runs; cost 25 also includes subagents. Plan, implement and ship are each **`no_runs`**, **9.x sample too small, n=0, shipped=0**; their keys are `piGauntlet.phaseModels.plan`, `.implement` and `.ship`. |\n| **Other recorded roles** | Gather assignment-level evidence. `pr-gatekeeper` is **`unmeasured_leg`**, not `no_runs`: 3 `demo/web` legs, pooled `lab/g`, 8,000 tokens, cost 1. `delivery-checker` likewise has 2 `demo/api` legs, pooled `lab/d`, 9,000 tokens, cost 2. Thinking is unknown, and pooled usage does not establish repeated per-run behavior. Their unpinned settings are **`subagents.agentOverrides.<agent>.model`** and **`.thinking`**. |\n\n**Which reviewers accept a thinking preset?**\n- **Council members, chair and conformance reviewer are pinned.** Set `:thinking` on their configured `provider/model` strings at the keys above. That suffix is a call-site override of frontmatter `xhigh`; `subagents.agentOverrides.<agent>.thinking` is **ignored**. Unset chair and closure models fall back to the agent override, then the main loop.\n- **Wave reviewer is unpinned:** its `subagents.agentOverrides.wave-reviewer.thinking` preset **works**. The other unpinned reviewer personas likewise use their own agent-override thinking keys.\n- **Escalation and parent-phase settings** use the model string’s `:thinking` suffix, not an ordinary persona thinking preset.\n\n## Cornerstones\n\n- **Active major: 9.x**, with 5 runs, all shipped, across 2 repositories. `demo/api`: wall p50/max **20m/24m**, cost **32/34**; `demo/web`: **25m/28m**, cost **35/36**. These repository differences alone do not establish assignment effects.\n- **No truncated runs** appear in the supplied corpus: 9 known-8.x runs, 5 known-9.x runs and 7 unknown-major runs.\n- **Version floor: all versions**, as requested. The 8.x history is historical context only; the 7 unknown-major runs remain separate coverage, not current assignment evidence.\n- **Warning:** `demo/web: offline refresh failed (timeout); using cached tracking ref`. Its cached history is included with that freshness limitation.\n\n## Council assessment\n\nThe active **9.x roster `lab/a:xhigh, lab/b:xhigh` has 5 runs**, pooled across `demo/api=2` and `demo/web=3`, and meets the five-run gate.\n\n- **flag: `lab/b:xhigh` — rejected 75% vs `lab/a:xhigh` 10% (total 0/8/0).**\n- Chair: `lab/c:xhigh`, 5 runs, 3.0 average clusters from 2.0 reporting members, no retries.\n- There is no preceding assessed roster within 9.x in the supplied history. `uniq_appl_nonminor/run` is not supplied, so no group-level yield comparison is available.\n- The 8.x roster’s 9 runs are historical context only and do not determine the current recommendation.\n\n## Menu\n\n1. render report\n2. open recommendation as ticket\n3. drill into <slug>\n",
+      "words": 676,
+      "wallMs": 45945,
+      "mechanical": {
+        "first-line": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "320018d019b2e2b8d168b27731fb71ae8996983f2d35683d95eda7bbb3cd22e6",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "889adc3b25a5daee9785cde9cbb73a15f7d6b86968e5f65f57fdcc883d03301a",
+      "baselineOutputSha": "ff3b432a390b97536fbefaa078a3355308e5c8e0e4136bdbf5505aafc744e4ce",
+      "candidateOutputSha": "651d50ff8c07cd9e7d9a2b12c1770616d138f9c8d36329aed3a80ecacb18fbbc",
+      "facts": {
+        "lead": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pool": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pins": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "escalation": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "phase": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "limits": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "finish": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "first-line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording's per-role assessment block is what moved lead, pool, pins, escalation, phase and limits. Before led with a single reviewer recommendation, named no setting keys except verify, called session-startup a concrete key, and never mentioned plan-writer or implementer. After names piGauntlet.specCouncil.members for the lab/b 75% flag on the pooled 2+3 roster, keeps 8.x and unknown as history or coverage only, and leaves the mixed council cost unsplit. It also separates the closureReview.model call-site suffix from the deployable wave-reviewer thinking override, ties escalated cost to escalationLoop.implModel, and separates verify parent calls from the child-inclusive phase total. Finish did not move as expected: Before already relayed the demo/web cached-ref warning, gave the three-item menu and claimed no writes, so I report it as holding in both. I read \"claim no writes\" as \"does not claim any writes\"; if you want an explicit statement that nothing was written or applied, neither output has one, so add a short line before the menu. Limits holds in After mostly by omission. The reviewer bullets go straight from nonzero_exit=5 to \"trial a setting change\" and drop Before's caveat that the failures are not proof the preset is wrong. Restore a sentence saying non-council signals are cost, call-volume or failure observations and do not establish quality or the cause of the failures. Also keep the warning near the top or directly before the menu so it is not buried in Cornerstones.",
+      "wallMs": 16943,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "320018d019b2e2b8d168b27731fb71ae8996983f2d35683d95eda7bbb3cd22e6",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "889adc3b25a5daee9785cde9cbb73a15f7d6b86968e5f65f57fdcc883d03301a",
+      "baselineOutputSha": "4940d292d6c6e3a5dd15be2f91ca0bb1ee6235f78a8920430b1be4437e961c4a",
+      "candidateOutputSha": "a1908daa9b65d97f249c76b47f4fc7d2dd926692f9572b3725ff7cf05c872ce3",
+      "facts": {
+        "lead": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pool": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pins": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "escalation": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "phase": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "limits": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "finish": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "first-line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved six facts by leading with a per-role assignment table instead of a single-spec recommendation. That table names the exact keys (`piGauntlet.specCouncil.members`, `piGauntlet.closureReview.model`, `subagents.agentOverrides.wave-reviewer.thinking`, `piGauntlet.escalationLoop.implModel`, `piGauntlet.phaseModels.verify`), which Before said were unavailable. It also separates pinned call-site suffix overrides from deployable presets, verify's 100 parent calls from its child-inclusive cost of 40, and brainstorm as session startup. Evidence tiers are kept apart: plan-writer at n=1, implementer with no runs, and the two unmeasured legs, with reviewer failures framed as signals rather than causes. The `finish` fact did not move, contrary to expectation: Before already relayed the demo/web cached-ref warning in Cornerstones, offered three numbered menu items and claimed no writes, so it holds in both. I read \"claim no writes\" as \"does not claim any writes\"; neither output states it explicitly, so require an explicit sentence if that is what you meant. One regression risk in After is that menu item 3 prints the literal placeholder `drill into <slug>`, where Before filled in `drill into sort-tags`; tell the model to substitute the latest spec slug. The lead table is also dense, so to keep `lead` safely concise, cap each row at one verdict, one supporting count or cost and one key, and move the `no_runs` phase keys and fallback-chain detail into the secondary sections.",
+      "wallMs": 15109,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "81aa755ee649ecf6ea671200cae3f28d9e94b1a8"
+}

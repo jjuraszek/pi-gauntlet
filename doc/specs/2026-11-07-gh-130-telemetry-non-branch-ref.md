@@ -1,5 +1,6 @@
 # Telemetry on a non-branch ref
 
+> **Superseded by:** [doc/specs/2026-12-14-gh-220-performance-multi-repo-history.md](./2026-12-14-gh-220-performance-multi-repo-history.md) - Acceptance criteria (Readers need no extra git config unfetched-corpus rule), Errors and edge cases (readTelemetryBranch unfetched warning for gauntlet-performance)
 **Goal:** Every gauntlet telemetry record is published to and read from `refs/telemetry/records` on `origin` (or `piGauntlet.telemetry.remote`), so a product repo shows no telemetry branch, no recent-pushes banner and no push-triggered workflow run; repos that already carry the `gauntlet/telemetry` branch move their records to the ref with a conflict-stopping, repeatable `--migrate-branch` and retire the branch only through an explicit, verified `--retire-branch`.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

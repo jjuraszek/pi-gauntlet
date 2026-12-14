@@ -127,3 +127,38 @@ test("local fallback uses the primary directory from linked worktrees and ignore
   assert.equal(f.identity(linked), "local/primary product");
   assert.equal(f.identity(nested), "local/primary product");
 });
+
+
+test("non-publishing reads merge only local changes and warn on absent prefix history", () => {
+  const f = fixture();
+  const local = "refs/telemetry/records";
+  const tracking = "refs/telemetry/fetched/telemetry";
+  const read = (prefix: string) => JSON.parse(f.run(process.execPath, ["--input-type=module", "--eval",
+    `import { readTelemetryBranch } from ${JSON.stringify(library)}; console.log(JSON.stringify(readTelemetryBranch(process.cwd(), { remote: ${JSON.stringify(join(f.scratch, "missing.git"))}, prefix: ${JSON.stringify(prefix)}, publish: false })));`,
+  ]));
+  mkdirSync(join(f.root, "team"));
+  const commit = (name: string, text: string) => {
+    writeFileSync(join(f.root, `team/${name}.yaml`), text);
+    f.git("add", "."); f.git("commit", "-m", text);
+  };
+  commit("a", "original");
+  commit("b", "pending");
+  f.git("update-ref", local, "HEAD");
+  const pending = read("team/");
+  assert.equal(pending.status.source, "local-only");
+  assert.equal(pending.status.localAheadRecords, 2);
+  assert.match(pending.warning, /no published telemetry history found/);
+  f.git("switch", "--detach", "HEAD~");
+  commit("a", "corrected");
+  f.git("update-ref", tracking, "HEAD");
+  const cached = read("team/");
+  assert.equal(cached.status.source, "cached");
+  assert.equal(cached.status.diverged, true);
+  assert.equal(cached.status.localAheadCommits, 1);
+  assert.match(cached.warning, /using cached tracking ref.*diverged.*1 local, 1 remote/s);
+  assert.deepEqual(cached.records, [{ path: "team/a.yaml", bytes: "corrected" }, { path: "team/b.yaml", bytes: "pending", localAhead: true }]);
+  const absent = read("elsewhere/");
+  assert.equal(absent.status.publishedPrefixRecords, 0);
+  assert.equal(absent.status.source, "empty");
+  assert.match(absent.warning, /no published or local telemetry history found/);
+});

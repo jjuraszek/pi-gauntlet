@@ -3213,7 +3213,7 @@ for (const pattern of [".worktrees/<name>", "../companion-<name>"]) test(`plan_c
       { name: "unparseable stored origin", value: cloneUrl, origin: "local-origin", reason: "unparseable origin" },
       { name: "wrong repo", value: cloneUrl, origin: `https://example.test/other/${name}.git`, reason: "wrong repo" },
       { name: "home primary", value: `https://example.test/team/${primary.split("/").at(-1)}.git`, reason: "PATH equals home primary" },
-      ...["viewer", "/srv/git/viewer.git", "file:///srv/git/viewer.git"].map(value => ({ name: `invalid ${value}`, value, reason: "invalid configuration" })),
+      ...["viewer", "/srv/git/viewer.git", "file:///srv/git/viewer.git", "https:///viewer"].map(value => ({ name: `invalid ${value}`, value, reason: "invalid configuration" })),
       { name: "stored trailing slash", value: cloneUrl, origin: `https://example.test/${repo}.git/` },
       { name: "stored origin with insteadOf", value: cloneUrl, origin: `https://example.test/${repo}.git`, rewrite: true },
     ];

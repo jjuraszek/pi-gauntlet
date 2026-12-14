@@ -262,7 +262,7 @@ test("seal publishes runs with malformed session reads without reporting file ev
 
   const performance = join(dirname(CLI), "gauntlet-performance.mjs");
   const digest = (...args) => {
-    const r = spawnSync(process.execPath, [performance, ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT } });
+    const r = spawnSync(process.execPath, [performance, "--all-versions", ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT } });
     assert.equal(r.status, 0, r.stderr);
     return r.stdout;
   };

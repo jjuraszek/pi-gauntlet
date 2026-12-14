@@ -1,7 +1,7 @@
 import { parse as parseYaml } from "yaml";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, symlinkSync, writeFileSync, realpathSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -18,14 +18,10 @@ const write = (root, rel, text) => {
   mkdirSync(join(root, dirname(rel)), { recursive: true });
   writeFileSync(join(root, rel), text);
 };
-const gitRepo = (prefix = "gp-") => {
-  const root = mkdtempSync(join(tmpdir(), prefix));
-  spawnSync("git", ["init", "-q"], { cwd: root, env: { ...process.env, ...GIT_ENV } });
-  return root;
-};
+const bareDir = (prefix = "gp-") => mkdtempSync(join(tmpdir(), prefix));
 const SOURCE_CLI = join(dirname(CLI), "../src/bins/gauntlet-performance.mjs");
 const invoke = (cwd, args = [], env = {}, cli = CLI) => {
-  const r = spawnSync(process.execPath, [cli, ...(cli.endsWith("gauntlet-performance.mjs") ? ["--dir", cwd] : []), ...args], {
+  const r = spawnSync(process.execPath, [cli, ...(cli.endsWith("gauntlet-performance.mjs") ? ["--dir", cwd, ...(!args.includes("--since") ? ["--all-versions"] : [])] : []), ...args], {
     cwd, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT, ...env },
   });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr.trim(), lines: r.stdout.split("\n").filter(Boolean) };
@@ -36,6 +32,44 @@ const cleanup = (t, ...roots) => t.after(() => roots.forEach((r) => rmSync(r, { 
 const phase = (extra) => `{ started_at: 2026-09-01T00:00:00Z, completed_at: 2026-09-01T00:10:00Z, duration_s: 600, ${extra} }`;
 const tokens = (input, output, cacheRead, cacheWrite, cost) =>
   `tokens: { input: ${input}, output: ${output}, cache_read: ${cacheRead}, cache_write: ${cacheWrite}, cost: ${cost} }`;
+
+test("phase history separates parent calls from phase spend and keeps restarted or switched drivers mixed", t => {
+  const root = bareDir();
+  cleanup(t, root);
+  write(root, "drivers.yaml", `schema: 1
+spec: drivers.md
+run_id: drivers
+versions: { pi-gauntlet: 9.1.0 }
+derived:
+  phases:
+    brainstorm: { model: p/session }
+    plan: { model: p/driver, thinking: high, duration_s: 15, tokens: { input: 140000, cost: 6 }, parent_calls: [[1, 60000, 2], [1, 20000, 3]] }
+    implement: { model: p/new, thinking: high }
+    verify: { model: p/main, thinking: high }
+    ship: { parent_calls: [[2, 3, 4]], tokens: { output: 30 } }
+events:
+  - { kind: phase, action: start, name: implement, model: p/old, thinking: low }
+  - { kind: phase, action: start, name: implement, model: p/new, thinking: high }
+  - { kind: phase, action: start, name: verify, model: p/main, thinking: high }
+  - { kind: config_change, phase: verify, model: p/other }
+  - { kind: config_change, phase: plan, thinking: high }
+`);
+  const { roles, since } = json(root, ["--since", "9.0.0"]);
+  assert.equal(since, "9.0.0");
+  const drivers = Object.fromEntries(roles[0].roles.filter(r => r.kind === "phase").map(r => [r.role, r.assignments[0]]));
+  assert.equal(drivers["phase:brainstorm"].model, "p/session");
+  assert.deepEqual(drivers["phase:plan"], { assignment: "attributed", model: "p/driver", thinking: "high",
+    runs: 1, shipped: 0, truncated: 0, per_repo: { "unknown repo": 1 }, phase_duration_s: 15, phase_tokens: 140000,
+    phase_cost: 6, parent_calls: 2, big_calls: 1, big_write_share: 0.75 });
+  assert.deepEqual(drivers["phase:implement"].models, ["p/new:high", "p/old:low"]);
+  assert.equal(drivers["phase:verify"].assignment, "mixed");
+  assert.deepEqual(drivers["phase:verify"].models, ["p/main:high", "p/other:unrecorded"]);
+  assert.equal(drivers["phase:ship"].assignment, "unrecorded");
+  assert.equal(drivers["phase:ship"].parent_calls, 1);
+  const text = invoke(root).stdout;
+  assert.match(text, /p\/driver:high.*parent_calls=2.*phase-total \(incl\. subagents\).*cost=6.00/);
+  assert.doesNotMatch(text, /phaseModels\.brainstorm/);
+});
 
 // Complete run: cache-dominated tokens, an unphased block that must be ignored, two models.
 const COMPLETE = `schema: 1
@@ -156,7 +190,7 @@ const corpus = (root) => {
 const byId = (runs, prefix) => runs.find((r) => r.run_id.startsWith(prefix));
 
 test("per-run fields: typed reads, unphased excluded, truncated wall null, findings null vs 0/0/0", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   const d = json(root);
   assert.deepEqual(d.corpus, { [root.split("/").pop()]: 8 });
   assert.equal(d.since, null);
@@ -202,7 +236,7 @@ test("per-run fields: typed reads, unphased excluded, truncated wall null, findi
 });
 
 test("skill reads: selected runs rank portable paths across all phases and keep incomplete data distinct from zero", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   const first = "pi-gauntlet:skills/alpha/SKILL.md";
   const second = "pi-gauntlet:skills/beta/reference/legs.md";
   const other = `source:${"a".repeat(64)}:skills/alpha/SKILL.md`;
@@ -250,7 +284,7 @@ test("skill reads: selected runs rank portable paths across all phases and keep 
 });
 
 test("legacy runs keep their text and JSON when a peer gains skill-read coverage", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   write(root, "a.yaml", COMPLETE);
   write(root, "b.yaml", TRUNCATED);
   const legacy = json(root);
@@ -272,7 +306,7 @@ test("legacy runs keep their text and JSON when a peer gains skill-read coverage
 });
 
 test("parent_calls: big counts and parent-only shares include unphased without double-counting tokens", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   const i = byId(json(root).runs, "iiiiiiii");
   assert.equal(i.big_calls, 2);
   assert.equal(i.big_write_share, (60000 + 70000) / (60000 + 100 + 70000 + 200 + 300 + 50000));
@@ -285,7 +319,7 @@ test("parent_calls: big counts and parent-only shares include unphased without d
 });
 
 test("parent_calls with zero cache writes: null shares and text 0/-", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   write(root, `${TDIR}/zero.yaml`, `schema: 1
 spec: doc/specs/zero.md
 run_id: zero0000
@@ -300,7 +334,7 @@ derived: { phases: { plan: { parent_calls: [[5, 0, 0]] } } }
 });
 
 test("parent_calls absent: JSON nulls and text dash", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   const a = byId(json(root).runs, "aaaaaaaa");
   assert.equal(a.big_calls, null);
   assert.equal(a.big_write_share, null);
@@ -310,14 +344,14 @@ test("parent_calls absent: JSON nulls and text dash", (t) => {
 });
 
 test("review entries without findings contribute zero counters", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   write(root, `${TDIR}/review-without-findings.yaml`, REVIEW_WITHOUT_FINDINGS);
   const d = json(root);
   assert.deepEqual(d.runs[0].findings, { blocker: 0, major: 0, minor: 0 });
 });
 
 test("malformed findings counters remain null in JSON and render as dashes in text", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   const malformed = COMPLETE.replace(
     "findings: { blocker: 1, major: 2, minor: 3 }",
     'findings: { blocker: "bad", major: 2, minor: 3 }',
@@ -330,7 +364,7 @@ test("malformed findings counters remain null in JSON and render as dashes in te
 });
 
 test("malformed reviewer entries and findings objects contribute null counters", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   const malformedFindings = COMPLETE.replace(
     "findings: { blocker: 1, major: 2, minor: 3 }",
     'findings: "bad"',
@@ -350,36 +384,32 @@ test("malformed reviewer entries and findings objects contribute null counters",
 });
 
 test("phase minutes remain unrounded in JSON", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   write(root, `${TDIR}/phase-61.yaml`, COMPLETE.replace("duration_s: 600", "duration_s: 61"));
   const d = json(root);
   assert.equal(d.runs[0].phase_min.brainstorm, 61 / 60);
 });
 
 test("aggregates: only shipped non-truncated rows feed p50/max; even-count p50 is the mean; models tally; unknown group", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   write(root, `${TDIR}/g.yaml`, COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 99999999-0000-0000-0000-000000000009").replace("versions: { pi-gauntlet: 5.9.1 }", "versions: {}"));
   const d = json(root);
-  assert.deepEqual(d.by_version.map((g) => g.version), ["5.9.1", "5.10.0", "5.11.0", "unknown"]);
-  const v591 = d.by_version[0];
-  assert.equal(v591.n, 4);
-  assert.equal(v591.shipped, 3);
-  assert.equal(v591.truncated, 1);
-  assert.deepEqual(v591.wall_s, { p50: 3600, max: 7200 });
-  assert.deepEqual(v591.grants, { p50: 1, max: 3 });
-  assert.deepEqual(v591.dispatches, { p50: 7 });
-  assert.deepEqual(v591.findings, { blocker: { p50: 1 }, major: { p50: 2 }, minor: { p50: 3 } });
-  assert.deepEqual(v591.models, { "m/alpha": 3, "m/beta": 3 });
-  const v5110 = d.by_version[2];
-  assert.equal(v5110.n, 3);
-  assert.equal(v5110.shipped, 0);
-  assert.deepEqual(v5110.wall_s, { p50: null, max: null });
-  assert.deepEqual(v5110.models, {});
-  assert.equal(d.by_version[3].shipped, 1);
+  assert.deepEqual(d.by_version.map((g) => g.major), ["5.x", "unknown"]);
+  const metrics = {
+    major: "5.x", n: 8, shipped: 4, truncated: 4,
+    wall_s: { p50: 3600, max: 7200 }, tokens: { p50: 6586, max: 6586 },
+    cost: { p50: 2.25, max: 2.25 }, cost_total: 9, dispatches: { p50: 7 },
+    grants: { p50: 1, max: 3 }, reopens: { p50: 0, max: 0 }, loops: { p50: 2, max: 2 },
+    findings: { blocker: { p50: 1 }, major: { p50: 2 }, minor: { p50: 3 } },
+    models: { "m/alpha": 4, "m/beta": 4 },
+  };
+  assert.deepEqual(d.by_version[0], { ...metrics, repos: ["unknown repo"] });
+  assert.deepEqual(d.by_repo[0], { ...metrics, repo: "unknown repo" });
+  assert.equal(d.by_version[1].shipped, 1);
 });
 
 test("row order is created_at then run_id; skipped lists unparseable, schema, not a record", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   const d = json(root);
   assert.deepEqual(d.runs.map((r) => r.run_id[0]), ["a", "e", "b", "c", "f", "d", "g", "i"]);
   const reasons = Object.fromEntries(d.skipped.map((s) => [s.file.split("/").pop(), s.reason]));
@@ -389,25 +419,27 @@ test("row order is created_at then run_id; skipped lists unparseable, schema, no
 });
 
 test("text output: header, shipped* marker, - cells, by version block, skipped lines", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   const r = invoke(root);
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.lines[0], `corpus: ${root.split("/").pop()}=8`);
-  assert.equal(r.lines[1], "runs (8)");
-  assert.match(r.lines[2], /^run_id\s+repo\s+spec\s+version\s+status\s+engine\s+iterations\s+wall\s+b\/p\/i\/v\/s min\s+tokens\s+cost\s+models\s+disp\s+disp\/task\s+coord\s+grants\s+reopens\s+loops\s+findings\s+council\s+big$/);
+  assert.equal(r.lines[0], `corpus: ${root.split("/").pop()}=8   since: all`);
+  assert.match(r.lines[1], /^target: .*explicit/);
+  assert.equal(r.lines[2], "runs (8)");
+  assert.match(r.lines[3], /^run_id\s+repo\s+spec\s+version\s+status\s+engine\s+iterations\s+wall\s+b\/p\/i\/v\/s min\s+tokens\s+cost\s+models\s+disp\s+disp\/task\s+coord\s+grants\s+reopens\s+loops\s+findings\s+council\s+big$/);
   const bRow = r.lines.find((l) => l.startsWith("bbbbbbbb"));
   assert.match(bRow, /\s5\.9\.1\s+shipped\*\s+waves\s+-\s+10\/-\/-\/-\/-\s/);
   assert.match(bRow, /\s-\s*$/);
   const aRow = r.lines.find((l) => l.startsWith("aaaaaaaa"));
   assert.match(aRow, /\sshipped\s+waves\s+60m\s+10\/10\/10\/10\/10\s+6\.6k\s+2\.25\s+m\/alpha,m\/beta\s+7\s+n\/a\s+no\s+1\s+0\s+2\s+1\/2\/3\s+4\s+-$/);
   assert.ok(r.lines.includes("by version"));
-  const v = r.lines.find((l) => /^unknown repo\s+5\.9\.1\s/.test(l));
-  assert.match(v, /^unknown repo\s+5\.9\.1\s+4\s+3\s+1\s+60m\/120m\s/);
+  for (const block of ["by version", "by repo"]) {
+    assert.match(r.lines[r.lines.indexOf(block) + 2], /^5\.x\s+unknown repo\s+8\s+4\s+4\s+60m\/120m\s+6\.6k\/6\.6k\s+2\.25\/2\.25\s+9\.00\s/);
+  }
   assert.ok(r.lines.some((l) => /^skipped: .*broken\.yaml: unparseable$/.test(l)));
 });
 
 test("--since numeric compare: 5.10.0 > 5.9.1, unknown and malformed versions dropped; no rows -> no records found, exit 0", (t) => {
-  const root = corpus(gitRepo()); cleanup(t, root);
+  const root = corpus(bareDir()); cleanup(t, root);
   write(root, `${TDIR}/g.yaml`, COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 99999999-0000-0000-0000-000000000009").replace("versions: { pi-gauntlet: 5.9.1 }", "versions: {}"));
   write(root, `${TDIR}/malformed-version.yaml`, COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 11111111-0000-0000-0000-000000000011").replace("pi-gauntlet: 5.9.1", "pi-gauntlet: 5.9.1garbage"));
   write(root, `${TDIR}/leading-zero-version.yaml`, COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 33333333-0000-0000-0000-000000000013").replace("pi-gauntlet: 5.9.1", "pi-gauntlet: 5.09.1"));
@@ -421,16 +453,16 @@ test("--since numeric compare: 5.10.0 > 5.9.1, unknown and malformed versions dr
   const r = invoke(root, ["--since", "9.9.9"]);
   assert.equal(r.status, 0);
   assert.equal(r.lines[0], `corpus: ${root.split("/").pop()}=0   since: 9.9.9`);
-  assert.equal(r.lines[1], `no records found in ${realpathSync(root)}`);
-  assert.equal(r.lines.length, 2);
+  assert.equal(r.lines[2], `no records found in ${realpathSync(root)}`);
+  assert.equal(r.lines.length, 3);
 });
 
 test("--dir reads bare directories without fetching and collapses duplicate run IDs", (t) => {
-  const root = corpus(gitRepo());
-  const other = gitRepo("gp-other-");
+  const root = corpus(bareDir());
+  const other = bareDir("zz-gp-other-");
   write(other, `${TDIR}/dup.yaml`, COMPLETE);
   write(other, `${TDIR}/h.yaml`, COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 88888888-0000-0000-0000-000000000008"));
-  const empty = gitRepo("gp-empty-");
+  const empty = bareDir("gp-empty-");
   write(empty, "README.md", "not telemetry\n");
   const bare = mkdtempSync(join(tmpdir(), "gp-bare-"));
   write(bare, "x.yaml", COMPLETE.replace("run_id: aaaaaaaa-0000-0000-0000-000000000001", "run_id: 66666666-0000-0000-0000-000000000006"));
@@ -444,22 +476,22 @@ test("--dir reads bare directories without fetching and collapses duplicate run 
   assert.equal(d.runs.filter((r) => r.run_id.startsWith("aaaaaaaa")).length, 1);
   assert.ok(d.skipped.some((s) => s.file.endsWith("dup.yaml") && s.reason === "duplicate run_id"));
   assert.equal(invoke(root, ["--dir", bare]).stderr, "", "explicit directories do not fetch, even without origin");
-  assert.ok(d.skipped.some((s) => s.file === join(bare, "missing") && s.reason === "not found"));
+  assert.ok(d.warnings.some(w => w.includes("missing: not found")));
 });
 
 test("--dir skips an existing regular file as not a directory", (t) => {
-  const root = gitRepo();
+  const root = bareDir();
   const file = join(root, "telemetry.yaml");
   writeFileSync(file, COMPLETE);
   cleanup(t, root);
   const r = invoke(root, ["--json", "--dir", file]);
   assert.equal(r.status, 0, r.stderr);
   const d = JSON.parse(r.stdout);
-  assert.ok(d.skipped.some((s) => s.file === file && s.reason === "not a directory"));
+  assert.ok(d.warnings.some(w => w.includes("telemetry.yaml: not a directory")));
 });
 
 test("usage error exits 1", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   assert.equal(invoke(root, ["--bogus"]).status, 1);
   assert.equal(invoke(root, ["--since", "abc"]).status, 1);
   assert.equal(invoke(root, ["--since", "5.09.1"]).status, 1);
@@ -507,7 +539,7 @@ const councilCorpus = (root) => {
 };
 
 test("council section: rosters, sums, chairs and flags", (t) => {
-  const root = councilCorpus(gitRepo()); cleanup(t, root);
+  const root = councilCorpus(bareDir()); cleanup(t, root);
   const d = json(root);
   assert.equal(d.council.length, 2);
   assert.deepEqual(d.council[0].roster, ["p/alpha:xhigh", "p/delta:high"]);
@@ -537,7 +569,7 @@ test("council section: rosters, sums, chairs and flags", (t) => {
   const at = r.lines.indexOf("council");
   assert.ok(at > 0);
   assert.equal(r.lines[at + 1], "severity is the chair's consolidated severity (highest any co-raiser assigned), not the member's own");
-  assert.equal(r.lines[at + 2], "repo: unknown repo");
+  assert.equal(r.lines[at + 2], "major: 5.x   repos: unknown repo=2");
   assert.equal(r.lines[at + 3], "roster (2 runs): p/alpha:xhigh, p/delta:high");
   assert.match(r.lines[at + 4], /^  member\s+total\s+unique\s+applied\s+uniq_appl\s+deferred\s+rejected\s+uniq_appl_nonminor\/run$/);
   assert.ok(r.lines.includes("  not enough runs to assess (2 of 5)"));
@@ -550,24 +582,24 @@ test("council section: rosters, sums, chairs and flags", (t) => {
 });
 
 test("council section: --since and no council data", (t) => {
-  const root = councilCorpus(gitRepo()); cleanup(t, root);
+  const root = councilCorpus(bareDir()); cleanup(t, root);
   const d = json(root, ["--since", "5.21.0"]);
   assert.equal(d.council.length, 1);
   assert.deepEqual(d.council[0].roster, ["p/alpha:xhigh", "p/delta:high"]);
-  const plain = corpus(gitRepo()); cleanup(t, plain);
+  const plain = corpus(bareDir()); cleanup(t, plain);
   assert.deepEqual(json(plain).council, []);
   const r = invoke(plain);
   const at = r.lines.indexOf("council");
   assert.ok(at > 0);
   assert.equal(r.lines[at + 1], "no council data in selected records");
-  const empty = gitRepo(); cleanup(t, empty);
+  const empty = bareDir(); cleanup(t, empty);
   const none = invoke(empty);
-  assert.match(none.lines[1], /^no records found/);
-  assert.equal(none.lines.length, 2);
+  assert.match(none.lines[2], /^no records found/);
+  assert.equal(none.lines.length, 3);
 });
 
 test("source and shipped runs report implement dispatch ratios and sealed coordination", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
   const results = [
     { ts: "2026-09-01T00:00:00Z", session: "s", phase: "implement", kind: "dispatch", agent: "worker" },
     { ts: "2026-09-01T00:00:01Z", session: "s", phase: "implement", kind: "dispatch", agent: "worker", exit: 1 },
@@ -598,7 +630,7 @@ test("source and shipped runs report implement dispatch ratios and sealed coordi
     const rows = JSON.parse(output.stdout).runs;
     const rendered = invoke(root, [], {}, cli);
     assert.equal(rendered.status, 0, rendered.stderr);
-    assert.match(rendered.lines[2], /disp\/task\s+coord/);
+    assert.match(rendered.lines[3], /disp\/task\s+coord/);
     for (const c of cases) {
       const row = rows.find((r) => r.run_id === c.name);
       assert.equal(row.dispatches_per_task, c.ratio, c.name);
@@ -612,7 +644,7 @@ test("source and shipped runs report implement dispatch ratios and sealed coordi
 });
 
 test("runs expose engine and iterations for loop and legacy records in JSON and text", (t) => {
-  const root = gitRepo();
+  const root = bareDir();
   cleanup(t, root);
   write(root, `${TDIR}/old.yaml`, COMPLETE);
   write(root, `${TDIR}/loop.yaml`, TRUNCATED.replace("derived:\n", "derived:\n  engine: loop\n  iterations: 4\n"));
@@ -629,7 +661,8 @@ test("runs expose engine and iterations for loop and legacy records in JSON and 
 
 
 test("shipped seal preserves verification runs and plan totals for performance", (t) => {
-  const root = gitRepo(); cleanup(t, root);
+  const root = bareDir(); cleanup(t, root);
+  spawnSync("git", ["init", "-q"], { cwd: root, env: { ...process.env, ...GIT_ENV } });
   const git = (args) => {
     const result = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t",
       "-c", "commit.gpgsign=false", ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...GIT_ENV } });
@@ -659,9 +692,32 @@ test("shipped seal preserves verification runs and plan totals for performance",
   assert.equal(sealed.status, "shipped");
   assert.equal(sealed.derived.verification_runs, 2);
   assert.deepEqual(sealed.derived.plan, { tasks: 2, complete: 1, skipped: 1, failed: 0 });
-  const output = spawnSync(process.execPath, [CLI, "--json"], {
+  const output = spawnSync(process.execPath, [CLI, "--all-versions", "--json"], {
     cwd: root, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT },
   });
   assert.equal(output.status, 0, output.stderr);
   assert.equal(JSON.parse(output.stdout).runs[0].dispatches_per_task, 1);
+});
+
+
+test("default floor follows the installed package and explains how to widen an empty corpus", t => {
+  const root = bareDir(); cleanup(t, root);
+  const major = JSON.parse(readFileSync(join(dirname(CLI), "../package.json"), "utf8")).version.split(".")[0];
+  write(root, "old.yaml", COMPLETE.replace("5.9.1", "0.0.0"));
+  const call = (file, ...args) => spawnSync(process.execPath, [file, "--dir", root, ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...GIT_ENV } });
+  for (const file of [CLI, SOURCE_CLI]) {
+    const d = JSON.parse(call(file, "--json").stdout);
+    assert.deepEqual(d.floor, { source: "default-major", since: `${major}.0.0`, installed_major: `${major}.x` });
+    assert.equal(d.since, d.floor.since);
+    assert.equal(d.runs.length, 0);
+    assert.match(call(file).stdout, /no records found for default floor .*1 earlier.*--all-versions or --since/);
+    assert.equal(call(file, "--since", "1.0.0", "--all-versions").status, 1);
+  }
+  const standalone = join(root, "bin", "gauntlet-performance.mjs");
+  mkdirSync(dirname(standalone)); copyFileSync(CLI, standalone);
+  symlinkSync(join(dirname(CLI), "../node_modules"), join(root, "node_modules"), "dir");
+  const missing = call(standalone);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /--since .*--all-versions/);
+  assert.equal(call(standalone, "--all-versions").status, 0);
 });

@@ -2,7 +2,7 @@
 
 // src/bins/gauntlet-spec-index.mjs
 import { readFileSync as readFileSync2, appendFileSync, existsSync as existsSync3, statSync as statSync2, lstatSync, readdirSync, mkdirSync, rmSync as rmSync2, realpathSync as realpathSync2, openSync, readSync, closeSync } from "node:fs";
-import { join as join4, dirname as dirname3, basename as basename2, isAbsolute, matchesGlob, relative as relative2, resolve, sep } from "node:path";
+import { join as join4, dirname as dirname3, basename as basename2, isAbsolute, matchesGlob, relative as relative2, resolve as resolve2, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
@@ -96,7 +96,7 @@ import { basename, join as join3 } from "node:path";
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
 import { existsSync as existsSync2, realpathSync, statSync } from "node:fs";
-import { dirname, join as join2 } from "node:path";
+import { dirname, join as join2, resolve } from "node:path";
 var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
 var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
 var parseGitPath = (r) => {
@@ -148,17 +148,24 @@ function checkoutOfSync(absPath, git2 = gitSync, jj = jjSync) {
   const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
   return j ? { ...j, via: "jj" } : void 0;
 }
-var commandSync = (bin) => (args, cwd) => {
+var commandSync = (bin, diagnostic = false) => (args, cwd) => {
   try {
-    const stdout = execFileSync(bin, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 });
+    const stdout = execFileSync(bin, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", diagnostic ? "pipe" : "ignore"],
+      timeout: 5e3,
+      env: diagnostic ? { ...process.env, LC_ALL: "C" } : void 0
+    });
     return { code: 0, stdout };
   } catch (e) {
-    const status = e.status;
-    return { code: typeof status === "number" ? status : 1, stdout: "" };
+    const { status, stderr } = e;
+    return { code: typeof status === "number" ? status : 1, stdout: "", ...diagnostic && { stderr } };
   }
 };
 var gitSync = commandSync("git");
 var jjSync = commandSync("jj");
+var probeGit = commandSync("git", true);
 
 // extensions/lib/vcs.ts
 import { spawnSync } from "node:child_process";
@@ -218,17 +225,17 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     fetchWarning = result.ok ? void 0 : `fetch failed: ${result.stderr}`;
     return result;
   };
-  const resolve2 = (ref) => {
+  const resolve3 = (ref) => {
     const result = gitRun(["rev-parse", "--verify", ref], root);
     return result.ok ? result.stdout : void 0;
   };
   const commit = (tree, parent, message) => git2(["-c", "commit.gpgsign=false", "commit-tree", tree, ...parent ? ["-p", parent] : [], "-m", message]);
   let committed = false;
   try {
-    let tip = resolve2(TELEMETRY_REF);
+    let tip = resolve3(TELEMETRY_REF);
     committed = records.size === 0 && !!tip;
     fetch();
-    let upstream = resolve2(tracking);
+    let upstream = resolve3(tracking);
     if (records.size) {
       const parent = tip ?? upstream;
       git2(parent ? ["read-tree", parent] : ["read-tree", "--empty"]);
@@ -249,7 +256,7 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     if (first.ok) return { ok: true, committed, pushed: true, warning: fetchWarning };
     const fetched = fetch();
     if (!fetched.ok) throw new Error(`${first.stderr}; refresh failed: ${fetched.stderr}`);
-    upstream = resolve2(tracking);
+    upstream = resolve3(tracking);
     let replayed = upstream;
     for (const sha of pending()) {
       git2(replayed ? ["read-tree", replayed] : ["read-tree", "--empty"]);
@@ -272,34 +279,77 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
-function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
+function readTelemetryBranch(root, { remote = "origin", prefix = "", publish = true } = {}) {
   const records = [];
-  let warning;
-  try {
-    const synced = syncTelemetryBranch(root, /* @__PURE__ */ new Map(), remote);
-    warning = synced.warning;
-    if (synced.pushed) {
-      const fetched = fetchBranch(root, remote);
-      warning = fetched.ok ? void 0 : `fetch failed: ${fetched.stderr}`;
-    }
-    const tip = gitRun(["rev-parse", "--verify", trackingRef(remote)], root);
-    if (!tip.ok) return { records, warning: [warning, "no telemetry ref fetched yet"].filter(Boolean).join("; ") };
-    const prefixes = Array.isArray(prefix) ? prefix : [prefix];
-    const tree = gitRun(["ls-tree", "-r", "-z", tip.stdout, "--", ...prefixes.filter(Boolean)], root);
-    if (!tree.ok) throw new Error(tree.stderr);
-    for (const entry of tree.stdout.split("\0").filter(Boolean)) {
+  const prefixes = Array.isArray(prefix) ? prefix : [prefix];
+  const git2 = (...args) => {
+    const result = gitRun(args, root, void 0, { raw: true });
+    if (!result.ok) throw new Error(result.stderr);
+    return result.stdout;
+  };
+  const readTree = (tip, localAhead = false, changed) => {
+    const tree = git2("ls-tree", "-r", "-z", tip, "--", ...prefixes.filter(Boolean));
+    for (const entry of tree.split("\0").filter(Boolean)) {
       const tab = entry.indexOf("	");
       const path = entry.slice(tab + 1);
       const [, type, sha] = entry.slice(0, tab).split(" ");
       if (type !== "blob" || !prefixes.some((p) => path.startsWith(p)) || !path.endsWith(".yaml")) continue;
-      const blob = gitRun(["cat-file", "blob", sha], root, void 0, { raw: true });
-      if (!blob.ok) throw new Error(blob.stderr);
-      records.push({ path, bytes: blob.stdout });
+      if (changed && !changed.has(path)) continue;
+      records.push({ path, bytes: git2("cat-file", "blob", sha), ...localAhead && { localAhead } });
     }
-    return { records, warning };
+  };
+  const tracking = trackingRef(remote);
+  const warnings = [];
+  const status = { source: "empty", warnings, publishedPrefixRecords: 0 };
+  try {
+    let fetchError;
+    if (publish) {
+      const synced = syncTelemetryBranch(root, /* @__PURE__ */ new Map(), remote);
+      if (synced.pushed) {
+        const fetched = fetchBranch(root, remote);
+        if (!fetched.ok) warnings.push(`fetch failed: ${fetched.stderr}`);
+      } else if (synced.warning) warnings.push(synced.warning);
+    } else {
+      const fetched = fetchBranch(root, remote);
+      if (!fetched.ok) fetchError = fetched.stderr;
+    }
+    const tip = gitRun(["rev-parse", "--verify", tracking], root);
+    if (fetchError) warnings.push(`offline refresh failed (${fetchError})${tip.ok ? "; using cached tracking ref" : ""}`);
+    if (tip.ok) {
+      readTree(tip.stdout);
+      status.publishedPrefixRecords = records.length;
+      status.source = fetchError ? "cached" : "fetched";
+    } else if (publish) warnings.push("no telemetry ref fetched yet");
+    if (!publish) {
+      const local = gitRun(["rev-parse", "--verify", TELEMETRY_REF], root);
+      if (local.ok && tip.ok) {
+        const [left, right] = git2("rev-list", "--left-right", "--count", `${local.stdout}...${tip.stdout}`).trim().split(/\s+/).map(Number);
+        status.localAheadCommits = left;
+        if (left && right) {
+          status.diverged = true;
+          warnings.push(`local telemetry ref diverged from ${remote} (${left} local, ${right} remote); local ahead records take precedence`);
+        }
+        if (left) {
+          const changed = /* @__PURE__ */ new Set();
+          const commits = git2("rev-list", "--reverse", "--topo-order", local.stdout, `^${tip.stdout}`);
+          for (const sha of commits.trim().split("\n")) {
+            const paths = git2("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=AM", "-r", "-z", sha);
+            for (const path of paths.split("\0")) changed.add(path);
+          }
+          readTree(local.stdout, true, changed);
+        }
+      } else if (local.ok) {
+        readTree(local.stdout, true);
+        if (records.length) status.source = "local-only";
+      }
+      status.localAheadRecords = records.length - status.publishedPrefixRecords;
+      if (!records.length) status.source = "empty";
+      if (!status.publishedPrefixRecords) warnings.push(records.length ? "no published telemetry history found" : "no published or local telemetry history found");
+    }
   } catch (error) {
-    return { records, warning: [warning, `read failed: ${error.message}`].filter(Boolean).join("; ") };
+    warnings.push(`read failed: ${error.message}`);
   }
+  return { records, warning: warnings.join("; ") || void 0, ...!publish && { status } };
 }
 
 // src/bins/spec-mark-format.mjs
@@ -747,7 +797,7 @@ function identifierCheck(phrase) {
   }
 }
 async function phraseSearch(db, root, { corpus, phrases, named, exclude, limit, fullMark, read, page, unread }) {
-  const keyFor = (path) => relative2(root, resolve(root, path));
+  const keyFor = (path) => relative2(root, resolve2(root, path));
   const excluded = new Set(exclude.map(keyFor));
   const states = /* @__PURE__ */ new Map();
   let eligible = 0;
@@ -852,7 +902,7 @@ function printPage(lines, requested) {
     return;
   }
   const output = [...pages[Number(requested) - 1], `page	${requested}	${pages.length}`].join("\n") + "\n";
-  return new Promise((resolve2, reject) => process2.stdout.write(output, (error) => error ? reject(error) : resolve2()));
+  return new Promise((resolve3, reject) => process2.stdout.write(output, (error) => error ? reject(error) : resolve3()));
 }
 function passageLines(text) {
   return text.split("\n").flatMap((line) => {

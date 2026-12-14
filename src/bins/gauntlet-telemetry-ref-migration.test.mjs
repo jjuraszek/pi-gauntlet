@@ -101,7 +101,7 @@ for (const scenario of ["move", "conflict", "race"]) {
     }
     const report = () => {
       const cli = new URL("./gauntlet-performance.mjs", import.meta.url).pathname;
-      const result = f.run(process.execPath, [cli, "--json"]);
+      const result = f.run(process.execPath, [cli, "--json", "--all-versions"]);
       assert.equal(result.status, 0, result.stderr);
       return JSON.parse(result.stdout);
     };
@@ -113,10 +113,11 @@ for (const scenario of ["move", "conflict", "race"]) {
       f.git("update-ref", destination, local);
       const refused = f.cli("--migrate-records");
       assert.equal(refused.status, 1, refused.stdout + refused.stderr);
-      assert.match(refused.stderr, /gauntlet-performance.*re-run --migrate-records/);
+      assert.equal(refused.stderr.trim(), `Unpublished local telemetry: push ${destination} to the configured telemetry remote, then re-run --migrate-records`);
       assert.equal(f.remoteTip(destination), before);
       report();
-      assert.equal(f.remoteTip(destination), local, "the reader publishes the pending records");
+      assert.equal(f.remoteTip(destination), before, "the reader leaves pending records unpublished");
+      f.git("push", f.remote, destination);
       before = local;
     }
     const result = f.cli("--migrate-records", env);
