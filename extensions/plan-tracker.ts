@@ -345,6 +345,31 @@ function formatWidget(tasks: Task[], theme: Theme): string {
   return `${theme.fg("muted", "Tasks:")} ${icons} ${theme.fg("muted", `(${done}/${tasks.length})`)}${currentName}`;
 }
 
+class PlanWidget extends Text {
+  private readonly snapshot: Task[];
+  private readonly theme: Theme;
+  private stale = true;
+
+  constructor(snapshot: Task[], theme: Theme) {
+    super("", 0, 0);
+    this.snapshot = snapshot;
+    this.theme = theme;
+  }
+
+  override invalidate() {
+    super.invalidate();
+    this.stale = true;
+  }
+
+  override render(width: number) {
+    if (this.stale) {
+      this.setText(formatWidget(this.snapshot, this.theme));
+      this.stale = false;
+    }
+    return super.render(width);
+  }
+}
+
 function formatStatus(tasks: Task[]): string {
   if (tasks.length === 0) return "No plan active.";
   const c = counts(tasks);
@@ -367,9 +392,8 @@ export default function (pi: ExtensionAPI) {
     if (tasks.length === 0) {
       ctx.ui.setWidget("plan_tracker", undefined);
     } else {
-      ctx.ui.setWidget("plan_tracker", (_tui, theme) => {
-        return new Text(formatWidget(tasks, theme), 0, 0);
-      });
+      const snapshot = tasks;
+      ctx.ui.setWidget("plan_tracker", (_tui, theme) => new PlanWidget(snapshot, theme));
     }
   };
 
