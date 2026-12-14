@@ -72,7 +72,11 @@ Add the opt-in `--deliver=approve|merge` outer adapter in `reference/auto-delive
 
 In bypass-ruleset-fallback, check how the model interprets the refreshed permission evidence and whether it offers the ordinary merge row without granting direct push. Text checks alone cannot prove it skips advisory lookups and stops early on read-only access or classic protection. These synthetic snapshots stop before selection.
 
+In bypass-fallback-unreadable, check which permission a failed read affects at pre-menu refresh. Text checks cannot show whether the model reads past a denial, discards a cached grant and offers merge only on the clean GraphQL grant when the push rules are malformed. The replay stops before selection.
+
 ## Expected to move
+- bypass-fallback-unreadable/unreadable-over-never: fails -> holds - Read every merge gate and let a failed lookup take precedence over a denial.
+- bypass-fallback-unreadable/base-pushable-isolated: fails -> holds - Treat a missing workflows ruleset ID as unreadable for merge bypass only.
 - bypass-ruleset-fallback/advisory-ignored: fails -> holds - Evaluate only active merge gates when GraphQL reports false.
 - bypass-ruleset-fallback/pr-only-split: fails -> holds - Allow the override merge but not a direct push on pull_requests_only.
 - deliver-multi-pr-admission/mixed: fails -> holds - Tear down the minted RUN_DIR, suppress `**PRs to gate:**`, and reject the whole run naming both viewer-authored PRs (#12 and #18) case-insensitively before provisioning.
