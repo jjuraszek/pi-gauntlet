@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Component } from "@earendil-works/pi-tui";
 import registerPhaseTracker from "./phase-tracker.ts";
 import registerPlanTracker from "./plan-tracker.ts";
 import { mergeToolResult } from "./test-support/merge-tool-result.mjs";
@@ -80,14 +81,18 @@ function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; i
   const handlers = new Map<string, ((event: unknown, ctx: unknown) => unknown)[]>();
   const tools: { name: string; exposure?: string; executionMode?: string; parameters?: any; execute: (...args: any[]) => unknown }[] = [];
   const sent: { message: any; options: any }[] = [];
-  const widgets: (string | undefined)[] = [];
+  const components: (Component | undefined)[] = [];
+  const theme = { fg: (_color: string, text: string) => text };
   let idle = options.idle ?? true;
   let branch = options.branch ?? [];
   const ctx = {
     cwd: options.cwd ?? tempCwd(),
     hasUI: options.hasUI ?? false,
     ui: { setWidget: (name: string, factory: any) => {
-      if (name === "phase_tracker") widgets.push(factory?.({}, { fg: (_color: string, text: string) => text }).text);
+      if (name === "phase_tracker") {
+        assert.ok(ctx.hasUI, "headless phase tracker must not call setWidget");
+        components.push(factory?.({}, theme));
+      }
     } },
     isIdle: () => idle,
     sessionManager: { getBranch: () => branch },
@@ -147,7 +152,15 @@ function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; i
     for (const handler of handlers.get(name) ?? []) results.push(await handler(event, ctx));
     return results;
   };
-  return { pi, emit, emitEvent, sent, tools, ctx, widgets, setIdle: (next: boolean) => (idle = next), setBranch: (next: unknown[]) => (branch = next) };
+  return {
+    pi, emit, emitEvent, sent, tools, ctx, theme,
+    component: () => components.at(-1),
+    get widgets() {
+      return components.map((c) => c?.render(1000).map((line) => line.trimEnd()).join("\n"));
+    },
+    setIdle: (next: boolean) => (idle = next),
+    setBranch: (next: unknown[]) => (branch = next),
+  };
 }
 
 const settle = async (h: ReturnType<typeof harness>) => {
@@ -3386,3 +3399,133 @@ Orchestrator: ${task.orchestrator}
     else assert.match(start.details.error ?? "", /plan_check/);
   });
 }
+
+const widgetDark = { muted: 94, success: 92, warning: 93, dim: 90 };
+const widgetLight = { muted: 34, success: 32, warning: 33, dim: 30 };
+const widgetAnsi = (code: number, text: string) => `\x1b[${code}m${text}\x1b[39m`;
+
+async function themedPhaseWidget() {
+  const state = phases({ brainstorm: "complete", plan: "skipped", implement: "in_progress" });
+  const h = harness({ hasUI: true, branch: enteredBranch(state) });
+  let calls = 0;
+  const setPalette = (palette: typeof widgetDark) => {
+    h.theme.fg = (role, text) => {
+      calls++;
+      return widgetAnsi(palette[role as keyof typeof widgetDark], text);
+    };
+  };
+  setPalette(widgetDark);
+  await h.emit("session_start");
+  const widget = h.component();
+  assert.ok(widget);
+  return { h, widget, theme: h.theme, setPalette, calls: () => calls };
+}
+
+test("widget follows theme changes after invalidation", async () => {
+  const { widget, setPalette } = await themedPhaseWidget();
+  const check = (p: typeof widgetDark) => {
+    const sep = widgetAnsi(p.dim, " → ");
+    const lines = widget.render(120);
+    assert.equal(lines.length, 1);
+    assert.equal(
+      lines[0].trimEnd(),
+      `${widgetAnsi(p.muted, "Phases:")} ${[
+        `${widgetAnsi(p.success, "✓")} brainstorm`,
+        `${widgetAnsi(p.dim, "⊘")} ${widgetAnsi(p.dim, "plan")}`,
+        `${widgetAnsi(p.warning, "→")} implement`,
+        `${widgetAnsi(p.dim, "○")} verify`,
+        `${widgetAnsi(p.dim, "○")} ship`,
+      ].join(sep)}`,
+    );
+  };
+  check(widgetDark);
+  for (const palette of [widgetLight, widgetDark]) {
+    setPalette(palette);
+    widget.invalidate();
+    check(palette);
+  }
+});
+
+test("widget reuses cached lines", async () => {
+  const { widget, calls, setPalette } = await themedPhaseWidget();
+  const check = (expectedCalls: number) => {
+    const lines = widget.render(120);
+    assert.equal(calls(), expectedCalls);
+    assert.strictEqual(widget.render(120), lines);
+    assert.equal(calls(), expectedCalls);
+  };
+  check(8);
+  setPalette(widgetLight);
+  widget.invalidate();
+  check(16);
+});
+
+test("widget coalesces invalidations", async () => {
+  const { widget, calls, setPalette } = await themedPhaseWidget();
+  for (const [i, palette] of [widgetLight, widgetDark].entries()) {
+    widget.invalidate();
+    setPalette(palette);
+    widget.invalidate();
+    assert.equal(calls(), i * 8);
+    assert.ok(widget.render(120)[0].startsWith(widgetAnsi(palette.muted, "Phases:")));
+    assert.equal(calls(), (i + 1) * 8);
+  }
+});
+
+test("widget rewraps without recoloring", async () => {
+  const { widget, calls } = await themedPhaseWidget();
+  assert.equal(widget.render(120).length, 1);
+  const before = calls();
+  assert.ok(widget.render(20).length > 1);
+  assert.equal(calls(), before);
+});
+
+test("widget invalidates unchanged colors", async () => {
+  const { widget } = await themedPhaseWidget();
+  const before = widget.render(120);
+  widget.invalidate();
+  const after = widget.render(120);
+  assert.notStrictEqual(after, before);
+  assert.deepEqual(after, before);
+});
+
+test("widget retries failed formatting", async () => {
+  const { widget, theme, setPalette } = await themedPhaseWidget();
+  widget.render(120);
+  theme.fg = () => { throw new Error("color unavailable"); };
+  widget.invalidate();
+  assert.throws(() => widget.render(120), /color unavailable/);
+  setPalette(widgetLight);
+  assert.ok(widget.render(120)[0].startsWith(widgetAnsi(widgetLight.muted, "Phases:")));
+});
+
+test("widget retains its registration snapshot across phase and dispatch-count mutations", async () => {
+  const h = harness({ hasUI: true });
+  await startPhase(h, "verify");
+  await h.emitEvent("tool_call", { toolName: "subagent", toolCallId: "d1", input: { agent: "wave-reviewer" } });
+  const old = h.component()!;
+  const before = old.render(120);
+  assert.match(before[0], /verify\(wave-review\)/);
+  assert.doesNotMatch(before[0], /#2/);
+
+  // Mutate dispatchCounts in place (increment to #2, then clear on phase restart) and replace phases.
+  await h.emitEvent("tool_result", { toolName: "subagent", toolCallId: "d1", details: {}, content: [] });
+  await h.emitEvent("tool_call", { toolName: "subagent", toolCallId: "d2", input: { agent: "wave-reviewer" } });
+  assert.notStrictEqual(h.component(), old);
+  assert.match(h.widgets.at(-1)!, /verify\(wave-review #2\)/);
+  await h.tools.find(t => t.name === "phase_tracker")!.execute("reset", { action: "reset" }, undefined, undefined, h.ctx);
+  assert.equal(h.component(), undefined);
+
+  old.invalidate();
+  assert.deepEqual(old.render(120), before);
+});
+
+test("widget respects empty and headless phases", async () => {
+  for (const hasUI of [true, false]) {
+    const h = harness({ hasUI });
+    await startPhase(h, "brainstorm");
+    assert.equal(Boolean(h.component()), hasUI);
+    await h.tools.find(t => t.name === "phase_tracker")!.execute("reset", { action: "reset" }, undefined, undefined, h.ctx);
+    assert.equal(h.component(), undefined);
+  }
+});

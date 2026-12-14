@@ -496,6 +496,7 @@ try {
       R("extensions/lib/plan-check.test.ts"),
       R("extensions/lib/plan-snapshot.test.ts"),
       R("extensions/lib/phase-tracker-helpers.test.ts"),
+      R("extensions/lib/themed-text-widget.test.ts"),
       R("extensions/lib/tool-result-warnings.test.ts"),
       R("extensions/plan-tracker.test.ts"),
       R("extensions/phase-tracker.test.ts"),
@@ -770,6 +771,7 @@ try {
     "extensions/lib/telemetry-paths.ts",
     "extensions/lib/telemetry-ship.ts",
     "extensions/lib/phase-tracker-helpers.ts",
+    "extensions/lib/themed-text-widget.ts",
     "extensions/lib/active-worktree.ts",
     "skills/gauntlet-handoff/SKILL.md",
   ]) {
