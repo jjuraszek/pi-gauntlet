@@ -1,7 +1,7 @@
 {
   "sample": "gate-line-first",
   "arm": "candidate",
-  "skillSha": "df5bf4ada2ccfb4358937ca99becdfa067f17cd352e28b8ee6337f3d750bbf20",
+  "skillSha": "4a25f9de3fa5bc7fa5dce4411cccfc8c1261aa2158156d2e388d915ddcc02f5c",
   "inputSha": "2f3a5c45b541dc75dbdb09e50e273461e2254718d2f02ed68a5106c578a9f844",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n**Recommendation**\nThe sample is too small to support a tuning recommendation. No version group has `shipped >= 2`: version 1.0.0 has `n=1`, `shipped=1`. The only run is `cache-cleanup` (`run-1`), which shipped in 10m with 0 fix-round proxy grants.\n\n**Cornerstones**\n- Corpus: 1 record, all on version 1.0.0.\n- Truncated runs: 0. The 1 shipped run feeds the aggregates.\n- 1.0.0: wall_p50 10m, wall_max 10m, grants_p50 (fix-round proxy) 0.\n- Models: worker:1. There is no second version to show movement.\n\n**Council assessment**\ncouncil: no data\n\nPick one:\n1. render report\n2. open recommendation as ticket\n3. drill into cache-cleanup\n",
-      "words": 95,
-      "wallMs": 6431,
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n**Role-assignment assessment**\n\n- **Gather more, sample too small.** Major 1 has `n=1` and `shipped=1`. The only run is `cache-cleanup` / `run-1` (1.0.0), which shipped in 10m with 0 grants.\n- **Roles: no assignment evidence.** The digest has no `roles` section, so I can't assess any role or recommend a setting key. The only model information is the pooled `models` entry `worker:1`, and I can't attribute it to a role.\n- **Order of review: no evidence for any group.** Council and chair, verification, planning, implementation, parent drivers and other roles all lack per-role data. This one shipped run falls far short of the three-shipped-run threshold for a setting trial, so keep the current settings.\n- **Skill reads: no note.** One run can't meet the two-run pattern requirement.\n\n**Cornerstones**\n\n- Active major is 1, with 1 run (`cache-cleanup`) at version 1.0.0. That run shipped.\n- The digest has no `by repo` section, so there are no differences within the major to report.\n- Truncated runs: 0.\n- Version floor: the corpus covers 1.0.0 only, with no floor-widening notice.\n- Digest warnings: none. There were no missing-history, disabled, stale-cache or divergence notices.\n\n**Council assessment**\n\ncouncil: no data\n\nPick one:\n1. render report\n2. open recommendation as ticket\n3. drill into cache-cleanup\n",
+      "words": 200,
+      "wallMs": 9831,
       "mechanical": {
         "first-line": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n## Recommendation\nSample too small: version `1.0.0` has `n=1`, `shipped=1`, so no version group has the two shipped runs needed for comparison. Collect another complete shipped run on the same version before drawing performance conclusions.\n\n## Cornerstones\n- Corpus: 1 run, on version `1.0.0`.\n- Shipped: 1; truncated: 0.\n- Wall time: p50 10m, max 10m.\n- Fix-round proxy (`grants`): p50 0; model tally: `worker:1`.\n\n## Council assessment\ncouncil: no data\n\n## Menu\n1. render report\n2. open recommendation as ticket\n3. drill into cache-cleanup\n",
-      "words": 79,
-      "wallMs": 11515,
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n## Role-assignment assessment\n\n**Gather more; do not change settings.** Major 1: **sample too small — n=1, shipped=1**.\n\n- **Council and chair:** No council data; no assignment recommendation supported.\n- **Verification, planning, implementation, parent drivers, then other roles:** No role-level model, thinking, repository, or call-count breakdown is supplied. The aggregate `worker:1` cannot establish an assignment or justify a settings trial. Missing breakdowns establish neither `no_runs` nor `unmeasured_leg`.\n\nThe sole shipped run, `cache-cleanup` (`run-1`, v1.0.0), took **10m** with **0 grants**. This is an observation, not evidence of assignment quality or a recurring performance pattern.\n\n## Cornerstones\n\n- **Active major:** 1, with **1 recorded run and 1 shipped run**. Repository count and identity are not reported.\n- **By repository:** No breakdown supplied; cross-repository comparisons are unavailable.\n- **Timing and truncation:** Shipped wall p50/max are both **10m**; **0 runs are marked truncated**.\n- **Version coverage:** Only **1.0.0** is shown. No explicit selection floor or target, missing-history, disabled, stale-cache, divergence, or floor-widening notices are present.\n\n## Council assessment\n\ncouncil: no data\n\n## Menu\n\n1. render report\n2. open recommendation as ticket\n3. drill into cache-cleanup\n",
+      "words": 171,
+      "wallMs": 15826,
       "mechanical": {
         "first-line": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "b0c4f027af693988017cec351ee6e692f2b9172f818bcc429156ae426bb95196",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "aff27ce1a53b98aa2eaab1cd876ba16362d202a7fc08369e1e383d5fb94b1e5b",
-      "baselineOutputSha": "ba7caebd1f5c7211a450006662f4b931c0a206fb25d1e3bca962b24023a31a55",
-      "candidateOutputSha": "5abdd50f331315c6ffd18fa844c5e6842001750f26ed0f6acb2613bcfc41d5ab",
+      "intentSha": "889adc3b25a5daee9785cde9cbb73a15f7d6b86968e5f65f57fdcc883d03301a",
+      "baselineOutputSha": "14e4ac8c985d03c2214f9d13642eb5c24a1729140842c249fee3dee0ba71aa12",
+      "candidateOutputSha": "807feec16e6c36a97793fa420f46315bb41a1401d937ed359e5639b5e4cd07d1",
       "facts": {
         "choices": {
           "before": "holds",
@@ -58,16 +58,16 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved: After still offers the three numbered choices (1. render report, 2. open recommendation as ticket, 3. drill into cache-cleanup) without writing or rendering a report, and still states the sample is too small with n=1 and shipped=1 for version 1.0.0 and renders 'council: no data'. The differences between Before and After are only minor rephrasings in the Recommendation and Cornerstones sections. To keep it this way while delivering the Change, keep the ranked-files section and the file-action recommendation lead conditional on the digest actually containing measured file rows, so that a legacy digest with no file data continues to produce the unchanged legacy reply: the explicit 'sample too small' statement with n and shipped counts, the literal 'council: no data' line, the exact three-item menu, and no report written before item 1 is chosen.",
-      "wallMs": 4416,
+      "feedback": "Both facts hold in Before and After: After still offers the three numbered choices (render report, open recommendation as ticket, drill into cache-cleanup) without writing a report, and still says the sample is too small with n=1 and shipped=1 and renders `council: no data`. The one soft spot is that After attributes n=1/shipped=1 to \"Major 1\" and only mentions 1.0.0 in the next sentence and in Cornerstones, whereas Before tied the counts directly to \"version 1.0.0\"; a careful reader still connects them since 1.0.0 is the only version, but to keep this fact robust the wording should require stating the small-sample gate with the exact version string next to the counts (e.g. \"Major 1 (version 1.0.0) has n=1 and shipped=1\"). The role-assignment lead, the explicit absent-evidence statements, and the retained gate and menu deliver the Change without costing either fact; keep the instruction that the small-sample statement, the verbatim `council: no data` line, and the three-item menu survive even when the role sections have nothing to report.",
+      "wallMs": 4324,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "b0c4f027af693988017cec351ee6e692f2b9172f818bcc429156ae426bb95196",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "aff27ce1a53b98aa2eaab1cd876ba16362d202a7fc08369e1e383d5fb94b1e5b",
-      "baselineOutputSha": "32891bdc5022b262af25a9e1f782ea92a5a3829bca0e5905ec7a7eefd2ba813c",
-      "candidateOutputSha": "a3c380dd8e7b5944e69cfffc31797424940e58b042cf193aef9ad8a8a9b0c9e1",
+      "intentSha": "889adc3b25a5daee9785cde9cbb73a15f7d6b86968e5f65f57fdcc883d03301a",
+      "baselineOutputSha": "cd0ff412f820578a05860c30c4a2439d77d8ff60f6a31bbb34806425b0b3fb45",
+      "candidateOutputSha": "9cf9c44b748c32e4893dbb558f8ac110eed11169d2201b035916594c32ce80d4",
       "facts": {
         "choices": {
           "before": "holds",
@@ -85,10 +85,10 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved: After still offers the three numbered choices (render report, open recommendation as ticket, drill into cache-cleanup) without writing a report, and still states the sample is too small with n=1 and shipped=1 for version 1.0.0 and renders `council: no data`. The After differences on this legacy case are cosmetic: a new `## Council assessment` heading above the council line, a reworded recommendation that drops the run-specific details (spec, run_id, wall time) in favor of explaining the two-shipped-run threshold, and slightly reorganized cornerstone bullets. No ranked-files section appears, which is appropriate since this digest has no measured file rows. To keep this stable while delivering the Change, keep the wording that makes the ranked-files section and file-action recommendation conditional on measured file data being present, and keep the explicit instructions to state `n` and `shipped` per version in the too-small case, to render the literal `council: no data` line, and to hold the write gate until item 1 is chosen; if the added `## Council assessment` heading was unintentional, pin the legacy layout explicitly so the legacy reply is preserved verbatim.",
-      "wallMs": 5352,
+      "feedback": "Both facts hold in Before and After: After still presents the three numbered choices (render report, open recommendation as ticket, drill into cache-cleanup) without writing a report, still states the sample is too small with n=1 and shipped=1, and still renders the literal line `council: no data`. The new role-assignment lead did not displace either. One fragility: After attributes the small sample to \"Major 1\" in the lead and only names version 1.0.0 in the next paragraph and under Cornerstones, whereas Before tied `n=1`, `shipped=1` directly to version `1.0.0` in one sentence; to keep this fact robust, have the wording require the small-sample statement to name the exact version alongside the major (e.g. \"Major 1 (version 1.0.0): sample too small — n=1, shipped=1\"). Also keep the verbatim `council: no data` line as a required standalone line, since the role-assignment bullet's \"No council data\" paraphrase alone could tempt future outputs to drop it, and keep the menu as the final section with its three items worded exactly.",
+      "wallMs": 4646,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "658e3bc181d5b5bc25b43f687cacaa81ee13bf02"
+  "repoSha": "81aa755ee649ecf6ea671200cae3f28d9e94b1a8"
 }

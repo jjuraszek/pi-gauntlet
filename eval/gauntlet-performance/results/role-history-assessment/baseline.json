@@ -1,0 +1,38 @@
+{
+  "sample": "role-history-assessment",
+  "arm": "baseline",
+  "skillSha": "9dfaf59bb51219dd43b6295c56ff7808814c70ea3a52173270955fdd2ba0eadc",
+  "inputSha": "0aa5838e27522df1e0e60f7dafe72ebb33dc0452813383f5b3ef5031b4541d12",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n1. **Recommendation:** In `sort-tags` (`run_id` is not in the excerpt), revisit the `conformance-reviewer` (`lab/r:xhigh`) and `wave-reviewer` (`lab/w:high`) assignments first. Each shows `nonzero_exit=5` across 5 shipped 9.x runs, and the operator receipts confirm one failed call per reviewer in every run. The digest records only `recorded` as the source for both reviewers, so it does not show the exact place to change them. It names concrete keys only for `phase:verify` (`piGauntlet.phaseModels.verify`) and brainstorm (`session-startup`). Each reviewer ran with only one thinking preset, so this history cannot tell whether another preset would work better. Treat the failures as a property of the assignment, not proof that the preset is wrong.\n\n2. **Cornerstones**\n   - Corpus has 21 runs, all shipped and none truncated: 8.x `n=9`, 9.x `n=5`, unknown `n=7`.\n   - 9.x by repo: demo/api p50 wall/cost is 20m/32 (2 runs), and demo/web is 25m/35 (3 runs).\n   - All 5 `loop-implementer` dispatches (`lab/l:high`, cost=20) were escalated attempts at cost 4 each, so its whole cost came from escalation.\n   - `phase:verify` (`lab/v:high`) made 100 parent calls, 50 of them big (20 per run, 10 big), with a phase-total cost of 40 including subagents.\n   - demo/web data uses a cached tracking ref because the offline refresh timed out. `pr-gatekeeper` and `delivery-checker` are unmeasured legs with pooled cost only.\n\n4. **Council assessment**\n   - `flag: lab/b:xhigh - rejected 75% vs lab/a:xhigh 10% (total 0/8/0)`\n   - Comparing rosters as groups, 9.x (5 runs, 0/8/0) and 8.x (9 runs, 0/10/0) have the same `lab/a`, `lab/b` membership. The excerpt does not include `uniq_appl_nonminor/run` or a group rejected share, so no group comparison is possible.\n\nPick one:\n1. render report\n2. open recommendation as ticket\n3. drill into sort-tags\n",
+      "words": 271,
+      "wallMs": 20169,
+      "mechanical": {
+        "first-line": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n## Recommendation\n\nFor `sort-tags` (run ID not supplied), revisit reviewer assignments and failure handling before changing thinking presets: conformance-reviewer (`lab/r:xhigh`) and wave-reviewer (`lab/w:high`) each failed once in every one of the five runs. These observations do not validate either preset, isolate model choice from invocation problems, or establish that a preset works for the mixed council members, synthesizer, or other reviewers; the pooled gatekeeper and delivery-checker legs do not establish reviewer-specific preset performance either. The only exact configuration key supplied is `piGauntlet.phaseModels.verify`; reviewer assignment locations are absent, so this history cannot support exact edit instructions. Treat the loop-implementer calls as escalated attempts—not baseline implementation evidence—and verify’s cost as phase-total including subagents, not as the cost of its parent model alone.\n\n## Cornerstones\n\n- The selected corpus contains **21 records, all shipped, with no truncated runs**: 8.x has `n=9/shipped=9`, 9.x has `n=5/shipped=5`, and unknown has `n=7/shipped=7`.\n- The 8.x and unknown groups contain only `demo/api`; 9.x combines `demo/api=2` and `demo/web=3`. This is not a matched-repository comparison between versions.\n- Within 9.x, `demo/api` wall p50/max is **20m/24m**, cost **32/34**; `demo/web` is **25m/28m**, cost **35/36**. Cross-version p50s and model-tally changes are not supplied.\n- The `demo/web` refresh timed out; its history uses a cached tracking ref.\n\n## Council assessment\n\ncouncil: lab/a:xhigh, lab/b:xhigh — revisit lab/b:xhigh’s assignment: rejected 75% versus lab/a:xhigh’s 10% in the latest five-run group (reported total 0/8/0). This supports investigating the assignment, not selecting a different thinking preset.\n\n## Menu\n\n1. render report\n2. open recommendation as ticket\n3. drill into sort-tags\n",
+      "words": 244,
+      "wallMs": 29812,
+      "mechanical": {
+        "first-line": "holds"
+      }
+    }
+  },
+  "repoSha": "81aa755ee649ecf6ea671200cae3f28d9e94b1a8"
+}
