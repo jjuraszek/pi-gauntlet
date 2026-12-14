@@ -4,6 +4,7 @@
 > **Superseded by:** [doc/specs/2026-09-25-gauntlet-bound-telemetry.md](./2026-09-25-gauntlet-bound-telemetry.md) - `### bin/gauntlet-telemetry-salvage.mjs change` section only (mark-shipped at landing is replaced by the seal step in finishing)
 > **Superseded by:** [doc/specs/2026-09-26-council-telemetry-roster-assessment.md](./2026-09-26-council-telemetry-roster-assessment.md) - digest aggregation and output contract: adds a `council` section beside `runs` / `by version`
 > **Superseded by:** [doc/specs/2026-11-18-gh-157-skill-read-telemetry.md](./2026-11-18-gh-157-skill-read-telemetry.md) - performance skill recommendation evidence and reply layout only
+> **Superseded by:** [doc/specs/2026-12-14-gh-220-performance-multi-repo-history.md](./2026-12-14-gh-220-performance-multi-repo-history.md) - Decisions (2 and 3), bin/gauntlet-performance.mjs (Arguments, Default corpus, Aggregates, Text/JSON by version), skills/gauntlet-performance/SKILL.md (step 1 CLI invocation)
 
 **Ticket:** #35
 **Goal:** A human runs `/skill:gauntlet-performance` and gets, in a short reply, one example-led recommendation and the cornerstone numbers behind it, computed from the committed run telemetry of the current repo (plus any repos named by path). Landing a branch whose recorder lost its binding still leaves the telemetry record `status: shipped`.

@@ -1,5 +1,6 @@
 # Skill-read telemetry and tuning recommendations
 
+> **Superseded by:** [doc/specs/2026-12-14-gh-220-performance-multi-repo-history.md](./2026-12-14-gh-220-performance-multi-repo-history.md) - Acceptance criteria (skill reply printing per-run rankings), Design (5. Interpretation reply rankings block and leading recommendation priority)
 **Ticket:** #157
 **Goal:** Show which skills and references a run read, how many bytes each contributed, and when recurring read volume supports a specific pi-gauntlet tuning recommendation.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
