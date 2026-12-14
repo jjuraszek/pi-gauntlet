@@ -49,16 +49,33 @@ own-push wave on its `pushed_head` boundary; it never reads `delta`.
 
 ## Base push permission
 
-Decode the three base-branch reads in `../verification-brief.md` Section A in order. Never infer `base_pushable` from repository write access alone, merge bypass, head push access or a dry-run push.
+Use `../verification-brief.md` Section A's commands on the recorded base repository and `baseRefName`. Evaluate each permission in order; stop at its first non-continuing stage. Share the ref, branch pages and overlapping ruleset reads within one snapshot, applying failures only to permissions that reached that read. For `base_pushable`, track only `pull_request`, `update` or `merge_queue`. Never infer push permission from repository write access alone, merge bypass, head push access or a dry-run push.
 
 | Read | Continue | Otherwise |
 |---|---|---|
-| `viewer_permission` | WRITE, MAINTAIN or ADMIN | Preserve `unreadable`; any other value is `false`. |
-| GraphQL ref on the recorded base repository | Success, no errors, non-null ref with null `refUpdateRule` | Failure, errors, missing field or absent ref: `unreadable`. Non-null rule: `false` (classic protection). |
-| All pages of rules for this base | Exit 0; each page is an array, each entry an object with a string `type`, each `pull_request`, `update` or `merge_queue` entry has an integer `ruleset_id` | `unreadable`, even for one malformed entry. |
-| Each distinct ruleset id on those three rule types across all pages | `current_user_can_bypass` is `always` or `exempt` | `never` or `pull_requests_only`: `false`; failed read, missing or unknown value: `unreadable`. |
+| 1. `viewer_permission` | WRITE, MAINTAIN or ADMIN | Null, missing or unreadable: `unreadable`; any other readable value (including READ or TRIAGE): `false`. |
+| 2. GraphQL base ref | Successful query without `errors`, non-null ref with explicit `refUpdateRule: null` | Check failure, `errors`, missing field or absent ref first: `unreadable`. Non-null rule: `false` (classic protection). |
+| 3. All branch rules (`--paginate`) | Exit 0 and entire output parses as complete JSON arrays, one per page; every entry an object with string `type`, every tracked entry has an integer `ruleset_id` | `unreadable` on failure, partial or truncated output, missing pages or any malformed entry. |
+| 4. Each distinct ruleset id on those three rule types across all pages | `current_user_can_bypass` is `always` or `exempt` | `never` or `pull_requests_only`: `false`; failed read, missing or unknown value: `unreadable`. |
 
 Only all reads continuing yields `true`, including an empty validated rule list. Leave content-dependent rules to the server at push time.
+
+### Bypass eligibility
+
+Resolve `permissions.bypass_eligible` from Section A's fixed GraphQL query in this order. Never infer it from `viewer_permission` alone.
+
+| Response | Action |
+|---|---|
+| Command failure or GraphQL `errors` | Return `unreadable` even with partial `viewerCanMergeAsAdmin: true`; skip fallback. |
+| `viewerCanMergeAsAdmin` null, missing or non-boolean | Return `unreadable`; skip fallback. |
+| Clean `true` | Return `true`; skip fallback. |
+| Clean `false` | Run Stages 1-3 above using `viewerPermission` from the same current GraphQL response and tracking only the merge gates below. |
+
+Track exactly `pull_request`, `required_status_checks`, `merge_queue`, `required_deployments`, `workflows`, `update`. Ignore all other types (including `copilot_code_review`): no lookup or veto. With no merge gate after Stage 3, return `false`.
+
+For Stage 4 read `current_user_can_bypass` for every distinct merge-gate `ruleset_id` (including parent rulesets; `includes_parents=true` by default), even after `never`. On any failed read, missing or unknown value, return `unreadable` before considering `never`. Otherwise return `false` for any `never`; return `true` only when all report `always`, `exempt` or `pull_requests_only`.
+
+Keep results independent: a clean GraphQL `true` survives malformed pages read for `base_pushable`; a merge-only rule's invalid `ruleset_id` or read failure leaves `base_pushable` unchanged.
 
 ## Configuration
 

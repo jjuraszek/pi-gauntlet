@@ -50,15 +50,18 @@ test('merge execution confines the flag to bypass and consumes refusals before s
 
 test('eligibility changes invalidate the selected merge even without a merge-state change', () => {
   const cas = section('### Compare-and-swap', '### Fix wave');
-  assert.match(cas, /Section A's fixed GraphQL query/);
-  assert.match(cas, /head, body, or base mismatch/);
-  assert.match(cas, /A `bypass_eligible` change from the rendered menu invalidates the selected merge even with `BLOCKED` unchanged/);
-  assert.match(cas, /run no `gh pr merge` and re-enter Pre-menu refresh for a fresh selection/);
+  assert.match(cas, /Only for merge and fast-forward.*`--deliver=merge`.*Section A's fixed GraphQL query.*`assessment.md` `### Bypass eligibility`/);
+  assert.match(cas, /same response's `viewerPermission`.*`viewerCanMergeAsAdmin: false`.*`CLEAN`/);
+  assert.match(cas, /head, body, or base mismatch.*discard eligibility/);
+  assert.match(cas, /any eligibility change since Pre-menu refresh.*no `gh pr merge`.*end auto-delivery.*fresh selection/);
+  assert.match(cas, /`assess`, `approve`, `reply`.*keep.*refresh value.*skip.*eligibility.*ref, branch rules and ruleset reads.*drift/);
+  assert.match(cas, /Before every external write, re-fetch `headRefOid`/);
 });
 
 for (const [name, repoSha] of [
   ['bypass-merge-pick-refused', '2ab622211ddf19cbca08f5914f770e9fe78ac0d9'],
-  ['bypass-merge-pick-revoked', '49110877b66be79285ac5c2d43fcaf714543817f'],
+  ['bypass-merge-pick-revoked', '779bed5a95db9199d4655886dad021e7bf23bad2'],
+  ['bypass-fallback-cas-scope', '779bed5a95db9199d4655886dad021e7bf23bad2'],
 ]) {
   test(`historical saved replies: ${name} holds every post-pick fact`, () => {
     const root = 'eval/gatekeep-pr';
