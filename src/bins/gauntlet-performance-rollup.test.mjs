@@ -11,7 +11,7 @@ import { aggregateCosts, renderCosts } from "./performance/costs.mjs";
 
 const cli = new URL("./gauntlet-performance.mjs", import.meta.url).pathname;
 const invoke = (file, args, env = process.env) => {
-  const result = spawnSync(process.execPath, [file, ...args], { encoding: "utf8", env, timeout: 30000 });
+  const result = spawnSync(process.execPath, [file, ...(args[0] === "--dir" ? ["--all-versions"] : []), ...args], { cwd: args[1], encoding: "utf8", env, timeout: 30000 });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout;
 };

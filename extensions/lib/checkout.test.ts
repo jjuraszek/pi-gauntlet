@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkoutOf, checkoutOfSync, parseCheckout, gitSync, jjSync, resolveActiveCheckout, resolvePrimaryCheckout, type GitResult } from "./checkout.ts";
+import { checkoutOf, checkoutOfSync, parseCheckout, parseCloneUrl, resolveDeclaredSiblings, resolveRepoTargets, gitSync, jjSync, resolveActiveCheckout, resolvePrimaryCheckout, type GitResult } from "./checkout.ts";
 
 const tempDirs: string[] = [];
 after(() => { for (const d of tempDirs) rmSync(d, { recursive: true, force: true }); });
@@ -201,4 +201,43 @@ test("resolveActiveCheckout, checkoutOfSync, checkoutOf, and resolvePrimaryCheck
     path: canonicalPrimary,
     branch: primaryBranch,
   });
+});
+
+
+test("clone URLs preserve the checkout name but compare by host and full namespace", () => {
+  for (const host of ["ssh://git@Host:22/", "http://Host/", "https://Host/", "git://Host/", "git@Host:", "Host:"]) {
+    assert.deepEqual(parseCloneUrl(`${host}Team/Sub/Other.git/`), { name: "Other", identity: "host/team/sub/other" });
+  }
+  for (const bad of ["repo", "../repo", "/tmp/repo", "file:///tmp/repo", "https:///repo", "https://host/", "host:"]) assert.equal(parseCloneUrl(bad), null);
+});
+
+test("targets anchor declared siblings at home primary, normalize linked roots and suppress siblings on explicit paths", () => {
+  const base = tmp();
+  const [home, other, linked, sibling, bare] = ["home", "other", "linked", "peer", "a,b"].map(name => join(base, name));
+  for (const [root, wt] of [[home, linked], [other, sibling]]) {
+    mkdirSync(root);
+    const run = (...args: string[]) => execFileSync("git", ["-C", root, ...args]);
+    run("init", "-q");
+    run("-c", "user.name=t", "-c", "user.email=t@test", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "init");
+    run("worktree", "add", "-q", "--detach", wt);
+    run("remote", "add", "origin", "git@host:team/peer.git");
+  }
+  const cwd = join(linked, "service");
+  mkdirSync(cwd); mkdirSync(bare);
+  writeFileSync(join(home, "gauntlet.md"), "# shared\n## siblings\n" + ["team/peer", "other/peer", "team/missing", "team/home", "team/a,b"].map(s => `- sibling: https://host/${s}`).join("\n") + "\n- sibling: bare\n");
+  assert.deepEqual(resolveDeclaredSiblings(home).map(s => s.status), ["found", "wrong-repo", "not-found", "equals-home", "not-a-checkout", "invalid-config"]);
+  const selected = resolveRepoTargets({ cwd, rawPaths: [] });
+  assert.deepEqual(selected.targets, [
+    { kind: "git", source: "cwd", root: linked, primary: home },
+    { kind: "git", source: "sibling", root: sibling, primary: other },
+  ]);
+  assert.equal(selected.warnings.length, 5);
+  const explicit = resolveRepoTargets({ cwd, rawPaths: ["., ../../home, ../../other, ../../peer", bare, bare, join(home, "gauntlet.md"), "missing"] });
+  assert.deepEqual(explicit.targets, [selected.targets[0], { kind: "git", source: "explicit", root: other, primary: other }, { kind: "dir", source: "explicit", path: bare }]);
+  assert.match(explicit.warnings.join(" "), /not a directory.*missing/);
+  assert.match(resolveRepoTargets({ cwd: bare, rawPaths: [] }).warnings[0], /no repository found at/);
+  writeFileSync(join(bare, ".git"), "gitdir: /nonexistent");
+  const broken = resolveRepoTargets({ cwd: bare, rawPaths: [bare] });
+  assert.deepEqual(broken.targets, []);
+  assert.equal(broken.warnings.length, 2);
 });

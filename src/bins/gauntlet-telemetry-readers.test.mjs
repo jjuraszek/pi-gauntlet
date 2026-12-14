@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -120,7 +120,7 @@ for (const central of [false, true]) {
       if (consumer === "performance") assert.equal(JSON.parse(empty.stdout).runs.length, 0);
       else if (consumer === "guard") assert.deepEqual(JSON.parse(empty.stdout).results, [null, null, null]);
       else assert.doesNotMatch(empty.stdout, /^files\t/m);
-      assert.match(consumer === "guard" ? JSON.parse(empty.stdout).notices.join("\n") : empty.stderr, /no telemetry ref fetched yet/);
+      assert.match(consumer === "guard" ? JSON.parse(empty.stdout).notices.join("\n") : empty.stderr, consumer === "performance" ? /no published or local telemetry history found/ : /no telemetry ref fetched yet/);
     });
   }
 }
@@ -135,7 +135,12 @@ test("performance includes pending telemetry without publishing it to a reachabl
   const pending = f.git("rev-parse", ref);
   assert.notEqual(pending, published);
   const trace = join(f.scratch, "performance.trace");
+  const settingsDir = join(f.root, ".pi");
+  const before = statSync(settingsDir, { bigint: true }).mtimeNs;
+  const tree = f.git("status", "--porcelain");
   const digest = JSON.parse(f.consumer("performance", { GIT_TRACE: trace }).stdout);
+  assert.equal(statSync(settingsDir, { bigint: true }).mtimeNs, before, "not even a transient settings lock");
+  assert.equal(f.git("status", "--porcelain"), tree);
   assert.doesNotMatch(readFileSync(trace, "utf8"), /built-in: git push /);
   assert.equal(f.git("--git-dir", f.remote, "rev-parse", ref), published);
   assert.equal(f.git("rev-parse", ref), pending);
@@ -166,15 +171,45 @@ for (const rejected of [false, true]) {
   });
 }
 
-test("explicit --dir reads fixtures without fetching and disabled consumers do no branch IO", () => {
-  const f = fixture();
-  f.write("fixtures/a.yaml", record("a"));
+test("explicit paths retain cwd, deduplicate linked worktrees and skip working-tree YAML even under bare roots", () => {
+  const f = fixture(true);
+  assert.equal(f.sync(["a"]).pushed, true);
+  const linked = join(f.scratch, "linked");
+  f.git("worktree", "add", "--detach", linked);
+  f.write("fixtures/not-telemetry.yaml", record("bad"));
+  const other = fixture();
+  assert.equal(other.sync(["b"]).pushed, true);
+  writeFileSync(join(f.scratch, "bare.yaml"), record("bare"));
+  const trace = join(f.scratch, "additive.trace");
   const cli = new URL("./gauntlet-performance.mjs", import.meta.url).pathname;
-  const trace = join(f.scratch, "bare.trace");
-  writeFileSync(trace, "");
-  const result = f.run(process.execPath, [cli, "--dir", join(f.root, "fixtures"), "--json"], { GIT_TRACE: trace });
-  assert.equal(JSON.parse(result.stdout).runs.length, 1);
-  assert.doesNotMatch(readFileSync(trace, "utf8"), /git (?:fetch|push)/);
+  const result = f.run(process.execPath, [cli, "--dir", `fixtures,${linked},${other.root}`, "--dir", f.scratch, "--json"], { GIT_TRACE: trace });
+  const d = JSON.parse(result.stdout);
+  assert.deepEqual(d.runs.map(r => r.run_id), ["a", "b", "bare"]);
+  assert.deepEqual(d.targets.map(t => t.source), ["cwd", "explicit", "explicit"]);
+  assert.equal((readFileSync(trace, "utf8").match(/built-in: git fetch /g) ?? []).length, 2);
+  assert.doesNotMatch(readFileSync(trace, "utf8"), /git push /);
+  f.configure(false);
+  const disabled = spawnSync(process.execPath, [cli, "--json"], { cwd: linked, encoding: "utf8", env: f.env });
+  assert.match(JSON.parse(disabled.stdout).warnings.join(" "), /team\/product: telemetry disabled in settings/);
+});
+
+test("local precedence applies to parsed identities, not shared record paths", () => {
+  const f = fixture();
+  const leg = cost => JSON.stringify({ skill: "shape-ticket", session: "s", ts: "t", repo: "team/product", gauntlet_version: installedVersion, cost, items: [{ kind: "ticket", key: "#1", outcome: "written" }] });
+  for (const pending of [false, true]) {
+    if (pending) f.git("remote", "set-url", "--push", "origin", join(f.scratch, "offline.git"));
+    const rows = [[`${prefix}a.yaml`, record(pending ? "b" : "a")], [`${prefix}same.yaml`, record("same").replace("shipped", pending ? "abandoned" : "shipped")], ["team/product/shape-ticket/leg.yaml", leg(pending ? 2 : 1)]];
+    const result = f.run(process.execPath, ["--input-type=module", "--eval", `import { syncTelemetryBranch } from ${JSON.stringify(branch)}; console.log(syncTelemetryBranch(process.cwd(), new Map(${JSON.stringify(rows)})).pushed)`]);
+    assert.equal(result.stdout.trim(), String(!pending));
+  }
+  const d = JSON.parse(f.consumer("performance").stdout);
+  assert.deepEqual(d.runs.map(r => r.run_id), ["a", "b", "same"]);
+  assert.equal(d.runs[2].status, "abandoned");
+  assert.equal(d.tickets[0].rounds[0].cost, 2);
+});
+
+test("disabled consumers do no branch IO", () => {
+  const f = fixture();
   f.configure(false);
   for (const consumer of ["performance", "spec-index", "guard"]) {
     const log = join(f.scratch, `${consumer}.trace`);

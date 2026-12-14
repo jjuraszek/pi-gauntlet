@@ -1,9 +1,6 @@
-for: 9dfaf59bb51219dd43b6295c56ff7808814c70ea3a52173270955fdd2ba0eadc
+for: 53aadfd762997a4f0b30220b621c9b355a8e6a96ae1a6654bc39ec9ce21f4cab
 
 ## Change
-Show every measured run's ranked files after cornerstones, including data recovered from earlier pages of a truncated digest. Lead the one recommendation with a supported file action only when the same trusted key accounts for both material volume and unusually large shares in comparable complete runs. Preserve the legacy reply and write gate.
+Keep the invocation directory and path and version arguments for the digest and JSON drill-in. Relay missing-history, unavailable-target and floor notices before stopping on an empty corpus. Supplied digest samples skip collection.
 
 ## Expected to move
-- recurring-skill-reads/rankings: fails -> holds - The reply includes all measured file rows from both saved pages.
-- recurring-skill-reads/recommendation: fails -> holds - Recurring trusted-file volume takes precedence over an unrelated signal.
-- isolated-skill-reads/rankings: fails -> holds - Even tiny and partial measurements remain visible in full.

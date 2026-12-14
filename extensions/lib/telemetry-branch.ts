@@ -148,32 +148,93 @@ export function syncTelemetryBranch(root: string, records: ReadonlyMap<string, s
   }
 }
 
-export function readTelemetryBranch(root: string, { remote = "origin", prefix = "" }: { remote?: string; prefix?: string | string[] } = {}): { records: { path: string; bytes: string }[]; warning?: string } {
-  const records: { path: string; bytes: string }[] = [];
-  let warning: string | undefined;
-  try {
-    const synced = syncTelemetryBranch(root, new Map(), remote);
-    warning = synced.warning;
-    if (synced.pushed) {
-      const fetched = fetchBranch(root, remote);
-      warning = fetched.ok ? undefined : `fetch failed: ${fetched.stderr}`;
-    }
-    const tip = gitRun(["rev-parse", "--verify", trackingRef(remote)], root);
-    if (!tip.ok) return { records, warning: [warning, "no telemetry ref fetched yet"].filter(Boolean).join("; ") };
-    const prefixes = Array.isArray(prefix) ? prefix : [prefix];
-    const tree = gitRun(["ls-tree", "-r", "-z", tip.stdout, "--", ...prefixes.filter(Boolean)], root);
-    if (!tree.ok) throw new Error(tree.stderr);
-    for (const entry of tree.stdout.split("\0").filter(Boolean)) {
+export interface TelemetryRecordBlob {
+  path: string;
+  bytes: string;
+  localAhead?: boolean;
+}
+
+export interface TelemetryReadStatus {
+  source: "fetched" | "cached" | "local-only" | "empty";
+  warnings: string[];
+  localAheadCommits?: number;
+  localAheadRecords?: number;
+  diverged?: boolean;
+  publishedPrefixRecords: number;
+}
+
+export function readTelemetryBranch(root: string, { remote = "origin", prefix = "", publish = true }: {
+  remote?: string; prefix?: string | string[]; publish?: boolean;
+} = {}): { records: TelemetryRecordBlob[]; warning?: string; status?: TelemetryReadStatus } {
+  const records: TelemetryRecordBlob[] = [];
+  const prefixes = Array.isArray(prefix) ? prefix : [prefix];
+  const git = (...args: string[]) => {
+    const result = gitRun(args, root, undefined, { raw: true });
+    if (!result.ok) throw new Error(result.stderr);
+    return result.stdout;
+  };
+  const readTree = (tip: string, localAhead = false, changed?: Set<string>) => {
+    const tree = git("ls-tree", "-r", "-z", tip, "--", ...prefixes.filter(Boolean));
+    for (const entry of tree.split("\0").filter(Boolean)) {
       const tab = entry.indexOf("\t");
       const path = entry.slice(tab + 1);
       const [, type, sha] = entry.slice(0, tab).split(" ");
       if (type !== "blob" || !prefixes.some(p => path.startsWith(p)) || !path.endsWith(".yaml")) continue;
-      const blob = gitRun(["cat-file", "blob", sha], root, undefined, { raw: true });
-      if (!blob.ok) throw new Error(blob.stderr);
-      records.push({ path, bytes: blob.stdout });
+      if (changed && !changed.has(path)) continue;
+      records.push({ path, bytes: git("cat-file", "blob", sha), ...(localAhead && { localAhead }) });
     }
-    return { records, warning };
+  };
+  const tracking = trackingRef(remote);
+  const warnings: string[] = [];
+  const status: TelemetryReadStatus = { source: "empty", warnings, publishedPrefixRecords: 0 };
+  try {
+    let fetchError: string | undefined;
+    if (publish) {
+      const synced = syncTelemetryBranch(root, new Map(), remote);
+      if (synced.pushed) {
+        const fetched = fetchBranch(root, remote);
+        if (!fetched.ok) warnings.push(`fetch failed: ${fetched.stderr}`);
+      } else if (synced.warning) warnings.push(synced.warning);
+    } else {
+      const fetched = fetchBranch(root, remote);
+      if (!fetched.ok) fetchError = fetched.stderr;
+    }
+    const tip = gitRun(["rev-parse", "--verify", tracking], root);
+    if (fetchError) warnings.push(`offline refresh failed (${fetchError})${tip.ok ? "; using cached tracking ref" : ""}`);
+    if (tip.ok) {
+      readTree(tip.stdout);
+      status.publishedPrefixRecords = records.length;
+      status.source = fetchError ? "cached" : "fetched";
+    } else if (publish) warnings.push("no telemetry ref fetched yet");
+    if (!publish) {
+      const local = gitRun(["rev-parse", "--verify", TELEMETRY_REF], root);
+      if (local.ok && tip.ok) {
+        const [left, right] = git("rev-list", "--left-right", "--count", `${local.stdout}...${tip.stdout}`).trim().split(/\s+/).map(Number);
+        status.localAheadCommits = left;
+        if (left && right) {
+          status.diverged = true;
+          warnings.push(`local telemetry ref diverged from ${remote} (${left} local, ${right} remote); local ahead records take precedence`);
+        }
+        if (left) {
+          // A whole-tree overlay would undo upstream corrections to untouched ancestor records.
+          const changed = new Set<string>();
+          const commits = git("rev-list", "--reverse", "--topo-order", local.stdout, `^${tip.stdout}`);
+          for (const sha of commits.trim().split("\n")) {
+            const paths = git("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=AM", "-r", "-z", sha);
+            for (const path of paths.split("\0")) changed.add(path);
+          }
+          readTree(local.stdout, true, changed);
+        }
+      } else if (local.ok) {
+        readTree(local.stdout, true);
+        if (records.length) status.source = "local-only";
+      }
+      status.localAheadRecords = records.length - status.publishedPrefixRecords;
+      if (!records.length) status.source = "empty";
+      if (!status.publishedPrefixRecords) warnings.push(records.length ? "no published telemetry history found" : "no published or local telemetry history found");
+    }
   } catch (error) {
-    return { records, warning: [warning, `read failed: ${(error as Error).message}`].filter(Boolean).join("; ") };
+    warnings.push(`read failed: ${(error as Error).message}`);
   }
+  return { records, warning: warnings.join("; ") || undefined, ...(!publish && { status }) };
 }

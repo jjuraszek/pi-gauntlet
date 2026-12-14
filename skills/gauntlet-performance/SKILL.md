@@ -1,6 +1,6 @@
 ---
 name: gauntlet-performance
-description: Use when a human asks how gauntlet runs perform across the recorded telemetry - explicit invocation only (/skill:gauntlet-performance [--dir <path>]... [--since <version>]).
+description: Use when a human asks how gauntlet runs perform across the recorded telemetry - explicit invocation only (/skill:gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions]).
 disable-model-invocation: true
 ---
 
@@ -11,11 +11,11 @@ The CLI parses and aggregates; you reason. Never open a telemetry YAML record yo
 ## Run the digest
 
 1. Resolve `<cli>` to `../../bin/gauntlet-performance.mjs` from the directory of this installed file.
-2. Run it from the repo root, passing the user's `--dir` and `--since` arguments verbatim:
-   `node <cli> [--dir <path>]... [--since <version>]`.
-   Default corpus is the current repo; each `--dir` adds a repo root or a telemetry dir.
+2. Run it from the invocation working directory. Forward `--dir`, `--since` and `--all-versions` verbatim:
+   `node <cli> [--dir <path[,path...]>]... [--since <version> | --all-versions]`.
+   Pass plain comma- or whitespace-separated paths as `--dir` values. Leave paths out for the current checkout and its declared siblings; explicit paths replace the sibling list, not the current checkout.
 3. When bash reports truncated output, read the saved CLI output in bounded pages from the beginning through the end before comparing runs or rendering rankings. Use the complete digest, not just the visible tail.
-4. If the command is missing or the output contains `no records found`, relay that line and stop - no menu.
+4. If the command is missing or the output contains `no records found`, relay that line and all target, missing-history, disabled, stale-cache, divergence and floor-widening notices before stopping - no menu.
 
 ## Read the digest
 
@@ -33,7 +33,7 @@ Start the message with `gauntlet: gate=gauntlet-performance/reply-exactly-this-i
 5. **Menu**, numbered, at most 3 items, rendered exactly as:
    - `1. render report` - ask for a target path; Start the message with `gauntlet: question` for this ask. Write markdown there: the digest verbatim, then the recommendation and cornerstones above. If the file exists, ask before overwriting. Start the message with `gauntlet: question` for this overwrite ask. Write nothing unless this item is chosen.
    - `2. open recommendation as ticket` - hand the claim and its numbers to `/skill:shape-ticket`; never create a ticket directly.
-   - `3. drill into <slug>` - re-run the CLI with `--json` and show that run's fields.
+   - `3. drill into <slug>` - repeat the original command in the same working directory with `--json` added, preserving every path and version flag. Show that run's fields.
 
 Nothing else beyond the marker and prescribed body: no preamble, no restated digest, no file written before item 1 is chosen.
 

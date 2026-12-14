@@ -3,13 +3,13 @@
 base: 8d3836bdee617ae545b6e7a0fc7c7f53c96d7848
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 5ae6ed216b7dbfe4a70c27ea46131925f5173061
+returned: 1 | home | 076f74ff2b9ffee5cf8cf264e7658babede32809
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 120 node --test src/bins/gauntlet-telemetry-readers.test.mjs; 10 passed, 1 failed; performance ran git push origin with a pending local record |
+| 1 | done | 1 | timeout -k 30 120 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot extensions/lib/checkout.test.ts extensions/lib/telemetry-branch.test.ts extensions/phase-tracker.test.ts src/bins/gauntlet-telemetry-readers.test.mjs bin/gauntlet-performance.test.mjs src/bins/gauntlet-performance-rollup.test.mjs; 353 passed, 0 failed; pending records included without push or settings lock |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
@@ -18,3 +18,4 @@ returned: seed | home | 5ae6ed216b7dbfe4a70c27ea46131925f5173061
 ## Decisions
 
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
+row 1 done | The digest keeps the invocation checkout, refreshes selected primaries without pushing and merges local records before applying the version floor. | Reuse resolveRepoTargets for discovery and the filtered entries and legs in src/bins/gauntlet-performance.mjs for pooled summaries.

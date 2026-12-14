@@ -6,10 +6,247 @@ var __export = (target, all) => {
 };
 
 // src/bins/gauntlet-performance.mjs
-import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2, realpathSync as realpathSync2, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2 } from "node:fs";
 import { homedir } from "node:os";
-import { basename as basename2, join as join4, resolve } from "node:path";
-import { spawnSync as spawnSync2 } from "node:child_process";
+import { basename as basename2, join as join4 } from "node:path";
+
+// extensions/lib/checkout.ts
+import { execFileSync } from "node:child_process";
+import { existsSync as existsSync2, realpathSync, statSync } from "node:fs";
+import { dirname, join as join2, resolve } from "node:path";
+
+// extensions/lib/overrides.ts
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+var locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
+var disk = { exists: existsSync, readFile: (path) => readFileSync(path, "utf8") };
+function readSharedSection(root, section, fs = disk) {
+  const path = locations.map((file) => join(root, file)).find((file) => fs.exists(file));
+  if (!path) return "";
+  const lines = [];
+  let shared = false, selected = false, fence = "";
+  for (const line of (fs.readFile(path) ?? "").split(/\r?\n/)) {
+    if (fence) {
+      if (line.match(/^ {0,3}(`+|~+)[\t ]*$/)?.[1].startsWith(fence)) fence = "";
+    } else {
+      fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
+      const heading = /^(#{1,2})[\t ]+(.*)$/.exec(line);
+      if (heading) {
+        const [, level, name] = heading;
+        if (selected || shared && level === "#") break;
+        if (level === "#") shared = name.trim() === "shared";
+        else selected = shared && name.trim() === section;
+        continue;
+      }
+    }
+    if (selected) lines.push(line);
+  }
+  return lines.join("\n");
+}
+
+// extensions/lib/checkout.ts
+var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
+var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
+var parseGitPath = (r) => {
+  if (r.code !== 0) return void 0;
+  const value = stripTrailingNewline(r.stdout);
+  return value || void 0;
+};
+var checkoutPartArgs = (flag) => ["rev-parse", "--path-format=absolute", flag];
+function parseCheckout(r) {
+  if (r.code !== 0) return void 0;
+  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
+  if (lines.length !== 3 || !lines[0]) return void 0;
+  return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
+}
+var isDir = (p) => {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+};
+function nearestExistingDir(absPath) {
+  let p = absPath;
+  while (!(existsSync2(p) && isDir(p))) {
+    const parent = dirname(p);
+    if (parent === p) return p;
+    p = parent;
+  }
+  return p;
+}
+var JJ_ROOT_ARGS = ["root"];
+function parseJjRoot(r) {
+  if (r.code !== 0) return void 0;
+  const toplevel = stripTrailingNewline(r.stdout);
+  if (!toplevel) return void 0;
+  return { toplevel, isPrimary: isDir(join2(toplevel, ".jj", "repo")) };
+}
+function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
+  const cwd = nearestExistingDir(absPath);
+  const r = git(CHECKOUT_ARGS, cwd);
+  const g = parseCheckout(r);
+  if (g) return { ...g, via: "git" };
+  if (r.code === 0) {
+    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
+    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
+    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
+  }
+  const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
+  return j ? { ...j, via: "jj" } : void 0;
+}
+var commandSync = (bin, diagnostic = false) => (args, cwd) => {
+  try {
+    const stdout = execFileSync(bin, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", diagnostic ? "pipe" : "ignore"],
+      timeout: 5e3,
+      env: diagnostic ? { ...process.env, LC_ALL: "C" } : void 0
+    });
+    return { code: 0, stdout };
+  } catch (e) {
+    const { status, stderr } = e;
+    return { code: typeof status === "number" ? status : 1, stdout: "", ...diagnostic && { stderr } };
+  }
+};
+var gitSync = commandSync("git");
+var jjSync = commandSync("jj");
+var safeRealpath = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+var gitBranch = (cwd, git) => {
+  const r = git(["branch", "--show-current"], cwd);
+  if (r.code !== 0) return null;
+  const branch = r.stdout.trim();
+  return branch || null;
+};
+var firstPorcelainWorktree = (r) => {
+  if (r.code !== 0) return void 0;
+  const sep = r.stdout.includes("\0") ? "\0" : /\r?\n/;
+  for (const record of r.stdout.split(sep)) {
+    if (record.startsWith("worktree ")) {
+      const p = record.slice("worktree ".length);
+      if (p) return p;
+    }
+  }
+  return void 0;
+};
+function resolvePrimaryCheckout(sessionCwd, git = gitSync, jj = jjSync) {
+  const checkout = checkoutOfSync(sessionCwd, git, jj);
+  if (checkout?.via === "git") {
+    const canonicalToplevel = safeRealpath(checkout.toplevel);
+    let primaryPath = canonicalToplevel;
+    if (!checkout.isPrimary) {
+      const z = git(["worktree", "list", "--porcelain", "-z"], canonicalToplevel);
+      const first = firstPorcelainWorktree(z.code === 0 ? z : git(["worktree", "list", "--porcelain"], canonicalToplevel));
+      if (first) primaryPath = safeRealpath(first);
+    }
+    return { path: primaryPath, branch: gitBranch(primaryPath, git) };
+  }
+  if (checkout?.via === "jj" && checkout.isPrimary) {
+    return { path: safeRealpath(checkout.toplevel), branch: null };
+  }
+  return { path: safeRealpath(sessionCwd), branch: null };
+}
+function parseCloneUrl(value) {
+  if (/\s|\\/.test(value)) return null;
+  let host, path;
+  if (/^(ssh|https?|git):\/\//.test(value)) {
+    if (/^\w+:\/\/\//.test(value)) return null;
+    try {
+      const url = new URL(value);
+      host = url.hostname;
+      path = url.pathname.slice(1);
+      if (url.search || url.hash) return null;
+    } catch {
+      return null;
+    }
+  } else {
+    if (value.includes("://") || /^[a-z]:\//i.test(value)) return null;
+    const scp = /^(?:[^@/:\s]+@)?([^/:\s]+):([^\s]+)$/.exec(value);
+    if (!scp) return null;
+    [, host, path] = scp;
+  }
+  path = path.replace(/\/+$/, "").replace(/\.git$/, "");
+  const name = path.split("/").at(-1);
+  if (!host || !name || host === "." || host === ".." || name === "." || name === "..") return null;
+  return { name, identity: `${host}/${path}`.toLowerCase() };
+}
+function resolveDeclaredSiblings(primary) {
+  const section = readSharedSection(primary, "siblings");
+  return [...section.matchAll(/^- sibling:([^\n]*)$/gm)].map(([line, raw]) => {
+    const url = raw.trim();
+    const parsed = parseCloneUrl(url);
+    if (!parsed) return { line, url, status: "invalid-config" };
+    const path = join2(dirname(primary), parsed.name);
+    const sibling = { line, url, path, ...parsed };
+    if (!existsSync2(path)) return { ...sibling, status: "not-found" };
+    if (safeRealpath(path) === safeRealpath(primary)) return { ...sibling, status: "equals-home" };
+    const top = parseGitPath(gitSync(["rev-parse", "--show-toplevel"], path));
+    if (top !== safeRealpath(path)) return { ...sibling, status: "not-a-checkout" };
+    const origin = gitSync(["config", "--get", "remote.origin.url"], path);
+    if (origin.code !== 0) return { ...sibling, status: "no-origin" };
+    const actual = parseCloneUrl(origin.stdout.trim());
+    return { ...sibling, status: !actual ? "unparseable-origin" : actual.identity === parsed.identity ? "found" : "wrong-repo" };
+  });
+}
+var probeGit = commandSync("git", true);
+function resolveRepoTargets({ cwd, rawPaths }) {
+  const targets = [];
+  const warnings = [];
+  const seen = /* @__PURE__ */ new Set();
+  const add2 = (path, source) => {
+    if (!existsSync2(path)) return void warnings.push(`${path}: not found`);
+    if (!isDir(path)) return void warnings.push(`${path}: not a directory`);
+    let outside = false;
+    const co = checkoutOfSync(path, (args, dir) => {
+      const result = probeGit(args, dir);
+      outside = result.code === 128 && /^fatal: not a git repository \(or any (?:of the )?parent/.test(result.stderr ?? "");
+      return result;
+    });
+    if (co?.via !== "git") {
+      if (!outside || co || source === "sibling") return void warnings.push(`${path}: cannot confirm Git checkout`);
+      if (source === "cwd") {
+        if (!rawPaths.length) warnings.push(`no repository found at ${cwd}`);
+        return;
+      }
+      const canonical = safeRealpath(path);
+      if (!seen.has(canonical)) targets.push({ kind: "dir", path: canonical, source });
+      seen.add(canonical);
+      return;
+    }
+    const root = co.toplevel;
+    let primary = root;
+    try {
+      primary = resolvePrimaryCheckout(root).path || root;
+    } catch {
+    }
+    primary = safeRealpath(primary);
+    if (!seen.has(primary)) targets.push({ kind: "git", root, primary, source });
+    seen.add(primary);
+    return primary;
+  };
+  const home = add2(cwd, "cwd");
+  if (home && !rawPaths.length) {
+    for (const sibling of resolveDeclaredSiblings(home)) {
+      if (sibling.status === "found") add2(sibling.path, "sibling");
+      else warnings.push(`${sibling.line}: ${sibling.status}`);
+    }
+  }
+  for (const raw of rawPaths) {
+    const paths = existsSync2(resolve(cwd, raw)) ? [raw] : raw.split(",").map((p) => p.trim()).filter(Boolean);
+    for (const path of paths) add2(resolve(cwd, path), "explicit");
+  }
+  return { targets, warnings };
+}
+
+// src/bins/gauntlet-performance.mjs
 import process2 from "node:process";
 import { parse as parseYaml2 } from "yaml";
 
@@ -47,102 +284,6 @@ function resolveTelemetry(g) {
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join as join3 } from "node:path";
-
-// extensions/lib/checkout.ts
-import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-var CHECKOUT_ARGS = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"];
-var stripTrailingNewline = (s) => s.replace(/\r?\n$/, "");
-var parseGitPath = (r) => {
-  if (r.code !== 0) return void 0;
-  const value = stripTrailingNewline(r.stdout);
-  return value || void 0;
-};
-var checkoutPartArgs = (flag) => ["rev-parse", "--path-format=absolute", flag];
-function parseCheckout(r) {
-  if (r.code !== 0) return void 0;
-  const lines = stripTrailingNewline(r.stdout).split(/\r?\n/);
-  if (lines.length !== 3 || !lines[0]) return void 0;
-  return { toplevel: lines[0], isPrimary: lines[1] === lines[2] };
-}
-var isDir = (p) => {
-  try {
-    return statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-function nearestExistingDir(absPath) {
-  let p = absPath;
-  while (!(existsSync(p) && isDir(p))) {
-    const parent = dirname(p);
-    if (parent === p) return p;
-    p = parent;
-  }
-  return p;
-}
-var JJ_ROOT_ARGS = ["root"];
-function parseJjRoot(r) {
-  if (r.code !== 0) return void 0;
-  const toplevel = stripTrailingNewline(r.stdout);
-  if (!toplevel) return void 0;
-  return { toplevel, isPrimary: isDir(join(toplevel, ".jj", "repo")) };
-}
-function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
-  const cwd = nearestExistingDir(absPath);
-  const r = git(CHECKOUT_ARGS, cwd);
-  const g = parseCheckout(r);
-  if (g) return { ...g, via: "git" };
-  if (r.code === 0) {
-    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
-    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
-    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
-    if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
-  }
-  const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
-  return j ? { ...j, via: "jj" } : void 0;
-}
-var commandSync = (bin) => (args, cwd) => {
-  try {
-    const stdout = execFileSync(bin, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5e3 });
-    return { code: 0, stdout };
-  } catch (e) {
-    const status = e.status;
-    return { code: typeof status === "number" ? status : 1, stdout: "" };
-  }
-};
-var gitSync = commandSync("git");
-var jjSync = commandSync("jj");
-
-// extensions/lib/overrides.ts
-import { existsSync as existsSync2, readFileSync } from "node:fs";
-import { join as join2 } from "node:path";
-var locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
-var disk = { exists: existsSync2, readFile: (path) => readFileSync(path, "utf8") };
-function readSharedSection(root, section, fs = disk) {
-  const path = locations.map((file) => join2(root, file)).find((file) => fs.exists(file));
-  if (!path) return "";
-  const lines = [];
-  let shared = false, selected = false, fence = "";
-  for (const line of (fs.readFile(path) ?? "").split(/\r?\n/)) {
-    if (fence) {
-      if (line.match(/^ {0,3}(`+|~+)[\t ]*$/)?.[1].startsWith(fence)) fence = "";
-    } else {
-      fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
-      const heading = /^(#{1,2})[\t ]+(.*)$/.exec(line);
-      if (heading) {
-        const [, level, name] = heading;
-        if (selected || shared && level === "#") break;
-        if (level === "#") shared = name.trim() === "shared";
-        else selected = shared && name.trim() === section;
-        continue;
-      }
-    }
-    if (selected) lines.push(line);
-  }
-  return lines.join("\n");
-}
 
 // extensions/lib/vcs.ts
 import { spawnSync } from "node:child_process";
@@ -256,34 +397,77 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
-function readTelemetryBranch(root, { remote = "origin", prefix = "" } = {}) {
+function readTelemetryBranch(root, { remote = "origin", prefix = "", publish = true } = {}) {
   const records = [];
-  let warning;
-  try {
-    const synced = syncTelemetryBranch(root, /* @__PURE__ */ new Map(), remote);
-    warning = synced.warning;
-    if (synced.pushed) {
-      const fetched = fetchBranch(root, remote);
-      warning = fetched.ok ? void 0 : `fetch failed: ${fetched.stderr}`;
-    }
-    const tip = gitRun(["rev-parse", "--verify", trackingRef(remote)], root);
-    if (!tip.ok) return { records, warning: [warning, "no telemetry ref fetched yet"].filter(Boolean).join("; ") };
-    const prefixes = Array.isArray(prefix) ? prefix : [prefix];
-    const tree = gitRun(["ls-tree", "-r", "-z", tip.stdout, "--", ...prefixes.filter(Boolean)], root);
-    if (!tree.ok) throw new Error(tree.stderr);
-    for (const entry of tree.stdout.split("\0").filter(Boolean)) {
+  const prefixes = Array.isArray(prefix) ? prefix : [prefix];
+  const git = (...args) => {
+    const result = gitRun(args, root, void 0, { raw: true });
+    if (!result.ok) throw new Error(result.stderr);
+    return result.stdout;
+  };
+  const readTree = (tip, localAhead = false, changed) => {
+    const tree = git("ls-tree", "-r", "-z", tip, "--", ...prefixes.filter(Boolean));
+    for (const entry of tree.split("\0").filter(Boolean)) {
       const tab = entry.indexOf("	");
       const path = entry.slice(tab + 1);
       const [, type, sha] = entry.slice(0, tab).split(" ");
       if (type !== "blob" || !prefixes.some((p) => path.startsWith(p)) || !path.endsWith(".yaml")) continue;
-      const blob = gitRun(["cat-file", "blob", sha], root, void 0, { raw: true });
-      if (!blob.ok) throw new Error(blob.stderr);
-      records.push({ path, bytes: blob.stdout });
+      if (changed && !changed.has(path)) continue;
+      records.push({ path, bytes: git("cat-file", "blob", sha), ...localAhead && { localAhead } });
     }
-    return { records, warning };
+  };
+  const tracking = trackingRef(remote);
+  const warnings = [];
+  const status = { source: "empty", warnings, publishedPrefixRecords: 0 };
+  try {
+    let fetchError;
+    if (publish) {
+      const synced = syncTelemetryBranch(root, /* @__PURE__ */ new Map(), remote);
+      if (synced.pushed) {
+        const fetched = fetchBranch(root, remote);
+        if (!fetched.ok) warnings.push(`fetch failed: ${fetched.stderr}`);
+      } else if (synced.warning) warnings.push(synced.warning);
+    } else {
+      const fetched = fetchBranch(root, remote);
+      if (!fetched.ok) fetchError = fetched.stderr;
+    }
+    const tip = gitRun(["rev-parse", "--verify", tracking], root);
+    if (fetchError) warnings.push(`offline refresh failed (${fetchError})${tip.ok ? "; using cached tracking ref" : ""}`);
+    if (tip.ok) {
+      readTree(tip.stdout);
+      status.publishedPrefixRecords = records.length;
+      status.source = fetchError ? "cached" : "fetched";
+    } else if (publish) warnings.push("no telemetry ref fetched yet");
+    if (!publish) {
+      const local = gitRun(["rev-parse", "--verify", TELEMETRY_REF], root);
+      if (local.ok && tip.ok) {
+        const [left, right] = git("rev-list", "--left-right", "--count", `${local.stdout}...${tip.stdout}`).trim().split(/\s+/).map(Number);
+        status.localAheadCommits = left;
+        if (left && right) {
+          status.diverged = true;
+          warnings.push(`local telemetry ref diverged from ${remote} (${left} local, ${right} remote); local ahead records take precedence`);
+        }
+        if (left) {
+          const changed = /* @__PURE__ */ new Set();
+          const commits = git("rev-list", "--reverse", "--topo-order", local.stdout, `^${tip.stdout}`);
+          for (const sha of commits.trim().split("\n")) {
+            const paths = git("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=AM", "-r", "-z", sha);
+            for (const path of paths.split("\0")) changed.add(path);
+          }
+          readTree(local.stdout, true, changed);
+        }
+      } else if (local.ok) {
+        readTree(local.stdout, true);
+        if (records.length) status.source = "local-only";
+      }
+      status.localAheadRecords = records.length - status.publishedPrefixRecords;
+      if (!records.length) status.source = "empty";
+      if (!status.publishedPrefixRecords) warnings.push(records.length ? "no published telemetry history found" : "no published or local telemetry history found");
+    }
   } catch (error) {
-    return { records, warning: [warning, `read failed: ${error.message}`].filter(Boolean).join("; ") };
+    warnings.push(`read failed: ${error.message}`);
   }
+  return { records, warning: warnings.join("; ") || void 0, ...!publish && { status } };
 }
 
 // extensions/lib/telemetry-record.ts
@@ -760,7 +944,7 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
 // src/bins/gauntlet-performance.mjs
 var SECTIONS = [runs_exports, versions_exports, council_exports];
 var usage = () => {
-  process2.stderr.write("usage: gauntlet-performance [--dir <telemetry dir>]... [--since <version>] [--json]\n");
+  process2.stderr.write("usage: gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions] [--json]\n");
   process2.exit(1);
 };
 function parseArgs(argv) {
@@ -769,53 +953,58 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === "--dir" && argv[i + 1] !== void 0 && !argv[i + 1].startsWith("--")) opts.dirs.push(argv[++i]);
     else if (a === "--since" && argv[i + 1] !== void 0 && !argv[i + 1].startsWith("--")) opts.since = argv[++i];
+    else if (a === "--all-versions") opts.all = true;
     else if (a === "--json") opts.json = true;
     else usage();
   }
-  if (opts.since !== void 0 && !semver(opts.since)) usage();
+  if (opts.since !== void 0 && (opts.all || !semver(opts.since))) usage();
   return opts;
 }
-function readLayer(file) {
+function versionFloor(opts) {
+  if (opts.since) return { since: opts.since, source: "since" };
+  if (opts.all) return { since: null, source: "all" };
+  const file = new URL(import.meta.url.endsWith("/src/bins/gauntlet-performance.mjs") ? "../../package.json" : "../package.json", import.meta.url);
+  try {
+    const [major] = semver(JSON.parse(readFileSync2(file, "utf8")).version);
+    return { since: `${major}.0.0`, source: "default-major", installed_major: `${major}.x` };
+  } catch {
+    process2.stderr.write("Cannot determine installed pi-gauntlet version; pass --since <version> or --all-versions\n");
+    process2.exit(1);
+  }
+}
+function readLayer(file, warnings) {
   if (!existsSync3(file)) return {};
   try {
     return JSON.parse(readFileSync2(file, "utf8"));
   } catch (e) {
-    process2.stderr.write(`warning: ${file}: ${e.message}; using {} for this layer
-`);
+    warnings.push(`${file}: ${e.message}; using {} for this layer`);
     return {};
   }
 }
-function branchCorpus(root) {
+function branchCorpus({ primary, kind, source }, warnings) {
   const agentDir = process2.env.PI_CODING_AGENT_DIR || join4(homedir(), ".pi", "agent");
-  const preset = readLayer(join4(agentDir, "settings.json"));
-  const repo = readLayer(join4(root, ".pi", "settings.json"));
+  const preset = readLayer(join4(agentDir, "settings.json"), warnings);
+  const repo = readLayer(join4(primary, ".pi", "settings.json"), warnings);
   const t = resolveTelemetry(mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet));
-  if (t.warning) process2.stderr.write(`warning: ${t.warning}
-`);
-  const label = telemetryRepo(root);
+  const label = telemetryRepo(primary);
+  if (t.warning) warnings.push(`${label}: ${t.warning}`);
+  const target = { kind, source, primary, repo: label };
   if (!t.enabled) {
-    process2.stderr.write("telemetry disabled\n");
-    return { label, records: [] };
+    warnings.push(`${label}: telemetry disabled in settings`);
+    return { label, records: [], target: { ...target, status: "disabled" } };
   }
   const prefix = ["gauntlet", ...LEG_SKILLS].map((key4) => `${label}/${key4}/`);
-  const result = readTelemetryBranch(root, { remote: t.remote, prefix });
-  if (result.warning) process2.stderr.write(`warning: ${result.warning}
-`);
-  return { label, records: result.records };
-}
-var gitToplevel = (cwd) => {
-  const r = spawnSync2("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", timeout: 1e4 });
-  return r.status === 0 ? r.stdout.trim() : void 0;
-};
-function corpusFor(path) {
-  const label = basename2(resolve(path));
-  if (!existsSync3(path)) return { label, skip: "not found" };
-  const abs = realpathSync2(path);
-  if (!statSync2(abs).isDirectory()) return { label, skip: "not a directory" };
-  return { label, dir: abs };
+  const { records, status } = readTelemetryBranch(primary, { remote: t.remote, prefix, publish: false });
+  for (const message of status.warnings) warnings.push(`${label}: ${message}`);
+  return { label, records, target: {
+    ...target,
+    status: status.source,
+    published_prefix_records: status.publishedPrefixRecords,
+    local_ahead_records: status.localAheadRecords ?? 0
+  } };
 }
 function* yamlFiles(dir) {
-  if (!existsSync3(dir)) return;
+  if (existsSync3(join4(dir, ".git")) || existsSync3(join4(dir, ".jj"))) return;
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const p = join4(dir, e.name);
     if (e.isDirectory()) yield* yamlFiles(p);
@@ -923,72 +1112,63 @@ function loadRecord(file, bytes, key4) {
 }
 function main() {
   const opts = parseArgs(process2.argv.slice(2));
-  const corpora = [];
+  const floor = versionFloor(opts);
+  const since = semver(floor.since);
+  const { targets: selected, warnings } = resolveRepoTargets({ cwd: process2.cwd(), rawPaths: opts.dirs });
+  const corpora = selected.map((target) => target.kind === "git" ? branchCorpus(target, warnings) : { label: basename2(target.path), dir: target.path, target });
+  const targets = corpora.map((c) => c.target);
   const skipped = [];
-  if (!opts.dirs.length) {
-    const top = gitToplevel(process2.cwd());
-    if (top === void 0) process2.stderr.write(`not a git checkout: ${process2.cwd()}
-`);
-    else corpora.push(branchCorpus(top));
-  }
-  for (const p of opts.dirs) {
-    const c = corpusFor(p);
-    if (c.skip) skipped.push({ file: p, reason: c.skip });
-    else corpora.push(c);
-  }
-  const since = opts.since === void 0 ? void 0 : semver(opts.since);
-  const seen = /* @__PURE__ */ new Set();
-  const seenLegs = /* @__PURE__ */ new Set();
-  const corpus = {};
-  const entries = [];
-  const legs = [];
+  const corpus = /* @__PURE__ */ Object.create(null);
+  const candidates = [];
   for (const c of corpora) {
-    corpus[c.label] = corpus[c.label] ?? 0;
+    corpus[c.label] ??= 0;
     const records = c.records ?? [...yamlFiles(c.dir)].map((path) => ({ path, bytes: readFileSync2(path, "utf8") }));
-    for (const { path: file, bytes } of records) {
+    for (const { path: file, bytes, localAhead = false } of records) {
       const key4 = c.records ? file.slice(c.label.length + 1).split("/", 1)[0] : void 0;
       const res = loadRecord(file, bytes, key4);
-      if (res.skip) {
-        skipped.push({ file, reason: res.skip });
-        continue;
-      }
-      if (res.leg) {
-        const id2 = legId(res.leg);
-        if (seenLegs.has(id2)) {
-          skipped.push({ file, reason: "duplicate leg" });
-          continue;
-        }
-        seenLegs.add(id2);
-        const v2 = semver(res.leg.gauntlet_version);
-        if (since && (!v2 || cmpSemver(v2, since) < 0)) continue;
-        corpus[c.label]++;
-        legs.push(res.leg);
-        continue;
-      }
-      const runId = JSON.stringify([res.row.repo, res.row.run_id]);
-      if (seen.has(runId)) {
-        skipped.push({ file, reason: "duplicate run_id" });
-        continue;
-      }
-      seen.add(runId);
-      const v = semver(res.row.version);
-      if (since && (!v || cmpSemver(v, since) < 0)) continue;
-      corpus[c.label]++;
-      entries.push(res);
+      if (res.skip) skipped.push({ file, reason: res.skip });
+      else candidates.push({ file, localAhead, label: c.label, res });
     }
+  }
+  candidates.sort((a, b) => b.localAhead - a.localAhead || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+  const seen = /* @__PURE__ */ new Set();
+  const entries = [];
+  const legs = [];
+  for (const { file, label, res } of candidates) {
+    const id2 = res.leg ? legId(res.leg) : JSON.stringify([res.row.repo, res.row.run_id]);
+    if (seen.has(id2)) {
+      skipped.push({ file, reason: res.leg ? "duplicate leg" : "duplicate run_id" });
+      continue;
+    }
+    seen.add(id2);
+    const v = semver(res.leg ? res.leg.gauntlet_version : res.row.version);
+    if (since && (!v || cmpSemver(v, since) < 0)) continue;
+    corpus[label]++;
+    if (res.leg) legs.push(res.leg);
+    else entries.push(res);
   }
   entries.sort((a, b) => (a.row.created_at ?? "").localeCompare(b.row.created_at ?? "") || a.row.run_id.localeCompare(b.row.run_id));
   const aggregates = SECTIONS.map((s) => [s, s.aggregate(entries)]);
   const hasRecords = entries.length + legs.length > 0;
+  if (!hasRecords && seen.size && floor.source === "default-major") {
+    warnings.push(`no records found for default floor ${floor.since} (installed ${floor.installed_major}); ${seen.size} earlier/unversioned record(s) excluded - pass --all-versions or --since <version>`);
+  }
   if (opts.json) {
-    const out = { corpus, since: opts.since ?? null };
+    for (const warning of warnings) console.error(`warning: ${warning}`);
+    const out = { corpus, since: floor.since, floor, targets, warnings };
     for (const [s, agg] of aggregates) out[s.key] = agg;
     Object.assign(out, aggregateCosts(entries, legs));
     out.skipped = skipped;
     console.log(JSON.stringify(out, null, 2));
     return;
   }
-  console.log(`corpus: ${Object.entries(corpus).map(([k, v]) => `${k}=${v}`).join(", ")}${opts.since === void 0 ? "" : `   since: ${opts.since}`}`);
+  const hint = floor.source === "default-major" ? ` (default: installed ${floor.installed_major}; pass --all-versions or --since <ver> to widen)` : "";
+  console.log(`corpus: ${Object.entries(corpus).map(([k, v]) => `${k}=${v}`).join(", ")}   since: ${floor.since ?? "all"}${hint}`);
+  for (const t of targets) {
+    const summary = t.kind === "dir" ? t.path : `${t.repo} (${t.primary}): ${t.status}` + (t.status === "disabled" ? "" : `, ${t.published_prefix_records} published, ${t.local_ahead_records} local ahead`);
+    console.log(`target: ${summary} [${t.source}]`);
+  }
+  for (const warning of warnings) console.log(`warning: ${warning}`);
   if (!hasRecords) {
     console.log(`no records found in ${corpora.map((c) => c.dir ?? c.label).join(", ") || process2.cwd()}`);
   } else {
