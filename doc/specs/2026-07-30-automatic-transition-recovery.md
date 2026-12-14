@@ -1,6 +1,7 @@
 # Automatic Transition Recovery
 
 > **Superseded by:** [doc/specs/2026-11-19-implement-status-stop-recovery.md](./2026-11-19-implement-status-stop-recovery.md) - the rule in "Non-goals" and "Recovery eligibility" that an in-progress implement phase is never restarted
+> **Superseded by:** [doc/specs/2026-12-14-gh-219-plan-widget-theme-refresh.md](./2026-12-14-gh-219-plan-widget-theme-refresh.md) - Testing / Event-level extension tests (@earendil-works/pi-tui stub)
 
 ## Context
 

@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Component } from "@earendil-works/pi-tui";
 import registerPlanTracker, { validateSnapshot } from "./plan-tracker.ts";
 
 type ToolResult = {
@@ -11,7 +12,7 @@ type ToolResult = {
   details: { action: string; tasks: { name: string; status: string; label?: string }[]; error?: string };
 };
 
-function harness(branch: unknown[] = [], cwd = process.cwd()) {
+function harness(branch: unknown[] = [], cwd = process.cwd(), hasUI = true) {
   const tools: {
     name: string;
     description: string;
@@ -35,18 +36,19 @@ function harness(branch: unknown[] = [], cwd = process.cwd()) {
     },
   };
   registerPlanTracker(pi as any);
-  let widgetText: string | undefined;
+  let component: Component | undefined;
   const notifications: { message: string; level: string }[] = [];
   const theme = { fg: (_c: string, s: string) => s, bold: (s: string) => s };
   const ctx = {
     cwd,
-    hasUI: true,
+    hasUI,
     ui: {
       notify(message: string, level: string) {
         notifications.push({ message, level });
       },
-      setWidget(_id: string, cb?: (tui: unknown, theme: unknown) => { text: string }) {
-        widgetText = cb ? cb(undefined, theme).text : undefined;
+      setWidget(_id: string, cb?: (tui: unknown, theme: unknown) => Component) {
+        assert.ok(hasUI, "headless plans must not call setWidget");
+        component = cb?.(undefined, theme);
       },
     },
     sessionManager: { getBranch: () => branch },
@@ -65,7 +67,8 @@ function harness(branch: unknown[] = [], cwd = process.cwd()) {
     tool: () => tools[0],
     notifications,
     theme,
-    widget: () => widgetText,
+    component: () => component,
+    widget: () => component?.render(1000).map(line => line.trimEnd()).join("\n"),
     parameters: () => tools[0].parameters,
     description: () => tools[0].description,
     executionMode: () => tools[0].executionMode,
@@ -162,6 +165,124 @@ test("reconstruction preserves failed status from serialized details", async () 
     [["a", "complete"], ["b", "failed"]],
   );
   assert.match(res.content[0].text, /\u2717 \[1\] b/);
+});
+
+const dark = { muted: 94, success: 92, warning: 93, error: 91, dim: 90 };
+const light = { muted: 34, success: 32, warning: 33, error: 31, dim: 30 };
+const ansi = (code: number, text: string) => `\x1b[${code}m${text}\x1b[39m`;
+
+async function themedWidget() {
+  const h = harness();
+  let calls = 0;
+  const setPalette = (palette: typeof dark) => {
+    h.theme.fg = (role, text) => {
+      calls++;
+      return ansi(palette[role as keyof typeof dark], text);
+    };
+  };
+  setPalette(dark);
+  await h.call({ action: "init", tasks: [
+    { name: "done", status: "complete" },
+    { name: "active", status: "in_progress" },
+    { name: "broken", status: "failed" },
+    { name: "omitted", status: "skipped" },
+    { name: "next", status: "pending" },
+  ] });
+  const widget = h.component();
+  assert.ok(widget);
+  return { widget, theme: h.theme, setPalette, calls: () => calls };
+}
+
+test("widget follows theme changes after invalidation", async () => {
+  const { widget, setPalette } = await themedWidget();
+  const check = (p: typeof dark) => {
+    const lines = widget.render(80);
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0].trimEnd(),
+      `${ansi(p.muted, "Tasks:")} ${ansi(p.success, "✓")}${ansi(p.warning, "→")}${ansi(p.error, "✗")}` +
+      `${ansi(p.dim, "⊘")}${ansi(p.dim, "○")} ${ansi(p.muted, "(2/5)")}  active`);
+  };
+  check(dark);
+  for (const palette of [light, dark]) {
+    setPalette(palette);
+    widget.invalidate();
+    check(palette);
+  }
+});
+
+test("widget reuses cached lines", async () => {
+  const { widget, calls, setPalette } = await themedWidget();
+  const check = (expectedCalls: number) => {
+    const lines = widget.render(80);
+    assert.equal(calls(), expectedCalls);
+    assert.strictEqual(widget.render(80), lines);
+    assert.equal(calls(), expectedCalls);
+  };
+  check(7);
+  setPalette(light);
+  widget.invalidate();
+  check(14);
+});
+
+test("widget coalesces invalidations", async () => {
+  const { widget, calls, setPalette } = await themedWidget();
+  for (const [i, palette] of [light, dark].entries()) {
+    widget.invalidate();
+    setPalette(palette);
+    widget.invalidate();
+    assert.equal(calls(), i * 7);
+    assert.ok(widget.render(80)[0].startsWith(ansi(palette.muted, "Tasks:")));
+    assert.equal(calls(), (i + 1) * 7);
+  }
+});
+
+test("widget rewraps without recoloring", async () => {
+  const { widget, calls } = await themedWidget();
+  assert.equal(widget.render(80).length, 1);
+  const before = calls();
+  assert.ok(widget.render(12).length > 1);
+  assert.equal(calls(), before);
+});
+
+test("widget invalidates unchanged colors", async () => {
+  const { widget } = await themedWidget();
+  const before = widget.render(80);
+  widget.invalidate();
+  const after = widget.render(80);
+  assert.notStrictEqual(after, before);
+  assert.deepEqual(after, before);
+});
+
+test("widget retries failed formatting", async () => {
+  const { widget, theme, setPalette } = await themedWidget();
+  widget.render(80);
+  theme.fg = () => { throw new Error("color unavailable"); };
+  widget.invalidate();
+  assert.throws(() => widget.render(80), /color unavailable/);
+  setPalette(light);
+  assert.ok(widget.render(80)[0].startsWith(ansi(light.muted, "Tasks:")));
+});
+
+test("widget retains its registration snapshot", async () => {
+  const h = harness();
+  await h.call({ action: "init", tasks: ["original"] });
+  const old = h.component()!;
+  const before = old.render(80);
+  await h.call({ action: "init", tasks: ["replacement"] });
+  assert.notStrictEqual(h.component(), old);
+  assert.match(h.widget()!, /replacement$/);
+  old.invalidate();
+  assert.deepEqual(old.render(80), before);
+});
+
+test("widget respects empty and headless plans", async () => {
+  for (const hasUI of [true, false]) {
+    const h = harness([], process.cwd(), hasUI);
+    await h.call({ action: "init", tasks: ["first"] });
+    assert.equal(Boolean(h.component()), hasUI);
+    await h.call({ action: "clear" });
+    assert.equal(h.component(), undefined);
+  }
 });
 
 test("widget renders failed as \u2717, keeps failed out of complete count and current", async () => {
