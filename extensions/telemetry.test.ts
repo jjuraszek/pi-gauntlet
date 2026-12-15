@@ -1636,6 +1636,10 @@
     ["### Original prompt (verbatim, the human's message):", `\n\`\`\`text\n${nestedPrompt}\n\`\`\``, nestedPrompt, "Diff:"],
     ["- **Original prompt, verbatim:**", "\n```\nCheck it.\n```", "Check it.", "git -C . diff --stat"],
     ["Original prompt (verbatim):", " Check it.", "Check it.", "Diff:"],
+    ["Verbatim original prompt:", `\n\`\`\`text\n${nestedPrompt}\n\`\`\``, nestedPrompt, "Diff:"],
+    ["Verbatim original prompt:", " Check it.", "Check it.", "Review range:"],
+    ["### Verbatim original prompt", "\n```\nCheck it.\n```", "Check it.", "Diff:"],
+    ["2. VERBATIM original prompt:", " Check it.", "Check it.", "Diff:"],
     ["2. Original prompt, verbatim:", "\n\nCheck it.\n  Then ship.", "Check it.\n  Then ship.", "Review range:"],
   ]) test(`fresh conformance captures ${heading} with ${label}`, async () => {
     const h = await boundInPlan({ gitFail: args => args[0] === "diff" ? { code: 0, stdout: args.at(-1)!, stderr: "" } : undefined });

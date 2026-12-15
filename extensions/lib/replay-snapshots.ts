@@ -155,7 +155,7 @@ function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | un
 }
 
 function extractPrompt(task: string) {
-  const heading = /^[ \t]*(?:(?:\d+\.|[-*+]|#{1,6})[ \t]+)?(?:\*\*)?Original prompt(?:[ \t]*\([^\r\n)]*\)|,[ \t]*verbatim)?(?:\*\*)?:(?:\*\*)?[ \t]*(.*)$/im.exec(task);
+  const heading = /^[ \t]*(?:#{1,6}[ \t]+Verbatim original prompt[ \t]*$|(?:(?:\d+\.|[-*+]|#{1,6})[ \t]+)?(?:\*\*)?(?:Verbatim[ \t]+)?Original prompt(?:[ \t]*\([^\r\n)]*\)|,[ \t]*verbatim)?(?:\*\*)?:(?:\*\*)?[ \t]*(.*))$/im.exec(task);
   if (!heading) return;
   const rest = task.slice(heading.index + heading[0].length);
   const block = (prompt: string, end: number) => ({ prompt, task: task.slice(0, heading.index) + rest.slice(end) });
