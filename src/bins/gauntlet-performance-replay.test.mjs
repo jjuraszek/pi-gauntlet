@@ -127,6 +127,32 @@ test("old nested worktree sessions reconstruct complete children only, including
   assert.match(out.warnings.join(" "), /cwd/);
 });
 
+test("committed wave deltas verify only the named blocking finding", t => {
+  const { root, agent, git, write, base, head, discover } = fixture(t);
+  write(join(root, "feature"), "fixed");
+  git("commit", "-qam", "repair");
+  const repair = git("rev-parse", "HEAD");
+  const role = "wave-reviewer";
+  const finalOutput = `Verdict: FIX_FIRST
+Findings:
+  - [Critical] F1: feature lost
+  - [Moderate] F2: wrong limit
+  - [Minor] F3: redundant check`;
+  for (const [id, validity] of [["F1", "verified-catch-rate"], ["F3", "non-catch-rate"]]) {
+    const rows = [
+      { type: "session", cwd: root },
+      { message: { role: "assistant", content: [{ type: "toolCall", name: "subagent", id: "review",
+        arguments: { agent: role, task: `Requirements: retain feature\n**Base:** ${base}\n**Head:** ${head}` } }] } },
+      { message: { role: "toolResult", toolCallId: "review", details: { results: [{ agent: role, exitCode: 0, finalOutput }] } } },
+      { message: { role: "assistant", content: [{ type: "toolCall", name: "subagent", id: "delta",
+        arguments: { agent: role, task: `Requirements: retain feature\n**Base:** ${head}\n**Head:** ${repair}\nRepaired findings: ${id}` } }] } },
+    ];
+    write(join(agent, "sessions/wave.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+    const review = discover("--role", role).cases.find(c => c.provenance === "session-transcript" && c.inputRefs.baseSha === base);
+    assert.equal(review.validity, validity, id);
+  }
+});
+
 test("typed bindings, anchored work, drift and paired outcomes across repositories", t => {
   const { root, dir, base, head, write, invoke, discover } = fixture(t);
   const other = join(dir, "other");

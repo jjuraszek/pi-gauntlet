@@ -91,9 +91,21 @@ function pairReview(repo, previous, row, task) {
   if (!ids || !previous?.headSha || !row.headSha || row.inputs.base_sha !== previous.headSha || !row.inputs.diff_before ||
       !previous.inputs.base_sha || !previous.inputs.diff_before || previous.specPath !== row.specPath ||
       previous.inputs.origin_prompt !== row.inputs.origin_prompt || previous.inputs.task_requirements !== row.inputs.task_requirements) return;
-  const findings = previous.output.split(/(?=^[GF]\d+\b)/m);
-  const selected = ids.filter(id => findings.some(block => block.match(/^[GF]\d+\b/)?.[0] === id &&
-    (id.startsWith("G") ? /recommended:\s*fix\b/i : /\[(?:Critical|Moderate)\]/i).test(block)));
+  const eligible = new Set();
+  if (row.role === "wave-reviewer") {
+    for (const block of previous.output.split(/(?=^F\d+\b|^[ \t]*(?:-[ \t]*)?\[\w+\][ \t]+F\d+\b)/m)) {
+      const prefixed = /^[ \t]*(?:-[ \t]*)?\[(?:Critical|Moderate)\][ \t]+(F\d+)\b/i.exec(block);
+      const bare = /^F\d+\b/.exec(block);
+      if (prefixed) eligible.add(prefixed[1]);
+      else if (bare && /\[(?:Critical|Moderate)\]/i.test(block)) eligible.add(bare[0]);
+    }
+  } else {
+    for (const block of previous.output.split(/(?=^G\d+\b)/m)) {
+      const gap = /^G\d+\b/.exec(block);
+      if (gap && /recommended:\s*fix\b/i.test(block)) eligible.add(gap[0]);
+    }
+  }
+  const selected = ids.filter(id => eligible.has(id));
   if (!selected.length) return;
   const after = patch(repo.primary, previous.inputs.base_sha, row.headSha);
   if (after !== undefined && after !== previous.inputs.diff_before) {
