@@ -30,3 +30,4 @@ row 6 done | Step 2 checks disposable plans without stamping and runs approved i
 row 7 done | A fresh read-only judge compares randomized anonymous pairs with checks and verified outcomes, treating failed calls as missing evidence. | Use replay discover --approved with --pair JSON containing root, group and candidate to get dispatch and baselineLabel for mapping verdicts.
 row 8 done | The final report weighs checks and paired wins per slot, explains evidence limits and recommends at most one exact settings change. | Reuse the forward-verdict-and-keys eval sample to check all seven roles and distinguish thinking presets from call-site suffixes.
 row 9 done | Confirmed one human-invoked skill routes bare and path-only calls directly to history and free-text comparisons to both replay steps. | nothing new to build on
+amended | 1 item(s) | Parse existing conformance-check dispatch fields without editing conformance-check.md
