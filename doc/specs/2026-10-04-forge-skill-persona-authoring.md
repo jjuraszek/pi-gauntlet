@@ -1,6 +1,7 @@
 # forge-skill persona authoring rules with an eval harness
 
 > **Superseded by:** [doc/specs/2026-10-07-gh-50-universal-eval-template.md](./2026-10-07-gh-50-universal-eval-template.md) - "Component 2: `eval/forge-skill/`" and the "Eval judgment" sections only
+> **Superseded by:** [doc/specs/2026-12-15-gh-228-forge-skill-bundled-scripts.md](./2026-12-15-gh-228-forge-skill-bundled-scripts.md) - Component 1: skills/forge-skill/SKILL.md (section order, 120-line cap, three skill-only rules, Edit procedure step 4)
 
 **Goal:** Make forge-skill's existing claim to own agent persona edits true by adding a `## Persona rules` section derived from how pi-cohort and Claude Code consume a persona file, and prove the edit helps with a committed eval harness (`eval/forge-skill/`) whose before/after judgment is appended to this spec.
 
