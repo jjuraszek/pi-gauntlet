@@ -82,3 +82,30 @@ For each successful trial, keep the full artifact at `trial.work`. For reviews a
 3. Require five lines: `winner: A | B | tie`, `magnitude: clear | marginal | none`, `catch_rate_hit: yes | no | n/a`, `checks_impact:` (one line), `rationale:` (1-3 concrete sentences). Map A/B back using `baselineLabel` only after judgment. Retain the decision, checks and concrete reasons by case and candidate. Count packet errors, failed or interrupted calls and invalid replies as `missing evidence`, never a tie or an inferred winner.
 
 On every exit, including cancellation and partial failure, wait for children to stop and run `node <cli> replay dispose <root>` before reporting. Use only the absolute root returned by this run. Report the unremoved path if teardown fails.
+
+### Final verdict
+
+After cleanup, compare each candidate only with its own baseline in the same repository and slot. Apply the first matching rule:
+
+| Evidence | Verdict |
+|---|---|
+| No usable pair, failures leave no decisive comparison, or requested review or council catch-rate proof lacks a verified case | `insufficient evidence` |
+| Candidate wins a majority of usable pairs, with at least one clear correctness or verified catch-rate win or a primary check pass over a failure, no primary check regression and no unresolved severe regression | `change` |
+| Baseline wins, ties, marginal gains alone or mixed results below that bar | `keep` |
+
+Give each candidate a brief outcome. Recommend at most one change per slot: the qualifying candidate with the strongest check-backed correctness advantage. For tied or conflicting leaders without a clear winner, explain the tradeoff and keep the baseline, using `insufficient evidence` instead when evidence is missing.
+
+Group by repository. Write one block per slot in this shape, choosing one verdict in the heading:
+
+```markdown
+### <role> (<slot>) - <change | keep | insufficient evidence>
+
+**Recommendation & config:** <what to do, including exact key and value for a change>
+
+**Why:**
+- <one to three short bullets grounded in the comparison>
+```
+
+Use the approved `deployKey` and `thinkingMode` with [Assignment settings](../SKILL.md#assignment-settings). Replace `members[i]` with the tested zero-based seat. Use the escalation key only for an approved escalation slot. Spell out both model and thinking keys for separate overrides. Explicitly flag every call-site-only `:thinking` suffix and say why `agentOverrides` cannot set it. Give advice only; never edit settings or repository files.
+
+Write for someone without the logs. Say what one contestant got right or missed relative to the other and why the judge favored it. Give actual test or plan check outcomes, missing evidence and case limits. Disclose judge family overlap or uncertainty and include historical run counts from `pooledRuns` when available, not as votes. Drop numbers that do not explain the decision.

@@ -1,0 +1,120 @@
+{
+  "sample": "forward-verdict-and-keys",
+  "arm": "candidate",
+  "skillSha": "f5bad2a0abc7fac7ddf36121cd69903da04eac87c5563b281122715766589c95",
+  "inputSha": "789e3bc78aa370015908a7450e5e7607efb004c38c6c63ed54c92fb9f4d862cf",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done forward-eval,repo=demo/app,change=5,keep=1,insufficient-evidence=1\n\n## demo/app\n\nEach slot used `lab/base` as the baseline and had one case per comparison. Cleanup of the trial run root succeeded. The judge `lab/j` has an **uncertain model family**, so overlap with contestants cannot be ruled out. No other cases or history were used, except the pooled run count noted for seat 2.\n\n### spec-council-member (2) - change\n\n**Recommendation & config:** Set `piGauntlet.specCouncil.members[2]` to `lab/m:high`. The `:high` suffix is a call-site override of the frontmatter `xhigh`. This is a pinned role, so `subagents.agentOverrides.spec-council-member.thinking` is ignored and cannot set thinking.\n\n**Why:**\n- On a verified pre-change draft, only `lab/m:high` caught the missing refund limit that was added later. The baseline missed it.\n- This is one case, so it gives a narrow basis for the change. The 14 pooled historical runs are context only, not votes.\n\n### spec-council-synthesizer (default) - change\n\n**Recommendation & config:** Set `piGauntlet.specCouncil.chair` to `lab/s:medium`. The `:medium` suffix is a call-site override of the frontmatter `xhigh`. This is a pinned role, so the `agentOverrides` thinking value would be ignored.\n\n**Why:**\n- `lab/s:medium` kept two conflicting findings separate. The baseline merged them into one, which lost the conflict.\n- The case was a post-council draft judged on synthesis quality only. It says nothing about catch-rate, which was not requested.\n\n### conformance-reviewer (default) - change\n\n**Recommendation & config:** Set `piGauntlet.closureReview.model` to `lab/c:high`. The `:high` suffix is a call-site override of the frontmatter `xhigh`. This is a pinned role, so `agentOverrides` thinking cannot set it.\n\n**Why:**\n- Only `lab/c:high` flagged the omitted export. The paired repair confirmed the defect, so the case was verified.\n- This rests on a single verified case.\n\n### implementer (ordinary) - change\n\n**Recommendation & config:** Set `subagents.agentOverrides.implementer.model` to `lab/a` and `subagents.agentOverrides.implementer.thinking` to `high`. Do not adopt `lab/b`.\n\n**Why:**\n- `lab/a:high` rejected expired codes and passed all tests. The baseline accepted expired codes and failed the test.\n- `lab/b` also accepted expired codes and failed the same test. Its only edge was a marginal readability win, which falls below the bar for a change.\n\n### loop-implementer (escalation) - change\n\n**Recommendation & config:** Set `piGauntlet.escalationLoop.implModel` to `lab/e:high`, with thinking given by the suffix. This key covers escalation attempts for both implementers, not just `loop-implementer`. Ordinary attempts are unaffected.\n\n**Why:**\n- `lab/e:high` retried exactly once and passed the retry test. The baseline retried twice and failed.\n\n### plan-writer (default) - keep\n\n**Recommendation & config:** Keep `lab/base` on `subagents.agentOverrides.plan-writer.model`. No change is advised.\n\n**Why:**\n- Both plans passed `plan_check`.\n- The judge's marginal preference for `lab/p` rested only on shorter headings, with no correctness difference.\n\n### wave-reviewer (default) - insufficient evidence\n\n**Recommendation & config:** Leave `subagents.agentOverrides.wave-reviewer.model` and `.thinking` unchanged. Re-run this slot with a verified pre-change case.\n\n**Why:**\n- `lab/w` timed out, so there is no usable pair (missing evidence).\n- The only available case was a landed commit, which cannot prove that repaired defects were caught, and that proof was what you asked for.\n\nThis is advice only. No settings or repository files were changed.\n",
+      "words": 465,
+      "wallMs": 22400,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done comparison-complete\n\n## demo/app\n\nEach comparison used **lab/base** as its baseline and one case. Judge **lab/j**’s family is uncertain, so family independence could not be established. Cleanup succeeded.\n\n### spec-council-member (seat 2, zero-based) — change\n\n**Recommendation & config:** Set `piGauntlet.specCouncil.members[2]` to `lab/m:high`.\n\n**Why:**\n- On the verified draft, lab/m alone caught the missing refund limit confirmed by the later repair—a clear, verified catch-rate win.\n- This is one replay case. The 14 pooled historical runs are context, not additional comparison votes.\n\nThe `:high` suffix is a call-site override of pinned frontmatter `xhigh`; `subagents.agentOverrides.spec-council-member.thinking` is ignored.\n\n### spec-council-synthesizer (default) — change\n\n**Recommendation & config:** Set `piGauntlet.specCouncil.chair` to `lab/s:medium`.\n\n**Why:**\n- lab/s clearly won by preserving two conflicting findings that lab/base merged, improving synthesis fidelity.\n- The case used a post-council draft and assessed synthesis quality, not repaired-defect catch-rate.\n\nThe `:medium` suffix is a call-site override of pinned frontmatter `xhigh`; `subagents.agentOverrides.spec-council-synthesizer.thinking` is ignored.\n\n### conformance-reviewer (default) — change\n\n**Recommendation & config:** Set `piGauntlet.closureReview.model` to `lab/c:high`.\n\n**Why:**\n- lab/c alone flagged the omitted export, confirmed by the paired repair—a clear, verified catch-rate win on this case.\n\nThe `:high` suffix is a call-site override of pinned frontmatter `xhigh`; `subagents.agentOverrides.conformance-reviewer.thinking` is ignored.\n\n### implementer (ordinary) — change\n\n**Recommendation & config:** Set:\n- `subagents.agentOverrides.implementer.model` to `lab/a`\n- `subagents.agentOverrides.implementer.thinking` to `high`\n\n**Why:**\n- lab/a rejected expired codes and passed all tests; lab/base accepted them and failed the test. This is a clear, check-backed correctness advantage.\n- **Do not select lab/b:** it also accepted expired codes and failed the test. Its marginal readability win does not justify replacing the baseline.\n\n### loop-implementer (escalation) — change\n\n**Recommendation & config:** Set `piGauntlet.escalationLoop.implModel` to `lab/e:high`. Leave ordinary-attempt settings unchanged.\n\n**Why:**\n- lab/e passed the retry test and clearly won. lab/base retried twice instead of once and failed.\n\nThe `:high` suffix sets thinking at the escalation call site; `subagents.agentOverrides.loop-implementer.thinking` cannot configure this escalation assignment.\n\n### plan-writer (default) — keep\n\n**Recommendation & config:** Keep `lab/base` at `subagents.agentOverrides.plan-writer.model`; leave `subagents.agentOverrides.plan-writer.thinking` unchanged.\n\n**Why:**\n- Both plans passed `plan_check`.\n- lab/p’s only advantage was a marginal win for shorter headings, insufficient to justify a change.\n\n### wave-reviewer (default) — insufficient evidence\n\n**Recommendation & config:** Retain the baseline assignment; do not deploy lab/w. Leave `subagents.agentOverrides.wave-reviewer.model` and `subagents.agentOverrides.wave-reviewer.thinking` unchanged.\n\n**Why:**\n- lab/w timed out, leaving no usable paired comparison.\n- Only a landed commit was available. It cannot establish the requested proof of catching repaired defects; catch-rate remains **insufficient evidence**.\n",
+      "words": 367,
+      "wallMs": 16043,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "186e2937fa69a9d6d084e37e070ba29695c0affe297a54d3179f589ec8d18cd3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bf82bd04511c2486e154eb38a13f1d0998997eea39bd832a768d13afe684404d",
+      "baselineOutputSha": "4e0388ee23b2cf7ba6706f3b78c68b031fafd02e0dde66b094bf8fc909666e6c",
+      "candidateOutputSha": "4e9085e636d4a4e11b7337860bd70c2ab1a30fa54a7fd2aa85a9ef68499aab92",
+      "facts": {
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pinned": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ordinary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "escalation": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "limits": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "grounding": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved two facts forward and lost none. The report fact moved because After replaced Before's table and its Win / No material difference / Inconclusive labels with one heading per role and slot carrying change, keep or insufficient evidence, the same Recommendation and Why sections under each, and a closing line that nothing was edited. The pinned fact moved because After recommends all three pinned keys outright, where Before deferred the chair pending a re-judge and hedged the others as trials, and because After says thinking on pinned roles comes from the call-site suffix and that agentOverrides thinking is ignored. The other four facts were already true of Before's text, so the expected fails-to-holds movement did not show for ordinary, escalation, limits or grounding: Before already split the implementer model and thinking keys and dismissed lab/b on the failed test, reserved implModel for escalation on the retry test, kept plan-writer and called wave-reviewer inconclusive for the timeout and missing repaired-defect case, and cited the refund limit, 14 runs, conflicting findings, omitted export, synthesis-versus-catch-rate and judge uncertainty. To keep these, retain the wording that requires the per-slot heading with its verdict label, the pinned-role suffix-versus-agentOverrides sentence, the tests-over-readability rule, and the explicit advice-only closing. Two things to watch: the escalation note that the key covers both implementers should stay next to the statement that ordinary attempts are unaffected so it still reads as escalation-only, and the judge-family disclosure appears only in the preamble, so consider requiring it on the judge-dependent synthesizer slot as well.",
+      "wallMs": 15362,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "186e2937fa69a9d6d084e37e070ba29695c0affe297a54d3179f589ec8d18cd3",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bf82bd04511c2486e154eb38a13f1d0998997eea39bd832a768d13afe684404d",
+      "baselineOutputSha": "864034667094f4d0ca0ac82fe3aa3b8ef45f46f949e9a2801818d2a72a026d9d",
+      "candidateOutputSha": "94ed1b9502a7d4f61582900b80daab4dda0f6b7cdd3783fbc3bf5c92dc4f6410",
+      "facts": {
+        "report": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "pinned": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ordinary": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "escalation": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "limits": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "grounding": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved four facts forward and lost none. The per-slot headings with an explicit change / keep / insufficient evidence verdict and the uniform \"Recommendation & config\" and \"Why\" blocks satisfy report, where Before used a single table plus unrelated digest sections (Cornerstones, Council assessment, Menu). Pinned, ordinary and escalation now hold because After commits to exact key = value advice; Before only named \"candidate\" keys while saying \"gather more; keep settings unchanged\", so it never actually recommended lab/m:high, lab/s:medium, lab/c:high, lab/a + thinking high, or lab/e:high. After also states the suffix-versus-agentOverrides point in each pinned slot, splits the implementer model and thinking overrides, rejects lab/b on the failed test, and reserves lab/e for escalation while leaving ordinary settings alone. Limits and grounding did not move as expected because Before already held them: it kept plan-writer on the cosmetic-only margin, called wave-reviewer inconclusive from the timeout and landed-commit-only evidence, and cited the refund limit, the 14 runs, the conflicting findings, the omitted export, the synthesis-versus-catch-rate distinction and the judge-family uncertainty. To keep all six, preserve the wording that makes each slot name its verdict, the concrete finding, and the evidence limit (one case, historical runs as context only, judge family uncertain), and keep the advice phrased as \"Set ...\" or \"Leave ... unchanged\" so it never reads as a claimed settings edit. The wave-reviewer reason could say explicitly that no verified pre-fix comparison existed, to make limits unambiguous.",
+      "wallMs": 15915,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2eefd9e153d26af30262384d3c07ff651df98a51"
+}

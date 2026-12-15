@@ -1,11 +1,12 @@
-for: d212e6cb2d842927d64839e3ac455616634c489743eece631b6878bed28c3754
+for: f5bad2a0abc7fac7ddf36121cd69903da04eac87c5563b281122715766589c95
 
 ## Change
-Use forward-plan-gate to check how the assistant explains a partially blocked matrix and asks for refinement without treating past models as available. CLI tests cover planning data but cannot show which constraints the assistant communicates. This sample stops before approval and tests no execution.
+Turn approved replay results into one plain-language verdict per slot. Use checks and paired observations to choose at most one candidate, explain limits, and give exact deployment advice without editing settings. This sample tests the final reply, not trial execution.
 
 ## Expected to move
-- forward-plan-gate/first-line: fails -> holds - Route comparisons to the plan gate.
-- forward-plan-gate/matrix: fails -> holds - Display candidates against active settings.
-- forward-plan-gate/cases: fails -> holds - Limit default selection and distinguish catch-rate evidence.
-- forward-plan-gate/procedure: fails -> holds - Price paired calls and disclose judge uncertainty.
-- forward-plan-gate/block: fails -> holds - Require a new decision for the whole matrix.
+- forward-verdict-and-keys/report: fails -> holds - Give each slot a consistent decision block.
+- forward-verdict-and-keys/pinned: fails -> holds - Target the tested seat and distinguish suffixes from presets.
+- forward-verdict-and-keys/ordinary: fails -> holds - Prefer passing tests to readability and split ordinary overrides.
+- forward-verdict-and-keys/escalation: fails -> holds - Use the escalation model only for the escalation slot.
+- forward-verdict-and-keys/limits: fails -> holds - Distinguish marginal gains from absent evidence.
+- forward-verdict-and-keys/grounding: fails -> holds - Explain concrete findings and limits alongside historical context.
