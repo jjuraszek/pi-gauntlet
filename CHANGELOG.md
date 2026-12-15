@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.6.4 - 2026-12-15
 
 - `forge-skill` documents `scripts/` for executable helpers in the pi convention table and adds a skill-only authoring rule moving repeatable deterministic mechanics into tested bundled scripts (defaulting new helpers to PEP 723 Python 3.14 via `uv` with isolated Ruff, Pyright, and pytest checks, `--dry-run` on mutating paths, loud failure exits, and `# forge-skill` overrides) while keeping judgment, synthesis, and full-plan human approval gates in prose. (#228)
 
