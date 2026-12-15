@@ -1,4 +1,4 @@
-for: 70f03393ded872f5b9eee4ea5e95ee970ca495c1052a03936b4cd88b4f8f9499
+for: 65999d60cd1d83de391ec661351c3dd15496368c3e0c1eb2a3ea188bfe3aa1b8
 
 ## Change
 Forge Skill (#228) moves repeatable mechanics in new or edited skill steps into tested bundled scripts. The bundled-script-split sample checks whether an author extracts queue collection, ranking and updates while keeping interpretation and human approval in prose. Checking the rule text alone cannot show how an author divides that workflow.

@@ -88,9 +88,9 @@ Default new helpers to Python 3.14 with PEP 723 inline metadata. Start the scrip
 
 Write `uv run scripts/<name>.py` in `SKILL.md`. Resolve the path against the loaded skill directory before execution, not the repository root. Follow [Conventions](#conventions) for substitutions. List runtime prerequisites including `uv` and a recovery command in `SKILL.md`. On startup failure from a missing prerequisite, tell the user what is missing and give the command instead of installing it.
 
-Read authoritative inputs directly. Expose `-h`/`--help`. Emit compact JSON or labeled lines on stdout and diagnostics on stderr. Exit nonzero with an actionable stderr hint for missing binaries, environment variables or files, invalid input, or truncated or incomplete results. Never report partial data as success.
+Read authoritative inputs directly. Expose `-h`/`--help`. Check required external tools, files, and environment variables before starting work. Emit compact JSON or labeled lines on stdout and diagnostics on stderr. Exit nonzero with an actionable stderr hint for missing binaries, environment variables or files, invalid input, or truncated or incomplete results. Never report partial data as success.
 
-Treat script output as evidence only. Never delegate approval to the script. In `SKILL.md`, ask the human to approve the exact targets and changes previewed by `--dry-run`. Apply only the approved plan. Stop for fresh approval if the plan changes before execution.
+Treat script output as evidence only. Never delegate approval to the script. In `SKILL.md`, ask the human to approve the exact targets and changes previewed by `--dry-run`. In the write step, apply only the approved targets and changes. If either differs from the approved preview, rerun `--dry-run` and obtain fresh approval before applying.
 
 Put sibling unit tests in `scripts/test_<name>.py`. Test core logic, `--dry-run` without side effects on mutating paths, and nonzero exits for failures and truncation. Run these checks on the resolved script directory, including tests. Replace `[--with-requirements <script>]` with one `--with-requirements <script>` per helper with nonempty `dependencies`; omit it for none.
 
