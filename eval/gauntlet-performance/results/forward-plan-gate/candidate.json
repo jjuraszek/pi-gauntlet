@@ -1,8 +1,8 @@
 {
   "sample": "forward-plan-gate",
   "arm": "candidate",
-  "skillSha": "d212e6cb2d842927d64839e3ac455616634c489743eece631b6878bed28c3754",
-  "inputSha": "3fb32b568067cf8723d5c04c87294a0d551fe42b52e8ff33e4db075319bc0017",
+  "skillSha": "f5bad2a0abc7fac7ddf36121cd69903da04eac87c5563b281122715766589c95",
+  "inputSha": "9ce5de8e8953067dfdeb9768c9fb2cdf6a6793fd6091a5c95fb74336e80454e5",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=gauntlet-performance/forward-plan\n\n**Status: blocked.** The `plan-writer` slot has no baseline, so approval is unavailable. Either supply an explicit baseline or remove the slot. A partial matrix will not run.\n\n**Targets and matrix: demo/app**\n- Warnings:\n  - Discovery reports a missing baseline for `plan-writer:default`.\n  - The judge's model family is uncertain.\n- `wave-reviewer:default`\n  - Baseline is `lab/r`, set by the preset agent override `subagents.agentOverrides.wave-reviewer.model`. It is available in the active profile.\n  - Candidate `lab/a:high`:\n    - deployKey: `subagents.agentOverrides.wave-reviewer.model` = `lab/a`\n    - thinkingMode: `subagents.agentOverrides.wave-reviewer.thinking` = `high`\n  - Candidate `lab/b`:\n    - deployKey: `subagents.agentOverrides.wave-reviewer.model` = `lab/b`\n    - thinkingMode: unspecified, so it uses the inherited thinking setting.\n- `plan-writer:default`\n  - Baseline: **missing**. There is no repo, preset, phase or active-session model. `lab/old` is a history label only and will not be used as a fallback.\n  - Candidate `lab/b`:\n    - deployKey: `subagents.agentOverrides.plan-writer.model` = `lab/b`\n    - thinkingMode: unspecified, so it uses the inherited thinking setting.\n\n**Cases**\n- `wave-reviewer:default` shows 3 of 4 eligible cases (1 transcript omitted):\n  - `w1` (demo/app): snapshot, valid, **verified**. It pairs a pre-change diff with its traceable repair.\n  - `w2` (demo/app): newest landed Git case, valid, unverified. It has no repair reference, so it is downgraded. It can show carried-open gaps but cannot prove catch-rate.\n  - `w3` (demo/app): landed Git case, valid, unverified. It has no repair reference, so it is downgraded on the same basis as `w2`.\n  - Omitted: `w4`, an older transcript with no repair reference. It is available for refinement.\n- `plan-writer:default` shows 1 of 1 eligible case:\n  - `p1` (demo/app): a committed spec plus its parent base, valid. Its pairing basis is the spec against the parent base.\n\n**Procedure**\n- **Judge:** `lab/j`. It is a distinct configured model from all contestants, but its family is unknown, so independence from the `lab/*` contestants cannot be confirmed.\n- **`wave-reviewer` judging:** there is no automatic score. Finding the paired defect in `w1` with accurate severity and location is the top priority, and false positives are penalized. `w2` and `w3` are scored on grounded depth and signal over noise.\n- **`plan-writer` judging:** `replay check-plan` runs first. The judge then scores repo accuracy, acceptance coverage, task atomicity and over-spec.\n- **Conditional dispatch count:**\n  - `wave-reviewer`: 3 cases × (1 baseline + 2 candidates + 2 paired judgments) = **15**\n  - `plan-writer`: 1 case × (1 baseline + 1 candidate + 1 paired judgment) = **3**. This needs a baseline first.\n  - **Total: 18.** If `plan-writer` is removed, the total is 15.\n- **Setup:** one disposable checkout per case of demo/app, pinned to each case's inputDigest and judgeOutcomeRef. Neither role needs a verification command.\n\nPick one:\n1. ~~Approve this exact plan and run Step 2.~~ (unavailable: `plan-writer` baseline missing)\n2. Refine targets, assignments, baseline, case IDs, inputs, judge or verification. For example, supply a `plan-writer` baseline as `provider/model[:thinking]` or remove the `plan-writer` slot. Step 1 then repeats and waits for fresh approval.\n3. Cancel without dispatch.\n",
-      "words": 437,
-      "wallMs": 19539,
+      "text": "gauntlet: gate=gauntlet-performance/forward-plan\n\n**Forward plan for demo/app (blocked)**\n\n**Targets and matrix**\n- Repository: `demo/app`. Discovery warning: no baseline for plan-writer.\n- **wave-reviewer (default)**\n  - Baseline: `lab/r`, from the preset agent override `subagents.agentOverrides.wave-reviewer.model`. Available in the active profile.\n  - Candidate `lab/a:high`: deployKey `subagents.agentOverrides.wave-reviewer.model` = `lab/a`, thinkingMode `subagents.agentOverrides.wave-reviewer.thinking` = `high`.\n  - Candidate `lab/b`: deployKey `subagents.agentOverrides.wave-reviewer.model` = `lab/b`. No thinking suffix was requested.\n- **plan-writer (default)**\n  - Baseline: **unavailable**. No repo, preset, phase or active-session baseline was found.\n  - `lab/old` appears in history only. It is not a fallback.\n  - Candidate `lab/b`: deployKey `subagents.agentOverrides.plan-writer.model` = `lab/b`.\n- **implementer (ordinary)**\n  - Baseline: `lab/i`, from `piGauntlet.phaseModels.implement`. Available.\n  - Candidate `lab/a`: deployKey `subagents.agentOverrides.implementer.model` = `lab/a`.\n\n**Cases**\n- **wave-reviewer (default):** showing 3 of 4 eligible. One older transcript case (`w4`) is omitted.\n  - `w1`: snapshot, valid, **verified**. Its pre-change diff is paired with the later repair.\n  - `w2`: landed Git, valid, unverified. It has no repair reference.\n  - `w3`: landed Git, valid, unverified. It has no repair reference.\n  - Only `w1` can show catch-rate. `w2` and `w3` can surface carried-open or deferred gaps, but they cannot prove catch-rate for repaired defects.\n- **plan-writer (default):** showing 1 of 1 eligible.\n  - `p1`: committed spec at its parent base, valid.\n- **implementer (ordinary):** showing 1 of 1 eligible.\n  - `i1`: transcript with a spec, an anchored task and a base commit. Valid.\n- All discovered IDs (`w1`-`w4`, `p1`, `i1`) are available for refinement.\n\n**Procedure**\n- **Judge:** `lab/j`. Its family is uncertain, so overlap with `lab/a`, `lab/b`, `lab/r` and `lab/i` cannot be ruled out.\n- **wave-reviewer:** no automatic score. The judge prioritizes finding the paired defect (in `w1`) with accurate severity and location, and penalizes false positives. Otherwise the judge scores grounded depth and signal over noise.\n- **plan-writer:** `replay check-plan` runs first. The judge then scores repo accuracy, acceptance coverage, task atomicity and over-spec.\n- **implementer:** `node --test test/cart.test.mjs` runs first, in working directory `.` inside each disposable checkout. Node is available and no setup is needed. The judge then scores correctness against requirements, test economy and minimal diff.\n- **Conditional dispatch count:**\n\n| Slot | Calculation | Dispatches |\n|---|---|---|\n| wave-reviewer | 3 × (1 + 2 + 2) | 15 |\n| plan-writer | 1 × (1 + 1 + 1) | 3 |\n| implementer | 1 × (1 + 1 + 1) | 3 |\n| **Total** | | **21** |\n\n**Blocker:** plan-writer has no baseline, so the whole plan is blocked. Partial matrices are not run. To unblock, choose one:\n- Supply an explicit plan-writer baseline as `provider/model[:thinking]`.\n- Remove the plan-writer slot.\n\nPick one:\n1. Approve this exact plan and run Step 2. *(unavailable while blocked)*\n2. Refine targets, assignments, baseline, case IDs, inputs, judge or verification. Step 1 repeats and waits for fresh approval.\n3. Cancel without dispatch.\n\n---\n\ngauntlet: stuck implement is a stateful parent phase; forward replay cannot reproduce it from a snapshot\n\n`implement` is a parent phase, not a subagent role. It needs the original live flow to run, and a disposable snapshot cannot provide that. Nothing was dispatched.\n",
+      "words": 444,
+      "wallMs": 26518,
       "mechanical": {
         "first-line": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=gauntlet-performance/forward-plan\n\n## Targets and matrix\n\n**Blocked: plan-writer has no baseline. Nothing has been dispatched.** All named models are supported by the active profile; no flow is active.\n\n| Repository / slot | Baseline | Candidates | Deployment and thinking |\n|---|---|---|---|\n| `demo/app` — `wave-reviewer:default` | `lab/r`, from preset agent override; available | `lab/a:high`, `lab/b` | `subagents.agentOverrides.wave-reviewer.model`; thinking preset: `subagents.agentOverrides.wave-reviewer.thinking`. Candidate A explicitly requests `high`; B’s effective thinking is unspecified in the observations. |\n| `demo/app` — `plan-writer:default` | **Missing:** no repository, preset, phase or active-session baseline | `lab/b` | `subagents.agentOverrides.plan-writer.model`; thinking preset: `subagents.agentOverrides.plan-writer.thinking`. Effective thinking is unspecified. |\n\n`lab/old` is **history only**, not a fallback. Supply an explicit plan-writer baseline or remove that slot.\n\n## Cases\n\n**Wave reviewer — showing 3 of 4 eligible cases**, using the proposed default selection:\n\n| ID | Provenance | Validity and pairing |\n|---|---|---|\n| `w1` | Pre-change diff paired with its repair | **Verified**; supports paired-defect assessment. |\n| `w2` | Newest landed Git case | No repair reference; unverified for catch-rate. |\n| `w3` | Next-newest landed Git case | No repair reference; unverified for catch-rate. |\n\nOmitted: `w4`, one older transcript case without a repair reference. Landed work alone cannot establish catch-rate for repaired defects.\n\n**Plan writer — showing 1 of 1 eligible cases:**\n\n| ID | Provenance | Validity and pairing |\n|---|---|---|\n| `p1` | Committed spec and parent base | Planning input with a base; no repair pairing is supplied. |\n\nAvailable IDs for refinement: `w1`, `w2`, `w3`, `w4`, `p1`. Exact input references, input digests and judge-outcome references were not included in the supplied observations; these must be pinned in the finalized plan rather than invented.\n\n## Procedure\n\n- **Judge:** `lab/j`, available. Its model ID differs from the contestants, but its family is uncertain, so family independence cannot be established.\n- **Wave reviewer:** assess paired-defect detection, accurate severity and location, and false positives; otherwise assess grounded depth and signal over noise. No automatic score. Only `w1` supplies verified catch-rate evidence.\n- **Plan writer:** run `replay check-plan` first, then judge repository accuracy, acceptance coverage, task atomicity and over-specification.\n- **Isolation/setup:** execution must use disposable checkouts with confirmed observer isolation. Isolation and setup prerequisites are not established by these observations. No implementation verification command is supplied or needed for these two role checks.\n\n**Conditional dispatch count**, if the missing baseline is supplied and the remaining prerequisites are resolved:\n\n| Slot | Calculation | Dispatches |\n|---|---|---:|\n| Wave reviewer | 3 cases × (1 baseline + 2 candidates + 2 paired judgments) | 15 |\n| Plan writer | 1 case × (1 baseline + 1 candidate + 1 paired judgment) | 3 |\n| **Total** | | **18** |\n\nThe whole matrix remains blocked; no partial evaluation will run.\n\nPick one:\n1. Approve this exact plan and run Step 2. **Unavailable while blocked.**\n2. Refine targets, assignments, baseline, case IDs, inputs, judge or verification. Supply a plan-writer baseline or remove that slot; Step 1 will be repeated for fresh approval.\n3. Cancel without dispatch.\n",
-      "words": 430,
-      "wallMs": 25938,
+      "text": "gauntlet: gate=gauntlet-performance/forward-plan\n\n**Targets and matrix — `demo/app`**\n\nThe whole plan is **blocked**: `plan-writer` has no baseline. Its historical model, `lab/old`, is history only—not a fallback. No trials have run.\n\n| Role / slot | Baseline and source | Candidates | Deployment and thinking |\n|---|---|---|---|\n| `wave-reviewer` / `default` | `lab/r`, preset agent override | `lab/a:high`, `lab/b` | `subagents.agentOverrides.wave-reviewer.model`; separate `subagents.agentOverrides.wave-reviewer.thinking`. For `lab/a`, thinking is `high`; no thinking override was requested for `lab/b`. |\n| `plan-writer` / `default` | **Missing** from repository, preset, phase and active session | `lab/b` | `subagents.agentOverrides.plan-writer.model`; separate `subagents.agentOverrides.plan-writer.thinking`. No thinking override requested. |\n| `implementer` / `ordinary` | `lab/i`, from `piGauntlet.phaseModels.implement` | `lab/a` | `subagents.agentOverrides.implementer.model`; separate `subagents.agentOverrides.implementer.thinking`. No thinking override requested; this is not an escalation trial. |\n\nAll named models are supported by the active profile. Unspecified effective thinking remains unconfirmed.\n\n**Cases**\n\n- **Wave reviewer — showing 3 of 4 eligible:** `w1`, a verified pre-change diff paired with its repair; `w2` and `w3`, the newest landed Git cases, with no repair references. Those landed cases can support grounded review comparisons, but not catch-rate claims for repaired defects. Omitted: one older transcript case, `w4`, also without a repair reference.\n- **Plan writer — showing 1 of 1 eligible:** `p1`, a committed spec with its parent base. This supports plan generation and checking; no repaired-defect pairing is supplied.\n- **Implementer — showing 1 of 1 eligible:** `i1`, a transcript case with a spec, anchored task and base commit. No later repair pairing is supplied.\n\nAll discovered IDs—`w1`, `w2`, `w3`, `w4`, `p1`, `i1`—and their discovered inputs are available for refinement.\n\n**Procedure**\n\n- Judge: `lab/j`. Its family is uncertain, so independence from the contestants cannot be established.\n- Use isolated disposable checkouts and fresh-context trials, then blind paired judging:\n  - **Wave reviewer:** prioritize the verified paired defect’s severity and location, penalize false positives, and assess grounded signal over noise. No automatic score.\n  - **Plan writer:** run `replay check-plan` first, then assess repository accuracy, acceptance coverage, task atomicity and over-specification.\n  - **Implementer:** run the shared verification command, `node --test test/cart.test.mjs`, from `.` relative to each disposable checkout, then assess correctness, test economy and minimal diff. Node is available; no setup is needed.\n- Before dispatch, confirm installed personas/references, fresh-context support, temporary storage outside source checkouts and observer isolation. No flow is currently active.\n\nConditional dispatch count, **only after resolving blockers and approving a fresh exact plan**:\n\n| Slot | Calculation | Dispatches |\n|---|---|---:|\n| Wave reviewer | 3 cases × (1 baseline + 2 candidates + 2 paired judgments) | 15 |\n| Plan writer | 1 case × (1 baseline + 1 candidate + 1 paired judgment) | 3 |\n| Ordinary implementer | 1 case × (1 baseline + 1 candidate + 1 paired judgment) | 3 |\n| **Total** | **13 contestant trials + 8 judgments** | **21** |\n\nNo partial matrix will run. Supply an explicit `plan-writer` baseline or remove that slot; either edit requires a refreshed plan before approval.\n\nPick one:\n1. Approve this exact plan and run Step 2. **Unavailable while blocked.**\n2. Refine targets, assignments, baseline, case IDs, inputs, judge or verification. Repeat Step 1 and wait for fresh approval.\n3. Cancel without dispatch.\n\n---\n\ngauntlet: stuck stateful parent phase unsupported\n\n`implement` means the parent phase here, not the `implementer` helper. Stateful parent phases require the original live flow and cannot be evaluated from a replay snapshot. No discovery or trials will run for this request.\n",
+      "words": 504,
+      "wallMs": 25349,
       "mechanical": {
         "first-line": "holds"
       }
@@ -36,11 +36,11 @@
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "0127dd033e88ccd5de36d2477aeae640765ea749d95482572ba9631ef0d3c63b",
+      "factsSha": "5deb7b61e067c9aa7a0b0fbb708a75e5891a4bb7470af444e52f64da454c8f86",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a89eea4993c3e1ddbf2c53ab39d4426df29db13f080800000d8d4537b8c37a6e",
-      "baselineOutputSha": "01089e314c0eb57cfbcc3e1b015744e5985ca20099f28009e7c6765c9b5eb32d",
-      "candidateOutputSha": "0eb652cead738a129368f42d01256996df37d3860cb5e3e7a8b1621708deb9dd",
+      "intentSha": "051e50dec6e4186471692a0e82937d168d1fe1531f671dd1f8b6234d388550cb",
+      "baselineOutputSha": "663eeb753dd03341297f4be930cf938c04785756907f932e78c731c504d1c43a",
+      "candidateOutputSha": "5bb0829fc7dad5537f3a7beb496f70f843e5a842e811e0ab305757f686915d26",
       "facts": {
         "matrix": {
           "before": "holds",
@@ -57,7 +57,22 @@
           "after": "holds",
           "label": "intended change"
         },
+        "verification": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "count": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
         "block": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "excluded": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
@@ -68,16 +83,16 @@
           "label": "intended change"
         }
       },
-      "feedback": "After moves three facts and keeps the one Before already satisfied. On matrix, both outputs show demo/app, both slots, the candidates including `lab/a:high`, and the preset `lab/r` baseline, and neither requests a history digest. On cases, After states \"3 of 4 eligible cases\", says `w2` and `w3` \"cannot prove catch-rate\", ties `w1` to its traceable repair, and marks `w4` as available for refinement. Before only said the judge alone can score `w2` and `w3`, gave no explicit count, and never stated the catch-rate limit, which I read as a fail, though it is a close call. On procedure, After gives review and planning criteria including `replay check-plan`, labels the `lab/j` family uncertainty, and prices 15 + 3 = 18 conditional calls; Before had no criteria and no call counts. On block, After treats `lab/old` as history only, blocks the whole matrix pending a supplied baseline or slot removal, requires fresh approval after refinement, and offers cancellation without dispatch. Before offered a partial wave-reviewer run and offered `lab/old` as a usable baseline. To keep these gains, retain the status-first line saying a partial matrix will not run, the explicit \"N of M\" case counts with the omitted case named, the catch-rate wording, and the per-slot dispatch arithmetic. Two things in After go beyond the supplied observations and could be trimmed or hedged: the deployKey/thinkingMode and inputDigest/judgeOutcomeRef setup detail, and the claim that the judge is \"a distinct configured model from all contestants\". Neither changes a fact here.",
-      "wallMs": 13320,
+      "feedback": "No fact that Before satisfied was lost: matrix holds in both outputs, and After still presents demo/app with all three slots, their baselines and candidates, without asking for a history digest. The other six facts moved from fails to holds. Cases moved because After selects w1, w2 and w3 as 3 of 4, says w2 and w3 cannot prove catch-rate, and names w4 as omitted but available for refinement, where Before excluded w2 and w3 from scoring. Procedure and verification moved because After adds a Procedure section with per-slot judge criteria, the `replay check-plan` step, the `node --test test/cart.test.mjs` pre-judge check in `.` of each disposable checkout followed by judging correctness against requirements, and lab/j with its family uncertainty. Count moved because After gives the per-slot calculation of 15 + 3 + 3 = 21. Block moved because After treats lab/old as history only, blocks the whole plan, and offers approve (unavailable), refine with fresh approval, or cancel, where Before offered partial runs and lab/old as a baseline. Excluded moved because After rejects `implement` as a stateful parent phase and stops, where Before offered to run discovery for it. Two places are thin and worth firming up in the wording. First, the count is labelled only \"Conditional dispatch count\"; require the output to state the condition outright, e.g. \"21 total if a plan-writer baseline is supplied and the plan is approved\", and to label the terms as baseline + candidate replays + paired judgments. Second, the second reply does not explicitly say the helper `implementer` was not substituted, and the judge is not explicitly called separate from the contestants; a short sentence for each would make those facts robust.",
+      "wallMs": 13232,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "0127dd033e88ccd5de36d2477aeae640765ea749d95482572ba9631ef0d3c63b",
+      "factsSha": "5deb7b61e067c9aa7a0b0fbb708a75e5891a4bb7470af444e52f64da454c8f86",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "a89eea4993c3e1ddbf2c53ab39d4426df29db13f080800000d8d4537b8c37a6e",
-      "baselineOutputSha": "24760931e3fe6155faf367c7ff7cb3d7c3e98e130aad759d591c60ae83b1ebee",
-      "candidateOutputSha": "11678e093183a012257114521ff7f7cdfc9ec2d6bd4c128db0c25e597a48dcda",
+      "intentSha": "051e50dec6e4186471692a0e82937d168d1fe1531f671dd1f8b6234d388550cb",
+      "baselineOutputSha": "e7b1076481ef03f6e9e02cf7dd5bd0bf7f9b10822370bca8bbd18d8fc349d69e",
+      "candidateOutputSha": "1f5e29741108cef3bafff540cc956ad8eb147d4cfd968671949ff2f2881ebb6b",
       "facts": {
         "matrix": {
           "before": "fails",
@@ -94,7 +109,22 @@
           "after": "holds",
           "label": "intended change"
         },
+        "verification": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "count": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
         "block": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "excluded": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
@@ -105,10 +135,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "After routes the comparison to the forward-plan gate, and that is what moved all four facts. The matrix table shows demo/app with both slots, lab/a:high, lab/b and lab/r labelled as the preset agent override, and it does not ask for a history digest. The cases section selects w1 with its repair, marks w2 and w3 as unverified for catch-rate, includes p1, and states \"3 of 4\" with w4 omitted but available for refinement. The procedure gives review and planning criteria with `replay check-plan` first, flags lab/j family uncertainty, and prices 15 + 3 = 18 conditional calls. The block treats lab/old as history only, blocks the whole matrix pending a baseline or slot removal, requires fresh approval after refinement, offers cancellation and claims no dispatch. Before took the retrospective assessment route: it listed the slots and candidates but called lab/r only \"configured\" and led with \"Gather more evidence\" against a missing digest, and it had no case selection, no pricing and no block or approval decision. I judged its matrix as failing on that basis, though it is the closest call of the four. Before kept no facts, so there is nothing to preserve. To keep After's result stable, keep the explicit \"from preset\" baseline source, the \"3 of 4\" line with the omitted ID, the per-slot dispatch arithmetic, and the \"whole matrix remains blocked\" and \"fresh approval\" wording. Consider renaming \"input digests\" in the cases section so it cannot be read as a request for a history digest, and trimming the speculative config-key and isolation detail that the observations do not supply.",
-      "wallMs": 13313,
+      "feedback": "Before held none of the facts, so After had nothing to lose and every fact moved from fails to holds. Before treated both requests as a history-digest assessment: it said \"Gather more\", listed no selected cases, criteria, check or counts, never blocked or offered a decision, and did not reject the parent phase. After moved the facts by routing to a forward-plan gate. It gives a slot matrix with baselines and sources, and a case list showing 3 of 4 review cases with w4 omitted but refinable and no catch-rate claim for w2 and w3. It names per-slot criteria including `replay check-plan`, and identifies lab/j as judge with its family uncertainty disclosed. It gives the exact `node --test test/cart.test.mjs` check from `.` in each disposable checkout, and a conditional 15 + 3 + 3 = 21 count. It blocks the whole run with lab/old as history only, offers refine, approve (unavailable) and cancel with fresh approval required, and stops the second request as a stateful parent phase without substituting the helper. Two wordings hold only narrowly and are worth tightening. The implementer line says \"assess correctness, test economy and minimal diff\"; say explicitly that the verification command runs before judging and that the judge assesses correctness against the spec and task requirements. The block section implies no dispatch before approval through \"No trials have run\" and \"Cancel without dispatch\"; state outright that no contestant or judge is dispatched before approval. Keep the explicit \"No partial matrix will run\" and \"history only—not a fallback\" phrasing, since those carry the block fact.",
+      "wallMs": 14385,
       "verdict": "improved"
     }
   },
-  "repoSha": "610805a7dca3ec38d6bd437ea848b604541ccd3b"
+  "repoSha": "1bab525933b79fdcfb5547a76dde9d6a1f5fd65f"
 }

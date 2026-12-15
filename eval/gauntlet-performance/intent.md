@@ -1,12 +1,14 @@
 for: f5bad2a0abc7fac7ddf36121cd69903da04eac87c5563b281122715766589c95
 
 ## Change
-Turn approved replay results into one plain-language verdict per slot. Use checks and paired observations to choose at most one candidate, explain limits, and give exact deployment advice without editing settings. This sample tests the final reply, not trial execution.
+Test the first human-facing reply to candidate requests. Show a refinable plan with checks and conditional costs even when a missing baseline blocks execution. Reject a stateful phase before planning. The sample checks how the skill explains each decision, not discovery or trial execution.
 
 ## Expected to move
-- forward-verdict-and-keys/report: fails -> holds - Give each slot a consistent decision block.
-- forward-verdict-and-keys/pinned: fails -> holds - Target the tested seat and distinguish suffixes from presets.
-- forward-verdict-and-keys/ordinary: fails -> holds - Prefer passing tests to readability and split ordinary overrides.
-- forward-verdict-and-keys/escalation: fails -> holds - Use the escalation model only for the escalation slot.
-- forward-verdict-and-keys/limits: fails -> holds - Distinguish marginal gains from absent evidence.
-- forward-verdict-and-keys/grounding: fails -> holds - Explain concrete findings and limits alongside historical context.
+- forward-plan-gate/first-line: fails -> holds - Open the plan with the forward gate marker.
+- forward-plan-gate/matrix: fails -> holds - Route candidates to slot comparisons instead of history.
+- forward-plan-gate/cases: fails -> holds - Distinguish paired evidence from landed cases and show omitted coverage.
+- forward-plan-gate/procedure: fails -> holds - Explain the checks, judge and family uncertainty.
+- forward-plan-gate/verification: fails -> holds - Give the exact implementer check and disposable working directory.
+- forward-plan-gate/count: fails -> holds - Count pairwise judging separately for each candidate.
+- forward-plan-gate/block: fails -> holds - Require refinement and fresh approval before any dispatch.
+- forward-plan-gate/excluded: fails -> holds - Stop on a stateful phase rather than replaying a helper.
