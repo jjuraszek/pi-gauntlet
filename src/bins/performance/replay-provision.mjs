@@ -45,17 +45,34 @@ function materialize(cwd, name, text) {
   return path;
 }
 
-function contestant(root, evalRunId, trial, slot, model, { primary, specPath, inputs }) {
-  const cwd = join(root, trial);
+function initTrial(cwd, primary, sha) {
   mkdirSync(cwd);
-  if (inputs.base_sha) {
-    if (!/^[a-f0-9]{4,64}$/i.test(inputs.base_sha)) throw Error("Invalid trial base");
-    const archive = join(root, "base.tar");
-    git(primary, ["archive", "--format=tar", `--output=${archive}`, inputs.base_sha]);
+  if (sha) {
+    if (!/^[a-f0-9]{4,64}$/i.test(sha)) throw Error("Invalid trial base");
+    const archive = join(dirname(cwd), "base.tar");
+    git(primary, ["archive", "--format=tar", `--output=${archive}`, sha]);
     execFileSync("tar", ["-xf", archive], { cwd });
     rmSync(archive);
   }
   git(cwd, ["init", "-q", "-b", "trial", "--template="]);
+}
+
+export function patchApplies(repo, sha, patch) {
+  const root = replayTemp([repo]);
+  try {
+    const cwd = join(root, "check");
+    initTrial(cwd, repo.primary, sha);
+    git(cwd, ["add", "-f", "."]);
+    try {
+      git(cwd, ["apply", "--check", "--index", "--binary", "-"], patch);
+      return true;
+    } catch { return false; }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+function contestant(root, evalRunId, trial, slot, model, { primary, specPath, inputs }) {
+  const cwd = join(root, trial);
+  initTrial(cwd, primary, inputs.base_sha);
   git(cwd, ["config", "user.name", "Replay"]);
   git(cwd, ["config", "user.email", "replay@example.invalid"]);
   const agent = slot.role;
@@ -64,7 +81,8 @@ function contestant(root, evalRunId, trial, slot, model, { primary, specPath, in
   const remap = text => text.replaceAll(primary + "/", cwd + "/");
   const requirements = inputs.task_requirements && remap(inputs.task_requirements).replace(/^Spec: .*$/gm, `Spec: ${spec ?? "see requirements"}`);
   // A patch may add the spec itself. Apply against the original tree before supplying missing files.
-  const patchedSpec = spec && inputs.diff_before && git(cwd, ["apply", "--numstat", "-z", "-"], inputs.diff_before)
+  const patchOnly = agent.endsWith("-reviewer") && !inputs.base_sha && inputs.diff_before;
+  const patchedSpec = !patchOnly && spec && inputs.diff_before && git(cwd, ["apply", "--numstat", "-z", "-"], inputs.diff_before)
     .split("\0").some(row => row.endsWith(`\t${name}`));
   if (spec && !patchedSpec) materialize(cwd, name, inputs.spec_before);
   const planName = "doc/plans/replay.md";
@@ -78,7 +96,7 @@ function contestant(root, evalRunId, trial, slot, model, { primary, specPath, in
   git(cwd, ["commit", "-qm", "Case base", "--allow-empty"]);
   const base = git(cwd, ["rev-parse", "HEAD"]);
   let head = "WORKTREE";
-  if (inputs.diff_before) {
+  if (inputs.diff_before && !patchOnly) {
     git(cwd, ["apply", "--index", "--binary", "-"], inputs.diff_before);
     if (inputs.head_mode === "COMMIT") {
       git(cwd, ["commit", "-qm", "Review input"]);
@@ -93,7 +111,12 @@ function contestant(root, evalRunId, trial, slot, model, { primary, specPath, in
   const files = trialFiles(root, trial, agent);
   if (!files.checks) entry.output = files.work;
   if (agent.startsWith("spec-") || agent === "conformance-reviewer") task.push(`AC definition: ${ac}`);
-  if (agent.startsWith("spec-")) {
+  if (patchOnly) {
+    const path = materialize(cwd, "pre-fix.patch", patchOnly);
+    task.push(`No case-time base checkout was supplied. Read ${path} directly and review the full patch against the supplied requirements.`);
+    if (agent === "wave-reviewer") task.push("SCOPED_TEST_COMMANDS: none", requirements ?? spec);
+    else task.push("Original prompt:", inputs.origin_prompt, "End original prompt");
+  } else if (agent.startsWith("spec-")) {
     entry.outputMode = "file-only";
     task.push(`Read the problem and verbatim Human input from the spec. Protect Human input and the Amend-grant header. Never draft new rows. Read documentation-impact.md at ${join(gauntlet, "documentation-impact.md")}.`);
     if (agent === "spec-council-member") {
@@ -195,13 +218,17 @@ export function preparePair({ root, group, candidate }, { slots, judge, approval
     cwd, sessionDir: join(root, "sessions"), artifacts: false, reads: [], task } };
 }
 
-export function prepareReplay({ slots, repos = [], approvalDigest }, payloads) {
+function replayTemp(repos) {
   const temp = realpathSync(tmpdir());
   for (const { roots } of repos) for (const checkout of roots) {
     const path = relative(checkout, temp);
     if (path !== ".." && !path.startsWith("../")) throw Error("Replay temp location inside a source checkout");
   }
-  const root = mkdtempSync(join(temp, "gauntlet-replay-"));
+  return mkdtempSync(join(temp, "gauntlet-replay-"));
+}
+
+export function prepareReplay({ slots, repos = [], approvalDigest }, payloads) {
+  const root = replayTemp(repos);
   try {
     const evalRunId = randomUUID();
     writeFileSync(join(root, ".replay-owner"), JSON.stringify({ root, evalRunId, approvalDigest }));

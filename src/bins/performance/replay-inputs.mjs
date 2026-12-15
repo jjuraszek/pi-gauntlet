@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { basename, resolve } from "node:path";
+import { patchApplies } from "./replay-provision.mjs";
 import { gitRun } from "../../../extensions/lib/vcs.ts";
 import { parseAudit } from "../../../extensions/lib/telemetry-council.ts";
 
@@ -103,6 +104,11 @@ export function explicitCase(group, cwd) {
   inputs.base_sha = base;
   inputs.diff_before = diff ? load(diff) : patch(primary, base, head);
   if (inputs.diff_before && !/^diff --git |^--- .+\r?\n\+\+\+ /m.test(inputs.diff_before)) throw Error(`Expected a patch for ${role}`);
+  if (diff && inputs.diff_before) {
+    const candidate = base ?? git(primary, "rev-parse", "--verify", "HEAD^{commit}")?.trim();
+    if (candidate && patchApplies(group.repo, candidate, inputs.diff_before)) inputs.base_sha = candidate;
+    else if (base) throw Error(`Supplied diff:${diff} does not apply to ${base} for ${role}`);
+  }
   if (plan) {
     const [path, anchor] = plan.split("#");
     const number = anchor?.match(/^(?:task[- ]?)?(\d+)/i)?.[1];
