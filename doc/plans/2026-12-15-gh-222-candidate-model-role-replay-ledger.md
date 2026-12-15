@@ -3,16 +3,16 @@
 base: 304fe034e0a3c9a21d17466fe65db6290efffea4
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 3 | home | c9a1eee45b352a8ffb5294a2ea34d8952e2bb972
+returned: 4 | home | 610805a7dca3ec38d6bd437ea848b604541ccd3b
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 60 node --test --test-reporter=dot extensions/lib/replay-snapshots.test.ts extensions/telemetry.test.ts; 177 passed; 0 failed |
 | 2 | done | 1 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/gauntlet-performance/SKILL.md").read() for x in ("disable-model-invocation: true","path-only","reference/forward-eval.md","free text","Never run the history digest")) and all(x in open("skills/gauntlet-performance/reference/forward-eval.md").read() for x in "spec-council-member spec-council-synthesizer wave-reviewer conformance-reviewer plan-writer implementer loop-implementer spec-council-applier spec-summarizer stale-spec-judge brainstorm implement verify ship pr-gatekeeper delivery-checker --dir --input provider/model[:thinking] malformed".split())'; route and role assertions passed; node eval/run.mjs gauntlet-performance role-history-assessment unchanged overall, both routing judgments held |
 | 3 | done | 1 | timeout -k 30 100 node --test --test-reporter=spec extensions/lib/checkout.test.ts src/bins/gauntlet-performance-replay.test.mjs bin/gauntlet-performance.test.mjs; 51 passed; 0 failed |
-| 4 | open | 0 | |
+| 4 | done | 1 | timeout -k 30 60 node --test --test-reporter=spec src/bins/gauntlet-performance-replay.test.mjs bin/gauntlet-performance.test.mjs; 31 passed, 0 failed; node eval/run.mjs gauntlet-performance forward-plan-gate improved on both models, all five facts held; gate contract lint passed |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
 | 7 | open | 0 | |
@@ -24,3 +24,4 @@ row 0 done | seeded 1 rows, closed 0 on baseline | row 1
 row 1 done | Telemetry keeps bounded local drafts and review diffs linked to accepted audits and integrated repairs. | Use replayMetadataDir and listReplaySnapshots from extensions/lib/replay-snapshots.ts for discovery and isReplayTrial for observer isolation.
 row 2 done | The performance skill separates history from free-text candidate requests and validates roles, slots, models and explicit inputs before dispatch. | Extend skills/gauntlet-performance/reference/forward-eval.md after Parse the request with discovery and the plan gate, using the role and slot matrix.
 row 3 done | Replay discovery validates and deduplicates role inputs across repositories from snapshots, Git, cached telemetry, sessions and typed inputs without fetching. | Extend slots in src/bins/performance/replay-discover.mjs and pass a Map to discoverReplay(args, payloads) to recover case bytes by ID outside the plan JSON.
+row 4 done | The replay plan gate checks active baselines and candidates, shows case validity and paired costs, and requires fresh approval after edits. | Use replay discover --matrix with --profile-stdin to recheck slots, selected case pins, judge and blockers before Step 2.

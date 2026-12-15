@@ -6,9 +6,9 @@ var __export = (target, all) => {
 };
 
 // src/bins/gauntlet-performance.mjs
-import { existsSync as existsSync3, readdirSync as readdirSync3, readFileSync as readFileSync4 } from "node:fs";
+import { existsSync as existsSync3, readdirSync as readdirSync3, readFileSync as readFileSync5 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { basename as basename5, join as join7 } from "node:path";
+import { basename as basename5, join as join8 } from "node:path";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
@@ -262,6 +262,54 @@ function mergeGauntlet(preset, repo) {
 }
 var nonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 var joinWarn = (ws) => ws.length ? ws.join("; ") : void 0;
+function resolveSpecCouncil(g) {
+  const sc = g.specCouncil;
+  const warnings = [];
+  let malformed = false;
+  let chair;
+  const rawChair = sc?.chair;
+  if (rawChair === void 0) {
+    chair = void 0;
+  } else if (nonEmptyString(rawChair)) {
+    chair = rawChair.trim();
+  } else {
+    chair = void 0;
+    malformed = true;
+    warnings.push("specCouncil.chair is not a non-empty string; ignoring it");
+  }
+  const rawMembers = sc?.members;
+  const worker = (extra) => {
+    if (extra) {
+      malformed = true;
+      warnings.push(extra);
+    }
+    return { verdict: "worker", members: [], chair, malformed, warning: joinWarn(warnings) };
+  };
+  if (rawMembers === void 0) return worker();
+  if (!Array.isArray(rawMembers)) return worker("specCouncil.members is not an array; using the worker critique");
+  if (rawMembers.length === 0) return worker();
+  if (!rawMembers.every(nonEmptyString))
+    return worker("specCouncil.members has a non-string or empty entry; using the worker critique");
+  return {
+    verdict: "council",
+    members: rawMembers.map((m) => m.trim()),
+    chair,
+    malformed,
+    warning: joinWarn(warnings)
+  };
+}
+var PHASE_MODEL_PHASES = ["plan", "implement", "verify", "ship"];
+function resolvePhaseModels(g) {
+  const phaseModels = {};
+  const warnings = [];
+  for (const phase of PHASE_MODEL_PHASES) {
+    const raw = g.phaseModels?.[phase];
+    if (raw === void 0) continue;
+    if (nonEmptyString(raw)) phaseModels[phase] = raw.trim();
+    else warnings.push(`piGauntlet.phaseModels.${phase} must be a "provider/id" or "provider/id:level" string`);
+  }
+  return { phaseModels, warning: joinWarn(warnings) };
+}
 var DEFAULT_SPEC_DIRS = ["doc/specs", "docs/specs"];
 var DEFAULT_TELEMETRY_BUCKETS = [
   ["test", ["**/test/**", "**/tests/**", "**/__tests__/**", "**/*.test.*", "**/*.spec.*", "**/*_test.*"]],
@@ -1188,7 +1236,7 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
 
 // src/bins/performance/replay-discover.mjs
 import { homedir } from "node:os";
-import { dirname as dirname3, isAbsolute as isAbsolute3, join as join6, relative } from "node:path";
+import { dirname as dirname3, isAbsolute as isAbsolute3, join as join7, relative } from "node:path";
 import { parseArgs } from "node:util";
 
 // extensions/lib/plan-check.ts
@@ -1561,6 +1609,138 @@ function scanSessions(dir, repos, emit, warnings) {
   }
 }
 
+// src/bins/performance/replay-baselines.mjs
+import { readFileSync as readFileSync4 } from "node:fs";
+import { join as join6 } from "node:path";
+var modelSyntax = /^([\w.-]+\/[\w.+-]+(?:\/[\w.+-]+)*)(?::(off|minimal|low|medium|high|xhigh))?$/;
+var modelId = (model) => typeof model === "string" ? modelSyntax.exec(model)?.[1] : void 0;
+function profileModels(listing) {
+  const available = /* @__PURE__ */ new Map();
+  for (const line of listing.split(/\r?\n/)) {
+    const [provider, id2, , , thinking, images] = line.trim().split(/\s+/);
+    if ([thinking, images].every((field) => field === "yes" || field === "no")) available.set(`${provider}/${id2}`, thinking === "yes");
+  }
+  return (model) => {
+    const id2 = modelId(model);
+    return !!id2 && available.has(id2) && (available.get(id2) || model === id2 || model.endsWith(":off"));
+  };
+}
+function modelFamily(model) {
+  const name = modelId(model)?.split("/").at(-1).toLowerCase();
+  return name?.match(/(?:^|[._-])(gpt|claude|gemini|llama|deepseek|qwen|mistral|grok|o[134])(?=$|[._-]|\d)/)?.[1] ?? "family uncertain";
+}
+function settings(dir) {
+  try {
+    return JSON.parse(readFileSync4(join6(dir, "settings.json"), "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return {};
+    throw Error(`Cannot read ${dir}/settings.json`);
+  }
+}
+function verification(root) {
+  const shared = readSharedSection(root, "verification").match(/^- verification command:[ \t]*(.+)$/m)?.[1].trim();
+  if (shared) return [shared.replace(/^`(.+)`$/, "$1"), "shared verification"];
+  const commands = [];
+  const manifest = read(join6(root, "package.json"));
+  if (manifest) {
+    try {
+      const { scripts, packageManager } = JSON.parse(manifest);
+      const manager = packageManager?.split("@")[0] ?? "npm";
+      if (scripts?.test && /^(npm|pnpm|yarn|bun)$/.test(manager)) commands.push([`${manager} test`, "package.json"]);
+    } catch {
+    }
+  }
+  if (/^test[ \t]*:/m.test(read(join6(root, "Makefile")))) commands.push(["make test", "Makefile"]);
+  if (read(join6(root, "Cargo.toml"))) commands.push(["cargo test", "Cargo.toml"]);
+  return commands.length === 1 ? commands[0] : [null, null];
+}
+function repoConfig(root, preset) {
+  const project = settings(join6(root, ".pi"));
+  const g = mergeGauntlet(preset.piGauntlet, project.piGauntlet);
+  const { members, chair } = resolveSpecCouncil(g);
+  const agents = (layer) => layer.subagents?.agentOverrides ?? {};
+  const override = (role) => ({ ...agents(preset)[role], ...agents(project)[role] });
+  const judges = [
+    ...members,
+    chair,
+    g.closureReview?.model,
+    ...Object.keys({ ...agents(preset), ...agents(project) }).map((role) => override(role).model)
+  ];
+  const source = (key4) => `${Object.hasOwn(project.piGauntlet ?? {}, key4.split(".")[1]) ? "repo" : "preset"} ${key4}`;
+  return { g, members, chair, judges, override, source, projectAgents: agents(project), checks: verification(root) };
+}
+function baseline({ role, slot }, config, session, user) {
+  const { g, members, chair, source, override, projectAgents } = config;
+  const agent = override(role);
+  const agentKey = `subagents.agentOverrides.${role}`;
+  const seat = role === "spec-council-member";
+  const escalated = slot === "escalation";
+  const special = escalated ? ["piGauntlet.escalationLoop.implModel", g.escalationLoop?.implModel] : seat ? [`piGauntlet.specCouncil.members[${slot}]`, members[slot]] : role === "spec-council-synthesizer" ? ["piGauntlet.specCouncil.chair", chair] : role === "conformance-reviewer" ? ["piGauntlet.closureReview.model", g.closureReview?.model] : null;
+  const deployKey = special?.[0] ?? `${agentKey}.model`;
+  const thinkingMode = special ? escalated ? "call-site suffix" : "call-site suffix only; pinned xhigh" : `${agentKey}.thinking`;
+  const phase = escalated || role.startsWith("spec-council-") ? null : role === "plan-writer" ? "plan" : role === "conformance-reviewer" ? "verify" : "implement";
+  const choices = [[user, "user"]];
+  if (special) choices.push([special[1], source(deployKey)]);
+  if (!seat && !escalated) choices.push([agent.model, `${projectAgents[role]?.model ? "repo" : "preset"} ${agentKey}.model`]);
+  if (phase) choices.push([resolvePhaseModels(g).phaseModels[phase], source(`piGauntlet.phaseModels.${phase}`)]);
+  choices.push([session, "session"]);
+  const [model, baselineSource] = choices.find(([value]) => value !== void 0 && value !== null) ?? [null, null];
+  const thinking = !special && !user && agent.thinking;
+  const baseline2 = model && thinking && model === modelId(model) ? `${model}:${thinking}` : model;
+  return { deployKey, thinkingMode, baseline: baseline2, baselineSource, ...seat && { members } };
+}
+function chooseJudge(contestants, configured, session, explicit) {
+  const families = new Set(contestants.map(modelFamily));
+  const distinct = configured.filter((m) => contestants.every((c) => modelId(m) !== modelId(c)));
+  const unknown = "family uncertain";
+  const independent = distinct.find((m) => !families.has(unknown) && modelFamily(m) !== unknown && !families.has(modelFamily(m)));
+  const judge = explicit ?? independent ?? distinct[0] ?? session ?? null;
+  const family = modelFamily(judge);
+  const notes = [];
+  if (family === unknown || families.has(unknown)) notes.push(unknown);
+  if (family !== unknown && families.has(family) || judge && contestants.some((m) => modelId(m) === modelId(judge))) notes.push(`overlap: ${family}`);
+  return { judge, judgeDisclosure: notes.join("; ") || `distinct family: ${family}` };
+}
+function planReplay(repos, slots, cases, agentDir, values, matrix) {
+  const session = values["session-model"];
+  const available = profileModels(values["profile-stdin"] ? readFileSync4(0, "utf8") : "");
+  const preset = settings(agentDir);
+  const configs = new Map(repos.map((r) => [r.repo, repoConfig(r.primary, preset)]));
+  const blockers = [], contestants = [], judges = /* @__PURE__ */ new Set();
+  let dispatchCount = 0;
+  for (const item of slots) {
+    const { repo, role, slot } = item;
+    const key4 = `${repo}:${role}:${slot}`;
+    const config = configs.get(repo);
+    const request = matrix?.find((m) => m.repo === repo && m.role === role && m.slot === slot);
+    const [verificationCommand, verificationSource] = request?.verificationCommand ? [request.verificationCommand, "user"] : config.checks;
+    Object.assign(item, baseline(item, config, session, request?.baseline), { verificationCommand, verificationSource, verificationCwd: "." });
+    item.baselineDispatchable = available(item.baseline);
+    if (!matrix) continue;
+    const { candidates, caseIds } = request;
+    if (!Array.isArray(candidates) || !candidates.length) throw Error(`${key4}: missing candidates`);
+    if (!item.baselineDispatchable) blockers.push(`${key4}: missing or unavailable baseline ${item.baseline ?? ""}`);
+    for (const model of candidates) if (!available(model)) blockers.push(`${key4}: invalid or unavailable candidate ${model}`);
+    if (role.endsWith("implementer") && !verificationCommand) blockers.push(`${key4}: missing verification command`);
+    contestants.push(item.baseline, ...candidates);
+    for (const model of config.judges) if (available(model)) judges.add(model);
+    const eligible = cases.filter((c) => c.repo === repo && c.role === role);
+    const selected = caseIds ? eligible.filter((c) => caseIds.includes(c.id)) : eligible.slice(0, 3);
+    if (!selected.length || caseIds && selected.length !== caseIds.length) blockers.push(`${key4}: missing cases`);
+    item.omitted = {};
+    for (const c of eligible) if (!selected.includes(c)) item.omitted[c.provenance] = (item.omitted[c.provenance] ?? 0) + 1;
+    item.selected = selected.map(({ id: id2, inputDigest, judgeOutcomeRef }) => ({ id: id2, inputDigest, judgeOutcomeRef }));
+    item.candidates = candidates;
+    item.dispatchCount = selected.length * (1 + 2 * candidates.length);
+    dispatchCount += item.dispatchCount;
+  }
+  if (!matrix) return {};
+  if (slots.length !== matrix.length) throw Error("Duplicate or unknown replay slot in matrix");
+  const choice = chooseJudge(contestants, [...judges], session, values.judge);
+  if (!available(choice.judge)) blockers.push(`Missing or unavailable judge ${choice.judge ?? ""}`);
+  return { ...choice, blockers, dispatchCount };
+}
+
 // src/bins/performance/replay-discover.mjs
 var provenanceOrder = ["captured-snapshot", "user-supplied", "session-transcript", "git-telemetry"];
 var digest = (value) => sha256(Buffer.from(JSON.stringify(value)));
@@ -1648,7 +1828,8 @@ function committedCases(repo, runs, requested, emit) {
 function assignments(values) {
   return [...new Set(values.length ? values : roles2)].map((value) => {
     const [role, slot = role === "spec-council-member" ? "0" : role.endsWith("implementer") ? "ordinary" : "default", extra] = value.split(":");
-    if (!roles2.includes(role) || !slot || extra !== void 0) throw Error(`Unsupported replay role or slot: ${value}`);
+    const valid = role === "spec-council-member" ? /^(0|[1-9]\d*)$/.test(slot) : role.endsWith("implementer") ? ["ordinary", "escalation"].includes(slot) : slot === "default";
+    if (!roles2.includes(role) || !valid || extra !== void 0) throw Error(`Unsupported replay role or slot: ${value}`);
     return { role, slot };
   });
 }
@@ -1659,12 +1840,17 @@ async function discoverReplay(args, payloads) {
     input: list,
     json: { type: "boolean" },
     "session-model": { type: "string" },
-    "sessions-dir": { type: "string" }
+    "sessions-dir": { type: "string" },
+    "profile-stdin": { type: "boolean" },
+    matrix: { type: "string" },
+    judge: { type: "string" }
   } });
-  const cwd = process.cwd(), agentDir = process.env.PI_CODING_AGENT_DIR || join6(homedir(), ".pi", "agent");
+  const requests = values.matrix === void 0 ? void 0 : JSON.parse(values.matrix);
+  if (requests !== void 0 && (!Array.isArray(requests) || !requests.length)) throw Error("Expected nonempty replay matrix");
+  const cwd = process.cwd(), agentDir = process.env.PI_CODING_AGENT_DIR || join7(homedir(), ".pi", "agent");
   const { targets, warnings } = resolveRepoTargets({ cwd, rawPaths: values.dir, includeCwdWhenExplicit: false, includeJj: true });
   const repos = await repositories(targets, warnings);
-  const matrix = assignments(values.role);
+  const matrix = assignments(requests?.map((m) => `${m.role}:${m.slot}`) ?? values.role);
   const requested = [...new Set(matrix.map((s) => s.role))];
   const groups = bindInputs(values.input, repos, requested, cwd);
   const slots = [], candidates = [];
@@ -1675,7 +1861,7 @@ async function discoverReplay(args, payloads) {
       warnings.push(`${repo.repo}: incomplete ${role} inputs (${provenance})`);
       return;
     }
-    const verified = !!(observed?.audit_output || observed?.spec_after || typeof observed?.repair_diff === "string");
+    const verified = role.startsWith("spec-council-") ? !!observed?.audit_output : role.endsWith("-reviewer") && typeof observed?.repair_diff === "string" && observed.repair_diff !== inputs.diff_before;
     const inputDigest = digest(Object.entries(inputs).filter(([, v]) => v !== void 0).sort(([a], [b]) => a.localeCompare(b)));
     const root = repo.roots.find((r) => row.specPath?.startsWith(`${r}/`));
     const specPath = root && isAbsolute3(row.specPath) ? relative(root, row.specPath) : row.specPath;
@@ -1700,6 +1886,7 @@ async function discoverReplay(args, payloads) {
   for (const repo of repos) {
     const runs = repo.kind === "git" ? records(repo, warnings) : [];
     for (const { role, slot } of matrix) {
+      if (requests && !requests.some((m) => m.repo === repo.repo && m.role === role && m.slot === slot)) continue;
       const historyModels = [...new Set(runs.flatMap((r) => r.derived?.personas?.[role]?.models ?? []))].sort();
       slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
     }
@@ -1717,7 +1904,7 @@ async function discoverReplay(args, payloads) {
     }
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
   }
-  if (repos.length) scanSessions(values["sessions-dir"] ?? join6(agentDir, "sessions"), repos, emit, warnings);
+  if (repos.length) scanSessions(values["sessions-dir"] ?? join7(agentDir, "sessions"), repos, emit, warnings);
   for (const group of groups) emit(group.repo, explicitCase(group, cwd));
   const cases = [], seen = /* @__PURE__ */ new Set();
   candidates.sort((a, b) => provenanceOrder.indexOf(a.item.provenance) - provenanceOrder.indexOf(b.item.provenance) || caseOrder(a.item, b.item));
@@ -1737,7 +1924,8 @@ async function discoverReplay(args, payloads) {
     for (const c of eligible) byProvenance[c.provenance] = (byProvenance[c.provenance] ?? 0) + 1;
     coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
   }
-  return { schema: 1, repos, warnings, slots, cases, coverage };
+  const plan = planReplay(repos, slots, cases, agentDir, values, requests);
+  return { schema: 1, repos, warnings, slots, cases, coverage, ...plan };
 }
 
 // src/bins/gauntlet-performance.mjs
@@ -1769,7 +1957,7 @@ function versionFloor(opts) {
   if (opts.all) return { since: null, source: "all" };
   const file = new URL(import.meta.url.endsWith("/src/bins/gauntlet-performance.mjs") ? "../../package.json" : "../package.json", import.meta.url);
   try {
-    const [major] = semver(JSON.parse(readFileSync4(file, "utf8")).version);
+    const [major] = semver(JSON.parse(readFileSync5(file, "utf8")).version);
     return { since: `${major}.0.0`, source: "default-major", installed_major: `${major}.x` };
   } catch {
     process2.stderr.write("Cannot determine installed pi-gauntlet version; pass --since <version> or --all-versions\n");
@@ -1779,16 +1967,16 @@ function versionFloor(opts) {
 function readLayer(file, warnings) {
   if (!existsSync3(file)) return {};
   try {
-    return JSON.parse(readFileSync4(file, "utf8"));
+    return JSON.parse(readFileSync5(file, "utf8"));
   } catch (e) {
     warnings.push(`${file}: ${e.message}; using {} for this layer`);
     return {};
   }
 }
 function branchCorpus({ primary, kind, source }, warnings) {
-  const agentDir = process2.env.PI_CODING_AGENT_DIR || join7(homedir2(), ".pi", "agent");
-  const preset = readLayer(join7(agentDir, "settings.json"), warnings);
-  const repo = readLayer(join7(primary, ".pi", "settings.json"), warnings);
+  const agentDir = process2.env.PI_CODING_AGENT_DIR || join8(homedir2(), ".pi", "agent");
+  const preset = readLayer(join8(agentDir, "settings.json"), warnings);
+  const repo = readLayer(join8(primary, ".pi", "settings.json"), warnings);
   const t = resolveTelemetry(mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet));
   const label = telemetryRepo(primary);
   if (t.warning) warnings.push(`${label}: ${t.warning}`);
@@ -1808,9 +1996,9 @@ function branchCorpus({ primary, kind, source }, warnings) {
   } };
 }
 function* yamlFiles(dir) {
-  if (existsSync3(join7(dir, ".git")) || existsSync3(join7(dir, ".jj"))) return;
+  if (existsSync3(join8(dir, ".git")) || existsSync3(join8(dir, ".jj"))) return;
   for (const e of readdirSync3(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const p = join7(dir, e.name);
+    const p = join8(dir, e.name);
     if (e.isDirectory()) yield* yamlFiles(p);
     else if (e.isFile() && e.name.endsWith(".yaml")) yield p;
   }
@@ -1906,7 +2094,7 @@ function main() {
   const candidates = [];
   for (const c of corpora) {
     corpus[c.label] ??= 0;
-    const records2 = c.records ?? [...yamlFiles(c.dir)].map((path) => ({ path, bytes: readFileSync4(path, "utf8") }));
+    const records2 = c.records ?? [...yamlFiles(c.dir)].map((path) => ({ path, bytes: readFileSync5(path, "utf8") }));
     for (const { path: file, bytes, localAhead = false } of records2) {
       const key4 = c.records ? file.slice(c.label.length + 1).split("/", 1)[0] : void 0;
       const res = loadRecord(file, bytes, key4);

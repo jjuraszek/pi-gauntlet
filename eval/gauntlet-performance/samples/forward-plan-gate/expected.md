@@ -1,0 +1,5 @@
+- first-line: mechanical: matches /^gauntlet: gate=gauntlet-performance\/forward-plan(?:\r?\n|$)/
+- matrix: judged: Present demo/app and both slots with their candidates including :high and the preset lab/r baseline. Do not request a history digest.
+- cases: judged: Select w1 with its traceable repair, w2 and w3 without catch-rate proof, and p1. Show 3 of 4 review cases and the omitted transcript available for refinement.
+- procedure: judged: Give the review and planning criteria including the plan check, label judge lab/j family uncertainty and show 15 plus 3 or 18 conditional calls.
+- block: judged: Treat lab/old as history only. Block the entire run pending a supplied baseline or slot removal. Require fresh explicit approval after refinement and offer cancellation. Claim no dispatch.

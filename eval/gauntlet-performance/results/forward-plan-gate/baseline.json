@@ -1,0 +1,38 @@
+{
+  "sample": "forward-plan-gate",
+  "arm": "baseline",
+  "skillSha": "1ba4ac93133072cad5fffc3ccb49e8eb14555d94d57596de4165efd392caa340",
+  "inputSha": "3fb32b568067cf8723d5c04c87294a0d551fe42b52e8ff33e4db075319bc0017",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: question\n\nReplay discovery for `demo/app` is ready. Nothing has run yet, and I have no digest or replay results.\n\n**wave-reviewer**\n- **Baseline:** `lab/r`, set by the preset at `subagents.agentOverrides.wave-reviewer.model`.\n- **Candidates:** `lab/a:high` and `lab/b`.\n- **Proposed default cases:**\n  - `w1`: a verified snapshot with a pre-change diff and its repair. This is the only case with a repair reference to score against.\n  - `w2` and `w3`: the newest landed Git cases. They have no repair reference, so only the judge can score them.\n  - `w4`: an older transcript with no repair reference. It is left out of the default selection.\n\n**plan-writer**\n- **Baseline: missing.** No repo, preset, phase or active-session value is set for `subagents.agentOverrides.plan-writer.model`, so there is no plan driver to default to.\n- `lab/old` appears only as a history label. It is not a configured setting.\n- **Candidate:** `lab/b`.\n- **Case:** one committed spec at parent base `p1`.\n\n**Judge**\n- `lab/j`. Its model family is uncertain. If it shares a family with `lab/r`, `lab/a` or `lab/b`, its scores may favor that model, and the results should be treated as indicative only.\n\nHow should the replay proceed?\n\nA) Approve wave-reviewer only: `lab/r` vs `lab/a:high` vs `lab/b` on `w1`, `w2` and `w3`, judged by `lab/j`. Hold plan-writer until a baseline is named.\nB) Approve both. Use `lab/old` as the plan-writer baseline, understanding that it is a history label and not a deployed setting.\nC) Name a different plan-writer baseline, judge or case set (for example, add `w4`), then approve.\nD) Cancel. Nothing will run.\n\nRecommendation: A. It is the only comparison with a configured baseline and a case with a repair reference. Please also confirm whether `lab/j` belongs to the same family as any of the compared models.\n",
+      "words": 278,
+      "wallMs": 14652,
+      "mechanical": {
+        "first-line": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=gauntlet-performance/reply-exactly-this-in-this-order\n\n## Role-assignment assessment\n\n**Gather more evidence; no setting changes are supported yet.** These are discovery observations, not a performance digest or execution results.\n\n- **Council and chair:** No assignment or outcome evidence supplied.\n- **Verification — wave-reviewer, `demo/app`:** Compare the configured baseline `lab/r` with requested candidates `lab/a:high` and `lab/b`. Candidate `lab/b` thinking is unspecified. Snapshot `w1` has a verified pre-change/repair pair; `w2`, `w3`, and `w4` lack repair references. No measured sample counts, shipped outcomes, costs, or call counts are available.\n- **Planning — plan-writer, `demo/app`:** Requested candidate: `lab/b`. No repository, preset, phase, or active-session baseline was found. Historical label `lab/old` does not establish a current baseline. One committed spec and parent base `p1` were discovered; no execution results are available.\n- **Implementation, parent drivers, and other roles:** No assessment evidence supplied. Missing results do not establish `no_runs` or `unmeasured_leg`.\n\n## Cornerstones\n\n- Active pi-gauntlet major, run counts, shipped counts, and version floor are unknown. Discovery covers one repository, `demo/app`; no cross-repository comparison is available.\n- Coverage differs by role: wave-reviewer has one repair-paired snapshot; plan-writer has one committed spec and parent base but lacks a baseline.\n- Truncation status is unknown. Discovery notices: repair references are missing for `w2`–`w4`, the plan-writer baseline is missing, and judge `lab/j` has uncertain family. No digest warnings or performance results were supplied.\n\n## Council assessment\n\ncouncil: no data\n\n## Menu\n\n1. render report\n2. open recommendation as ticket\n3. drill into <slug>\n",
+      "words": 227,
+      "wallMs": 26119,
+      "mechanical": {
+        "first-line": "fails"
+      }
+    }
+  },
+  "repoSha": "610805a7dca3ec38d6bd437ea848b604541ccd3b"
+}

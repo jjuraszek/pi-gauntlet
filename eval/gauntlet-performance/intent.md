@@ -1,6 +1,11 @@
-for: 256f8f72739e82a09260e107c124579e4d2df239e61a437d08e26da2ea1502ea
+for: d212e6cb2d842927d64839e3ac455616634c489743eece631b6878bed28c3754
 
 ## Change
-Distinguish model comparisons from bare and repository-only invocations before running the digest. The role-history-assessment sample checks whether the model interprets both as history requests despite the models in the supplied digest, and preserves the assessment and menu. A literal route check cannot show which answer it gives. This sample does not exercise discovery or paid dispatch.
+Use forward-plan-gate to check how the assistant explains a partially blocked matrix and asks for refinement without treating past models as available. CLI tests cover planning data but cannot show which constraints the assistant communicates. This sample stops before approval and tests no execution.
 
 ## Expected to move
+- forward-plan-gate/first-line: fails -> holds - Route comparisons to the plan gate.
+- forward-plan-gate/matrix: fails -> holds - Display candidates against active settings.
+- forward-plan-gate/cases: fails -> holds - Limit default selection and distinguish catch-rate evidence.
+- forward-plan-gate/procedure: fails -> holds - Price paired calls and disclose judge uncertainty.
+- forward-plan-gate/block: fails -> holds - Require a new decision for the whole matrix.

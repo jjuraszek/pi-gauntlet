@@ -10,6 +10,7 @@ import { isSpecPath } from "../../../extensions/lib/telemetry-paths.ts";
 import { parseRecord } from "../../../extensions/lib/telemetry-record.ts";
 import { bindInputs, commit, complete, explicitCase, git, patch, roles } from "./replay-inputs.mjs";
 import { scanSessions } from "./replay-sessions.mjs";
+import { planReplay } from "./replay-baselines.mjs";
 
 const provenanceOrder = ["captured-snapshot", "user-supplied", "session-transcript", "git-telemetry"];
 const digest = value => sha256(Buffer.from(JSON.stringify(value)));
@@ -86,7 +87,9 @@ function committedCases(repo, runs, requested, emit) {
 function assignments(values) {
   return [...new Set(values.length ? values : roles)].map(value => {
     const [role, slot = role === "spec-council-member" ? "0" : role.endsWith("implementer") ? "ordinary" : "default", extra] = value.split(":");
-    if (!roles.includes(role) || !slot || extra !== undefined) throw Error(`Unsupported replay role or slot: ${value}`);
+    const valid = role === "spec-council-member" ? /^(0|[1-9]\d*)$/.test(slot)
+      : role.endsWith("implementer") ? ["ordinary", "escalation"].includes(slot) : slot === "default";
+    if (!roles.includes(role) || !valid || extra !== undefined) throw Error(`Unsupported replay role or slot: ${value}`);
     return { role, slot };
   });
 }
@@ -94,11 +97,14 @@ function assignments(values) {
 // Keep the bytes out of the planning JSON. Approved replay reruns discovery and retrieves only pinned cases.
 export async function discoverReplay(args, payloads) {
   const { values } = parseArgs({ args, options: { dir: list, role: list, input: list, json: { type: "boolean" },
-    "session-model": { type: "string" }, "sessions-dir": { type: "string" } } });
+    "session-model": { type: "string" }, "sessions-dir": { type: "string" }, "profile-stdin": { type: "boolean" },
+    matrix: { type: "string" }, judge: { type: "string" } } });
+  const requests = values.matrix === undefined ? undefined : JSON.parse(values.matrix);
+  if (requests !== undefined && (!Array.isArray(requests) || !requests.length)) throw Error("Expected nonempty replay matrix");
   const cwd = process.cwd(), agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
   const { targets, warnings } = resolveRepoTargets({ cwd, rawPaths: values.dir, includeCwdWhenExplicit: false, includeJj: true });
   const repos = await repositories(targets, warnings);
-  const matrix = assignments(values.role);
+  const matrix = assignments(requests?.map(m => `${m.role}:${m.slot}`) ?? values.role);
   const requested = [...new Set(matrix.map(s => s.role))];
   const groups = bindInputs(values.input, repos, requested, cwd);
   const slots = [], candidates = [];
@@ -106,7 +112,8 @@ export async function discoverReplay(args, payloads) {
     const { role, inputs, observed, provenance } = row;
     if (!requested.includes(role)) return;
     if (!complete(role, inputs)) { warnings.push(`${repo.repo}: incomplete ${role} inputs (${provenance})`); return; }
-    const verified = !!(observed?.audit_output || observed?.spec_after || typeof observed?.repair_diff === "string");
+    const verified = role.startsWith("spec-council-") ? !!observed?.audit_output
+      : role.endsWith("-reviewer") && typeof observed?.repair_diff === "string" && observed.repair_diff !== inputs.diff_before;
     const inputDigest = digest(Object.entries(inputs).filter(([, v]) => v !== undefined).sort(([a], [b]) => a.localeCompare(b)));
     const root = repo.roots.find(r => row.specPath?.startsWith(`${r}/`));
     const specPath = root && isAbsolute(row.specPath) ? relative(root, row.specPath) : row.specPath;
@@ -122,6 +129,7 @@ export async function discoverReplay(args, payloads) {
   for (const repo of repos) {
     const runs = repo.kind === "git" ? records(repo, warnings) : [];
     for (const { role, slot } of matrix) {
+      if (requests && !requests.some(m => m.repo === repo.repo && m.role === role && m.slot === slot)) continue;
       const historyModels = [...new Set(runs.flatMap(r => r.derived?.personas?.[role]?.models ?? []))].sort();
       slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
     }
@@ -151,5 +159,6 @@ export async function discoverReplay(args, payloads) {
     for (const c of eligible) byProvenance[c.provenance] = (byProvenance[c.provenance] ?? 0) + 1;
     coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
   }
-  return { schema: 1, repos, warnings, slots, cases, coverage };
+  const plan = planReplay(repos, slots, cases, agentDir, values, requests);
+  return { schema: 1, repos, warnings, slots, cases, coverage, ...plan };
 }

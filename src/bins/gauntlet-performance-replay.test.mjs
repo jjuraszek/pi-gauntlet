@@ -158,3 +158,59 @@ test("plain jj metadata provides snapshots without Git history", { skip: spawnSy
   const out = discover("--dir", jj, "--role", member);
   assert.deepEqual(out.cases.map(c => c.provenance), ["captured-snapshot"]);
 });
+
+test("slot plans use active profile, exact settings and independent families, not history", t => {
+  const { root, agent, write, invoke, discover, env } = fixture(t);
+  write(join(agent, "settings.json"), JSON.stringify({ piGauntlet: {
+    specCouncil: { members: ["route/claude-3", "route/gpt-4"], chair: "route/gemini-2" },
+    phaseModels: { plan: "route/gpt-4", implement: "route/claude-3" }, escalationLoop: { implModel: "route/gpt-4:high" },
+    verifyBeforeShip: ["do not use"],
+  }, subagents: { agentOverrides: { implementer: { model: "route/gpt-4", thinking: "low" } } } }));
+  write(join(root, ".pi/settings.json"), JSON.stringify({ subagents: { agentOverrides: { implementer: { model: "route/claude-3" } } } }));
+  write(join(root, "package.json"), JSON.stringify({ scripts: { test: "node --test" } }));
+  const slots = discover("--role", "implementer", "--role", "implementer:escalation", "--role", "plan-writer",
+    "--role", "conformance-reviewer", "--session-model", "other/unknown").slots;
+  assert.deepEqual(slots.map(s => s.baseline), ["route/claude-3:low", "route/gpt-4:high", "route/gpt-4", "other/unknown"]);
+  assert.equal(slots[0].verificationCommand, "npm test");
+  assert.equal(slots[1].deployKey, "piGauntlet.escalationLoop.implModel");
+  assert.match(slots[2].baselineSource, /phaseModels.plan/);
+  assert.equal(slots[3].baselineDispatchable, false);
+  assert.match(invoke("--role", "wave-reviewer:escalation").stderr, /slot/);
+  write(join(root, ".pi/gauntlet.md"), "# shared\n## verification\n- verification command: `make check`\n");
+  const input = ["route gpt-4", "route claude-3", "route gemini-2", "other vendor/gpt-5-20260601", "other opaque"]
+    .map(m => `${m}  100K  10K  yes  no`).join("\n");
+  const plan = (matrix, ...args) => {
+    const result = spawnSync(process.execPath, [cli, "replay", "discover", "--profile-stdin", "--matrix", JSON.stringify(matrix), ...args],
+      { cwd: root, env, encoding: "utf8", input });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const seat = { repo: "team/app", role: member, slot: "1", candidates: ["other/vendor/gpt-5-20260601:high", "route/claude-3"] };
+  const out = plan([seat]);
+  assert.equal(out.slots[0].verificationCommand, "make check");
+  assert.equal(out.slots[0].deployKey, "piGauntlet.specCouncil.members[1]");
+  assert.equal(out.slots[0].baselineDispatchable, true);
+  assert.equal(out.slots[0].baseline, "route/gpt-4");
+  assert.equal(out.judge, "route/gemini-2");
+  assert.equal(out.dispatchCount, 5);
+  assert.deepEqual(out.blockers, []);
+  assert.equal(out.slots[0].selected[0].inputDigest, out.cases[0].inputDigest);
+  assert.match(plan([seat], "--judge", "route/gpt-4").judgeDisclosure, /overlap/);
+  assert.match(plan([seat], "--judge", "other/opaque").judgeDisclosure, /family uncertain/);
+  const missing = { ...seat, role: "conformance-reviewer", slot: "default" };
+  assert.match(plan([seat, missing]).blockers.join(" "), /baseline/);
+  assert.match(plan([{ ...seat, candidates: ["route/unavailable"] }]).blockers.join(" "), /route\/unavailable/);
+  assert.match(plan([{ ...seat, candidates: ["route/gpt-4:invalid"] }]).blockers.join(" "), /invalid/);
+  assert.equal(plan([{ ...seat, baseline: "route/claude-3" }]).slots[0].baselineSource, "user");
+  for (const n of [1, 2, 3]) {
+    assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, id: `draft-${n}`, round_id: String(n),
+      captured_at: `2025-01-0${n}T00:00:00Z`, inputs: { spec_before: `draft ${n}` } }));
+  }
+  const full = plan([seat]);
+  assert.equal(full.dispatchCount, 15);
+  assert.deepEqual(full.slots[0].omitted, { "git-telemetry": 1 });
+  assert.deepEqual(full.slots[0].selected.map(c => c.id), full.cases.filter(c => c.validity === "verified-catch-rate").map(c => c.id));
+  const refined = plan([{ ...seat, caseIds: [out.cases[0].id] }]);
+  assert.equal(refined.dispatchCount, 5);
+  assert.deepEqual(refined.slots[0].selected, out.slots[0].selected);
+});
