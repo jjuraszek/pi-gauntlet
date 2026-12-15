@@ -2735,10 +2735,8 @@ function explicitCase(group, cwd, warnings) {
   inputs.base_sha = base;
   inputs.diff_before = diff ? load(diff) : patch(primary, base, head);
   if (inputs.diff_before && !/^diff --git |^--- .+\r?\n\+\+\+ /m.test(inputs.diff_before)) throw Error(`Expected a patch for ${role}`);
-  if (diff && inputs.diff_before) {
-    const candidate = base ?? git2(primary, "rev-parse", "--verify", "HEAD^{commit}")?.trim();
-    if (candidate && patchApplies(group.repo, candidate, inputs.diff_before)) inputs.base_sha = candidate;
-    else if (base) throw Error(`Supplied diff:${diff} does not apply to ${base} for ${role}`);
+  if (diff && base && inputs.diff_before && !patchApplies(group.repo, base, inputs.diff_before)) {
+    throw Error(`Supplied diff:${diff} does not apply to ${base} for ${role}`);
   }
   if (plan) {
     const [path, anchor] = plan.split("#");

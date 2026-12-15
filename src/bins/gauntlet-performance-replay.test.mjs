@@ -344,43 +344,51 @@ test("check-plan separates missing inputs from rejections and accepts only the d
   assert.equal(git("status", "--porcelain"), "?? plan.md");
 });
 
-test("explicit review patches stage against HEAD or remain directly readable without a compatible base", async t => {
+test("explicit review patches stage only against a supplied base and never expose later HEAD repairs", async t => {
   const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
   const { discoverReplay } = await import("./performance/replay-discover.mjs");
-  const { root, agent, git, write, head, base, invoke } = fixture(t);
-  write(join(root, "feature"), "second");
+  const { root, agent, git, write, base, invoke } = fixture(t);
+  const before = "first\na\nb\nc\noriginal\n";
+  write(join(root, "feature"), before);
+  git("commit", "-qam", "case base");
+  const caseBase = git("rev-parse", "HEAD");
+  const after = before.replace("first", "second");
+  write(join(root, "feature"), after);
   const patch = git("diff", "--binary") + "\n";
-  git("add", "feature");
+  // The repair is outside the patch context, so the patch still applies to HEAD.
+  const repaired = before.replace("original", "post-fix-answer");
+  write(join(root, "feature"), repaired);
+  git("commit", "-qam", "repair");
   const index = readFileSync(join(root, ".git/index"));
-  const foreign = patch.replaceAll("/feature", "/absent");
   write(join(root, "pre.patch"), patch);
-  write(join(root, "foreign.patch"), foreign);
   const role = "wave-reviewer";
   const args = ["--dir", root, "--sessions-dir", agent, "--role", role];
-  const inputs = name => ["--input", `spec:${join(root, spec)}`, "--input", `diff:${join(root, name)}`];
+  const inputs = ["--input", `spec:${join(root, spec)}`, "--input", `diff:${join(root, "pre.patch")}`];
   const payloads = new Map();
-  const { cases } = await discoverReplay([...args, ...inputs("pre.patch"), ...inputs("foreign.patch")], payloads);
+  const { cases } = await discoverReplay([...args, ...inputs, ...inputs, "--input", `commit:${caseBase}`], payloads);
   const selected = cases.filter(c => c.provenance === "user-supplied");
   assert.equal(selected.length, 2);
   const run = prepareReplay({ slots: [{ role, baseline: "a/old", candidates: [], selected }] }, payloads);
   t.after(() => disposeReplay(run.root));
   for (const { id, dispatch } of run.groups) {
     const { cwd, task } = dispatch.tasks[0];
-    const inputs = payloads.get(id).inputs;
-    if (inputs.diff_before === patch) {
-      assert.equal(inputs.base_sha, head);
-      assert.equal(git("-C", cwd, "show", ":feature"), "second");
+    const { base_sha } = payloads.get(id).inputs;
+    if (base_sha === caseBase) {
+      assert.equal(git("-C", cwd, "show", "HEAD:feature"), before.trim());
+      assert.equal(git("-C", cwd, "show", ":feature"), after.trim());
       assert.match(task, /\*\*Head:\*\* WORKTREE/);
     } else {
-      assert.equal(inputs.base_sha, undefined);
-      assert.equal(readFileSync(join(cwd, "pre-fix.patch"), "utf8"), foreign);
+      assert.equal(base_sha, undefined);
+      assert.equal(existsSync(join(cwd, "feature")), false);
+      assert.equal(git("-C", cwd, "ls-tree", "HEAD", "feature"), "");
+      assert.equal(readFileSync(join(cwd, "pre-fix.patch"), "utf8"), patch);
       assert.match(task, /No case-time base checkout.*pre-fix\.patch/);
       assert.doesNotMatch(task, /git diff/);
     }
   }
-  assert.match(invoke(...args, ...inputs("pre.patch"), "--input", `commit:${base}`).stderr, /does not apply/);
+  assert.match(invoke(...args, ...inputs, "--input", `commit:${base}`).stderr, /does not apply/);
   assert.deepEqual(readFileSync(join(root, ".git/index")), index);
-  assert.equal(readFileSync(join(root, "feature"), "utf8"), "second");
+  assert.equal(readFileSync(join(root, "feature"), "utf8"), repaired);
 });
 
 test("approved parallel replay isolates all seven tasks, stages patches and removes partial trials", async t => {
