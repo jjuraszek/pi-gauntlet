@@ -1,10 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The phase widget picks up Pi's new theme on the next render without waiting for a phase update. (#224)
+
 ## v9.6.2 - 2026-12-14
 
 - `gauntlet-performance` and `/skill:gauntlet-performance` now read the current repository plus available configured `# shared` `## siblings` from the primary checkout without pushing telemetry, merge unpushed local records into the read view, default to records at or above the installed major release (`--since` / `--all-versions` override), pool `by_version` and five-run `council` history across repositories by major release while keeping `by_repo` per repository, add per-role `(model, thinking)` and phase-driver history to text and `--json` outputs, and lead skill replies with active-major role-assignment takeaways. (#220)
 - `gatekeep-pr` offers `merge` on otherwise ready `BLOCKED` PRs when you can bypass every active merge gate, even if an advisory ruleset makes GitHub report no admin override. (#223)
-- The phase widget picks up Pi's new theme on the next render without waiting for a phase update. (#224)
+
 ## v9.6.1 - 2026-12-14
 
 - The task widget picks up Pi's new theme on the next render without waiting for a task update. (#219)
