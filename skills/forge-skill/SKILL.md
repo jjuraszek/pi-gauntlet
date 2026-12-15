@@ -1,13 +1,13 @@
 ---
 name: forge-skill
-description: Use when creating or editing a SKILL.md, a skill's reference file, an agent persona, a prompt template, a slash command, or a file the repo's AGENTS.md or CLAUDE.md routes here, in pi or Claude Code - including one-line edits - or when such a file exceeds 500 lines, gains if/else branching, or drifts from imperative voice; the authoring skill for repos that follow gauntlet's conventions.
+description: Use when creating or editing a SKILL.md, a skill's reference file or bundled script, an agent persona, a prompt template, a slash command, or a file the repo's AGENTS.md or CLAUDE.md routes here, in pi or Claude Code - including one-line edits - or when such a file exceeds 500 lines, gains if/else branching, or drifts from imperative voice; the authoring skill for repos that follow gauntlet's conventions.
 ---
 
 # Forge Skill
 
 ## Overview
 
-This skill governs every file a model reads as instructions: `SKILL.md` and its reference files, agent personas, prompt templates, and slash commands, in pi and in Claude Code. Every sentence below is a rule to apply or a fact to check.
+Use this skill for `SKILL.md`, a skill's reference files and bundled scripts, agent personas, prompt templates, and slash commands in pi and Claude Code. Every sentence below is a rule to apply or a fact to check.
 
 ## Conventions
 
@@ -57,6 +57,7 @@ These rules bind the lines an edit adds or changes. Leave other lines alone.
 - Minimal diff. A rule change touches the sentence that owns the rule, not the section. Never restate a rule in a second place; link the owner.
 - No history. An instruction file states current rules only: an added or changed line carries no date, no "previously"/"formerly"/"as of" clause, and no narration of a rule's past - that goes to the commit body, the ticket, or the spec; a one-clause operational reason stays, and a date that is itself a rule (a freeze window) stays. The one exception to Minimal diff and to "Leave other lines alone": an edit that changes a rule inside a changelog, a dated-entry list, or a "previously" section moves that section's surviving rules into the section that owns their topic and deletes the history section in the same edit; a history section the edit does not touch stays. Example: `2025-03-02: builds now use the release profile because debug ran out of memory` under `## History` becomes `Build with the release profile (debug runs out of memory)` under `## Deploy`, and `## History` is deleted.
 - Skills only: Oversized file. A change touching a file over 500 lines extracts the concern it touches - or the largest self-contained `##` section - in the same change and leaves a one-line "read X now" pointer at the step that needs it. Use `reference/<topic>.md` for the extraction; under `skills/gauntlet/`, use [Gauntlet file placement](#gauntlet-file-placement) instead.
+- Skills only: Bundled scripts. In each step you add or change, move repeatable deterministic mechanics into a tested bundled script: pagination and multi-call collection, joins, sorting, counting and ranking by fixed keys, environment and host detection, path resolution, structured parsing and reconciliation, fixed formatting and rendering, and bounded polling loops. Leave untouched steps alone. Keep judgment, synthesis, drafting, human approval gates and failure recovery in `SKILL.md` prose alongside essentials and pointers to references and scripts. Follow [Bundled scripts](#bundled-scripts) for the script contract.
 - Recipe over prohibition. A shape or quality problem gets a statement of what the output is; a discipline problem gets one explicit rule. Never a list of things to avoid.
 - No nuance clauses. "Unless it matters", "when appropriate", "if needed" reopen the decision; delete them or name the observable condition.
 - Skills only: Description is a trigger. State when to load the skill (symptoms, file types, situations); never summarize its steps.
@@ -64,6 +65,43 @@ These rules bind the lines an edit adds or changes. Leave other lines alone.
 - Skip what the model knows. No explanations of git, shell, or the harness.
 - Skills only: Never force-load. Cross-reference a skill by its invocation name (pi `/skill:name`, Claude Code `/name` or `/plugin:name`); never with `@`.
 - ASCII punctuation, compact `|---|` table separators, present tense.
+
+## Bundled scripts
+
+Skills only. Apply these defaults to new and edited scripts, including those shipped with pi-gauntlet. Use the script size rule here in place of the oversized instruction file rule.
+
+| Case | Rule |
+|---|---|
+| Project overrides | Replace the named defaults with plain text directly under `# forge-skill` in `gauntlet.md`: language, runner command, directory layout, test/lint/type commands or line cap. Use no subsection. |
+| Existing CLI or module covers the step | Reuse an entrypoint directly only if it lives in the effective script directory (default `scripts/`) and meets the CLI contract below. Otherwise bundle a thin tested adapter there that invokes the CLI or imports the shared module. |
+| Mutating path | Support `--dry-run` to print the exact planned targets and changes without modifying state. Omit `--dry-run` for read-only scripts. |
+| File size | Check each script and test with `wc -l` (default cap: 500 lines inclusive). Keep files at or under the cap intact. Above it, split cohesive helpers into sibling modules in the same directory behind a thin CLI entrypoint. |
+
+Use Python 3.14 with PEP 723 inline metadata. Start the script with this header. Use the standard library unless the operation would duplicate library functionality; list required packages in `dependencies`. Omit `from __future__ import annotations` (Python 3.14 evaluates annotations lazily).
+
+```python
+# /// script
+# requires-python = ">=3.14"
+# dependencies = []
+# ///
+```
+
+Write `uv run scripts/<name>.py` in `SKILL.md`. Resolve the path against the loaded skill directory before execution, not the repository root. Follow [Conventions](#conventions) for substitutions. List runtime prerequisites including `uv` and a recovery command in `SKILL.md`. On startup failure from a missing prerequisite, tell the user what is missing and give the command instead of installing it.
+
+Read authoritative inputs directly. Expose `-h`/`--help`. Emit compact JSON or labeled lines on stdout and diagnostics on stderr. Exit nonzero with an actionable stderr hint for missing binaries, environment variables or files, invalid input, or truncated or incomplete results. Never report partial data as success.
+
+Treat script output as evidence only. Never delegate approval to the script. In `SKILL.md`, ask the human to approve the exact targets and changes previewed by `--dry-run`. Apply only the approved plan. Stop for fresh approval if the plan changes before execution.
+
+Put sibling unit tests in `scripts/test_<name>.py`. Test core logic, `--dry-run` without side effects on mutating paths, and nonzero exits for failures and truncation. Run these checks on the resolved script directory, including tests. Replace `[--with-requirements <script>]` with one `--with-requirements <script>` per helper with nonempty `dependencies`; omit it for none.
+
+```sh
+uv run --no-project --python 3.14 --with pytest [--with-requirements <script>] pytest <scripts-dir>
+uv run --no-project --python 3.14 --with pyright --with pytest [--with-requirements <script>] pyright --pythonversion 3.14 --warnings <scripts-dir>
+uvx ruff format --isolated --check --target-version py314 --line-length 120 <scripts-dir>
+uvx ruff check --isolated --target-version py314 --line-length 120 --select E,W,F,I,N,UP,B,C4,SIM,FURB,RUF,PERF,ARG001,ARG002,ERA,PIE,RET --ignore E501,B008,SIM105 --per-file-ignores 'test_*.py:ARG' <scripts-dir>
+```
+
+Run Pyright from a directory outside the project with no configuration to use its default `standard` mode with warnings treated as failures. Keep Ruff isolated from project settings. Inspect the imports for the annotations rule.
 
 ## Persona rules
 
@@ -82,7 +120,7 @@ A persona is an `agents/<name>.md` file dispatched by name (pi-cohort `subagent(
 1. Read the whole file.
 2. Locate and edit the sentence that owns the rule you are changing (see Minimal diff; under No history, the history section it sits in).
 3. Read the changed lines back against `## Authoring rules`.
-4. Run wc -l; over 500 lines, a skill extracts per the oversized-file rule, a persona splits by job.
+4. Run `wc -l` on instruction files; over 500 lines, a skill extracts per the oversized-file rule, a persona splits by job. For edited scripts, follow [Bundled scripts](#bundled-scripts): check the effective layout, split files over the effective cap and run the effective tests, lint and type checks.
 5. Skill, pi: run /reload. Persona, pi: nothing. Claude Code: start a new session.
 
 ## Test (optional)
