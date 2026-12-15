@@ -219,6 +219,27 @@ test("slot plans use active profile, exact settings and independent families, no
     assert.equal(prepared.groups.length, 3);
     assert.equal(prepared.groups[0].dispatch.tasks.length, 3);
     assert.doesNotMatch(JSON.stringify(prepared), /correct limit/);
+    const pair = candidate => plan([seat], "--approved", full.approvalDigest, "--pair", JSON.stringify({ root: prepared.root, group: 0, candidate }));
+    const tasks = prepared.groups[0].dispatch.tasks;
+    write(tasks[0].output, `report one ${tasks[0].cwd} route/gpt-4 members[1]`);
+    write(tasks[2].output, `report two ${tasks[2].output} route/claude-3`);
+    assert.throws(() => pair(1), /missing evidence/);
+    const { dispatch, baselineLabel } = pair(2);
+    assert.equal(dispatch.model, full.judge);
+    assert.equal(dispatch.agent, "replay-judge");
+    assert.equal(dispatch.sessionDir, join(prepared.root, "sessions"));
+    assert.equal(dispatch.context, "fresh");
+    assert.deepEqual(dispatch.reads, []);
+    assert.equal(dispatch.async, false);
+    assert.equal(dispatch.artifacts, false);
+    assert.ok(dispatch.task.startsWith(`GAUNTLET_REPLAY_TRIAL: ${prepared.evalRunId}\n`));
+    assert.match(dispatch.task, /verified-catch-rate/);
+    assert.match(readFileSync(join(dispatch.cwd, "case.json"), "utf8"), /Applied: correct limit/);
+    for (const label of ["A", "B"]) {
+      const body = readFileSync(join(dispatch.cwd, `${label}.md`), "utf8");
+      assert.doesNotMatch(body, /route|gpt-4|claude-3|members\[1\]|gauntlet-replay|team-app/);
+      assert.ok(body.includes(label === baselineLabel ? "report one" : "report two"));
+    }
   } finally {
     execFileSync(process.execPath, [cli, "replay", "dispose", prepared.root], { env });
     assert.ok(!existsSync(prepared.root));
@@ -264,7 +285,7 @@ test("check-plan separates missing inputs from rejections and accepts only the d
 });
 
 test("approved parallel replay isolates all seven tasks, stages patches and removes partial trials", async t => {
-  const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
+  const { prepareReplay, disposeReplay, preparePair } = await import("./performance/replay-provision.mjs");
   const { root: primary, git, head, write, env } = fixture(t);
   write(join(primary, "feature"), "second");
   const diff_before = git("diff", "--binary") + "\n";
@@ -274,7 +295,7 @@ test("approved parallel replay isolates all seven tasks, stages patches and remo
   const slots = [member, "spec-council-synthesizer", "wave-reviewer", "conformance-reviewer", "plan-writer", "implementer", "loop-implementer"].map(role => {
     const inputs = { base_sha: head, spec_before: "draft", task_requirements: `### Task 2: do work\nSpec: ${primary}/${spec}`, target: "2",
       ledger: `base: ${head}\niterations: 4\npending: 3 | home | ${head}\n| 2 | open | 0 | |\n## Decisions\nrow 2 done | secret answer`,
-      member_critiques: [{ text: "critique" }], origin_prompt: "exact\nprompt" };
+      member_critiques: [{ slug: "private-slug", text: "critique" }], origin_prompt: "exact\nprompt" };
     if (role.endsWith("-reviewer")) Object.assign(inputs, { diff_before, head_mode: "WORKTREE" });
     payloads.set(role, { primary, specPath: spec, inputs, observed: { repair_diff: "secret answer" } });
     return { role, slot: "default", baseline: "a/old", candidates: ["b/new:high"], selected: [{ id: role }] };
@@ -325,6 +346,23 @@ test("approved parallel replay isolates all seven tasks, stages patches and remo
       }
     }
     assert.equal(dirs.size, 14);
+    for (const [group, { trials }] of run.groups.entries()) {
+      for (const [index, trial] of trials.entries()) {
+        write(trial.work, `work ${index ? "two" : "one"} ${trial.work}`);
+        if (trial.checks) write(trial.checks, `${index ? "pass" : "fail"} ${trial.work}`);
+      }
+      const verified = slots[group].role === "wave-reviewer";
+      if (verified) slots[group].selected[0].judgeOutcomeRef = "paired";
+      const { dispatch, baselineLabel } = preparePair({ root: run.root, group, candidate: 1 }, { slots, judge: "x/y" }, payloads);
+      assert.ok(dispatch.task.includes(verified ? "verified-catch-rate" : "non-catch-rate"));
+      const packet = readFileSync(join(dispatch.cwd, "case.json"), "utf8");
+      assert.equal(packet.includes("secret answer"), verified);
+      assert.doesNotMatch(packet, /private-slug/);
+      const body = readFileSync(join(dispatch.cwd, `${baselineLabel}.md`), "utf8");
+      assert.match(body, /work one/);
+      assert.doesNotMatch(body, /gauntlet-replay/);
+      if (group >= 4) assert.match(body, /fail/);
+    }
   } finally { disposeReplay(run.root); }
   assert.ok(!existsSync(run.root));
   assert.throws(() => disposeReplay(primary));
