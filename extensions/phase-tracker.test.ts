@@ -2230,12 +2230,23 @@ for (const delivery of ["live", "session_start", "session_switch", "session_fork
   });
 }
 
-test("forward trials leave the closure latch and fix budget alone live and after reconstruction", async () => {
-  for (const live of [true, false]) for (const agent of ["conformance-reviewer", "implementer"]) {
-    const branch = verifyBranch(agent === "implementer" ? [subagentResult(["conformance-reviewer"])] : []);
+test("only fully tagged trials bypass closure tracking live and after reconstruction", async () => {
+  const trial = "GAUNTLET_REPLAY_TRIAL: test\nwork";
+  const review = { agent: "conformance-reviewer", task: trial };
+  const wave = { agent: "wave-reviewer", task: "Review the whole diff" };
+  const patch = 'Full diff:\ndiff --git a/task.js b/task.js\n@@ -0,0 +1 @@\n+const header = `GAUNTLET_REPLAY_TRIAL: ${evalRunId}`;';
+  for (const live of [true, false]) for (const { tasks, ignored } of [
+    { tasks: [{ agent: "implementer", task: trial }], ignored: true },
+    { tasks: [review, { ...wave, task: trial }], ignored: true },
+    { tasks: [{ ...review, task: patch }, wave], ignored: false },
+    { tasks: [review, wave], ignored: false },
+    { tasks: [{ ...review, task: "GAUNTLET_REPLAY_TRIAL: \nwork" }], ignored: false },
+  ]) {
+    const implementing = tasks[0].agent === "implementer";
+    const branch = verifyBranch(implementing ? [subagentResult(["conformance-reviewer"])] : []);
     const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } }), branch });
-    const input = { tasks: [{ agent, task: "GAUNTLET_REPLAY_TRIAL: test\nwork" }] };
-    const result = waveResult("trial", [{ agent, exitCode: 0 }]);
+    const input = { tasks };
+    const result = waveResult("trial", tasks.map(({ agent }) => ({ agent, exitCode: 0 })));
     if (live) {
       await h.emit("session_start");
       await h.emitEvent("tool_call", { toolCallId: "trial", toolName: "subagent", input });
@@ -2247,8 +2258,8 @@ test("forward trials leave the closure latch and fix budget alone live and after
       ]);
       await h.emit("session_start");
     }
-    if (agent === "implementer") assert.equal(await firstCallResult(h, "real", implementerWave()), undefined);
-    else assert.equal((await completePhase(h, "verify")).details.error, "no conformance-reviewer dispatch observed");
+    if (implementing) assert.equal(await firstCallResult(h, "real", implementerWave()), undefined);
+    else assert.equal((await completePhase(h, "verify")).details.error, ignored ? "no conformance-reviewer dispatch observed" : undefined);
   }
 });
 

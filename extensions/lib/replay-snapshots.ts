@@ -126,7 +126,8 @@ function dispatchChildren(input: unknown, cwd: string): Child[] {
 }
 
 export function isReplayTrial(input: unknown): boolean {
-  return dispatchChildren(input, "/").some(child => child.task.includes("GAUNTLET_REPLAY_TRIAL:"));
+  const children = dispatchChildren(input, "/");
+  return children.length > 0 && children.every(child => /^GAUNTLET_REPLAY_TRIAL: \S+(?:\r?\n|$)/.test(child.task));
 }
 
 type Stage = { checkout: Checkout; metadata: string; row: ReplaySnapshotRecord };
@@ -140,7 +141,7 @@ export interface ChildResult {
   messages?: { role: string; content: unknown }[];
 }
 
-function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | undefined {
+export function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | undefined {
   if (/(?:verdict:\s*(?:SHIP|CONFORMS|REJECT)|^(?:Declined|Carried[- ]open):)/im.test(text)) return;
   if (role === "conformance-reviewer") {
     if (!/\bGAPS\b/.test(text)) return;
@@ -178,8 +179,8 @@ export function extractPrompt(task: string) {
   return block(rest.slice(0, length).trim(), length);
 }
 
-function reviewRange(task: string, conformance: boolean, fallback?: string) {
-  const range = conformance ? /\b([a-f0-9]{7,40})\.\.([a-f0-9]{7,40}|HEAD)\b/i.exec(task)
+export function reviewRange(task: string, conformance: boolean, fallback?: string) {
+  const range = conformance || /^## Fix delta\b/m.test(task) ? /\b([a-f0-9]{7,64})\.\.([a-f0-9]{7,64}|HEAD)\b/i.exec(task)
     : /^(?:Review range|Git diff range):[ \t]*(\w+)\.\.(\w+)/m.exec(task)
       ?? /\bgit diff[ \t]+(\w+)\.\.(\w+)/i.exec(task)
       ?? /\b([a-f0-9]{7,64})\.\.(HEAD)\b/i.exec(task);
@@ -187,6 +188,19 @@ function reviewRange(task: string, conformance: boolean, fallback?: string) {
   const head = /^(?:\*\*Head:\*\*|HEAD_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? range?.[2] ?? "HEAD";
   if (!base || !/^[a-z0-9]+$/i.test(base) || !/^[a-z0-9]+$/i.test(head)) return;
   return { base, head };
+}
+
+export function repairedFindings(role: ReplaySnapshotRole, ids: string[], task: string, delta: boolean) {
+  const repaired = /^Repaired findings:[ \t]*(.*)$/m.exec(task)?.[1];
+  if (role === "wave-reviewer" && repaired === undefined) {
+    if (delta && /^## (?:Fix delta\b|Previous review report \(re-review trigger\)\s*$)/m.test(task)) return ids;
+    return;
+  }
+  const named = /^Re-audit:[ \t]*(.*)$/m.exec(task)?.[1] ?? repaired;
+  if (named === undefined && /^## (?:Fix delta|Previous review report)\b/m.test(task)) return ids;
+  const requested = named?.match(/\b[GF]\d+\b/g);
+  const selected = ids.filter(id => requested?.includes(id));
+  if (selected.length) return selected;
 }
 
 export function createReplayCapture(deps: Deps) {
@@ -229,15 +243,8 @@ export function createReplayCapture(deps: Deps) {
     }
     if (!row.inputs.diff_before || row.head_sha === before.head_sha) return;
     const delta = row.base_sha === before.head_sha;
-    const repaired = /^Repaired findings:[ \t]*(.*)$/m.exec(task)?.[1];
-    if (row.role === "wave-reviewer" && repaired === undefined) {
-      if (delta && (trigger || /^## Fix delta\b/m.test(task))) return ids;
-      return;
-    }
-    const named = /^Re-audit:[ \t]*(.*)$/m.exec(task)?.[1] ?? repaired;
-    const marked = /^## (?:Fix delta|Previous review report)\b/m.test(task);
-    const selected = named === undefined && marked ? ids : ids.filter(id => named?.match(/\b[GF]\d+\b/g)?.includes(id));
-    if (!selected.length) return;
+    const selected = repairedFindings(row.role, ids, task, delta);
+    if (!selected) return;
     if (delta) return selected;
     if (row.base_sha !== before.base_sha || checkout.via !== "git") return;
     const ancestor = await deps.git(["merge-base", "--is-ancestor", before.head_sha!, "HEAD"], checkout.toplevel);

@@ -140,10 +140,9 @@ export async function discoverReplay(args, payloads) {
       slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
     }
     if (repo.metadata) for (const row of listReplaySnapshots(repo.metadata, undefined, warning => warnings.push(warning))) {
-      const council = row.role.startsWith("spec-council-");
       emit(repo, { role: row.role, provenance: "captured-snapshot", runId: row.run_id, roundId: row.round_id, capturedAt: row.captured_at,
-        inputs: { ...row.inputs, base_sha: council ? commit(archiveRoot, row.base_sha) : row.base_sha },
-        primary: council ? archiveRoot : repo.primary, observed: row.observed, specPath: row.spec_path });
+        inputs: { ...row.inputs, base_sha: commit(archiveRoot, row.base_sha) },
+        primary: archiveRoot, observed: row.observed, specPath: row.spec_path });
     }
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
   }

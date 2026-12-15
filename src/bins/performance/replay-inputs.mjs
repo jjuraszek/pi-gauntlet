@@ -87,7 +87,7 @@ function patchPaths(root, input) {
   return new Set(result.stdout.split("\0").filter(Boolean).map(row => row.replace(/^[^\t]+\t[^\t]+\t/, "")));
 }
 
-function isStrictDescendant(root, tip, after) {
+export function isStrictDescendant(root, tip, after) {
   return tip && tip !== after && git(root, "merge-base", "--is-ancestor", tip, after) !== undefined;
 }
 

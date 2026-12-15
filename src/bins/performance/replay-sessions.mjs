@@ -2,8 +2,8 @@ import { readdirSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { textOf } from "../../../extensions/lib/telemetry-collect.ts";
 import { memberSlugOf, parseAudit } from "../../../extensions/lib/telemetry-council.ts";
-import { extractPrompt, isReplayTrial } from "../../../extensions/lib/replay-snapshots.ts";
-import { commit, git, patch, read, requirements, roles } from "./replay-inputs.mjs";
+import { extractPrompt, isReplayTrial, repairedFindings, reviewRange, selectedFindings } from "../../../extensions/lib/replay-snapshots.ts";
+import { commit, git, isStrictDescendant, patch, read, requirements, roles } from "./replay-inputs.mjs";
 
 function* sessionFiles(dir, warnings) {
   let entries;
@@ -32,15 +32,25 @@ function applyEdits(before, edits) {
   return before;
 }
 
-function transcriptCase(repo, child, files, output, waveBase) {
-  const { task, agent, cwd } = child;
+function transcriptCase(repo, child, files, output, waveBase, previous) {
+  const { agent, cwd } = child;
+  const conformance = agent === "conformance-reviewer";
+  const block = conformance ? extractPrompt(child.task) : undefined;
+  let task = block?.task ?? child.task;
+  // A quoted review can contain its own range and requirements.
+  const quoted = previous?.output?.trim();
+  if (quoted && /^(?:Re-audit:|## Previous review report\b)/m.test(task)) {
+    const report = /^## Previous review report \(re-review trigger\)[ \t]*\r?\n([\s\S]*?)^## Fix delta\b/m.exec(task)?.[1].trim();
+    if (report && !report.includes(quoted)) previous = undefined;
+    else task = task.replace(quoted, "");
+  }
   const specPath = /\bSpec:[ \t]*([^;\n]+?\.md)(?=[.;\s]|$)/i.exec(task)?.[1];
   const absoluteSpec = specPath && resolve(cwd, specPath);
   const source = path => path && (files.get(resolve(cwd, path)) ?? read(resolve(cwd, path)));
   const inputs = { spec_before: source(specPath) };
   let role = agent, observed, headSha;
-  const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
-  const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1];
+  const range = reviewRange(task, conformance);
+  const base = range?.base ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1];
   if (agent === "spec-council-applier") {
     if (!specPath || !files.get(resolve(cwd, specPath)) || !parseAudit(output)?.some(i => i.disposition === "applied")) return;
     role = "spec-council-member";
@@ -50,14 +60,13 @@ function transcriptCase(repo, child, files, output, waveBase) {
     const paths = /^Member critiques.*?:[ \t]*\r?\n([\s\S]*?)(?=^Coverage:|$(?![\s\S]))/m.exec(task)?.[1]?.trim().split(/\r?\n/) ?? [];
     inputs.member_critiques = paths.map(path => ({ slug: memberSlugOf(path) ?? basename(path, ".md"), text: isAbsolute(path) && read(path) }));
   } else if (agent !== "spec-council-member") {
-    const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)[ \t]*(\w+)/m.exec(task)?.[1];
     inputs.base_sha = commit(repo.primary, base ?? waveBase);
     if (agent.endsWith("-reviewer")) {
-      headSha = commit(repo.primary, head);
+      headSha = commit(repo.primary, range?.head);
       if (headSha) inputs.head_mode = "COMMIT";
       inputs.diff_before = patch(repo.primary, inputs.base_sha, headSha) ??
         /^(?:Diff:|```diff)\s*\n([\s\S]*?)(?=^```|^End diff|$(?![\s\S]))/im.exec(task)?.[1];
-      if (agent === "conformance-reviewer") inputs.origin_prompt = extractPrompt(task)?.prompt;
+      if (conformance) inputs.origin_prompt = block?.prompt;
     }
     if (agent === "wave-reviewer" || agent === "implementer") {
       const plan = /\bplanPath:[ \t]*([^;\n]+)/.exec(task)?.[1];
@@ -81,31 +90,20 @@ function transcriptCase(repo, child, files, output, waveBase) {
       if (added) inputs.base_sha = commit(repo.primary, `${added}^`);
     }
   }
-  return { role, specPath: absoluteSpec, inputs, observed, headSha };
+  const row = { role, specPath: absoluteSpec, inputs, observed, headSha };
+  if (previous) pairReview(repo, previous, row, task);
+  return row;
 }
 
-// Only a delta naming this review's repaired findings can attest to its earlier commit range.
+// Bounded deltas need not repeat the prior review's inputs, but must not contradict them.
 function pairReview(repo, previous, row, task) {
-  const ids = /^Repaired findings:[ \t]*(.+)$/m.exec(task)?.[1].match(/\b[GF]\d+\b/g);
-  if (!ids || !previous?.headSha || !row.headSha || row.inputs.base_sha !== previous.headSha || !row.inputs.diff_before ||
-      !previous.inputs.base_sha || !previous.inputs.diff_before || previous.specPath !== row.specPath ||
-      previous.inputs.origin_prompt !== row.inputs.origin_prompt || previous.inputs.task_requirements !== row.inputs.task_requirements) return;
-  const eligible = new Set();
-  if (row.role === "wave-reviewer") {
-    for (const block of previous.output.split(/(?=^F\d+\b|^[ \t]*(?:-[ \t]*)?\[\w+\][ \t]+F\d+\b)/m)) {
-      const prefixed = /^[ \t]*(?:-[ \t]*)?\[(?:Critical|Moderate)\][ \t]+(F\d+)\b/i.exec(block);
-      const bare = /^F\d+\b/.exec(block);
-      if (prefixed) eligible.add(prefixed[1]);
-      else if (bare && /\[(?:Critical|Moderate)\]/i.test(block)) eligible.add(bare[0]);
-    }
-  } else {
-    for (const block of previous.output.split(/(?=^G\d+\b)/m)) {
-      const gap = /^G\d+\b/.exec(block);
-      if (gap && /recommended:\s*fix\b/i.test(block)) eligible.add(gap[0]);
-    }
-  }
-  const selected = ids.filter(id => eligible.has(id));
-  if (!selected.length) return;
+  if (!previous.headSha || !row.headSha || row.inputs.base_sha !== previous.headSha || !row.inputs.diff_before ||
+      !previous.inputs.base_sha || !previous.inputs.diff_before || (row.specPath && previous.specPath !== row.specPath) ||
+      (row.inputs.origin_prompt !== undefined && previous.inputs.origin_prompt !== row.inputs.origin_prompt) ||
+      (row.inputs.task_requirements !== undefined && previous.inputs.task_requirements !== row.inputs.task_requirements)) return;
+  const ids = selectedFindings(row.role, previous.output);
+  const selected = ids && repairedFindings(row.role, ids, task, true);
+  if (!selected?.length || !isStrictDescendant(repo.primary, previous.headSha, row.headSha)) return;
   const after = patch(repo.primary, previous.inputs.base_sha, row.headSha);
   if (after !== undefined && after !== previous.inputs.diff_before) {
     previous.observed = { repair_diff: after, selected_finding_ids: selected, findings_text: previous.output };
@@ -141,11 +139,12 @@ function scanSession(lines, header, repo, emit) {
         const output = item?.finalOutput || textOf(item?.messages?.findLast(m => m.role === "assistant")?.content) ||
           (item?.savedOutputPath && read(item.savedOutputPath)) ||
           (children.length === 1 ? textOf(result?.content) : "");
-        const row = transcriptCase(repo, child, files, output, waveBase);
+        const key = `${child.cwd}:${child.agent}`;
+        const previous = reviews.get(key);
+        reviews.delete(key);
+        const row = transcriptCase(repo, child, files, output, waveBase, previous);
         if (!row) continue;
         if (row.role.endsWith("-reviewer")) {
-          const key = `${child.cwd}:${row.role}`;
-          pairReview(repo, reviews.get(key), row, child.task);
           row.output = output;
           reviews.set(key, row);
         }

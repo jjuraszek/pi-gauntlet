@@ -2340,7 +2340,21 @@ function dispatchChildren(input, cwd) {
   return [{ agent: String(args.agent ?? ""), task: String(args.task ?? ""), cwd: root }];
 }
 function isReplayTrial(input) {
-  return dispatchChildren(input, "/").some((child) => child.task.includes("GAUNTLET_REPLAY_TRIAL:"));
+  const children = dispatchChildren(input, "/");
+  return children.length > 0 && children.every((child) => /^GAUNTLET_REPLAY_TRIAL: \S+(?:\r?\n|$)/.test(child.task));
+}
+function selectedFindings(role, text) {
+  if (/(?:verdict:\s*(?:SHIP|CONFORMS|REJECT)|^(?:Declined|Carried[- ]open):)/im.test(text)) return;
+  if (role === "conformance-reviewer") {
+    if (!/\bGAPS\b/.test(text)) return;
+    const fixes = text.split(/(?=^G\d+:)/m).flatMap((block) => {
+      const id2 = /^(G\d+):/.exec(block)?.[1];
+      return id2 && /recommended:\s*fix\b/i.test(block) ? [id2] : [];
+    });
+    return fixes.length ? fixes : void 0;
+  }
+  const blocking = text.split("\n").filter((line) => /\[(Critical|Moderate)\]/i.test(line));
+  if (blocking.length || /\bFIX_FIRST\b/.test(text)) return blocking.flatMap((line) => line.match(/\bF\d+\b/) ?? []);
 }
 function extractPrompt(task) {
   const heading = /^[ \t]*(?:#{1,6}[ \t]+Verbatim original prompt[ \t]*$|(?:(?:\d+\.|[-*+]|#{1,6})[ \t]+)?(?:\*\*)?(?:Verbatim[ \t]+)?Original prompt(?:[ \t]*\([^\r\n)]*\)|,[ \t]*verbatim)?(?:\*\*)?:(?:\*\*)?[ \t]*(.*))$/im.exec(task);
@@ -2364,6 +2378,25 @@ function extractPrompt(task) {
   const field = /^[ \t]*(?:#{1,6} |diff --git |```|(?:(?:\d+\.|[-*+])[ \t]+)?(?:\*\*)?[\w -]+(?:\*\*)?:)/m.exec(rest);
   const length = field?.index ?? rest.length;
   return block(rest.slice(0, length).trim(), length);
+}
+function reviewRange(task, conformance, fallback) {
+  const range = conformance || /^## Fix delta\b/m.test(task) ? /\b([a-f0-9]{7,64})\.\.([a-f0-9]{7,64}|HEAD)\b/i.exec(task) : /^(?:Review range|Git diff range):[ \t]*(\w+)\.\.(\w+)/m.exec(task) ?? /\bgit diff[ \t]+(\w+)\.\.(\w+)/i.exec(task) ?? /\b([a-f0-9]{7,64})\.\.(HEAD)\b/i.exec(task);
+  const base = /^(?:\*\*Base:\*\*|BASE_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? range?.[1] ?? fallback;
+  const head = /^(?:\*\*Head:\*\*|HEAD_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? range?.[2] ?? "HEAD";
+  if (!base || !/^[a-z0-9]+$/i.test(base) || !/^[a-z0-9]+$/i.test(head)) return;
+  return { base, head };
+}
+function repairedFindings(role, ids, task, delta) {
+  const repaired = /^Repaired findings:[ \t]*(.*)$/m.exec(task)?.[1];
+  if (role === "wave-reviewer" && repaired === void 0) {
+    if (delta && /^## (?:Fix delta\b|Previous review report \(re-review trigger\)\s*$)/m.test(task)) return ids;
+    return;
+  }
+  const named = /^Re-audit:[ \t]*(.*)$/m.exec(task)?.[1] ?? repaired;
+  if (named === void 0 && /^## (?:Fix delta|Previous review report)\b/m.test(task)) return ids;
+  const requested = named?.match(/\b[GF]\d+\b/g);
+  const selected = ids.filter((id2) => requested?.includes(id2));
+  if (selected.length) return selected;
 }
 
 // src/bins/performance/replay-inputs.mjs
@@ -2840,15 +2873,24 @@ function applyEdits(before, edits) {
   }
   return before;
 }
-function transcriptCase(repo, child, files, output, waveBase) {
-  const { task, agent, cwd } = child;
+function transcriptCase(repo, child, files, output, waveBase, previous) {
+  const { agent, cwd } = child;
+  const conformance = agent === "conformance-reviewer";
+  const block = conformance ? extractPrompt(child.task) : void 0;
+  let task = block?.task ?? child.task;
+  const quoted = previous?.output?.trim();
+  if (quoted && /^(?:Re-audit:|## Previous review report\b)/m.test(task)) {
+    const report = /^## Previous review report \(re-review trigger\)[ \t]*\r?\n([\s\S]*?)^## Fix delta\b/m.exec(task)?.[1].trim();
+    if (report && !report.includes(quoted)) previous = void 0;
+    else task = task.replace(quoted, "");
+  }
   const specPath = /\bSpec:[ \t]*([^;\n]+?\.md)(?=[.;\s]|$)/i.exec(task)?.[1];
   const absoluteSpec = specPath && resolve5(cwd, specPath);
   const source = (path) => path && (files.get(resolve5(cwd, path)) ?? read(resolve5(cwd, path)));
   const inputs = { spec_before: source(specPath) };
   let role = agent, observed, headSha;
-  const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
-  const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1];
+  const range = reviewRange(task, conformance);
+  const base = range?.base ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1];
   if (agent === "spec-council-applier") {
     if (!specPath || !files.get(resolve5(cwd, specPath)) || !parseAudit(output)?.some((i) => i.disposition === "applied")) return;
     role = "spec-council-member";
@@ -2858,13 +2900,12 @@ function transcriptCase(repo, child, files, output, waveBase) {
     const paths = /^Member critiques.*?:[ \t]*\r?\n([\s\S]*?)(?=^Coverage:|$(?![\s\S]))/m.exec(task)?.[1]?.trim().split(/\r?\n/) ?? [];
     inputs.member_critiques = paths.map((path) => ({ slug: memberSlugOf(path) ?? basename6(path, ".md"), text: isAbsolute4(path) && read(path) }));
   } else if (agent !== "spec-council-member") {
-    const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)[ \t]*(\w+)/m.exec(task)?.[1];
     inputs.base_sha = commit(repo.primary, base ?? waveBase);
     if (agent.endsWith("-reviewer")) {
-      headSha = commit(repo.primary, head);
+      headSha = commit(repo.primary, range?.head);
       if (headSha) inputs.head_mode = "COMMIT";
       inputs.diff_before = patch(repo.primary, inputs.base_sha, headSha) ?? /^(?:Diff:|```diff)\s*\n([\s\S]*?)(?=^```|^End diff|$(?![\s\S]))/im.exec(task)?.[1];
-      if (agent === "conformance-reviewer") inputs.origin_prompt = extractPrompt(task)?.prompt;
+      if (conformance) inputs.origin_prompt = block?.prompt;
     }
     if (agent === "wave-reviewer" || agent === "implementer") {
       const plan = /\bplanPath:[ \t]*([^;\n]+)/.exec(task)?.[1];
@@ -2887,27 +2928,15 @@ function transcriptCase(repo, child, files, output, waveBase) {
       if (added) inputs.base_sha = commit(repo.primary, `${added}^`);
     }
   }
-  return { role, specPath: absoluteSpec, inputs, observed, headSha };
+  const row = { role, specPath: absoluteSpec, inputs, observed, headSha };
+  if (previous) pairReview(repo, previous, row, task);
+  return row;
 }
 function pairReview(repo, previous, row, task) {
-  const ids = /^Repaired findings:[ \t]*(.+)$/m.exec(task)?.[1].match(/\b[GF]\d+\b/g);
-  if (!ids || !previous?.headSha || !row.headSha || row.inputs.base_sha !== previous.headSha || !row.inputs.diff_before || !previous.inputs.base_sha || !previous.inputs.diff_before || previous.specPath !== row.specPath || previous.inputs.origin_prompt !== row.inputs.origin_prompt || previous.inputs.task_requirements !== row.inputs.task_requirements) return;
-  const eligible = /* @__PURE__ */ new Set();
-  if (row.role === "wave-reviewer") {
-    for (const block of previous.output.split(/(?=^F\d+\b|^[ \t]*(?:-[ \t]*)?\[\w+\][ \t]+F\d+\b)/m)) {
-      const prefixed = /^[ \t]*(?:-[ \t]*)?\[(?:Critical|Moderate)\][ \t]+(F\d+)\b/i.exec(block);
-      const bare = /^F\d+\b/.exec(block);
-      if (prefixed) eligible.add(prefixed[1]);
-      else if (bare && /\[(?:Critical|Moderate)\]/i.test(block)) eligible.add(bare[0]);
-    }
-  } else {
-    for (const block of previous.output.split(/(?=^G\d+\b)/m)) {
-      const gap = /^G\d+\b/.exec(block);
-      if (gap && /recommended:\s*fix\b/i.test(block)) eligible.add(gap[0]);
-    }
-  }
-  const selected = ids.filter((id2) => eligible.has(id2));
-  if (!selected.length) return;
+  if (!previous.headSha || !row.headSha || row.inputs.base_sha !== previous.headSha || !row.inputs.diff_before || !previous.inputs.base_sha || !previous.inputs.diff_before || row.specPath && previous.specPath !== row.specPath || row.inputs.origin_prompt !== void 0 && previous.inputs.origin_prompt !== row.inputs.origin_prompt || row.inputs.task_requirements !== void 0 && previous.inputs.task_requirements !== row.inputs.task_requirements) return;
+  const ids = selectedFindings(row.role, previous.output);
+  const selected = ids && repairedFindings(row.role, ids, task, true);
+  if (!selected?.length || !isStrictDescendant(repo.primary, previous.headSha, row.headSha)) return;
   const after = patch(repo.primary, previous.inputs.base_sha, row.headSha);
   if (after !== void 0 && after !== previous.inputs.diff_before) {
     previous.observed = { repair_diff: after, selected_finding_ids: selected, findings_text: previous.output };
@@ -2940,11 +2969,12 @@ function scanSession(lines, header, repo, emit) {
         const item = result?.details?.results?.[index];
         if (item && (item.exitCode !== 0 || item.agent !== child.agent)) continue;
         const output = item?.finalOutput || textOf(item?.messages?.findLast((m) => m.role === "assistant")?.content) || item?.savedOutputPath && read(item.savedOutputPath) || (children.length === 1 ? textOf(result?.content) : "");
-        const row = transcriptCase(repo, child, files, output, waveBase);
+        const key4 = `${child.cwd}:${child.agent}`;
+        const previous = reviews.get(key4);
+        reviews.delete(key4);
+        const row = transcriptCase(repo, child, files, output, waveBase, previous);
         if (!row) continue;
         if (row.role.endsWith("-reviewer")) {
-          const key4 = `${child.cwd}:${row.role}`;
-          pairReview(repo, reviews.get(key4), row, child.task);
           row.output = output;
           reviews.set(key4, row);
         }
@@ -3261,15 +3291,14 @@ async function discoverReplay(args, payloads) {
       slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
     }
     if (repo.metadata) for (const row of listReplaySnapshots(repo.metadata, void 0, (warning) => warnings.push(warning))) {
-      const council = row.role.startsWith("spec-council-");
       emit(repo, {
         role: row.role,
         provenance: "captured-snapshot",
         runId: row.run_id,
         roundId: row.round_id,
         capturedAt: row.captured_at,
-        inputs: { ...row.inputs, base_sha: council ? commit(archiveRoot, row.base_sha) : row.base_sha },
-        primary: council ? archiveRoot : repo.primary,
+        inputs: { ...row.inputs, base_sha: commit(archiveRoot, row.base_sha) },
+        primary: archiveRoot,
         observed: row.observed,
         specPath: row.spec_path
       });

@@ -36,7 +36,15 @@ function fixture(t, { rootSpec = false } = {}) {
     assert.equal(r.status, 0, r.stderr);
     return JSON.parse(r.stdout);
   };
-  return { dir, root, agent, env, base, head, git, write, invoke, discover };
+  const input = ["route gpt-4", "route claude-3", "route gemini-2", "other vendor/gpt-5-20260601", "other opaque"]
+    .map(m => `${m}  100K  10K  yes  no`).join("\n");
+  const plan = (matrix, ...args) => {
+    const result = spawnSync(process.execPath, [cli, "replay", "discover", "--profile-stdin", "--matrix", JSON.stringify(matrix), ...args],
+      { cwd: root, env, encoding: "utf8", input });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan };
 }
 
 for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git-only cases, distinct local snapshots and stable pins`, t => {
@@ -112,7 +120,7 @@ test("old nested worktree sessions reconstruct complete children only, including
   const prompt = "correct feature\nkeep existing behavior";
   call("subagent", { agent: reviewer, task: `${task}\n## Verbatim original prompt:\n${prompt}` }, [{ agent: reviewer, exitCode: 0,
     finalOutput: "verdict: GAPS\nG1: off by one\nrecommended: fix" }]);
-  call("subagent", { agent: reviewer, task: `Spec: ${file}\nReview range: ${head}..${repair}\nRepaired findings: G1\nOriginal prompt (verbatim):\n\`\`\`text\n${prompt}\n\`\`\`` });
+  call("subagent", { agent: reviewer, task: `Spec: ${file}\nReview range: ${head}..${repair}\nRe-audit: G1\nOriginal prompt (verbatim):\n\`\`\`text\n${prompt}\n\`\`\`` });
   call("subagent", { agent: "loop-implementer", task: `spec: ${file}\nledger: ledger\ntarget: 1\nbase: ${base}` });
   write(join(cwd, "ledger"), `pending: 2 | home | ${base}\n| 1 | open | 0 | |`);
   const sessions = join(agent, "sessions/key");
@@ -151,29 +159,53 @@ test("council transcripts replay only the draft when the root commit added the s
   assert.equal(readFileSync(join(cwd, spec), "utf8"), "draft");
 });
 
-test("committed wave deltas verify only the named blocking finding", t => {
-  const { root, agent, git, write, base, head, discover } = fixture(t);
+test("committed review deltas pair only matching actionable reports at immutable tips", async t => {
+  const { discoverReplay } = await import("./performance/replay-discover.mjs");
+  const { root, agent, git, write, base, head } = fixture(t);
   write(join(root, "feature"), "fixed");
   git("commit", "-qam", "repair");
   const repair = git("rev-parse", "HEAD");
-  const role = "wave-reviewer";
-  const finalOutput = `Verdict: FIX_FIRST
+  write(join(root, "feature"), "later");
+  git("commit", "-qam", "unrelated later change");
+  const wave = `Verdict: FIX_FIRST
 Findings:
   - [Critical] F1: feature lost
   - [Moderate] F2: wrong limit
   - [Minor] F3: redundant check`;
-  for (const [id, validity] of [["F1", "verified-catch-rate"], ["F3", "non-catch-rate"]]) {
+  const gaps = "Conformance verdict: GAPS\nG1: recommended: fix\nG2: recommended: accept";
+  const delta = `## Previous review report (re-review trigger)\n${wave}\n## Fix delta\ngit diff ${head}..${repair}`;
+  const audit = `Re-audit: G1\nDelta diff range: ${head}..${repair}`;
+  for (const [finalOutput, task, ids, cwd] of [
+    [wave, delta, ["F1", "F2"]],
+    [wave, `## Fix delta\n${head}..${repair}`, ["F1", "F2"]],
+    [wave, `Requirements: different\n${delta}`],
+    [wave, delta.replace(wave, "Verdict: FIX_FIRST\n  - [Critical] F9: unrelated problem")],
+    [wave, delta.replace(repair, "HEAD")],
+    [wave, delta, undefined, join(root, "other")],
+    [gaps, `${gaps}\n${audit}`, ["G1"]],
+    [gaps, audit.replace("G1", "G2")],
+    [gaps, `Original prompt: different\n${audit}`],
+    [gaps, audit.replace(head, base)],
+  ]) {
+    const role = finalOutput === wave ? "wave-reviewer" : "conformance-reviewer";
+    const review = finalOutput === wave ? `Requirements: retain feature\n**Base:** ${base}\n**Head:** ${head}`
+      : `Spec: ${spec}\nOriginal prompt: retain feature\nDiff: ${base}..${head}`;
     const rows = [
       { type: "session", cwd: root },
       { message: { role: "assistant", content: [{ type: "toolCall", name: "subagent", id: "review",
-        arguments: { agent: role, task: `Requirements: retain feature\n**Base:** ${base}\n**Head:** ${head}` } }] } },
+        arguments: { agent: role, task: review } }] } },
       { message: { role: "toolResult", toolCallId: "review", details: { results: [{ agent: role, exitCode: 0, finalOutput }] } } },
       { message: { role: "assistant", content: [{ type: "toolCall", name: "subagent", id: "delta",
-        arguments: { agent: role, task: `Requirements: retain feature\n**Base:** ${head}\n**Head:** ${repair}\nRepaired findings: ${id}` } }] } },
+        arguments: { agent: role, task, cwd } }] } },
     ];
     write(join(agent, "sessions/wave.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
-    const review = discover("--role", role).cases.find(c => c.provenance === "session-transcript" && c.inputRefs.baseSha === base);
-    assert.equal(review.validity, validity, id);
+    const payloads = new Map();
+    const { cases } = await discoverReplay(["--dir", root, "--sessions-dir", agent, "--role", role], payloads);
+    const row = cases.find(c => c.provenance === "session-transcript" && c.inputRefs.baseSha === base);
+    assert.equal(row.validity, ids ? "verified-catch-rate" : "non-catch-rate", task);
+    const { observed } = payloads.get(row.id);
+    assert.deepEqual(observed?.selected_finding_ids, ids);
+    if (ids) assert.equal(observed.repair_diff.trim(), git("diff", "--binary", base, repair));
   }
 });
 
@@ -258,19 +290,39 @@ test("standalone review patches require overlap and a matching repair parent reg
   assert.equal(row.inputRefs.baseSha, undefined);
 });
 
-test("plain jj metadata provides snapshots without Git history", { skip: spawnSync("jj", ["--version"]).status !== 0 }, t => {
-  const { dir, env, discover } = fixture(t);
+test("plain jj snapshots use the backing Git store for council and approved review trials", { skip: spawnSync("jj", ["--version"]).status !== 0 }, t => {
+  const { dir, env, discover, write, git, plan } = fixture(t);
   const jj = join(dir, "plain");
   execFileSync("jj", ["git", "init", "--no-colocate", jj], { env });
-  const base_sha = execFileSync("jj", ["log", "-r", "@", "--no-graph", "-T", "commit_id"], { cwd: jj, env, encoding: "utf8" });
+  const runJj = (...args) => execFileSync("jj", args, { cwd: jj, env, encoding: "utf8" });
+  write(join(jj, "feature"), "first\n");
+  runJj("new", "--quiet");
+  const base_sha = runJj("log", "-r", "@-", "--no-graph", "-T", "commit_id");
   assert.ok(writeReplaySnapshot(join(jj, ".jj"), { ...snapshot, base_sha }));
   const out = discover("--dir", jj, "--role", member);
   assert.deepEqual(out.cases.map(c => c.provenance), ["captured-snapshot"]);
   assert.equal(out.cases[0].inputRefs.baseSha, base_sha);
+
+  write(join(jj, "feature"), "second\n");
+  const role = "wave-reviewer";
+  const inputs = { task_requirements: "change feature", head_mode: "WORKTREE", diff_before: runJj("diff", "--git", "--from", base_sha, "--to", "@") };
+  assert.ok(writeReplaySnapshot(join(jj, ".jj"), { ...snapshot, role, base_sha, inputs, observed: { changed: true, repair_diff: "repair" } }));
+  const matrix = [{ repo: out.repos[0].repo, role, slot: "default", baseline: "route/gpt-4", candidates: ["route/claude-3"] }];
+  const args = ["--dir", jj, "--judge", "route/gemini-2"];
+  const review = plan(matrix, ...args);
+  assert.deepEqual(review.blockers, []);
+  const run = plan(matrix, ...args, "--approved", review.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  const { tasks } = run.groups[0].dispatch;
+  assert.equal(tasks.length, 2);
+  for (const { cwd } of tasks) {
+    assert.equal(git("-C", cwd, "show", "HEAD:feature"), "first");
+    assert.equal(git("-C", cwd, "show", ":feature"), "second");
+  }
 });
 
 test("slot plans use active profile, exact settings and independent families, not history", t => {
-  const { root, agent, write, invoke, discover, env } = fixture(t);
+  const { root, agent, write, invoke, discover, env, plan } = fixture(t);
   write(join(agent, "settings.json"), JSON.stringify({ piGauntlet: {
     specCouncil: { members: ["route/claude-3", "route/gpt-4"], chair: "route/gemini-2" },
     phaseModels: { plan: "route/gpt-4", implement: "route/claude-3" }, escalationLoop: { implModel: "route/gpt-4:high" },
@@ -287,14 +339,6 @@ test("slot plans use active profile, exact settings and independent families, no
   assert.equal(slots[3].baselineDispatchable, false);
   assert.match(invoke("--role", "wave-reviewer:escalation").stderr, /slot/);
   write(join(root, ".pi/gauntlet.md"), "# shared\n## verification\n- verification command: `make check`\n");
-  const input = ["route gpt-4", "route claude-3", "route gemini-2", "other vendor/gpt-5-20260601", "other opaque"]
-    .map(m => `${m}  100K  10K  yes  no`).join("\n");
-  const plan = (matrix, ...args) => {
-    const result = spawnSync(process.execPath, [cli, "replay", "discover", "--profile-stdin", "--matrix", JSON.stringify(matrix), ...args],
-      { cwd: root, env, encoding: "utf8", input });
-    assert.equal(result.status, 0, result.stderr);
-    return JSON.parse(result.stdout);
-  };
   const seat = { repo: "team/app", role: member, slot: "1", candidates: ["other/vendor/gpt-5-20260601:high", "route/claude-3"] };
   const out = plan([seat]);
   assert.equal(out.slots[0].verificationCommand, "make check");
