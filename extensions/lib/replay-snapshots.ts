@@ -154,12 +154,37 @@ function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | un
   if (blocking.length || /\bFIX_FIRST\b/.test(text)) return blocking.flatMap(line => line.match(/\bF\d+\b/) ?? []);
 }
 
-function reviewRange(task: string, fallback?: string) {
-  const range = /^(?:Review range|Git diff range):[ \t]*(\w+)\.\.(\w+)/m.exec(task)
-    ?? /\bgit diff[ \t]+(\w+)\.\.(\w+)/i.exec(task)
-    ?? /\b([a-f0-9]{7,64})\.\.(HEAD)\b/i.exec(task);
-  const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? fallback;
-  const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? "HEAD";
+function extractPrompt(task: string) {
+  const heading = /^[ \t]*(?:(?:\d+\.|[-*+]|#{1,6})[ \t]+)?(?:\*\*)?Original prompt(?:[ \t]*\([^\r\n)]*\)|,[ \t]*verbatim)?(?:\*\*)?:(?:\*\*)?[ \t]*(.*)$/im.exec(task);
+  if (!heading) return;
+  const rest = task.slice(heading.index + heading[0].length);
+  const block = (prompt: string, end: number) => ({ prompt, task: task.slice(0, heading.index) + rest.slice(end) });
+  if (heading[1]) return block(heading[1], 0);
+  const open = /^(?:\r?\n[ \t]*)+(`{3,})[^\r\n]*\r?\n/.exec(rest);
+  if (open) {
+    const body = rest.slice(open[0].length);
+    let depth = 1;
+    for (const line of body.matchAll(/^[ \t]*(`{3,})(.*)$/gm)) {
+      if (line[1].length !== open[1].length) continue;
+      if (line[2].trim()) depth++;
+      else if (--depth === 0) return block(body.slice(0, line.index).replace(/\r?\n$/, ""), open[0].length + line.index + line[0].length);
+    }
+    return;
+  }
+  const end = /^End original prompt\b/im.exec(rest);
+  if (end) return block(rest.slice(0, end.index).replace(/^\r?\n|\r?\n$/g, ""), end.index + end[0].length);
+  const field = /^[ \t]*(?:#{1,6} |diff --git |```|(?:(?:\d+\.|[-*+])[ \t]+)?(?:\*\*)?[\w -]+(?:\*\*)?:)/m.exec(rest);
+  const length = field?.index ?? rest.length;
+  return block(rest.slice(0, length).trim(), length);
+}
+
+function reviewRange(task: string, conformance: boolean, fallback?: string) {
+  const range = conformance ? /\b([a-f0-9]{7,40})\.\.([a-f0-9]{7,40}|HEAD)\b/i.exec(task)
+    : /^(?:Review range|Git diff range):[ \t]*(\w+)\.\.(\w+)/m.exec(task)
+      ?? /\bgit diff[ \t]+(\w+)\.\.(\w+)/i.exec(task)
+      ?? /\b([a-f0-9]{7,64})\.\.(HEAD)\b/i.exec(task);
+  const base = /^(?:\*\*Base:\*\*|BASE_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? range?.[1] ?? fallback;
+  const head = /^(?:\*\*Head:\*\*|HEAD_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? range?.[2] ?? "HEAD";
   if (!base || !/^[a-z0-9]+$/i.test(base) || !/^[a-z0-9]+$/i.test(head)) return;
   return { base, head };
 }
@@ -219,13 +244,28 @@ export function createReplayCapture(deps: Deps) {
     if (ancestor.code === 0) return selected;
   }
 
-  async function review(stage: Stage, task: string, prompt: string | undefined, previous?: Stage, fallback?: string) {
+  async function review(stage: Stage, task: string, siblings: Child[], prompt?: string, previous?: Stage, fallback?: string) {
     const { row, checkout } = stage;
-    const range = reviewRange(task, fallback);
-    if (!range) return;
-    const { base } = range;
-    const head = range.head === "HEAD" ? await committedTip(checkout) : range.head;
+    const conformance = row.role === "conformance-reviewer";
+    const inline = conformance ? /^diff --git [\s\S]*?(?=^```|^\w[\w -]*:|(?![\s\S]))/m.exec(task)?.[0] : undefined;
+    if (inline) task = task.replace(inline, "");
+    const range = reviewRange(task, conformance, fallback);
+    const reAudit = conformance && /^Re-audit:/m.test(task);
+    if (!range && !inline && !reAudit) return;
+    const head = !range || range.head === "HEAD" ? await committedTip(checkout) : range.head;
     if (!head) return;
+    let base = range?.base ?? (inline ? head : previous?.row.head_sha);
+    if (!range && inline) {
+      for (const sibling of siblings) {
+        if (sibling.agent !== "wave-reviewer" || /^(?:## Fix delta\b|\*\*Head:\*\*[ \t]*WORKTREE\b)/m.test(sibling.task)) continue;
+        const sha = /^\*\*Base:\*\*[ \t]*([a-f0-9]{7,40})\b/im.exec(sibling.task)?.[1];
+        if (sha && (await checkoutOf(sibling.cwd, deps.git, deps.jj))?.toplevel === checkout.toplevel) {
+          base = sha;
+          break;
+        }
+      }
+    }
+    if (!base) return;
     const mode = head === "WORKTREE" ? "WORKTREE" : "COMMIT";
     if (!previous && row.role === "conformance-reviewer" && !prompt?.trim()) return;
     const rules = [...task.matchAll(/^Rules:[ \t]*(.+\.md)$/gm)].flatMap(([, path]) => {
@@ -247,7 +287,7 @@ export function createReplayCapture(deps: Deps) {
     row.reviewed_range = `${base}..${head}`;
     row.inputs.head_mode = mode;
     row.inputs.origin_prompt = prompt;
-    row.inputs.diff_before = await patch(checkout, base, head);
+    row.inputs.diff_before = range || !inline ? await patch(checkout, base, head) : inline;
     if (previous) {
       const before = previous.row;
       const selected = await correlatedFindings(before, stage, task);
@@ -265,7 +305,7 @@ export function createReplayCapture(deps: Deps) {
     if (row.inputs.diff_before) return stage;
   }
 
-  async function start(child: Child, run: string, members: string[], fallback?: string, boundSpec?: string): Promise<Stage | undefined> {
+  async function start(child: Child, siblings: Child[], run: string, members: string[], fallback?: string, boundSpec?: string): Promise<Stage | undefined> {
     const { agent, cwd } = child;
     let task = child.task;
     const apply = agent === "spec-council-applier";
@@ -276,11 +316,9 @@ export function createReplayCapture(deps: Deps) {
     const previous = reviews.get(reviewKey);
     reviews.delete(reviewKey);
     const conformance = agent === "conformance-reviewer";
-    const block = /^Original prompt(?: \(verbatim\))?:[ \t]*\r?\n```[^\r\n]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/im.exec(task)
-      ?? /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)
-      ?? /^Original prompt:[ \t]*(.+)$/im.exec(task);
     // Quoted requests may themselves contain spec paths, ranges or re-audit markers.
-    if (conformance && block) task = task.replace(block[0], "");
+    const block = conformance ? extractPrompt(task) : undefined;
+    if (block) task = block.task;
     const spec = /\bSpec:[ \t]*`?([^`\r\n]+?\.md)(?=[`.\s]|$)/m.exec(task)?.[1]
       ?? (conformance ? /(?:^|[\s`(])((?:\/[^\s`()]*\/)?docs?\/specs\/[^\s`()]+?\.md)\b/m.exec(task)?.[1]
         ?? (boundSpec && resolve(checkout.toplevel, boundSpec)) : undefined);
@@ -296,7 +334,7 @@ export function createReplayCapture(deps: Deps) {
       case_validity: "verified-catch-rate", inputs: { spec_before }, observed: { changed: true },
     };
     const stage = { checkout, metadata, row };
-    if (!apply) return review(stage, task, block?.[1], previous, fallback);
+    if (!apply) return review(stage, task, siblings, block?.prompt, previous, fallback);
     row.base_sha = await committedTip(checkout);
     const paths = task.split("Member critiques (probe evidence only):")[1]?.split("Human input")[0]
       .split(/\r?\n/).map(line => line.trim()).filter(isAbsolute) ?? [];
@@ -312,8 +350,9 @@ export function createReplayCapture(deps: Deps) {
     clear() { calls.clear(); reviews.clear(); council = undefined; },
     async call(id: string, run: string, input: unknown, cwd: string, members: string[], fallback?: string, boundSpec?: string) {
       const entries = [];
-      for (const child of dispatchChildren(input, cwd)) {
-        const stage = await start(child, run, members, fallback, boundSpec).catch(() => undefined);
+      const children = dispatchChildren(input, cwd);
+      for (const child of children) {
+        const stage = await start(child, children, run, members, fallback, boundSpec).catch(() => undefined);
         entries.push({ child, stage });
       }
       if (entries.some(entry => entry.stage)) calls.set(id, entries);

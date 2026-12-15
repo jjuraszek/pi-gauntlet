@@ -1630,6 +1630,48 @@
     assert.equal(rows[0].inputs.origin_prompt, "check this");
   });
 
+  const nestedPrompt = "Run this:\n```sh\ngit diff deadbee..HEAD\n```\nKeep the result.";
+  for (const [heading, body, prompt, label] of [
+    ["### Original prompt (verbatim, the human's message):", `\n\`\`\`text\n${nestedPrompt}\n\`\`\``, nestedPrompt, "Diff:"],
+    ["- **Original prompt, verbatim:**", "\n```\nCheck it.\n```", "Check it.", "git -C . diff --stat"],
+    ["Original prompt (verbatim):", " Check it.", "Check it.", "Diff:"],
+    ["2. Original prompt, verbatim:", "\n\nCheck it.\n  Then ship.", "Check it.\n  Then ship.", "Review range:"],
+  ]) test(`fresh conformance captures ${heading} with ${label}`, async () => {
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" ? { code: 0, stdout: args.at(-1)!, stderr: "" } : undefined });
+    assert.equal(h.readRecord().derived.diff, undefined);
+    const agent = "conformance-reviewer";
+    const task = `Spec: doc/specs/a.md\n${heading}${body}\nAC definition: /ac.md\n${label} aaaa1111..bbbb2222`;
+    const event = { ...subagentResult([{ agent, exitCode: 0, finalOutput: "Conformance verdict: GAPS\nG1: recommended: fix" }]), input: { agent, task } };
+    await h.emit("tool_call", event);
+    await h.emit("tool_result", event);
+    await h.emit("tool_call", { ...event, input: { agent, task: "Re-audit: G1\nDelta diff range: bbbb2222..cccc3333" } });
+    const [row] = listReplaySnapshots(join(h.root, ".git"));
+    assert.equal(row?.inputs.origin_prompt, prompt);
+    assert.equal(row.inputs.diff_before, "aaaa1111..bbbb2222");
+  });
+
+  for (const mixed of [true, false]) test(`inline conformance R0 uses ${mixed ? "the sibling base" : "the committed tip"}`, async () => {
+    const reviewed = "b".repeat(40);
+    let tip = reviewed;
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" || args.join(" ") === "rev-parse HEAD"
+      ? { code: 0, stdout: args[0] === "diff" ? args.at(-1)! : tip, stderr: "" } : undefined });
+    assert.equal(h.readRecord().derived.diff, undefined);
+    const agent = "conformance-reviewer";
+    const patch = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n";
+    const task = "Spec: doc/specs/a.md\nOriginal prompt:\n```\nChange x.\n```\n" + (mixed ? "```diff\n" + patch + "```" : patch);
+    const tasks = [{ agent, task }];
+    if (mixed) tasks.push({ agent: "wave-reviewer", task: `Spec: doc/specs/a.md\n**Base:** aaaa1111\n**Head:** ${reviewed}` });
+    const event = { ...subagentResult(tasks.map(child => ({ ...child, exitCode: 0, finalOutput: child.agent === agent ? "Conformance verdict: GAPS\nG1: recommended: fix" : "Verdict: SHIP" }))), input: { tasks } };
+    await h.emit("tool_call", event);
+    await h.emit("tool_result", event);
+    tip = "c".repeat(40);
+    await h.emit("tool_call", { ...event, input: { agent, task: "Re-audit: G1" } });
+    const [row] = listReplaySnapshots(join(h.root, ".git"));
+    assert.equal(row?.inputs.diff_before, patch);
+    assert.equal(row.reviewed_range, `${mixed ? "aaaa1111" : reviewed}..${reviewed}`);
+    assert.equal(row.observed.repair_diff, `${row.base_sha}..HEAD`);
+  });
+
   test("fresh committed reviews discard both pending captures before a genuine verify delta", async () => {
     let tip = "b".repeat(40);
     const h = await boundInPlan({ gitFail: args => args[0] === "diff" || args.join(" ") === "rev-parse HEAD"
@@ -1637,7 +1679,7 @@
     const spec = `Spec: ${h.root}/doc/specs/a.md`;
     const input = { tasks: [
       { agent: "conformance-reviewer", task: `${spec}\nOriginal prompt: check this\ngit diff aaaa1111..HEAD` },
-      { agent: "wave-reviewer", task: `${spec}\n**Base:** aaaa1111\n**Head:** HEAD` },
+      { agent: "wave-reviewer", task: `${spec}\n**Base:** aaaa1111\n**Head:** ${tip}\ngit diff --stat BASE..HEAD and git diff BASE..HEAD` },
     ] };
     const event = { ...subagentResult([
       { agent: "conformance-reviewer", exitCode: 0, finalOutput: "Conformance verdict: GAPS\nG1: recommended: fix" },
@@ -1645,6 +1687,7 @@
     ]), input };
     await h.emit("tool_call", event);
     await h.emit("tool_result", event);
+    input.tasks[1].task = input.tasks[1].task.replace(tip, "c".repeat(40));
     tip = "c".repeat(40);
     await h.emit("tool_call", event);
     const metadata = join(h.root, ".git");
@@ -1659,6 +1702,7 @@
     const rows = listReplaySnapshots(metadata);
     assert.deepEqual(rows.map(r => r.role).sort(), ["conformance-reviewer", "wave-reviewer"]);
     for (const row of rows) {
+      assert.equal(row.reviewed_range, `aaaa1111..${reviewed}`);
       assert.equal(row.inputs.diff_before, reviewed);
       assert.equal(row.observed.repair_diff, tip);
       assert.equal(row.case_validity, "verified-catch-rate");
