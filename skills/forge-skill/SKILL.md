@@ -68,7 +68,7 @@ These rules bind the lines an edit adds or changes. Leave other lines alone.
 
 ## Bundled scripts
 
-Skills only. Apply these defaults to new and edited scripts, including those shipped with pi-gauntlet. Use the script size rule here in place of the oversized instruction file rule.
+Skills only. Apply the layout, file size cap, CLI and approval contract, sibling tests and checks to new and edited scripts, including those shipped with pi-gauntlet. Apply the runtime default only to new helpers. Use the script size rule here in place of the oversized instruction file rule.
 
 | Case | Rule |
 |---|---|
@@ -77,7 +77,7 @@ Skills only. Apply these defaults to new and edited scripts, including those shi
 | Mutating path | Support `--dry-run` to print the exact planned targets and changes without modifying state. Omit `--dry-run` for read-only scripts. |
 | File size | Check each script and test with `wc -l` (default cap: 500 lines inclusive). Keep files at or under the cap intact. Above it, split cohesive helpers into sibling modules in the same directory behind a thin CLI entrypoint. |
 
-Use Python 3.14 with PEP 723 inline metadata. Start the script with this header. Use the standard library unless the operation would duplicate library functionality; list required packages in `dependencies`. Omit `from __future__ import annotations` (Python 3.14 evaluates annotations lazily).
+Default new helpers to Python 3.14 with PEP 723 inline metadata. Start the script with this header. Use the standard library unless the operation would duplicate library functionality; list required packages in `dependencies`. Omit `from __future__ import annotations` (Python 3.14 evaluates annotations lazily).
 
 ```python
 # /// script
