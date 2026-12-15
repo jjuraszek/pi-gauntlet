@@ -9,6 +9,7 @@
   import { capEvents, emptyAccumulators, EVENT_CAP, newRecord, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
   import { guardReason } from "./lib/telemetry-ship.ts";
   import { listReplaySnapshots, snapshotStoreDir } from "./lib/replay-snapshots.ts";
+  import { disposeReplay, prepareReplay } from "../src/bins/performance/replay-provision.mjs";
   import { mergeToolResult } from "./test-support/merge-tool-result.mjs";
 
 
@@ -1650,7 +1651,7 @@
     assert.equal(row.inputs.diff_before, "aaaa1111..bbbb2222");
   });
 
-  for (const mixed of [true, false]) test(`inline conformance R0 uses ${mixed ? "the sibling base" : "the committed tip"}`, async () => {
+  for (const mixed of [true, false]) test(`inline conformance R0 uses ${mixed ? "the sibling base" : "patch-only replay"}`, async t => {
     const reviewed = "b".repeat(40);
     let tip = reviewed;
     const h = await boundInPlan({ gitFail: args => args[0] === "diff" || args.join(" ") === "rev-parse HEAD"
@@ -1668,8 +1669,20 @@
     await h.emit("tool_call", { ...event, input: { agent, task: "Re-audit: G1" } });
     const [row] = listReplaySnapshots(join(h.root, ".git"));
     assert.equal(row?.inputs.diff_before, patch);
-    assert.equal(row.reviewed_range, `${mixed ? "aaaa1111" : reviewed}..${reviewed}`);
-    assert.equal(row.observed.repair_diff, `${row.base_sha}..HEAD`);
+    assert.equal(row.base_sha, mixed ? "aaaa1111" : undefined);
+    assert.equal(row.head_sha, reviewed);
+    assert.equal(row.reviewed_range, mixed ? `aaaa1111..${reviewed}` : undefined);
+    assert.equal(row.observed.repair_diff, `${mixed ? "aaaa1111" : reviewed}..HEAD`);
+    if (mixed) return;
+    const payload = { primary: h.root, specPath: row.spec_path, inputs: { ...row.inputs, base_sha: row.base_sha }, observed: row.observed };
+    const run = prepareReplay({ slots: [{ role: agent, baseline: "a/old", candidates: [], selected: [{ id: row.id }] }] }, new Map([[row.id, payload]]));
+    t.after(() => disposeReplay(run.root));
+    const { dispatch } = run.groups[0];
+    const { cwd, task: replay } = dispatch.tasks[0];
+    assert.match(replay, /pre-fix\.patch/);
+    assert.equal(readFileSync(join(cwd, "pre-fix.patch"), "utf8"), patch);
+    assert.ok(!JSON.stringify(dispatch).includes(row.observed.repair_diff));
+    assert.ok(!JSON.stringify(dispatch).includes("G1: recommended: fix"));
   });
 
   test("fresh committed reviews discard both pending captures before a genuine verify delta", async () => {

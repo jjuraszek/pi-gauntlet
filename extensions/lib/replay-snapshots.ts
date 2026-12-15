@@ -254,7 +254,7 @@ export function createReplayCapture(deps: Deps) {
     if (!range && !inline && !reAudit) return;
     const head = !range || range.head === "HEAD" ? await committedTip(checkout) : range.head;
     if (!head) return;
-    let base = range?.base ?? (inline ? head : previous?.row.head_sha);
+    let base = range?.base ?? (inline ? undefined : previous?.row.head_sha);
     if (!range && inline) {
       for (const sibling of siblings) {
         if (sibling.agent !== "wave-reviewer" || /^(?:## Fix delta\b|\*\*Head:\*\*[ \t]*WORKTREE\b)/m.test(sibling.task)) continue;
@@ -265,7 +265,7 @@ export function createReplayCapture(deps: Deps) {
         }
       }
     }
-    if (!base) return;
+    if (!base && !inline) return;
     const mode = head === "WORKTREE" ? "WORKTREE" : "COMMIT";
     if (!previous && row.role === "conformance-reviewer" && !prompt?.trim()) return;
     const rules = [...task.matchAll(/^Rules:[ \t]*(.+\.md)$/gm)].flatMap(([, path]) => {
@@ -284,15 +284,16 @@ export function createReplayCapture(deps: Deps) {
     }
     row.base_sha = base;
     row.head_sha = head;
-    row.reviewed_range = `${base}..${head}`;
+    if (base) row.reviewed_range = `${base}..${head}`;
     row.inputs.head_mode = mode;
     row.inputs.origin_prompt = prompt;
-    row.inputs.diff_before = range || !inline ? await patch(checkout, base, head) : inline;
+    row.inputs.diff_before = inline && !range ? inline : await patch(checkout, base!, head);
     if (previous) {
       const before = previous.row;
       const selected = await correlatedFindings(before, stage, task);
       if (selected) {
-        const after = mode === "WORKTREE" ? row.inputs.diff_before : await patch(checkout, before.base_sha!, "HEAD");
+        const repairBase = before.base_sha ?? before.head_sha!;
+        const after = mode === "WORKTREE" ? row.inputs.diff_before : await patch(checkout, repairBase, "HEAD");
         if (after !== undefined && after !== before.inputs.diff_before) {
           before.observed.selected_finding_ids = selected;
           before.observed.repair_diff = after;
