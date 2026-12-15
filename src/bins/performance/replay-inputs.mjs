@@ -87,6 +87,16 @@ function patchPaths(root, input) {
   return new Set(result.stdout.split("\0").filter(Boolean).map(row => row.replace(/^[^\t]+\t[^\t]+\t/, "")));
 }
 
+function isStrictDescendant(root, tip, after) {
+  return tip && tip !== after && git(root, "merge-base", "--is-ancestor", tip, after) !== undefined;
+}
+
+function matchesRepairBase(repo, parent, after, diff) {
+  if (patchApplies(repo, parent, diff)) return true;
+  const current = git(repo.primary, "rev-parse", "--verify", "HEAD^{commit}")?.trim();
+  return isStrictDescendant(repo.primary, current, after) && patchApplies(repo, current, diff);
+}
+
 export function explicitCase(group, cwd, warnings) {
   const { repo: { primary }, role, spec, plan, ledger, diff, range, outcome } = group;
   const paths = [];
@@ -134,16 +144,22 @@ export function explicitCase(group, cwd, warnings) {
   } else if (outcome && role.endsWith("-reviewer")) {
     const after = commit(primary, outcome), tip = head ?? inputs.base_sha;
     const warning = `${group.repo.repo}: ${role} outcome_rejected: `;
-    if (after && (!tip || after === tip || git(primary, "merge-base", "--is-ancestor", tip, after) === undefined)) {
+    if (after && tip && !isStrictDescendant(primary, tip, after)) {
       warnings.push(warning + "commit is not a verified strict descendant of the reviewed tip");
     } else {
-      const repair_diff = after ? patch(primary, commit(primary, `${after}^`), after) : load(outcome);
+      const parent = after && commit(primary, `${after}^`);
+      const repair_diff = after ? patch(primary, parent, after) : load(outcome);
       const reviewed = patchPaths(primary, inputs.diff_before);
       const overlap = [...patchPaths(primary, repair_diff)].filter(path => reviewed.has(path)).length;
-      if (repair_diff !== inputs.diff_before && overlap) {
+      if (!overlap || repair_diff === inputs.diff_before) {
+        warnings.push(warning + "expected a distinct repair patch overlapping reviewed files");
+      } else if (after && !tip && !matchesRepairBase(group.repo, parent, after, inputs.diff_before)) {
+        warnings.push(warning + "reviewed patch does not apply to the repair parent or an ancestor HEAD");
+      } else {
         observed = { repair_diff };
-        outcome_basis = `${after ? "descendant commit" : "patch"} overlapping ${overlap} reviewed file${overlap === 1 ? "" : "s"}`;
-      } else warnings.push(warning + "expected a distinct repair patch overlapping reviewed files");
+        const basis = !after ? "patch" : tip ? "descendant commit" : "repair commit";
+        outcome_basis = `${basis} overlapping ${overlap} reviewed file${overlap === 1 ? "" : "s"}`;
+      }
     }
   } else if (outcome) throw Error(`Cannot verify outcome for ${role}`);
   const times = paths.map(path => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0);

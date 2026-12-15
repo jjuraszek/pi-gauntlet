@@ -207,6 +207,27 @@ for (const [kind, path] of [["descendant repair", "feature"], ["unrelated commit
   });
 }
 
+test("standalone review patches require overlap and a matching repair parent or ancestor HEAD", t => {
+  const { root, head, git, write, discover } = fixture(t);
+  write(join(root, "feature"), "pre-fix");
+  write(join(root, "pre.patch"), git("diff", "--binary") + "\n");
+  write(join(root, "other"), "unrelated");
+  git("add", "other"); git("commit", "-qm", "unrelated");
+  const unrelated = git("rev-parse", "HEAD");
+  git("commit", "-qam", "reviewed change");
+  write(join(root, "feature"), "repair");
+  git("commit", "-qam", "repair");
+  const repair = git("rev-parse", "HEAD");
+  const review = outcome => discover("--role", "wave-reviewer", "--input", `spec:${spec}`, "--input", `diff:pre.patch,outcome=${outcome}`)
+    .cases.find(c => c.provenance === "user-supplied");
+  assert.equal(review(unrelated).validity, "non-catch-rate");
+  assert.equal(review(repair).validity, "non-catch-rate");
+  git("reset", "-q", "--hard", head);
+  const row = review(repair);
+  assert.equal(row.validity, "verified-catch-rate");
+  assert.equal(row.inputRefs.baseSha, undefined);
+});
+
 test("plain jj metadata provides snapshots without Git history", { skip: spawnSync("jj", ["--version"]).status !== 0 }, t => {
   const { dir, env, discover } = fixture(t);
   const jj = join(dir, "plain");
@@ -363,9 +384,12 @@ test("explicit review patches stage only against a supplied base and never expos
   write(join(root, "pre.patch"), patch);
   const role = "wave-reviewer";
   const args = ["--dir", root, "--sessions-dir", agent, "--role", role];
-  const inputs = ["--input", `spec:${join(root, spec)}`, "--input", `diff:${join(root, "pre.patch")}`];
+  const review = ["--input", `spec:${join(root, spec)}`, "--input"];
+  const diff = `diff:${join(root, "pre.patch")}`;
+  const inputs = [...review, diff];
+  const paired = [...review, `${diff},outcome=${git("rev-parse", "--short", "HEAD")}`];
   const payloads = new Map();
-  const { cases } = await discoverReplay([...args, ...inputs, ...inputs, "--input", `commit:${caseBase}`], payloads);
+  const { cases } = await discoverReplay([...args, ...paired, ...inputs, "--input", `commit:${caseBase}`], payloads);
   const selected = cases.filter(c => c.provenance === "user-supplied");
   assert.equal(selected.length, 2);
   const run = prepareReplay({ slots: [{ role, baseline: "a/old", candidates: [], selected }] }, payloads);
@@ -379,6 +403,11 @@ test("explicit review patches stage only against a supplied base and never expos
       assert.match(task, /\*\*Head:\*\* WORKTREE/);
     } else {
       assert.equal(base_sha, undefined);
+      const row = selected.find(c => c.id === id);
+      assert.equal(row.validity, "verified-catch-rate");
+      assert.equal(row.outcome_basis, "repair commit overlapping 1 reviewed file");
+      assert.match(payloads.get(id).observed.repair_diff, /post-fix-answer/);
+      assert.doesNotMatch(JSON.stringify({ row, task }), /post-fix-answer/);
       assert.equal(existsSync(join(cwd, "feature")), false);
       assert.equal(git("-C", cwd, "ls-tree", "HEAD", "feature"), "");
       assert.equal(readFileSync(join(cwd, "pre-fix.patch"), "utf8"), patch);
