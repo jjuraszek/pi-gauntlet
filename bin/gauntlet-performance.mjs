@@ -2342,6 +2342,29 @@ function dispatchChildren(input, cwd) {
 function isReplayTrial(input) {
   return dispatchChildren(input, "/").some((child) => child.task.includes("GAUNTLET_REPLAY_TRIAL:"));
 }
+function extractPrompt(task) {
+  const heading = /^[ \t]*(?:#{1,6}[ \t]+Verbatim original prompt[ \t]*$|(?:(?:\d+\.|[-*+]|#{1,6})[ \t]+)?(?:\*\*)?(?:Verbatim[ \t]+)?Original prompt(?:[ \t]*\([^\r\n)]*\)|,[ \t]*verbatim)?(?:\*\*)?:(?:\*\*)?[ \t]*(.*))$/im.exec(task);
+  if (!heading) return;
+  const rest = task.slice(heading.index + heading[0].length);
+  const block = (prompt, end2) => ({ prompt, task: task.slice(0, heading.index) + rest.slice(end2) });
+  if (heading[1]) return block(heading[1], 0);
+  const open = /^(?:\r?\n[ \t]*)+(`{3,})[^\r\n]*\r?\n/.exec(rest);
+  if (open) {
+    const body = rest.slice(open[0].length);
+    let depth = 1;
+    for (const line of body.matchAll(/^[ \t]*(`{3,})(.*)$/gm)) {
+      if (line[1].length !== open[1].length) continue;
+      if (line[2].trim()) depth++;
+      else if (--depth === 0) return block(body.slice(0, line.index).replace(/\r?\n$/, ""), open[0].length + line.index + line[0].length);
+    }
+    return;
+  }
+  const end = /^End original prompt\b/im.exec(rest);
+  if (end) return block(rest.slice(0, end.index).replace(/^\r?\n|\r?\n$/g, ""), end.index + end[0].length);
+  const field = /^[ \t]*(?:#{1,6} |diff --git |```|(?:(?:\d+\.|[-*+])[ \t]+)?(?:\*\*)?[\w -]+(?:\*\*)?:)/m.exec(rest);
+  const length = field?.index ?? rest.length;
+  return block(rest.slice(0, length).trim(), length);
+}
 
 // src/bins/performance/replay-inputs.mjs
 import { readFileSync as readFileSync5, statSync as statSync3 } from "node:fs";
@@ -2841,7 +2864,7 @@ function transcriptCase(repo, child, files, output, waveBase) {
       headSha = commit(repo.primary, head);
       if (headSha) inputs.head_mode = "COMMIT";
       inputs.diff_before = patch(repo.primary, inputs.base_sha, headSha) ?? /^(?:Diff:|```diff)\s*\n([\s\S]*?)(?=^```|^End diff|$(?![\s\S]))/im.exec(task)?.[1];
-      if (agent === "conformance-reviewer") inputs.origin_prompt = /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)?.[1] ?? /^Original prompt:[ \t]*(.+)$/im.exec(task)?.[1];
+      if (agent === "conformance-reviewer") inputs.origin_prompt = extractPrompt(task)?.prompt;
     }
     if (agent === "wave-reviewer" || agent === "implementer") {
       const plan = /\bplanPath:[ \t]*([^;\n]+)/.exec(task)?.[1];

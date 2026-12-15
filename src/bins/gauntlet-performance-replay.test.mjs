@@ -109,10 +109,10 @@ test("old nested worktree sessions reconstruct complete children only, including
   git("commit", "-qam", "repair");
   const repair = git("rev-parse", "HEAD");
   const reviewer = "conformance-reviewer";
-  const prompt = "Original prompt:\ncorrect feature\nEnd original prompt";
-  call("subagent", { agent: reviewer, task: `${task}\n${prompt}` }, [{ agent: reviewer, exitCode: 0,
+  const prompt = "correct feature\nkeep existing behavior";
+  call("subagent", { agent: reviewer, task: `${task}\n## Verbatim original prompt:\n${prompt}` }, [{ agent: reviewer, exitCode: 0,
     finalOutput: "verdict: GAPS\nG1: off by one\nrecommended: fix" }]);
-  call("subagent", { agent: reviewer, task: `Spec: ${file}\nReview range: ${head}..${repair}\nRepaired findings: G1\n${prompt}` });
+  call("subagent", { agent: reviewer, task: `Spec: ${file}\nReview range: ${head}..${repair}\nRepaired findings: G1\nOriginal prompt (verbatim):\n\`\`\`text\n${prompt}\n\`\`\`` });
   call("subagent", { agent: "loop-implementer", task: `spec: ${file}\nledger: ledger\ntarget: 1\nbase: ${base}` });
   write(join(cwd, "ledger"), `pending: 2 | home | ${base}\n| 1 | open | 0 | |`);
   const sessions = join(agent, "sessions/key");

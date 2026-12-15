@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { textOf } from "../../../extensions/lib/telemetry-collect.ts";
 import { memberSlugOf, parseAudit } from "../../../extensions/lib/telemetry-council.ts";
-import { isReplayTrial } from "../../../extensions/lib/replay-snapshots.ts";
+import { extractPrompt, isReplayTrial } from "../../../extensions/lib/replay-snapshots.ts";
 import { commit, git, patch, read, requirements, roles } from "./replay-inputs.mjs";
 
 function* sessionFiles(dir, warnings) {
@@ -57,8 +57,7 @@ function transcriptCase(repo, child, files, output, waveBase) {
       if (headSha) inputs.head_mode = "COMMIT";
       inputs.diff_before = patch(repo.primary, inputs.base_sha, headSha) ??
         /^(?:Diff:|```diff)\s*\n([\s\S]*?)(?=^```|^End diff|$(?![\s\S]))/im.exec(task)?.[1];
-      if (agent === "conformance-reviewer") inputs.origin_prompt = /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)?.[1]
-        ?? /^Original prompt:[ \t]*(.+)$/im.exec(task)?.[1];
+      if (agent === "conformance-reviewer") inputs.origin_prompt = extractPrompt(task)?.prompt;
     }
     if (agent === "wave-reviewer" || agent === "implementer") {
       const plan = /\bplanPath:[ \t]*([^;\n]+)/.exec(task)?.[1];

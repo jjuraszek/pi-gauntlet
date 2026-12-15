@@ -154,7 +154,7 @@ function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | un
   if (blocking.length || /\bFIX_FIRST\b/.test(text)) return blocking.flatMap(line => line.match(/\bF\d+\b/) ?? []);
 }
 
-function extractPrompt(task: string) {
+export function extractPrompt(task: string) {
   const heading = /^[ \t]*(?:#{1,6}[ \t]+Verbatim original prompt[ \t]*$|(?:(?:\d+\.|[-*+]|#{1,6})[ \t]+)?(?:\*\*)?(?:Verbatim[ \t]+)?Original prompt(?:[ \t]*\([^\r\n)]*\)|,[ \t]*verbatim)?(?:\*\*)?:(?:\*\*)?[ \t]*(.*))$/im.exec(task);
   if (!heading) return;
   const rest = task.slice(heading.index + heading[0].length);
