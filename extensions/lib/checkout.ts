@@ -239,12 +239,14 @@ export function resolveDeclaredSiblings(primary: string): SiblingResolution[] {
 }
 
 export type RepoTarget =
-  | { kind: "git"; root: string; primary: string; source: "cwd" | "explicit" | "sibling" }
+  | { kind: "git" | "jj"; root: string; primary: string; source: "cwd" | "explicit" | "sibling" }
   | { kind: "dir"; path: string; source: "explicit" };
 
 const probeGit = commandSync("git", true);
 
-export function resolveRepoTargets({ cwd, rawPaths }: { cwd: string; rawPaths: string[] }): { targets: RepoTarget[]; warnings: string[] } {
+export function resolveRepoTargets({ cwd, rawPaths, includeCwdWhenExplicit = true, includeJj = false }: {
+  cwd: string; rawPaths: string[]; includeCwdWhenExplicit?: boolean; includeJj?: boolean;
+}): { targets: RepoTarget[]; warnings: string[] } {
   const targets: RepoTarget[] = [];
   const warnings: string[] = [];
   const seen = new Set<string>();
@@ -257,6 +259,12 @@ export function resolveRepoTargets({ cwd, rawPaths }: { cwd: string; rawPaths: s
       outside = result.code === 128 && /^fatal: not a git repository \(or any (?:of the )?parent/.test(result.stderr ?? "");
       return result;
     });
+    if (co?.via === "jj" && includeJj) {
+      const root = safeRealpath(co.toplevel);
+      if (!seen.has(root)) targets.push({ kind: "jj", root, primary: root, source });
+      seen.add(root);
+      return root;
+    }
     if (co?.via !== "git") {
       if (!outside || co || source === "sibling") return void warnings.push(`${path}: cannot confirm Git checkout`);
       if (source === "cwd") {
@@ -276,7 +284,7 @@ export function resolveRepoTargets({ cwd, rawPaths }: { cwd: string; rawPaths: s
     seen.add(primary);
     return primary;
   };
-  const home = add(cwd, "cwd");
+  const home = includeCwdWhenExplicit || !rawPaths.length ? add(cwd, "cwd") : undefined;
   if (home && !rawPaths.length) {
     for (const sibling of resolveDeclaredSiblings(home)) {
       if (sibling.status === "found") add(sibling.path!, "sibling");

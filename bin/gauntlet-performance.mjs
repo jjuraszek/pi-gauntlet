@@ -6,9 +6,9 @@ var __export = (target, all) => {
 };
 
 // src/bins/gauntlet-performance.mjs
-import { existsSync as existsSync3, readdirSync, readFileSync as readFileSync2 } from "node:fs";
-import { homedir } from "node:os";
-import { basename as basename2, join as join4 } from "node:path";
+import { existsSync as existsSync3, readdirSync as readdirSync3, readFileSync as readFileSync4 } from "node:fs";
+import { homedir as homedir2 } from "node:os";
+import { basename as basename5, join as join7 } from "node:path";
 
 // extensions/lib/checkout.ts
 import { execFileSync } from "node:child_process";
@@ -82,15 +82,15 @@ function parseJjRoot(r) {
   if (!toplevel) return void 0;
   return { toplevel, isPrimary: isDir(join2(toplevel, ".jj", "repo")) };
 }
-function checkoutOfSync(absPath, git = gitSync, jj = jjSync) {
+function checkoutOfSync(absPath, git2 = gitSync, jj = jjSync) {
   const cwd = nearestExistingDir(absPath);
-  const r = git(CHECKOUT_ARGS, cwd);
+  const r = git2(CHECKOUT_ARGS, cwd);
   const g = parseCheckout(r);
   if (g) return { ...g, via: "git" };
   if (r.code === 0) {
-    const toplevel = parseGitPath(git(checkoutPartArgs("--show-toplevel"), cwd));
-    const gitDir = toplevel ? parseGitPath(git(checkoutPartArgs("--git-dir"), cwd)) : void 0;
-    const commonDir = gitDir ? parseGitPath(git(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
+    const toplevel = parseGitPath(git2(checkoutPartArgs("--show-toplevel"), cwd));
+    const gitDir = toplevel ? parseGitPath(git2(checkoutPartArgs("--git-dir"), cwd)) : void 0;
+    const commonDir = gitDir ? parseGitPath(git2(checkoutPartArgs("--git-common-dir"), cwd)) : void 0;
     if (toplevel && gitDir && commonDir) return { toplevel, isPrimary: gitDir === commonDir, via: "git" };
   }
   const j = parseJjRoot(jj(JJ_ROOT_ARGS, cwd));
@@ -120,16 +120,16 @@ var safeRealpath = (p) => {
     return p;
   }
 };
-var gitBranch = (cwd, git) => {
-  const r = git(["branch", "--show-current"], cwd);
+var gitBranch = (cwd, git2) => {
+  const r = git2(["branch", "--show-current"], cwd);
   if (r.code !== 0) return null;
   const branch = r.stdout.trim();
   return branch || null;
 };
 var firstPorcelainWorktree = (r) => {
   if (r.code !== 0) return void 0;
-  const sep = r.stdout.includes("\0") ? "\0" : /\r?\n/;
-  for (const record of r.stdout.split(sep)) {
+  const sep2 = r.stdout.includes("\0") ? "\0" : /\r?\n/;
+  for (const record of r.stdout.split(sep2)) {
     if (record.startsWith("worktree ")) {
       const p = record.slice("worktree ".length);
       if (p) return p;
@@ -137,17 +137,17 @@ var firstPorcelainWorktree = (r) => {
   }
   return void 0;
 };
-function resolvePrimaryCheckout(sessionCwd, git = gitSync, jj = jjSync) {
-  const checkout = checkoutOfSync(sessionCwd, git, jj);
+function resolvePrimaryCheckout(sessionCwd, git2 = gitSync, jj = jjSync) {
+  const checkout = checkoutOfSync(sessionCwd, git2, jj);
   if (checkout?.via === "git") {
     const canonicalToplevel = safeRealpath(checkout.toplevel);
     let primaryPath = canonicalToplevel;
     if (!checkout.isPrimary) {
-      const z = git(["worktree", "list", "--porcelain", "-z"], canonicalToplevel);
-      const first = firstPorcelainWorktree(z.code === 0 ? z : git(["worktree", "list", "--porcelain"], canonicalToplevel));
+      const z = git2(["worktree", "list", "--porcelain", "-z"], canonicalToplevel);
+      const first = firstPorcelainWorktree(z.code === 0 ? z : git2(["worktree", "list", "--porcelain"], canonicalToplevel));
       if (first) primaryPath = safeRealpath(first);
     }
-    return { path: primaryPath, branch: gitBranch(primaryPath, git) };
+    return { path: primaryPath, branch: gitBranch(primaryPath, git2) };
   }
   if (checkout?.via === "jj" && checkout.isPrimary) {
     return { path: safeRealpath(checkout.toplevel), branch: null };
@@ -197,7 +197,7 @@ function resolveDeclaredSiblings(primary) {
   });
 }
 var probeGit = commandSync("git", true);
-function resolveRepoTargets({ cwd, rawPaths }) {
+function resolveRepoTargets({ cwd, rawPaths, includeCwdWhenExplicit = true, includeJj = false }) {
   const targets = [];
   const warnings = [];
   const seen = /* @__PURE__ */ new Set();
@@ -210,6 +210,12 @@ function resolveRepoTargets({ cwd, rawPaths }) {
       outside = result.code === 128 && /^fatal: not a git repository \(or any (?:of the )?parent/.test(result.stderr ?? "");
       return result;
     });
+    if (co?.via === "jj" && includeJj) {
+      const root2 = safeRealpath(co.toplevel);
+      if (!seen.has(root2)) targets.push({ kind: "jj", root: root2, primary: root2, source });
+      seen.add(root2);
+      return root2;
+    }
     if (co?.via !== "git") {
       if (!outside || co || source === "sibling") return void warnings.push(`${path}: cannot confirm Git checkout`);
       if (source === "cwd") {
@@ -232,7 +238,7 @@ function resolveRepoTargets({ cwd, rawPaths }) {
     seen.add(primary);
     return primary;
   };
-  const home = add2(cwd, "cwd");
+  const home = includeCwdWhenExplicit || !rawPaths.length ? add2(cwd, "cwd") : void 0;
   if (home && !rawPaths.length) {
     for (const sibling of resolveDeclaredSiblings(home)) {
       if (sibling.status === "found") add2(sibling.path, "sibling");
@@ -256,6 +262,7 @@ function mergeGauntlet(preset, repo) {
 }
 var nonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
 var joinWarn = (ws) => ws.length ? ws.join("; ") : void 0;
+var DEFAULT_SPEC_DIRS = ["doc/specs", "docs/specs"];
 var DEFAULT_TELEMETRY_BUCKETS = [
   ["test", ["**/test/**", "**/tests/**", "**/__tests__/**", "**/*.test.*", "**/*.spec.*", "**/*_test.*"]],
   ["docs", ["**/*.md"]],
@@ -292,6 +299,9 @@ import { spawnSync } from "node:child_process";
 var STMT_START = "(?:^|[\\n;&|(])\\s*";
 
 // extensions/lib/telemetry-paths.ts
+var escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var inDirs = (rel, dirs) => dirs.some((d) => new RegExp(`(^|/)${escapeRe(d)}/[^/]+\\.md$`).test(rel));
+var isSpecPath = (rel, specDirs) => inDirs(rel, specDirs);
 var GIT_FLAGS = "git\\s+(?:-\\S+(?:\\s+\\S+)?\\s+)*";
 var SHIP_RE = new RegExp(STMT_START + "(" + GIT_FLAGS + "(?:merge\\s+--squash|push)(?=\\s|$)|gh\\s+pr\\s+create)");
 var SQUASH_RE = new RegExp("^" + GIT_FLAGS + "merge\\s+--squash");
@@ -328,10 +338,10 @@ function telemetryRepo(root) {
 }
 var trackingRef = (remote) => `refs/telemetry/fetched/${remote === "origin" ? "origin" : "telemetry"}`;
 var fetchBranch = (root, remote) => gitRun(["fetch", "--no-tags", remote, `+${TELEMETRY_REF}:${trackingRef(remote)}`], root);
-function syncTelemetryBranch(root, records, remote = "origin") {
+function syncTelemetryBranch(root, records2, remote = "origin") {
   const scratch = mkdtempSync(join3(tmpdir(), "gauntlet-telemetry-index-"));
   const env = { GIT_INDEX_FILE: join3(scratch, "index") };
-  const git = (args, input) => {
+  const git2 = (args, input) => {
     const result = gitRun(args, root, void 0, { env, input });
     if (!result.ok) throw new Error(result.stderr);
     return result.stdout;
@@ -343,50 +353,50 @@ function syncTelemetryBranch(root, records, remote = "origin") {
     fetchWarning = result.ok ? void 0 : `fetch failed: ${result.stderr}`;
     return result;
   };
-  const resolve2 = (ref) => {
+  const resolve5 = (ref) => {
     const result = gitRun(["rev-parse", "--verify", ref], root);
     return result.ok ? result.stdout : void 0;
   };
-  const commit = (tree, parent, message) => git(["-c", "commit.gpgsign=false", "commit-tree", tree, ...parent ? ["-p", parent] : [], "-m", message]);
+  const commit2 = (tree, parent, message) => git2(["-c", "commit.gpgsign=false", "commit-tree", tree, ...parent ? ["-p", parent] : [], "-m", message]);
   let committed = false;
   try {
-    let tip = resolve2(TELEMETRY_REF);
-    committed = records.size === 0 && !!tip;
+    let tip = resolve5(TELEMETRY_REF);
+    committed = records2.size === 0 && !!tip;
     fetch();
-    let upstream = resolve2(tracking);
-    if (records.size) {
+    let upstream = resolve5(tracking);
+    if (records2.size) {
       const parent = tip ?? upstream;
-      git(parent ? ["read-tree", parent] : ["read-tree", "--empty"]);
-      for (const [path, content] of records) {
-        const blob = git(["hash-object", "-w", "--stdin"], content);
-        git(["update-index", "--add", "--cacheinfo", "100644", blob, path]);
+      git2(parent ? ["read-tree", parent] : ["read-tree", "--empty"]);
+      for (const [path, content] of records2) {
+        const blob = git2(["hash-object", "-w", "--stdin"], content);
+        git2(["update-index", "--add", "--cacheinfo", "100644", blob, path]);
       }
-      const tree = git(["write-tree"]);
-      const next = parent && git(["rev-parse", `${parent}^{tree}`]) === tree ? parent : commit(tree, parent, "telemetry: update records");
-      git(["update-ref", TELEMETRY_REF, next, tip ?? ""]);
+      const tree = git2(["write-tree"]);
+      const next = parent && git2(["rev-parse", `${parent}^{tree}`]) === tree ? parent : commit2(tree, parent, "telemetry: update records");
+      git2(["update-ref", TELEMETRY_REF, next, tip ?? ""]);
       tip = next;
       committed = true;
     }
-    const pending = () => tip ? git(["rev-list", "--reverse", "--topo-order", tip, ...upstream ? [`^${upstream}`] : []]).split("\n").filter(Boolean) : [];
+    const pending = () => tip ? git2(["rev-list", "--reverse", "--topo-order", tip, ...upstream ? [`^${upstream}`] : []]).split("\n").filter(Boolean) : [];
     if (!pending().length) return { ok: true, committed, pushed: false, warning: fetchWarning };
     const push = () => gitRun(["push", remote, `${TELEMETRY_REF}:${TELEMETRY_REF}`], root);
     const first = push();
     if (first.ok) return { ok: true, committed, pushed: true, warning: fetchWarning };
     const fetched = fetch();
     if (!fetched.ok) throw new Error(`${first.stderr}; refresh failed: ${fetched.stderr}`);
-    upstream = resolve2(tracking);
+    upstream = resolve5(tracking);
     let replayed = upstream;
     for (const sha of pending()) {
-      git(replayed ? ["read-tree", replayed] : ["read-tree", "--empty"]);
-      const changes = git(["diff-tree", "--root", "--no-commit-id", "--raw", "--no-abbrev", "--no-renames", "-r", "-z", sha]).split("\0");
+      git2(replayed ? ["read-tree", replayed] : ["read-tree", "--empty"]);
+      const changes = git2(["diff-tree", "--root", "--no-commit-id", "--raw", "--no-abbrev", "--no-renames", "-r", "-z", sha]).split("\0");
       for (let i = 0; i + 1 < changes.length; i += 2) {
         const [, mode, , blob] = changes[i].split(" ");
         const path = changes[i + 1];
-        git(mode === "000000" ? ["update-index", "--force-remove", "--", path] : ["update-index", "--add", "--cacheinfo", mode, blob, path]);
+        git2(mode === "000000" ? ["update-index", "--force-remove", "--", path] : ["update-index", "--add", "--cacheinfo", mode, blob, path]);
       }
-      replayed = commit(git(["write-tree"]), replayed, git(["log", "-1", "--format=%B", sha]));
+      replayed = commit2(git2(["write-tree"]), replayed, git2(["log", "-1", "--format=%B", sha]));
     }
-    if (replayed) git(["update-ref", TELEMETRY_REF, replayed, tip]);
+    if (replayed) git2(["update-ref", TELEMETRY_REF, replayed, tip]);
     const second = push();
     if (!second.ok) throw new Error(second.stderr);
     return { ok: true, committed, pushed: true };
@@ -398,22 +408,22 @@ function syncTelemetryBranch(root, records, remote = "origin") {
   }
 }
 function readTelemetryBranch(root, { remote = "origin", prefix = "", publish = true } = {}) {
-  const records = [];
+  const records2 = [];
   const prefixes = Array.isArray(prefix) ? prefix : [prefix];
-  const git = (...args) => {
+  const git2 = (...args) => {
     const result = gitRun(args, root, void 0, { raw: true });
     if (!result.ok) throw new Error(result.stderr);
     return result.stdout;
   };
   const readTree = (tip, localAhead = false, changed) => {
-    const tree = git("ls-tree", "-r", "-z", tip, "--", ...prefixes.filter(Boolean));
+    const tree = git2("ls-tree", "-r", "-z", tip, "--", ...prefixes.filter(Boolean));
     for (const entry of tree.split("\0").filter(Boolean)) {
       const tab = entry.indexOf("	");
       const path = entry.slice(tab + 1);
       const [, type, sha] = entry.slice(0, tab).split(" ");
       if (type !== "blob" || !prefixes.some((p) => path.startsWith(p)) || !path.endsWith(".yaml")) continue;
       if (changed && !changed.has(path)) continue;
-      records.push({ path, bytes: git("cat-file", "blob", sha), ...localAhead && { localAhead } });
+      records2.push({ path, bytes: git2("cat-file", "blob", sha), ...localAhead && { localAhead } });
     }
   };
   const tracking = trackingRef(remote);
@@ -435,13 +445,13 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "", publish = t
     if (fetchError) warnings.push(`offline refresh failed (${fetchError})${tip.ok ? "; using cached tracking ref" : ""}`);
     if (tip.ok) {
       readTree(tip.stdout);
-      status.publishedPrefixRecords = records.length;
+      status.publishedPrefixRecords = records2.length;
       status.source = fetchError ? "cached" : "fetched";
     } else if (publish) warnings.push("no telemetry ref fetched yet");
     if (!publish) {
       const local = gitRun(["rev-parse", "--verify", TELEMETRY_REF], root);
       if (local.ok && tip.ok) {
-        const [left, right] = git("rev-list", "--left-right", "--count", `${local.stdout}...${tip.stdout}`).trim().split(/\s+/).map(Number);
+        const [left, right] = git2("rev-list", "--left-right", "--count", `${local.stdout}...${tip.stdout}`).trim().split(/\s+/).map(Number);
         status.localAheadCommits = left;
         if (left && right) {
           status.diverged = true;
@@ -449,29 +459,31 @@ function readTelemetryBranch(root, { remote = "origin", prefix = "", publish = t
         }
         if (left) {
           const changed = /* @__PURE__ */ new Set();
-          const commits = git("rev-list", "--reverse", "--topo-order", local.stdout, `^${tip.stdout}`);
+          const commits = git2("rev-list", "--reverse", "--topo-order", local.stdout, `^${tip.stdout}`);
           for (const sha of commits.trim().split("\n")) {
-            const paths = git("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=AM", "-r", "-z", sha);
+            const paths = git2("diff-tree", "--root", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=AM", "-r", "-z", sha);
             for (const path of paths.split("\0")) changed.add(path);
           }
           readTree(local.stdout, true, changed);
         }
       } else if (local.ok) {
         readTree(local.stdout, true);
-        if (records.length) status.source = "local-only";
+        if (records2.length) status.source = "local-only";
       }
-      status.localAheadRecords = records.length - status.publishedPrefixRecords;
-      if (!records.length) status.source = "empty";
-      if (!status.publishedPrefixRecords) warnings.push(records.length ? "no published telemetry history found" : "no published or local telemetry history found");
+      status.localAheadRecords = records2.length - status.publishedPrefixRecords;
+      if (!records2.length) status.source = "empty";
+      if (!status.publishedPrefixRecords) warnings.push(records2.length ? "no published telemetry history found" : "no published or local telemetry history found");
     }
   } catch (error) {
     warnings.push(`read failed: ${error.message}`);
   }
-  return { records, warning: warnings.join("; ") || void 0, ...!publish && { status } };
+  return { records: records2, warning: warnings.join("; ") || void 0, ...!publish && { status } };
 }
 
 // extensions/lib/telemetry-record.ts
 import { Document, isCollection, isMap, isSeq, parse as parseYaml, stringify as stringifyYaml } from "yaml";
+var emptyAccumulators = () => ({ phases: {}, personas: {}, reviews: {}, spec_writes: {}, gates: { spec_rounds: 0, plan_rounds: 0, fix_round_grants: 0, task_reopens: 0 }, conformance_loops: 0, amendments: 0, spec_edits_after_ship: 0, events_dropped: 0 });
+var validLegs = (legs) => Array.isArray(legs) && legs.every((leg) => leg && typeof leg.repo === "string" && leg.repo.trim().length > 0 && (typeof leg.sha === "string" && leg.sha.trim().length > 0 && leg.pr === void 0 || typeof leg.pr === "string" && /^https?:\/\/\S+$/.test(leg.pr) && leg.sha === void 0));
 var isMapObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 function skillReadBytes(phaseMaps) {
   let total = 0;
@@ -481,9 +493,9 @@ function skillReadBytes(phaseMaps) {
       if (!isMapObject(phase)) return;
       if (!Object.hasOwn(phase, "skill_reads")) continue;
       if (!Array.isArray(phase.skill_reads)) return;
-      for (const read of phase.skill_reads) {
-        if (!isMapObject(read)) return;
-        const { path, bytes } = read;
+      for (const read2 of phase.skill_reads) {
+        if (!isMapObject(read2)) return;
+        const { path, bytes } = read2;
         if (typeof path !== "string" || !/^(?:pi-gauntlet|source:(?:lex-)?[a-f0-9]{64}):skills\//.test(path) || path.split("/").some((part) => !part || part === "." || part === "..") || /[\x00-\x1f\x7f]/.test(path) || typeof bytes !== "number" || !Number.isSafeInteger(bytes) || bytes < 0) return;
         total += bytes;
         if (!Number.isSafeInteger(total)) return;
@@ -499,6 +511,38 @@ function skillReadCoverage(rec) {
   if ((coverage !== void 0 || phases !== void 0) && skillReadBytes([phases]) === void 0) return "invalid";
   const sessionPhases = Object.values(rec.accumulators ?? {}).map((block) => block?.phases).filter((phases2) => phases2 !== void 0);
   return skillReadBytes(sessionPhases) === void 0 ? "invalid" : coverage;
+}
+function clearSkillReads(phases) {
+  if (!isMapObject(phases)) return;
+  for (const phase of Object.values(phases)) if (isMapObject(phase)) delete phase.skill_reads;
+}
+function newRecord(o) {
+  return { schema: 1, spec: o.spec, run_id: o.runId, branch: o.branch, status: "in_progress", created_at: o.now, sessions: [o.session], derived: { engine: "waves", duration_s: 0, phases: {}, personas: {}, conformance_loops: 0, gates: { spec_rounds: 0, plan_rounds: 0, fix_round_grants: 0, task_reopens: 0 }, amendments: 0, spec_edits_after_ship: 0, spec_writes: {}, events_dropped: 0 }, accumulators: {}, events: [] };
+}
+function parseRecord(text) {
+  let doc;
+  try {
+    doc = parseYaml(text);
+  } catch {
+    return void 0;
+  }
+  if (!doc || typeof doc !== "object") return void 0;
+  const d = doc;
+  if (d.schema !== 1 || typeof d.spec !== "string" || typeof d.run_id !== "string") return void 0;
+  if (d.legs !== void 0 && !validLegs(d.legs)) return void 0;
+  const accumulators = Object.fromEntries(Object.entries(d.accumulators ?? {}).flatMap(
+    ([session, block]) => block && typeof block === "object" && !Array.isArray(block) ? [[session, { ...emptyAccumulators(), ...block }]] : []
+  ));
+  const rec = { ...d, sessions: Array.isArray(d.sessions) ? d.sessions : [], derived: d.derived ?? newRecord({ spec: d.spec, session: "", now: d.created_at ?? "", runId: d.run_id }).derived, accumulators, events: Array.isArray(d.events) ? d.events : [] };
+  if (skillReadCoverage(rec) === "invalid") {
+    rec.derived.skill_read_coverage = "invalid";
+    clearSkillReads(rec.derived.phases);
+    for (const block of Object.values(accumulators)) {
+      if (!isMapObject(block.phases)) block.phases = {};
+      clearSkillReads(block.phases);
+    }
+  }
+  return rec;
 }
 
 // src/bins/performance/shared.mjs
@@ -708,7 +752,7 @@ function roleSummary(entries, name, kind) {
     const assignment = phase ? phaseAssignment(entry, name, data) : personaAssignment(entry, name, data);
     observations.push({ assignment, data, row: entry.row, review: obj(entry.reviews?.[name]) });
   }
-  const assignments = [];
+  const assignments2 = [];
   for (const group of Map.groupBy(observations, (o) => JSON.stringify(o.assignment)).values()) {
     const bucket = { ...group[0].assignment, ...roleCoverage(group.map((o) => o.row)) };
     const items = group.map((o) => o.data);
@@ -717,7 +761,7 @@ function roleSummary(entries, name, kind) {
     if (phase) {
       const recorded = items.map(callsOf).filter((c) => c !== null);
       const calls = recorded.length ? recorded.flat() : null;
-      assignments.push({
+      assignments2.push({
         ...bucket,
         phase_duration_s: sumOrNull(items.map((p) => num(p.duration_s))),
         phase_tokens: tokens,
@@ -727,7 +771,7 @@ function roleSummary(entries, name, kind) {
       });
     } else {
       const reviews = group.map((o) => o.review).filter(Boolean);
-      assignments.push({
+      assignments2.push({
         ...bucket,
         dispatches: sumOrNull(items.map((p) => num(p.dispatches))),
         tokens,
@@ -736,7 +780,7 @@ function roleSummary(entries, name, kind) {
       });
     }
   }
-  return { role, kind, status: observations.length ? "recorded" : "no_runs", ...roleCoverage(observations.map((o) => o.row)), assignments };
+  return { role, kind, status: observations.length ? "recorded" : "no_runs", ...roleCoverage(observations.map((o) => o.row)), assignments: assignments2 };
 }
 function aggregateRoles(entries, legs) {
   const byMajor = Map.groupBy(entries, (e) => majorOf(e.row.version));
@@ -745,7 +789,7 @@ function aggregateRoles(entries, legs) {
   return [...majors].sort(compareMajor).map((major) => {
     const pool = byMajor.get(major) ?? [];
     const others = new Set(pool.flatMap((e) => Object.keys(e.personas).filter((name) => obj(e.personas[name]) && !TARGETS.includes(name))));
-    const roles = [
+    const roles3 = [
       ...TARGETS.map((name) => roleSummary(pool, name, "persona")),
       ...PHASES.map((name) => roleSummary(pool, name, "phase")),
       ...[...others].sort().map((name) => roleSummary(pool, name, "persona"))
@@ -753,7 +797,7 @@ function aggregateRoles(entries, legs) {
     for (const [skill, role] of Object.entries(LEG_ROLES)) {
       const matches = (legGroups.get(major) ?? []).filter((leg) => leg.skill === skill);
       if (!matches.length) continue;
-      roles.push({
+      roles3.push({
         role,
         kind: "leg",
         skill,
@@ -765,16 +809,16 @@ function aggregateRoles(entries, legs) {
         cost: sumOrNull(matches.map((l) => num(l.cost)))
       });
     }
-    return { major, roles };
+    return { major, roles: roles3 };
   });
 }
 var formatRepos = (counts) => Object.keys(counts).sort().map((repo) => `${repo}=${counts[repo]}`).join(", ");
 var coverageText = (r) => `runs=${r.runs} shipped=${r.shipped} truncated=${r.truncated} ${formatRepos(r.per_repo)}`.trimEnd();
 function renderRoles(roleGroups) {
   const lines = ["roles"];
-  for (const { major, roles } of roleGroups) {
+  for (const { major, roles: roles3 } of roleGroups) {
     lines.push(`major: ${major}`);
-    for (const r of roles) {
+    for (const r of roles3) {
       if (r.kind === "leg") {
         lines.push(`${r.role} ${r.status} skill=${r.skill} legs=${r.legs} ${formatRepos(r.per_repo)} pooled models=${r.models.join(",") || "-"} tokens=${dash(r.tokens)} cost=${fmtCost(r.cost)}`);
         continue;
@@ -1142,6 +1186,560 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
   ].join("\n\n");
 }
 
+// src/bins/performance/replay-discover.mjs
+import { homedir } from "node:os";
+import { dirname as dirname3, isAbsolute as isAbsolute3, join as join6, relative } from "node:path";
+import { parseArgs } from "node:util";
+
+// extensions/lib/plan-check.ts
+import { createHash } from "node:crypto";
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+// extensions/lib/replay-snapshots.ts
+import { mkdirSync, readFileSync as readFileSync2, readdirSync, renameSync, statSync as statSync2, unlinkSync, writeFileSync } from "node:fs";
+import { basename as basename2, dirname as dirname2, isAbsolute, join as join4, resolve as resolve2 } from "node:path";
+
+// extensions/lib/telemetry-council.ts
+var slug = (model) => model.replace(/[^A-Za-z0-9]/g, "-");
+function memberSlugOf(path) {
+  if (!path) return void 0;
+  return /^member-\d+-(.+?)(\.md)?$/.exec(path.split(/[\\/]/).pop() ?? "")?.[1];
+}
+var normalizeRaisedBy = (token) => slug(token.trim().replace(/^member-\d+-/, "").replace(/\.md$/, ""));
+var attributes = (line) => {
+  const severity = /\[(blocker|major|minor)\]/i.exec(line);
+  const raisers = /raised-by:\s*\[([^\]]*)\]/i.exec(line);
+  if (!severity || !raisers) return void 0;
+  const raisedBy = [...new Set(raisers[1].split(",").map(normalizeRaisedBy).filter((x) => x && x !== "-"))];
+  return raisedBy.length ? { severity: severity[1].toLowerCase(), raisedBy } : void 0;
+};
+function parseAudit(text) {
+  const seen = /* @__PURE__ */ new Set();
+  const items = [];
+  for (const line of text.split("\n")) {
+    const match = /^\s*(?:[-*]\s*)?(Applied|Deferred|Rejected):\s*(.*)$/.exec(line);
+    if (!match) continue;
+    const disposition = match[1].toLowerCase();
+    seen.add(disposition);
+    if (match[2].trim().toLowerCase() === "none") continue;
+    const item = attributes(match[2]);
+    if (!item) return null;
+    items.push({ disposition, ...item });
+  }
+  return seen.size === 3 ? items : null;
+}
+
+// extensions/lib/telemetry-collect.ts
+var textOf = (content) => Array.isArray(content) ? content.map((c) => c && typeof c === "object" && c.type === "text" ? String(c.text ?? "") : "").join("\n") : "";
+
+// extensions/lib/replay-snapshots.ts
+var REPLAY_SNAPSHOT_MAX_BYTES = 512 * 1024;
+var roles = ["spec-council-member", "spec-council-synthesizer", "wave-reviewer", "conformance-reviewer"];
+async function replayMetadataDir({ toplevel, via }, git2) {
+  if (via === "git") {
+    const common = await git2(["rev-parse", "--path-format=absolute", "--git-common-dir"], toplevel);
+    return common.code === 0 && isAbsolute(common.stdout.trim()) ? common.stdout.trim() : void 0;
+  }
+  const jj = join4(toplevel, ".jj");
+  if (!statSync2(jj, { throwIfNoEntry: false })?.isDirectory()) return;
+  try {
+    const pointer = join4(jj, "repo");
+    if (statSync2(pointer).isFile()) {
+      const target = resolve2(jj, readFileSync2(pointer, "utf8").trim());
+      if (basename2(target) === "repo" && statSync2(target).isDirectory()) return dirname2(target);
+    }
+  } catch {
+  }
+  return jj;
+}
+var snapshotStoreDir = (metadataDir) => join4(metadataDir, "gauntlet", "replay-snapshots");
+var snapshotFiles = (dir) => readdirSync(dir).filter((name) => /^\d{8}T\d{6}Z-[a-zA-Z0-9_-]+\.json$/.test(name)).sort();
+function listReplaySnapshots(metadataDir, role, warn = console.warn) {
+  const records2 = [];
+  for (const r of roles) {
+    if (role && r !== role) continue;
+    const dir = join4(snapshotStoreDir(metadataDir), r);
+    let files;
+    try {
+      files = snapshotFiles(dir);
+    } catch {
+      continue;
+    }
+    for (const name of files) {
+      try {
+        const path = join4(dir, name);
+        if (statSync2(path).size > REPLAY_SNAPSHOT_MAX_BYTES) throw Error();
+        const row = JSON.parse(readFileSync2(path, "utf8"));
+        if (row.schema !== 1 || row.role !== r || typeof row.id !== "string" || !row.id || !row.run_id || !row.round_id || row.case_validity !== "verified-catch-rate" || !row.inputs || row.observed?.changed !== true || !Number.isFinite(Date.parse(row.captured_at))) throw Error();
+        records2.push(row);
+      } catch {
+        warn(`Skipping invalid replay snapshot: ${r}/${name}`);
+      }
+    }
+  }
+  return records2.sort((a, b) => Date.parse(b.captured_at) - Date.parse(a.captured_at) || b.id.localeCompare(a.id));
+}
+function dispatchChildren(input, cwd) {
+  if (!input || typeof input !== "object") return [];
+  const args = input;
+  const root = typeof args.cwd === "string" ? resolve2(cwd, args.cwd) : cwd;
+  const group = args.tasks ?? args.chain ?? args.parallel;
+  if (Array.isArray(group)) return group.flatMap((step) => dispatchChildren(step, root));
+  return [{ agent: String(args.agent ?? ""), task: String(args.task ?? ""), cwd: root }];
+}
+function isReplayTrial(input) {
+  return dispatchChildren(input, "/").some((child) => child.task.includes("GAUNTLET_REPLAY_TRIAL:"));
+}
+
+// src/bins/performance/replay-inputs.mjs
+import { readFileSync as readFileSync3, statSync as statSync3 } from "node:fs";
+import { basename as basename3, resolve as resolve3 } from "node:path";
+var roles2 = ["spec-council-member", "spec-council-synthesizer", "wave-reviewer", "conformance-reviewer", "plan-writer", "implementer", "loop-implementer"];
+var compatible = {
+  spec: roles2,
+  plan: ["wave-reviewer", "implementer"],
+  ledger: ["loop-implementer"],
+  diff: ["wave-reviewer", "conformance-reviewer"],
+  range: ["wave-reviewer", "conformance-reviewer"],
+  commit: roles2.slice(2)
+};
+function complete(role, inputs) {
+  const { spec_before, member_critiques, diff_before, origin_prompt, task_requirements, base_sha, ledger, target } = inputs;
+  const text = (s) => typeof s === "string" && !!s.trim();
+  switch (role) {
+    case "spec-council-member":
+      return text(spec_before);
+    case "spec-council-synthesizer":
+      return text(spec_before) && Array.isArray(member_critiques) && member_critiques.length && member_critiques.every((c) => text(c?.text));
+    case "wave-reviewer":
+      return text(diff_before) && (text(task_requirements) || text(spec_before));
+    case "conformance-reviewer":
+      return text(spec_before) && text(origin_prompt) && text(diff_before);
+    case "plan-writer":
+      return text(base_sha) && text(spec_before);
+    case "implementer":
+      return text(base_sha) && text(spec_before) && text(task_requirements);
+    case "loop-implementer":
+      return text(base_sha) && text(spec_before) && text(ledger) && /^\d+$/.test(target) && new RegExp(`^\\|\\s*${target}\\s*\\|\\s*(open|failed)\\s*\\|`, "m").test(ledger);
+  }
+}
+function read(path) {
+  try {
+    if (statSync3(path).isFile()) return readFileSync3(path, "utf8");
+  } catch {
+  }
+}
+function git(root, ...args) {
+  const result = gitRun(args, root, void 0, { raw: true, env: { GIT_NO_LAZY_FETCH: "1", GIT_OPTIONAL_LOCKS: "0" } });
+  if (result.ok) return result.stdout;
+}
+function commit(root, rev) {
+  if (/^[a-f0-9]{4,64}(?:\^)?$/i.test(rev)) return git(root, "rev-parse", "--verify", `${rev}^{commit}`)?.trim();
+}
+function patch(root, base, head) {
+  if (base && head) return git(root, "diff", "--no-ext-diff", "--no-textconv", "--binary", base, head, "--");
+}
+function requirements(plan, anchors) {
+  if (!plan) return;
+  const blocks = plan.split(/(?=^#{1,2} |^### Task \d+:)/m).filter((s) => s.startsWith("### Task "));
+  if (!anchors.length) return blocks.length === 1 ? blocks[0] : void 0;
+  const selected = anchors.map((anchor) => blocks.find((s) => s.startsWith(anchor)));
+  if (selected.every(Boolean)) return selected.join("\n");
+}
+function bindInputs(values, repos, requested, cwd) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const raw of values) {
+    const [item, ...bindings] = raw.split(/,(?=(?:repo|role|outcome)=)/);
+    const fields = Object.fromEntries(bindings.map((v) => [v.slice(0, v.indexOf("=")), v.slice(v.indexOf("=") + 1)]));
+    const [, type, value] = /^(spec|diff|plan|ledger|range|commit):(.+)$/.exec(item) ?? [];
+    if (!type) throw Error(`Invalid --input ${item}`);
+    const targets = repos.filter((r) => !fields.repo || [r.repo, basename3(r.primary), basename3(r.repo)].includes(fields.repo) || r.roots.includes(resolve3(cwd, fields.repo)));
+    if (targets.length !== 1) throw Error(`Bind ${item} to one selected repo= path or name`);
+    const candidates = requested.filter((role2) => compatible[type].includes(role2) && (!fields.role || fields.role === role2));
+    if (candidates.length !== 1) throw Error(`Bind ${item} to one compatible role=`);
+    const role = candidates[0], repo = targets[0];
+    const key4 = `${repo.primary}:${role}`;
+    const groupsForRole = groups.get(key4) ?? [];
+    let group = groupsForRole.at(-1);
+    if (!group || group[type]) {
+      group = { role, repo };
+      groupsForRole.push(group);
+      groups.set(key4, groupsForRole);
+    }
+    group[type] = value;
+    if (fields.outcome) group.outcome = fields.outcome;
+  }
+  return [...groups.values()].flat();
+}
+function explicitCase(group, cwd) {
+  const { repo: { primary }, role, spec, plan, ledger, diff, range, outcome } = group;
+  const paths = [];
+  const load = (value) => {
+    if (!value) return;
+    const path = resolve3(cwd, value);
+    paths.push(path);
+    return read(path);
+  };
+  const inputs = { spec_before: load(spec) };
+  let base = commit(primary, group.commit), head;
+  if (range) {
+    if (!/^[a-f0-9]{4,64}\.\.[a-f0-9]{4,64}$/i.test(range)) throw Error(`Invalid range for ${role}`);
+    const [from, to] = range.split("..");
+    base = commit(primary, from);
+    head = commit(primary, to);
+  } else if (role.endsWith("-reviewer") && !diff && base) {
+    head = base;
+    base = commit(primary, `${head}^`);
+  }
+  if (group.commit && !base || range && !(base && head)) throw Error(`Unreadable commit or range for ${role}`);
+  inputs.base_sha = base;
+  inputs.diff_before = diff ? load(diff) : patch(primary, base, head);
+  if (inputs.diff_before && !/^diff --git |^--- .+\r?\n\+\+\+ /m.test(inputs.diff_before)) throw Error(`Expected a patch for ${role}`);
+  if (plan) {
+    const [path, anchor] = plan.split("#");
+    const number = anchor?.match(/^(?:task[- ]?)?(\d+)/i)?.[1];
+    inputs.task_requirements = requirements(load(path), anchor ? [number ? `### Task ${number}:` : anchor] : []);
+  }
+  if (ledger) {
+    const [path, row] = ledger.split("#row=");
+    inputs.ledger = load(path);
+    inputs.target = row ?? /^pending:[ \t]*(\d+)\s*\|/m.exec(inputs.ledger)?.[1] ?? /^\|\s*(\d+)\s*\|\s*open\s*\|/m.exec(inputs.ledger)?.[1];
+  }
+  let observed;
+  if (outcome) {
+    const after = commit(primary, outcome);
+    const bytes = after ? patch(primary, head ?? base ?? commit(primary, `${after}^`), after) : load(outcome);
+    if (role.startsWith("spec-council-") && parseAudit(bytes ?? "")?.some((item) => item.disposition === "applied")) observed = { audit_output: bytes };
+    else if (bytes && bytes !== inputs.diff_before && /^diff --git |^--- .+\r?\n\+\+\+ /m.test(bytes)) observed = { repair_diff: bytes };
+    if (!observed) throw Error(`Cannot verify outcome=${outcome}`);
+  }
+  const times = paths.map((path) => statSync3(path, { throwIfNoEntry: false })?.mtimeMs ?? 0);
+  const capturedAt = times.length ? new Date(Math.max(...times)).toISOString() : head && git(primary, "log", "-1", "--format=%cI", head)?.trim();
+  return { role, inputs, observed, capturedAt, specPath: spec && resolve3(cwd, spec), provenance: "user-supplied" };
+}
+
+// src/bins/performance/replay-sessions.mjs
+import { readdirSync as readdirSync2 } from "node:fs";
+import { basename as basename4, isAbsolute as isAbsolute2, join as join5, resolve as resolve4, sep } from "node:path";
+function* sessionFiles(dir, warnings) {
+  let entries;
+  try {
+    entries = readdirSync2(dir, { withFileTypes: true });
+  } catch {
+    warnings.push(`Unreadable session directory: ${dir}`);
+    return;
+  }
+  for (const entry of entries) {
+    const file = join5(dir, entry.name);
+    if (entry.isDirectory()) yield* sessionFiles(file, warnings);
+    else if (entry.isFile() && file.endsWith(".jsonl")) yield file;
+  }
+}
+function* tasks(input, cwd) {
+  const root = resolve4(cwd, input.cwd ?? ".");
+  if (input.agent && typeof input.task === "string") yield { ...input, cwd: root };
+  else for (const step of input.tasks ?? input.chain ?? input.parallel ?? []) yield* tasks(step, root);
+}
+function applyEdits(before, edits) {
+  if (typeof before !== "string") return;
+  for (const { oldText, newText } of edits) {
+    if (!oldText || typeof newText !== "string" || before.split(oldText).length !== 2) return;
+    before = before.replace(oldText, () => newText);
+  }
+  return before;
+}
+function transcriptCase(repo, child, files, output, waveBase) {
+  const { task, agent, cwd } = child;
+  const specPath = /\bSpec:[ \t]*([^;\n]+?\.md)(?=[.;\s]|$)/i.exec(task)?.[1];
+  const source = (path) => path && (files.get(resolve4(cwd, path)) ?? read(resolve4(cwd, path)));
+  const inputs = { spec_before: source(specPath) };
+  let role = agent, observed, headSha;
+  if (agent === "spec-council-applier") {
+    if (!specPath || !files.get(resolve4(cwd, specPath)) || !parseAudit(output)?.some((i) => i.disposition === "applied")) return;
+    role = "spec-council-member";
+    observed = { audit_output: output };
+    files.delete(resolve4(cwd, specPath));
+  } else if (agent === "spec-council-synthesizer") {
+    const paths = /^Member critiques.*?:[ \t]*\r?\n([\s\S]*?)(?=^Coverage:|$(?![\s\S]))/m.exec(task)?.[1]?.trim().split(/\r?\n/) ?? [];
+    inputs.member_critiques = paths.map((path) => ({ slug: memberSlugOf(path) ?? basename4(path, ".md"), text: isAbsolute2(path) && read(path) }));
+  } else if (agent !== "spec-council-member") {
+    const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
+    const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1] ?? waveBase;
+    const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)[ \t]*(\w+)/m.exec(task)?.[1];
+    inputs.base_sha = commit(repo.primary, base);
+    if (agent.endsWith("-reviewer")) {
+      headSha = commit(repo.primary, head);
+      if (headSha) inputs.head_mode = "COMMIT";
+      inputs.diff_before = patch(repo.primary, inputs.base_sha, headSha) ?? /^(?:Diff:|```diff)\s*\n([\s\S]*?)(?=^```|^End diff|$(?![\s\S]))/im.exec(task)?.[1];
+      if (agent === "conformance-reviewer") inputs.origin_prompt = /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)?.[1] ?? /^Original prompt:[ \t]*(.+)$/im.exec(task)?.[1];
+    }
+    if (agent === "wave-reviewer" || agent === "implementer") {
+      const plan = /\bplanPath:[ \t]*([^;\n]+)/.exec(task)?.[1];
+      const anchors = /\banchors?:[ \t]*([^;\n]+)/.exec(task)?.[1]?.match(/### Task \d+:/g) ?? [];
+      const inline = /^## Requirements\/Plan\s*\n([\s\S]*?)^## Git Range/m.exec(task)?.[1] ?? /^Requirements:[ \t]*(.+)$/im.exec(task)?.[1] ?? /^### Task \d+:[\s\S]+/m.exec(task)?.[0];
+      inputs.task_requirements = requirements(source(plan), anchors) ?? (!plan && inline || void 0);
+      if (plan && !inputs.task_requirements) return;
+    }
+    if (agent === "loop-implementer") {
+      inputs.target = /^target:[ \t]*(\d+)/m.exec(task)?.[1];
+      inputs.ledger = source(/^ledger:[ \t]*(.+)$/m.exec(task)?.[1]);
+      if (!inputs.target || /^pending:[ \t]*(\d+)\s*\|/m.exec(inputs.ledger)?.[1] !== inputs.target) inputs.ledger = void 0;
+    }
+  }
+  return { role, specPath: specPath && resolve4(cwd, specPath), inputs, observed, headSha };
+}
+function pairReview(repo, previous, row, task) {
+  const ids = /^Repaired findings:[ \t]*(.+)$/m.exec(task)?.[1].match(/\b[GF]\d+\b/g);
+  if (!ids || !previous?.headSha || !row.headSha || row.inputs.base_sha !== previous.headSha || !row.inputs.diff_before || !previous.inputs.base_sha || !previous.inputs.diff_before || previous.specPath !== row.specPath || previous.inputs.origin_prompt !== row.inputs.origin_prompt || previous.inputs.task_requirements !== row.inputs.task_requirements) return;
+  const findings = previous.output.split(/(?=^[GF]\d+\b)/m);
+  const selected = ids.filter((id2) => findings.some((block) => block.match(/^[GF]\d+\b/)?.[0] === id2 && (id2.startsWith("G") ? /recommended:\s*fix\b/i : /\[(?:Critical|Moderate)\]/i).test(block)));
+  if (!selected.length) return;
+  const after = patch(repo.primary, previous.inputs.base_sha, row.headSha);
+  if (after !== void 0 && after !== previous.inputs.diff_before) {
+    previous.observed = { repair_diff: after, selected_finding_ids: selected, findings_text: previous.output };
+  }
+}
+function scanSession(lines, header, repo, emit) {
+  const files = /* @__PURE__ */ new Map(), results = /* @__PURE__ */ new Map(), calls = [];
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const { message, timestamp } = JSON.parse(line);
+    if (message?.role === "toolResult") results.set(message.toolCallId, message);
+    if (message?.role === "assistant" && Array.isArray(message.content)) {
+      for (const block of message.content) if (block?.type === "toolCall") calls.push({ ...block, timestamp });
+    }
+  }
+  const reviews = /* @__PURE__ */ new Map(), reconstructed = [];
+  let waveBase;
+  for (const { id: id2, name, arguments: args, timestamp } of calls) {
+    const result = results.get(id2);
+    if (!args || result?.isError) continue;
+    if (name === "bash") {
+      waveBase = /^wave \d+ base ([a-f0-9]+)/im.exec(textOf(result?.content))?.[1] ?? waveBase;
+    } else if (name === "write" || name === "edit") {
+      const path = resolve4(header.cwd, args.path);
+      files.set(path, name === "write" ? args.content : applyEdits(files.get(path), args.edits ?? [args]));
+    } else if (name === "subagent" && !isReplayTrial(args)) {
+      const children = [...tasks(args, header.cwd)];
+      for (const [index, child] of children.entries()) {
+        if (!roles2.includes(child.agent) && child.agent !== "spec-council-applier") continue;
+        const item = result?.details?.results?.[index];
+        if (item && (item.exitCode !== 0 || item.agent !== child.agent)) continue;
+        const output = item?.finalOutput || textOf(item?.messages?.findLast((m) => m.role === "assistant")?.content) || item?.savedOutputPath && read(item.savedOutputPath) || (children.length === 1 ? textOf(result?.content) : "");
+        const row = transcriptCase(repo, child, files, output, waveBase);
+        if (!row) continue;
+        if (row.role.endsWith("-reviewer")) {
+          const key4 = `${child.cwd}:${row.role}`;
+          pairReview(repo, reviews.get(key4), row, child.task);
+          row.output = output;
+          reviews.set(key4, row);
+        }
+        reconstructed.push({ row, capturedAt: timestamp ?? header.timestamp, roundId: `${id2}:${index}` });
+      }
+    }
+  }
+  for (const { row, capturedAt, roundId } of reconstructed) {
+    emit(repo, { ...row, provenance: "session-transcript", capturedAt, runId: header.id, roundId });
+  }
+}
+function scanSessions(dir, repos, emit, warnings) {
+  for (const file of sessionFiles(dir, warnings)) {
+    try {
+      const [first, ...lines] = read(file).split("\n");
+      const header = JSON.parse(first);
+      if (header.type !== "session" || typeof header.cwd !== "string" || !header.cwd.trim()) {
+        warnings.push(`Skipping session without cwd: ${file}`);
+        continue;
+      }
+      const owner = repos.flatMap((repo) => repo.roots.map((root) => ({ repo, root }))).filter(({ root }) => header.cwd === root || header.cwd.startsWith(root + sep)).sort((a, b) => b.root.length - a.root.length)[0];
+      if (owner) scanSession(lines, header, owner.repo, emit);
+    } catch {
+      warnings.push(`Skipping unreadable session: ${file}`);
+    }
+  }
+}
+
+// src/bins/performance/replay-discover.mjs
+var provenanceOrder = ["captured-snapshot", "user-supplied", "session-transcript", "git-telemetry"];
+var digest = (value) => sha256(Buffer.from(JSON.stringify(value)));
+var list = { type: "string", multiple: true, default: [] };
+var caseOrder = (a, b) => b.validity.localeCompare(a.validity) || (Date.parse(b.capturedAt) || 0) - (Date.parse(a.capturedAt) || 0) || a.id.localeCompare(b.id);
+async function repositories(targets, warnings) {
+  const repos = [];
+  for (const target of targets) {
+    if (target.kind === "dir") {
+      warnings.push(`${target.path}: not a repository`);
+      continue;
+    }
+    const { root, kind } = target;
+    const metadata = await replayMetadataDir({ toplevel: root, via: kind }, gitSync);
+    const primary = kind === "jj" && metadata ? dirname3(metadata) : target.primary;
+    const existing = repos.find((r) => r.primary === primary);
+    if (existing) {
+      existing.roots.push(root);
+      continue;
+    }
+    const repo = telemetryRepo(primary);
+    const roots = /* @__PURE__ */ new Set([primary, root]);
+    if (kind === "git") {
+      for (const line of git(primary, "worktree", "list", "--porcelain", "-z")?.split("\0") ?? []) {
+        if (line.startsWith("worktree ")) roots.add(line.slice(9));
+      }
+    }
+    repos.push({ primary, repo, kind, metadata, roots: [...roots] });
+  }
+  return repos;
+}
+function records({ repo, primary }, warnings) {
+  const runs = /* @__PURE__ */ new Map();
+  const refs = [TELEMETRY_REF, trackingRef("origin"), trackingRef("telemetry")];
+  const available = git(primary, "for-each-ref", "--format=%(refname)", ...refs)?.split("\n") ?? [];
+  if (!available.some((ref) => refs.includes(ref))) warnings.push(`${repo}: no local or cached telemetry refs`);
+  for (const ref of refs.filter((ref2) => available.includes(ref2))) {
+    const tree = git(primary, "--literal-pathspecs", "ls-tree", "-rz", ref, "--", `${repo}/gauntlet/`);
+    if (!tree) continue;
+    for (const entry of tree.split("\0")) {
+      const oid = /^\d+ blob ([a-f0-9]+)\t.*\.yaml$/.exec(entry)?.[1];
+      if (!oid) continue;
+      const run = parseRecord(git(primary, "cat-file", "blob", oid));
+      if (run && (!run.repo || run.repo === repo) && !runs.has(run.run_id)) runs.set(run.run_id, run);
+    }
+  }
+  return [...runs.values()];
+}
+function committedCases(repo, runs, requested, emit) {
+  const root = repo.primary;
+  const paths = new Set(runs.map((r) => r.spec));
+  const log = git(
+    root,
+    "log",
+    "--format=%x00%H %P %cI",
+    "--name-only",
+    "--diff-filter=AM",
+    "--no-renames",
+    "HEAD",
+    "--",
+    ...DEFAULT_SPEC_DIRS.map((dir) => `:(glob)**/${dir}/*.md`),
+    ...[...paths].map((path) => `:(literal)${path}`)
+  );
+  const seen = /* @__PURE__ */ new Set();
+  for (const entry of log?.split("\0").slice(1) ?? []) {
+    const [header, ...files] = entry.trim().split("\n");
+    const [head, parent, ...rest] = header.split(" ");
+    for (const specPath of files) {
+      if (seen.has(specPath) || !(paths.has(specPath) || isSpecPath(specPath, DEFAULT_SPEC_DIRS))) continue;
+      seen.add(specPath);
+      const spec_before = git(root, "cat-file", "blob", `${head}:${specPath}`);
+      const run = runs.find((r) => r.spec === specPath);
+      const base_sha = commit(root, run?.derived?.diff?.base) ?? (parent || void 0);
+      const common = { specPath, capturedAt: run?.shipped_at ?? rest.at(-1), runId: run?.run_id, provenance: "git-telemetry" };
+      for (const role of requested) {
+        if (!["spec-council-member", "plan-writer", "wave-reviewer"].includes(role)) continue;
+        const inputs = { spec_before };
+        if (role !== "spec-council-member") inputs.base_sha = base_sha;
+        if (role === "wave-reviewer") inputs.diff_before = patch(root, base_sha, head);
+        emit(repo, { ...common, role, inputs });
+      }
+    }
+  }
+}
+function assignments(values) {
+  return [...new Set(values.length ? values : roles2)].map((value) => {
+    const [role, slot = role === "spec-council-member" ? "0" : role.endsWith("implementer") ? "ordinary" : "default", extra] = value.split(":");
+    if (!roles2.includes(role) || !slot || extra !== void 0) throw Error(`Unsupported replay role or slot: ${value}`);
+    return { role, slot };
+  });
+}
+async function discoverReplay(args, payloads) {
+  const { values } = parseArgs({ args, options: {
+    dir: list,
+    role: list,
+    input: list,
+    json: { type: "boolean" },
+    "session-model": { type: "string" },
+    "sessions-dir": { type: "string" }
+  } });
+  const cwd = process.cwd(), agentDir = process.env.PI_CODING_AGENT_DIR || join6(homedir(), ".pi", "agent");
+  const { targets, warnings } = resolveRepoTargets({ cwd, rawPaths: values.dir, includeCwdWhenExplicit: false, includeJj: true });
+  const repos = await repositories(targets, warnings);
+  const matrix = assignments(values.role);
+  const requested = [...new Set(matrix.map((s) => s.role))];
+  const groups = bindInputs(values.input, repos, requested, cwd);
+  const slots = [], candidates = [];
+  function emit(repo, row) {
+    const { role, inputs, observed, provenance } = row;
+    if (!requested.includes(role)) return;
+    if (!complete(role, inputs)) {
+      warnings.push(`${repo.repo}: incomplete ${role} inputs (${provenance})`);
+      return;
+    }
+    const verified = !!(observed?.audit_output || observed?.spec_after || typeof observed?.repair_diff === "string");
+    const inputDigest = digest(Object.entries(inputs).filter(([, v]) => v !== void 0).sort(([a], [b]) => a.localeCompare(b)));
+    const root = repo.roots.find((r) => row.specPath?.startsWith(`${r}/`));
+    const specPath = root && isAbsolute3(row.specPath) ? relative(root, row.specPath) : row.specPath;
+    const identity = digest([repo.repo, role, inputs.base_sha, specPath, inputDigest]);
+    const id2 = `${repo.repo.replace(/[^\w.-]+/g, "-")}:${role}:${provenance}:${identity.slice(0, 16)}`;
+    const round = row.runId && row.roundId && JSON.stringify([repo.repo, role, row.runId, row.roundId]);
+    const item = {
+      id: id2,
+      repo: repo.repo,
+      role,
+      provenance,
+      validity: verified ? "verified-catch-rate" : "non-catch-rate",
+      validityNote: verified ? "paired pre-change input" : role.startsWith("spec-council-") ? "post-council or unpaired (not catch-rate)" : "landed or unpaired (not catch-rate)",
+      capturedAt: row.capturedAt ?? null,
+      inputDigest,
+      inputsSummary: Object.keys(inputs).filter((key4) => inputs[key4] !== void 0).sort(),
+      inputRefs: { specPath, baseSha: inputs.base_sha, caseId: id2 },
+      judgeOutcomeRef: verified ? digest(observed) : null
+    };
+    candidates.push({ item, identity, round, payload: payloads && { primary: repo.primary, specPath, inputs, observed } });
+  }
+  for (const repo of repos) {
+    const runs = repo.kind === "git" ? records(repo, warnings) : [];
+    for (const { role, slot } of matrix) {
+      const historyModels = [...new Set(runs.flatMap((r) => r.derived?.personas?.[role]?.models ?? []))].sort();
+      slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
+    }
+    if (repo.metadata) for (const row of listReplaySnapshots(repo.metadata, void 0, (warning) => warnings.push(warning))) {
+      emit(repo, {
+        role: row.role,
+        provenance: "captured-snapshot",
+        runId: row.run_id,
+        roundId: row.round_id,
+        capturedAt: row.captured_at,
+        inputs: { ...row.inputs, base_sha: row.base_sha },
+        observed: row.observed,
+        specPath: row.spec_path
+      });
+    }
+    if (repo.kind === "git") committedCases(repo, runs, requested, emit);
+  }
+  if (repos.length) scanSessions(values["sessions-dir"] ?? join6(agentDir, "sessions"), repos, emit, warnings);
+  for (const group of groups) emit(group.repo, explicitCase(group, cwd));
+  const cases = [], seen = /* @__PURE__ */ new Set();
+  candidates.sort((a, b) => provenanceOrder.indexOf(a.item.provenance) - provenanceOrder.indexOf(b.item.provenance) || caseOrder(a.item, b.item));
+  for (const { item, identity, round, payload } of candidates) {
+    if (seen.has(identity) || round && seen.has(round)) continue;
+    seen.add(identity);
+    if (round) seen.add(round);
+    cases.push(item);
+    payloads?.set(item.id, payload);
+  }
+  cases.sort(caseOrder);
+  const coverage = {};
+  for (const { repo, role, slot } of slots) {
+    const eligible = cases.filter((c) => c.repo === repo && c.role === role);
+    const verifiedCatchRate = eligible.filter((c) => c.validity === "verified-catch-rate").length;
+    const byProvenance = {};
+    for (const c of eligible) byProvenance[c.provenance] = (byProvenance[c.provenance] ?? 0) + 1;
+    coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
+  }
+  return { schema: 1, repos, warnings, slots, cases, coverage };
+}
+
 // src/bins/gauntlet-performance.mjs
 var SECTIONS = [
   runs_exports,
@@ -1153,7 +1751,7 @@ var usage = () => {
   process2.stderr.write("usage: gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions] [--json]\n");
   process2.exit(1);
 };
-function parseArgs(argv) {
+function parseArgs2(argv) {
   const opts = { dirs: [], since: void 0, json: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -1171,7 +1769,7 @@ function versionFloor(opts) {
   if (opts.all) return { since: null, source: "all" };
   const file = new URL(import.meta.url.endsWith("/src/bins/gauntlet-performance.mjs") ? "../../package.json" : "../package.json", import.meta.url);
   try {
-    const [major] = semver(JSON.parse(readFileSync2(file, "utf8")).version);
+    const [major] = semver(JSON.parse(readFileSync4(file, "utf8")).version);
     return { since: `${major}.0.0`, source: "default-major", installed_major: `${major}.x` };
   } catch {
     process2.stderr.write("Cannot determine installed pi-gauntlet version; pass --since <version> or --all-versions\n");
@@ -1181,16 +1779,16 @@ function versionFloor(opts) {
 function readLayer(file, warnings) {
   if (!existsSync3(file)) return {};
   try {
-    return JSON.parse(readFileSync2(file, "utf8"));
+    return JSON.parse(readFileSync4(file, "utf8"));
   } catch (e) {
     warnings.push(`${file}: ${e.message}; using {} for this layer`);
     return {};
   }
 }
 function branchCorpus({ primary, kind, source }, warnings) {
-  const agentDir = process2.env.PI_CODING_AGENT_DIR || join4(homedir(), ".pi", "agent");
-  const preset = readLayer(join4(agentDir, "settings.json"), warnings);
-  const repo = readLayer(join4(primary, ".pi", "settings.json"), warnings);
+  const agentDir = process2.env.PI_CODING_AGENT_DIR || join7(homedir2(), ".pi", "agent");
+  const preset = readLayer(join7(agentDir, "settings.json"), warnings);
+  const repo = readLayer(join7(primary, ".pi", "settings.json"), warnings);
   const t = resolveTelemetry(mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet));
   const label = telemetryRepo(primary);
   if (t.warning) warnings.push(`${label}: ${t.warning}`);
@@ -1200,9 +1798,9 @@ function branchCorpus({ primary, kind, source }, warnings) {
     return { label, records: [], target: { ...target, status: "disabled" } };
   }
   const prefix = ["gauntlet", ...LEG_SKILLS].map((key4) => `${label}/${key4}/`);
-  const { records, status } = readTelemetryBranch(primary, { remote: t.remote, prefix, publish: false });
+  const { records: records2, status } = readTelemetryBranch(primary, { remote: t.remote, prefix, publish: false });
   for (const message of status.warnings) warnings.push(`${label}: ${message}`);
-  return { label, records, target: {
+  return { label, records: records2, target: {
     ...target,
     status: status.source,
     published_prefix_records: status.publishedPrefixRecords,
@@ -1210,9 +1808,9 @@ function branchCorpus({ primary, kind, source }, warnings) {
   } };
 }
 function* yamlFiles(dir) {
-  if (existsSync3(join4(dir, ".git")) || existsSync3(join4(dir, ".jj"))) return;
-  for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const p = join4(dir, e.name);
+  if (existsSync3(join7(dir, ".git")) || existsSync3(join7(dir, ".jj"))) return;
+  for (const e of readdirSync3(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const p = join7(dir, e.name);
     if (e.isDirectory()) yield* yamlFiles(p);
     else if (e.isFile() && e.name.endsWith(".yaml")) yield p;
   }
@@ -1245,9 +1843,9 @@ function loadRecord(file, bytes, key4) {
   const findings = reviews === null ? null : sumFindings(Object.values(reviews));
   const truncated = ph("ship") === null;
   const plan = obj(derived.plan);
-  const tasks = num(plan?.tasks);
+  const tasks2 = num(plan?.tasks);
   const skipped = num(plan?.skipped);
-  const inScope = tasks === null || skipped === null ? null : tasks - skipped;
+  const inScope = tasks2 === null || skipped === null ? null : tasks2 - skipped;
   const implementDispatches = Array.isArray(d.events) ? d.events.filter((e) => e?.kind === "dispatch" && e.phase === "implement").length : 0;
   return {
     row: {
@@ -1257,7 +1855,7 @@ function loadRecord(file, bytes, key4) {
       engine: str(derived.engine) ?? "waves",
       iterations: num(derived.iterations),
       repo: str(d.repo) ?? "unknown repo",
-      spec: basename2(file, ".yaml"),
+      spec: basename5(file, ".yaml"),
       version: semver(version) ? version.trim() : "unknown",
       status: str(d.status),
       created_at: str(d.created_at),
@@ -1297,19 +1895,19 @@ function loadRecord(file, bytes, key4) {
   };
 }
 function main() {
-  const opts = parseArgs(process2.argv.slice(2));
+  const opts = parseArgs2(process2.argv.slice(2));
   const floor = versionFloor(opts);
   const since = semver(floor.since);
   const { targets: selected, warnings } = resolveRepoTargets({ cwd: process2.cwd(), rawPaths: opts.dirs });
-  const corpora = selected.map((target) => target.kind === "git" ? branchCorpus(target, warnings) : { label: basename2(target.path), dir: target.path, target });
+  const corpora = selected.map((target) => target.kind === "git" ? branchCorpus(target, warnings) : { label: basename5(target.path), dir: target.path, target });
   const targets = corpora.map((c) => c.target);
   const skipped = [];
   const corpus = /* @__PURE__ */ Object.create(null);
   const candidates = [];
   for (const c of corpora) {
     corpus[c.label] ??= 0;
-    const records = c.records ?? [...yamlFiles(c.dir)].map((path) => ({ path, bytes: readFileSync2(path, "utf8") }));
-    for (const { path: file, bytes, localAhead = false } of records) {
+    const records2 = c.records ?? [...yamlFiles(c.dir)].map((path) => ({ path, bytes: readFileSync4(path, "utf8") }));
+    for (const { path: file, bytes, localAhead = false } of records2) {
       const key4 = c.records ? file.slice(c.label.length + 1).split("/", 1)[0] : void 0;
       const res = loadRecord(file, bytes, key4);
       if (res.skip) skipped.push({ file, reason: res.skip });
@@ -1335,7 +1933,7 @@ function main() {
   }
   entries.sort((a, b) => (a.row.created_at ?? "").localeCompare(b.row.created_at ?? "") || a.row.run_id.localeCompare(b.row.run_id));
   const aggregates = SECTIONS.map((s) => [s, s.aggregate(entries)]);
-  const roles = aggregateRoles(entries, legs);
+  const roles3 = aggregateRoles(entries, legs);
   const hasRecords = entries.length + legs.length > 0;
   if (!hasRecords && seen.size && floor.source === "default-major") {
     warnings.push(`no records found for default floor ${floor.since} (installed ${floor.installed_major}); ${seen.size} earlier/unversioned record(s) excluded - pass --all-versions or --since <version>`);
@@ -1344,7 +1942,7 @@ function main() {
     for (const warning of warnings) console.error(`warning: ${warning}`);
     const out = { corpus, since: floor.since, floor, targets, warnings };
     for (const [s, agg] of aggregates) out[s.key] = agg;
-    out.roles = roles;
+    out.roles = roles3;
     Object.assign(out, aggregateCosts(entries, legs));
     out.skipped = skipped;
     console.log(JSON.stringify(out, null, 2));
@@ -1360,9 +1958,18 @@ function main() {
   if (!hasRecords) {
     console.log(`no records found in ${corpora.map((c) => c.dir ?? c.label).join(", ") || process2.cwd()}`);
   } else {
-    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderRoles(roles), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
+    console.log([...aggregates.map(([s, agg]) => s.renderText(agg)), renderRoles(roles3), renderCosts(aggregateCosts(entries, legs, true))].join("\n\n"));
   }
   if (hasRecords && skipped.length) console.log("");
   if (hasRecords) for (const s of skipped) console.log(`skipped: ${s.file}: ${s.reason}`);
 }
-main();
+if (process2.argv[2] !== "replay") main();
+else {
+  try {
+    if (process2.argv[3] !== "discover") throw Error("expected replay discover");
+    console.log(JSON.stringify(await discoverReplay(process2.argv.slice(4))));
+  } catch (error) {
+    console.error(error.message);
+    process2.exitCode = 1;
+  }
+}

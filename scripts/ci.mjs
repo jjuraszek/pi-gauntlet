@@ -532,6 +532,7 @@ try {
       R("src/bins/gauntlet-telemetry-invariance.test.mjs"),
       R("bin/gauntlet-performance.test.mjs"),
       R("src/bins/gauntlet-performance-rollup.test.mjs"),
+      R("src/bins/gauntlet-performance-replay.test.mjs"),
     ],
     { stdio: "pipe" },
   );

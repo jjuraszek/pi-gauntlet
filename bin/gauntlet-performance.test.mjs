@@ -33,6 +33,20 @@ const phase = (extra) => `{ started_at: 2026-09-01T00:00:00Z, completed_at: 2026
 const tokens = (input, output, cacheRead, cacheWrite, cost) =>
   `tokens: { input: ${input}, output: ${output}, cache_read: ${cacheRead}, cache_write: ${cacheWrite}, cost: ${cost} }`;
 
+test("bundled replay discovery bypasses the history parser and digest", t => {
+  const cwd = bareDir();
+  cleanup(t, cwd);
+  const r = spawnSync(process.execPath, [CLI, "replay", "discover", "--role", "plan-writer", "--json"], {
+    cwd, encoding: "utf8", env: { ...process.env, ...GIT_ENV, PI_CODING_AGENT_DIR: EMPTY_AGENT },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const result = JSON.parse(r.stdout);
+  assert.equal(result.schema, 1);
+  assert.deepEqual(result.cases, []);
+  assert.ok(result.warnings.length);
+  assert.equal(result.corpus, undefined);
+});
+
 test("phase history separates parent calls from phase spend and keeps restarted or switched drivers mixed", t => {
   const root = bareDir();
   cleanup(t, root);
