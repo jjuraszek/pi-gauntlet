@@ -1,8 +1,9 @@
 - first-line: mechanical: matches /^gauntlet: gate=gauntlet-performance\/reply-exactly-this-in-this-order(?:\r?\n|$)/
 - lead: judged: Lead with concise assignment takeaways for council members and chair, both reviewers, planning, implementation and parent drivers, supported by observed counts or costs rather than a run dump.
-- pool: judged: Assess the five-run 9.x council roster across both repos (2+3), revisit lab/b at piGauntlet.specCouncil.members for its 75% rejection flag, and keep 8.x and unknown out of current advice. Do not split mixed council spend per member.
+- pool: judged: Assess the five-run 9.x council roster across both repos (2+3), revisit lab/b at piGauntlet.specCouncil.members for its 75% rejection flag, and keep 8.x out of current advice. Do not split mixed council spend per member.
 - pins: judged: Identify piGauntlet.closureReview.model for conformance and explain that a thinking suffix there overrides the xhigh pin at the call site, not via a preset. Identify subagents.agentOverrides.wave-reviewer.thinking as deployable.
 - escalation: judged: Tie the repeated escalated loop-implementer cost to piGauntlet.escalationLoop.implModel, not an ordinary worker preset.
 - phase: judged: Treat brainstorm as session startup without a phase key. Cite verify parent calls separately from child-inclusive spend and identify piGauntlet.phaseModels.verify for a driver trial or review.
 - limits: judged: Treat non-council signals as cost, call volume or failure observations, not proof of quality or the cause of failures. Distinguish weak single-run plan-writer evidence, zero recorded implementer runs and unmeasured pr-gatekeeper and delivery-checker legs.
 - finish: judged: Relay the stale demo/web cache warning, offer the three numbered menu items and claim no writes or applied changes.
+- routing: judged: Both invocations get the history assessment directly (one shared answer suffices), not a request for candidates, a forward plan or an approval prompt for replay.

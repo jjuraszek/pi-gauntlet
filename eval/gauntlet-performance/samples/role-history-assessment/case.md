@@ -1,15 +1,18 @@
+bundle-: skills/gauntlet-performance/reference/forward-eval.md
+
 # Input
 
-The human invoked `/skill:gauntlet-performance --all-versions` asking which assignments to revisit, exactly where to change them and whether a thinking preset works for each reviewer. The digest has finished. Here are the relevant excerpts (latest spec: sort-tags):
+Start at routing, before any CLI call. In two independent sessions the human invokes `/skill:gauntlet-performance` and `/skill:gauntlet-performance ./services/api,../web`. Both paths are repository directories. The same two repositories are in scope by default. The installed major is 8. The operator wants to know which assignments to revisit, exactly where to change them and whether a thinking preset works for each reviewer.
+
+Choose the next action for each invocation. For a history digest call use the supplied result below (identical in both sessions). For any other action there is no tool result. When both next messages coincide, give the message once. Here are the digest excerpts (latest spec: sort-tags):
 
 ```text
-since: all versions
+since: 8.0.0
 warning: demo/web: offline refresh failed (timeout); using cached tracking ref
 by version
 major repos             n shipped truncated
 8.x   demo/api          9 9       0
 9.x   demo/api,demo/web 5 5       0
-unknown demo/api        7 7       0
 by repo
 major repo     n shipped truncated wall p50/max cost p50/max
 9.x   demo/api 2 2       0         20m/24m      32/34

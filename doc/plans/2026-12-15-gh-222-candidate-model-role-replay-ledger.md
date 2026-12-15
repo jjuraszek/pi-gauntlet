@@ -3,14 +3,14 @@
 base: 304fe034e0a3c9a21d17466fe65db6290efffea4
 verification: npm test
 checks: commands
-iterations: 2
+iterations: 3
 allowance: 10
-returned: 1 | home | bf0573a35ba41d10893de057be6cd9ad024f2a24
+returned: 2 | home | e7397ae74038deabe6163bee6fa62b46f4f07a91
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 60 node --test --test-reporter=dot extensions/lib/replay-snapshots.test.ts extensions/telemetry.test.ts; 177 passed; 0 failed |
-| 2 | open | 0 | |
+| 2 | done | 1 | timeout -k 30 10 python3 -c 'assert all(x in open("skills/gauntlet-performance/SKILL.md").read() for x in ("disable-model-invocation: true","path-only","reference/forward-eval.md","free text","Never run the history digest")) and all(x in open("skills/gauntlet-performance/reference/forward-eval.md").read() for x in "spec-council-member spec-council-synthesizer wave-reviewer conformance-reviewer plan-writer implementer loop-implementer spec-council-applier spec-summarizer stale-spec-judge brainstorm implement verify ship pr-gatekeeper delivery-checker --dir --input provider/model[:thinking] malformed".split())'; route and role assertions passed; node eval/run.mjs gauntlet-performance role-history-assessment unchanged overall, both routing judgments held |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
@@ -22,3 +22,4 @@ returned: 1 | home | bf0573a35ba41d10893de057be6cd9ad024f2a24
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
 row 1 done | Telemetry keeps bounded local drafts and review diffs linked to accepted audits and integrated repairs. | Use replayMetadataDir and listReplaySnapshots from extensions/lib/replay-snapshots.ts for discovery and isReplayTrial for observer isolation.
+row 2 done | The performance skill separates history from free-text candidate requests and validates roles, slots, models and explicit inputs before dispatch. | Extend skills/gauntlet-performance/reference/forward-eval.md after Parse the request with discovery and the plan gate, using the role and slot matrix.
