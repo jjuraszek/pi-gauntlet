@@ -1564,8 +1564,12 @@
     writeFileSync(plan, "### Task 1: wanted\nonly this\n### Task 10: other\n");
     writeFileSync(spec, "requirements");
     writeFileSync(join(h.root, ".worktrees/x/AGENTS.md"), "case-time rules");
-    for (const [base, verdict] of [["aaaa1111", "FIX_FIRST"], ["aaaa1111", "SHIP"], ["bbbb2222", "FIX_FIRST"], ["cccc3333", "SHIP"]]) {
-      const input = { cwd: join(h.root, ".worktrees/x"), chain: [{ parallel: [{ agent: "wave-reviewer", task: `planPath: ${plan}\nanchors: ["### Task 1:"]\nSpec: ${spec}\nRules: AGENTS.md\nBASE_SHA: ${base}\nHEAD_SHA: WORKTREE` }] }] };
+    const trigger = "\n## Previous review report (re-review trigger)";
+    for (const [base, verdict, marker] of [
+      ["aaaa1111", "FIX_FIRST", ""], ["aaaa1111", "SHIP", trigger],
+      ["bbbb2222", "FIX_FIRST", ""], ["bbbb2222", "FIX_FIRST", ""], ["cccc3333", "SHIP", trigger],
+    ]) {
+      const input = { cwd: join(h.root, ".worktrees/x"), chain: [{ parallel: [{ agent: "wave-reviewer", task: `planPath: ${plan}\nanchors: ["### Task 1:"]\nSpec: ${spec}\nRules: AGENTS.md\nBASE_SHA: ${base}\nHEAD_SHA: WORKTREE${marker}` }] }] };
       const event = { ...subagentResult([{ agent: "wave-reviewer", exitCode: 0 }], `Verdict: ${verdict}`), input };
       await h.emit("tool_call", event);
       diff += " edit";
@@ -1578,6 +1582,41 @@
     assert.match(rows[0].inputs.context_rules!, /case-time rules/);
     const i = h.gitCalls.findIndex(a => a.join(" ") === "diff --binary aaaa1111 -- .");
     assert.equal(h.gitCwds[i], join(h.root, ".worktrees/x"));
+  });
+
+  test("fresh committed reviews discard both pending captures before a genuine verify delta", async () => {
+    let tip = "b".repeat(40);
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" || args.join(" ") === "rev-parse HEAD"
+      ? { code: 0, stdout: tip, stderr: "" } : undefined });
+    const spec = `Spec: ${h.root}/doc/specs/a.md`;
+    const input = { tasks: [
+      { agent: "conformance-reviewer", task: `${spec}\nOriginal prompt: check this\ngit diff aaaa1111..HEAD` },
+      { agent: "wave-reviewer", task: `${spec}\n**Base:** aaaa1111\n**Head:** HEAD` },
+    ] };
+    const event = { ...subagentResult([
+      { agent: "conformance-reviewer", exitCode: 0, finalOutput: "Conformance verdict: GAPS\nG1: recommended: fix" },
+      { agent: "wave-reviewer", exitCode: 0, finalOutput: "Verdict: FIX_FIRST" },
+    ]), input };
+    await h.emit("tool_call", event);
+    await h.emit("tool_result", event);
+    tip = "c".repeat(40);
+    await h.emit("tool_call", event);
+    const metadata = join(h.root, ".git");
+    assert.deepEqual(listReplaySnapshots(metadata), []);
+    await h.emit("tool_result", event);
+    const reviewed = tip;
+    tip = "d".repeat(40);
+    await h.emit("tool_call", { ...event, input: { tasks: [
+      { agent: "conformance-reviewer", task: `${spec}\nRe-audit: G1\ngit diff ${reviewed}..HEAD` },
+      { agent: "wave-reviewer", task: `${spec}\n## Fix delta\nBASE_SHA: ${reviewed}\nHEAD_SHA: HEAD` },
+    ] } });
+    const rows = listReplaySnapshots(metadata);
+    assert.deepEqual(rows.map(r => r.role).sort(), ["conformance-reviewer", "wave-reviewer"]);
+    for (const row of rows) {
+      assert.equal(row.inputs.diff_before, reviewed);
+      assert.equal(row.observed.repair_diff, tip);
+      assert.equal(row.case_validity, "verified-catch-rate");
+    }
   });
 
   test("a partial R0 retains only the successful child and never credits a carried gap", async () => {
@@ -1597,7 +1636,7 @@
     await h.emit("tool_call", retry);
     await h.emit("tool_result", retry);
     diff = "integrated code repair";
-    await h.emit("tool_call", { ...event, input: { tasks: [conf, wave].map(child => ({ ...child, task: task.replace("aaaa1111..bbbb2222", "bbbb2222..cccc3333") + "\nRe-audit: none" })) } });
+    await h.emit("tool_call", { ...event, input: { tasks: [conf, wave].map(child => ({ ...child, task: task.replace("aaaa1111..bbbb2222", "bbbb2222..cccc3333") + (child === conf ? "\nRe-audit: none" : "\n## Fix delta") })) } });
     assert.deepEqual(listReplaySnapshots(join(h.root, ".git")).map(r => r.role), ["wave-reviewer"]);
   });
 

@@ -155,7 +155,8 @@ function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | un
 }
 
 function reviewRange(task: string, fallback?: string) {
-  const range = /^Review range:\s*(\w+)\.\.(\w+)/m.exec(task);
+  const range = /^Review range:\s*(\w+)\.\.(\w+)/m.exec(task)
+    ?? /\b([a-f0-9]{7,64})\.\.(HEAD)\b/i.exec(task);
   const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? fallback;
   const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? "HEAD";
   if (!base || !/^[a-z0-9]+$/i.test(base) || !/^[a-z0-9]+$/i.test(head)) return;
@@ -169,7 +170,7 @@ export function createReplayCapture(deps: Deps) {
   const read = (path: string) => {
     try { return deps.fs.readFile(path); } catch { return undefined; }
   };
-  const key = ({ row, checkout }: Stage) => JSON.stringify([row.run_id, row.role, checkout.toplevel]);
+  const key = (run: string, role: string, checkout: Checkout) => JSON.stringify([run, role, checkout.toplevel]);
   const childOutput = (result: ChildResult, fallback: unknown) =>
     (result.savedOutputPath && read(result.savedOutputPath)) || result.finalOutput ||
     (Array.isArray(result.messages) && textOf(result.messages.findLast(m => m?.role === "assistant")?.content)) || textOf(fallback);
@@ -182,17 +183,51 @@ export function createReplayCapture(deps: Deps) {
     if (result?.code === 0) return result.stdout;
   }
 
-  async function review(stage: Stage, task: string, fallback?: string) {
+  async function committedTip(checkout: Checkout) {
+    try {
+      const head = checkout.via === "jj"
+        ? await deps.jj?.(["--ignore-working-copy", "--color=never", "log", "-r", "@-", "--no-graph", "-T", "commit_id"], checkout.toplevel)
+        : await deps.git(["rev-parse", "HEAD"], checkout.toplevel);
+      if (head?.code === 0 && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head.stdout.trim())) return head.stdout.trim();
+    } catch { /* The checkout may have no committed tip. */ }
+  }
+
+  async function correlatedFindings(before: ReplaySnapshotRecord, { row, checkout }: Stage, task: string) {
+    if (before.inputs.head_mode !== row.inputs.head_mode || before.spec_path !== row.spec_path) return;
+    const ids = before.observed.selected_finding_ids ?? [];
+    const trigger = /^## Previous review report \(re-review trigger\)\s*$/m.test(task);
+    if (row.head_sha === "WORKTREE") {
+      if (trigger && row.base_sha === before.base_sha && row.plan_path === before.plan_path &&
+          JSON.stringify(row.anchors) === JSON.stringify(before.anchors)) return ids;
+      return;
+    }
+    if (!row.inputs.diff_before || row.head_sha === before.head_sha) return;
+    const delta = row.base_sha === before.head_sha;
+    const repaired = /^Repaired findings:[ \t]*(.*)$/m.exec(task)?.[1];
+    if (row.role === "wave-reviewer" && repaired === undefined) {
+      if (delta && (trigger || /^## Fix delta\b/m.test(task))) return ids;
+      return;
+    }
+    const named = repaired ?? /^Re-audit:[ \t]*(.*)$/m.exec(task)?.[1];
+    const selected = ids.filter(id => named?.match(/\b[GF]\d+\b/g)?.includes(id));
+    if (!selected.length) return;
+    if (delta) return selected;
+    if (row.base_sha !== before.base_sha || checkout.via !== "git") return;
+    const ancestor = await deps.git(["merge-base", "--is-ancestor", before.head_sha!, "HEAD"], checkout.toplevel);
+    if (ancestor.code === 0) return selected;
+  }
+
+  async function review(stage: Stage, task: string, previous?: Stage, fallback?: string) {
     const { row, checkout } = stage;
-    const previous = reviews.get(key(stage));
-    reviews.delete(key(stage));
     const range = reviewRange(task, fallback);
     if (!range) return;
-    const { base, head } = range;
+    const { base } = range;
+    const head = range.head === "HEAD" ? await committedTip(checkout) : range.head;
+    if (!head) return;
     const mode = head === "WORKTREE" ? "WORKTREE" : "COMMIT";
     const prompt = /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)?.[1]
       ?? /^Original prompt:[ \t]*(.+)$/im.exec(task)?.[1];
-    if (row.role === "conformance-reviewer" && !prompt?.trim()) return;
+    if (!previous && row.role === "conformance-reviewer" && !prompt?.trim()) return;
     const rules = [...task.matchAll(/^Rules:[ \t]*(.+\.md)$/gm)].flatMap(([, path]) => {
       const text = read(resolve(checkout.toplevel, path));
       return text ? [`${path}\n${text}`] : [];
@@ -212,22 +247,21 @@ export function createReplayCapture(deps: Deps) {
     row.reviewed_range = `${base}..${head}`;
     row.inputs.head_mode = mode;
     row.inputs.origin_prompt = prompt;
-    const repaired = /^Repaired findings:[ \t]*(.+)$/m.exec(task)?.[1]
-      ?? (row.role === "conformance-reviewer" ? /^Re-audit:[ \t]*(.+)$/m.exec(task)?.[1] : undefined);
-    const ids = previous?.row.observed.selected_finding_ids ?? [];
-    const selected = repaired ? ids.filter(id => repaired.match(/\b[GF]\d+\b/g)?.includes(id)) : ids;
-    if (previous && (!repaired || selected.length) && previous.row.inputs.head_mode === mode && previous.row.spec_path === row.spec_path &&
-        previous.row.plan_path === plan && JSON.stringify(previous.row.anchors) === JSON.stringify(row.anchors) &&
-        (base === previous.row.base_sha || (mode === "COMMIT" && base === previous.row.head_sha))) {
+    row.inputs.diff_before = await patch(checkout, base, head);
+    if (previous) {
       const before = previous.row;
-      const after = await patch(checkout, before.base_sha!, mode === "COMMIT" ? "HEAD" : "WORKTREE");
-      if (after !== undefined && after !== before.inputs.diff_before) {
-        before.observed.selected_finding_ids = selected;
-        before.observed.repair_diff = after;
-        writeReplaySnapshot(previous.metadata, before);
+      const selected = await correlatedFindings(before, stage, task);
+      if (selected) {
+        const after = mode === "WORKTREE" ? row.inputs.diff_before : await patch(checkout, before.base_sha!, "HEAD");
+        if (after !== undefined && after !== before.inputs.diff_before) {
+          before.observed.selected_finding_ids = selected;
+          before.observed.repair_diff = after;
+          writeReplaySnapshot(previous.metadata, before);
+          row.inputs.origin_prompt ??= before.inputs.origin_prompt;
+        }
       }
     }
-    row.inputs.diff_before = await patch(checkout, base, head);
+    if (row.role === "conformance-reviewer" && !row.inputs.origin_prompt?.trim()) return;
     if (row.inputs.diff_before) return stage;
   }
 
@@ -235,12 +269,15 @@ export function createReplayCapture(deps: Deps) {
     const { agent, task, cwd } = child;
     const apply = agent === "spec-council-applier";
     if (!apply && agent !== "conformance-reviewer" && agent !== "wave-reviewer") return;
+    const checkout = await checkoutOf(cwd, deps.git, deps.jj);
+    if (!checkout) return;
+    const reviewKey = key(run, agent, checkout);
+    const previous = reviews.get(reviewKey);
+    reviews.delete(reviewKey);
     const spec = /\bSpec:[ \t]*(.+?\.md)(?=\.|\s|$)/m.exec(task)?.[1];
     if (!spec) return;
     const spec_before = read(resolve(cwd, spec));
     if (!spec_before) return;
-    const checkout = await checkoutOf(cwd, deps.git, deps.jj);
-    if (!checkout) return;
     const metadata = await replayMetadataDir(checkout, deps.git);
     if (!metadata) return;
     const id = randomUUID().replaceAll("-", "").slice(0, 12);
@@ -250,13 +287,8 @@ export function createReplayCapture(deps: Deps) {
       case_validity: "verified-catch-rate", inputs: { spec_before }, observed: { changed: true },
     };
     const stage = { checkout, metadata, row };
-    if (!apply) return review(stage, task, fallback);
-    try {
-      const head = checkout.via === "jj"
-        ? await deps.jj?.(["--ignore-working-copy", "--color=never", "log", "-r", "@-", "--no-graph", "-T", "commit_id"], checkout.toplevel)
-        : await deps.git(["rev-parse", "HEAD"], checkout.toplevel);
-      if (head?.code === 0 && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head.stdout.trim())) row.base_sha = head.stdout.trim();
-    } catch { /* A draft is replayable even without a checkout. */ }
+    if (!apply) return review(stage, task, previous, fallback);
+    row.base_sha = await committedTip(checkout);
     const paths = task.split("Member critiques (probe evidence only):")[1]?.split("Human input")[0]
       .split(/\r?\n/).map(line => line.trim()).filter(isAbsolute) ?? [];
     row.inputs.member_critiques = [...new Set([...paths, ...members])].flatMap(path => {
@@ -296,7 +328,7 @@ export function createReplayCapture(deps: Deps) {
         const ids = selectedFindings(stage.row.role, output);
         if (!ids) continue;
         stage.row.observed = { changed: true, selected_finding_ids: ids, findings_text: output };
-        reviews.set(key(stage), stage);
+        reviews.set(key(stage.row.run_id, stage.row.role, stage.checkout), stage);
       }
     },
     audit(text?: string) {
