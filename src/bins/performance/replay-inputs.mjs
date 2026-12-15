@@ -80,7 +80,14 @@ export function bindInputs(values, repos, requested, cwd) {
   return [...groups.values()].flat();
 }
 
-export function explicitCase(group, cwd) {
+function patchPaths(root, input) {
+  if (!input) return new Set();
+  const result = gitRun(["apply", "--numstat", "-z", "-"], root, undefined, { raw: true, input });
+  if (!result.ok) return new Set();
+  return new Set(result.stdout.split("\0").filter(Boolean).map(row => row.replace(/^[^\t]+\t[^\t]+\t/, "")));
+}
+
+export function explicitCase(group, cwd, warnings) {
   const { repo: { primary }, role, spec, plan, ledger, diff, range, outcome } = group;
   const paths = [];
   const load = value => {
@@ -119,15 +126,29 @@ export function explicitCase(group, cwd) {
     inputs.ledger = load(path);
     inputs.target = row ?? /^pending:[ \t]*(\d+)\s*\|/m.exec(inputs.ledger)?.[1] ?? /^\|\s*(\d+)\s*\|\s*open\s*\|/m.exec(inputs.ledger)?.[1];
   }
-  let observed;
-  if (outcome) {
-    const after = commit(primary, outcome);
-    const bytes = after ? patch(primary, head ?? base ?? commit(primary, `${after}^`), after) : load(outcome);
-    if (role.startsWith("spec-council-") && parseAudit(bytes ?? "")?.some(item => item.disposition === "applied")) observed = { audit_output: bytes };
-    else if (bytes && bytes !== inputs.diff_before && /^diff --git |^--- .+\r?\n\+\+\+ /m.test(bytes)) observed = { repair_diff: bytes };
-    if (!observed) throw Error(`Cannot verify outcome=${outcome}`);
-  }
+  let observed, outcome_basis;
+  if (outcome && role.startsWith("spec-council-")) {
+    const audit_output = load(outcome);
+    const applied = parseAudit(audit_output ?? "")?.filter(item => item.disposition === "applied").length;
+    if (!applied) throw Error(`Cannot verify council audit for ${role}`);
+    observed = { audit_output };
+    outcome_basis = `applied council audit (${applied} applied)`;
+  } else if (outcome && role.endsWith("-reviewer")) {
+    const after = commit(primary, outcome), tip = head ?? inputs.base_sha;
+    const warning = `${group.repo.repo}: ${role} outcome_rejected: `;
+    if (after && (!tip || after === tip || git(primary, "merge-base", "--is-ancestor", tip, after) === undefined)) {
+      warnings.push(warning + "commit is not a verified strict descendant of the reviewed tip");
+    } else {
+      const repair_diff = after ? patch(primary, commit(primary, `${after}^`), after) : load(outcome);
+      const reviewed = patchPaths(primary, inputs.diff_before);
+      const overlap = [...patchPaths(primary, repair_diff)].filter(path => reviewed.has(path)).length;
+      if (repair_diff !== inputs.diff_before && overlap) {
+        observed = { repair_diff };
+        outcome_basis = `${after ? "descendant commit" : "patch"} overlapping ${overlap} reviewed file${overlap === 1 ? "" : "s"}`;
+      } else warnings.push(warning + "expected a distinct repair patch overlapping reviewed files");
+    }
+  } else if (outcome) throw Error(`Cannot verify outcome for ${role}`);
   const times = paths.map(path => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0);
   const capturedAt = times.length ? new Date(Math.max(...times)).toISOString() : head && git(primary, "log", "-1", "--format=%cI", head)?.trim();
-  return { role, inputs, observed, capturedAt, specPath: spec && resolve(cwd, spec), provenance: "user-supplied" };
+  return { role, inputs, observed, outcome_basis, capturedAt, specPath: spec && resolve(cwd, spec), provenance: "user-supplied" };
 }

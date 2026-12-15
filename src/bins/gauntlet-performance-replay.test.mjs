@@ -74,6 +74,8 @@ for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git
   assert.deepEqual(discover(...args), next);
   write(join(root, "audit"), "Applied: [major] raised-by: [one] correct limit\nDeferred: none\nRejected: none");
   const paired = discover("--role", member, "--input", `spec:${spec}`, "--input", `spec:${spec},outcome=audit`);
+  assert.equal(paired.cases.find(c => c.provenance === "user-supplied").outcome_basis, "applied council audit (1 applied)");
+  assert.doesNotMatch(JSON.stringify(paired), /correct limit/);
   assert.deepEqual(paired.cases.map(c => [c.provenance, c.validity]).sort(), [
     ["captured-snapshot", "verified-catch-rate"], ["git-telemetry", "non-catch-rate"], ["user-supplied", "verified-catch-rate"],
   ]);
@@ -147,11 +149,37 @@ test("typed bindings, anchored work, drift and paired outcomes across repositori
   write(join(root, "repair.patch"), "diff --git a/feature b/feature\n--- a/feature\n+++ b/feature\n@@ -1 +1 @@\n-first\n+fixed\n");
   assert.notEqual(invoke("--role", member, "--input", `spec:${spec},outcome=plan`).status, 0);
   assert.notEqual(invoke("--role", "wave-reviewer", "--input", `range:${base}..${head}..${base}`).status, 0);
-  const out = discover("--role", "wave-reviewer", "--input", `spec:${spec}`, "--input", `range:${base}..${head},outcome=repair.patch`);
+  const review = ["--role", "wave-reviewer", "--input", `spec:${spec}`, "--input", `range:${base}..${head},outcome=repair.patch`];
+  const out = discover(...review);
   assert.equal(out.cases[0].provenance, "user-supplied");
   assert.equal(out.cases[0].validity, "verified-catch-rate");
+  assert.equal(out.cases[0].outcome_basis, "patch overlapping 1 reviewed file");
   assert.equal(Object.values(out.coverage)[0].verifiedCatchRate, 1);
+  write(join(root, "repair.patch"), "--- a/unrelated\n+++ b/unrelated\n@@ -1 +1 @@\n-old\n+new\n");
+  const rejected = discover(...review);
+  assert.equal(rejected.cases[0].validity, "non-catch-rate");
+  assert.match(rejected.warnings.join("\n"), /outcome_rejected: .*overlap/);
 });
+
+for (const [kind, path] of [["descendant repair", "feature"], ["unrelated commit", "other"], ["sibling commit", "feature"]]) {
+  test(`explicit reviewer outcome: ${kind}`, t => {
+    const { root, base, head, git, write, discover } = fixture(t);
+    if (kind === "sibling commit") git("reset", "-q", "--mixed", base);
+    write(join(root, path), "judge-only-answer");
+    git("add", path); git("commit", "-qm", "outcome");
+    const result = discover("--role", "wave-reviewer", "--input", `spec:${spec}`, "--input", `commit:${head},outcome=${git("rev-parse", "HEAD")}`);
+    const row = result.cases.find(c => c.provenance === "user-supplied");
+    assert.doesNotMatch(JSON.stringify(result), /judge-only-answer/);
+    if (kind === "descendant repair") {
+      assert.equal(row.validity, "verified-catch-rate");
+      assert.equal(row.outcome_basis, "descendant commit overlapping 1 reviewed file");
+    } else {
+      assert.equal(row.validity, "non-catch-rate");
+      assert.equal(row.judgeOutcomeRef, null);
+      assert.match(result.warnings.join("\n"), /outcome_rejected: .*descendant|outcome_rejected: .*overlap/);
+    }
+  });
+}
 
 test("plain jj metadata provides snapshots without Git history", { skip: spawnSync("jj", ["--version"]).status !== 0 }, t => {
   const { dir, env, discover } = fixture(t);

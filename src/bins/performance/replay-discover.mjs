@@ -125,6 +125,7 @@ export async function discoverReplay(args, payloads) {
     const round = row.runId && row.roundId && JSON.stringify([repo.repo, role, row.runId, row.roundId]);
     const item = { id, repo: repo.repo, role, provenance, validity: verified ? "verified-catch-rate" : "non-catch-rate",
       validityNote: verified ? "paired pre-change input" : role.startsWith("spec-council-") ? "post-council or unpaired (not catch-rate)" : "landed or unpaired (not catch-rate)",
+      outcome_basis: row.outcome_basis,
       capturedAt: row.capturedAt ?? null, inputDigest, inputsSummary: Object.keys(inputs).filter(key => inputs[key] !== undefined).sort(),
       inputRefs: { specPath, baseSha: inputs.base_sha, caseId: id }, judgeOutcomeRef: verified ? digest(observed) : null };
     candidates.push({ item, identity, round, payload: payloads && { primary: row.primary ?? repo.primary, specPath, inputs, observed } });
@@ -147,7 +148,7 @@ export async function discoverReplay(args, payloads) {
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
   }
   if (repos.length) scanSessions(values["sessions-dir"] ?? join(agentDir, "sessions"), repos, emit, warnings);
-  for (const group of groups) emit(group.repo, explicitCase(group, cwd));
+  for (const group of groups) emit(group.repo, explicitCase(group, cwd, warnings));
   const cases = [], seen = new Set();
   candidates.sort((a, b) => provenanceOrder.indexOf(a.item.provenance) - provenanceOrder.indexOf(b.item.provenance) || caseOrder(a.item, b.item));
   for (const { item, identity, round, payload } of candidates) {

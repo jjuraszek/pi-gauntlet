@@ -2705,7 +2705,13 @@ function bindInputs(values, repos, requested, cwd) {
   }
   return [...groups.values()].flat();
 }
-function explicitCase(group, cwd) {
+function patchPaths(root, input) {
+  if (!input) return /* @__PURE__ */ new Set();
+  const result = gitRun(["apply", "--numstat", "-z", "-"], root, void 0, { raw: true, input });
+  if (!result.ok) return /* @__PURE__ */ new Set();
+  return new Set(result.stdout.split("\0").filter(Boolean).map((row) => row.replace(/^[^\t]+\t[^\t]+\t/, "")));
+}
+function explicitCase(group, cwd, warnings) {
   const { repo: { primary }, role, spec, plan, ledger, diff, range, outcome } = group;
   const paths = [];
   const load = (value) => {
@@ -2744,17 +2750,31 @@ function explicitCase(group, cwd) {
     inputs.ledger = load(path);
     inputs.target = row ?? /^pending:[ \t]*(\d+)\s*\|/m.exec(inputs.ledger)?.[1] ?? /^\|\s*(\d+)\s*\|\s*open\s*\|/m.exec(inputs.ledger)?.[1];
   }
-  let observed;
-  if (outcome) {
-    const after = commit(primary, outcome);
-    const bytes = after ? patch(primary, head ?? base ?? commit(primary, `${after}^`), after) : load(outcome);
-    if (role.startsWith("spec-council-") && parseAudit(bytes ?? "")?.some((item) => item.disposition === "applied")) observed = { audit_output: bytes };
-    else if (bytes && bytes !== inputs.diff_before && /^diff --git |^--- .+\r?\n\+\+\+ /m.test(bytes)) observed = { repair_diff: bytes };
-    if (!observed) throw Error(`Cannot verify outcome=${outcome}`);
-  }
+  let observed, outcome_basis;
+  if (outcome && role.startsWith("spec-council-")) {
+    const audit_output = load(outcome);
+    const applied = parseAudit(audit_output ?? "")?.filter((item) => item.disposition === "applied").length;
+    if (!applied) throw Error(`Cannot verify council audit for ${role}`);
+    observed = { audit_output };
+    outcome_basis = `applied council audit (${applied} applied)`;
+  } else if (outcome && role.endsWith("-reviewer")) {
+    const after = commit(primary, outcome), tip = head ?? inputs.base_sha;
+    const warning = `${group.repo.repo}: ${role} outcome_rejected: `;
+    if (after && (!tip || after === tip || git2(primary, "merge-base", "--is-ancestor", tip, after) === void 0)) {
+      warnings.push(warning + "commit is not a verified strict descendant of the reviewed tip");
+    } else {
+      const repair_diff = after ? patch(primary, commit(primary, `${after}^`), after) : load(outcome);
+      const reviewed = patchPaths(primary, inputs.diff_before);
+      const overlap = [...patchPaths(primary, repair_diff)].filter((path) => reviewed.has(path)).length;
+      if (repair_diff !== inputs.diff_before && overlap) {
+        observed = { repair_diff };
+        outcome_basis = `${after ? "descendant commit" : "patch"} overlapping ${overlap} reviewed file${overlap === 1 ? "" : "s"}`;
+      } else warnings.push(warning + "expected a distinct repair patch overlapping reviewed files");
+    }
+  } else if (outcome) throw Error(`Cannot verify outcome for ${role}`);
   const times = paths.map((path) => statSync3(path, { throwIfNoEntry: false })?.mtimeMs ?? 0);
   const capturedAt = times.length ? new Date(Math.max(...times)).toISOString() : head && git2(primary, "log", "-1", "--format=%cI", head)?.trim();
-  return { role, inputs, observed, capturedAt, specPath: spec && resolve4(cwd, spec), provenance: "user-supplied" };
+  return { role, inputs, observed, outcome_basis, capturedAt, specPath: spec && resolve4(cwd, spec), provenance: "user-supplied" };
 }
 
 // src/bins/performance/replay-sessions.mjs
@@ -3176,6 +3196,7 @@ async function discoverReplay(args, payloads) {
       provenance,
       validity: verified ? "verified-catch-rate" : "non-catch-rate",
       validityNote: verified ? "paired pre-change input" : role.startsWith("spec-council-") ? "post-council or unpaired (not catch-rate)" : "landed or unpaired (not catch-rate)",
+      outcome_basis: row.outcome_basis,
       capturedAt: row.capturedAt ?? null,
       inputDigest,
       inputsSummary: Object.keys(inputs).filter((key4) => inputs[key4] !== void 0).sort(),
@@ -3210,7 +3231,7 @@ async function discoverReplay(args, payloads) {
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
   }
   if (repos.length) scanSessions(values["sessions-dir"] ?? join9(agentDir, "sessions"), repos, emit, warnings);
-  for (const group of groups) emit(group.repo, explicitCase(group, cwd));
+  for (const group of groups) emit(group.repo, explicitCase(group, cwd, warnings));
   const cases = [], seen = /* @__PURE__ */ new Set();
   candidates.sort((a, b) => provenanceOrder.indexOf(a.item.provenance) - provenanceOrder.indexOf(b.item.provenance) || caseOrder(a.item, b.item));
   for (const { item, identity, round, payload } of candidates) {
