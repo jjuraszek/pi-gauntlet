@@ -54,6 +54,7 @@ for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git
   const before = git("show-ref");
   const args = ["--role", "plan-writer", "--role", "wave-reviewer", "--role", member];
   const first = discover(...args);
+  assert.equal(first.cases.find(c => c.role === member).inputRefs.baseSha, base);
   assert.equal(first.slots.find(s => s.role === "plan-writer").pooledRuns, 1);
   assert.deepEqual(first.slots.find(s => s.role === "plan-writer").historyModels, ["past/model"]);
   assert.deepEqual(first.cases.map(c => c.role).sort(), ["plan-writer", member, "wave-reviewer"]);
@@ -73,8 +74,9 @@ for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git
   assert.deepEqual(discover(...args), next);
   write(join(root, "audit"), "Applied: [major] raised-by: [one] correct limit\nDeferred: none\nRejected: none");
   const paired = discover("--role", member, "--input", `spec:${spec}`, "--input", `spec:${spec},outcome=audit`);
-  assert.deepEqual(paired.cases.map(c => c.provenance).sort(), ["captured-snapshot", "user-supplied"]);
-  assert.ok(paired.cases.every(c => c.validity === "verified-catch-rate"));
+  assert.deepEqual(paired.cases.map(c => [c.provenance, c.validity]).sort(), [
+    ["captured-snapshot", "verified-catch-rate"], ["git-telemetry", "non-catch-rate"], ["user-supplied", "verified-catch-rate"],
+  ]);
 });
 
 test("old nested worktree sessions reconstruct complete children only, including an applied draft", t => {
@@ -119,6 +121,7 @@ test("old nested worktree sessions reconstruct complete children only, including
   const cases = out.cases.filter(c => c.provenance === "session-transcript");
   assert.deepEqual(cases.map(c => c.role).sort(), [reviewer, reviewer, reviewer, member, "wave-reviewer"]);
   assert.deepEqual(cases.filter(c => c.validity === "verified-catch-rate").map(c => c.role).sort(), [reviewer, member]);
+  assert.equal(cases.find(c => c.role === member).inputRefs.baseSha, base);
   assert.match(out.warnings.join(" "), /cwd/);
 });
 
@@ -154,9 +157,11 @@ test("plain jj metadata provides snapshots without Git history", { skip: spawnSy
   const { dir, env, discover } = fixture(t);
   const jj = join(dir, "plain");
   execFileSync("jj", ["git", "init", "--no-colocate", jj], { env });
-  assert.ok(writeReplaySnapshot(join(jj, ".jj"), snapshot));
+  const base_sha = execFileSync("jj", ["log", "-r", "@", "--no-graph", "-T", "commit_id"], { cwd: jj, env, encoding: "utf8" });
+  assert.ok(writeReplaySnapshot(join(jj, ".jj"), { ...snapshot, base_sha }));
   const out = discover("--dir", jj, "--role", member);
   assert.deepEqual(out.cases.map(c => c.provenance), ["captured-snapshot"]);
+  assert.equal(out.cases[0].inputRefs.baseSha, base_sha);
 });
 
 test("slot plans use active profile, exact settings and independent families, not history", t => {
@@ -221,6 +226,7 @@ test("slot plans use active profile, exact settings and independent families, no
     assert.doesNotMatch(JSON.stringify(prepared), /correct limit/);
     const pair = candidate => plan([seat], "--approved", full.approvalDigest, "--pair", JSON.stringify({ root: prepared.root, group: 0, candidate }));
     const tasks = prepared.groups[0].dispatch.tasks;
+    assert.match(tasks[0].task, /No case-time checkout available/);
     write(tasks[0].output, `report one ${tasks[0].cwd} route/gpt-4 members[1]`);
     write(tasks[2].output, `report two ${tasks[2].output} route/claude-3`);
     assert.throws(() => pair(1), /missing evidence/);
@@ -286,19 +292,27 @@ test("check-plan separates missing inputs from rejections and accepts only the d
 
 test("approved parallel replay isolates all seven tasks, stages patches and removes partial trials", async t => {
   const { prepareReplay, disposeReplay, preparePair } = await import("./performance/replay-provision.mjs");
-  const { root: primary, git, head, write, env } = fixture(t);
+  const { discoverReplay } = await import("./performance/replay-discover.mjs");
+  const { root: primary, git, head, write, env, agent } = fixture(t);
   write(join(primary, "feature"), "second");
   const diff_before = git("diff", "--binary") + "\n";
   git("commit", "-qam", "future answer");
   const original = git("worktree", "list", "--porcelain");
   const payloads = new Map();
-  const slots = [member, "spec-council-synthesizer", "wave-reviewer", "conformance-reviewer", "plan-writer", "implementer", "loop-implementer"].map(role => {
+  const chair = "spec-council-synthesizer";
+  const member_critiques = [{ slug: "private-slug", text: "critique" }];
+  assert.ok(writeReplaySnapshot(join(primary, ".git"), { ...snapshot, base_sha: head }));
+  assert.ok(writeReplaySnapshot(join(primary, ".git"), { ...snapshot, base_sha: head, role: chair, inputs: { ...snapshot.inputs, member_critiques } }));
+  const { cases } = await discoverReplay(["--dir", primary, "--sessions-dir", agent, "--role", member, "--role", chair], payloads);
+  const slots = [member, chair, "wave-reviewer", "conformance-reviewer", "plan-writer", "implementer", "loop-implementer"].map(role => {
     const inputs = { base_sha: head, spec_before: "draft", task_requirements: `### Task 2: do work\nSpec: ${primary}/${spec}`, target: "2",
       ledger: `base: ${head}\niterations: 4\npending: 3 | home | ${head}\n| 2 | open | 0 | |\n## Decisions\nrow 2 done | secret answer`,
-      member_critiques: [{ slug: "private-slug", text: "critique" }], origin_prompt: "exact\nprompt" };
+      origin_prompt: "exact\nprompt" };
     if (role.endsWith("-reviewer")) Object.assign(inputs, { diff_before, head_mode: "WORKTREE" });
-    payloads.set(role, { primary, specPath: spec, inputs, observed: { repair_diff: "secret answer" } });
-    return { role, slot: "default", baseline: "a/old", candidates: ["b/new:high"], selected: [{ id: role }] };
+    let id = role;
+    if (role.startsWith("spec-council-")) id = cases.find(c => c.role === role && c.provenance === "captured-snapshot").id;
+    else payloads.set(id, { primary, specPath: spec, inputs, observed: { repair_diff: "secret answer" } });
+    return { role, slot: "default", baseline: "a/old", candidates: ["b/new:high"], selected: [{ id }] };
   });
   assert.throws(() => disposeReplay(prepareReplay({ slots: [], repos: [{ roots: [realpathSync(tmpdir())] }] }, payloads).root), /temp.*checkout/);
   const run = prepareReplay({ slots }, payloads);
@@ -328,6 +342,8 @@ test("approved parallel replay isolates all seven tasks, stages patches and remo
         } else {
           assert.equal(local("status", "--porcelain"), agent === "loop-implementer" ? "?? doc/" : "");
           if (agent.startsWith("spec-")) {
+            assert.equal(readFileSync(join(cwd, "feature"), "utf8"), "first");
+            assert.doesNotMatch(task, /No case-time checkout available/);
             assert.equal(outputMode, "file-only");
             assert.match(task, /AC definition: .*ac-classes.md/);
             if (agent.endsWith("synthesizer")) assert.match(task, /Member critiques.*\n.*\/in\//);

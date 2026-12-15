@@ -1,9 +1,9 @@
 import { readdirSync } from "node:fs";
-import { basename, isAbsolute, join, resolve, sep } from "node:path";
+import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { textOf } from "../../../extensions/lib/telemetry-collect.ts";
 import { memberSlugOf, parseAudit } from "../../../extensions/lib/telemetry-council.ts";
 import { isReplayTrial } from "../../../extensions/lib/replay-snapshots.ts";
-import { commit, patch, read, requirements, roles } from "./replay-inputs.mjs";
+import { commit, git, patch, read, requirements, roles } from "./replay-inputs.mjs";
 
 function* sessionFiles(dir, warnings) {
   let entries;
@@ -35,9 +35,12 @@ function applyEdits(before, edits) {
 function transcriptCase(repo, child, files, output, waveBase) {
   const { task, agent, cwd } = child;
   const specPath = /\bSpec:[ \t]*([^;\n]+?\.md)(?=[.;\s]|$)/i.exec(task)?.[1];
+  const absoluteSpec = specPath && resolve(cwd, specPath);
   const source = path => path && (files.get(resolve(cwd, path)) ?? read(resolve(cwd, path)));
   const inputs = { spec_before: source(specPath) };
   let role = agent, observed, headSha;
+  const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
+  const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1];
   if (agent === "spec-council-applier") {
     if (!specPath || !files.get(resolve(cwd, specPath)) || !parseAudit(output)?.some(i => i.disposition === "applied")) return;
     role = "spec-council-member";
@@ -47,10 +50,8 @@ function transcriptCase(repo, child, files, output, waveBase) {
     const paths = /^Member critiques.*?:[ \t]*\r?\n([\s\S]*?)(?=^Coverage:|$(?![\s\S]))/m.exec(task)?.[1]?.trim().split(/\r?\n/) ?? [];
     inputs.member_critiques = paths.map(path => ({ slug: memberSlugOf(path) ?? basename(path, ".md"), text: isAbsolute(path) && read(path) }));
   } else if (agent !== "spec-council-member") {
-    const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
-    const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1] ?? waveBase;
     const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)[ \t]*(\w+)/m.exec(task)?.[1];
-    inputs.base_sha = commit(repo.primary, base);
+    inputs.base_sha = commit(repo.primary, base ?? waveBase);
     if (agent.endsWith("-reviewer")) {
       headSha = commit(repo.primary, head);
       if (headSha) inputs.head_mode = "COMMIT";
@@ -73,7 +74,15 @@ function transcriptCase(repo, child, files, output, waveBase) {
       if (!inputs.target || /^pending:[ \t]*(\d+)\s*\|/m.exec(inputs.ledger)?.[1] !== inputs.target) inputs.ledger = undefined;
     }
   }
-  return { role, specPath: specPath && resolve(cwd, specPath), inputs, observed, headSha };
+  if (role.startsWith("spec-council-") && repo.kind === "git") {
+    inputs.base_sha = commit(repo.primary, base);
+    const root = repo.roots.find(r => absoluteSpec?.startsWith(r + sep));
+    if (!inputs.base_sha && root) {
+      const added = git(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", relative(root, absoluteSpec))?.trim();
+      if (added) inputs.base_sha = commit(repo.primary, `${added}^`) ?? added;
+    }
+  }
+  return { role, specPath: absoluteSpec, inputs, observed, headSha };
 }
 
 // Only a delta naming this review's repaired findings can attest to its earlier commit range.

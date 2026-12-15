@@ -251,6 +251,12 @@ export function createReplayCapture(deps: Deps) {
     };
     const stage = { checkout, metadata, row };
     if (!apply) return review(stage, task, fallback);
+    try {
+      const head = checkout.via === "jj"
+        ? await deps.jj?.(["--ignore-working-copy", "--color=never", "log", "-r", "@-", "--no-graph", "-T", "commit_id"], checkout.toplevel)
+        : await deps.git(["rev-parse", "HEAD"], checkout.toplevel);
+      if (head?.code === 0 && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head.stdout.trim())) row.base_sha = head.stdout.trim();
+    } catch { /* A draft is replayable even without a checkout. */ }
     const paths = task.split("Member critiques (probe evidence only):")[1]?.split("Human input")[0]
       .split(/\r?\n/).map(line => line.trim()).filter(isAbsolute) ?? [];
     row.inputs.member_critiques = [...new Set([...paths, ...members])].flatMap(path => {

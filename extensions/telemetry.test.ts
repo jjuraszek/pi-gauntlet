@@ -74,6 +74,7 @@
           const gitDir = wt ? `${primary}/.git/worktrees/${wt.split("/").pop()}` : `${primary}/.git`;
           return { code: 0, stdout: `${toplevel}\n${gitDir}\n${primary}/.git\n`, stderr: "" };
         }
+        if (args.join(" ") === "rev-parse HEAD") return { code: 0, stdout: "a".repeat(40) + "\n", stderr: "" };
         if (args[0] === "rev-parse" && args.includes("--abbrev-ref")) return { code: 0, stdout: "gh-33\n", stderr: "" };
         if (args[0] === "config") return { code: 0, stdout: (args[1] === "user.name" ? "Tester" : "t@example.com") + "\n", stderr: "" };
         if (args[0] === "ls-files") return { code: 0, stdout: "", stderr: "" };
@@ -1484,6 +1485,7 @@
     const chair = rows.find(r => r.role === "spec-council-synthesizer")!;
     assert.deepEqual(chair.inputs.member_critiques?.map(c => c.text).sort(), ["another probe", "probe text"]);
     for (const row of rows) {
+      assert.equal(row.base_sha, "a".repeat(40));
       assert.equal(row.inputs.spec_before, "# Spec\n");
       assert.equal(row.observed.spec_after, "revised draft");
       assert.equal(row.observed.audit_output, AUDIT_TEXT);

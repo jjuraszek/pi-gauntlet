@@ -7,6 +7,7 @@ import { sha256 } from "../../../extensions/lib/plan-check.ts";
 import { listReplaySnapshots, replayMetadataDir } from "../../../extensions/lib/replay-snapshots.ts";
 import { TELEMETRY_REF, telemetryRepo, trackingRef } from "../../../extensions/lib/telemetry-branch.ts";
 import { isSpecPath } from "../../../extensions/lib/telemetry-paths.ts";
+import { vcsFor } from "../../../extensions/lib/vcs.ts";
 import { parseRecord } from "../../../extensions/lib/telemetry-record.ts";
 import { bindInputs, commit, complete, explicitCase, git, patch, roles } from "./replay-inputs.mjs";
 import { scanSessions } from "./replay-sessions.mjs";
@@ -76,8 +77,7 @@ function committedCases(repo, runs, requested, emit) {
       const common = { specPath, capturedAt: run?.shipped_at ?? rest.at(-1), runId: run?.run_id, provenance: "git-telemetry" };
       for (const role of requested) {
         if (!["spec-council-member", "plan-writer", "wave-reviewer"].includes(role)) continue;
-        const inputs = { spec_before };
-        if (role !== "spec-council-member") inputs.base_sha = base_sha;
+        const inputs = { spec_before, base_sha: role === "spec-council-member" ? base_sha ?? head : base_sha };
         if (role === "wave-reviewer") inputs.diff_before = patch(root, base_sha, head);
         emit(repo, { ...common, role, inputs });
       }
@@ -127,18 +127,22 @@ export async function discoverReplay(args, payloads) {
       validityNote: verified ? "paired pre-change input" : role.startsWith("spec-council-") ? "post-council or unpaired (not catch-rate)" : "landed or unpaired (not catch-rate)",
       capturedAt: row.capturedAt ?? null, inputDigest, inputsSummary: Object.keys(inputs).filter(key => inputs[key] !== undefined).sort(),
       inputRefs: { specPath, baseSha: inputs.base_sha, caseId: id }, judgeOutcomeRef: verified ? digest(observed) : null };
-    candidates.push({ item, identity, round, payload: payloads && { primary: repo.primary, specPath, inputs, observed } });
+    candidates.push({ item, identity, round, payload: payloads && { primary: row.primary ?? repo.primary, specPath, inputs, observed } });
   }
   for (const repo of repos) {
     const runs = repo.kind === "git" ? records(repo, warnings) : [];
+    const store = repo.kind === "jj" && vcsFor(repo.primary)?.run(["--ignore-working-copy", "git", "root"], repo.primary);
+    const archiveRoot = store?.ok ? store.stdout : repo.primary;
     for (const { role, slot } of matrix) {
       if (requests && !requests.some(m => m.repo === repo.repo && m.role === role && m.slot === slot)) continue;
       const historyModels = [...new Set(runs.flatMap(r => r.derived?.personas?.[role]?.models ?? []))].sort();
       slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
     }
     if (repo.metadata) for (const row of listReplaySnapshots(repo.metadata, undefined, warning => warnings.push(warning))) {
+      const council = row.role.startsWith("spec-council-");
       emit(repo, { role: row.role, provenance: "captured-snapshot", runId: row.run_id, roundId: row.round_id, capturedAt: row.captured_at,
-        inputs: { ...row.inputs, base_sha: row.base_sha }, observed: row.observed, specPath: row.spec_path });
+        inputs: { ...row.inputs, base_sha: council ? commit(archiveRoot, row.base_sha) : row.base_sha },
+        primary: council ? archiveRoot : repo.primary, observed: row.observed, specPath: row.spec_path });
     }
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
   }

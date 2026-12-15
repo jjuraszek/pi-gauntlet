@@ -382,6 +382,10 @@ var runBinary = (bin) => (args, cwd, timeoutMs = 1e4, options = {}) => {
   return { ok: !timedOut && r.status === 0, code: timedOut ? 1 : r.status ?? 1, stdout: options.raw ? r.stdout ?? "" : (r.stdout ?? "").trim(), stderr };
 };
 var gitRun = runBinary("git");
+function vcsFor(absPath) {
+  const co = checkoutOfSync(absPath);
+  return co && { kind: co.via, root: co.toplevel, run: runBinary(co.via) };
+}
 
 // extensions/lib/telemetry-branch.ts
 var TELEMETRY_REF = "refs/telemetry/records";
@@ -1250,7 +1254,7 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
 
 // src/bins/performance/replay-discover.mjs
 import { homedir } from "node:os";
-import { dirname as dirname5, isAbsolute as isAbsolute5, join as join9, relative as relative3 } from "node:path";
+import { dirname as dirname5, isAbsolute as isAbsolute5, join as join9, relative as relative4 } from "node:path";
 import { parseArgs } from "node:util";
 
 // extensions/lib/plan-check.ts
@@ -2468,7 +2472,7 @@ function explicitCase(group, cwd) {
 
 // src/bins/performance/replay-sessions.mjs
 import { readdirSync as readdirSync2 } from "node:fs";
-import { basename as basename5, isAbsolute as isAbsolute3, join as join6, resolve as resolve5, sep } from "node:path";
+import { basename as basename5, isAbsolute as isAbsolute3, join as join6, relative as relative2, resolve as resolve5, sep } from "node:path";
 function* sessionFiles(dir, warnings) {
   let entries;
   try {
@@ -2499,9 +2503,12 @@ function applyEdits(before, edits) {
 function transcriptCase(repo, child, files, output, waveBase) {
   const { task, agent, cwd } = child;
   const specPath = /\bSpec:[ \t]*([^;\n]+?\.md)(?=[.;\s]|$)/i.exec(task)?.[1];
+  const absoluteSpec = specPath && resolve5(cwd, specPath);
   const source = (path) => path && (files.get(resolve5(cwd, path)) ?? read(resolve5(cwd, path)));
   const inputs = { spec_before: source(specPath) };
   let role = agent, observed, headSha;
+  const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
+  const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1];
   if (agent === "spec-council-applier") {
     if (!specPath || !files.get(resolve5(cwd, specPath)) || !parseAudit(output)?.some((i) => i.disposition === "applied")) return;
     role = "spec-council-member";
@@ -2511,10 +2518,8 @@ function transcriptCase(repo, child, files, output, waveBase) {
     const paths = /^Member critiques.*?:[ \t]*\r?\n([\s\S]*?)(?=^Coverage:|$(?![\s\S]))/m.exec(task)?.[1]?.trim().split(/\r?\n/) ?? [];
     inputs.member_critiques = paths.map((path) => ({ slug: memberSlugOf(path) ?? basename5(path, ".md"), text: isAbsolute3(path) && read(path) }));
   } else if (agent !== "spec-council-member") {
-    const range = /^Review range:[ \t]*(\w+)\.\.(\w+)/m.exec(task);
-    const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:|base:)[ \t]*(\w+)/im.exec(task)?.[1] ?? waveBase;
     const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)[ \t]*(\w+)/m.exec(task)?.[1];
-    inputs.base_sha = commit(repo.primary, base);
+    inputs.base_sha = commit(repo.primary, base ?? waveBase);
     if (agent.endsWith("-reviewer")) {
       headSha = commit(repo.primary, head);
       if (headSha) inputs.head_mode = "COMMIT";
@@ -2534,7 +2539,15 @@ function transcriptCase(repo, child, files, output, waveBase) {
       if (!inputs.target || /^pending:[ \t]*(\d+)\s*\|/m.exec(inputs.ledger)?.[1] !== inputs.target) inputs.ledger = void 0;
     }
   }
-  return { role, specPath: specPath && resolve5(cwd, specPath), inputs, observed, headSha };
+  if (role.startsWith("spec-council-") && repo.kind === "git") {
+    inputs.base_sha = commit(repo.primary, base);
+    const root = repo.roots.find((r) => absoluteSpec?.startsWith(r + sep));
+    if (!inputs.base_sha && root) {
+      const added = git(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", relative2(root, absoluteSpec))?.trim();
+      if (added) inputs.base_sha = commit(repo.primary, `${added}^`) ?? added;
+    }
+  }
+  return { role, specPath: absoluteSpec, inputs, observed, headSha };
 }
 function pairReview(repo, previous, row, task) {
   const ids = /^Repaired findings:[ \t]*(.+)$/m.exec(task)?.[1].match(/\b[GF]\d+\b/g);
@@ -2744,7 +2757,7 @@ import { execFileSync as execFileSync2 } from "node:child_process";
 import { randomInt, randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync as mkdirSync2, mkdtempSync as mkdtempSync2, readFileSync as readFileSync6, realpathSync as realpathSync3, rmSync as rmSync2, writeFileSync as writeFileSync2 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
-import { basename as basename6, dirname as dirname4, isAbsolute as isAbsolute4, join as join8, relative as relative2 } from "node:path";
+import { basename as basename6, dirname as dirname4, isAbsolute as isAbsolute4, join as join8, relative as relative3 } from "node:path";
 import { fileURLToPath } from "node:url";
 var skills = fileURLToPath(new URL(import.meta.url.endsWith("/replay-provision.mjs") ? "../../../skills/" : "../skills/", import.meta.url));
 var gauntlet = join8(skills, "gauntlet");
@@ -2963,7 +2976,7 @@ function preparePair({ root, group, candidate }, { slots, judge, approvalDigest 
 function prepareReplay({ slots, repos = [], approvalDigest }, payloads) {
   const temp = realpathSync3(tmpdir2());
   for (const { roots } of repos) for (const checkout of roots) {
-    const path = relative2(checkout, temp);
+    const path = relative3(checkout, temp);
     if (path !== ".." && !path.startsWith("../")) throw Error("Replay temp location inside a source checkout");
   }
   const root = mkdtempSync2(join8(temp, "gauntlet-replay-"));
@@ -3067,8 +3080,7 @@ function committedCases(repo, runs, requested, emit) {
       const common = { specPath, capturedAt: run?.shipped_at ?? rest.at(-1), runId: run?.run_id, provenance: "git-telemetry" };
       for (const role of requested) {
         if (!["spec-council-member", "plan-writer", "wave-reviewer"].includes(role)) continue;
-        const inputs = { spec_before };
-        if (role !== "spec-council-member") inputs.base_sha = base_sha;
+        const inputs = { spec_before, base_sha: role === "spec-council-member" ? base_sha ?? head : base_sha };
         if (role === "wave-reviewer") inputs.diff_before = patch(root, base_sha, head);
         emit(repo, { ...common, role, inputs });
       }
@@ -3118,7 +3130,7 @@ async function discoverReplay(args, payloads) {
     const verified = role.startsWith("spec-council-") ? !!observed?.audit_output : role.endsWith("-reviewer") && typeof observed?.repair_diff === "string" && observed.repair_diff !== inputs.diff_before;
     const inputDigest = digest(Object.entries(inputs).filter(([, v]) => v !== void 0).sort(([a], [b]) => a.localeCompare(b)));
     const root = repo.roots.find((r) => row.specPath?.startsWith(`${r}/`));
-    const specPath = root && isAbsolute5(row.specPath) ? relative3(root, row.specPath) : row.specPath;
+    const specPath = root && isAbsolute5(row.specPath) ? relative4(root, row.specPath) : row.specPath;
     const identity = digest([repo.repo, role, inputs.base_sha, specPath, inputDigest]);
     const id2 = `${repo.repo.replace(/[^\w.-]+/g, "-")}:${role}:${provenance}:${identity.slice(0, 16)}`;
     const round = row.runId && row.roundId && JSON.stringify([repo.repo, role, row.runId, row.roundId]);
@@ -3135,23 +3147,27 @@ async function discoverReplay(args, payloads) {
       inputRefs: { specPath, baseSha: inputs.base_sha, caseId: id2 },
       judgeOutcomeRef: verified ? digest(observed) : null
     };
-    candidates.push({ item, identity, round, payload: payloads && { primary: repo.primary, specPath, inputs, observed } });
+    candidates.push({ item, identity, round, payload: payloads && { primary: row.primary ?? repo.primary, specPath, inputs, observed } });
   }
   for (const repo of repos) {
     const runs = repo.kind === "git" ? records(repo, warnings) : [];
+    const store = repo.kind === "jj" && vcsFor(repo.primary)?.run(["--ignore-working-copy", "git", "root"], repo.primary);
+    const archiveRoot = store?.ok ? store.stdout : repo.primary;
     for (const { role, slot } of matrix) {
       if (requests && !requests.some((m) => m.repo === repo.repo && m.role === role && m.slot === slot)) continue;
       const historyModels = [...new Set(runs.flatMap((r) => r.derived?.personas?.[role]?.models ?? []))].sort();
       slots.push({ repo: repo.repo, role, slot, historyModels, pooledRuns: runs.length });
     }
     if (repo.metadata) for (const row of listReplaySnapshots(repo.metadata, void 0, (warning) => warnings.push(warning))) {
+      const council = row.role.startsWith("spec-council-");
       emit(repo, {
         role: row.role,
         provenance: "captured-snapshot",
         runId: row.run_id,
         roundId: row.round_id,
         capturedAt: row.captured_at,
-        inputs: { ...row.inputs, base_sha: row.base_sha },
+        inputs: { ...row.inputs, base_sha: council ? commit(archiveRoot, row.base_sha) : row.base_sha },
+        primary: council ? archiveRoot : repo.primary,
         observed: row.observed,
         specPath: row.spec_path
       });
