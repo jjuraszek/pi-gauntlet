@@ -155,7 +155,8 @@ function selectedFindings(role: ReplaySnapshotRole, text: string): string[] | un
 }
 
 function reviewRange(task: string, fallback?: string) {
-  const range = /^Review range:\s*(\w+)\.\.(\w+)/m.exec(task)
+  const range = /^(?:Review range|Git diff range):[ \t]*(\w+)\.\.(\w+)/m.exec(task)
+    ?? /\bgit diff[ \t]+(\w+)\.\.(\w+)/i.exec(task)
     ?? /\b([a-f0-9]{7,64})\.\.(HEAD)\b/i.exec(task);
   const base = range?.[1] ?? /^(?:\*\*Base:\*\*|BASE_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? fallback;
   const head = range?.[2] ?? /^(?:\*\*Head:\*\*|HEAD_SHA:)\s*(\w+)/m.exec(task)?.[1] ?? "HEAD";
@@ -208,8 +209,9 @@ export function createReplayCapture(deps: Deps) {
       if (delta && (trigger || /^## Fix delta\b/m.test(task))) return ids;
       return;
     }
-    const named = repaired ?? /^Re-audit:[ \t]*(.*)$/m.exec(task)?.[1];
-    const selected = ids.filter(id => named?.match(/\b[GF]\d+\b/g)?.includes(id));
+    const named = /^Re-audit:[ \t]*(.*)$/m.exec(task)?.[1] ?? repaired;
+    const marked = /^## (?:Fix delta|Previous review report)\b/m.test(task);
+    const selected = named === undefined && marked ? ids : ids.filter(id => named?.match(/\b[GF]\d+\b/g)?.includes(id));
     if (!selected.length) return;
     if (delta) return selected;
     if (row.base_sha !== before.base_sha || checkout.via !== "git") return;
@@ -217,7 +219,7 @@ export function createReplayCapture(deps: Deps) {
     if (ancestor.code === 0) return selected;
   }
 
-  async function review(stage: Stage, task: string, previous?: Stage, fallback?: string) {
+  async function review(stage: Stage, task: string, prompt: string | undefined, previous?: Stage, fallback?: string) {
     const { row, checkout } = stage;
     const range = reviewRange(task, fallback);
     if (!range) return;
@@ -225,8 +227,6 @@ export function createReplayCapture(deps: Deps) {
     const head = range.head === "HEAD" ? await committedTip(checkout) : range.head;
     if (!head) return;
     const mode = head === "WORKTREE" ? "WORKTREE" : "COMMIT";
-    const prompt = /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)?.[1]
-      ?? /^Original prompt:[ \t]*(.+)$/im.exec(task)?.[1];
     if (!previous && row.role === "conformance-reviewer" && !prompt?.trim()) return;
     const rules = [...task.matchAll(/^Rules:[ \t]*(.+\.md)$/gm)].flatMap(([, path]) => {
       const text = read(resolve(checkout.toplevel, path));
@@ -265,8 +265,9 @@ export function createReplayCapture(deps: Deps) {
     if (row.inputs.diff_before) return stage;
   }
 
-  async function start(child: Child, run: string, members: string[], fallback?: string): Promise<Stage | undefined> {
-    const { agent, task, cwd } = child;
+  async function start(child: Child, run: string, members: string[], fallback?: string, boundSpec?: string): Promise<Stage | undefined> {
+    const { agent, cwd } = child;
+    let task = child.task;
     const apply = agent === "spec-council-applier";
     if (!apply && agent !== "conformance-reviewer" && agent !== "wave-reviewer") return;
     const checkout = await checkoutOf(cwd, deps.git, deps.jj);
@@ -274,7 +275,15 @@ export function createReplayCapture(deps: Deps) {
     const reviewKey = key(run, agent, checkout);
     const previous = reviews.get(reviewKey);
     reviews.delete(reviewKey);
-    const spec = /\bSpec:[ \t]*(.+?\.md)(?=\.|\s|$)/m.exec(task)?.[1];
+    const conformance = agent === "conformance-reviewer";
+    const block = /^Original prompt(?: \(verbatim\))?:[ \t]*\r?\n```[^\r\n]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/im.exec(task)
+      ?? /^Original prompt:[ \t]*\r?\n([\s\S]*?)\r?\nEnd original prompt/im.exec(task)
+      ?? /^Original prompt:[ \t]*(.+)$/im.exec(task);
+    // Quoted requests may themselves contain spec paths, ranges or re-audit markers.
+    if (conformance && block) task = task.replace(block[0], "");
+    const spec = /\bSpec:[ \t]*`?([^`\r\n]+?\.md)(?=[`.\s]|$)/m.exec(task)?.[1]
+      ?? (conformance ? /(?:^|[\s`(])((?:\/[^\s`()]*\/)?docs?\/specs\/[^\s`()]+?\.md)\b/m.exec(task)?.[1]
+        ?? (boundSpec && resolve(checkout.toplevel, boundSpec)) : undefined);
     if (!spec) return;
     const spec_before = read(resolve(cwd, spec));
     if (!spec_before) return;
@@ -287,7 +296,7 @@ export function createReplayCapture(deps: Deps) {
       case_validity: "verified-catch-rate", inputs: { spec_before }, observed: { changed: true },
     };
     const stage = { checkout, metadata, row };
-    if (!apply) return review(stage, task, previous, fallback);
+    if (!apply) return review(stage, task, block?.[1], previous, fallback);
     row.base_sha = await committedTip(checkout);
     const paths = task.split("Member critiques (probe evidence only):")[1]?.split("Human input")[0]
       .split(/\r?\n/).map(line => line.trim()).filter(isAbsolute) ?? [];
@@ -301,10 +310,10 @@ export function createReplayCapture(deps: Deps) {
   return {
     childOutput,
     clear() { calls.clear(); reviews.clear(); council = undefined; },
-    async call(id: string, run: string, input: unknown, cwd: string, members: string[], fallback?: string) {
+    async call(id: string, run: string, input: unknown, cwd: string, members: string[], fallback?: string, boundSpec?: string) {
       const entries = [];
       for (const child of dispatchChildren(input, cwd)) {
-        const stage = await start(child, run, members, fallback).catch(() => undefined);
+        const stage = await start(child, run, members, fallback, boundSpec).catch(() => undefined);
         entries.push({ child, stage });
       }
       if (entries.some(entry => entry.stage)) calls.set(id, entries);

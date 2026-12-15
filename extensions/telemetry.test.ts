@@ -6,7 +6,7 @@
   import { parse } from "yaml";
   import registerTelemetry, { realFs, replayBranch, type Deps, type GitResult } from "./telemetry.ts";
   import { DEFAULT_TELEMETRY_BUCKETS, planDirsFor, resolveFlowGuards } from "./lib/gauntlet-settings.ts";
-  import { capEvents, emptyAccumulators, EVENT_CAP, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
+  import { capEvents, emptyAccumulators, EVENT_CAP, newRecord, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
   import { guardReason } from "./lib/telemetry-ship.ts";
   import { listReplaySnapshots, snapshotStoreDir } from "./lib/replay-snapshots.ts";
   import { mergeToolResult } from "./test-support/merge-tool-result.mjs";
@@ -1582,6 +1582,52 @@
     assert.match(rows[0].inputs.context_rules!, /case-time rules/);
     const i = h.gitCalls.findIndex(a => a.join(" ") === "diff --binary aaaa1111 -- .");
     assert.equal(h.gitCwds[i], join(h.root, ".worktrees/x"));
+  });
+
+  test("conformance R0 uses the bound spec and diff base and pairs only a matching re-audit", async () => {
+    let tip = "b".repeat(40);
+    const h = harness({ gitFail: args => args[0] === "diff" || args.join(" ") === "rev-parse HEAD"
+      ? { code: 0, stdout: tip, stderr: "" } : undefined });
+    const record = newRecord({ spec: "doc/specs/a.md", session: "s1", now: "2026-01-01T00:00:00Z", runId: "run" });
+    record.derived.diff = { base: "aaaa1111", commits: 1, buckets: {} };
+    mkdirSync(dirname(h.recordPath()), { recursive: true });
+    writeFileSync(h.recordPath(), serializeRecord(record));
+    await h.phaseResult("start", P({ brainstorm: "in_progress" }));
+    await h.writeSpec(record.spec);
+    const agent = "conformance-reviewer";
+    const prompt = "Keep this line.\n  And this one.";
+    const task = `Original prompt (verbatim):\n\`\`\`\n${prompt}\n\`\`\`\nAC definition: /ac.md`;
+    const event = { ...subagentResult([{ agent, exitCode: 0, finalOutput: "Conformance verdict: GAPS\nG1: recommended: fix" }]), input: { agent, task } };
+    const metadata = join(h.root, ".git");
+    for (const [next, hash] of [[task, "c"], ["Re-audit: G9\n## Fix delta", "d"], ["Re-audit: G1", "e"]]) {
+      await h.emit("tool_call", event);
+      await h.emit("tool_result", event);
+      tip = hash.repeat(40);
+      await h.emit("tool_call", { ...event, toolCallId: "next", input: { agent, task: next } });
+      if (next !== "Re-audit: G1") assert.deepEqual(listReplaySnapshots(metadata), []);
+    }
+    const rows = listReplaySnapshots(metadata);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].inputs.origin_prompt, prompt);
+    assert.equal(rows[0].reviewed_range, `aaaa1111..${"d".repeat(40)}`);
+    assert.equal(rows[0].observed.repair_diff, tip);
+    assert.deepEqual(rows[0].observed.selected_finding_ids, ["G1"]);
+  });
+
+  test("conformance captures a marked repair of a markdown-linked spec on the same base", async () => {
+    let patch = "before";
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" ? { code: 0, stdout: patch, stderr: "" } : undefined });
+    const agent = "conformance-reviewer";
+    const spec = "Read [the spec](doc/specs/a.md).";
+    const task = `${spec}\nGit diff range: aaaa1111..bbbb2222\nOriginal prompt: check this\nAC definition: /ac.md`;
+    const event = { ...subagentResult([{ agent, exitCode: 0, finalOutput: "Conformance verdict: GAPS\nG1: recommended: fix" }]), input: { agent, task } };
+    await h.emit("tool_call", event);
+    await h.emit("tool_result", event);
+    patch = "fixed";
+    await h.emit("tool_call", { ...event, input: { agent, task: `${spec}\n## Fix delta\ngit diff aaaa1111..cccc3333` } });
+    const rows = listReplaySnapshots(join(h.root, ".git"));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].inputs.origin_prompt, "check this");
   });
 
   test("fresh committed reviews discard both pending captures before a genuine verify delta", async () => {

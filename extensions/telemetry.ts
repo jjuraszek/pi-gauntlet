@@ -1095,7 +1095,7 @@
       if (!snap) return undefined;
       if (event.toolName === "subagent" && (record || legAcc()) && !isReplayTrial(event.input)) {
         const paths = councilPending?.memberResults.flatMap(m => m.exitCode === 0 && m.savedOutputPath ? [m.savedOutputPath] : []) ?? [];
-        await capture.call(event.toolCallId, record?.run_id ?? ctx.sessionManager.getSessionId(), event.input, ctx.cwd, paths, record?.derived.diff?.base);
+        await capture.call(event.toolCallId, record?.run_id ?? ctx.sessionManager.getSessionId(), event.input, ctx.cwd, paths, record?.derived.diff?.base, record?.spec);
       }
       if (event.toolName === "read" && canBind()) readCalls.set(event.toolCallId, { cwd: ctx.cwd, input: event.input });
       if (event.toolName === "write") {
