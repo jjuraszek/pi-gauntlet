@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.0 - 2026-12-15
 
 - With telemetry enabled, Gauntlet automatically saves local replay snapshots of pre-council spec drafts and pre-fix review diffs, keeping up to 20 per role per repository. (#222)
 - `/skill:gauntlet-performance` lets you compare candidate models for a role in two steps. First, refine and approve the evaluation plan. Then the skill replays the same cases with the baseline and each candidate in separate disposable checkouts. The read-only `replay-judge` persona compares anonymized output pairs and any automated check results. (#222)
