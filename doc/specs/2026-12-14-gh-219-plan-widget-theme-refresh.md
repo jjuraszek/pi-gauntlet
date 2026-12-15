@@ -1,5 +1,7 @@
 # Plan widget theme refresh
 
+> **Superseded by:** [jjuraszek/pi-gauntlet#227](https://github.com/jjuraszek/pi-gauntlet/pull/227) - Widget lifecycle (private PlanWidget beside formatWidget)
+
 **Ticket:** #219
 **Goal:** Recolor the active task widget on the first render after a theme switch without a task update or repeated formatting on ordinary redraws.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

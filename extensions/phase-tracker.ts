@@ -33,6 +33,7 @@ import { latestPlanSnapshot, planSnapshot } from "./lib/plan-snapshot.ts";
 import { loadGauntletSettings } from "./lib/gauntlet-settings-loader.ts";
 import { textOf } from "./lib/telemetry-collect.ts";
 import { createPendingWarnings } from "./lib/tool-result-warnings.ts";
+import { ThemedTextWidget } from "./lib/themed-text-widget.ts";
 import { checkoutOf, gitSync, parseCloneUrl } from "./lib/checkout.ts";
 import { registerActiveWorktree } from "./lib/active-worktree.ts";
 import { checkPlan, renderManifest, legOwnership, sha256, type FsPort, type PlanCheckFinding } from "./lib/plan-check.ts";
@@ -667,9 +668,13 @@ export default function (pi: ExtensionAPI) {
     if (!hasActivity(phases)) {
       ctx.ui.setWidget("phase_tracker", undefined);
     } else {
-      ctx.ui.setWidget("phase_tracker", (_tui, theme) => {
-        return new Text(formatWidget(phases, dispatchCounts, theme), 0, 0);
-      });
+      const phasesSnapshot = Object.fromEntries(PHASES.map((p) => [p, { ...phases[p] }])) as PhaseMap;
+      const countsSnapshot = Object.fromEntries(
+        PHASES.map((p) => [p, { ...dispatchCounts[p] }]),
+      ) as Record<Phase, Record<string, number>>;
+      ctx.ui.setWidget("phase_tracker", (_tui, theme) =>
+        new ThemedTextWidget(theme, (t) => formatWidget(phasesSnapshot, countsSnapshot, t)),
+      );
     }
   };
 

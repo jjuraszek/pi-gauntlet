@@ -16,6 +16,7 @@ import { type Static, Type } from "@sinclair/typebox";
 import { checkoutOfSync } from "./lib/checkout.ts";
 import { latestPlanSnapshot, MAX_STORED_LIST_BYTES, planSnapshot, PLAN_TRACKER_SNAPSHOT, TASK_STATUSES, type Task, type TaskStatus } from "./lib/plan-snapshot.ts";
 import { planSpecHeader } from "./lib/telemetry-paths.ts";
+import { ThemedTextWidget } from "./lib/themed-text-widget.ts";
 
 interface PlanTrackerDetails { action: "init" | "add" | "update" | "status" | "clear" | "refresh"; tasks: Task[]; error?: string; }
 
@@ -345,31 +346,6 @@ function formatWidget(tasks: Task[], theme: Theme): string {
   return `${theme.fg("muted", "Tasks:")} ${icons} ${theme.fg("muted", `(${done}/${tasks.length})`)}${currentName}`;
 }
 
-class PlanWidget extends Text {
-  private readonly snapshot: Task[];
-  private readonly theme: Theme;
-  private stale = true;
-
-  constructor(snapshot: Task[], theme: Theme) {
-    super("", 0, 0);
-    this.snapshot = snapshot;
-    this.theme = theme;
-  }
-
-  override invalidate() {
-    super.invalidate();
-    this.stale = true;
-  }
-
-  override render(width: number) {
-    if (this.stale) {
-      this.setText(formatWidget(this.snapshot, this.theme));
-      this.stale = false;
-    }
-    return super.render(width);
-  }
-}
-
 function formatStatus(tasks: Task[]): string {
   if (tasks.length === 0) return "No plan active.";
   const c = counts(tasks);
@@ -393,7 +369,7 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.setWidget("plan_tracker", undefined);
     } else {
       const snapshot = tasks;
-      ctx.ui.setWidget("plan_tracker", (_tui, theme) => new PlanWidget(snapshot, theme));
+      ctx.ui.setWidget("plan_tracker", (_tui, theme) => new ThemedTextWidget(theme, (t) => formatWidget(snapshot, t)));
     }
   };
 
