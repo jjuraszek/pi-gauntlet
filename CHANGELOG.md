@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.6.3 - 2026-12-15
 
 - The phase widget picks up Pi's new theme on the next render without waiting for a phase update. (#224)
 
