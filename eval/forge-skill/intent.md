@@ -1,9 +1,14 @@
-for: b04dfff534d17dc6f2158f398a35a6e451affa72101fa340dfaf4bc03f41baad
+for: 438f1197a2d1762c98756b2dbc3168371034153311d609a9a6f3f0c8620e57f3
 
 ## Change
-forge-skill now binds any file a repo's AGENTS.md or CLAUDE.md routes to it, and its authoring rules gain "No history": an added or changed line carries no date or narration of a rule's past, and when the edited rule sits inside a changelog, dated-entry list, or "previously" section, that section's surviving rules move into the section that owns their topic and the history section is deleted in the same edit. A history section the edit does not touch stays byte-identical. Every other rule (imperative voice, minimal diff, low conditionality, one example) is unchanged.
+Forge Skill (#228) moves repeatable mechanics in new or edited skill steps into tested bundled scripts. The bundled-script-split sample checks whether an author extracts queue collection, ranking and updates while keeping interpretation and human approval in prose. Checking the rule text alone cannot show how an author divides that workflow.
 
 ## Expected to move
-- history-section-cleanup/history-gone: fails -> holds - the No history rule folds the touched `## History` section into its topic section and deletes it.
-- history-section-cleanup/rule-in-deploy: fails -> holds - the surviving profile rule moves from the dated bullet into `## Deploy`.
-- history-section-cleanup/no-dates-added: fails -> holds - the baseline edits the dated bullet in place, adding a line that carries a date; the No history rule puts the rule in `## Deploy` without a date.
+- bundled-script-split/script-under-scripts: fails -> holds - The helper owns pagination, ranking and batch updates.
+- bundled-script-split/pep723-py314-header: fails -> holds - New helpers default to Python 3.14 with inline metadata.
+- bundled-script-split/uv-skill-relative-invocation: fails -> holds - The skill explains how to run the bundled helper and recover when uv is missing.
+- bundled-script-split/cli-help-and-stdout: fails -> holds - The CLI provides help and separates structured results from diagnostics.
+- bundled-script-split/mutating-dry-run: fails -> holds - The operator can inspect the exact plan without writing.
+- bundled-script-split/nonzero-failure-and-truncation: fails -> holds - A failed or incomplete collection cannot pass as a valid queue.
+- bundled-script-split/sibling-test-present: fails -> holds - Unit tests exercise the helper's mechanics, preview and failure paths.
+- bundled-script-split/judgment-and-approved-write-gate: fails -> holds - The skill keeps judgment in prose and requires renewed approval when the preview changes.
