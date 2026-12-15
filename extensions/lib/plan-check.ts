@@ -1,8 +1,8 @@
-// Pure plan-checker library. NO pi runtime import: this module is imported
-// by plan-check.test.ts (node --test), which runs outside pi, where
-// @earendil-works/pi-coding-agent is unresolvable. extensions/phase-tracker.ts
-// owns the pi-facing tool registration and the real FsPort.
-
+// Keep plan validation independent of the pi runtime. Only phase-tracker stamps a pass.
+import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { checkoutOf, gitSync, parseCloneUrl } from "./checkout.ts";
+import { readSharedSection } from "./overrides.ts";
 import { createHash } from "node:crypto";
 
 export interface PlanCheckFinding {
@@ -978,4 +978,143 @@ export function renderManifest(parsed: ParsedPlan, planAbs: string, specAbs: str
       ...(task.orchestrator !== undefined ? { orchestrator: task.orchestrator } : {}),
     })),
   ].join("\n");
+}
+
+interface ReplayPlanRoots {
+  root: string;
+  spec: string;
+  legRoots: Map<string, string>;
+}
+
+export async function validatePlanWithoutStamp(planAbs: string, mode: "flow" | "ad-hoc" | ReplayPlanRoots) {
+  const replay = typeof mode === "object" ? mode : undefined;
+  const fail = (findings: PlanCheckFinding[]) => ({ status: "fail" as const, findings });
+  const inputFailure = (reason: string) => fail([{ check: "input", line: 0, text: "", reason }]);
+  const unavailable = (reason: string) => ({ status: "unavailable" as const, findings: inputFailure(reason).findings });
+  try {
+    if (replay) {
+      const root = realpathSync(replay.root);
+      if (![planAbs, replay.spec].every(path => realpathSync(path).startsWith(root + "/"))) {
+        return unavailable("plan and spec must stay inside the disposable checkout");
+      }
+    }
+    let planBytes: Buffer;
+    try {
+      planBytes = readFileSync(planAbs);
+    } catch {
+      return unavailable(`plan file unreadable at ${planAbs}`);
+    }
+    const checkout = await checkoutOf(planAbs, gitSync);
+    const root = checkout?.toplevel;
+    if (!root || (replay && (checkout.via !== "git" || root !== realpathSync(replay.root)))) {
+      return unavailable("plan is not inside a git checkout");
+    }
+    const planText = planBytes.toString("utf8");
+    const planHeader = planText.split(/^[ \t]*---\s*$/m, 1)[0];
+    const specPathRaw = planHeader.split("\n").find(l => /^\*\*Spec:\*\*/.test(l) && !l.includes("\u00a7"))
+      ?.replace(/^\*\*Spec:\*\*/, "").trim().replace(/^`|`$/g, "");
+    if (!specPathRaw) return inputFailure("no path-only **Spec:** header line found in plan");
+    const specAbs = isAbsolute(specPathRaw) ? specPathRaw : resolve(root, specPathRaw);
+    if (replay && resolve(specAbs) !== resolve(replay.spec)) return inputFailure("**Spec:** must name the approved disposable spec");
+    let specBytes: Buffer;
+    try {
+      specBytes = readFileSync(replay?.spec ?? specAbs);
+    } catch {
+      return unavailable(`spec file unreadable at ${specAbs}`);
+    }
+    const specText = specBytes.toString("utf8");
+    const ownership = legOwnership(specText);
+    if (ownership.findings.length) return fail(ownership.findings);
+    const specRelative = relative(root, specAbs);
+    if (ownership.legs.length && (specRelative === ".." || specRelative.startsWith("../") || isAbsolute(specRelative))) {
+      return fail([{ check: "input", line: 0, text: specPathRaw, reason: "coordinated spec must stay in the home checkout" }]);
+    }
+    const roots = new Map<string, string>();
+    if (ownership.legs.length) roots.set(ownership.legs[0].repo, root);
+    if (replay) {
+      for (const { repo } of ownership.legs.slice(1)) {
+        const path = replay.legRoots.get(repo);
+        if (!path) return unavailable(`missing disposable checkout for ${repo}`);
+        const leg = await checkoutOf(path, gitSync);
+        if (leg?.via !== "git" || leg.toplevel !== realpathSync(path) || [...roots.values()].includes(leg.toplevel)) {
+          return unavailable(`invalid disposable checkout for ${repo}`);
+        }
+        roots.set(repo, leg.toplevel);
+      }
+    } else if (ownership.legs.length > 1) {
+      const worktrees = gitSync(["worktree", "list", "--porcelain"], root);
+      const primary = /^worktree (.+)$/m.exec(worktrees.stdout)?.[1];
+      if (worktrees.code !== 0 || !primary) return inputFailure("cannot resolve home primary");
+      const section = readSharedSection(primary, "siblings");
+      const siblings = [...section.matchAll(/^- sibling:([^\n]*)$/gm)].map(m => ({ line: m[0], parsed: parseCloneUrl(m[1].trim()) }));
+      for (const leg of ownership.legs.slice(1)) {
+        const identifier = leg.repo.toLowerCase();
+        const byIdentity = siblings.filter(s => s.parsed?.identity.split("/").slice(-2).join("/") === identifier);
+        const matching = byIdentity.length ? byIdentity : siblings.filter(s => s.parsed?.name.toLowerCase() === basename(identifier));
+        const candidates: string[] = [];
+        for (const sibling of matching.length ? matching : siblings) {
+          const reject = (reason: string) => inputFailure(`${sibling.line}: ${reason}`);
+          if (!sibling.parsed) return reject("invalid configuration");
+          const path = join(dirname(primary), sibling.parsed.name);
+          if (!existsSync(path)) return reject(`PATH not found: ${path}`);
+          if (realpathSync(path) === realpathSync(primary)) return reject("PATH equals home primary");
+          const top = gitSync(["rev-parse", "--show-toplevel"], path);
+          if (top.code !== 0 || top.stdout.trim() !== realpathSync(path)) return reject("not a checkout");
+          const origin = gitSync(["config", "--get", "remote.origin.url"], path);
+          if (origin.code !== 0) return reject("no origin");
+          const parsedOrigin = parseCloneUrl(origin.stdout.trim());
+          if (!parsedOrigin) return reject("unparseable origin");
+          if (parsedOrigin.identity !== sibling.parsed.identity) return reject("wrong repo");
+          const repo = parsedOrigin.identity.split("/").slice(-2).join("/");
+          if (repo === identifier) candidates.push(path);
+        }
+        if (candidates.length !== 1) return inputFailure(`cannot resolve selected sibling ${leg.repo}`);
+        const branch = /^branch:\s*(\S+)\s*$/m.exec(leg.body)?.[1];
+        if (!branch) return inputFailure(`invalid recorded branch for ${leg.repo}`);
+        const unresolved = (reason: string) => inputFailure(`cannot resolve worktree for ${leg.repo}: ${reason}`);
+        const listing = gitSync(["worktree", "list", "--porcelain", "-z"], candidates[0]);
+        if (listing.code !== 0) return unresolved(`worktree lookup failed for ${branch}`);
+        const matches = listing.stdout.split("\0\0").slice(1)
+          .map(block => block.split("\0"))
+          .filter(fields => fields.includes(`branch refs/heads/${branch}`));
+        if (!matches.length) return unresolved(`no worktree holds ${branch}`);
+        if (matches.length !== 1) return unresolved(`${matches.length} worktrees hold ${branch}`);
+        const legRoot = matches[0].find(field => field.startsWith("worktree "))!.slice("worktree ".length);
+        const checkout = existsSync(legRoot) ? await checkoutOf(legRoot, gitSync) : undefined;
+        const expected = gitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], candidates[0]);
+        const actual = checkout ? gitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], legRoot) : undefined;
+        if (!checkout || checkout.isPrimary || checkout.toplevel !== realpathSync(legRoot) || expected.code !== 0 || actual?.code !== 0 || realpathSync(actual.stdout.trim()) !== realpathSync(expected.stdout.trim())) return unresolved(`${legRoot} is not a checkout`);
+        roots.set(leg.repo, legRoot);
+      }
+    }
+    const port: FsPort = {
+      exists(p, leg) {
+        const cwd = leg ? roots.get(leg)! : root;
+        const path = resolve(cwd, p);
+        if (!replay) return existsSync(path);
+        return path.startsWith(cwd + "/") && existsSync(path) && realpathSync(path).startsWith(cwd + "/");
+      },
+      glob(pattern, leg) {
+        const cwd = leg ? roots.get(leg)! : root;
+        if (replay && (isAbsolute(pattern) || pattern.split("/").includes(".."))) return [];
+        const matches = globSync(pattern, { cwd });
+        return replay ? matches.filter(p => this.exists(p, leg)) : matches;
+      },
+    };
+    const result = checkPlan(planText, specText, port);
+    if (result.findings.some(f => f.check === "internal")) return { status: "unavailable" as const, findings: result.findings };
+    if (result.findings.length > 0) return fail(result.findings);
+    const passLine = mode === "ad-hoc" ? "PASS (no flow to stamp)" : "PASS \u2014 plan verified and stamped for implement-start";
+    const resultText = result.ledger ? passLine : `${passLine}\n\n${renderManifest(result.parsed!, planAbs, specAbs)}`;
+    if (resultText.length >= 32768) return fail([{
+      check: "manifest-size", line: 0, text: "",
+      reason: `manifest content is ${resultText.length} characters (limit 32,768); the plan is too large for the orchestrator's manifest - stop and ask the user to reduce it`,
+    }]);
+
+    const planSha256 = sha256(planBytes);
+    const specSha256 = sha256(specBytes);
+    return { status: "pass" as const, findings: [], resultText, planPath: planAbs, specPath: specAbs, planSha256, specSha256 };
+  } catch (err) {
+    return { status: "unavailable" as const, findings: [{ check: "internal", line: 0, text: "", reason: String(err) }] };
+  }
 }

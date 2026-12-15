@@ -3,9 +3,9 @@
 base: 304fe034e0a3c9a21d17466fe65db6290efffea4
 verification: npm test
 checks: commands
-iterations: 6
+iterations: 7
 allowance: 10
-returned: 5 | home | 596587e80f9148481e4445e82e7b89d076281e5c
+returned: 6 | home | 7cecffa0710d0da93d004fb0e630185714827ca5
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 5 | home | 596587e80f9148481e4445e82e7b89d076281e5c
 | 3 | done | 1 | timeout -k 30 100 node --test --test-reporter=spec extensions/lib/checkout.test.ts src/bins/gauntlet-performance-replay.test.mjs bin/gauntlet-performance.test.mjs; 51 passed; 0 failed |
 | 4 | done | 1 | timeout -k 30 60 node --test --test-reporter=spec src/bins/gauntlet-performance-replay.test.mjs bin/gauntlet-performance.test.mjs; 31 passed, 0 failed; node eval/run.mjs gauntlet-performance forward-plan-gate improved on both models, all five facts held; gate contract lint passed |
 | 5 | done | 1 | timeout -k 30 90 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot extensions/phase-tracker.test.ts src/bins/gauntlet-performance-replay.test.mjs bin/gauntlet-performance.test.mjs; 313 passed, 0 failed; dispatcher descriptions and approval flag checked |
-| 6 | open | 0 | |
+| 6 | done | 1 | timeout -k 30 90 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot extensions/phase-tracker.test.ts extensions/lib/plan-check.test.ts src/bins/gauntlet-performance-replay.test.mjs bin/gauntlet-performance.test.mjs; all four files passed, 0 failures; rebuilt CLI reported unavailable for missing checkout |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
@@ -26,3 +26,4 @@ row 2 done | The performance skill separates history from free-text candidate re
 row 3 done | Replay discovery validates and deduplicates role inputs across repositories from snapshots, Git, cached telemetry, sessions and typed inputs without fetching. | Extend slots in src/bins/performance/replay-discover.mjs and pass a Map to discoverReplay(args, payloads) to recover case bytes by ID outside the plan JSON.
 row 4 done | The replay plan gate checks active baselines and candidates, shows case validity and paired costs, and requires fresh approval after edits. | Use replay discover --matrix with --profile-stdin to recheck slots, selected case pins, judge and blockers before Step 2.
 row 5 done | Approved replay rechecks case pins and prepares fresh parallel trials for seven roles in separate Git repositories without affecting phase tracking. | Use replay discover --approved with the plan digest for groups of dispatch tasks and matching trials with base, spec and plan paths, then replay dispose on the run root.
+row 6 done | Step 2 checks disposable plans without stamping and runs approved implementation tests before judging, separating failed checks from missing evidence. | Use replay check-plan --spec PATH --plan PATH --root DIR with optional --leg-root repo=DIR for JSON status and findings alongside verification output.

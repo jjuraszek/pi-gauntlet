@@ -3233,6 +3233,12 @@ for (const pattern of [".worktrees/<name>", "../companion-<name>"]) test(`plan_c
   try {
     const result = await tool.execute("legs", { planPath }, undefined, undefined, h.ctx) as { details: { status: string; findings?: unknown } };
     assert.equal(result.details.status, "pass", JSON.stringify(result.details.findings));
+    const { validatePlanWithoutStamp } = await import("./lib/plan-check.ts");
+    const replay = { root: primary, spec: join(primary, "doc/specs/spec.md"), legRoots: new Map<string, string>() };
+    assert.equal((await validatePlanWithoutStamp(planPath, replay)).status, "unavailable");
+    replay.legRoots.set(repo.toLowerCase(), companionRoot);
+    const checked = await validatePlanWithoutStamp(planPath, replay);
+    assert.equal(checked.status, "pass", JSON.stringify(checked.findings));
     assert.deepEqual(probes, [], "unselected sibling must receive no filesystem or Git probes");
     writeFileSync(join(primary, ".pi/gauntlet.md"), `# shared\n## siblings\n- sibling: https://user@example.test:7999/${repo}.git/\n`);
     const https = await tool.execute("https", { planPath }, undefined, undefined, h.ctx) as { details: { status: string } };
@@ -3406,6 +3412,10 @@ Orchestrator: ${task.orchestrator}
     const result = await tool.execute("size", { planPath }, undefined, undefined, h.ctx) as {
       content: { text: string }[]; details: { status: string; findings?: { check: string; line: number; reason: string }[] };
     };
+    const { validatePlanWithoutStamp } = await import("./lib/plan-check.ts");
+    const replay = await validatePlanWithoutStamp(planPath, { root: dir, spec: specPath, legRoots: new Map() });
+    assert.equal(replay.status, result.details.status);
+    assert.deepEqual(replay.findings, result.details.findings ?? []);
     if (length < 32768) {
       assert.equal(result.details.status, "pass");
       assert.equal(result.content[0].text, expected);

@@ -226,6 +226,43 @@ test("slot plans use active profile, exact settings and independent families, no
   assert.throws(() => plan([seat], "--approved", out.approvalDigest), /reapproval/);
 });
 
+test("check-plan separates missing inputs from rejections and accepts only the disposable spec", t => {
+  const { root, env, write, git } = fixture(t);
+  const plan = join(root, "plan.md");
+  const check = () => JSON.parse(execFileSync(process.execPath, [cli, "replay", "check-plan",
+    "--spec", join(root, spec), "--root", root, "--plan", plan], { env, encoding: "utf8" }));
+  assert.equal(check().status, "unavailable");
+  const text = `# Plan
+**Spec:** ${spec}
+**Verification:** npm test
+---
+## Wave 1 - Docs
+### Task 1: Docs
+**Files:**
+- Modify: feature
+**Tests:**
+- none: docs
+## Spec coverage
+| anchor | requirement | owner |
+|---|---|---|
+| - | mechanical: docs | Task 1 |
+`;
+  for (const replacement of ["feature", `${spec} \u00a7 Design`, ""]) {
+    write(plan, text.replace(spec, replacement));
+    const rejected = check();
+    assert.equal(rejected.status, "fail");
+    assert.equal(rejected.findings[0].check, "input");
+  }
+  write(join(root, "../outside.txt"), "not part of the trial");
+  for (const path of ["absent", "../outside.txt", "../*.txt"]) {
+    write(plan, text.replace("Modify: feature", `Modify: ${path}`));
+    assert.equal(check().status, "fail", path);
+  }
+  write(plan, text);
+  assert.deepEqual(check(), { status: "pass", findings: [] });
+  assert.equal(git("status", "--porcelain"), "?? plan.md");
+});
+
 test("approved parallel replay isolates all seven tasks, stages patches and removes partial trials", async t => {
   const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
   const { root: primary, git, head, write, env } = fixture(t);
