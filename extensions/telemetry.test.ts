@@ -8,6 +8,7 @@
   import { DEFAULT_TELEMETRY_BUCKETS, planDirsFor, resolveFlowGuards } from "./lib/gauntlet-settings.ts";
   import { capEvents, emptyAccumulators, EVENT_CAP, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
   import { guardReason } from "./lib/telemetry-ship.ts";
+  import { listReplaySnapshots, snapshotStoreDir } from "./lib/replay-snapshots.ts";
   import { mergeToolResult } from "./test-support/merge-tool-result.mjs";
 
 
@@ -1448,6 +1449,169 @@
       "p/beta:high": { dispatches: 2, total: counts(0, 1), unique: counts(), applied: counts(), unique_applied: counts(), deferred: counts(), rejected: counts(0, 1) },
     },
   };
+
+  test("only a changed council round with an accepted audit keeps the draft and disappearing critiques", async () => {
+    const h = await boundInBrainstorm();
+    const spec = join(h.root, "doc/specs/a.md");
+    const metadata = join(h.root, ".git");
+    const critique = join(h.root, "member-0-p-alpha.md");
+    writeFileSync(critique, "probe text");
+    const members = memberBatch();
+    (members.details.results[0] as { savedOutputPath: string }).savedOutputPath = critique;
+    await h.emit("tool_result", members);
+    await h.emit("tool_result", chairResult());
+    const extra = join(h.root, "member-1-p-beta-high.md");
+    writeFileSync(extra, "another probe");
+    const input = { agent: "spec-council-applier", task: `Problem statement: check. Spec: ${spec}. Chair report: chair.md.\nMember critiques (probe evidence only):\n${extra}\nHuman input (verbatim):` };
+    for (const audit of ["Applied: none", AUDIT_TEXT]) {
+      const event = { ...subagentResult([
+        { agent: "other", exitCode: 1 }, { agent: input.agent, exitCode: 0, finalOutput: audit },
+      ], "batch summary"), input: { chain: [{ agent: "other" }, input] } };
+      await h.emit("tool_call", event);
+      writeFileSync(spec, "revised draft");
+      await h.emit("tool_result", event);
+      if (audit !== AUDIT_TEXT) {
+        writeFileSync(spec, "# Spec\n");
+        assert.deepEqual(listReplaySnapshots(metadata), []);
+      }
+    }
+    assert.deepEqual(listReplaySnapshots(metadata), [], "wait for parent acceptance");
+    unlinkSync(critique);
+    unlinkSync(extra);
+    await h.emit("message_end", assistant("Council: applied"));
+    const rows = listReplaySnapshots(metadata);
+    assert.equal(rows.length, 2);
+    const chair = rows.find(r => r.role === "spec-council-synthesizer")!;
+    assert.deepEqual(chair.inputs.member_critiques?.map(c => c.text).sort(), ["another probe", "probe text"]);
+    for (const row of rows) {
+      assert.equal(row.inputs.spec_before, "# Spec\n");
+      assert.equal(row.observed.spec_after, "revised draft");
+      assert.equal(row.observed.audit_output, AUDIT_TEXT);
+      assert.equal(row.run_id, h.readRecord().run_id);
+    }
+    assert.doesNotMatch(readFileSync(h.recordPath(), "utf8"), /revised draft|probe text|raised-by/);
+  });
+
+  test("a restored draft is not archived even after a well-formed applier result", async () => {
+    const h = await boundInBrainstorm();
+    const spec = join(h.root, "doc/specs/a.md");
+    await h.emit("tool_result", memberBatch());
+    await h.emit("tool_result", chairResult());
+    const input = { agent: "spec-council-applier", task: `Spec: ${spec}.` };
+    const event = { ...subagentResult([{ agent: input.agent, exitCode: 0 }], AUDIT_TEXT), input };
+    await h.emit("tool_call", event);
+    writeFileSync(spec, "throwaway draft");
+    await h.emit("tool_result", event);
+    writeFileSync(spec, "# Spec\n");
+    await h.emit("message_end", assistant("Council: aborted"));
+    assert.deepEqual(listReplaySnapshots(join(h.root, ".git")), []);
+  });
+
+  test("mixed R0 reviews retain child-specific findings and original binary ranges until the integrated delta", async () => {
+    const patch = "diff --git a/file b/file\nGIT binary patch\nliteral 1\n";
+    let integrated = false;
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" ? { code: 0, stdout: patch + (integrated ? "fixed" : "before"), stderr: "" } : undefined });
+    const metadata = join(h.root, ".git");
+    const spec = join(h.root, "doc/specs/a.md");
+    const saved = join(h.root, "report.md");
+    const batch = (range: string) => ({ tasks: [
+      { agent: "conformance-reviewer", task: `Spec: ${spec}\nReview range: ${range}\nOriginal prompt:\nkeep\n  whitespace\nEnd original prompt${range.startsWith("bbbb") ? "\nRepaired findings: G2" : ""}` },
+      { agent: "wave-reviewer", task: `Spec: ${spec}\nReview range: ${range}${range.startsWith("bbbb") ? "\nRepaired findings: F1" : ""}` },
+    ] });
+    const input = batch("aaaa1111..bbbb2222");
+    const findings = "Conformance verdict: GAPS\nG2:\n  recommended: fix\nG3:\n  recommended: accept\nG4:\n  recommended: fix";
+    const event = { ...subagentResult([
+      { agent: "conformance-reviewer", exitCode: 0, finalOutput: findings },
+      { agent: "wave-reviewer", exitCode: 0, savedOutputPath: saved },
+    ], "never use batch summary"), input };
+    await h.emit("tool_call", event);
+    writeFileSync(saved, "[Moderate] F1: missing\nVerdict: FIX_FIRST");
+    await h.emit("tool_result", event);
+    await h.emit("tool_call", { toolName: "subagent", toolCallId: "fix", input: { tasks: [{ agent: "implementer", worktree: true, task: "fix F1 and G2" }] } });
+    assert.deepEqual(listReplaySnapshots(metadata), []);
+    integrated = true;
+    await h.emit("tool_call", { ...event, toolCallId: "delta", input: batch("bbbb2222..cccc3333") });
+    const rows = listReplaySnapshots(metadata);
+    assert.equal(rows.length, 2);
+    for (const row of rows) {
+      assert.equal(row.inputs.diff_before, patch + "before");
+      assert.equal(row.observed.repair_diff, patch + "fixed");
+      assert.equal(row.base_sha, "aaaa1111");
+      assert.equal(row.repo, "test/repo");
+    }
+    const conf = rows.find(r => r.role === "conformance-reviewer")!;
+    assert.equal(conf.inputs.origin_prompt, "keep\n  whitespace");
+    assert.equal(conf.observed.findings_text, findings);
+    assert.deepEqual(conf.observed.selected_finding_ids, ["G2"]);
+    const wave = rows.find(r => r.role === "wave-reviewer")!;
+    assert.deepEqual(wave.observed.selected_finding_ids, ["F1"]);
+    assert.equal(wave.observed.findings_text, readFileSync(saved, "utf8"));
+    assert.ok(h.gitCalls.some(args => args.join(" ") === "diff --binary aaaa1111..HEAD"));
+    assert.doesNotMatch(readFileSync(h.recordPath(), "utf8"), /binary patch|whitespace|recommended: fix/);
+    assert.deepEqual(h.gitWrites(), []);
+  });
+
+  test("a leg captures only the same wave's inline repair, not a clean or unrelated next wave", async () => {
+    let diff = "initial";
+    const h = harness({ gitFail: args => args[0] === "diff" ? { code: 0, stdout: diff, stderr: "" } : undefined });
+    await h.emit("input", { source: "interactive", text: "/skill:gatekeep-pr" });
+    const metadata = join(h.root, ".git");
+    mkdirSync(metadata);
+    const plan = join(h.root, "doc/plans/p.md");
+    const spec = join(h.root, "doc/specs/a.md");
+    writeFileSync(plan, "### Task 1: wanted\nonly this\n### Task 10: other\n");
+    writeFileSync(spec, "requirements");
+    writeFileSync(join(h.root, ".worktrees/x/AGENTS.md"), "case-time rules");
+    for (const [base, verdict] of [["aaaa1111", "FIX_FIRST"], ["aaaa1111", "SHIP"], ["bbbb2222", "FIX_FIRST"], ["cccc3333", "SHIP"]]) {
+      const input = { cwd: join(h.root, ".worktrees/x"), chain: [{ parallel: [{ agent: "wave-reviewer", task: `planPath: ${plan}\nanchors: ["### Task 1:"]\nSpec: ${spec}\nRules: AGENTS.md\nBASE_SHA: ${base}\nHEAD_SHA: WORKTREE` }] }] };
+      const event = { ...subagentResult([{ agent: "wave-reviewer", exitCode: 0 }], `Verdict: ${verdict}`), input };
+      await h.emit("tool_call", event);
+      diff += " edit";
+      await h.emit("tool_result", event);
+    }
+    const rows = listReplaySnapshots(metadata);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].inputs.task_requirements?.trim(), "### Task 1: wanted\nonly this");
+    assert.equal(rows[0].observed.repair_diff, "initial edit");
+    assert.match(rows[0].inputs.context_rules!, /case-time rules/);
+    const i = h.gitCalls.findIndex(a => a.join(" ") === "diff --binary aaaa1111 -- .");
+    assert.equal(h.gitCwds[i], join(h.root, ".worktrees/x"));
+  });
+
+  test("a partial R0 retains only the successful child and never credits a carried gap", async () => {
+    let diff = "before";
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" ? { code: 0, stdout: diff, stderr: "" } : undefined });
+    const task = `Spec: ${h.root}/doc/specs/a.md\nReview range: aaaa1111..bbbb2222\nOriginal prompt: check this`;
+    const conf = { agent: "conformance-reviewer", task };
+    const wave = { agent: "wave-reviewer", task };
+    const input = { tasks: [conf, wave] };
+    const event = { ...subagentResult([
+      { ...conf, exitCode: 0, finalOutput: "Conformance verdict: GAPS\nG1: recommended: fix" },
+      { ...wave, exitCode: 1, finalOutput: "Verdict: FIX_FIRST" },
+    ]), input, isError: true };
+    await h.emit("tool_call", event);
+    await h.emit("tool_result", event);
+    const retry = { ...subagentResult([{ ...wave, exitCode: 0, finalOutput: "Verdict: FIX_FIRST" }]), input: wave };
+    await h.emit("tool_call", retry);
+    await h.emit("tool_result", retry);
+    diff = "integrated code repair";
+    await h.emit("tool_call", { ...event, input: { tasks: [conf, wave].map(child => ({ ...child, task: task.replace("aaaa1111..bbbb2222", "bbbb2222..cccc3333") + "\nRe-audit: none" })) } });
+    assert.deepEqual(listReplaySnapshots(join(h.root, ".git")).map(r => r.role), ["wave-reviewer"]);
+  });
+
+  test("disabled telemetry, replay trials, missing prompts and failed diffs never create an archive", async () => {
+    const h = await boundInPlan({ gitFail: args => args[0] === "diff" ? { code: 1, stdout: "", stderr: "missing" } : undefined });
+    for (const mode of ["disabled", "trial", "no prompt", "error"]) {
+      h.setEnabled(mode !== "disabled");
+      const input = { agent: "conformance-reviewer", task: `${mode === "trial" ? "GAUNTLET_REPLAY_TRIAL: x\n" : ""}Spec: ${h.root}/doc/specs/a.md\nReview range: aaaa1111..bbbb2222\n${mode === "no prompt" ? "" : "Original prompt: do it"}` };
+      const event = { ...subagentResult([{ agent: input.agent, exitCode: 0 }], "Conformance verdict: GAPS\nG1: recommended: fix"), input };
+      await h.emit("tool_call", event);
+      await h.emit("tool_result", event);
+    }
+    assert.equal(h.readRecord().derived.personas["conformance-reviewer"].dispatches, 2);
+    assert.equal(h.gitCalls.filter(a => a[0] === "diff").length, 1);
+    assert.equal(existsSync(snapshotStoreDir(join(h.root, ".git"))), false);
+  });
 
   test("council captures failed member batch, chair, audit and persists on later flush", async () => {
     const h = await boundInBrainstorm();

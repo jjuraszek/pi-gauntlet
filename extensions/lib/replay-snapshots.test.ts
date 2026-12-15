@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
-  listReplaySnapshots, REPLAY_SNAPSHOT_CAP, REPLAY_SNAPSHOT_MAX_BYTES,
+  listReplaySnapshots, replayMetadataDir, REPLAY_SNAPSHOT_CAP, REPLAY_SNAPSHOT_MAX_BYTES,
   type ReplaySnapshotRecord, snapshotStoreDir, writeReplaySnapshot,
 } from "./replay-snapshots.ts";
 
@@ -31,4 +31,30 @@ test("council snapshots keep the newest 20 accepted changes and skip oversized U
   const files = readdirSync(dir);
   assert.ok(files.includes("000-not-a-snapshot.json"));
   assert.equal(files.length, 21);
+  writeFileSync(join(dir, files.sort().at(-1)!), "{");
+  writeFileSync(join(dir, files.at(-2)!), JSON.stringify({ ...records[0], id: null }));
+  const warnings: string[] = [];
+  assert.equal(listReplaySnapshots(metadata, undefined, message => warnings.push(message)).length, 18);
+  assert.equal(warnings.length, 2);
+  assert.deepEqual(readdirSync(dir).sort(), files);
+});
+
+test("linked Git and added jj workspaces resolve shared metadata without creating directories", async t => {
+  const root = mkdtempSync(join(tmpdir(), "snapshot-root-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const toplevel = join(root, "added");
+  const git = async (args: string[]) => {
+    assert.deepEqual(args, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    return { code: 0, stdout: `${root}/.git\n` };
+  };
+  assert.equal(await replayMetadataDir({ toplevel, via: "git" }, git), join(root, ".git"));
+  assert.equal(await replayMetadataDir({ toplevel, via: "git" }, () => ({ code: 1, stdout: "" })), undefined);
+  const jj = { toplevel, via: "jj" as const };
+  assert.equal(await replayMetadataDir(jj, git), undefined);
+  mkdirSync(join(toplevel, ".jj"), { recursive: true });
+  assert.equal(await replayMetadataDir(jj, git), join(toplevel, ".jj"));
+  mkdirSync(join(root, ".jj/repo"), { recursive: true });
+  writeFileSync(join(toplevel, ".jj/repo"), "../../.jj/repo\n");
+  assert.equal(await replayMetadataDir(jj, git), join(root, ".jj"));
+  assert.deepEqual(readdirSync(join(root, ".jj")), ["repo"]);
 });
