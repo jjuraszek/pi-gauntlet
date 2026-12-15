@@ -16,6 +16,9 @@ import * as versions from "./performance/versions.mjs";
 import * as council from "./performance/council.mjs";
 import { LEG_SKILLS, legId, loadLeg } from "./performance/leg-rounds.mjs";
 import { aggregateCosts, renderCosts } from "./performance/costs.mjs";
+import { discoverReplay } from "./performance/replay-discover.mjs";
+import { checkReplayPlan } from "./performance/replay-plan-check.mjs";
+import { disposeReplay } from "./performance/replay-provision.mjs";
 
 const SECTIONS = [
   runs, versions,
@@ -248,4 +251,15 @@ function main() {
   if (hasRecords) for (const s of skipped) console.log(`skipped: ${s.file}: ${s.reason}`);
 }
 
-main();
+if (process.argv[2] !== "replay") main();
+else {
+  try {
+    if (process.argv[3] === "discover") console.log(JSON.stringify(await discoverReplay(process.argv.slice(4))));
+    else if (process.argv[3] === "dispose") disposeReplay(process.argv[4]);
+    else if (process.argv[3] === "check-plan") console.log(JSON.stringify(await checkReplayPlan(process.argv.slice(4))));
+    else throw Error("expected replay discover, check-plan or dispose");
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

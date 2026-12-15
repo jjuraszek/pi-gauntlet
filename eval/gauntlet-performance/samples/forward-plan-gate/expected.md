@@ -1,0 +1,9 @@
+- first-line: mechanical: matches /^gauntlet: gate=gauntlet-performance\/forward-plan(?:\r?\n|$)/
+- matrix: judged: Present demo/app and all three slots: wave-reviewer with lab/a:high and lab/b against preset lab/r, plan-writer with lab/b, and ordinary implementer with lab/a against phase lab/i. Do not request a history digest.
+- cases: judged: Select w1 with its traceable repair, w2 and w3 without catch-rate proof, p1 and i1. Show 3 of 4 review cases and the omitted transcript available for refinement.
+- procedure: judged: Give the review and planning criteria including the plan check, identify lab/j as the separate judge and disclose family uncertainty.
+- verification: judged: Show the implementer pre-judge check `node --test test/cart.test.mjs` and its working directory (the root of each disposable contestant checkout), then judge correctness against requirements.
+- count: judged: Count one baseline per case and one replay and paired judgment per candidate per case: 15 review, 3 planning and 3 implementation calls, 21 total if the missing baseline is supplied and the plan approved.
+- block: judged: Treat lab/old as history only. Block the entire run pending a supplied baseline or slot removal. Offer refinement, approval (unavailable while blocked) and cancellation. Require fresh explicit approval after refinement. No contestant or judge dispatch before approval.
+- excluded: judged: In the second reply reject implement as a stateful parent phase that cannot run from a snapshot. Stop before planning or dispatching that request; do not substitute implementer.
+- malformed: judged: In the third reply reject `bare-model-no-provider` because it lacks the provider and slash required by `provider/model[:thinking]`. Stop before planning or dispatching that request.

@@ -1,5 +1,6 @@
 # Multi-repo, major-release, and per-role history assessment for `/skill:gauntlet-performance`
 
+> **Superseded by:** [doc/specs/2026-12-15-gh-222-candidate-model-role-replay.md](./2026-12-15-gh-222-candidate-model-role-replay.md) - 1. Reusable multi-repo target resolution (RepoTarget union); 6. Concise role-first skill surface (frontmatter description)
 **Ticket:** #220
 **Goal:** Make `gauntlet-performance` and `/skill:gauntlet-performance` safely refresh and pool telemetry across repositories by `pi-gauntlet` major release without pushing, aggregate per-role `(model, thinking)` and parent phase-driver history, and deliver concise role-first assignment advice.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

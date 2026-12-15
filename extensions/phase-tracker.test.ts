@@ -1609,6 +1609,8 @@ test("plan_check pass: text, details, and stamp arming when a flow is entered", 
   assert.ok(isAbsolute(res.details.planPath));
   assert.ok(isAbsolute(res.details.specPath));
 
+  // An isolated replay between validation and starting implementation preserves the stamp.
+  await h.emitEvent("tool_result", { ...okWave("trial"), input: { agent: "implementer", task: "GAUNTLET_REPLAY_TRIAL: run" } });
   // stamp armed: implement-start now succeeds.
   const phaseTool = h.tools.find((t) => t.name === "phase_tracker")!;
   const start = (await phaseTool.execute("t2", { action: "start", phase: "implement" }, undefined, undefined, h.ctx)) as {
@@ -2227,6 +2229,39 @@ for (const delivery of ["live", "session_start", "session_switch", "session_fork
     }
   });
 }
+
+test("only fully tagged trials bypass closure tracking live and after reconstruction", async () => {
+  const trial = "GAUNTLET_REPLAY_TRIAL: test\nwork";
+  const review = { agent: "conformance-reviewer", task: trial };
+  const wave = { agent: "wave-reviewer", task: "Review the whole diff" };
+  const patch = 'Full diff:\ndiff --git a/task.js b/task.js\n@@ -0,0 +1 @@\n+const header = `GAUNTLET_REPLAY_TRIAL: ${evalRunId}`;';
+  for (const live of [true, false]) for (const { tasks, ignored } of [
+    { tasks: [{ agent: "implementer", task: trial }], ignored: true },
+    { tasks: [review, { ...wave, task: trial }], ignored: true },
+    { tasks: [{ ...review, task: patch }, wave], ignored: false },
+    { tasks: [review, wave], ignored: false },
+    { tasks: [{ ...review, task: "GAUNTLET_REPLAY_TRIAL: \nwork" }], ignored: false },
+  ]) {
+    const implementing = tasks[0].agent === "implementer";
+    const branch = verifyBranch(implementing ? [subagentResult(["conformance-reviewer"])] : []);
+    const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } }), branch });
+    const input = { tasks };
+    const result = waveResult("trial", tasks.map(({ agent }) => ({ agent, exitCode: 0 })));
+    if (live) {
+      await h.emit("session_start");
+      await h.emitEvent("tool_call", { toolCallId: "trial", toolName: "subagent", input });
+      await h.emitEvent("tool_result", { ...result, input });
+    } else {
+      h.setBranch([...branch,
+        { type: "message", message: { role: "assistant", content: [{ type: "toolCall", id: "trial", name: "subagent", arguments: input }] } },
+        { type: "message", message: { role: "toolResult", ...result } },
+      ]);
+      await h.emit("session_start");
+    }
+    if (implementing) assert.equal(await firstCallResult(h, "real", implementerWave()), undefined);
+    else assert.equal((await completePhase(h, "verify")).details.error, ignored ? "no conformance-reviewer dispatch observed" : undefined);
+  }
+});
 
 test("interrupted implementer waves still spend rounds and granted credits and nudge open tasks live and on replay", async () => {
   const cwd = tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } });
@@ -3209,6 +3244,12 @@ for (const pattern of [".worktrees/<name>", "../companion-<name>"]) test(`plan_c
   try {
     const result = await tool.execute("legs", { planPath }, undefined, undefined, h.ctx) as { details: { status: string; findings?: unknown } };
     assert.equal(result.details.status, "pass", JSON.stringify(result.details.findings));
+    const { validatePlanWithoutStamp } = await import("./lib/plan-check.ts");
+    const replay = { root: primary, spec: join(primary, "doc/specs/spec.md"), legRoots: new Map<string, string>() };
+    assert.equal((await validatePlanWithoutStamp(planPath, replay)).status, "unavailable");
+    replay.legRoots.set(repo.toLowerCase(), companionRoot);
+    const checked = await validatePlanWithoutStamp(planPath, replay);
+    assert.equal(checked.status, "pass", JSON.stringify(checked.findings));
     assert.deepEqual(probes, [], "unselected sibling must receive no filesystem or Git probes");
     writeFileSync(join(primary, ".pi/gauntlet.md"), `# shared\n## siblings\n- sibling: https://user@example.test:7999/${repo}.git/\n`);
     const https = await tool.execute("https", { planPath }, undefined, undefined, h.ctx) as { details: { status: string } };
@@ -3382,6 +3423,10 @@ Orchestrator: ${task.orchestrator}
     const result = await tool.execute("size", { planPath }, undefined, undefined, h.ctx) as {
       content: { text: string }[]; details: { status: string; findings?: { check: string; line: number; reason: string }[] };
     };
+    const { validatePlanWithoutStamp } = await import("./lib/plan-check.ts");
+    const replay = await validatePlanWithoutStamp(planPath, { root: dir, spec: specPath, legRoots: new Map() });
+    assert.equal(replay.status, result.details.status);
+    assert.deepEqual(replay.findings, result.details.findings ?? []);
     if (length < 32768) {
       assert.equal(result.details.status, "pass");
       assert.equal(result.content[0].text, expected);

@@ -505,6 +505,7 @@ try {
       R("extensions/lib/telemetry-paths.test.ts"),
       R("extensions/lib/telemetry-record.test.ts"),
       R("extensions/lib/telemetry-collect.test.ts"),
+      R("extensions/lib/replay-snapshots.test.ts"),
       R("extensions/lib/telemetry-council.test.ts"),
       R("extensions/lib/telemetry-ship.test.ts"),
       R("extensions/telemetry.test.ts"),
@@ -531,6 +532,7 @@ try {
       R("src/bins/gauntlet-telemetry-invariance.test.mjs"),
       R("bin/gauntlet-performance.test.mjs"),
       R("src/bins/gauntlet-performance-rollup.test.mjs"),
+      R("src/bins/gauntlet-performance-replay.test.mjs"),
     ],
     { stdio: "pipe" },
   );

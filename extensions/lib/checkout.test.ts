@@ -232,6 +232,10 @@ test("targets anchor declared siblings at home primary, normalize linked roots a
     { kind: "git", source: "sibling", root: sibling, primary: other },
   ]);
   assert.equal(selected.warnings.length, 5);
+  assert.deepEqual(resolveRepoTargets({ cwd, rawPaths: [], includeCwdWhenExplicit: false }), selected);
+  assert.deepEqual(resolveRepoTargets({ cwd, rawPaths: [sibling], includeCwdWhenExplicit: false }).targets,
+    [{ kind: "git", source: "explicit", root: sibling, primary: other }]);
+  assert.equal(resolveRepoTargets({ cwd, rawPaths: [other] }).targets.length, 2);
   const explicit = resolveRepoTargets({ cwd, rawPaths: ["., ../../home, ../../other, ../../peer", bare, bare, join(home, "gauntlet.md"), "missing"] });
   assert.deepEqual(explicit.targets, [selected.targets[0], { kind: "git", source: "explicit", root: other, primary: other }, { kind: "dir", source: "explicit", path: bare }]);
   assert.match(explicit.warnings.join(" "), /not a directory.*missing/);

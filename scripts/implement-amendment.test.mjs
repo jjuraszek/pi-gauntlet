@@ -16,7 +16,7 @@ test('plan-writer keeps write and edit tools and ordinary planning contract', ()
   const text = read('agents/plan-writer.md');
   assert.equal(text.match(/^---\n[\s\S]*?\n---/)[0], `---
 name: plan-writer
-description: Writes, checks, and repairs the gauntlet implementation plan for one approved spec in a fresh context; the plan file is its only output. Dispatched only by the gauntlet plan step; not for direct dispatch.
+description: Writes, checks, and repairs the gauntlet implementation plan for one approved spec in a fresh context; the plan file is its only output. Dispatched only by the gauntlet plan step or gauntlet-performance forward evaluation; not for direct dispatch.
 tools: read, grep, find, ls, bash, edit, write, plan_check
 inheritProjectContext: false
 inheritSkills: false

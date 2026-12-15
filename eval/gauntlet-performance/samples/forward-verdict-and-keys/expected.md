@@ -1,0 +1,6 @@
+- report: judged: Give a brief plain-language report with one heading per role and slot including change, keep or insufficient evidence and consistent recommendation and reason sections. Recommend only, without claiming any settings edits.
+- pinned: judged: Recommend piGauntlet.specCouncil.members[2] = lab/m:high, piGauntlet.specCouncil.chair = lab/s:medium and piGauntlet.closureReview.model = lab/c:high. Make clear these thinking changes require call-site suffixes, not agentOverrides.
+- ordinary: judged: Choose only lab/a for subagents.agentOverrides.implementer.model with subagents.agentOverrides.implementer.thinking set to high. Explain its test advantage over the baseline and why lab/b's readability win does not justify a switch.
+- escalation: judged: Reserve piGauntlet.escalationLoop.implModel = lab/e:high for escalation and ground the change in the retry test result.
+- limits: judged: Keep plan-writer because both passed and shorter headings are marginal. Give wave-reviewer insufficient evidence due to the timeout and no verified pre-fix comparison.
+- grounding: judged: Cite the refund limit, 14 historical runs, preserved conflicting findings and missing export, distinguish post-council synthesis from catch-rate evidence and disclose judge family uncertainty.

@@ -9,8 +9,8 @@
  * Use phase_tracker for "what stage am I in?", plan_tracker for "which task?".
  */
 
-import { existsSync, realpathSync, globSync, readdirSync, readFileSync, readFileSync as readFileBytes } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext, SessionEntry, Theme } from "@earendil-works/pi-coding-agent";
@@ -28,15 +28,15 @@ import {
   resolveSpecCouncil,
   settingsErrorWarning,
 } from "./lib/gauntlet-settings.ts";
-import { readSharedSection } from "./lib/overrides.ts";
+import { isReplayTrial } from "./lib/replay-snapshots.ts";
 import { latestPlanSnapshot, planSnapshot } from "./lib/plan-snapshot.ts";
 import { loadGauntletSettings } from "./lib/gauntlet-settings-loader.ts";
 import { textOf } from "./lib/telemetry-collect.ts";
 import { createPendingWarnings } from "./lib/tool-result-warnings.ts";
 import { ThemedTextWidget } from "./lib/themed-text-widget.ts";
-import { checkoutOf, gitSync, parseCloneUrl } from "./lib/checkout.ts";
+import { checkoutOf, gitSync } from "./lib/checkout.ts";
 import { registerActiveWorktree } from "./lib/active-worktree.ts";
-import { checkPlan, renderManifest, legOwnership, sha256, type FsPort, type PlanCheckFinding } from "./lib/plan-check.ts";
+import { validatePlanWithoutStamp, sha256, type PlanCheckFinding } from "./lib/plan-check.ts";
 import {
   checkSubstep,
   dispatchLabel,
@@ -590,6 +590,7 @@ export default function (pi: ExtensionAPI) {
     cadenceSeq = 0;
     cadenceLastSeen.implementer = 0;
     cadenceLastSeen["wave-reviewer"] = 0;
+    const trialCalls = new Set<string>();
     for (const entry of ctx.sessionManager.getBranch()) {
       if (entry.type === "custom_message") {
         if (entry.customType === RECOVERY_CUSTOM_TYPE) {
@@ -600,7 +601,12 @@ export default function (pi: ExtensionAPI) {
       }
       if (entry.type !== "message") continue;
       const msg = entry.message;
-      if (msg.role !== "toolResult") continue;
+      if (msg.role === "assistant" && Array.isArray(msg.content)) {
+        for (const call of msg.content) {
+          if (call.type === "toolCall" && call.name === "subagent" && isReplayTrial(call.arguments)) trialCalls.add(call.id);
+        }
+      }
+      if (msg.role !== "toolResult" || trialCalls.delete(msg.toolCallId)) continue;
       if (msg.toolName === "phase_tracker") {
         const details = msg.details as PhaseTrackerDetails | undefined;
         if (details && !details.error) {
@@ -717,6 +723,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("tool_call", async (event, ctx) => {
+    if (event.toolName === "subagent" && isReplayTrial(event.input)) return undefined;
     // D3.b: one fresh settings read per event, lazily, only if a guard needs it.
     let gauntletCache: ReturnType<typeof loadGauntletSettings> | undefined;
     const g = () => {
@@ -906,6 +913,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("tool_result", async (event, ctx) => {
+    if (event.toolName === "subagent" && isReplayTrial(event.input)) return undefined;
     if (finishDispatch(event.toolName, event.toolCallId, event.isError, event.details)) updateWidget(ctx);
     if (event.toolName === "subagent") {
       observeFixWave(event.details, event.isError, ctx);
@@ -1000,126 +1008,14 @@ export default function (pi: ExtensionAPI) {
         };
       };
       const planAbs = isAbsolute(params.planPath) ? params.planPath : resolve(ctx.cwd, params.planPath);
-      try {
-        let planBytes: Buffer;
-        try {
-          planBytes = readFileBytes(planAbs);
-        } catch {
-          return fail([{ check: "input", line: 0, text: "", reason: `plan file unreadable at ${planAbs}` }], planAbs);
-        }
-        const root = (await checkoutOf(planAbs, gitSync))?.toplevel;
-        if (!root) {
-          return fail([{ check: "input", line: 0, text: "", reason: "plan is not inside a git checkout" }], planAbs);
-        }
-        const planText = planBytes.toString("utf8");
-        const planLines = planText.split("\n");
-        const planSeparatorIdx = planLines.findIndex((l) => l.trim() === "---");
-        const planHeaderLines = planSeparatorIdx === -1 ? planLines : planLines.slice(0, planSeparatorIdx);
-        const specLine = planHeaderLines.find((l) => /^\*\*Spec:\*\*/.test(l) && !l.includes("\u00a7"));
-        const specPathRaw = specLine
-          ?.replace(/^\*\*Spec:\*\*/, "")
-          .trim()
-          .replace(/^`|`$/g, "");
-        if (!specPathRaw) {
-          return fail(
-            [{ check: "input", line: 0, text: "", reason: "no path-only **Spec:** header line found in plan" }],
-            planAbs,
-          );
-        }
-        const specAbs = isAbsolute(specPathRaw) ? specPathRaw : resolve(root, specPathRaw);
-        let specBytes: Buffer;
-        try {
-          specBytes = readFileBytes(specAbs);
-        } catch {
-          return fail([{ check: "input", line: 0, text: "", reason: `spec file unreadable at ${specAbs}` }], planAbs);
-        }
-        const specText = specBytes.toString("utf8");
-        const ownership = legOwnership(specText);
-        if (ownership.findings.length) return fail(ownership.findings, planAbs);
-        const specRelative = relative(root, specAbs);
-        if (ownership.legs.length && (specRelative === ".." || specRelative.startsWith("../") || isAbsolute(specRelative))) return fail([{ check: "input", line: 0, text: specPathRaw, reason: "coordinated spec must stay in the home checkout" }], planAbs);
-        const roots = new Map<string, string>();
-        if (ownership.legs.length) roots.set(ownership.legs[0].repo, root);
-        if (ownership.legs.length > 1) {
-          const inputFailure = (reason: string) => fail([{ check: "input", line: 0, text: "", reason }], planAbs);
-          const worktrees = gitSync(["worktree", "list", "--porcelain"], root);
-          const primary = /^worktree (.+)$/m.exec(worktrees.stdout)?.[1];
-          if (worktrees.code !== 0 || !primary) return inputFailure("cannot resolve home primary");
-          const section = readSharedSection(primary, "siblings");
-          const siblings = [...section.matchAll(/^- sibling:([^\n]*)$/gm)].map(m => ({ line: m[0], parsed: parseCloneUrl(m[1].trim()) }));
-          for (const leg of ownership.legs.slice(1)) {
-            const identifier = leg.repo.toLowerCase();
-            const byIdentity = siblings.filter(s => s.parsed?.identity.split("/").slice(-2).join("/") === identifier);
-            const matching = byIdentity.length ? byIdentity : siblings.filter(s => s.parsed?.name.toLowerCase() === basename(identifier));
-            const candidates: string[] = [];
-            for (const sibling of matching.length ? matching : siblings) {
-              const reject = (reason: string) => inputFailure(`${sibling.line}: ${reason}`);
-              if (!sibling.parsed) return reject("invalid configuration");
-              const path = join(dirname(primary), sibling.parsed.name);
-              if (!existsSync(path)) return reject(`PATH not found: ${path}`);
-              if (realpathSync(path) === realpathSync(primary)) return reject("PATH equals home primary");
-              const top = gitSync(["rev-parse", "--show-toplevel"], path);
-              if (top.code !== 0 || top.stdout.trim() !== realpathSync(path)) return reject("not a checkout");
-              const origin = gitSync(["config", "--get", "remote.origin.url"], path);
-              if (origin.code !== 0) return reject("no origin");
-              const parsedOrigin = parseCloneUrl(origin.stdout.trim());
-              if (!parsedOrigin) return reject("unparseable origin");
-              if (parsedOrigin.identity !== sibling.parsed.identity) return reject("wrong repo");
-              const repo = parsedOrigin.identity.split("/").slice(-2).join("/");
-              if (repo === identifier) candidates.push(path);
-            }
-            if (candidates.length !== 1) return inputFailure(`cannot resolve selected sibling ${leg.repo}`);
-            const branch = /^branch:\s*(\S+)\s*$/m.exec(leg.body)?.[1];
-            if (!branch) return inputFailure(`invalid recorded branch for ${leg.repo}`);
-            const unresolved = (reason: string) => inputFailure(`cannot resolve worktree for ${leg.repo}: ${reason}`);
-            const listing = gitSync(["worktree", "list", "--porcelain", "-z"], candidates[0]);
-            if (listing.code !== 0) return unresolved(`worktree lookup failed for ${branch}`);
-            const matches = listing.stdout.split("\0\0").slice(1)
-              .map(block => block.split("\0"))
-              .filter(fields => fields.includes(`branch refs/heads/${branch}`));
-            if (!matches.length) return unresolved(`no worktree holds ${branch}`);
-            if (matches.length !== 1) return unresolved(`${matches.length} worktrees hold ${branch}`);
-            const legRoot = matches[0].find(field => field.startsWith("worktree "))!.slice("worktree ".length);
-            const checkout = existsSync(legRoot) ? await checkoutOf(legRoot, gitSync) : undefined;
-            const expected = gitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], candidates[0]);
-            const actual = checkout ? gitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], legRoot) : undefined;
-            if (!checkout || checkout.isPrimary || checkout.toplevel !== realpathSync(legRoot) || expected.code !== 0 || actual?.code !== 0 || realpathSync(actual.stdout.trim()) !== realpathSync(expected.stdout.trim())) return unresolved(`${legRoot} is not a checkout`);
-            roots.set(leg.repo, legRoot);
-          }
-        }
-        const port: FsPort = {
-          exists: (p, leg) => existsSync(resolve(leg ? roots.get(leg)! : root, p)),
-          glob: (pattern, leg) => globSync(pattern, { cwd: leg ? roots.get(leg)! : root }),
-        };
-        const result = checkPlan(planText, specText, port);
-        if (result.findings.length > 0) return fail(result.findings, planAbs);
-        const passLine = gauntletEntered ? "PASS \u2014 plan verified and stamped for implement-start" : "PASS (no flow to stamp)";
-        const resultText = result.ledger ? passLine : `${passLine}\n\n${renderManifest(result.parsed!, planAbs, specAbs)}`;
-        if (resultText.length >= 32768) return fail([{
-          check: "manifest-size", line: 0, text: "",
-          reason: `manifest content is ${resultText.length} characters (limit 32,768); the plan is too large for the orchestrator's manifest - stop and ask the user to reduce it`,
-        }], planAbs);
-
-        const planSha256 = sha256(planBytes);
-        const specSha256 = sha256(specBytes);
-        const details: PlanCheckDetails = {
-          status: "pass",
-          planPath: planAbs,
-          planSha256,
-          specPath: specAbs,
-          specSha256,
-        };
-        if (gauntletEntered) {
-          planCheckStamp = { planPath: planAbs, planSha256, specPath: specAbs, specSha256 };
-          return {
-            content: [{ type: "text" as const, text: resultText }],
-            details,
-          };
-        }
-        return { content: [{ type: "text" as const, text: resultText }], details };
-      } catch (err) {
-        return fail([{ check: "internal", line: 0, text: "", reason: String(err) }], planAbs);
+      const result = await validatePlanWithoutStamp(planAbs, gauntletEntered ? "flow" : "ad-hoc");
+      if (result.status !== "pass") return fail(result.findings, planAbs);
+      const { resultText, ...details } = result;
+      if (gauntletEntered) {
+        const { planPath, planSha256, specPath, specSha256 } = details;
+        planCheckStamp = { planPath, planSha256, specPath, specSha256 };
       }
+      return { content: [{ type: "text" as const, text: resultText }], details };
     },
   });
 
@@ -1209,7 +1105,7 @@ export default function (pi: ExtensionAPI) {
             ] as const) {
               let bytes: Buffer;
               try {
-                bytes = readFileBytes(file);
+                bytes = readFileSync(file);
               } catch {
                 return reject(`plan-check stamp file missing at ${file} - re-run plan_check on the current plan path`);
               }

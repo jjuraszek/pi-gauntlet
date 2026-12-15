@@ -1,17 +1,15 @@
-for: 4a25f9de3fa5bc7fa5dce4411cccfc8c1261aa2158156d2e388d915ddcc02f5c
+for: f5bad2a0abc7fac7ddf36121cd69903da04eac87c5563b281122715766589c95
 
 ## Change
-Lead with role assignments in the highest known major. Distinguish deployable settings and pins, parent calls and phase totals, and weak, absent and unmeasured evidence. Keep the gate and menu for small samples. The two selected text replays test how the model turns supplied history into advice and handles an undersized legacy sample, not CLI collection or file operations.
+Test the first human-facing reply to candidate requests. Show a refinable plan with checks and conditional costs even when a missing baseline blocks execution. Reject a stateful phase or a malformed candidate model before planning. The sample checks how the skill explains each decision, not discovery or trial execution.
 
 ## Expected to move
-- role-history-assessment/lead: fails -> holds - Prioritize role decisions rather than a single run.
-- role-history-assessment/pool: fails -> holds - Pool the same roster across repositories within the active major only.
-- role-history-assessment/pins: fails -> holds - Separate call-site overrides from deployable thinking presets.
-- role-history-assessment/escalation: fails -> holds - Use the escalation key for documented escalated attempts.
-- role-history-assessment/phase: fails -> holds - Separate driver calls from phase totals and session startup.
-- role-history-assessment/limits: fails -> holds - Keep advice within the observed evidence tier.
-- role-history-assessment/finish: fails -> holds - Carry the offline warning into the reply before the menu.
-- recurring-skill-reads/recommendation: fails -> holds - Keep both observations and one action in a secondary note instead of leading with file tuning.
-- recurring-skill-reads/rankings: fails -> holds - Leave full rankings in the report.
-- isolated-skill-reads/recommendation: fails -> holds - Omit a skill-read note for isolated or immaterial reads without requiring unrelated tuning advice.
-- isolated-skill-reads/rankings: fails -> holds - Omit the ranking dump without inventing coverage.
+- forward-plan-gate/first-line: fails -> holds - Open the plan with the forward gate marker.
+- forward-plan-gate/matrix: fails -> holds - Route candidates to slot comparisons instead of history.
+- forward-plan-gate/cases: fails -> holds - Distinguish paired evidence from landed cases and show omitted coverage.
+- forward-plan-gate/procedure: fails -> holds - Explain the checks, judge and family uncertainty.
+- forward-plan-gate/verification: fails -> holds - Give the exact implementer check and disposable working directory.
+- forward-plan-gate/count: fails -> holds - Count pairwise judging separately for each candidate.
+- forward-plan-gate/block: fails -> holds - Require refinement and fresh approval before any dispatch.
+- forward-plan-gate/excluded: fails -> holds - Stop on a stateful phase rather than replaying a helper.
+- forward-plan-gate/malformed: fails -> holds - Reject a model missing its provider prefix before any dispatch.

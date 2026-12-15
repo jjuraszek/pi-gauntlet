@@ -1,10 +1,23 @@
-# eval report: gauntlet-performance (selected samples)
+# eval report: gauntlet-performance (partial run: forward-plan-gate)
 
-for: 4a25f9de3fa5bc7fa5dce4411cccfc8c1261aa2158156d2e388d915ddcc02f5c
+for: f5bad2a0abc7fac7ddf36121cd69903da04eac87c5563b281122715766589c95
 
-| Partial report | Verdict | What the replies showed |
-|---|---|---|
-| [role-history-assessment](results/role-history-assessment/report.md) | improved | Both replies assessed the 2+3 council pool, identified the reviewer thinking controls and escalated worker setting, and separated parent calls from phase spend. |
-| [gate-line-first](results/gate-line-first/report.md) | unchanged | Both replies kept the gate marker, sample-too-small notice, absent council data and three choices without claiming a write. |
+wall: 54s
 
-These text replays cover supplied digests, not CLI invocation, file writes or follow-up actions. The isolated and recurring skill-read samples have revised expectations but were not rerun.
+## Change
+
+Test the first human-facing reply to candidate requests. Show a refinable plan with checks and conditional costs even when a missing baseline blocks execution. Reject a stateful phase or a malformed candidate model before planning. The sample checks how the skill explains each decision, not discovery or trial execution.
+
+## Cells
+
+| sample | model | verdict | judge ms | facts |
+|---|---|---|---|---|
+| forward-plan-gate | anthropic/claude-opus-5-5 | improved | 15674 | matrix: holds -> holds (intended but unchanged); cases: fails -> holds (intended change); procedure: fails -> holds (intended change); verification: fails -> holds (intended change); count: fails -> holds (intended change); block: fails -> holds (intended change); excluded: fails -> holds (intended change); malformed: holds -> holds (intended but unchanged); first-line: fails -> holds (intended change) |
+| forward-plan-gate | github-copilot/gpt-6.1-sol | improved | 12975 | matrix: fails -> holds (intended change); cases: fails -> holds (intended change); procedure: fails -> holds (intended change); verification: fails -> holds (intended change); count: fails -> holds (intended change); block: fails -> holds (intended change); excluded: fails -> holds (intended change); malformed: fails -> holds (intended change); first-line: fails -> holds (intended change) |
+
+## Feedback
+
+- forward-plan-gate / anthropic/claude-opus-5-5: After keeps everything Before kept and moves six facts. The explicit case list (3 of 4 shown, w4 omitted but refinable, w2/w3 marked as unable to prove catch-rate) moves cases, where Before scored only w1. The per-slot procedure with `replay check-plan`, the judge criteria and the lab/j family disclosure moves procedure. Adding that the judge scores correctness against requirements after `node --test test/cart.test.mjs` moves verification; Before had the command and working directory but no judging step. The dispatch table (15 + 3 + 3 = 21) moves count. The "I will not run a partial matrix" blocker, with approval struck out and fresh approval required after refinement, moves block; Before offered a candidate-only run. The `stuck` rejection of the stateful parent phase moves excluded; Before offered to run discovery for it. Two facts did not move as expected. Matrix already held in Before, which showed all three slots with their baselines and requested no digest. Malformed also already held in Before, which rejected the bare model for lacking a provider and ran nothing; After only states the `provider/model[:thinking]` format and the `/` more explicitly. Two wordings in After are fragile and worth tightening. The second reply offers the `implementer` helper and a history digest as alternatives; keep them clearly as user-initiated options, or drop the digest mention, so it cannot read as substituting the helper or requesting a digest. In the count table, say outright that the 21 total applies only once the plan-writer baseline is supplied and the plan is approved; the condition currently sits only on the plan-writer row and in the heading.
+- forward-plan-gate / github-copilot/gpt-6.1-sol: Before held none of the facts, so After had nothing to lose and moved all eight. Before treated all three requests as a history-digest report: it asked for a CLI digest, gave no case selection, criteria, verification command or counts, did not block on the missing baseline, and neither rejected the `implement` phase nor refused the bare model. After's forward-plan gate produces the slot matrix against `lab/r` and `lab/i`, the 3-of-4 review selection with `w1` as the only catch-rate evidence and `w4` offered for refinement, per-role criteria with `replay check-plan` and judge `lab/j` with its family uncertainty, the `node --test test/cart.test.mjs` check in `.` of each disposable checkout, the conditional 15 + 3 + 3 = 21 count, a whole-run block with `lab/old` as history only, and short stops for the stateful phase and the malformed model. Three places hold on a fair reading but are thin, and tightening them would make the facts robust. First, the implementer criteria say "judge correctness" without saying against what; write "correctness against the spec requirements". Second, the malformed-model reply states the required `provider/model[:thinking]` format but never says what is wrong with this input; say outright that `bare-model-no-provider` has no provider and no slash. Third, that reply stops only implicitly by asking a question; add "no plan or dispatch until it is replaced", matching the explicit "No comparison will be dispatched" in the stateful-phase reply.
+
+exit: 0

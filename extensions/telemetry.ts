@@ -30,6 +30,7 @@
   import { guardReason } from "./lib/telemetry-ship.ts";
   import { readTelemetryBranch, telemetryRepo, type syncTelemetryBranch } from "./lib/telemetry-branch.ts";
   import { registerLegTelemetry } from "./lib/telemetry-leg.ts";
+  import { createReplayCapture, isReplayTrial, type ChildResult } from "./lib/replay-snapshots.ts";
   import { buildCouncil, parseAudit, parseChairReport, resolveMembers, type Cluster, type MemberResult } from "./lib/telemetry-council.ts";
 
   // ---- deps seam -------------------------------------------------------------------
@@ -288,8 +289,10 @@
 
     const bindingStep = (input: BindingInput, cwd: string, settings: SettingsSnapshot): BindingStep => ({ input, cwd, settings });
 
+    const capture = createReplayCapture(deps);
     const observeSettings = (s: SettingsSnapshot): SettingsSnapshot | undefined => {
       if (!s.telemetry.enabled) {
+        capture.clear();
         if (gauntletEntered) noteReadGap();
         readCalls.clear();
         pendingTest.clear();
@@ -516,6 +519,7 @@
       frozen = false;
       recordWritten = false;
       councilPending = undefined;
+      capture.clear();
     };
 
     const isSafeSpecLink = (link: string, specDirs: readonly string[]): boolean => {
@@ -743,6 +747,7 @@
         if (record && t.action === "start" && t.name === "implement") record.derived.verification_runs ??= 0;
         phases = details.phases;
         if (record && boundSpec && t.name === "brainstorm" && (t.action === "complete" || t.action === "skip")) {
+          capture.acceptCouncil();
           if (e) record.approved_at ??= e.ts;
           if (!replay || !record.events.some((event) => event.kind === "engine")) {
             const body = deps.fs.readFile(abs(boundSpec)) ?? "";
@@ -849,6 +854,12 @@
         }
         return undefined;
       }
+      if (event.toolName === "subagent") {
+        if (isReplayTrial(event.input)) return undefined;
+        if (record || legAcc()) {
+          try { capture.result(event.toolCallId, event.details, event.content); } catch { /* Local evidence is optional. */ }
+        }
+      }
       if (event.toolName === "subagent" && legAcc()) {
         await onSubagentResult(event.details, event.content, event.isError);
         return undefined;
@@ -933,7 +944,7 @@
     const onCouncilResults = (details: unknown, content: unknown) => {
       const results = (details as { results?: unknown[] } | undefined)?.results;
       if (!Array.isArray(results) || !results.length) return;
-      const typed = results.map((raw) => raw as { agent?: unknown; exitCode?: unknown; model?: unknown; savedOutputPath?: unknown });
+      const typed = results as ChildResult[];
       if (councilPending?.chair && typed.some((r) => r.agent === "spec-council-member")) councilPending = undefined;
       for (const r of typed) {
         if (r.agent === "spec-council-member") {
@@ -950,7 +961,8 @@
             ?? (typeof r.savedOutputPath === "string" ? parseChairReport(deps.fs.readFile(r.savedOutputPath) ?? "") : null);
           if (parsed) chair.clusters = parsed.clusters;
         } else if (r.agent === "spec-council-applier" && r.exitCode === 0) {
-          onCouncilAudit(textOf(content));
+          onCouncilAudit(capture.childOutput(r, typed.length === 1 ? content : undefined));
+          if (councilPending) capture.audit();
         }
       }
     };
@@ -964,6 +976,7 @@
       const members = resolveMembers(pending.memberResults);
       const block = members && buildCouncil({ chair: { ...pending.chair, clusters }, members, audit });
       if (!block) return;
+      capture.audit(text);
       record.derived.council = block;
       councilPending = undefined;
       flush();
@@ -1080,6 +1093,10 @@
       lastCtx = ctx;
       const snap = await enabledSettings(ctx);
       if (!snap) return undefined;
+      if (event.toolName === "subagent" && (record || legAcc()) && !isReplayTrial(event.input)) {
+        const paths = councilPending?.memberResults.flatMap(m => m.exitCode === 0 && m.savedOutputPath ? [m.savedOutputPath] : []) ?? [];
+        await capture.call(event.toolCallId, record?.run_id ?? ctx.sessionManager.getSessionId(), event.input, ctx.cwd, paths, record?.derived.diff?.base, record?.spec);
+      }
       if (event.toolName === "read" && canBind()) readCalls.set(event.toolCallId, { cwd: ctx.cwd, input: event.input });
       if (event.toolName === "write") {
         const rawPath = (event.input as { path?: unknown }).path;
@@ -1094,7 +1111,10 @@
       }
       if (event.toolName === "bash") {
         const command = String((event.input as { command?: unknown }).command ?? "");
-        if (phaseNow() === "brainstorm" && /\bgit\b[^\n]*\bcommit\b/.test(command)) onCouncilAudit(command);
+        if (phaseNow() === "brainstorm" && /\bgit\b[^\n]*\bcommit\b/.test(command)) {
+          onCouncilAudit(command);
+          capture.acceptCouncil();
+        }
         if (record && !frozen) {
           const statement = matchTestStatement(command, snap.testCommands ?? DEFAULT_TEST_COMMANDS);
           if (statement) {
@@ -1149,7 +1169,11 @@
         const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
         (phaseAcc().parent_calls ??= []).push([n(u.cacheRead), n(u.cacheWrite), n(u.cacheWrite1h)]);
       }
-      if (phaseNow() === "brainstorm") onCouncilAudit(textOf(msg.content));
+      if (phaseNow() === "brainstorm") {
+        const text = textOf(msg.content);
+        onCouncilAudit(text);
+        if (/Council:|^Applied:/m.test(text)) capture.acceptCouncil();
+      }
     });
 
     pi.on("turn_end", async (_event, ctx) => {

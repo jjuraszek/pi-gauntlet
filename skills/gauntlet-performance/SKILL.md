@@ -1,16 +1,21 @@
 ---
 name: gauntlet-performance
-description: Use when a human asks which role assignments the recorded history supports, optionally across comma-separated repository paths - explicit invocation only (/skill:gauntlet-performance [--dir <path[,path...]>]... [--since <version> | --all-versions]).
+description: Use only on explicit /skill:gauntlet-performance invocation for role-assignment advice from history or a comparison with candidate models.
 disable-model-invocation: true
 ---
 
 # Gauntlet Performance
 
-The CLI parses and aggregates; you reason. Use only its read-only refresh of local tracking metadata. Never open telemetry YAML yourself, push, or edit settings or checkout files during assessment.
+## Choose the route before running any command
+
+Classify the invocation arguments, not model names in past messages or results. Resolve `<cli>` to `../../bin/gauntlet-performance.mjs` from this installed skill directory. Never edit settings or source checkouts during assessment.
+
+- Candidate comparisons, including free text, `role[:slot] <- provider/model[:thinking]`, `--input`, and incomplete requests: read [forward evaluation](reference/forward-eval.md) now and follow only that route. Never run the history digest or `readTelemetryBranch` on this route.
+- Bare, history flags only (`--dir`, `--since`, `--all-versions`) or repository-path-only arguments: run the digest directly without loading the forward reference. Treat a path in a comparison as a replay target, not a history request. Ask for clarification before running anything when a token could name either a model or a repository and intent is unclear.
 
 ## Run the digest
 
-1. Resolve `<cli>` to `../../bin/gauntlet-performance.mjs` from the directory of this installed file.
+1. Use only the CLI's read-only refresh of local tracking metadata. Never open telemetry YAML yourself or push.
 2. Run it from the invocation working directory. Forward `--dir`, `--since` and `--all-versions` verbatim:
    `node <cli> [--dir <path[,path...]>]... [--since <version> | --all-versions]`.
    Pass plain comma- or whitespace-separated paths as `--dir` values. Leave paths out for the current checkout and its declared siblings; explicit paths replace the sibling list, not the current checkout.

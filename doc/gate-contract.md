@@ -80,6 +80,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | gauntlet-performance/reply-exactly-this-in-this-order | gate | skills/gauntlet-performance/SKILL.md | ## Reply - exactly this, in this order | N. rows |
 | gauntlet-performance/target-path | question | skills/gauntlet-performance/SKILL.md | ## Reply - exactly this, in this order | free |
 | gauntlet-performance/overwrite | question | skills/gauntlet-performance/SKILL.md | ## Reply - exactly this, in this order | free |
+| gauntlet-performance/forward-plan | gate | skills/gauntlet-performance/reference/forward-eval.md | ## Step 1 - Plan gate | N. rows |
 
 ## Terminals
 
