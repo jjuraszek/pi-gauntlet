@@ -14,7 +14,7 @@ const snapshot = { schema: 1, role: member, repo: "team/app", id: "one", run_id:
   captured_at: "2025-01-01T00:00:00Z", case_validity: "verified-catch-rate", spec_path: spec,
   inputs: { spec_before: "draft" }, observed: { changed: true, audit_output: "Applied: correct limit", spec_after: "final" } };
 
-function fixture(t) {
+function fixture(t, { rootSpec = false } = {}) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "replay-discovery-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const root = join(dir, "app"), agent = join(dir, "agent");
@@ -24,8 +24,8 @@ function fixture(t) {
   mkdirSync(root);
   git("init", "-q");
   git("remote", "add", "origin", "https://example.invalid/team/app.git");
-  git("commit", "-qm", "base", "--allow-empty");
-  const base = git("rev-parse", "HEAD");
+  if (!rootSpec) git("commit", "-qm", "base", "--allow-empty");
+  const base = rootSpec ? undefined : git("rev-parse", "HEAD");
   write(join(root, spec), "final");
   write(join(root, "feature"), "first");
   git("add", "."); git("commit", "-qm", "land");
@@ -125,6 +125,30 @@ test("old nested worktree sessions reconstruct complete children only, including
   assert.deepEqual(cases.filter(c => c.validity === "verified-catch-rate").map(c => c.role).sort(), [reviewer, member]);
   assert.equal(cases.find(c => c.role === member).inputRefs.baseSha, base);
   assert.match(out.warnings.join(" "), /cwd/);
+});
+
+test("council transcripts replay only the draft when the root commit added the spec", async t => {
+  const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
+  const { discoverReplay } = await import("./performance/replay-discover.mjs");
+  const { root, agent, git, write } = fixture(t, { rootSpec: true });
+  const rows = [
+    { type: "session", cwd: root },
+    { message: { role: "assistant", content: [
+      { type: "toolCall", name: "write", id: "draft", arguments: { path: spec, content: "draft" } },
+      { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${spec}` } },
+    ] } },
+  ];
+  write(join(agent, "session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+  const payloads = new Map();
+  const { cases } = await discoverReplay(["--dir", root, "--sessions-dir", agent, "--role", member], payloads);
+  const row = cases.find(c => c.provenance === "session-transcript");
+  assert.equal(payloads.get(row.id).inputs.base_sha, undefined);
+  const run = prepareReplay({ slots: [{ role: member, baseline: "a/old", candidates: [], selected: [row] }] }, payloads);
+  t.after(() => disposeReplay(run.root));
+  const { cwd } = run.groups[0].dispatch.tasks[0];
+  assert.equal(git("-C", cwd, "ls-tree", "-r", "--name-only", "HEAD"), spec);
+  assert.equal(git("-C", cwd, "show", `HEAD:${spec}`), "draft");
+  assert.equal(readFileSync(join(cwd, spec), "utf8"), "draft");
 });
 
 test("committed wave deltas verify only the named blocking finding", t => {

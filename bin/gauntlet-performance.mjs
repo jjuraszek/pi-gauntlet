@@ -2884,7 +2884,7 @@ function transcriptCase(repo, child, files, output, waveBase) {
     const root = repo.roots.find((r) => absoluteSpec?.startsWith(r + sep));
     if (!inputs.base_sha && root) {
       const added = git2(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", relative3(root, absoluteSpec))?.trim();
-      if (added) inputs.base_sha = commit(repo.primary, `${added}^`) ?? added;
+      if (added) inputs.base_sha = commit(repo.primary, `${added}^`);
     }
   }
   return { role, specPath: absoluteSpec, inputs, observed, headSha };
