@@ -187,6 +187,8 @@ Run by a human before a pi-gauntlet release claims the pair works; record the ou
 
 Both packages must be listed in your `.pi/settings.json#packages` array (pi adds them automatically when you `pi install`). pi-gauntlet and pi-cohort are versioned independently but release together whenever dispatch semantics change - pin compatible versions of both. At each pi-gauntlet release, set the pi-cohort peer minimum and README floor together to the newest released pi-cohort version; `/skill:release` checks the registry before proceeding.
 
+We strongly recommend `uv` (Astral's Python runner and package manager) to run `forge-skill`'s default Python 3.14 bundled scripts, tests and Ruff/Pyright checks without a preinstalled Python interpreter.
+
 ## Install
 
 **Project scope** (recommended - committable via the repo's `.pi/settings.json`; `-l` writes to project settings):
@@ -443,7 +445,7 @@ Each `#` heading opens a block; each `##` heading belongs to the block above it.
   - `## delivery` - `check-delivery`; `gauntlet` reads only `target state` to recognize the delivered status. Sets the delivery target, optional named environment proofs and production.
 - `# housekeeping` - Text only, read by `housekeeping`. Set `- spec age: 120` to offer selected, unreferenced specs older than 120 days on the age card (default: 90 days). Use a positive whole number without leading zeros, or `- spec age: off` to disable the check. An invalid or empty value skips only this check and is quoted in the report. The first setting wins; the report quotes duplicates. See the [check contract](skills/housekeeping/reference/check.md).
 - `# linear` - Text only, read by `linear`.
-- `# forge-skill` - Text only, read by `forge-skill`.
+- `# forge-skill` - Text only, read by `forge-skill`. Override bundled-script defaults directly in this block: language, runner command, directory layout, lint/type/test commands and script line cap.
 - `# gauntlet-handoff` - Text only, read by `gauntlet-handoff`.
 - `# gauntlet-resume` - Text only, read by `gauntlet-resume`.
 - `# gauntlet-performance` - Text only, read by `gauntlet-performance`.

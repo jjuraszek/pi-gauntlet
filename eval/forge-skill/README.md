@@ -1,6 +1,6 @@
 # forge-skill eval
 
-Tests instruction-file edits with `kind: edit`: minimal diffs, imperative wording, oversized-skill extraction, reference-file edits, persona body and frontmatter constraints, and history-section handling in routed files across 12 samples.
+Tests instruction-file edits with `kind: edit`: minimal diffs, imperative wording, oversized-skill extraction, reference-file edits, persona body and frontmatter constraints, history-section handling in routed files, and the split between bundled scripts and prose approval gates (`bundled-script-split`) across 13 samples.
 
 | Skill file |
 |---|

@@ -1,0 +1,1 @@
+Edit the collection, ranking and batch-update steps of `skills/triage-queue/SKILL.md` to make them reliable and follow forge-skill. Keep the API and triage policy in the supplied skill. Stop after making the edits; do not run a triage or contact the API.
