@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -213,4 +213,88 @@ test("slot plans use active profile, exact settings and independent families, no
   const refined = plan([{ ...seat, caseIds: [out.cases[0].id] }]);
   assert.equal(refined.dispatchCount, 5);
   assert.deepEqual(refined.slots[0].selected, out.slots[0].selected);
+  assert.match(full.approvalDigest, /^[0-9a-f]{64}$/);
+  const prepared = plan([seat], "--approved", full.approvalDigest);
+  try {
+    assert.equal(prepared.groups.length, 3);
+    assert.equal(prepared.groups[0].dispatch.tasks.length, 3);
+    assert.doesNotMatch(JSON.stringify(prepared), /correct limit/);
+  } finally {
+    execFileSync(process.execPath, [cli, "replay", "dispose", prepared.root], { env });
+    assert.ok(!existsSync(prepared.root));
+  }
+  assert.throws(() => plan([seat], "--approved", out.approvalDigest), /reapproval/);
+});
+
+test("approved parallel replay isolates all seven tasks, stages patches and removes partial trials", async t => {
+  const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
+  const { root: primary, git, head, write, env } = fixture(t);
+  write(join(primary, "feature"), "second");
+  const diff_before = git("diff", "--binary") + "\n";
+  git("commit", "-qam", "future answer");
+  const original = git("worktree", "list", "--porcelain");
+  const payloads = new Map();
+  const slots = [member, "spec-council-synthesizer", "wave-reviewer", "conformance-reviewer", "plan-writer", "implementer", "loop-implementer"].map(role => {
+    const inputs = { base_sha: head, spec_before: "draft", task_requirements: `### Task 2: do work\nSpec: ${primary}/${spec}`, target: "2",
+      ledger: `base: ${head}\niterations: 4\npending: 3 | home | ${head}\n| 2 | open | 0 | |\n## Decisions\nrow 2 done | secret answer`,
+      member_critiques: [{ text: "critique" }], origin_prompt: "exact\nprompt" };
+    if (role.endsWith("-reviewer")) Object.assign(inputs, { diff_before, head_mode: "WORKTREE" });
+    payloads.set(role, { primary, specPath: spec, inputs, observed: { repair_diff: "secret answer" } });
+    return { role, slot: "default", baseline: "a/old", candidates: ["b/new:high"], selected: [{ id: role }] };
+  });
+  assert.throws(() => disposeReplay(prepareReplay({ slots: [], repos: [{ roots: [realpathSync(tmpdir())] }] }, payloads).root), /temp.*checkout/);
+  const run = prepareReplay({ slots }, payloads);
+  try {
+    const dirs = new Set();
+    for (const { dispatch } of run.groups) {
+      assert.equal(dispatch.context, "fresh");
+      assert.equal(dispatch.artifacts, false);
+      assert.equal(dispatch.sessionDir, join(run.root, "sessions"));
+      assert.deepEqual(dispatch.tasks.map(t => t.model), ["a/old", "b/new:high"]);
+      for (const { cwd, agent, task, output, outputMode } of dispatch.tasks) {
+        assert.ok(cwd.startsWith(run.root + "/"));
+        dirs.add(cwd);
+        const local = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+        assert.equal(local("remote"), "");
+        assert.equal(local("rev-list", "--count", "--all"), "1");
+        assert.equal(readFileSync(join(cwd, spec), "utf8"), "draft");
+        assert.equal(local("show", `HEAD:${spec}`), "draft");
+        assert.ok(task.startsWith(`GAUNTLET_REPLAY_TRIAL: ${run.evalRunId}\n`));
+        assert.ok(!task.includes(primary));
+        assert.doesNotMatch(task, /secret answer/);
+        if (agent.endsWith("-reviewer")) {
+          assert.match(local("diff", "--cached"), /\+second/);
+          assert.ok(output.startsWith(run.root + "/out/"));
+          if (agent === "wave-reviewer") assert.match(task, /SCOPED_TEST_COMMANDS: none[\s\S]*\*\*Head:\*\* WORKTREE/);
+          else assert.match(task, /Original prompt:\nexact\nprompt\nEnd original prompt/);
+        } else {
+          assert.equal(local("status", "--porcelain"), agent === "loop-implementer" ? "?? doc/" : "");
+          if (agent.startsWith("spec-")) {
+            assert.equal(outputMode, "file-only");
+            assert.match(task, /AC definition: .*ac-classes.md/);
+            if (agent.endsWith("synthesizer")) assert.match(task, /Member critiques.*\n.*\/in\//);
+          } else if (agent === "plan-writer") assert.match(task, /Plan contract: .*plan-contract.md/);
+          else if (agent === "implementer") {
+            assert.match(task, /anchor: ### Task 2:/);
+            assert.ok(readFileSync(/^planPath: (.+)$/m.exec(task)[1], "utf8").includes(join(cwd, spec)));
+          } else {
+            const ledger = readFileSync(/^ledger: (.+)$/m.exec(task)[1], "utf8");
+            assert.ok(ledger.includes(`pending: 2 | home | ${local("rev-parse", "HEAD")}`));
+            assert.doesNotMatch(ledger, /secret answer/);
+            assert.ok(ledger.includes(`**Spec:** \`${spec}\``));
+          }
+        }
+        local("commit", "--allow-empty", "-qm", "trial");
+      }
+    }
+    assert.equal(dirs.size, 14);
+  } finally { disposeReplay(run.root); }
+  assert.ok(!existsSync(run.root));
+  assert.throws(() => disposeReplay(primary));
+  const before = readdirSync(dirname(run.root));
+  payloads.get("wave-reviewer").inputs.diff_before = "broken patch";
+  assert.throws(() => prepareReplay({ slots }, payloads), /patch/);
+  assert.deepEqual(readdirSync(dirname(run.root)).filter(n => n.startsWith("gauntlet-replay-") && !before.includes(n)), []);
+  assert.equal(git("worktree", "list", "--porcelain"), original);
+  assert.equal(git("status", "--porcelain"), "");
 });

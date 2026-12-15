@@ -1609,6 +1609,8 @@ test("plan_check pass: text, details, and stamp arming when a flow is entered", 
   assert.ok(isAbsolute(res.details.planPath));
   assert.ok(isAbsolute(res.details.specPath));
 
+  // An isolated replay between validation and starting implementation preserves the stamp.
+  await h.emitEvent("tool_result", { ...okWave("trial"), input: { agent: "implementer", task: "GAUNTLET_REPLAY_TRIAL: run" } });
   // stamp armed: implement-start now succeeds.
   const phaseTool = h.tools.find((t) => t.name === "phase_tracker")!;
   const start = (await phaseTool.execute("t2", { action: "start", phase: "implement" }, undefined, undefined, h.ctx)) as {
@@ -2227,6 +2229,28 @@ for (const delivery of ["live", "session_start", "session_switch", "session_fork
     }
   });
 }
+
+test("forward trials leave the closure latch and fix budget alone live and after reconstruction", async () => {
+  for (const live of [true, false]) for (const agent of ["conformance-reviewer", "implementer"]) {
+    const branch = verifyBranch(agent === "implementer" ? [subagentResult(["conformance-reviewer"])] : []);
+    const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } }), branch });
+    const input = { tasks: [{ agent, task: "GAUNTLET_REPLAY_TRIAL: test\nwork" }] };
+    const result = waveResult("trial", [{ agent, exitCode: 0 }]);
+    if (live) {
+      await h.emit("session_start");
+      await h.emitEvent("tool_call", { toolCallId: "trial", toolName: "subagent", input });
+      await h.emitEvent("tool_result", { ...result, input });
+    } else {
+      h.setBranch([...branch,
+        { type: "message", message: { role: "assistant", content: [{ type: "toolCall", id: "trial", name: "subagent", arguments: input }] } },
+        { type: "message", message: { role: "toolResult", ...result } },
+      ]);
+      await h.emit("session_start");
+    }
+    if (agent === "implementer") assert.equal(await firstCallResult(h, "real", implementerWave()), undefined);
+    else assert.equal((await completePhase(h, "verify")).details.error, "no conformance-reviewer dispatch observed");
+  }
+});
 
 test("interrupted implementer waves still spend rounds and granted credits and nudge open tasks live and on replay", async () => {
   const cwd = tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } });

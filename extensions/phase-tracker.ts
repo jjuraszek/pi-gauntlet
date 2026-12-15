@@ -29,6 +29,7 @@ import {
   settingsErrorWarning,
 } from "./lib/gauntlet-settings.ts";
 import { readSharedSection } from "./lib/overrides.ts";
+import { isReplayTrial } from "./lib/replay-snapshots.ts";
 import { latestPlanSnapshot, planSnapshot } from "./lib/plan-snapshot.ts";
 import { loadGauntletSettings } from "./lib/gauntlet-settings-loader.ts";
 import { textOf } from "./lib/telemetry-collect.ts";
@@ -590,6 +591,7 @@ export default function (pi: ExtensionAPI) {
     cadenceSeq = 0;
     cadenceLastSeen.implementer = 0;
     cadenceLastSeen["wave-reviewer"] = 0;
+    const trialCalls = new Set<string>();
     for (const entry of ctx.sessionManager.getBranch()) {
       if (entry.type === "custom_message") {
         if (entry.customType === RECOVERY_CUSTOM_TYPE) {
@@ -600,7 +602,12 @@ export default function (pi: ExtensionAPI) {
       }
       if (entry.type !== "message") continue;
       const msg = entry.message;
-      if (msg.role !== "toolResult") continue;
+      if (msg.role === "assistant" && Array.isArray(msg.content)) {
+        for (const call of msg.content) {
+          if (call.type === "toolCall" && call.name === "subagent" && isReplayTrial(call.arguments)) trialCalls.add(call.id);
+        }
+      }
+      if (msg.role !== "toolResult" || trialCalls.delete(msg.toolCallId)) continue;
       if (msg.toolName === "phase_tracker") {
         const details = msg.details as PhaseTrackerDetails | undefined;
         if (details && !details.error) {
@@ -717,6 +724,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("tool_call", async (event, ctx) => {
+    if (event.toolName === "subagent" && isReplayTrial(event.input)) return undefined;
     // D3.b: one fresh settings read per event, lazily, only if a guard needs it.
     let gauntletCache: ReturnType<typeof loadGauntletSettings> | undefined;
     const g = () => {
@@ -906,6 +914,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("tool_result", async (event, ctx) => {
+    if (event.toolName === "subagent" && isReplayTrial(event.input)) return undefined;
     if (finishDispatch(event.toolName, event.toolCallId, event.isError, event.details)) updateWidget(ctx);
     if (event.toolName === "subagent") {
       observeFixWave(event.details, event.isError, ctx);

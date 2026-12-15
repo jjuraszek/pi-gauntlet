@@ -17,6 +17,7 @@ import * as council from "./performance/council.mjs";
 import { LEG_SKILLS, legId, loadLeg } from "./performance/leg-rounds.mjs";
 import { aggregateCosts, renderCosts } from "./performance/costs.mjs";
 import { discoverReplay } from "./performance/replay-discover.mjs";
+import { disposeReplay } from "./performance/replay-provision.mjs";
 
 const SECTIONS = [
   runs, versions,
@@ -252,8 +253,9 @@ function main() {
 if (process.argv[2] !== "replay") main();
 else {
   try {
-    if (process.argv[3] !== "discover") throw Error("expected replay discover");
-    console.log(JSON.stringify(await discoverReplay(process.argv.slice(4))));
+    if (process.argv[3] === "discover") console.log(JSON.stringify(await discoverReplay(process.argv.slice(4))));
+    else if (process.argv[3] === "dispose") disposeReplay(process.argv[4]);
+    else throw Error("expected replay discover or dispose");
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

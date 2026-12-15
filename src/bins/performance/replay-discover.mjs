@@ -11,6 +11,7 @@ import { parseRecord } from "../../../extensions/lib/telemetry-record.ts";
 import { bindInputs, commit, complete, explicitCase, git, patch, roles } from "./replay-inputs.mjs";
 import { scanSessions } from "./replay-sessions.mjs";
 import { planReplay } from "./replay-baselines.mjs";
+import { prepareReplay } from "./replay-provision.mjs";
 
 const provenanceOrder = ["captured-snapshot", "user-supplied", "session-transcript", "git-telemetry"];
 const digest = value => sha256(Buffer.from(JSON.stringify(value)));
@@ -98,7 +99,8 @@ function assignments(values) {
 export async function discoverReplay(args, payloads) {
   const { values } = parseArgs({ args, options: { dir: list, role: list, input: list, json: { type: "boolean" },
     "session-model": { type: "string" }, "sessions-dir": { type: "string" }, "profile-stdin": { type: "boolean" },
-    matrix: { type: "string" }, judge: { type: "string" } } });
+    matrix: { type: "string" }, judge: { type: "string" }, approved: { type: "string" } } });
+  if (values.approved !== undefined) payloads = new Map();
   const requests = values.matrix === undefined ? undefined : JSON.parse(values.matrix);
   if (requests !== undefined && (!Array.isArray(requests) || !requests.length)) throw Error("Expected nonempty replay matrix");
   const cwd = process.cwd(), agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
@@ -160,5 +162,10 @@ export async function discoverReplay(args, payloads) {
     coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
   }
   const plan = planReplay(repos, slots, cases, agentDir, values, requests);
-  return { schema: 1, repos, warnings, slots, cases, coverage, ...plan };
+  const approvalDigest = requests && !plan.blockers.length ? digest([repos, slots, plan]) : undefined;
+  if (values.approved !== undefined) {
+    if (values.approved !== approvalDigest) throw Error("Replay inputs or plan changed: return to Step 1 for reapproval");
+    return prepareReplay({ repos, slots }, payloads);
+  }
+  return { schema: 1, repos, warnings, slots, cases, coverage, ...plan, approvalDigest };
 }
