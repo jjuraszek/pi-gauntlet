@@ -91,10 +91,8 @@ function isStrictDescendant(root, tip, after) {
   return tip && tip !== after && git(root, "merge-base", "--is-ancestor", tip, after) !== undefined;
 }
 
-function matchesRepairBase(repo, parent, after, diff) {
-  if (patchApplies(repo, parent, diff)) return true;
-  const current = git(repo.primary, "rev-parse", "--verify", "HEAD^{commit}")?.trim();
-  return isStrictDescendant(repo.primary, current, after) && patchApplies(repo, current, diff);
+function matchesRepairBase(repo, parent, diff) {
+  return patchApplies(repo, parent, diff) || patchApplies(repo, parent, diff, { reverse: true });
 }
 
 export function explicitCase(group, cwd, warnings) {
@@ -153,8 +151,8 @@ export function explicitCase(group, cwd, warnings) {
       const overlap = [...patchPaths(primary, repair_diff)].filter(path => reviewed.has(path)).length;
       if (!overlap || repair_diff === inputs.diff_before) {
         warnings.push(warning + "expected a distinct repair patch overlapping reviewed files");
-      } else if (after && !tip && !matchesRepairBase(group.repo, parent, after, inputs.diff_before)) {
-        warnings.push(warning + "reviewed patch does not apply to the repair parent or an ancestor HEAD");
+      } else if (after && !tip && !matchesRepairBase(group.repo, parent, inputs.diff_before)) {
+        warnings.push(warning + "reviewed patch does not apply to the repair parent in either direction");
       } else {
         observed = { repair_diff };
         const basis = !after ? "patch" : tip ? "descendant commit" : "repair commit";

@@ -57,14 +57,14 @@ function initTrial(cwd, primary, sha) {
   git(cwd, ["init", "-q", "-b", "trial", "--template="]);
 }
 
-export function patchApplies(repo, sha, patch) {
+export function patchApplies(repo, sha, patch, { reverse = false } = {}) {
   const root = replayTemp([repo]);
   try {
     const cwd = join(root, "check");
     initTrial(cwd, repo.primary, sha);
     git(cwd, ["add", "-f", "."]);
     try {
-      git(cwd, ["apply", "--check", "--index", "--binary", "-"], patch);
+      git(cwd, ["apply", ...(reverse ? ["--reverse"] : []), "--check", "--index", "--binary", "-"], patch);
       return true;
     } catch { return false; }
   } finally { rmSync(root, { recursive: true, force: true }); }

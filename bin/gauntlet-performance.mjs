@@ -2396,14 +2396,14 @@ function initTrial(cwd, primary, sha) {
   }
   git(cwd, ["init", "-q", "-b", "trial", "--template="]);
 }
-function patchApplies(repo, sha, patch2) {
+function patchApplies(repo, sha, patch2, { reverse = false } = {}) {
   const root = replayTemp([repo]);
   try {
     const cwd = join6(root, "check");
     initTrial(cwd, repo.primary, sha);
     git(cwd, ["add", "-f", "."]);
     try {
-      git(cwd, ["apply", "--check", "--index", "--binary", "-"], patch2);
+      git(cwd, ["apply", ...reverse ? ["--reverse"] : [], "--check", "--index", "--binary", "-"], patch2);
       return true;
     } catch {
       return false;
@@ -2714,10 +2714,8 @@ function patchPaths(root, input) {
 function isStrictDescendant(root, tip, after) {
   return tip && tip !== after && git2(root, "merge-base", "--is-ancestor", tip, after) !== void 0;
 }
-function matchesRepairBase(repo, parent, after, diff) {
-  if (patchApplies(repo, parent, diff)) return true;
-  const current = git2(repo.primary, "rev-parse", "--verify", "HEAD^{commit}")?.trim();
-  return isStrictDescendant(repo.primary, current, after) && patchApplies(repo, current, diff);
+function matchesRepairBase(repo, parent, diff) {
+  return patchApplies(repo, parent, diff) || patchApplies(repo, parent, diff, { reverse: true });
 }
 function explicitCase(group, cwd, warnings) {
   const { repo: { primary }, role, spec, plan, ledger, diff, range, outcome } = group;
@@ -2775,8 +2773,8 @@ function explicitCase(group, cwd, warnings) {
       const overlap = [...patchPaths(primary, repair_diff)].filter((path) => reviewed.has(path)).length;
       if (!overlap || repair_diff === inputs.diff_before) {
         warnings.push(warning + "expected a distinct repair patch overlapping reviewed files");
-      } else if (after && !tip && !matchesRepairBase(group.repo, parent, after, inputs.diff_before)) {
-        warnings.push(warning + "reviewed patch does not apply to the repair parent or an ancestor HEAD");
+      } else if (after && !tip && !matchesRepairBase(group.repo, parent, inputs.diff_before)) {
+        warnings.push(warning + "reviewed patch does not apply to the repair parent in either direction");
       } else {
         observed = { repair_diff };
         const basis = !after ? "patch" : tip ? "descendant commit" : "repair commit";

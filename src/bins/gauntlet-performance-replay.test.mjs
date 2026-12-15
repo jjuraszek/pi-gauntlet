@@ -207,7 +207,7 @@ for (const [kind, path] of [["descendant repair", "feature"], ["unrelated commit
   });
 }
 
-test("standalone review patches require overlap and a matching repair parent or ancestor HEAD", t => {
+test("standalone review patches require overlap and a matching repair parent regardless of HEAD", t => {
   const { root, head, git, write, discover } = fixture(t);
   write(join(root, "feature"), "pre-fix");
   write(join(root, "pre.patch"), git("diff", "--binary") + "\n");
@@ -221,8 +221,14 @@ test("standalone review patches require overlap and a matching repair parent or 
   const review = outcome => discover("--role", "wave-reviewer", "--input", `spec:${spec}`, "--input", `diff:pre.patch,outcome=${outcome}`)
     .cases.find(c => c.provenance === "user-supplied");
   assert.equal(review(unrelated).validity, "non-catch-rate");
-  assert.equal(review(repair).validity, "non-catch-rate");
+  const atRepair = review(repair);
+  assert.equal(atRepair.validity, "verified-catch-rate");
+  assert.equal(atRepair.inputRefs.baseSha, undefined);
+  write(join(root, "feature"), "later change");
+  git("commit", "-qam", "same file, mismatched parent");
+  const later = git("rev-parse", "HEAD");
   git("reset", "-q", "--hard", head);
+  assert.equal(review(later).validity, "non-catch-rate");
   const row = review(repair);
   assert.equal(row.validity, "verified-catch-rate");
   assert.equal(row.inputRefs.baseSha, undefined);
