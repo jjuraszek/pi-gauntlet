@@ -195,8 +195,9 @@ disposition-only amendments, including cuts; validate again before the amendment
 Keep this grammar here; consumers refer to it rather than inventing ownership rules.
 
 Keep shared Design, Errors and edge cases, and Out of scope outside `## Legs`;
-those clauses bind every member. Assign member ticket groups `in-scope` and name
-their ownership through these indices in `scope:`. Unmatched groups retain ticket-acceptance's
+those clauses bind every member. Default member ticket groups to `in-scope`; never override a confirmed slice or cut.
+Count `delivered:` and `in-scope (partial):` rows at their original indices in `scope:`.
+Keep `elsewhere: <repo>` for known nonmembers. Unmatched groups retain ticket-acceptance's
 `this repo / elsewhere / repair` question; `elsewhere:` creates no leg.
 
 Commit home first using spec-finalization's gate and audit. Read

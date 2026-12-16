@@ -81,6 +81,7 @@ Scout (always dispatched):
 > When a name is refused for having no letter or digit, drop it and retry once, skipping the command if no selector remains. On failure write `Spec lookup unavailable: <first error line>` and use only predecessors cited by the code read.
 > Copy no `not read` rows from either lookup and write no lookup selector lines in the handoff.
 > Write one entry per spec read that the change builds on, replaces or amends, and none for any other spec read. Also enter, as builds on, a spec whose read passage states a decision the change must respect. Use `replaces` when the request discards the earlier decision, `amends` when it changes part of the decision and keeps the rest. Copy each `Spec:` entry path from a `doc` row and write no `Spec:` entry without one. Use `Spec: <path> - <builds on | replaces | amends> - <decision contributed or sections replaced or amended>`; state what the decision means for this request in one sentence of your own. Keep passage text out of the draft and omit unrelated hits silently, including from notes. Under the entry, write one `  Superseded: <scope> -> <successor path>` line for every `mark` row under that spec's `doc` row; copy both the scope and the successor path, and cite that successor for the superseded scope.
+> For a bound ticket, include its ID in the index lookup. Report each earlier sibling slice in `## Codebase recon` as `Spec: <path> - builds on - earlier slice for <ticket>`. Never put a sibling in `Predecessor:` unless this change actually replaces or amends it; then use the corresponding relation above.
 > Write `Predecessor: <path>, <scope>` for each replaced or amended spec, or `Predecessor: none`. Keep the `Predecessor:` line for each request-named replacement or amendment with the request's stated scope even when unread, superseded or not indexed; without a `doc` row for that path, write no `Spec:` entry.
 > Judge by topic; shared file paths never decide.
 > Use the `files` rows of named predecessors for their `;`-separated modified paths or `missing`; do not recompute them from git or telemetry. After the `Predecessor:` line(s),
@@ -156,6 +157,7 @@ Context-builder (conditional):
 > the note heading's status `comments not fetched (<reason>)` or
 > `comments incomplete after page <k> (<reason>)` for a failed or budget-cut page;
 > carry this status to ticket handling's gate warning without stopping.
+> For a bound ticket, find earlier open and merged PRs via `gh pr list --state all --search "<ref>"` or tracker-linked PRs. Report each ref, merge state and evidence tying it to a slice under `## External context`. On failure record `prior PRs not fetched (<reason>)` there and continue.
 > Write ONLY the context handoff to your output path; do NOT
 > produce a meta-prompt file. End with an "Open questions that matter for the spec"
 > section.

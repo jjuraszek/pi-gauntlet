@@ -81,6 +81,13 @@ test('restored and redraw entry load the ticket contract before questionary or l
 test('moved ticket contract retains verbatim schema and all no-ticket cases', () => {
   const text = read('skills/gauntlet/brainstorm/ticket-acceptance.md');
   for (const marker of ['every top-level checkbox row', 'Post-deployment housekeeping', 'all written `- [ ]`', 'in-scope', 'deviates: <why>', 'deferred: <where>', 'elsewhere: <repo>', 'Cut question', 'Scope cuts:', 'none - no ticket', 'none - ticket has no acceptance criteria', 'none - ticket not fetched (<reason>)', 'Never author acceptance criteria', 'Drafted from the design']) assert.ok(text.includes(marker), marker);
+  const grammar = text.split('**Write the section in every spec**')[1].split('**Slice partition')[0];
+  for (const marker of [
+    'no separate scope section', 'no phase subheadings', 'delivered: <ref>',
+    "in-scope (partial): <this PR's share>; deferred: <ref>",
+    "in-scope (partial): <this PR's share>; delivered: <prior ref>",
+    'one physical line', 'exactly one trailer', 'exactly one ref token', '7-40 hex',
+  ]) assert.ok(grammar.includes(marker), marker);
   const beforeCut = text.split('**Cut question.**')[0];
   assert.ok(beforeCut.includes([
     'A) confirm this partition',
@@ -88,6 +95,16 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
     'C) implement all rows in one PR',
     'Recommendation: A',
   ].join('\n')), 'offer the slice partition before ordinary cuts and recommend confirmation');
+  const scope = main().split('### 2. Scope check')[1].split('### 3.')[0];
+  assert.match(scope, /per-PR slice specs.*data layer.*UI.*without.*`## deployment`/);
+  assert.match(beforeCut, /invocation.*`## Idea`.*same-ticket/);
+  assert.match(beforeCut, /confirmed partition.*`Human input`/);
+  assert.match(beforeCut, /slice-independent constraints/);
+  assert.match(legContract(), /default.*never override.*confirmed/i);
+  const [amend, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
+  assert.match(amend, /Escalate.*`delivered:`.*`in-scope \(partial\):`.*quoted user answer/);
+  assert.match(normal, /\[blocker\] scope.*`Human input`.*confirmed partition/);
+  assert.match(read('agents/spec-council-applier.md'), /Never replace.*`delivered:`.*`in-scope \(partial\):`.*plain `in-scope`/);
   assert.ok(text.includes('Replace `<name>` with the supplied unmatched group heading verbatim'));
   assert.doesNotMatch(text, /only when it changes what the user observes/);
   assert.doesNotMatch(text, /operates without it/);
@@ -103,6 +120,8 @@ test('drafted contract preserves outcomes, legal bodies, and post-council recove
   const finalization = read('skills/gauntlet/brainstorm/spec-finalization.md');
   const predicate = finalization.slice(finalization.indexOf('- **Ticket contract present.**'), finalization.indexOf('- **Scope check.**'));
   for (const marker of ['exactly three forms', 'Ticket <ref>', 'drafted provenance', 'at least one `- [ ]` row', 'disposition on every row', 'none - ticket not fetched (<reason>)', 'Reject `none - no ticket` and `none - ticket has no acceptance criteria`']) assert.ok(predicate.includes(marker), marker);
+  assert.match(predicate, /six dispositions.*`delivered:`.*`in-scope \(partial\):`.*one physical line/);
+  assert.match(predicate, /nonempty share.*exactly one.*`; deferred:`.*`; delivered:`/);
   const recovery = finalization.slice(finalization.indexOf('After it returns'), finalization.indexOf('## Spec Council'));
   for (const marker of ['whole-section predicate', 'zero rows', 'applied Design', 'main loop', 'clarification', 'Drafted AC repair: restored acceptance rows from the applied Design.']) assert.ok(recovery.includes(marker), marker);
   for (const marker of ['approved two-round design plus the original prompt', 'before the full replacement', 'never from the summarizer', 'reused verbatim', 'recommitted section', 're-drafted section', 'Exclude drafted rows from']) assert.ok(finalization.includes(marker), marker);
@@ -402,7 +421,8 @@ test('bundled acceptance rows recommend a plan with the first qualifying row and
   for (const rule of [
     'When row 4 is not recommended and acceptance rows exist',
     "assess the committed spec's `## Acceptance criteria` in the main loop, without a tool or subagent",
-    'Assess only `in-scope` rows (the default when no disposition is recognized); skip `deviates:`, `deferred:`, and `elsewhere:` rows',
+    'Assess whole `in-scope` rows (the default when no disposition is recognized); skip whole `delivered:`, `deviates:`, `deferred:` and `elsewhere:` rows',
+    'For `in-scope (partial):` use only the declared share for both the bundled-outcome test and the first 60 characters of the reason',
     'Treat two or more separately checkable outcomes in one row as bundled',
     'Treat several facets of one observation (the fields of one rendered line, a value and where it is stored) as one outcome',
     'Recommend row 1 for a bundled row',
@@ -437,6 +457,10 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   const gatherer = read('skills/gauntlet/brainstorm/gatherer.md');
   assert.match(gatherer, /node <SPEC_INDEX> --read --phrase '<name>'/);
   assert.match(gatherer, /every code name the request carries or the touched code defines/);
+  const [scout, builder] = gatherer.split('Context-builder (conditional):');
+  assert.match(scout, /Spec: <path> - builds on - earlier slice for <ticket>.*`Predecessor:` unless/);
+  assert.match(builder, /gh pr list --state all --search "<ref>".*merge state.*prior PRs not fetched \(<reason>\)/);
+  assert.match(text, /Render `Scope cuts:`.*`in-scope \(partial\):.*; deferred:.*Omit.*`delivered:`.*; delivered:/);
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
   assert.match(gatherer, /Record rules-file links into resolved spec folders by path without opening them/);
