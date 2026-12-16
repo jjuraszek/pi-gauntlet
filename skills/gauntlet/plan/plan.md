@@ -10,7 +10,9 @@ Delegate initial plan authoring to `plan-writer`. Limit parent `edit` to small f
 
 ## Scope Check
 
-Use one plan per concern. Split into ordered plans only for independent deployment under `# shared` `## deployment` or to isolate review risk. Undocumented or monolithic topology does not justify a deployment split. State the reason at handoff; service, contract and schema counts do not justify splitting.
+Use one plan per concern. For a single ticket whose approved spec carries `delivered:`, `deferred:`, or `in-scope (partial):` dispositions, plan this PR's slice without requiring `# shared` `## deployment`.
+
+Split one spec into ordered plans only for independent deployment under `# shared` `## deployment` or to isolate review risk. Undocumented or monolithic topology does not justify a deployment split. State the reason at handoff; service, contract and schema counts do not justify splitting.
 
 ## Author the plan
 

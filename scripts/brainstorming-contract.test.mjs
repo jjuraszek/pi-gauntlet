@@ -186,6 +186,11 @@ test('evidenced drafted corrections are amend items while redraws retain the gat
 
 test('Planning keeps flow in the skill and child rules in the plan contract', () => {
   const text = read('skills/gauntlet/plan/plan.md');
+  const scope = text.split('## Scope Check')[1].split('## Author the plan')[0];
+  assert.match(scope, /single ticket.*`delivered:`.*`deferred:`.*`in-scope \(partial\):`.*slice.*without.*`## deployment`/);
+  const tasks = read('skills/gauntlet/plan/plan-contract.md').split('## Waves and tasks')[1].split('## Files (')[0];
+  assert.match(tasks, /no tasks for `delivered:`, `deferred:`, `deviates:`, or `elsewhere:`/);
+  assert.match(tasks, /`in-scope \(partial\):`.*only.*this PR's declared share.*deferred remainder.*prior.*share/);
   const removedHeadings = new Set([
     '## File Structure',
     '## Leg routing',
