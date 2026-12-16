@@ -1,5 +1,6 @@
 # gh-22: Linear skill CLI-invocation correction and drift resistance
 
+> **Superseded by:** [jjuraszek/pi-gauntlet#231](https://github.com/jjuraszek/pi-gauntlet/pull/231) - C. Drift resistance (distributed across existing anchors) (Section 3 snapshot version and date)
 Ticket: [jjuraszek/pi-gauntlet#22](https://github.com/jjuraszek/pi-gauntlet/issues/22)
 Verified against: `linearis 2026.7.0`, swept 2026-09-01.
 
