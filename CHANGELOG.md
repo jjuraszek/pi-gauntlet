@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `linear` skill: refresh the CLI snapshot and quick reference against `linearis 2026.8.0` (`issues batch create`/`update`, `issues from-branch`, `issues list` filters and default completed-issue hiding, `issues read` metadata fields, `projects delete`/`unarchive`, and project-scoped milestone lookups).
+
 ## v9.7.0 - 2026-12-15
 
 - With telemetry enabled, Gauntlet automatically saves local replay snapshots of pre-council spec drafts and pre-fix review diffs, keeping up to 20 per role per repository. (#222)

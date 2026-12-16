@@ -43,7 +43,7 @@ No `linearis` and no MCP: report inability, never fabricate. MCP is the fallback
 **Session sweep.** When `linearis` is present, run `linearis issues usage` once per
 session, before the first issue operation, and treat its output as ground truth for the
 **issue-domain rows** of the section 3 table (Read, Search, List, Create, Update,
-Discuss, Reply, Edit). Non-issue domains such as labels, teams, users, cycles, projects,
+Batch, From branch, Discuss, Reply, Edit). Non-issue domains such as labels, teams, users, cycles, projects,
 attachments, files are outside this call's coverage and fall to the section 8 backstop,
 same as any row the sweep didn't run or couldn't reach. Authentication is not required -
 `usage` prints local help and makes no API call, so the sweep still runs on an
@@ -100,11 +100,13 @@ treated as absent.
 
 | Verb | Command | Notes |
 |---|---|---|
-| Read | `linearis issues read <id> --with-comments --with-comment-threads --with-attachments` | Add flags only for what you need - big tickets are slow. |
+| Read | `linearis issues read <id> --with-comments --with-comment-threads --with-attachments` | Returns `url`, `creator`, `delegate`, and lifecycle timestamps (`startedAt`, `completedAt`, `canceledAt`, `archivedAt`). Add `--with-*` flags only for what you need - big tickets are slow. |
 | Search | `linearis issues search "<query>"` | Case-sensitive. |
-| List | `linearis issues list --assignee <who> --status <status> --team <default team> --parent <id>` | Filters compose; `--parent` lists sub-issues. |
+| List | `linearis issues list --assignee <who> --status <status> --team <default team> --parent <id>` | Filters compose (`--status` requires `--team`; `--parent` lists sub-issues; also `--order-by`, `--unassigned`, `--state-type`, `--subscriber`). Hides completed issues by default; pass `--state-type completed` to include them. |
 | Create | `linearis issues create "<title>" --team <default team> [--parent-ticket <id>] --status <status>` | Title is positional (no `--title`); `--team` required; `--parent-ticket` for sub-issues; state an explicit `--status` rather than relying on the default. |
 | Update | `linearis issues update <id> --status <status> --assignee <who> --labels <labels> --due-date <date> [relation flags]` | See gotcha (e) for relation flags. |
+| Batch | `linearis issues batch create --file <path>` / `linearis issues batch update --file <path>` | Single-transaction JSON bulk ops (`--file -` for stdin, `--json <json>` inline; `batch update` also takes `--issues <ids>` with update flags). Unknown keys fail; confirm > 3 items (section 7). |
+| From branch | `linearis issues from-branch [<branch>]` | Find the issue for a git branch; omit `<branch>` to use the current checkout. |
 | Discuss | `linearis issues discuss <id> --body "<text>"` | Starts a new top-level comment thread. |
 | Reply | `linearis issues reply <thread> --body "<text>"` | `<thread>` is a root discussion thread ID, not an issue ID - see gotcha (b). |
 | Edit | `linearis issues edit <comment> --body "<text>"` / `linearis issues edit-reply <reply> --body "<text>"` | Full rewrite, no history - see gotcha (a). |
@@ -116,7 +118,7 @@ treated as absent.
 Workspace values above (`<default team>`, `<who>`, etc.) are placeholders bound to
 the override keys in section 2 - never a real urlKey, team prefix, or email.
 
-Snapshot verified against `linearis 2026.7.0` (2026-09-01). The installed CLI's
+Snapshot verified against `linearis 2026.8.0` (2026-12-16). The installed CLI's
 `usage`/`--help` is ground truth; when they disagree, follow the CLI and tell the user
 this table is stale.
 
@@ -153,6 +155,15 @@ e. **Two different relation flag sets.** On `create`/`update`: `--blocks`,
    relations in one call use `relations add`; otherwise issue separate `update` calls.
 
 f. **`create`'s title is positional.** There is no `--title` flag.
+
+g. **Projects have no `archive` verb.** Use `linearis projects delete <project>` to
+   trash a project and `linearis projects unarchive <project>` to restore it.
+
+h. **Milestone lookups stay within one project.** Pass `--project <project>` with
+   `--milestone` (on `issues list` and `issues search`) and `--project-milestone` (on
+   `issues create` and `issues batch create`/`update`). `issues update
+   --project-milestone` resolves a milestone name only inside `--project` or the
+   issue's current project.
 
 ## 5. Multi-line bodies
 
