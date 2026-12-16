@@ -79,6 +79,8 @@ These bind every rendered report, menu, and external payload (review bodies, rep
 | stuck blocker | a problem the repair could not fix |
 | nit | a smaller point that does not block merging |
 | contradicted claim | the description says one thing and the code does another |
+| delivered per spec | <ref> already delivered this requirement |
+| partial | this PR covers <share> and leaves the rest to <ref> |
 | deferred / deviates / elsewhere | the spec defers it, deliberately differs, or assigns it to another repo |
 | pending reviewer placeholder | an automated review is still running |
 
