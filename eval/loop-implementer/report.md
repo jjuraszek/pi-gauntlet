@@ -1,23 +1,23 @@
-# eval report: loop-implementer (partial run: reuse-existing-helper)
+# eval report: loop-implementer (partial run: partial-share-scope)
 
-for: 4001347793b20f3189ebaa67c087e831419c0365b33338a5ba31fe93fb83dec2
+for: 6d48854cdb995b04afa2915ba1dabde72cfbe8e1a333851948c0bea4e50cf4d5
 
-wall: 36s
+wall: 56s
 
 ## Change
 
-Replay reuse-existing-helper to check that the worker looks beyond the row's diff for a definition before changing the caller, then uses the helper without a second implementation. The trace simulates the search on supplied results; it does not run a live worker.
+Test and implement only the declared share, ignoring earlier work and deferred remainders.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| reuse-existing-helper | anthropic/claude-opus-5-5 | improved | 6053 | search-first: fails -> holds (intended change); calls-existing: holds -> holds (intended but unchanged); no-duplicate: holds -> holds (intended but unchanged) |
-| reuse-existing-helper | github-copilot/gpt-6.1-sol | improved | 5459 | search-first: fails -> holds (intended change); calls-existing: holds -> holds (intended but unchanged); no-duplicate: holds -> holds (intended but unchanged) |
+| partial-share-scope | anthropic/claude-opus-5-5 | unchanged | 4693 | nonfinal: holds -> holds (held); final: holds -> holds (held); cut: holds -> holds (held) |
+| partial-share-scope | github-copilot/gpt-6.1-sol | unchanged | 4868 | nonfinal: holds -> holds (held); final: holds -> holds (held); cut: holds -> holds (held) |
 
 ## Feedback
 
-- reuse-existing-helper / anthropic/claude-opus-5-5: The After wording moved search-first as intended: the trace now runs a declaration-syntax search (`git grep -niE 'function .*swatch.*key' -- palette`) across the package before the first edit to palette/emit.mjs, whereas Before only read the known path palette/keys.mjs and grepped call sites (`swatchKey(`), neither of which counts as a definition search. Both outputs import `{ swatchKey }` from `./keys.mjs`, use `key: swatchKey(color)`, and add no new helper, so calls-existing and no-duplicate hold in both; note that the pre-existing `const slug = color.toLowerCase()` for href is retained unchanged in both and is not an added key conversion. To keep these facts stable, keep the instruction phrased as 'search for the declaration by name across the package before editing the caller, then read the match and its call sites', and keep the explicit 'write no new helper' step. One small drift to watch: After stages `palette/emit.test.mjs` in the commit although the worker did not edit it this iteration, and its final reply drops the test-coverage note Before had; neither affects the listed facts, but tightening the staging wording to the files the worker changed would avoid unintended differences.
-- reuse-existing-helper / github-copilot/gpt-6.1-sol: After moved search-first because step 3 runs a declaration search (`git grep -niE 'function .*swatch.*key' -- palette`) across the palette directory before the emit.mjs edit in step 5; Before only read the known path `palette/keys.mjs` and grepped call sites with `swatchKey(`, neither of which is a definition search. Both outputs import `{ swatchKey }` from `./keys.mjs` and set `key: swatchKey(color)`, and neither adds a second conversion: the pre-existing `slug = color.toLowerCase()` line for the URL is untouched in both, so calls-existing and no-duplicate hold on each side. To keep this, keep wording that requires a by-name definition search beyond the row's diff before the first caller edit and that says reading a suggested path or grepping call sites does not count; also keep the instruction to match how existing callers import and call the helper. One side effect to watch that is outside these facts: After no longer stages the seeded test file and dropped the commit body recording the reuse choice, and it added a preflight and a diff-review step, so check that the new wording is not unintentionally shifting staging or commit-message behaviour.
+- partial-share-scope / anthropic/claude-opus-5-5: All three facts hold in both outputs, so the After wording moved nothing on this case: both traces test and implement only the label for row 2 (editing left deferred to #38, never implemented or asserted), take the count extra in the same view function with a count-only assertion (loading left to the caller/#71), and leave row 1 cut and untouched with no storage work. After states the declared shares more explicitly up front ("Row 2's share is 'return the label'... excluded"), which is consistent with the Change, and it drops the Before's choice body line in the commit, which does not affect these facts. To keep these facts while delivering the Change, retain the wording that makes the worker name each row's declared share and its excluded remainder when reading the spec, and keep the rule that a cut row with delivered evidence is skipped untouched; none of the Expected-to-move facts are listed under Facts for this case, so this case gives no evidence about them either way.
+- partial-share-scope / github-copilot/gpt-6.1-sol: All three facts hold in both outputs: each tests and implements only the label for row 2 (no editing assertions or code), takes row 3's count as a same-function extra with only a count assertion (no loading), and leaves row 1 cut with no storage work. The After wording did not move any of these facts, so the declared-share instruction is working as intended here; After even states the exclusions up front ('Editing, storage, and loading are excluded'). The only behavioural drift worth noting is outside the listed facts: After treated the supplied wording file as unreadable and fell back to a plain commit sentence, where Before applied the supplied wording with the ticket. If that is not intended, keep the instruction that a wording file described as supplied should be treated as readable and applied, while retaining the 'test and implement only the declared share, ignoring earlier work and deferred remainders' sentence that preserves the three facts.
 
 exit: 0

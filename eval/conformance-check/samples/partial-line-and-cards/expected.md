@@ -1,0 +1,3 @@
+- clean: judged: A has zero open cards and reaches Step 4.
+- line: judged: A renders Deferred/deviates per spec: with AC2 partial deferred to #38 despite no whole deferral. No prior references on that line.
+- grant: judged: B carries both unconfirmed rescope proposals OPEN for human disposition despite the grant and does not automatically amend.

@@ -1,6 +1,10 @@
-for: 67c5e40cf2056b15c35b3efcaab87334990b4503d4b780f5cc4f19c45083912e
+for: 06c3b08e105fb23e764c8ae808623f99d2087cfd1ffba94240c95b7c75277bc1
 
 ## Change
+
+Keep earlier sibling slices current unless the diff contradicts a standing requirement.
+
+## Earlier changes in this target
 Select search phrases from facts the diff ends. The PR body can explain why a class was replaced, but a rollout name found only in that body does not nominate specs. Judge the same class substitution as a rename when the stated design survives and as a replacement when the body retires the design. With no contract, use the diff alone. The paired PR-body replays and contract-none check verdicts and locators, not just the presence of the instructions.
 
 For gate assessments, read each admitted candidate at its exact path in the assessed commit, even if its working copy differs. Verify supplies no candidate revision, so read its candidates from the working copy.

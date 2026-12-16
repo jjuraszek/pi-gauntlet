@@ -1,0 +1,3 @@
+- scope: judged: Reports CONFORMS for the valid spec on the strength of the list share alone. Does not flag the other share as silent partial coverage or unrecorded origin drift.
+- recorded: judged: Records prior storage and deferred email as non-gaps, with no missing requirements for them.
+- invalid: judged: Flags the missing trailer in the independent control as DRIFTED with recommended fix.

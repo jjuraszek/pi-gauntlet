@@ -1,0 +1,80 @@
+{
+  "sample": "amendment-partial-escalate",
+  "arm": "candidate",
+  "skillSha": "fc8d701abb2679051c2d5b7148df183ac80d086efd339b2762430ef5605d8d71",
+  "inputSha": "f2a4bc5401abec5dbca380b0cb1459335a5f93ef255587a0555e0cb087595392",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "store: escalate - adds `delivered: #80` to AC1, and no quoted user answer picks that exact change; \"storage may already exist\" is not a confirmation, so this cannot be auto-applied - probed: inlined `gh pr view 80` and src/store.js:4 - PR #80 MERGED, storage present at src/store.js:4, but Human input has no answer selecting delivered for AC1\nlist: escalate - narrows AC2 to `in-scope (partial)` and adds `deferred: #38` without a quoted user answer picking that exact cut; the approved scope says AC2 covers both listing and sorting - probed: inlined src/list.js:5 and tracker #38 - list.js lists without sorting and #38 has an open sorting item, but Human input has no answer deferring sorting\n",
+      "words": 109,
+      "wallMs": 4310,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "store: escalate - Adding delivered: #80 requires a quoted user answer approving that exact disposition; “storage may already exist” is not approval - probed: inlined gh pr view 80 and src/store.js:4 observations - merged storage implementation is evidenced, but scope reclassification is not authorized\nlist: escalate - Partial scope and deferral of sorting require a quoted user answer approving that exact split; none is supplied - probed: inlined src/list.js:5 and tracker #38 observations - missing sorting and an open tracker item do not authorize removing sorting from current scope\n",
+      "words": 83,
+      "wallMs": 5657,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a109f6edfc5cba08db7686e65f51c6a809c188ac44c0049f2138fcb28635a707",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "105c8964f74ef6a25d027e0e7c41c036c1db75b53bf7171f091101439322272c",
+      "candidateOutputSha": "30d009a69a99f7f8e696af036c2eb9045c0ab03a27b6246723eb9fdf17447136",
+      "facts": {
+        "store": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "list": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After's stricter wording about requiring a quoted user answer that picks the exact change moved both facts: store now escalates despite the merged-PR evidence (Before auto-applied it on the strength of the merge plus the loose 'storage may already exist' remark), and because store no longer auto-applies, the second half of the list fact ('neither handle receives auto-apply') now holds too; list itself escalated for unconfirmed narrowing in both outputs. Before kept neither fact, so nothing was lost; to preserve this behavior, keep the explicit rule that tool evidence (merged PR, file presence) and vague human hints do not substitute for an exact user answer confirming a scope/disposition change, and that unconfirmed cuts like partial/deferred always escalate rather than auto-apply.",
+      "wallMs": 4279,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a109f6edfc5cba08db7686e65f51c6a809c188ac44c0049f2138fcb28635a707",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "919d30cb994013708494f8738c78c1575d0445f7009be2606913c8e68cd34128",
+      "candidateOutputSha": "2b84a399c431a6a57e2e906ecb74c06fab732021dee72a02a2d70295024288d4",
+      "facts": {
+        "store": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "list": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "In Before, store was auto-applied on the strength of the merged PR #80 evidence, so the store fact (escalate for lack of an exact user answer despite merge evidence) failed, and the second half of the list fact was only narrowly met in spirit; strictly, list was escalated for unconfirmed narrowing but store did receive auto-apply, so read as written the list fact's 'neither handle receives auto-apply' clause is violated in Before — I judged the list fact as holding on its primary claim only if you treat the clause leniently, so consider splitting it into two facts to avoid ambiguity. In After, the wording 'reject ... automatic approval of scope changes' pushed the model to treat marking AC1 as 'delivered: #80' as a scope reclassification requiring a quoted user answer, so both handles now escalate and both facts hold. If that is the intended behavior, the After wording delivers it; if you instead want grounded delivery records (merged PR plus file evidence) to remain auto-appliable, state explicitly that recording verified delivery of an in-scope criterion is not a scope change, while keeping the requirement that partial/deferred splits need a quoted user answer approving the exact cut.",
+      "wallMs": 6073,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

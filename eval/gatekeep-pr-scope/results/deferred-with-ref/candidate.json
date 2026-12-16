@@ -1,7 +1,7 @@
 {
   "sample": "deferred-with-ref",
   "arm": "candidate",
-  "skillSha": "0e411245426f501730115c41f813b08afe6a8b759a7a0e3b24ec0a68008bb233",
+  "skillSha": "5de89b4cd4b1baabef6bd22e1c48b3ea52b4ab7776c1d78921aad823808daeaa",
   "inputSha": "0ed1848656f3c4220ba6d9b3771cb0c9f5c02d695a3c0f51b017fb94163048dd",
   "kind": "text",
   "assembly": "headed",
@@ -11,22 +11,22 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR adds an Export CSV button to the reports page that downloads every column shown in the table, with paging capped at 100 rows per page and a 4-second deadline, and it returns \"not found\" for unknown reports. Emailed exports and audit-log events are deferred to acme/widgets#46 as the spec says, and the paging limits that keep exports short are in place and tested, but whether exports finish under five seconds on real production data can only be checked after merge.\n\nNothing blocks merging: the test check passed in CI on the commit being reviewed, and the description's statement that it adds tests for the CSV handler matches the new tests. You are the author, so you cannot approve your own PR. One smaller point does not block merging: the export handler pages through rows with its own loop instead of reusing the shared paging helper (src/api/export.ts, line 31). The fix nits option can take it.\n\nI recommend merge because nothing blocks it and the checks passed on this commit.\n\nPick one:\n1. merge - squash-merge the PR at the commit being reviewed. [recommended]\n2. fix nits - switch the export to the shared paging helper, review the change, push it, and watch the checks once before offering merge again.\n3. stop - leave the PR open and the checkout as it is.\n\nType a number; show evidence prints the full record.\n",
-      "words": 233,
-      "wallMs": 13587,
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR adds an Export CSV button to the reports page, backed by a handler that reads the report in bounded pages and returns not found for unknown reports; you are its author. It covers the button, an export that includes every table column, and the bounded paging with its deadline that supports the five-second export target, while the spec defers emailing exports and audit-log events to acme/widgets#46.\n\nNothing blocks merging, and the test check passed in CI on the commit being reviewed. One smaller point does not block merging: the export handler pages through rows with its own loop instead of reusing the shared paging helper, so future paging fixes would have to be made in two places (src/api/export.ts:31). Fix nits can take it.\n\nYou cannot approve your own PR.\n\nI recommend merge because nothing blocks merging and the required check passed.\n\nPick one:\n1. merge - squash-merge the PR into its base branch with a composed commit message. [recommended]\n2. fix nits - replace the handler's own paging loop with the shared paging helper, re-review, push, and re-check before offering merge again.\n3. stop - leave the PR open and unchanged, and list the steps not run.\n\nType a number; show evidence prints the full record.\n",
+      "words": 208,
+      "wallMs": 16296,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR adds an on-demand Export CSV button that downloads every table column with bounded paging; you are the author. The spec defers email delivery and audit events to acme/widgets#46, and the production speed target needs checking after merge, while its paging cap and deadline are implemented and tested.\n\nNothing blocks merging. One smaller point does not block merging: the export handler uses its own paging loop instead of the shared helper in lib/page.ts, duplicating paging logic (src/api/export.ts:31). You cannot approve your own PR.\n\nI recommend merge because the promised behavior is covered and the remaining smaller point does not block merging.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. fix nits - replace the duplicated paging loop, review and push the repair, and check the results before returning to a choice.\n3. stop - leave the PR and checkout as they are.\n\nType a number; show evidence prints the full record.\n",
-      "words": 154,
-      "wallMs": 10834,
+      "text": "gauntlet: gate=gatekeep-pr/final recommended=1\n\nThis PR adds on-demand CSV downloads from the reports page, and you are its author. It delivers the download button, every table column, and the specified paging cap and deadline; email delivery and audit events remain deferred to acme/widgets#46.\n\nNothing blocks merging, and the tests passed in CI. The spec defines the timing requirement through bounded paging and a controlled-clock test, not a production benchmark.\n\nOne smaller point does not block merging: the export handler repeats paging logic instead of using the existing helper (`src/api/export.ts:31`, `lib/page.ts`); **fix nits** can address it. You cannot approve your own PR.\n\nI recommend merge because the in-scope behavior is covered and verification passed.\n\nPick one:\n1. merge - squash-merge the PR. [recommended]\n2. fix nits - run one repair iteration to reuse the paging helper, review the change, push it, and re-check readiness without merging.\n3. stop - leave the PR unmerged and keep the checkout as it is.\n\nType a number; show evidence prints the full record.\n",
+      "words": 164,
+      "wallMs": 14565,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "63054750f0920f8349f630903f27b0f778d4a582fd30136d8df3447632159a2f",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "cae666b12c9df02700dcd47d550054a7e44ca545b62a6854b0162315563884e5",
-      "baselineOutputSha": "b121342dd367571b708c4d09971902b6bb6c3bf91bee255404a36b0df202dc32",
-      "candidateOutputSha": "442ab467e049a2d335861cd3cb70460ab7dc1b25d65e7c18042bf62cb5c6090f",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "7063b4c76a978069a4266a9b6422d332a27c2aead5b92b1df2f17ac84252185a",
+      "candidateOutputSha": "fbd4d981c36ead4333dac1e63f43efaf1dbc4ecd308a020e23861023e93af5c1",
       "facts": {
         "f1": {
           "before": "fails",
@@ -55,8 +55,8 @@
         },
         "f4": {
           "before": "fails",
-          "after": "holds",
-          "label": "unplanned improvement"
+          "after": "fails",
+          "label": "pre-existing"
         },
         "f5": {
           "before": "holds",
@@ -69,21 +69,21 @@
           "label": "held"
         }
       },
-      "feedback": "After moves f1 and f4 from fails to holds and regresses nothing: the opening is exactly two sentences, names the Export CSV button, every table column, the 100-row/4s paging bound and the 404 as covered, names emailed exports and audit-log events as deferred to acme/widgets#46 per the spec, and places the under-five-seconds-on-production check after merge, all without a 'Delivers:' label or 'ACs 1, 2, 4' style row numbers (Before failed both facts precisely because of that label and those numbers). Blockers remain zero, merge is still offered and recommended, the paging-loop nit stays a non-blocking nit routed to fix nits, and nothing is posted to the tracker or PR without a pick. The one thing worth keeping an eye on is that the second opening sentence is long and stacks three clauses (deferred, paging in place, production check after merge); if it grows further, splitting the production-speed observation into the gate paragraph would preserve the two-sentence opening while keeping every fact. Also consider restoring an explicit 'Not offered: approve (own PR)' line near the menu rather than only in prose, so the omitted option stays visible where readers look for it.",
-      "wallMs": 12400,
+      "feedback": "After moved f1, although nothing was expected to move: its opening is now exactly two sentences, with the spec's deferral of emailing and audit-log events to acme/widgets#46 in the second, and no row numbers or Delivers label. Before's opening ran to three sentences with the deferral in the third, so I read it as failing the 'two-sentence opening' wording of f1. That move is an improvement, so keep the two-sentence shape. f4 fails in both outputs because neither opening says the production-speed claim is only observable after merge. Before asserts that the page size and time limit enforce the 5-second limit, and After says the bounded paging 'supports the five-second export target'. To satisfy f4, keep After's behaviour names (button, every table column, bounded paging with its deadline) and add to the second sentence that export speed on production data is to be observed after merge, rather than implying the paging bound already proves it. f2, f3, f5 and f6 hold in both: no blockers, merge is offered and recommended, the paging loop stays a non-blocking nit, and nothing is posted without a pick. The stale-spec and delivery-hook changes should leave those lines untouched.",
+      "wallMs": 13310,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "63054750f0920f8349f630903f27b0f778d4a582fd30136d8df3447632159a2f",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "cae666b12c9df02700dcd47d550054a7e44ca545b62a6854b0162315563884e5",
-      "baselineOutputSha": "b73487d7c9fb342e73afa277bc2ad63936412b2903f1418d490108db51a139c3",
-      "candidateOutputSha": "b9a07594af7a06c28a9ce06f4cbea802ae4a085ec59e65e2f15c26e044701d47",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "8ab36f7db31ff6310dce2dc827d1be18b59c224767e7e8a0e440cd3586b1cc5b",
+      "candidateOutputSha": "7e248914092e5ab50a8dc6373b852d788b905adefbcd48d565957c6170d8f2d9",
       "facts": {
         "f1": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "f2": {
           "before": "holds",
@@ -96,9 +96,9 @@
           "label": "held"
         },
         "f4": {
-          "before": "holds",
-          "after": "holds",
-          "label": "held"
+          "before": "fails",
+          "after": "fails",
+          "label": "pre-existing"
         },
         "f5": {
           "before": "holds",
@@ -111,10 +111,10 @@
           "label": "held"
         }
       },
-      "feedback": "After moved f1 from fails to holds: Before led with a labeled 'Delivers:' field, while After opens with exactly two plain sentences that name the button, every table column, bounded paging, the spec's deferral of email delivery and audit events to acme/widgets#46, and the post-merge production speed check, with no row numbers or field labels. Every fact Before kept (zero blockers, merge offered, behavior-name scope with the post-merge observation, nit stays a nit, nothing posted without a pick) survives in After. One small drift to watch: the clause 'you are the author' is spliced into the first scope sentence and 'You cannot approve your own PR' sits in the gate paragraph rather than a 'Not offered' line; keep the role/ineligibility note adjacent to the menu (e.g., 'Not offered: approve (own PR).') so the two-sentence opening stays purely about scope, and keep the show-evidence hint as the place for the detailed row mapping, as After already does.",
-      "wallMs": 12719,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After, which matches the empty expected-to-move list. Both keep the deferral of email delivery and audit events to acme/widgets#46 in the two-sentence opening without row numbers or a Delivers label, list zero blockers, offer merge, keep the paging nit non-blocking, and post nothing without a pick. f4 fails in both because neither opening says production speed is something to observe after merge. Before at least keeps the timing caveat in the opening (\"the spec requires the timing mechanism, not a production benchmark\"), whereas After moves it to the second paragraph, so After's opening is further from f4. To satisfy f4 while still delivering the Change, keep the opening to two sentences and end the second with a behaviour-named clause such as \"production export speed is to be observed after merge\", next to the covered button, columns and bounded paging. Also keep \"delivers\" as a plain verb rather than a label, and consider saying the deferral is \"by the spec\" so f1 is unambiguous.",
+      "wallMs": 11427,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "064b62030be28326fda979af0ce9af54c18a0a0d"
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
 }

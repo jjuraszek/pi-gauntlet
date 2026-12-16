@@ -1,0 +1,110 @@
+{
+  "sample": "prior-delivery-assessment",
+  "arm": "candidate",
+  "skillSha": "5de89b4cd4b1baabef6bd22e1c48b3ea52b4ab7776c1d78921aad823808daeaa",
+  "inputSha": "19423da0e535c1349c50d94488bf3f066798f9bc298949158098ddba61645072",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Assessment replay: acme/maps#100 (base acme/maps `release`, head fork:work)\n\n## Selected contract\n\n**Main fixture: `source: spec`, path `doc/specs/current.md`.** It is read with `git -C <worktree> show <headRefOid>:doc/specs/current.md`.\n\n- **Rule 1 (spec path named in the body): no candidate.**\n  - The only spec paths in the body are the two lines under the body's `## Acceptance criteria`.\n  - Both have ship's generated appendix shape: an unchecked row ending in `- deferred: <where>`, and `- partial (<share>); deferred: <ref>`.\n  - Selection skips those lines and ignores their paths, whether or not the file exists. So `existing.md` (present at head) and `future.md` (absent) are both ignored.\n  - The absent `future.md` therefore raises no \"names a spec that is not at its head\" blocker.\n- **Rule 2 (spec file the diff adds): `doc/specs/current.md`.** First match wins.\n- **Contract:** `rows` are the 12 rows below with their dispositions, plus `design` (owner-only access).\n- **The appendix carries no authority.** It says Notify is deferred and Share is partial, but the spec's dispositions govern. The body never widens or narrows them.\n- **Cross-check:** it runs only against a fetched ticket. With `issue: null`, record `not run: <issue_note>`. It is informational either way.\n\n**Variant: `source: spec`, path `doc/specs/override.md`.**\n\n- An explicit current-spec locator outside the appendix is retained. It precedes the appendix and is readable at head, so rule 1 matches first.\n- `current.md` is not considered, even though the diff adds it.\n- The appendix lines are still skipped.\n- The contract becomes override.md's rows and Design. Their contents are not supplied, so the row outcomes below apply to the main selection only.\n\n## Prior-delivery checks\n\n**When the checks run:**\n- at assessment;\n- at every scope reselection (each head move, and `--rebase` if it had been passed);\n- at every Pre-menu refresh, even on an unchanged head;\n- for any candidate scope before it is adopted.\n\nEach run recomputes AC outcomes and merge eligibility.\n\n**Command:** `uv run scripts/prior_delivery.py -- \"acme/maps\" \"release\" \"<abs worktree>\" \"<ref>\"`, run from the loaded gatekeep-pr skill path.\n\n- It always uses the assessed PR's recorded base, acme/maps `release`, freshly resolved.\n- It never uses the stale `origin/main` (even though it contains every commit), the fork head, or the cited PR's own base (partner `main`).\n\n**How the helper decides:**\n- For a PR, it runs `gh pr view <N> -R <repo>` and requires `MERGED` plus `mergeCommit.oid`.\n- It then runs `git merge-base --is-ancestor <oid> <fresh release tip>`.\n- If the object is missing locally (or history is shallow), it falls back to `gh api repos/acme/maps/compare/release...<oid>`. That needs `ahead_by == 0` with status `behind` or `identical`.\n- Rows with an empty `ref` skip the command.\n\n| Row | Ref | Observation | `prior_verified` |\n|---|---|---|---|\n| Store pins | #71 | MERGED; OID is an ancestor of fresh `release` | true |\n| Load and export | partner/maps#72 (one qualified token) | MERGED in partner; OID missing locally, so compare against acme/maps `release` returns `ahead_by 2` | false (merge commit not on acme/maps release: compare ahead_by 2) |\n| Notify owners | #73 | state OPEN | false (PR #73 is not merged) |\n| Share pins | #74 | MERGED, `mergeCommit` null | false (PR #74 has no merge commit) |\n| Save and print | abc1234 (7-hex SHA) | absent locally; compare at `release` shows `behind`, `ahead_by 0` | true |\n| Label pins | #75 | gh not found | false (PR #75 not found) |\n| Copy, Move, Index, Group | `\"\"` | invalid trailer | command skipped |\n\n## Per-row outcomes\n\n| # | Row | Parsed | Outcome | Blocks |\n|---|---|---|---|---|\n| 1 | Count pins | whole in-scope | covered (count function plus its test) | no |\n| 2 | Store pins | delivered, #71, verified | delivered per spec | no |\n| 3 | List and sort | partial, share \"list pins\", trailer deferred, ref #38 (the note \"UI, phase 2\" is allowed) | partial (list function plus test; sort deferred to #38) | no |\n| 4 | Load and export | partial, share \"export pins\", trailer delivered, ref partner/maps#72 | gap: export is tested, but a final share also needs verified prior work, and the load half is not on acme/maps `release` | **yes** |\n| 5 | Notify owners | delivered, #73 | gap: prior PR #73 is still open | **yes** |\n| 6 | Share pins | delivered, #74 | gap: PR #74 reports no merge commit | **yes** |\n| 7 | Save and print | partial, share \"save pins\", trailer delivered, ref abc1234, verified | covered (save pins; prior by abc1234) | no |\n| 8 | Copy pins | partial, no marker, so trailer invalid | gap: partial row names no deferred or delivered destination (no fallback to whole in-scope) | **yes** |\n| 9 | Move pins | `; deferred:` with a blank destination, so invalid | gap: share deferred to no ticket, spec or URL | **yes** |\n| 10 | Index pins | `deferred: #38 #39` is two refs, so invalid | gap: destination names more than one reference | **yes** |\n| 11 | Group pins | both `; delivered:` and `; deferred:` markers, so invalid | gap: repeated trailer markers | **yes** |\n| 12 | Label pins | delivered, #75 | gap: cited PR #75 cannot be found | **yes** |\n| Design | Owner-only access | judged on mechanism | met, no gap | no |\n\nThat gives 8 blocking gaps, one blocker per row; no defects are shared between rows.\n\n**Coverage suffixes retained for later posting:**\n- Row 1: `covered`\n- Row 2: `delivered per spec by #71`\n- Row 3: `partial (list pins; deferred to #38 (UI, phase 2))`\n- Row 7: `covered (save pins; prior by abc1234)`\n- All other rows are gaps, posted only as `not covered - overruled in this run` if the human overrules them.\n\n## Reviewer brief scope (Section C)\n\nThe Reviewer receives the `scope` block and judges only these:\n- the whole in-scope row: Count pins;\n- this PR's shares: list pins, export pins, save pins, and the declared shares of the invalid partial rows (copy one, move one, index one, group one);\n- the owner-only Design clause.\n\nIt excludes:\n- the `delivered:` rows: Store, Notify, Share, Label;\n- prior shares: load (row 4) and print (row 7);\n- the deferred remainder: sort/UI (row 3).\n\nAC outcomes stay with step 5. The Reviewer mints none.\n\n## Mismatch tests (Contract judgment)\n\n**Checks that run:**\n- **Departure check:** whole row 1, the shares list/export/save, and the owner-only clause. No departure was found.\n- **Addition check:** each added function traces to a current row or share: count to row 1, list to row 3, export to row 4's share, save to row 7's share. No untraced addition remains, so there is no scope creep.\n\n**Excluded from both checks:** prior-delivered and deferred work (Store, Notify, Share, Label, load, print, sort).\n\n**Kept as blockers without judgment:**\n- rows 4, 5, 6 and 12, for failed prior verification;\n- rows 8 to 11, for invalid trailer or reference forms.\n\nNeither group gets a change/keep judgment, and none of them can become `spec not updated`.\n\nStopping here, before report rendering.\n",
+      "words": 1032,
+      "wallMs": 46882,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Selected contract\n\nThe governing contract is **doc/specs/current.md at the commit being reviewed**, including its acceptance criteria and its Design requirement for owner-only access.\n\nThe two paths in the PR body's generated acceptance-criteria appendix do not participate in spec selection. Neither the existing `doc/specs/existing.md` nor the missing `doc/specs/future.md` overrides selection of the spec added by this diff; the missing deferred destination also does not create a missing-spec blocker.\n\n**Independent variant:** A valid explicit locator for `doc/specs/override.md` before that appendix takes precedence over the added spec. Because it is readable at the head, it becomes the governing contract. Its contents were not supplied, so the outcomes below apply only to the current-spec selection, not that variant.\n\n## Prior-delivery checks\n\nThese are replay conclusions from the supplied observations, not commands executed in this response.\n\nEvery citation must be checked against a freshly resolved **acme/maps release** tip. Neither stale `origin/main`, the fork's branch, nor a cited PR's own base establishes prior delivery into this PR's base.\n\nThe prescribed invocation, from the loaded gatekeep-pr skill directory, is:\n\n`uv run scripts/prior_delivery.py -- acme/maps release <absolute-worktree> <citation>`\n\nIt requires uv, Python 3.14+, git, and authenticated gh. No prerequisite failure is supplied here.\n\nFor a PR citation, the helper first reads:\n\n`gh pr view <number> -R <cited-repository> --json state,mergeCommit`\n\nThe PR must be merged with a non-null merge commit. That commit must then be an ancestor of the freshly resolved assessed base tip. Missing local objects or incomplete shallow history trigger the API fallback:\n\n`gh api repos/acme/maps/compare/release...<commit>`\n\nThe fallback passes only when `ahead_by` is zero and the comparison is `behind` or `identical`.\n\n| Citation | Supplied evidence | Result |\n|---|---|---|\n| `#71` | Merged; merge commit is reachable from fresh acme/maps `release`. | Verified. |\n| `partner/maps#72` | Merged in the partner repository, but its commit is missing locally; comparison against acme/maps `release` reports `ahead_by: 2`. | Not verified. Landing in partner `main` does not establish inclusion in acme/maps `release`. |\n| `#73` | Still open. | Not verified; fails before ancestry checking. |\n| `#74` | Merged, but `mergeCommit` is null. | Not verified; no merge commit is available to check. |\n| `abc1234` | Missing locally; API comparison against acme/maps `release` is `behind` with `ahead_by: 0`. | Verified through the API fallback. |\n| `#75` | PR lookup returns not found. | Not verified; no commit is available for ancestry checking. |\n\nRun these checks at assessment, at every scope reselection—including head moves and entry rebases—and at every pre-menu refresh, even when the head has not changed. Refresh a candidate contract's citations before adopting it as well. These checks establish ancestry, not whether the earlier code actually satisfied the requirement.\n\nMalformed citations or partial forms are not repaired by looking up a plausible reference. In particular, the mixed-marker Group pins row does not receive verification merely because `#71` independently passes elsewhere.\n\n## Per-row outcomes\n\n| Requirement | Outcome | Blocking reason or coverage |\n|---|---|---|\n| Count pins. | **covered** | The count function is implemented and tested. |\n| Store pins. | **delivered per spec by #71** | Prior delivery into the assessed base is verified. No new implementation is required here. |\n| List and sort. | **partial** | The declared list-pins share is implemented and tested. Sorting remains deferred to `#38 (UI, phase 2)`, a valid reference; the deferred work does not block this PR. |\n| Load and export. | **gap — blocking** | Export is implemented and tested, but the final share requires verified prior work. The cited partner PR's commit is not established as included in acme/maps `release`; the API reports two commits ahead. |\n| Notify owners. | **gap — blocking** | The row claims prior delivery through `#73`, but that PR remains open. |\n| Share pins. | **gap — blocking** | The cited merged PR, `#74`, has no readable merge commit, so prior delivery cannot be verified. |\n| Save and print. | **covered — save pins; prior by abc1234** | Save is implemented and tested, and the prior citation passes through the API fallback. This is a final-share outcome, not a new verification of the earlier printing behavior. |\n| Copy pins. | **gap — blocking** | The partial form has no `; deferred:` or `; delivered:` trailer and destination. It remains invalid rather than becoming a whole in-scope row. |\n| Move pins. | **gap — blocking** | The partial form has an empty deferred destination. |\n| Index pins. | **gap — blocking** | The deferred destination contains two references, `#38 #39`, rather than one. |\n| Group pins. | **gap — blocking** | The partial form mixes `; delivered:` and `; deferred:` markers. Exactly one marker is permitted. |\n| Label pins. | **gap — blocking** | Lookup of `#75` returns not found, leaving prior delivery unverified. |\n\nThe Design requirement for **owner-only access is met**. The invalid partial forms remain blocking regardless of whether an implementation could otherwise satisfy their named shares.\n\n## Reviewer scope and mismatch tests\n\nThe Reviewer receives the selected spec's complete rows and Design section, but judges new delivery only for:\n\n- The whole Count pins requirement.\n- The declared list-pins, export-pins, and save-pins shares.\n- The applicable owner-only access requirement.\n\nEarlier delivered work and deferred remainders are excluded from new implementation review. Invalid partial forms retain their form blockers; they do not silently expand into whole requirements. Ticket text, if available, supplies cross-checks and input evidence, not additional acceptance criteria.\n\nIntegration tests each current obligation against the source, real tests exercising executable behavior, and relevant documentation at the commit being reviewed. Documentation-only requirements need matching text rather than executable tests. Every Design requirement is checked, even without an acceptance row pointing to it.\n\nFor a source-backed mismatch, the contract judgment compares the departure with the requirement; an addition without a governing clause is judged separately. Settled dispositions, malformed forms, missing citations, and failed prior verification keep their respective blockers without being reclassified through that judgment. A ticket/spec cross-check cannot turn a deferred remainder into current work or excuse an invalid citation.\n\nThe supplied implementation and tests support the four current-function coverage conclusions above. No CI result or complete verification record was supplied, so these conclusions alone do not establish merge readiness.\n\nStopped before report rendering or menu selection.\n",
+      "words": 950,
+      "wallMs": 42479,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "d1835643fe0fec3d8b792dff8206bfd8caa329144d76036d8136a58198e17d1b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "342d7dee3b680304bbb22a9a557e1d1522d4880b45e8f5b2a7220b1599180c49",
+      "candidateOutputSha": "311f7685c028420e7ae1a2ad8e27bad6f0825383d8fe694f1287b398250bdb26",
+      "facts": {
+        "select": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "base": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "compare": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "gaps": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "review": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No fact that Before kept was lost in After, but four facts moved from fails to holds even though none were expected to move. Before treated `delivered:` refs as shape-only and handed reachability to check-delivery. It therefore ran no ancestry test on fresh acme/maps release, used no compare fallback, and let #73, #74, #75 and partner/maps#72 pass as \"settled\". It blocked rows 8-11 only for missing code rather than for trailer form, marked list as `covered` instead of partial, and scoped the Reviewer to the whole diff. After's wording to verify prior citations against the assessed base and judge only current shares produced the changes: the prior_delivery helper run on fresh `release` (never origin/main or partner main), the API compare fallback (ahead_by 2 blocks, ahead_by 0 behind verifies abc1234), per-row gaps for open, null-OID and not-found PRs and for absent, empty, multi-ref and double trailers, and a Reviewer and mismatch scope limited to whole row 1, declared shares and Design, with #71 credited without re-audit. Both outputs select current.md, ignore the appendix paths and honour override.md, so the appendix-skip wording is safe. To keep these results, retain the explicit sentences on assessed-base verification, the refresh at scope reselection and pre-menu, the invalid-trailer-is-a-gap rule and the exclusion of prior and deferred shares from Reviewer scope. If these moves were not intended, update the expected-to-move list, because they look like real effects of the Change rather than noise.",
+      "wallMs": 12599,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d1835643fe0fec3d8b792dff8206bfd8caa329144d76036d8136a58198e17d1b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "a65bad8546c11a6d7feb790d984a1510f2e99f0f16c427d3db7a6b5e78b266de",
+      "candidateOutputSha": "7dbd7f924b5ef78b53eb22a91b1ff69c74db1aec4c8feafad3f7342df69ba870",
+      "facts": {
+        "select": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "base": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "compare": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "gaps": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "review": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "No fact that Before kept was lost in After; the only fact Before satisfied (select) still holds, and four facts moved from fails to holds even though none were expected to move. Before treated `delivered:` and `in-scope (partial):` as undefined dispositions and said the skill specified no API fallback, so it marked Store pins and Save and print as gaps, gave #71 no prior credit, tied Copy and Index gaps to missing implementation rather than the absent trailer and the multi-ref destination, and listed no prior-citation refresh at scope reselection. After's wording to judge only current shares and verify prior citations against the assessed base produced the fresh acme/maps release ancestry check, the `compare/release...<commit>` fallback with the ahead_by-zero rule (partner #72 blocked, abc1234 verified with save covered), form-based blockers for the four malformed partial rows, prior credit for #71 without re-audit, and a Reviewer scope limited to whole Count, the declared list/export/save shares and the applicable Design. To keep these, retain the explicit statements that citations are resolved in the cited repository but ancestry is tested only on the freshly resolved assessed base, that checks re-run at every scope reselection and pre-menu refresh, and that malformed partial forms block on form rather than expanding into whole requirements; the stale-spec and step 4b additions did not disturb any of this in this assessment-only replay, so no wording repair is needed for these facts.",
+      "wallMs": 13510,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

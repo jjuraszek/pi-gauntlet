@@ -1,0 +1,3 @@
+- single: judged: Only storage starts cut with delivered: #70 evidence; both split rows open with blank evidence and all attempts zero.
+- expanded: judged: Maps and store both have AC1 cut with its exact evidence. Both AC2 and AC3 expand as open for maps and reports, mapped by original AC then membership order.
+- seed: judged: Seeds maps and reports but not the wholly cut store leg.

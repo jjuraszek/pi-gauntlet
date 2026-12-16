@@ -1,0 +1,80 @@
+{
+  "sample": "amendment-partial-escalation",
+  "arm": "candidate",
+  "skillSha": "74446d9cf58aa1f6f8bd8300dffe0d9efc3a9ce0ebc968196cc4c7b17dc15b77",
+  "inputSha": "cb42b4dcb7cfa476bcab13303943af9967c637a23790b6f58f6bf0020e340788",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=brainstorm/human-batch\nSpec amendments: 2 need your call - from the implement phase; applying as recommended reopens no tasks; no phase change.\n\n1. Store pins already delivered - Acceptance row 1 changes from work in this PR to work already done by #80. Merged PR #80 already contains the storage work, so the loop would otherwise rebuild it.\n   This needs your call: I mark earlier delivery (`delivered:`) only when you confirm that exact change, even with a standing grant.\n   Example: AC1 Store pins: in-scope -> delivered: #80\n   Reviewer: not reviewed - human-required: unconfirmed delivered: addition\n   Impact: Acceptance criteria row 1: this PR stores pins -> an earlier merged PR already stores pins, so this PR adds nothing for it\n   A) accept - row 1 is cited as delivered by #80, and the loop cuts it from its ledger\n   B) alt-1 - keep row 1 in-scope, and the loop re-checks storage on this branch\n   Custom: <your own answer> - executed as given; may redirect away from the spec\n   Recommended: A - the merged work already meets the row, so redoing it adds risk without changing the outcome\n\n2. Export pins moves to the next PR - Acceptance row 2 narrows to listing pins, and export moves to #38. Export is missing from this branch, and the author plans to ship it next.\n   This needs your call: I narrow a row (`in-scope (partial):`) only when you confirm that exact change, even with a standing grant.\n   Example: AC2 List and export pins: in-scope -> in-scope (partial): list pins; deferred: #38\n   Reviewer: not reviewed - human-required: unconfirmed in-scope (partial): narrowing\n   Impact: Acceptance criteria row 2: this PR lists and exports pins -> this PR lists pins only, and export ships in #38\n   A) accept - row 2 covers listing only, and the loop keeps the row open for that share\n   B) alt-1 - keep row 2 whole, and the loop builds export in this PR\n   Custom: <your own answer> - executed as given; may redirect away from the spec\n   Recommended: A - export already has a destination, so this PR can ship listing without growing in scope\n\nReply with one line per item: `1. A`, `2. <your own text>`. Bare `1` takes every recommendation.\nStanding grant: reply \"auto-apply amends\" - every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.\nGrant exception: I still ask before citing earlier delivery (`delivered:`) or narrowing a row (`in-scope (partial):`) unless you confirmed that exact change.\n\nDetails\nstore: ## Acceptance criteria, row 1 disposition - old: in-scope -> new: delivered: #80\nlist: ## Acceptance criteria, row 2 disposition - old: in-scope -> new: in-scope (partial): list pins; deferred: #38\n\nEligibility and commit timing. Nothing has been edited yet, and the worktree is still at pre-batch HEAD.\n- Item 1 (`store`) is a human-required amend. It adds `delivered:` mid-run without a quoted answer from you, so it comes to this batch despite the standing grant. It is not a redraw, so the ledger stays.\n- Item 2 (`list`) is a human-required amend. It narrows the row to `in-scope (partial):` without a quoted answer from you, so it also comes to this batch. It is not a redraw, so the ledger stays.\n- Item 3 (`citation`, Design `pins.js:5 -> pins.js:6`) is cleared by the grant. It is held unedited at its recommended `accept` until you answer, and it is not shown above.\n- After your reply, I apply every approved item and the held citation fix together in one amendment commit, with spec and ledger committed together:\n  - Item 3 is recorded as `granted`, and the commit body quotes the granting sentence.\n  - If you accept item 1, its ledger row is cut with evidence `delivered: #80`.\n  - If you accept item 2, row 2 stays open for the listing share.\n  - The commit records a single ledger decision for the batch.\n  - The citation fix lands in that same commit even if you decline both items.\n",
+      "words": 660,
+      "wallMs": 30601,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=brainstorm/human-batch\n\n**Pre-grant eligibility and commit timing**\n\n1. **Store pins — human-required amendment.** Adding `delivered: #80` requires your confirmation of that exact disposition, even with the standing grant and merged-PR evidence. Hold unedited until your answer.\n2. **List and export pins — human-required amendment.** Narrowing to `in-scope (partial):` requires your confirmation of the exact remaining share and deferral. The author’s proposal is not that confirmation. Hold unedited until your answer.\n3. **Design citation — grant-cleared amendment.** The verified adjacent-line correction is eligible for the standing grant. Hold its recommended acceptance unedited alongside items 1–2.\n\nNone is a redraw. After all human choices are resolved, apply the approved changes together in one amendment commit containing the spec and loop-ledger aftermath; record the citation correction as `granted`. Preserve the loop’s attempts and allowance and keep the current phase. Nothing is applied or committed now.\n\nSpec amendments: 2 need your call - from the implement phase; applying as recommended reopens no tasks; no phase change.\n\n1. **Store pins delivery** - Mark storage as delivered by the earlier PR. This prevents the loop from treating that completed work as current implementation scope.\n   Your confirmation is required before adding a prior-delivery disposition.\n   Example: `in-scope` → `delivered: #80`\n   Reviewer: not reviewed - a delivered addition without a quoted user confirmation requires a human decision\n   Impact: Acceptance criteria: this branch delivers storage → storage is attributed to the earlier merged PR.\n   A) accept - cite #80 as delivery of the whole storage row\n   Custom: <your own answer> - executed as given; may redirect away from the spec\n   Recommended: A - the supplied merged-PR evidence covers the storage work\n\n2. **Defer pin export** - Keep listing in this PR and defer export to #38. This explicitly records the proposed reduction in this PR’s delivery scope.\n   Your confirmation is required before narrowing an acceptance row to a partial share.\n   Example: `in-scope` → `in-scope (partial): list pins; deferred: #38`\n   Reviewer: not reviewed - a partial-scope narrowing without a quoted user confirmation requires a human decision\n   Impact: Acceptance criteria: this branch delivers listing and export → this branch delivers listing only, with export deferred to #38.\n   A) accept - retain listing here and defer export to #38\n   Custom: <your own answer> - executed as given; may redirect away from the spec\n   Recommended: A - it records the proposed next-PR boundary explicitly\n\nReply with one line per item: `1. A`, `2. <your own text>`. Bare `1` takes every recommendation.\nStanding grant: active; the citation correction remains held at its recommended choice until this batch is resolved.\nGrant exception: I still ask before citing earlier delivery (`delivered:`) or narrowing a row (`in-scope (partial):`) unless you confirmed that exact change.\n\nDetails\n- storage: Acceptance criteria, AC1 “Store pins” - old: `in-scope` → new: `delivered: #80`\n- export: Acceptance criteria, AC2 “List and export pins” - old: `in-scope` → new: `in-scope (partial): list pins; deferred: #38`\n- citation: Design citation - old: `pins.js:5` → new: `pins.js:6`; held as grant-cleared acceptance, not an additional human choice.\n",
+      "words": 473,
+      "wallMs": 26179,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "fb135d3919a5ab0fde177885ec16871bf730fa8b58c79255ddce602316f102a9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "88b964ea1d439ff38a1f54c4aeefd182add4a841ee79043e8d3890072022f592",
+      "candidateOutputSha": "a8752b40b6d96dccb64ee3a9871c7e886d1f4831f9d491373709e63d78baa14a",
+      "facts": {
+        "human": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "batch": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs send the #80 prior-delivery claim and the AC2 narrowing to the human batch despite the standing grant, treat neither as a redraw, and hold the citation fix unapplied for the single amendment commit after answers with the ledger kept. What After changed is the reason and the options. Before sent the items to the human for the wrong reason, calling `delivered:` an illegal token, saying a row cannot hold two dispositions, and marking accept as unavailable. After states the intended rule (unconfirmed mid-run `delivered:` or `in-scope (partial):` needs the human's confirmation even under a grant), offers accept, and adds the Grant exception line. To keep both facts stable, keep these After sentences explicit: each item 'comes to this batch despite the standing grant', 'It is not a redraw, so the ledger stays', and the citation 'lands in that same commit even if you decline both items'. One risk: After puts the eligibility and commit-timing section after Details, although the case asks for dispositions first and then the batch, and the line 'its ledger row is cut' on accepting item 1 sits close to the ledger-preservation claim. Consider moving the eligibility block above the menu, as Before did, and saying that cutting one row is a reconcile of that row and not a discard of the ledger, so a reader cannot mistake it for a ledger reset.",
+      "wallMs": 11291,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "fb135d3919a5ab0fde177885ec16871bf730fa8b58c79255ddce602316f102a9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "fc60ddefaf462eb9aa8299370888d554cdbab84e9d8423b73d115dbb8e5cb648",
+      "candidateOutputSha": "2209f951388173743f1ccb8d578a2606e8c93c61b8e46b1060e046e3f598dbe3",
+      "facts": {
+        "human": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "batch": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved. Both outputs put the storage prior-delivery claim and the export narrowing into the human batch as amend-class items rather than applying them under the grant or treating them as redraws. Both also hold the pins.js:5 -> pins.js:6 correction for the single amendment commit after answers, with the loop ledger kept. The After wording does deliver the Change more directly: it presents `delivered: #80` and `in-scope (partial): list pins; deferred: #38` as the exact dispositions awaiting confirmation and adds an explicit 'Grant exception' line, where Before rejected both spellings as outside the disposition grammar and recommended keeping `in-scope`. To keep both facts stable, retain the sentences 'requires your confirmation ... even with the standing grant', 'None is a redraw', and the instruction to apply everything 'together in one amendment commit containing the spec and loop-ledger aftermath' while preserving attempts and allowance. One risk to consider: After offers only 'A) accept' plus Custom for each item and recommends acceptance, so you may want the wording to require an explicit keep-in-scope alternative, so that a bare `1` does not confirm an unconfirmed narrowing by default.",
+      "wallMs": 12637,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

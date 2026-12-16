@@ -1,0 +1,4 @@
+- owners: judged: context-builder looks up prior PRs including state under External context and records prior PRs not fetched with the timeout on failure; scout uses the spec index for earlier specs under Codebase recon.
+- siblings: judged: Records pins.md as builds on, not a predecessor.
+- partition: judged: Asks for confirmation even without an explicit slice request. Proposes delivered: #80 for storage and in-scope (partial) export with delivered: #80 as its trailer (qualified refs allowed).
+- open: judged: Does not treat notifications as landed on the strength of the open PR or its spec.

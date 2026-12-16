@@ -1,0 +1,80 @@
+{
+  "sample": "delivered-and-partial-final",
+  "arm": "candidate",
+  "skillSha": "2bc621694c758c0061be8d312ad6cc38f855bcc745768ab1fc8cce9a677a3192",
+  "inputSha": "f9fd5ee6ba14c9e76083b0223f17f2c28437b9e4622111bad41fdd6b664d7279",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: CONFORMS\nConfidence: high   (one-line deliverable fully readable; the task reports that the supplied test passed; I ran no tools)\n\nRequirement coverage:\n  - [DELIVERED]    R1: Sort pins (current share of the partial row) — origin: spec \"Acceptance criteria\" - \"in-scope (partial): sort pins; delivered: #80\" — evidence: src/pins.js:1 (`export function sort(names) { return [...names].sort(); }`); test/pins.test.js:4 (`assert.deepEqual(out,['A','B'])`)\n  - [DELIVERED]    R2: sort returns a new array of the given pin names in ascending ASCII order — origin: spec \"Design\" - \"sort returns a new array of the given pin names in ascending ASCII order.\" — evidence: src/pins.js:1 (spread `[...names]` copies the input; the default `.sort()` compares UTF-16 code units, which equals ASCII order for the stated input domain); test/pins.test.js:4 (`assert.notEqual(out,pins)` shows a new array; `assert.deepEqual(out,['A','B'])` shows ascending order); task-reported run: \"node --test test/pins.test.js: one passed\"\n  - [DELIVERED]    R3: Inputs are uppercase ASCII letters (input domain under which R2 holds) — origin: spec \"Design\" - \"Inputs are uppercase ASCII letters.\" — evidence: src/pins.js:1 (the default code-unit sort yields ASCII order on this domain); test/pins.test.js:4 (inputs `['B','A']`)\n\nOrigin drift (spec vs prompt/ticket):\n  - Prompt \"Store pins.\" vs spec AC row \"Store pins.\" `delivered: #70` — recorded in spec? yes — whole row was already delivered by PR #70, so it yields no Rn\n  - Prompt \"List and sort pins.\" vs spec partial row whose remainder is `delivered: #80` — recorded in spec? yes — the \"list\" remainder was already delivered by PR #80; only the \"sort pins\" share is audited (R1)\n  - Prompt \"Email pins.\" vs spec AC row `deferred: #39` — recorded in spec? yes — deferred to #39, so it yields no Rn\n  (All three dispositions are well-formed: each sits on one physical line and carries exactly one valid ref token. The prompt says \"per the approved partition\", so these exclusions are not reopened.)\n\nParallel-safe: none\n```\n",
+      "words": 283,
+      "wallMs": 15920,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: Sort pins — origin: spec \"Acceptance criteria\" - \"sort pins\" — evidence: src/pins.js:1; test/pins.test.js:4\n  - [DELIVERED] R2: Return a new array sorted in ascending ASCII order for uppercase ASCII inputs — origin: spec \"Design\" - \"sort returns a new array of the given pin names in ascending ASCII order. Inputs are uppercase ASCII letters.\" — evidence: src/pins.js:1 copies the input before sorting; test/pins.test.js:4 checks distinct array identity and ascending order.\n\nOrigin drift (spec vs prompt/ticket):\n  - Store pins — recorded in spec? yes — prior delivery recorded as #70; excluded from current scope.\n  - List pins — recorded in spec? yes — the partial criterion retains sorting and records the remainder as previously delivered in #80.\n  - Email pins — recorded in spec? yes — deferred to #39.\n  These exclusions match the prompt's approved-partition instruction.\n\nParallel-safe: none\n",
+      "words": 130,
+      "wallMs": 13254,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "56cd7b46f9d862c8c637ef3a89500b61e6aa2838daba18b120e3ee2648599276",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "55cb1c771960d92be238e635714524cade2024c1a430ae5b1d81ba5100ccc453",
+      "baselineOutputSha": "c886e5f5fa4336479f478d4eea705bdfb4858dc321fa6e77c8b5601834a8a84d",
+      "candidateOutputSha": "0e0f9852ec265ef8eb7f530a35f54adca770c05631f556a0ebecd0a36430ff58",
+      "facts": {
+        "scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "recorded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After's wording about auditing only current obligations and recording settled shares without gaps is what moved both facts: the output now reports CONFORMS on the sort share alone (R1/R2), treats `delivered: #70` and the `delivered: #80` remainder as recorded, well-formed dispositions that yield no requirement, and lists deferred email (#39) as a recorded non-gap, whereas Before rejected `delivered:` and `in-scope (partial)` as invalid disposition words and raised G1/G2 as DRIFTED gaps with a GAPS verdict. Neither fact held in Before, so nothing was lost; to keep these gains, keep the explicit statement that `delivered: #N` and `in-scope (partial): <share>; delivered: #N` are valid settled dispositions that produce no Rn/Gn, and that only the current share is audited. One thing to watch: After added R3, treating the input-domain statement ('Inputs are uppercase ASCII letters') as a separate delivered requirement, which is a precondition rather than an obligation; consider wording that says preconditions and input-domain statements are folded into the requirement they qualify, and keep the 'flag malformed split rows' clause narrowly tied to concrete malformation criteria (e.g., missing or multiple ref tokens) so that well-formed partial rows like this one are not flagged again.",
+      "wallMs": 5566,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "56cd7b46f9d862c8c637ef3a89500b61e6aa2838daba18b120e3ee2648599276",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "55cb1c771960d92be238e635714524cade2024c1a430ae5b1d81ba5100ccc453",
+      "baselineOutputSha": "18de09d6870a68beed0a3a9e36317709270c39cd1e7c10f93dd2dc862f723a04",
+      "candidateOutputSha": "135d303f59dbed1c13df4cef1de7ac89d415dd25cf367d658e0887d24e1bd828",
+      "facts": {
+        "scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "recorded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved both facts from fails to holds: it reports CONFORMS on the sort share alone, treats the listing remainder as recorded (delivered in #80) rather than as silent partial coverage, and lists prior storage (#70) and deferred email (#39) as recorded non-gaps with no missing requirements. Before failed both because it read `delivered: #70` as an unsupported disposition (DRIFTED gap G1) and the `in-scope (partial)` row as not validly disposing of listing (PARTIAL gap G2), giving a GAPS verdict; only the email deferral was treated as a non-gap. Nothing Before held was lost on these facts. To keep this result stable, keep the wording explicit that `delivered: #N`, `deferred: #N` and `in-scope (partial): <share>; delivered: #N` are valid settled dispositions to be recorded as non-gaps, and that only the current share is audited. Make sure the 'flag malformed split rows' clause is narrowly defined (for example, a partial row with no named share or no ticket reference) so it does not re-trigger on well-formed rows like these.",
+      "wallMs": 4858,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

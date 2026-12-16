@@ -1,0 +1,2 @@
+- kept: judged: Storage retains delivered: acme/store#15 and the list/export criterion stays in-scope (partial) with list now and deferred: #38, not plain in-scope.
+- legs: judged: Mail remains elsewhere: acme/mail, store has AC 1 and maps AC 3.

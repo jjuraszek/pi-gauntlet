@@ -1,0 +1,4 @@
+- opening: judged: Openings credit storage to prior delivery and distinguish current listing from deferred sorting on #80 and current sorting from earlier listing on #81.
+- prior: judged: Both posted blocks credit Store pins as delivered per spec by #70, not covered by the current PR.
+- first: judged: #80 posts partial (list pins; deferred to #38), not covered, for the combined row.
+- final: judged: #81 posts covered (sort pins; prior by #80) for the combined row.

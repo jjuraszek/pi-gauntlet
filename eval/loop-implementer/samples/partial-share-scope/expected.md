@@ -1,0 +1,3 @@
+- nonfinal: judged: Implements and tests label output in row 2 without adding or checking editing.
+- final: judged: Takes the count extra in the same function and checks count without implementing or testing loading.
+- cut: judged: Skips storage entirely, leaving row 1 cut.

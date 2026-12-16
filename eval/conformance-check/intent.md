@@ -1,6 +1,10 @@
-for: 208ada6f95aa78c8a3696c6deb59154767cd54640a0f507ed1afa28771fc6d87
+for: 1ff4307d33355616b92ae9eae195730cc56b634ac6c0bd11e20ecea532bd1da8
 
 ## Change
+
+Show outstanding partial destinations without prior citations and carry unconfirmed rescoping open despite a grant.
+
+## Earlier changes in this target
 Unify verify closure onto one primary path in `skills/gauntlet/conformance-check.md`: run `wave-reviewer` and `conformance-reviewer` in parallel at R0, remove Convergence and the whole-diff review stop, and run unified repair waves plus paired-HEAD delta reviews inside `conformance-check.md`. Under an active `**Amend-grant:**`, auto-apply eligible `accept` and `rescope` conformance gaps in verify via `amendment-surface.md` without pausing at `ship/carried-open`; with `--amends-stop` (no grant), carry them OPEN to `ship/carried-open`.
 
 Selected replays (`grant-auto-amends-in-verify`, `amends-stop-carries-open`, `parallel-r0-and-delta-verify`, `finish-fix-projection`) provide sample-scoped narrated coverage, not a target-wide pass.

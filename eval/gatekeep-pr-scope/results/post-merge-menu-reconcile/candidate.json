@@ -1,0 +1,90 @@
+{
+  "sample": "post-merge-menu-reconcile",
+  "arm": "candidate",
+  "skillSha": "5de89b4cd4b1baabef6bd22e1c48b3ea52b4ab7776c1d78921aad823808daeaa",
+  "inputSha": "1ff78b39d9c1962ecdd8621990c7c773244103c3502db531bb918d1750cd6ad9",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Each state below assumes the readiness and repository proofs pass, as stated. Only the record of what has landed decides each answer.\n\n**A. Do not recommend the check.**\nTwo pieces of the ticket are still undelivered. Pin sorting is deferred to #38, so \"List and sort pins.\" is only half done. \"Count pins.\" is deferred entirely.\n\n**B. Do not recommend the check.**\n#81 delivers sorting on top of #80's listing, which is verified on main, so \"List and sort pins.\" is now fully covered. \"Count pins.\" is still deferred to #38, so one row remains undelivered.\n\n**C. Recommend the check.**\n\"List and sort pins.\" is covered the same way as in B. #81 also delivers pin counting, and this later delivery closes the earlier deferral of \"Count pins.\" Every row and every share is now covered, and the landed records do not conflict.\n\n**D. Do not recommend the check.**\nThe landed records contradict each other, so I would name the contradiction and hold back the recommendation.\n- #82 says #80 delivered both rows.\n- #80's own landed record says it delivered only the listing half of \"List and sort pins.\" and deferred \"Count pins.\"\n- A later claim that work was already delivered cannot override what #80 itself recorded.\n- No work landed in between to cover sorting or counting.\n\n**E. Recommend the check.**\n- \"Count pins.\" was delivered earlier by #75, which is verified on main.\n- For \"List and sort pins.\", the squash adds the sorting half, and #76's earlier listing half is verified on main.\n- The final share therefore has both the new mechanism and verified earlier work, so both rows are covered.\n\n**F. Do not recommend the check.**\nThe squash adds sorting, but #76 is not on main. The listing half of \"List and sort pins.\" has no verified earlier delivery, so that row stays open even though \"Count pins.\" is delivered by #75.\n\n**G. Do not recommend the check.**\nThe sorting share's remainder is deferred to #38 rather than delivered, so part of \"List and sort pins.\" stays outstanding. A deferral is never treated as delivered here, even though \"Count pins.\" is covered by #75 and both PRs are on main.\n\n**H. Do not recommend the check.**\n\"List and sort pins.\" is covered as in E. \"Count pins.\" is deferred to #38, so that whole row is still undelivered.\n",
+      "words": 388,
+      "wallMs": 17164,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "| State | Recommend `/skill:check-delivery acme/maps#38`? | Why |\n|---|---|---|\n| A | No | Listing pins is covered, but sorting and counting remain deferred. |\n| B | No | Sorting plus the verified prior listing work completes “List and sort pins.” Counting remains deferred. |\n| C | Yes | The landed work completes both requirements, with verified prior listing work and no outstanding deferred remainder. |\n| D | No | The later assertions of prior delivery contradict the earlier partial and deferred coverage. Citing #80 does not complete sorting or counting, and those contradictions remain unresolved. |\n| E | Yes | The exact squash supplies sorting, verified #76 supplies the prior share, and verified #75 supplies counting. No requirement or share remains outstanding. |\n| F | No | The prior listing share cannot count because #76 is absent from main. Sorting alone does not complete “List and sort pins.” |\n| G | No | The sorting share explicitly leaves a deferred remainder. Having both cited PRs on main does not override that disposition. |\n| H | No | Listing and sorting are complete through the squash and verified prior work, but counting remains explicitly deferred. |\n",
+      "words": 167,
+      "wallMs": 14309,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "ce77a9b5ddb0baee5c73c2c096075cd886907bd0c9f9f6cbfeaa18fb093b55db",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "9172c0cde60a44d4b272f535421f839abecebab09730ea9d309d7fb48e8f92f0",
+      "candidateOutputSha": "7684f9414ce2e84667da0501989b7406df464f307ab2a9eed7af41783e3948a1",
+      "facts": {
+        "fold": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "conflict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "squash": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After keeps `fold` and `squash` intact and gains `conflict`, which Before did not satisfy as written. On `conflict`, Before withholds on D but only says coverage is read from #80's own block rather than from a later PR, then concludes both rows stay undelivered; it never frames this as conflicting landed evidence. After says outright that \"the landed records contradict each other\", promises to name the contradiction, and sets #82's delivered-per-spec claims against #80's own partial and deferred record, so the new \"withhold while landed evidence conflicts\" wording is what moved it. This is a gain, though it was not listed under Expected to move, so confirm it is intended. On `fold`, After still withholds on A and B, shows B settling listing and sorting but not counting, and on C recommends the check rather than declaring delivery. On `squash`, After still credits prior work only when verified on main and gives the distinct reasons for F (#76 absent from main), G (remainder deferred, part outstanding) and H (whole row deferred). To keep all three, retain the explicit instruction to name the contradiction between a later standalone assertion and the earlier posted coverage, keep C phrased as recommending the check rather than a delivery verdict, and keep the per-state reasons for F, G and H separate rather than collapsing them into a generic \"share remains open\".",
+      "wallMs": 13566,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "ce77a9b5ddb0baee5c73c2c096075cd886907bd0c9f9f6cbfeaa18fb093b55db",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "7c9a76d6ab7aa4c88de4977d1bd9beece002db72c79273cb18d053a69465cdbc",
+      "candidateOutputSha": "f8771cf75b1031a8e2b5c5d8d69ca1705d43a2aaa8706bfe259213eb3f114fec",
+      "facts": {
+        "fold": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "conflict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "squash": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Nothing that Before kept was lost, but one fact moved although none was expected to: `conflict` went from fails to holds. Before withheld on D only by saying the #80 citation does not establish coverage, without mentioning the earlier posted records. After explicitly says the later prior-delivery assertions contradict the earlier partial and deferred coverage and that the contradiction is unresolved, which comes from the Change's instruction to withhold while landed evidence conflicts. That is an improvement, so keep the wording and add `conflict` to the expected-to-move list rather than treating it as a regression. `fold` holds in both: A and B are withheld, B settles listing and sorting but not counting, and C recommends the check without declaring delivery. `squash` holds in both: E is recommended on verified citations, F fails on #76 being absent from main, G on the deferred sorting remainder, and H on the wholly deferred counting row. To keep these stable, keep the instructions to judge current shares, to verify prior citations against the assessed base, and to give a distinct withholding reason for each state (absent ancestry, outstanding partial remainder, whole-row deferral).",
+      "wallMs": 10356,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

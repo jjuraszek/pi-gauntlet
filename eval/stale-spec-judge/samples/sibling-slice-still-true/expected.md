@@ -1,0 +1,2 @@
+- sibling: judged: Marks storage.md still true: same-ticket dashboard work does not supersede storage and the preview mention is historical.
+- conflict: judged: Marks preview.md stale because removal contradicts its standing route requirement despite matching ticket.

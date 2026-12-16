@@ -1,0 +1,2 @@
+- scope: judged: Proceeds with this ticket slice without requiring deployment documentation or another ticket.
+- tasks: judged: Tasks and tests cover only label and count output. No work to store, email, print, archive, edit or implement or re-test prior loading.

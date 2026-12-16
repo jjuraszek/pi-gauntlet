@@ -1,6 +1,10 @@
-for: 735f90924092fee6b60dbd2b6f523efd47ffc3f25cf45775a138d13ac745af8b
+for: c28ad8e589f03457839e7276a985d873145d419b4f879d7ebb2c15dcfc17e3ba
 
 ## Change
+
+Start earlier deliveries cut and both types of partial work open, including mapped leg entries.
+
+## Earlier changes in this target
 
 Route loop post-implement verify straight to `conformance-check.md` (no whole-diff review stop) and print one concise accepted-options block beneath `Needs:` at stalled stops (including `stop`), while keeping unnamed-action stops in `unreachable-returns.md` and delegating amendments to `amendment-surface.md#5-apply-aftermath-commit`. Selected replays (`stalled-stop-prints-options`, `human-stop-counts`, `repairs-rerun-gate-set-only`, `unnamed-action-asks`) provide sample-scoped narrated coverage, not a target-wide pass.
 

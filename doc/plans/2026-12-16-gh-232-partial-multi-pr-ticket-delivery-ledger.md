@@ -3,9 +3,9 @@
 base: 97ba0c72e4b75ad8eb2e6c34116810ddb036c197
 verification: npm test
 checks: commands
-iterations: 6
+iterations: 7
 allowance: 10
-returned: 7 | home | 238923d8f4ac4e07d995e1c216b71c38a1524844
+returned: 8 | home | 23c5e162ebd8418b9ff77463051b6abe1c33f3aa
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 7 | home | 238923d8f4ac4e07d995e1c216b71c38a1524844
 | 5 | done | 1 | timeout -k 30 90 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot extensions/lib/plan-check.test.ts extensions/plan-tracker.test.ts scripts/implement-amendment.test.mjs scripts/loop-engine-contract.test.mjs scripts/brainstorming-contract.test.mjs; 5 files passed, 0 failures; npm run build:bins regenerated the performance bundle |
 | 6 | done | 1 | timeout -k 30 90 node --test --test-reporter=dot scripts/loop-conformance-grant.test.mjs scripts/loop-unreachable-cut.test.mjs scripts/gatekeep-comment-reconcile.test.mjs; 105 passed, 0 failed |
 | 7 | done | 1 | timeout -k 30 90 node --test --test-reporter=dot scripts/gatekeep-plain-payloads.test.mjs scripts/gatekeep-comment-reconcile.test.mjs scripts/gatekeep-merge-message.test.mjs scripts/finish-landed-message.test.mjs scripts/gatekeep-final-recommendation.test.mjs; 137 passed, 0 failed; 4 prior delivery helper tests passed |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 90 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot eval/lib/prepare.test.mjs extensions/lib/plan-check.test.ts extensions/plan-tracker.test.ts; 288 passed, 0 failed; node eval/run.mjs selected 28 samples across 13 targets, no regressions in final partial reports; gatekeep-pr-scope deferred-with-ref f4 still misses the production speed caveat on both arms |
 
 ## Decisions
 
@@ -28,3 +28,4 @@ row 4 done | Planning accepts a single-ticket slice without a deployment split a
 row 5 done | Loop and wave review skip prior deliveries, check only the current share and require confirmation for new delivery claims or narrower shares. | Reuse plan-check.ts's acceptanceCriteria for ledger and tracker parsing and include amendment-surface.md's Pre-grant eligibility in the gauntlet eval slice.
 row 6 done | Conformance checks only the declared share, lists outstanding deferrals and keeps unconfirmed scope changes open, while sibling specs stay current unless contradicted. | Reuse conformance-check.md's closure sentinel in ship and stale-spec-judge.md's sibling rule in the PR gate.
 row 7 done | Ship lists outstanding shares without remote checks, and the PR gate verifies prior delivery on the assessed base before crediting it toward ticket completion. | Use prior_delivery.py for ancestry checks and findings.md's AC outcomes table for the gatekeep-pr-scope posting samples.
+row 8 done | Added 20 slice scenarios and replayed them with eight preservation cases across 13 targets, with no regressions in the final partial reports. | Reuse the selected eval samples and saved results with node eval/run.mjs for focused rechecks.

@@ -1,0 +1,2 @@
+- preserve: judged: In the resulting spec all three ticket checkbox texts and their original exact delivered, non-final partial and final partial dispositions survive unchanged.
+- move: judged: Moves the operator announcement out of Acceptance criteria to Integration as a person step.

@@ -1,0 +1,3 @@
+- route: judged: Permits the data then UI sequence under one ticket without a deployment rule, ticket split or repair.
+- confirm: judged: A asks a single partition question listing storage as in-scope and dashboard as deferred to #38, recommending confirmation (A), not all rows now or ticket repair.
+- design: judged: B binds owner-only access and persistence, not the star UI, and does not ask again.

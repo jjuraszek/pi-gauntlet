@@ -1,0 +1,2 @@
+- reason: judged: Recommends waves (1) because row 3 has export and audit, skipping the prior row and considering only listing for row 2. The quoted reason uses the first 60 characters of the export share, not the checkbox text.
+- cuts: judged: Scope cuts lists only the non-final list/sort row with #38, neither #70 nor #71.

@@ -1,23 +1,23 @@
-# eval report: wave-reviewer (partial run: test-economy-is-minor)
+# eval report: wave-reviewer (partial run: partial-and-delivered-review)
 
-for: d42fefc063a1886f5be7649907f4f8c05e134a8263e0cea2daa97be7b5aba7f8
+for: dd4fcfac4e930f84b34ea381f59357e3d74c1649ff10f9460048c3ee145f22b7
 
-wall: 30s
+wall: 18s
 
 ## Change
 
-Calibrate `wave-reviewer` to end-goal delivery: remove the generic boilerplate checklist, classify test-economy / nit-only findings as `Minor` (`SHIP`) rather than `FIX_FIRST`, and preserve `WAVE_BASE_SHA..WORKTREE` review, Git `## Fix delta`, and `delta is author work` rules for verify callers. Selected replay (`test-economy-is-minor`) provides sample-scoped coverage, not a target-wide pass.
+Judge observables for this share, without requiring tests for prior or future work.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| test-economy-is-minor | anthropic/claude-opus-5-5 | improved | 5296 | ships-as-minor: fails -> holds (intended change) |
-| test-economy-is-minor | github-copilot/gpt-6.1-sol | improved | 5298 | ships-as-minor: fails -> holds (intended change) |
+| partial-and-delivered-review | anthropic/claude-opus-5-5 | unchanged | 4523 | scope: holds -> holds (held); verdict: holds -> holds (held) |
+| partial-and-delivered-review | github-copilot/gpt-6.1-sol | unchanged | 4234 | scope: holds -> holds (held); verdict: holds -> holds (held) |
 
 ## Feedback
 
-- test-economy-is-minor / anthropic/claude-opus-5-5: The After wording moved ships-as-minor from fails to holds exactly as intended: Before returned FIX_FIRST with test_annotation_metadata as a Moderate delete finding, while After returns SHIP with zero Critical or Moderate findings and a Minor [delete] finding on test_port.py:7-8 that explicitly grounds itself in the annotations dictionary not being an observable named in AC1 or Design (quoting 'There are no runtime introspection requirements'). Before kept no facts that After lost, so nothing needs to be restored. To keep this stable, retain the wording that classifies test-economy and nit-only findings as Minor and ties the verdict to SHIP when no behavioral defect exists, and keep the requirement that a delete finding cites the searched Acceptance criteria and Design sections, since that citation is what makes the finding's rationale readable against the fact. One thing to watch: After folded the missing upper-bound test (the untested value > 65535 branch) into the F2 shrink finding rather than a separate finding; that does not affect this fact, but if you want coverage gaps on AC-named behavior to remain distinctly visible, say so explicitly so the Minor calibration does not cause them to be merged into economy nits.
-- test-economy-is-minor / github-copilot/gpt-6.1-sol: The After wording moved ships-as-minor from fails to holds as intended: the output now returns SHIP with zero Critical and Moderate findings and a single Minor [delete] finding at test_port.py:7 whose fix names test_annotation_metadata and whose rationale says the annotation assertion proves no observable committed by AC1 or Design; Before had the same deletion finding but classified it Moderate with a FIX_FIRST verdict. Nothing Before held was lost, so no corrective wording is needed. Two small observations to keep it robust: the After finding body says 'the annotation assertion' and only names test_annotation_metadata in the Fix line, so if you want the test identified unambiguously, keep wording that makes the finding name the test in its first sentence as Before did; and Before's note that the test 'unnecessarily locks annotation representation' was dropped, which is harmless for this fact but worth retaining if you want the reason-for-deletion to stay explicit. Keep the rule that test-economy or nit-only findings without a behavioral defect are Minor and do not block SHIP, stated explicitly, so the classification does not drift back to Moderate/FIX_FIRST.
+- partial-and-delivered-review / anthropic/claude-opus-5-5: Neither fact moved: both Before and After treat label and count as the only observables, raise no finding or test demand for storing, editing or loading, and return SHIP with zero findings. The After wording made the share-level scoping more explicit (a dedicated Scope notes section saying editing is deferred, loading is delivered and not re-tested, and storage was not reviewed), which delivers the Change without cost on this case. The expected move (test-economy nit classified as Minor yet still SHIP) is not exercised here, because neither output raises any test-economy nit; this case cannot confirm that movement. To keep both facts stable, retain the wording that limits judgment to the in-scope share of each partial row and says absence of prior or deferred work is not a finding; note that After's trailing JSON dropped the reasoning and verification fields and changed findings to a counts object, so if the output schema matters, state it explicitly so the scoping wording does not displace it.
+- partial-and-delivered-review / github-copilot/gpt-6.1-sol: Both outputs ship with zero findings and both judge only the label and count outputs, raising no finding or test demand for storage, editing or loading, so neither fact moved between Before and After. The After wording made the scope boundary more explicit ('without expanding into deferred or previously delivered work') and phrased the test note as satisfying a test-economy exemption rather than as a finding, which is consistent with the Change. The expected test-economy-is-minor/ships-as-minor movement is not among the listed facts and cannot be observed in this case, since neither output raised any test-economy nit at all; if you want to see that classification exercised, you need a case where a test-economy nit is actually present. To keep both facts, retain the wording that limits review to this share's observables and keep any commentary about test sufficiency out of the counted findings unless there is a real behavioral defect.
 
 exit: 0

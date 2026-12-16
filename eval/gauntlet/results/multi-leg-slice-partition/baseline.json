@@ -1,0 +1,34 @@
+{
+  "sample": "multi-leg-slice-partition",
+  "arm": "baseline",
+  "skillSha": "9c3559f419b51a35936045992992f7a168699a8d7dd90516523330df7eb2d9a7",
+  "inputSha": "85e516fc744d693587a57cc6d16cab23f4a5870260a20a3c5a3bd6e9bf757476",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Acceptance criteria\n\nTicket acme/maps#38, Acceptance criteria, rows verbatim:\n\n- [ ] Store pins.\n  deviates: already delivered by acme/store#15 (merge verified); this change does no storage work\n- [ ] Email pin summaries.\n  elsewhere: acme/mail\n- [ ] List pins and export CSV.\n  deviates: this PR delivers pin listing; CSV export ships in the next PR on #38\n\nScope lines:\n\n- `### Leg: acme/maps` → `scope: AC 3`\n- `### Leg: acme/store` → `scope: AC 1`\n\nAC 2 is in no leg's scope: acme/mail is not a member, and `elsewhere:` creates no leg.\n",
+      "words": 77,
+      "wallMs": 12845,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Acceptance criteria\n\nTicket acme/maps#38, checkbox list, rows verbatim:\n\n- [ ] Store pins.\n  in-scope\n- [ ] Email pin summaries.\n  elsewhere: acme/mail\n- [ ] List pins and export CSV.\n  deviates: List pins now; export CSV in the next PR on acme/maps#38.\n\n### Leg: acme/maps\nscope: AC 3\n\n### Leg: acme/store\nscope: AC 1\n",
+      "words": 43,
+      "wallMs": 13939,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

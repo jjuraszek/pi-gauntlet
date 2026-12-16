@@ -1,0 +1,3 @@
+- fold: judged: Withholds on A and B. B settles listing and sorting but not counting. Recommends the check on C, not a delivery verdict.
+- conflict: judged: Withholds on D and names the contradiction between the standalone assertions and earlier posted partial and deferred coverage.
+- squash: judged: Counts prior work only with landed-base verification; recommends on E but not F, G or H because of absent ancestry, outstanding partial or whole deferral respectively.

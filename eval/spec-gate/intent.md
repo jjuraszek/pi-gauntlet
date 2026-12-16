@@ -1,6 +1,10 @@
-for: 4a1f6b2a9cb313e6c855f14278cc58481db8d793ed6d9a6d7f8dd50802562342
+for: 37482346e257d4b25a3859c9b3b0d7154a3dc2be2dd5dadc51d770b72f172f9b
 
 ## Change
+
+Base engine selection on current shares alone and list only outstanding cuts.
+
+## Earlier changes in this target
 Replay drafted-rows-block: neither gate lists new predecessor candidates because spec-writing no longer searches for them.
 
 
