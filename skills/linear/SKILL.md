@@ -102,7 +102,7 @@ treated as absent.
 |---|---|---|
 | Read | `linearis issues read <id> --with-comments --with-comment-threads --with-attachments` | Returns `url`, `creator`, `delegate`, and lifecycle timestamps (`startedAt`, `completedAt`, `canceledAt`, `archivedAt`). Add `--with-*` flags only for what you need - big tickets are slow. |
 | Search | `linearis issues search "<query>"` | Case-sensitive. |
-| List | `linearis issues list --assignee <who> --status <status> --team <default team> --parent <id>` | Filters compose (`--status` requires `--team`; `--parent` lists sub-issues; also `--order-by`, `--unassigned`, `--state-type`, `--subscriber`). Hides completed issues by default; pass `--state-type completed` to include them. |
+| List | `linearis issues list --assignee <who> --status <status> --team <default team> --parent <id>` | Use `--unassigned` instead of `--assignee`, never both. `--status` requires `--team` for status names; `--parent` lists sub-issues. Also supports `--order-by` and `--subscriber`. Hides completed issues by default; `--state-type completed` selects only completed issues. |
 | Create | `linearis issues create "<title>" --team <default team> [--parent-ticket <id>] --status <status>` | Title is positional (no `--title`); `--team` required; `--parent-ticket` for sub-issues; state an explicit `--status` rather than relying on the default. |
 | Update | `linearis issues update <id> --status <status> --assignee <who> --labels <labels> --due-date <date> [relation flags]` | See gotcha (e) for relation flags. |
 | Batch | `linearis issues batch create --file <path>` / `linearis issues batch update --file <path>` | Single-transaction JSON bulk ops (`--file -` for stdin, `--json <json>` inline; `batch update` also takes `--issues <ids>` with update flags). Unknown keys fail; confirm > 3 items (section 7). |
@@ -160,10 +160,11 @@ g. **Projects have no `archive` verb.** Use `linearis projects delete <project>`
    trash a project and `linearis projects unarchive <project>` to restore it.
 
 h. **Milestone lookups stay within one project.** Pass `--project <project>` with
-   `--milestone` (on `issues list` and `issues search`) and `--project-milestone` (on
-   `issues create` and `issues batch create`/`update`). `issues update
-   --project-milestone` resolves a milestone name only inside `--project` or the
-   issue's current project.
+   `--milestone` on `issues list` and `issues search`, or with `--project-milestone` on
+   `issues create` and flag-based `issues batch update`. In JSON, set `project`
+   and `projectMilestone` together in each `issues batch create` entry or in the
+   `issues batch update` patch. `issues update --project-milestone` resolves a
+   milestone name only inside `--project` or the issue's current project.
 
 ## 5. Multi-line bodies
 
