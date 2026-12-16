@@ -232,7 +232,9 @@ Set `PR_NUMBER`, `BASE_REPO` and `ASSESSED_SHA` from the assessed PR and recorde
 
 On a nonzero exit, print gh's error verbatim, consume the selection without retry (no second attempt with or without `--admin`), and re-run `### Pre-menu refresh`. Render from the refreshed prerequisites: final while all merge preconditions hold; obstacle explaining that GitHub still blocks this actor from merging when `BLOCKED` remains and `bypass_eligible` is no longer `true`; otherwise use the refreshed withhold resolver. Do not treat refusal as a queued merge or `stuck` by itself.
 
-On a zero exit, read `gh pr view <N> --json state,mergeCommit`. `state: MERGED` -> write the returned `state` into `pr.state` and `mergeCommit.oid` into `pr.merge_commit` (the same two writes when a queued merge's `wait` re-read returns `MERGED`), save the `AC coverage` block as a payload file and render the own-merge post menu once (`menus.md` `## post`); any other state (a merge queue) -> render the queued-merge wait through `report.md` and the merge queued template (wait re-runs the read; show evidence stays hint-only). The block, `<sha>` = `mergeCommit.oid`, one row per `scope.rows` entry in row order with its outcome (`covered`, `not covered - spec not updated` for an untaken spec edit, `deferred per spec to <ref>`, `deviates per spec: <why>`, `elsewhere per spec: <repo>`); with no rows (`source: pr`, or an empty `scope.rows`) the block has no row lines and `post coverage to ticket` is not offered. With `source: pr` the header line drops `, spec <path>`.
+On a zero exit, read `gh pr view <N> --json state,mergeCommit`. On `state: MERGED` (also after queued `wait`), save `state` to `pr.state` and `mergeCommit.oid` to `pr.merge_commit` and use that OID for `<sha>`. Save the `AC coverage` payload and render `menus.md` `## post` once for own-merge. Otherwise render the queued-merge wait through `report.md` and the merge queued template; wait repeats the read, show evidence stays hint-only.
+
+Use [AC outcomes](findings.md#ac-outcomes) in `scope.rows` order. With no rows omit checklist lines and `post coverage to ticket`; for `source: pr` drop `, spec <path>`.
 
 Read and apply [menu-layout](../../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
@@ -242,6 +244,8 @@ Informational - the ticket's rows are unchanged. PR <url>, merged <sha>, spec <p
 - [ ] <row 3 text verbatim> - deferred per spec to <ref>
 - [ ] <row 2 text verbatim> - deviates per spec: <why>
 - [ ] <row 5 text verbatim> - elsewhere per spec: <repo>
+- [ ] <row 6 text verbatim> - partial (API; deferred to #42)
+- [ ] <row 7 text verbatim> - delivered per spec by #41
 
 Apply `reject.md` `## Overrule` to coverage for overruled gap L# rows.
 
@@ -269,6 +273,8 @@ After every push or any mutation that can change readiness (fix wave pushed, PR 
 **Refetch failure** (`gh` non-zero, network, pagination incomplete): retain prior ledger states and the delta; apply Exit check's current-read rows.
 
 ### Pre-menu refresh
+
+Refresh [prior delivery](assessment.md#prior-delivery) even without a head move.
 
 Run Section A's fixed GraphQL query on recorded base repo/PR. Refresh `viewer_can_close` per A and `permissions.bypass_eligible` per `assessment.md` `### Bypass eligibility` with the same response's `viewerPermission`. Head/body/base mismatch: discard eligibility, refresh matching snapshot. Recompute `permissions.base_pushable` per A; share reads but run Stage 4 for every distinct bypass ID. Permission failures mean `unreadable`, not cached true, failed refresh or a non-`BLOCKED` merge veto.
 

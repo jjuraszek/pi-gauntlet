@@ -12,9 +12,35 @@ test("wording owns unfenced output and coverage keeps its literal checklist", ()
   const loop = read("skills/gatekeep-pr/reference/post-selection-loop.md");
   const merge = loop.split("### Merge course\n")[1].split("### Re-render")[0];
   assert.doesNotMatch(merge, fence);
+  assert.ok(Buffer.byteLength(loop) < 50000);
+  assert.match(merge, /\(findings\.md#ac-outcomes\)/);
+  assert.match(loop.split("### Pre-menu refresh\n")[1], /assessment\.md#prior-delivery/);
   for (const line of ["## AC coverage", "- [ ] <row 1 text verbatim> - covered", "- [ ] <row 3 text verbatim> - deferred per spec to <ref>"]) {
     assert.ok(merge.includes(line), line);
   }
+});
+
+test("ship lists only outstanding work and the gate attributes each share", () => {
+  const ship = read("skills/gauntlet/ship/ship.md");
+  assert.ok(ship.includes("- [ ] <row text verbatim> - partial (<share>); deferred: <ref>"));
+  assert.match(ship, /Omit `delivered:` rows and final.*`; delivered:`/);
+  assert.match(read("skills/gauntlet/commit-message.md"), /`in-scope \(partial\):`.*only.*share/);
+  const gate = (name) => read(`skills/gatekeep-pr/reference/${name}.md`);
+  assert.match(gate("assessment"), /disposition appendix.*locator/);
+  assert.match(gate("assessment"), /trailer: "invalid".*ref: ""/);
+  const prior = gate("assessment").split("### Prior delivery\n")[1].split("## Helpers")[0];
+  assert.match(prior, /reselection.*Pre-menu refresh/);
+  assert.match(prior, /prior_delivery\.py.*BASE_REPO.*baseRefName/);
+  assert.match(prior, /merge-base --is-ancestor.*ahead_by == 0/);
+  assert.match(read("skills/gatekeep-pr/verification-brief.md"), /`delivered per spec`.*`partial`.*`in-scope \(partial\):`/);
+  const outcomes = gate("findings").split("## AC outcomes\n")[1].split("**Claims.**")[0];
+  for (const label of ["partial (<share>; deferred to <ref>)", "covered (<share>; prior by <prior ref>)", "delivered per spec by <ref>"]) {
+    assert.ok(outcomes.includes(label), label);
+  }
+  assert.match(outcomes, /`gap`.*`prior_verified`/);
+  assert.match(gate("report"), /`delivered per spec`.*`prior by <prior ref>`/);
+  assert.match(gate("menus"), /verbatim ticket row.*partial/);
+  assert.match(gate("menus"), /exact squash diff.*prior delivery/);
 });
 
 test("saved reports, menus and posted payloads have no code fences", () => {

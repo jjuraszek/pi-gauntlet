@@ -1,6 +1,8 @@
-for: a4b950888ff7740042858bfbbabb0e5866dc5af5c399ea43c103699265d3eed2
+for: 55c8ab3a0bc6b575f47eeaf4381a8d372d1da6868629de13e709375a0a9cbebe
 
 ## Change
+
+Attribute prior deliveries separately from current shares in the report and posted coverage. Keep the existing checklist wording for unsplit rows.
 
 Bind the selected single PR or serial batch focus and release at its end. Skip checkout calls on harnesses without the tool.
 

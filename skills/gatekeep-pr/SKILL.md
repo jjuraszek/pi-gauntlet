@@ -18,6 +18,8 @@ Judge whether code, tests and docs at the assessed head make each promised behav
 
 ## Steps
 
+For [prior delivery](reference/assessment.md#prior-delivery) only, run `uv run scripts/prior_delivery.py` relative to this loaded skill, with its assessed base and citation arguments. Require uv, Python 3.14+, git and authenticated gh. On startup failure name the missing prerequisite, give the exact command to retry once available and keep the citation unverified. Do not install tools.
+
 Verify (step 3) and Review (step 4) each run as a fresh helper with `cwd` the PR worktree - Verify first, Review after Verify's output file exists (`reference/assessment.md` `## Helpers`). A separate read-only judge handles the stale-spec candidates after Review. Each step reads the sibling(s) its row names and produces exactly one output.
 
 | Step | Read now | Output | Tracker stage |

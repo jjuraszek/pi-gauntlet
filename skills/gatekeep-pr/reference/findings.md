@@ -10,31 +10,49 @@ Local evidence: `worktree_root` matches the provisioned path, every `run_cwd` si
 
 Use the stored scope baseline (the spec's rows with dispositions and its `design`, or the PR's stated intent) as the contract. When a selected spec edit fails the [adoption rule](#drafted-payloads), judge against the retained baseline, not the candidate scope in the digest. Check delivery against the source at the assessed `headRefOid`, tests in the diff and existing tests the diff reaches, docs in the diff and docs the diff makes stale, and CI per the brief's Evidence resolution table. Use PR text and the live ticket as leads, not proof of delivery. Use the ticket in `## Contract judgment` to decide which side of a mismatch to back.
 
-Judge each `in-scope` row and Design clause on its file-delivered functionality alone. Keep literals that define it. An external observation or obligation, including a purely operational Design clause, is not evidence and not a gap. `## Integration` entries are not work or requirements: give them no outcome and never block on them.
+Judge whole `in-scope` rows, only this PR's `share` of either `in-scope (partial):` form and applicable Design clauses on file-delivered functionality alone. Exclude prior-delivered and deferred work from both mismatch checks. Keep literals that define it. An external observation or obligation, including a purely operational Design clause, is not evidence and not a gap. `## Integration` entries are not work or requirements: give them no outcome and never block on them.
 
 Apply `## Contract judgment` before classifying a mismatch:
 
 | Mismatch at the assessed head | Judgment |
 |---|---|
-| Code omits or differs from an `in-scope` row or Design clause | Judge the departure against that requirement. |
-| Added behavior traces to no in-scope row, Design clause or stated intent in a spec-backed PR | Judge the addition; there is no current clause. |
-| Settled disposition, empty `deferred:` reference or named spec missing at the head | Keep the disposition or form blocker; do not judge it. |
+| Code omits or differs from a whole `in-scope` row, current share or Design clause | Judge the departure against that requirement. |
+| Added behavior traces to no whole in-scope row, current share, Design clause or stated intent in a spec-backed PR | Judge the addition; there is no current clause. |
+| Settled disposition, invalid trailer or reference, failed prior verification or named spec missing at the head | Keep the disposition or form blocker; do not judge it. |
 | PR-only scope | Judge delivery against the PR's stated intent; there is no spec to update. |
 
 | Outcome | Condition | Report through `report.md` | Blocks |
 |---|---|---|---|
 | `covered` | evidence matches what the AC promises: executable behavior needs the code path plus a real test that exercises it; a documentation-only AC is judged against the promised doc text and demands no test; in both cases docs that describe the behavior agree with it | covered behavior | no |
-| `gap` | `keep` for a departure from an in-scope requirement, or a `deferred:` row with empty `ref` | missing behavior as a blocker | yes |
+| `delivered per spec` | whole `delivered:` with `prior_verified: true` | prior work and citation | no |
+| `partial` | current share meets the `covered` evidence rule and `trailer: "deferred"` has a valid `ref` | current share and deferred destination | no |
+| `gap` | `keep` for a departure, empty deferred ref, malformed new form, uncovered current share or required `prior_verified` not true | missing behavior as a blocker | yes |
 | `spec not updated` | `change` for a row, Design clause or addition | a smaller point with the drafted spec edit | no |
 | `deferred per spec` | a `deferred: <ref>` row with non-empty `ref` | deferred behavior and its `ref` | no |
 | `deviates per spec` | a `deviates: <why>` row; the Design clauses the `<why>` names or quotes are judged for mechanism like an `in-scope` row | deviation and its `why`; report the adopted clause's own outcome | only an adopted clause's `gap` |
 | `elsewhere per spec` | an `elsewhere: <repo>` row | external behavior and its `repo` | no |
 
+For `in-scope (partial):` apply the `covered` evidence rule only to the share. Return `covered` for a final share only with both that evidence and `trailer: "delivered"` with `prior_verified: true`. Give `gap` precedence over a backed departure for any uncovered share, missing or invalid trailer, invalid citation or failed verification. Name the missing mechanism, invalid disposition or concrete lookup failure in the blocker. Use [prior delivery](assessment.md#prior-delivery) as recorded, never re-prove earlier coverage.
+
 Judge every Design requirement, including one no AC row points at. A missing mechanism is a `gap` unless the judgment returns `change`. A `deferred:` row whose `ref` is empty is a `gap` ("row <n> is deferred to no ticket, spec, or URL"); the gate checks the reference's shape only, never that its destination shipped - delivery is `/skill:check-delivery`'s job. A row the repository cannot satisfy is corrected in the spec (`deviates: <why>` through brainstorming's amendment path) and, for `/skill:check-delivery`, on the ticket through `/skill:shape-ticket`; this gate posts no tracker comment. For `spec not updated`, draft the spec correction now. The ticket decides only the spec mismatch; it lifts no other withhold.
 
 **No spec rows** (`source: pr`, or `source: spec` with empty `rows`): judge the PR's stated intent and `design` when present. Do not infer scope creep from the absence of rows; judge an addition against the carried spec and stated intent. Render through `report.md`.
 
-**Coverage.** With `source: spec`, retain covered, `deferred per spec`, `deviates per spec` and `elsewhere per spec` outcomes; record `spec not updated` for a backed departure and `gap` for other uncovered rows. Render through `report.md`. The spec's disposition is the record: a tracker comment, a PR named in the body, or a later PR never widens or narrows it, and a bare `deferred:` is never confirmed by the ticket.
+**Coverage.** With `source: spec`, retain each outcome above. Render through `report.md`. For posted `## AC coverage`, append the matching suffix to the verbatim row:
+
+| Result | Suffix |
+|---|---|
+| Whole covered | `covered` |
+| Final share covered | `covered (<share>; prior by <prior ref>)` |
+| Untaken spec correction | `not covered - spec not updated` |
+| Overruled gap | `not covered - overruled in this run` |
+| Non-final share | `partial (<share>; deferred to <ref>)` |
+| Verified prior row | `delivered per spec by <ref>` |
+| Deferred row | `deferred per spec to <ref>` |
+| Deviation | `deviates per spec: <why>` |
+| Other repository | `elsewhere per spec: <repo>` |
+
+Use the recorded destinations, including descriptive notes. The spec's disposition is the record: a tracker comment, a PR named in the body, or a later PR never widens or narrows it, and a bare `deferred:` is never confirmed by the ticket.
 
 **Claims.** Treat `contradicted` as a nit when the PR has a resolved spec (`scope.source` is `spec` with non-empty `rows` or `design`) or the digest's `issue` is non-null; otherwise treat it as a blocker. A spec named but absent at the head is not resolved. Apply a repo `REVIEW.md` mapping when present. At step 5 draft the scope-neutral exact description correction under the claim's one `P#` at either severity. When a correction would narrow either spec-owned or PR-owned scope, pause the correction and route to the explicit contract-decision course in `post-selection-loop.md` `### Continuation record`, retaining the independent mechanism blocker. Render `unverifiable-pre-merge` as optional non-blocking Description uncertainty naming what the gate cannot verify, not as a nit or proof. Assess supplied evidence; leave `matched`, explicitly pending observations, and qualitative prose alone. Never invent unperformed work or a future commitment. Draft requested factual clarification only after an explicit human request; preserve the assertion with the two-part replacement `Author's statement: <assertion> (not verified by this gate). Gate evidence: <evidence>`, rather than deleting it. Use pending-work wording only with an explicit record in the assessed body, approved spec, linked ticket, or request; conflicting records remain uncertain.
 

@@ -224,12 +224,13 @@ For a ledger, render `Verification: scoped - <commands>; CI on this push holds t
 
 **PR body Integration block.** Copy the leg's spec section headed `## Integration` verbatim, including nested text, up to the next peer or higher heading or end of file. In a new PR place it after `## Test Plan`, before any disposition appendix; omit the block when absent. For an existing PR read its body fresh without trimming and compare that block alone. Add a missing block, replace a differing block or remove a stale one when absent from the spec; preserve the text outside the block except for this route's required PR body edits. Leave one current copy. Skip the Integration edit when the blocks match or neither exists. On a body read or write failure limited to Integration synchronization, report once in one line that the PR body's Integration block is not in sync and name the leg's spec path and its `## Integration` section as the source for repair. Keep the checkout for repair, make no claim that the copy succeeded, and continue the next step (readiness, push reporting or companion reconciliation). Keep Integration out of squash messages.
 
-When the spec's `## Acceptance criteria` has `deferred:` or `elsewhere:` rows, append this disposition appendix with those rows verbatim. Keep this disposition appendix out of Option 3's landed message.
+Append this disposition appendix only for whole `deferred:` or `elsewhere:` rows and `in-scope (partial):` rows with `; deferred:`. Omit `delivered:` rows and final partials with `; delivered:`. Copy each applicable row verbatim in spec order. Do not check prior merges, base ancestry or AC coverage before landing: stacked and draft PRs can ship. Keep this disposition appendix out of Option 3's landed message.
 
 ```markdown
 ## Acceptance criteria
 - [ ] <row text verbatim> - deferred: <where>
 - [ ] <row text verbatim> - elsewhere: <repo>
+- [ ] <row text verbatim> - partial (<share>); deferred: <ref>
 ```
 
 **Do NOT clean up worktree** — user needs it alive to iterate on PR feedback.

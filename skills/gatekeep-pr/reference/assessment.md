@@ -117,7 +117,7 @@ A failed fetch (tracker unreachable, bad ref) sets `issue: null` with `issue_not
 
 ## Select the scope contract
 
-For the initial scope baseline, select the spec at the assessed head when the PR carries one, else the PR's stated intent; the ticket is a cross-check source, never a contract here (`/skill:check-delivery` judges it after merge). Use the ticket in `findings.md` `## Contract judgment` to decide between the code and spec only for an existing mismatch. Resolve [trusted stale-spec settings](stale-specs.md#resolve-trusted-settings-step-2) and use those folders for selection. Read every candidate from the assessed head with `git -C <worktree> show <headRefOid>:<path>`. Exclude the PR body's `## Integration` block, including its nested lines, from contract-path selection. Selection, first match wins:
+For the initial scope baseline, select the spec at the assessed head when the PR carries one, else the PR's stated intent; the ticket is a cross-check source, never a contract here (`/skill:check-delivery` judges it after merge). Use the ticket in `findings.md` `## Contract judgment` to decide between the code and spec only for an existing mismatch. Resolve [trusted stale-spec settings](stale-specs.md#resolve-trusted-settings-step-2) and use those folders for selection. Read every candidate from the assessed head with `git -C <worktree> show <headRefOid>:<path>`. Exclude the PR body's `## Integration` block, including its nested lines, from contract-path selection. Also skip ship's generated disposition appendix lines under `## Acceptance criteria` (unchecked rows ending in `- deferred: <where>`, `- elsewhere: <repo>` or `- partial (<share>); deferred: <ref>`). Ignore paths there whether or not they exist; retain explicit current-spec locators elsewhere. Selection, first match wins:
 
 1. A spec-dir path named in the PR body -> that file; absent at the head -> one blocker ("the PR names a spec that is not at its head"); `source` stays `spec` with empty `rows` and `design`, never `source: pr`.
 2. Else the spec-dir file the diff adds.
@@ -127,14 +127,31 @@ For the initial scope baseline, select the spec at the assessed head when the PR
 Record the result in the digest:
 
 ```text
-- scope: { source: spec | pr, path, rows[ { n, text, disposition, ref } ], design: <the spec's ## Design section text>, cross_check: matched | differs: <rows> | not run: <reason> }
+- scope: { source: spec | pr, path, rows[ { n, text, disposition, share, ref, trailer, prior_verified } ], design: <the spec's ## Design section text>, cross_check: matched | differs: <rows> | not run: <reason> }
 ```
 
 `rows` are the spec's `## Acceptance criteria` rows verbatim with their disposition token (`../../gauntlet/brainstorm/ticket-acceptance.md`); a section whose body is a `none - <reason>` line gives empty `rows`. `ref` is the text after `deferred:` when it contains a tracker ref (`#N`, `owner/repo#N`, `[A-Z][A-Z0-9]+-\d+`), a repo-relative path under a spec dir, or an `http(s)://` URL; otherwise `ref` is empty - a prose destination (`deferred: follow-up ticket "..."`) is empty. For an `elsewhere: <repo>` row, `ref` is `<repo>`. `design` is the whole `## Design` section: the spec's own requirements, the chosen readings of ambiguous rows, and the clauses a `deviates:` reason adopts all live there, so the judged contract is `rows` plus `design`. With `source: pr`, keep `rows` and `design` empty and retain the original `{ title, body }` as `original_intent` in the stored scope baseline; judge and render that intent after description edits. Never replace it with a shortened body to clear a mechanism gap. Settle a genuine scope change through the contract decision in `post-selection-loop.md`.
 
+Keep `in-scope` as the default and preserve `deviates:` reasons. Parse the two new forms on one physical line only. Leave unrelated fields empty:
+
+- `delivered: <ref>`: set `disposition: "delivered"`. Extract exactly one PR (`#N`, `owner/repo#N` or `/pull/N` URL) or commit SHA (7-40 hex digits) into `ref`; set `ref: ""` on a wrapped, missing, invalid or multi-ref citation.
+- `in-scope (partial): <share>; deferred: <ref>` or `in-scope (partial): <share>; delivered: <prior ref>`: set `disposition: "in-scope (partial)"`. Split on exactly one `; deferred:` or `; delivered:` marker; keep the nonempty trimmed `share` and set `trailer` to `deferred` or `delivered`. Extract one `ref` using the tracker/path/URL patterns above for deferred, the PR/SHA patterns for delivered. On wrapping, missing or repeated markers, blank share, blank, prose-only, wrong-kind or multi-ref destination, set `trailer: "invalid"` and `ref: ""`. Never fall back to whole `in-scope`.
+
+Count distinct token occurrences, not substrings (a qualified PR or URL is one token). Allow surrounding notes and commas such as `#42 (UI PR, phase 2)`. Keep the original disposition text for display.
+
 Cross-check when `source: spec` and `rows` is non-empty. For `issue: null`, record `not run: <issue_note>`. Otherwise, first match ticket rows word for word to spec `## Integration` entries bearing the indented `ticket row, not an acceptance criterion: <kind>` marker. Match each occurrence once. Match the remaining ticket rows to `rows[].text`; record `matched` when every ticket row is accounted for, including when the acceptance rows were drafted from the design, or `differs: <original ticket row numbers>` for missing or changed ticket rows. Read Integration for this accounting only; never add its entries to `rows` or the judged contract. The cross-check is informational: it renders one `show evidence` line (`cross-check: differs on rows 2, 4 - the spec governs here; /skill:check-delivery judges the ticket`) and never a blocker. The cross-check itself changes no outcome; `post coverage to ticket` is not offered while `issue` is null or `source` is `pr`. The gate never judges a ticket row the spec does not carry. End a differing-ticket cross-check line immediately after `/skill:check-delivery judges the ticket`; append no reconciliation of the ticket's extra wording against Design clauses.
 
 Re-run this selection on every head move before step 3 or step 4 to gather candidate scope in the digest. Keep the stored baseline separate: a selected spec edit replaces it only under the [adoption rule](findings.md#drafted-payloads). Pass the stored baseline to both helpers as the contract for judging the new head.
+
+### Prior delivery
+
+At assessment, every scope reselection (including head moves and `--rebase`) and every Pre-menu refresh, verify each `delivered:` row and each `; delivered:` share on the governing baseline. Refresh any candidate before adoption too. Check ancestry, not whether prior code proved the AC.
+
+Run `uv run scripts/prior_delivery.py -- "$BASE_REPO" "$baseRefName" "$worktree" "$ref"` from the loaded gatekeep-pr skill path with the assessed PR's recorded base repository and branch, absolute worktree and single extracted token. Never substitute the cited PR's base or a tracking ref.
+
+- For PRs require `gh pr view <N> -R <cited-repo> --json state,mergeCommit` (default repository `BASE_REPO`) to return `MERGED` and `mergeCommit.oid`.
+- For that OID or a standalone SHA, require ancestry on the freshly resolved assessed base tip via `git -C <worktree> merge-base --is-ancestor <oid> <fresh-base-tip>`. For missing local objects or incomplete shallow history the helper uses `gh api repos/<BASE_REPO>/compare/<assessed-baseRefName>...<oid>`; require `.ahead_by == 0` and `behind` or `identical`.
+- Record `prior_verified: true` only on exit 0 with that result. On an empty ref skip the command; on any missing, failed or unreadable result record `prior_verified: false (<reason>)` with the concrete cause. Recompute [outcomes](findings.md#ac-outcomes) and merge eligibility even on an unchanged head.
 
 ## Helpers
 
