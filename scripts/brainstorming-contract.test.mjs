@@ -81,6 +81,13 @@ test('restored and redraw entry load the ticket contract before questionary or l
 test('moved ticket contract retains verbatim schema and all no-ticket cases', () => {
   const text = read('skills/gauntlet/brainstorm/ticket-acceptance.md');
   for (const marker of ['every top-level checkbox row', 'Post-deployment housekeeping', 'all written `- [ ]`', 'in-scope', 'deviates: <why>', 'deferred: <where>', 'elsewhere: <repo>', 'Cut question', 'Scope cuts:', 'none - no ticket', 'none - ticket has no acceptance criteria', 'none - ticket not fetched (<reason>)', 'Never author acceptance criteria', 'Drafted from the design']) assert.ok(text.includes(marker), marker);
+  const beforeCut = text.split('**Cut question.**')[0];
+  assert.ok(beforeCut.includes([
+    'A) confirm this partition',
+    'B) adjust the partition - name row changes',
+    'C) implement all rows in one PR',
+    'Recommendation: A',
+  ].join('\n')), 'offer the slice partition before ordinary cuts and recommend confirmation');
   assert.ok(text.includes('Replace `<name>` with the supplied unmatched group heading verbatim'));
   assert.doesNotMatch(text, /only when it changes what the user observes/);
   assert.doesNotMatch(text, /operates without it/);
