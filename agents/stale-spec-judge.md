@@ -82,6 +82,7 @@ Use the counts: above about 5% of the corpus, lengthen the phrase with a qualifi
 | Observation | Verdict and scope |
 |---|---|
 | An admitted design-named candidate's own title block has a full mark: a `Superseded by:` banner ending in ` - fully`, or a line matching the supplied `--full-mark` pattern when present | Return `already marked`, `-`, before applying any statement-level rule, even with no new contradiction. |
+| An earlier sibling slice delivered a different part of the same `**Ticket:**` | `still true`, `-`, unless the diff contradicts a standing requirement that slice delivered. Mark only the contradicted clauses below; adding a UI does not supersede its data layer. |
 | A design statement conflicts with a removal or change in the diff | `stale`; name the false sections or clauses in the spec's own heading words on one line. Cite the statement line and diff file. |
 | Neither `Locator: diff` nor `Contract: none` applies, and a contract body line explicitly replaces a design-named decision that never reached code, without contradiction from the diff | `stale`; cite the statement line and contract body line. A predecessor header or mere mention is not a replacement. |
 | One or more design statements are false and mark lines in this candidate's own title block cover every one | `already marked`, `-`. A `Predecessor:` header is input to selection, not a mark. A mark for another section leaves an uncovered false statement `stale`. |

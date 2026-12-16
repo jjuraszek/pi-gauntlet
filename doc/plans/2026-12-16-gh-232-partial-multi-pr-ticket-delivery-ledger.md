@@ -3,9 +3,9 @@
 base: 97ba0c72e4b75ad8eb2e6c34116810ddb036c197
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 5 | home | ce435c33982e88410af9a8b025d8ca38c0b48cda
+returned: 6 | home | 918b51f64ef879e4c1ea0b70a57f934fc84e47fc
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 5 | home | ce435c33982e88410af9a8b025d8ca38c0b48cda
 | 3 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 71 passed, 0 failed |
 | 4 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 71 passed, 0 failed |
 | 5 | done | 1 | timeout -k 30 90 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot extensions/lib/plan-check.test.ts extensions/plan-tracker.test.ts scripts/implement-amendment.test.mjs scripts/loop-engine-contract.test.mjs scripts/brainstorming-contract.test.mjs; 5 files passed, 0 failures; npm run build:bins regenerated the performance bundle |
-| 6 | open | 0 | |
+| 6 | done | 1 | timeout -k 30 90 node --test --test-reporter=dot scripts/loop-conformance-grant.test.mjs scripts/loop-unreachable-cut.test.mjs scripts/gatekeep-comment-reconcile.test.mjs; 105 passed, 0 failed |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
 
@@ -26,3 +26,4 @@ row 2 done | Added one-line dispositions for landed rows and split shares, with 
 row 3 done | Gather surfaces prior PRs and sibling specs, and the approval gate uses only current shares to recommend an engine. | Reuse gatherer.md's builds-on citation and spec-finalization.md's Scope cuts rule for follow-up cases.
 row 4 done | Planning accepts a single-ticket slice without a deployment split and tasks only this PR's share, skipping whole cut rows. | Reuse plan-contract.md's Waves and tasks rule and the existing eval/plan heading range, which already includes Scope Check.
 row 5 done | Loop and wave review skip prior deliveries, check only the current share and require confirmation for new delivery claims or narrower shares. | Reuse plan-check.ts's acceptanceCriteria for ledger and tracker parsing and include amendment-surface.md's Pre-grant eligibility in the gauntlet eval slice.
+row 6 done | Conformance checks only the declared share, lists outstanding deferrals and keeps unconfirmed scope changes open, while sibling specs stay current unless contradicted. | Reuse conformance-check.md's closure sentinel in ship and stale-spec-judge.md's sibling rule in the PR gate.
