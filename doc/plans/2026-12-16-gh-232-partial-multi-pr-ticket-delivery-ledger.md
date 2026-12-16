@@ -3,9 +3,9 @@
 base: 97ba0c72e4b75ad8eb2e6c34116810ddb036c197
 verification: npm test
 checks: commands
-iterations: 3
+iterations: 4
 allowance: 10
-returned: 4 | home | 39269cfe9639bd37c4e3c3106eaa403971178c2d
+returned: 5 | home | ce435c33982e88410af9a8b025d8ca38c0b48cda
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -13,7 +13,7 @@ returned: 4 | home | 39269cfe9639bd37c4e3c3106eaa403971178c2d
 | 2 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 71 passed, 0 failed |
 | 3 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 71 passed, 0 failed |
 | 4 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 71 passed, 0 failed |
-| 5 | open | 0 | |
+| 5 | done | 1 | timeout -k 30 90 node --experimental-loader ./extensions/test-support/pi-stubs.mjs --test --test-reporter=dot extensions/lib/plan-check.test.ts extensions/plan-tracker.test.ts scripts/implement-amendment.test.mjs scripts/loop-engine-contract.test.mjs scripts/brainstorming-contract.test.mjs; 5 files passed, 0 failures; npm run build:bins regenerated the performance bundle |
 | 6 | open | 0 | |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
@@ -25,3 +25,4 @@ row 1 done | Brainstorming confirms one same-ticket partition before ordinary cu
 row 2 done | Added one-line dispositions for landed rows and split shares, with a single destination ref and a binding current share. | Use the grammar in ticket-acceptance.md and the Ticket contract present lint in spec-finalization.md for downstream readers.
 row 3 done | Gather surfaces prior PRs and sibling specs, and the approval gate uses only current shares to recommend an engine. | Reuse gatherer.md's builds-on citation and spec-finalization.md's Scope cuts rule for follow-up cases.
 row 4 done | Planning accepts a single-ticket slice without a deployment split and tasks only this PR's share, skipping whole cut rows. | Reuse plan-contract.md's Waves and tasks rule and the existing eval/plan heading range, which already includes Scope Check.
+row 5 done | Loop and wave review skip prior deliveries, check only the current share and require confirmation for new delivery claims or narrower shares. | Reuse plan-check.ts's acceptanceCriteria for ledger and tracker parsing and include amendment-surface.md's Pre-grant eligibility in the gauntlet eval slice.

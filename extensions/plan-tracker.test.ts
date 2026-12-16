@@ -1293,8 +1293,31 @@ test("refresh resolves the owning root, normalizes original AC text, and keeps l
   assert.equal(amended.details.tasks.length, 3);
 });
 
+test("refresh keeps criterion prose but strips terminal slice dispositions and wrapped trailers", async () => {
+  const dir = ledgerFixture("plan-slices-");
+  const path = join(dir, "ledger.md");
+  writeFileSync(join(dir, "spec.md"), spec([
+    "Create records\n  delivered: #12",
+    "Show records\n  in-scope (partial): UI; delivered: #12",
+    "Edit records\n  in-scope (partial): API; deferred: #70",
+    "Delete records\n  in-scope (partial): API;\n  deferred: #70",
+    "List records\n  in-scope (partial): UI;\n  delivered: #12",
+    "Status\n  delivered: message accepted\n  bounced: address rejected\n  in-scope",
+    "Example\n  ~~~\n  delivered: #12\n  ~~~",
+  ]));
+  writeFileSync(path, ledger(["1 | cut | 0 | delivered: #12", ...[2, 3, 4, 5, 6, 7].map(n => `${n} | open | 0 |`)]));
+  const result = await harness().call({ action: "refresh", path });
+  assert.equal(result.details.tasks[0].status, "skipped");
+  assert.deepEqual(result.details.tasks.map(t => t.label), [
+    "Create records", "Show records", "Edit records", "Delete records", "List records",
+    "Status delivered: message accepted bounced: address rejected", "Example delivered: #12",
+  ]);
+});
+
 test("coordinated labels use mapped original AC indices, including shared criteria", async () => {
   const dir = ledgerFixture("plan-original-ac-");
+  writeFileSync(join(dir, "spec.md"), spec([descriptions[0], `${descriptions[1]}\n  delivered: #12`,
+    `${descriptions[2]}\n  in-scope (partial): API; deferred: #70`]));
   const path = join(dir, "ledger.md");
   writeFileSync(path, ledger(["1 | cut | 0 | cut", "2 | open | 1 | check", "3 | open | 0 | check"], [
     "## Leg mapping", "| row | ac | leg |", "|---|---|---|",

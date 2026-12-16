@@ -189,6 +189,7 @@ These are the stops this recovery and authorization contract keeps or touches, n
 | Verification repairs stall at allowance; escalation model unavailable for a verification repair | States `Problem:` and `Needs:` without a menu; accepts an amendment request only | Same |
 | Conformance fix-round cap | Takes one round on progress; stops on a stall | Same |
 | Unnamed paid or outside-repository action | Asks whether to name the action in the spec or cut the row | Same |
+| Unconfirmed `delivered:` addition or `in-scope (partial):` narrowing | Ask in the human amendment batch without a redraw | Same |
 | Other spec amendment, including a missing-prerequisite cut | Reviewer applies evidence-backed factual corrections; other amendments stop for review | Applies with no human turn |
 | Row reopened by an applied amendment during verify | Applies the row progress test at allowance, with verify active, then reruns step 1 | Same |
 | A redraw | Stops | Stops |
