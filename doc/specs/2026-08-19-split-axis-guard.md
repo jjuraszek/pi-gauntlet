@@ -1,5 +1,6 @@
 # Split axis guard: one shared decomposition test for tickets and specs
 
+> **Superseded by:** [doc/specs/2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md](./2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md) - 5 - brainstorming and writing-plans call sites (brainstorming multi-spec test and writing-plans deployment-topology split rule)
 ## Context
 
 Two skills decide whether one request becomes one artifact or several: `shape-ticket`
