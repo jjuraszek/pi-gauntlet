@@ -17,7 +17,7 @@ REPO = r"[\w.-]+/[\w.-]+"
 OID = r"[0-9a-fA-F]{40}"
 SHA = r"[0-9a-fA-F]{7,40}"
 PR = rf"({REPO})?#(\d+)"
-PULL_URL = rf"https?://[^/]+/({REPO})/pull/(\d+)/?"
+PULL_URL = rf"https?://github\.com/({REPO})/pull/(\d+)/?"
 PARTIAL = "in-scope (partial)"
 TRAILER = re.compile(r";\s*(deferred|delivered):")
 

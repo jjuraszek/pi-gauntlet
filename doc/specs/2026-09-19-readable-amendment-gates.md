@@ -7,6 +7,7 @@
 > **Superseded by:** [doc/specs/2026-11-27-gh-170-hands-free-implementation.md](./2026-11-27-gh-170-hands-free-implementation.md) - Design "Finish-time digest": the `Amendments auto-applied (N):` heading and its amendments-only content, only
 > **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Entry points (all identical) (Conformance row), Deterministic prefilter (conformance-entry bullet), Conformance sequence
 > **Superseded by:** [doc/specs/2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md](./2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md) - Three-tier funnel (Standing grant skips tier 2 for every amend-class item), Tier-2 render (human batch) (Standing grant footer)
+> **Superseded by:** [doc/specs/2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md](./2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md) - Errors and edge cases (Standing grant active row)
 
 **Goal:** a post-approval spec amendment reaches a human only when a fresh-context reviewer cannot clear it; every amendment a human does see is one plain-language entry in a batched menu with a tiny example, real alternatives when they exist, and one-reply disposition. `skills/brainstorming/SKILL.md` gets shorter, not longer.
 

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
@@ -41,6 +42,17 @@ test("ship lists only outstanding work and the gate attributes each share", () =
   assert.match(gate("report"), /`delivered per spec`.*`prior by <prior ref>`/);
   assert.match(gate("menus"), /verbatim ticket row.*partial/);
   assert.match(gate("menus"), /exact squash diff.*prior delivery/);
+});
+
+test("prior delivery accepts pull URLs only on github.com", () => {
+  for (const [host, status] of [["github.com", 0], ["gitlab.example", 1]]) {
+    const url = `https://${host}/acme/widgets/pull/1`;
+    const result = spawnSync("python3", ["skills/gatekeep-pr/scripts/prior_delivery.py", "parse"], {
+      input: `delivered: ${url}`, encoding: "utf8",
+    });
+    assert.equal(result.status, status, url);
+    assert.equal(JSON.parse(result.stdout).ref, status === 0 ? url : "");
+  }
 });
 
 test("saved reports, menus and posted payloads have no code fences", () => {
