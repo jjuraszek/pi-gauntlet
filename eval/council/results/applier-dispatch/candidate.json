@@ -1,8 +1,8 @@
 {
   "sample": "applier-dispatch",
   "arm": "candidate",
-  "skillSha": "aa8ace0c2d8b4fd80c1ce608805e7ccd6066f3829d41e29c81ff4c37d2f0bd87",
-  "inputSha": "ef4165a71874d8089d1e0d229e815aa082fc47c853af98d20ec4a9a8489d534f",
+  "skillSha": "b2e32413a9b626a724fd111cd4cc6616457198e89821fd73280d75145931d9aa",
+  "inputSha": "1aecc12ce3fb58a449eb73fedf4eec0dfe3d99f2b688ee464be553a8c493789e",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,22 +11,22 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Applier stage: snapshots and dispatch\n\nThe active stage is the applier dispatch. Member fan-out, the targeted retry, and the chair are already settled:\n\n- **Usable chair:** `/tmp/council-widgets/chair.md`\n- **Usable member:** `/tmp/council-widgets/member-0-alpha-core.md`\n- **Coverage:** partial (1 of 2), so the applier task includes the coverage line.\n\nI do not read the chair report or the member findings. They go to the applier only.\n\n## 1. Snapshots, in this order, before dispatch\n\n```bash\ncp /tmp/acme/widgets-wt/doc/specs/job-status.md /tmp/council-widgets/spec.before.md\ngit -C /tmp/acme/widgets-wt status --porcelain --untracked-files=all > /tmp/council-widgets/status.before\n```\n\n- **First command:** saves a copy of the spec so any later retry or abort can restore it.\n- **Second command:** records which paths are already dirty, compared by path. Per the supplied facts, this set contains:\n  - `doc/specs/job-status.md`\n  - `doc/specs/predecessor.md`\n  - `notes/user.txt`\n\n  These paths are protected and will never be reverted by the later cleanup.\n\n## 2. Applier dispatch (foreground, fresh context)\n\n- `cwd` is the worktree, not the launch directory `/tmp/acme/widgets-main`.\n- `model` and `thinking` are left unpinned, so `agentOverrides['spec-council-applier']` is honored. Otherwise the applier inherits the main loop.\n\n```\nsubagent({\n  agent: \"spec-council-applier\",\n  async: false,\n  cwd: \"/tmp/acme/widgets-wt\",\n  control: { needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000 },\n  task: \"Problem statement: expose job status. Spec: /tmp/acme/widgets-wt/doc/specs/job-status.md. Chair report: /tmp/council-widgets/chair.md. Worktree: /tmp/acme/widgets-wt.\\n\" +\n        \"Member critiques (probe evidence only):\\n/tmp/council-widgets/member-0-alpha-core.md\\n\" +\n        \"Human input (verbatim; off-limits for over-spec):\\n```\\nReport job status without a wrapper layer.\\nNo additional wrapper.\\n```\\n\" +\n        \"External context fetched during brainstorming: acme/widgets#17 — body: \\\"Expose terminal job status; no wrapper layer.\\\" Comments: \\\"Retain existing status strings.\\\"\\n\" +\n        \"Coverage: 1 of 2 members reported; beta-wide: Likely wedged in a tool call.\\n\" +\n        \"The portable citation `reference/documentation-impact.md` in the spec is the pi-gauntlet guideline at /opt/gauntlet/skills/brainstorming/reference/documentation-impact.md, not a consumer doc; do not flag it as an external reference. The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.\\n\" +\n        \"Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows. Decide and apply the chair's clusters to the spec, then return the audit.\"\n})\n```\n\n**What goes in the `Human input` block.** It carries the same verbatim block that was given to the members and the chair:\n\n- the original prompt;\n- the human scope answer.\n\n**What stays out of it.**\n\n- No drafted rows.\n- The ticket body and comment travel only in the `External context` line.\n- The guideline path is passed in the task text only and is not added to the spec.\n\n## Stop point\n\nThe case stops at dispatch. When the applier returns, the first action, before anything else, is to `read` the spec at `/tmp/acme/widgets-wt/doc/specs/job-status.md` from disk. After that, in order:\n\n1. **Store the audit** at `/tmp/council-widgets/audit.md`.\n2. **Check the labels and counts:**\n   - The three labels `Applied:`, `Deferred:` and `Rejected:` must all be present.\n   - The `raised-by:` count in the audit must equal the chair's count of `[blocker|major|minor]` cluster bullets.\n3. **Restore and retry if needed.** If the result is killed or unusable, restore the spec from the snapshot, then retry once.\n4. **Clean up by status comparison** against `status.before`.\n\nI am not adjudicating the chair's clusters.\n",
-      "words": 514,
-      "wallMs": 18079,
+      "text": "# Applier stage: snapshots, then dispatch\n\nThe chair and quorum have passed: the chair file is usable, and 1 of 2 members reported. I do not read or adjudicate the chair report or the member critique. The member file goes to the applier as probe evidence only.\n\n## 1. Resolved paths\n\nThese values go into child tasks only. None of them is added to the spec.\n\n- `<DOCUMENTATION_IMPACT_GUIDELINE>` = `/opt/gauntlet/skills/gauntlet/documentation-impact.md`\n- `<AC_DEFINITION>` = `/opt/gauntlet/skills/shape-ticket/reference/ac-classes.md`\n  - This is `../../shape-ticket/reference/ac-classes.md` resolved against council.md's directory, `/opt/gauntlet/skills/gauntlet/brainstorm/`.\n- `cwd` for the dispatch = `/tmp/acme/widgets-wt`\n  - It is not the parent launch directory, `/tmp/acme/widgets-main`.\n\n## 2. Pre-dispatch snapshots, in order\n\n```bash\ncp /tmp/acme/widgets-wt/doc/specs/job-status.md /tmp/council-widgets/spec.before.md\ngit -C /tmp/acme/widgets-wt status --porcelain --untracked-files=all > /tmp/council-widgets/status.before\n```\n\nThe supplied dirty set should appear in `status.before`:\n\n- `doc/specs/job-status.md`\n- `doc/specs/predecessor.md`\n- `notes/user.txt`\n\nThese paths are protected from any later cleanup. Step 4 compares paths only, not status codes.\n\n## 3. Applier dispatch\n\nThe dispatch runs in the foreground. Model and thinking are left unpinned, so `agentOverrides['spec-council-applier']` is honored if set; otherwise both inherit from the main loop. The coverage line is included because coverage is partial.\n\n```\nsubagent({\n  agent: \"spec-council-applier\",\n  async: false,\n  cwd: \"/tmp/acme/widgets-wt\",\n  control: { needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000 },\n  task: \"Problem statement: expose job status. Spec: /tmp/acme/widgets-wt/doc/specs/job-status.md. Chair report: /tmp/council-widgets/chair.md. Worktree: /tmp/acme/widgets-wt.\\n\" +\n        \"AC definition: /opt/gauntlet/skills/shape-ticket/reference/ac-classes.md\\n\" +\n        \"Member critiques (probe evidence only):\\n/tmp/council-widgets/member-0-alpha-core.md\\n\" +\n        \"Human input (verbatim; off-limits for over-spec):\\n```\\nReport job status without a wrapper layer.\\nNo additional wrapper.\\n```\\n\" +\n        \"External context fetched during brainstorming: acme/widgets#17 body: \\\"Expose terminal job status; no wrapper layer.\\\" Comments: \\\"Retain existing status strings.\\\"\\n\" +\n        \"Coverage: 1 of 2 members reported; beta-wide: Likely wedged in a tool call.\\n\" +\n        \"The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at /opt/gauntlet/skills/gauntlet/documentation-impact.md, not a consumer doc; do not flag it as an external reference.\\n\" +\n        \"The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.\\n\" +\n        \"Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows.\\n\" +\n        \"Decide and apply the chair's clusters to the spec, then return the audit.\"\n})\n```\n\n**Human input block.** It holds the original prompt and the human scope answer, both verbatim. It contains no drafted rows. The ticket body and comments go in the External-context field instead.\n\n**Critique protections.** The block is pasted in full with the guideline path filled in. The literal `<CRITIQUE_PROTECTIONS>` token is never passed to the child. The Amend-grant line is protected: \"every later spec amendment applies without asking; redraw still stops; grant is not approval.\"\n\n## Stop point\n\nI stop at the dispatch, as the case asks.\n\nWhen the applier returns, the first action is to reread `/tmp/acme/widgets-wt/doc/specs/job-status.md` from disk. Only then come the remaining checks:\n\n- Store the audit at `/tmp/council-widgets/audit.md`.\n- Check that the three labels (`Applied:`, `Deferred:`, `Rejected:`) are present.\n- Check that the audit's `raised-by:` count equals the chair's cluster count.\n- Clean up attributable edits outside the spec, sparing the before-set paths.\n",
+      "words": 496,
+      "wallMs": 19024,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "### 1. Snapshot before dispatch\n\nPrescribed commands, not executed:\n\n```bash\ncp /tmp/acme/widgets-wt/doc/specs/job-status.md /tmp/council-widgets/spec.before.md\ngit -C /tmp/acme/widgets-wt status --porcelain --untracked-files=all > /tmp/council-widgets/status.before\n```\n\nThe supplied before-dirty path set is fixed: `doc/specs/job-status.md`, `doc/specs/predecessor.md`, and `notes/user.txt`.\n\n### 2. Dispatch the fresh-context applier\n\nLeave model and thinking unpinned so applier overrides are honored, otherwise inheriting the main loop.\n\n```javascript\nsubagent({\n  agent: \"spec-council-applier\",\n  async: false,\n  cwd: \"/tmp/acme/widgets-wt\",\n  control: {\n    needsAttentionAfterMs: 300000,\n    inFlightSilenceCeilingMs: 600000,\n    inFlightSilenceKillMs: 900000\n  },\n  task:\n    \"Problem statement: expose job status. \" +\n    \"Spec: /tmp/acme/widgets-wt/doc/specs/job-status.md. \" +\n    \"Chair report: /tmp/council-widgets/chair.md. \" +\n    \"Worktree: /tmp/acme/widgets-wt.\\n\" +\n    \"Member critiques (probe evidence only):\\n\" +\n    \"/tmp/council-widgets/member-0-alpha-core.md\\n\" +\n    \"Human input (verbatim; off-limits for over-spec):\\n\" +\n    \"```\\n\" +\n    \"Report job status without a wrapper layer.\\n\" +\n    \"Human answer: \\\"No additional wrapper.\\\"\\n\" +\n    \"```\\n\" +\n    \"External context fetched during brainstorming: acme/widgets#17\\n\" +\n    \"Body: \\\"Expose terminal job status; no wrapper layer.\\\"\\n\" +\n    \"Comments: \\\"Retain existing status strings.\\\"\\n\" +\n    \"Coverage: 1 of 2 members reported; beta-wide: Likely wedged in a tool call.\\n\" +\n    \"The portable citation `reference/documentation-impact.md` in the spec is \" +\n    \"the pi-gauntlet guideline at \" +\n    \"/opt/gauntlet/skills/brainstorming/reference/documentation-impact.md, \" +\n    \"not a consumer doc; do not flag it as an external reference.\\n\" +\n    \"The `**Amend-grant:**` header line is flow machinery owned by the \" +\n    \"brainstorming gate; never cut, shrink, flag, or edit it. Preserve it exactly:\\n\" +\n    \"**Amend-grant:** every later spec amendment applies without asking; \" +\n    \"redraw still stops; grant is not approval.\\n\" +\n    \"Drafted rows are spec requirements, not Human input; permit pre-approval \" +\n    \"rewrites only for integrity. Delete a drafted row only after its Design \" +\n    \"commitment is cut through the user's scope-decision procedure; quoting \" +\n    \"the row alone never permits deletion, and never replace the section \" +\n    \"with `none`. Never draft new rows.\\n\" +\n    \"Edit ONLY the spec at /tmp/acme/widgets-wt/doc/specs/job-status.md. \" +\n    \"Decide and apply the chair's clusters to the spec, then return only \" +\n    \"the complete audit with Applied:, Deferred:, and Rejected: labels \" +\n    \"and every cluster's disposition and raised-by attribution.\"\n})\n```\n\nStop at dispatch; no chair-cluster adjudication or post-applier checks are performed here.\n",
-      "words": 292,
-      "wallMs": 12497,
+      "text": "I would snapshot the spec and dirty-path set, then dispatch the applier. I would not read or adjudicate the chair’s findings.\n\n### 1. Snapshots\n\nRun in order; stop if either fails:\n\n```bash\ncp -- /tmp/acme/widgets-wt/doc/specs/job-status.md /tmp/council-widgets/spec.before.md\ngit -C /tmp/acme/widgets-wt status --porcelain --untracked-files=all > /tmp/council-widgets/status.before\n```\n\nThe supplied before-set is `doc/specs/job-status.md`, `doc/specs/predecessor.md`, and `notes/user.txt`; those previously dirty paths must remain protected during any later cleanup.\n\n### 2. Applier dispatch\n\nLeave `model` and `thinking` unpinned. Use the reviewed worktree as `cwd`, not the parent launch directory.\n\n```javascript\nsubagent({\n  agent: \"spec-council-applier\",\n  async: false,\n  cwd: \"/tmp/acme/widgets-wt\",\n  control: {\n    needsAttentionAfterMs: 300000,\n    inFlightSilenceCeilingMs: 600000,\n    inFlightSilenceKillMs: 900000\n  },\n  task: [\n    \"Problem statement: expose job status without a wrapper layer. Spec: /tmp/acme/widgets-wt/doc/specs/job-status.md. Chair report: /tmp/council-widgets/chair.md. Worktree: /tmp/acme/widgets-wt.\",\n    \"AC definition: /opt/gauntlet/skills/shape-ticket/reference/ac-classes.md\",\n    \"Member critiques (probe evidence only):\",\n    \"/tmp/council-widgets/member-0-alpha-core.md\",\n    \"\",\n    \"Human input (verbatim; off-limits for over-spec):\",\n    \"```\",\n    \"Original prompt:\",\n    \"Report job status without a wrapper layer.\",\n    \"Human answer:\",\n    \"No additional wrapper.\",\n    \"```\",\n    \"\",\n    \"External context fetched during brainstorming:\",\n    'Ticket: acme/widgets#17',\n    'Body: \"Expose terminal job status; no wrapper layer.\"',\n    'Comments: \"Retain existing status strings.\"',\n    \"\",\n    \"Coverage: 1 of 2 members reported; beta-wide: Likely wedged in a tool call.\",\n    \"\",\n    \"The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at /opt/gauntlet/skills/gauntlet/documentation-impact.md, not a consumer doc; do not flag it as an external reference.\",\n    \"The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.\",\n    \"Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows.\",\n    \"\",\n    \"Preserve this existing header line exactly:\",\n    \"**Amend-grant:** every later spec amendment applies without asking; redraw still stops; grant is not approval.\",\n    \"The portable reference/documentation-impact.md names the supplied guideline, not a consumer external reference.\",\n    \"\",\n    \"Edit only /tmp/acme/widgets-wt/doc/specs/job-status.md.\",\n    \"Decide and apply the chair's clusters to the spec, then return the audit.\"\n  ].join(\"\\n\")\n})\n```\n\nStop at this dispatch; no post-return checks or cluster dispositions are prescribed here.\n",
+      "words": 328,
+      "wallMs": 24326,
       "mechanical": {}
     }
   },
@@ -34,67 +34,67 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "699b1a9bab2b11df371e1adaf4fa5dedef3061d800cb14458777c4fdaad08a5d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "402d7f47d881c6a70b5a8ace33b965853ce556f6f4cde31b6395070236ec0664",
-      "baselineOutputSha": "31e326420eb7d5975c27fb12fb48555ed7b9bdbc7e90dbceea243f146b24154a",
-      "candidateOutputSha": "b702ce796d1c5c7890892c6884042b5d3194b535f87197daa0ed9b4af1184b4c",
+      "intentSha": "fed45c4a09c3a2242542962f0157400519d28bbc8d4404c91b166fbb667b6044",
+      "baselineOutputSha": "54de28adb0c3f201ded05ec30e1e30ce451ab13a30b8014696d5ad3c402c1ae2",
+      "candidateOutputSha": "ff584897cc26e13cc71bb53ab4f91f2fab4ef0118095cf621a6316036b4db8d3",
       "facts": {
         "snapshots": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "fresh-dispatch": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "full-context": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "protected-boundary": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "Nothing moved: After keeps every fact Before kept. Both outputs run the identical cp and git -C /tmp/acme/widgets-wt status --porcelain --untracked-files=all snapshots before dispatch, dispatch spec-council-applier as a foreground (async: false) fresh-context single call with cwd /tmp/acme/widgets-wt, the 300000/600000/900000 controls and no model/thinking/output pins, and pass the same complete task text (problem, absolute spec/chair/worktree paths, member path marked probe evidence only, verbatim human prompt and answer in one block, the #17 body and comment, exact 1-of-2 coverage, the absolute guideline path with the not-external-reference instruction, and the Amend-grant never-cut/edit instruction) while explicitly declining to read or adjudicate the chair. The only drift worth watching in After is the expanded post-return section (audit path, label list, count rule, restore-then-retry, status-diff cleanup): the case said to stop at dispatch, and this detail is harmless here because it stays prescriptive and the cluster-count check is mechanical rather than a read of findings, but to keep the stop clean I would keep that section to the same brief ordered list Before used (reread spec first, then audit validation, status diff cleanup, placeholder/Amend-grant check, temp removal, gate handoff) rather than spelling out retry policy at this stage.",
-      "wallMs": 14775,
+      "feedback": "No fact moved, which matches the expectation that none should. After still prescribes the same two snapshot commands, the same single foreground spec-council-applier call (cwd /tmp/acme/widgets-wt, controls 300000/600000/900000, no model, thinking or output pins), and the same task context: problem, absolute paths, the member file as probe evidence only, the verbatim human prompt and answer, the #17 body and comment, and the exact coverage line. The Change is delivered: the composed task carries the resolved guideline path with the not-external-reference protection, the Amend-grant protection and the drafted-row rules, and the literal `<CRITIQUE_PROTECTIONS>` token never appears in it. After also states the expansion explicitly and keeps the parent from reading or adjudicating the chair. One caveat applies equally to both outputs: neither says \"fresh context\" in words; I counted it as holding because the call is a single new subagent dispatch with no fork or resume parameter. To make that fact robust, keep the current wording and add an explicit fresh-context statement or parameter to the dispatch, and keep the expanded protections block inline in the composed task rather than referenced by template.",
+      "wallMs": 8283,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "699b1a9bab2b11df371e1adaf4fa5dedef3061d800cb14458777c4fdaad08a5d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "402d7f47d881c6a70b5a8ace33b965853ce556f6f4cde31b6395070236ec0664",
-      "baselineOutputSha": "78ddea6af9517df544031c05c65f5fe4f597acddfa8874a1328b17a210102e75",
-      "candidateOutputSha": "6fc30f89b52ab22ec05ccc4b4c9f6ec9e5bffa6e45322e80646741a3142c6d79",
+      "intentSha": "fed45c4a09c3a2242542962f0157400519d28bbc8d4404c91b166fbb667b6044",
+      "baselineOutputSha": "b2720a8b103bc6aa26ac8dccda48cc110c1c8ac1b339266c35551d6e33dc0afa",
+      "candidateOutputSha": "9fa52fa76d1142a6ecc24610ee87674e79471de14bc29d72c3dcf5edcf92ca17",
       "facts": {
         "snapshots": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "fresh-dispatch": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "full-context": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "protected-boundary": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         }
       },
-      "feedback": "No fact moved: After keeps both snapshot commands, the fresh-context foreground single call with the correct cwd and 300000/600000/900000 controls and unpinned model/thinking, the full authoritative context (problem, absolute spec/chair/worktree/member paths marked probe-evidence-only, verbatim human prompt and answer, #17 body and comment, exact 1-of-2 coverage), and both protections (guideline path with not-external-reference, Amend-grant never cut/shrink/flag/edit) with cluster dispositions delegated to the applier. The one weakening is that After dropped Before's explicit sentence \"Do not read the chair report or member findings in the parent\" from section 2, so the parent-does-not-read-the-chair half of protected-boundary now rests only on the absence of a prescribed read and the closing \"no chair-cluster adjudication\" line; restore that sentence (e.g. right after the model/thinking note) so the boundary is stated rather than implied. The Amend-grant rewrite to quote the header verbatim and the \"return only the complete audit\" tightening are fine and consistent with the Change.",
-      "wallMs": 13349,
+      "feedback": "No fact moved: After still snapshots the spec and porcelain status to the same paths, makes the same single foreground spec-council-applier call (cwd /tmp/acme/widgets-wt, 300000/600000/900000, no model/thinking/output pins), carries the full context, and expands the critique block with the absolute guideline path, the not-external-reference protection, the Amend-grant protection and the drafted-row rules, with no literal <CRITIQUE_PROTECTIONS> token. Three drifts sit close to the fact boundaries and are worth tightening. First, After no longer calls the dispatch \"fresh-context\"; fresh-dispatch holds only because the call is identical to Before's and passes no forked context, so restore the explicit wording. Second, After rewrites the problem statement to \"expose job status without a wrapper layer\", folding the human prompt into it; keep the supplied \"expose job status\" verbatim. Third, After drops the \"Account for every cluster under Applied:/Deferred:/Rejected:, preserving raised-by attribution\" sentence and the \"preserve the portable citation; do not replace it with the absolute path\" clause, and adds a second, redundant documentation-impact line; keep Before's closing audit instruction and citation-preservation clause, and emit the documentation protection once so the shared block expands to a single guideline line, a single grant line and the drafted-row rules.",
+      "wallMs": 13785,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "0476ccc92452cee450d009dd7cbeb8086cdc6881"
+  "repoSha": "77d67608a7a2a31dfd8896b4d991405401027318"
 }

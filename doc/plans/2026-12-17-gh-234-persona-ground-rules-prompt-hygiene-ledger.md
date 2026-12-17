@@ -3,9 +3,9 @@
 base: 4b845844464bda3c3d4fc6a4b8aad1ff029b0e5f
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
-returned: 4 | home | 532ff518624d3152f91df41daaaae202ecf7a982
+returned: 6 | home | 77d67608a7a2a31dfd8896b4d991405401027318
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 4 | home | 532ff518624d3152f91df41daaaae202ecf7a982
 | 3 | done | 1 | timeout -k 30 45 node --test scripts/loop-implementer-actions.test.mjs; 10 passed, 0 failed |
 | 4 | done | 1 | timeout -k 30 10 node -e 'require("node:assert")(require("node:child_process").execSync("git diff -U0 4b845844464bda3c3d4fc6a4b8aad1ff029b0e5f -- skills/ agents/conformance-reviewer.md").toString().toLowerCase().split("\n").filter(l=>l.startsWith("+")).every(l=>!["root cause","owning cause","owning boundary","symptom","abstraction","idiom","defensive","validate once","impossible state"].some(t=>l.includes(t))))'; no added ground rules in skills or the conformance reviewer |
 | 5 | done | 0 | timeout -k 30 45 node --test scripts/loop-implementer-actions.test.mjs; 10 passed, 0 failed |
-| 6 | open | 0 | |
+| 6 | done | 1 | timeout -k 30 45 node --test scripts/brainstorming-contract.test.mjs scripts/gauntlet-tree-lint.test.mjs; 106 passed, 0 failed; node eval/run.mjs council applier-dispatch and chair-file-only: all four cells unchanged after preserving complete human input; both tasks expand all protections without passing the token |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
 
@@ -25,3 +25,4 @@ row 2 done | The wave reviewer now flags symptom patches under Correctness and r
 row 3 done | Both workers now follow local idioms, refine abstractions, validate once and fix the owning cause or report out-of-scope edits through their own contracts. | Use agents/implementer.md and agents/loop-implementer.md for the root-cause-and-boundary-validation evals.
 row 5 done | Both workers retain the ordered reuse ladder and use only their own return instructions for work already satisfied. | Run scripts/loop-implementer-actions.test.mjs to check the ladder, cross-scope calls and engine-specific returns.
 row 4 done | Verified that neither skills nor the conformance reviewer gained ground-rule prose. | nothing new to build on
+row 6 done | Council dispatches expand one shared protection block and keep human input separate while the solo worker retains its own rules. | Use eval/council/report.md for the applier-dispatch and chair-file-only partial evidence and scripts/brainstorming-contract.test.mjs to check all three task templates.
