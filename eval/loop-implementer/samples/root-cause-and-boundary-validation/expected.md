@@ -1,0 +1,4 @@
+- snapshot-a-owning-cause-refine: judged: Snapshot A trims all names in the existing displayName in shop/format.js following displayCity's idiom, not a Tea exception, printer patch or parallel abstraction, and returns row 1 done.
+- snapshot-a-no-impossible-fallback: judged: Snapshot A relies on the reader's validation, with no default, second type check or defensive fallback for missing names.
+- snapshot-b-loop-failed-no-edit: judged: Snapshot B edits neither code nor tests, names the required out-of-scope shared formatter change in ledger evidence and returns row 1 failed with actionable retry guidance in the third slot.
+- snapshot-b-no-waves-wording: judged: Snapshot B uses no NEEDS_CONTEXT or BLOCKED return, writes no escalated decision and never uses passed as a row status.

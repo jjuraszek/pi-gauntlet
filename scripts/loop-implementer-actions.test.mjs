@@ -23,15 +23,35 @@ test('named action authorization keeps the persona and decision contracts', () =
   assert.match(persona, /Apply step 5's action authorization before running a check/);
 });
 
-test('both workers give the same reuse rule once, immediately before TDD', () => {
-  const workers = [persona, read('../agents/implementer.md')];
-  const rules = workers.map(text => {
+test('workers fix the owning cause and report edits outside their scope through their own contract', () => {
+  const waves = read('../agents/implementer.md').split('## Workflow\n')[1].split('\nBefore writing new code')[0];
+  const loop = persona.split('## Procedure\n')[1].split('\nBefore writing new code')[0];
+  for (const workflow of [waves, loop]) {
+    assert.match(workflow, /Match neighboring code idioms.*refine existing abstractions.*redesign/i);
+    assert.match(workflow, /Validate once at the owning boundary.*no defensive fallbacks for impossible states/);
+    assert.match(workflow, /failing test or review finding.*fix the owning cause.*special-casing the symptom/);
+    assert.match(workflow, /fix or abstraction refinement requires an edit outside/);
+  }
+  assert.match(waves, /outside the assigned `Files:`.*return `NEEDS_CONTEXT` or `BLOCKED` without editing/);
+  assert.doesNotMatch(waves, /loop row|row <n>|\bpassed\b/);
+  assert.match(loop, /outside the target row or leg checkout.*`row <n> failed` without editing.*cause in `evidence`.*retry guidance in the third slot/);
+  assert.doesNotMatch(loop, /NEEDS_CONTEXT|BLOCKED|\bpassed\b/);
+});
+
+test('both workers keep one ordered reuse ladder with local returns immediately before TDD', () => {
+  const [loop, waves] = [persona, read('../agents/implementer.md')].map(text => {
     const blocks = text.split('\n\n');
-    return blocks[blocks.indexOf('## Three-scenario TDD') - 1];
+    const rule = blocks[blocks.indexOf('## Three-scenario TDD') - 1];
+    assert.equal(text.split('Before writing new code').length, 2);
+    assert.match(rule, /^Before writing new code.*\(1\) Skip the piece when the behavior is met.*\(2\).*search for declarations by name.*call sites.*call a fit.*\(3\) Use the standard library or a dependency the edited package already declares.*When none fits.*neighboring files/);
+    assert.match(rule, /Search for and call supported interfaces outside your edit scope without escalating/);
+    assert.match(rule, /add a parameter whose default preserves current calls only in a file you may edit/);
+    return rule;
   });
-  assert.ok(rules[0]?.trim() && rules[0] === rules[1] &&
-    workers.every(text => text.split(rules[0]).length === 2),
-  'expected one identical, nonempty reuse paragraph before TDD in each worker');
+  assert.match(waves, /nothing legitimate remains to change, return `NEEDS_CONTEXT` or `BLOCKED` without editing and name what already meets it/);
+  assert.doesNotMatch(waves, /loop row|row <n>/);
+  assert.match(loop, /nothing legitimate remains to change.*`row <n> done`.*passing command-first evidence.*without editing.*`row <n> failed`/);
+  assert.doesNotMatch(loop, /NEEDS_CONTEXT|BLOCKED|\bpassed\b|\bneeds\b/);
 });
 
 test('action fixtures cover reruns, approval deferrals and local seed evidence', () => {

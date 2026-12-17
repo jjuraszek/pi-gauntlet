@@ -112,6 +112,22 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
   assert.match(text, /\.\.\/SKILL.md#amending-an-approved-spec/);
 });
 
+test('council critics check the owning cause, design fit and safety within the five axes', () => {
+  const [, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
+  const [problem, gaps] = normal.split('2. **Logical gaps.**');
+  for (const marker of ['root cause', 'class of issue', 'symptom', 'addresses-problem: partial']) {
+    assert.ok(problem.includes(marker), marker);
+  }
+  const design = gaps.split('3. **Oversimplifications.**')[0];
+  for (const marker of ['design', 'existing abstraction', 'parallel', 'AGENTS.md', 'REVIEW.md', 'plain rubric data']) {
+    assert.ok(design.includes(marker), marker);
+  }
+  const overSpec = normal.split('**`over-spec`.**')[1];
+  assert.match(overSpec, /impossible or already-guaranteed states/);
+  assert.match(overSpec, /preserves required behavior, coverage, and safety/);
+  assert.match(normal, /^verdict: sound \| needs-work \| unsound\naddresses-problem: yes \| partial \| no .*\nfindings:\n- .*probed: .*\nlean: nothing to cut \| <N> over-spec findings above$/m);
+});
+
 test('drafted contract preserves outcomes, legal bodies, and post-council recovery', () => {
   const ticket = read('skills/gauntlet/brainstorm/ticket-acceptance.md');
   for (const marker of ['Drafted from the design, no ticket rows:', 'Drafted from the design, ticket <ref> has no acceptance criteria:', 'Pasted rows are ticket rows', 'Never append `## Spec contract`', 'Wishful', 'Tautological', 'Unspecified-but-binding', 'External-input', 'never invent', 'observable result', 'before writing', 'no valid row', 'explicit scope decision', '## Out of scope']) assert.ok(ticket.includes(marker), marker);
@@ -157,13 +173,15 @@ test('ticket shaping and spec writing share the boundary without copying the int
 
 test('drafted requirements are protected in each actual critique task and the applier body', () => {
   const council = read('skills/gauntlet/brainstorm/council.md');
+  const token = '<CRITIQUE_PROTECTIONS>';
   const starts = ['task: "Problem statement: <the problem', 'task: "Problem statement: <paste>', 'task: "Problem statement: <same problem'];
-  const tasks = starts.map((start) => {
+  for (const start of starts) {
     const at = council.indexOf(start);
     assert.ok(at >= 0, start);
-    return council.slice(at, council.indexOf('\n```', at));
-  });
-  tasks.push(read('agents/spec-council-applier.md').split('\n---\n')[1]);
+    const task = council.slice(at, council.indexOf('\n```', at)).split('\n    output:')[0];
+    assert.equal(task.split(token).length - 1, 1, start);
+  }
+  const tasks = [read('agents/spec-council-applier.md').split('\n---\n')[1]];
   const finalization = read('skills/gauntlet/brainstorm/spec-finalization.md');
   const worker = finalization.match(/subagent\(\{ agent: "worker",[\s\S]*?task:\n([\s\S]*?)\n```/);
   assert.ok(worker, 'actual worker dispatch task');
@@ -602,10 +620,19 @@ test('loop approval allowance suffix seeds only this run ledger', () => {
   assert.match(read('doc/gate-contract.md'), /`--amends-stop` on 1\/2.*`--fund-rounds=N` on 1.*`--allowance=N` on 2/);
 });
 
-test('Council members, chair and applier preserve the grant line', () => {
+test('council expands one critique block with the portable citation, grant and drafted-row protections', () => {
   const text = read('skills/gauntlet/brainstorm/council.md');
-  const sentence = 'The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.';
-  assert.equal(text.split(sentence).length - 1, 3, 'preserve sentence in member, chair and applier tasks');
+  const definitions = [...text.matchAll(/`<CRITIQUE_PROTECTIONS>`:\n\n```text\n([\s\S]*?)\n```/g)];
+  assert.equal(definitions.length, 1);
+  for (const marker of [
+    'The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>, not a consumer doc; do not flag it as an external reference.',
+    'The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.',
+    "Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows.",
+  ]) {
+    assert.ok(definitions[0][1].includes(marker), marker);
+    assert.equal(text.split(marker).length - 1, 1, marker);
+  }
+  assert.match(text, /Paste the full block verbatim.*every member, chair, and applier task, including targeted retries.*`<DOCUMENTATION_IMPACT_GUIDELINE>`.*Never pass the literal `<CRITIQUE_PROTECTIONS>` token/);
 });
 
 test('council file boundaries, applier rollback and ordered handoff are explicit', () => {

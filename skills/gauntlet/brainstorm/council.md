@@ -40,7 +40,17 @@ brainstorming owns the gate: it resolves this config via `gauntlet_setting`, emi
 
 ## The council run
 
-Resolve `../documentation-impact.md` relative to this installed file as one absolute `<DOCUMENTATION_IMPACT_GUIDELINE>` path value. Pass that value in every member, chair, and applier task below. Resolve `../../shape-ticket/reference/ac-classes.md` against this file's directory as the absolute `<AC_DEFINITION>` path for members and the applier. Add neither path to the spec.
+Resolve `../documentation-impact.md` relative to this installed file as one absolute `<DOCUMENTATION_IMPACT_GUIDELINE>` path value. Resolve `../../shape-ticket/reference/ac-classes.md` against this file's directory as the absolute `<AC_DEFINITION>` path for members and the applier. Add neither path to the spec.
+
+Paste the full block verbatim into every member, chair, and applier task, including targeted retries. Replace `<DOCUMENTATION_IMPACT_GUIDELINE>` with the resolved path. Keep the complete Human input block separate, including the original prompt and all supplied scope answers verbatim. Never pass the literal `<CRITIQUE_PROTECTIONS>` token to a child.
+
+`<CRITIQUE_PROTECTIONS>`:
+
+```text
+The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>, not a consumer doc; do not flag it as an external reference.
+The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.
+Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows.
+```
 
 ### 1 — Fan out to members
 
@@ -67,7 +77,7 @@ subagent({
     task: "Problem statement: <the problem the spec addresses, from its Context section and the user's stated intent>.\n" +
           "Human input (verbatim; off-limits for over-spec):\n```\n<original prompt>\n<ticket AC snapshot, if any>\n<questionary answers that changed scope>\n```\n" +
           "AC definition: <AC_DEFINITION>\n" +
-          "Read the spec at <abs path to doc/specs/...>. The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>, not a consumer doc; do not flag it as an external reference. The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it. Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows. Verify the spec's load-bearing claims against the codebase, bounded per your verification-hygiene rules (rg, explicit paths, timeout 30). Critique it on your five axes and emit your template.",
+          "Read the spec at <abs path to doc/specs/...>. <CRITIQUE_PROTECTIONS> Verify the spec's load-bearing claims against the codebase, bounded per your verification-hygiene rules (rg, explicit paths, timeout 30). Critique it on your five axes and emit your template.",
     output: "<tmpdir>/member-" + i + "-" + slug(model) + ".md",
     outputMode: "file-only"
   }))
@@ -106,8 +116,8 @@ subagent({
         "Member critiques (explicit usable paths; read these files directly):\n" +
         usableMemberPaths.join("\n") + "\n" +
         "Coverage: <N> of <M> members reported<; <slug>: <one-line reason> per missing member>.\n" +
-        "The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>, not a consumer doc; do not flag it as an external reference. The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.\n" +
-        "Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows. Consolidate and adjudicate the member critiques. Codebase access is permitted for contested-claim checks only, bounded per your hygiene rules (rg, explicit paths, timeout 30)."
+        "<CRITIQUE_PROTECTIONS>\n" +
+        "Consolidate and adjudicate the member critiques. Codebase access is permitted for contested-claim checks only, bounded per your hygiene rules (rg, explicit paths, timeout 30)."
 })
 ```
 
@@ -140,8 +150,8 @@ subagent({
         "Human input (verbatim; off-limits for over-spec):\n```\n<same block>\n```\n" +
         "External context fetched during brainstorming: <ticket reference + body/comments, or 'none'>.\n" +
         "<Coverage: same partial-coverage line; omit at full coverage>\n" +
-        "The portable citation `documentation-impact.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>, not a consumer doc; do not flag it as an external reference. The `**Amend-grant:**` header line is flow machinery owned by the brainstorming gate; never cut, shrink, flag, or edit it.\n" +
-        "Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows. Decide and apply the chair's clusters to the spec, then return the audit."
+        "<CRITIQUE_PROTECTIONS>\n" +
+        "Decide and apply the chair's clusters to the spec, then return the audit."
 })
 ```
 

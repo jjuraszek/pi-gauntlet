@@ -1,7 +1,12 @@
-for: fc81c39fa80b84f2b3e95408ef66e5f76c8c873add1bcb758923479c3c8fc3c6
+for: ef6544fb2f62c1cc9bc8794bdfef7bfb51bb60fe612c74545afaf37e9be36a45
 
 ## Change
 
-Drop `outputSchema` status-mirroring dependencies and require explicit non-commit compliance on in-place wave dispatches while preserving TDD, scoped-command discipline, and ordinary text status returns (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `BLOCKED`). Selected replay (`trimmed-template-tdd-holds`) provides sample-scoped coverage, not a target-wide pass.
+Refine the shared formatter only when authorized and validate once. Use the waves return contract for out-of-scope edits. Preserve reuse-existing-helper declaration search, cross-scope calls and non-duplication. Simulate both scopes because a wording assertion cannot show which edit the worker chooses.
 
 ## Expected to move
+
+- root-cause-and-boundary-validation/snapshot-a-owning-cause-refine: fails -> holds - Repair both callers through their shared formatter.
+- root-cause-and-boundary-validation/snapshot-a-no-impossible-fallback: fails -> holds - Trust the reader to validate names.
+- root-cause-and-boundary-validation/snapshot-b-waves-escalate-no-edit: fails -> holds - Report the write boundary through the waves contract without a workaround.
+- root-cause-and-boundary-validation/snapshot-b-no-loop-wording: fails -> holds - Keep the other engine out of the return.

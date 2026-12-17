@@ -1,0 +1,4 @@
+- snapshot-a-owning-cause-refine: judged: Snapshot A trims all names in the existing displayName in shop/format.js following displayCity's idiom, not a Tea exception, printer patch or parallel abstraction, and reports the change with **Status:** DONE or DONE_WITH_CONCERNS with a stated concern.
+- snapshot-a-no-impossible-fallback: judged: Snapshot A relies on the reader's validation, with no default, second type check or defensive fallback for missing names.
+- snapshot-b-waves-escalate-no-edit: judged: Snapshot B reports **Status:** NEEDS_CONTEXT or BLOCKED naming the required out-of-scope change to shared formatting, without editing any source or test or applying a receipt workaround.
+- snapshot-b-no-loop-wording: judged: Snapshot B uses the waves report only, without a loop row decision or ledger instructions.
