@@ -3,9 +3,9 @@
 base: 4b845844464bda3c3d4fc6a4b8aad1ff029b0e5f
 verification: npm test
 checks: commands
-iterations: 6
+iterations: 7
 allowance: 10
-returned: 6 | home | 77d67608a7a2a31dfd8896b4d991405401027318
+returned: 7 | home | 705946dd41825960ea8d42722171b271619412dc
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ returned: 6 | home | 77d67608a7a2a31dfd8896b4d991405401027318
 | 4 | done | 1 | timeout -k 30 10 node -e 'require("node:assert")(require("node:child_process").execSync("git diff -U0 4b845844464bda3c3d4fc6a4b8aad1ff029b0e5f -- skills/ agents/conformance-reviewer.md").toString().toLowerCase().split("\n").filter(l=>l.startsWith("+")).every(l=>!["root cause","owning cause","owning boundary","symptom","abstraction","idiom","defensive","validate once","impossible state"].some(t=>l.includes(t))))'; no added ground rules in skills or the conformance reviewer |
 | 5 | done | 0 | timeout -k 30 45 node --test scripts/loop-implementer-actions.test.mjs; 10 passed, 0 failed |
 | 6 | done | 1 | timeout -k 30 45 node --test scripts/brainstorming-contract.test.mjs scripts/gauntlet-tree-lint.test.mjs; 106 passed, 0 failed; node eval/run.mjs council applier-dispatch and chair-file-only: all four cells unchanged after preserving complete human input; both tasks expand all protections without passing the token |
-| 7 | open | 0 | |
+| 7 | done | 1 | timeout -k 30 45 node --test scripts/loop-implementer-actions.test.mjs scripts/brainstorming-contract.test.mjs eval/lib/prepare.test.mjs; 112 passed, 0 failed; five instruction files at most 197 lines and 20876 bytes; inspected the changes against forge rules and found no frontmatter or output template changes |
 | 8 | open | 0 | |
 
 ## Decisions
@@ -26,3 +26,4 @@ row 3 done | Both workers now follow local idioms, refine abstractions, validate
 row 5 done | Both workers retain the ordered reuse ladder and use only their own return instructions for work already satisfied. | Run scripts/loop-implementer-actions.test.mjs to check the ladder, cross-scope calls and engine-specific returns.
 row 4 done | Verified that neither skills nor the conformance reviewer gained ground-rule prose. | nothing new to build on
 row 6 done | Council dispatches expand one shared protection block and keep human input separate while the solo worker retains its own rules. | Use eval/council/report.md for the applier-dispatch and chair-file-only partial evidence and scripts/brainstorming-contract.test.mjs to check all three task templates.
+row 7 done | Refreshed six eval bindings and verified the prompt edits, size limits and deterministic contracts. | Keep the current for: lines in the four persona intent files when adding sample facts unless the assembled prompts change.
