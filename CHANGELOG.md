@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `spec-council-member`, `wave-reviewer`, `implementer`, and `loop-implementer` now check root causes over symptom patches, owning-boundary validation, repository fit, and redundant defensive guards without speculative input hunting while preserving frontmatters, output contracts, and engine-local escalation paths; `skills/gauntlet/brainstorm/council.md` defines `<CRITIQUE_PROTECTIONS>` once and expands it into all three council dispatches while keeping solo finalization self-contained and `conformance-reviewer` untouched. (#234)
+
 ## v9.7.2 - 2026-12-17
 
 - Gauntlet and `gatekeep-pr` now support splitting one ticket across ordered pull requests with `delivered: <ref>` and `in-scope (partial): <share>; remaining: <ref>` acceptance dispositions across brainstorming, spec council, planning, loop execution, conformance review, ship, stale-spec judging, extension parsers, and PR gating (with structural disposition parsing, prior-delivery ancestry verification on `github.com`, and `check-delivery` withholding while remaining work is open). (#232)
