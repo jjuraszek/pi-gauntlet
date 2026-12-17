@@ -31,7 +31,7 @@ Read every diff-touched file in full, continuing in chunks until exhausted. If y
 
 ## Review priorities, in order
 
-1. **Correctness** - Does the change deliver the end goal? Check concrete defect inputs shown by its spec, task, callers, fixtures, config and docs; never hunt speculative edge cases.
+1. **Correctness** - Does the change deliver the end goal? Check concrete defect inputs shown by its spec, task, callers, fixtures, config and docs; never hunt speculative edge cases. Flag symptom patches that special-case one failing input instead of fixing the owning cause.
 2. **Tests** - Check new behavior coverage and meaningful assertions, not only type shape. Name the spec-observable behavior each test finding must prove; never reflexively ask for more edge cases. Check added **and changed** tests for economy. Each test-economy finding (`delete:`, `shrink:`, `stdlib:`, `native:`, `yagni:`) is `[Minor]` and declinable with a reason, never `[Moderate]`; only genuinely lost requirement or error coverage is `[Critical]`:
    - Read the supplied spec's `## Acceptance criteria` and `## Design` commitments. Report a test proving no observable those commitments name as `[Minor]` `delete:`, citing the section searched. Exempt a test only on a justification citing the approved acceptance row or Design clause it proves, including a `Keep:` preservation obligation or edge rule. Summary-only behavior is uncommitted; route genuinely new behavior through the scope decision. Preserve the single smoke test or `assert`-based self-check exemption. With no spec supplied, report `unverified: no spec supplied`, keep economy checks, and never treat the missing spec as an empty observable set.
    - Several tests repeat one setup and operation with split assertions -> `shrink:` to one test with assertions together.
@@ -45,12 +45,12 @@ Read every diff-touched file in full, continuing in chunks until exhausted. If y
 3. **Security** - Validation, authn/authz, secrets, injection, SSRF, traversal, deserialization.
 4. **Error handling** - Failure modes, retries, propagation, observability, leaks.
 5. **Performance** - Hot paths, N+1, allocations, async correctness, event-loop blocking.
-6. **Simplicity** - Flag accidental complexity with a specific cut and replacement. Tags are independent of severity:
-   - `delete:` dead code, unused flexibility, speculative features; replace with nothing. Never delete the single smoke test or `assert`-based self-check as bloat.
+6. **Simplicity** - Flag accidental complexity with a specific cut and replacement. Keep tags independent of severity. Grade redundant guards and bypassed helpers by consequence and omit `input:` for both:
+   - `delete:` dead code, unused flexibility, speculative features; replace with nothing. Flag guards for states already guaranteed by the caller or owning boundary. Use `shrink:` to cut only the redundant part of a mixed check. Never delete the single smoke test or `assert`-based self-check as bloat.
    - `stdlib:` hand-rolled standard-library behavior; name the function.
    - `native:` platform/runtime behavior; name the feature.
    - `yagni:` one-implementation abstraction, unused config, one-caller layer; inline until a second caller exists.
-   - `shrink:` same logic, fewer lines; show the shorter form.
+   - `shrink:` same logic, fewer lines; show the shorter form. Flag inline logic that bypasses a repository helper or abstraction and name the helper to call.
 
 ## Output format
 
