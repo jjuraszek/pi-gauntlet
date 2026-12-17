@@ -40,6 +40,8 @@ An outside-ledger worker leaves home untouched and writes its attribution and re
 
 An ordinary return may close the target plus extra `open` rows of its leg, each with its own command-first evidence and decision line. Only the target increments attempts; extras retain their counters. The worker completes the target before taking extras and reverts unfinished extras before its single commit. The parent admits the changed-row and new-decision sets without policing closure order or running checks after the return; an evidenced `done` extra beside a `failed` target is valid. The target's decision, not the last extra's, becomes the next dispatch's `previous decision:`.
 
+Both engines skip whole `delivered:` rows and implement and review only this PR's declared share of an `in-scope (partial):` row. The ledger maps the former to `cut` and the latter to `open` on every owning leg. An amendment that changes the share reopens completed work.
+
 Seed records evidence for at least one non-cut row and may leave other rows `open` with empty evidence. Baseline-passing rows close with attempts 0. A validated partial seed prevents re-seeding; the next ordinary worker writes or names an empty-evidence row's check before implementation. Seed validation misses and interruptions append home `repair seed | <reason> | iteration <i>` decisions counted in the current ledger; redispatch with the concrete miss as hint unless the last two reasons match at or above allowance. On that stop print `seed: <k> of <allowance>`. Row attempts stay 0. See [Ledger and recovery](configuration.md#ledger-and-recovery) for admission, counters and recovery.
 
 ## Ledger task projection
@@ -112,6 +114,7 @@ The following table covers the stops this recovery and authorization contract ke
 | Verification repairs stall at allowance; escalation model unavailable for a verification repair | States `Problem:` and `Needs:` without a menu; accepts an amendment request only | Same |
 | Conformance fix-round cap | Takes one round on progress; stops on a stall | Same |
 | Unnamed paid or outside-repository action | Asks whether to name the action in the spec or cut the row | Same |
+| Unconfirmed `delivered:` addition or `in-scope (partial):` narrowing | Ask in the human amendment batch without a redraw | Same |
 | Other spec amendment, including a missing-prerequisite cut | Reviewer applies evidence-backed factual corrections; other amendments stop for review | Applies with no human turn |
 | Row reopened by an applied amendment during verify | Applies the row progress test at allowance, with verify active, then reruns step 1 | Same |
 | A redraw | Stops | Stops |

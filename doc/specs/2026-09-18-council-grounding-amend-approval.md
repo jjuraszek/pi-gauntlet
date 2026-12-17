@@ -4,6 +4,7 @@
 > **Superseded by:** [doc/specs/2026-10-01-brainstorming-user-entry-boundaries.md](./2026-10-01-brainstorming-user-entry-boundaries.md) - brainstorming dedup ownership/layout only
 > **Superseded by:** [doc/specs/2026-10-04-resume-restores-amend-grant.md](./2026-10-04-resume-restores-amend-grant.md) - fresh-session-resume grant boundary only
 > **Superseded by:** [doc/specs/2026-10-19-council-file-only-applier.md](./2026-10-19-council-file-only-applier.md) - placement of the probe-before-apply step only (the rule is unchanged; it runs in the applier)
+> **Superseded by:** [doc/specs/2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md](./2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md) - skills/brainstorming/SKILL.md (Standing amend approval waives review for all non-redraw amends)
 
 **Goal:** a chair-suggested edit that asserts a fact about data is never applied to a spec as fact unless a member or the parent checked it against the data; the user can grant standing approval for amend-class spec changes in chat; `skills/brainstorming/SKILL.md` states each rule once.
 

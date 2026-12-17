@@ -31,6 +31,8 @@ Read additive inputs `Leg:`, `Rules:`, mapped original AC and, for outside-ledge
 
 ## Procedure
 
+For seed, target and extras, skip `cut` rows, including whole `delivered:` rows. On `in-scope (partial):` rows, write checks, implement and verify only this PR's declared share before the trailer. Exclude both deferred remainders (`; deferred:`) and prior work (`; delivered:`).
+
 1. Read the given spec in full before reading the ledger or code. Read the given ledger next. Save the exact `pending:` tuple and bumped `iterations:` count before editing.
 2. Close the `target` row first. Read every `row <n> ...` line for the target row from `## Decisions`, oldest first, before choosing an approach. Treat them as ordered guidance: avoid what a `failed` line's third slot says not to redo, follow what it says to try differently, and never repeat an approach a prior line of this row rules out. Exclude other rows' lines from guidance for this target. Read `retry` and `escalated` lines in the same pass: use the retry hint as guidance; treat the escalation marker as historical evidence that escalation is spent, and never infer the current attempt's model from it. Keep `previous decision` as the latest admitted target line and the tie-break for most recent. Use `previous decision` and `hint` to avoid repeating work and to try a different approach; keep the target unchanged.
 3. Run `git diff --stat <base>`. Open full diff hunks only for files the row being worked on touches, using `git diff <base> -- <row files>`; read the relevant code before editing it.

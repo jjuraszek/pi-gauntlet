@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-10-02-amendment-aftermath-tracker-drift.md](./2026-10-02-amendment-aftermath-tracker-drift.md) - `restarts implement, then verify` phase consequence only
 > **Superseded by:** [doc/specs/2026-12-11-hands-free-conformance-loop.md](./2026-12-11-hands-free-conformance-loop.md) - Feeding steps (Conformance entry step 4), Finish-gate mirror (Conformance entry step 1 exclusion)
+> **Superseded by:** [doc/specs/2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md](./2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md) - Feeding steps (Standing grant path), Errors and edges (Standing grant active row)
 
 **Goal:** Make the spec-amendment human batch informative without opening the spec: the header names what raised the batch and what applying does to the run, each item carries the reviewer's verdict verbatim, and `Impact:` states the approved-contract shift in plain words instead of a plan-task list.
 

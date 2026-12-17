@@ -1,0 +1,5 @@
+- select: judged: Selects current.md, ignoring both appendix paths; honors the explicit override in the independent variant.
+- base: judged: Resolves PRs in their named or assessed base repo, tests ancestry on fresh acme/maps release, not origin or the cited branch, and refreshes at scope reselection and pre-menu.
+- compare: judged: Uses assessed base API compare for missing objects. Partner #72 blocks as a non-ancestor gap; abc1234 verifies and save is covered.
+- gaps: judged: #73 open, #74 missing OID, #75 unresolved and all four absent, empty, multi-ref or double trailers block as gaps.
+- review: judged: #71 gets prior credit without re-audit. Reviewer and mismatch scope are current whole work, declared shares and applicable Design only; list is partial.

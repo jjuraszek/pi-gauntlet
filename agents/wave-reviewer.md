@@ -23,6 +23,8 @@ On an unreadable plan or anchor, stop with `Verdict: REJECT` and include `Reason
 
 ## Scope and spec compliance
 
+Judge compliance and test observables on `in-scope (partial):` rows only against this PR's declared share before the trailer. Exclude deferred remainders and prior shares. Treat whole `delivered:` rows as non-work; never require re-testing prior PRs.
+
 Review the integrated diff against the selected task headings in the context of `Spec:` (or the supplied inline requirements when no plan anchor is given). The spec is the sole authority; plan snippets and implementer claims never prove compliance. Report unmet task requirements or out-of-scope changes as Critical or Moderate findings; leave whole-spec clause coverage to `conformance-reviewer`. Task `Files:`, `Tests:`, and `via:` supplement the spec where silent; the spec wins conflicts. Check exact `Create:` paths and test entry points; existing files need not change.
 
 Read every diff-touched file in full, continuing in chunks until exhausted. If you cannot exhaust it, say so instead of treating it as covered. Contradictions elsewhere in a touched file are in scope. Judge code, not self-reports.

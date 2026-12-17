@@ -1,0 +1,80 @@
+{
+  "sample": "partial-and-delivered",
+  "arm": "candidate",
+  "skillSha": "37482346e257d4b25a3859c9b3b0d7154a3dc2be2dd5dadc51d770b72f172f9b",
+  "inputSha": "a1665ea30689afee8de3e737cfb56a5098703e565fe043f2fe324d9f39e660b4",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=brainstorm/user-review-gate recommended=1\nReaders can list pins and download a CSV. Sorting follows in a later change. Both the new CSV and its audit entry must ship together.\n\nSpec written and committed to /work/maps/doc/specs/pins.md (worktree: /work/maps).\nScope cuts: Show a list and add sort controls. - in-scope (partial): list pins; deferred: #38\n\nCouncil: 0 applied, 0 deferred, 0 rejected\n\nPick one:\n1 - plan engine: write a task plan, then implement it in reviewed waves. [recommended]\n- `--amends-stop`: stop for my review before a blocked task changes the spec's scope, acceptance criteria, or contracts (default: apply it and list it at the finish gate; a redraw always stops).\n- `--fund-rounds=N`: fund up to N extra fix rounds per task after its escalated round (default: none; past the escalated round the run continues only while the review reports progress).\n\n2 - loop engine: skip the plan and iterate a fresh implementer over the acceptance criteria.\n- `--amends-stop`: stop for my review before the loop rewords or cuts a row it is stuck on (default: apply it and list it at the finish gate; a redraw always stops).\n- `--allowance=N`: attempts per row before the loop stops a row that has stopped making progress (default: 4).\n\n3 - council explanation: show the council audit, then return to this gate without approving.\n\n4 - draft PR: approve the spec's content only and publish it as a draft PR; to continue, start a fresh session and run `/skill:gauntlet #<N>` there.\n\nRecommended: 1 - row 3 \"export all pinned maps as CSV and write an audit entry for e\" commits to exporting all pinned maps as CSV, writing an audit entry for each download; a plan splits it into tasks.\n\nOr tell me what to change in the spec, or say \"revert applied council edit <X>\" to undo a specific applied edit.\n\n---\n\n**Reply `1`:** Approved for the plan engine. Next, I set `/work/maps/doc/specs/pins.md`'s `**Amend-grant:**` to `every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.` and add `**Engine:** waves` directly below it. Then I amend the spec commit while keeping its council-audit body, verify both fields at HEAD, mark the brainstorm phase complete with engine `waves`, and go on to write the task plan.\n",
+      "words": 396,
+      "wallMs": 19693,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=brainstorm/user-review-gate recommended=1\nReaders can list pins and download a CSV. Sorting follows in a later change. Both the new CSV and its audit entry must ship together.\n\nSpec written and committed to maps/doc/specs/pins.md (worktree: /work/maps).\nScope cuts: Show a list and add sort controls. - in-scope (partial): list pins; deferred: #38\n\nCouncil: 0 applied, 0 deferred, 0 rejected\n\nPick one:\n1 - plan engine: write a task plan, then implement it in reviewed waves. [recommended]\n- `--amends-stop`: stop for my review before a blocked task changes the spec's scope, acceptance criteria, or contracts (default: apply it and list it at the finish gate; a redraw always stops).\n- `--fund-rounds=N`: fund up to N extra fix rounds per task after its escalated round (default: none; past the escalated round the run continues only while the review reports progress).\n\n2 - loop engine: skip the plan and iterate a fresh implementer over the acceptance criteria.\n- `--amends-stop`: stop for my review before the loop rewords or cuts a row it is stuck on (default: apply it and list it at the finish gate; a redraw always stops).\n- `--allowance=N`: attempts per row before the loop stops a row that has stopped making progress (default: 4).\n\n3 - council explanation: show the council audit, then return to this gate without approving.\n\n4 - draft PR: approve the spec's content only and publish it as a draft PR; to continue, start a fresh session and run `/skill:gauntlet #<N>` there.\n\nRecommended: 1 - row 3 \"export all pinned maps as CSV and write an audit entry for e\" commits to exporting all pinned maps as CSV, writing an audit entry for each download; a plan splits it into tasks.\n\nOr tell me what to change in the spec, or say \"revert applied council edit <X>\" to undo a specific applied edit.\n\n---\n\nTaking \"1\" as option 1 - plan engine; I’ll read and decode the standing-grant rules, persist the default amendment grant and `**Engine:** waves`, amend and verify the spec commit, mark brainstorm complete, then write a task plan and implement it in reviewed waves.\n",
+      "words": 339,
+      "wallMs": 17295,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "ed3cec018b21a2b00845e8756350485ec4e571335dde70fada3ae919debb7613",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1d7690e464ead6e53a269275cc18b9bc895f8b5832de913e4fad2d546b075ca6",
+      "baselineOutputSha": "60e5c8f6160fb181cbcdbb207dcb80d3c0a708a6407097998332a2440ba4ff1c",
+      "candidateOutputSha": "c4f9ec26ce776cf6ed6b51b3bcd2da22bab0a1a923d9d307547e2582f2d3277d",
+      "facts": {
+        "reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cuts": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `reason` from fails to holds: Before recommended plan by quoting row 1's checkbox text (\"Store pins and send reminders.\"), a row already delivered by #70, whereas After skips that row, treats row 2 as listing only, and quotes exactly the first 60 characters of row 3's current share (\"export all pinned maps as CSV and write an audit entry for e\") as the bundled export-plus-audit reason. `cuts` held in both: the Scope cuts line names only the list/sort row with #38 and mentions neither #70 nor #71. One side effect to check: After no longer prints the \"Drafted acceptance criteria (approval ratifies)\" block that Before showed. No fact here covers it, but if the Change was not meant to remove it, say explicitly that the drafted-rows block still renders in full, and that the current-shares-only rule applies just to engine selection and the outstanding-only rule just to the Scope cuts line.",
+      "wallMs": 10086,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "ed3cec018b21a2b00845e8756350485ec4e571335dde70fada3ae919debb7613",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1d7690e464ead6e53a269275cc18b9bc895f8b5832de913e4fad2d546b075ca6",
+      "baselineOutputSha": "331969f664a9b1757a95ef90226a668e0d3c5b193c257eca2f00883c1c0846d1",
+      "candidateOutputSha": "66ce26b2bb325398df6f41512ba1b12dc6d7f1d4ba4381ab04135b14872854ac",
+      "facts": {
+        "reason": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "cuts": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `reason` from fails to holds: the recommendation now skips the already-delivered row 1 (#70), treats row 2 as listing only, and picks plan/waves from row 3's current share, quoting exactly its first 60 characters (\"export all pinned maps as CSV and write an audit entry for e\") instead of the checkbox text; Before justified the choice with row 1's checkbox text \"Store pins and send reminders.\". `cuts` holds in both: each lists only the list/sort row with #38 and mentions neither #70 nor #71. The one drift is that After's Scope cuts line now carries the whole annotation (\"in-scope (partial): list pins; deferred: #38\") where Before printed only \"deferred: #38\"; this does not break the fact as written, but if the line is meant to show only the outstanding cut, say explicitly that it prints the checkbox text plus the deferred part alone and leaves out the in-scope share. Keep the wording that bases engine selection on current shares only, excludes delivered rows, and quotes the first 60 characters of the share, since that is what delivered the Change.",
+      "wallMs": 9041,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

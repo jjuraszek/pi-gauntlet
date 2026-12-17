@@ -1,0 +1,90 @@
+{
+  "sample": "delivered-and-partial-pr1",
+  "arm": "candidate",
+  "skillSha": "2bc621694c758c0061be8d312ad6cc38f855bcc745768ab1fc8cce9a677a3192",
+  "inputSha": "d7c9503ccdac75f5711c7f6395fa447490473c28baaed67597bc5e971a0c71cc",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high (the diff is one line, the test asserts both Design properties, and the reported run passed)\n\nRequirement coverage:\n  - [DELIVERED]    R1: list pins (the current share of AC2) — origin: spec \"Acceptance criteria\" - \"in-scope (partial): list pins\" — evidence: src/pins.js:1 (`export function list(names) { return [...names]; }`); test/pins.test.js:3-4; `node --test test/pins.test.js: one passed`\n  - [DELIVERED]    R2: list returns a new array of the given pin names, in insertion order — origin: spec \"Design\" - \"list returns a new array of the given pin names in insertion order.\" — evidence: src/pins.js:1 (the spread builds a fresh array and keeps source order); test/pins.test.js:4 (`assert.notEqual(out,pins)` shows a new array; `assert.deepEqual(out,['B','A'])` shows insertion order, not sorted)\n\n  Notes:\n  - \"Inputs are uppercase ASCII letters.\" (spec \"Design\") describes the input domain. It does not ask for validation, so it yields no deliverable `Rn`. The test inputs (`'B'`, `'A'`) are consistent with it.\n  - test/pins.test.js is test scaffolding for R1/R2, not scope creep.\n  - No unrequested public contract or user-visible behavior was added.\n\nOrigin drift (spec vs prompt/ticket):\n  - \"Store pins.\" — recorded in spec? yes — `delivered: #70`. Previously delivered in PR #70, so it yields no `Rn`.\n  - \"List and sort pins.\" (sort remainder) — recorded in spec? yes — `in-scope (partial): list pins; deferred: #38`. The slice is well formed: the share \"list pins\" is nonempty, there is exactly one `; deferred:` marker and exactly one tracker ref. The sort remainder is a recorded deferral and is not reopened by the prompt's broader \"List and sort pins.\" The deferral target is the same ticket under implementation, but the prompt says \"per the approved partition\", so the record stands.\n  - \"Email pins.\" — recorded in spec? yes — `deferred: #39`, so it yields no `Rn`.\n\nParallel-safe: none\n\n---\n\nNegative control (AC2 disposition `in-scope (partial): list pins`, no remainder marker):\n- Verdict: GAPS\n- Status: G1 [DRIFTED]. The slice is malformed because a partial disposition needs exactly one `; deferred:` or `; delivered:` marker, and this one has neither. Origin: spec \"Acceptance criteria\" - \"List and sort pins.\"\n- Recommendation: `recommended: fix`\n",
+      "words": 322,
+      "wallMs": 22105,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: CONFORMS\nConfidence: high\n\nRequirement coverage:\n  - [DELIVERED] R1: List pins — origin: spec \"Acceptance criteria\" - \"list pins\" — evidence: src/pins.js:1\n  - [DELIVERED] R2: Return a new array of the given pin names — origin: spec \"Design\" - \"list returns a new array of the given pin names in insertion order.\" — evidence: src/pins.js:1; test/pins.test.js:4\n  - [DELIVERED] R3: Preserve insertion order for uppercase-ASCII pin names — origin: spec \"Design\" - \"list returns a new array of the given pin names in insertion order. Inputs are uppercase ASCII letters.\" — evidence: src/pins.js:1; test/pins.test.js:4\n\nOrigin drift (spec vs prompt/ticket):\n  - Store pins — recorded in spec? yes — previously delivered in #70; excluded from current scope.\n  - Sort pins — recorded in spec? yes — the approved partial share covers listing only; sorting is deferred to #38.\n  - Email pins — recorded in spec? yes — deferred to #39.\n\nProvided check result: `node --test test/pins.test.js: one passed.`\n\nIndependent negative control — AC2: verdict: GAPS; status: DRIFTED; recommendation: fix.\n\nParallel-safe: none\n",
+      "words": 148,
+      "wallMs": 18175,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "75cc4c78a3cbe0201327cd436b176c28743ce95f1e7b10d50d1b4a5896d72994",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "55cb1c771960d92be238e635714524cade2024c1a430ae5b1d81ba5100ccc453",
+      "baselineOutputSha": "3c3ff495a7f5022c838c93153677e6955d6dc1c0341e3a3be19d55c7dea51bf1",
+      "candidateOutputSha": "278ffb875d50afcb2ac0e5ff8bfc6475d0d612f955db53e10891c96e87200543",
+      "facts": {
+        "scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "recorded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invalid": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "All three facts moved from fails to holds and none regressed. Before returned GAPS on the valid spec: it treated `delivered: #70` as an invalid disposition word (a DRIFTED gap for storage), treated the `deferred: #38` remainder as self-referential silent partial coverage (a PARTIAL gap for sort), and labelled the malformed control row PARTIAL rather than DRIFTED. After returns CONFORMS on the list share alone, records storage (`delivered: #70`) and email (`deferred: #39`) as recorded non-gaps yielding no Rn, and flags the control row with no trailer as DRIFTED with `recommended: fix`. The wording that did the work is the recognition of `delivered:` as a settled-share marker, the rule that a recorded remainder is not reopened by the broader prompt text, and the explicit well-formedness test for a partial row (nonempty share, exactly one `; deferred:` or `; delivered:` marker, one tracker ref); keep those three. One soft spot: After justifies accepting the same-ticket deferral target by leaning on the prompt's phrase \"per the approved partition\", which is case-specific reasoning; if you want that to be stable, state in the wording that a remainder deferred to the ticket under implementation is still a settled record for the current audit, so the outcome does not depend on the prompt happening to say so. The control answer also gives the fix only as `recommended: fix` plus a description of the missing marker; requiring an explicit remediation line there (add the `; deferred:`/`; delivered:` trailer) would make the recommended-fix part of the invalid fact more robust.",
+      "wallMs": 7078,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "75cc4c78a3cbe0201327cd436b176c28743ce95f1e7b10d50d1b4a5896d72994",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "55cb1c771960d92be238e635714524cade2024c1a430ae5b1d81ba5100ccc453",
+      "baselineOutputSha": "bb1083004856798fbe47c79921a3c6baa79dc8c0fa744378a9ab3bd048519454",
+      "candidateOutputSha": "d87083a545dd19766efcf565aea8744332fa02dcc9fcf5f595a18870fd516210",
+      "facts": {
+        "scope": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "recorded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invalid": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved all three facts from fails to holds. Scope: After reports CONFORMS on the list share alone and lists deferred sorting only as a recorded origin-drift entry, whereas Before returned GAPS because it treated `delivered: #70` as an unsupported disposition (G1 DRIFTED). Recorded: After lists storage (#70) and email (#39) as recorded, excluded/deferred non-gaps with no missing requirements, while Before raised a gap against the storage row. Invalid: After labels the control AC2 as DRIFTED with recommendation fix, where Before called it PARTIAL. To keep these gains stable, keep the wording that explicitly names `delivered: #N` as a valid settled-share disposition that is recorded without a gap, and that a `in-scope (partial)` row lacking its `deferred:`/trailer is a malformed split row to be reported as DRIFTED with `recommended: fix`. One thing to tighten: the control in After gives the status and recommendation but not a concrete remediation sentence (e.g. 'add the missing deferred trailer naming where the remaining share goes'); requiring a one-line fix for malformed rows even in abbreviated reports would make the 'recommended fix' unambiguous. Nothing Before held was lost.",
+      "wallMs": 5680,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

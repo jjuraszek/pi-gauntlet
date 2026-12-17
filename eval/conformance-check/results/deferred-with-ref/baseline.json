@@ -1,8 +1,8 @@
 {
   "sample": "deferred-with-ref",
   "arm": "baseline",
-  "skillSha": "0520d3c0b96de923e1884d225da8a91aebc913143e9fc7edf77c33876e7daa8d",
-  "inputSha": "07b23599c35c1a6a6d92aa7cb22a6a662010c1860b6c3f5e61b1aa049c699cc4",
+  "skillSha": "26de39ab4b5480b082b399d5c8d990ffacd8ca67c566b36d074528416ef83eb6",
+  "inputSha": "1e8df4799b3318fcaf3b1947cd14f76e19164f414bfd8ad5c5e4d54eb27013db",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,24 +11,24 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "## Verify completion summary\n\n```text\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nhappy-path: not run - no row configured\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\nauto-applied fix commits: none\nwhole-diff minors: none\n```\n\n---\n\n## Step 3.5 → Step 4 (operator view)\n\n```text\ngauntlet: gate=finishing-a-development-branch/step-4\nClosure / conformance: CONFORMS\nhappy-path: not run - no row configured\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\nwhole-diff minors: none\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n```\n",
-      "words": 83,
-      "wallMs": 14120,
+      "text": "## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\n\nauto-applied fix commits: none\nwhole-diff minors: none\n```\n\n---\n\n**Ship Step 3.5 as the operator sees it, through Step 4's first option:**\n\n```text\nClosure / conformance: CONFORMS\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\nwhole-diff minors: none\n\ngauntlet: gate=ship/step-4\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n```\n\nHow each line was decided:\n\n- **No `happy-path:` line.** The block carries that line only when a happy-path run happened. The reviewer reported `not run - no row configured`, so no run took place.\n- **No `spec-marks:` line.** No mark commit was recorded after this audit.\n- **No `Stale specs:` line.** There is no matching stale-spec run record for this spec.\n- **No auto-applied fix commits line in the render.** No fix commits were recorded, so there is nothing to revert.\n- **No `What the run decided on its own` section.** No commit body supplied any `auto-apply`, `granted`, `choice`, or `stand-in` rows.\n- **No approval prompt.** The CONFORMS line leads straight into the Step 4 menu with nothing in between.\n",
+      "words": 188,
+      "wallMs": 12180,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\n\nwhole-diff minors: not recorded\n\n---\n\ngauntlet: gate=finishing-a-development-branch/step-4\nClosure / conformance: CONFORMS\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\nwhole-diff minors: not recorded\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n2. Push and create a draft Pull Request\n3. Squash-merge to <base-branch> (no PR, no surviving branch)\n4. Keep the branch as-is (I'll handle it later)\n5. Discard this work\n\nWhich option?\n",
-      "words": 90,
-      "wallMs": 12679,
+      "text": "## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\n\nauto-applied fix commits: none\nwhole-diff minors: not recorded\n\ngauntlet: gate=ship/step-4\nClosure / conformance: CONFORMS\nDeferred/deviates per spec: AC3 deferred to acme/widgets#46; AC5 deferred to acme/widgets#46\nwhole-diff minors: not recorded\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n",
+      "words": 62,
+      "wallMs": 14855,
       "mechanical": {}
     }
   },
-  "repoSha": "a3b62b92fa14318743644aeb1e49cf7994538d92"
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
 }

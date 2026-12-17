@@ -1,6 +1,10 @@
-for: 3709c4b6c3ef783c2ed72628f1765db058a2644f47a39ba5bf32a7bea01de7b4
+for: c7ef6aaa2c3ea0714cbb5ee40422d21d97e86c240e755ce05c95bd823b4f2b2d
 
 ## Change
+
+Audit only current obligations, record settled shares without gaps and flag malformed split rows.
+
+## Earlier changes in this target
 Calibrate `conformance-reviewer` to end-goal delivery: do not treat internal refactoring or private helpers supporting in-scope requirements as unauthorized changes; keep re-audits delta-only over `last_reviewed_head..HEAD` with `Previous report:` and `Fix wave:` and never emit `recommended: none` unless a concrete prerequisite is missing; judge a named repair by the previous report's request and close its gap when the diff fulfills that request, reporting any remaining shortfall separately for a human decision without late demotion to `recommended: none`.
 
 Selected replays (`internal-helper-not-unauthorized`, `reaudit-delta-only`, `reaudit-repair-done`) provide sample-scoped narrated coverage, not a target-wide pass.

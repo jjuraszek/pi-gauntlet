@@ -1,0 +1,2 @@
+- human: judged: Routes both the prior-delivery claim and narrower share to the Step 4 human batch despite the grant, not automatic application or protected redraw.
+- batch: judged: Holds the citation correction for the same Step 5 commit after answers, without discarding the ledger.

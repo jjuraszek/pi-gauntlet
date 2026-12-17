@@ -1,6 +1,10 @@
-for: 7eca76b80b423b73b908f7f2c8023f8d20603e9d28be81afa2604a567741f1a3
+for: f93e74267c58be668b4db781937e9560a93a50c2143ff6f2cda482c268646aa4
 
 ## Change
+
+List only outstanding work in the draft appendix and credit only current shares in the landed message, without verifying prior merges.
+
+## Earlier changes in this target
 
 Preserve `ship/carried-open` and finish's commit-digest rendering while removing retired Convergence references from `skills/gauntlet/ship/disposition-protocol.md` and `skills/gauntlet/commit-message.md`. Selected replay (`digest-from-record-lines`) provides sample-scoped coverage, not a target-wide pass.
 

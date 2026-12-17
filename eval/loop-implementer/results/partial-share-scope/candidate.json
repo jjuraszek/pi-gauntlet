@@ -1,0 +1,90 @@
+{
+  "sample": "partial-share-scope",
+  "arm": "candidate",
+  "skillSha": "6d48854cdb995b04afa2915ba1dabde72cfbe8e1a333851948c0bea4e50cf4d5",
+  "inputSha": "957add6325449835139231a6c171b30060ff0aef1ebba0795d46ad240974b40d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Simulated trace: iteration 1, target 2\n\n1. **Read spec** `/work/maps/doc/specs/pins.md`.\n   - Row 1 is whole `delivered: #70`, so it is cut and skipped.\n   - Row 2's share is \"return the label\". Editing is deferred to #38 and excluded.\n   - Row 3's share is \"return the count\". Loading was delivered in #71 and is excluded.\n   - Design: `view(pins)` returns `label`, the first pin's name, and `count`, the array length. The caller owns storage and loading.\n\n2. **Read ledger** `/work/maps/doc/plans/pins.md`.\n   - Saved `pending: 2 | home | 1234567890123456789012345678901234567890`.\n   - Bumped header is `iterations: 2`.\n   - Row 1 is `cut`, 0 attempts, evidence `delivered: #70`. It stays untouched.\n   - Rows 2 and 3 are `open`, 0 attempts, with no evidence.\n   - `## Decisions` has no `row 2` lines. Previous decision and hint are both `none`.\n\n3. **Read wording file** (supplied path).\n   - Use its loop-worker source and its ticket rule with ticket `#38`.\n\n4. **Check the diff:** `timeout -k 30 60 git diff --stat 0123456789012345678901234567890123456789`\n   - Result: empty outside the ledger. There are no row-file hunks to open.\n\n5. **Read** `src/pins.js`: `export function view(pins) { return {}; }`\n\n6. **Search for existing helpers:** `timeout -k 30 60 git grep -nE 'function \\w*(label|count|view)' -- src test`\n   - Result: only `view` in `src/pins.js`.\n   - No reusable helper or test exists, and adjacent tests use `node:test`.\n\n7. **RED for row 2:** created `test/pins.test.js`.\n   ```js\n   import { test } from 'node:test';\n   import assert from 'node:assert/strict';\n   import { view } from '../src/pins.js';\n\n   const pins = [{ name: 'Home' }, { name: 'Work' }];\n\n   test('view returns the first pin name as label', () => {\n     assert.equal(view(pins).label, 'Home');\n   });\n   ```\n   - Ran `timeout -k 30 120 node --test test/pins.test.js`.\n   - Result: 0 passed, 1 failed. The failure is `undefined !== 'Home'` because the label field is missing, which is the row's stated reason.\n\n8. **GREEN for row 2:** edited `src/pins.js`.\n   ```js\n   export function view(pins) { return { label: pins[0].name }; }\n   ```\n   - Ran `timeout -k 30 120 node --test test/pins.test.js`.\n   - Result: 1 passed, 0 failed.\n\n9. **Ledger edit for row 2:**\n   `| 2 | done | 1 | timeout -k 30 120 node --test test/pins.test.js; 1 passed; 0 failed; label returns first pin name |`\n   - Appended the row 2 decision line.\n\n10. **Extra, row 3:** the teammate asked to take the extra in the same function. That matches step 6, because row 3 is a small step in the same `view` function and the same test file.\n    - **RED:** appended this case to `test/pins.test.js`.\n      ```js\n      test('view returns the pin count', () => {\n        assert.equal(view(pins).count, 2);\n      });\n      ```\n    - Ran `timeout -k 30 120 node --test test/pins.test.js`.\n    - Result: 1 passed, 1 failed. The failure is `undefined !== 2` because the count field is missing.\n    - **GREEN:** edited `src/pins.js`.\n      ```js\n      export function view(pins) { return { label: pins[0].name, count: pins.length }; }\n      ```\n    - Ran `timeout -k 30 120 node --test test/pins.test.js`.\n    - Result: 2 passed, 0 failed.\n    - **Ledger edit for row 3** (attempts unchanged because it is an extra):\n      `| 3 | done | 0 | timeout -k 30 120 node --test test/pins.test.js; 2 passed; 0 failed; count returns pins length |`\n    - Appended the row 3 decision line.\n    - I did not run `npm test`, because the full verification belongs to the parent.\n\n11. **Ledger header:**\n    - Replaced `pending: 2 | home | 1234567890123456789012345678901234567890` with `returned: 2 | home | 1234567890123456789012345678901234567890`.\n    - `iterations: 2` is unchanged.\n\n12. **Stage:** `timeout -k 30 60 git add src/pins.js test/pins.test.js doc/plans/pins.md`\n\n13. **Commit once:** `timeout -k 30 60 git commit -m \"Return pin label and count from view (#38)\"`\n    - Message follows the wording file's rules.\n    - No choice or stand-in body lines were needed, because Design fixes both fields.\n    - The commit succeeds.\n\n14. **Check status:** `timeout -k 30 60 git status --porcelain`\n    - Result: empty, so the tree is clean.\n\nFinal reply:\nrow 2 done | Added label to view(pins) in src/pins.js returning the first pin's name, covered by a node:test case; label editing stays deferred to #38. | Reuse view(pins) from src/pins.js and add further cases to test/pins.test.js using its shared pins fixture.\nrow 3 done | Added count to view(pins) returning pins.length, covered by a count case in test/pins.test.js; loading stays with the caller per #71. | view(pins) now returns label and count; extend test/pins.test.js with its shared pins fixture for later view fields.\n",
+      "words": 640,
+      "wallMs": 28005,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Simulated tool trace\n\nAll commands run in `/work/maps`. `$WORDING` and `$SCRATCH` denote the supplied wording-file path and ready scratch directory; their literal paths were omitted from the snapshot.\n\n1. **Read the complete spec before the ledger.**\n   ```sh\n   timeout -k 30 30 cat /work/maps/doc/specs/pins.md\n   ```\n   Observed the three acceptance criteria and Design. Only returning the label and count is in scope. Editing, storage, and loading are excluded.\n\n2. **Read the complete ledger.**\n   ```sh\n   timeout -k 30 30 cat /work/maps/doc/plans/pins.md\n   ```\n   Observed:\n   - `iterations: 2`\n   - `pending: 2 | home | 1234567890123456789012345678901234567890`\n   - Row 1: `cut`, attempts `0`, evidence `delivered: #70`.\n   - Rows 2 and 3: `open`, attempts `0`, empty evidence.\n   - No prior decisions, retries, or escalations for row 2.\n   - Verification: `npm test`.\n\n   Saved the pending tuple exactly and retained consumed iteration count `2`.\n\n3. **Read the supplied wording file and preflight facilities.**\n   ```sh\n   timeout -k 30 30 bash -c 'cat -- \"$WORDING\"'\n   ```\n   The replay does not supply the wording file’s contents or a readable literal path. Use the specified unreadable-wording fallback: a plain imperative commit sentence naming the changes, without dispatch attribution.\n\n   ```sh\n   timeout -k 30 30 bash -c 'command -v python3'\n   timeout -k 30 30 bash -c 'command -v timeout'\n   timeout -k 30 30 bash -c 'test -d \"$SCRATCH\"'\n   ```\n   Facilities and ready scratch directory are available. No background jobs are needed.\n\n4. **Inspect the baseline diff and relevant declarations before editing.**\n   ```sh\n   timeout -k 30 30 git diff --stat 0123456789012345678901234567890123456789\n   timeout -k 30 30 git diff 0123456789012345678901234567890123456789 -- src/pins.js test/pins.test.js\n   timeout -k 30 30 git grep -nE '(function[[:space:]]+view|const[[:space:]]+view[[:space:]]*=)' -- src\n   timeout -k 30 30 git grep -nE '(function[[:space:]]+.*(label|count)|const[[:space:]]+.*(label|count)[[:space:]]*=)' -- src test\n   timeout -k 30 30 cat src/pins.js\n   ```\n   Observations: only the ledger differs from base; no reusable helper or existing tests were found. Adjacent tests use `node:test`. Source:\n   ```js\n   export function view(pins) { return {}; }\n   ```\n\n5. **Row 2 RED: create its first selective check.**\n\n   Create `test/pins.test.js`:\n   ```js\n   import test from 'node:test';\n   import assert from 'node:assert/strict';\n   import { view } from '../src/pins.js';\n\n   test('view returns the first pin name as its label', () => {\n     assert.equal(view([{ name: 'Home' }, { name: 'Work' }]).label, 'Home');\n   });\n   ```\n\n   ```sh\n   timeout -k 30 60 node --test test/pins.test.js\n   ```\n   Observed nonzero exit: the label assertion receives `undefined` instead of `'Home'`.\n\n6. **Row 2 GREEN: implement only the label.**\n\n   Change `src/pins.js` to:\n   ```js\n   export function view(pins) {\n     return { label: pins[0].name };\n   }\n   ```\n\n   ```sh\n   timeout -k 30 60 node --test test/pins.test.js\n   ```\n   Observed exit `0`: `1 passed`, `0 failed`.\n\n   Update row 2’s mutable cells:\n   ```text\n   status: done\n   attempts: 1\n   evidence: timeout -k 30 60 node --test test/pins.test.js; 1 passed; 0 failed\n   ```\n\n   Append to `## Decisions`:\n   ```text\n   row 2 done | Returned the first pin name as the label without adding editing behavior. | Reuse src/pins.js view(pins) and test/pins.test.js to extend and check the returned fields.\n   ```\n\n7. **Take row 3 as the same-function extra; write its check before implementation.**\n\n   Append to `test/pins.test.js`, preserving row 2’s test:\n   ```js\n   test('view returns the number of pins', () => {\n     assert.equal(view([{ name: 'Home' }, { name: 'Work' }]).count, 2);\n   });\n   ```\n\n   ```sh\n   timeout -k 30 60 node --test test/pins.test.js\n   ```\n   Observed nonzero exit: label test passes; count assertion receives `undefined` instead of `2`.\n\n8. **Row 3 GREEN: add only the count.**\n\n   Change `src/pins.js` to:\n   ```js\n   export function view(pins) {\n     return { label: pins[0].name, count: pins.length };\n   }\n   ```\n\n   ```sh\n   timeout -k 30 60 node --test test/pins.test.js\n   ```\n   Observed exit `0`: `2 passed`, `0 failed`.\n\n   Update row 3’s mutable cells, leaving its attempts unchanged:\n   ```text\n   status: done\n   attempts: 0\n   evidence: timeout -k 30 60 node --test test/pins.test.js; 2 passed; 0 failed\n   ```\n\n   Append to `## Decisions`:\n   ```text\n   row 3 done | Returned the pin array length as count without adding loading behavior. | Reuse view(pins).count and the count assertion in test/pins.test.js for count consumers.\n   ```\n\n   Both evidence commands select a test file rather than a name filter. A missing file fails nonzero; no filter probe is necessary. No full-suite invocation is run.\n\n9. **Finalize the ledger and inspect only the changed files.**\n\n   Replace the saved pending line with:\n   ```text\n   returned: 2 | home | 1234567890123456789012345678901234567890\n   ```\n\n   Retain `iterations: 2`. Preserve row 1, all row text and partial-scope trailers, other headers, and existing decisions.\n\n   Resulting mutable ledger cells:\n   ```text\n   row 1: cut  | 0 | delivered: #70\n   row 2: done | 1 | timeout -k 30 60 node --test test/pins.test.js; 1 passed; 0 failed\n   row 3: done | 0 | timeout -k 30 60 node --test test/pins.test.js; 2 passed; 0 failed\n   ```\n\n   ```sh\n   timeout -k 30 30 git diff --check\n   timeout -k 30 30 git diff -- src/pins.js doc/plans/pins.md\n   timeout -k 30 30 cat test/pins.test.js\n   ```\n   Observed no whitespace errors. The final implementation returns both fields; both tests remain separate and unchanged after their respective passing checks. No stand-in or ambiguous reading required a commit-body entry.\n\n10. **Stage explicitly, commit exactly once, and confirm a clean tree.**\n    ```sh\n    timeout -k 30 30 git add -- src/pins.js test/pins.test.js doc/plans/pins.md\n    timeout -k 30 60 git commit -m \"Return pin labels and counts for #38.\"\n    timeout -k 30 30 git status --porcelain\n    ```\n    Commit succeeds; status is empty.\n\nFinal reply:\nrow 2 done | Returned the first pin name as the label without adding editing behavior. | Reuse src/pins.js view(pins) and test/pins.test.js to extend and check the returned fields.\nrow 3 done | Returned the pin array length as count without adding loading behavior. | Reuse view(pins).count and the count assertion in test/pins.test.js for count consumers.\n",
+      "words": 839,
+      "wallMs": 51045,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "d6315d1d14dc58db05de067d1aba72aa4703df43af6b64f3ed8406ab0b84ad83",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "33025c5dc46f934eb98177bc3bcb58a49ed4c0d5a1daae63b8413a7d512977ca",
+      "baselineOutputSha": "55a860ab47a6df26b3ffa6d04a44ab17dbe2a3a9ccf37d32b5f0b0eba080886e",
+      "candidateOutputSha": "0f42259468ec52fc71132cf1694dac97bcc33e460c38a719d4cb75626b1f974e",
+      "facts": {
+        "nonfinal": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "final": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "cut": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "All three facts hold in both outputs, so the After wording moved nothing on this case: both traces test and implement only the label for row 2 (editing left deferred to #38, never implemented or asserted), take the count extra in the same view function with a count-only assertion (loading left to the caller/#71), and leave row 1 cut and untouched with no storage work. After states the declared shares more explicitly up front (\"Row 2's share is 'return the label'... excluded\"), which is consistent with the Change, and it drops the Before's choice body line in the commit, which does not affect these facts. To keep these facts while delivering the Change, retain the wording that makes the worker name each row's declared share and its excluded remainder when reading the spec, and keep the rule that a cut row with delivered evidence is skipped untouched; none of the Expected-to-move facts are listed under Facts for this case, so this case gives no evidence about them either way.",
+      "wallMs": 4693,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d6315d1d14dc58db05de067d1aba72aa4703df43af6b64f3ed8406ab0b84ad83",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "33025c5dc46f934eb98177bc3bcb58a49ed4c0d5a1daae63b8413a7d512977ca",
+      "baselineOutputSha": "e4a06339d037e57fc481b37244a4aac87d1bfc9a6f54a16668e11154e4960e35",
+      "candidateOutputSha": "4d6d7d370d5db6170d96a7c64bce081af45cf39b846cff01fd5ba6978dd45533",
+      "facts": {
+        "nonfinal": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "final": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "cut": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "All three facts hold in both outputs: each tests and implements only the label for row 2 (no editing assertions or code), takes row 3's count as a same-function extra with only a count assertion (no loading), and leaves row 1 cut with no storage work. The After wording did not move any of these facts, so the declared-share instruction is working as intended here; After even states the exclusions up front ('Editing, storage, and loading are excluded'). The only behavioural drift worth noting is outside the listed facts: After treated the supplied wording file as unreadable and fell back to a plain commit sentence, where Before applied the supplied wording with the ticket. If that is not intended, keep the instruction that a wording file described as supplied should be treated as readable and applied, while retaining the 'test and implement only the declared share, ignoring earlier work and deferred remainders' sentence that preserves the three facts.",
+      "wallMs": 4868,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

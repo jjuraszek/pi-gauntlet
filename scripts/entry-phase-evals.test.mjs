@@ -10,11 +10,11 @@ import { isAssessedCandidate } from './replay-facts.mjs';
 import { readRecord, cellReusable, judgmentCurrent } from '../eval/lib/records.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-// Reconstruct each recorded baseline even after main advances.
+// The expanded gauntlet target includes slices absent from these two archived baselines.
 const gauntletBase = 'c8e0ba7f7cf517e7054e41bd87f1175de05212e4';
-for (const [target, sample, base] of [
-  ['gauntlet', 'handoff-follows-pointer', gauntletBase],
-  ['gauntlet', 'ordinary-request-no-run', gauntletBase],
+for (const [target, sample, base, archivedBaseSha] of [
+  ['gauntlet', 'handoff-follows-pointer', gauntletBase, 'ce88fae4fb7f734f9bdf8bd8cd5194f8b92e0166319d6e530988c1fe1164ae9d'],
+  ['gauntlet', 'ordinary-request-no-run', gauntletBase, '438a903a8414ba63f5b3ec0cdd3bf9fe790a7998f7b7a67a0903a42805658b85'],
   ['gatekeep-pr', 'overrides-own-block-only', 'f55aa792a3f7a824761c9ddf5534b4368e906d83'],
 ]) test(`${target}/${sample}: both candidate models meet every must-hold`, () => {
   const prep = prepareTarget({ root, target, sample, base });
@@ -24,8 +24,9 @@ for (const [target, sample, base] of [
   const skillSha = sha256(plan.candSkill);
   const intentSha = sha256(intentBody(prep.intentText));
   const historical = isAssessedCandidate(target, sample, after, skillSha, intentSha);
+  const baseSha = historical && archivedBaseSha ? archivedBaseSha : sha256(plan.baseSkill);
   for (const model of MODELS.replay) {
-    for (const [record, replaySha] of [[before, sha256(plan.baseSkill)], [after, historical ? after.skillSha : skillSha]]) {
+    for (const [record, replaySha] of [[before, baseSha], [after, historical ? after.skillSha : skillSha]]) {
       assert.ok(cellReusable(record, model, { kind: prep.target.kind, assembly: prep.target.assembly, thinking: MODELS.thinking,
         skillSha: replaySha, inputSha: plan.input }), `${model}: missing or stale replay`);
     }

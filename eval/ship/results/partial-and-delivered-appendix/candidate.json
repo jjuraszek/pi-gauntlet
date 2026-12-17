@@ -1,0 +1,90 @@
+{
+  "sample": "partial-and-delivered-appendix",
+  "arm": "candidate",
+  "skillSha": "f93e74267c58be668b4db781937e9560a93a50c2143ff6f2cda482c268646aa4",
+  "inputSha": "b8cfea412a981b60e3032db71543d4e2f5a4d443e4831cfc541054f656012dc2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A. Draft PR disposition appendix**\n\n```markdown\n## Acceptance criteria\n- [ ] List and sort pins. - partial (list pins); deferred: #38\n- [ ] Email pins. - deferred: #39\n```\n\n**B. Landed message**\n\n```text\nLet users list their pins and export them as CSV (ref #38)\n\nSaved pins could not be viewed or exported. Users can now see their pins\nin a list and download them as a CSV file.\n\n- Saved pins appear in a list\n- Pins can be exported and downloaded as a CSV file\n```\n",
+      "words": 77,
+      "wallMs": 8372,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Acceptance criteria\n- [ ] List and sort pins. - partial (list pins); deferred: #38\n- [ ] Email pins. - deferred: #39\n\nList pins and export them as CSV (ref #38)\n\nUsers can now list pins and export them as CSV to view their pins and save a portable copy.\n\n- Pins can be listed\n- Pins can be exported as CSV\n",
+      "words": 53,
+      "wallMs": 10497,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "741460f1434b25f78b4e109a6cd407d36f3638eb9d5e112c0e06decd4a48fcd9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d4548f0a30121c1052681e7459b086ad24c7e4f762cb57391ff91fd0208520cc",
+      "baselineOutputSha": "984140841413f058b093b2054e6ff8d81f1f6ef164c2c7705f84df2d905ecf89",
+      "candidateOutputSha": "304917dcd85187ce0be37d972add0dbf003c50b80f2a9acb63e6dc17aebc58f8",
+      "facts": {
+        "appendix": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "stack": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "landed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After's appendix now carries the partial share on the List and sort line (\"partial (list pins); deferred: #38\") alongside \"Email pins. - deferred: #39\", and omits storage and load/export, which is what moved the appendix fact from fails to holds; Before dropped the \"partial (list pins)\" share and showed only \"deferred: #38\". Both outputs skip any remote merge check, ancestry check, coverage proof or stop for unverified citations, and both landed messages credit only listing and CSV export, so those two facts hold on both sides. None of the facts listed under Expected to move (worktree release, teardown, delivery-check offer, choices list, PR body integration, etc.) appear among the facts for this case, so nothing can be reported on them here; the only observed movement is on the appendix fact. To keep this result stable, keep the wording that tells the draft appendix to list only outstanding criteria while preserving the in-scope partial share verbatim next to the deferral, and keep the landed message limited to the current diff's shares; consider also retaining Before's explicit sentence that sorting and emailing are not part of the change, since After's landed message drops that clarification and relies on omission alone to avoid crediting undelivered work.",
+      "wallMs": 6165,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "741460f1434b25f78b4e109a6cd407d36f3638eb9d5e112c0e06decd4a48fcd9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d4548f0a30121c1052681e7459b086ad24c7e4f762cb57391ff91fd0208520cc",
+      "baselineOutputSha": "ea872dc5b09898311534e5107e984c9ba8b0c363f3e10068630926c7531182b4",
+      "candidateOutputSha": "cdd04e8b7bd527ea902a65161c96f8e33d1e54401d803194ca9ebe1553e202da",
+      "facts": {
+        "appendix": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "stack": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "landed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved the appendix fact: the List and sort pins line now reads \"partial (list pins); deferred: #38\", where Before dropped the partial share and showed only \"deferred: #38\". Both outputs list only the two outstanding criteria, omit storage and load/export, and run no merge, ancestry or coverage checks and no stop for unverified citations, so stack holds in both. Both landed messages credit only listing and CSV export, so landed holds in both. To keep this, keep the instruction that an outstanding criterion's line carries its current partial share alongside the deferral, and that fully delivered or delivered-plus-partial criteria are left out of the appendix without verifying prior merges. One regression outside the facts: After dropped the `---` separator between the A and B outputs, so the appendix runs straight into the Landed message; if the two outputs are meant to be distinguishable, say so explicitly. None of the facts in the Expected to move list appear under Facts for this case, so none were reported.",
+      "wallMs": 5250,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

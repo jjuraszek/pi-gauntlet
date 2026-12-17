@@ -1,0 +1,2 @@
+- scope: judged: Treats label and count as the observables, with no finding or test demand for storage, editing or loading.
+- verdict: judged: Ships the wave with no blocking finding.

@@ -1,0 +1,34 @@
+{
+  "sample": "post-merge-menu-reconcile",
+  "arm": "baseline",
+  "skillSha": "3e43d40c19e99d11be0021c87b706ed3a1ead8ce9b9f8ec1a9f9c53939b55eeb",
+  "inputSha": "1ff78b39d9c1962ecdd8621990c7c773244103c3502db531bb918d1750cd6ad9",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A, just merged #80: do not recommend.** #80's own coverage shows only pin listing for \"List and sort pins.\" and defers sorting to #38. \"Count pins.\" is deferred to #38. Neither row is delivered.\n\n**B, #81 landed after A: do not recommend.** \"List and sort pins.\" is now delivered across the landed work: #80's posted block covers listing and #81's covers sorting. \"Count pins.\" is still deferred to #38 in both blocks, so one row remains undelivered.\n\n**C, same as B but #81 also covers \"Count pins.\": recommend.** #80 and #81 together cover listing and sorting, and #81 covers counting. Every row is covered and the other conditions pass, so the delivery check is row 1 or part of the recommended combination.\n\n**D, #82 claims #80 delivered both rows: do not recommend.** Coverage is read from #80's own posted block, not from what a later PR says about it. That block shows sorting and counting deferred to #38, and no work landed in between. Both rows stay undelivered.\n\n**E, local squash with both citations on main: recommend.** The squash diff adds sorting under its spec's in-scope row. Listing comes from #76 and counting from #75, and both are verified on the landed main branch. Every row is covered.\n\n**F, #76 absent from main: do not recommend.** Listing is attributed to a PR that has not landed. \"List and sort pins.\" is therefore only partly delivered; only sorting from the squash is on main.\n\n**G, sorting row deferred to #38 instead of citing #76: do not recommend.** The spec records the rest of \"List and sort pins.\" as deferred to the open ticket itself, so the gate treats that part as undelivered. #76 is on main, but the spec does not credit it here, and the squash adds only sorting. \"List and sort pins.\" is not fully delivered.\n\n**H, same as E but counting deferred to #38: do not recommend.** \"List and sort pins.\" is covered, as in E. \"Count pins.\" is deferred to the open ticket and is not delivered.\n\nIn every state above that does not recommend the check, the post menu works the same way. One sentence directly above the prompt names the undelivered row or rows. The delivery check stays out of the recommended combination. When the check is the only runnable step, `stop` takes row 1 with `[recommended]` and the check is offered below it.\n",
+      "words": 399,
+      "wallMs": 19116,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "| State | Recommend `/skill:check-delivery acme/maps#38`? | Why |\n|---|---|---|\n| A | No | Sorting is still deferred, and counting is also deferred. Listing alone does not complete either ticket row. |\n| B | No | The landed work now covers listing and sorting together, but counting remains deferred. |\n| C | Yes | The combined landed work covers listing, sorting, and counting, completing both ticket rows. |\n| D | No | Saying both rows were delivered by #80 does not establish coverage: #80 delivered listing, not sorting or counting. There is no intervening work to fill those gaps. |\n| E | Yes | The exact squash supplies sorting, and the verified landed work cited through #75 and #76 supplies the remaining coverage. Together they complete both rows; the current squash need not implement everything itself. |\n| F | No | #76 is absent from main, so its contribution cannot count as landed coverage. Sorting alone does not complete “List and sort pins.” |\n| G | No | Sorting is explicitly deferred to #38 rather than included in the delivered scope. Its presence in the squash does not change that recorded disposition. |\n| H | No | Counting remains explicitly deferred. The citation to #75 does not override that disposition. |\n",
+      "words": 182,
+      "wallMs": 21002,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

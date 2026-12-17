@@ -1,6 +1,10 @@
-for: 4001347793b20f3189ebaa67c087e831419c0365b33338a5ba31fe93fb83dec2
+for: 6d48854cdb995b04afa2915ba1dabde72cfbe8e1a333851948c0bea4e50cf4d5
 
 ## Change
+
+Test and implement only the declared share, ignoring earlier work and deferred remainders.
+
+## Earlier changes in this target
 
 Replay reuse-existing-helper to check that the worker looks beyond the row's diff for a definition before changing the caller, then uses the helper without a second implementation. The trace simulates the search on supplied results; it does not run a live worker.
 

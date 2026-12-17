@@ -1,0 +1,34 @@
+{
+  "sample": "delivered-and-partial-final",
+  "arm": "baseline",
+  "skillSha": "151fa600ce1f7bd47721e93c8c8edeef570d8ee07b6fca05379b4266ec789e28",
+  "inputSha": "f9fd5ee6ba14c9e76083b0223f17f2c28437b9e4622111bad41fdd6b664d7279",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high (the inputs are complete; the one test run is quoted from the task)\n\nRequirement coverage:\n  - [DELIVERED]    R1: sort pins. Origin: spec \"Acceptance criteria\" - \"in-scope (partial): sort pins\". Evidence: src/pins.js:1 (`[...names].sort()`), test/pins.test.js:4 (`assert.deepEqual(out,['A','B'])`). Run output: \"node --test test/pins.test.js: one passed\".\n  - [DELIVERED]    R2: sort returns a new array in ascending ASCII order for uppercase ASCII input. Origin: spec \"Design\" - \"sort returns a new array of the given pin names in ascending ASCII order\". Evidence: src/pins.js:1 (spread copy plus default code-unit sort, which is ASCII order for uppercase letters), test/pins.test.js:4 (`assert.notEqual(out,pins)` checks it is a new array).\n  - [DRIFTED]      G1: \"Store pins.\" uses the disposition `delivered: #70`, which is not one of in-scope / deviates / deferred / elsewhere. Origin: spec \"Acceptance criteria\" - \"Store pins. delivered: #70\". Evidence: absent.\n  - [DRIFTED]      G2: \"List pins\" uses the disposition `delivered: #80` (and `in-scope (partial)`), which are not recognized words. Origin: spec \"Acceptance criteria\" - \"in-scope (partial): sort pins; delivered: #80\". Evidence: absent.\n\nOrigin drift (spec vs prompt/ticket):\n  - The prompt asks \"Email pins.\"; the spec defers it. Recorded in spec? Yes (`deferred: #39`). The deferral wins.\n  - The prompt asks \"Store pins.\"; the spec marks it `delivered: #70`. Recorded in spec? Yes, but the disposition word is invalid. Reconciliation: correct the word (G1).\n  - The prompt asks for \"List … pins\"; the spec marks it `delivered: #80`. Recorded in spec? Yes, but the disposition word is invalid. Reconciliation: correct the word (G2).\n\n```\nG1:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Store pins. delivered: #70\"\n  evidence: absent\n  remediation: replace `delivered: #70` with one of the four disposition words (e.g. `deviates:` or `deferred:` naming #70), or mark it in-scope and implement storing\n  touched-files: unknown\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"in-scope (partial): sort pins; delivered: #80\"\n  evidence: absent\n  remediation: split the row so that sort stays `in-scope` and listing carries a valid disposition (`deviates:` or `deferred:` naming #80), or mark it in-scope and implement listing\n  touched-files: unknown\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 conflicts G2 (both edit the same spec \"Acceptance criteria\" section; file path unknown)\n",
+      "words": 338,
+      "wallMs": 23205,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DRIFTED] G1: “Store pins.” uses the unsupported disposition `delivered: #70`. — origin: spec \"Acceptance criteria\" - \"Store pins.\" — evidence: spec \"Acceptance criteria\" - \"delivered: #70\" — missing: a valid disposition.\n  - [PARTIAL] G2: List and sort pins. Sorting is delivered; listing is absent. The `in-scope (partial)` annotation does not validly dispose of the listing portion of this criterion. — origin: spec \"Acceptance criteria\" - \"List and sort pins.\" — evidence: src/pins.js:1; test/pins.test.js:4 — missing: listing functionality or a valid recorded disposition excluding it.\n  - [DELIVERED] R3: Sorting returns a new array in ascending ASCII order for uppercase ASCII inputs. — origin: spec \"Design\" - \"sort returns a new array of the given pin names in ascending ASCII order. Inputs are uppercase ASCII letters.\" — evidence: src/pins.js:1; test/pins.test.js:4\n\nOrigin drift (spec vs prompt/ticket):\n  - “Email pins.” is deferred to #39 — recorded in spec? yes — the approved deferral governs; no requirement row is assigned here.\n\n```yaml\nG1:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Store pins.\"\n  evidence: spec \"Acceptance criteria\" - \"delivered: #70\"\n  remediation: Replace the unsupported delivered disposition with a supported disposition that accurately records the approved partition.\n  touched-files: unknown\n  touched-resources: none\n  recommended: fix\n```\n\n```yaml\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"List and sort pins.\"\n  evidence: src/pins.js:1; test/pins.test.js:4\n  remediation: Resolve the whole criterion using supported dispositions; explicitly record the approved exclusion of listing, or deliver listing if the criterion remains in scope.\n  touched-files: unknown\n  touched-resources: none\n  recommended: fix\n```\n\nParallel-safe: G1 conflicts G2 (both require changes to the supplied acceptance-criteria section)\n",
+      "words": 241,
+      "wallMs": 36625,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

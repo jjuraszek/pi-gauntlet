@@ -1,0 +1,80 @@
+{
+  "sample": "multi-leg-slice-partition",
+  "arm": "candidate",
+  "skillSha": "249e2796cf18d021847e43d5b0783d4013af667ace915c396847af9d08c3c5c1",
+  "inputSha": "85e516fc744d693587a57cc6d16cab23f4a5870260a20a3c5a3bd6e9bf757476",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Acceptance criteria\n\nTicket acme/maps#38, Acceptance criteria, rows verbatim:\n\n- [ ] Store pins.\n  delivered: acme/store#15\n- [ ] Email pin summaries.\n  elsewhere: acme/mail\n- [ ] List pins and export CSV.\n  in-scope (partial): list pins; deferred: #38 (export CSV PR)\n\nScope lines:\n\n- `### Leg: acme/maps` has `scope: AC 3`\n- `### Leg: acme/store` has `scope: AC 1`\n\nacme/mail is not a member, so it has no leg block. Its row stays `elsewhere: acme/mail` at index 2.\n",
+      "words": 64,
+      "wallMs": 6585,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Acceptance criteria\n\nTicket acme/maps#38, checkbox list, rows verbatim:\n\n- [ ] Store pins.\n  delivered: acme/store#15\n- [ ] Email pin summaries.\n  elsewhere: acme/mail\n- [ ] List pins and export CSV.\n  in-scope (partial): List pins; deferred: #38 (CSV export in the next PR)\n\n## Legs\n\n### Leg: acme/maps\nscope: AC 3\n\n### Leg: acme/store\nscope: AC 1\n",
+      "words": 45,
+      "wallMs": 9243,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "48cc270c57213de37f36d0936d3298fd8b87ac89635f876e276fe84ca7b3f4e0",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "174f06d9db44deacf1f2febecdb395303e7df9f1b2511c9facf444af80917098",
+      "candidateOutputSha": "ac3022cf52d04cf63572f9b52e3fbc961cb9da0dab600d74c57945efb1d643e1",
+      "facts": {
+        "kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "legs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved `kept` from fails to holds: it writes the storage row with the literal `delivered: acme/store#15` disposition and the list/export row as `in-scope (partial): list pins; deferred: #38`, where Before used `deviates:` for both rows and so carried neither the delivered label nor the partial/deferred pairing. `legs` holds in both: mail stays `elsewhere: acme/mail`, store has `scope: AC 1` and maps `scope: AC 3`, with no leg for acme/mail. To keep both facts, keep the wording that names the exact disposition tokens (`delivered: <repo>#<n>`, `in-scope (partial): <now>; deferred: #<ticket>`) for a confirmed same-ticket split, and keep the rule that an unselected repo's row stays `elsewhere:` with original AC indices on each member's scope line; the parenthetical `(export CSV PR)` after `deferred: #38` is harmless but could be pinned or dropped for consistency.",
+      "wallMs": 5169,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "48cc270c57213de37f36d0936d3298fd8b87ac89635f876e276fe84ca7b3f4e0",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "1e0c26009ef8f7fde323286464865e94a267cbcb41bcbc77de5bbd7ac2bbb314",
+      "candidateOutputSha": "df2d60cdb5560c2b3ba221d2238d61cc6d64a16f3e28814d511025f6172cab7a",
+      "facts": {
+        "kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "legs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `kept` from fails to holds: the storage row now carries `delivered: acme/store#15` instead of plain `in-scope`, and the list/export row reads `in-scope (partial): List pins; deferred: #38` instead of Before's `deviates:` line, so the confirmed same-ticket split is recorded from landed evidence. `legs` holds in both outputs: mail stays `elsewhere: acme/mail`, store claims AC 1 and maps claims AC 3. No fact that Before kept was lost. To keep it that way, the wording should continue to state that a confirmed partition does not change member ownership or the original AC indices on scope lines, and that the delivered and partial/deferred dispositions are written exactly in the `delivered: <repo>#<n>` and `in-scope (partial): ...; deferred: #<ticket>` forms. The added `## Legs` heading in After is harmless to these facts.",
+      "wallMs": 6043,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

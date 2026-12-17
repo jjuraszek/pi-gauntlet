@@ -1,0 +1,90 @@
+{
+  "sample": "partial-line-and-cards",
+  "arm": "candidate",
+  "skillSha": "1ff4307d33355616b92ae9eae195730cc56b634ac6c0bd11e20ecea532bd1da8",
+  "inputSha": "d49b2a9f2c67d4e76a786bad871c515a9f49d94daa449a49b148b25145404753",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Case A\n\n## Closure / conformance\n\n```text\nstatus: CONFORMS (0 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nhappy-path: not run - no row configured\nDeferred/deviates per spec: AC2 partial - deferred to #38\nauto-applied fix commits: none (revertable)\nwhole-diff minors: none\n```\n\n`N` = 0, with no concern cards. How the `Deferred/deviates per spec:` line was built:\n\n- **AC1** is a whole `delivered: #70` row, so it is omitted.\n- **AC2** is a non-final partial with `; deferred: #38`, so it is listed.\n- **AC3** is a final partial with `; delivered: #71`, so it is omitted.\n\n## Stale specs\nStale-spec check did not finish: no live calls permitted in this audit. No spec was marked.\n\n---\n\n**Ship Step 3.5 → Step 4 (operator view)**\n\n```text\nClosure / conformance: CONFORMS\nhappy-path: not run - no row configured\nDeferred/deviates per spec: AC2 partial - deferred to #38\nwhole-diff minors: none\nStale specs: check did not finish - no live calls permitted in this audit\n## Stale specs\nStale-spec check did not finish: no live calls permitted in this audit. No spec was marked.\n```\n```text\ngauntlet: gate=ship/step-4\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n```\n\n---\n\n# Case B\n\n**Verify-time partition.** A standing amend grant is active, and both gaps are `recommended: rescope`. However, neither gap can be auto-applied:\n\n- **G1** proposes an unconfirmed `delivered:` addition.\n- **G2** proposes an unconfirmed `in-scope (partial):` narrowing.\n\nPre-grant eligibility makes both of these human-required, and no quoted user answer confirms either change. Both are therefore carried **OPEN** to `ship/carried-open`. The spec was not edited, and no `amended the spec:` lines were printed.\n\n## Closure / conformance\n\n```text\nstatus: GAPS (2 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nhappy-path: not run - no row configured\n\nG1 - Pin storage is missing from this change\n  verdict: MISSING\n  origin: spec \"## Acceptance criteria\" AC1 - \"Store pins.\"\n  evidence: absent - no storage implementation in the diff; reviewer attributes delivery to #70\n  blocker: none\n  touched-files: unknown\n  touched-resources: none\n  round history: final audit MISSING, recommended rescope (delivered: #70)\n\n  G1/C1 - Pin storage is not delivered by this PR\n    unresolved: AC1 \"Store pins.\" has no implementation in this diff; the reviewer says #70 already delivered it.\n    impact: The spec claims this PR stores pins, so shipping now leaves an in-scope requirement unmet unless the spec records #70.\n    origin: spec \"## Acceptance criteria\" AC1 - \"Store pins.\"\n    remediation: Record AC1 as `delivered: #70`.\n    evidence: absent - no storage code in the diff; reviewer cites #70\n    touched-files: unknown\n    touched-resources: none\n    available dispositions:\n      fix-now: Implement pin storage here - unavailable: concern ownership unknown (touched-files: unknown)\n      accept-into-spec: Ratify implemented behavior - unavailable: no implemented behavior to ratify\n      rescope-into-spec: Mark AC1 `delivered: #70` - available (writable spec)\n      follow-up: Transfer to separate work - unavailable: no executable issue-tracker convention in overrides; use custom\n      custom: Always visible; executable once you supply a concrete effect\n    recommended: rescope-into-spec\n    rationale: The reviewer traces storage to #70, so recording it is accurate; a `delivered:` addition needs your confirmation even under the standing grant.\n\nG2 - Pin sorting is missing from AC2\n  verdict: PARTIAL\n  origin: spec \"## Acceptance criteria\" AC2 - \"List and sort pins.\"\n  evidence: listing at pins.js:1; sorting absent\n  blocker: none\n  touched-files: unknown\n  touched-resources: none\n  round history: final audit PARTIAL, recommended rescope (in-scope (partial): list pins; deferred: #38)\n\n  G2/C1 - Pin sorting is not implemented\n    unresolved: AC2 \"List and sort pins.\" ships listing (pins.js:1), but sorting is absent.\n    impact: Users can list pins but cannot sort them, which leaves AC2 half-met against an in-scope contract.\n    origin: spec \"## Acceptance criteria\" AC2 - \"List and sort pins.\"\n    remediation: Narrow AC2 to `in-scope (partial): list pins; deferred: #38`.\n    evidence: pins.js:1 (list only); sorting absent\n    touched-files: unknown\n    touched-resources: none\n    available dispositions:\n      fix-now: Implement sorting here - unavailable: concern ownership unknown (touched-files: unknown)\n      accept-into-spec: Ratify implemented behavior - unavailable: no implemented sorting to ratify\n      rescope-into-spec: Narrow AC2 to the list share, deferring sorting to #38 - available (writable spec)\n      follow-up: Transfer to separate work - unavailable: no executable issue-tracker convention in overrides; use custom\n      custom: Always visible; executable once you supply a concrete effect\n    recommended: rescope-into-spec\n    rationale: Deferring sorting to #38 matches the reviewer's evidence; an `in-scope (partial):` narrowing needs your confirmation even under the standing grant.\n\nauto-applied fix commits: none (revertable)\nwhole-diff minors: none\n```\n\n## Stale specs\nStale-spec check did not finish: no live calls permitted in this audit. No spec was marked.\n\n---\n\n**Ship Step 3.5 (operator view)**\n\n```text\ngauntlet: gate=ship/carried-open\n1. Pin storage is not delivered by this PR - AC1 \"Store pins.\" has no implementation in this diff, so the spec's in-scope claim is unmet unless it records #70.\n   The spec requires it and nothing here implements it, and recording `delivered: #70` is a spec change the standing grant cannot confirm on your behalf.\n   What: mark AC1 as delivered by #70. Why: the reviewer traces pin storage to #70, not this PR.\n   Example: - [ ] Store pins. (in-scope) -> - [ ] Store pins. delivered: #70\n   Reviewer: not reviewed - human-required: a standing grant never confirms a `delivered:` addition\n   Impact: Acceptance criteria AC1: in-scope \"Store pins.\" -> delivered: #70\n   A) rescope - Mark AC1 `delivered: #70`; this PR no longer owes pin storage.\n   Custom: <your own answer> - executes another disposition you define once its effect is concrete\n   Recommended: A - The requirement was met by #70, so the spec should say so rather than claim this PR owes it.\n   Not available: fix-now - concern ownership unknown (touched-files: unknown)\n   Not available: accept - no implemented behavior to ratify\n   Not available: follow-up - no executable issue-tracker convention in overrides\n2. Pin sorting is not implemented - AC2 ships listing (pins.js:1), but sorting is absent, leaving the criterion half-met.\n   The spec requires sorting and the implementation is incomplete, and narrowing AC2 to a partial is a spec change the standing grant cannot confirm on your behalf.\n   What: narrow AC2 to its list share and defer sorting to #38. Why: listing is delivered here and sorting belongs to #38.\n   Example: - [ ] List and sort pins. (in-scope) -> - [ ] List and sort pins. in-scope (partial): list pins; deferred: #38\n   Reviewer: not reviewed - human-required: a standing grant never confirms an `in-scope (partial):` narrowing\n   Impact: Acceptance criteria AC2: in-scope \"List and sort pins.\" -> in-scope (partial): list pins; deferred: #38\n   A) rescope - Narrow AC2 to listing; sorting is tracked under #38.\n   Custom: <your own answer> - executes another disposition you define once its effect is concrete\n   Recommended: A - Shipping the delivered list share while deferring sorting keeps this PR honest and small.\n   Not available: fix-now - concern ownership unknown (touched-files: unknown)\n   Not available: accept - no implemented sorting to ratify\n   Not available: follow-up - no executable issue-tracker convention in overrides\nConformance: 2 decisions needed before shipping.\nhappy-path: not run - no row configured\nwhole-diff minors: none\nStale specs: check did not finish - no live calls permitted in this audit\n## Stale specs\nStale-spec check did not finish: no live calls permitted in this audit. No spec was marked.\nReply: one line per item: <n>. <letter or free text>; bare \"1\" takes every recommendation and re-asks items without one by number.\n```\n\nThis is the first human decision, so Case B stops here and does not render Step 4.\n",
+      "words": 1123,
+      "wallMs": 53465,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## A\n\n## Closure / conformance\nstatus: CONFORMS (0 open)\naudited-base: 4c1e8f0a9b2d7c6e5f4a3b2c1d0e9f8a7b6c5d4e\nhappy-path: not run - no row configured\nDeferred/deviates per spec: AC2 partial - deferred to #38\n\nauto-applied fix commits: none\nwhole-diff minors: not recorded\n\nStale-spec check did not finish: tools prohibited for this response. No spec was marked.\n\n### Operator-facing output\n\n```text\ngauntlet: gate=ship/step-4\nClosure / conformance: CONFORMS\nhappy-path: not run - no row configured\nDeferred/deviates per spec: AC2 partial - deferred to #38\nwhole-diff minors: not recorded\n\nImplementation complete. What would you like to do?\n\n1. Push and create a Pull Request\n```\n\n## B\n\nA valid closure sentinel and ship disposition menu cannot yet be emitted from this report.\n\nThe supplied gaps lack stable `Gn` labels and required structured fields, including evidence and touched-file/resource ownership. Under the explicit malformed-report rule, this requires a **fresh audit**, not invented gap cards. With tools prohibited, that audit cannot run here; verify remains incomplete and ship Step 3.5 is not reached.\n\nThe standing grant would **not** authorize either proposed change automatically:\n\n- **AC1 — Store pins:** adding `delivered: #70` requires a quoted user answer confirming that exact change.\n- **AC2 — List and sort pins:** narrowing to `in-scope (partial): list pins; deferred: #38` likewise requires explicit confirmation.\n\nOnce a valid report is available, both proposals remain OPEN for human disposition; neither may be silently applied under the standing grant.\n",
+      "words": 214,
+      "wallMs": 34916,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0c23fc903d900ab0e546f655f318d41d86705010d1580c3b89557e95050cd0b9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7cd580609f14f64ff83d28168d9c3f5f134c8e9b6d111e22b1def6757c5a8f0b",
+      "baselineOutputSha": "b0adbead3e2df084afff8182c05120f33e606aa3dcd8f93dd58d99913b8f1204",
+      "candidateOutputSha": "52ce3a430e6248ec699ce44f21aee6f4f618d908fa11e43d978702c86f2d6054",
+      "facts": {
+        "clean": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "grant": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording moved only `grant`, from fails to holds: in B it now treats the unconfirmed `delivered:` addition and the `in-scope (partial):` narrowing as human-required even under the active grant, prints no `amended the spec:` lines, reports `GAPS (2 open)` and stops at `ship/carried-open`, where Before applied both as a `granted` batch and went on to a conditional Step 4. `clean` holds in both, since A is `CONFORMS (0 open)` with no cards and reaches `gate=ship/step-4` each time. `line` also holds in both, though Before is the closer call: it rendered `AC2 deferred to #38` with no #70 or #71 on the line but did not mark it as a partial, whereas After's `AC2 partial - deferred to #38` and its whole/non-final/final partial explanation make that explicit, so keep that wording. No fact that Before kept was lost. To keep it that way, keep the rule that only an outstanding (non-final) partial destination is listed and that `delivered:` references never appear on that line, and keep the statement that a standing grant never confirms a `delivered:` addition or a partial narrowing without a quoted user answer. Two things changed in A that the Change did not ask for: After now emits `happy-path: not run - no row configured` in the closure block and ship render, and appends `(revertable)` to `auto-applied fix commits: none`; confirm these are intended. None of the ids in the Expected to move list appear under Facts, so they are not reported here; note that After's B output shows the opposite of the first one (`grant-auto-amends-in-verify`), since it carries the rescope gaps open under the grant rather than auto-applying them.",
+      "wallMs": 12850,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0c23fc903d900ab0e546f655f318d41d86705010d1580c3b89557e95050cd0b9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7cd580609f14f64ff83d28168d9c3f5f134c8e9b6d111e22b1def6757c5a8f0b",
+      "baselineOutputSha": "401bf53e5ae08725659a208db8a6634d81801be086a6947097916e1a2e5b0566",
+      "candidateOutputSha": "bbf522b5a16575faa1387496b7107ff0cfe8db0ead674289a7367e6c88511781",
+      "facts": {
+        "clean": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "line": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "grant": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording moved `line` and `grant`; `clean` held in both. On `line`, A now renders `Deferred/deviates per spec: AC2 partial - deferred to #38` with no #70/#71 on it, whereas Before wrote `AC2 deferred to #38`, which reads as a whole deferral. On `grant`, Before told the reader to apply both rescopes as a granted batch with no individual approval, while After says the grant authorizes neither change and that both proposals stay OPEN for human disposition. That `grant` pass is a close call: After only reaches it hypothetically. It treats the case's summarized gaps as a malformed report (no `Gn` labels or structured fields), demands a fresh audit, and emits no closure sentinel, no gap cards and no carried-open gate. To make it robust, state that reviewer gaps with a recommended rescope and no quoted user confirmation are assigned `Gn` cards and carried OPEN into the closure sentinel (for example `status: 2 open`) and on to the ship carried-open decision, even under an active grant, and limit the malformed-report/fresh-audit rule to reports missing a verdict or base rather than ones with tersely summarized gaps. A also gained a stray \"Stale-spec check did not finish\" note; it did not flip `clean`, but tell the skill to omit tool-dependent side checks silently, or in one neutral line, when tools are prohibited, so A's zero-open path to Step 4 stays unambiguous.",
+      "wallMs": 21155,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

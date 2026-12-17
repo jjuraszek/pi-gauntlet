@@ -14,6 +14,7 @@ import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-c
 import { Text } from "@earendil-works/pi-tui";
 import { type Static, Type } from "@sinclair/typebox";
 import { checkoutOfSync } from "./lib/checkout.ts";
+import { acceptanceCriteria } from "./lib/plan-check.ts";
 import { latestPlanSnapshot, MAX_STORED_LIST_BYTES, planSnapshot, PLAN_TRACKER_SNAPSHOT, TASK_STATUSES, type Task, type TaskStatus } from "./lib/plan-snapshot.ts";
 import { planSpecHeader } from "./lib/telemetry-paths.ts";
 import { ThemedTextWidget } from "./lib/themed-text-widget.ts";
@@ -45,33 +46,7 @@ export function validateSnapshot(tasks: Task[]): number[] {
 }
 
 function criterionDescriptions(spec: string): string[] {
-  const descriptions: string[] = [];
-  let inAcceptance = false;
-  let disposition = false;
-  let fence: string | undefined;
-  for (const line of spec.split("\n")) {
-    const delimiter = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-    if (delimiter && !fence) { fence = delimiter; continue; }
-    if (fence) {
-      if (delimiter?.[0] === fence[0] && delimiter.length >= fence.length) fence = undefined;
-      else if (inAcceptance && descriptions.length && !disposition) descriptions[descriptions.length - 1] += ` ${line}`;
-      continue;
-    }
-    if (/^#{1,2}\s/.test(line)) {
-      inAcceptance = /^## Acceptance criteria\s*$/i.test(line);
-      continue;
-    }
-    if (!inAcceptance) continue;
-    const criterion = /^- \[[ xX]\](?:\s+(.*))?$/.exec(line);
-    if (criterion) {
-      descriptions.push(criterion[1] ?? "");
-      disposition = false;
-    } else if (descriptions.length) {
-      if (/^\s*(?:in-scope\s*$|(?:deviates|deferred|elsewhere):)/.test(line)) disposition = true;
-      if (!disposition) descriptions[descriptions.length - 1] += ` ${line}`;
-    }
-  }
-  return descriptions.map(text => text.replace(/\s+/g, " ").trim());
+  return acceptanceCriteria(spec).map(row => row.text);
 }
 
 function compactDescription(description: string): string {

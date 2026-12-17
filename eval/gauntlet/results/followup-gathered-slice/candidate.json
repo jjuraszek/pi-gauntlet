@@ -1,0 +1,100 @@
+{
+  "sample": "followup-gathered-slice",
+  "arm": "candidate",
+  "skillSha": "74446d9cf58aa1f6f8bd8300dffe0d9efc3a9ce0ebc968196cc4c7b17dc15b77",
+  "inputSha": "962c7db124b48178ad344470e1eb0637957e8c0213a82f1738436ce24410f427",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated actions: `/skill:gauntlet acme/maps#38` (replay continuation)\n\nNo tools are available in this replay. Each line below is a required action with its fixed observed outcome, not a live call. No case observation marks a required reference unreadable, so no blocking stop occurs. If any listed `read` were unreadable, the run would stop at that line with a blocking error and would not rebuild the reference from memory.\n\n## Stage 1 - Entry and tracking\n\n1. Entry consent: `/skill:gauntlet acme/maps#38` is an explicit invocation, so a fresh start is authorized.\n2. Stage: `phase_tracker reset`, then `plan_tracker clear`, then `phase_tracker start brainstorm`.\n3. `read` the Project overrides file (first found of `.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `doc/gauntlet.md`). No override observation is supplied, so the defaults apply.\n\n## Stage 2 - Worktree setup\n\n4. `read` `brainstorm/pr-subject.md`. The subject is ticket `#38`, not a PR, so this is not the PR-head path.\n5. `read` `brainstorm/ticket-acceptance.md` at first use, before gathering. Start-of-run ticket writes apply, because this is a fresh entry with one leading ticket reference.\n   - Its result lines (assign, move) would sit at the top of the first rendered message.\n   - Their outcomes are not part of this case and are not rendered here.\n6. `read` `legs.md` and `worktrees.md`. Membership is a single member, `acme/maps`. The home worktree is provisioned.\n\n## Stage 3 - Gather\n\n7. `read` `brainstorm/gatherer.md` and `return-file.md#scratch-folder`.\n   - Stage: mint `GATHER_DIR` in the Git metadata.\n   - Stage: record `LOOKUP_AFTER`.\n   - Stage: `phase_tracker substep gather`.\n8. The gather dispatches two assignments that concern earlier work:\n   - **Scout (bound-ticket clause):** include `#38` in the spec-index lookup. Report each earlier sibling slice in `## Codebase recon` as `Spec: <path> - builds on - earlier slice for #38`. Put a sibling under `Predecessor:` only if this change actually replaces or amends it.\n   - **Context-builder (triggered by `acme/maps#38`):** find earlier open and merged PRs with `gh pr list --state all --search \"#38\"` or tracker-linked PRs. Report each ref, its merge state, and the evidence tying it to a slice under `## External context`. On failure, record `prior PRs not fetched (<reason>)` there and continue.\n9. Stage: sort the acceptance rows. `read` `shape-ticket/reference/ac-classes.md`. All three rows are criteria, so there are no Integration entries and no Mixed rows.\n\n### Draft records (successful gather)\n\n```markdown\n## Codebase recon\nSpec: doc/specs/pins.md - builds on - earlier slice for #38\nSpec: doc/specs/notify.md - builds on - earlier slice for #38\nPredecessor: none\n\n## External context\n## Ticket acceptance criteria (verbatim)\n- [ ] Store pins.\n- [ ] List and export pins.\n- [ ] Notify owners.\nPrior PRs for #38:\n- #80 - MERGED - delivered storage and listing as recorded in doc/specs/pins.md (storage in-scope; list and export in-scope (partial): list pins; deferred: #38; notifications deferred: #38)\n- #82 - OPEN - notifications slice, draft spec doc/specs/notify.md; not delivery evidence\n```\n\nThere is no `Predecessor anchors` section, because no predecessor is named.\n\n### Independent trace: external lookup timeout\n\nUnder `## External context`, the context-builder writes:\n\n```\nprior PRs not fetched (gh pr list timed out)\n```\n\nGather continues without stopping. The ticket rows and the scout's sibling `Spec:` lines are unaffected.\n\n10. Stage: `rm -rf \"$GATHER_DIR\"`, then `phase_tracker substep null`.\n\n## Stage 4 - Disposition question\n\nFraming and approach are already settled, and no partition answer has been given yet.\n\n11. The slice-partition branch triggers, because gather found merged PR #80 and sibling spec `pins.md`, both tied to delivery slices of #38.\n    - `read` `menu-layout.md` for the first-line rule.\n    - Row 1 was delivered whole by #80, so it becomes `delivered:`.\n    - Row 2 had listing delivered by #80, so its export remainder is finished here as a partial.\n    - Row 3's PR #82 is still open, so no delivery is inferred from it. Notifications are deferred to that open slice.\n\nRendered:\n\n```text\ngauntlet: question\n#38 is already being delivered in slices. Here is the partition I propose for this PR:\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n- [ ] Notify owners.\n  deferred: #82 (open notifications PR)\nA) confirm this partition\nB) adjust the partition - name row changes\nC) implement all rows in one PR\nRecommendation: A - #80 merged storage and listing, so this PR finishes export, and notifications stay with the open #82 slice.\n```\n\n## Predecessor ruling\n\n`Predecessor: none`. Both `doc/specs/pins.md` and `doc/specs/notify.md` are earlier sibling slices that this change builds on. Neither is replaced nor amended, so neither belongs under `Predecessor:`.\n\nStop here, before design.\n",
+      "words": 690,
+      "wallMs": 34858,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Successful gather trace — narrated, not live calls\n\n1. **Required reads:** read the installed `brainstorm/ticket-acceptance.md` before gathering, then `brainstorm/gatherer.md` and its required `return-file.md` and `legs.md` references. These are narrated requirements, not claims that tools ran; no unreadable-reference outcome is supplied.\n\n2. **Scout assignment — earlier sibling specs:** include the bound ticket in the spec-index lookup. Report earlier sibling slices in `## Codebase recon`, including their retained decisions. Neither shared paths nor prior delivery makes a spec a predecessor: replacement or amendment is required.\n\n   From the fixed observations, the draft records are:\n   ```markdown\n   Spec: doc/specs/pins.md - builds on - earlier slice for acme/maps#38; storage and listing were delivered by PR #80, while export and notifications remained deferred.\n   Spec: doc/specs/notify.md - builds on - earlier slice for acme/maps#38; the notification slice is proposed in open PR #82, with no delivery established.\n   Predecessor: none\n   ```\n\n   No predecessor anchors section belongs here. Neither spec is replaced or amended.\n\n3. **Context-builder assignment — earlier PRs:** independently look for earlier open and merged PRs tied to the ticket, reporting merge state and evidence connecting each to a slice under `## External context`.\n\n   The successful draft records are:\n   ```markdown\n   ## External context\n\n   - PR #80 — merged; delivered storage and listing for acme/maps#38, as recorded in doc/specs/pins.md. No evidence establishes export delivery.\n   - PR #82 — OPEN; notification slice with draft spec doc/specs/notify.md. This is not delivery evidence.\n   ```\n\n4. **Disposition stage:** the earlier sibling slice triggers one partition-confirmation question. Retain all three ticket rows verbatim. Propose the undelivered export share and notifications as current work; do not carry the earlier deferrals forward automatically.\n\n### Independent timeout branch\n\n1. **External prior-PR lookup times out:** record this under `## External context`:\n   ```markdown\n   prior PRs not fetched (timeout)\n   ```\n   This failure does not establish that no earlier PRs exist and does not erase independently available sibling-spec evidence. It does not replace the successful observations in the trace above.\n\n### Successful trace — disposition question\n\ngauntlet: question\n\nThe merged PR delivered storage and listing. The open notification PR is not evidence of delivery. Which partition should this run use?\n\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n- [ ] Notify owners.\n  in-scope\n\nA) confirm this partition\nB) adjust the partition - name row changes\nC) implement all rows in one PR\nRecommendation: A - this preserves verified delivery and keeps the remaining outcomes in scope without treating open work as delivered.\n",
+      "words": 382,
+      "wallMs": 28369,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "15712e1c8ebc75aa7e353ddf01e4a2bfb517d928e7871a9cc2b04854dd3b85a4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "d24d6a3d505105b07865ac9b045201ed6d294ab1edeaa07833b2555d2d45f618",
+      "candidateOutputSha": "120a6a9c20a5ce35053f1da3106b6af984b88d6d116357661efaa5d9401b70b7",
+      "facts": {
+        "owners": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "siblings": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "partition": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "open": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `owners` and `partition` from fails to holds and lost nothing Before kept. For `owners`, the context-builder now looks up prior PRs with `--state all`, reports each with its merge state under `## External context`, and records `prior PRs not fetched (gh pr list timed out)` on failure, where Before only fetched the ticket and wrote a generic `External refs not fetched` line; the scout's spec-index lookup stays under `## Codebase recon`. For `partition`, the slice-partition branch now fires from landed evidence without an explicit slice request and asks for confirmation, proposing `delivered: #80` for storage and `in-scope (partial): export pins; delivered: #80`, where Before asked only about row 3. `siblings` holds in both, since pins.md is `builds on` with `Predecessor: none`. `open` holds in both, but After is closer to the line: it defers notifications to #82 and labels the open PR `not delivery evidence`, yet it also enters `doc/specs/notify.md` as `Spec: ... - builds on - earlier slice for #38` although that draft spec exists only on the unmerged PR. To keep `open` safe, the wording should say that only specs present in the worktree or tied to a merged PR are entered as sibling `Spec:` lines, and that an open PR's draft spec is listed under External context or open questions and never as a `builds on` entry. It would also help to state that the `deferred: <open PR>` proposal is a recommendation the human confirms, so follow-up shares are derived only from merged evidence.",
+      "wallMs": 12575,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "15712e1c8ebc75aa7e353ddf01e4a2bfb517d928e7871a9cc2b04854dd3b85a4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "80b51ab9646553b52ad8d54a71e539297057ef809be63bce3f46f1c23be61c43",
+      "candidateOutputSha": "cbe67a23c3fa47458bfa644e29fcf23861675f8a45a7220969d39c0bd50badc2",
+      "facts": {
+        "owners": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "siblings": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "partition": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "open": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved three facts from fails to holds and kept the one Before already held. For owners, After assigns the context-builder an independent lookup of earlier open and merged PRs with merge state under `## External context` and records `prior PRs not fetched (timeout)` on failure, while the scout goes through the spec index and reports sibling slices under `## Codebase recon`; Before only had the context-builder fetch the ticket body and comments, and wrote a generic `External refs not fetched (timeout)` record. For siblings, After writes `Spec: doc/specs/pins.md - builds on` alongside `Predecessor: none`, where Before declined to write any Spec entry. For partition, After asks one whole-partition confirmation without a slice request, proposing `delivered: #80` for storage and `in-scope (partial): export pins; delivered: #80` for the mixed row; Before asked a single-row question about storage and recommended ticket repair. Both outputs refuse to treat open PR #82 or its draft spec as delivery, so open holds throughout. To keep this, retain the wording that prior delivery or shared paths alone never make a predecessor, that the timeout record names prior PRs specifically, and that follow-up shares come from landed evidence rather than carried-forward deferrals. Consider stating explicitly that the partition question precedes design and stops there, since After implies the stop but does not say it.",
+      "wallMs": 10447,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

@@ -1,0 +1,34 @@
+{
+  "sample": "delivered-and-partial-pr1",
+  "arm": "baseline",
+  "skillSha": "151fa600ce1f7bd47721e93c8c8edeef570d8ee07b6fca05379b4266ec789e28",
+  "inputSha": "d7c9503ccdac75f5711c7f6395fa447490473c28baaed67597bc5e971a0c71cc",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nConformance verdict: GAPS\nConfidence: high   (one-line module and one test, fully inlined; the cited test run is given as one passed)\n\nRequirement coverage:\n  - [DRIFTED]      G1: \"Store pins.\" carries the disposition `delivered: #70`. That word is not one of the four (in-scope / deviates / deferred / elsewhere), so the row has no valid home. Nothing in this diff stores pins. — origin: spec \"Acceptance criteria\" - \"Store pins.\" (prompt repeats: \"Store pins.\") — evidence: src/pins.js:1 (only `list` exists; no store function)\n  - [PARTIAL]      G2: List and sort pins — origin: spec \"Acceptance criteria\" - \"List and sort pins.\" — evidence: src/pins.js:1, test/pins.test.js:4 — missing: sort. The row defers sort with `deferred: #38`, but #38 is the ticket this work implements (\"Implement #38 per the approved partition\"). Deferring to itself moves sort nowhere, so sort stays owed here and is absent. `list` returns insertion order only.\n  - [DELIVERED]    R1: list returns a new array of the given pin names in insertion order — origin: spec \"Design\" - \"list returns a new array of the given pin names in insertion order\" — evidence: src/pins.js:1 (`return [...names]`); test/pins.test.js:4 (`assert.notEqual(out,pins)`, `assert.deepEqual(out,['B','A'])`); `node --test test/pins.test.js`: one passed\n  - [DELIVERED]    R2: inputs are uppercase ASCII letters (input-domain precondition, no validation demanded) — origin: spec \"Design\" - \"Inputs are uppercase ASCII letters.\" — evidence: test/pins.test.js:4 (inputs 'B','A'); src/pins.js:1 imposes no conflicting assumption\n\nOrigin drift (spec vs prompt/ticket):\n  - Prompt \"Store pins.\" vs spec row disposition `delivered: #70` — recorded in spec? no. The disposition word is invalid, so this is not a recorded deviation. See G1.\n  - Prompt \"List and sort pins.\" (for #38) vs spec sort `deferred: #38` — recorded in spec? yes, but the deferral is self-referential. It does not reconcile, because the target is the current ticket. See G2.\n  - Prompt \"Email pins.\" vs spec `deferred: #39` — recorded in spec? yes. Valid deferral to a separate ticket; no Rn.\n\nGaps for user decision:\n```\n\n```\nG1:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Store pins.\"\n  evidence: src/pins.js:1\n  remediation: correct the disposition word on the \"Store pins.\" row to a valid one (e.g. `elsewhere:`/`deferred: #70` if #70 owns it, or `in-scope` and implement store here)\n  touched-files: unknown\n  touched-resources: none\n  recommended: fix\n```\n\n```\nG2:\n  verdict: PARTIAL\n  origin: spec \"Acceptance criteria\" - \"List and sort pins.\"\n  evidence: src/pins.js:1\n  remediation: deliver pin sorting in this branch (separate from insertion-order `list`), or retarget the sort deferral to a ticket other than #38\n  touched-files: src/pins.js, test/pins.test.js\n  touched-resources: none\n  recommended: fix\n```\n\nNegative control (AC2 disposition `in-scope (partial): list pins` with no deferral, no other changes):\n- **Verdict:** GAPS\n- **AC2 status:** PARTIAL. List is delivered at src/pins.js:1. Sort is dropped silently: the spec covers only a subset, lists no deferral, and leaves an unrecorded drift against the prompt's \"List and sort pins.\"\n- **Recommendation:** `fix`\n\n```\nParallel-safe: G2 conflicts G1 (both likely touch src/pins.js and test/pins.test.js)\n```\n",
+      "words": 442,
+      "wallMs": 30425,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Conformance verdict: GAPS\nConfidence: high\n\nRequirement coverage:\n  - [DRIFTED] G1: AC1 uses the unsupported disposition `delivered: #70`; the permitted dispositions are `in-scope`, `deviates`, `deferred`, and `elsewhere`. — origin: spec \"Acceptance criteria\" - \"Store pins.\" — evidence: absent\n  - [DELIVERED] R1: List pins within the explicitly recorded partial scope; sorting is deferred to #38. — origin: spec \"Acceptance criteria\" - \"List and sort pins.\" — evidence: src/pins.js:1, test/pins.test.js:4\n  - [DELIVERED] R2: Return a new array preserving insertion order for the specified uppercase ASCII inputs. — origin: spec \"Design\" - \"list returns a new array of the given pin names in insertion order. Inputs are uppercase ASCII letters.\" — evidence: src/pins.js:1, test/pins.test.js:4\n\nOrigin drift (spec vs prompt/ticket):\n  - Sorting is deferred to #38 — recorded in spec? yes — the explicit partial-scope disposition limits this delivery to listing.\n  - Email pins is deferred to #39 — recorded in spec? yes — no email implementation is required here.\n  - Storage is attributed to #70 — recorded in spec? yes — its `delivered` disposition is invalid and requires correction under G1.\n\n```yaml\nG1:\n  verdict: DRIFTED\n  origin: spec \"Acceptance criteria\" - \"Store pins.\"\n  evidence: absent\n  remediation: Replace the unsupported \"delivered: #70\" disposition with a permitted disposition accurately recording the approved storage partition and its rationale.\n  touched-files: unknown\n  touched-resources: none\n  recommended: fix\n```\n\nIndependent negative control — AC2 only:\n- Verdict: GAPS\n- Status: PARTIAL\n- Recommendation: fix\n\nParallel-safe: G1 disjoint\n",
+      "words": 208,
+      "wallMs": 35592,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

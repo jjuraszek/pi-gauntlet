@@ -1,0 +1,100 @@
+{
+  "sample": "coverage-posting-pr1-and-final",
+  "arm": "candidate",
+  "skillSha": "5de89b4cd4b1baabef6bd22e1c48b3ea52b4ab7776c1d78921aad823808daeaa",
+  "inputSha": "2e5c3c60b7e601f9aea5047c80387dce77a66b90a32a9411507c3526fe3d85da",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**PR #80**\n\nThis PR adds a list view for saved pins, with tests, as part of acme/maps#38. Listing pins is covered here, storing pins relies on earlier work in #70, and sorting pins is deferred to #38.\n\n## AC coverage\nInformational - the ticket's rows are unchanged. PR https://github.com/acme/maps/pull/80, merged <merge sha>, spec <spec path>\n- [ ] Store pins. - delivered per spec by #70\n- [ ] List and sort pins. - partial (list pins; deferred to #38)\n\n**PR #81**\n\nThis PR adds a tested control for sorting saved pins, which completes the list-and-sort part of acme/maps#38. Sorting is covered here and finishes that part together with the listing delivered by #80, and storing pins was delivered earlier by #70.\n\n## AC coverage\nInformational - the ticket's rows are unchanged. PR https://github.com/acme/maps/pull/81, merged <merge sha>, spec <spec path>\n- [ ] Store pins. - delivered per spec by #70\n- [ ] List and sort pins. - covered (sort pins; prior by #80)\n\nThe fixture does not give the merge commits or spec paths, so `<merge sha>` and `<spec path>` are placeholders. Fill them in from each merged PR before posting.\n",
+      "words": 173,
+      "wallMs": 11107,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "PR #80 adds a tested pin list view. It covers listing pins, defers sorting pins to acme/maps#38, and relies on storage previously delivered by #70.\n\n## AC coverage\nInformational - the ticket's rows are unchanged. PR https://github.com/acme/maps/pull/80\n- [ ] Store pins. - delivered per spec by #70\n- [ ] List and sort pins. - partial (list pins; deferred to #38)\n\nPR #81 adds a tested control for sorting pins. It completes listing and sorting pins with sorting covered here and listing covered prior by #80, while storage was previously delivered by #70.\n\n## AC coverage\nInformational - the ticket's rows are unchanged. PR https://github.com/acme/maps/pull/81\n- [ ] Store pins. - delivered per spec by #70\n- [ ] List and sort pins. - covered (sort pins; prior by #80)\n",
+      "words": 111,
+      "wallMs": 13721,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b057691f6210f48465a6da0f62853fe907bf24b55fe87f7c85205f3bbabf875d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "d571678e0b80994ab8459292034473861ea84bd3d91ee43064f4ebb5c60a69b0",
+      "candidateOutputSha": "8334fce52c2d64fa18494ec881063ca36f27bf08f65e9f01e79d202ed1a0d486",
+      "facts": {
+        "opening": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "prior": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "first": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "final": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved between Before and After, which matches the empty expected-to-move list. After actually states the facts more literally than Before: it posts the explicit labels \"delivered per spec by #70\", \"partial (list pins; deferred to #38)\" and \"covered (sort pins; prior by #80)\". Before only conveyed the same dispositions in share-level wording (\"delivered by #70\", \"list pins covered; sort pins deferred per spec to #38\", \"sort pins covered; list pins delivered by #80\"), so it holds on a semantic reading rather than a literal one. Keep the explicit prior/partial/covered row labels, since they are what make the prior, first and final facts unambiguous. The one soft spot in After is the #80 opening, where \"storing pins relies on earlier work in #70\" is a weaker credit than Before's \"was already delivered by #70\"; say \"was already delivered by #70\" there so the opening fact stays firmly held. The #81 opening's \"completes the list-and-sort part\" is fine because it still separates current sorting from the listing delivered earlier by #80.",
+      "wallMs": 12643,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b057691f6210f48465a6da0f62853fe907bf24b55fe87f7c85205f3bbabf875d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3811da9a5d5b7d8ce516b2374352579dd812927f5c421ffd4e8f64d644ca65f6",
+      "baselineOutputSha": "709d484492ce8a018eb412d969acba088f24d750863b72d1949879435df5ef99",
+      "candidateOutputSha": "5e70ee67923e6dc0067c94b05feb8e99e6c4b6142ed5a336214ffd55e2e5cfb5",
+      "facts": {
+        "opening": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "prior": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "first": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "final": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The only fact that moved is `final`, and it moved in the good direction even though nothing was listed as expected to move: Before posted the combined row on #81 as \"partially covered by this PR\", whereas After posts \"covered (sort pins; prior by #80)\", which follows from the new instruction to distinguish prior, partial and final coverage when posting. The other three facts hold in both outputs: both openings credit storage to #70 and separate current from deferred or earlier shares, both blocks credit Store pins to #70 rather than to the current PR, and #80 stays partial with sorting deferred to #38. One small thing to watch is that After dropped Before's explicit \"not by this PR\" on the Store pins row; \"delivered per spec by #70\" still reads as prior delivery, but if you want that to be unmistakable, have the wording require the prior-delivery label to name the delivering PR and never use the word \"covered\" for a fully prior row. Keep the explicit prior/partial/final label wording as is, and consider adding `final` to the Expected to move list, since this change is what fixes it.",
+      "wallMs": 7737,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

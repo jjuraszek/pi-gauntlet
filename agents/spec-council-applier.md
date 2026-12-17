@@ -48,6 +48,8 @@ Subject to the drafted-row protection above, execute an applied `over-spec:` clu
 
 Read the file at `AC definition:` in the task. Put an entry a cluster asks for under `## Integration` in its source's words, not under Acceptance criteria or Design. A ticket entry already there is not a missing acceptance criterion. Never grade or run an entry.
 
+Preserve verbatim ticket rows and their confirmed dispositions through every edit, including over-spec cuts and placement corrections: `in-scope`, `deviates:`, `deferred:`, `elsewhere:`, `delivered:` or `in-scope (partial):` with its share and single deferred or delivered trailer. Never replace confirmed `delivered:` or `in-scope (partial):` with plain `in-scope`. Use the defaults below only without a confirmed disposition.
+
 Before approval, correct a placement the chair flags from the `Human input` snapshot, without a question:
 
 | Flagged placement | Edit |

@@ -299,6 +299,9 @@ const tokenChecks = [
   ["skills/gauntlet/ship/ship.md", "What the run decided on its own (N):", true],
   // #41 ticket ACs carried verbatim into the spec
   ["skills/gauntlet/brainstorm/ticket-acceptance.md", "## Acceptance criteria", true],
+  ["skills/gauntlet/brainstorm/ticket-acceptance.md", "`delivered: <ref>`", true],
+  ["skills/gauntlet/brainstorm/ticket-acceptance.md", "`in-scope (partial): <this PR's share>; deferred: <ref>`", true],
+  ["skills/gauntlet/brainstorm/ticket-acceptance.md", "`in-scope (partial): <this PR's share>; delivered: <prior ref>`", true],
   ["skills/gauntlet/brainstorm/spec-finalization.md", "**Ticket contract present.**", true],
   ["skills/gauntlet/brainstorm/ticket-acceptance.md", "none - ticket has no acceptance criteria", true],
   ["skills/gauntlet/brainstorm/ticket-acceptance.md", "**Write the section in every spec**, after `## Problem`:", true],

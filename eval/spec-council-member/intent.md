@@ -1,6 +1,10 @@
-for: 50eb6923d0a0564e346a94febc04e786521be8996a4cebdd8e95a1472d1109af
+for: fc8d701abb2679051c2d5b7148df183ac80d086efd339b2762430ef5605d8d71
 
 ## Change
+
+Accept confirmed partitions and reject malformed citations, unconfirmed cuts and automatic approval of scope changes.
+
+## Earlier changes in this target
 Use the shared definition to report misplaced ticket requirements and entries in either direction, without findings on a correctly placed mixed row or a ticket entry already in Integration.
 
 Flag a requirement, acceptance row, or Design clause sourced from a PR title/body as a major gap with pr-source in the finding text on ordinary and PR-rework reviews. Re-source from approved human input or agreed design, or ask for the user's Design scope decision before cutting; preserve drafting ownership and provenance exemptions. The two new tool-free samples require the finding/correction and passing design/provenance controls. Deterministic coverage proves instruction and fixture structure; parent verification supplies model evidence. Preserve every prior accepted move below.

@@ -65,9 +65,14 @@ for (const [name, rows] of Object.entries({
 test("ledger discriminant is the exact first line", () => {
   for (const prefix of ["\n", " "]) assert.ok(checkPlan(prefix + ledger(), ledgerSpec, { exists: () => false, glob: () => [] }).findings.some(f => f.check === "input"));
 });
-for (const disposition of ["in-scope", "deviates: alternate", "deferred: #70", "elsewhere: #71", "venue: browser"]) {
+for (const [disposition, cut] of [
+  ["in-scope", false], ["deviates: alternate", true], ["deferred: #70", true], ["elsewhere: #71", true], ["venue: browser", false],
+  ["delivered: #12", true], ["in-scope (partial): API; deferred: #70", false], ["in-scope (partial): UI; delivered: #12", false],
+  ["in-scope (partial): API;\n  deferred: #70", false], ["in-scope (partial): UI;\n  delivered: #12", false],
+  ["delivered: message accepted\n  bounced: address rejected\n  in-scope", false],
+  ["delivered: message accepted\n  bounced: address rejected", false], ["~~~\n  delivered: #12\n  ~~~", false],
+] as const) {
   test(`ledger disposition ${disposition}`, () => {
-    const cut = /^(deviates|deferred|elsewhere):/.test(disposition);
     const spec = `## Acceptance criteria\n- [ ] Works\n  ${disposition}\n`;
     assert.deepEqual(checkPlan(ledger([`1 | ${cut ? "cut" : "open"} | 0 | ${cut ? disposition : ""}`]), spec, { exists: () => false, glob: () => [] }).findings, []);
     assert.ok(checkPlan(ledger([`1 | ${cut ? "done" : "cut"} | 0 | check passed`]), spec, { exists: () => false, glob: () => [] }).findings.some(f => f.reason === "status does not match spec disposition"));
@@ -981,6 +986,13 @@ const coordinatedLedger = () => ledger(["1 | open | 0 |", "2 | open | 0 |", "3 |
 const emptyPort: FsPort = { exists: () => false, glob: () => [] };
 test("coordinated ledger expands shared ownership and defaults unlisted ACs home", () => {
   assert.deepEqual(checkPlan(coordinatedLedger(), coordinatedSpec, emptyPort).findings, []);
+  const delivered = coordinatedSpec.replace("First", "First\n  delivered: #12");
+  const expanded = coordinatedLedger().replace(/\| ([12]) \| open \| 0 \| \|/g, "| $1 | cut | 0 | delivered: #12 |");
+  assert.deepEqual(checkPlan(expanded, delivered, emptyPort).findings, []);
+  for (const trailer of ["deferred: #70", "delivered: #12"]) {
+    const partial = coordinatedSpec.replace("First", `First\n  in-scope (partial): API; ${trailer}`);
+    assert.deepEqual(checkPlan(coordinatedLedger(), partial, emptyPort).findings, []);
+  }
 });
 test("coordinated ledger requires exactly one positive safe integer allowance", () => {
   for (const value of ["1", "4", "9007199254740991"]) {

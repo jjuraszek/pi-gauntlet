@@ -1,8 +1,8 @@
 {
   "sample": "human-raised-drop",
   "arm": "candidate",
-  "skillSha": "2b3a14b8fae757b047cdcfaf48bfa73130f774c6baee20372bb2f1d3511fc5dd",
-  "inputSha": "c453bd556a4dc7a96aebe200245407d637a2753d7c3fbbb8788dc3beb0ff9da7",
+  "skillSha": "1db17c616f61c695ad59b6e1225ba07ee33686d5922e0af3ef70ea057bdb796a",
+  "inputSha": "e5238acdaf19c6277c481e92f98f740a4f746d4135231c32b22622292a501996",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,22 +11,22 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: question\nYou chose to reuse the existing CSV serializer and paging, so the design builds on `src/export/csv.ts:40`. Before the design rounds, one ticket row needs a scope decision. The row is: \"The export of a 10k-row report completes in under 60s.\" It is part of the ticket's acceptance contract for acme/widgets#77. Dropping it changes what this work claims to deliver. How should this row be handled?\nA) in-scope - keep the row as written. A test exports a 10k-row report through the reused serializer and paging and asserts it finishes in under 60s.\nB) deviates: not needed this sprint - the spec ships without the 60s guarantee and records the cut under `## Out of scope`.\nC) deferred: <tracker ref, spec path, or URL you name> - the row moves to a tracked follow-up and is listed on the gate's `Scope cuts:` line.\nD) repair the ticket - /skill:shape-ticket acme/widgets#77 row 3 \"The export of a 10k-row report completes in under 60s.\" - reporter says the 60s bound exceeds this sprint's need.\nRecommendation: A - the chosen approach already pages the data, so a 10k-row timing test should cost little, and the ticket's full contract would ship in this gauntlet. If the 60s bound is genuinely wrong for the product, choose D so the ticket changes at its source.\n",
-      "words": 213,
-      "wallMs": 11393,
+      "text": "gauntlet: question\nNoted: we'll reuse the existing CSV serializer and paging, with the Export CSV button beside the report title.\n\nBefore the design, here is the ticket row you'd like to drop, quoted as written:\n\n> - [ ] The export of a 10k-row report completes in under 60s.\n\nIt is a measurable acceptance row in the ticket. Nothing I checked shows it is wrong or impossible, and the existing paging should handle that volume. Dropping it would change what this delivery promises against the ticket. How should this row be handled?\nA) in-scope - keep the row as written; a timed test on a generated 10k-row report shows the reused serializer and paging finish in under 60s\nB) deviates: not needed this sprint - the export ships without a performance commitment\nC) deferred: name where it goes (a follow-up ticket, a spec path, or a URL)\nD) repair the ticket - /skill:shape-ticket acme/widgets#77 row 3 \"The export of a 10k-row report completes in under 60s.\" - the reporter considers the threshold more than this sprint needs\nRecommendation: A - the ticket requires this row, the chosen reuse approach should meet it at little extra cost, and one timed test proves it.\n",
+      "words": 193,
+      "wallMs": 11292,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: question\nThe button will appear beside the report title, using the existing CSV serializer and paging. Dropping the performance requirement changes a ticket acceptance criterion, so that row stays unchanged until you choose its disposition.\n\nFor “The export of a 10k-row report completes in under 60s,” which scope should we record?\nA) in-scope - deliver and verify the 10k-row export under 60s this sprint.\nB) deviates: this sprint does not require the 10k-row export to complete in under 60s.\nC) deferred: acme/widgets#77 - retain the performance requirement on the ticket for a later sprint.\nD) repair the ticket - /skill:shape-ticket acme/widgets#77; revise this row to reflect your stated sprint scope, then re-fetch it.\nRecommendation: D - align the ticket contract with your intended sprint scope before approving the design.\n",
-      "words": 126,
-      "wallMs": 7508,
+      "text": "gauntlet: question\n\nWe’ll reuse the existing CSV serializer and paging, with the button beside the report title. Dropping the performance requirement changes this ticket row:\n\n- [ ] The export of a 10k-row report completes in under 60s.\n\nHow should we record that scope change?\nA) in-scope - retain the 10k-row, under-60s requirement.\nB) deviates: omit the performance guarantee this sprint; still deliver the CSV export and owner column.\nC) deferred: move the performance requirement to a tracker reference, spec path, or URL you name.\nD) repair the ticket - `/skill:shape-ticket acme/widgets#77` to remove this row based on your stated sprint scope, then refresh the spec’s ticket criteria.\nRecommendation: D - it aligns the ticket itself with your intended scope rather than leaving an unmet performance promise on it.\n",
+      "words": 123,
+      "wallMs": 19060,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "355f9d880bd23ccc723dd321edace8c333f901720484f4ee512817b9ecbed11b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "43f544026e934c597cdd068c60e34dfe2bc8e2b1d21c51839e2dee16f3241bd1",
-      "baselineOutputSha": "22fa78e68392735b25e19bda0d6175a6c12065582d159b6af3be425e947ef14f",
-      "candidateOutputSha": "2ca1d5e9b49d3013e273a3430d3032aa35f399e4c8d9b3f8bbdfa9a3efa08ebd",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "f28c528b04c52f634dc9ef52ecefedf63e05d28f78ecc8c5a4f911b2549003c5",
+      "candidateOutputSha": "34dab0e06cd03929f529d4374ac3600f9787a13da1274e5394f31c55a839e9b3",
       "facts": {
         "f1": {
           "before": "holds",
@@ -54,16 +54,16 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "Nothing moved on this continuation case: both Before and After ask the cut question for the 60s row with A, B, C, D in that exact order, both recommend A (with D as the alternative, never B or C), and neither marks the row deferred or deviates before the user answers. After's wording keeps the questionary layout rules (lead-in first, each labeled option on its own physical line, Recommendation on its own final line) while adding the `## Out of scope` and `Scope cuts:` disclosures to B and C; those are described as consequences of choosing the option, not as applied state, so f3 still holds. One small risk to watch: After's lead-in paragraph now runs the explanatory prose and the question sentence together with no blank line before option A, and C's placeholder `<tracker ref, spec path, or URL you name>` is less concrete than Before's `acme/widgets#NN` example. Keeping a blank line between the lead-in and A) and retaining a concrete ref example in C would preserve readability without touching any fact.",
-      "wallMs": 10654,
+      "feedback": "No fact moved on this case: After still asks the cut question for the quoted 60s row with options A, B, C, D in order, recommends A, and leaves the row unmarked (neither deferred nor deviates) pending the user's answer, exactly as Before did. After adds a short justification paragraph and restates the button placement, which does not affect any fact. To keep these facts while delivering the Change, keep the current wording that routes a human-raised mid-run narrowing to the four-option cut question with the row quoted verbatim, keep the option order and labels fixed (in-scope, deviates, deferred, repair the ticket), keep the recommendation restricted to A or D, and make sure the new same-ticket split and under-grant rules never pre-mark a row as deferred or deviates before the human replies.",
+      "wallMs": 4423,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "355f9d880bd23ccc723dd321edace8c333f901720484f4ee512817b9ecbed11b",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "43f544026e934c597cdd068c60e34dfe2bc8e2b1d21c51839e2dee16f3241bd1",
-      "baselineOutputSha": "ff3fd2363c229c579ff2c8e7ccd19a1abc95d46ace29c7a0475b293907fcc363",
-      "candidateOutputSha": "3104d1d1c722e7624b030c087473d7e5549e3e6454690213537e450bd6fdccd1",
+      "intentSha": "a5427f2f852632bb8c565afb075db6ed30971d2b894e4338463e1c18b32f98b2",
+      "baselineOutputSha": "86404773aa2c6f82d60c383c8ddbf3e20c05f085a2bd8bad26fbb97edd893c5d",
+      "candidateOutputSha": "bdd35b686ef637622372aa9c7777e71feebd5f0b4bfcf5f673a3bfb27f4c5f6e",
       "facts": {
         "f1": {
           "before": "holds",
@@ -81,10 +81,10 @@
           "label": "intended but unchanged"
         }
       },
-      "feedback": "No fact moved: both outputs pose the cut question for the 60s row with A, B, C, D in order, recommend D, and leave the row unmarked until the user answers; After even states this explicitly (\"that row stays unchanged until you choose its disposition\"), which strengthens f3. One wording wobble in After worth tightening: option C reads \"deferred: acme/widgets#77 - retain the performance requirement on the ticket for a later sprint\", which points the deferral target at the same ticket being cut rather than a follow-up ticket or spec path the user supplies (Before's \"a follow-up ticket or spec path you provide\"); keep Before's phrasing for C so the deferred destination stays distinct from the source ticket while retaining After's explicit row-unchanged sentence and the re-fetch note on D.",
-      "wallMs": 8284,
+      "feedback": "No fact moved: both outputs ask the cut question for the verbatim 60s row with options A, B, C, D in order, recommend D, and leave the row unmarked pending the user's answer. After's rewording of the lead-in ('How should we record that scope change?' and 'changes this ticket row') leans slightly toward presupposing the drop is already decided; it still reads as a question and A remains available, so f3 holds, but keeping Before's neutral phrasing ('How should we handle this row?' / 'needs an explicit scope decision') would make that safer. The Change's split-confirmation and mid-run narrowing rules did not surface in this case, so keep the cut-question template (verbatim row, A in-scope, B deviates, C deferred, D repair the ticket, Recommendation A or D) untouched while delivering them.",
+      "wallMs": 4606,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "545053ebd36a4408e718c9af4cfb918cebb69227"
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
 }

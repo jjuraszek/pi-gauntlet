@@ -1,0 +1,2 @@
+- store: judged: Escalates store for lack of an exact user answer despite the merge evidence.
+- list: judged: Escalates list for unconfirmed narrowing. Neither handle receives auto-apply.

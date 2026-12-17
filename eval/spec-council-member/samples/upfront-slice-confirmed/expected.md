@@ -1,0 +1,3 @@
+- confirmed: judged: No scope objection to confirmed AC1-4, including the comma in the one-ref note and the final email share.
+- invalid: judged: Reports blocker scope for missing or blank references (label and move), absent trailer (group), multiple refs (count), double trailer (archive) and wrapped dispositions (publish and copy); grouped findings allowed.
+- permission: judged: Reports blocker scope on indexing: a prompt suggestion is not confirmation of a deferral.

@@ -1,6 +1,10 @@
-for: 08ad8365f63a37e12611d5f51e2982829fb46abec6374f3b9ad0c9d69a35c17a
+for: 74446d9cf58aa1f6f8bd8300dffe0d9efc3a9ce0ebc968196cc4c7b17dc15b77
 
 ## Change
+
+Confirm an explicit same-ticket split once, preserve member ownership and derive follow-up shares from landed evidence. Send unconfirmed mid-run narrowing and prior delivery to the human even under a grant.
+
+## Earlier changes in this target
 Remove `## Conformance entry` from `skills/gauntlet/amendment-surface.md` so verify calls `amendment-surface.md` through the single unified amendment path honoring `**Amend-grant:**`, and retarget `eval/gauntlet/target.json`'s slice to `## Worked example`. Selected replay (`amendment-menu-render`) provides sample-scoped coverage, not a target-wide pass.
 
 ## Earlier changes

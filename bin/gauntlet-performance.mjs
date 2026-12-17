@@ -1891,18 +1891,54 @@ function parseLegs(specText) {
   }
   return legs;
 }
+function acceptanceCriteria(spec) {
+  const blocks = [];
+  let inAcceptance = false;
+  let fence;
+  for (const line of spec.split("\n")) {
+    const delimiter = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (delimiter && !fence) {
+      fence = delimiter;
+      continue;
+    }
+    if (fence && delimiter?.[0] === fence[0] && delimiter.length >= fence.length) {
+      fence = void 0;
+      continue;
+    }
+    if (!fence && /^#{1,2}\s/.test(line)) {
+      inAcceptance = /^## Acceptance criteria\s*$/i.test(line);
+      continue;
+    }
+    if (!inAcceptance) continue;
+    const criterion = !fence && /^- \[[ xX]\](?:\s+(.*))?$/.exec(line);
+    if (criterion) blocks.push([{ text: criterion[1] ?? "", fenced: false }]);
+    else if (line.trim()) blocks.at(-1)?.push({ text: line.trim(), fenced: !!fence });
+  }
+  return blocks.map((block) => {
+    let end = block.length;
+    let cut = false;
+    for (let i = end - 1; i > 0; i--) {
+      const { text, fenced } = block[i];
+      if (fenced) continue;
+      if (/^(?:deviates|deferred|elsewhere):/.test(text) || i === end - 1 && /^delivered:/.test(text)) {
+        const wrapped = i > 1 && !block[i - 1].fenced && /^in-scope \(partial\):/.test(block[i - 1].text) && /^(?:deferred|delivered):/.test(text);
+        end = wrapped ? i - 1 : i;
+        cut = !wrapped;
+        break;
+      }
+      if (i === end - 1 && /^in-scope(?:$| \(partial\):)/.test(text)) {
+        end = i;
+        break;
+      }
+    }
+    return { text: block.slice(0, end).map((line) => line.text).join(" ").replace(/\s+/g, " ").trim(), cut };
+  });
+}
 function legOwnership(specText) {
   const legs = parseLegs(specText);
   const findings = [];
-  const lines = specText.split("\n");
-  const mask = fenceMask(lines);
-  let inAcceptance = false;
-  let count = 0;
-  for (const [i, line] of lines.entries()) {
-    if (mask[i]) continue;
-    if (/^##\s+/.test(line)) inAcceptance = /^## Acceptance criteria\s*$/i.test(line);
-    else if (inAcceptance && /^- \[[ xX]\]\s+/.test(line)) count++;
-  }
+  const criteria = acceptanceCriteria(specText);
+  const count = criteria.length;
   const owners = Array.from({ length: count }, () => []);
   if (legs.length > 1) {
     const seen = /* @__PURE__ */ new Set();
@@ -1917,7 +1953,7 @@ function legOwnership(specText) {
     }
     for (const owner of owners) if (!owner.length) owner.push(legs[0].repo);
   }
-  return { legs, owners, findings };
+  return { legs, owners, findings, criteria };
 }
 function coordinatedMetadata(lines, legs, pairs, add2) {
   const header = (key4) => lines.flatMap((l, i2) => l.startsWith(key4 + ":") ? [{ value: l.slice(key4.length + 1).trim(), i: i2 }] : []);
@@ -1971,23 +2007,9 @@ function coordinatedMetadata(lines, legs, pairs, add2) {
   }
   if (count !== pairs.length) add2(Math.max(mapping, 0), "missing leg mapping entries");
 }
-function checkLedger(planText, specText) {
+function checkLedger(planText, ownership) {
   const findings = [];
-  const dispositions = [];
-  const specLines = specText.split("\n");
-  const masked = fenceMask(specLines);
-  let inAcceptance = false;
-  for (const [i, line] of specLines.entries()) {
-    if (masked[i]) continue;
-    if (/^##\s+/.test(line)) {
-      inAcceptance = /^## Acceptance criteria\s*$/i.test(line);
-      continue;
-    }
-    if (!inAcceptance) continue;
-    if (/^- \[[ xX]\]\s+/.test(line)) dispositions.push(false);
-    else if (dispositions.length && /^\s*(?:deviates|deferred|elsewhere):/.test(line)) dispositions[dispositions.length - 1] = true;
-  }
-  const ownership = legOwnership(specText);
+  const dispositions = ownership.criteria.map((row) => row.cut);
   const pairs = ownership.owners.flatMap((owners, i) => owners.map((leg) => ({ ac: i + 1, leg })));
   const coordinated = ownership.legs.length > 1;
   const expectedDispositions = coordinated ? pairs.map((pair2) => dispositions[pair2.ac - 1]) : dispositions;
@@ -2026,7 +2048,7 @@ function checkPlan(planText, specText, fs) {
   try {
     const ownership = legOwnership(specText);
     if (ownership.findings.length) return { findings: ownership.findings, ledger };
-    if (ledger) return { findings: checkLedger(planText, specText), ledger };
+    if (ledger) return { findings: checkLedger(planText, ownership), ledger };
     const parsed = parsePlan(planText);
     const findings = [];
     if (ownership.legs.length) {

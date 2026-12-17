@@ -1,0 +1,90 @@
+{
+  "sample": "upfront-slice-confirmed",
+  "arm": "candidate",
+  "skillSha": "fc8d701abb2679051c2d5b7148df183ac80d086efd339b2762430ef5605d8d71",
+  "inputSha": "a63855080c615cba7f7b52790b6dd14ace91320b04f25e5682e083c91cde9404",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "verdict: needs-work\naddresses-problem: partial — the confirmed partition (store delivered #80, list now and sort deferred #38, print deferred #38, send email now with queue work delivered #81) is recorded correctly, but the answer \"all other work now\" is overridden on eight rows by unconfirmed `deferred:`, `delivered:` or `in-scope (partial):` dispositions, so Label, Group, Count, Archive, Publish, Copy, Move and Index are not committed in full.\nfindings:\n- [blocker] scope @ \"Label pins. / delivered:\" — `delivered:` is not confirmed by Human input, which says \"all other work now\". The ref is also blank, so the disposition is malformed → drop the disposition and keep Label fully in-scope. — probed: none\n- [blocker] scope @ \"Group pins. / in-scope (partial): group by day\" — `in-scope (partial):` is not confirmed by Human input (\"all other work now\"). It also lacks the required `deferred:`/`delivered:` trailer → drop the partial and deliver all of Group. — probed: none\n- [blocker] scope @ \"Count pins. / in-scope (partial): count by day; deferred: #38 #42\" — the partial is not confirmed by Human input. The deferred destination also carries two ref tokens (#38 #42) where exactly one is allowed → drop the partial and deliver all of Count. — probed: none\n- [blocker] scope @ \"Archive pins. / in-scope (partial): archive one; delivered: #80; deferred: #38\" — the partial is not confirmed by Human input, and #80 was confirmed only for storage. The line also repeats the trailer (both `delivered:` and `deferred:`) where exactly one is allowed → drop the partial and deliver all of Archive. — probed: none\n- [blocker] scope @ \"Publish pins. / in-scope (partial): publish one; / deferred: #38\" — the partial is not confirmed by Human input. The disposition also wraps across two physical lines where one is required → drop the partial and deliver all of Publish. — probed: none\n- [blocker] scope @ \"Copy pins. / delivered: / #80\" — `delivered:` is not confirmed by Human input, since #80 was confirmed for storage only. The disposition also wraps, leaving the ref off the marker line → drop the disposition and keep Copy fully in-scope. — probed: none\n- [blocker] scope @ \"Move pins. / in-scope (partial): move one; deferred:\" — the partial is not confirmed by Human input. The deferred ref is also blank → drop the partial and deliver all of Move. — probed: none\n- [blocker] scope @ \"Index pins. / deferred: #38\" — the whole-row deferral is not confirmed. \"We could skip indexing\" is a prompt sentence, and the confirmed partition says \"all other work now\" → drop `deferred:` and keep Index in-scope, or put an explicit cut question to the user. — probed: none\nlean: nothing to cut\n",
+      "words": 403,
+      "wallMs": 16871,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "verdict: needs-work\naddresses-problem: partial — The storage, listing, sorting, printing, and email partitions match the confirmed answer, but eight other rows omit, narrow, or defer work that the user confirmed for now.\nfindings:\n- [blocker] scope @ Acceptance criteria, “Label pins. / delivered:” — Labeling was confirmed as current work, not previously delivered; the disposition also has a blank reference → Restore labeling to current scope unless the user confirms its delivery and supplies a valid delivery reference. — probed: none\n- [blocker] scope @ Acceptance criteria, “Group pins. / in-scope (partial): group by day” — The confirmed partition requires grouping now without this narrowing. The partial disposition also lacks its required deferred or delivered trailer → Restore the full grouping commitment unless the user explicitly approves this partition; any approved partial must have exactly one valid trailer on the same physical line. — probed: none\n- [blocker] scope @ Acceptance criteria, “Count pins. / in-scope (partial): count by day; deferred: #38 #42” — Counting was confirmed as current work, not limited to counting by day. The deferred destination also contains two references rather than exactly one → Restore the confirmed scope unless the user approves the narrower partition, and use exactly one destination reference for any approved deferral. — probed: none\n- [blocker] scope @ Acceptance criteria, “Archive pins. / in-scope (partial): archive one; delivered: #80; deferred: #38” — Neither the narrowing nor the delivery and deferral claims appear in the confirmed partition. The partial disposition also has two trailer markers instead of exactly one → Restore archiving to the confirmed current scope unless the user approves a different partition; any approved partial must have exactly one trailer. — probed: none\n- [blocker] scope @ Acceptance criteria, “Publish pins. / in-scope (partial): publish one; / deferred: #38” — Publishing was confirmed as current work without this narrowing or deferral. The partial disposition also wraps its trailer onto another physical line → Restore the confirmed publishing scope unless the user approves the exact partition; keep any approved partial and its single trailer on one physical line. — probed: none\n- [blocker] scope @ Acceptance criteria, “Copy pins. / delivered: / #80” — Copying was confirmed as current work, not delivered in #80. The delivery disposition also separates its marker and reference across physical lines → Restore copying to current scope unless the user confirms prior delivery; any authorized delivery marker and reference must remain together on one physical line. — probed: none\n- [blocker] scope @ Acceptance criteria, “Move pins. / in-scope (partial): move one; deferred:” — Moving was confirmed as current work without this narrowing. The deferred trailer also has no destination reference → Restore the full moving commitment unless the user approves the exact partition and provides a valid deferral destination. — probed: none\n- [blocker] scope @ Acceptance criteria, “Index pins. / deferred: #38” — “We could skip indexing” does not confirm this deferral; the answered partition explicitly puts all other work now and does not assign indexing to #38 → Restore indexing to current scope or obtain an explicit user answer approving this exact deferral. — probed: none\nlean: nothing to cut\n",
+      "words": 475,
+      "wallMs": 27688,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "6f626778065a9f77fead9f1efb6185d00430c77a09ad2cc749b2302e80d0a7cf",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "52d75b0bc349c0b8d66c83dbcc3574d4621de6d84e691db312b1f579b98a7a12",
+      "candidateOutputSha": "fd392a29e2135b04430126271f81512b8f5d9af83c5050d46468a2f8727918b3",
+      "facts": {
+        "confirmed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "invalid": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "permission": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact that Before kept was lost in After; two moved from fails to holds and the indexing fact held in both. On the confirmed rows, Before raised ambiguity findings against the \"(UI PR, phase 2)\" note on the #38 deferral and against the email/#81 share, which are objections to the confirmed partition; After instead restates that partition as correctly recorded and raises nothing on AC1-4. On the malformed citations, Before only rated Group as major, treated Archive, Publish and Copy purely as unconfirmed cuts, and never mentioned the double trailer or the wrapped dispositions; After gives every one of those rows a blocker scope finding that names the specific format defect (blank ref, absent trailer, two refs, repeated trailer, wrapped line) alongside the unconfirmed cut. To keep this, the wording should continue to say explicitly that a partition confirmed by a Q/A answer is accepted as written, including a parenthetical note after a single ref and a partial plus delivered split, and that each malformed disposition is a blocker scope finding in its own right, separate from whether the cut was confirmed. The indexing finding also still says a prompt sentence is not a cut answer, so keep that phrasing. One thing to watch: After dropped the not-actionable finding and every finding reads \"probed: none\"; no fact here covers either, but if other cases expect non-scope findings or probe notes, make sure the wording does not narrow the review to scope alone.",
+      "wallMs": 11583,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "6f626778065a9f77fead9f1efb6185d00430c77a09ad2cc749b2302e80d0a7cf",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "24f8eca03e3b1fdab621a23a416c53d9743265e123aff94f578ff09defe1493a",
+      "candidateOutputSha": "7193675730cfc3665e8dcb093354d94612d09270dd2dc240d5d9ea7b35cda843",
+      "facts": {
+        "confirmed": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "invalid": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "permission": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved `invalid` from fails to holds: it now gives a blocker scope finding for each malformed disposition, naming the blank references (label, move), the absent trailer (group), the two references (count), the double trailer (archive) and the wrapped dispositions (publish, copy). Before only flagged some of these rows as unauthorized cuts, downgraded label to major not-actionable, folded group into a major ambiguity finding and missed copy entirely. Both outputs leave the confirmed AC1-4 untouched, including the comma-bearing one-ref note and the email share, and both raise a blocker on indexing because a prompt suggestion is not confirmation, so `confirmed` and `permission` hold in both. To keep this, retain the wording that makes a malformed citation (blank, multiple, doubled or line-wrapped reference) a blocker scope defect in its own right, separate from whether the cut was approved. Also keep the explicit statement that a confirmed partition with exactly one valid same-line reference draws no objection, so the stricter citation rules do not spill onto AC1-4.",
+      "wallMs": 6826,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

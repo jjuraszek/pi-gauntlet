@@ -16,7 +16,7 @@ PR-named steps come from merger actions in the PR body or head spec, but their e
 
 ## Gates
 
-Sites are real ATX heading prefixes, excluding headings inside fenced examples. Repeated IDs identify the same gate at distinct rendering sites, not additional gates.
+Sites are real ATX heading prefixes, excluding headings inside fenced examples. Repeated IDs identify the same gate at distinct rendering sites, not additional gates. `brainstorm/cut-question` checks for a same-ticket PR sequence before ordinary cuts and asks once for the full row partition.
 
 | gate id | kind | rendering file | site | layout |
 |---|---|---|---|---|
@@ -165,7 +165,9 @@ Housekeeping's [card reply owner](../skills/housekeeping/reference/card.md#repli
 
 Check-delivery's set-recovery gate takes `1` (retry), `2` (skip), or `stop`. An AC-conflict retry opens a separate reading question taking free text or `skip`; an empty reply also skips. Only a nonempty reading redispatches the ticket. `stop` at either set gate settles the current ticket without a write and skips the unrendered roster.
 
-At the [spec approval gate](../skills/gauntlet/brainstorm/spec-finalization.md#user-review-gate), `Scope cuts:` lists deferred and deviating criteria. Directly below it, `Not acceptance criteria:` lists each ticket row moved to Integration once with its kind, without a question. The line is absent when no ticket row moved.
+For a slice partition, `A` confirms the proposed dispositions, `B` with explicit row changes confirms the adjusted partition, and `C` selects one PR. Only ambiguous changes need clarification. An unrelated drop still takes the ordinary cut question.
+
+At the [spec approval gate](../skills/gauntlet/brainstorm/spec-finalization.md#user-review-gate), `Scope cuts:` lists deferred and deviating criteria and partial rows with a deferred remainder. Omit whole rows and remainders delivered by a prior PR. For partial rows, the engine recommendation tests and quotes only this PR's share. Directly below it, `Not acceptance criteria:` lists each ticket row moved to Integration once with its kind, without a question. The line is absent when no ticket row moved.
 
 Loop approval row 2 displays `--allowance=N` with `(default: <n>)` from `loopEngine.maxIterationsPerRow` (default 4), with settings warnings beside the menu. An explicit `--allowance=N` override emits `run allowance: <n>` immediately before loop entry; it is not an Amend-grant or spec field. A pre-seed crash loses that carrier. Existing ledgers use their durable allowance, not a later reply or settings change.
 
@@ -187,6 +189,7 @@ These are the stops this recovery and authorization contract keeps or touches, n
 | Verification repairs stall at allowance; escalation model unavailable for a verification repair | States `Problem:` and `Needs:` without a menu; accepts an amendment request only | Same |
 | Conformance fix-round cap | Takes one round on progress; stops on a stall | Same |
 | Unnamed paid or outside-repository action | Asks whether to name the action in the spec or cut the row | Same |
+| Unconfirmed `delivered:` addition or `in-scope (partial):` narrowing | Ask in the human amendment batch without a redraw | Same |
 | Other spec amendment, including a missing-prerequisite cut | Reviewer applies evidence-backed factual corrections; other amendments stop for review | Applies with no human turn |
 | Row reopened by an applied amendment during verify | Applies the row progress test at allowance, with verify active, then reruns step 1 | Same |
 | A redraw | Stops | Stops |

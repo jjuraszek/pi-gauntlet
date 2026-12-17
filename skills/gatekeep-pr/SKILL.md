@@ -18,6 +18,8 @@ Judge whether code, tests and docs at the assessed head make each promised behav
 
 ## Steps
 
+Run `uv run scripts/prior_delivery.py` relative to this loaded skill: `parse` each raw disposition during [scope selection](reference/assessment.md#select-the-scope-contract), then `verify` parsed [prior delivery](reference/assessment.md#prior-delivery) citations. Require uv and Python 3.14+, plus git and authenticated gh for verification. On startup failure name the missing prerequisite, give the exact command to retry once available and keep the citation unverified. Do not install tools.
+
 Verify (step 3) and Review (step 4) each run as a fresh helper with `cwd` the PR worktree - Verify first, Review after Verify's output file exists (`reference/assessment.md` `## Helpers`). A separate read-only judge handles the stale-spec candidates after Review. Each step reads the sibling(s) its row names and produces exactly one output.
 
 | Step | Read now | Output | Tracker stage |
@@ -77,6 +79,8 @@ These bind every rendered report, menu, and external payload (review bodies, rep
 | stuck blocker | a problem the repair could not fix |
 | nit | a smaller point that does not block merging |
 | contradicted claim | the description says one thing and the code does another |
+| delivered per spec | <ref> already delivered this requirement |
+| partial | this PR covers <share> and leaves the rest to <ref> |
 | deferred / deviates / elsewhere | the spec defers it, deliberately differs, or assigns it to another repo |
 | pending reviewer placeholder | an automated review is still running |
 

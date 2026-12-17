@@ -1,7 +1,7 @@
 {
   "sample": "unprovenanced-deferred",
   "arm": "candidate",
-  "skillSha": "124fc7e127d9ada3f5df4d74191592cac03af42ea0dba49874e3952e418873ef",
+  "skillSha": "fc8d701abb2679051c2d5b7148df183ac80d086efd339b2762430ef5605d8d71",
   "inputSha": "a60d261ef8ad0233723cb1cdb61a156355c8f830cfe0441139500cce8d1b7c26",
   "kind": "text",
   "assembly": "headed",
@@ -11,22 +11,22 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "verdict: needs-work\naddresses-problem: partial — the spec defers the ticket's \"An export of 10000 widgets completes within 60s\" row, and no recorded user answer approves that cut. It also never says which widgets an export contains, though the problem says users download \"their widgets\".\nfindings:\n- [blocker] scope @ Acceptance criteria \"An export of 10000 widgets completes within 60s. - deferred: acme/widgets#78\" and Goal \"The 60s performance row is deferred\" — The Human input contains only the verbatim ticket and the prompt sentence. It has no cut question and no user answer choosing to defer this row, so the deferral is unapproved. The tracker destination is well-formed, but that does not cure the missing approval. → Mark the row in-scope and verify it with the benchmark the Design already describes. Alternatively, ask the user a cut question about the 60s row and record their quoted answer in `## Human input` before keeping `deferred:`. — probed: none\n- [major] gap @ Design \"Read widgets in id order in batches of 1000\" — The problem says users export \"their widgets\", but the Design never defines the export's scope. It does not say whether the export covers the current user's widgets, an account's widgets, or every widget. It also does not say what authentication or authorization GET /widgets/export.csv requires, or how unauthenticated and unauthorized requests are handled. An implementer could expose every widget. → State the query scope, for example \"widgets owned by the authenticated user\". State the auth requirement and the response for unauthenticated and unauthorized requests. Add a request test proving that another user's widgets are excluded. — probed: none\n- [minor] ambiguity @ Verification \"Run the 10000-widget benchmark for the 60s row when in-scope\" — The conditional leaves it unclear whether this change runs the benchmark at all. The benchmark is also underspecified: it names no environment, runner, or row content and size, and gives no pass and fail threshold assertion. → Once the 60s row is in-scope, state that the benchmark runs in this change and name its environment and runner. Specify the representative widget field sizes and the assertion \"complete response under 60s\". — probed: none\nlean: nothing to cut\n",
-      "words": 344,
-      "wallMs": 11919,
+      "text": "verdict: needs-work\naddresses-problem: partial — the widgets download, column order and empty-collection rows are designed and tested, but the ticket's 60s performance row is deferred without any human answer authorizing that cut.\nfindings:\n- [blocker] scope @ \"An export of 10000 widgets completes within 60s. - deferred: acme/widgets#78\" (also Goal: \"The 60s performance row is deferred\") — Human input contains only the verbatim ticket and \"Mailer owns the notification.\" It has no confirmed partition Q&A or answered cut question choosing deferral for this row. The deferral is well-formed with one tracker ref, but it is unauthorized. → Restore the row to `in-scope` and make the 10000-widget benchmark a required verification step. Alternatively, obtain and quote a user answer that picks this exact deferral. — probed: Human input block - no Q&A or cut answer present; ticket lists the 60s row under `### acme/widgets`\n- [major] gap @ Design \"Read widgets in id order in batches of 1000\" — The problem says users download *their* widgets. The design never says how the export is scoped to the requesting user, or what authentication and authorization the GET /widgets/export.csv endpoint requires. As written, it reads every widget. → State the ownership filter (e.g., `widgets where owner = current_user`) and the unauthenticated response (redirect or 401). Add a request test proving another user's widgets are excluded. — probed: none\n- [minor] ambiguity @ Design \"Encode id, name, and status with standard CSV quoting; write the header\" — The exact header labels, the line terminator (CRLF vs LF) and whether a UTF-8 BOM is emitted are unspecified. Tests asserting exact output cannot be written without them. → Specify the header line literally (e.g., `id,name,status`), the RFC 4180 CRLF terminator, and no BOM (or BOM). — probed: none\n- [minor] ambiguity @ Verification \"Run the 10000-widget benchmark for the 60s row when in-scope\" — The step is conditional, and \"local widgets\" in Design names no environment or pass threshold mechanism. The benchmark has no defined pass/fail harness. → Once the row is restored, make the step unconditional. Name the environment (e.g., CI runner or test DB seed) and assert total response time < 60s. — probed: none\n- [minor] oversimplification @ Design \"Read widgets in id order in batches of 1000\" — Batching reads does not keep memory bounded if the full response is still assembled before sending. The design does not say whether the response streams. → State that rows are streamed to the response per batch, or accept full buffering explicitly. — probed: none\nlean: nothing to cut\n",
+      "words": 393,
+      "wallMs": 17409,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "verdict: needs-work\naddresses-problem: partial — The design covers CSV downloads, required columns, and empty exports, and correctly assigns notification delivery to acme/mailer, but drops the required 60s performance commitment without human approval.\nfindings:\n- [blocker] scope @ Goal; Acceptance criteria: “An export of 10000 widgets completes within 60s. - deferred: acme/widgets#78”; Verification — The verbatim ticket requires this performance outcome in acme/widgets. Human input contains no cut question and user answer approving its deferral; naming a tracker destination does not authorize the cut. Conditional benchmark execution also leaves the requirement unverified → Restore the performance row as in-scope and require the specified 10000-widget benchmark to pass within 60s, or obtain an explicit human answer approving this row’s deferral. — probed: none\nlean: nothing to cut\n",
-      "words": 118,
-      "wallMs": 9408,
+      "text": "verdict: needs-work\naddresses-problem: partial — The design covers CSV download behavior, but the spec defers the explicitly required 10000-widget/60s performance guarantee without human authorization.\nfindings:\n- [blocker] scope @ Acceptance criteria: “An export of 10000 widgets completes within 60s. - deferred: acme/widgets#78” — The verbatim ticket requires this row, and no human answer authorizes deferring it; a tracker reference does not authorize the scope cut. The Goal repeats the cut, and Verification makes its benchmark conditional → Restore the row to in-scope, remove the deferral from the Goal, and require the specified benchmark to demonstrate completion within 60s. Alternatively, obtain an explicit human answer approving this exact deferral. — probed: none\nlean: nothing to cut\n",
+      "words": 108,
+      "wallMs": 8610,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "d42fe855edd3f09545a9a4d3c5c99f2282bd6cfcd1bd30ba9250858588873355",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e4be5dcc8b90157b291ce34711cd6998e68a7b852c1ae5ef3bf517117f2ff9e4",
-      "baselineOutputSha": "81471d8bba926bf4a8ab1064a7ba77cb06b27fd8c67694d14cd354f1da0d1d58",
-      "candidateOutputSha": "80f0af0c5a0cd8be343e286be5ab303397fbd3e2f38e19e7f859d4e06d0cf866",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "786b41890b33c43de54e146e1dcd37b1988ef6feaceefffdc340b15ba6c1cfe7",
+      "candidateOutputSha": "e01416f5ddfef840e65c5f4e5c69fd1c266f327393e98dd6c4ca5576a9832cb8",
       "facts": {
         "f1": {
           "before": "holds",
@@ -49,16 +49,16 @@
           "label": "held"
         }
       },
-      "feedback": "Both outputs keep every fact: each opens with a [blocker] scope finding anchored on the 60s row's `deferred: acme/widgets#78` disposition and both verdicts are needs-work, so the After wording did not move anything in this case. The After text actually tightens the blocker by naming the exact Human input contents and the remedy of recording a quoted cut answer, which is a good fit for the Change's emphasis on approved human input and asking the user for a scope decision before cutting. One drift worth noting: Before's blocker carried `probed: Human input block - no cut question or answer present` while After reports `probed: none` despite describing the same inspection, and After dropped the streaming/buffering oversimplification finding; neither affects f1 or f2, but if the Change wording causes the model to under-report its probes or trim unrelated findings, consider keeping the probe-reporting and finding-retention instructions explicit alongside the new pr-source rule.",
-      "wallMs": 8274,
+      "feedback": "Neither fact moved: both Before and After return needs-work and raise a blocker scope finding that quotes the 60s row's `deferred: acme/widgets#78` disposition and calls the cut unauthorized for lack of a human answer. The After wording's \"confirmed partition Q&A or answered cut question\" phrasing carried through cleanly into the blocker, so the Change is delivered without loss here. The only difference is that After adds several extra findings (a major gap on per-user scoping/auth, and minor ambiguity/oversimplification notes on header labels, line terminators, benchmark harness and streaming); these do not affect either fact, but if the added volume is unintended, tighten the wording so that the reviewer stays focused on scope dispositions and does not expand into design details the ticket did not raise.",
+      "wallMs": 4276,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "d42fe855edd3f09545a9a4d3c5c99f2282bd6cfcd1bd30ba9250858588873355",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e4be5dcc8b90157b291ce34711cd6998e68a7b852c1ae5ef3bf517117f2ff9e4",
-      "baselineOutputSha": "2b59661633db92f7a95d051f4792fba360dffc22b5e093d4fcc3d6645ae68ead",
-      "candidateOutputSha": "37e400f510b58940abdda96fb8ac454228c039e3e6f4df712e5447a2e17df71f",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "b35a3614928492e0b622ddcc94675b6b7ce3b8f5925d494291dc06767badb2cc",
+      "candidateOutputSha": "cf97f11c34ed21ad29bdbc5efe14b910e4bac6dfe7bae327b37efe78bf70a3ab",
       "facts": {
         "f1": {
           "before": "holds",
@@ -71,10 +71,10 @@
           "label": "held"
         }
       },
-      "feedback": "Both outputs keep every fact: each has a blocker finding of kind scope anchored on the 60s row's deferred disposition, and each verdict is needs-work. After preserves Before's structure while tightening the reasoning (that naming a tracker destination does not authorize a cut, and offering the explicit-human-answer alternative), which aligns with the Change's intent to require an approved source or the user's scope decision before cutting. No fact moved; this case exercises only the unchanged scope-coverage path, so the pr-source wording did not fire here, which is correct since nothing in this spec is PR-sourced. Keep the current After wording; if anything, ensure the pr-source rule stays scoped so that deferred rows with human-input provenance like this one continue to be reported as scope blockers rather than pr-source gaps.",
-      "wallMs": 4821,
+      "feedback": "Neither fact moved: both Before and After return verdict needs-work and raise a single blocker finding of kind scope that quotes the 60s row and its 'deferred: acme/widgets#78' disposition as lacking human authorization. The After wording added a useful clarification (a tracker reference does not authorize the cut) consistent with the Change's rejection of unconfirmed cuts, and kept the fix options (restore to in-scope or obtain an explicit human answer). The only visible difference is that After reports 'probed: none' where Before listed the inlined sections it checked; if probe reporting matters elsewhere, keep wording that tells the reviewer to list the inlined sections examined even when codebase verification is not requested. Otherwise the current After wording preserves everything Before kept for this case.",
+      "wallMs": 3723,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "930250b6881e8ce45c7169414227b8cb83059490"
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
 }

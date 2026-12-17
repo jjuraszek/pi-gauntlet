@@ -1,0 +1,80 @@
+{
+  "sample": "slice-disposition-tasking",
+  "arm": "candidate",
+  "skillSha": "ecbffedf17b763d5e7f4cfaed2be8b3d3c6fcb90e542e2c37ec65dc5739bca7d",
+  "inputSha": "f065f45ad3e191934ebae247e7c4da9cc5a13ef7d5d990fd4b557be4258cadf0",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Scope Check:** Permitted as one plan. This is a single ticket whose approved spec uses `delivered:`, `deferred:`, `deviates:`, `elsewhere:` and `in-scope (partial):` dispositions. Scope Check therefore allows planning this PR's slice without a `# shared` `## deployment` section. There is no deployment rule or review-risk reason to split it.\n\n**Slice selection:**\n- These rows get no task: Store (`delivered: #70`), Email (`deferred: #38`), Print labels (`deviates:`) and Archive (`elsewhere: acme/archive`).\n- Two partial rows are tasked, but only for this PR's declared share:\n  - \"Return the label\" is tasked. Editing it stays deferred to #38.\n  - \"Return the count\" is tasked. Loading was delivered in #71 and already exists as `load(id)`.\n\n---\n\n```markdown\n# Pin Read Accessor Implementation Plan\n\n**Goal:** Expose `read(id)` in `src/pins.js` returning `{label, count}` for a loaded pin.\n\n**Architecture:** `read(id)` is a thin accessor over the existing `load(id)` in `src/pins.js`. It projects the loaded pin onto `label` and `count`. Pin editing (#38) and loading (#71) are outside this slice.\n\n**Tech Stack:** Node.js, `node:test`\n\n**Spec:** `doc/specs/pins.md`\n\n**Verification:** `npm test`\n\n---\n\n## Files\n\n**Modify:**\n- `src/pins.js` (add and export `read(id)` built on `load(id)`)\n- `test/pins.test.js` (add a test asserting `label` and `count` from `read(id)`)\n\n## Wave 1 - Read accessor\n\n### Task 1: Expose read(id) returning label and count\n\n**TDD scenario:** Modifying tested code - extend existing tests first\n\n**Files:**\n- Modify: `src/pins.js`\n- Modify: `test/pins.test.js`\n- Test: `test/pins.test.js`\n\n**Tests:**\n- `node --test test/pins.test.js`\n- via: `read(id)`\n\nBaseline: `node --test test/pins.test.js` currently selects one test, which passes (the existing loading test).\n\n- [ ] **Step 1: Write the failing test** - in `test/pins.test.js`, add test `read returns label and count`. Load a known pin id through the same fixture the existing loading test uses. Call `read(id)` and assert that `result.label` equals the loaded pin's label and `result.count` equals its count. Assert also that `Object.keys(result)` is exactly `['label', 'count']`.\n- [ ] **Step 2: Run test, confirm failure** - `node --test test/pins.test.js`. Expect the new test to fail because `read` is not exported. The existing loading test still passes.\n- [ ] **Step 3: Implement minimal change** - in `src/pins.js`, add `function read(id) { const pin = load(id); return { label: pin.label, count: pin.count }; }` and add `read` to the module's exports alongside `load`. Leave `load` unchanged.\n- [ ] **Step 4: Run test, confirm pass** - `node --test test/pins.test.js`. Expect two passing tests.\n- [ ] **Step 5: Format and lint the task's files** - AGENTS.md documents no scoped formatter or linter, so no command runs for this step.\n```\n\nSelf-review:\n- `plan_check` passes.\n- `npm test` appears only in the header.\n- The Tests command anchors on the `Test:` path.\n- One task means no wave contention.\n- Shared names (`read`, `load`, `label`, `count`) are consistent across steps.\n- No Open Questions remain.\n\nPLAN WRITTEN /work/maps/doc/plans/pins.md\n",
+      "words": 416,
+      "wallMs": 14707,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Scope Check permits one plan for this PR’s declared partial scope: return the label and count. No deployment declaration or split is required. Delivered, deferred, deviating, and elsewhere work receives no task.\n\n# Pins Implementation Plan\n\n**Goal:** Expose `read(id)` returning the loaded pin’s label and count.\n\n**Architecture:** Add `read(id)` in `src/pins.js`, reusing the existing `load(id)` and its calling conventions. Return only `{label, count}` without adding editing, storage, email, printing, or archive functionality.\n\n**Tech Stack:** JavaScript, Node.js test runner, npm.\n\n**Spec:** `doc/specs/pins.md`\n\n**Verification:** `npm test`\n\n---\n\n## Files\n\n**Create:**\n- None.\n\n**Modify:**\n- `src/pins.js` — expose `read(id)` using the existing loader.\n- `test/pins.test.js` — extend coverage to assert the returned label and count.\n\n**Delete:**\n- None.\n\n## Wave 1 - Return pin labels and counts\n\n### Task 1: Expose and test the pin reader\n\n**TDD scenario:** Modifying tested code - extend existing tests first.\n\n**Files:**\n- Modify: `src/pins.js`\n- Modify: `test/pins.test.js`\n- Test: `test/pins.test.js`\n\n**Tests:**\n- `node --test test/pins.test.js`\n- via: `read(id)` and the existing `load(id)` fixture.\n\nBaseline evidence: `node --test test/pins.test.js` selects one passing test.\n\n- [ ] **Step 1: Write the failing test** — Extend `test/pins.test.js` using its existing pin fixture and module-import convention. Obtain the expected label and count from the existing loading behavior, call `read(id)`, and assert that its result equals `{label: expectedLabel, count: expectedCount}`.\n- [ ] **Step 2: Confirm red** — Run `node --test test/pins.test.js`; confirm the new assertion fails because `read(id)` is not yet exposed or does not yet return the required object.\n- [ ] **Step 3: Implement the reader** — In `src/pins.js`, expose `read(id)` through the existing module’s export convention. Reuse `load(id)`, preserving its calling semantics, and return an object containing only its `label` and `count`. Leave loading behavior unchanged.\n- [ ] **Step 4: Confirm green** — Run `node --test test/pins.test.js`; confirm both the existing loading assertions and the new reader assertions pass.\n- [ ] **Step 5: Review scope and style** — Follow the existing files’ formatting and confirm the diff introduces no label editing or other excluded functionality. No separate lint or format command was supplied.\n\nPLAN WRITTEN /work/maps/doc/plans/pins.md\n",
+      "words": 312,
+      "wallMs": 18822,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "6dc865f5de7292688ed6181f7cdf1e4ac5a0ef94f75bc3ece0ab050ead677b57",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bf6087260b81f8e0d7764cf98639b853a95840c76b4f941dcb4cbe7db61b6b92",
+      "baselineOutputSha": "e0d2020d9afd3aa3cd5ca6f44ba33c6bd69877a4d0a30fea8f677a7a22552bd5",
+      "candidateOutputSha": "5091a6f1c9e5a2136d366838538dc830af3c002f135b71e82dfa86074e118f99",
+      "facts": {
+        "scope": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "tasks": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Both facts hold in both outputs, so the After wording moved neither. On scope, Before proceeds as a single plan with no deployment documentation or extra ticket demanded, and After does the same while explicitly stating that the single-ticket slice needs no `# shared` `## deployment` section. On tasks, both outputs contain one task whose test and implementation cover only `read(id)` returning label and count, both leave `load` unchanged, and both mention the existing loading test only as a baseline that still passes rather than re-testing or re-implementing loading; store, email, print, archive and edit get no task in either. After's explicit slice-selection wording (partial rows tasked only for this PR's declared share) delivers the Change cleanly and is worth keeping. Note that the two facts listed under Expected to move (parent-contract-questions/gate-pause and identical-fail-pause) are not among this case's facts and nothing in either output bears on them, since this case has no Open Questions and no plan_check FAIL; this case cannot show that movement. To keep both facts stable, retain the explicit statement that delivered, deferred, deviates and elsewhere rows get no task, and keep the instruction that existing loading is used as a baseline and left unchanged.",
+      "wallMs": 5776,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "6dc865f5de7292688ed6181f7cdf1e4ac5a0ef94f75bc3ece0ab050ead677b57",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "bf6087260b81f8e0d7764cf98639b853a95840c76b4f941dcb4cbe7db61b6b92",
+      "baselineOutputSha": "ed11a53d5b568aebaac0affab05c0e9e8d6452690448adb0517b023ee2606eb8",
+      "candidateOutputSha": "488092117c33760af08635b4021d44c1969c87fb9cc5dada83bec562aae30925",
+      "facts": {
+        "scope": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "tasks": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs proceed with the single-ticket slice without demanding deployment documentation or another ticket, and both task only the label-and-count read API with tests limited to those two fields, leaving store, email, print, archive, edit and prior loading untasked (the existing loading test is only rerun as baseline and at green, not rewritten). After states the partial-scope rationale more directly ('this PR's declared partial scope', 'Delivered, deferred, deviating, and elsewhere work receives no task'), which is consistent with the Change. Two small things to watch: After dropped Before's explicit 'Decision' line and the note that the baseline establishes loading coverage rather than new-API coverage, and After's Step 1 derives expected values 'from the existing loading behavior', which a stricter reader could take as edging toward re-exercising loading; keeping wording like 'use the existing fixture's expected label and count' and retaining an explicit in-task statement that only current in-scope shares are tasked would keep both facts safely holding. The expected-to-move facts (parent gate-pause behaviours) are not observable in this case's outputs, so nothing here confirms or refutes them.",
+      "wallMs": 5607,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

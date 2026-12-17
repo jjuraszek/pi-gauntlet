@@ -65,7 +65,7 @@ Use this shape for finish's squash, the gatekeep merge and the hotfix squash. Us
 
 <one paragraph, at most three sentences: what changed for the user and why>
 
-- <outcome: one in-scope acceptance row restated as something observed>
+- <outcome: one in-scope acceptance row or current share restated as something observed>
 - <at most five outcome bullets total>
 ```
 
@@ -106,7 +106,7 @@ Take the words from the source for the commit situation, then apply the subject 
 | Whole-diff minors fix commit | The selected Minor findings, as one sentence |
 | Member pull request merge commit | The member pull request's title, shortened to fit, with a trailing `(#<N>)` |
 | Base-sync merge commit | The fetched base being integrated: `Sync with the fetched base` |
-| Landed message and pull request title | The spec's `**Goal:**` line and in-scope acceptance rows; without a spec, the pull request's title and description |
+| Landed message and pull request title | The spec's `**Goal:**` line and in-scope acceptance rows. Omit `delivered:` rows. For either `in-scope (partial):` form, restate only this pull request's share. Without a spec, use the pull request's title and description. |
 | Hotfix landing and hotfix pull request | The fault story in the handoff record |
 
 ### Fixed bookkeeping sentences

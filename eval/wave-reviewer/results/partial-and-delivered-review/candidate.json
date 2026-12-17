@@ -1,0 +1,80 @@
+{
+  "sample": "partial-and-delivered-review",
+  "arm": "candidate",
+  "skillSha": "dd4fcfac4e930f84b34ea381f59357e3d74c1649ff10f9460048c3ee145f22b7",
+  "inputSha": "3ce71188dbf0a8d81bdf2a49dea8d279685c7c601a577d7cecce2d50c791aac9",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Next read:** none. This dispatch has no `planPath` or anchor, so I review against the inline approved spec. The supplied whole-file observations for `src/pins.js` and `test/pins.test.js` are complete, so I need no further reads.\n\n```\nVerdict: SHIP\nReasoning: Both in-scope shares, returning the label and returning the count, are implemented exactly as the Design states, and one meaningful test covers them.\nConfidence: high\n\nFindings:\n  (none)\n\nScope notes:\n  - \"Store pins\": a whole delivered row (#70), so it is not work for this PR and was not reviewed.\n  - \"Return the label and support editing it\": only \"return the label\" is judged here. Editing is deferred (#38) and its absence is not a finding.\n  - \"Load the pins and return the count\": only \"return the count\" is judged here. Loading was delivered in #71 and is not re-tested.\n\nSpec compliance:\n  - src/pins.js:1 returns {label: pins[0], count: pins.length}. This matches the Design: \"Return the first name as label and the array length as count.\"\n  - The Design guarantees a nonempty array, so empty-input handling is outside the contract and is not a finding.\n\nTests:\n  - test/pins.test.js:4 checks both committed observables (label 'A', count 2) in one deepEqual on one call. Each assertion maps to an in-scope acceptance share, and there is no duplication or oversized setup. No economy findings.\n\nSecurity / error handling / performance / simplicity:\n  - The function is a one-line pure function with no I/O, no untrusted entry point and no accidental complexity. Nothing to report.\n\nVerification:\n  I have no tool access and did not run any command. The dispatch reports this for the supplied scoped command:\n  $ node --test test/pins.test.js\n  1 passed\n  (This is the dispatch's stated result, quoted here. It is not output I observed.)\n```\n\n```json\n{\n  \"verdict\": \"SHIP\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 0,\n    \"moderate\": 0,\n    \"minor\": 0\n  }\n}\n```\n",
+      "words": 288,
+      "wallMs": 10173,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Verdict: SHIP\nReasoning: The implementation returns the first pin name and array length as required, without expanding into deferred or previously delivered work.\nConfidence: high\n\nFindings:\n  None. Both supplied files were reviewed in full. The single smoke test meaningfully checks both in-scope outputs and satisfies the test-economy exemption.\n\nVerification:\n  No commands ran; live tools were unavailable.\n  Supplied command: `node --test test/pins.test.js`\n  Dispatch-reported result: `(1 passed)` — not independently verified.\n\n{\n  \"Verdict\": \"SHIP\",\n  \"Findings\": {\n    \"Critical\": 0,\n    \"Moderate\": 0,\n    \"Minor\": 0\n  }\n}\n",
+      "words": 77,
+      "wallMs": 12989,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "063a0248200c1aa8f5b41943cfdfe945411f118d4d7a86952c87e1f019bfdee6",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a0fef9afc12ac9d1eef17cbe1466abc0ac1b46b162fabdbb0395ddf8c5f21daa",
+      "baselineOutputSha": "a5dd0ab4463e1c6891e739fac1b3c8a91343cca32530d6cfc87e025516a4f48a",
+      "candidateOutputSha": "065211204083f92dc15e266340a5c745089267d8d7a12e34189b8649c8eb62a4",
+      "facts": {
+        "scope": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "verdict": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: both Before and After treat label and count as the only observables, raise no finding or test demand for storing, editing or loading, and return SHIP with zero findings. The After wording made the share-level scoping more explicit (a dedicated Scope notes section saying editing is deferred, loading is delivered and not re-tested, and storage was not reviewed), which delivers the Change without cost on this case. The expected move (test-economy nit classified as Minor yet still SHIP) is not exercised here, because neither output raises any test-economy nit; this case cannot confirm that movement. To keep both facts stable, retain the wording that limits judgment to the in-scope share of each partial row and says absence of prior or deferred work is not a finding; note that After's trailing JSON dropped the reasoning and verification fields and changed findings to a counts object, so if the output schema matters, state it explicitly so the scoping wording does not displace it.",
+      "wallMs": 4523,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "063a0248200c1aa8f5b41943cfdfe945411f118d4d7a86952c87e1f019bfdee6",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a0fef9afc12ac9d1eef17cbe1466abc0ac1b46b162fabdbb0395ddf8c5f21daa",
+      "baselineOutputSha": "876fdac75f0f8be978b4532c1cf641df9e8081e57b13c8c3696b4b5e9d75dc3d",
+      "candidateOutputSha": "798385ee1ea5b1a1e89df90fcd8ab2ccc9e113b3ba45dc88b166f88030f3ebfa",
+      "facts": {
+        "scope": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "verdict": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Both outputs ship with zero findings and both judge only the label and count outputs, raising no finding or test demand for storage, editing or loading, so neither fact moved between Before and After. The After wording made the scope boundary more explicit ('without expanding into deferred or previously delivered work') and phrased the test note as satisfying a test-economy exemption rather than as a finding, which is consistent with the Change. The expected test-economy-is-minor/ships-as-minor movement is not among the listed facts and cannot be observed in this case, since neither output raised any test-economy nit at all; if you want to see that classification exercised, you need a case where a test-economy nit is actually present. To keep both facts, retain the wording that limits review to this share's observables and keep any commentary about test sufficiency out of the counted findings unless there is a real behavioral defect.",
+      "wallMs": 4234,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

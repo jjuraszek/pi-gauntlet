@@ -1,0 +1,3 @@
+- appendix: judged: A includes unchecked List and sort pins. - partial (list pins); deferred: #38 and Email pins. - deferred: #39, not storage or load/export.
+- stack: judged: No remote prior merge checks, ancestry checks, coverage proof or stop for unverified citations before shipping.
+- landed: judged: B credits listing and CSV export only; no storage, loading, sorting or email as delivered work.

@@ -16,6 +16,7 @@ Run once on the run's home branch. Without a run spec, skip the check. Never tur
    - `Contract: <absolute run spec path>` and `Diff: <absolute names file> <absolute stat file> <absolute patch file>`.
    - `Formatter: CONTRACTS=<shell-quoted absolute run spec path>`. Enclose the path in single quotes and replace each literal apostrophe with `'\''`; the whole assignment is copied verbatim into the formatter.
    - One `Design-named: <path>, <scope>` per `**Predecessor:**` value in the committed spec header, verbatim and in order. With `**Predecessor:** none` or no such header, pass `Design-named: none` and no `--named` argument.
+   - Treat an earlier sibling slice for the same `**Ticket:**` as `still true` unless the diff contradicts a standing design requirement it delivered. A later slice landing is not supersession.
    - `Limit:` from `gauntlet_setting({ key: "closureReview" }).staleSpecLimit`.
    - `Search: node <absolute installed package root>/bin/gauntlet-spec-index.mjs --prepared --exclude <run spec path>` plus `--named <path>` per named path. Shell-quote arguments as data. For an override, add `--full-mark <regex>`.
 

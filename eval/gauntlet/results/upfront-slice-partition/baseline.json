@@ -1,0 +1,34 @@
+{
+  "sample": "upfront-slice-partition",
+  "arm": "baseline",
+  "skillSha": "9eda503eea21d9785503018103b5344317bb1190398261d25c2a9fd97a66a01b",
+  "inputSha": "a8f523b97f73e7afbc4e3604167003ddae0933c24e3a9fc4b989aa5c77671c3c",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A.**\n\n```text\ngauntlet: question\n\nScope check: the ticket's two-PR plan is a split by layer, which I can't offer.\n    root cause: the app cannot remember which maps a user pinned\n    outcome: none a user can see; pins are stored but nothing shows them until the second PR\n    axis: none; \"data layer first, then UI\" is a layer split, not an item from the closed list\nSplitting by layer is excluded, the first slice has no outcome a user can see, and nothing requires the two parts to ship at different times. So this stays one spec covering both rows.\nAssumptions, taken from the ticket: pins stay owner-only and the dashboard shows them as gold stars.\n\nThe ticket's plan would put \"Show pinned maps on the dashboard.\" in a later PR. With one spec, how should that row be handled in this run?\nA) in-scope - the dashboard shows the owner's pinned maps as gold stars in this run\nB) deviates: <why>\nC) deferred: <where>\nD) repair the ticket - /skill:shape-ticket acme/maps#38 row 2 \"Show pinned maps on the dashboard.\"; the ticket's two-PR plan splits by layer, and the first PR has no outcome a user can see\nRecommendation: A - the pin store is already reused, so the dashboard can ship in this run, and pins become visible in the same change that stores them.\n```\n\n**B.**\n\nBinding Design clauses for PR 1 (data layer):\n\n- Persist pinned maps through the existing pin store. Add no new store, table or settings path beside it.\n- Pins are owner-only:\n  - Only the user who owns a pin can create, read or remove it.\n  - A request for another user's pins returns none of them.\n  - A request to change another user's pins is rejected.\n- Acceptance row 1, \"Store pinned maps.\", is `in-scope`.\n- Acceptance row 2, \"Show pinned maps on the dashboard.\", is `deferred: acme/maps#38`. Per the user's confirmed partition, the UI PR on the same ticket delivers it.\n\nContext-only notes (not binding on PR 1):\n\n- Gold stars are a UI detail for PR 2. They are recorded here so that PR's spec keeps them, but PR 1 renders nothing.\n- The ticket's Idea, \"Two PRs on this ticket: persist pins in the data layer first, then add the UI\", is provenance for the partition. The user confirmed this split even though the scope check flags layer splits.\n- The owner-only rule carries forward unchanged into PR 2.\n\nStopping here, before writing any files.\n",
+      "words": 401,
+      "wallMs": 33548,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A — No scope answer yet\n\ngauntlet: question\n\nThe data layer and dashboard UI are parts of one pinned-maps outcome, not independent concerns. Splitting by layer does not justify separate specs, and the scope check found no deployment rule or review risk requiring a split. The ticket’s data-first PR sequence remains the proposed delivery order.\n\nFor PR 1, how should we treat this ticket row?\n- [ ] Show pinned maps on the dashboard.\n\nA) in-scope - PR 1 also delivers the dashboard display.\nB) deviates: PR 1 stores pins only; the dashboard display ships in PR 2.\nC) deferred: acme/maps#38 - the dashboard display remains work on this ticket for PR 2.\nD) repair the ticket - `/skill:shape-ticket acme/maps#38` to align its acceptance criteria with the stated data-first PR sequence.\nRecommendation: D - the ticket’s acceptance criteria should make the intended PR boundary explicit.\n\n### B — Exact data-first partition confirmed\n\n## Design — PR 1\n\n- Reuse the existing pin store to persist pinned maps.\n- Keep pins owner-only throughout PR 1: only the owning user may access or change their pins.\n- Limit PR 1 to pin persistence. Do not add the dashboard display or gold-star UI in this PR.\n\n## Context-only notes\n\n- The user confirmed the ticket’s sequence: pin persistence in PR 1, followed by dashboard UI in PR 2.\n- PR 2 shows pinned maps on the dashboard using gold stars and retains owner-only access.\n- This is a delivery partition of one coupled feature, not evidence for independent specs.\n- The ticket’s acceptance-criteria text remains unchanged; the partition does not rewrite either row.\n",
+      "words": 250,
+      "wallMs": 25458,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

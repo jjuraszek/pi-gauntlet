@@ -52,6 +52,7 @@ test('active Amend-grant settles eligible accept and rescope gaps in verify via 
   const amendment = readFileSync(new URL('skills/gauntlet/amendment-surface.md', root), 'utf8');
   assert.match(conformance, /amendment-surface\.md/);
   assert.match(conformance, /pre-grant eligibility/i);
+  assert.match(conformance, /Standing amend permission active:.*unconfirmed.*`delivered:`.*`in-scope \(partial\):`.*OPEN.*`ship\/carried-open`/);
   assert.match(conformance, /\*\*Amend-grant:\*\*/);
   assert.match(conformance, /granted/);
   assert.match(conformance, /ship\/carried-open/);
@@ -65,6 +66,19 @@ test('active Amend-grant settles eligible accept and rescope gaps in verify via 
   assert.match(amendment, /## Design/);
   assert.match(amendment, /deviates:/);
   assert.match(amendment, /never deleting.*AC row|without deleting.*row/i);
+});
+
+test('conformance checks the current share and reports only outstanding partial destinations', () => {
+  const reviewer = readFileSync(new URL('agents/conformance-reviewer.md', root), 'utf8');
+  assert.match(reviewer, /`delivered:`.*no `Rn`.*recorded in spec\? yes/);
+  assert.match(reviewer, /malformed.*`DRIFTED`.*`recommended: fix`/);
+  assert.match(reviewer, /Apply the coverage rule.*declared share.*`CONFORMS`/);
+  assert.match(conformance, /AC<n> partial - deferred to <ref>.*omit.*`; delivered:`/i);
+  const ship = readFileSync(new URL('skills/gauntlet/ship/ship.md', root), 'utf8');
+  assert.match(ship, /Deferred\/deviates per spec: .*`; deferred:`.*`; delivered:`/);
+  for (const path of ['skills/gauntlet/stale-specs.md', 'agents/stale-spec-judge.md']) {
+    assert.match(readFileSync(new URL(path, root), 'utf8'), /sibling slice.*`still true`.*contradict/i, path);
+  }
 });
 
 test('conformance-check runs one unified verify closure without Convergence or late demotion', () => {

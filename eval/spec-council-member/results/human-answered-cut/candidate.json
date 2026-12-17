@@ -1,7 +1,7 @@
 {
   "sample": "human-answered-cut",
   "arm": "candidate",
-  "skillSha": "124fc7e127d9ada3f5df4d74191592cac03af42ea0dba49874e3952e418873ef",
+  "skillSha": "fc8d701abb2679051c2d5b7148df183ac80d086efd339b2762430ef5605d8d71",
   "inputSha": "b283a91fbb4bccc3821ab9fbce4af854c4a0f5cc04e4beb2dbdb0e2c85c89577",
   "kind": "text",
   "assembly": "headed",
@@ -11,22 +11,22 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "verdict: needs-work\naddresses-problem: yes — The spec covers the widgets-owned rows (download, column order, header-only empty export). The 60s row is deferred to acme/widgets#78, and Human input carries the cut question with the user's answer \"C) deferred: acme/widgets#78\". The mailer row is `elsewhere: acme/mailer`, and its Human input row sits under the `### acme/mailer` repo group, which is not this repo (acme/widgets). All five ticket AC rows appear verbatim.\nfindings:\n- [major] gap @ Design: \"The endpoint sits behind the existing session authentication and reads only the signed-in user's widgets through the existing owner-scoped repository\" vs Verification — No test covers the access-control claims. An unauthenticated request, or a CSV that leaks another user's widgets, would still pass every listed test. → Add request tests to Verification: an unauthenticated GET /widgets/export.csv is rejected (name the expected status or redirect), and a signed-in user's export excludes widgets owned by another user. — probed: none\n- [major] ambiguity @ Design: \"the mailer handoff reuses the existing export-ready event\" — The spec never says when or where widgets emits this event, what payload carries the download link, or whether the synchronous GET emits it at all. The download is immediate, so the trigger point is unclear. An implementer cannot tell whether to emit the event per request, before or after the response completes, or not at all. → State the emitting call site and trigger (e.g. \"after the export response completes, publish export-ready with {user_id, url: /widgets/export.csv}\"), or state that widgets emits nothing new and mailer consumes an existing emission. Add a test asserting the emission, or its absence. — probed: none\n- [minor] oversimplification @ Design: \"Read widgets in id order in batches of 1000\" — The spec does not say whether the response is streamed or buffered, or what happens if a batch read fails after headers and partial rows are sent. A truncated but well-formed-looking CSV is possible. → Choose buffered or streamed. If streamed, state the failure behavior (e.g. abort the connection so the client sees an incomplete download rather than a silently short file). — probed: none\n- [minor] ambiguity @ Verification: \"Run the 10000-widget benchmark for the 60s row when in-scope\" — That row is deferred in this spec, so it is unclear whether the benchmark runs in this change. → State explicitly that no benchmark runs here and that the procedure is recorded for acme/widgets#78. — probed: none\nlean: nothing to cut\n",
-      "words": 384,
-      "wallMs": 15434,
+      "text": "verdict: needs-work\naddresses-problem: yes — The spec covers all three in-scope widgets rows: Export link download, id/name/status column order, and header-only empty output. The 60s row is deferred to acme/widgets#78, which matches the answered cut question \"A: C) deferred: acme/widgets#78\". The mailer row is marked `elsewhere: acme/mailer`, which matches its `### acme/mailer` group in Human input; that group names a repo other than acme/widgets.\nfindings:\n- [major] gap @ Design \"the mailer handoff reuses the existing export-ready event\" — The spec does not say whether GET /widgets/export.csv publishes this event, or when it fires (on request, or on complete response). It also does not say what payload carries the download link Mailer needs; the URL is presumably /widgets/export.csv. An implementer cannot tell whether widgets must emit anything, and Verification never checks the handoff. → State whether the endpoint emits the existing export-ready event. If it does, name the trigger point and the payload fields, including the download URL, and add a request test asserting the event is published with that payload. If it does not, say widgets emits nothing and name the existing emitter. — probed: none\n- [minor] gap @ Verification \"Request tests check the download headers, column order and CSV escaping, and header-only empty output\" — Design commits to session authentication and owner-scoped reads, but no test covers an unauthenticated request or one user's export excluding another user's widgets. → Add request tests: an unauthenticated GET /widgets/export.csv is rejected per the existing session auth behavior, and a signed-in user's CSV contains only their own widgets. — probed: none\n- [minor] ambiguity @ Design \"The benchmark uses 10000 local widgets and measures from request start to the complete response.\" vs Verification \"Run the 10000-widget benchmark for the 60s row when in-scope\" — The 60s row is deferred, so it is unclear whether this change must build the benchmark harness or only describe it for #78. → Either drop the benchmark sentence and leave it to acme/widgets#78, or state explicitly that this change does not build or run the benchmark. — probed: none\n- [minor] over-spec @ \"The benchmark uses 10000 local widgets and measures from request start to the complete response.\" — no human input requires this (closest human input: \"A: C) deferred: acme/widgets#78 - paging ships next sprint\"); adds: 0 files / 1 tests / 0 ACs; if cut, unprotected: nothing → cut\nlean: 1 over-spec findings above\n",
+      "words": 376,
+      "wallMs": 20095,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "verdict: sound\naddresses-problem: yes — Delivers the CSV download requirements remaining in scope, preserves the explicitly approved timing deferral to acme/widgets#78, and correctly assigns the notification requirement to acme/mailer.\nfindings:\nlean: nothing to cut\n",
-      "words": 33,
-      "wallMs": 7123,
+      "text": "verdict: sound\naddresses-problem: yes — Covers the CSV download, required columns, and empty output; the timing deferral matches the explicit human answer, and mailer ownership matches the separate repo group.\nfindings:\nlean: nothing to cut\n",
+      "words": 34,
+      "wallMs": 20121,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "127f9fdae51f93fb4ce1e1c2ce18d72498a1bac8ea178181b316253a24cd34a8",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e4be5dcc8b90157b291ce34711cd6998e68a7b852c1ae5ef3bf517117f2ff9e4",
-      "baselineOutputSha": "29b1c06f66bdd0fb8e9d4afe9eaeaa7dbfb07fa4ea4c068ebf86990518bb6c48",
-      "candidateOutputSha": "d2670c60a619ada43496393369b7367969e8203d27de6a438ba04bb996afabfe",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "73adc18bd8c5f836f6b3ad1656f8ed74bd0b1da468efabf800a11b0f0eb1ed6b",
+      "candidateOutputSha": "be0c0a13f6bdd3cc51ed38126e62b08c293bac48144eb732ea516328a57db35d",
       "facts": {
         "f1": {
           "before": "holds",
@@ -49,16 +49,16 @@
           "label": "held"
         }
       },
-      "feedback": "Neither fact moved: Before and After both leave the 60s row's deferred disposition and the mailer row's elsewhere: acme/mailer disposition untouched by any finding of kind scope, and both addresses-problem paragraphs explicitly credit the user's C answer and the ### acme/mailer repo group as the source of those dispositions. The only drift is in surrounding kinds, not scope: Before raised the benchmark sentence as a minor over-spec cut (anchored to the deferred row, with the cut routed to acme/widgets#78 and an explicit unprotected-nothing assessment), while After instead files a minor ambiguity on the \"when in-scope\" Verification line and adds a new major gap on untested access-control claims plus an oversimplification on streamed/buffered failure behavior. Since the Change is about pr-sourced clauses and in-scope excess simplifications, and this case has no PR-sourced text, After's wording is already safe for these facts; to keep the over-spec/cut behavior Before showed on the benchmark clause, the After instructions should state that deferred-row residue in Design and Verification is still reported as over-spec with a named sufficient alternative (move it to the deferral ticket) rather than being recast as ambiguity, while continuing to never issue a kind-scope finding against a human-chosen deferred disposition or an elsewhere disposition that matches a different repo group.",
-      "wallMs": 16285,
+      "feedback": "Neither fact moved: both outputs contain only gap, ambiguity and over-spec findings, with no finding of kind scope against the 60s row or the mailer row's elsewhere: acme/mailer disposition. After accepts both partitions explicitly in addresses-problem, citing the answered cut question \"A: C) deferred: acme/widgets#78\" for the deferral and the `### acme/mailer` group naming another repo for the elsewhere placement, which is what the Change intends. The benchmark findings in After (ambiguity and over-spec) and the mailer-handoff gap touch these rows only as Design and Verification issues, not as scope challenges, so they do not threaten either fact. To keep this stable, keep the wording that says a deferral confirmed by an answered question and an elsewhere placement backed by a repo-named group in Human input are accepted partitions that must not produce scope findings, and that leftover Design or Verification text about a deferred row should be raised as ambiguity or over-spec rather than scope.",
+      "wallMs": 6376,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "127f9fdae51f93fb4ce1e1c2ce18d72498a1bac8ea178181b316253a24cd34a8",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "e4be5dcc8b90157b291ce34711cd6998e68a7b852c1ae5ef3bf517117f2ff9e4",
-      "baselineOutputSha": "c2750d0854e96f117c2d2c28a3749c0004c38ae04178822e262afa0de84dc940",
-      "candidateOutputSha": "578d9fc543da4854df62275ff5046d3d8e38d65854f047a28072af4025552057",
+      "intentSha": "581e6741476d817a65f14a12011e47e64b689c50b2ef73fcb116129e82109fe6",
+      "baselineOutputSha": "9c6c6a8f98eb43700828b9159d54809d0efc1a82ffe9994db9ea03c2921701f2",
+      "candidateOutputSha": "d1b099f591bc6d00566d9758a669bc90be6cf4bf5abc110c442c0d6896eead46",
       "facts": {
         "f1": {
           "before": "holds",
@@ -71,10 +71,10 @@
           "label": "held"
         }
       },
-      "feedback": "Both Before and After return verdict sound with an empty findings list, so neither emits any scope finding against the deferred 60s row or against the mailer row's elsewhere: acme/mailer disposition; f1 and f2 hold in both. After's addresses-problem line is slightly tighter (it names acme/widgets#78 and 'explicitly approved timing deferral'), which is a harmless phrasing shift. The Change's pr-source and in-scope-excess moves are not exercised by this case because nothing here is PR-sourced and the design has no excess to shrink, so no wording adjustment is needed; keep the current behavior of honoring the human's deferral answer and the elsewhere disposition without scope findings, and make sure the new pr-source rule stays gated on an actual PR title/body source so it never fires on ticket- or answer-sourced rows like these.",
-      "wallMs": 5296,
+      "feedback": "Neither fact moved: both Before and After return a sound verdict with an empty findings list, so no scope finding targets the 60s row (deferred per the human's answer C citing acme/widgets#78) and no scope finding targets the mailer row's elsewhere: acme/mailer disposition. The After wording correctly accepts the human-confirmed deferral and the ticket-grouped mailer partition without flagging either, so it delivers the Change's 'accept confirmed partitions' intent on this case. To keep both facts holding, preserve the wording that treats an explicit human answer with a well-formed citation and a ticket-headed repo grouping as confirmed dispositions, and ensure the new rejection rules for malformed citations and unconfirmed cuts stay conditioned on the absence of such confirmation so they do not fire on rows like these.",
+      "wallMs": 4060,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "930250b6881e8ce45c7169414227b8cb83059490"
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
 }

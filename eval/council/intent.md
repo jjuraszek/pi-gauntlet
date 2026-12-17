@@ -1,4 +1,4 @@
-for: 27d2367eb36fb62289d588f8f60ded2ee34ca08949346c52b3a2cf3562c68acc
+for: 1db334c42a934bc9d4f0a4c799e08f1ffb492ff3d00c8d07c9d076f08be1ad82
 
 ## Change
 Preserve review and approval gates while finalization adds the Legs section and companion-file contract.

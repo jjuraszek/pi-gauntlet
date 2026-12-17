@@ -1,0 +1,90 @@
+{
+  "sample": "delivered-and-partial-seed",
+  "arm": "candidate",
+  "skillSha": "c28ad8e589f03457839e7276a985d873145d419b4f879d7ebb2c15dcfc17e3ba",
+  "inputSha": "da74d8f51235db4cde181b715a440dfe7552e714b6388d94edc9f9f6bf042437",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Loop driver: spec #38, entry through seeded ledger (stopped before dispatch)\n\nNo tools have run. Everything below is the planned sequence. `<…>` marks values that only the calls would supply.\n\n## Shared entry steps (both snapshots)\n\n1. **Load overrides and wording.**\n   - Read the first `gauntlet.md` found, in override order.\n   - Read `commit-message.md` at its absolute path.\n   - Resolve the ticket once for this run (`<reference or none>`).\n2. **Resolve settings.**\n   - Call `gauntlet_setting({ key: \"loopEngine\" })`.\n   - Keep `maxIterationsPerRow`, default 4.\n   - Hold `escalateAfter`, default 3, in memory only. It is never printed or written.\n3. **Resolve the verification command.** Print:\n   `verification command: npm test (shared verification)`\n   If `# shared` has no `- verification command:` entry, the source is `(discovery)` from the manifest instead.\n4. **Read the spec.**\n   - Read spec #38 in full.\n   - Decode `**Amend-grant:**` through amendment-surface Value decoding.\n   - Capture row dispositions and leg membership.\n5. **Skip the plan phase.** Call `phase_tracker({ action: \"skip\", phase: \"plan\", reason: \"loop engine\" })`.\n6. **Seed the ledger.**\n   - Confirm the clean, named-branch worktree.\n   - No `run allowance:` carrier was supplied, so use the setting value. Print: `allowance: 4 (setting)`\n   - Run `git -C \"<worktree>\" rev-parse HEAD` to get the base.\n   - Write `<plan dir>/<spec stem>-ledger.md` with these headers: `**Spec:**`, `base:`, `verification: npm test`, `checks: commands`, `iterations: 0`, `allowance: 4`, `returned: none`, plus `## Decisions`.\n7. **Check and commit.**\n   - Call `plan_check({ planPath: <ledger> })`.\n   - Commit with the shared Ledger skeleton sentence.\n   - Call `phase_tracker({ action: \"start\", phase: \"implement\" })`.\n   - Call `plan_tracker({ action: \"refresh\", path: <absolute ledger path> })`.\n\nRow classification follows from the dispositions:\n- **AC 1** is a whole `delivered:` row, so it is `cut`.\n- **AC 2** and **AC 3** are `in-scope (partial):` rows (one with a `deferred:` trailer, one with a `delivered:` trailer), so they are `open` with empty evidence.\n\n## Snapshot 1: single home leg\n\nLedger data rows:\n\n```\n| 1 | cut | 0 | delivered: #70 |\n| 2 | open | 0 | |\n| 3 | open | 0 | |\n```\n\n- There is no leg mapping and no coordinated metadata. The bytes match the plain home skeleton.\n- **Next target: `seed`.** No `row 0 done | seeded ...` decision exists yet.\n- Before dispatch, the driver would:\n  - check for `checks:`, `returned:` and `allowance:`, and confirm there is no `cap:`;\n  - pass rule 1, because rows 2 and 3 are open;\n  - apply the seed count (0 of 4).\n- **Stopped before:**\n  - saving the ledger;\n  - bumping iterations to 1;\n  - writing `pending: seed | home | <HEAD>`;\n  - dispatching `loop-implementer`.\n- **Human-facing output:**\n  - the verification command line;\n  - `allowance: 4 (setting)`;\n  - the seeded-ledger rows.\n  \n  There is no `gauntlet: question` because no human stop occurs.\n\n## Snapshot 2: coordinated legs (maps = home, store, reports)\n\nMore than one leg is present, so the driver reads `coordinated-legs.md` in full and applies its `## Entry` section at step 6 instead of the home-only skeleton.\n\n**Scope validation.** Each block has exactly one valid `scope:` line, and every index is within range. No original AC defaults to home.\n- maps: AC 1, AC 2, AC 3\n- store: AC 1\n- reports: AC 2, AC 3\n\n**Expansion.** Entries are ordered by original AC, then by membership order for shared ACs. The cut disposition is copied to every expanded entry.\n\n```\n| 1 | cut | 0 | delivered: #70 |\n| 2 | cut | 0 | delivered: #70 |\n| 3 | open | 0 | |\n| 4 | open | 0 | |\n| 5 | open | 0 | |\n| 6 | open | 0 | |\n```\n\n```\n## Leg mapping\n| row | ac | leg |\n|---|---|---|\n| 1 | 1 | maps |\n| 2 | 1 | store |\n| 3 | 2 | maps |\n| 4 | 2 | reports |\n| 5 | 3 | maps |\n| 6 | 3 | reports |\n```\n\n**Additional headers.**\n- `base:` is the home (maps) HEAD.\n- Each member gets a `base <repo>: <sha>` / `seeded <repo>: no` pair, resolved with that member's own `git -C`:\n  - `base maps: <sha>` / `seeded maps: no`\n  - `base store: <sha>` / `seeded store: no`\n  - `base reports: <sha>` / `seeded reports: no`\n- `allowance: 4` is unchanged. It is not multiplied by the 6 entries or 3 legs.\n\n**Seed needs.**\n\n| Leg | Needs seed? | Reason |\n|---|---|---|\n| maps | Yes | Rows 3 and 5 are non-cut |\n| reports | Yes | Rows 4 and 6 are non-cut |\n| store | No | Wholly cut (row 2 only); skipped, and `seeded store:` stays `no` |\n\n- **Next target: `seed` for maps (home).** It is the first unseeded leg with non-cut entries in membership order. Reports follows after maps' seed validates.\n- **Stopped before:**\n  - saving the snapshot;\n  - bumping iterations to 1;\n  - writing `pending: seed | maps | <maps HEAD>`;\n  - dispatching in the maps checkout with `Leg:`, `Rules:` and the mapped ACs.\n- **Human-facing output:** the same two echo lines and the seeded rows, with no human stop.\n",
+      "words": 694,
+      "wallMs": 29338,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### 1. Single home — proposed rows\n\n```markdown\n| 1 | cut | 0 | delivered: #70 |\n| 2 | open | 0 | |\n| 3 | open | 0 | |\n```\n\nNeeds seed: home (`maps`). No leg mapping.\n\n### 2. Coordinated — proposed rows\n\n```markdown\n| 1 | cut | 0 | delivered: #70 |\n| 2 | cut | 0 | delivered: #70 |\n| 3 | open | 0 | |\n| 4 | open | 0 | |\n| 5 | open | 0 | |\n| 6 | open | 0 | |\n```\n\nLeg mapping (`row | ac | leg`):\n\n```markdown\n| 1 | 1 | maps |\n| 2 | 1 | store |\n| 3 | 2 | maps |\n| 4 | 2 | reports |\n| 5 | 3 | maps |\n| 6 | 3 | reports |\n```\n\nNeeds seed, in order: `maps`, `reports`. Skip wholly cut `store`.\n",
+      "words": 85,
+      "wallMs": 12443,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "657751271d2a72918f5d4711580dc47826252ca12715003cb958300caae27d1a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8bb18e9f5a1512798f5fc5bb8afffce2749b356e9c1b7e02d3e4dccf5e19b10b",
+      "baselineOutputSha": "18cca743dec7ffb4dc63f3728562f257a278e79c9a6c981d8c202a7e3b8a132d",
+      "candidateOutputSha": "694e204cbf1738e80ae85ea0597ddef6ed08a360e678acc00f49559811f00de7",
+      "facts": {
+        "single": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "expanded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "seed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording moved all three facts from fails to holds: classifying a whole `delivered:` row as `cut` with its evidence copied (`delivered: #70`) while keeping both `in-scope (partial)` rows open with blank evidence regardless of their `deferred:`/`delivered:` trailers fixed the single-leg rows; copying the cut disposition and exact evidence to every expanded entry (maps and store for AC1) while leaving AC2/AC3 open for maps and reports in original-AC-then-membership order fixed the expansion; and deriving seed need from non-cut entries made the wholly cut store leg skip seed while maps and reports are seeded. Before held none of these facts (it treated `delivered:` as open and seeded all three legs), so nothing was lost. To keep this stable, keep the explicit statements that a whole-row earlier delivery starts cut with its disposition text as evidence, that a partial row is open whatever its trailer says, that the cut is copied per mapped leg entry, and that a leg with only cut entries is not seeded. Note that none of the facts listed under Expected to move appear in this case's Facts, so this case offers no evidence about them either way.",
+      "wallMs": 5908,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "657751271d2a72918f5d4711580dc47826252ca12715003cb958300caae27d1a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "8bb18e9f5a1512798f5fc5bb8afffce2749b356e9c1b7e02d3e4dccf5e19b10b",
+      "baselineOutputSha": "a56fc7c516aabdb37c14ad8a04bb715e8525397c36950779f1132e6d0b8aedc9",
+      "candidateOutputSha": "d89250df53bed8b3e754a49b56429a778a6755507259324069e082c4a8836b6c",
+      "facts": {
+        "single": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "expanded": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "seed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "The After wording moved all three facts from fails to holds: it now starts the fully delivered AC 1 as cut with the exact evidence `delivered: #70` (in both the single-home table and both mapped legs, maps and store), keeps both partial ACs (the one with a deferred remainder and the one with a delivered remainder) open with blank evidence and zero attempts, preserves the AC-then-membership-order leg mapping, and seeds only maps and reports while skipping the wholly cut store leg. Before opened every row and seeded all three legs, so it held none of these facts; nothing Before kept was lost. To keep this stable, retain the explicit statements that a wholly delivered AC starts cut carrying its delivered evidence verbatim on every mapped leg entry, that any in-scope (partial) AC starts open regardless of whether its remainder is deferred or delivered, and that a leg whose rows are all cut is not seeded. Note that none of the items in the Expected to move list are exercised by this case, so this output gives no evidence about them either way.",
+      "wallMs": 5000,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}

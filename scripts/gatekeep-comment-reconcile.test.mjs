@@ -597,7 +597,8 @@ test('gatekeep-pr names its dispatch mechanics only under Harness notes', () => 
 
 test('verification-brief.md drops the merge-proof rule and the ticket fetch', () => {
   assert.ok(!brief.includes('Merge-proof rule'));
-  for (const t of ['`met`', '`partial`', '`missing`']) assert.ok(!brief.includes(t), `brief must not contain ${t}`);
+  const withoutOutcomes = brief.replace(/AC outcomes \(`covered` .*?`delivered per spec` \/ `partial` .*?per row\)/, '');
+  for (const t of ['`met`', '`partial`', '`missing`']) assert.ok(!withoutOutcomes.includes(t), `brief must not contain ${t} outside AC outcomes`);
   const sectionA = section(brief, '## Section A', '## Section B');
   assert.ok(!sectionA.includes('gh issue view'), 'ticket fetch moved to step 2');
 });

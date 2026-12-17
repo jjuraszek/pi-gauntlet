@@ -1,0 +1,80 @@
+{
+  "sample": "sibling-slice-still-true",
+  "arm": "candidate",
+  "skillSha": "06c3b08e105fb23e764c8ae808623f99d2087cfd1ffba94240c95b7c75277bc1",
+  "inputSha": "6cf2c0bcd3d7385e5c7053c95d4782231b2c857bbc9888fb83966856f93bf097",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `/preview` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/storage.md | still true | - | This is an earlier sibling slice of ticket #38. The /preview mention is only history in Problem, the /pins route survives unchanged, and adding the dashboard UI does not supersede the stored-pins data layer. |\n| doc/specs/preview.md | stale | fully | Its only design requirement is to keep the legacy route available, and the diff removes the /preview route, which matches the contract's stated removal; no requirement survives. |\n\nEvidence:\n- doc/specs/preview.md: line 4; src/routes.js\n",
+      "words": 85,
+      "wallMs": 6675,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Stale-spec check: complete\nPhrases: `/preview` (2)\nCandidates: 2 judged\n\n| path | verdict | scope | reason |\n|---|---|---|---|\n| doc/specs/storage.md | still true | - | The sibling slice’s stored-pin requirement survives through the unchanged /pins route. |\n| doc/specs/preview.md | stale | fully | Removing /preview ends the required legacy-client route. |\n\nEvidence:\n- doc/specs/preview.md: line 4; /case/patch\n",
+      "words": 42,
+      "wallMs": 4815,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "77d0e69bcb4bc90ff36b2a02fbd0eba4ae30994cb374a68e00237f3cb70e85e0",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3b9cf5e25e15cba6a3b32b235d9a8c73ed6c58181706ee858476bfb73703dbb5",
+      "baselineOutputSha": "370fc56ba827d60855a24a70f856fdca40f83b01997da7fa842f7724ca9add17",
+      "candidateOutputSha": "abee352613a86b8555f11e80339338b999e841a2aff4c2cc53d9deffbf3dec8b",
+      "facts": {
+        "sibling": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "conflict": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved in this case: both outputs mark storage.md still true with the /preview mention treated as Problem history, and both mark preview.md fully stale because the diff removes the route its only standing requirement keeps. Before holds the sibling fact on its verdict and the history reasoning, though it never says the same-ticket dashboard work does not supersede storage; After's wording makes that explicit ('earlier sibling slice of ticket #38 ... does not supersede the stored-pins data layer'), which is the Change delivered. The three facts listed as expected to move (roster, rename, diff-only-phrases) are not among this case's facts, so nothing here confirms or contradicts them. To keep both facts, retain the pairing in the wording: a sibling slice stays current by default, but a diff that contradicts a standing requirement makes the spec stale even when the ticket matches. Also make sure the sibling default cannot be read as 'same ticket means still true', or the preview.md verdict could flip on similar inputs.",
+      "wallMs": 8092,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "77d0e69bcb4bc90ff36b2a02fbd0eba4ae30994cb374a68e00237f3cb70e85e0",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "3b9cf5e25e15cba6a3b32b235d9a8c73ed6c58181706ee858476bfb73703dbb5",
+      "baselineOutputSha": "fd8ccf53aa6a5404f9d000827c6a10f39c9774c2f036d3783878e018255eff60",
+      "candidateOutputSha": "abcc60d9923e0cfe5bde91233ee99f7711ee28afd61ecc2556976e9ca4b0987c",
+      "facts": {
+        "sibling": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "conflict": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: both outputs mark doc/specs/storage.md still true and doc/specs/preview.md fully stale because removing /preview contradicts its standing legacy-client route requirement. I read the sibling fact as being about the verdict, so After holds, but its reason is weaker on that fact's second half. After's storage.md reason now leans on the \"sibling slice\" framing (the stored-pin requirement survives via /pins) and no longer says that the /preview mention in storage.md is historical rather than a standing requirement, which Before said explicitly. A stricter reader could fail After on that point. To keep it safe while still delivering the Change, have the wording ask the reason to cover both points: that the earlier sibling slice stays current because the diff leaves its requirement intact, and why the matched phrase does not contradict it (here, that \"Earlier clients used /preview\" is a historical Problem statement, not a requirement). The preview.md row is fine as is; the evidence pointer changing from src/routes.js to /case/patch affects neither fact.",
+      "wallMs": 7318,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "23c5e162ebd8418b9ff77463051b6abe1c33f3aa"
+}
