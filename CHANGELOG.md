@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.2 - 2026-12-17
 
 - Gauntlet and `gatekeep-pr` now support splitting one ticket across ordered pull requests with `delivered: <ref>` and `in-scope (partial): <share>; remaining: <ref>` acceptance dispositions across brainstorming, spec council, planning, loop execution, conformance review, ship, stale-spec judging, extension parsers, and PR gating (with structural disposition parsing, prior-delivery ancestry verification on `github.com`, and `check-delivery` withholding while remaining work is open). (#232)
 
