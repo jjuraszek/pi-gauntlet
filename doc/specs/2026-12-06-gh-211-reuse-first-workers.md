@@ -1,5 +1,6 @@
 # Implementation workers look for existing code before writing new
 
+> **Superseded by:** [doc/specs/2026-12-17-gh-234-persona-ground-rules-prompt-hygiene.md](./2026-12-17-gh-234-persona-ground-rules-prompt-hygiene.md) - D1 The check (byte-identical paragraph clause), D2 Placement and what stays (same text in both files clause), D3 Moving parts (identical-paragraph assertion), Tests (identical-in-both assertion)
 **Goal:** Before writing new code, test support or doc text, the loop worker and the waves implementer check whether it is needed at all, search the worktree for an existing definition by name, then the standard library or an installed dependency, and use the first that fits, so a change adds no second copy of something the checkout already provides.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
