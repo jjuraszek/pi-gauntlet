@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Gauntlet and `gatekeep-pr` now support splitting one ticket across ordered pull requests with `delivered: <ref>` and `in-scope (partial): <share>; remaining: <ref>` acceptance dispositions across brainstorming, spec council, planning, loop execution, conformance review, ship, stale-spec judging, extension parsers, and PR gating (with structural disposition parsing, prior-delivery ancestry verification on `github.com`, and `check-delivery` withholding while remaining work is open). (#232)
+
 ## v9.7.1 - 2026-12-16
 
 - `linear` skill: refresh the CLI snapshot and quick reference against `linearis 2026.8.0` (`issues batch create`/`update`, `issues from-branch`, `issues list` filters and default completed-issue hiding, `issues read` metadata fields, `projects delete`/`unarchive`, and project-scoped milestone lookups).
