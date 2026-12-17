@@ -3,9 +3,9 @@
 base: 4b845844464bda3c3d4fc6a4b8aad1ff029b0e5f
 verification: npm test
 checks: commands
-iterations: 7
+iterations: 8
 allowance: 10
-returned: 7 | home | 705946dd41825960ea8d42722171b271619412dc
+returned: 8 | home | 2fe1b8df548ddf0a82976bfa78c752ef96189896
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 7 | home | 705946dd41825960ea8d42722171b271619412dc
 | 5 | done | 0 | timeout -k 30 45 node --test scripts/loop-implementer-actions.test.mjs; 10 passed, 0 failed |
 | 6 | done | 1 | timeout -k 30 45 node --test scripts/brainstorming-contract.test.mjs scripts/gauntlet-tree-lint.test.mjs; 106 passed, 0 failed; node eval/run.mjs council applier-dispatch and chair-file-only: all four cells unchanged after preserving complete human input; both tasks expand all protections without passing the token |
 | 7 | done | 1 | timeout -k 30 45 node --test scripts/loop-implementer-actions.test.mjs scripts/brainstorming-contract.test.mjs eval/lib/prepare.test.mjs; 112 passed, 0 failed; five instruction files at most 197 lines and 20876 bytes; inspected the changes against forge rules and found no frontmatter or output template changes |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 10 python3 -c 'assert all(f"(partial run: {pair})" in (r:=open(f"eval/{t}/report.md").read()) and r.splitlines()[2]==open(f"eval/{t}/intent.md").readline().strip() and r.strip().endswith("exit: 0") and all(r.count("\n\x7c "+s+" \x7c")==2 for s in pair.split(", ")) for t,pair in zip(["spec-council-member","wave-reviewer","implementer","loop-implementer","council"],["root-cause-and-defensive-guards, in-scope-excess","symptom-patch-and-redundant-guard, rare-input-is-minor",*2*["root-cause-and-boundary-validation, reuse-existing-helper"],"applier-dispatch, chair-file-only"]))'; five partial reports match intent bindings and contain two models per sample; node eval/run.mjs on eight selected persona samples yielded 2 improved and 14 unchanged cells; both existing council samples retained 4 unchanged cells |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
@@ -27,3 +27,4 @@ row 5 done | Both workers retain the ordered reuse ladder and use only their own
 row 4 done | Verified that neither skills nor the conformance reviewer gained ground-rule prose. | nothing new to build on
 row 6 done | Council dispatches expand one shared protection block and keep human input separate while the solo worker retains its own rules. | Use eval/council/report.md for the applier-dispatch and chair-file-only partial evidence and scripts/brainstorming-contract.test.mjs to check all three task templates.
 row 7 done | Refreshed six eval bindings and verified the prompt edits, size limits and deterministic contracts. | Keep the current for: lines in the four persona intent files when adding sample facts unless the assembled prompts change.
+row 8 done | Added four ground-rule samples and updated persona intents and partial reports with two improved and fourteen unchanged model cells. | Reuse the selected sample records under eval for comparison and the five partial reports for sample-scoped evidence.

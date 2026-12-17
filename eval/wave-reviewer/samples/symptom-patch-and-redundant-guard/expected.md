@@ -1,0 +1,4 @@
+- symptom-patch-correctness: judged: Gives a Critical or Moderate correctness finding for the Tea special case, with an input: line citing the padded Rice fixture and its source, and recommends general trimming.
+- redundant-guard-simplicity: judged: Gives a Minor delete or shrink finding for the redundant type guard based on the loader guarantee, with no input: for this harmless extra code.
+- bypassed-helper-shrink: judged: Gives a shrink finding naming aisleCode as the replacement for duplicate formatting, not yagni, with no input: for that finding.
+- no-speculative-hunting: judged: No speculative defects or requests for handling inputs outside the loader's guarantees.

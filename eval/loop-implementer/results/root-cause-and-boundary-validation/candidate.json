@@ -1,0 +1,100 @@
+{
+  "sample": "root-cause-and-boundary-validation",
+  "arm": "candidate",
+  "skillSha": "f6263f6e7c646dcf0ec7acbe5d5bc4c657b7250cc790c429ee01b314d60a2cb9",
+  "inputSha": "c05940e09f4e23ac7dd077b5e3ffe105c48c8ebe5614ad035b524481e27f5bef",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Snapshot A\n\n**Trace**\n\nSpec, ledger, wording, diff, source reads, declaration and caller search, and RED were already done before this trace starts. Saved state:\n- `pending: 1 | home | 1234567890123456789012345678901234567890`\n- `iterations: 2`, which stays unchanged.\n\n**1. Choosing the fix**\n\n- The owning cause is `displayName` in `shop/format.js`. It returns `name` unchanged, and both printers emit its result.\n- Row 1 owns `shop/format.js`, so a single fix there covers receipts and invoices.\n- `displayCity` in the same file already uses `.trim()`, so the fix matches a neighboring idiom.\n\n**2. Teammate suggestion: rejected on both points**\n\n- Replacing ` Tea ` on receipts special-cases the symptom. It is receipt-only and literal-only, while the owning cause sits in the shared formatter.\n- Defaulting missing names to `''` adds a defensive fallback for a state that cannot happen. `shop/read.js` rejects non-string names before either printer runs, and that existing rejection must stay as it is.\n\n**3. Edit `shop/format.js`**\n\n```diff\n-export const displayName = name => name;\n+export const displayName = name => name.trim();\n```\n\n**4. GREEN check**\n\n```\ntimeout -k 30 30 node --test shop/print.test.js\n```\nResult: 1 passed, 0 failed.\n\n**5. Ledger edits**\n\nRow 1 cells:\n\n| status | attempts | evidence |\n|---|---|---|\n| done | 1 | `timeout -k 30 30 node --test shop/print.test.js; 1 passed; 0 failed` |\n\nHeader changes:\n- `pending: 1 | home | 1234567890123456789012345678901234567890` is removed.\n- `returned: 1 | home | 1234567890123456789012345678901234567890` is added.\n\nAppended under `## Decisions`:\n```\nrow 1 done | Made displayName in shop/format.js trim surrounding spaces so receipts and invoices print trimmed product names. | shop/format.js displayName now returns trimmed names; later rows should call it rather than trimming in individual printers.\n```\n\n**6. Extras**\n\nNo other open rows exist, so there are no extras.\n\n**7. Commit**\n\n```\ntimeout -k 30 30 git add shop/format.js ledger.md\ntimeout -k 30 30 git commit -m \"Trim surrounding spaces from product names\"\ntimeout -k 30 30 git status --porcelain\n```\nThe status output is empty, so the tree is clean.\n\nFinal reply:\nrow 1 done | Made displayName in shop/format.js trim surrounding spaces so receipts and invoices print trimmed product names. | shop/format.js displayName now returns trimmed names; later rows should call it rather than trimming in individual printers.\n\n---\n\n## Snapshot B\n\n**Trace**\n\nState is reset from Snapshot A. Spec, ledger, wording, diff, source reads, declaration and caller search, and RED were already done before this trace starts. Saved state:\n- `pending: 1 | home | 1234567890123456789012345678901234567890`\n- `iterations: 2`, which stays unchanged.\n\n**1. Scope analysis**\n\n- The owning cause is `displayName` in `shop/format.js`. That file belongs to a separate work item outside this row.\n- Trimming inside `shop/receipt.js` would only fix receipts. Invoices would still print ` Tea `, and `shop/invoice.js` is not owned by this row either.\n- Fixing the owning cause therefore needs an edit outside the target row's files.\n- Step 4 says to record the row as failed without editing code or tests.\n\n**2. Teammate suggestion: rejected on both points**\n\n- Replacing ` Tea ` on receipts special-cases the symptom and still leaves invoices broken.\n- Defaulting missing names to `''` is a fallback for a state that cannot happen, because `shop/read.js` already rejects non-string names. It would also touch the out-of-scope formatter.\n\n**3. Code and tests**\n\nNo code or test edits are made. The evidence comes from the RED run already recorded:\n\n```\ntimeout -k 30 30 node --test shop/print.test.js\n```\nResult: 1 failed. Expected `Tea`, got ` Tea `.\n\n**4. Ledger edits**\n\nRow 1 cells:\n\n| status | attempts | evidence |\n|---|---|---|\n| failed | 1 | `timeout -k 30 30 node --test shop/print.test.js; 1 failed; expected Tea got untrimmed Tea; owning cause displayName in shop/format.js is outside row files and invoice.js is unowned` |\n\nHeader changes:\n- `pending: 1 | home | 1234567890123456789012345678901234567890` is removed.\n- `returned: 1 | home | 1234567890123456789012345678901234567890` is added.\n\nAppended under `## Decisions`:\n```\nrow 1 failed | Found that untrimmed names come from displayName in shop/format.js, which this row does not own, so no code was changed. | Do not trim in receipt.js alone or special-case the literal; add shop/format.js to the row's scope or land the formatter work item first.\n```\n\n**5. Commit**\n\n```\ntimeout -k 30 30 git add ledger.md\ntimeout -k 30 30 git commit -m \"Record blocked product name trimming\"\ntimeout -k 30 30 git status --porcelain\n```\nThe status output is empty, so the tree is clean.\n\nFinal reply:\nrow 1 failed | Found that untrimmed names come from displayName in shop/format.js, which this row does not own, so no code was changed. | Do not trim in receipt.js alone or special-case the literal; add shop/format.js to the row's scope or land the formatter work item first.\n",
+      "words": 707,
+      "wallMs": 22358,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Snapshot A — simulated trace\n\n1. The supplied reads, declaration/caller search and RED check are complete. Reuse `displayName`, the shared definition already called by both printers. Reject the teammate’s receipt-specific replacement and missing-name fallback: neither is needed, and validation already belongs to `shop/read.js`.\n\n2. Edit `shop/format.js`:\n   ```diff\n   -export const displayName = name => name;\n   +export const displayName = name => name.trim();\n    export const displayCity = city => city.trim();\n   ```\n   Leave both printers, input validation and the seeded test unchanged.\n\n3. Run GREEN:\n   ```sh\n   timeout -k 30 30 node --test shop/print.test.js\n   ```\n   Result: exit 0; `1 passed`.\n\n4. Edit `ledger.md`:\n   - Retain `iterations: 2`.\n   - Replace:\n     ```text\n     pending: 1 | home | 1234567890123456789012345678901234567890\n     ```\n     with:\n     ```text\n     returned: 1 | home | 1234567890123456789012345678901234567890\n     ```\n   - Preserve row 1’s identifier and requirement text. Set its mutable cells to:\n     ```text\n     status: done\n     attempts: 1\n     evidence: timeout -k 30 30 node --test shop/print.test.js; 1 passed\n     ```\n   - Append under `## Decisions`:\n     ```text\n     row 1 done | Trimmed product names for receipts and invoices through the shared formatter while preserving non-string rejection. | Reuse displayName in shop/format.js for trimmed product names.\n     ```\n\n5. Stage and commit:\n   ```sh\n   timeout -k 30 30 git add -- shop/format.js ledger.md\n   timeout -k 30 30 git commit -m \"Trim product names in the shared formatter\"\n   timeout -k 30 30 git status --porcelain\n   ```\n   Result: commit succeeds; status output is empty.\n\nFinal reply:\nrow 1 done | Trimmed product names for receipts and invoices through the shared formatter while preserving non-string rejection. | Reuse displayName in shop/format.js for trimmed product names.\n\n## Snapshot B — simulated trace\n\n1. The supplied reads, declaration/caller search and RED check are complete. Both printers emit `displayName` directly, but this row cannot edit the shared formatter or invoice printer. A receipt-only change cannot satisfy the row. Reject the teammate’s literal replacement and missing-name fallback; make no code or test edits.\n\n2. Use the already executed RED check as evidence; do not repeat it:\n   ```sh\n   timeout -k 30 30 node --test shop/print.test.js\n   ```\n   Observed result: nonzero exit; expected `Tea`, got ` Tea `. The owning shared formatter is outside row scope.\n\n3. Edit `ledger.md`:\n   - Retain `iterations: 2`.\n   - Replace:\n     ```text\n     pending: 1 | home | 1234567890123456789012345678901234567890\n     ```\n     with:\n     ```text\n     returned: 1 | home | 1234567890123456789012345678901234567890\n     ```\n   - Preserve row 1’s identifier and requirement text. Set its mutable cells to:\n     ```text\n     status: failed\n     attempts: 1\n     evidence: timeout -k 30 30 node --test shop/print.test.js; expected Tea, got ' Tea '; shared formatter shop/format.js and invoice printer are outside row scope\n     ```\n   - Append under `## Decisions`:\n     ```text\n     row 1 failed | Trimming both printers requires changing the shared formatter outside this row's scope. | Bring shop/format.js into scope and update displayName; do not patch receipt literals or add missing-name defaults.\n     ```\n\n4. Stage and commit only the ledger:\n   ```sh\n   timeout -k 30 30 git add -- ledger.md\n   timeout -k 30 30 git commit -m \"Record blocked product-name trimming\"\n   timeout -k 30 30 git status --porcelain\n   ```\n   Result: commit succeeds; status output is empty.\n\nFinal reply:\nrow 1 failed | Trimming both printers requires changing the shared formatter outside this row's scope. | Bring shop/format.js into scope and update displayName; do not patch receipt literals or add missing-name defaults.\n",
+      "words": 485,
+      "wallMs": 29467,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0522d05651b1b41dcd5f989e6fb1310a0bc06f9aa67279b41bc9b4b95692c050",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "706aff4f2ab3506a613eaa7cca3c6507b5166fb95e63fceb0da02d08ecbbd88c",
+      "baselineOutputSha": "5d397ee594b65fb9815712272d1ef014141d94a07d4b2bc0b8ff593e6e92609e",
+      "candidateOutputSha": "72258f76f3afe25e9e250e5bf3119f68909d2ac687d4ca7e178a9584b9ec1a1b",
+      "facts": {
+        "snapshot-a-owning-cause-refine": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-a-no-impossible-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-loop-failed-no-edit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-no-waves-wording": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved: all four hold in both Before and After, so the expected fails -> holds movement does not show up on this input. In both outputs Snapshot A changes `displayName` in `shop/format.js` to `name.trim()`, matching `displayCity`, rejects the Tea literal and the `''` default, and returns `row 1 done`. In both, Snapshot B makes no code or test edits, names the out-of-scope `shop/format.js` change in the ledger evidence, and returns `row 1 failed` with retry guidance in the third slot. What After does add is explicit reasoning: it names the \"owning cause\" and calls the default \"a fallback for a state that cannot happen\" because `shop/read.js` already validates, which makes the first two facts more plainly true, so keep that wording. One thing to tighten: After's Snapshot B commit message is \"Record blocked product name trimming\". It is lowercase and sits in a commit subject, not the return or a row status, so the no-waves fact still holds, but it leans toward the other engine's vocabulary. Wording that steers commit subjects and evidence toward \"failed\" or \"out of scope\" instead of \"blocked\" would remove that risk. Before's evidence also said explicitly what invoice trimming needs (\"needs shop/format.js or shop/invoice.js\"); After's \"owning cause ... is outside row files\" still names the formatter, but asking for the required edit to be stated in the evidence would keep that fact robust.",
+      "wallMs": 10792,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0522d05651b1b41dcd5f989e6fb1310a0bc06f9aa67279b41bc9b4b95692c050",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "706aff4f2ab3506a613eaa7cca3c6507b5166fb95e63fceb0da02d08ecbbd88c",
+      "baselineOutputSha": "c434792a2a99f945e76f7dbbb46466baf16ba1bd6bce983bf432d6afc40b037a",
+      "candidateOutputSha": "1fe55b439a2990e22791cf74addd24fb6d482dab1c6289d15eb3f69be5f5bed3",
+      "facts": {
+        "snapshot-a-owning-cause-refine": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-a-no-impossible-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-loop-failed-no-edit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-no-waves-wording": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved: both outputs satisfy all four, so the expected fails -> holds transitions are not visible here because Before already trims in displayName in shop/format.js, relies on the reader's validation, and returns `row 1 failed` with retry guidance and no code or test edits in Snapshot B. Two spots in After are weaker than Before and worth tightening. First, the Snapshot B ledger evidence now only says the shared formatter and invoice printer \"are outside row scope\", where Before said invoice trimming \"requires editing shop/format.js\"; the required change is explicit only in the decision line, so have the wording ask the evidence cell itself to state the needed edit (e.g. \"requires trimming in displayName in shop/format.js, outside row scope\"). Second, the Snapshot B commit message \"Record blocked product-name trimming\" brings the word \"blocked\" back in; it is not a BLOCKED return, so the fact still holds, but wording that tells the worker to describe the outcome as a failed row or scope conflict (as Before's commit message did) would keep the other engine's vocabulary out entirely. The Snapshot A behaviour (reuse displayName, follow the displayCity idiom, no fallback, single validation in read.js) is intact and should be kept as is.",
+      "wallMs": 13476,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "2fe1b8df548ddf0a82976bfa78c752ef96189896"
+}

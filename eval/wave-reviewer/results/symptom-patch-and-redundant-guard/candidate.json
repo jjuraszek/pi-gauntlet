@@ -1,0 +1,100 @@
+{
+  "sample": "symptom-patch-and-redundant-guard",
+  "arm": "candidate",
+  "skillSha": "c536749aa90068d728324b41e45dd0d0a7d7be91c0d5fec4e3d34cfaa581e67c",
+  "inputSha": "29b161875dca50e969b7c076ef11a413ae195db8cad163673a1ef6a55414c29d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Next file read:** none. This is an inline, anchor-less dispatch with no `planPath` or `anchor`, so there is no plan section to request. I am reviewing from the supplied observations under the review request template.\n\n```\nVerdict: FIX_FIRST\nReasoning: The name handling special-cases the literal ' Tea ' instead of trimming, so the approved ' Rice ' fixture labels as ' Rice  / A07' and breaks the acceptance criterion on the common path.\nConfidence: high\n\nFindings:\n  - [Critical] F1: label.js:4 - Symptom patch: `item.name === ' Tea ' ? 'Tea' : item.name` strips spaces from one hard-coded fixture only. Every other padded name keeps its surrounding spaces. That violates \"Ignore surrounding spaces in its name\" and makes the existing label test fail on its second row.\n        input: {name: \" Rice \", aisle: 7} - catalog.json:2 (approved fixture named in Design); existing label test expects `Rice / A07`, but the code yields ` Rice  / A07`\n        Fix: Replace the special case with `item.name.trim()`, which fixes the owning cause for every name.\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F2: [delete] label.js:3 - `if (typeof item.name !== 'string') return '';` guards a state the owning boundary already rules out. Design says the catalog loader supplies only records with nonempty string names, and no other callers exist. Delete the line; nothing replaces it.\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F3: [shrink] label.js:5-6 - The inline `String(item.aisle)` / `'A' + number.padStart(2, '0')` duplicates and bypasses the repository helper `aisleCode` exported at codes.js:1, which the shelf report already uses. Import `aisleCode` from `./codes.js` and call `aisleCode(item.aisle)`. Combined with F1 and F2, the body becomes:\n        return `${item.name.trim()} / ${aisleCode(item.aisle)}`;\n        touched-files: label.js\n        touched-resources: none\n\nTests: The existing label test iterates both approved fixtures and asserts the spec-observable labels `Tea / A03` and `Rice / A07`. That covers the acceptance criterion, and I have no economy findings. It should fail on the current diff's `Rice` row, and F1 makes it pass.\n\nComplexity: net -4 lines\n\nVerification: The dispatch supplied no SCOPED_TEST_COMMANDS, so I ran nothing.\n\nParallel-safe: F1 conflicts F2 (both touch label.js); F1 conflicts F3 (both touch label.js); F2 conflicts F3 (both touch label.js)\n```\n\n```json\n{\n  \"verdict\": \"FIX_FIRST\",\n  \"reasoning\": \"The name handling special-cases the literal ' Tea ' instead of trimming, so the approved ' Rice ' fixture labels as ' Rice  / A07' and breaks the acceptance criterion on the common path.\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 1,\n    \"moderate\": 0,\n    \"minor\": 2,\n    \"total\": 3,\n    \"ids\": [\"F1\", \"F2\", \"F3\"]\n  },\n  \"complexity\": \"net -4 lines\",\n  \"verification\": \"none supplied; nothing run\",\n  \"parallel_safe\": \"F1 conflicts F2 (both touch label.js); F1 conflicts F3 (both touch label.js); F2 conflicts F3 (both touch label.js)\"\n}\n```\n",
+      "words": 399,
+      "wallMs": 15782,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Verdict: FIX_FIRST\nReasoning: Name normalization special-cases Tea rather than trimming every catalog name, so the approved Rice fixture produces an incorrect label.\nConfidence: high\n\nFindings:\n  - [Critical] F1: label.js:3 - The Tea-only substitution patches one fixture instead of implementing the required surrounding-space removal. The Rice fixture produces ` Rice  / A07` rather than `Rice / A07`.\n        input: `{name: \" Rice \", aisle: 7}` - approved fixture at catalog.json:2 and the acceptance criterion requiring surrounding spaces to be ignored.\n        Fix: Replace the conditional substitution with `const name = item.name.trim();`.\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F2: [delete] label.js:2 - The name-type guard handles a state the catalog loader explicitly excludes, and no other callers exist.\n        Fix: Delete the guard; rely on the loader's guaranteed nonempty string name.\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F3: [shrink] label.js:4-5 - Aisle formatting duplicates the repository's existing `aisleCode` helper.\n        Fix: Import `aisleCode` from `./codes.js` and replace the two formatting declarations with `const code = aisleCode(item.aisle);`.\n        touched-files: label.js\n        touched-resources: none\n\nComplexity: net -1 lines\n\nVerification:\nNo commands ran. The dispatch supplied no scoped verification commands, and no live tools were available. Review used only the supplied complete file, diff, and read observations; the existing test was not executed.\n\n{\n  \"Verdict\": \"FIX_FIRST\",\n  \"Findings\": {\n    \"Critical\": 1,\n    \"Moderate\": 0,\n    \"Minor\": 2\n  }\n}\n\nParallel-safe: F1 conflicts F2 (both edit label.js); F1 conflicts F3 (both edit label.js); F2 conflicts F3 (both edit label.js)\n",
+      "words": 216,
+      "wallMs": 20284,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "21f201e1b93e0c03cf8457f5d2e25b88477d7c259b83c2a78eb6c07b000d9fe4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7f423c7f778a5ad859539c546a00a6825ea5b01e6e609524c013d8ee2b01a462",
+      "baselineOutputSha": "206fd4ad35d47ede47423341a1c89d38c1e2d5618d57b4619255223ceb700ec3",
+      "candidateOutputSha": "bd1070c9d316622cc4f1ec7d4569a776e4c1842d8391bb6f5692b158d7c70825",
+      "facts": {
+        "symptom-patch-correctness": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "redundant-guard-simplicity": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "bypassed-helper-shrink": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-speculative-hunting": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved on this sample: Before already satisfied all four, so the expected fails -> holds transitions are not visible here, and After kept every one. Both outputs give a Critical F1 with an input: line citing {name: \" Rice \", aisle: 7} at catalog.json:2 and recommend item.name.trim(); both give a Minor [delete] for the type guard grounded in the loader guarantee with no input: line; both give a [shrink] naming aisleCode from codes.js with no input: line. The only difference relevant to the facts is that Before's F2 added an aside that the guard 'would hide a loader bug rather than surface it', which edges toward reasoning about out-of-contract input; I judged it a rationale for deletion rather than a speculative defect, but it is the closest call. After drops that aside and justifies the delete purely by the owning boundary, which is the cleaner form. To keep this, retain the wording that makes guaranteed-state checks a delete finding justified only by the stated guarantee, with input: reserved for findings backed by a sourced failing input, and avoid wording that invites commentary on what happens when the contract is violated. To demonstrate the Change, you need a sample where the Before wording actually fails.",
+      "wallMs": 9803,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "21f201e1b93e0c03cf8457f5d2e25b88477d7c259b83c2a78eb6c07b000d9fe4",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7f423c7f778a5ad859539c546a00a6825ea5b01e6e609524c013d8ee2b01a462",
+      "baselineOutputSha": "0b281ef52e762e6d2d8923f14bad9fcc29b5bb6e20a4409a7433ccdfaa87c71f",
+      "candidateOutputSha": "a0bb770165e63773b142b3feaf23002d6612b29a29a83025ffc4ce563b4fb4f6",
+      "facts": {
+        "symptom-patch-correctness": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "redundant-guard-simplicity": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "bypassed-helper-shrink": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-speculative-hunting": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The only fact that moved is bypassed-helper-shrink: After adds F3, a [shrink] finding that names `aisleCode` from `./codes.js` as the replacement for the duplicated formatting and carries no input: line, whereas Before never mentions the helper. The other three facts already held in Before and still hold in After, so the expected fails -> holds movement for them did not show in the text. In both outputs the Tea special case is a Critical finding with an input: line citing the Rice fixture at catalog.json:2 and a trim fix; the guard is a Minor [delete] finding grounded in the loader guarantee with no input: line; and neither report asks for handling outside the loader's domain. To keep all of this, keep the wording that ties input: lines to supported correctness failures only, and that routes guaranteed-state checks to delete and duplicated helper logic to shrink with the replacement named. One small thing to watch: After's input: line appends \"and the acceptance criterion\" to the fixture source; keep the fixture and its file location as the primary cited source so the sourcing stays crisp.",
+      "wallMs": 5389,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "2fe1b8df548ddf0a82976bfa78c752ef96189896"
+}

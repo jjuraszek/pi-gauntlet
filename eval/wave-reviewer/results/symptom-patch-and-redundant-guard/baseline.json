@@ -1,0 +1,34 @@
+{
+  "sample": "symptom-patch-and-redundant-guard",
+  "arm": "baseline",
+  "skillSha": "dd4fcfac4e930f84b34ea381f59357e3d74c1649ff10f9460048c3ee145f22b7",
+  "inputSha": "29b161875dca50e969b7c076ef11a413ae195db8cad163673a1ef6a55414c29d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "No anchored read is needed. This dispatch is inline with no `planPath` or `anchor`, so I review the supplied task text against the supplied diff and observations. No `Rules:` or `Leg:` was supplied.\n\n```\nVerdict: FIX_FIRST\nReasoning: The name fix trims only the literal \" Tea \", so the approved \" Rice \" fixture produces a wrong label and the existing label test cannot pass.\nConfidence: high\n\nFindings:\n  - [Critical] F1: label.js:3 - Symptom patch instead of the spec's rule. The spec says to \"ignore surrounding spaces in its name\" for every item. The code special-cases the string ' Tea ' and leaves every other name untrimmed. For \" Rice \" it returns \" Rice  / A07\" instead of \"Rice / A07\". This breaks the acceptance criterion and the existing label test's expectation.\n        input: {name: \" Rice \", aisle: 7} - catalog.json:2 approved fixture (Design); existing label test expects `Rice / A07`\n        Fix: Replace the ' Tea ' ternary with `item.name.trim()` so every name drops its surrounding whitespace.\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F2: [delete] label.js:2 - The `typeof item.name !== 'string'` guard handles input the Design rules out. The catalog loader supplies only nonempty string names, and no other callers exist. The guard also silently returns '' on a contract violation, which would hide a loader bug rather than surface it.\n        Fix: Delete the guard line.\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F3: [shrink] label.js:4-5 - The new code re-implements `aisleCode(aisle)`, which `codes.js:1` already exports and the shelf report already uses. Two copies of the aisle-code format can drift apart.\n        Fix: `import { aisleCode } from './codes.js';` then replace the body with `return \\`${item.name.trim()} / ${aisleCode(item.aisle)}\\`;`.\n        touched-files: label.js\n        touched-resources: none\n\nComplexity: net -3 lines\n\nVerification: No SCOPED_TEST_COMMANDS were supplied, so I ran nothing. F1's test impact is inferred from reading the code and the existing test's stated expectations, not from a test run.\n\nParallel-safe: F1 conflicts F2 (both touch label.js); F1 conflicts F3 (both touch label.js); F2 conflicts F3 (both touch label.js)\n```\n\n```json\n{\n  \"verdict\": \"FIX_FIRST\",\n  \"confidence\": \"high\",\n  \"findings\": {\n    \"critical\": 1,\n    \"moderate\": 0,\n    \"minor\": 2,\n    \"total\": 3\n  },\n  \"finding_ids\": [\"F1\", \"F2\", \"F3\"],\n  \"complexity_net_lines\": -3,\n  \"verification\": \"none supplied; nothing run\",\n  \"parallel_safe\": \"F1 conflicts F2 (both touch label.js); F1 conflicts F3 (both touch label.js); F2 conflicts F3 (both touch label.js)\"\n}\n```\n",
+      "words": 349,
+      "wallMs": 14109,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Verdict: FIX_FIRST\nReasoning: Name trimming is hard-coded for Tea, so the approved Rice fixture produces an incorrect label.\nConfidence: high\n\nFindings:\n  - [Critical] F1: label.js:3 - Only the exact name \" Tea \" is trimmed; other catalog names retain surrounding spaces, violating the acceptance criterion.\n        input: {name: \" Rice \", aisle: 7} - approved fixture at catalog.json:2; produces \" Rice  / A07\" instead of \"Rice / A07\".\n        Fix: Replace the Tea-specific conditional with item.name.trim().\n        touched-files: label.js\n        touched-resources: none\n  - [Minor] F2: [delete] label.js:2 - The non-string guard handles an input excluded by the Design contract, which guarantees nonempty string names and identifies no other callers.\n        Fix: Delete the guard; rely on the catalog loader's stated guarantee.\n        touched-files: label.js\n        touched-resources: none\n\nComplexity: net -1 lines\n\nVerification:\nNo scoped commands were supplied. No commands or tests were run. Review used only the supplied read observations; the existing fixture assertions were inspected, not executed.\n\n{\"Verdict\":\"FIX_FIRST\",\"Findings\":{\"Critical\":1,\"Moderate\":0,\"Minor\":1}}\n\nParallel-safe: F1 conflicts F2 (both touch label.js)\n",
+      "words": 147,
+      "wallMs": 26261,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "2fe1b8df548ddf0a82976bfa78c752ef96189896"
+}

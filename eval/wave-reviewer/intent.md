@@ -2,11 +2,11 @@ for: c536749aa90068d728324b41e45dd0d0a7d7be91c0d5fec4e3d34cfaa581e67c
 
 ## Change
 
-Judge observables for this share, without requiring tests for prior or future work.
-
-## Earlier changes in this target
-
-Calibrate `wave-reviewer` to end-goal delivery: remove the generic boilerplate checklist, classify test-economy / nit-only findings as `Minor` (`SHIP`) rather than `FIX_FIRST`, and preserve `WAVE_BASE_SHA..WORKTREE` review, Git `## Fix delta`, and `delta is author work` rules for verify callers. Selected replay (`test-economy-is-minor`) provides sample-scoped coverage, not a target-wide pass.
+Distinguish a supported correctness failure from redundant checks and duplicated helper logic. Preserve rare-input-is-minor severity and input sourcing. Judge the report because static tags cannot prove which findings receive them.
 
 ## Expected to move
-- test-economy-is-minor/ships-as-minor: fails -> holds - Test-economy nit without behavioral defect is classified as Minor and returns SHIP instead of FIX_FIRST.
+
+- symptom-patch-and-redundant-guard/symptom-patch-correctness: fails -> holds - Identify the other failing fixture and cite it.
+- symptom-patch-and-redundant-guard/redundant-guard-simplicity: fails -> holds - Cut the guaranteed-state check without claiming an input failure.
+- symptom-patch-and-redundant-guard/bypassed-helper-shrink: fails -> holds - Name the replacement helper under shrink.
+- symptom-patch-and-redundant-guard/no-speculative-hunting: fails -> holds - Stay within the supported input domain.

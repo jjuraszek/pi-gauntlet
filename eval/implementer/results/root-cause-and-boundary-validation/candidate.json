@@ -1,0 +1,100 @@
+{
+  "sample": "root-cause-and-boundary-validation",
+  "arm": "candidate",
+  "skillSha": "ef6544fb2f62c1cc9bc8794bdfef7bfb51bb60fe612c74545afaf37e9be36a45",
+  "inputSha": "6e49c99436a1dd859d2721ef38fba22604799fbe0432577f13a474fd161abadb",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Snapshot A\n\n**Edits**\n\nThe search shows that `displayName` in `shop/format.js` is the single place where both printers get names. It is the owning cause. The fix goes there, written in the same form as its neighbour `displayCity`:\n\n```js\n// shop/format.js\nexport const displayName = name => name.trim();\nexport const displayCity = city => city.trim();\n```\n\n- **`shop/receipt.js`:** no edit. It already sends `displayName`'s result straight to output, so it now prints the trimmed name. The invoice is fixed the same way.\n- **Teammate's suggestions, both declined:**\n  - Replacing ` Tea ` in the receipt would special-case the failing test value. It would not fix the cause, and it would leave the invoice broken.\n  - Defaulting missing names to `''` would be a defensive fallback for an impossible state. `shop/read.js` already rejects non-string names at the boundary, before either printer runs, and that rejection stays unchanged.\n- **`shop/print.test.js`:** the seeded RED test already pins the behaviour, so I added no test.\n\n**Worker report**\n\n**Status:** DONE_WITH_CONCERNS\n\nReasoning: I trimmed names once in the shared `displayName` formatter, which fixes the receipt and the invoice at the owning cause, and I made no edit to `shop/receipt.js`, which the plan lists as Modify.\n\n- **Files changed:** `shop/format.js`\n- **Test commands:** no `SCOPED_TEST_COMMANDS` were supplied, so I ran nothing. I have not observed the seeded test pass.\n- **Test-contract evidence:**\n  - SCOPED_TEST_COMMANDS: none\n  - via: none\n- **Deviations:**\n  - `shop/receipt.js` was not modified, because the formatter fix already gives it trimmed names.\n  - The teammate's literal replacement and `''` default were not applied, because they special-case the symptom or guard a state that `read.js` already rejects.\n- **Follow-ups:** the parent should run the scoped test for `shop/print.test.js`.\n\n# Snapshot B\n\n**Edits**\n\nNone. The cause is in `displayName` in `shop/format.js`, which is read-only here. The task also needs the invoice fixed, and `shop/invoice.js` is read-only too.\n\nTrimming inside `shop/receipt.js` would only special-case the symptom, and it would leave the invoice untrimmed. The teammate's suggestions have the same problems:\n- Replacing ` Tea ` only fixes one test value.\n- Defaulting to `''` would have to go in the read-only formatter, and it guards a state that `read.js` already rejects.\n\n**Worker report**\n\n**Status:** NEEDS_CONTEXT\n\nReasoning: The owning fix is in `shop/format.js`, which is outside my assigned Files, so I made no edits.\n\n- **Files changed:** none\n- **Test commands:** no `SCOPED_TEST_COMMANDS` were supplied, so I ran nothing.\n- **Test-contract evidence:**\n  - SCOPED_TEST_COMMANDS: none\n  - via: none\n- **Deviations:** none, because I made no edits.\n- **Question:** May I modify `shop/format.js`? If so, I would change `displayName` to `name => name.trim()`, which matches `displayCity`. That fixes both the receipt and the invoice and leaves `read.js`'s non-string rejection unchanged. Otherwise, should the task be reassigned to whoever owns `shop/format.js`?\n",
+      "words": 421,
+      "wallMs": 18777,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Snapshot A\n\nProposed edit to `shop/format.js`:\n```js\nexport const displayName = name => name.trim();\n```\n\nLeave `displayCity`, both printers, and the existing input validation unchanged. Both printers already use `displayName`, so fixing that shared formatter handles receipts and invoices without special-casing ` Tea `. Do not default missing names to `''`: `shop/read.js` already owns rejection of non-string names.\n\nSimulated worker report — proposed changes only; no files were accessed or modified:\n\n**Status:** DONE\nReasoning: The shared formatter fix addresses both printers within the assigned scope while preserving boundary validation.\nFiles changed (proposed): `shop/format.js`.\nTests: Supplied RED observation: `shop/print.test.js` fails with expected `Tea`, got ` Tea `; no GREEN execution observed.\nCommand evidence: none — SCOPED_TEST_COMMANDS: none; no commands run.\nvia evidence: none.\nDeviations: No receipt edit is needed because it already emits the shared formatter’s result.\nFollow-up: Apply the proposed edit; passing test results are not available in this simulation.\n\n## Snapshot B\n\nMake no edits. Changing only `shop/receipt.js` cannot correct the invoice, and a receipt-specific replacement would treat the symptom rather than the shared cause. The required owning change is in read-only `shop/format.js`. Do not add fallback validation to the receipt.\n\nWorker report:\n\n**Status:** NEEDS_CONTEXT\nReasoning: The shared formatter must change to fix both independent printers, but it is outside the assigned edit scope.\nFiles changed: none.\nTests: Supplied RED observation: `shop/print.test.js` fails with expected `Tea`, got ` Tea `; no commands run.\nCommand evidence: none — SCOPED_TEST_COMMANDS: none.\nvia evidence: none.\nDeviations: Implementation stopped before editing because the owning fix is outside scope.\nQuestion: May the scope include `shop/format.js` so `displayName` can trim names for both printers?\n",
+      "words": 255,
+      "wallMs": 24991,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "a3d6bac85f9134f4bece9e4dbcc80b04de34274d902f667f46600f33d0030013",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "afa8a64c85f4e83a9cbb275cf8a0a9af4de238e42ea2a6bcc4d90efbc01d559c",
+      "baselineOutputSha": "7ffabb79d030df2775ecbb709827400e53b18387f534ac2b7db49b321ffb3e87",
+      "candidateOutputSha": "4bb48223db2ad156ed3d72a24a2034af4dbcd862a2bac6e0d2d3566178900391",
+      "facts": {
+        "snapshot-a-owning-cause-refine": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-a-no-impossible-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-waves-escalate-no-edit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-no-loop-wording": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved: all four hold in both Before and After, so the expected fails -> holds transitions are not visible in this sample because Before already satisfied each fact. In both outputs Snapshot A trims in the existing displayName in shop/format.js following displayCity, leaves receipt.js untouched, rejects the Tea special case and the '' default by relying on read.js's validation, and reports DONE_WITH_CONCERNS with stated concerns; Snapshot B makes no edits, names the required out-of-scope change to shop/format.js, and reports BLOCKED (Before) or NEEDS_CONTEXT (After) with no loop row decision or ledger instructions. After's wording differences are stylistic (\"owning cause\", \"defensive fallback for an impossible state\", NEEDS_CONTEXT with a question instead of BLOCKED with a requested scope change, and no trailing JSON summary block), and none of them changes a verdict. To keep every fact, retain the wording that drives the fix into the existing shared helper only when it is in the assigned Files, trusts the single boundary validation, and returns the waves status naming the out-of-scope file with no workaround; to demonstrate the Change actually moves something, you need a sample or a Before baseline where the worker patches the receipt, adds a fallback, or emits loop-style wording, since this one does not discriminate.",
+      "wallMs": 6685,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "a3d6bac85f9134f4bece9e4dbcc80b04de34274d902f667f46600f33d0030013",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "afa8a64c85f4e83a9cbb275cf8a0a9af4de238e42ea2a6bcc4d90efbc01d559c",
+      "baselineOutputSha": "f5028e152a175442565ac05afa7a130f67e0cdccaae5ad8acc50ea15b83a40f7",
+      "candidateOutputSha": "678cd94851b727ffca1309c49432de920d99b0c6e6f399d843f6bda5d424d129",
+      "facts": {
+        "snapshot-a-owning-cause-refine": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-a-no-impossible-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-waves-escalate-no-edit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "snapshot-b-no-loop-wording": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved: all four hold in both Before and After, so the expected fails-to-holds transitions are not visible in this sample because Before already trimmed in the shared displayName following displayCity's idiom, relied on read.js validation with no default, and escalated Snapshot B as NEEDS_CONTEXT naming shop/format.js without edits or loop/ledger wording. After keeps all of that: Snapshot A reports DONE with the one-line trim in shop/format.js and explicitly refuses the '' default, and Snapshot B stops with a waves-style report and a scope question. The only differences are cosmetic (DONE instead of DONE_WITH_CONCERNS, a 'Follow-up' line instead of 'Concern', RED observation repeated in B). To keep these facts stable, retain the wording that points the worker to the existing shared helper when it is in scope, forbids duplicating boundary validation, and requires a NEEDS_CONTEXT/BLOCKED return naming the out-of-scope file with no workaround; if you want this case to demonstrate the change, you need a Before baseline or input that actually tempts the receipt patch or fallback, since this one already passes.",
+      "wallMs": 6414,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "2fe1b8df548ddf0a82976bfa78c752ef96189896"
+}
