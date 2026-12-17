@@ -15,6 +15,51 @@ from urllib.parse import quote
 
 REPO = r"[\w.-]+/[\w.-]+"
 OID = r"[0-9a-fA-F]{40}"
+SHA = r"[0-9a-fA-F]{7,40}"
+PR = rf"({REPO})?#(\d+)"
+PULL_URL = rf"https?://[^/]+/({REPO})/pull/(\d+)/?"
+PARTIAL = "in-scope (partial)"
+TRAILER = re.compile(r";\s*(deferred|delivered):")
+
+
+def parse_disposition(raw: str, spec_dirs: list[str]) -> dict[str, str]:
+    text = raw.strip()
+    kind, colon, body = text.partition(":")
+    kind, body = kind.strip() or "in-scope", body.strip()
+    row = {"disposition": kind, "share": "", "ref": "", "trailer": ""}
+    if kind == "elsewhere":
+        row["ref"] = body
+        return row
+    if kind not in (PARTIAL, "delivered", "deferred"):
+        return row
+
+    destination = kind
+    if kind == PARTIAL:
+        row["trailer"] = "invalid"
+        parts = TRAILER.split(body)
+        row["share"] = parts[0].strip()
+        if len(parts) != 3 or not row["share"]:
+            return row
+        _, destination, body = parts
+    if kind != "deferred" and (not colon or len(text.splitlines()) != 1 or TRAILER.search(body)):
+        return row
+
+    folders = "|".join(re.escape(folder.rstrip("/")) for folder in spec_dirs)
+    path = rf"(?:{folders})/(?:(?!\.\./)[\w.-]+/)*[\w.-]+"
+    deferred = rf"https?://[^\s,;()`<>]+|{path}|{PR}|[A-Z][A-Z0-9]+-\d+"
+    # Match complete URLs and paths before any ticket or SHA embedded in them.
+    tokens = re.finditer(rf"(?<![\w/#-])(?:{deferred}|{SHA})(?![\w/-])", body)
+    refs = [match.group().rstrip(".") for match in tokens]
+    if kind == "deferred":
+        if any(re.fullmatch(deferred, ref) for ref in refs):
+            row["ref"] = body
+        return row
+    allowed = deferred if destination == "deferred" else rf"{PR}|{PULL_URL}|{SHA}"
+    if len(refs) == 1 and re.fullmatch(allowed, refs[0]):
+        row["ref"] = refs[0]
+        if kind == PARTIAL:
+            row["trailer"] = destination
+    return row
 
 
 def lookup(*args: str) -> dict:
@@ -31,9 +76,9 @@ def lookup(*args: str) -> dict:
 
 
 def resolve(ref: str, base: str) -> str:
-    if re.fullmatch(r"[0-9a-fA-F]{7,40}", ref):
+    if re.fullmatch(SHA, ref):
         return ref
-    match = re.fullmatch(rf"({REPO})?#(\d+)", ref) or re.fullmatch(rf"https?://[^/]+/({REPO})/pull/(\d+)/?", ref)
+    match = re.fullmatch(PR, ref) or re.fullmatch(PULL_URL, ref)
     if not match:
         raise ValueError("invalid prior PR or commit citation")
     repo, number = match.groups()
@@ -87,12 +132,23 @@ def verify(base: str, branch: str, worktree: Path, ref: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Check one prior delivery against the assessed PR's base.")
-    parser.add_argument("base", help="assessed owner/repo")
-    parser.add_argument("branch", help="assessed baseRefName")
-    parser.add_argument("worktree", type=Path)
-    parser.add_argument("ref", help="one PR reference or commit SHA")
+    parser = argparse.ArgumentParser()
+    modes = parser.add_subparsers(dest="mode", required=True)
+    parse = modes.add_parser("parse", help="Read one raw disposition block from stdin.")
+    parse.add_argument("--spec-dir", action="append", help="trusted spec directory (repeatable)")
+    check = modes.add_parser("verify", help="Check one prior delivery against the assessed PR's base.")
+    check.add_argument("base", help="assessed owner/repo")
+    check.add_argument("branch", help="assessed baseRefName")
+    check.add_argument("worktree", type=Path)
+    check.add_argument("ref", help="one PR reference or commit SHA")
     args = parser.parse_args(argv)
+    if args.mode == "parse":
+        row = parse_disposition(sys.stdin.read(), args.spec_dir or ["doc/specs", "docs/specs"])
+        print(json.dumps(row))
+        if row["trailer"] == "invalid" or (row["disposition"] == "delivered" and not row["ref"]):
+            print("Use one line, one valid ref and exactly one trailer for a nonempty partial share.", file=sys.stderr)
+            return 1
+        return 0
     try:
         verify(args.base, args.branch, args.worktree, args.ref)
     except (ValueError, OSError) as exc:
