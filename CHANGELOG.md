@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.3 - 2026-12-17
 
 - `spec-council-member`, `wave-reviewer`, `implementer`, and `loop-implementer` now check root causes over symptom patches, owning-boundary validation, repository fit, and redundant defensive guards without speculative input hunting while preserving frontmatters, output contracts, and engine-local escalation paths; `skills/gauntlet/brainstorm/council.md` defines `<CRITIQUE_PROTECTIONS>` once and expands it into all three council dispatches while keeping solo finalization self-contained and `conformance-reviewer` untouched. (#234)
 
