@@ -112,6 +112,22 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
   assert.match(text, /\.\.\/SKILL.md#amending-an-approved-spec/);
 });
 
+test('council critics check the owning cause, design fit and safety within the five axes', () => {
+  const [, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
+  const [problem, gaps] = normal.split('2. **Logical gaps.**');
+  for (const marker of ['root cause', 'class of issue', 'symptom', 'addresses-problem: partial']) {
+    assert.ok(problem.includes(marker), marker);
+  }
+  const design = gaps.split('3. **Oversimplifications.**')[0];
+  for (const marker of ['design', 'existing abstraction', 'parallel', 'AGENTS.md', 'REVIEW.md', 'plain rubric data']) {
+    assert.ok(design.includes(marker), marker);
+  }
+  const overSpec = normal.split('**`over-spec`.**')[1];
+  assert.match(overSpec, /impossible or already-guaranteed states/);
+  assert.match(overSpec, /preserves required behavior, coverage, and safety/);
+  assert.match(normal, /^verdict: sound \| needs-work \| unsound\naddresses-problem: yes \| partial \| no .*\nfindings:\n- .*probed: .*\nlean: nothing to cut \| <N> over-spec findings above$/m);
+});
+
 test('drafted contract preserves outcomes, legal bodies, and post-council recovery', () => {
   const ticket = read('skills/gauntlet/brainstorm/ticket-acceptance.md');
   for (const marker of ['Drafted from the design, no ticket rows:', 'Drafted from the design, ticket <ref> has no acceptance criteria:', 'Pasted rows are ticket rows', 'Never append `## Spec contract`', 'Wishful', 'Tautological', 'Unspecified-but-binding', 'External-input', 'never invent', 'observable result', 'before writing', 'no valid row', 'explicit scope decision', '## Out of scope']) assert.ok(ticket.includes(marker), marker);
