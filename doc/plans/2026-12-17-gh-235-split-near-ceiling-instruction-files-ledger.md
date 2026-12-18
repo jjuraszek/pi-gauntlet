@@ -3,21 +3,22 @@
 base: dd51498f1c43172d13fd8a436fcb9495acfbfd76
 verification: npm test
 checks: commands
-iterations: 0
+iterations: 1
 allowance: 10
-returned: none
+returned: seed | home | 8fc3f41050b9855ecd21482182ad8add1855e5c9
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | |
-| 2 | open | 0 | |
-| 3 | open | 0 | |
-| 4 | open | 0 | |
+| 1 | open | 0 | timeout -k 30 10 python3 -c 'assert all(0 < len(b := open(p,"rb").read()) < 40000 and len(b.splitlines()) < 450 for p in __import__("sys").argv[1:])' skills/gatekeep-pr/reference/{post-selection-loop,delivery-exit,fix-wave,fix-wave-push}.md; post-selection-loop and fix-wave exceed the byte limit at 49738 and 49704 bytes |
+| 2 | open | 0 | timeout -k 30 10 python3 -c 'assert all(0 < len(b := open(p,"rb").read()) < 40000 and len(b.splitlines()) < 450 for p in __import__("sys").argv[1:])' skills/gatekeep-pr/{verification,verifier,reviewer}-brief.md; verification-brief exceeds both limits at 48502 bytes and 476 lines |
+| 3 | open | 0 | timeout -k 30 10 python3 -c 'assert all(0 < len(b := open(p,"rb").read()) < 40000 and len(b.splitlines()) < 450 for p in __import__("sys").argv[1:])' skills/gauntlet/conformance-{check,gaps}.md skills/shape-ticket/{SKILL,reference/ac-integrity-gate,reference/roast}.md; conformance-check and shape-ticket exceed the byte limit at 46419 and 46324 bytes |
+| 4 | open | 0 | timeout -k 30 10 python3 -c 'assert all(0 < len(b := open(p,"rb").read()) < 40000 and len(b.splitlines()) < 450 for p in __import__("sys").argv[1:])' skills/check-delivery/{SKILL,reference/delivery-overrides,reference/descope-edits}.md; check-delivery exceeds both limits at 44633 bytes and 500 lines |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
-| 7 | open | 0 | |
+| 7 | open | 0 | timeout -k 30 30 node --test scripts/ac-definition-owner.test.mjs; 6 passed, 1 failed; spec-finalization.md repeats the exactly one trailer rule |
 | 8 | open | 0 | |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
 
 ## Decisions
+row 0 done | seeded 5 rows, closed 0 on baseline | row 1
