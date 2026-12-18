@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Split six near-ceiling instruction files into focused reference siblings so every file in `skills/**/*.md` and `agents/*.md` stays under 40,000 bytes and 450 lines, consolidate duplicated rules into single owners (tracker resolution in `skills/shape-ticket/reference/tracker-ladder.md`, TDD rationalization tables, ticket-disposition syntax in `skills/gauntlet/brainstorm/ticket-acceptance.md`, and child gatekeeper execution in `agents/pr-gatekeeper.md`), remove padded markdown table separators and non-ASCII em-dash/ellipsis glyphs across `skills/` and `agents/`, retarget affected tests and eval targets, and keep all persona frontmatter unchanged. (#235)
+
 ## v9.7.3 - 2026-12-17
 
 - `spec-council-member`, `wave-reviewer`, `implementer`, and `loop-implementer` now check root causes over symptom patches, owning-boundary validation, repository fit, and redundant defensive guards without speculative input hunting while preserving frontmatters, output contracts, and engine-local escalation paths; `skills/gauntlet/brainstorm/council.md` defines `<CRITIQUE_PROTECTIONS>` once and expands it into all three council dispatches while keeping solo finalization self-contained and `conformance-reviewer` untouched. (#234)
