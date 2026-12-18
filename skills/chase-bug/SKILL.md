@@ -355,6 +355,9 @@ or where `send it` sits.
    paste, free text, or no write path available -> render the response as a
    copy-paste block.
 
+When the chosen response channel uses Linear, apply the shared selection core's
+Linear setup before the first `linearis` call.
+
 Never invent a channel. Ambiguity resolves right here at gate 2 - the draft names
 the resolved channel, and the human's reply can redirect it. No extra pause.
 
