@@ -188,10 +188,12 @@ test('pi file findings dispatch companion loop rows while sync keeps implementer
     'outputMode: "file-only"', 'model: <implModel>', 'task: <row task>',
   ]) assert.ok(notes.includes(token), `pi row harness requires ${token}`);
   assert.ok(readFileSync(new URL('scripts/ci.mjs', root), 'utf8').includes('R("scripts/gatekeep-fix-loop-contract.test.mjs")'));
+  const batch = readFileSync(new URL('skills/gatekeep-pr/reference/batch.md', root), 'utf8');
+  assert.match(batch, /Dispatch .*one `pr-gatekeeper` task per provisioned PR/);
+  assert.doesNotMatch(batch, /loop-implementer|`implementer`/);
+  assert.match(readFileSync(new URL('agents/pr-gatekeeper.md', root), 'utf8'), /`loop-implementer` for file findings, `implementer` for sync helpers/);
   for (const path of [
-    'skills/gatekeep-pr/reference/batch.md',
     'skills/gatekeep-pr/reference/post-selection-loop.md',
     'skills/gatekeep-pr/reference/findings.md',
-    'agents/pr-gatekeeper.md',
   ]) assert.match(readFileSync(new URL(path, root), 'utf8'), /loop-implementer/, `${path} must route file findings to the row worker`);
 });

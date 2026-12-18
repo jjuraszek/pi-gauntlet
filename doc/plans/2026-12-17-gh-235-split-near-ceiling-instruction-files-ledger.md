@@ -3,9 +3,9 @@
 base: dd51498f1c43172d13fd8a436fcb9495acfbfd76
 verification: npm test
 checks: commands
-iterations: 8
+iterations: 9
 allowance: 10
-returned: 7 | home | 5da8e969f1221c02a8ac3bd7b23178c6ef9fc40d
+returned: 8 | home | 061f24e1320dcf679b42c3145f1c195cdbddad5d
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -16,7 +16,7 @@ returned: 7 | home | 5da8e969f1221c02a8ac3bd7b23178c6ef9fc40d
 | 5 | done | 1 | timeout -k 30 10 python3 -c 'assert "### Shared selection core" in open("skills/shape-ticket/reference/tracker-ladder.md").read() and all((s := open("skills/"+k+"/SKILL.md").read()).count("../shape-ticket/reference/tracker-ladder.md#shared-selection-core")==n and "no probing for others" not in s and "load `/skill:linear`" not in s for k,n in [("check-delivery",1),("chase-bug",2)])'; three links and direct response-channel path verified; 34 tree checks, 29 replay tests and six Claude smoke checks passed; separate delivery authoring suite reports 10 stale saved eval checks outside tracker selection |
 | 6 | done | 1 | timeout -k 30 10 python3 -c 'assert (lambda m,r,w: all(m.count("Read [tdd-"+f+".md]")==1 for f in ("rationalizations","when-stuck")) and all(s in r for s in ("Manual test faster","This is different because...","Add tests for the code you\x27re changing")) and "Test setup huge" in w and all((m+r+w).count(s)==1 for s in ("Excuse \x7c Reality","Problem \x7c Solution","## Red Flags","## Verification Checklist","## Debugging Integration")))(*(open(p).read() for p in __import__("sys").argv[1:]))' skills/gauntlet/implement/tdd{,-rationalizations,-when-stuck}.md; both triggers, merged rows and single owners verified; 34 tree checks passed |
 | 7 | done | 1 | timeout -k 30 30 node --test scripts/ac-definition-owner.test.mjs; 7 passed, 0 failed; 72 brainstorming contract checks and 9 test_prior_delivery.py checks passed; no added persona loads or changes to prior_delivery.py |
-| 8 | open | 0 | |
+| 8 | done | 1 | timeout -k 30 30 node --test scripts/gatekeep-{fix-loop-contract,comment-reconcile,auto-deliver,set-post}.test.mjs; 112 passed, 0 failed; persona frontmatter matches baseline byte for byte |
 | 9 | open | 0 | |
 | 10 | open | 0 | |
 
@@ -29,3 +29,4 @@ row 4 done | Split delivery overrides, idempotency and descope edits into trigge
 row 5 done | Centralized tracker exclusivity and Linear setup, kept caller-specific ladders local and updated the chase-bug eval and override checks. | Link to tracker-ladder.md#shared-selection-core for rung 0 without importing ticket authoring defaults.
 row 6 done | Merged the TDD tables into their linked references and kept red flags, verification and debugging in the main guide. | Use tdd-rationalizations.md and tdd-when-stuck.md as the sole table owners for separator cleanup.
 row 7 done | Linked spec validation to the ticket disposition table and retargeted the syntax checks to its sole skill-side owner. | Use ticket-acceptance.md#ticket-acceptance-criteria for disposition syntax and ac-definition-owner.test.mjs to check ownership.
+row 8 done | Moved child execution, isolation and exact recovery results into the gatekeeper persona and kept dispatch and result routing in the parent. | Use agents/pr-gatekeeper.md for child rules and batch.md for the parent handoff.

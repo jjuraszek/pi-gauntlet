@@ -201,14 +201,21 @@ for (const [name, text, patterns] of [
     /FAILED - <reason>/, /STOPPED - <ask> - <what the user must supply>/,
     /await all/i, /All terminal/, /no helper dispatch/,
   ]],
-  ['recovery and authority boundaries', batch, [
-    /restore.*<pre_head>.*clean/, /unresolved stop in/, /implementer returned open/,
+  ['child recovery and authority boundaries', gatekeeper, [
+    /In `execute`, refresh before writing/, /independent bounded watches/,
+    /restore.*<pre_head>.*clean/, /unresolved stop in <commit7>/, /implementer returned open/,
     /residue outside conflicted files/, /reviewer: <top finding>/,
-    /rebase failed:/, /push rejected:/, /lease refusal/,
-    /FAILED - head not pushable/, /before Verify/, /FAILED - no verification evidence/,
-    /empty, off-contract, non-zero, or async/, /STOPPED - verification command/,
-    /STOPPED - spec candidate/, /same record/, /UNKNOWN/,
-    /parent.*menus/i, /refresh before.*execute/i, /pr-<N> state: <record path>/,
+    /Critical or Moderate pre-push review finding on a final `rebase`.*Final rebase review obstacle.*REPORT <report path>/,
+    /sync: failed - <reason>.*CONFLICTING <report path> - <sync record>/,
+    /rebase failed: <first line>.*push rejected: <first server line>.*FAILED - sync: <reason>/,
+    /lease refusal.*FAILED - sync: <reason>/,
+    /FAILED - head not pushable: <head_url>:<head_ref>.*before Verify/, /FAILED - no verification evidence: <reason>/,
+    /empty, off-contract, non-zero, or async.*FAILED - helper <role>: <quoted failure>/,
+    /STOPPED - verification command - <subproject dirs seen>/,
+    /STOPPED - spec candidate - <paths>/, /same record/, /UNKNOWN/,
+  ]],
+  ['parent menus and retries', batch, [
+    /parent.*menus/i, /pr-<N> state: <record path>/,
     /session-local/, /omit retry and explain that the worktree is dirty or mid-rebase, naming the observed porcelain line or rebase directory/,
     /print `#<N>` and copy the child's standing sentence unchanged/, /#<N> - files unknown/,
   ]],
@@ -1174,21 +1181,21 @@ test('terminal cleanup takes branch handling from the removal result, not comman
 test('batch courses preserve two budgets and parent lifecycle ownership', () => {
   assert.match(batch, /Supply mode `report` or `execute`/);
   assert.doesNotMatch(batch, /mode `assess`|assess and execute task|`assess` with ordinary|grant grammar|Retained fix\/merge-base grants/);
-  assert.match(batch, /Only the first course pick may resolve.*initial D4 allowance/);
+  assert.match(gatekeeper, /Only the first course pick may resolve.*initial D4 allowance/);
   assert.match(batch, /re-dispatch never reinitializes usage or caps/);
   assert.match(batch, /Record direct picks other than final `rebase` as the child's `course` or terminal selection/);
-  assert.match(batch, /under `deliver`.*readiness, obstacle, or cap.*`REPORT`/);
+  assert.match(batch, /agents\/pr-gatekeeper\.md/);
+  assert.doesNotMatch(batch, /Recovery-first outcome adapter|sync: failed - <reason>|independent bounded watches|STOPPED - verification command|under `deliver`.*readiness/);
   assert.match(batch, /child's template from `menus.md`/);
   assert.match(batch, /after all children finish, never on a live child's tree/);
   assert.match(batch, /non-final.*`cleanup.md` `## Non-final stop`/);
   assert.match(gatekeeper, /In `report`/);
   assert.match(gatekeeper, /under `deliver`.*readiness, obstacle, or cap.*REPORT/);
-  for (const contract of [batch, gatekeeper]) {
-    assert.match(contract, /During delivery use Exit check before the outcome adapter/);
-    assert.match(contract, /On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld/);
-    assert.match(contract, /During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset/);
-    assert.doesNotMatch(contract, /step-7 contract, no-progress, and budget/i);
-  }
+  assert.match(gatekeeper, /During delivery use Exit check before the outcome adapter/);
+  assert.match(gatekeeper, /On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld/);
+  assert.match(gatekeeper, /During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset/);
+  assert.doesNotMatch(gatekeeper, /Apply the injected batch-only outcome adapter/);
+  for (const contract of [batch, gatekeeper]) assert.doesNotMatch(contract, /step-7 contract, no-progress, and budget/i);
   assert.match(gatekeeper, /course,.*repair.rounds_cap.*repair.syncs_cap/);
   assert.doesNotMatch(gatekeeper, /In `assess`|retained grants|next-action\/fix-wave/);
 });
