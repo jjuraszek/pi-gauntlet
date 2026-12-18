@@ -200,7 +200,7 @@ After a successful restore, print the closing line, then on its own line exactly
 | verify with `Ledger:` (including ship-stage ledger briefs restored at verify) | [Loop gates](../gauntlet/implement/loop/loop.md#after-the-loop) | `After the loop` step 1 per `reference/restore-loop.md` step 9; never start implement |
 | verify without `Ledger:` | [Verify](../gauntlet/verify/verify.md) | full conformance gate; nothing carried over |
 
-## Red flags — STOP
+## Red flags - STOP
 
 - Any `phase_tracker` or `plan_tracker` mutation before the route's entry checks pass and
   every human question is answered.

@@ -2,7 +2,7 @@
 
 ## Good vs Bad Tests
 
-### RED — Write Failing Test
+### RED - Write Failing Test
 
 <Good>
 ```typescript
@@ -35,7 +35,7 @@ test('retry works', async () => {
 Vague name, tests mock not code
 </Bad>
 
-### GREEN — Minimal Code
+### GREEN - Minimal Code
 
 <Good>
 ```typescript
@@ -63,7 +63,7 @@ Over-engineered
 ## Good Tests Table
 
 | Quality | Good | Bad |
-|---------|------|-----|
+|---|---|---|
 | **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
 | **Clear** | Name describes behavior | `test('test1')` |
 | **Shows intent** | Demonstrates desired API | Obscures what code should do |
@@ -96,4 +96,4 @@ function submitForm(data: FormData) {
 
 **Verify GREEN** → PASS
 
-**REFACTOR** — Extract validation for multiple fields if needed.
+**REFACTOR** - Extract validation for multiple fields if needed.

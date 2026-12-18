@@ -11,7 +11,7 @@ Write the test first. Watch it fail. Write minimal code to pass.
 **Violating the letter of the rules is violating the spirit of the rules.**
 
 ## Prerequisites
-- Active worktree (not the primary checkout on `main`) — see `../worktrees.md`
+- Active worktree (not the primary checkout on `main`) - see `../worktrees.md`
 - Approved plan or clear task scope
 
 Before starting implementation, call `phase_tracker({ action: "start", phase: "implement" })`.
@@ -31,7 +31,7 @@ Before starting implementation, call `phase_tracker({ action: "start", phase: "i
 
 Thinking "skip TDD just this once"? Stop. That's rationalization.
 
-If a tool result contains a ⚠️ workflow warning about TDD, stop immediately and write the failing test before continuing. The warning is not a checkbox to dismiss — it's the gate.
+If a tool result contains a ⚠️ workflow warning about TDD, stop immediately and write the failing test before continuing. The warning is not a checkbox to dismiss - it's the gate.
 
 ## The Iron Law
 
@@ -51,7 +51,7 @@ Implement fresh from tests. Period.
 
 ## Red-Green-Refactor
 
-### RED — Write Failing Test
+### RED - Write Failing Test
 
 Write one minimal test showing what should happen.
 
@@ -68,7 +68,7 @@ Test economy - defaults a competent engineer follows and may decline with a stat
 - One scenario per test
 - Clear name describing the scenario
 - Real code (no mocks unless unavoidable)
-- Shows desired API — demonstrates how code should be called
+- Shows desired API - demonstrates how code should be called
 
 **Good:**
 ```typescript
@@ -94,7 +94,7 @@ test('retry works', async () => {
 });
 ```
 
-### Verify RED — Watch It Fail
+### Verify RED - Watch It Fail
 
 **MANDATORY. Never skip.**
 
@@ -106,7 +106,7 @@ Run the test. Confirm:
 **Test passes immediately?** You're testing existing behavior. Fix the test.
 **Test errors instead of failing?** Fix the error, re-run until it fails correctly.
 
-### GREEN — Minimal Code
+### GREEN - Minimal Code
 
 Write the simplest code to pass the test. Nothing more.
 
@@ -115,7 +115,7 @@ Don't add features, refactor other code, or "improve" beyond what the test requi
 **Good:** Just enough to pass the test.
 **Bad:** Adding options, config, generalization that no test asks for (YAGNI).
 
-### Verify GREEN — Watch It Pass
+### Verify GREEN - Watch It Pass
 
 **MANDATORY.**
 
@@ -125,9 +125,9 @@ Run the test. Confirm:
 - Output is pristine (no errors, no warnings)
 
 **Test fails?** Fix code, not test.
-**`Tests:` commands fail?** Fix now — don't move on with broken tests.
+**`Tests:` commands fail?** Fix now - don't move on with broken tests.
 
-### REFACTOR — Clean Up
+### REFACTOR - Clean Up
 
 Only after green:
 - Remove duplication
@@ -144,7 +144,7 @@ Next failing test for next behavior.
 
 Read [tdd-rationalizations.md](tdd-rationalizations.md) now if you catch yourself justifying a shortcut.
 
-## Red Flags — STOP and Start Over
+## Red Flags - STOP and Start Over
 
 If you catch yourself doing any of these, stop immediately:
 

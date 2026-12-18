@@ -33,7 +33,7 @@ Tests-after are biased by your implementation. 30 minutes of tests after ≠ TDD
 ## Common Rationalizations Table
 
 | Excuse | Reality |
-|--------|---------|
+|---|---|
 | "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
 | "I'll test after" | Tests passing immediately prove nothing. |
 | "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |

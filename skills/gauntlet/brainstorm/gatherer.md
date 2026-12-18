@@ -1,7 +1,7 @@
 # Context Gather (brainstorming supplementary)
 
 Consumed only by `../SKILL.md`. Runs unconditionally between worktree
-setup and the questionary. **Foreground, no user interaction** — the first thing the
+setup and the questionary. **Foreground, no user interaction** - the first thing the
 operator sees after gather is questionary question one. Do not announce, do not ask.
 
 ## Dispatch
@@ -24,7 +24,7 @@ for a single-member run. Keep context-builder home-owned and conditional.
 Before dispatching the scouts, run `date -u +%s` and retain its output as `LOOKUP_AFTER` for draft assembly.
 
 Set the substep, then dispatch one foreground parallel-tasks `subagent` call (`async: false`; no
-`model:` — pi-cohort `agentOverrides` owns builder models). Preserve the parallel batch and await
+`model:` - pi-cohort `agentOverrides` owns builder models). Preserve the parallel batch and await
 its terminal result before assembling the draft:
 
 ```
@@ -163,7 +163,7 @@ Context-builder (conditional):
 > section.
 > If a ref is unreadable, say so explicitly and continue.
 
-(The meta-prompt exclusion matters: in chain mode context-builder emits two files —
+(The meta-prompt exclusion matters: in chain mode context-builder emits two files -
 `context.md` + `meta-prompt.md`; this flow consumes only the context handoff.)
 
 ## Context-builder trigger rule
@@ -197,7 +197,7 @@ time:
 - scout failed → `## Codebase recon` reads: `Scout recon failed (<one-line reason>).
   Draft is thin; exploration falls to the questionary.` followed by the initial prompt.
 - context-builder failed → `## External context` reads: `External refs not fetched
-  (<one-line reason>):` followed by the ref list — the critique pass later surfaces
+  (<one-line reason>):` followed by the ref list - the critique pass later surfaces
   them as external-ref candidates.
 
 ## Draft assembly

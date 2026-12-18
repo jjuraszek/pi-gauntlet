@@ -3,9 +3,9 @@
 base: dd51498f1c43172d13fd8a436fcb9495acfbfd76
 verification: npm test
 checks: commands
-iterations: 9
+iterations: 10
 allowance: 10
-returned: 8 | home | 061f24e1320dcf679b42c3145f1c195cdbddad5d
+returned: 9 | home | 8b3b58c9b1889d7bffc73a7d34d263cb14bcfed4
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -17,8 +17,8 @@ returned: 8 | home | 061f24e1320dcf679b42c3145f1c195cdbddad5d
 | 6 | done | 1 | timeout -k 30 10 python3 -c 'assert (lambda m,r,w: all(m.count("Read [tdd-"+f+".md]")==1 for f in ("rationalizations","when-stuck")) and all(s in r for s in ("Manual test faster","This is different because...","Add tests for the code you\x27re changing")) and "Test setup huge" in w and all((m+r+w).count(s)==1 for s in ("Excuse \x7c Reality","Problem \x7c Solution","## Red Flags","## Verification Checklist","## Debugging Integration")))(*(open(p).read() for p in __import__("sys").argv[1:]))' skills/gauntlet/implement/tdd{,-rationalizations,-when-stuck}.md; both triggers, merged rows and single owners verified; 34 tree checks passed |
 | 7 | done | 1 | timeout -k 30 30 node --test scripts/ac-definition-owner.test.mjs; 7 passed, 0 failed; 72 brainstorming contract checks and 9 test_prior_delivery.py checks passed; no added persona loads or changes to prior_delivery.py |
 | 8 | done | 1 | timeout -k 30 30 node --test scripts/gatekeep-{fix-loop-contract,comment-reconcile,auto-deliver,set-post}.test.mjs; 112 passed, 0 failed; persona frontmatter matches baseline byte for byte |
-| 9 | open | 0 | |
-| 10 | open | 0 | |
+| 9 | done | 1 | timeout -k 30 10 python3 -c 'assert not [s for d in ("skills","agents") for p in __import__("pathlib").Path(d).rglob("*.md") for s in p.read_text().splitlines() if __import__("re").fullmatch(r"(?:\x7c *-+ *)+\x7c",s.strip()) and set(s.strip()[1:-1].split("\x7c"))!={"---"}]'; zero padded separators across skills and agents; the inline TDD tables were already removed |
+| 10 | done | 0 | timeout -k 30 10 python3 -c 'assert not [p for d in ("skills","agents") for p in __import__("pathlib").Path(d).rglob("*.md") if set("\u2014\u2026").intersection(__import__("re").sub(r"\A---\n.*?\n---\n","",p.read_text(),flags=16))]'; no body em dashes or ellipses; persona frontmatter, visual symbols and all three Step 4 links verified; eight affected eval targets prepared on both arms |
 
 ## Decisions
 row 0 done | seeded 5 rows, closed 0 on baseline | row 1
@@ -30,3 +30,5 @@ row 5 done | Centralized tracker exclusivity and Linear setup, kept caller-speci
 row 6 done | Merged the TDD tables into their linked references and kept red flags, verification and debugging in the main guide. | Use tdd-rationalizations.md and tdd-when-stuck.md as the sole table owners for separator cleanup.
 row 7 done | Linked spec validation to the ticket disposition table and retargeted the syntax checks to its sole skill-side owner. | Use ticket-acceptance.md#ticket-acceptance-criteria for disposition syntax and ac-definition-owner.test.mjs to check ownership.
 row 8 done | Moved child execution, isolation and exact recovery results into the gatekeeper persona and kept dispatch and result routing in the parent. | Use agents/pr-gatekeeper.md for child rules and batch.md for the parent handoff.
+row 9 done | Compacted all remaining padded table dividers and verified that no padded separators remain in skills or personas. | nothing new to build on
+row 10 done | Replaced body em dashes and ellipses with ASCII, updated worktree links and refreshed eval slices and hashes. | Use the shared Red flags heading prefix in the resume eval to match both revisions.

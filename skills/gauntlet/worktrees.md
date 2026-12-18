@@ -1,4 +1,4 @@
-> **Related skills:** Set up **before** `/skill:gauntlet` — the spec is the worktree's first commit, not a separate one on `main`. Execute with `implement/waves/waves.md`. Clean up with `ship/ship.md`.
+> **Related skills:** Set up **before** `/skill:gauntlet` - the spec is the worktree's first commit, not a separate one on `main`. Execute with `implement/waves/waves.md`. Clean up with `ship/ship.md`.
 
 # Using Git Worktrees
 
@@ -10,7 +10,7 @@ Git worktrees create isolated workspaces sharing the same repository, allowing w
 
 **Announce at start:** "I'm setting up an isolated workspace."
 
-## Step 0 — Detect Existing Isolation (REQUIRED)
+## Step 0 - Detect Existing Isolation (REQUIRED)
 
 Accept caller-supplied `$ROOT` and `$BRANCH` without replacing them from session
 state. Root isolation detection, clean-base, overrides/settings reads, wrapper
@@ -35,7 +35,7 @@ CURRENT_BRANCH=$(git -C "$ROOT" branch --show-current)
 **Submodule guard:** `GIT_DIR != GIT_COMMON` is also true inside git submodules. Before concluding "already in a worktree," verify you are not in a submodule:
 
 ```bash
-# If this returns a path, you're in a submodule, not a worktree — treat as normal repo
+# If this returns a path, you're in a submodule, not a worktree - treat as normal repo
 git -C "$ROOT" rev-parse --show-superproject-working-tree 2>/dev/null
 ```
 
@@ -49,9 +49,9 @@ Use `$WORKTREE`, report it in the Step 4 shape (`Worktree ready at <that path>`)
 
 **If `GIT_DIR == GIT_COMMON` (or in a submodule):** You are in the primary checkout. Proceed to Step 1.
 
-## Step 1 — Announce, Don't Ask (skill-driven work defaults to a worktree)
+## Step 1 - Announce, Don't Ask (skill-driven work defaults to a worktree)
 
-For a PR head, use [pr-head.md](pr-head.md) instead of this step. For gauntlet-driven work — brainstorming, plans, implementation — the worktree is the default, not a question. Announce and proceed:
+For a PR head, use [pr-head.md](pr-head.md) instead of this step. For gauntlet-driven work - brainstorming, plans, implementation - the worktree is the default, not a question. Announce and proceed:
 
 > "Setting up an isolated worktree at `<path>` on branch `<branch>` for this work."
 
@@ -68,7 +68,7 @@ refs/heads/"$BRANCH"`, `git -C "$ROOT" worktree list --porcelain`, and the
 resolved path's existence. A branch, name, or path collision stops naming repo
 and branch; never suffix or reuse an unrelated tree. On dirty-primary decline,
 abort creation. On every failure, preserve created trees and list them using
-[Step 4's coordinated-member inventory](#step-4--report-location).
+[Step 4's coordinated-member inventory](#step-4---report-location).
 
 ## Step 1a - Read the `## worktrees` contract
 
@@ -101,7 +101,7 @@ Do you already have a way to create a worktree? It might be a tool with a name l
 
 Native tools handle directory placement, branch creation, and cleanup automatically. Using `git worktree add` when you have a native tool creates phantom state your harness can't see or manage.
 
-**If your project ships a wrapper script instead of a native tool** (commonly `script/worktree`, `bin/worktree`, or similar — check `AGENTS.md`, the repo root, and `script/` / `bin/`), use the wrapper. A typical wrapper handles:
+**If your project ships a wrapper script instead of a native tool** (commonly `script/worktree`, `bin/worktree`, or similar - check `AGENTS.md`, the repo root, and `script/` / `bin/`), use the wrapper. A typical wrapper handles:
 - Sibling-worktree placement under a project-conventional path
 - Tool-trust setup (e.g. `mise trust`, `direnv allow`)
 - Subproject dependency install (`bundle install`, `uv sync`, `npm install`)
@@ -110,7 +110,7 @@ Native tools handle directory placement, branch creation, and cleanup automatica
 
 **Do not call `git worktree add` directly when a native tool or wrapper exists.** Only proceed to Step 2 if neither is available.
 
-## Step 2 — Fallback: Manual Worktree Creation
+## Step 2 - Fallback: Manual Worktree Creation
 
 Only when no native tool exists:
 
@@ -159,12 +159,12 @@ The process cwd never changes. `$WORKTREE` is the value every later step carries
 
 On a permission failure (read-only filesystem or container sandbox without write to parent dirs), use the caller-root boundary:
 
-- With an explicit caller root, stop naming the repo, requested branch and error; never branch the session cwd. Preserve created trees and list them using [Step 4's coordinated-member inventory](#step-4--report-location).
+- With an explicit caller root, stop naming the repo, requested branch and error; never branch the session cwd. Preserve created trees and list them using [Step 4's coordinated-member inventory](#step-4---report-location).
 - Without a caller root, announce the failure and continue in the current directory on a feature branch after the Step 1 consent. Treat this as degraded in-place mode: `ship/ship.md` requires a worktree path and does not finish an in-place branch.
 
-## Step 3 — Verify Clean Base
+## Step 3 - Verify Clean Base
 
-The check: `git -C "$ROOT" status --porcelain` in the source checkout — untracked files count as dirty. Never `--untracked-files=no` / `-uno`. Empty output means clean only when the command exits 0; a nonzero exit is an error to surface — stop; never treat a failed check as "clean".
+The check: `git -C "$ROOT" status --porcelain` in the source checkout - untracked files count as dirty. Never `--untracked-files=no` / `-uno`. Empty output means clean only when the command exits 0; a nonzero exit is an error to surface - stop; never treat a failed check as "clean".
 
 **When and where it runs:**
 
@@ -175,14 +175,14 @@ The check: `git -C "$ROOT" status --porcelain` in the source checkout — untrac
 
 **Dirty**:
 
-Start the message with `gauntlet: question` alone at column zero on the first physical line, followed by a newline. Never append a colon to the marker. Follow the [first-line rule](menu-layout.md). Report the porcelain output verbatim and ask whether to clean up first (stash/commit) or proceed. Never run tests as a fallback; never auto-stash or auto-clean. On fresh paths the ask is about base hygiene — a user who *meant* the dirt to be part of the base commits it, and creation proceeds from the new HEAD. On the Step 0 path the ask is "continue working in a dirty workspace?" — the dirt is already in the workspace, not merely beside it.
+Start the message with `gauntlet: question` alone at column zero on the first physical line, followed by a newline. Never append a colon to the marker. Follow the [first-line rule](menu-layout.md). Report the porcelain output verbatim and ask whether to clean up first (stash/commit) or proceed. Never run tests as a fallback; never auto-stash or auto-clean. On fresh paths the ask is about base hygiene - a user who *meant* the dirt to be part of the base commits it, and creation proceeds from the new HEAD. On the Step 0 path the ask is "continue working in a dirty workspace?" - the dirt is already in the workspace, not merely beside it.
 
 For a dirty-primary decline, stop this member before creation and list preserved
 created legs. Never auto-remove earlier members.
 
-**Provenance note (report-only, never a gate).** Fresh-creation paths only — never Step 0 (an already-linked worktree was branched in some earlier invocation; there is no "created from" to compare this run). Resolve the default branch as `git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD` with the leading `origin/` stripped; compare that short name to the source checkout's `git -C "$ROOT" branch --show-current`. If they differ and the user did not name a base in the request, append one declarative line to the Step 4 report: `Note: branching from <ref>, not <default>.` — execution continues, no confirmation is awaited. If resolution fails (no remote, no `origin/HEAD`), skip the note silently. No other default-branch machinery.
+**Provenance note (report-only, never a gate).** Fresh-creation paths only - never Step 0 (an already-linked worktree was branched in some earlier invocation; there is no "created from" to compare this run). Resolve the default branch as `git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD` with the leading `origin/` stripped; compare that short name to the source checkout's `git -C "$ROOT" branch --show-current`. If they differ and the user did not name a base in the request, append one declarative line to the Step 4 report: `Note: branching from <ref>, not <default>.` - execution continues, no confirmation is awaited. If resolution fails (no remote, no `origin/HEAD`), skip the note silently. No other default-branch machinery.
 
-## Step 4 — Report Location
+## Step 4 - Report Location
 
 Retain Step 1a's mandatory keyed-contract post-create path check. After every
 creation path (keyed, native, wrapper or built-in), apply the caller's row:
@@ -201,7 +201,7 @@ Base: <ref> (clean)
 Ready to implement <feature>
 ```
 
-When the user chose to proceed past a dirty source, the base line is `Base: <ref> (dirty - proceeded after ask)` instead. When the provenance check fired (fresh paths only), append its `Note: branching from <ref>, not <default>.` line after the base line. `<ref>` per path: fresh creation — the branch/commit the worktree was created from (the user-requested base when one was given); Step 0 — the current branch/HEAD of the existing worktree, with no provenance line.
+When the user chose to proceed past a dirty source, the base line is `Base: <ref> (dirty - proceeded after ask)` instead. When the provenance check fired (fresh paths only), append its `Note: branching from <ref>, not <default>.` line after the base line. `<ref>` per path: fresh creation - the branch/commit the worktree was created from (the user-requested base when one was given); Step 0 - the current branch/HEAD of the existing worktree, with no provenance line.
 
 When provisioning for `gauntlet-resume`, leave binding to resume after successful restoration. Otherwise, immediately after the ready report for the single checkout or coordinated home, call `gauntlet_worktree({ action: "bind", path: "<full-path>" })`. Never bind a companion.
 
@@ -211,7 +211,7 @@ Every later skill takes `<full-path>` as a value: dispatch `cwd: "<full-path>"`,
 
 Start the message with `gauntlet: question` alone at column zero on the first physical line, followed by a newline, for the branch/base choice. Never append a colon to the marker. Follow the [first-line rule](menu-layout.md).
 
-If `git symbolic-ref -q HEAD` returns nothing, you're on a detached HEAD. Do not create a worktree from this state — first ask the user whether to branch from the current commit or from `main`.
+If `git symbolic-ref -q HEAD` returns nothing, you're on a detached HEAD. Do not create a worktree from this state - first ask the user whether to branch from the current commit or from `main`.
 
 ## Keeping a Worktree Current
 
@@ -230,7 +230,7 @@ Re-run tests after rebasing.
 |---|---|
 | `GIT_DIR != GIT_COMMON` | Already in worktree - report its path, create nothing |
 | Worktree path already listed by `git worktree list` | Explicit caller root: stop on collision; otherwise report existing isolation |
-| `git rev-parse --show-superproject-working-tree` returns a path | Submodule — treat as normal repo |
+| `git rev-parse --show-superproject-working-tree` returns a path | Submodule - treat as normal repo |
 | `## worktrees` has `home:`/`create:`/`destroy:` | Keyed contract (Step 1a): run `create:` or the built-in add at `home:`, then the post-create check |
 | `## worktrees` absent or keyless | Legacy path: native tool, then wrapper discovery, then `<repo>/.worktrees/<name>` |
 | Project-native wrapper exists (legacy path) | Use the wrapper (commonly `script/worktree create`) |
@@ -239,7 +239,7 @@ Re-run tests after rebasing.
 | Sandbox/permission failure | Follow Step 2d's caller-root boundary |
 | Source checkout dirty | Report + ask |
 
-## Red Flags — STOP
+## Red Flags - STOP
 
 - About to run `git worktree add` from inside a worktree (`GIT_DIR != GIT_COMMON`)
 - About to `cd` into the worktree (carry the path instead)
@@ -254,13 +254,13 @@ Re-run tests after rebasing.
 ## Integration
 
 **Called by:**
-- `/skill:gauntlet` — **before** writing the spec; the spec is the worktree's first commit
-- `implement/waves/waves.md` — required before any implementation tasks
+- `/skill:gauntlet` - **before** writing the spec; the spec is the worktree's first commit
+- `implement/waves/waves.md` - required before any implementation tasks
 
 **Pairs with:**
-- `ship/ship.md` — REQUIRED for cleanup. Default finish squashes the worktree's full history into a single commit on `main`. If the worktree was created by a project-native wrapper, cleanup defers to the wrapper's destroy command.
+- `ship/ship.md` - REQUIRED for cleanup. Default finish squashes the worktree's full history into a single commit on `main`. If the worktree was created by a project-native wrapper, cleanup defers to the wrapper's destroy command.
 
-**Note:** Trivial one-off edits the user explicitly asks for (e.g. "fix this typo") do not require a worktree. Everything else — specs, plans, implementation — belongs in a worktree from the first artifact onward.
+**Note:** Trivial one-off edits the user explicitly asks for (e.g. "fix this typo") do not require a worktree. Everything else - specs, plans, implementation - belongs in a worktree from the first artifact onward.
 
 ## Project overrides
 
