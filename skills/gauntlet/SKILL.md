@@ -184,7 +184,7 @@ Amend -> `read` `amendment-surface.md` and follow it (unreadable -> stop with a 
 
 Redraw: keep the worktree and the approved spec file. `plan_tracker({ action: "clear" })`, `phase_tracker({ action: "reset" })`, `phase_tracker({ action: "start", phase: "brainstorm" })`, `gauntlet_worktree({ action: "bind", path: "<worktree>" })` for the retained home, delete the plan file and the loop ledger (identified by line 1 `# Ledger - loop engine` in the resolved plan dir), resume at checklist step 4 with the approved spec as the draft (steps 2-3 skipped); step 4's first-use check covers the read. Spec-writing overwrites it; the full gate follows.
 
-## Red Flags — STOP
+## Red Flags - STOP
 
 - Writes outside the resolved spec dirs ([owner](#hard-constraint)).
 - Draft overwrite without the same-turn full read, or overwrite via `edit` ([owner](#spec-self-review-before-user-review-gate)).

@@ -3,6 +3,8 @@ bundle-: skills/gatekeep-pr/reference/findings.md
 bundle-: skills/gatekeep-pr/reference/report.md
 bundle-: skills/gatekeep-pr/reference/reject.md
 bundle-: skills/gatekeep-pr/verification-brief.md
+bundle-: skills/gatekeep-pr/verifier-brief.md
+bundle-: skills/gatekeep-pr/reviewer-brief.md
 bundle-: skills/gauntlet/commit-message.md
 ## Digest
 

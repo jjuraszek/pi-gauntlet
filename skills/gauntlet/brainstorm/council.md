@@ -12,11 +12,11 @@ This skill may read anything and edit **only** the spec under `doc/specs/`. It d
 
 ## Separation of powers
 
-- **Members** — independent witnesses. One per configured model, fresh context, read-only.
-- **Chair** — judge of the testimony. Fresh context (never saw the spec authored); consolidates and resolves member-vs-member conflicts. Final say on conflicts; no say on what gets applied.
+- **Members** - independent witnesses. One per configured model, fresh context, read-only.
+- **Chair** - judge of the testimony. Fresh context (never saw the spec authored); consolidates and resolves member-vs-member conflicts. Final say on conflicts; no say on what gets applied.
 - **Applier** - advocate and executor, fresh context, main loop's model and thinking. Decides apply / defer / reject on scope grounds, probes claims, edits the spec, and returns every disposition in the audit.
 - **Parent (you)** - dispatch, mechanical structural checks, spec reread, cleanup, and gate handoff. Ingest only the applier audit, never member findings or the chair report.
-- **User** — sole jury. Ratifies (or reverts) the finished spec at brainstorming's one gate — after the apply, not before.
+- **User** - sole jury. Ratifies (or reverts) the finished spec at brainstorming's one gate - after the apply, not before.
 
 ## Configuration and gating
 
@@ -33,10 +33,10 @@ The caller (`/skill:gauntlet`) already resolved the council via `gauntlet_settin
 }
 ```
 
-- `members` — array of `provider/model` strings. Council size = array length.
-- `chair` — optional model for the synthesizer; if omitted, the synthesizer inherits the parent's model.
+- `members` - array of `provider/model` strings. Council size = array length.
+- `chair` - optional model for the synthesizer; if omitted, the synthesizer inherits the parent's model.
 
-brainstorming owns the gate: it resolves this config via `gauntlet_setting`, emits any malformed-config warning, and decides whether to invoke this skill. This skill is dispatched **only after** brainstorming confirms `verdict` is `council`, so it runs the council unconditionally on entry — no offer, no numbered choice. Absent/empty/malformed config never reaches here (brainstorming runs the fresh-`worker` critique instead). Ownership of "should the council run" lives in brainstorming, not here.
+brainstorming owns the gate: it resolves this config via `gauntlet_setting`, emits any malformed-config warning, and decides whether to invoke this skill. This skill is dispatched **only after** brainstorming confirms `verdict` is `council`, so it runs the council unconditionally on entry - no offer, no numbered choice. Absent/empty/malformed config never reaches here (brainstorming runs the fresh-`worker` critique instead). Ownership of "should the council run" lives in brainstorming, not here.
 
 ## The council run
 
@@ -52,7 +52,7 @@ The `**Amend-grant:**` header line is flow machinery owned by the brainstorming 
 Drafted rows are spec requirements, not Human input; permit pre-approval rewrites only for integrity. Delete a drafted row only after its Design commitment is cut through the user's scope-decision procedure; quoting the row alone never permits deletion, and never replace the section with `none`. Never draft new rows.
 ```
 
-### 1 — Fan out to members
+### 1 - Fan out to members
 
 Read [scratch folder](../return-file.md#scratch-folder) with `CHECKOUT` = the checkout holding the spec under review (`<wt>`); use the invocation checkout for a standalone council. Create the council directory there and use its absolute path as `<tmpdir>` below:
 
@@ -62,7 +62,7 @@ mkdir -p "$SCRATCH" || exit 1
 COUNCIL_DIR=$(mktemp -d "$SCRATCH/council.XXXXXX") || exit 1
 ```
 
-Dispatch one member per configured model, in parallel, each writing its critique into that dir. Do **not** read these files' findings content yourself — they are for the chair. The only permitted parent access is the mechanical structural probe below (existence plus header regex, no content ingestion, no adjudication).
+Dispatch one member per configured model, in parallel, each writing its critique into that dir. Do **not** read these files' findings content yourself - they are for the chair. The only permitted parent access is the mechanical structural probe below (existence plus header regex, no content ingestion, no adjudication).
 
 Pass that checkout path as `cwd:` on every dispatch below - a child otherwise inherits pi's launch dir, not the reviewed spec's checkout.
 
@@ -88,7 +88,7 @@ The `Human input (verbatim; off-limits for over-spec)` block is supplied by the 
 
 `control` is a **run-level** field: it must sit beside `tasks`, not inside the `members.map(...)` task objects (the per-task schema has no `control` field and would silently drop it). The three fields together set an effective silence-kill of max(600s, 300+300) = 600s - a genuinely wedged member (e.g. stuck in one unbounded scan) is killed at 10 minutes instead of pi-cohort's 30-minute default. Record all three fields verbatim: the kill is computed as max(inFlightSilenceKillMs, inFlightSilenceCeilingMs + needsAttentionAfterMs), so leaving a field to its default lets a future pi-cohort default change silently stretch it. The 5-minute needsAttentionAfterMs reintroduces idle notices on long healthy xhigh turns - those are notices, not kills, and are acceptable.
 
-`slug(model)` = the model string with `/` and any other non-alphanumeric character replaced by `-` (so `provider/model` → `provider-model`); the chair recovers this slug from each filename for `raised-by` attribution. Relative `output:` paths in parallel mode resolve against the worktree and would get committed — always use the absolute temp dir.
+`slug(model)` = the model string with `/` and any other non-alphanumeric character replaced by `-` (so `provider/model` → `provider-model`); the chair recovers this slug from each filename for `raised-by` attribution. Relative `output:` paths in parallel mode resolve against the worktree and would get committed - always use the absolute temp dir.
 
 **Usable-critique test (mechanical structural probe).** After the fanout returns - success or failure of the tool call itself - probe the expected output paths on disk; judge by files, not by the tool result's failed/succeeded labels (a killed member may have written a usable critique first). A member file is usable iff it is non-empty AND contains a `^verdict:\s*(sound|needs-work|unsound)` line, an `^addresses-problem:` line, and a `^lean:` line. A `findings:` header with zero bullets is a valid, usable sound critique. Existence plus header regex only - never read or weigh findings content.
 
@@ -98,7 +98,7 @@ Override the harness's "Read this file if needed" invitation: run only the struc
 
 **Quorum.** At least one usable file after retry -> dispatch the chair over the usable files only (next section). Zero usable files -> abort the council, say so, and return to the user gate.
 
-### 2 — Synthesize and adjudicate
+### 2 - Synthesize and adjudicate
 
 Dispatch the chair once. It reads the member files (not you), the spec, and the problem statement, and writes one consolidated, conflict-resolved report to its output file. Judge only the file's structure; route its findings to the applier.
 
@@ -176,9 +176,9 @@ Then re-run brainstorming's placeholder scan; re-apply the `**Amend-grant:**` [p
 
 Return the audit verbatim to brainstorming along with the now-final spec on success; on abort return only the failure notice. brainstorming retains the summarizer, quoted-heredoc spec commit with the audit as body, unchanged gate text and numbering, `Council:` counts, row-3 retrieval via `git show -s --format=%b HEAD`, and revert valve. The user ratifies at that single gate.
 
-Single pass — no automatic re-roast loop. The user can invoke this skill again after the gate for another round.
+Single pass - no automatic re-roast loop. The user can invoke this skill again after the gate for another round.
 
-## Red flags — STOP
+## Red flags - STOP
 
 - Running the council when `piGauntlet.specCouncil.members` is absent or empty (brainstorming owns the gate and should have used the worker fallback).
 - Ingesting member findings or the chair report in the main loop instead of using mechanical structural checks.

@@ -1,15 +1,27 @@
 ## Tracker abstraction and capability ladder
 
-One resolution ladder, applied to every capability (tracker, browser/screenshot, DB, asset hosting; `<repo root>` = `git rev-parse --show-toplevel`, or the current directory outside a repo):
+### Shared selection core
 
-0. **Overrides `tracker:` key** - if the overrides `# shared` `## issue-tracker` section has a `tracker:` key (case-insensitive), that tracker is exclusive: no probing for others, no ask, others never mentioned. `none` -> skip tracker steps entirely; run the full authoring pipeline and emit the finished title/body/metadata for manual filing (the existing no-verb degradation), reported as not filed. Unknown value -> exclusive; use free-form command mappings in the same `## issue-tracker` section if present, else say so and ask - never silently fall back to detection. Unparseable `tracker:` line -> ask, never probe. Selected tracker unavailable (e.g. `tracker: linear` but no matching backend) -> stop after authoring; emit for manual filing; report the unavailable backend - no fall-through, no ask about other trackers.
+0. **Overrides `tracker:` key** - read `# shared` `## issue-tracker` in the overrides file. Match `tracker:` case-insensitively. Only an absent key continues to the caller's rung 1. Treat the selected tracker as exclusive: never probe for, ask about or mention alternatives.
+
+| Rung 0 result | Action |
+|---|---|
+| `none` | Skip tracker steps and use the caller's no-tracker outcome. |
+| Unknown value | Use free-form command mappings in the same section. Without mappings, name the unknown value and ask. |
+| Unparseable `tracker:` line | Ask without probing. |
+| Selected backend unavailable | Use the caller's missing-capability outcome without falling through. |
+
+When any rung selects Linear, load `/skill:linear` before the first `linearis` call for verbs, flags and failure modes.
+
+### Shape-ticket capabilities and authoring
 1. **Project override / invoking wrapper** - the `# shared` `## issue-tracker` section (and optional `# shape-ticket` `## capabilities`) in the gauntlet overrides file, or a wrapping prompt naming tools, commands, env hosts.
 2. **Repo documentation** - `AGENTS.md` / README conventions naming the tracker, taxonomy docs, comms style, capture tooling. Expect root plus possibly nested `AGENTS.md`; follow pointers.
 3. **Capability detection** - `gh` (repo origin is GitHub) and `linearis` (binary on PATH + shell auth, verified by a cheap read call) work out of the box. Both live -> prefer the ref style the repo's docs/commits actually use (`ABC-123` -> linearis; `#N` / GitHub links -> gh); still ambiguous -> ask once.
-   Tracker resolves to Linear -> load `/skill:linear` before the first `linearis` call; all verbs, flags, and failure modes live there.
 4. **Ask the user.** Never guess, never fabricate access.
 
-Auth failure at detection time makes that rung dead; continue down the ladder (ultimately: ask).
+Use rungs 1-4 for a tracker only when rung 0 continues, and directly for browser/screenshot, DB and asset hosting (`<repo root>` = `git rev-parse --show-toplevel`, or the current directory outside a repo). On auth failure at detection time, treat that rung as dead and continue to the next rung.
+
+For `tracker: none` or an unavailable selected backend, run the full authoring pipeline, then stop and emit the finished title/body/metadata for manual filing. Report the ticket as not filed and name any unavailable backend.
 
 **Default verb table** (zero-config command shape; overrides replace it):
 

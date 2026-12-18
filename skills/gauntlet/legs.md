@@ -84,7 +84,7 @@ Record only the contract fields authorized by the creator; never record a produc
 
 Follow `worktrees.md` once per member with explicit `$ROOT` = primary and
 `$BRANCH` = shared branch; require the affirmative read-back in
-[Step 4](worktrees.md#step-4--report-location).
+[Step 4](worktrees.md#step-4---report-location).
 Carry every `Worktree ready at <path>` result, home
 first. On any failure stop naming repo and branch and list already-created legs;
 leave them preserved, never auto-remove them.

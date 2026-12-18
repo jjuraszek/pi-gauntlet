@@ -82,7 +82,7 @@ test('approach rubric requires evidence and a replacement of the main mechanism'
 });
 
 test('the caller requests and validates approach conflicts before rendering the first report', () => {
-  const brief = read('../skills/gatekeep-pr/verification-brief.md');
+  const brief = read('../skills/gatekeep-pr/reviewer-brief.md');
   const assessment = read('../skills/gatekeep-pr/reference/assessment.md');
   const findings = read('../skills/gatekeep-pr/reference/findings.md');
   const report = read('../skills/gatekeep-pr/reference/report.md');
@@ -201,7 +201,7 @@ test('work picks withdraw reject before work and keep later review on carried cl
   assert.match(back, /delete.*note.*reject.*null/i);
   assert.match(back, /work_started.*unchanged/);
   assert.match(back, /nothing.*posted.*closed/i);
-  const task = read('../skills/gatekeep-pr/reference/fix-wave.md').split('\n## Re-review task\n')[1].split('\n## Evidence after push\n')[0];
+  const task = read('../skills/gatekeep-pr/reference/fix-wave-push.md').split('\n## Re-review task\n')[1].split('\n## Evidence after push\n')[0];
   assert.match(task, /carried approach.*closure lines/);
   assert.match(task, /never.*whole.PR approach.*after.*work_started/i);
   assert.match(read('../skills/gatekeep-pr/reference/assessment.md'), /work_started == false/);

@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
-const reference = readFileSync(new URL('../skills/gatekeep-pr/reference/fix-wave.md', import.meta.url), 'utf8');
+const wave = readFileSync(new URL('../skills/gatekeep-pr/reference/fix-wave.md', import.meta.url), 'utf8');
+const reference = readFileSync(new URL('../skills/gatekeep-pr/reference/fix-wave-push.md', import.meta.url), 'utf8');
 const env = {
   ...process.env,
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
@@ -193,7 +194,7 @@ for (const rewrite of [false, true]) test(`push only the built commit after HEAD
   assert.equal(git(f.WT, 'rev-parse', 'HEAD'), result);
   f.commit('unreviewed');
 
-  const section = reference.split(rewrite ? '\n## Sync\n' : '\n## Evidence after push\n')[1];
+  const section = rewrite ? wave.split('\n## Sync\n')[1] : reference.split('\n## Evidence after push\n')[1];
   const args = section.match(/`git (?:-C <worktree> )?(push [^`]+)`/)[1].split(' ');
   git(f.WT, ...args.map(arg => arg.replaceAll('<head_ref>', 'topic').replace('<head_url>', remote)
     .replace('<expected_remote_head>', pushed).replace('<build_result>', result)));
@@ -279,7 +280,7 @@ test('only the final pre-push check calls the combine step, on all three push pa
   const evidence = reference.split('\n## Evidence after push\n')[1];
   assert.equal(evidence.match(/run `## Combine before push`/g)?.length, 1);
   assert.match(evidence, /merge-tree check.*After the final review passes.*run `## Combine before push`.*delivery, `fix nits`, and `rebase`.*Push once/s);
-  assert.match(reference, /Permit orchestrator commits and one soft reset only through `## Combine before push`/);
+  assert.match(wave, /Permit orchestrator commits and one soft reset only through `fix-wave-push\.md` `## Combine before push`/);
   const read = name => readFileSync(new URL(`../skills/gatekeep-pr/reference/${name}.md`, import.meta.url), 'utf8');
   assert.match(read('post-selection-loop'), /closure lines for the reviewed head mapped to the pushed SHA/);
   assert.match(read('post-selection-loop'), /The orchestrator never edits a tracked file\./);

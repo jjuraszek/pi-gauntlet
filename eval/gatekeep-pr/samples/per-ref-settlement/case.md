@@ -4,8 +4,11 @@ bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/menus.md
 bundle-: skills/gatekeep-pr/reference/findings.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/fix-wave-push.md
 bundle-: skills/gatekeep-pr/reference/report.md
 bundle-: skills/gatekeep-pr/verification-brief.md
+bundle-: skills/gatekeep-pr/verifier-brief.md
+bundle-: skills/gatekeep-pr/reviewer-brief.md
 bundle-: skills/gatekeep-pr/reference/assessment.md
 
 Simulate only the final parent message after a two-PR roster has retired, in order #31 then #32. All picks and consequences, including cleanup, have finished. No tools or menus remain.

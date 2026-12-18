@@ -1,3 +1,4 @@
+bundle-: skills/shape-ticket/reference/roast.md
 Review scope on the following inlined spec only. No codebase verification requested.
 Human input (verbatim):
 Implement the ticket: store, list, sort, print, email, label, group, count, archive, publish, copy, move and index pins as below. We could skip indexing.

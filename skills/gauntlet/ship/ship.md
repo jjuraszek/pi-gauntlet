@@ -24,11 +24,11 @@ Then call `phase_tracker({ action: "start", phase: "ship" })`.
 
 ## The Process
 ### Step 1: Verify Tests
-**Hard verification gate.** Tests/format/lint must pass before presenting any options — including Discard. The user's stated intent to throw the branch away does not change whether the diff is in a verifiable state; verifying first surfaces accidental damage to unrelated code before the branch is gone forever. The skip rule below is the only exception.
+**Hard verification gate.** Tests/format/lint must pass before presenting any options - including Discard. The user's stated intent to throw the branch away does not change whether the diff is in a verifiable state; verifying first surfaces accidental damage to unrelated code before the branch is gone forever. The skip rule below is the only exception.
 Read [coordinated finish](legs.md) once for `## Legs` activation, recorded contracts, per-leg Steps 1/3.5, the single Step 4 choice, Step 5 receipts and home strip-and-seal, and Step 6 cleanup. Apply its coordinated mechanics for multiple members; retain the ordinary path for one member or no section.
 Reuse the selected run spec read in Input. Detect a rework PR subject by its `## Rework record`; use Input's header-linked route for `**PR:**`, never discover by an open PR on `$FEATURE`. For the rework route only, read every top-level `PR:`/`Pre-rework head:` pair, home first, retaining each full SHA; missing pre-head -> stop naming the spec path. Set `PRE_REWORK_HEAD` to home's SHA. Read only combined capitalized `Base:`, `Keeps:`, `Changes:`, `Dropped claims:`, `Scoped tests:` fields; ignore lowercase provenance under `### PR #<N>`. For N=1, read `Threads:` directly after `Pre-rework head:` and retain the provenance subsection without changing finish output. Confirm only home with `gh pr view <N> --json number,url,headRefName,baseRefName,state` (use the record's repository): non-`OPEN` -> stop: `PR #N is <state>; the rework cannot be pushed to it.`; headRefName != `$FEATURE` -> stop naming both branches. Retain baseRefName for Step 3.
 Resolve the verification set and skip rule now: use `read` at the absolute path of [verification-set.md](verification-set.md), resolved from this skill's location. Retain the resolved set through minors fixes, plan stripping and delivery; apply that reference's ledger recovery and log handling.
-**Scoping caveat — pre-existing findings.** Some services carry lint findings unrelated to the diff. If verification fails on lines you didn't touch:
+**Scoping caveat - pre-existing findings.** Some services carry lint findings unrelated to the diff. If verification fails on lines you didn't touch:
 Confirm with `git -C "$WORKTREE" diff <base>...HEAD --name-only` that the offending file isn't in your diff. Surface the pre-existing finding to the user as a separate issue - do **not** auto-fix it in this completion ("surface, don't auto-fix"). Proceed only after the user acknowledges.
 **If tests fail (within your diff):**
 ```
@@ -92,7 +92,7 @@ No auto-proceed: every carried-open decision needs an explicit disposition befor
 
 ### Revert semantics
 
-Three tiers, increasing cost — name the tier when a revert is requested:
+Three tiers, increasing cost - name the tier when a revert is requested:
 
 | Tier | What's reverted | Cost | Mechanics |
 |---|---|---|---|
@@ -100,7 +100,7 @@ Three tiers, increasing cost — name the tier when a revert is requested:
 | Light | Conformance fix, reverted at finish | Gap re-opens for a fresh disposition | Revert the `conformance fix Gn` commit(s), re-audit |
 | Heavy | Council edit, reverted at finish | Rewrites the already-ratified contract that drove the plan and code | Amend spec per brainstorming's [Amending an approved spec](../SKILL.md#amending-an-approved-spec) → regenerate affected plan/code → re-run verify before ship |
 
-A **heavy** revert is not a menu toggle — say so explicitly to the user before proceeding, and do not present it as equivalent-effort to the light tier. The council audit that lets the human identify revert candidates lives in the `brainstorming` spec commit message body (not a committed spec section).
+A **heavy** revert is not a menu toggle - say so explicitly to the user before proceeding, and do not present it as equivalent-effort to the light tier. The council audit that lets the human identify revert candidates lives in the `brainstorming` spec commit message body (not a committed spec section).
 
 ### Step 4: Present Options
 Start the message with `gauntlet: gate=ship/step-4` alone on the first output line, followed by a newline before any closure summary or list of decisions. Emit exactly one marker and no `recommended=`; preserve the full subject-specific menu, including on return from `fix minors`. Read and apply [menu-layout](../menu-layout.md).
@@ -127,7 +127,7 @@ Implementation complete. What would you like to do?
 Which option?
 ```
 Withhold row 1 by omitting it and placing `Withheld: push - <reason>` under the list; retain numbers 2-6. On that withheld menu read a bare reply by its displayed label: `2`-`6` select those rows; `1` or any other number gets the clarifying question naming `2`-`6` (this one menu overrides menu-layout's count-based `1`-`N` range). Recompute preflight on return to the menu. Add no approval gate. Map rows 2-6 to the existing Options 1-5 below, including their confirmation and cleanup rules; row 6 never deletes origin's branch.
-**Normal repo and named-branch worktree — present exactly these 5 options:**
+**Normal repo and named-branch worktree - present exactly these 5 options:**
 
 Read and apply [menu-layout](../menu-layout.md) before presenting these options and before acting on a numeric reply.
 
@@ -144,7 +144,7 @@ Implementation complete. What would you like to do?
 Which option?
 ```
 
-**Detached HEAD — present exactly these 4 options:**
+**Detached HEAD - present exactly these 4 options:**
 
 Read and apply [menu-layout](../menu-layout.md) before presenting these options and before acting on a numeric reply.
 
@@ -233,7 +233,7 @@ Append this disposition appendix only for whole `deferred:` or `elsewhere:` rows
 - [ ] <row text verbatim> - partial (<share>); deferred: <ref>
 ```
 
-**Do NOT clean up worktree** — user needs it alive to iterate on PR feedback.
+**Do NOT clean up worktree** - user needs it alive to iterate on PR feedback.
 
 #### Option 2: Push and Create Draft PR
 

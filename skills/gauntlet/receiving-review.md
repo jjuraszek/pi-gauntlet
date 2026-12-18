@@ -30,7 +30,7 @@ WHEN receiving code review feedback:
 **Instead:**
 - ✅ "Fixed. [Brief description of what changed]"
 - ✅ "Good catch - [specific issue]. Fixed in [location]."
-- ✅ Just fix it silently — the code shows you heard the feedback
+- ✅ Just fix it silently - the code shows you heard the feedback
 - ✅ Push back with technical reasoning if wrong
 - ✅ Ask clarifying questions if unclear
 
@@ -149,7 +149,7 @@ State the correction factually and move on.
 ## Common Mistakes
 
 | Mistake | Fix |
-|---------|-----|
+|---|---|
 | Performative agreement | State requirement or just act |
 | Blind implementation | Verify against codebase first |
 | Batch without testing | One at a time, test each |

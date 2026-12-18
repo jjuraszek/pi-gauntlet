@@ -4,8 +4,10 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
-const conformance = readFileSync(new URL('skills/gauntlet/conformance-check.md', root), 'utf8');
-const step6 = conformance.split('6. **Converge or continue**')[1].split(/\*\*Convergence\*\*|\*\*`maxFixRounds: 0`\*\*/)[0];
+const check = readFileSync(new URL('skills/gauntlet/conformance-check.md', root), 'utf8');
+const gaps = readFileSync(new URL('skills/gauntlet/conformance-gaps.md', root), 'utf8');
+const conformance = [check, gaps].join('\n');
+const step6 = gaps.split('6. **Converge or continue**')[1].split(/\*\*Convergence\*\*|\*\*`maxFixRounds: 0`\*\*/)[0];
 
 test('a spent counter with no prior comparison permits one more round at every progress check', () => {
   const fallback = 'when the round before is not recoverable, take one round';
@@ -30,8 +32,10 @@ test('both engines buy one more conformance round only on progress at the cap', 
   assert.doesNotMatch(driver, /rounds: <allowance - used>|funds conformance rounds from the allowance/);
   assert.match(conformance, /\*\*`maxFixRounds: 0`\*\*: skip implementer repair waves only/);
   assert.ok(Buffer.byteLength(driver) < 45_000, 'extract the driver before crossing 45 KB');
-  assert.ok(Buffer.byteLength(conformance) < 50_000);
-  assert.ok(conformance.split('\n').length <= 500);
+  for (const text of [check, gaps]) {
+    assert.ok(Buffer.byteLength(text) < 40_000);
+    assert.ok(text.trimEnd().split('\n').length < 450);
+  }
 });
 
 test('conformance closure and its callers do not treat exhaustion alone as a stop', () => {
@@ -40,8 +44,8 @@ test('conformance closure and its callers do not treat exhaustion alone as a sto
     ['implement/loop/loop.md', driver.split('\n3. Complete verify only')[1].split('\n')[0]],
     ['implement/waves/waves.md', read('implement/waves/waves.md').split('## After All Tasks Complete\n')[1].split('## Red Flags')[0]],
     ['verify/verify.md', read('verify/verify.md').split('| Intent delivered (loop closed) |')[1].split('\n')[0]],
-    ['conformance-check.md (opt-out)', conformance.split('**`maxFixRounds: 0`**:')[1].split('\n\n')[0]],
-    ['conformance-check.md (closure)', conformance.split('\n## Closure / conformance\n')[1].split('\n### ')[0]],
+    ['conformance-gaps.md (opt-out)', gaps.split('**`maxFixRounds: 0`**:')[1].split('\n\n')[0]],
+    ['conformance-check.md (closure)', check.split('\n## Closure / conformance\n')[1].split('\n### ')[0]],
   ]) {
     assert.doesNotMatch(text, /exhaust\w*/i, path);
     assert.match(text, /step 6/i, path);

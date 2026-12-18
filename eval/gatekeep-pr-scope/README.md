@@ -6,11 +6,15 @@ Test the step 5-7 report, numbered menu, and handling of one pick against frozen
 |---|---|
 | `skills/gatekeep-pr/SKILL.md` | Full file |
 | `skills/gatekeep-pr/verification-brief.md` | Full file |
+| `skills/gatekeep-pr/verifier-brief.md` | Full file |
+| `skills/gatekeep-pr/reviewer-brief.md` | Full file |
 | `skills/gatekeep-pr/reference/assessment.md` | Full file |
 | `skills/gatekeep-pr/reference/menus.md` | Full file |
 | `skills/gatekeep-pr/reference/findings.md` | Full file |
 | `skills/gatekeep-pr/reference/fix-wave.md` | Full file |
+| `skills/gatekeep-pr/reference/fix-wave-push.md` | Full file |
 | `skills/gatekeep-pr/reference/post-selection-loop.md` | Full file |
+| `skills/gatekeep-pr/reference/delivery-exit.md` | Full file |
 | `skills/gatekeep-pr/reference/cleanup.md` | Full file |
 | `skills/gatekeep-pr/reference/report.md` | Full file |
 | `skills/gatekeep-pr/reference/sync.md` | Full file |

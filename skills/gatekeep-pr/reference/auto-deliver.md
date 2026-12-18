@@ -44,7 +44,7 @@ Run this check only for `--deliver=approve`:
 
 ## Decision table
 
-Evaluate this table at step 6 only while `auto_deliver` is `active` for the PR, after normal step 5 / `Pre-menu refresh` and `Exit check` compute the candidate menu state, available rows, and row-1 recommendation (including the `reject` pin), and before rendering any menu. Emit no gate marker and render no menu when an auto-pick row matches. Take the first matching row:
+Evaluate this table at step 6 only while `auto_deliver` is `active` for the PR, after normal step 5 / `Pre-menu refresh` and [Exit check](delivery-exit.md#exit-check) compute the candidate menu state, available rows, and row-1 recommendation (including the `reject` pin), and before rendering any menu. Emit no gate marker and render no menu when an auto-pick row matches. Take the first matching row:
 
 | Candidate state and condition | Action |
 |---|---|

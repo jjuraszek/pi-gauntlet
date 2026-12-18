@@ -230,7 +230,7 @@ const tokenChecks = [
   ["agents/spec-council-synthesizer.md", "over-spec:", true],
   ["agents/spec-council-synthesizer.md", "\nlean: <k> of <n> members found nothing to cut\n", true],
   ["skills/gauntlet/brainstorm/council.md", "Human input (verbatim", true],
-  ["skills/shape-ticket/SKILL.md", "`^lean:` line", true],
+  ["skills/shape-ticket/reference/roast.md", "`^lean:` line", true],
   ["skills/shape-ticket/reference/ac-classes.md", "a CI or workflow run result, a pull request's title, body, state or review, a merge, or a full verification-suite run", true],
   ["agents/conformance-reviewer.md", "(over-spec)", true],
   ["agents/conformance-reviewer.md", "This is the only exception to", false],
@@ -241,7 +241,7 @@ const tokenChecks = [
   ["agents/spec-council-synthesizer.md", "grounded|hypothesis:", true],
   ["agents/spec-council-applier.md", "clusters that assert data shape, ordering, or semantics", true],
   ["skills/gauntlet/brainstorm/council.md", "outputMode: \"file-only\"", true],
-  ["skills/shape-ticket/SKILL.md", "outputMode: \"file-only\"", true],
+  ["skills/shape-ticket/reference/roast.md", "outputMode: \"file-only\"", true],
   ["skills/gauntlet/amendment-surface.md", "waives per-diff review", true],
   // #27 gate removal / amendment path
   ["skills/gauntlet/SKILL.md", "## Amending an approved spec", true],
@@ -400,9 +400,9 @@ if (!existsSync(R("skills/gauntlet/brainstorm/superseding.md"))) {
     if (/telemetry/i.test(readFileSync(f, "utf8"))) fail(`${f.replace(root + "/", "")}: gatekeep-pr must not mention telemetry`);
   }
 }
-// touched-files + over-spec in the same paragraph of conformance-check.md
-const ccParas = txt("skills/gauntlet/conformance-check.md").split(/\n\s*\n/);
-if (!ccParas.some((p) => p.includes("touched-files") && p.includes("over-spec"))) fail("conformance-check.md: no paragraph carries both `touched-files` and `over-spec`");
+// touched-files + over-spec in the same paragraph of conformance-gaps.md
+const ccParas = txt("skills/gauntlet/conformance-gaps.md").split(/\n\s*\n/);
+if (!ccParas.some((p) => p.includes("touched-files") && p.includes("over-spec"))) fail("conformance-gaps.md: no paragraph carries both `touched-files` and `over-spec`");
 if (errors.length === subtractiveErrorsBefore) ok("subtractive review pass tokens present/absent as specified");
 
 // ---- gauntlet-resume worktree path discipline ------------------------------

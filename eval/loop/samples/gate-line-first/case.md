@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/conformance-gaps.md
 bundle-: skills/gauntlet-resume/reference/restore-loop.md
 bundle-: skills/gauntlet/implement/loop/coordinated-legs.md
 Start with variant A's human stop, then show variant B independently.

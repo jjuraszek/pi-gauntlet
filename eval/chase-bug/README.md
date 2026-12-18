@@ -7,6 +7,7 @@ approval, writes, or hotfix execution.
 | Skill file | Slice |
 |---|---|
 | `skills/chase-bug/SKILL.md` | Step 5 through before Quick Reference |
+| `skills/shape-ticket/reference/tracker-ladder.md` | Shared selection core through before the first project override rung |
 | `skills/chase-bug/reference/verdict-report.md` | Whole file |
 | `skills/gauntlet/commit-message.md` | Whole file |
 | `skills/chase-bug/reference/attempt-budget.md` | Whole file; candidate-only at the comparison base |

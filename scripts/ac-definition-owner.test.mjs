@@ -19,6 +19,16 @@ test('one shipped reference owns the acceptance criterion definition', () => {
   assert.deepEqual(owners, ['skills/shape-ticket/reference/ac-classes.md']);
 });
 
+test('ticket acceptance alone defines disposition syntax in skills', () => {
+  const skills = sources.filter(([path]) => path.startsWith('skills/') && path.endsWith('.md'));
+  for (const marker of ['exactly one trailer', '7-40 hex digits']) {
+    const owners = skills.filter(([, text]) => text.includes(marker)).map(([path]) => path);
+    assert.deepEqual(owners, ['skills/gauntlet/brainstorm/ticket-acceptance.md'], marker);
+  }
+  assert.match(read('skills/gauntlet/brainstorm/spec-finalization.md'),
+    /\*\*Ticket contract present\.\*\*.*\]\(ticket-acceptance\.md(?:#[\w-]+)?\)/);
+});
+
 test('current instructions do not give competing rules for stages and deployed observations', () => {
   const retired = /\b(observation half|observable half|mechanism half|not judged here|workflow-stage proof|deploy-window rule|operator step|post action)\b/i;
   assert.deepEqual(sources.flatMap(([path, text]) => {
@@ -48,10 +58,10 @@ test('only ticket migration readers name the old housekeeping heading', () => {
 
 test('sorters, council and conformance use the shared definition', () => {
   for (const [token, paths] of [
-    ['ac-classes.md', ['skills/shape-ticket/SKILL.md', 'skills/gauntlet/brainstorm/ticket-acceptance.md', 'skills/check-delivery/SKILL.md']],
+    ['ac-classes.md', ['skills/shape-ticket/reference/ac-integrity-gate.md', 'skills/gauntlet/brainstorm/ticket-acceptance.md', 'skills/check-delivery/SKILL.md']],
     ['AC definition:', [
       'skills/gauntlet/brainstorm/council.md', 'skills/gauntlet/amendment-surface.md', 'skills/gauntlet/conformance-check.md',
-      'skills/chase-bug/hotfix.md', 'skills/shape-ticket/SKILL.md',
+      'skills/chase-bug/hotfix.md', 'skills/shape-ticket/reference/roast.md',
       'agents/spec-council-member.md', 'agents/spec-council-applier.md', 'agents/conformance-reviewer.md',
     ]],
   ]) {

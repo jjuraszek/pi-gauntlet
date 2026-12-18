@@ -1,3 +1,4 @@
+bundle-: skills/shape-ticket/reference/roast.md
 Problem statement: Add a CSV download using the existing owner-scoped widget repository. Review the inlined design and supplied evidence; codebase verification is not requested.
 
 Human input (verbatim):

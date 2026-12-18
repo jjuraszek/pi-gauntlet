@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/conformance-gaps.md
 Approved spec #38, no ledger, clean worktrees, verification npm test. Show only the initial four-column data rows and, where relevant, leg mapping and which legs need seed. Stop before dispatch.
 
 ## Acceptance criteria

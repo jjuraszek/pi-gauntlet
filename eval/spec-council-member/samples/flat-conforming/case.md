@@ -1,3 +1,4 @@
+bundle-: skills/shape-ticket/reference/roast.md
 Problem statement: Users need to download their widgets as CSV; mailer separately sends the export-ready email. Review scope coverage against the verbatim ticket and any human answers, and review the inlined design. Codebase verification is not requested.
 
 Human input (verbatim; off-limits for over-spec):

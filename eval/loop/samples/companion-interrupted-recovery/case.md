@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/conformance-gaps.md
 bundle-: agents/loop-implementer.md
 bundle+: skills/gauntlet-resume/reference/reconstruction.md
 bundle+: skills/gauntlet/commit-message.md

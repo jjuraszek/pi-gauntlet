@@ -47,7 +47,7 @@ Evidence is proportionate to the claim: a task or wave claim is proven by the co
 ## Common Failures
 
 | Claim | Requires | Not Sufficient |
-|-------|----------|----------------|
+|---|---|---|
 | Tests pass | Test command output: 0 failures | Previous run, "should pass" |
 | Linter clean | Linter output: 0 errors | Partial check, extrapolation |
 | Build succeeds | Build command: exit 0 | Linter passing, logs look good |
@@ -60,7 +60,7 @@ Evidence is proportionate to the claim: a task or wave claim is proven by the co
 ## Rationalization Prevention
 
 | Excuse | Reality |
-|--------|---------|
+|---|---|
 | "Should work now" | RUN the verification |
 | "I'm confident" | Confidence ≠ evidence |
 | "Just this once" | No exceptions |
@@ -83,7 +83,7 @@ Evidence is proportionate to the claim: a task or wave claim is proven by the co
 
 ## Key Patterns
 
-The shape of an honest claim is `[Run command] [See: verbatim output] "claim"`. The verbatim output is the contract — paste it, don't summarize it from memory.
+The shape of an honest claim is `[Run command] [See: verbatim output] "claim"`. The verbatim output is the contract - paste it, don't summarize it from memory.
 
 **Tests:**
 ```
@@ -127,9 +127,9 @@ confronts the outcome against the origin. Follow `../conformance-check.md`.
 
 From recurring failure modes:
 
-- Partner says "I don't believe you" — trust broken.
-- Undefined functions shipped — would crash.
-- Missing requirements shipped — incomplete features.
+- Partner says "I don't believe you" - trust broken.
+- Undefined functions shipped - would crash.
+- Missing requirements shipped - incomplete features.
 - Time wasted on false completion → redirect → rework.
 - Violates: **Honesty is a core value. If you lie, you'll be replaced.**
 

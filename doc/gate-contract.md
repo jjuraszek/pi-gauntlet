@@ -33,7 +33,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | implement/stop-note | question | skills/gauntlet/implement/waves/stop-note.md | ## Implementation task | free |
 | implement/human-stop | question | skills/gauntlet/implement/loop/human-stop.md | # Human stop | free |
 | implement/discard-authorization | question | skills/gauntlet/implement/loop/human-stop.md | # Human stop | free |
-| verify/step-6 | gate | skills/gauntlet/conformance-check.md | ### Fix loop - SDD wave-loop mirror, per round | free |
+| verify/step-6 | gate | skills/gauntlet/conformance-gaps.md | ### Fix loop - SDD wave-loop mirror, per round | free |
 | ship/step-4 | gate | skills/gauntlet/ship/ship.md | ### Step 4: Present Options | N. rows; templates=3 |
 | ship/carried-open | gate | skills/gauntlet/ship/disposition-protocol.md | # Carried-open disposition protocol | item-letter |
 | ship/carried-open | gate | skills/gauntlet/ship/ship.md | ### Step 3.5: Closure / Conformance Disposition Gate | item-letter |
@@ -70,7 +70,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | check-delivery/ac-conflict-reading | question | skills/check-delivery/reference/batch.md | ## Turns | free |
 | shape-ticket/step-3 | question | skills/shape-ticket/SKILL.md | ### 3 - Interactive questioning | free |
 | shape-ticket/step-8 | gate | skills/shape-ticket/reference/repo-audit.md | ## Complete the batch and present gates | N. rows |
-| shape-ticket/hard-stop | question | skills/shape-ticket/SKILL.md | ## AC integrity gate | free |
+| shape-ticket/hard-stop | question | skills/shape-ticket/reference/ac-integrity-gate.md | ## AC integrity gate | free |
 | gauntlet-resume/discovery | gate | skills/gauntlet-resume/SKILL.md | ## Arguments | N. rows |
 | gauntlet-resume/spec-without-plan | question | skills/gauntlet-resume/reference/reconstruction.md | ## Spec without plan | free |
 | gauntlet-resume/spec-with-ledger | question | skills/gauntlet-resume/reference/restore-loop.md | ## Spec with ledger | free |
@@ -102,7 +102,7 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | gatekeep-pr | stop on merge-queued | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: done merge-queued |
 | gatekeep-pr | stop on initial, assess-terminal, obstacle, contract-exception, or reject without successful note or close; stop after a sync terminal stop or failed Verify or Review helper, or on a recovered `CONFLICTING` set member; failed cleanup assertion. Every set-mode stop opens with the per-PR marker under [Nonterminal retirement](#nonterminal-retirement), not `gauntlet: stuck` or the final roster settlement marker. | skills/gatekeep-pr/reference/cleanup.md § ## Non-final stop | gauntlet: stuck |
 | gatekeep-pr | Hard assertion failures in fix-wave Sync or loop Exit check | skills/gatekeep-pr/reference/cleanup.md § ## Teardown | gauntlet: stuck |
-| gatekeep-pr | Combine plan or build fails, or the pre-push head differs from the build result | skills/gatekeep-pr/reference/fix-wave.md § ## Evidence after push | gauntlet: stuck |
+| gatekeep-pr | Combine plan or build fails, or the pre-push head differs from the build result | skills/gatekeep-pr/reference/fix-wave-push.md § ## Evidence after push | gauntlet: stuck |
 | gatekeep-pr | Single-PR run: GitHub does not confirm the merge before the fast-forward push's state poll expires. For a queued set member, use [Nonterminal retirement](#nonterminal-retirement) and keep the stuck row for the parent's final settlement. | skills/gatekeep-pr/reference/menus.md § ### Fast-forward course | gauntlet: stuck |
 | gatekeep-pr | Sync restore/assert mismatch | skills/gatekeep-pr/reference/sync.md § ## Failure path | gauntlet: stuck |
 | gatekeep-pr | All PRs retired and selected follow-on steps finished; no stuck outcome | skills/gatekeep-pr/reference/batch.md § ## Between batches and retirement | gauntlet: done retired |

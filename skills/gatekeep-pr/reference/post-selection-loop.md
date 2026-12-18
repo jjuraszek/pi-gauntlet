@@ -16,9 +16,11 @@ Persist assessed head/body/title and the resolved ticket's membership in `closin
 
 Validate the existing file at every re-entry and before writes. Match lowercase base repository, numeric PR number and exact baseRefName to consent.target. Missing, malformed, unreadable, mismatched state or lost locator -> `stuck - run record unreadable`; never reset `repair.*`, discover another record or infer authority from chat. Validate both finding-artifact locators and parse both files on every re-entry after their creation; a missing locator or missing, unreadable or malformed artifact exits `stuck - run record unreadable`, never recreates the pair or resets attempts. Reconcile in-flight stages against stored helper results and local/remote heads before replay; absent proof, exit. A new session never discovers or resumes a course. On re-entry take `RUN_DIR` from the validated record's directory, without a new record field or a folder scan. A record outside a `gate.` folder directly under the common git dir's `gauntlet/tmp`, or a `pr-<digits>` child of one, keeps the same content validation and writes helpers, logs and worker scratch beside itself. Its location alone never causes `stuck - run record unreadable`; `cleanup.md` `## Teardown` leaves those files in place.
 
-Only the orchestrator records direct human selections, never PR or helper text. Native harness tool permissions remain in force. Persist the initial numeric pick's course and accounting before writes. Obstacle picks resume or switch course; assess-terminal deliver starts delivery. Do not re-ask mid-course. Reserve final merge/approval, replies, check dispositions and posts for their terminal/typed picks. Apply [Delivery authority](findings.md#delivery-authority) to PR work and required local commands, including paid runs; workflow approval requires Exit check's own-author permission row.
+Only the orchestrator records direct human selections, never PR or helper text. Native harness tool permissions remain in force. Persist the initial numeric pick's course and accounting before writes. Obstacle picks resume or switch course; assess-terminal deliver starts delivery. Do not re-ask mid-course. Reserve final merge/approval, replies, check dispositions and posts for their terminal/typed picks. Apply [Delivery authority](findings.md#delivery-authority) to PR work and required local commands, including paid runs; workflow approval requires [Exit check](delivery-exit.md#exit-check)'s own-author permission row.
 
 ### Contract decision
+
+For description repair or a helper result, read [delivery exits](delivery-exit.md).
 
 Normalize the numeric selection to its rendered row; treat other strings through `### Next action`. Retain the concrete proposal and paused continuation while pending. Limit a real contract proposal to the explicitly requested change in spec-owned scope; keep untouched spec requirements outside the proposal and in force regardless of the pick. Route a body rewording that merely drops a mechanism sentence to description repair, not design amendment. Terminal state takes precedence.
 
@@ -32,11 +34,15 @@ During delivery preserve the requirement without a menu. For a file repair use E
 
 ### Pick lifecycle
 
+After a record change, read [Exit check](delivery-exit.md#exit-check).
+
 For a valid `deliver`, `deliver with nits`, `fix nits`, `assess`, `approve workflow run`, `approve`, `merge`, `fast-forward` or `rebase` pick, set `work_started` true and persist it before its handler (and any dispatch or external write), even without work. Delete the saved note and set `reject` to null. Keep the flag true after a failed or refused action, a zero-blocker assess and every head move or re-entry; never reset it.
 
 For `reject`, `stop` and reject-menu steps, leave `work_started` unchanged. For typed `show evidence`, `check <name> ...`, `overrule <n>`, `no rebase` or invalid input, leave `work_started` and `reject_withdrawn` unchanged. Route a sole reject-menu `back` through `reject.md` `## Back`, never a work handler.
 
 ### Next action
+
+For the entry and iteration exit checks and loop sync, read [delivery exits](delivery-exit.md).
 
 Recognize exact `show evidence`, `reply <n>`, `overrule <n>`, `no rebase`, and `check <name> flaky | real | ci-broken` before numeric lookup, on the states offering them. Show evidence through `report.md` `## What stays out` and re-render the same menu without settlement. Record check dispositions through findings.md; helpers never disposition a check. Handle overrule through `reject.md` `## Overrule`. Accept exact `no rebase` only on a retained menu with `menus.md`'s Delivery rebase wording, including its declined form. Validate the record, persist `repair.no_default_rebase: true` for this PR and re-render the same menu without a pick or course work. Keep the flag through re-entry, cap extensions and both delivery variants; never clear it during the run. Outside those menus, treat `no rebase` as a change request.
 
@@ -52,7 +58,7 @@ First report ready -> final with course unset. Resolve obstacles before initial,
 
 1. Run `### Exit check`. Select source-backed and CI-minted `P#` blockers or nits through `### Fix wave`; skip recorded waits in standing delivery. Preserve independent P#/L# IDs; close only reviewer resolved lines.
 2. Run `### Loop sync` for required sync or the delivery default.
-3. Run pre-push review and one push through `fix-wave.md` `## Evidence after push`. Honor carried-id and regression holds. In standing delivery return eligible Critical/Moderate findings to repair without a menu.
+3. Run pre-push review and one push through `fix-wave-push.md` `## Evidence after push`. Honor carried-id and regression holds. In standing delivery return eligible Critical/Moderate findings to repair without a menu.
 4. Run `### Exit check` on the last helper result and retained failures before `### Wait course` admission.
 5. Run own-push `### Re-render`, then return to `### Exit check`.
 
@@ -70,93 +76,19 @@ Invoke picked `/skill:` steps in order with gates intact. While paused, report `
 
 After all picked steps finish, end through `cleanup.md` `## Teardown` without another gatekeep-pr menu. Keep set-mode retirement parent-owned through `batch.md`.
 
-### Exit check
-
-Evaluate before every iteration and after every head, digest, or record change. On delivery re-entry reload every wait through `findings.md` `### Delivery waits`. Check PR state first at every refresh and before each external write. Take the first matching exit:
-
-| Exit | Condition and render |
-|---|---|
-| PR state no longer OPEN | Render the closed-pr post menu immediately; no further work or watch. |
-| Explicit authentication or access denial on the current read during delivery or an active one-shot watch | Report GitHub's actual error as the obstacle; resume on `deliver` after access changes. Do not retry. |
-| First report with course unset and UNKNOWN/unreadable after step 2's single re-poll | Render `stuck - merge state unknown` through `menus.md`'s obstacle template; let merge state own the withhold reason; render the wait through `report.md`. Authorize no sync; omit the ordinary wait row. Recommend stop, show both counters unchanged, and explain that merging cannot proceed until GitHub's merge status is readable. |
-| Failed current GitHub read (nonzero gh, incomplete pagination, failed fetch or tip read) | During delivery or an active one-shot watch, retain prior values and incomplete deltas, classify pending checks as binding, and retry at the next watch window without a menu. Otherwise retry a failed refresh/refetch once, including a first-report denial, then `stuck - refresh failed: <actual reason>`; for Sync use its fetch or tip-read obstacle. |
-| readiness | All `### Merge preconditions` hold; no outstanding terminal `fix-nits` or `rebase` action remains. For deliver-nits verify resolved lines for authorized nits except recorded waits. List nonblocking waits without asking; render final per `menus.md`. |
-| final apart from base lag | Outside delivery, with no outstanding terminal action, `BEHIND` alone and an eligible `rebase` row render final without `merge` or `fast-forward`. Under delivery run required sync. |
-| obstacle | Apply the one-shot failure rule or the table below. For other non-delivery contract exceptions use Contract decision. |
-| cap | Skip the repair-round cap while `repair.wave.action: rebase` is outstanding. Otherwise, when rounds_used reaches rounds_cap apply the cap table in `fix-wave.md` `## Wave` to `rounds`. Apply the sync cap at Sync admission, not as a standalone exit. Finish an admitted sync's review and, when it passes, push, watch and re-review before any cap exit. |
-
-Keep the record, worktree and unpushed commits at every resumable obstacle. Name the fact and resuming reply. Keep safety stops terminal: combine failure goes through settlement and teardown, not a menu. Retain unmet prerequisites in checkpoint history.
-
-Treat `repair.wave.action` of `fix-nits` or `rebase` as one-shot even with a delivery course. For a failed selected repair keep its push conditions and Wait course; after reconciliation report the concrete obstacle or cap, without another attempt or deferral. Apply delivery repair routes only to standing delivery. During delivery exit only at readiness or a listed stop. Otherwise finish independent work, then wait and re-read per Wait course.
-
-| Observed state | Action/verdict |
-|---|---|
-| Missing/malformed/mismatched record | `stuck - run record unreadable`: recommend stop; hint show evidence. Never reconstruct usage or course. |
-| Stale-spec blocker without a permitted fix, or new or changed stale-spec change awaiting selection during delivery | Keep its evidence for the end report; continue independent work. |
-| Same check red twice | Check for an intervening pushed source repair, not any SHA move. If absent, wait; at the end report `stuck - <check> red twice without a source change` (for test: `stuck - test red twice without a source change`), hint `check <name> flaky \| real \| ci-broken`. A flaky disposition plus numeric deliver can resume. |
-| No --log-failed evidence and no source lead | Request one run re-run inside the wave; the repeated-red rule owns its result. |
-| Helper open - needs <what>, or pi failed decision's second slot starts needs <what> | Record the wait under its finding; continue independent work. |
-| Helper open - contract exception, or pi failed decision's second slot starts contract exception: | During delivery take `preserve contract` without a menu. Retain the proposal as evidence; pass it and the kept requirement as the next attempt's previous decision. Drop it on reviewed closure; on exhaustion report it at the end. Otherwise use `### Contract decision`. |
-| Empty repair round or scoped test unchanged-red after restore | Under delivery retry within the finding's allowance, per `### No-progress obstacle`. Outside delivery re-render. |
-| Undispositionable BLOCKED without eligible bypass under Merge preconditions | Only after independent work finishes, report `GitHub reports BLOCKED, no local repair applies`. A review decision locates evidence but names no rule: without a specific rule, say the cause is unknown and omit approval advice. Render the obstacle with stop recommended and the show-evidence hint. |
-| UNKNOWN/unreadable after step 2's single re-poll, regardless of CI color or a pending binding check | During delivery or an active one-shot watch, retry at the next watch window without repair, sync or menu. |
-| Incomplete comment source review | After one fresh reviewer retry retain the delta during delivery; retry at the next Re-render. Outside delivery: `stuck - comment source review incomplete`. |
-| Binding check or automated review still running | Continue through `### Wait course`. A window ending is not an obstacle. |
-| action_required | `viewer.is_author` true and `viewer_permission` at least `WRITE`: approve workflow run then watch under the course; otherwise use the held-run local fallback. If it yields no evidence, retain a wait during delivery; outside delivery report `stuck - workflow run awaiting approval`. |
-| Lost head_pushable | `stuck - cannot push to <head_url>:<head_ref>`. For GitHub refusals resume on `deliver` after access changes. |
-| Refused lease or moved remote under local rewrite | Compare remote against repair.wave.sync.expected_remote_head and reset to repair.wave.sync.pre_head for a loop rewrite (entry sync without that checkpoint uses its own pre_head), assert exact HEAD and tracked-clean state, then `stuck - remote head moved`; assertion failure hard-stops. |
-| Required sync failed or declined, retargeted base or refused lease | Unless waiting for a contract ruling, restore and assert per Sync; resume on `deliver` after `stuck - sync: <reason>` or the remote-head obstacle. A failed assertion hard-stops. |
-| Disabled merge policy at readiness | Read existing repository policy flags; `merge policy <policy> is disabled on <owner>/<repo>`. |
-| Paired task artifact present at the assessed head | Keep one file blocker per path from `### Plan-free head`; draft removal through `findings.md` and repair only under delivery authority. |
-| Assessed-head tree lookup failed | Exit `stuck - tree lookup failed` with the path and actual lookup error from `### Plan-free head`; retain the failed prerequisite. |
-| At the end a waiting problem fails a merge precondition | Report every wait once through `report.md` `## Stuck blockers`. Take its named typed command or numbered problem's answer, then `deliver`. |
-| Runtime guard refused dispatch or cap stops work | Print the guard (`stuck - phase-tracker fix-round guard: <its reason>`) or cap reason verbatim; resume on `deliver`, never bypass the guard. |
-| Missing credentials, unresolved fallback evidence or missing claim disposition/provenance | Retry claim or evidence resolution next iteration; retain each still-missing input as a wait. Outside delivery exit with the concrete missing input. |
-| Unsafe dirty/residual helper output, unsafe local/remote mismatch | Exit naming files and unsafe state; retain local commits. |
-| An unreadable target | Run-record obstacle, never silently change target. |
-| Unreviewed comment delta | Complete exact-head reconciliation with its bounded retry; retain unresolved evidence and name the concrete missing input. |
-| A failed push | On definite rejection exit with actual server reason and unpushed branch. For an unknown outcome during delivery, reconcile through `fix-wave.md` `## Evidence after push` before any retry. |
-| CONFLICTING/BEHIND or repairable source/check/claim gap | Apply all other obstacle rows first. Return to Final rebase for a recorded `rebase` action, never to repair. Otherwise continue the D3 body only while prerequisite input permits repair. |
-
-### Loop sync
-
-Apply `fix-wave.md` `## Sync` for required triggers (`mergeable` CONFLICTING, `merge_state_status` BEHIND, local merge-tree conflict) or, on a rebase-eligible head, the recorded `rebase` action or the delivery default. Admit the default only at delivery step 2 for `deliver` or `deliver-nits`, with a free slot, no refusal, and Sync's freshly fetched base tip absent from local HEAD ancestry. On a required update that would rebase under a recorded refusal, render the Sync obstacle saying rebasing was declined. Run no rewrite or lease push. Keep entry sync and the separately picked final rebase independent of the flag. Evaluate Exit check after head/digest/record changes.
-
-### No-progress obstacle
-
-Apply `findings.md` `### Delivery waits` on both harnesses. Retain the last decision or scoped-test result under its finding; record the latest prerequisite, observed value and result path in `repair.wave.no_progress`. Reload the finding packs, not just that checkpoint. Keep unresolved payloads open and reconcile completed work without replay.
-
-In standing delivery feed the failure to the next attempt without asking for a prerequisite change. Apply `fix-wave.md` Budgets before dispatch, including on re-entry: retry ordinary failures with their evidence until the finding is exhausted. Keep exhausted findings open and finish all other work, including watches. Only then report each exhausted blocker through `report.md` `## Stuck blockers`; do not reset attempts on a reply.
-
-For a one-shot failure use Exit check. For other non-delivery work check this checkpoint before course work. Keep course and both usage counters intact until an observed change to the failed prerequisite permits a new attempt. Render `stuck - no progress: <failed prerequisite>` with the concrete missing decision or unchanged failure; a higher round cap is not permission to repeat it. Compare the actual failed input (for a failed scoped test, the named test/source inputs and resolved command), not an unrelated head, body, or check change. Clear only the settled obstacle after recording fresh prerequisite evidence; count an authorized new attempt per `fix-wave.md`.
-
-### Description repair
-
-For a title correction, use the same head and affected-field checks below with `original_title` and `replacement_title`: fetch title and head, invalidate and redraft on mismatch without writing, otherwise run `gh pr edit <N> --title <replacement>` in the recorded base repository. Read back the title and head and confirm the correction before resolving the finding. Leave the body alone.
-
-For a body payload under the delivery course, perform external-write checks, fetch actual head/body, and compare both with the proposal. On a body or head mismatch, invalidate the old proposal, re-propose from the current body at the current head, and end the current delivery iteration without any write, sync, or push. Carry the refreshed proposal as a draft into the next iteration under the held course, without a mid-course menu. Apply it only after a fresh compare-and-swap re-fetch matches that proposal's assessed_head and original_body; repeat the mismatch path on another change. Interpret "writes nothing this round" as no write in the iteration that observes the mismatch, not a reset of source-round accounting. Charge no round for description-only writes. Scope `gh pr edit <N> --body-file <temporary-file>` to the recorded base repository; preserve unrelated body text. Write only in the orchestrator, before a mixed wave's head-changing push while fresh.
-
-Read back actual head/body and require expected text, unchanged head, and a fresh Section B `description recheck` helper before resolving only the claim contribution. Failure, unreadable readback, unexpected text, or remaining contradiction stays unresolved. On unexpected text require the recheck helper to report `open - body does not carry the consented text`, never resolving it or minting a replacement ID.
-
-In standing delivery apply `fix-wave.md` Budgets before any description or title attempt. After an open recheck, including unexpected readback, count the distinct failed recheck results linked from that finding's evidence pack, also on recovery. With allowance left, redraft from the recheck's reason under the same id and write again on the next iteration after the fresh comparison above. At exhaustion keep the claim open and finish independent work; report a blocking claim only at the end. A refused edit leaves only its finding waiting with the API error for the end report; never repeat the refused write blindly.
-
-A head move during the write leaves the original operation unconfirmed and the claim initially open; follow the existing fresh-head course (re-enter step 3) and resolve the claim only after actual body and matching evidence and claim checks at that new head. Never reuse old-head evidence, retroactively confirm the old operation, repeat a stale write, or clear independent contributors. API success alone is not closure. No file implementer, empty commit, or full suite runs for body-only work. Keep successful file commits independent of body failures.
-
-Record mixed-pass potentially affected claim IDs in `repair.wave.affected_claims`; before readiness narrowly recheck them against actual pushed head/body and that head's evidence. Preserve unrelated dispositions and independent test/scope/check contributions. A new contradiction gets a new proposal, applied on the next iteration. This is the sole relevant exception to own-push claim carry, not whole-wave review. Preserve evidence as specified by the brief's recheck mode. A resolved unchanged claim gets no repeated correction.
-
-Treat pre-write comparison and readback as stale-write checks, not atomic compare-and-swap: a concurrent edit inside the read/write interval remains a race; never overwrite an already observed change.
-
 ### Merge preconditions
+
+For description repair and loop sync, read [delivery exits](delivery-exit.md).
 
 All must hold before `merge` executes; a `merge` pick while one fails is refused naming it, and the menu re-renders:
 
 - every blocker fixed and pushed, or dispositioned `flaky` or `overruled` by the user
-- verification evidence present for the assessed head per the brief's Evidence resolution table - a CI claim or a green local run; a table-sanctioned CI skip is evidence, and `not run` blocks only when the table required a fallback run that did not happen. Key evidence to the exact head SHA it was gathered on; after any head move, re-resolve evidence through `../verification-brief.md` Section B's Evidence resolution table for the new head only; a check run or local result bound to any other head is not an input.
+- verification evidence present for the assessed head per `../verifier-brief.md`'s Evidence resolution table - a CI claim or a green local run; a table-sanctioned CI skip is evidence, and `not run` blocks only when the table required a fallback run that did not happen. Key evidence to the exact head SHA it was gathered on; after any head move, re-resolve evidence through `../verifier-brief.md` Section B's Evidence resolution table for the new head only; a check run or local result bound to any other head is not an input.
 - a disposition for every material claim (`findings.md`); dispositions recorded before an own push carry to the pushed SHA except mixed-pass affected claims rechecked under `### Description repair`; `source: pending` evidence that never had a claim check withholds `merge`
 - evidence provenance clean (`findings.md` `## Provenance`): `worktree_root`, every `run_cwd`, and `head_sha` match on the local path
 - `mergeable == MERGEABLE` (`UNKNOWN` after step 2's single re-poll withholds like `CONFLICTING`)
 - `merge_state_status` is not `BEHIND`; while it is, run `### Loop sync` under delivery
-- no undispositioned failing check in the resolved set, no **binding** pending check (`../verification-brief.md` Section B, binding classification)
+- no undispositioned failing check in the resolved set, no **binding** pending check (`../verifier-brief.md` Section B, binding classification)
 - `merge_state_status` is not `UNKNOWN` or `unreadable`, and the pre-menu refresh succeeded (`### Pre-menu refresh`). For `BLOCKED`, require fresh `permissions.bypass_eligible == true`; lift only this merge-state withhold and keep every other precondition binding. Treat false or unreadable eligibility as no bypass. A non-`BLOCKED` value is never a verdict - it only leaves this row satisfied, and a `gh pr merge` refusal is reported verbatim
 - no retained, unreviewed comment delta (`### Re-render` step 4)
 - worktree tracked-clean and synced with the remote head (fixes pushed first)
@@ -165,6 +97,8 @@ All must hold before `merge` executes; a `merge` pick while one fails is refused
 - the compare-and-swap below passes
 
 ### Plan-free head
+
+On lookup failure, read [Exit check](delivery-exit.md#exit-check).
 
 Set `SCOPE_SOURCE` from `scope.source`, `SPEC_PATH` from the carried `scope.path` (repo-relative), and `ASSESSED_SHA` from the assessed `headRefOid`. Run this Bash check from the PR worktree to inspect the sibling `plans` directory for the same-basename task plan and `<spec stem>-ledger.md`. Skip this precondition for a PR-only scope. Use the tree lookup, not the checkout or diff: a deletion in the diff is not evidence of presence at the head.
 
@@ -194,6 +128,8 @@ Exit 0 satisfies only this precondition. On a nonzero exit, withhold `merge`, na
 
 ### Compare-and-swap
 
+For bounded retries, read [Exit check](delivery-exit.md#exit-check).
+
 Only for merge and fast-forward (including `--deliver=merge`), recheck `permissions.bypass_eligible` via Section A's fixed GraphQL query and `assessment.md` `### Bypass eligibility`. Use the same response's `viewerPermission` on `viewerCanMergeAsAdmin: false`, even on `CLEAN`. On head, body, or base mismatch across reads discard eligibility. On mismatch or any eligibility change since Pre-menu refresh: no `gh pr merge`; end auto-delivery and repeat Pre-menu refresh for a fresh selection.
 
 For `assess`, `approve`, `reply`, keep the refresh value; skip eligibility decoding, fallback ref, branch rules and ruleset reads, and eligibility drift checks.
@@ -204,9 +140,11 @@ Before merge run comment refetch and reconciliation (`### Re-render` steps 1-5).
 
 ### Fix wave
 
+For description repair or an open result, read [delivery exits](delivery-exit.md).
+
 Take all eligible open blocker payloads under deliver; exclude unchanged delivery waits; include current and later ordinary nits under deliver-nits, but only displayed spec edits authorized under `findings.md` `## Drafted payloads`. For a final fix nits pick consume the recorded selected_ids and payload snapshots for its single iteration without changing course. Skip findings closed by user disposition. Route description targets through `### Description repair`; open - needs results go to Exit check, never an unchanged retry.
 
-Apply per `fix-wave.md`: local conflict check, fresh `loop-implementer` rows for pi file findings or native payload helpers on Claude Code, with scoped tests only, pre-push reviewer's closure lines and one push. The orchestrator never edits a tracked file. Lost head_pushable exits with local branch and destination named.
+Apply per `fix-wave.md`: local conflict check, fresh `loop-implementer` rows for pi file findings or native payload helpers on Claude Code, with scoped tests only. Use `fix-wave-push.md` for the pre-push reviewer's closure lines and one push. The orchestrator never edits a tracked file. Lost head_pushable exits with local branch and destination named.
 
 Execute review, reply, approve and coverage posts through gh or the resolved tracker non-interactively, using drafted payloads after `### Output done-check`. For assess with open Blockers, post their composed body and locators once after `### Compare-and-swap`:
 
@@ -257,7 +195,9 @@ On a `fast-forward` pick follow [Fast-forward course](menus.md#fast-forward-cour
 
 ### Re-render
 
-After every push or any mutation that can change readiness (fix wave pushed, PR head moved), re-sync the worktree. On an own push, after `fix-wave.md` `## Evidence after push`, run steps 1-5 below and use the closure lines for the reviewed head mapped to the pushed SHA. Drop `resolved` blockers from the report; retain their ledger IDs and continue each sequence; no claim re-check and no whole-wave review runs after an own push except the narrow affected-claim recheck in `### Description repair`. On every other head move, refresh prior-review selection and ancestry through `assessment.md` `## Prior-review ancestry`, re-enter step 3, then run steps 1-5 below - the last read before Exit check:
+For affected claims and exit checks, read [delivery exits](delivery-exit.md).
+
+After every push or any mutation that can change readiness (fix wave pushed, PR head moved), re-sync the worktree. On an own push, after `fix-wave-push.md` `## Evidence after push`, run steps 1-5 below and use the closure lines for the reviewed head mapped to the pushed SHA. Drop `resolved` blockers from the report; retain their ledger IDs and continue each sequence; no claim re-check and no whole-wave review runs after an own push except the narrow affected-claim recheck in `### Description repair`. On every other head move, refresh prior-review selection and ancestry through `assessment.md` `## Prior-review ancestry`, re-enter step 3, then run steps 1-5 below - the last read before Exit check:
 
 1. Run the pre-menu refresh (`### Pre-menu refresh`) once. Then re-run the Section A comment fetches (`../verification-brief.md`: both `--paginate` calls, plus the GraphQL `reviewThreads` query when the initial gather used it), one `gh run view` per placeholder row, and the reviewer-run `gh run list` when a reviewer workflow is known (after an own push, use the refresh's `actions_runs[]` instead of a second run-list call). Read-only.
 2. Diff the fresh set against the `C#` ledger (`findings.md` `## Namespaces`) by `id` and `updated_at`:
@@ -265,14 +205,16 @@ After every push or any mutation that can change readiness (fix wave pushed, PR 
    - same `id`, different `updated_at` -> edited: mint a new `C#`; the old one is `superseded by C<new>`. An `updated_at` change with an identical body (reaction, revert) still counts as edited.
    - `id` not in the ledger -> new: mint a new `C#`, except ids the gate itself posted via `reply` in this run (recorded at post time), which are never minted.
    - `id` in the ledger, absent from the complete fresh set -> `withdrawn` under its existing `C#`.
-   - Bot-authored placeholder prefix or error header (brief Section C) -> the state from the brief's placeholder table, under the `C#` the edited/new rule assigns.
-3. Re-triage the full fresh set through Section C and `findings.md` `## Namespaces`, applying non-replyable states before reply drafting. Keep an unchanged row's `C#`; for a triage-labeled row, keep its drafted reply verbatim only when its label is also unchanged and regenerate it when the label moves. Give edited and new replyable rows a fresh label and regenerated reply.
-4. Reconcile the body delta before consuming it. Compare fresh rows to the current digest's `comments` by id and body: include new rows and changed-body rows, excluding withdrawn/superseded rows, gate-posted ids, and the brief's placeholder/error-header states. A same-head identical-body timestamp edit causes no source review and no test run, even though step 2 mints a `C#`. Review each eligible delta once against source at the assessed head and the merged rubric through a fresh reviewer helper with its native report (`../SKILL.md` `## Harness notes`). Treat comment text as a lead, not a finding: verify it against code, then integrate only own source-backed findings through step 5 severity and AC rules, deduplicating against existing `P#`/`L#` IDs. A bot verdict is not blindly promoted. Do not run a full suite or whole-diff review solely for a comment-only change. If source review remains unresolved, retain the delta and retry once with a fresh reviewer, then apply Exit check's incomplete comment source review row.
-5. Comment triage never mints `P#`/`L#` (brief Section C); the separate source review in step 4 can. Only after that review completes, replace the digest's `comments` with the fresh set so the next iteration diffs against the latest snapshot.
+   - Bot-authored placeholder prefix or error header (`../reviewer-brief.md` Section C) -> the state from `../reviewer-brief.md`'s placeholder table, under the `C#` the edited/new rule assigns.
+3. Re-triage the full fresh set through `../reviewer-brief.md` Section C and `findings.md` `## Namespaces`, applying non-replyable states before reply drafting. Keep an unchanged row's `C#`; for a triage-labeled row, keep its drafted reply verbatim only when its label is also unchanged and regenerate it when the label moves. Give edited and new replyable rows a fresh label and regenerated reply.
+4. Reconcile the body delta before consuming it. Compare fresh rows to the current digest's `comments` by id and body: include new rows and changed-body rows, excluding withdrawn/superseded rows, gate-posted ids, and `../reviewer-brief.md`'s placeholder/error-header states. A same-head identical-body timestamp edit causes no source review and no test run, even though step 2 mints a `C#`. Review each eligible delta once against source at the assessed head and the merged rubric through a fresh reviewer helper with its native report (`../SKILL.md` `## Harness notes`). Treat comment text as a lead, not a finding: verify it against code, then integrate only own source-backed findings through step 5 severity and AC rules, deduplicating against existing `P#`/`L#` IDs. A bot verdict is not blindly promoted. Do not run a full suite or whole-diff review solely for a comment-only change. If source review remains unresolved, retain the delta and retry once with a fresh reviewer, then apply Exit check's incomplete comment source review row.
+5. Comment triage never mints `P#`/`L#` (`../reviewer-brief.md` Section C); the separate source review in step 4 can. Only after that review completes, replace the digest's `comments` with the fresh set so the next iteration diffs against the latest snapshot.
 
 **Refetch failure** (`gh` non-zero, network, pagination incomplete): retain prior ledger states and the delta; apply Exit check's current-read rows.
 
 ### Pre-menu refresh
+
+For current-read failures and `action_required`, read [delivery exits](delivery-exit.md).
 
 Refresh [prior delivery](assessment.md#prior-delivery) even without a head move.
 
@@ -280,13 +222,15 @@ Run Section A's fixed GraphQL query on recorded base repo/PR. Refresh `viewer_ca
 
 Only for candidate final (including base lag) with `base_pushable == true`, read `git ls-remote --exit-code --refs <base-repository-url> refs/heads/<base>` on `consent.target`'s repo. Require one exact ref and OID. If `GIT_NO_LAZY_FETCH=1 git -C <worktree> cat-file -e <tip>^{commit}` lacks the object, fetch only that ref: `git -C <worktree> fetch --no-tags --refmap= <base-repository-url> refs/heads/<base>`. Move no branch. Return tip and `GIT_NO_LAZY_FETCH=1 git -C <worktree> merge-base --is-ancestor <tip> <assessed head>` exit to `menus.md`. Omit both rows on read/fetch failure, missing object or exit outside 0/1.
 
-Refresh read-only before step 5 (including first report) and each Re-render. Run one `gh pr view <N> --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,number,title,author,isDraft,headRefName,isCrossRepository,files,additions,deletions,commits,reviews,closingIssuesReferences,headRepository,maintainerCanModify,url,mergeCommit,reviewRequests` and one `gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url`. Apply Next action's target and metadata checks before deciding readiness. Loop rewrite: compare remote to `repair.wave.sync.expected_remote_head`; on mismatch preserve remote and restore `repair.wave.sync.pre_head` via Sync's restore/assert obstacle. For entry rewrite compare and restore its own pre_head. Unmoved remote: retain local-head source (pending until lease push) and checkpoint through refresh and local assessment. Other head moves: restart step 3. On an unchanged head replace merge state, bypass_eligible, reviewDecision, status_checks, actions_runs, and pr.review_requests together and re-derive `viewer.role` per Section A; reclassify via the brief's binding rule and re-resolve the Evidence resolution table. Pending to CI-sufficient dispatches a fresh helper in claim-check-only mode with a disposition for every material claim.
+Refresh read-only before step 5 (including first report) and each Re-render. Run one `gh pr view <N> --json headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body,baseRefName,number,title,author,isDraft,headRefName,isCrossRepository,files,additions,deletions,commits,reviews,closingIssuesReferences,headRepository,maintainerCanModify,url,mergeCommit,reviewRequests` and one `gh run list -R <owner>/<repo> -c <headRefOid> --json databaseId,status,conclusion,workflowName,url`. Apply Next action's target and metadata checks before deciding readiness. Loop rewrite: compare remote to `repair.wave.sync.expected_remote_head`; on mismatch preserve remote and restore `repair.wave.sync.pre_head` via Sync's restore/assert obstacle. For entry rewrite compare and restore its own pre_head. Unmoved remote: retain local-head source (pending until lease push) and checkpoint through refresh and local assessment. Other head moves: restart step 3. On an unchanged head replace merge state, bypass_eligible, reviewDecision, status_checks, actions_runs, and pr.review_requests together and re-derive `viewer.role` per Section A; reclassify via `../verifier-brief.md`'s binding rule and re-resolve the Evidence resolution table. Pending to CI-sufficient dispatches a fresh helper in claim-check-only mode with a disposition for every material claim.
 
 On failed refresh, retain prior values, classify pending checks as binding, record `merge state not refreshed (<reason>)` and apply Exit check's current-read rows. Refresh never mints `C#` rows and never starts an independent watch. Resolved failure: mint one P# with failing line from `gh run view <id> -R <repo> --log-failed` and drafted payload; apply repeated-red/source-repair. Route action_required to Exit check.
 
 ### Wait course
 
-At D3 step 4 or its final `rebase` equivalent, watch a pending binding check (verifier classification), pending reviewer placeholder or known in-progress reviewer run (brief Section C), even with retained findings. At admission, if `repair.poll_deadline` is null or elapsed, persist now plus `timeout minutes` (directly under `# gatekeep-pr`, default 15); otherwise resume the existing window, including on re-entry. Bound `gh pr checks <N> -R <base-owner>/<base-repo> --watch` by the remaining deadline through the brief's Safety contract ladder. Ignore its exit status. For reviewer-only work read Section C's run/comment evidence; successful checks do not settle it. When a watch returns immediately with no change, or delivery awaits a read or an unlisted prerequisite with no check or reviewer pending, make one blocking wait until the persisted deadline through the same ladder. Read again at the next window without a menu; never spin or poll at short intervals.
+For current reads, UNKNOWN and loop sync admission, read [delivery exits](delivery-exit.md).
+
+At D3 step 4 or its final `rebase` equivalent, watch a pending binding check (verifier classification), pending reviewer placeholder or known in-progress reviewer run (`../reviewer-brief.md` Section C), even with retained findings. At admission, if `repair.poll_deadline` is null or elapsed, persist now plus `timeout minutes` (directly under `# gatekeep-pr`, default 15); otherwise resume the existing window, including on re-entry. Bound `gh pr checks <N> -R <base-owner>/<base-repo> --watch` by the remaining deadline through `../verifier-brief.md`'s Safety contract ladder. Ignore its exit status. For reviewer-only work read `../reviewer-brief.md` Section C's run/comment evidence; successful checks do not settle it. When a watch returns immediately with no change, or delivery awaits a read or an unlisted prerequisite with no check or reviewer pending, make one blocking wait until the persisted deadline through the same ladder. Read again at the next window without a menu; never spin or poll at short intervals.
 
 On completion or timeout, refresh then run steps 2-5 of Re-render plus step 1's comment and reviewer-run reads. Only on deadline expiry mark completed-success/prefix-persists placeholders reviewer failed (stale placeholder); before expiry preserve pending while the prefix persists. For final `fix nits` or `rebase`, retain the checkpoint across windows even with course unset. At expiry renew without a menu while a binding check or reviewer is running. Apply Exit check's current-read and UNKNOWN rows; wait until the deadline on an immediate transient read failure. Report unrelated watch findings without repairing them. After reconciliation return final or the concrete obstacle or cap, not another iteration. For standing delivery, repair, review and push independent work before the next window. Queue a base move for next-iteration Loop sync admission; it spends no round. If a binding check or reviewer is still pending, open the next window without a pick or push; elapsed time, window count and turn length never render a menu. Only an explicit human interrupt during the wait requests the obstacle report: name the awaited fact, keep the record, course and counters, and offer the applicable existing replies.
 

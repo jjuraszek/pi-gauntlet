@@ -9,6 +9,7 @@ Two samples ran on the earlier repair instructions. In [held-gap-next-wave](resu
 | Skill file | Slice |
 |---|---|
 | `skills/gauntlet/conformance-check.md` | Full file |
+| `skills/gauntlet/conformance-gaps.md` | Full file |
 | `skills/gauntlet/stale-specs.md` | Full file on stale-spec samples; omitted from earlier samples |
 | `skills/gauntlet/ship/disposition-protocol.md` | Full file |
 | `skills/gauntlet/ship/ship.md` | From `### Step 3.5` up to but not including `### Step 5` |

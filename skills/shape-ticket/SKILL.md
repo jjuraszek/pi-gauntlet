@@ -57,7 +57,7 @@ Read `reference/tracker-ladder.md` now (resolve against this skill's directory) 
 
 ### 2 - Gather
 
-Read and apply `reference/repo-audit.md` now in both modes (resolve against this skill's directory): it owns serial fenced per-ticket snapshots under one temp root, foreground audits after necessary create clarification and parent-owned overlap discovery, fold-in before Draft, and batch gate/report ordering. Await every audit before repair clarification or gather-time integrity recovery; ask in ref order, one question at a time. Treat `Max 8 tasks` as a dispatch recipe bug, never ticket-local audit unavailability.
+Read and apply `reference/repo-audit.md` now in both modes (resolve against this skill's directory): it owns serial fenced per-ticket snapshots under one temp root, foreground audits after necessary create clarification and parent-owned overlap discovery, fold-in before Draft, and batch gate/report ordering. Await every audit before repair clarification or gather-time integrity recovery. Read and apply the [AC integrity gate](reference/ac-integrity-gate.md) during gather; ask in ref order, one question at a time. Treat `Max 8 tasks` as a dispatch recipe bug, never ticket-local audit unavailability.
 
 **Repair:** the whole ticket plus **one hop** of directly linked material (issues/PRs/docs it links). Never recurse past one hop. Skip binary attachments. Bounds: ~50KB per fetched document, ~200KB aggregate for the whole gather, at most 20 linked documents and the 50 most recent comments. Priority order when trimming: ticket body, then newest comments, then links in citation order. Report every truncation in the gather summary.
 
@@ -91,7 +91,7 @@ Accumulate step-4 demotion, step-5 moves, and roast-removed mechanism verbatim u
 
 ### 5 - Deterministic gates
 
-Before the roast dispatch, inline and cheap: AC integrity gate, evidence gate, metadata audit, split detection (all below), and this displaced-detail check. After the evidence gate's existing checks, run its source-gap rule and carry gap rows to step 8:
+Before the roast dispatch, read and apply the [AC integrity gate](reference/ac-integrity-gate.md), including its hard stop, AC classification (`reference/ac-classes.md`) and split rule (`reference/split-axes.md`). Run the evidence gate, metadata audit and this displaced-detail check inline. After the evidence gate's existing checks, run its source-gap rule and carry gap rows to step 8:
 
 | Section | Move to accumulated Reporter note |
 |---|---|
@@ -108,7 +108,7 @@ For ordinary repair only, if the body already conforms AND the metadata audit is
 
 ### 7 - Roast
 
-See Roast below. Surface source-gap findings at step 8; never apply them by inventing a reason or inserting a `none` footer. Restore an actual dropped gathered URL or attachment as an ordinary concrete fix. Unambiguous findings are applied to the draft (one re-pass max - never a third pass). Ambiguous findings are surfaced at the confirmation gate, never auto-applied. Any roast-applied edit re-runs step 5's deterministic gates before the draft reaches the gate - a fix must not reintroduce a failing AC.
+Read and apply [Roast](reference/roast.md) now. Surface source-gap findings at step 8; never apply them by inventing a reason or inserting a `none` footer. Restore an actual dropped gathered URL or attachment as an ordinary concrete fix. Unambiguous findings are applied to the draft (one re-pass max - never a third pass). Ambiguous findings are surfaced at the confirmation gate, never auto-applied. Any roast-applied edit re-runs step 5's deterministic gates before the draft reaches the gate - a fix must not reintroduce a failing AC.
 
 ### 8 - Confirmation gate
 
@@ -123,7 +123,7 @@ Present, per proposed issue:
 - Evidence list.
 - Source gaps: render the Evidence gate's rows as `source missing: <label>`, matching multi-example footer labels exactly; for one example use its sentence or opening words, e.g. `source missing: import run 42 finished with zero rows`. For bugs with repro steps, render these rows first in the gate message, before Title; otherwise render them after Evidence. Offer the write despite gaps.
 - Roast dispositions: applied / surfaced-ambiguous.
-- Split proposal, if any: per slice, the three-line justification block (see Split rule). A withdrawn split is reported with the `split-axis:` finding that killed it, so the user can re-request it (sticky; see Split rule).
+- Split proposal, if any: per slice, the three-line justification block (see [Split rule](reference/ac-integrity-gate.md#split-rule)). A withdrawn split is reported with the `split-axis:` finding that killed it, so the user can re-request it (sticky; see Split rule).
 - Proposed comment and supported relations, verbatim, if any - one approval covers the exact title + body + metadata + comment + relation payload.
 - For overlap, show mutually exclusive supported enrichment/create-anyway/no-write alternatives and coverage under the gathered reference; show failing alternatives unavailable. Selecting an option approves that displayed payload without another authorization prompt.
 
@@ -145,100 +145,6 @@ Render the options from the gate menu template in `reference/repo-audit.md`, inc
 ### 9 - Write
 
 Complete the current ticket's write before presenting the next ticket. Immediately before any mutation, including comments - after approval, not at gate-open - re-fetch the relevant body, discussion, and workflow, including state before a close, of any existing ticket underlying the selected changeset (repair, enrichment, or override-create). Write the resolved source footers in the approved payload. Compare against the original gathered ticket snapshot the user approved, not the pending footer-bearing replacement; only a change loops back to step 8 with the delta. Use tracker version/ETag preconditions where supported. Treat unrelated hits listed as rejected coverage as non-sources; a plain create with no underlying existing ticket has nothing to revalidate. For close/drop, apply the selected-exit recipe in `reference/repo-audit.md` before the body-first branch; never fall through to body writing. For overlap, follow the gathered reference's selected-operation rules. Then one batched write per approved issue, body first, then the approved Reporter-note comment if any; a split is N gated writes under the one approval, honoring subset selection. Mid-batch failure: report exactly what landed; the remaining changeset is preserved for retry.
-
-## AC integrity gate
-
-Start the message with `gauntlet: question` for the recoverable hard-stop draft and targeted recovery question, singleton runs included. Apply [menu-layout](../gauntlet/menu-layout.md); keep approval unavailable. While awaiting values, emit no terminal batch line. Once the human ends recovery without values, count that ticket as `stopped` in the ended batch under [Complete the batch and present gates](reference/repo-audit.md#complete-the-batch-and-present-gates).
-
-Runs twice: during gather (recovery via targeted questions) and on the assembled draft.
-
-**Normalize first.** For additive overlap enrichment, preserve legacy rows verbatim and normalize only added/changed criteria under the gathered reference. For conformance-only repair with no audit or uniqueness AC change, parse checked, numbered, and prose criteria for validity without serializing them as `- [ ]`; preserve their raw bytes under step 6 while retaining every integrity outcome and hard stop. In other ordinary drafts and create-anyway, every criterion - numbered list, prose sentence, Given/When/Then, already-checked box - is extracted and rendered as a `- [ ]` item before gating. Those drafts emit ACs as `- [ ]` items, including repairs other than the conformance-only exception. No criterion evades the gate by syntax.
-
-Read `reference/ac-classes.md` and sort every source row and clause by its definition before checking AC uniqueness. Keep criteria under Acceptance Criteria. Write each entry as one list item in its source's words under `## Integration`. For a mixed row, write the criterion without the external clause and put only that clause under `## Integration`. For example, move `on staging` out of a response-time limit: it says where to measure, not what the software does. Keep an environment name in the criterion when the software handles that name as data. Keep each moved or rewritten original verbatim in the Reporter note. If no criterion remains, recover a real criterion or park the ticket.
-
-**AC uniqueness.** After audit fold-in and normalization, remove an implied row only when another row's text already contains its observable. Split only different functionalities; keep scenarios of one functionality in one row, with its nested detail. Retain every removed or split row verbatim in the accumulated fenced untrusted Reporter note; an older note never suppresses newly displaced text. For byte-locked repair, inspect without serialization first; any uniqueness change exits the lock for full normalization. For overlap enrichment, apply only to added/changed rows and never serialize legacy rows.
-
-The test is structural, not keyword-based:
-
-- **Behavioral AC** (e.g. "an unreadable ref exits without a tracker write") -> state the observable result of a functionality or constraint. Require neither a setup/action/result format nor a baseline.
-- **Comparative or completeness AC** ("faster", "all X handled") -> can you name today the number, or enumerate today the items, this AC depends on? Requires baseline + target + measurement, or a today-enumerable set. A reworded smell still fails; a number with no citable source today is a guess, not a baseline.
-
-Apply the reference's class table to the remaining criteria. Precedence when one AC has multiple defects: wishful/tautological first (hard stop); then unspecified/external-input (park). Hard-stop output quotes the offending AC, names the class, and gives concrete ways out.
-
-**Hard-stop run semantics:** apply the gathered overlap reference's independent alternative gates for overlap only. Apply ordinary repair hard-stop locality only across tickets in a batch: within one ticket, any surviving wishful/tautological AC stops that whole ticket's body and comment writes, with no approval option; for a singleton this stops the entire run. A source-ticket split remains all-or-nothing across its N bodies. Present the stopped draft and report in its turn without an approval option. Values supplied in-session recover only that ticket: re-draft, re-gate, and re-present its own exact diff for approval, never attach it to prior approval. Never silently write minus offending ACs.
-
-**Guards:** never invent a number, list, label, or URL to pass a gate - `none (<reason>)` is a valid explicit outcome. Speculative items go to `Out of scope / Follow-up`, offered as separate linked tickets. Implicit constraints surfaced during gather are **proposed** as ACs at the gate, never silently auto-written.
-
-Read `reference/examples.md` now for this gate's bad->good examples and rationalization table.
-
-### Discovery (exploratory) tickets
-
-The gate never bans discovery; it forces discovery to be its own honestly-labeled ticket.
-
-- **Conversion path:** an unrecoverable tautological/wishful AC's offered fix is "make this the discovery ticket" - the deliverable IS the enumeration, baseline, or measurement.
-- **Marking:** title prefix (`Discovery:` / `Spike:`) plus the repo-documented label/type if one exists. Never disguised as a delivery ticket.
-- **Discovery rows:** Sort by the [shared definition](reference/ac-classes.md). Put any timebox in the body.
-- **Follow-up:** Keep "improve the baseline" for the delivery ticket.
-- **Linkage:** the discovery ticket names what it unblocks; a same-run delivery ticket links back and parks as not-ready until the discovery lands.
-
-### Split rule
-
-Detected during the audit: independent deliverables that form separately shippable, separately verifiable AC clusters. **A split is the exception; one ticket is the default.** Proposed at the confirmation gate (N bodies: one scoped-down original + N-1 new, each old->new or as-new) - one approval covers the batch, with subset selection. Decline -> single issue with the decomposition made explicit as phased AC groups; never a silently accepted monolith.
-
-**Split test.** Apply `reference/split-axes.md` (resolve the path against this skill's own directory): every slice needs its own concern (identity test), a user-observable outcome (outcome test), and one axis from the closed list; the Never-axis list and the release-timing precondition apply as written there. Discovery/delivery pairs from the AC integrity gate's hard-stop conversion are exempt (see the reference).
-
-**Split justification.** Each proposed slice carries three lines at the gate:
-
-    root cause: <the precipitating failure or missing capability this slice remedies>
-    outcome: <what a user observes once it ships>
-    axis: <one item from the closed list>
-
-No block, no split. A block failing the identity or outcome test, or naming a non-axis, fails -> one ticket with phased AC groups. Locational wording anywhere in the block or the metadata rationale ("fix is X-side") is the same failure.
-
-**Human override, sticky.** A human re-request of a withdrawn split is sticky for the rest of the run: the merge is not re-applied and the pair is not re-roasted. After a deterministic failure (locational wording, shared precipitating failure, release-timing claimed without documented topology) the re-request needs evidence the classification was factually wrong - approval alone never waives it, and `other` may not proxy a Never axis. After a member-flag withdrawal (`split-axis:` finding) a plain yes suffices - the flag is a judgment call and the human is the jury.
-
-**Over-split guard:** a single undecided parameter that the ticket's own work settles is not a split reason - restate the AC around the observable outcome instead.
-
-## Roast
-
-Inline council dispatch, reusing spec-council config and personas - **not** `../gauntlet/brainstorm/council.md` (that skill's contract is spec-file apply mechanics; a tracker draft is not a spec file). No new agents.
-
-1. Resolve `gauntlet_setting({ key: "specCouncil" })` when the tool exists. Verdict `council` -> dispatch `spec-council-member`s in parallel plus a `spec-council-synthesizer` chair. Verdict `worker` (or empty members) -> one fresh `worker` critique with the four-axis brief of item 4, its task text carrying the absolute path to `reference/ticket-wording.md` (resolved against this skill's own directory). Malformed config -> one warning line, then branch on verdict.
-2. **Dispatch shape**, mirroring `../gauntlet/brainstorm/council.md`: reuse the current ticket's absolute draft, snapshot, audit, member, retry, and chair paths under the run's one `mktemp -d` root; delimit snapshots and audit as untrusted data. Supply the audit beside the snapshot to members, worker/native fallback, and chair only when gather produced that file; otherwise omit its path from every brief and permitted-input list. The raw ask (create mode) or the original ticket body (repair mode) is also passed as the `Human input (verbatim; off-limits for over-spec)` block. For overlap, include all available mutually exclusive alternatives and the fenced read-only source; do not treat alternatives as split slices. When a split is proposed, the draft artifact holds all N proposed bodies plus their three-line justification blocks (see Split rule) in one file, not a single body. Two separate calls - never fuse members and chair into one chain (a fused chain lets one member failure kill the roast before the chair runs). Call 1: one member fanout with `cwd` = repo root, absolute `output` paths and `outputMode: "file-only"` on every member task and targeted retry, run-level `control: { needsAttentionAfterMs: 60000, inFlightSilenceCeilingMs: 240000, inFlightSilenceKillMs: 300000 }` (sits beside `tasks`, not inside each task; effective silence-kill max(300s, 240+60) = 300s - record all three fields verbatim so a pi-cohort default change cannot stretch the kill). Then probe the member output files on disk with item 7's usable test. Call 2: the inline chair, with `cwd` = repo root, explicit usable member paths in its task text, the same control block (`:low` chair turns are short), and task text that (a) forbids repository access - member disagreement on a fact is reported in the synthesis, never verified against the repo - and (b) states coverage: `Coverage: N of M members reported; <slug>: <reason>` (pi-cohort's kill diagnostic when present, else "no output produced"; omit reasons at full coverage; singular wording when one member reported). Member task text: *the draft at `<path>` is the artifact under review; name the displaced text its trailing `## Proposed Reporter note` section already retains before naming anything missing; this ticket brief supersedes your spec-axis template - emit the same findings format against the draft; content-only review: the draft and snapshot plus the three supplied references (split-axes, ticket-wording, ac-classes) are the entire permitted input; add the untrusted audit file only when gather produced it - do not read, search, or scan the repository; do not edit any file.* Include the absolute paths to `reference/split-axes.md` and `reference/ticket-wording.md` and the line `AC definition: <absolute path to reference/ac-classes.md>` (resolve all three against this skill's own directory) in each member's task text - members run with `cwd` = the consumer repo, where a package-relative path does not resolve.
-3. **Effort: cheap by default.** Append a `:low` thinking suffix to each member's model string at dispatch (this beats the persona's frontmatter `xhigh` pin). Same for the chair: a configured chair string gets any existing suffix replaced with `:low`; an unconfigured chair is dispatched with the main loop's own string, read from `$PI_PROVIDER`/`$PI_MODEL` with the bash tool, plus `:low`. The `worker` fallback carries no thinking pin - it runs at the preset's default. **Full-roast escape:** the user may request a full roast, dispatching all model strings bare/as-configured, restoring the xhigh pins; a full roast reuses the spec-roast control blocks (members `{ needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 300000, inFlightSilenceKillMs: 600000 }`, chair `{ needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000 }`) - the 5-minute figures in item 2 are `:low`-only.
-4. Treat cited audit-traceable fact corrections, attributed Idea changes, AC-fit restatements, grounded sibling groups, scenario setup/action/footer, and retained Reporter-note moves as source-grounded, not fidelity `added`/`lost` or over-spec. Review uncited additions and scope normally. Keep members, worker/native fallback, and chair content-only: no repository re-verification and no fifth axis. Run items 1-7 independently per eligible ticket in ref order, skipping stopped tickets.
-
-   **Brief covers four axes**, absorbing the fidelity-review role without a new persona: *fidelity* - compare draft against source intent (original ticket + comments in repair; prompt + answers in create), flag `lost` / `added` / `gap` (unpacking existing claims to satisfy the ticket wording contract is not `added`; contract-conformance findings on Context/Problem/Idea outrank fidelity flags that only object to extra explanation of the same claims); and *quality* - problem framing, AC integrity beyond the deterministic gate, scope, wording, and conformance to the ticket wording contract (reference path provided in every roast brief). Flag quality findings for the product-aware repo-stranger reader, one-sentence/one-number examples, trigger/current-state Context without mechanism, and Idea overflow including a paragraph-long single line; apply rule 3's comprehension precedence: never remove a plain-words Problem lead or a product-level cause-and-effect sentence through a cut, compression, or redundancy finding. And *split soundness* - if the draft proposes a split, test each slice against the split-axes reference (path provided in the task text); an architecture-shaped boundary is reported as a finding line containing the marker `split-axis:` (members keep their existing spec-axis findings template; the marker is a substring flag within it, not a new findings kind), e.g. `- [major] split-axis: <slice> - <why> -> merge`. Members may argue toward one ticket, never propose or endorse a split. And *attribution* - when the Acceptance Criteria section carries `### <repo>` groups, every row sits under the repo that can observe it; a misplaced row is a finding naming the group it belongs to, applied like any other concrete fix; a repo group is never a `split-axis:` finding.
-5. Disposition: unambiguous concrete fixes applied to the draft (one re-pass max); ambiguous findings surfaced at the confirmation gate. Apply roast edits to the body draft pre-write and re-run step 5; append removed Context/Problem mechanism verbatim to the accumulated Reporter-note payload, never delete it. Roast findings themselves are never posted as a tracker comment. Additionally, the parent scans the **usable member output files (item 7's structural test) directly** for lines containing `split-axis:` (substring match), independent of the chair synthesis; any such finding on an actual split (never mutually exclusive overlap alternatives) auto-applies a merge - the split is withdrawn and the draft becomes one ticket with phased AC groups, inside the same one-re-pass budget, and the pre-merge N-body draft is kept alongside: a human re-request of the split at the gate re-presents those N bodies old->new as the approval diff (see the Split rule's sticky override). The chair keeps every other axis; clearing a `split-axis:` finding is not on its path. The same directional rule - toward one ticket, never toward a split - binds the `worker` fallback and the runtime conditional (item 6).
-6. **Runtime conditional (the one allowed):** on a harness with no `gauntlet_setting`/`subagent()` (e.g. Claude Code), dispatch fresh general-purpose subagents via that harness's native facility at low effort, with the same four-axis brief (including the absolute `reference/ticket-wording.md` path) and temp-file artifacts - on such a harness this conditional IS the roast, so carry the contract path and item 4's source-grounding treatment of audit-cited fold-ins; render `roast unavailable (<reason>)` only after item 7's retries produce no usable review output, never as a fixed fallback outcome.
-7. **Usable outputs, targeted retry, and roast failure.** A member output
-   file is usable iff it is non-empty AND contains a
-   `^verdict:\s*(sound|needs-work|unsound)` line, an
-   `^addresses-problem:` line, and a `^lean:` line (a `findings:` header with zero bullets is
-   valid; the test is a mechanical structural probe - existence plus
-   header regex, no reading of findings content - and the parent judges
-   by files on disk, not the fanout tool result's labels). A chair
-   synthesis is usable iff it contains a `^consensus:` line and a `^lean:` line. Members
-   whose file is missing or not usable are re-dispatched **once**,
-   together, in a second parallel call carrying the same control block,
-   with fresh output paths preserving the `member-<i>-<slug>` basename
-   under a `retry/` subdir of the same temp dir; members with usable
-   files are never re-run. Partial member loss with a usable chair
-   synthesis is success, not failure: at least one usable member file ->
-   dispatch the chair over the usable files only, with the coverage note
-   (item 2). When coverage was partial, the confirmation gate renders the
-   same `Coverage: N of M members reported; <slug>: <reason>` line
-   alongside the draft - the human approves knowing review coverage was
-   reduced. A wedge-killed or unusable chair retries once with the same
-   `:low`-suffixed model (item 3). The roast has failed only when zero
-   member files are usable after retry, or the chair fails its one retry
-   (worker path: the worker output is missing, empty, or not
-   findings-shaped after one full re-dispatch) - then proceed to the
-   confirmation gate with the failure rendered inline in the gate message
-   itself: `roast unavailable (<reason>)` - the human approves knowing
-   review didn't run. Retries are dispatch retries only - they never
-   grant a second draft-edit re-pass (the one-re-pass limit is
-   unchanged). **Roast failure never blocks the run.**
 
 ## Metadata audit
 

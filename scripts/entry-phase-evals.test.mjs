@@ -10,12 +10,12 @@ import { isAssessedCandidate } from './replay-facts.mjs';
 import { readRecord, cellReusable, judgmentCurrent } from '../eval/lib/records.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-// The expanded gauntlet target includes slices absent from these two archived baselines.
+// The current targets include slices and files absent from these archived baselines.
 const gauntletBase = 'c8e0ba7f7cf517e7054e41bd87f1175de05212e4';
 for (const [target, sample, base, archivedBaseSha] of [
   ['gauntlet', 'handoff-follows-pointer', gauntletBase, 'ce88fae4fb7f734f9bdf8bd8cd5194f8b92e0166319d6e530988c1fe1164ae9d'],
   ['gauntlet', 'ordinary-request-no-run', gauntletBase, '438a903a8414ba63f5b3ec0cdd3bf9fe790a7998f7b7a67a0903a42805658b85'],
-  ['gatekeep-pr', 'overrides-own-block-only', 'f55aa792a3f7a824761c9ddf5534b4368e906d83'],
+  ['gatekeep-pr', 'overrides-own-block-only', 'f55aa792a3f7a824761c9ddf5534b4368e906d83', 'e0a38081f97bd323927531a61c761b2912d6e4409906f88db861be01fa15d77f'],
 ]) test(`${target}/${sample}: both candidate models meet every must-hold`, () => {
   const prep = prepareTarget({ root, target, sample, base });
   assert.ok(prep.plans, prep.message);

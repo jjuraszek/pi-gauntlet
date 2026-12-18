@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/conformance-gaps.md
 bundle-: skills/gauntlet-resume/reference/restore-loop.md
 bundle-: skills/gauntlet/implement/loop/human-stop.md
 baseline-skipped: new sample, no pre-edit sample evidence

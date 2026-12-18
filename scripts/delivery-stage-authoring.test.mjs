@@ -203,8 +203,7 @@ for (const [name, sample] of cases) {
       assert.throws(() => isArchivedDeliveryCandidate(name, sample, relabeled), /archived candidate changed/);
     }
     const input = inputSha(read(`${dir}/replay.md`), text, bundle);
-    const delivery = name === 'check-delivery' || name === 'check-delivery-batch';
-    const historical = delivery ? archived : isAssessedCandidate(name, sample, candidate, skillSha, intentSha);
+    const historical = archived || isAssessedCandidate(name, sample, candidate, skillSha, intentSha);
     if (historical) {
       t.diagnostic(`Archived judgment for recorded assembly ${candidate.skillSha}; not current replay evidence`);
     } else {

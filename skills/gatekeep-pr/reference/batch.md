@@ -30,13 +30,13 @@ Fetch origin once with `git fetch origin`; for each fork PR, run `git fetch orig
 
 Reuse assessment's provisioning table unchanged: reuse an expected branch at any path, fast-forward only, stop on dirt, divergence, local-only commits, or foreign operations; never repurpose a foreign branch at the default path. Resolve keyed home/create/destroy with `<name>` = `pr-<N>`, shell-quote tokens, check the created path in `git worktree list --porcelain`, and verify `HEAD == headRefOid`. A non-zero create marks that PR failed; never fall back to worktree add. Ask unresolved create tokens in the parent once per token, never execute unresolved placeholders. Isolate `failed - provisioning - <reason>` with no child; continue siblings. A provisioning retry re-provisions only after the obstacle clears.
 
-With rebase requested, reuse the viewer login read for the list (including `unreadable`). After fetch exclude sync preconditions 4-5 from confirmation: heads already containing origin/base and heads containing merge commits. Compare `git merge-base --is-ancestor origin/<base> <headRefOid>` and `git rev-list --merges origin/<base>..<headRefOid>`. List only remaining other-author or unreadable-author PRs. Explain once that replay changes SHAs and committer identity, can outdate anchored comments, and can dismiss approvals; ask yes once for the set. No eligible PR means no question. Supply each task `rebase confirmation: yes | no | not asked`. Keep sync's own safety fetch and baseline checks; skip duplicate provisioning only.
+With rebase requested, reuse the viewer login read for the list (including `unreadable`). After fetch exclude sync preconditions 4-5 from confirmation: heads already containing origin/base and heads containing merge commits. Compare `git merge-base --is-ancestor origin/<base> <headRefOid>` and `git rev-list --merges origin/<base>..<headRefOid>`. List only remaining other-author or unreadable-author PRs. Explain once that replay changes SHAs and committer identity, can outdate anchored comments, and can dismiss approvals; ask yes once for the set. No eligible PR means no question. Supply each task `rebase confirmation: yes | no | not asked`.
 
 ## Private handoff
 
 Write the roster at `<RUN_DIR>/roster`. Store per PR number, worktree, record path, report path, status (`pending`, `report`, `conflicting`, `failed`, `stopped`, `retired`), reason, queued pick, and when `--deliver` is active its `auto_deliver` latch (`active` or `ended`, never in the continuation record). Before creating each record, run `mkdir "<RUN_DIR>/pr-<N>"`; stop on failure. Use `<RUN_DIR>/pr-<N>/state` for its record and `<RUN_DIR>/pr-<N>/report` for its report. Each child takes its run folder from its supplied record's directory and mints no `gate.` folder.
 
-Initialize each existing-format continuation record once: `consent.target` (lowercase base owner/repo, PR number, gathered baseRefName), PR identity, worktree, `course` null, `repair.rounds_used` and `repair.syncs_used` zero, `approved_head` null. Use the continuation-record schema; initialize `repair.rounds_cap` and `repair.syncs_cap` to `2 x` the resolved `closureReview.maxFixRounds` under D4 (`fix-wave.md` `## Wave`). Only the first course pick may resolve its initial D4 allowance; re-dispatch never reinitializes usage or caps. The parent owns only initialization and direct queued picks (plus persisting `approved_head` solely for its own successful `--deliver=approve` execution); the child owns all assessment and execution fields, findings, digest, evidence, repair state, interactive `approved_head`, payloads, and comment ledger. Carry confirmations and answers in task text only; never overwrite course, counters, caps, deadline, ledger, or helper paths on refresh or re-dispatch. Carry `repair.wave.spec` and `repair.wave.ledger` once created, with their row history and counters, through every private handoff; wave settlement retains the pair until terminal teardown. Validate supplied records using the continuation-record identity and finding-artifact rules: a missing locator or missing, unreadable or malformed artifact exits `stuck - run record unreadable`, never resets them.
+Initialize each existing-format continuation record once: `consent.target` (lowercase base owner/repo, PR number, gathered baseRefName), PR identity, worktree, `course` null, `repair.rounds_used` and `repair.syncs_used` zero, `approved_head` null. Use the continuation-record schema; initialize `repair.rounds_cap` and `repair.syncs_cap` to `2 x` the resolved `closureReview.maxFixRounds` under D4 (`fix-wave.md` `## Wave`). A re-dispatch never reinitializes usage or caps. The parent owns only initialization and direct queued picks (plus persisting `approved_head` solely for its own successful `--deliver=approve` execution); the child owns all assessment and execution fields, findings, digest, evidence, repair state, interactive `approved_head`, payloads, and comment ledger. Carry confirmations and answers in task text only; never overwrite course, counters, caps, deadline, ledger, or helper paths on refresh or re-dispatch. Carry `repair.wave.spec` and `repair.wave.ledger` once created, with their row history and counters, through every private handoff; wave settlement retains the pair until terminal teardown. Validate supplied records using the continuation-record identity and finding-artifact rules: a missing locator or missing, unreadable or malformed artifact exits `stuck - run record unreadable`, never resets them.
 
 ## Foreground dispatch
 
@@ -48,9 +48,9 @@ Supply mode `report` or `execute`, the gathered `url` as the child's PR token, r
 
 `worktree provisioned at <path> on <headRefOid>; fetch and gitignore done - skip the fetch, run no worktree add, verify HEAD`
 
-Supply the skill and this batch contract explicitly; do not depend on child discovery. Derive the installed procedure root from the selected skill's absolute `filePath` metadata (the path returned by the runtime's skill resolution), taking the directory containing `../SKILL.md`. Supply `procedure root: <absolute installed skill directory>` in every report and execute task. Use this root to locate the installed procedure. Follow each relative link from the file that contains it, never the PR worktree or cwd. Report mode runs steps 1-5 with sequential fresh Verify then Review in the supplied worktree, never separate helper worktrees. Preserve trusted configuration, digest/head binding, and PR-local tracking. Delegate tracked source edits and commits to the fix wave's worker: `loop-implementer` for file findings, `implementer` for sync helpers. Execute refreshes first, then runs step 7 using the course rules; under `deliver` run through a D3 readiness, obstacle, or cap exit and return `REPORT`. Refresh before any execute write: if HEAD moved or the row is unavailable, return a fresh report instead of doing the stale action. The course, `repair.rounds_cap`/`repair.syncs_cap`, usage, deadlines, and no-progress decisions stay PR-local; never borrow sibling consent. Parallel waits are independent bounded watches.
+Supply the skill and this batch contract explicitly; do not depend on child discovery. Derive the installed procedure root from the selected skill's absolute `filePath` metadata (the path returned by the runtime's skill resolution), taking the directory containing `../SKILL.md`. Supply `procedure root: <absolute installed skill directory>` in every report and execute task. Use this root to locate the installed procedure. Follow each relative link from the file that contains it, never the PR worktree or cwd.
 
-Write only the supplied report, never a second record/report. End with exactly one closing result line:
+`agents/pr-gatekeeper.md` owns child execution, PR-local isolation, and recovery classification. Parse each child's last line to update its roster entry:
 
 | Result | Closing line |
 |---|---|
@@ -61,29 +61,7 @@ Write only the supplied report, never a second record/report. End with exactly o
 
 Await all children before rendering or running consequences; never overlap batches. Classify non-zero, timeout, absent or off-contract result as `failed - <first error line>`, using the first error, not an invented success. Isolate failures. All terminal PRs get summary and terminal menus with no helper dispatch.
 
-## Recovery-first outcome adapter
-
-Apply only in multi-PR mode at existing decision points. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue. During delivery use Exit check before the outcome adapter: return its resumable stops as reports, continue past transient reads and defer waiting problems. Classify remaining failures by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
-
-| Event | Child result after required recovery |
-|---|---|
-| Critical or Moderate pre-push review finding on a final `rebase` | Render the [Final rebase](fix-wave.md#final-rebase) review obstacle to the supplied report path and return `REPORT <report path>`. |
-| `unresolved stop in <commit7>`, `implementer returned open`, `residue outside conflicted files`, or `reviewer: <top finding>` except for the final rebase review above | Record `sync: failed - <reason>`; no rendered report; `CONFLICTING <report path> - <sync record>` |
-| `rebase failed: <first line>` or `push rejected: <first server line>` | `FAILED - sync: <reason>` |
-| Sync terminal preconditions, baseline mismatch, lease refusal | `FAILED - sync: <reason>`; never conflict rows |
-| Without rebase, head pushability false or unreadable | `FAILED - head not pushable: <head_url>:<head_ref>` before Verify |
-| Required fallback cannot run: credentials, unresolved verification command after answer handling, or refused run | `FAILED - no verification evidence: <reason>`; never fabricate evidence |
-| Helper output empty, off-contract, non-zero, or async | `FAILED - helper <role>: <quoted failure>` |
-| All other steps 1-5 or 7 outcomes | `REPORT <report path>` |
-
-Use only these pre-report asks; stop at the ask without further writes:
-
-| Ask | Closing line | Re-dispatched report task answer |
-|---|---|---|
-| Verification configuration rung 4 | `STOPPED - verification command - <subproject dirs seen>` | `verification command: <command>` |
-| Multiple spec candidates | `STOPPED - spec candidate - <paths>` | `spec: <path>` |
-
-Re-assess from steps 1-5 with the same record; substitute the answer at that ask only. Use `yes` confirmation as typed authority; `no` records `sync: declined - other author's branch`, stage skipped, then assesses unsynced. `not asked` covers same-author/no-op/skipped cases. Never ask the human from a child. On the first report with course unset, report UNKNOWN after the single re-poll with merge withheld, not an ask. During an active one-shot watch, apply Exit check: retry UNKNOWN at the next watch window without returning a report, even with course unset. Return delivery's one end report for the parent menu after independent work finishes.
+For a `STOPPED` result, queue the human answer for that PR's next `report` task with the same record. Pass `verification command: <command>` for `verification command` or `spec: <path>` for `spec candidate`.
 
 ## Summary and menu round
 
