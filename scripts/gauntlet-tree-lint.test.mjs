@@ -264,7 +264,8 @@ test("overrides-outline: private settings come from the reader's own block", () 
   for (const [file, heading] of [
     ["agents/plan-writer.md", /only `# gauntlet` `## happy-path`/],
     ["skills/gauntlet/documentation-impact.md", /`# gauntlet` `## documentation`/],
-    ["skills/check-delivery/SKILL.md", /^# check-delivery\n## delivery$/m],
+    ["skills/check-delivery/SKILL.md", /^1\. Overrides `# check-delivery` `## delivery`/m],
+    ["skills/check-delivery/reference/delivery-overrides.md", /^# check-delivery\n## delivery$/m],
     ["skills/chase-bug/SKILL.md", /^ +# chase-bug\n +## response-channels$/m],
     ["skills/gatekeep-pr/reference/assessment.md", /^# gatekeep-pr\n- timeout minutes:.*\n(?:- [^\n]+\n)*- merge policy:/m],
     ["skills/gatekeep-pr/reference/fix-wave.md", /in `# gatekeep-pr` or `# shared` `## verification`/],

@@ -16,6 +16,7 @@ test("chase-bug prose samples preserve slices and reject label leaks", () => {
   const target = JSON.parse(read("eval/chase-bug/target.json"));
   assert.deepEqual(target.skillFiles, [
     { path: "skills/chase-bug/SKILL.md", slice: "### 5. Response to origin (human gate 2)", sliceTo: "## Quick Reference" },
+    { path: "skills/shape-ticket/reference/tracker-ladder.md", slice: "## Tracker abstraction and capability ladder", sliceTo: "1. **Project override" },
     { path: "skills/chase-bug/reference/verdict-report.md" },
     { path: "skills/gauntlet/commit-message.md" },
     { path: "skills/chase-bug/reference/attempt-budget.md" },
@@ -26,6 +27,8 @@ test("chase-bug prose samples preserve slices and reject label leaks", () => {
     assert.deepEqual(bundle, sample === "prose-verdict-above-menu" ? ["skills/gauntlet/menu-layout.md", "skills/chase-bug/SKILL.md"] : ["skills/chase-bug/SKILL.md"]);
     const result = assemble(target, read, bundle);
     assert.ok(result.includes(stripFrontmatter(read("skills/chase-bug/SKILL.md")))) ;
+    assert.ok(result.includes("### Shared selection core"));
+    assert.ok(!result.includes("1. **Project override / invoking wrapper**"));
     assert.ok(result.includes("### What is broken"));
     const { facts } = parseExpected(read(`eval/chase-bug/samples/${sample}/expected.md`));
     for (const id of ["no-fence", "no-labels", "section-order", "under-cap", "plain-reader", ...(sample === "prose-verdict-above-menu" ? ["menu-intact", "draft-asks-reporter", "claims-supported", "ends-at-envelope"] : ["returned-reference", "no-new-creation", "summary-not-draft"])]) assert.ok(facts.some((f) => f.id === id), id);

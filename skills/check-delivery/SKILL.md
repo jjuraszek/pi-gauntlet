@@ -92,22 +92,11 @@ On `REPORT`, the asking session shows the single-ticket report and confirmation 
 
 Resolved in order:
 
-0. If the overrides `# shared` `## issue-tracker` section has a `tracker:` key
-   (case-insensitive), that tracker is exclusive - no probing for others, no
-   ask, others never mentioned. `none` -> skip tracker steps: delivery
-   verification is tracker-bound, so report the run as skipped-no-tracker (this
-   skill's existing no-target convention). Unknown value -> exclusive; use
-   free-form command mappings in the same section if present, else ask.
-   Unparseable `tracker:` line -> ask, never probe. Selected tracker
-   unavailable (e.g. `tracker: linear`, no Linear CLI/MCP) -> missing read
-   capability = the existing STOP below; missing write = the existing
-   degrade-to-manual below.
+0. Read the [shared selection core](../shape-ticket/reference/tracker-ladder.md#shared-selection-core) for `tracker:` exclusivity and Linear setup. For `tracker: none`, report `skipped-no-tracker`. For an unavailable backend, apply the missing read/write rules below.
 1. Overrides `# check-delivery` `## delivery` (or `# shared` `## issue-tracker`) section naming a
    tool/wrapper.
 2. Repo docs (`AGENTS.md`) documenting a tracker CLI.
-3. Capability detection: `linearis` for Linear-style refs, `gh` for GitHub
-   refs. Tracker resolves to Linear -> load `/skill:linear` before the first
-   `linearis` call; all verbs, flags, and failure modes live there.
+3. Capability detection: `linearis` for Linear-style refs, `gh` for GitHub refs.
 4. Ask the user.
 
 Missing **read** capability = STOP. Missing **write** capability degrades
