@@ -1,3 +1,4 @@
+bundle-: skills/shape-ticket/reference/roast.md
 Mode: amendment-review
 Spec doc/specs/pins.md. Goal: store, list and sort pins. AC1 Store pins. AC2 List and sort pins. Both in-scope. Human input: "Implement the ticket; storage may already exist." No other answers.
 Rubric: auto-apply only grounded changes within approved scope. Inlined read-only observations replace tools. Return one decision per handle.

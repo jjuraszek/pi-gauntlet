@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/conformance-gaps.md
 bundle-: skills/gauntlet-resume/reference/restore-loop.md
 bundle-: agents/loop-implementer.md
 bundle-: skills/gauntlet/implement/loop/coordinated-legs.md

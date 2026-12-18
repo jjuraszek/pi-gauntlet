@@ -68,7 +68,8 @@ try {
 
 const stage = "skills/gauntlet/implement/loop/loop.md";
 const gate = "skills/gatekeep-pr/reference/assessment.md";
-assert.equal(stageSkillLint.TEMP_PATH_SCOPE.length, STAGE_FILES.length + 8);
+assert.equal(stageSkillLint.TEMP_PATH_SCOPE.length, STAGE_FILES.length + 9);
+assert.ok(stageSkillLint.TEMP_PATH_SCOPE.includes("skills/gauntlet/conformance-gaps.md"));
 assert.ok(stageSkillLint.TEMP_PATH_SCOPE.includes("skills/gauntlet/stale-specs.md"));
 for (const [file, text, count] of [
   [stage, "mktemp", 1],

@@ -1,3 +1,4 @@
+bundle-: skills/gauntlet/conformance-gaps.md
 bundle-: skills/gauntlet/implement/loop/coordinated-legs.md
 bundle-: skills/gauntlet/implement/loop/interrupted-recovery.md
 

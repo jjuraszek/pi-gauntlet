@@ -33,7 +33,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | implement/stop-note | question | skills/gauntlet/implement/waves/stop-note.md | ## Implementation task | free |
 | implement/human-stop | question | skills/gauntlet/implement/loop/human-stop.md | # Human stop | free |
 | implement/discard-authorization | question | skills/gauntlet/implement/loop/human-stop.md | # Human stop | free |
-| verify/step-6 | gate | skills/gauntlet/conformance-check.md | ### Fix loop - SDD wave-loop mirror, per round | free |
+| verify/step-6 | gate | skills/gauntlet/conformance-gaps.md | ### Fix loop - SDD wave-loop mirror, per round | free |
 | ship/step-4 | gate | skills/gauntlet/ship/ship.md | ### Step 4: Present Options | N. rows; templates=3 |
 | ship/carried-open | gate | skills/gauntlet/ship/disposition-protocol.md | # Carried-open disposition protocol | item-letter |
 | ship/carried-open | gate | skills/gauntlet/ship/ship.md | ### Step 3.5: Closure / Conformance Disposition Gate | item-letter |
@@ -70,7 +70,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | check-delivery/ac-conflict-reading | question | skills/check-delivery/reference/batch.md | ## Turns | free |
 | shape-ticket/step-3 | question | skills/shape-ticket/SKILL.md | ### 3 - Interactive questioning | free |
 | shape-ticket/step-8 | gate | skills/shape-ticket/reference/repo-audit.md | ## Complete the batch and present gates | N. rows |
-| shape-ticket/hard-stop | question | skills/shape-ticket/SKILL.md | ## AC integrity gate | free |
+| shape-ticket/hard-stop | question | skills/shape-ticket/reference/ac-integrity-gate.md | ## AC integrity gate | free |
 | gauntlet-resume/discovery | gate | skills/gauntlet-resume/SKILL.md | ## Arguments | N. rows |
 | gauntlet-resume/spec-without-plan | question | skills/gauntlet-resume/reference/reconstruction.md | ## Spec without plan | free |
 | gauntlet-resume/spec-with-ledger | question | skills/gauntlet-resume/reference/restore-loop.md | ## Spec with ledger | free |

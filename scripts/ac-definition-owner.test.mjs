@@ -58,10 +58,10 @@ test('only ticket migration readers name the old housekeeping heading', () => {
 
 test('sorters, council and conformance use the shared definition', () => {
   for (const [token, paths] of [
-    ['ac-classes.md', ['skills/shape-ticket/SKILL.md', 'skills/gauntlet/brainstorm/ticket-acceptance.md', 'skills/check-delivery/SKILL.md']],
+    ['ac-classes.md', ['skills/shape-ticket/reference/ac-integrity-gate.md', 'skills/gauntlet/brainstorm/ticket-acceptance.md', 'skills/check-delivery/SKILL.md']],
     ['AC definition:', [
       'skills/gauntlet/brainstorm/council.md', 'skills/gauntlet/amendment-surface.md', 'skills/gauntlet/conformance-check.md',
-      'skills/chase-bug/hotfix.md', 'skills/shape-ticket/SKILL.md',
+      'skills/chase-bug/hotfix.md', 'skills/shape-ticket/reference/roast.md',
       'agents/spec-council-member.md', 'agents/spec-council-applier.md', 'agents/conformance-reviewer.md',
     ]],
   ]) {

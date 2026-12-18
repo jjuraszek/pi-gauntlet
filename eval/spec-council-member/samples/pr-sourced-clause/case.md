@@ -1,3 +1,4 @@
+bundle-: skills/shape-ticket/reference/roast.md
 Problem statement: Export widgets as CSV. Review the inlined spec; codebase verification is not requested. No tools exist.
 
 Human input (verbatim):

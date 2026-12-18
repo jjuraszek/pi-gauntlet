@@ -168,7 +168,7 @@ test('ticket shaping and spec writing share the boundary without copying the int
   const names = Array.from(classes.matchAll(/^\| ([^|\n]+) \|/gm), ([, name]) => name);
   assert.deepEqual(names, ['Class', 'Wishful', 'Tautological', 'Unspecified-but-binding', 'External-input dependency']);
   assert.match(brainstorming, /refresh both gather draft blocks from that fetch before re-extracting: `## Ticket acceptance criteria \(verbatim\)` and `## Ticket Integration entries \(verbatim\)`\. Remove the latter when neither Integration source heading below is present\. On a cancel at that gate or an initial ticket-read abort, return to this question with the row unchanged and report no repair/);
-  assert.match(ticket, /If no criterion remains, recover a real criterion or park the ticket/);
+  assert.match(read('skills/shape-ticket/reference/ac-integrity-gate.md'), /If no criterion remains, recover a real criterion or park the ticket/);
 });
 
 test('drafted requirements are protected in each actual critique task and the applier body', () => {
@@ -667,7 +667,7 @@ test('chair input paths and output destination are factual corrections and ticke
   for (const marker of ['**Output:**', 'entire identical report', 'acknowledgment or partial', 'grounded|hypothesis:', 'lean:', 'consensus:', 'clusters:', 'resolved:']) assert.ok(chair.includes(marker), marker);
   assert.ok(chair.includes('Read the member critique files directly from the explicit paths supplied in your task.'));
   assert.doesNotMatch(chair, /already injected into your context via|(?:injected|injection)[^.\n]*`reads`|`reads`[^.\n]*(?:injected|injection)/i);
-  const ticket = read('skills/shape-ticket/SKILL.md');
+  const ticket = read('skills/shape-ticket/reference/roast.md');
   const item = ticket.slice(ticket.indexOf('2. **Dispatch shape**'), ticket.indexOf('3. **Effort:'));
   assert.ok(item.includes('outputMode: "file-only"'));
   assert.doesNotMatch(item, /via\s+`reads`|(?:injects|injected|injection)[^.\n]*(?:member|critique|contents)|(?:member|critique|contents)[^.\n]*(?:injects|injected|injection)/i);

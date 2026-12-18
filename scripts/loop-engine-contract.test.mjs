@@ -423,7 +423,7 @@ test('verify owns the gate set, bounded repair and authorized ledger re-bound', 
 
 test('gate set owns membership, fail-fast logs and every loop verification site', () => {
   const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
-  const conformance = readFileSync(new URL('skills/gauntlet/conformance-check.md', root), 'utf8');
+  const conformance = readFileSync(new URL('skills/gauntlet/conformance-gaps.md', root), 'utf8');
   assert.match(driver, /verification: <resolved command>\nchecks: commands\niterations: 0/);
   const before = driver.split('\n## Before each dispatch\n')[1].split('\n## Dispatch\n')[0];
   assert.ok(before.indexOf('checks:') < before.indexOf('| 1 |'));
@@ -458,7 +458,7 @@ test('gate set owns membership, fail-fast logs and every loop verification site'
 
 test('gate output stays in session logs through repair, conformance and finish', () => {
   const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
-  const conformance = readFileSync(new URL('skills/gauntlet/conformance-check.md', root), 'utf8');
+  const conformance = readFileSync(new URL('skills/gauntlet/conformance-gaps.md', root), 'utf8');
   const finish = readFileSync(new URL('skills/gauntlet/ship/verification-set.md', root), 'utf8');
   const gate = driver.split('\n## Gate set\n')[1].split('\n## After the loop\n')[0];
   const after = driver.split('\n## After the loop\n')[1];

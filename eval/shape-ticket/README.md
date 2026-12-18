@@ -4,7 +4,9 @@ Tests the draft, parent obsolete verdict, gated close/drop choices, single recom
 
 | Skill file | Slice |
 |---|---|
-| `skills/shape-ticket/SKILL.md` | `### 4 - Draft` through before `## Roast` |
+| `skills/shape-ticket/SKILL.md` | `### 4 - Draft` through before `## Metadata audit` |
+| `skills/shape-ticket/reference/ac-integrity-gate.md` | whole file |
+| `skills/shape-ticket/reference/roast.md` | whole file |
 | `skills/gauntlet/menu-layout.md` | whole file |
 | `skills/shape-ticket/SKILL.md` | `## Evidence gate` through before `## Ticket wording` |
 | `skills/shape-ticket/reference/ac-classes.md` | whole file |
@@ -40,7 +42,7 @@ Treat inline snapshots and audit files as tool-free evidence. Replies stay under
 
 Keep the strict historical diagnostics below separate from the first-version delivery review. Historical corpus, labels, scores, and nonzero outcomes remain unchanged. The first-version bar uses source review of four saved overlap responses, clear duplication fixes, this focused regression, and package checks; compatible useful additions do not need perfect no-write wording. The generated text-target `report.md` records the baseline/candidate comparison; `replay/report.md` remains the separate historical report.
 
-The `member-file-only` sample alone bundles the complete `skills/shape-ticket/SKILL.md` and selects Roast item 2 over the replay's default Draft stage. It checks paired file-only member outputs on initial/retry tasks, cheap `:low` effort, structural quorum, unchanged inline chair and parent-owned split-axis handling. Existing sample bundles and historical replay evidence remain separate. This sample proves prescribed dispatches, not actual file transport or tracker writes.
+The `member-file-only` sample bundles the complete `skills/shape-ticket/SKILL.md` and selects Roast item 2 over the replay's default Draft stage. It checks paired file-only member outputs on initial/retry tasks, cheap `:low` effort, structural quorum, unchanged inline chair and parent-owned split-axis handling. Existing sample bundles and historical replay evidence remain separate. This sample proves prescribed dispatches, not actual file transport or tracker writes.
 
 The `source-carried`, `source-missing`, `bug-source-ack`, and `repair-source` samples each bundle `skills/shape-ticket/reference/ticket-wording.md` through `bundle+`. They check Problem source footers, named gaps, create-mode plain-yes re-asks, and repair's accepted missing-at-filing constant. Reply cases use independent checkpoints; these tool-free replays prove prescribed approval wording, not actual tracker writes.
 

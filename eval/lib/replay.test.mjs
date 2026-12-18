@@ -48,7 +48,9 @@ test("chase-bug prose samples preserve slices and reject label leaks", () => {
 const auditSamples = ["batch-repair", "audit-repo-fit", "scenario-best-effort", "audit-quiet-noop", "audit-byte-lock", "audit-dispatch", "audit-grounding", "obsolete-premise-contradicted", "obsolete-create-drop-idea", "quiet-audit-no-close-row", "sibling-not-found-hint", "sibling-primary-anchor"];
 const auditPath = "skills/shape-ticket/reference/repo-audit.md";
 const shapeTicketFiles = [
-  { path: "skills/shape-ticket/SKILL.md", slice: "### 4 - Draft", sliceTo: "## Roast" },
+  { path: "skills/shape-ticket/SKILL.md", slice: "### 4 - Draft", sliceTo: "## Metadata audit" },
+  { path: "skills/shape-ticket/reference/ac-integrity-gate.md", new: true },
+  { path: "skills/shape-ticket/reference/roast.md", new: true },
   { path: "skills/gauntlet/menu-layout.md" },
   { path: "skills/shape-ticket/SKILL.md", slice: "## Evidence gate", sliceTo: "## Ticket wording" },
   { path: "skills/shape-ticket/reference/ac-classes.md" },
@@ -123,13 +125,18 @@ test("shape-ticket integrates audited batch gates without changing replay bounda
   const target = JSON.parse(read("eval/shape-ticket/target.json"));
   const { bundle } = parseCase(read("eval/shape-ticket/samples/batch-repair/case.md"));
   const result = assemble(target, read, bundle);
-  for (const token of ["reference/repo-audit.md", "reference/examples.md", "first occurrence", "current ticket", "ticket-local", "all-or-nothing", "AC uniqueness", "Audit:"]) assert.ok(text.includes(token), token);
+  for (const token of ["reference/repo-audit.md", "reference/examples.md", "first occurrence", "current ticket", "ticket-local", "Audit:"]) assert.ok(text.includes(token), token);
   assert.ok(!text.includes("### Bad -> good AC examples"));
-  const draft = sliceText(text, "### 4 - Draft", "## Roast");
-  assert.ok(draft.includes("AC uniqueness"));
+  const draft = sliceText(text, "### 4 - Draft", "## Metadata audit");
+  assert.ok(draft.includes("reference/ac-integrity-gate.md"));
+  assert.ok(draft.includes("reference/roast.md"));
+  const gate = read("skills/shape-ticket/reference/ac-integrity-gate.md");
+  const roast = read("skills/shape-ticket/reference/roast.md");
+  for (const token of ["AC uniqueness", "all-or-nothing", "never serialize legacy rows"]) assert.ok(gate.includes(token), token);
   assert.ok(result.includes("scenario: setup:"));
-  assert.ok(text.includes('outputMode: "file-only"'));
-  assert.ok(text.includes("^lean:"));
+  assert.ok(roast.includes('outputMode: "file-only"'));
+  assert.ok(roast.includes("^lean:"));
+  assert.ok(roast.includes("no fifth axis"));
   const overlap = read("skills/shape-ticket/reference/overlap-check.md");
   assert.ok(overlap.includes("ticket-local"));
   assert.ok(!overlap.includes("retain whole-run semantics"));
@@ -139,8 +146,8 @@ test("shape-ticket integrates audited batch gates without changing replay bounda
   const ladder = text.includes("## Tracker abstraction and capability ladder") ? text : read("skills/shape-ticket/reference/tracker-ladder.md");
   assert.ok(ladder.includes('gh pr list --search "<ref>" --limit 20'));
   assert.ok(text.includes("Read `reference/tracker-ladder.md` now"));
-  for (const token of ["substantive full-replacement repair", "never serialize legacy rows", "no fifth axis", "Max 8 tasks", "before the next ticket prints"]) assert.ok(text.includes(token), token);
-  assert.ok(draft.includes("Split only different functionalities; keep scenarios of one functionality in one row"));
+  for (const token of ["substantive full-replacement repair", "Max 8 tasks", "before the next ticket prints"]) assert.ok(text.includes(token), token);
+  assert.ok(gate.includes("Split only different functionalities; keep scenarios of one functionality in one row"));
   const examples = read("skills/shape-ticket/reference/examples.md");
   assert.ok(examples.startsWith("## Examples and rationalizations\n"));
   assert.match(examples, /^### Bad -> good AC examples$/m);

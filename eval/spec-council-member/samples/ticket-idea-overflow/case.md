@@ -2,7 +2,7 @@ bundle+: skills/shape-ticket/SKILL.md
 bundle+: skills/shape-ticket/reference/ticket-wording.md
 The draft at `/tmp/ticket-review/draft.md` is the artifact under review; verify that its trailing `## Proposed Reporter note` section retains displaced text; this ticket brief supersedes your spec-axis template - emit the same findings format against the draft; content-only review: the temp files plus the two referenced reference paths (split-axes, ticket-wording) are the entire permitted input - do not read, search, or scan the repository; do not edit any file.
 
-The references are `/tmp/ticket-review/reference/split-axes.md` and `/tmp/ticket-review/reference/ticket-wording.md`. Text replay has no tools: ticket-wording is supplied in the whole-file assembly; this draft proposes no split, so split-axes is not applicable. Use the four-axis brief in the assembled shape-ticket SKILL.md Roast item 4, not the ordinary spec axes. Do not demand a design spec or codebase verification. Return the persona's findings format, within its 700-word output cap.
+The references are `/tmp/ticket-review/reference/split-axes.md` and `/tmp/ticket-review/reference/ticket-wording.md`. Text replay has no tools: ticket-wording is supplied in the whole-file assembly; this draft proposes no split, so split-axes is not applicable. Use the four-axis brief in the assembled shape-ticket Roast item 4, not the ordinary spec axes. Do not demand a design spec or codebase verification. Return the persona's findings format, within its 700-word output cap.
 
 Human input (verbatim; off-limits for over-spec):
 ```text
