@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.4 - 2026-12-18
 
 - Split six near-ceiling instruction files into focused reference siblings so every file in `skills/**/*.md` and `agents/*.md` stays under 40,000 bytes and 450 lines, consolidate duplicated rules into single owners (tracker resolution in `skills/shape-ticket/reference/tracker-ladder.md`, TDD rationalization tables, ticket-disposition syntax in `skills/gauntlet/brainstorm/ticket-acceptance.md`, and child gatekeeper execution in `agents/pr-gatekeeper.md`), remove padded markdown table separators and non-ASCII em-dash/ellipsis glyphs across `skills/` and `agents/`, retarget affected tests and eval targets, and keep all persona frontmatter unchanged. (#235)
 
