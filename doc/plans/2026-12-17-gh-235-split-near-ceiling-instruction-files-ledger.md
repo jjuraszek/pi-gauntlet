@@ -32,3 +32,4 @@ row 7 done | Linked spec validation to the ticket disposition table and retarget
 row 8 done | Moved child execution, isolation and exact recovery results into the gatekeeper persona and kept dispatch and result routing in the parent. | Use agents/pr-gatekeeper.md for child rules and batch.md for the parent handoff.
 row 9 done | Compacted all remaining padded table dividers and verified that no padded separators remain in skills or personas. | nothing new to build on
 row 10 done | Replaced body em dashes and ellipses with ASCII, updated worktree links and refreshed eval slices and hashes. | Use the shared Red flags heading prefix in the resume eval to match both revisions.
+amended | 1 item(s) | Chase-bug step 5 Linear setup
