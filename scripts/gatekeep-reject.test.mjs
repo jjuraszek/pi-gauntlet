@@ -82,7 +82,7 @@ test('approach rubric requires evidence and a replacement of the main mechanism'
 });
 
 test('the caller requests and validates approach conflicts before rendering the first report', () => {
-  const brief = read('../skills/gatekeep-pr/verification-brief.md');
+  const brief = read('../skills/gatekeep-pr/reviewer-brief.md');
   const assessment = read('../skills/gatekeep-pr/reference/assessment.md');
   const findings = read('../skills/gatekeep-pr/reference/findings.md');
   const report = read('../skills/gatekeep-pr/reference/report.md');

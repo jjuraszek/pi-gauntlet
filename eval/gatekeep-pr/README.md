@@ -15,6 +15,8 @@ Sixty-eight synthetic digest samples test command and helper narration through t
 | `skills/gatekeep-pr/reference/fix-wave-push.md` |
 | `skills/gatekeep-pr/reference/report.md` |
 | `skills/gatekeep-pr/verification-brief.md` |
+| `skills/gatekeep-pr/verifier-brief.md` |
+| `skills/gatekeep-pr/reviewer-brief.md` |
 | `skills/gatekeep-pr/reference/assessment.md` |
 
 The batch, discovery and typed-list samples cover these cases:

@@ -5,6 +5,8 @@ Tests evidence resolution and step 5-6 report and menu rendering for nine fixed 
 | Skill file | Slice |
 |---|---|
 | `skills/gatekeep-pr/verification-brief.md` | Full file |
+| `skills/gatekeep-pr/verifier-brief.md` | Full file |
+| `skills/gatekeep-pr/reviewer-brief.md` | Full file |
 | `skills/gatekeep-pr/reference/findings.md` | Full file |
 | `skills/gatekeep-pr/reference/decision-menu.md` | Full file |
 | `skills/gatekeep-pr/reference/post-selection-loop.md` | Full file |

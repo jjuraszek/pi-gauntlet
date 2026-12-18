@@ -33,7 +33,7 @@ test("ship lists only outstanding work and the gate attributes each share", () =
   assert.match(prior, /reselection.*Pre-menu refresh/);
   assert.match(prior, /prior_delivery\.py.*BASE_REPO.*baseRefName/);
   assert.match(prior, /merge-base --is-ancestor.*ahead_by == 0/);
-  assert.match(read("skills/gatekeep-pr/verification-brief.md"), /`delivered per spec`.*`partial`.*`in-scope \(partial\):`/);
+  assert.match(read("skills/gatekeep-pr/reviewer-brief.md"), /`delivered per spec`.*`partial`.*`in-scope \(partial\):`/);
   const outcomes = gate("findings").split("## AC outcomes\n")[1].split("**Claims.**")[0];
   for (const label of ["partial (<share>; deferred to <ref>)", "covered (<share>; prior by <prior ref>)", "delivered per spec by <ref>"]) {
     assert.ok(outcomes.includes(label), label);

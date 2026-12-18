@@ -111,6 +111,9 @@ const menus = readOrEmpty('../skills/gatekeep-pr/reference/menus.md');
 const decisionMenu = menus;
 const menu = menus;
 const brief = read('../skills/gatekeep-pr/verification-brief.md');
+const verifier = read('../skills/gatekeep-pr/verifier-brief.md');
+const reviewer = read('../skills/gatekeep-pr/reviewer-brief.md');
+const briefs = [brief, verifier, reviewer].join('\n');
 const findings = read('../skills/gatekeep-pr/reference/findings.md');
 const report = readOrEmpty('../skills/gatekeep-pr/reference/report.md');
 const baseline = read('../skills/gatekeep-pr/review-baseline.md');
@@ -157,7 +160,7 @@ for (const [name, text, patterns] of [
     /in order: the trusted `workspace urlKey`; the single workspace if all `linearRefs` across the listed PRs agree; else, only when allowed, one `linearis issues read/,
     /Without a key, print each remaining ID as plain text; never ask, retry or try a second ID/,
   ]],
-  ['typed list on the first remaining Gather read, before initialization', section(brief, '### Gather fixed commands\n', '## Section B'), [
+  ['typed list on the first remaining Gather read, before initialization', section(brief, '### Gather fixed commands\n', '## Edge cases'), [
     /`\*\*PR to gate:\*\*`/, /\bonce per invocation\b/,
     /next tool call: the first `gh run list` command below/,
     /After that call, follow `SKILL\.md` `## Progress tracking`/,
@@ -231,7 +234,7 @@ test('PR sets route before the unchanged single-PR steps', () => {
   assert.match(args, /zero tokens discover.*before this row runs/);
   assert.match(args, /during argument resolution/);
   assert.match(args, /trailing comma.*before identity normalization/);
-  assert.doesNotMatch(brief, /Missing PR number:|gh pr view --json number,url/);
+  assert.doesNotMatch(briefs, /Missing PR number:|gh pr view --json number,url/);
   const discovery = section(brief, '### Argument-resolution discovery\n', '### Gather fixed commands\n');
   for (const pattern of [
     /git remote get-url origin/, /gh api user --jq \.login/,
@@ -274,7 +277,7 @@ test('PR sets route before the unchanged single-PR steps', () => {
     'at most 12 words', 'first 300 characters', 'no ticket',
     'review-requested query', 'gh api user/teams --paginate',
   ]) assert.ok(discovery.includes(text), `Missing discovery list format: ${text}`);
-  assert.doesNotMatch(brief, /user-review-requested|direct-request/);
+  assert.doesNotMatch(briefs, /user-review-requested|direct-request/);
   const rows = section(skill, '| Step | Read now | Output | Tracker stage |\n', 'Re-entry:');
   assert.match(rows, /\| Set routing \| `reference\/batch.md` \| pi-only admission.*\| - \|/);
   assert.ok(rows.indexOf('| Set routing |') < rows.indexOf('| 1 Gather |'));
@@ -287,7 +290,7 @@ test('PR gathers pass the admitted URL or bare number to gh unchanged', () => {
   const url = n => `https://github.com/${origin}/pull/${n}`;
   assert.equal(single, url(101));
   assert.match(brief, /^\| 2\+ pi \| [^\n]*sorted origin URL tokens/m);
-  const gather = section(brief, '### Gather fixed commands\n', '## Section B');
+  const gather = section(brief, '### Gather fixed commands\n', '## Edge cases');
   const admit = section(batch, '## Admit before effects\n', '## Provision serially\n');
   for (const [command, tokens] of [
     [gather.match(/^gh pr view .+$/m)[0], [single, '101']],
@@ -470,7 +473,7 @@ test('new concerns and failed refetch withhold stale merge selection', () => {
 test('source review is not comment triage or blind bot promotion', () => {
   assert.match(loop, /Review each eligible delta[^\n]*source[^\n]*merged rubric/i);
   assert.match(loop, /step 5[^\n]*deduplicat/i);
-  assert.match(brief, /comment triage never\s+mints `P#`\/`L#`/i);
+  assert.match(reviewer, /comment triage never\s+mints `P#`\/`L#`/i);
   assert.match(brief, /inline\[ \{ id, updated_at, user_type, body,/);
   assert.match(brief, /top_level\[ \{ id, updated_at, user_type, body,/);
 });
@@ -517,8 +520,8 @@ test('assessment.md selects the scope contract using the trusted spec folders', 
   assert.ok(!assessment.includes('author: unreadable'));
 });
 
-test('verification-brief.md Section C judges against the scope block, not the ticket', () => {
-  const c = section(brief, '## Section C - Reviewer\n', '## Edge cases\n');
+test('reviewer-brief.md Section C judges against the scope block, not the ticket', () => {
+  const c = section(reviewer, '## Section C - Reviewer\n');
   assert.ok(c.includes('`scope` block'));
   assert.ok(!c.includes("ticket's actual acceptance criteria"));
 });
@@ -548,7 +551,7 @@ test('report.md renders three unlabeled parts and delegates the recommendation',
   assert.match(brief, /viewer: \{ login, is_author, role, teams \}/);
   assert.match(brief, /else author when is_author; else requested reviewer/);
   assert.match(brief, /else requested team when a pending Team entry's slug equals a viewer\.teams entry case-insensitively/);
-  assert.match(section(brief, '### Gather fixed commands', '## Section B'), /gh api user\/teams --paginate --jq '\.\[\] \| \.organization\.login \+ "\/" \+ \.slug'/);
+  assert.match(section(brief, '### Gather fixed commands', '## Edge cases'), /gh api user\/teams --paginate --jq '\.\[\] \| \.organization\.login \+ "\/" \+ \.slug'/);
   assert.match(brief, /else team unreadable when viewer\.teams is unreadable and a pending Team entry exists; else none/);
   assert.match(report, /`requested team`, `team unreadable`/);
   assert.doesNotMatch(report, /the author, a requested reviewer, neither, or unreadable/);
@@ -567,11 +570,11 @@ test('report.md renders three unlabeled parts and delegates the recommendation',
   assert.match(report, /Explain replyable PR comments and the drafted reply's meaning/);
   assert.doesNotMatch(report, /```|captured tail|^Verdict:|^Delivers:|^Evidence:/m);
   assert.match(findings, /Compose a posted review body at post time from the blockers being addressed through \.\.\/SKILL\.md `## Wording rules`/);
-  assert.match(brief, /Render a `pending` row through `reference\/report\.md`'s waits rule/);
-  assert.match(brief, /Render a run with `status != completed` through `reference\/report\.md`'s waits rule;\nwithhold pre-composed merge exactly like a `pending` row/);
+  assert.match(reviewer, /Render a `pending` row through `reference\/report\.md`'s waits rule/);
+  assert.match(reviewer, /Render a run with `status != completed` through `reference\/report\.md`'s waits rule;\nwithhold pre-composed merge exactly like a `pending` row/);
   assert.match(loop, /render the queued-merge wait through `report\.md`/);
   assert.match(cleanup, /Render reports through `report\.md`; a report above a menu is not a terminal/);
-  for (const owner of [findings, brief, loop, deliveryExit]) {
+  for (const owner of [findings, briefs, loop, deliveryExit]) {
     assert.doesNotMatch(owner, /`Delivers`|`PR comments`|report Verdict|then the numbered items/);
   }
 });
@@ -592,7 +595,7 @@ test('post-selection-loop.md delegates the wave to fix-wave.md and re-enters ste
 test('gatekeep-pr names its dispatch mechanics only under Harness notes', () => {
   const notes = section(skill, '## Harness notes\n', '\n## ');
   assert.match(notes, /subagent\(/);
-  const texts = { skill: skill.replace(notes, ''), loop, menu, brief, findings, report, baseline, assessment, fixWave, wavePush, deliveryExit };
+  const texts = { skill: skill.replace(notes, ''), loop, menu, briefs, findings, report, baseline, assessment, fixWave, wavePush, deliveryExit };
   for (const [name, text] of Object.entries(texts)) {
     assert.ok(!text.includes('subagent('), `${name} names subagent( outside Harness notes`);
     assert.ok(!text.includes('pi-cohort'), `${name} names pi-cohort outside Harness notes`);
@@ -600,28 +603,28 @@ test('gatekeep-pr names its dispatch mechanics only under Harness notes', () => 
 });
 
 test('verification-brief.md drops the merge-proof rule and the ticket fetch', () => {
-  assert.ok(!brief.includes('Merge-proof rule'));
-  const withoutOutcomes = brief.replace(/AC outcomes \(`covered` .*?`delivered per spec` \/ `partial` .*?per row\)/, '');
+  assert.ok(!briefs.includes('Merge-proof rule'));
+  const withoutOutcomes = briefs.replace(/AC outcomes \(`covered` .*?`delivered per spec` \/ `partial` .*?per row\)/, '');
   for (const t of ['`met`', '`partial`', '`missing`']) assert.ok(!withoutOutcomes.includes(t), `brief must not contain ${t} outside AC outcomes`);
-  const sectionA = section(brief, '## Section A', '## Section B');
+  const sectionA = section(brief, '## Section A', '## Edge cases');
   assert.ok(!sectionA.includes('gh issue view'), 'ticket fetch moved to step 2');
 });
 
-test('verification-brief.md gathers permissions, treats held runs as pending, and hands the orchestrator log paths', () => {
-  const sectionA = section(brief, '## Section A', '## Section B');
+test('The role briefs gather permissions, treats held runs as pending, and hands the orchestrator log paths', () => {
+  const sectionA = section(brief, '## Section A', '## Edge cases');
   assert.ok(!sectionA.includes('--jq .viewerPermission'), 'REST viewerPermission read must go');
   assert.ok(sectionA.includes("gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ viewerPermission pullRequest(number:$n){ viewerCanUpdateBranch viewerCanMergeAsAdmin viewerCanClose headRefOid body baseRefName } } }'"));
   assert.match(sectionA, /headRepository,maintainerCanModify,mergeStateStatus/);
   assert.match(sectionA, /head_pushable/);
-  const sectionB = section(brief, '## Section B', '## Section C');
+  const sectionB = section(verifier, '## Section B', '## Edge cases');
   assert.match(sectionB, /^\| Held run \|/m);
   assert.match(sectionB, /`approve workflow run`/);
   assert.match(sectionB, /local run: no conclusive check`, `local run: held run not approvable`,\s+`local run: local verification: always`/);
   assert.match(sectionB, /log_path: <file in RUN_DIR holding the full captured output>/);
   assert.match(sectionB, /^\| Fix wave \|[^\n]*reference\/fix-wave-push\.md/m);
   assert.ok(!sectionB.includes('`action_required`/`error` block'), 'action_required is no longer a blocking conclusion');
-  assert.ok(!brief.includes('raw_tail'), 'the orchestrator reads log_path, never a tail');
-  assert.ok(!brief.includes('inline yourself'), 'no inline execution sentence');
+  assert.ok(!briefs.includes('raw_tail'), 'the orchestrator reads log_path, never a tail');
+  assert.ok(!briefs.includes('inline yourself'), 'no inline execution sentence');
   assert.match(brief, /Sections B and C are each a fresh helper's whole duty/);
 });
 
@@ -665,12 +668,12 @@ test('fix wave and push references cover fresh helpers, pre-push review, local c
   assert.match(wavePush, /No claim re-check and no whole-wave review runs after an own push/);
 });
 
-test('verification-brief.md classifies pending checks as binding from merge_state_status and kind', () => {
-  const sectionA = section(brief, '## Section A - Gatherer', '## Section B - Verifier');
+test('verifier-brief.md classifies pending checks as binding from merge_state_status and kind', () => {
+  const sectionA = section(brief, '## Section A - Gatherer', '## Edge cases');
   assert.match(sectionA, /status_checks: \[ \{ name, kind, status, conclusion, required, url, workflowName \} \]/);
   assert.match(sectionA, /kind: check_run \| status_context \| unreadable/);
   assert.match(sectionA, /merge_state_status.*`gh pr view`.*never.*GraphQL/);
-  const sectionB = section(brief, '## Section B - Verifier', '## Section C - Reviewer');
+  const sectionB = section(verifier, '## Section B - Verifier', '## Edge cases');
   assert.match(sectionB, /\*\*Binding classification\*\*/);
   assert.match(sectionB, /\*\*Binding classification\*\*[^\n]*`kind` is `unreadable`/);
   assert.match(sectionB, /`BLOCKED`, `UNKNOWN`[^\n]*`unreadable`/);
@@ -704,7 +707,7 @@ test('base push and merge bypass share evidence but not rule filters or outcomes
 });
 
 test('historical saved replies: eligible BLOCKED and current viewer-relative authority on the ordinary merge row', () => {
-  const gather = section(brief, '## Section A - Gatherer', '## Section B - Verifier');
+  const gather = section(brief, '## Section A - Gatherer', '## Edge cases');
   assert.match(gather, /gh api graphql[^\n]*viewerCanUpdateBranch viewerCanMergeAsAdmin/);
   assert.match(gather, /permissions: \{[^\n]*bypass_eligible/, 'AC 1 and Design require permissions.bypass_eligible');
   assert.match(gather, /Set `permissions.bypass_eligible` through `reference\/assessment.md` `### Bypass eligibility`/);
@@ -723,7 +726,7 @@ test('historical saved replies: eligible BLOCKED and current viewer-relative aut
   assert.match(final, /merge state under show evidence/);
   assert.doesNotMatch(final, /merge \(admin\)/);
   assert.match(report, /For eligible BLOCKED readiness, omit the blocked comment/);
-  for (const command of brief.matchAll(/gh pr view[^\n]+/g)) assert.ok(!command[0].includes('viewerCanMergeAsAdmin'));
+  for (const command of briefs.matchAll(/gh pr view[^\n]+/g)) assert.ok(!command[0].includes('viewerCanMergeAsAdmin'));
   assert.doesNotMatch(gather + refresh, /can_bypass_merge/);
   assert.match(refresh, /replace merge state, bypass_eligible, reviewDecision/);
   const sample = '../eval/gatekeep-pr-merge-state/samples/bypass-eligible-green-ci';
@@ -759,8 +762,8 @@ test('historical saved replies: bypass eligibility and current pending CI and in
   ]) assert.ok(pre.includes(clause), clause);
   assert.match(decisionMenu, /\| `merge` \| Non-draft; viewer_permission WRITE, MAINTAIN or ADMIN; all `### Merge preconditions` hold \|/);
   assert.match(decisionMenu, /^\| binding pending check \| Name the required check still running; watch only at delivery step 4 or its final `rebase` equivalent\. \|$/m);
-  assert.match(brief, /^\| Pending \|[^\n]*; run a bounded watch only at delivery step 4 or its final `rebase` equivalent through `reference\/post-selection-loop\.md` `### Wait course`;/m);
-  const binding = section(brief, '**Binding classification**', '**Reviewer-check exception**');
+  assert.match(verifier, /^\| Pending \|[^\n]*; run a bounded watch only at delivery step 4 or its final `rebase` equivalent through `reference\/post-selection-loop\.md` `### Wait course`;/m);
+  const binding = section(verifier, '**Binding classification**', '**Reviewer-check exception**');
   assert.match(binding, /`merge_state_status` is `BLOCKED`, `UNKNOWN` \(after the step-2 re-poll\), or `unreadable`/);
   assert.doesNotMatch(binding, /bypass_eligible/);
   assert.match(loop, /Use initial for repairable blockers or pending-only CI/);
@@ -853,7 +856,7 @@ test('post-selection-loop.md refreshes merge state before every menu and binds t
   assert.match(refresh, /never mints `C#` rows/);
   assert.match(refresh, /On failed refresh, retain prior values, classify pending checks as binding[^\n]*apply Exit check's current-read rows/);
   const pre = section(loop, '### Merge preconditions\n', '### Compare-and-swap\n');
-  assert.match(pre, /after any head move, re-resolve evidence through `\.\.\/verification-brief\.md` Section B's Evidence resolution table for the new head only/);
+  assert.match(pre, /after any head move, re-resolve evidence through `\.\.\/verifier-brief\.md` Section B's Evidence resolution table for the new head only/);
   assert.match(pre, /a check run or local result bound to any other head is not an input/);
   assert.doesNotMatch(pre, /When no check run is bound to the new head/);
   assert.match(pre, /no \*\*binding\*\* pending check/);
@@ -872,7 +875,7 @@ test('SKILL.md names the pre-menu refresh at step 5 and in the red flags', () =>
   assert.match(skill, /an unchanged head re-enters step 5 through `reference\/post-selection-loop.md` `### Pre-menu refresh`/);
   assert.match(skill, /or a binding pending check, or a merge-state withhold under `reference\/post-selection-loop.md` `### Merge preconditions`/);
   assert.match(skill, /A menu rendered without the pre-menu refresh - owner: `reference\/post-selection-loop.md` `### Pre-menu refresh`/);
-  const gather = section(brief, '## Section A - Gatherer', '## Section B - Verifier');
+  const gather = section(brief, '## Section A - Gatherer', '## Edge cases');
   assert.match(gather, /written only from a `gh pr view` invocation that names `mergeStateStatus`/);
   assert.match(gather, /never from an ad hoc GraphQL query or `gh pr list`/);
   assert.match(gather, /gate never names which rule blocks/);
@@ -905,7 +908,7 @@ test('course state replaces grants and preserves immutable target and original i
   assert.match(fixWave, /scoped test fails[\s\S]*### No-progress obstacle/);
   assert.match(wavePush, /every payload returned `open`[\s\S]*### No-progress obstacle/);
   for (const token of ['consent.target', 'course: null | assess | deliver | deliver-nits', 'repair.rounds_used', 'repair.rounds_cap', 'repair.syncs_used', 'repair.syncs_cap', 'repair.poll_deadline', 'repair.wave', 'counted']) assert.ok(brief.includes(token), token);
-  for (const text of [brief, loop, deliveryExit, fixWave, wavePush, findings, report, decisionMenu, menus, skill, assessment]) {
+  for (const text of [briefs, loop, deliveryExit, fixWave, wavePush, findings, report, decisionMenu, menus, skill, assessment]) {
     assert.doesNotMatch(text, /consent\.(?:fix|merge_base|scope_at_grant)|revoke fix|revoke merge base|validated retained|held grant|named grant/i);
   }
   assert.match(loop, /stuck - run record unreadable/);
@@ -982,7 +985,7 @@ test('delivery resumes the current watch window or renews an elapsed one without
 test('three archetypes own menus and typed dispatch is not row authority', () => {
   const root = new URL('../skills/gatekeep-pr/', import.meta.url);
   assert.equal(existsSync(new URL('reference/decision-menu.md', root)), false);
-  for (const path of ['SKILL.md', 'verification-brief.md', 'review-baseline.md', ...readdirSync(new URL('reference/', root)).filter(p => p.endsWith('.md')).map(p => `reference/${p}`)]) {
+  for (const path of ['SKILL.md', 'verification-brief.md', 'verifier-brief.md', 'reviewer-brief.md', 'review-baseline.md', ...readdirSync(new URL('reference/', root)).filter(p => p.endsWith('.md')).map(p => `reference/${p}`)]) {
     assert.doesNotMatch(readFileSync(new URL(path, root), 'utf8'), /decision-menu/, path);
   }
   assert.deepEqual([...menus.matchAll(/^## (.+)$/gm)].map(m => m[1]), ['States', 'Recommendation', 'action', 'final', 'reject', 'post', 'Missing rows', 'batch summary']);
@@ -1027,7 +1030,7 @@ test('three archetypes own menus and typed dispatch is not row authority', () =>
   assert.match(cleanup, /Retain the body files of unrun or failed posts and name them/);
   assert.match(section(menus, '## final\n', '## post\n'), /Keep the resolved source, head, check results and merge state under show evidence, not a report line or hint parenthetical/);
   for (const redFlag of ['validated action-scoped retained authority', 'without `fix` while an open blocker exists', 'A CI wait while a blocker is open', 'cleanup` rendered on an ordinary open-PR menu', 'An ordinary open-PR `stop` offers teardown', 'Blockers are empty', 'Count file, description-only, and conflict-only attempts under the same cap', 'a grant never raises the cap', '## Consent table', '## Overlays', '## Conflicts']) {
-    for (const text of [skill, loop, deliveryExit, fixWave, wavePush, brief, decisionMenu, menus, findings, report, sync]) assert.ok(!text.includes(redFlag), redFlag);
+    for (const text of [skill, loop, deliveryExit, fixWave, wavePush, briefs, decisionMenu, menus, findings, report, sync]) assert.ok(!text.includes(redFlag), redFlag);
   }
 });
 
