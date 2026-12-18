@@ -136,8 +136,9 @@ test('drafted contract preserves outcomes, legal bodies, and post-council recove
   const finalization = read('skills/gauntlet/brainstorm/spec-finalization.md');
   const predicate = finalization.slice(finalization.indexOf('- **Ticket contract present.**'), finalization.indexOf('- **Scope check.**'));
   for (const marker of ['exactly three forms', 'Ticket <ref>', 'drafted provenance', 'at least one `- [ ]` row', 'disposition on every row', 'none - ticket not fetched (<reason>)', 'Reject `none - no ticket` and `none - ticket has no acceptance criteria`']) assert.ok(predicate.includes(marker), marker);
-  assert.match(predicate, /six dispositions.*`delivered:`.*`in-scope \(partial\):`.*one physical line/);
-  assert.match(predicate, /nonempty share.*exactly one.*`; deferred:`.*`; delivered:`/);
+  assert.match(predicate, /Validate each disposition against the \[disposition table and syntax rules\]\(ticket-acceptance\.md#ticket-acceptance-criteria\)/);
+  assert.match(ticket, /`delivered:`.*`in-scope \(partial\):`.*one physical line/);
+  assert.match(ticket, /nonempty partial share.*exactly one trailer.*`; deferred:`.*`; delivered:`/);
   const recovery = finalization.slice(finalization.indexOf('After it returns'), finalization.indexOf('## Spec Council'));
   for (const marker of ['whole-section predicate', 'zero rows', 'applied Design', 'main loop', 'clarification', 'Drafted AC repair: restored acceptance rows from the applied Design.']) assert.ok(recovery.includes(marker), marker);
   for (const marker of ['approved two-round design plus the original prompt', 'before the full replacement', 'never from the summarizer', 'reused verbatim', 'recommitted section', 're-drafted section', 'Exclude drafted rows from']) assert.ok(finalization.includes(marker), marker);
