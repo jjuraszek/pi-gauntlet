@@ -4,6 +4,7 @@
 > **Superseded by:** [doc/specs/2026-10-14-model-invocable-gatekeep-delivery.md](./2026-10-14-model-invocable-gatekeep-delivery.md) - frontmatter `disable-model-invocation` decision only
 > **Superseded by:** [doc/specs/2026-11-04-check-delivery-multi-ticket.md](./2026-11-04-check-delivery-multi-ticket.md) - `### Identity and invocation` exactly-one-ref input clause only
 > **Superseded by:** [doc/specs/2026-11-28-gh-186-default-ticket-lifecycle.md](./2026-11-28-gh-186-default-ticket-lifecycle.md) - the zero-config "comment only, never guesses a workflow state" clause of `### Verdict gate and the batched write`, the `target state` and `ref convention` defaults of `### Overrides ## Delivery contract`, and the this-repository-only scope of stage 1 in `### Verification pipeline`
+> **Superseded by:** [doc/specs/2026-12-17-gh-235-split-near-ceiling-instruction-files.md](./2026-12-17-gh-235-split-near-ceiling-instruction-files.md) - Structure and conventions (overrides slot table in SKILL.md body without reference/ file)
 
 Issue: jjuraszek/pi-gauntlet#10. Ported from a consumer project's post-merge
 closeout prompt (`linear-ready.md`), generalized the same way `shape-ticket`

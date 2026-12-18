@@ -1,6 +1,7 @@
 # Hands-Free Conformance and Single-Home Verify Simplification
 
 > **Superseded by:** [doc/specs/2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md](./2026-12-16-gh-232-partial-multi-pr-ticket-delivery.md) - D1. Unified Verify Closure (skills/gauntlet/conformance-check.md) (standing-grant rescope settlement), D2. Single-Home Caller Cleanup (ship/carried-open arrival conditions)
+> **Superseded by:** [doc/specs/2026-12-17-gh-235-split-near-ceiling-instruction-files.md](./2026-12-17-gh-235-split-near-ceiling-instruction-files.md) - Single-Home Ownership Map (post-implement verify closure row), D1. Unified Verify Closure (skills/gauntlet/conformance-check.md) (sole-file ownership of GAPS repair, delta checks, and verify/step-6 table)
 **Goal:** Consolidate post-implement verification and standing-grant spec amendments into single-home contracts so complex gauntlet runs settle minor flaws and spec contradictions hands-free while stopping only on redraws, unresolvable stalls, or unnamed external actions.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
