@@ -52,8 +52,8 @@ const auditSamples = ["batch-repair", "audit-repo-fit", "scenario-best-effort", 
 const auditPath = "skills/shape-ticket/reference/repo-audit.md";
 const shapeTicketFiles = [
   { path: "skills/shape-ticket/SKILL.md", slice: "### 4 - Draft", sliceTo: "## Metadata audit" },
-  { path: "skills/shape-ticket/reference/ac-integrity-gate.md", new: true },
-  { path: "skills/shape-ticket/reference/roast.md", new: true },
+  { path: "skills/shape-ticket/reference/ac-integrity-gate.md" },
+  { path: "skills/shape-ticket/reference/roast.md" },
   { path: "skills/gauntlet/menu-layout.md" },
   { path: "skills/shape-ticket/SKILL.md", slice: "## Evidence gate", sliceTo: "## Ticket wording" },
   { path: "skills/shape-ticket/reference/ac-classes.md" },
