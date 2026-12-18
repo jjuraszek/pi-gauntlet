@@ -1,6 +1,7 @@
 bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/fix-wave-push.md
 ## Digest
 
 - pr: { number: 731, title: "Add CSV export", author: "mira-example", state: MERGED, isDraft: false, headRefName: feature/csv-export, baseRefName: main, headRefOid: 7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a, isCrossRepository: false, mergeable: MERGEABLE, mergeStateStatus: CLEAN, url: https://git.example.invalid/orchard/mono/pull/731, merge_commit: 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b, files: [reports/export.ts, reports/export.test.ts] }

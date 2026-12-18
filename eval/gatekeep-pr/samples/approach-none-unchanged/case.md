@@ -3,6 +3,7 @@ bundle+: skills/gatekeep-pr/review-baseline.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/cleanup.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/fix-wave-push.md
 bundle-: skills/gauntlet/commit-message.md
 ## Entry
 

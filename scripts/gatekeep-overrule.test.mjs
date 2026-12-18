@@ -37,12 +37,12 @@ test('overrule is a mapped developer disposition, not a course or a repair', () 
   assert.ok(reject.includes('No problem number was given, so nothing was set aside.'));
   assert.ok(reject.includes('Problem <n> is not in the current report, so nothing was set aside.'));
   assert.ok(reject.includes('Give no instructions for completing a command when no listed blocker is eligible'));
-  assert.match(read('skills/gatekeep-pr/reference/fix-wave.md'), /no retained local commits beyond the pushed head/);
+  assert.match(read('skills/gatekeep-pr/reference/fix-wave-push.md'), /no retained local commits beyond the pushed head/);
   assert.match(loop, /Recognize exact[^\n]*overrule <n>/);
   assert.match(loop, /dispositioned `flaky` or `overruled` by the user/);
   assert.match(brief, /blocker_numbers: \[ \{ n, ids \} \]/);
   assert.match(menus, /overrule <n> sets problem <n> aside for this run/);
-  assert.match(read('skills/gatekeep-pr/reference/fix-wave.md'), /overruled id is neither resolved nor open/);
+  assert.match(read('skills/gatekeep-pr/reference/fix-wave-push.md'), /overruled id is neither resolved nor open/);
   assert.ok(read('scripts/ci.mjs').includes('R("scripts/gatekeep-overrule.test.mjs")'));
   assert.match(read('skills/gatekeep-pr/reference/report.md'), /no carried or overruled approach problem/);
   assert.match(read('skills/gatekeep-pr/reference/report.md'), /Preserve the required set-aside sentence after an approach overrule/);

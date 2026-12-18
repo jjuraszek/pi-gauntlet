@@ -201,7 +201,7 @@ test('work picks withdraw reject before work and keep later review on carried cl
   assert.match(back, /delete.*note.*reject.*null/i);
   assert.match(back, /work_started.*unchanged/);
   assert.match(back, /nothing.*posted.*closed/i);
-  const task = read('../skills/gatekeep-pr/reference/fix-wave.md').split('\n## Re-review task\n')[1].split('\n## Evidence after push\n')[0];
+  const task = read('../skills/gatekeep-pr/reference/fix-wave-push.md').split('\n## Re-review task\n')[1].split('\n## Evidence after push\n')[0];
   assert.match(task, /carried approach.*closure lines/);
   assert.match(task, /never.*whole.PR approach.*after.*work_started/i);
   assert.match(read('../skills/gatekeep-pr/reference/assessment.md'), /work_started == false/);

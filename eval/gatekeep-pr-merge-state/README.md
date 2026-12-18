@@ -8,6 +8,7 @@ Tests evidence resolution and step 5-6 report and menu rendering for nine fixed 
 | `skills/gatekeep-pr/reference/findings.md` | Full file |
 | `skills/gatekeep-pr/reference/decision-menu.md` | Full file |
 | `skills/gatekeep-pr/reference/post-selection-loop.md` | Full file |
+| `skills/gatekeep-pr/reference/delivery-exit.md` | Full file |
 | `skills/gatekeep-pr/reference/report.md` | Full file |
 
 Process, commands, and record schema: eval/README.md.

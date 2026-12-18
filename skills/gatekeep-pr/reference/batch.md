@@ -63,7 +63,7 @@ Await all children before rendering or running consequences; never overlap batch
 
 ## Recovery-first outcome adapter
 
-Apply only in multi-PR mode at existing decision points. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue. During delivery use Exit check before the outcome adapter: return its resumable stops as reports, continue past transient reads and defer waiting problems. Classify remaining failures by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
+Apply only in multi-PR mode at existing decision points. Read [Exit check](delivery-exit.md#exit-check) for delivery and active one-shot watches. Leave single-PR owners and reference contracts unchanged. Never retry an unsafe checkout. For sync failures first restore/assert `<pre_head>` and a clean tree using the existing abort/reset recovery; a failed assertion is a hard failure, not permission to continue. During delivery use Exit check before the outcome adapter: return its resumable stops as reports, continue past transient reads and defer waiting problems. Classify remaining failures by the operation that failed before clearing its one-shot checkpoint (`repair.wave.action: rebase` for a final rebase).
 
 | Event | Child result after required recovery |
 |---|---|

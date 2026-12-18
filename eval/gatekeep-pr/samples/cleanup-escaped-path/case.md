@@ -1,6 +1,7 @@
 bundle-: skills/gatekeep-pr/reference/stale-specs.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/fix-wave-push.md
 ## Digest
 
 - PR 733 is MERGED; the human picked cleanup from its post menu.

@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
+const wavePush = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave-push.md', root), 'utf8');
 
 test('delivery reconciles an uncertain push against the receipt before retrying', () => {
-  const wave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
-  const evidence = wave.split('\n## Evidence after push\n')[1];
+  const evidence = wavePush.split('\n## Evidence after push\n')[1];
   for (const [read, action] of [
     ['`<build_result>`', /record.*own push/i],
     ['`expected_remote`', /same guarded push.*next window/i],
@@ -37,8 +37,7 @@ test('row budgets stop exhausted retries and escalate once before dispatch', () 
 });
 
 test('review closure aggregates required ids once per row before carried retries', () => {
-  const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
-  const review = fixWave.split('\n## Review before push\n')[1].split('\n## Re-review task\n')[0].replaceAll('\\|', '|');
+  const review = wavePush.split('\n## Review before push\n')[1].split('\n## Re-review task\n')[0].replaceAll('\\|', '|');
   for (const token of [
     'checkpoint ends with `counted` false',
     'evaluate each ledger row once over all its required ids',
@@ -54,7 +53,7 @@ test('review closure aggregates required ids once per row before carried retries
   assert.match(review, /every carried `regression:` id in every reviewer task/);
   assert.match(review, /require its `resolved` closure on the reviewed range at every pass, even after exhaustion/);
   assert.match(review, /exclude waiting ids from required closure IDs, carried retries and both push conditions too, but leave them open/);
-  const push = fixWave.split('\n## Evidence after push\n')[1];
+  const push = wavePush.split('\n## Evidence after push\n')[1];
   assert.match(push, /locally rewritten head apply the same exclusions/);
   assert.match(push, /On a second required trigger, end the iteration without pushing\. Only in standing delivery \(`deliver`, `deliver-nits`\), take the next iteration's Sync admission\. Otherwise \(including on a final pick\), restore any outstanding rewrite through Sync and report the obstacle\./);
 });
@@ -64,7 +63,7 @@ test('sync admission excludes only the unchanged retained sync prerequisite at b
   const sync = wave.split('\n## Sync\n')[1].split('\n### Final rebase\n')[0];
   assert.match(sync, /before wave work and again before push[\s\S]*Exclude only the unchanged retained sync prerequisite/);
   assert.match(sync, /new or changed trigger[\s\S]*required/i);
-  assert.match(wave.split('\n## Evidence after push\n')[1], /^\nRun Sync's local merge-tree check and apply its trigger exclusions\./);
+  assert.match(wavePush.split('\n## Evidence after push\n')[1], /^\nRun Sync's local merge-tree check and apply its trigger exclusions\./);
 });
 
 test('finding artifacts separate ordinary blockers, group stale-spec blockers and batch selected nits', () => {
@@ -101,7 +100,7 @@ test('finding artifacts separate ordinary blockers, group stale-spec blockers an
 
 test('admission preserves failed companion work and charges only ordinary source results', () => {
   const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
-  const admission = fixWave.split('\n### Admission\n')[1]?.split('\n## Review before push\n')[0];
+  const admission = fixWave.split('\n### Admission\n')[1];
   const persona = readFileSync(new URL('agents/loop-implementer.md', root), 'utf8');
   const companion = persona.split('\n## Outside-ledger result\n')[1]?.split('\n## Boundaries\n')[0];
   assert.ok(admission && companion);
@@ -165,7 +164,7 @@ test('shared context leaves solution and commit contracts to each harness tail',
 test('pi file findings dispatch companion loop rows while sync keeps implementer helpers', () => {
   const fixWave = readFileSync(new URL('skills/gatekeep-pr/reference/fix-wave.md', root), 'utf8');
   const sync = fixWave.split('\n## Sync\n')[1].split('\n## Wave\n')[0];
-  const wave = fixWave.split('\n## Wave\n')[1].split('\n## Review before push\n')[0];
+  const wave = fixWave.split('\n## Wave\n')[1];
   for (const token of [
     'target: <row>', 'Leg: gatekeep', 'pending:',
     'iteration: <i>', 'spec: <absolute derived spec>', 'ledger: <absolute ledger>',
@@ -177,7 +176,7 @@ test('pi file findings dispatch companion loop rows while sync keeps implementer
   assert.doesNotMatch(wave, /For each file payload[^\n]*dispatch one fresh implementer/);
   assert.match(sync, /fresh conflict-stop implementer/);
   assert.match(sync, /fresh implementer to merge/);
-  const review = fixWave.split('\n## Review before push\n')[1].split('\n## Re-review task\n')[0];
+  const review = wavePush.split('\n## Review before push\n')[1].split('\n## Re-review task\n')[0];
   assert.doesNotMatch(review, /fresh implementer/);
   assert.match(review, /Row dispatch/);
   const skill = readFileSync(new URL('skills/gatekeep-pr/SKILL.md', root), 'utf8');

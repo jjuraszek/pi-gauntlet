@@ -68,6 +68,7 @@ const sites = [
   'skills/gauntlet/implement/loop/coordinated-legs.md',
   'skills/gauntlet/implement/loop/unreachable-returns.md',
   'skills/gatekeep-pr/reference/fix-wave.md',
+  'skills/gatekeep-pr/reference/fix-wave-push.md',
   'skills/gatekeep-pr/reference/post-selection-loop.md',
   'skills/gatekeep-pr/reference/menus.md',
   'skills/chase-bug/hotfix.md',

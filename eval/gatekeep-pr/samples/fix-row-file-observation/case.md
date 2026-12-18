@@ -3,6 +3,7 @@ bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/menus.md
 bundle-: skills/gatekeep-pr/reference/findings.md
 bundle-: skills/gatekeep-pr/reference/post-selection-loop.md
+bundle-: skills/gatekeep-pr/reference/delivery-exit.md
 bundle-: skills/gatekeep-pr/reference/cleanup.md
 bundle-: skills/gatekeep-pr/reference/report.md
 bundle-: skills/gatekeep-pr/verification-brief.md

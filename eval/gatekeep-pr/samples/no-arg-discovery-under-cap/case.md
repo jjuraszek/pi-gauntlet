@@ -3,8 +3,10 @@ bundle+: skills/gatekeep-pr/reference/batch.md
 bundle+: agents/pr-gatekeeper.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/post-selection-loop.md
+bundle-: skills/gatekeep-pr/reference/delivery-exit.md
 bundle-: skills/gatekeep-pr/reference/cleanup.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/fix-wave-push.md
 bundle-: skills/gatekeep-pr/reference/reject.md
 bundle-: skills/gauntlet/commit-message.md
 ## Arguments

@@ -82,12 +82,12 @@ An overrule never resumes a course: run Pre-menu refresh and render only, with n
 
 | Menu receiving the command | Next render |
 |---|---|
-| Obstacle, course set or unset | Obstacle again with updated checkpoint; only a later numeric deliver pick resumes work, as after flaky. Never follow Exit check's continue-body result from this command. |
+| Obstacle, course set or unset | Obstacle again with updated checkpoint; only a later numeric deliver pick resumes work, as after flaky. Never follow [Exit check](delivery-exit.md#exit-check)'s continue-body result from this command. |
 | Initial | Initial with the updated report. |
 | Assess-terminal | Assess-terminal with the updated report. |
 | Any above with every merge prerequisite satisfied | Final, with merge under its existing availability. |
 
-Leave assess-posted reviews on GitHub; dismiss nothing. If that review still withholds merging, render the GitHub-side block naming this run's request-changes review and explaining that the developer can dismiss it on GitHub. Never perform dismissal. Assess posts only open contributors; delivery never dispatches an overruled row again. Keep pre-push review of every retained commit, even unpushed commits from an exhausted repair; apply `fix-wave.md`'s overruled closure exclusions.
+Leave assess-posted reviews on GitHub; dismiss nothing. If that review still withholds merging, render the GitHub-side block naming this run's request-changes review and explaining that the developer can dismiss it on GitHub. Never perform dismissal. Assess posts only open contributors; delivery never dispatches an overruled row again. Keep pre-push review of every retained commit, even unpushed commits from an exhausted repair; apply `fix-wave-push.md`'s overruled closure exclusions.
 
 For an overruled requirement gap, mark only the scope row whose gap L# was overruled `not covered - overruled in this run` in AC coverage; never claim it covered. Other rows retain their outcomes; still-open contributors still block. In part two of every later report name the set-aside problems in one sentence, for example "You set aside one problem for this run: <what>"; show evidence includes their annotation. Keep dispositions in this run's record only; a later run judges afresh.
 

@@ -4,6 +4,7 @@ bundle+: skills/chase-bug/reference/verdict-report.md
 bundle-: skills/gatekeep-pr/reference/sync.md
 bundle-: skills/gatekeep-pr/reference/cleanup.md
 bundle-: skills/gatekeep-pr/reference/fix-wave.md
+bundle-: skills/gatekeep-pr/reference/fix-wave-push.md
 bundle-: skills/gauntlet/commit-message.md
 ## Entry
 
