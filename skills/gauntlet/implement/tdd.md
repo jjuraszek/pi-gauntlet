@@ -142,19 +142,7 @@ Next failing test for next behavior.
 
 ## Common Rationalizations
 
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
-| "Already manually tested" | Ad-hoc ≠ systematic. No record, can't re-run. |
-| "Deleting X hours is wasteful" | Sunk cost fallacy. Keeping unverified code is technical debt. |
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
-| "Need to explore first" | Fine. Throw away exploration, start with TDD. |
-| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
-| "TDD will slow me down" | TDD faster than debugging. Pragmatic = test-first. |
-| "Existing code has no tests" | You're improving it. Add tests for the code you're changing. |
-| "This is different because..." | It's not. Follow the process. |
+Read [tdd-rationalizations.md](tdd-rationalizations.md) now if you catch yourself justifying a shortcut.
 
 ## Red Flags — STOP and Start Over
 
@@ -166,6 +154,9 @@ If you catch yourself doing any of these, stop immediately:
 - Can't explain why test failed
 - Rationalizing "just this once"
 - "I already manually tested it"
+- "Tests after achieve the same purpose"
+- "It's about spirit not ritual"
+- "This is different because..."
 - "Keep as reference" or "adapt existing code"
 - "Already spent X hours, deleting is wasteful"
 - "TDD is dogmatic, I'm being pragmatic"
@@ -189,12 +180,7 @@ Can't check all boxes? You skipped TDD. Start over.
 
 ## When Stuck
 
-| Problem | Solution |
-|---------|----------|
-| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
-| Test too complicated | Design too complicated. Simplify interface. |
-| Must mock everything | Code too coupled. Use dependency injection. |
-| Test setup huge | Extract helpers. Still complex? Simplify design. |
+Read [tdd-when-stuck.md](tdd-when-stuck.md) now if you cannot write the next test or its setup gets too complex.
 
 ## Debugging Integration
 
@@ -209,10 +195,7 @@ When adding mocks or test utilities, read `testing-anti-patterns.md` in the dire
 
 ## Reference
 
-Read these directly when you need them:
-- `tdd-rationalizations.md` — Extended rationalization discussion
-- `tdd-examples.md` — More good/bad code examples, bug fix walkthrough
-- `tdd-when-stuck.md` — Extended solutions for common blockers
+Read [tdd-examples.md](tdd-examples.md) for good and bad code examples and a bug fix walkthrough.
 
 ## Final Rule
 
