@@ -33,7 +33,7 @@ Start the message with `gauntlet: stuck` followed on that line by the concrete s
 | No delivery target configured | Stage 2 reported skipped - never silently passed |
 | Missing write capability | Full verification + every write half that exists this run emitted for manual execution |
 | Unmet synthesized AC | Non-blocking proposal under `synthesized AC gaps: soft` (default); same verdict matrix as authored ACs under `block` |
-| Ratified `proposed descope` + `descope edits: strikethrough` | Body edit joins the batched write: body -> comment -> status |
+| Ratified `proposed descope` + `descope edits: strikethrough` | Read [descope edits](reference/descope-edits.md) for the batched write: body -> comment -> status |
 
 ## Overview
 
@@ -51,7 +51,7 @@ delivery target is reported **skipped**, never silently passed. A `satisfied`
 verdict is never granted on a code permalink alone when the AC demands
 observable behavior.
 
-**First pass: write the delivered status.** Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Use `In review` on GitHub and `Ready` on Linear unless `target state` names another status or `off`. Offer the final status only at the second pass's final prompt.
+**First pass: write the delivered status.** Read [delivery overrides](reference/delivery-overrides.md) before resolving `## delivery` slots. Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Use `In review` on GitHub and `Ready` on Linear unless `target state` names another status or `off`. Offer the final status only at the second pass's final prompt.
 
 Run on an explicit request naming the ticket or a delivery-check pick after a [PR gate merge](../gatekeep-pr/reference/menus.md#post) or [ship squash](../gauntlet/ship/ship.md). Both offer the check for a resolved ticket and recommend it only when landed work covers every acceptance row, repository proof passes, no deliverable PR remains open, and the ticket is open and neither delivered nor final. Keep verification and the helper's repository access read-only (no builds or branch, tag or worktree mutation). Never modify the caller's checkout. Gate tracker writes in the asking session. Only the asking session may run a [documented second-pass step](reference/second-pass.md#take-a-pick) that changes a repository, and only after the human picks its row. Run any repository file it invokes from the read-only export of the verified default-branch revision.
 
@@ -173,15 +173,14 @@ no AC survives extraction, synthesis and sorting, list the entries without verdi
 "cannot verify a ticket that asserts nothing" - never continue with zero
 criteria.
 
-On any comment starting `Delivered:`, read [Records and pass selection](reference/second-pass.md#records-and-pass-selection) regardless of overrides. Match records to the shipped SHA from stage 1. Without a matching record, take the first pass.
+On any comment starting `Delivered:`, read [Idempotency and concurrency](reference/delivery-overrides.md#idempotency-and-concurrency) and [Records and pass selection](reference/second-pass.md#records-and-pass-selection) regardless of overrides. Match records to the shipped SHA from stage 1. Without a matching record, take the first pass.
 
 Body-only repair takes precedence when `descope edits: strikethrough` is configured: if a trusted record (or an unverified first-pass marker) records a `proposed descope` whose matching AC line
 in the body is still unstruck, the run is **not** "already recorded" - it
 takes the gated body-only repair path. Complete stage 1, including open-PR
 checks and proof in every applicable repository, and resolve the marker SHA
 against that proof. Retain the full landed sets in the handoff or inline
-baseline for the approval reread. Skip stages 2 and 3. Present the strike
-at the confirmation gate. After approval and a matching reread, edit only
+baseline for the approval reread. Skip stages 2 and 3. Read [descope edits](reference/descope-edits.md) to present the strike at the confirmation gate. After approval and a matching reread, edit only
 the body - no duplicate comment, no status advance.
 
 **Stage 1 - Merge landed.** One ordered algorithm, not a toolbox:
@@ -334,6 +333,8 @@ advance, no delivery comment, no marker. In either pass report the entries as no
 a deliberate, narrow exception to write-nothing-on-failure, behind the same
 explicit yes-gate as the success path. Never posted unprompted.
 
+With `descope edits: strikethrough` and a `proposed descope`, read [descope edits](reference/descope-edits.md) before preparing the gate.
+
 All-clear path -> **one confirmation gate**: present the shipped SHA,
 deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
@@ -350,8 +351,7 @@ At the ordinary prompt, treat option `1` or typed `yes` as explicit approval; op
 unrecognized/non-approval reply means no write. On approval, one batched
 write. The numbered steps below are the
 ordinary-run shape; when a ratified descope strike is in play, the
-body-edit half precedes step 1 - see the `descope edits` paragraph below
-for its mechanics, not repeated here:
+body-edit half precedes step 1:
 
 1. **Evidence comment** - marker line `Delivered: <sha>` as the first line,
    the deliverable set (PR links), stage 2 outcome (or "skipped: no
@@ -366,98 +366,6 @@ terminal stop before any approved half, even with no planning status: report
 the terminal state and stop without writing. Otherwise, if ACs or status
 changed since gather, re-present the delta instead of writing. Declining the
 gate = no write, report stays in-session.
-
-When `descope edits: strikethrough` is configured and the approval
-ratifies one or more `proposed descope` ACs, the batched write gains a
-body-edit half, ordered **body edit -> evidence comment -> status
-advance** - a partial failure never leaves a status advanced against a
-body still advertising a descoped AC. A failed body-edit half aborts the
-remaining halves outright: the comment and status advance do not run. Any
-partial failure reports exactly which halves landed and which did not.
-The edit strikes exactly the ratified AC lines and nothing else: the AC's
-list item is preserved, its text struck, and a one-line reason appended -
-`- [ ] ~~<AC text>~~ - descoped: <one-line reason>`. The checkbox is
-rendered exactly as found (`- [x]` stays `- [x]`, `- [ ]` stays `- [ ]`) -
-the edit never flips checked state. The reason is one sentence drafted
-from the verdict's evidence, never invented.
-
-Strike-target identity: the target is the AC-section list item whose
-normalized text equals the verdict's AC text - normalize by stripping the
-list marker and checkbox, collapsing internal whitespace, and comparing
-the remaining text case-insensitively. When `AC location` is not
-the ticket body, or no unique matching list item exists (synthesized,
-prose, duplicate, or multi-line ACs), the strike is skipped for that AC,
-reported as skipped at the gate, and the evidence comment carries the
-descope record alone. A line already containing `~~` and `- descoped:`
-counts as struck and is skipped.
-
-Both zero-config edit verbs replace the whole body, so the strike is
-applied as a surgical patch against the freshly re-fetched body at write
-time - never by replaying the gather-time snapshot. If the target lines
-moved or changed, re-present the delta instead of writing.
-
-The exact before/after of the struck lines is presented at the same
-single confirmation gate as the comment and status - one approval covers
-all halves, including every proposed strike; there is no per-strike
-subset selection, so objecting to one strike declines the whole gate this
-round. Descope edits occur only on the all-clear batched write - the
-failure path writes no body edit.
-
-## Idempotency and concurrency
-
-Append-only, at-least-once for comments - a comment is never edited once
-posted. The ratified-descope body strike is the one sanctioned in-place
-body edit; it does not change this comment guarantee. In the first pass, skip a
-duplicate comment only for a trusted record or permitted unverified marker for
-the same shipped SHA. Count an ignored record as absent. Still offer the status
-write if the available, enabled delivered status was not reached on the prior run (comment-landed /
-status-failed repair). A newer shipped SHA -> a fresh comment, never an
-edit. No cross-run lock: two concurrent runs can both pass the marker check
-and double-post; the pre-write re-fetch narrows but does not close the
-window - a rare duplicate comment is harmless noise, never corrupting.
-Evidence binds to the stage-1 SHA, so a default-branch advance mid-run
-leaves prior evidence valid; a later re-run produces a fresh comment for
-the newer SHA.
-
-## The `## delivery` overrides contract
-
-| Slot | Meaning | Default (unset) |
-|---|---|---|
-| `target state` | Delivered status name; `off` - comment only | The tracker's delivered status (`In review` on GitHub, `Ready` on Linear) |
-| `deploy watch` | Workflow/command to await before the target check | none |
-| `delivery target` | URL / health endpoint / registry query / command + success predicate reflecting the shipped SHA (`<sha>` substituted) | none - stage 2 skipped, reported |
-| `environment <name>` | Read-only command that prints the revision running on this environment; use the [verified revision and proof rules](reference/second-pass.md#environment-proof) | No proof for this environment |
-| `production` | Environment name, or `default branch` to use stage 1's landing proof | No production named |
-| `delivery target environment` | Environment proved by the existing delivery target when no separate environment proof is named | No named environment for the target |
-| `timeout` | Upper bound on stage 2 (watch + target check), and separately on each environment proof or named check | 10 minutes |
-| `browser evidence` | When/how to capture UI evidence (requires a browser tool) | never |
-| `ref convention` | How commits/PRs reference tickets (e.g. `(ref ABC-123)`) | the reference a run writes: the `refs:` form, else `(ref <ticket-id>)` |
-| `AC location` | Where ACs live if not the ticket body | ticket body |
-| `synthesized AC gaps` | `block` or `soft` - whether an unmet synthesized AC produces a blocking `unexplained gap` or a non-blocking proposal | `soft` |
-| `descope edits` | `strikethrough` - on gate approval, strike ratified `proposed descope` AC lines in the ticket body | none - no body edits ever |
-
-Worked example:
-
-```markdown
-# check-delivery
-## delivery
-- target state: Ready
-- deploy watch: gh run watch --workflow deploy.yml (run for <sha>)
-- delivery target: curl -fsS https://staging.example.com/version | grep <sha>
-- timeout: 15m
-- ref convention: (ref ABC-123)
-```
-
-Credentials are the declared command's own concern - a credential failure
-is a stage-2 failure, not a skip. This slot table is the thin-wrapper
-contract: a consumer's closeout prompt reduces to `# check-delivery` `## delivery` plus
-a one-line wrapper invoking this skill. Worktree cleanup is out of scope -
-that belongs to `../gauntlet/ship/ship.md`.
-
-Malformed slot values fail safe, with one warning per invocation naming the
-bad value: `synthesized AC gaps` treats anything other than `block`/`soft`
-as `soft`; `descope edits` treats anything other than `strikethrough` as
-unset (no body edits).
 
 ## Rationalization table
 
