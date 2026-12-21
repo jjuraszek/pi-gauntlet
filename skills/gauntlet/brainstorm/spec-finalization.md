@@ -6,7 +6,7 @@ Spec-writing replaces the context draft, in this exact order:
 
 1. `Read` the draft in full - **immediately before** the overwrite. Without this, a
    pruned questionary plus a full-replacement `write` destroys the only copy of the
-   gathered context at the moment it feeds the spec.
+   gathered context at the moment it feeds the spec. Retain the draft's `Verified prior delivery:` block for [Spec Council](#spec-council).
 2. Write the spec with the `write` tool (**full replacement**) at the spec path.
    After the mandatory draft read and before the full replacement, apply
    `ticket-acceptance.md`'s row-production branch to the approved two-round design plus the original prompt.
@@ -56,6 +56,8 @@ The first four are the inline **lint**: run them here and fix what they surface.
 ## Spec Council
 
 Exclude drafted rows from `Human input (verbatim; off-limits for over-spec)`; they are spec requirements, not a ticket snapshot. Keep the original prompt, ticket snapshot, PR input, and human scope answers in today's transport.
+
+For `council.md`, pass the `Verified prior delivery:` block from the gather draft's `## External context` separately from `Human input`. Include each ref's owning-leg target-base ancestry, carried-spec coverage and landed evidence for the exact row or share. Without a gather draft (redraw or spec-only PR), use only the recorded gather verification in the spec's `## Problem`. Pass `none` when no record exists; never use a bare `delivered:` disposition or trailer as verification.
 
 Before dispatching the worker below, resolve `../documentation-impact.md` relative to this loaded reference as one absolute `<DOCUMENTATION_IMPACT_GUIDELINE>` path value. Pass that value in the worker task; do not add it to the spec.
 

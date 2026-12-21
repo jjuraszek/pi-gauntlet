@@ -185,7 +185,7 @@ test('ticket shaping and spec writing share the boundary without copying the int
   assert.match(read('skills/shape-ticket/reference/ac-integrity-gate.md'), /If no criterion remains, recover a real criterion or park the ticket/);
 });
 
-test('drafted requirements are protected in each actual critique task and the applier body', () => {
+test('critique tasks separate verified delivery from human input and protect drafted requirements', () => {
   const council = read('skills/gauntlet/brainstorm/council.md');
   const token = '<CRITIQUE_PROTECTIONS>';
   const starts = ['task: "Problem statement: <the problem', 'task: "Problem statement: <paste>', 'task: "Problem statement: <same problem'];
@@ -194,9 +194,15 @@ test('drafted requirements are protected in each actual critique task and the ap
     assert.ok(at >= 0, start);
     const task = council.slice(at, council.indexOf('\n```', at)).split('\n    output:')[0];
     assert.equal(task.split(token).length - 1, 1, start);
+    assert.match(task, /"Human input \(verbatim; off-limits for over-spec\):\\n```\\n.*\\n```\\n" \+\n\s*"Verified prior delivery:\\n<PRIOR_DELIVERY>\\n"/, start);
   }
   const tasks = [read('agents/spec-council-applier.md').split('\n---\n')[1]];
   const finalization = read('skills/gauntlet/brainstorm/spec-finalization.md');
+  const handoff = finalization.split('## Spec Council\n')[1].split('## User Review Gate')[0];
+  assert.match(handoff, /`Verified prior delivery:`.*`## External context`.*ancestry.*carried-spec.*landed evidence/);
+  assert.match(handoff, /without.*gather draft.*recorded gather verification.*`## Problem`/i);
+  assert.match(handoff, /`none`.*never.*`delivered:`.*verification/i);
+  assert.match(handoff, /every retained PR title and body verbatim.*ticket AC snapshot.*full question and the user's answer/);
   const worker = finalization.match(/subagent\(\{ agent: "worker",[\s\S]*?task:\n([\s\S]*?)\n```/);
   assert.ok(worker, 'actual worker dispatch task');
   tasks.push(worker[1]);
@@ -695,7 +701,7 @@ test('council file boundaries, applier rollback and ordered handoff are explicit
   assert.doesNotMatch(chair, /reads:|injects their contents/);
   for (const marker of ['usableMemberPaths.join', 'non-empty', '^consensus:', '^lean:', 'same model', 'inherited model']) assert.ok(chair.includes(marker), marker);
   const applier = text.slice(text.indexOf('agent: "spec-council-applier"'), text.indexOf('\n```', text.indexOf('agent: "spec-council-applier"')));
-  for (const marker of ['async: false', 'cwd: "<abs worktree path>"', 'needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000', 'Human input (verbatim; off-limits for over-spec)', 'External context fetched during brainstorming:', 'ticket reference + body/comments', 'none', 'usableMemberPaths.join']) assert.ok(applier.includes(marker), marker);
+  for (const marker of ['async: false', 'cwd: "<abs worktree path>"', 'needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000', 'Human input (verbatim; off-limits for over-spec)', "External context fetched during brainstorming: <ticket reference + body/comments, or 'none'>.", 'usableMemberPaths.join']) assert.ok(applier.includes(marker), marker);
   assert.doesNotMatch(applier, /\b(?:model|output|reads):/);
   for (const marker of ['cp <spec> <tmpdir>/spec.before.md', 'git -C <wt> status --porcelain --untracked-files=all > <tmpdir>/status.before', '^Applied:', '^Deferred:', '^Rejected:', "grep -c 'raised-by:'", "grep -Ec '^- \\[(blocker|major|minor)\\]'", 'restore before retry', 'Second failure', 'restore again', 'zero', 'audit.md', 'already-dirty paths', 'accepted gap', 'checkout --', 'reverted applier edit outside the spec:']) assert.ok(text.includes(marker), marker);
   const after = text.slice(text.indexOf('### 4'));
