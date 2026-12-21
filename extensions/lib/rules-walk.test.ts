@@ -76,13 +76,42 @@ test("excludes optional sources before scanning without exposing aliases or lowe
   for (const rev of [undefined, "HEAD"]) {
     for (const excludeNames of [["review.md", "README.md", "gauntlet.md"], ["Docs/Rubric.md", "private.md", "REVIEW-baseline.md"]]) {
       const result = walkRules({ worktree, rev, excludeNames, includeReview: true, includeReadme: true, includeOverrides: true,
-        linkFrom: ["AGENTS.md", "README.md", "REVIEW.md"] });
+        includeEntries: true, linkFrom: ["AGENTS.md", "README.md", "REVIEW.md"] });
+      assert.deepEqual(result.entries, [{ path: "AGENTS.md", kind: "agents" }]);
       assert.equal(result.review, null);
       assert.equal(result.readme, null);
       assert.equal(result.overrides, null);
       assert.deepEqual(result.rules, ["AGENTS.md"]);
       assert.deepEqual(result.missing, []);
     }
+  }
+});
+
+test("orders canonical entries by their earliest source tier, not discovery order or basename", t => {
+  const worktree = fixture(t, {
+    "REVIEW.md": "", "AGENTS.md": "[guide](pkg/local.md) [readme](README.md) [linked](other/AGENTS.md) [config](gauntlet.md)",
+    "ARCHITECTURE.md": "", "pkg/local.md": "", "pkg/design.md": "", "other/AGENTS.md": "[ignored](second.md)",
+    "README.md": "", "gauntlet.md": "",
+  });
+  symlinkSync("local.md", join(worktree, "pkg/CLAUDE.md"));
+  symlinkSync("design.md", join(worktree, "pkg/ARCHITECTURE.md"));
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    const options = { worktree, rev, paths: ["pkg/new/file"], includeReview: true, includeReadme: true, includeOverrides: true };
+    const legacy = walkRules(options);
+    assert.ok(!("entries" in legacy));
+    const { entries, ...rest } = walkRules({ ...options, includeEntries: true });
+    assert.deepEqual(rest, legacy);
+    assert.deepEqual(entries, [
+      { path: "REVIEW.md", kind: "review" },
+      { path: "AGENTS.md", kind: "agents" },
+      { path: "pkg/local.md", kind: "agents" },
+      { path: "ARCHITECTURE.md", kind: "architecture" },
+      { path: "pkg/design.md", kind: "architecture" },
+      { path: "README.md", kind: "readme" },
+      { path: "other/AGENTS.md", kind: "link" },
+      { path: "gauntlet.md", kind: "link" },
+    ]);
   }
 });
 

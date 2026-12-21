@@ -41,7 +41,11 @@ test("merges path sources and filters guides and targets before scanning in both
   const root = fixture(t);
   const env = { ...process.env, ...isolatedGitEnv(root) };
   const git = (...args) => execFileSync("git", args, { cwd: root, env });
-  for (const dir of ["pkg", "added", "docs", ".pi"]) mkdirSync(join(root, dir));
+  const multiline = "space and\nnewline";
+  for (const dir of ["pkg", "added", "docs", ".pi", multiline]) mkdirSync(join(root, dir));
+  writeFileSync(join(root, multiline, "ARCHITECTURE.md"), "");
+  writeFileSync(join(root, "selected.json"), JSON.stringify([`${multiline}/file`]));
+  writeFileSync(join(root, "empty.json"), "[]");
   for (const [file, text] of Object.entries({
     "paths": "\npkg/new.ts\r\n  \n", "pkg/AGENTS.md": "[ignored](skip.md) docs/plain.md `docs/code.md` `also-missing.md`",
     "pkg/CLAUDE.md": "[not selected](no.md)", "docs/plain.md": "[no recursion](two.md)", "docs/code.md": "",
@@ -61,6 +65,7 @@ test("merges path sources and filters guides and targets before scanning in both
   for (const pin of [[], ["--rev", "HEAD^"]]) {
     const base = ["--worktree", root, ...pin, "--format", "json"];
     const result = run(...base, "--paths-file", join(root, "paths"), "--path", "docs", "--diff", "HEAD^..HEAD",
+      "--paths-json", join(root, "selected.json"),
       "--link-from", "AGENTS.md,README.md,REVIEW.md", "--include-review", "--include-readme", "--include-overrides",
       "--include-plain-paths", "--exclude-name", "SKIP.md", "--exclude-name", "Docs/Secret.md",
       "--existing-rule", "legacy.md", "--existing-rule", "missing: prior.md", "--existing-rule", "alias.md");
@@ -68,7 +73,7 @@ test("merges path sources and filters guides and targets before scanning in both
     const data = JSON.parse(result.stdout);
     assert.equal(result.stdout, JSON.stringify(data) + "\n");
     assert.deepEqual(data.rules.toSorted(), ["added/ARCHITECTURE.md", "docs/ARCHITECTURE.md", "docs/code.md", "docs/plain.md",
-      "legacy.md", "pkg/AGENTS.md", "pkg/CLAUDE.md", "policy.md", "read.md"]);
+      "legacy.md", "pkg/AGENTS.md", "pkg/CLAUDE.md", "policy.md", "read.md", `${multiline}/ARCHITECTURE.md`]);
     assert.deepEqual(data.entries.map(entry => entry.path), data.rules);
     assert.deepEqual(data.entries.filter(entry => ["docs/plain.md", "docs/code.md"].includes(entry.path)), [
       { path: "docs/plain.md", kind: "linked", governingDirs: ["pkg"] },
@@ -79,6 +84,12 @@ test("merges path sources and filters guides and targets before scanning in both
     assert.equal(data.overrides, ".pi/gauntlet.md");
     assert.equal(data.readme, "README.md");
     assert.equal(data.review, "REVIEW.md");
+    const empty = run(...base, "--paths-json", join(root, "empty.json"), "--include-entries", "--include-review");
+    assert.equal(empty.status, 0, empty.stderr);
+    assert.equal(JSON.parse(empty.stdout).pathsUnresolved, true);
+    assert.deepEqual(JSON.parse(empty.stdout).entries, [
+      { path: "REVIEW.md", kind: "review" }, { path: "docs/secret.md", kind: "agents" },
+    ]);
     const disabled = run(...base, "--link-from", "README.md,REVIEW.md", "--exclude-name", "agents.md");
     assert.equal(disabled.status, 0, disabled.stderr);
     assert.deepEqual(JSON.parse(disabled.stdout).rules, []);
@@ -140,13 +151,56 @@ test("ticket scouts read root and candidate rules relative to each checkout", t 
   }
 });
 
+test("housekeeping compiles selected guides and links from the rules revision", t => {
+  const skill = join(import.meta.dirname, "../skills/housekeeping");
+  const select = readFileSync(join(skill, "reference/select.md"), "utf8");
+  assert.match(select, /<run>\/selected-paths\.json.*"files".*"specs"/);
+  const check = readFileSync(join(skill, "reference/check.md"), "utf8");
+  assert.ok(check.includes('uv run "<abs housekeeping/scripts/rules_walk.py>" --root "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"'));
+  assert.doesNotMatch(check, /in every directory on the path|<root>\/ARCHITECTURE\.md/);
+  assert.match(check, /git -C <root> show <merge-base>:<path>/);
+  assert.match(check, /nonzero exit.*stop Check/i);
+
+  const root = fixture(t);
+  const env = { ...process.env, ...isolatedGitEnv(root) };
+  const git = (...args) => execFileSync("git", args, { cwd: root, env, encoding: "utf8" }).trim();
+  mkdirSync(join(root, "web"));
+  writeFileSync(join(root, "web/ARCHITECTURE.md"), "[base](base.md) [skip](review-baseline.md)");
+  writeFileSync(join(root, "web/base.md"), "");
+  writeFileSync(join(root, "web/review-baseline.md"), "");
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "Base");
+  const rev = git("rev-parse", "HEAD");
+  writeFileSync(join(root, "web/ARCHITECTURE.md"), "[head](head.md)");
+  writeFileSync(join(root, "web/head.md"), "");
+  const selection = join(root, "selected-paths.json");
+  writeFileSync(selection, JSON.stringify({ files: [], specs: ["web/doc/specs/new.md"] }));
+  for (const [args, link] of [[[], "head.md"], [["--rev", rev], "base.md"]]) {
+    const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...args,
+      "--selection-json", selection], { encoding: "utf8", env });
+    assert.deepEqual(JSON.parse(output).sources, [
+      { tier: 4, kind: "architecture", path: "web/ARCHITECTURE.md" }, { tier: 5, kind: "link", path: `web/${link}` },
+    ]);
+  }
+});
+
 test("invalid arguments and failed Git operations produce no partial lines", t => {
   const root = fixture(t);
   writeFileSync(join(root, "AGENTS.md"), "");
   execFileSync("git", ["init", "-q", root]);
+  for (const text of ["[", "{}", '["file", null]']) {
+    const path = join(root, "paths.json");
+    writeFileSync(path, text);
+    const result = run("--worktree", root, "--paths-json", path);
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.trim());
+    assert.equal(result.stdout, "");
+  }
   for (const [args, hint] of [
     [[], /worktree/], [["--bad"], /bad/], [["--worktree", join(root, "absent")], /absent/],
     [["--worktree", root, "--paths-file", "not-here.txt"], /not-here/],
+    [["--worktree", root, "--paths-json", "not-here.json"], /not-here/],
     [["--worktree", root, "--format", "yaml"], /format/],
     [["--worktree", root, "--rev", "invalid"], /invalid/],
     [["--worktree", root, "--diff", "unknown..HEAD"], /unknown/],

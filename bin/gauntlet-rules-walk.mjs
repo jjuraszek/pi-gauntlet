@@ -199,6 +199,8 @@ function walkRules(options) {
     for (const path of diff.split("\0")) if (path) paths.push(path);
   }
   const rules = /* @__PURE__ */ new Map();
+  const agents = /* @__PURE__ */ new Set();
+  const architecture = /* @__PURE__ */ new Set();
   const missing = /* @__PURE__ */ new Set();
   const scanned = /* @__PURE__ */ new Map();
   const exclusions = new Set(options.excludeNames?.map((name) => name.toLowerCase()));
@@ -232,7 +234,10 @@ function walkRules(options) {
     } else {
       rules.set(entry.path, { path: entry.path, kind: guide ? "guide" : "linked", governingDirs: [governingDir] });
     }
-    if (guide) scan(target, entry.path, governingDir);
+    if (guide) {
+      if (options.includeEntries) (target === "ARCHITECTURE.md" ? architecture : agents).add(entry.path);
+      scan(target, entry.path, governingDir);
+    }
   }
   function scan(name, path, governingDir = ".") {
     if (!linkFrom.includes(name)) return;
@@ -268,14 +273,30 @@ function walkRules(options) {
   const readme = options.includeReadme ? optional("README.md")?.admitted ?? null : null;
   if (options.includeReview && review) scan("REVIEW.md", review);
   if (readme && !isRubric(readme)) scan("README.md", readme);
+  const overrides = options.includeOverrides ? locations.values().map(optional).find(Boolean)?.admitted ?? null : null;
+  function orderedEntries() {
+    const tiers = [
+      ["review", [options.includeReview ? review : null]],
+      ["agents", agents],
+      ["architecture", architecture],
+      ["readme", [readme]],
+      ["link", rules.keys()],
+      ["overrides", [overrides]]
+    ];
+    const entries = /* @__PURE__ */ new Map();
+    for (const [kind, paths2] of tiers) {
+      for (const path of paths2) if (path && !entries.has(path)) entries.set(path, kind);
+    }
+    return Array.from(entries, ([path, kind]) => ({ path, kind }));
+  }
   return {
     mode: rev === void 0 ? "checkout" : "rev",
     rev: rev ?? null,
     pathsUnresolved: !paths.length,
     rules: [...rules.keys()],
-    entries: [...rules.values()],
+    entries: options.includeEntries ? orderedEntries() : [...rules.values()],
     missing: [...missing],
-    ...options.includeOverrides && { overrides: locations.values().map(optional).find(Boolean)?.admitted ?? null },
+    ...options.includeOverrides && { overrides },
     ...options.includeReview && { review },
     ...options.includeReadme && { readme }
   };
@@ -283,12 +304,14 @@ function walkRules(options) {
 
 // src/bins/gauntlet-rules-walk.mjs
 var usage = `usage: gauntlet-rules-walk --worktree <dir> [--rev <sha>] [--format lines|json]
-  [--path <p> ...] [--paths-file <path>] [--diff <range>] [--existing-rule <p> ...]
-  [--include-overrides] [--include-review] [--include-readme]
+  [--path <p> ...] [--paths-file <path>] [--paths-json <path>] [--diff <range>]
+  [--existing-rule <p> ...] [--include-overrides] [--include-review] [--include-readme] [--include-entries]
   [--link-from <csv>] [--include-plain-paths] [--exclude-name <name> ...]
 
 Walk the checkout or pinned Git tree from root to each touched directory.
-Use one path per line in --paths-file. By default follow one documentation
+Use one path per line in --paths-file or a JSON array of strings in --paths-json.
+Add --include-entries to --format json for source kinds in tier order.
+By default follow one documentation
 hop from AGENTS.md and CLAUDE.md and print Rules: lines.`;
 function main() {
   const { values } = parseArgs({ options: {
@@ -298,6 +321,7 @@ function main() {
     format: { type: "string", default: "lines" },
     path: { type: "string", multiple: true, default: [] },
     "paths-file": { type: "string" },
+    "paths-json": { type: "string" },
     diff: { type: "string" },
     "existing-rule": { type: "string", multiple: true },
     "link-from": { type: "string" },
@@ -305,6 +329,7 @@ function main() {
     "include-review": { type: "boolean" },
     "include-readme": { type: "boolean" },
     "include-plain-paths": { type: "boolean" },
+    "include-entries": { type: "boolean" },
     "exclude-name": { type: "string", multiple: true }
   } });
   if (values.help) return console.log(usage);
@@ -314,6 +339,13 @@ function main() {
   if (values["paths-file"] !== void 0) {
     const text = readFileSync2(values["paths-file"], "utf8");
     for (const line of text.split(/\r?\n/)) if (line.trim()) paths.push(line);
+  }
+  if (values["paths-json"] !== void 0) {
+    const selected = JSON.parse(readFileSync2(values["paths-json"], "utf8"));
+    if (!Array.isArray(selected) || !selected.every((path) => typeof path === "string")) {
+      throw Error("--paths-json requires a JSON array of path strings");
+    }
+    for (const path of selected) paths.push(path);
   }
   const result = walkRules({
     worktree: values.worktree,
@@ -326,6 +358,7 @@ function main() {
     includeReview: values["include-review"],
     includeReadme: values["include-readme"],
     includePlainPaths: values["include-plain-paths"],
+    includeEntries: values["include-entries"],
     excludeNames: values["exclude-name"]
   });
   if (values.format === "json") return console.log(JSON.stringify(result));

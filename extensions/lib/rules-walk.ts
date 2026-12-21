@@ -14,6 +14,7 @@ interface WalkOptions {
   includeReview?: boolean;
   includeReadme?: boolean;
   includePlainPaths?: boolean;
+  includeEntries?: boolean;
   excludeNames?: string[];
 }
 
@@ -173,6 +174,8 @@ export function walkRules(options: WalkOptions) {
     for (const path of diff.split("\0")) if (path) paths.push(path);
   }
   const rules = new Map<string, { path: string; kind: "guide" | "linked"; governingDirs: string[] }>();
+  const agents = new Set<string>();
+  const architecture = new Set<string>();
   const missing = new Set<string>();
   const scanned = new Map<string, { dir: string; target: string }[]>();
   const exclusions = new Set(options.excludeNames?.map(name => name.toLowerCase()));
@@ -208,7 +211,10 @@ export function walkRules(options: WalkOptions) {
     } else {
       rules.set(entry.path, { path: entry.path, kind: guide ? "guide" : "linked", governingDirs: [governingDir] });
     }
-    if (guide) scan(target, entry.path, governingDir);
+    if (guide) {
+      if (options.includeEntries) (target === "ARCHITECTURE.md" ? architecture : agents).add(entry.path);
+      scan(target, entry.path, governingDir);
+    }
   }
 
   function scan(name: string, path: string, governingDir = ".") {
@@ -248,10 +254,31 @@ export function walkRules(options: WalkOptions) {
   const readme = options.includeReadme ? optional("README.md")?.admitted ?? null : null;
   if (options.includeReview && review) scan("REVIEW.md", review);
   if (readme && !isRubric(readme)) scan("README.md", readme);
+  const overrides = options.includeOverrides ? OVERRIDE_LOCATIONS.values().map(optional).find(Boolean)?.admitted ?? null : null;
+
+  function orderedEntries() {
+    // Links can reach a guide before its directory is walked. Assign provenance in tier order.
+    const tiers = [
+      ["review", [options.includeReview ? review : null]],
+      ["agents", agents],
+      ["architecture", architecture],
+      ["readme", [readme]],
+      ["link", rules.keys()],
+      ["overrides", [overrides]],
+    ] as const;
+    const entries = new Map<string, typeof tiers[number][0]>();
+    for (const [kind, paths] of tiers) {
+      for (const path of paths) if (path && !entries.has(path)) entries.set(path, kind);
+    }
+    return Array.from(entries, ([path, kind]) => ({ path, kind }));
+  }
+
   return {
     mode: rev === undefined ? "checkout" : "rev", rev: rev ?? null, pathsUnresolved: !paths.length,
-    rules: [...rules.keys()], entries: [...rules.values()], missing: [...missing],
-    ...(options.includeOverrides && { overrides: OVERRIDE_LOCATIONS.values().map(optional).find(Boolean)?.admitted ?? null }),
+    rules: [...rules.keys()],
+    entries: options.includeEntries ? orderedEntries() : [...rules.values()],
+    missing: [...missing],
+    ...(options.includeOverrides && { overrides }),
     ...(options.includeReview && { review }),
     ...(options.includeReadme && { readme }),
   };

@@ -60,6 +60,8 @@ Resolve dirs once from the session checkout with `gauntlet_setting({ key: "flowG
 
 Skip each candidate in a plan dir before populating either list. Put each surviving candidate in a spec dir in `specs`, sorted, outside `budget`; keep it out of `files`. Sort the remaining paths and take at most `budget` into `files`. Set `budget` to the argument's number, else the budget under `# housekeeping`, else 200; read no other selection setting from the overrides file. Apply rule-source path skips at Check, not here. List files past the budget, symlinks, binary files, and directory candidates with uncommitted changes in `not-checked`, each with its reason. Skip ignored, deleted and plan-dir paths without checking them.
 
+Write the authoritative selection to `<run>/selected-paths.json` as `{"files": [...], "specs": [...]}`. Serialize both final repo-relative path arrays directly from the filtered NUL-delimited Git listings, including empty arrays. Preserve all whitespace and embedded newlines; never transcribe paths from Markdown.
+
 Record `commit` as HEAD of `root` at Select. Record changed line ranges per selected file for a change-based selection. For an unpushed run, record changed line ranges against `origin/<default>`. Keep `commit` as the last unpushed commit; add no remote-head field. Keep `files`, `specs`, `not-checked`, the worktree home and the push target in `<run>/run.md`. With both `files` and `specs` empty, skip Check, Decide and Fix and go to Report. With non-empty `specs` and empty `files`, go to Check.
 
 ## Worktree sequence
