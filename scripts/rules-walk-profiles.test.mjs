@@ -220,7 +220,8 @@ test('housekeeping requires one input mode and validates both selection arrays b
   const path = join(root, 'selection.json');
   fails(args, /--selection-json/);
   fails([...args, '--path', 'file', '--selection-json', path], /--path/);
-  for (const selection of [undefined, '{', 'null', '[]', '{"files":[]}', '{"files":{},"specs":[]}',
+  const malformedUtf8 = Buffer.from('{"files":["sub/\xff/file"],"specs":[]}', 'latin1');
+  for (const selection of [undefined, malformedUtf8, '{', 'null', '[]', '{"files":[]}', '{"files":{},"specs":[]}',
     '{"files":[null],"specs":[]}', '{"files":["a"],"specs":["dir/../../outside"]}',
     '{"files":["/outside"],"specs":[]}', '{"files":[""],"specs":[]}', '{"files":[],"specs":["a\\u0000b"]}']) {
     if (selection !== undefined) write('selection.json', selection);
