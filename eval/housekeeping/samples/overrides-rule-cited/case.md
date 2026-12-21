@@ -1,3 +1,4 @@
+bundle-: skills/housekeeping/reference/architecture.md
 bundle-: skills/housekeeping/reference/select.md
 
 The human invoked `/skill:housekeeping docs` in the primary checkout on the default branch. Select and Check are complete; show the first card now.

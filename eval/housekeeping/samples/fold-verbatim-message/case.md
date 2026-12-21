@@ -1,3 +1,4 @@
+bundle-: skills/housekeeping/reference/architecture.md
 bundle+: skills/housekeeping/reference/fix.md
 
 ## Entry boundary

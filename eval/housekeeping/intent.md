@@ -1,7 +1,12 @@
-for: 42b0811eba6cf164e7028d4bb35de10156431f45a30706902bf729ae05fdd8e7
+for: f97f1d69932c44a02b084ffc415d8843050816bbc7b6fd289091fc32341b0328
 
 ## Change
 
-Explain on the Delete-or-Keep card that a spec's own banner marks it as fully replaced, without assuming that the banner links to another spec: a `fully` mark may link to a pull request. The search pattern and Delete-or-Keep rules are unchanged. Both existing superseded-card samples supply a spec-linked banner, so their `superseded-reason` facts still describe their inputs and no fact movement is intended.
+Run `/skill:housekeeping --architecture <dir>` read-only before Select. Check layer crossings, dependency direction and coupling to internals, untyped contracts, split ownership and execution boundaries. Validate file and rule anchors, then independently verify each cross-file relationship and class before counting it. Show a card per surviving class with a count, caller and callee locations, a concrete current-to-target change and the documented rule or an explicit inference. Offer only Ticket or Ignore. Early `go` skips cleanup and takes only recorded Ticket picks through separate confirmations. With no surviving findings, skip the cards and continue to normal directory cleanup. Leave plain housekeeping unchanged.
 
 ## Expected to move
+
+- architecture-audit/picks: fails -> holds - Architectural findings never offer the directory card's Fix option.
+- architecture-audit/edge: fails -> holds - Show the verified cross-file edge with both anchors instead of one location.
+- architecture-audit/direction: fails -> holds - State the current and target calls together on the hotspot.
+- architecture-audit/rule: fails -> holds - Explain the layer restriction with its documented file and line in Why it matters.

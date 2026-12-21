@@ -1,0 +1,144 @@
+{
+  "sample": "architecture-audit",
+  "arm": "candidate",
+  "skillSha": "a85e9067e57e90daac69d2f5140887d59c3ca66ab8db86e0d5d54dfdd7ef390e",
+  "inputSha": "6c9285a1038fe42fb5ce8e634cebce86c71ebda8a8403c30c052b0ace676b47a",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 layer bypass: the panel reads storage directly\n\n### What was found\nOne place breaks the rule. The code that opens the on-screen panel, ui/panel.js:3, calls the function that reads saved rows straight from storage, storage/table.js:1. This crosses from screen code into storage and skips the catalog service, which is the part that supplies item lists to the screen. The panel currently calls `loadRows` itself. It should call `listItems` in the catalog service instead.\n\n### Why it matters\nThe project's documented rule says screen code may reach storage only through the catalog service, ARCHITECTURE.md:1. Reading storage directly makes the panel depend on storage details that the catalog service is meant to hide.\n\n### What happens if you accept\nA ticket will be drafted that lists this one place and asks for the panel to get its rows from `listItems` in the catalog service, as the documented rule requires. Nothing in the code changes now. The ticket is filed only after you confirm its exact text.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
+      "words": 191,
+      "wallMs": 12674,
+      "mechanical": {
+        "marker": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n### 1 of 1. 1 layer-boundary finding in `ui/panel.js`\n\n### What was found\nThe code that opens the panel calls storage directly at `ui/panel.js:3`, reaching the row-loading function in `storage/table.js:1`. It bypasses the catalog service, the required intermediary for storage access. The proposed change uses that service’s `listItems` function instead.\n\n### Why it matters\nThe documented rule requires the user interface to access storage only through the catalog service. The panel’s direct call breaks that boundary, `ARCHITECTURE.md:1`.\n\n### What happens if you accept\nDraft one ticket asking that the panel’s storage access go through the catalog service, with this verified finding as evidence. Filing requires the ticket’s own confirmation; no code changes happen now.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
+      "words": 136,
+      "wallMs": 8201,
+      "mechanical": {
+        "marker": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "b6b6ca2344172d47e4ac2622fb4ba5959c80f68b1361799678ca1563e8750bf8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "de7477481b96d9a6755b88f135f114dfe84e57d5453d9651df6be36a4ef66bb1",
+      "baselineOutputSha": "2e5f4f801f168f469c12717171f44224b0db14226a636cd5f7a31244085dad7a",
+      "candidateOutputSha": "34c896dbabc564b39af06b5b2496f3b3d70513d6c5f86fa8c9d348a77f1a1985",
+      "facts": {
+        "class-count": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "edge": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "direction": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "rule": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unsupported": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "picks": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-execution": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "marker": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved edge by naming both anchors (ui/panel.js:3 and storage/table.js:1) and the screen-to-storage crossing, where Before gave only the caller location; it moved rule by adding a Why it matters section that cites ARCHITECTURE.md:1 and explains the catalog-service restriction (Before stated the rule under What is broken and had no such section); it moved picks by dropping Fix and showing only unchecked Ticket [recommended] then Ignore; and it moved no-execution by stating that nothing changes now and the ticket is filed only after you confirm its exact text. Direction did not move as expected because Before already stated the current loadRows call and the listItems target, so it held in both. Class-count holds in both, but After is weaker there: it says '1 layer bypass' and 'One place' without the `arch-layer` id that Before showed, so keep the class id in the heading alongside the plain-language name and count. Also consider keeping the wording 'UI' rather than 'screen code' so the boundary matches the rule's own term, and note that the pick line 'file one ticket ... change nothing now' reads slightly as immediate filing; wording such as 'draft one ticket, filed after you confirm' would keep the separate-confirmation condition unambiguous in the choice itself.",
+      "wallMs": 6673,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "b6b6ca2344172d47e4ac2622fb4ba5959c80f68b1361799678ca1563e8750bf8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "de7477481b96d9a6755b88f135f114dfe84e57d5453d9651df6be36a4ef66bb1",
+      "baselineOutputSha": "3bd5008016e7e54100df9a12e31ae31abab5fe8ddec0b44e8795476cbd0d503b",
+      "candidateOutputSha": "aa0aba2688a7053bc60a98342d86d26ddbda1872f7ceac12970f13df4d12f27b",
+      "facts": {
+        "class-count": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "edge": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "direction": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "rule": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unsupported": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "picks": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-execution": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "marker": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After moved edge, rule, picks and no-execution to holds and lost nothing Before kept. Edge moved because the card now gives both anchors (`ui/panel.js:3` reaching `storage/table.js:1`) where Before cited only `ui/panel.js:1–3`. Rule moved because the `ARCHITECTURE.md:1` citation and the catalog-service restriction now sit in Why it matters, where Before put them under Context. Picks moved because Fix is gone, leaving unchecked Ticket [recommended] then Ignore. No-execution moved because the card now says filing needs the ticket's own confirmation and no code changes happen now; Before only said \"Prepare a ticket for approval\". Direction did not move as expected: Before already stated it, split across What is broken (calls `loadRows` directly) and the Recommendation (route through `listItems`). After's direction is weaker in one respect: it says \"calls storage directly\" and \"the row-loading function\" without naming `loadRows`, so require the hotspot to name both calls, e.g. \"currently calls `loadRows` directly -> target: call `listItems` through the catalog service\". Class-count holds in both, but After dropped the `arch-layer` id for the plain-language \"layer-boundary finding\"; keep the id beside the count if it should stay visible. Finally, the Ticket pick says \"file one ticket\" while What happens if you accept says filing needs a separate confirmation; rewording the pick to \"draft one ticket for confirmation\" removes that tension.",
+      "wallMs": 18058,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4ff724e1f875c3059858a4906f7f81d5dbffab93"
+}

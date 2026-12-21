@@ -1,3 +1,4 @@
+bundle-: skills/housekeeping/reference/architecture.md
 bundle-: skills/housekeeping/reference/check.md
 bundle-: skills/housekeeping/reference/base-rules.md
 bundle-: skills/housekeeping/reference/card.md
