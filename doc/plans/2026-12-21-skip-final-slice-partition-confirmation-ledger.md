@@ -30,3 +30,4 @@ row 6 done | The applier now preserves exact verified whole and partial credits 
 row 9 done | All eight instruction files meet the size and authoring limits and introduce no Python or uv dependency. | nothing new to build on
 row 7 done | Both guides now explain that only deferring a row or share triggers partition confirmation and that verified final slices skip it. | Run scripts/brainstorming-contract.test.mjs to check README step 1 and the cut-question gate together.
 row 8 done | Updated four eval targets and verified that both models met every must-hold fact in the eight selected samples. | Use each target's partial report.md and results to compare final-slice decisions and council handling with the deferral cases.
+amended | 1 item(s) | Refresh replay-facts pins for unaffected eval samples
