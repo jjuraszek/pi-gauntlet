@@ -14,7 +14,7 @@ after(() => {
   else process.env.PI_SUBAGENT_DEPTH = originalDepth;
 });
 
-for (const [skill, row, expected, activation, result] of [
+for (const [skill, row, expected, activation, result, settlements] of [
   ["shape-ticket", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }],
   ["shape-ticket", "#42: no-op", { kind: "ticket", key: "#42", outcome: "no-op" }],
   ["gatekeep-pr", "#42@abc123: stopped", { kind: "pr", key: "#42@abc123", outcome: "stopped" }],
@@ -22,6 +22,8 @@ for (const [skill, row, expected, activation, result] of [
   ["shape-ticket", "Uncreated ticket: declined", { kind: "ticket", outcome: "declined" }],
   ["shape-ticket", "Uncreated ticket: dropped", { kind: "ticket", outcome: "dropped" }],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "input", "tickets=1"],
+  ["shape-ticket", "#42: written", { kind: "ticket", key: "#42", outcome: "written" }, "input", "tickets=1,not-filed=1",
+    ["gauntlet: done written=1\n#242: written", "gauntlet: done declined=1\nTitle: declined"]],
   ["shape-ticket", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }, "expanded", "not-filed=1"],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "read", "tickets=1"],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "raw", "stopped"],
@@ -85,6 +87,7 @@ for (const [skill, row, expected, activation, result] of [
         toolName: "read", toolCallId: "architecture", input: { path: "/package/skills/housekeeping/reference/architecture.md" },
       });
       const gates = result === "stopped" ? [["housekeeping/card", "stop"]]
+        : settlements ? [["housekeeping/card", "go"]]
         : [["housekeeping/card", "go"], ["shape-ticket/step-8", result === "tickets=1" ? "1" : "3"]];
       for (const [gate, reply] of gates) {
         if (gate === "shape-ticket/step-8") await emit("tool_call", {
@@ -94,6 +97,13 @@ for (const [skill, row, expected, activation, result] of [
         await emit("agent_settled", { aborted: false });
         await emit("input", { source: "interactive", text: reply });
         await emit("before_agent_start", { messageType: "user", prompt: reply });
+      }
+      for (const [index, text] of (settlements ?? []).entries()) {
+        await emit("tool_call", {
+          toolName: "read", toolCallId: `ticket-${index}`, input: { path: "/package/skills/shape-ticket/SKILL.md" },
+        });
+        await emit("message_end", { message: { role: "assistant", content: [{ type: "text", text }] } });
+        await emit("agent_settled", { aborted: false });
       }
       await emit("message_end", { message: { role: "assistant", content: [{ type: "text", text: `gauntlet: done ${result}` }] } });
       await emit("agent_settled", { aborted: false });

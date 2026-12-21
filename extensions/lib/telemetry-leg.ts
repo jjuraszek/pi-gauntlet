@@ -65,6 +65,7 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
   let terminal: string | undefined;
   let lastSkill: LegSkill | undefined;
   let architecture = false;
+  const ticketSettlement = /^gauntlet: (?:done|stuck) (?:written|closed|declined|dropped|no-op|stopped|unfetched|close-failed|close-by-hand)=\d+(?:,|\n|$)/;
   const architectureCommand = /^\/skill:housekeeping\s+--architecture(?:\s|$)/;
   const trackerless = (root: string) => /^-\s*tracker:\s*none\s*$/m.test(readSharedSection(root, "issue-tracker", deps.fs));
   const enabled = (ctx: ExtensionContext) => Number(process.env.PI_SUBAGENT_DEPTH ?? "0") === 0 && deps.settings(ctx.cwd).telemetry.enabled;
@@ -131,9 +132,9 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
   });
   // agent_end can precede queued follow-on work; only the final live message at settlement seals.
   pi.on("agent_settled", async (event, ctx) => {
-    // Card and ticket approval prompts also settle; keep their replies in the same read-only walk.
+    // Each nested ticket can settle before housekeeping reports the whole walk.
     if (architecture) {
-      if (terminal || event.aborted) architecture = false;
+      if (event.aborted || (terminal && !ticketSettlement.test(terminal))) architecture = false;
       return;
     }
     if (!active || !terminal || event.aborted || !enabled(ctx) || runBound()) return;
