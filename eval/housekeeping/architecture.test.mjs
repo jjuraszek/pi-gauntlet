@@ -25,7 +25,7 @@ function fixture(t) {
   put("outside", "define service()\n");
   const scope = join(run, "arch-scope.json");
   function audit(...args) {
-    return spawnSync("uv", ["run", join(skill, "scripts/arch_audit.py"), ...args], { env, encoding: "utf8", cwd: repo });
+    return spawnSync(process.execPath, [join(skill, "scripts/arch-audit.mjs"), ...args], { env, encoding: "utf8", cwd: repo });
   }
   const discover = () => {
     const result = audit("discover", "--repo", repo, "--dir", "src/core", "--rules-walk", join(pkg, "bin/gauntlet-rules-walk.mjs"), "--out", scope);

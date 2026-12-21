@@ -47,7 +47,7 @@ test("ship lists only outstanding work and the gate attributes each share", () =
 test("prior delivery accepts pull URLs only on github.com", () => {
   for (const [host, status] of [["github.com", 0], ["gitlab.example", 1]]) {
     const url = `https://${host}/acme/widgets/pull/1`;
-    const result = spawnSync("python3", ["skills/gatekeep-pr/scripts/prior_delivery.py", "parse"], {
+    const result = spawnSync(process.execPath, ["skills/gatekeep-pr/scripts/prior-delivery.mjs", "parse"], {
       input: `delivered: ${url}`, encoding: "utf8",
     });
     assert.equal(result.status, status, url);

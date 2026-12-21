@@ -36,7 +36,7 @@ test('the installed walker supplies indexed base guides and only the pinned role
   writeFileSync(join(cwd, 'app/new/file'), 'edit');
   const head = commit('untrusted');
   for (const role of ['review', 'repair']) {
-    const output = execFileSync('python3', [join(import.meta.dirname, '../skills/gatekeep-pr/scripts/trusted_policy.py'),
+    const output = execFileSync(process.execPath, [join(import.meta.dirname, '../skills/gatekeep-pr/scripts/trusted-policy.mjs'),
       'build', '--role', role, '--worktree', 'web', '--base-ref', base, '--merge-base', mb, '--head', head], options);
     const index = output.match(/^source_index: kind: guide\s+path: "web\/ARCHITECTURE.md".*start_line: (\d+)\s+end_line: (\d+)$/m);
     assert.ok(index);
