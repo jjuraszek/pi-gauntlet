@@ -18,7 +18,8 @@ function observe(tool, args, input, allowEmpty = false) {
   const { error, status, stdout, stderr } = spawnSync(tool, args, {
     input, maxBuffer: Infinity, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1' },
   });
-  if (error) throw error;
+  // A child that reports a failure before reading all of stdin can also cause EPIPE.
+  if (error && (error.code !== 'EPIPE' || !stderr?.length)) throw error;
   if (allowEmpty && status === 1 && !stdout.length && !stderr.length) return stdout;
   // A successful listing with a warning can still omit unreadable directories.
   if (status !== 0 || stderr.length) throw new Error(`${tool} ${args.join(' ')}: ${stderr.toString().trim() || status}`);

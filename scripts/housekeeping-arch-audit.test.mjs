@@ -250,6 +250,10 @@ PATH="$ORIGINAL_PATH" exec git "$@"
   env.ORIGINAL_PATH = env.PATH;
   env.PATH = `${run}:${env.PATH}`;
   for (const command of ['ls-files', 'show-ref', 'check-ignore']) {
+    // Exceed the stdin buffer so the stub exits while Node is still writing paths.
+    if (command === 'check-ignore') {
+      for (let i = 0; i < 2048; i++) put(`src/${'x'.repeat(200)}${i}`);
+    }
     for (const status of ['0', '1']) {
       Object.assign(env, { FAIL: command, STATUS: status });
       discover([], /cannot enumerate/);
