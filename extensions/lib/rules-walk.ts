@@ -1,5 +1,5 @@
-import { readFileSync, realpathSync, statSync } from "node:fs";
-import { join, posix, relative, sep } from "node:path";
+import { lstatSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { OVERRIDE_LOCATIONS } from "./overrides.ts";
 import { gitRun } from "./vcs.ts";
 
@@ -27,20 +27,25 @@ const outside = (path: string) => posix.isAbsolute(path) || path === ".." || pat
 
 function checkoutSource(worktree: string): Source {
   const root = realpathSync(worktree);
+  const repoRelative = (file: string) => relative(root, file).split(sep).join("/");
   if (!statSync(root).isDirectory()) throw Error(`Not a worktree directory: ${worktree}`);
   return {
     lookup(path) {
+      const candidate = join(root, path);
       try {
-        const file = realpathSync(join(root, path));
-        const canonical = relative(root, file).split(sep).join("/");
+        const file = realpathSync(candidate);
+        const canonical = repoRelative(file);
         if (outside(canonical)) return "blocked";
         const stat = statSync(file);
         return { path: canonical, kind: stat.isFile() ? "file" : stat.isDirectory() ? "directory" : "other" };
       } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
         if (code === "ELOOP") return "blocked";
-        if (code === "ENOENT" || code === "ENOTDIR") return;
-        throw error;
+        if (code === "ENOTDIR") return;
+        if (code !== "ENOENT") throw error;
+        if (!lstatSync(candidate, { throwIfNoEntry: false })?.isSymbolicLink()) return;
+        const target = resolve(realpathSync(dirname(candidate)), readlinkSync(candidate));
+        if (outside(repoRelative(target))) return "blocked";
       }
     },
     read: path => readFileSync(join(root, path), "utf8"),

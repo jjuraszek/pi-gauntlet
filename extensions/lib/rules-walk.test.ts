@@ -84,6 +84,7 @@ test("confines intermediate and leaf symlinks, and keeps walking after a cycle o
     "AGENTS.md": "[cycle](loop/doc.md) [escape](out/doc.md) [valid](alias/guide.md) [leaf](cycle.md)",
     "pkg/guide.md": "", "pkg/ARCHITECTURE.md": "", "pkg/AGENTS.md": "[again](guide.md)",
   });
+  symlinkSync("../outside.md", join(worktree, "CLAUDE.md"));
   for (const [name, target] of [["loop", "loop"], ["cycle.md", "cycle.md"], ["out", "../other"], ["alias", "pkg"], ["pkg/CLAUDE.md", "AGENTS.md"]]) {
     symlinkSync(target, join(worktree, name));
   }
@@ -91,7 +92,7 @@ test("confines intermediate and leaf symlinks, and keeps walking after a cycle o
   for (const rev of [undefined, "HEAD"]) {
     const result = walkRules({ worktree, rev, paths: ["alias"] });
     assert.deepEqual(result.rules.toSorted(), ["AGENTS.md", "pkg/AGENTS.md", "pkg/ARCHITECTURE.md", "pkg/guide.md"]);
-    assert.deepEqual(result.missing, ["loop/doc.md", "out/doc.md", "cycle.md"]);
+    assert.deepEqual(result.missing, ["loop/doc.md", "out/doc.md", "cycle.md", "CLAUDE.md"]);
   }
 });
 
