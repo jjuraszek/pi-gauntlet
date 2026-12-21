@@ -44,7 +44,17 @@ function fixture(t, { rootSpec = false } = {}) {
     assert.equal(result.status, 0, result.stderr);
     return JSON.parse(result.stdout);
   };
-  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan };
+  const writeCouncilSession = cwd => {
+    const rows = [
+      { type: "session", cwd },
+      { message: { role: "assistant", content: [
+        { type: "toolCall", name: "write", id: "draft", arguments: { path: spec, content: "draft" } },
+        { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${spec}` } },
+      ] } },
+    ];
+    write(join(agent, "sessions/session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+  };
+  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan, writeCouncilSession };
 }
 
 for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git-only cases, distinct local snapshots and stable pins`, t => {
@@ -138,15 +148,8 @@ test("old nested worktree sessions reconstruct complete children only, including
 test("council transcripts replay only the draft when the root commit added the spec", async t => {
   const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
   const { discoverReplay } = await import("./performance/replay-discover.mjs");
-  const { root, agent, git, write } = fixture(t, { rootSpec: true });
-  const rows = [
-    { type: "session", cwd: root },
-    { message: { role: "assistant", content: [
-      { type: "toolCall", name: "write", id: "draft", arguments: { path: spec, content: "draft" } },
-      { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${spec}` } },
-    ] } },
-  ];
-  write(join(agent, "session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+  const { root, agent, git, writeCouncilSession } = fixture(t, { rootSpec: true });
+  writeCouncilSession(root);
   const payloads = new Map();
   const { cases } = await discoverReplay(["--dir", root, "--sessions-dir", agent, "--role", member], payloads);
   const row = cases.find(c => c.provenance === "session-transcript");
@@ -401,6 +404,51 @@ test("slot plans use active profile, exact settings and independent families, no
   }
   assert.throws(() => plan([seat], "--approved", out.approvalDigest), /reapproval/);
 });
+
+for (const change of ["worktree addition", "worktree removal", "background telemetry"]) {
+  test(`trial setup and blind judging keep replay approval across ${change}`, t => {
+    const { root, dir, env, git, write, discover, plan, writeCouncilSession } = fixture(t);
+    const linked = join(dir, "linked");
+    const caseIds = [discover("--role", member).cases[0].id];
+    const seat = { repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"], caseIds };
+    const replay = (...args) => plan([seat], "--judge", "route/gemini-2", ...args);
+    if (change === "worktree removal") {
+      git("worktree", "add", "-q", "--detach", linked);
+      writeCouncilSession(linked);
+    }
+    const before = replay();
+    assert.deepEqual(before.blockers, []);
+    if (change === "worktree addition") git("worktree", "add", "-q", "--detach", linked);
+    if (change === "worktree removal") git("worktree", "remove", linked);
+    if (change === "background telemetry") {
+      const record = { schema: 1, run_id: "other", repo: seat.repo, spec: "doc/specs/other.md",
+        derived: { personas: { [member]: { models: ["past/model"] } } } };
+      write(join(root, "team/app/gauntlet/other.yaml"), JSON.stringify(record));
+      git("add", "team"); git("commit", "-qm", "record");
+      git("update-ref", "refs/telemetry/records", "HEAD"); git("reset", "-q", "--hard", "HEAD^");
+    }
+    const after = replay();
+    const [oldSlot] = before.slots, [slot] = after.slots;
+    assert.deepEqual(slot.selected, oldSlot.selected);
+    if (change === "background telemetry") {
+      assert.notEqual(slot.pooledRuns, oldSlot.pooledRuns);
+      assert.notDeepEqual(slot.historyModels, oldSlot.historyModels);
+    } else {
+      assert.notDeepEqual(after.repos[0].roots, before.repos[0].roots);
+      if (change === "worktree removal") {
+        assert.deepEqual(oldSlot.omitted, { "session-transcript": 1 });
+        assert.deepEqual(slot.omitted, {});
+      }
+    }
+    assert.equal(after.approvalDigest, before.approvalDigest);
+    const run = replay("--approved", before.approvalDigest);
+    t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+    for (const task of run.groups[0].dispatch.tasks) write(task.output, "report");
+    if (change === "worktree removal") git("worktree", "add", "-q", "--detach", join(dir, "another"));
+    const pair = replay("--approved", before.approvalDigest, "--pair", JSON.stringify({ root: run.root, group: 0, candidate: 1 }));
+    assert.equal(pair.dispatch.agent, "replay-judge");
+  });
+}
 
 test("check-plan separates missing inputs from rejections and accepts only the disposable spec", t => {
   const { root, env, write, git } = fixture(t);
