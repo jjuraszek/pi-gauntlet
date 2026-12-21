@@ -1,6 +1,8 @@
-for: 19508d90a5df535f47fa4896e12c3d30a6ebadea9fc5cdfe8b77f40b90a58fe9
+for: cc359600b4e3d08ff87d6c51ca3c7cd1b57971e164989b15decfcf8536a607d5
 
 ## Change
+
+Use the Node prior-delivery helper for parse and verify. The prior-delivery-assessment replay checks selection, base ancestry and blocking outcomes, including malformed trailers, not live GitHub calls.
 
 Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 

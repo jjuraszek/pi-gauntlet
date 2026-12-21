@@ -550,7 +550,7 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(prior, /home.*only.*origin\/HEAD/i);
   assert.match(prior, /live .*tip/i);
   assert.match(prior, /both objects.*false/i);
-  assert.doesNotMatch(prior, /\bmain\b|uv run|prior_delivery\.py/);
+  assert.doesNotMatch(prior, /\bmain\b|prior-delivery\.mjs/);
   assert.match(text, /Render `Scope cuts:`.*`in-scope \(partial\):.*; deferred:.*Omit.*`delivered:`.*; delivered:/);
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);

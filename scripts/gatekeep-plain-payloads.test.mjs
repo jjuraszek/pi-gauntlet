@@ -28,10 +28,11 @@ test("ship lists only outstanding work and the gate attributes each share", () =
   assert.match(read("skills/gauntlet/commit-message.md"), /`in-scope \(partial\):`.*only.*share/);
   const gate = (name) => read(`skills/gatekeep-pr/reference/${name}.md`);
   assert.match(gate("assessment"), /disposition appendix.*locator/);
-  assert.match(gate("assessment"), /trailer: "invalid".*ref: ""/);
+  assert.match(gate("assessment"), /exactly one trailer.*one reference.*exit 1.*trailer: "invalid".*ref: "".*blocking `gap`/i);
   const prior = gate("assessment").split("### Prior delivery\n")[1].split("## Helpers")[0];
   assert.match(prior, /reselection.*Pre-menu refresh/);
-  assert.match(prior, /prior_delivery\.py.*BASE_REPO.*baseRefName/);
+  assert.match(gate("assessment"), /node "\$SKILL_DIR\/scripts\/prior-delivery\.mjs" parse.*--spec-dir/);
+  assert.match(prior, /node "\$SKILL_DIR\/scripts\/prior-delivery\.mjs" verify -- .*BASE_REPO.*baseRefName/);
   assert.match(prior, /merge-base --is-ancestor.*ahead_by == 0/);
   assert.match(read("skills/gatekeep-pr/reviewer-brief.md"), /`delivered per spec`.*`partial`.*`in-scope \(partial\):`/);
   const outcomes = gate("findings").split("## AC outcomes\n")[1].split("**Claims.**")[0];

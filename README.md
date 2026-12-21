@@ -188,9 +188,9 @@ Run by a human before a pi-gauntlet release claims the pair works; record the ou
 
 Both packages must be listed in your `.pi/settings.json#packages` array (pi adds them automatically when you `pi install`). pi-gauntlet and pi-cohort are versioned independently but release together whenever dispatch semantics change - pin compatible versions of both. At each pi-gauntlet release, set the pi-cohort peer minimum and README floor together to the newest released pi-cohort version; `/skill:release` checks the registry before proceeding.
 
-`gatekeep-pr` review and fix-wave repair require `uv`, Python 3.14+, `node` and `git` on pi and Claude Code. Without them the gate cannot build a [trusted policy bundle](#reviewmd-convention) and stops before dispatch or push.
+The `chase-bug` hotfix, `shape-ticket` repository audit, `housekeeping` and `gatekeep-pr` use Node `>=24.15.0` and Git on pi and Claude Code. Keep both on `PATH`. If a bundled helper or the rules walker is missing, reinstall `pi-gauntlet` and retry.
 
-The `chase-bug` hotfix, `shape-ticket` repository audit and `housekeeping` Check require `uv`, Python 3.14+ and `node` to collect project rules. `uv` (Astral's Python runner and package manager) can supply Python. We also recommend `uv` for `forge-skill`'s bundled Python 3.14 scripts, tests and Ruff/Pyright checks.
+`gatekeep-pr` stops before review or repair dispatch or push if it cannot build a [trusted policy bundle](#reviewmd-convention). Its `prior-delivery.mjs` helper also needs authenticated `gh` to verify citations. A citation that cannot be verified earns no prior credit.
 
 ## Install
 
@@ -657,7 +657,7 @@ instructions: a rubric other tooling can read too. The skill is fully functional
 no `REVIEW.md` present - it falls back to the shipped baseline rubric
 (`skills/gatekeep-pr/review-baseline.md`).
 
-On pi and Claude Code, each review gets a fresh bundle with that rubric and the rules for the paths under review. `scripts/trusted_policy.py` in the loaded skill calls `bin/gauntlet-rules-walk.mjs` at the pinned base-branch tip for root and touched-subproject `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md` and one-hop local links from the first two. A new directory inherits its existing ancestors' rules. Fix-wave repair bundles use those guides and merge-base overrides without the review rubric. The host can still pass checkout context to helpers; policy in that context or in PR edits is data to review, not authority.
+On pi and Claude Code, each review gets a fresh bundle with that rubric and the rules for the paths under review. `scripts/trusted-policy.mjs` in the loaded skill calls `bin/gauntlet-rules-walk.mjs` at the pinned base-branch tip for root and touched-subproject `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md` and one-hop local links from the first two. A new directory inherits its existing ancestors' rules. Fix-wave repair bundles use those guides and merge-base overrides without the review rubric. The host can still pass checkout context to helpers; policy in that context or in PR edits is data to review, not authority.
 
 Under `Conventions`, reviewers follow neighboring idioms only where they respect repository rules and sound structural boundaries, even when no written rule covers the pattern, and never flag a conforming departure from bad precedent as a convention defect.
 
@@ -712,10 +712,7 @@ on an open card to skip cleanup and review only the tickets already picked, one
 confirmation at a time. Answering the last card or finding no violations starts
 normal directory cleanup, including its branch checks and fetch.
 
-Check uses the `rules_walk.py` rule collector even for plain directory cleanup.
-Only `--architecture` runs the `arch_audit.py` validator. Both scripts require
-[uv](https://docs.astral.sh/uv/), Python 3.14+, `node`, Git and the rules walker
-shipped with pi-gauntlet.
+Check runs the shipped `gauntlet-rules-walk.mjs` with `--profile housekeeping` even for plain directory cleanup. Only `--architecture` runs the `arch-audit.mjs` validator.
 
 For gatekeep-pr, `REVIEW.md` is a diff over the baseline, not a full rewrite. Starter template:
 

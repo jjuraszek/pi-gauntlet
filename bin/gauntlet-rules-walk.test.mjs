@@ -127,13 +127,11 @@ test("ticket scouts read root and candidate rules relative to each checkout", t 
   const skill = join(import.meta.dirname, "../skills/shape-ticket");
   const audit = readFileSync(join(skill, "reference/repo-audit.md"), "utf8");
   const prepare = audit.slice(audit.indexOf("## Prepare the run"), audit.indexOf("## Dispatch"));
-  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
-    assert.ok(prepare.includes(tool), tool);
-  }
+  assert.match(prepare, /Before dispatching.*node --version.*gauntlet-rules-walk\.mjs.*readable.*node ".*" --help.*audit unavailable \(rule collection failed:/s);
   const brief = audit.slice(audit.indexOf("## Supply the scout brief"), audit.indexOf("Require this output template"));
-  assert.ok(brief.includes('uv run "<abs shape-ticket/scripts/rules_walk.py>" --root "<checkout>" [--path <p> ...]'));
+  assert.ok(brief.includes('node "<abs bin/gauntlet-rules-walk.mjs>" --profile ticket-audit --worktree "<checkout>" [--path <p> ...]'));
   assert.doesNotMatch(brief, /and their touched-area routes/);
-  assert.match(brief, /no `--path`.*search hits.*<--root>\/<path>.*Missing:/s);
+  assert.match(brief, /no `--path`.*search hits.*<--worktree>\/<path>.*Missing:/s);
   assert.match(brief, /nonzero exit.*audit unavailable/i);
 
   for (const name of ["primary", "sibling"]) {
@@ -160,7 +158,7 @@ test("housekeeping compiles selected guides and links from the rules revision", 
   const select = readFileSync(join(skill, "reference/select.md"), "utf8");
   assert.match(select, /<run>\/selected-paths\.json.*"files".*"specs"/);
   const check = readFileSync(join(skill, "reference/check.md"), "utf8");
-  assert.ok(check.includes('uv run "<abs housekeeping/scripts/rules_walk.py>" --root "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"'));
+  assert.ok(check.includes('node "<abs bin/gauntlet-rules-walk.mjs>" --profile housekeeping --worktree "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"'));
   assert.doesNotMatch(check, /in every directory on the path|<root>\/ARCHITECTURE\.md/);
   assert.match(check, /git -C <root> show <merge-base>:<path>/);
   assert.match(check, /nonzero exit.*stop Check/i);

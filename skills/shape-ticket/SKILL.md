@@ -57,7 +57,7 @@ Read `reference/tracker-ladder.md` now (resolve against this skill's directory) 
 
 ### 2 - Gather
 
-For repository audits, require `uv`, Python 3.14+ and `node`. Resolve `uv run scripts/rules_walk.py` against this loaded skill directory, not the repository root. On startup failure, name the missing prerequisite and give the user the exact command to retry after restoring it. Do not install tools.
+For repository audits, require `git` and Node `>=24.15.0` on `PATH` and a readable `../../bin/gauntlet-rules-walk.mjs` relative to this loaded skill directory. On startup failure, name the missing prerequisite and print the exact command to retry. Tell the user to install the required tool or put it on `PATH`, or reinstall `pi-gauntlet` for a missing walker. Do not install tools.
 
 Read and apply `reference/repo-audit.md` now in both modes (resolve against this skill's directory): it owns serial fenced per-ticket snapshots under one temp root, foreground audits after necessary create clarification and parent-owned overlap discovery, fold-in before Draft, and batch gate/report ordering. Await every audit before repair clarification or gather-time integrity recovery. Read and apply the [AC integrity gate](reference/ac-integrity-gate.md) during gather; ask in ref order, one question at a time. Treat `Max 8 tasks` as a dispatch recipe bug, never ticket-local audit unavailability.
 

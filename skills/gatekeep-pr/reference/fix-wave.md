@@ -124,7 +124,7 @@ Allocate a fresh file. Before redirection append one `--extra-path <repo-relativ
 
 ```sh
 BUNDLE=$(mktemp "$RUN_DIR/repair-policy.XXXXXX")
-uv run "$SKILL_DIR/scripts/trusted_policy.py" build --role repair --worktree <worktree> --base-ref "$BASE_SHA" --merge-base "$MB" --head <HEAD_BEFORE> > "$BUNDLE"
+node "$SKILL_DIR/scripts/trusted-policy.mjs" build --role repair --worktree <worktree> --base-ref "$BASE_SHA" --merge-base "$MB" --head <HEAD_BEFORE> > "$BUNDLE"
 ```
 
 Require both commands to succeed. Leave the bundle immutable for `cleanup.md`. On failure discard any allocated file; never dispatch or fall back to checkout policy. Keep ordinary wave commits. For an unpushed rewrite (including Final rebase), restore `repair.wave.sync.pre_head` through Sync and assert exact HEAD and a clean tree. Take `delivery-exit.md`'s `stuck - trusted policy bundle failed: <diagnostic>` obstacle with stderr.

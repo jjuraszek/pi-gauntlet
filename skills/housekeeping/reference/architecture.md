@@ -4,13 +4,13 @@ Work on the current checkout on any branch, including dirty or unborn trees. Tre
 
 ## Discover
 
-Create `<run>` outside the repository with `mktemp -d "${TMPDIR:-/tmp}/housekeeping.XXXXXX"`. Read the working tree's Project overrides. Take the explicit budget, else the `# housekeeping` budget, else 200. Resolve `specDirs` and `planDirs` once via `gauntlet_setting({ key: "flowGuards" })`; without that tool use `doc/specs`, `docs/specs` and `doc/plans`, `docs/plans`. Pass each directory and each configured path skip as a separate option. Resolve `<rules-walk>` to the absolute path of [the shipped walker](../../../bin/gauntlet-rules-walk.mjs) relative to this reference.
+Create `<run>` outside the repository with `mktemp -d "${TMPDIR:-/tmp}/housekeeping.XXXXXX"`. Read the working tree's Project overrides. Take the explicit budget, else the `# housekeeping` budget, else 200. Resolve `specDirs` and `planDirs` once via `gauntlet_setting({ key: "flowGuards" })`; without that tool use `doc/specs`, `docs/specs` and `doc/plans`, `docs/plans`. Pass each directory and each configured path skip as a separate option. Follow the [helper prerequisites](../SKILL.md#helper-prerequisites). Use the absolute walker path for `<rules-walk>`.
 
 ```sh
-uv run <skill-dir>/scripts/arch_audit.py discover --repo <cwd> --dir <dir> --rules-walk <rules-walk> [--spec-dir <dir>]... [--plan-dir <dir>]... [--skip-path <glob-or-prefix>]... --budget <n> --out <run>/arch-scope.json
+node "<abs housekeeping/scripts/arch-audit.mjs>" discover --repo <cwd> --dir <dir> --rules-walk <rules-walk> [--spec-dir <dir>]... [--plan-dir <dir>]... [--skip-path <glob-or-prefix>]... --budget <n> --out <run>/arch-scope.json
 ```
 
-Use the same launcher for every subcommand. Run `verify-clean --scope <run>/arch-scope.json` at each `verify-clean` checkpoint. On any command failure except an unusable helper output (see below), end per Report immediately with the diagnostic, every changed component and exact path, and `<run>`. Revert nothing and execute no picks. For an invalid target name `/skill:housekeeping --architecture <dir> [budget]`.
+Run `node "<abs housekeeping/scripts/arch-audit.mjs>" verify-clean --scope <run>/arch-scope.json` at each `verify-clean` checkpoint. On any command failure except an unusable helper output (see below), end per Report immediately with the diagnostic, every changed component and exact path, and `<run>`. Revert nothing and execute no picks. For an invalid target name `/skill:housekeeping --architecture <dir> [budget]`.
 
 Read `<run>/arch-scope.json`. Under `repo_root`, read every path in `rules` and the non-null `review`: include root and nested `ARCHITECTURE.md`, `AGENTS.md` and root `REVIEW.md` when present. Record sources read and `missing` paths in `<run>/arch-findings.md`.
 
@@ -20,7 +20,7 @@ With empty `selected_files`, run `verify-clean`, announce zero eligible architec
 
 ## Trace each shard
 
-Use the scope's `shards` in order. Each `<run>/arch-shard-<shard>.json` holds up to 20 consecutive `selected_files`. Dispatch one fresh foreground `delegate` per manifest in flat batches of at most 8 on pi, sequentially on Claude Code with the harness's subagent tool. Use the spine's dispatch shape with `async: false`, `cwd: <repo-root>`, `output: <run>/arch-candidates-<shard>.json` and `acceptance: { level: "none", reason: "main session verifies mechanical anchors via arch_audit.py validate, independently verifies edges on disk, and checks verify-clean" }`.
+Use the scope's `shards` in order. Each `<run>/arch-shard-<shard>.json` holds up to 20 consecutive `selected_files`. Dispatch one fresh foreground `delegate` per manifest in flat batches of at most 8 on pi, sequentially on Claude Code with the harness's subagent tool. Use the spine's dispatch shape with `async: false`, `cwd: <repo-root>`, `output: <run>/arch-candidates-<shard>.json` and `acceptance: { level: "none", reason: "main session verifies mechanical anchors via arch-audit.mjs validate, independently verifies edges on disk, and checks verify-clean" }`.
 
 Pass the absolute root, scope, assigned manifest, output path, all discovered rule and review paths, this table and the whole duty below:
 
@@ -39,7 +39,7 @@ Pass the absolute root, scope, assigned manifest, output path, all discovered ru
 Run this command once with one pair of options per shard in manifest order:
 
 ```sh
-uv run <skill-dir>/scripts/arch_audit.py validate --scope <run>/arch-scope.json --candidates <run>/arch-candidates-<shard>.json --shard <run>/arch-shard-<shard>.json --out <run>/arch-anchor-checked.json
+node "<abs housekeeping/scripts/arch-audit.mjs>" validate --scope <run>/arch-scope.json --candidates <run>/arch-candidates-<shard>.json --shard <run>/arch-shard-<shard>.json --out <run>/arch-anchor-checked.json
 ```
 
 For a missing or malformed output, retry that helper once. On a second failure, replace its output with empty `candidates` and every assigned path in `not_reviewed` with the failure reason. Rerun validation after replacements. When every shard fails, record the unreviewed files, run `verify-clean` and end per Report naming `<run>`.
@@ -53,7 +53,7 @@ Drop every false edge even when both quotes match, and every unsupported class o
 For an inferred rule, add `"clear": true` to the verified candidate only when the code establishes a concrete boundary violation without relying on an assumed convention. Group the survivors:
 
 ```sh
-uv run <skill-dir>/scripts/arch_audit.py summarize --scope <run>/arch-scope.json --verified <run>/arch-verified.json --out <run>/arch-findings.json
+node "<abs housekeeping/scripts/arch-audit.mjs>" summarize --scope <run>/arch-scope.json --verified <run>/arch-verified.json --out <run>/arch-findings.json
 ```
 
 Read `<run>/arch-findings.json`. Append the verified class summaries and numbered lists, `omitted_by_budget_count`, `not_reviewed` count and paths with reasons, and `dropped` count to `<run>/arch-findings.md` for Report. Run `verify-clean` before announcing results or showing any card. With empty `classes`, announce that zero architectural findings survived validation, give all three coverage counts, skip every architectural card and [continue to Select](#continue).
