@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.6 - 2026-12-21
 
 - Brainstorming now asks for slice-partition confirmation only when this pull request defers a row or partial share to a later same-ticket pull request; on a final slice covering all remaining work alongside verified landed prior delivery on each repository's live target base branch, it skips confirmation, summarizes credited work in the opening message, and passes `Verified prior delivery:` separately from verbatim `Human input` through spec council members and the applier (with a fallback to the recorded verification when the gather draft is absent). (#244)
 - Bump the `pi-cohort` peer dependency floor to `>=8.7.1`.
