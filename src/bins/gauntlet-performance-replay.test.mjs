@@ -44,6 +44,13 @@ function fixture(t, { rootSpec = false } = {}) {
     assert.equal(result.status, 0, result.stderr);
     return JSON.parse(result.stdout);
   };
+  const assertReapproval = (approved, run, matrix, ...args) => {
+    const pair = JSON.stringify({ root: run.root, group: 0, candidate: 1 });
+    for (const mode of [[], ["--pair", pair]]) {
+      assert.throws(() => plan(matrix, ...args, "--approved", approved.approvalDigest, ...mode),
+        /Replay inputs or plan changed: return to Step 1 for reapproval/);
+    }
+  };
   const writeCouncilSession = cwd => {
     const rows = [
       { type: "session", cwd },
@@ -54,7 +61,7 @@ function fixture(t, { rootSpec = false } = {}) {
     ];
     write(join(agent, "sessions/session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
   };
-  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan, writeCouncilSession };
+  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan, assertReapproval, writeCouncilSession };
 }
 
 for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git-only cases, distinct local snapshots and stable pins`, t => {
@@ -325,7 +332,7 @@ test("plain jj snapshots use the backing Git store for council and approved revi
 });
 
 test("slot plans use active profile, exact settings and independent families, not history", t => {
-  const { root, agent, write, invoke, discover, env, plan } = fixture(t);
+  const { root, agent, write, invoke, discover, env, plan, assertReapproval } = fixture(t);
   write(join(agent, "settings.json"), JSON.stringify({ piGauntlet: {
     specCouncil: { members: ["route/claude-3", "route/gpt-4"], chair: "route/gemini-2" },
     phaseModels: { plan: "route/gpt-4", implement: "route/claude-3" }, escalationLoop: { implModel: "route/gpt-4:high" },
@@ -359,10 +366,10 @@ test("slot plans use active profile, exact settings and independent families, no
   assert.match(plan([{ ...seat, candidates: ["route/unavailable"] }]).blockers.join(" "), /route\/unavailable/);
   assert.match(plan([{ ...seat, candidates: ["route/gpt-4:invalid"] }]).blockers.join(" "), /invalid/);
   assert.equal(plan([{ ...seat, baseline: "route/claude-3" }]).slots[0].baselineSource, "user");
-  for (const n of [1, 2, 3]) {
-    assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, id: `draft-${n}`, round_id: String(n),
-      captured_at: `2025-01-0${n}T00:00:00Z`, inputs: { spec_before: `draft ${n}` } }));
-  }
+  const draft = (n, spec_before = `draft ${n}`) => assert.ok(writeReplaySnapshot(join(root, ".git"), {
+    ...snapshot, id: `draft-${n}`, round_id: String(n), captured_at: `2025-01-0${n}T00:00:00Z`, inputs: { spec_before },
+  }));
+  for (const n of [1, 2, 3]) draft(n);
   const full = plan([seat]);
   assert.equal(full.dispatchCount, 15);
   assert.deepEqual(full.slots[0].omitted, { "git-telemetry": 1 });
@@ -398,11 +405,78 @@ test("slot plans use active profile, exact settings and independent families, no
       assert.doesNotMatch(body, /route|gpt-4|claude-3|members\[1\]|gauntlet-replay|team-app/);
       assert.ok(body.includes(label === baselineLabel ? "report one" : "report two"));
     }
+    draft(3, "revised draft");
+    const revised = plan([seat]);
+    assert.deepEqual(revised.blockers, []);
+    assert.notEqual(revised.slots[0].selected[0].inputDigest, full.slots[0].selected[0].inputDigest);
+    assert.notEqual(revised.approvalDigest, full.approvalDigest);
+    assertReapproval(full, prepared, [seat]);
+    draft(3);
+    draft(4);
+    const newer = plan([seat]);
+    assert.deepEqual(newer.blockers, []);
+    assert.deepEqual(newer.slots[0].selected.slice(1), full.slots[0].selected.slice(0, 2));
+    assert.notEqual(newer.approvalDigest, full.approvalDigest);
+    assertReapproval(full, prepared, [seat]);
   } finally {
     execFileSync(process.execPath, [cli, "replay", "dispose", prepared.root], { env });
     assert.ok(!existsSync(prepared.root));
   }
   assert.throws(() => plan([seat], "--approved", out.approvalDigest), /reapproval/);
+});
+
+test("trial setup and blind judging reject changes to the primary, models, judge or verification command", t => {
+  const { dir, root, git, env, plan, assertReapproval } = fixture(t);
+  const clone = join(dir, "clone");
+  git("clone", "-q", root, clone);
+  git("-C", clone, "remote", "set-url", "origin", git("remote", "get-url", "origin"));
+  const seat = { repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"], verificationCommand: "make test" };
+  const judge = "route/gemini-2";
+  const before = plan([seat], "--judge", judge);
+  assert.deepEqual(before.blockers, []);
+  const run = plan([seat], "--judge", judge, "--approved", before.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  for (const [changes, model = judge, primary = root] of [
+    [{}, judge, clone],
+    [{ baseline: "other/vendor/gpt-5-20260601" }],
+    [{ candidates: ["other/vendor/gpt-5-20260601"] }],
+    [{}, "route/gemini-2:high"],
+    [{ verificationCommand: "make check" }],
+  ]) {
+    const matrix = [{ ...seat, ...changes }];
+    const args = ["--dir", primary, "--judge", model];
+    const after = plan(matrix, ...args);
+    assert.deepEqual(after.blockers, []);
+    assert.equal(after.repos[0].primary, primary);
+    assert.deepEqual(after.slots[0].selected, before.slots[0].selected);
+    assert.notEqual(after.approvalDigest, before.approvalDigest);
+    assertReapproval(before, run, matrix, ...args);
+  }
+});
+
+test("removing the sibling checkout of a selected session blocks trial setup and blind judging", t => {
+  const { dir, git, env, discover, plan, assertReapproval, writeCouncilSession } = fixture(t);
+  const linked = join(dir, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  writeCouncilSession(linked);
+  const session = discover("--role", member).cases.find(c => c.provenance === "session-transcript");
+  const matrix = [{ repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"], caseIds: [session.id] }];
+  const args = ["--judge", "route/gemini-2"];
+  const before = plan(matrix, ...args);
+  assert.deepEqual(before.blockers, []);
+  assert.equal(before.slots[0].selected[0].id, session.id);
+  const temp = env.TMPDIR;
+  env.TMPDIR = linked;
+  assert.throws(() => plan(matrix, ...args, "--approved", before.approvalDigest), /Replay temp location inside a source checkout/);
+  env.TMPDIR = temp;
+  const run = plan(matrix, ...args, "--approved", before.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  git("worktree", "remove", linked);
+  const after = plan(matrix, ...args);
+  assert.ok(!after.cases.some(c => c.id === session.id));
+  assert.match(after.blockers.join(" "), /missing cases/);
+  assert.equal(after.approvalDigest, undefined);
+  assertReapproval(before, run, matrix, ...args);
 });
 
 for (const change of ["worktree addition", "worktree removal", "background telemetry"]) {
