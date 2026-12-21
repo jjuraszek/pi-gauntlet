@@ -1,5 +1,6 @@
 # Housekeeping age rule: offer old specs that no code or doc names for deletion on their own card
 
+> **Superseded by:** [doc/specs/2026-12-21-gh-242-structural-debt-audit.md](./2026-12-21-gh-242-structural-debt-audit.md) - clean-exit ending in "3. Check"
 **Goal:** A `/skill:housekeeping` run shows a second spec card, the age card, listing the selected specs whose file-name date is more than 90 days old (tunable, or off) and which no tracked file outside the spec and plan folders names; the human picks Delete or Keep, and the report names every old spec left off the card and why.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop
