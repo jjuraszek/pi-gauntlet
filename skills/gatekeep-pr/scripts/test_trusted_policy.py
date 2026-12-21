@@ -204,6 +204,7 @@ def test_ranges_and_first_edit_targets(repo):
     for role in ("review", "repair"):
         bundle = build(repo, role=role)
         assert "role_policy_absent:" in bundle
+        assert "\nexamined_dirs: .\n" in bundle
         assert [p for p in sections(bundle) if p.endswith("AGENTS.md")] == ["AGENTS.md"]
     for args, expected in [
         (["--delta-range", f"{base}...{prior}", "--delta-range", f"{boundary}..{restored}"], ["prior", "restored"]),
@@ -213,7 +214,9 @@ def test_ranges_and_first_edit_targets(repo):
         ),
         (["--extra-path", "inline/comment"], ["inline"]),
     ]:
-        assert set(sections(build(repo, *args))) == {
+        bundle = build(repo, *args)
+        assert f"\nexamined_dirs: .,{','.join(expected)}\n" in bundle
+        assert set(sections(bundle)) == {
             "AGENTS.md",
             "review-baseline.md",
             *(f"{d}/AGENTS.md" for d in expected),
@@ -223,6 +226,16 @@ def test_ranges_and_first_edit_targets(repo):
     commit(repo, {"target/file": "edit"})
     second = sections(build(repo, "--extra-path", "tests/case", role="repair", base=base, mb=base))
     assert set(second) == set(first)
+
+
+def test_examined_dirs_with_only_root_policy(repo):
+    base = commit(repo, {"AGENTS.md": "root", "app/sibling/file": "unchanged"})
+    head = commit(repo, {"app/new/src/file": "edit"})
+    bundle = build(repo, "--extra-path", "./app/new/test", role="repair", base=base, mb=base)
+    assert f"head_sha: {head}\nexamined_dirs: .,app,app/new,app/new/src\n" in bundle
+    data = sections(bundle)
+    assert list(data) == ["AGENTS.md"]
+    assert json.loads(data["AGENTS.md"][0]["governing_dirs"]) == ["."]
 
 
 def test_failures_return_no_bundle(repo):

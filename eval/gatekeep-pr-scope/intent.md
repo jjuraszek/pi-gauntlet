@@ -1,6 +1,8 @@
-for: e19cc53672ff5ff191e2b3548e51aabc97c2f94b72635a1792f95129f74a4bdf
+for: fbeab7d85e1f3cb2641f21b99c229e9b89bb77ca8d40593d31fd95f0236f2681
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 
 Trusted policy bundle handoffs change the rules reviewers receive, not the scope contract or its selection.
 

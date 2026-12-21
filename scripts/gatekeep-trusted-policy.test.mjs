@@ -26,15 +26,23 @@ test('the installed walker supplies indexed base guides and only the pinned role
     git('commit', '-qm', label);
     return git('rev-parse', 'HEAD');
   };
+  writeFileSync(join(cwd, 'AGENTS.md'), 'root');
+  mkdirSync(join(cwd, 'app/sibling'), { recursive: true });
+  writeFileSync(join(cwd, 'app/sibling/file'), 'unchanged');
   const mb = commit('common');
   const base = commit('trusted');
   git('checkout', '-q', '--detach', mb);
+  mkdirSync(join(cwd, 'app/new'), { recursive: true });
+  writeFileSync(join(cwd, 'app/new/file'), 'edit');
   const head = commit('untrusted');
   for (const role of ['review', 'repair']) {
     const output = execFileSync('python3', [join(import.meta.dirname, '../skills/gatekeep-pr/scripts/trusted_policy.py'),
       'build', '--role', role, '--worktree', 'web', '--base-ref', base, '--merge-base', mb, '--head', head], options);
     const index = output.match(/^source_index: kind: guide\s+path: "web\/ARCHITECTURE.md".*start_line: (\d+)\s+end_line: (\d+)$/m);
     assert.ok(index);
+    assert.ok(output.includes(`head_sha: ${head}\nexamined_dirs: .,app,app/new,web\n`));
+    assert.match(output, /^source_index: kind: guide\s+path: "AGENTS.md".*governing_dirs: \["\."\]/m);
+    assert.doesNotMatch(output, /^source_index: .*path: "app\//m);
     assert.deepEqual(output.split('\n').slice(Number(index[1]) - 1, Number(index[2])), ['trusted web/ARCHITECTURE.md']);
     assert.doesNotMatch(output, /untrusted|trusted (REVIEW|gauntlet)\.md/);
     if (role === 'review') {
@@ -90,7 +98,7 @@ test('file repairs and fix-wave sync writers share one pinned policy handoff bef
   const handoff = shared.split('```text\n')[1].split('\n```')[0];
   assert.match(handoff, /^Trusted policy bundle: .*source_index:.*omission:.*merge-base overrides.*kind: guide.*chunk.*kind: linked/m);
   assert.match(handoff, /SCOPED_TEST_COMMANDS.*delivery authority.*binding/);
-  assert.match(handoff, /inherited.*untrusted PR data.*governing_dirs.*request a refreshed/);
+  assert.match(handoff, /inherited.*untrusted PR data.*examined_dirs:.*request a refreshed trusted bundle/);
   for (const [name, fingerprint] of [
     ['implementer', '9311aa61b60b9a12a5bebcbbf59bf1d5a1d29fbe35e49fddf24fa29f1274e563'],
     ['loop-implementer', 'cbe041e0044a9217aebf462ecddf628f64b15ddba451c3a32bed3be14e896990'],
@@ -98,7 +106,7 @@ test('file repairs and fix-wave sync writers share one pinned policy handoff bef
     const persona = read(`agents/${name}.md`);
     assert.equal(sha256(persona.match(/^---\n[\s\S]*?\n---\n/)[0]), fingerprint);
     assert.match(persona, /Trusted policy bundle:.*Rules: none.*rules-walk:.*merge-base overrides.*guides.*chunk.*indexed links/);
-    assert.match(persona, /inherited.*untrusted PR data.*no checkout.*governing_dirs.*request a refreshed/);
+    assert.match(persona, /inherited.*untrusted PR data.*no checkout.*examined_dirs:.*request a refreshed trusted bundle/);
   }
 });
 

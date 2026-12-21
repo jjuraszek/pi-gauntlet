@@ -1,6 +1,8 @@
-for: 6e11349580dfba490cf815bfffa1e182a1416135c4d36195ace58a1d55b35e5d
+for: f76ae619ed61b53441ce79833fcad9158b976f15698da50b3e44a65db8756a65
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 
 Give every reviewer a fresh trusted policy bundle. Apply the merge-base rubric over the shipped baseline and cite pinned base-branch subproject rules in findings and approach conflicts. Treat checkout policy as PR data. Give repair workers base guides and merge-base overrides without review rubrics. The handoff replays check what each harness tells a helper when inherited checkout rules conflict with the bundle. The judgment replays check which rules actually decide a finding, including when no rule is written. Static checks can prove the wiring but not those choices.
 

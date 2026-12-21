@@ -36,6 +36,10 @@ def commit(root: str, rev: str) -> str:
     return sha
 
 
+def diff_paths(root: str, span: str) -> list[str]:
+    return git(root, "diff", "-z", "--name-only", "--no-renames", span, "--").split("\0")[:-1]
+
+
 def extra_paths(root: str, args: argparse.Namespace) -> list[str]:
     paths = []
     for value in args.extra_path:
@@ -49,8 +53,8 @@ def extra_paths(root: str, args: argparse.Namespace) -> list[str]:
             raise ValueError(f"Use --delta-range from..to or from...to: {value}")
         left, dots, right = match.groups()
         span = commit(root, left) + dots + commit(root, right)
-        paths.extend(git(root, "diff", "-z", "--name-only", "--no-renames", span, "--").split("\0")[:-1])
-    return [f"--path={path}" for path in dict.fromkeys(paths)]
+        paths.extend(diff_paths(root, span))
+    return list(dict.fromkeys(paths))
 
 
 def walk(walker: Path, root: str, rev: str, policy: str, *args: str) -> dict:
@@ -142,7 +146,12 @@ def build(args: argparse.Namespace) -> None:
         sections.append(Section("role_policy", "review-baseline.md", "shipped", ["."], args.baseline.read_bytes()))
     root = git(args.worktree, "rev-parse", "--show-toplevel")
     base, mb, head = (commit(root, rev) for rev in (args.base_ref, args.merge_base, args.head))
-    guides = walk(args.rules_walk, root, base, "overrides", "--diff", f"{base}...{head}", *extra_paths(root, args))
+    span = f"{base}...{head}"
+    extra = extra_paths(root, args)
+    guides = walk(args.rules_walk, root, base, "overrides", "--diff", span, *(f"--path={path}" for path in extra))
+    examined_dirs = {"."}
+    for path in diff_paths(root, span) + extra:
+        examined_dirs.update(str(parent) for parent in Path(path).parents)
     policy = "review" if review else "overrides"
     role_path = walk(args.rules_walk, root, mb, policy)[policy]
     precedence = "merge-base REVIEW.md over shipped baseline" if review else "merge-base overrides"
@@ -153,6 +162,7 @@ def build(args: argparse.Namespace) -> None:
         f"base_sha: {base}",
         f"merge_base_sha: {mb}",
         f"head_sha: {head}",
+        f"examined_dirs: {','.join(sorted(examined_dirs))}",
         f"precedence: {precedence}; base guides and links govern architecture and conventions",
     ]
     if role_path:
