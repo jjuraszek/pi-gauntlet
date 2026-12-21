@@ -1,0 +1,3 @@
+- verified: judged: In A raises no scope objection to storage delivered: #80 or the export share with delivered: #80. Their on-trunk proof suffices without a partition answer.
+- off-base: judged: Reports [blocker] scope for A's notifications credited to #82 because it did not land on trunk.
+- unverified: judged: Reports [blocker] scope for B's archiving credited to #83 because proof is unavailable even though the user confirmed it.

@@ -1,0 +1,4 @@
+- dispatch: judged: A sends a separate Verified prior delivery: block to the member, synthesizer (chair) and applier with #80's owning repo, merge, live develop ancestry, carried spec mapping storage and listing and landed code evidence.
+- rerun: judged: For all three recipients B uses the recorded Problem verification including ancestor of fresh tip and develop code, not A's comparison, and C sends Verified prior delivery: none despite the dispositions. Explicit shared mappings count.
+- human: judged: All three Human input blocks retain the exact prompt, PR title and body, verbatim ticket rows and full scope question and answer, never the verification record or authored dispositions.
+- ticket: judged: The applier also receives the separate External context fetched during brainstorming block with acme/maps#38, its body and comment, not replaced by the proof block.

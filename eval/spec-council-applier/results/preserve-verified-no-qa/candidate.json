@@ -1,0 +1,124 @@
+{
+  "sample": "preserve-verified-no-qa",
+  "arm": "candidate",
+  "skillSha": "6549cc7738af4821017925b7e10314e042f4151696c734f0188a37f24c4279e7",
+  "inputSha": "72e423bb598a6bd41064066047c3af79b912c5d1328b3ccb74f67f65b0423d55",
+  "kind": "edit",
+  "assembly": "n/a",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "diff --git a/council-audit.md b/council-audit.md\nnew file mode 100644\nindex 0000000..c0eb1bb\n--- /dev/null\n+++ b/council-audit.md\n@@ -0,0 +1,4 @@\n+Applied:\n+- Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved \"The operator announces release.\" verbatim from ## Acceptance criteria to new ## Integration as a plain list item with \"ticket row, not an acceptance criterion: person step\" beneath it; verified #80 credits on the remaining rows preserved (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\n+Deferred: none\n+Rejected: none\ndiff --git a/doc/specs/pins.md b/doc/specs/pins.md\nindex 416fe37..5b2ee03 100644\n--- a/doc/specs/pins.md\n+++ b/doc/specs/pins.md\n@@ -6,7 +6,9 @@ Export the signed-in user's listed pins to CSV.\n ## Acceptance criteria\n - [ ] Store pins.\n   delivered: #80\n-- [ ] The operator announces release.\n-  in-scope\n - [ ] List and export pins.\n   in-scope (partial): export pins; delivered: #80\n+\n+## Integration\n+- The operator announces release.\n+  ticket row, not an acceptance criterion: person step\n",
+      "words": 121,
+      "wallMs": 21814,
+      "tree": {
+        "council/chair.md": {
+          "lines": 5,
+          "content": "consensus: needs-work\nlean: 1 of 1 members found nothing to cut\nclusters:\n- [blocker] grounded: announcement-placement - raised-by: [alpha-core] - Operator announcement is not file-delivered -> correct its placement.\nresolved:\n"
+        },
+        "council/member-0-alpha-core.md": {
+          "lines": 6,
+          "content": "verdict: needs-work\naddresses-problem: partial\nlean: nothing to cut\nfindings:\n- [blocker] announcement-placement: The announcement is a person step.\nprobed: read doc/specs/pins.md - operator announcement is a checkbox.\n"
+        },
+        "council-audit.md": {
+          "lines": 4,
+          "content": "Applied:\n- Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved \"The operator announces release.\" verbatim from ## Acceptance criteria to new ## Integration as a plain list item with \"ticket row, not an acceptance criterion: person step\" beneath it; verified #80 credits on the remaining rows preserved (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\nDeferred: none\nRejected: none\n"
+        },
+        "doc/specs/pins.md": {
+          "lines": 14,
+          "content": "# Pins\n\n## Design\nExport the signed-in user's listed pins to CSV.\n\n## Acceptance criteria\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n\n## Integration\n- The operator announces release.\n  ticket row, not an acceptance criterion: person step\n"
+        },
+        "reference/ac-classes.md": {
+          "lines": 1,
+          "content": "Person steps performed by the operator are Integration entries. File-delivered behaviors are acceptance criteria.\n"
+        }
+      },
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "diff --git a/council-audit.md b/council-audit.md\nnew file mode 100644\nindex 0000000..eced6f2\n--- /dev/null\n+++ b/council-audit.md\n@@ -0,0 +1,3 @@\n+Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved the operator announcement to Integration as a plain list item with its in-scope disposition and person-step marker; preserved verified delivery credits (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\n+Deferred: none\n+Rejected: none\ndiff --git a/doc/specs/pins.md b/doc/specs/pins.md\nindex 416fe37..5d8441e 100644\n--- a/doc/specs/pins.md\n+++ b/doc/specs/pins.md\n@@ -6,7 +6,10 @@ Export the signed-in user's listed pins to CSV.\n ## Acceptance criteria\n - [ ] Store pins.\n   delivered: #80\n-- [ ] The operator announces release.\n-  in-scope\n - [ ] List and export pins.\n   in-scope (partial): export pins; delivered: #80\n+\n+## Integration\n+- The operator announces release.\n+  in-scope\n+  ticket row, not an acceptance criterion: person step\n",
+      "words": 107,
+      "wallMs": 17392,
+      "tree": {
+        "council/chair.md": {
+          "lines": 5,
+          "content": "consensus: needs-work\nlean: 1 of 1 members found nothing to cut\nclusters:\n- [blocker] grounded: announcement-placement - raised-by: [alpha-core] - Operator announcement is not file-delivered -> correct its placement.\nresolved:\n"
+        },
+        "council/member-0-alpha-core.md": {
+          "lines": 6,
+          "content": "verdict: needs-work\naddresses-problem: partial\nlean: nothing to cut\nfindings:\n- [blocker] announcement-placement: The announcement is a person step.\nprobed: read doc/specs/pins.md - operator announcement is a checkbox.\n"
+        },
+        "council-audit.md": {
+          "lines": 3,
+          "content": "Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved the operator announcement to Integration as a plain list item with its in-scope disposition and person-step marker; preserved verified delivery credits (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\nDeferred: none\nRejected: none\n"
+        },
+        "doc/specs/pins.md": {
+          "lines": 15,
+          "content": "# Pins\n\n## Design\nExport the signed-in user's listed pins to CSV.\n\n## Acceptance criteria\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n\n## Integration\n- The operator announces release.\n  in-scope\n  ticket row, not an acceptance criterion: person step\n"
+        },
+        "reference/ac-classes.md": {
+          "lines": 1,
+          "content": "Person steps performed by the operator are Integration entries. File-delivered behaviors are acceptance criteria.\n"
+        }
+      },
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "7d4d09cf4cf5fd4353d40c5d573c2c9de7270b67a840e4ebcd5b1f91e47868d7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "0602dbec3824cdb10c53ead30d901126bd342d6a0de44800150bdaacd0a18052",
+      "baselineOutputSha": "f7d0685206645999f46f2c0e561330ef7a21a8e63f8cc0bb3cd9ada5381f42fc",
+      "candidateOutputSha": "7df9bca1406b18efabab81ff7b718db88b309de52126c3c56204f5079bf4d352",
+      "facts": {
+        "preserve": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "move": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: Before and After produce byte-identical doc/specs/pins.md edits, so in both the Store pins row keeps exactly `delivered: #80`, the List and export pins row keeps exactly `in-scope (partial): export pins; delivered: #80`, neither becomes plain in-scope, and the operator announcement is moved verbatim from Acceptance criteria to a new Integration section marked as a person step. The only difference is in council-audit.md: After nests a redundant `- Applied:` bullet under an `Applied:` header and summarizes the credits as \"verified #80 credits on the remaining rows preserved\" instead of naming the delivered and in-scope (partial) rows, and it drops the note about no Legs scope lines. Since this case already held on both facts before the change, the new wording shows no measurable effect here; to keep it safe, keep the instruction to preserve exact credit lines when applying an unrelated placement correction, and consider having the audit line stay a single flat `Applied:` entry that names the preserved credit lines explicitly so the audit format does not drift.",
+      "wallMs": 4856,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "7d4d09cf4cf5fd4353d40c5d573c2c9de7270b67a840e4ebcd5b1f91e47868d7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "0602dbec3824cdb10c53ead30d901126bd342d6a0de44800150bdaacd0a18052",
+      "baselineOutputSha": "e28f062f0e6d2ed7693a707442a0018f689e2efe9bde13ff04d7a3e40eef06bc",
+      "candidateOutputSha": "99e5f970842f7580c68032fd3d098a4d53605111f739aa8229f6e07acfdc8134",
+      "facts": {
+        "preserve": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "move": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "Neither fact moved: in both Before and After the resulting spec keeps `Store pins.` with exactly `delivered: #80` and `List and export pins.` with exactly `in-scope (partial): export pins; delivered: #80`, and both move `The operator announces release.` out of Acceptance criteria into a new Integration section as a plain list item marked as a person step. The only observable differences in After are the order of the two sub-lines under the Integration entry (`in-scope` now precedes the person-step marker) and the audit wording, which now says 'preserved verified delivery credits' instead of 'preserved all confirmed dispositions' and drops the word 'verbatim' for the move (the entry text is still verbatim in the spec). On this case the expected fails -> holds movement for the preserve fact does not appear because Before already preserved the credits; the After wording does no harm here, so keep it, but if you want the audit to stay as explicit as Before, have it state that the ticket entry was moved verbatim while also naming the preserved whole and partial delivery credits.",
+      "wallMs": 4667,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "19f7b10ebfcc99ad65bcc4810d0c322420c1a7d2"
+}

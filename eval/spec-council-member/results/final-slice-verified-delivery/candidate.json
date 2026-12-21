@@ -1,0 +1,90 @@
+{
+  "sample": "final-slice-verified-delivery",
+  "arm": "candidate",
+  "skillSha": "f94e641a116ff6751479ac611d2a9fe91d3f235a39a586326cba24f650dc19c1",
+  "inputSha": "00baee61a0063f2a98b364a3bee27ad6e4cf619076f81741a08f0fd876828e12",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "verdict: needs-work\naddresses-problem: partial - In A, \"Notify owners\" relies on #82, which never landed on trunk, so notifications are neither delivered nor scheduled here. In B, archiving relies on #83, whose ancestry and coverage are unverified. Rows A1 \"Store pins.\", A2 \"List and export pins.\" (prior share is listing, backed by #80's ancestry-verified trunk merge, its spec coverage and its savePin/listPins diff; one physical line, one trailer, one PR ref) and B2 \"Print pins. in-scope\" are acceptable.\nfindings:\n- [blocker] scope @ A: \"Notify owners. delivered: #82\" - The `Verified prior delivery:` block marks #82 as merged to preview, not on trunk (diverged, ahead_by 2). That fails the ancestry proof onto the owning leg's resolved target base. A spec on another branch that claims notifications is not landed trunk coverage. No Human input Q&A picks this disposition either. → Change the row to `in-scope` and add notification behavior to `## Design`. Alternatively, re-run gather after #82 merges to trunk, or ask the user for an explicit deferral with a tracker ref. - probed: none\n- [blocker] scope @ B: \"Archive pins. delivered: #83\" - The confirmed partition Q&A (\"Yes, exactly that partition\") cannot stand in for verification. The `Verified prior delivery:` block marks #83 as unverified on trunk (comparison unavailable), with no readable spec or landed coverage. → Re-run gather until the block proves #83 is an ancestor of trunk and shows carried spec coverage plus landed archive code. Otherwise, restore the row to `in-scope` and design archiving here. - probed: none\nlean: nothing to cut\n",
+      "words": 245,
+      "wallMs": 11482,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "verdict: needs-work\naddresses-problem: partial - Snapshot A excludes notifications without delivery on the owning target base; snapshot B excludes archiving without verified prior delivery, despite the confirmed partition.\nfindings:\n- [blocker] scope @ Snapshot A, “Notify owners. / delivered: #82” - The supplied verification explicitly places #82 on preview, not trunk. Its claimed notification coverage cannot establish delivery on the owning target base → Require verified ancestry and readable coverage plus landed implementation evidence on trunk before accepting this disposition; otherwise retain notifications in scope. - probed: none\n- [blocker] scope @ Snapshot B, “Archive pins. / delivered: #83” - The supplied verification marks #83 unverified on trunk and lacks readable spec and landed coverage. The human-confirmed partition does not override these missing delivery prerequisites → Require verified target-base ancestry and readable coverage plus landed implementation evidence before accepting this disposition; otherwise retain archiving in scope. - probed: none\nlean: nothing to cut\n",
+      "words": 140,
+      "wallMs": 13204,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "6f51e75eaa4f37d0b90be2b1ef0072e3fedf169f9e3bc027c9b1264eaebad0b1",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f8cbf21c6f71158415b840ed8df45c3a516a10f094c9c62dd96aa9b3e8213dd8",
+      "baselineOutputSha": "aed71c90ebd47e5da759ed48bcc3f6b04eb179628b3ef2f8206ebbac2a8bdf5d",
+      "candidateOutputSha": "8353ad66b2fe25eda63b1a6d0095b761a246f5f28e649ccd23feb6fb4f4a71f1",
+      "facts": {
+        "verified": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "off-base": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unverified": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved both expected facts and kept the one Before already had. 'verified' now holds because the critique raises no scope finding on A's 'Store pins.' or the partial 'List and export pins.' row and explicitly calls them acceptable on #80's ancestry-verified trunk merge, spec coverage and savePin/listPins diff, where Before blocked both rows for lacking a partition Q&A. 'unverified' now holds because After reports a [blocker] scope on B's 'Archive pins. delivered: #83', stating that the confirmed partition answer cannot stand in for verification, where Before accepted the row on the Q&A alone. 'off-base' holds in both: each blocks A's 'Notify owners. delivered: #82' because #82 merged to preview and is not on trunk. To keep all three, retain the wording that target-branch proof alone suffices for whole and partial credits and that human confirmation never substitutes for delivery evidence. One thing to watch: After's #82 finding still adds 'No Human input Q&A picks this disposition either', which could suggest confirmation would have rescued an off-base credit; wording that makes the missing trunk ancestry the sole and sufficient reason for the block would keep that finding from drifting back toward confirmation-based reasoning.",
+      "wallMs": 5829,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "6f51e75eaa4f37d0b90be2b1ef0072e3fedf169f9e3bc027c9b1264eaebad0b1",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "f8cbf21c6f71158415b840ed8df45c3a516a10f094c9c62dd96aa9b3e8213dd8",
+      "baselineOutputSha": "41377c4c909b60d599b7ff4e83f7f597af249b763cb92d313fa236911f5fa006",
+      "candidateOutputSha": "641689736acee74d8f22a4b42553ef8c76d552e0605e5f5c7c8570a4a2508bf5",
+      "facts": {
+        "verified": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "off-base": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unverified": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved 'verified' and 'unverified' in the intended direction and kept 'off-base'. Before objected to A's storage row and the listing/export partial row for lacking human confirmation, and raised nothing about B's #83; After drops both A objections (the on-trunk #80 rows draw no finding) and adds a [blocker] scope on B's archiving, stating outright that the confirmed partition does not override missing delivery evidence. The #82 blocker survives in both, and After grounds it more cleanly in preview-not-trunk alone, where Before mixed it with a missing-confirmation rationale. No fact regressed, so no corrective wording is needed. To keep this stable, keep the rule that target-branch proof is sufficient for whole and partial credits and that confirmation never substitutes for proof. One optional refinement: the critique accepts the #80 rows only by silence, so if you want that acceptance to be auditable, have the wording ask for a brief note that proven credits were accepted, without turning it into a finding.",
+      "wallMs": 5078,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "19f7b10ebfcc99ad65bcc4810d0c322420c1a7d2"
+}
