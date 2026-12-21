@@ -71,6 +71,23 @@ def test_discover_and_verify_clean_passes_on_unchanged_repo(committed):
     assert verify(committed) == 0
 
 
+def test_verify_clean_ignores_external_files_below_a_replaced_directory(repo):
+    package = repo / "src/pkg"
+    (package / "nested").mkdir(parents=True)
+    (package / "nested/a").write_text("tracked")
+    git(repo, "add", "src/pkg")
+    outside = package.rename(repo.parent / "outside")
+    package.symlink_to(outside)
+
+    scope = discover(repo)
+    assert scope["selected_files"] == ["src/a"]
+    entries = scope["worktree_entries"]
+    assert entries["src/pkg"]["kind"] == "symlink"
+    assert entries["src/pkg/nested/a"] == {"kind": "missing", "mode": None, "sha256": None}
+    (outside / "nested/a").write_text("external edit")
+    assert verify(repo) == 0
+
+
 def test_stale_index_stat_cache_unchanged_by_observation(committed, capsys):
     index = committed / ".git/index"
     before = index.read_bytes()

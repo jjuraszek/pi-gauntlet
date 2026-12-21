@@ -21,14 +21,18 @@ for (const [skill, row, expected, activation, result, settlements] of [
   ["check-delivery", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }],
   ["shape-ticket", "Uncreated ticket: declined", { kind: "ticket", outcome: "declined" }],
   ["shape-ticket", "Uncreated ticket: dropped", { kind: "ticket", outcome: "dropped" }],
+  ["shape-ticket", "#42: written", { kind: "ticket", key: "#42", outcome: "written" }, "evidence"],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "input", "tickets=1"],
   ["shape-ticket", "#42: written", { kind: "ticket", key: "#42", outcome: "written" }, "input", "tickets=1,not-filed=1",
     ["gauntlet: done written=1\n#242: written", "gauntlet: done declined=1\nTitle: declined"]],
   ["shape-ticket", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }, "expanded", "not-filed=1"],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "read", "tickets=1"],
+  ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "follow-up read", "tickets=1",
+    ["gauntlet: done written=1\n#243: written"]],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "raw", "stopped"],
 ] as const) {
-  const prefix = activation ? `architecture ${activation} ${result} publishes nothing before standalone ` : "";
+  const prefix = activation === "evidence" ? "after a standalone ticket reads the architecture reference and publishes, "
+    : activation ? `architecture ${activation} ${result} publishes nothing before standalone ` : "";
   test(`${prefix}${skill} ${row} records without tracker or checkout writes`, async () => {
     const root = mkdtempSync(join(tmpdir(), "telemetry-no-write-"));
     const trackerPath = join(root, "tracker.json");
@@ -73,8 +77,23 @@ for (const [skill, row, expected, activation, result, settlements] of [
     const emit = async (name: string, event: unknown = {}) => {
       for (const handler of handlers.get(name) ?? []) await handler(event, ctx);
     };
+    const architectureRead = {
+      toolName: "read", toolCallId: "architecture", input: { path: "/package/skills/housekeeping/reference/architecture.md" },
+    };
     await emit("session_start");
-    if (activation) {
+    if (activation === "evidence" || activation === "follow-up read") {
+      await emit("input", { source: "interactive", text: "/skill:shape-ticket #242" });
+      if (activation === "evidence") await emit("tool_call", architectureRead);
+      await emit("message_end", { message: {
+        role: "assistant", content: [{ type: "text", text: "gauntlet: done written=1\n#242: written" }],
+      } });
+      await emit("agent_settled", { aborted: false });
+      assert.equal(pushes, 1, "the standalone ticket must publish its own leg");
+      assert.deepEqual(parse([...records.values()][0]).items, [{ kind: "ticket", key: "#242", outcome: "written" }]);
+      records.clear();
+      pushes = 0;
+    }
+    if (activation && activation !== "evidence") {
       if (activation === "input") await emit("input", { source: "interactive", text: "/skill:housekeeping --architecture src" });
       if (activation === "raw") {
         await emit("tool_call", { toolName: "read", toolCallId: "prior", input: { path: "skills/shape-ticket/SKILL.md" } });
@@ -83,9 +102,8 @@ for (const [skill, row, expected, activation, result, settlements] of [
       if (activation === "expanded") await emit("before_agent_start", {
         messageType: "user", prompt: '<skill name="housekeeping" location="/package/skills/housekeeping/SKILL.md">\nInstructions\n</skill>\n\n--architecture src',
       });
-      if (activation === "read") await emit("tool_call", {
-        toolName: "read", toolCallId: "architecture", input: { path: "/package/skills/housekeeping/reference/architecture.md" },
-      });
+      if (activation === "follow-up read") await emit("before_agent_start", { messageType: "user", prompt: "Audit the architecture of src" });
+      if (activation === "read" || activation === "follow-up read") await emit("tool_call", architectureRead);
       const gates = result === "stopped" ? [["housekeeping/card", "stop"]]
         : settlements ? [["housekeeping/card", "go"]]
         : [["housekeeping/card", "go"], ["shape-ticket/step-8", result === "tickets=1" ? "1" : "3"]];

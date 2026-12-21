@@ -45,11 +45,19 @@ def paths(data: bytes) -> set[str]:
     return {os.fsdecode(name) for name in data.split(b"\0") if name}
 
 
-def entry(path: Path) -> dict:
+def entry(root: Path, name: str) -> dict:
+    missing = {"kind": "missing", "mode": None, "sha256": None}
+    *parents, filename = Path(name).parts
+    path = root
     try:
+        for part in parents:
+            path /= part
+            if not stat.S_ISDIR(path.lstat().st_mode):
+                return missing
+        path /= filename
         info = path.lstat()
     except FileNotFoundError, NotADirectoryError:
-        return {"kind": "missing", "mode": None, "sha256": None}
+        return missing
     if stat.S_ISLNK(info.st_mode):
         kind = "symlink"
         digest = hashlib.sha256(os.readlink(os.fsencode(path))).hexdigest()
@@ -85,7 +93,7 @@ def snapshot(root: Path, metadata: Path) -> dict:
         "head_oid": oid.decode().strip() or "UNBORN",
         "refs_sha256": hashlib.sha256(b"".join(sorted(refs.splitlines(keepends=True)))).hexdigest(),
         "worktree_entries": {
-            name: entry(root / name) for name in sorted(tracked | others) if worktree_path(root, root / name, metadata)
+            name: entry(root, name) for name in sorted(tracked | others) if worktree_path(root, root / name, metadata)
         },
     }
 
@@ -128,7 +136,7 @@ def rule_sources(root: Path, walker: Path, run: Path, target: str, selected: lis
 def inventory(root: Path, target: Path, entries: dict, args: argparse.Namespace) -> dict:
     dirs = (args.spec_dir or ["doc/specs", "docs/specs"]) + (args.plan_dir or ["doc/plans", "docs/plans"])
     names = [p for p in entries if (root / p).is_relative_to(target)]
-    data = b"".join(os.fsencode(p) + b"\0" for p in names)
+    data = b"".join(os.fsencode(p) + b"\0" for p in names if entries[p]["kind"] == "file")
     ignored = paths(git(root, "check-ignore", "--no-index", "-z", "--stdin", data=data, allow_empty=True))
     eligible, skipped = [], []
     for name in names:

@@ -116,7 +116,7 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
     if (event.toolName !== "read") return;
     const path = (event.input as { path?: unknown }).path;
     if (typeof path !== "string") return;
-    if (/(?:^|\/)skills\/housekeeping\/reference\/architecture\.md$/.test(path)) return suppressArchitecture();
+    if ((!active || active.provisional) && /(?:^|\/)skills\/housekeeping\/reference\/architecture\.md$/.test(path)) return suppressArchitecture();
     start(legSkill(/(?:^|\/)skills\/([^/]+)\/SKILL\.md$/.exec(path)?.[1]), ctx);
   });
   pi.on("model_select", async (event, ctx) => {
