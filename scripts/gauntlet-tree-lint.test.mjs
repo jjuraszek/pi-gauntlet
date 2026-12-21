@@ -71,6 +71,7 @@ test("explicit package destinations override consumer example spellings", async 
     ["inline link example", "Print ``[recovery](doc/plans/recovery.md)``."],
     ["fenced link example", "Print:\n```markdown\n[recovery](doc/plans/recovery.md)\n```"],
     ["consumer overrides", "Read the consumer checkout's `doc/gauntlet.md`."],
+    ["consumer architecture", "Read `ARCHITECTURE.md` at the checkout root."],
     ["installed root", "Read `doc/gauntlet.md` from the installed package root.", "doc/gauntlet.md"],
     ["install directory before path", "In the package install directory, read `doc/gauntlet.md`.", "doc/gauntlet.md"],
     ["named installed package root", "Read `doc/gauntlet.md` from the installed pi-gauntlet package root, not the consumer checkout.", "doc/gauntlet.md"],

@@ -1361,6 +1361,12 @@ test('portable leg grammar owns rules, recorded authority and companion artifact
     'realpath', 'root only - paths unresolved', 'Rules: missing:',
     'legacy specs without `## Legs`', 'no companion artifact',
   ]) assert.ok(text.includes(clause), clause);
+  const gather = text.split('## Gather rules')[1].split('## ')[0].replace(/\s+/g, ' ');
+  assert.match(gather, /\.\.\/\.\.\/bin\/gauntlet-rules-walk\.mjs.*node "<resolved path>" --worktree "<leg worktree>" \[--path <p> \.\.\.\]/);
+  assert.match(gather, /`AGENTS.md`, `CLAUDE.md`, and `ARCHITECTURE.md`.*root.*touched director.*directory input itself/);
+  assert.match(gather, /one hop.*inline.*`\.md`.*`AGENTS.md`.*`CLAUDE.md` only/);
+  assert.match(gather, /root and nested `REVIEW.md`.*aliases.*out of `Rules:`/);
+  assert.match(gather, /known paths.*no results.*`Rules: root only - paths unresolved`/);
   const builtIn = text.match(/^\| Owned built-in \|.*$/m)?.[0];
   assert.match(builtIn, /`home:`.*built-in `create:`.*no `destroy:`/);
   for (const path of ['SKILL.md', 'brainstorm/gatherer.md', 'brainstorm/spec-finalization.md', 'amendment-surface.md', 'brainstorm/ticket-acceptance.md']) {

@@ -3,13 +3,13 @@
 base: c76a2cdb29dff2be30419bbc46564471ab362a03
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 4faca9874f4f22a39bfa5fe2294685472c27731c
+returned: 1 | home | 628144e65dd5f55fbffbb9ccbc9a3ea1b46542ee
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 60 node --test extensions/lib/rules-walk.test.ts; 1 failed: extensions/lib/rules-walk.ts does not exist |
+| 1 | done | 1 | timeout -k 30 60 node --test extensions/lib/rules-walk.test.ts bin/gauntlet-rules-walk.test.mjs scripts/brainstorming-contract.test.mjs; 83 passed; 0 failed |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
@@ -19,3 +19,4 @@ returned: seed | home | 4faca9874f4f22a39bfa5fe2294685472c27731c
 ## Decisions
 
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
+row 1 done | The shared walk collects architecture and one-hop guide links, excludes review aliases, and preserves missing links and the empty-leg fallback. | Run bin/gauntlet-rules-walk.mjs with --worktree and --path or --diff, adding --rev for pinned policy and --format json for handoffs.

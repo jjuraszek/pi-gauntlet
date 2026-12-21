@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"];
+const locations = [".pi/gauntlet.md", "gauntlet.md", "doc/gauntlet.md"] as const;
+export { locations as OVERRIDE_LOCATIONS };
 const disk = { exists: existsSync, readFile: (path: string) => readFileSync(path, "utf8") };
 
 export function readSharedSection(root: string, section: string, fs: { exists(path: string): boolean; readFile(path: string): string | undefined } = disk): string {

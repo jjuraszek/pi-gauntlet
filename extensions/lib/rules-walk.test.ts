@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { isolatedGitEnv } from "../test-support/git-env.mjs";
 import { walkRules } from "./rules-walk.ts";
 
 function fixture(t: TestContext, files: Record<string, string>) {
@@ -14,6 +16,15 @@ function fixture(t: TestContext, files: Record<string, string>) {
     writeFileSync(path, text);
   }
   return worktree;
+}
+
+function commitFixture(worktree: string) {
+  const env = { ...process.env, ...isolatedGitEnv(worktree) };
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: worktree, env, encoding: "utf8" }).trim();
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "Base");
+  return git;
 }
 
 test("walks from root through the touched directory, including a directory input itself", t => {
@@ -41,7 +52,84 @@ test("takes one local documentation hop from guides, excluding review files and 
   });
   symlinkSync("docs/rubric.md", join(worktree, "REVIEW.md"));
   symlinkSync("REVIEW.md", join(worktree, "pkg/alias.md"));
-  const result = walkRules({ worktree, paths: ["pkg/file.ts"] });
-  assert.deepEqual(result.rules.toSorted(), ["AGENTS.md", "docs/guide.md", "pkg/ARCHITECTURE.md", "pkg/CLAUDE.md", "pkg/local.md"]);
-  assert.deepEqual(result.missing.toSorted(), ["../../out.md", "pkg/lost.md"]);
+  symlinkSync("docs", join(worktree, "alias"));
+  commitFixture(worktree);
+  const existingRules = ["pkg/REVIEW.md", "pkg/alias.md", "alias/rubric.md", "alias/guide.md", "docs", "missing: old.md", "root only - paths unresolved"];
+  for (const rev of [undefined, "HEAD"]) {
+    const result = walkRules({ worktree, rev, paths: ["pkg/file.ts"], existingRules, includeReview: true });
+    assert.equal(result.pathsUnresolved, false);
+    assert.equal(result.review, "docs/rubric.md");
+    assert.deepEqual(result.rules.toSorted(), ["AGENTS.md", "docs/guide.md", "pkg/ARCHITECTURE.md", "pkg/CLAUDE.md", "pkg/local.md"]);
+    assert.deepEqual(result.missing.toSorted(), ["../../out.md", "old.md", "pkg/lost.md"]);
+  }
+});
+
+test("accepts inline Markdown documentation links in prose and tables, not examples or images", t => {
+  const worktree = fixture(t, {
+    "AGENTS.md": [
+      "[title](one.md?query#part 'title') | [space](<two words.md#anchor> \"two\") | [link](a(b).md)",
+      "[dir](folder.md) [code](src.ts) [external](https://example.com/no.md) [email](mailto:no.md) [here](#here)",
+      "![image](img.md) [ref][id] `see [span](inline.md)` `` `[nested](nested.md)` ``",
+      "[id]: ref.md", "```md", "[code](fenced.md)", "````", "~~~", "[example](sample.md)", "~~~",
+    ].join("\n"),
+    "one.md": "", "two words.md": "", "a(b).md": "", "folder.md/index.md": "", "src.ts": "",
+  });
+  const result = walkRules({ worktree });
+  assert.deepEqual(result.rules, ["AGENTS.md", "one.md", "two words.md", "a(b).md"]);
+  assert.deepEqual(result.missing, []);
+});
+
+test("confines intermediate and leaf symlinks, and keeps walking after a cycle or escape", t => {
+  const worktree = fixture(t, {
+    "AGENTS.md": "[cycle](loop/doc.md) [escape](out/doc.md) [valid](alias/guide.md) [leaf](cycle.md)",
+    "pkg/guide.md": "", "pkg/ARCHITECTURE.md": "", "pkg/AGENTS.md": "[again](guide.md)",
+  });
+  for (const [name, target] of [["loop", "loop"], ["cycle.md", "cycle.md"], ["out", "../other"], ["alias", "pkg"], ["pkg/CLAUDE.md", "AGENTS.md"]]) {
+    symlinkSync(target, join(worktree, name));
+  }
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    const result = walkRules({ worktree, rev, paths: ["alias"] });
+    assert.deepEqual(result.rules.toSorted(), ["AGENTS.md", "pkg/AGENTS.md", "pkg/ARCHITECTURE.md", "pkg/guide.md"]);
+    assert.deepEqual(result.missing, ["loop/doc.md", "out/doc.md", "cycle.md"]);
+  }
+});
+
+test("a pinned walk falls back to existing ancestors and never uses checkout guides or overrides", t => {
+  const worktree = fixture(t, {
+    "AGENTS.md": "[base](base.md)", "base.md": "", "pkg/ARCHITECTURE.md": "", "gauntlet.md": "", "doc/gauntlet.md": "",
+  });
+  const git = commitFixture(worktree);
+  const rev = git("rev-parse", "HEAD");
+  for (const path of ["pkg/new/AGENTS.md", "REVIEW.md", ".pi/gauntlet.md", "AGENTS.md"]) {
+    mkdirSync(dirname(join(worktree, path)), { recursive: true });
+    writeFileSync(join(worktree, path), "[head](head.md)");
+  }
+  rmSync(join(worktree, "base.md"));
+  git("add", ".");
+  git("commit", "-qm", "Change policy");
+  const result = walkRules({ worktree, rev, paths: ["pkg/new/deeper/file"], includeOverrides: true, includeReview: true });
+  assert.deepEqual(result, {
+    mode: "rev", rev, pathsUnresolved: false, rules: ["AGENTS.md", "base.md", "pkg/ARCHITECTURE.md"],
+    missing: [], overrides: "gauntlet.md", review: null,
+  });
+  assert.throws(() => walkRules({ worktree, rev, diffRange: "HEAD" }), /--diff.*range/);
+});
+
+test("diff touches both sides of a cross-directory rename without quoting filenames", t => {
+  const worktree = fixture(t, { "old/AGENTS.md": "", "old/file": "move me", "caf\u00e9/ARCHITECTURE.md": "" });
+  const git = commitFixture(worktree);
+  git("mv", "old/file", "caf\u00e9/file");
+  git("commit", "-qm", "Move file");
+  for (const rev of [undefined, "HEAD^"]) {
+    assert.deepEqual(walkRules({ worktree, rev, diffRange: "HEAD^..HEAD" }).rules.toSorted(), ["caf\u00e9/ARCHITECTURE.md", "old/AGENTS.md"]);
+    assert.equal(walkRules({ worktree, rev, diffRange: "HEAD..HEAD" }).pathsUnresolved, true);
+  }
+});
+
+test("a known path without policy is distinct from an unresolved touch", t => {
+  const worktree = fixture(t, {});
+  assert.deepEqual(walkRules({ worktree, paths: ["new.ts"] }), {
+    mode: "checkout", rev: null, pathsUnresolved: false, rules: [], missing: [],
+  });
 });

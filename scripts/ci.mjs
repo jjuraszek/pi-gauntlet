@@ -61,6 +61,7 @@ if (pkg.bin?.["gauntlet-spec-index"] !== "bin/gauntlet-spec-index.mjs") fail("pa
 if (pkg.bin?.["gauntlet-telemetry-seal"] !== "bin/gauntlet-telemetry-seal.mjs") fail("package.json: bin.gauntlet-telemetry-seal must point at bin/gauntlet-telemetry-seal.mjs");
 if (pkg.bin?.["gauntlet-performance"] !== "bin/gauntlet-performance.mjs") fail("package.json: bin.gauntlet-performance must point at bin/gauntlet-performance.mjs");
 if (pkg.bin?.["gauntlet-loop-admit"] !== "bin/gauntlet-loop-admit.mjs") fail("package.json: bin.gauntlet-loop-admit must point at bin/gauntlet-loop-admit.mjs");
+if (pkg.bin?.["gauntlet-rules-walk"] !== "bin/gauntlet-rules-walk.mjs") fail("package.json: bin.gauntlet-rules-walk must point at bin/gauntlet-rules-walk.mjs");
 const dependencyKeys = Object.keys(pkg.dependencies || {}).sort();
 if (JSON.stringify(dependencyKeys) !== JSON.stringify(["yaml"])) {
   fail(`package.json: dependencies must contain exactly "yaml" (got ${dependencyKeys.join(", ") || "none"})`);
@@ -496,6 +497,7 @@ try {
       R("extensions/lib/gauntlet-settings-loader.test.ts"),
       R("extensions/lib/checkout.test.ts"),
       R("extensions/lib/overrides.test.ts"),
+      R("extensions/lib/rules-walk.test.ts"),
       R("extensions/lib/plan-check.test.ts"),
       R("extensions/lib/plan-snapshot.test.ts"),
       R("extensions/lib/phase-tracker-helpers.test.ts"),
@@ -522,6 +524,7 @@ try {
       R("extensions/lib/telemetry-branch.test.ts"),
       R("extensions/lib/loop-admission.test.ts"),
       R("bin/gauntlet-loop-admit.test.mjs"),
+      R("bin/gauntlet-rules-walk.test.mjs"),
       R("bin/gauntlet-spec-index.test.mjs"),
       R("bin/gauntlet-spec-marks.test.mjs"),
       R("bin/gauntlet-telemetry-seal.test.mjs"),
@@ -770,6 +773,7 @@ try {
     "bin/gauntlet-spec-index.mjs",
     "bin/gauntlet-spec-marks.mjs",
     "bin/gauntlet-loop-admit.mjs",
+    "bin/gauntlet-rules-walk.mjs",
     "bin/gauntlet-telemetry-seal.mjs",
     "bin/gauntlet-performance.mjs",
     "extensions/lib/telemetry-record.ts",
@@ -793,7 +797,7 @@ try {
 }
 
 // ---- bin bundles: no runtime .ts imports, shebang intact (gh-39) -----------
-for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs", "bin/gauntlet-spec-marks.mjs", "bin/gauntlet-loop-admit.mjs"]) {
+for (const b of ["bin/gauntlet-telemetry-seal.mjs", "bin/gauntlet-performance.mjs", "bin/gauntlet-spec-index.mjs", "bin/gauntlet-spec-marks.mjs", "bin/gauntlet-loop-admit.mjs", "bin/gauntlet-rules-walk.mjs"]) {
   const firstLine = readFileSync(R(b), "utf8").split("\n", 1)[0];
   if (firstLine !== "#!/usr/bin/env node") fail(`${b}: first line must be #!/usr/bin/env node`);
 }

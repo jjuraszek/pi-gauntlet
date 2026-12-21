@@ -101,6 +101,17 @@ test("performance: empty-corpus digest", () => {
   assert.ok(!r.stderr.includes(CRASH), r.stderr);
 });
 
+test("rules walk: packed help and checkout rules run without TypeScript sources", () => {
+  const bin = "bin/gauntlet-rules-walk.mjs";
+  const help = run(bin, ["--help"]);
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /usage: gauntlet-rules-walk/i);
+  writeFileSync(join(fixture, "ARCHITECTURE.md"), "# Layers");
+  const walk = run(bin, ["--worktree", fixture, "--path", "src/file"]);
+  assert.equal(walk.status, 0, walk.stderr);
+  assert.equal(walk.stdout, "Rules: ARCHITECTURE.md\n");
+});
+
 test("loop admission: missing home arguments return a verdict from the packed install", () => {
   const r = run("bin/gauntlet-loop-admit.mjs", ["home"]);
   assert.equal(r.stderr, "");

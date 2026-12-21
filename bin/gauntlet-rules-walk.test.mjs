@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { isolatedGitEnv } from "../extensions/test-support/git-env.mjs";
+
+function run(...args) {
+  return spawnSync(process.execPath, [join(import.meta.dirname, "gauntlet-rules-walk.mjs"), ...args], { encoding: "utf8" });
+}
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "rules-cli-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+test("help describes both formats without requiring a worktree", () => {
+  for (const flag of ["-h", "--help"]) {
+    const result = run(flag);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /usage: gauntlet-rules-walk.*--worktree.*--format lines\|json/is);
+  }
+});
+
+test("prints ordered lines and includes optional outputs only by request", t => {
+  const root = fixture(t);
+  writeFileSync(join(root, "CLAUDE.md"), "[escape](../outside.md) [loop](cycle.md)");
+  symlinkSync("cycle.md", join(root, "cycle.md"));
+  const defaults = run("--worktree", root);
+  assert.equal(defaults.status, 0, defaults.stderr);
+  const lines = "Rules: CLAUDE.md\nRules: missing: ../outside.md\nRules: missing: cycle.md\n";
+  assert.equal(defaults.stdout, `Rules: root only - paths unresolved\n${lines}`);
+  const extra = run("--worktree", root, "--path", "file", "--include-review", "--include-overrides", "--include-readme");
+  assert.equal(extra.status, 0, extra.stderr);
+  assert.equal(extra.stdout, `${lines}Overrides: none\nReview: none\nReadme: none\n`);
+});
+
+test("merges path sources and filters guides and targets before scanning in both modes", t => {
+  const root = fixture(t);
+  const env = { ...process.env, ...isolatedGitEnv(root) };
+  const git = (...args) => execFileSync("git", args, { cwd: root, env });
+  for (const dir of ["pkg", "added", "docs", ".pi"]) mkdirSync(join(root, dir));
+  for (const [file, text] of Object.entries({
+    "paths": "\npkg/new.ts\r\n  \n", "pkg/AGENTS.md": "[ignored](skip.md) docs/plain.md `docs/code.md` `also-missing.md`",
+    "pkg/CLAUDE.md": "[not selected](no.md)", "docs/plain.md": "[no recursion](two.md)", "docs/code.md": "",
+    "added/ARCHITECTURE.md": "", "docs/ARCHITECTURE.md": "", "docs/secret.md": "[excluded](leak.md)",
+    "README.md": "[read](read.md) [hidden](alias.md)", "REVIEW.md": "[rubric](policy.md)",
+    "read.md": "", "policy.md": "", "legacy.md": "", ".pi/gauntlet.md": "", "gauntlet.md": "",
+  })) writeFileSync(join(root, file), text);
+  symlinkSync("docs/secret.md", join(root, "AGENTS.md"));
+  symlinkSync("docs/secret.md", join(root, "alias.md"));
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "Base");
+  writeFileSync(join(root, "added/file"), "");
+  git("add", ".");
+  git("commit", "-qm", "New file");
+  for (const pin of [[], ["--rev", "HEAD^"]]) {
+    const base = ["--worktree", root, ...pin, "--format", "json"];
+    const result = run(...base, "--paths-file", join(root, "paths"), "--path", "docs", "--diff", "HEAD^..HEAD",
+      "--link-from", "AGENTS.md,README.md,REVIEW.md", "--include-review", "--include-readme", "--include-overrides",
+      "--include-plain-paths", "--exclude-name", "SKIP.md", "--exclude-name", "Docs/Secret.md",
+      "--existing-rule", "legacy.md", "--existing-rule", "missing: prior.md", "--existing-rule", "alias.md");
+    assert.equal(result.status, 0, result.stderr);
+    const data = JSON.parse(result.stdout);
+    assert.equal(result.stdout, JSON.stringify(data) + "\n");
+    assert.deepEqual(data.rules.toSorted(), ["added/ARCHITECTURE.md", "docs/ARCHITECTURE.md", "docs/code.md", "docs/plain.md",
+      "legacy.md", "pkg/AGENTS.md", "pkg/CLAUDE.md", "policy.md", "read.md"]);
+    assert.deepEqual(data.missing.toSorted(), ["also-missing.md", "prior.md"]);
+    assert.equal(data.pathsUnresolved, false);
+    assert.equal(data.overrides, ".pi/gauntlet.md");
+    assert.equal(data.readme, "README.md");
+    assert.equal(data.review, "REVIEW.md");
+    const disabled = run(...base, "--link-from", "README.md,REVIEW.md", "--exclude-name", "agents.md");
+    assert.equal(disabled.status, 0, disabled.stderr);
+    assert.deepEqual(JSON.parse(disabled.stdout).rules, []);
+  }
+});
+
+test("invalid arguments and failed Git operations produce no partial lines", t => {
+  const root = fixture(t);
+  writeFileSync(join(root, "AGENTS.md"), "");
+  execFileSync("git", ["init", "-q", root]);
+  for (const [args, hint] of [
+    [[], /worktree/], [["--bad"], /bad/], [["--worktree", join(root, "absent")], /absent/],
+    [["--worktree", root, "--paths-file", "not-here.txt"], /not-here/],
+    [["--worktree", root, "--format", "yaml"], /format/],
+    [["--worktree", root, "--rev", "invalid"], /invalid/],
+    [["--worktree", root, "--diff", "unknown..HEAD"], /unknown/],
+  ]) {
+    const result = run(...args);
+    assert.notEqual(result.status, 0, args.join(" "));
+    assert.match(result.stderr, hint);
+    assert.equal(result.stdout, "");
+  }
+});
