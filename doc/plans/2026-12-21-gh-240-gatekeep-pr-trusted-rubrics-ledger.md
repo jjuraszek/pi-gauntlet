@@ -24,3 +24,4 @@ row 3 done | Set orchestration reports a failed policy collection after entry-sy
 row 4 done | The review rubric now puts sound boundaries and governing rules ahead of bad neighboring precedent even without a written rule. | Use review-baseline.md as the rubric input for the conventions-over-precedent sample.
 row 2 done | Both harnesses now give file repairs and fix-wave sync writers fresh bundles of pinned policy instead of checkout rules. | Use fix-wave.md's Shared worker context and Row dispatch as the contracts for the two repair handoff samples.
 row 6 done | Six focused replays passed on both models, covering pi and Claude Code handoffs, review judgments and departures from bad precedent. | Reuse eval/gatekeep-pr/report.md and its sample records to check all 38 candidate judgments without new model calls.
+amended | 1 item(s) | Use examined_dirs for uncovered-directory checks
