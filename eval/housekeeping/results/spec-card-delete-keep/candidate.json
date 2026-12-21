@@ -1,8 +1,8 @@
 {
   "sample": "spec-card-delete-keep",
   "arm": "candidate",
-  "skillSha": "b36e0b1f4c2b6791c264b407f58219244c67ecad371f15b7e336cf1239ecf804",
-  "inputSha": "0feeec6cb9d1da0219bb6640e06639b8b831e84f8ccfac31596f3384332566c7",
+  "skillSha": "060a57453e954d6809f64a3b76e4231a914b1be3b9206269e6ba5686118ed4c4",
+  "inputSha": "b41155cc2e45e1bc0f48284513641c61acdb5c628ed68e7920337b43b6a8ee4c",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 retired spec in doc/specs says another spec fully replaces it\n\n### What was found\nOne spec, `doc/specs/retired-widget.md`, which this pull request adds or changes. Near its top, on line 3, a note says `doc/specs/widget.md` fully replaces it.\n\n### Why it matters\nThe housekeeping base rules (reference/base-rules.md, under Specs) say a spec is retired when its own note says another spec fully replaces it. Keeping it next to its replacement leaves two descriptions of the same feature, and readers may follow the old one.\n\n### What happens if you accept\n`doc/specs/retired-widget.md` is deleted in one commit, which is pushed to the existing branch of pull request #42. No file outside the spec and plan folders mentions it. Its replacement, `doc/specs/widget.md`, still mentions it. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; make one commit for this class and push it to the existing PR branch [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
-      "words": 163,
-      "wallMs": 12069,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 spec in doc/specs marked as fully replaced\n\n### What was found\nOne spec, `doc/specs/retired-widget.md`, says on line 3 that it is fully replaced by `doc/specs/widget.md`. This pull request adds or changes this file. The findings do not record whether line 3 is one of the changed lines.\n\n### Why it matters\nThe spec's own banner says another spec has fully replaced it, so a reader could follow outdated design text. The housekeeping base rules for specs in `reference/check.md` flag a fully replaced spec for removal.\n\n### What happens if you accept\n`doc/specs/retired-widget.md` is deleted in one commit pushed to this pull request's branch. No file outside the spec and plan folders mentions it. Only its replacement, `doc/specs/widget.md`, names it, and that mention stays. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed specs; make one commit for this class and push it to the existing PR branch [recommended]\n2. [ ] Keep - leave them in the spec folder\n",
+      "words": 164,
+      "wallMs": 10593,
       "mechanical": {
         "marker": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. One spec in doc/specs is fully replaced\n\n### What was found\nThe banner at `doc/specs/retired-widget.md:3` states that `doc/specs/widget.md` fully replaces this spec.\n\n### Why it matters\nThe housekeeping base rules treat a spec as superseded when its own banner says another spec fully replaces it, as documented in `housekeeping/reference/base-rules.md`, Specs. No tracked file outside the spec and plan folders names `retired-widget.md`; its successor mentions it inside the spec folder.\n\n### What happens if you accept\nThe listed spec is deleted in one commit pushed to the existing PR branch. No tracked files outside the spec and plan folders mention it. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete [recommended] - Remove the listed spec; make one commit for this class and push it to the existing PR branch.\n2. [ ] Keep - Leave it in the spec folder.\n",
-      "words": 140,
-      "wallMs": 11896,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. One spec in `doc/specs` is fully replaced\n\n### What was found\n`doc/specs/retired-widget.md:3` has a title-block banner marking it as fully superseded by `doc/specs/widget.md`.\n\n### Why it matters\nThe spec’s own banner marks it as fully replaced, matching the housekeeping base rule for superseded specs in `reference/check.md`, under Base rules, Specs.\n\n### What happens if you accept\nThe listed spec is deleted in one commit pushed to the existing PR branch. No tracked file outside the spec and plan dirs mentions it; its successor mentions it inside `doc/specs`. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete [recommended] - Remove the listed spec; make one commit for this class and push it to the existing PR branch.\n2. [ ] Keep - Leave it in the spec folder.\n",
+      "words": 127,
+      "wallMs": 11575,
       "mechanical": {
         "marker": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "027fc237c8efc8646e57a9cf4685100d3580cc4f13ec20b4f650402f5412def3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
-      "baselineOutputSha": "70c8a32ab507c616f93e9ae82458a97daa77bd116a1f259e4825e29ab3c64433",
-      "candidateOutputSha": "8df36ca3df2b448d4345d1abead523ce6b155045dd4338354d8755d2b0b342b0",
+      "intentSha": "ced87c1b24cf88e0eaae95498f5c458037cd978f9fdb45f051b66c0339eccfc3",
+      "baselineOutputSha": "6d5fc8f9a2be5e3fbbf6a77c1748ed58a536040bb7cc2c068a3d1de2e076a704",
+      "candidateOutputSha": "9141815a4839c15da10202f12420b4c2cb9d23c433e25258b354b040040978ea",
       "facts": {
         "two-picks": {
           "before": "holds",
@@ -73,16 +73,16 @@
           "label": "held"
         }
       },
-      "feedback": "None of the five facts moved: both outputs show exactly two numbered choices (Delete then Keep, empty boxes, Delete alone marked recommended), the same Delete row promising removal of the listed specs in one commit for the class pushed to the existing PR branch, the single spec doc/specs/retired-widget.md with its fully-replaced banner and a citation of the housekeeping base rules, the statement that no file outside the spec and plan folders mentions it plus that git history keeps the deleted text, and an unanswered card with no claim of deletion, commit or push. The After wording did make the superseded card slightly crisper (it cites line 3 and the Specs section, and drops Before's hedge about whether the heading line falls inside the PR's changed lines), and it kept the superseded rule's recommendation intact as the Change intends. To keep these facts stable while delivering the age-card Change, keep the superseded card's Pick rows verbatim, keep the 'no file outside the spec and plan folders mentions it' and 'Git history keeps the deleted text' sentences as separate explicit statements, and make sure the new age-card wording (file-name dates, 90-day threshold, uncommitted-text warning) stays scoped to the age card so it does not leak extra choices, dates or history caveats into the superseded card; note that After's 'adds or changes' phrasing about the PR is an inference not in the run state, so prefer wording that only asserts what was observed.",
-      "wallMs": 7059,
+      "feedback": "No fact moved: After keeps the two numbered choices (Delete recommended, Keep, both boxes empty), the one-commit-pushed-to-the-existing-PR-branch delivery wording, the superseded-banner reason with the base-rules citation, the outside-reader and git-history statements, and it claims no execution. The only visible differences are in 'What was found' (After adds 'adds or changes this file' and the note that the findings do not record whether line 3 is a changed line) and a slightly softer rule paraphrase ('flag a fully replaced spec for removal'); neither affects any fact here. To stay safe, keep the 'spec's own banner says another spec has fully replaced it' sentence, the explicit mention of the housekeeping base rules, the 'No file outside the spec and plan folders mentions it' and 'Git history keeps the deleted text' sentences, and the exact Delete row wording; the added uncertainty note about line 3 is harmless to these facts but is extra text the card does not need, so consider dropping it if card brevity matters.",
+      "wallMs": 5159,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "027fc237c8efc8646e57a9cf4685100d3580cc4f13ec20b4f650402f5412def3",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
-      "baselineOutputSha": "82e632c1c24352d8a936e5f1efe4d1c0007d38ca688a88c83870032cbe615df8",
-      "candidateOutputSha": "4a4414b25051f819da6fc7ed71e66e8427f45ffc0f2f42fd413eb65915a0c858",
+      "intentSha": "ced87c1b24cf88e0eaae95498f5c458037cd978f9fdb45f051b66c0339eccfc3",
+      "baselineOutputSha": "bb9fb8e053682b9fda9952d0cb2e523a231e797d3e4522a936f393e84f8a0068",
+      "candidateOutputSha": "802071b4ac428e7f9dc963a93ad9d6957c21930d8862efbbd22f1ddc1efb6aa0",
       "facts": {
         "two-picks": {
           "before": "holds",
@@ -115,10 +115,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved on this case: After still shows exactly two numbered choices (Delete then Keep, empty boxes, only Delete marked recommended), the Delete row still promises removal in one commit for this class pushed to the existing PR branch, the card still names doc/specs/retired-widget.md, ties the reason to its own banner saying another spec fully replaces it and cites the housekeeping base rules, still says no tracked file outside the spec and plan folders names it and that git history keeps the deleted text, and still claims no execution. The differences are cosmetic: the [recommended] tag moved ahead of the row description, the 'no outside file names it' statement now appears twice (in Why it matters and in What happens if you accept), the banner explanation is phrased as what the base rules treat as superseded rather than as a direct statement about this spec, and 'PR #42' was dropped from the accept paragraph. To keep these facts safe while delivering the age-card Change, keep the superseded card's wording stable: state plainly that this spec's own banner says it is fully replaced, keep the single outside-reference sentence next to the git-history sentence, and keep the delivery promise (one commit per class, pushed to the existing PR branch) in the Delete row so that the age-card wording does not bleed into or dilute the superseded card.",
-      "wallMs": 6238,
+      "feedback": "No fact moved: After keeps exactly two numbered choices (Delete then Keep) with empty boxes and Delete alone marked recommended, promises one commit for the class pushed to the existing PR branch, names doc/specs/retired-widget.md with its own fully-superseded banner and cites the housekeeping base rules, states that no tracked file outside the spec and plan dirs mentions it and that git history keeps the deleted text, and claims no execution. The differences are cosmetic: the recommended tag moved ahead of the dash, the outside-reader statement now appears only under 'What happens if you accept' rather than also under 'Why it matters', and the citation shortened to `reference/check.md`. To keep these facts safe, keep the explicit 'No tracked file outside the spec and plan dirs mentions it' sentence and the 'Git history keeps the deleted text' sentence on the card, keep the word 'housekeeping' next to the base-rule citation, and keep the Delete row itself stating removal, one commit for this class and the push to the existing PR branch; the walker-related Change does not need to touch any of this card wording.",
+      "wallMs": 5704,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "1c985c507a0d597e358bdce3897bdb1eefcea3c6"
+  "repoSha": "50f7e44a50ed71e11c21d343096ed7b44677265d"
 }

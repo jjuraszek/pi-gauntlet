@@ -7,7 +7,7 @@
 //   node scripts/ci.mjs --expect-version X   # also assert package.json == X (tag gate)
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { scanTree } from "../eval/lib/hygiene.mjs";
@@ -548,6 +548,21 @@ try {
 }
 
 try {
+  execFileSync(process.execPath, ["--test", "--test-reporter=dot",
+    R("scripts/node-skill-helpers-contracts.test.mjs"),
+    R("scripts/rules-walk-profiles.test.mjs"),
+    R("scripts/gatekeep-prior-delivery.test.mjs"),
+    R("scripts/gatekeep-plain-payloads.test.mjs"),
+    R("scripts/gatekeep-trusted-policy-script.test.mjs"),
+    R("scripts/housekeeping-arch-audit.test.mjs"),
+    R("eval/housekeeping/architecture.test.mjs"),
+  ], { stdio: "pipe" });
+  ok("skill helper tests pass");
+} catch (e) {
+  fail(`skill helper tests failed:\n${String(e.stdout || "")}\n${String(e.stderr || e)}`);
+}
+
+try {
   execFileSync(process.execPath, ["--test", R("scripts/phase-tracker-host.test.mjs")], { stdio: "pipe" });
   ok("implement recovery respects Pi's settlement order");
 } catch (e) {
@@ -785,6 +800,11 @@ try {
     "skills/gauntlet-handoff/SKILL.md",
   ]) {
     if (!packed.includes(need)) fail(`npm pack: ${need} missing from tarball (runtime would fail)`);
+  }
+  for (const entry of packed) {
+    if (!entry.startsWith("skills/")) continue;
+    const name = posix.basename(entry);
+    if (/^test_[^/]+\.py$/.test(name) || /\.test\.[^/]+$/.test(name)) fail(`npm pack: ${entry} leaked into tarball`);
   }
   if (!packed.some((f) => f.startsWith("agents/"))) fail("npm pack: no agents/ in tarball");
   if (packed.some((f) => f.startsWith("doc/"))) fail("npm pack: doc/ leaked into tarball");

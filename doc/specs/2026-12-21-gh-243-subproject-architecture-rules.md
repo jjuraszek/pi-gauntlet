@@ -1,5 +1,6 @@
 # Collect root and touched-directory ARCHITECTURE.md and subproject rules in chase-bug, shape-ticket, and housekeeping
 
+> **Superseded by:** [doc/specs/2026-12-21-gh-249-node-skill-helpers.md](./2026-12-21-gh-249-node-skill-helpers.md) - D2. Thin tested per-skill adapters, D3. Skill wiring and read-into-context handoffs (uv/Python prerequisites and rules_walk.py invocations), D4. Selected model evals and authorized paid/external actions (uv run rules_walk.py facts), Errors and edge cases (missing uv/Python prerequisite), Documentation impact (README.md uv prerequisite)
 **Ticket:** #243
 **Goal:** Collect root and touched-directory ARCHITECTURE.md and subproject rules in chase-bug, shape-ticket, and housekeeping by extending #241's canonical `bin/gauntlet-rules-walk.mjs` walker with opt-in flags behind thin tested per-skill adapters per `/skill:forge-skill`, keeping every instruction file under 50,000 bytes and duplicating zero directory-walking logic.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

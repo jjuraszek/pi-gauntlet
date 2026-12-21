@@ -96,21 +96,21 @@ test("merges path sources and filters guides and targets before scanning in both
   }
 });
 
-test("hotfix dispatch and inline attempts use the bundled adapter for recorded and prospective paths", t => {
+test("hotfix dispatch and inline attempts use the Node profile for recorded and prospective paths", t => {
   const skill = join(import.meta.dirname, "../skills/chase-bug");
   const handoff = readFileSync(join(skill, "SKILL.md"), "utf8");
   assert.match(handoff, /implicated-path:.*repo-relative.*manifest.*lockfile/s);
   const hotfix = readFileSync(join(skill, "hotfix.md"), "utf8");
   const preflight = hotfix.slice(hotfix.indexOf("2. **Resolve"), hotfix.indexOf("3. **Worktree"));
-  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
-    assert.ok(preflight.includes(tool), tool);
-  }
+  assert.doesNotMatch(handoff + hotfix, /\buv\b|Python|rules_walk\.py/);
+  assert.match(preflight, /Before creating the worktree or ledger or installing dependencies.*readable.*node ".*" --help.*abort pre-land/is);
+  assert.doesNotMatch(preflight, /--profile|--base-sha/);
   const dispatch = hotfix.slice(hotfix.indexOf("4. **Implement"), hotfix.indexOf("5. **Test"));
-  assert.ok(dispatch.includes('uv run "<abs chase-bug/scripts/rules_walk.py>" --root "<WORKTREE>" --base-sha "<BASE_SHA>"'));
+  assert.ok(dispatch.includes('node "<abs bin/gauntlet-rules-walk.mjs>" --profile hotfix --worktree "<WORKTREE>" --base-sha "<BASE_SHA>" [--path "<implicated>" ...]'));
+  assert.match(dispatch, /every.*target: seed.*target: 1.*repairs.*implicated-path:.*Missing:.*Unresolved:.*parent/s);
   assert.doesNotMatch(dispatch, /test -f|rules-walk:/);
-  assert.match(dispatch, /task: .*uv run \\"<abs chase-bug\/scripts\/rules_walk\.py>\\" --root \. --path \\"<prospective-path>\\"/);
-  assert.match(dispatch, /task: .*on nonzero exit.*BLOCKED:/i);
-  assert.match(hotfix.split("## Harness fallback")[1], /--base-sha.*--path "<prospective-path>"/s);
+  const inline = hotfix.split("## Harness fallback")[1];
+  assert.match(inline, /every inline seed, row and repair.*step 4.*cumulative.*prospective.*unknown coverage.*BLOCKED: rule collection failed:.*read every returned `Rules:`/is);
 
   const root = fixture(t);
   mkdirSync(join(root, "web"));
@@ -118,21 +118,20 @@ test("hotfix dispatch and inline attempts use the bundled adapter for recorded a
   writeFileSync(join(root, "web/guide.md"), "");
   writeFileSync(join(root, "REVIEW.md"), "");
   symlinkSync("REVIEW.md", join(root, "gauntlet.md"));
-  const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, "--path", "web/file"], { encoding: "utf8" });
-  assert.equal(output, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
+  const result = run("--profile", "hotfix", "--worktree", root, "--path", "web/file");
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
 });
 
 test("ticket scouts read root and candidate rules relative to each checkout", t => {
   const skill = join(import.meta.dirname, "../skills/shape-ticket");
   const audit = readFileSync(join(skill, "reference/repo-audit.md"), "utf8");
   const prepare = audit.slice(audit.indexOf("## Prepare the run"), audit.indexOf("## Dispatch"));
-  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
-    assert.ok(prepare.includes(tool), tool);
-  }
+  assert.match(prepare, /Before dispatching.*node --version.*gauntlet-rules-walk\.mjs.*readable.*node ".*" --help.*audit unavailable \(rule collection failed:/s);
   const brief = audit.slice(audit.indexOf("## Supply the scout brief"), audit.indexOf("Require this output template"));
-  assert.ok(brief.includes('uv run "<abs shape-ticket/scripts/rules_walk.py>" --root "<checkout>" [--path <p> ...]'));
+  assert.ok(brief.includes('node "<abs bin/gauntlet-rules-walk.mjs>" --profile ticket-audit --worktree "<checkout>" [--path <p> ...]'));
   assert.doesNotMatch(brief, /and their touched-area routes/);
-  assert.match(brief, /no `--path`.*search hits.*<--root>\/<path>.*Missing:/s);
+  assert.match(brief, /no `--path`.*search hits.*<--worktree>\/<path>.*Missing:/s);
   assert.match(brief, /nonzero exit.*audit unavailable/i);
 
   for (const name of ["primary", "sibling"]) {
@@ -143,8 +142,11 @@ test("ticket scouts read root and candidate rules relative to each checkout", t 
     writeFileSync(join(root, "ARCHITECTURE.md"), "");
     writeFileSync(join(root, "app/AGENTS.md"), `[local](${name}.md) [skip](review-baseline.md)`);
     writeFileSync(join(root, `app/${name}.md`), "");
-    const collect = (...paths) => execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...paths],
-      { encoding: "utf8" }).trimEnd().split("\n").sort();
+    const collect = (...paths) => {
+      const result = run("--profile", "ticket-audit", "--worktree", root, ...paths);
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout.trimEnd().split("\n").sort();
+    };
     const guides = ["Rule: ARCHITECTURE.md", "Rule: REVIEW.md", "Rule: policy.md"];
     assert.deepEqual(collect(), guides);
     assert.deepEqual(collect("--path", "app/file"), [...guides, "Rule: app/AGENTS.md", `Rule: app/${name}.md`].sort());
@@ -156,7 +158,7 @@ test("housekeeping compiles selected guides and links from the rules revision", 
   const select = readFileSync(join(skill, "reference/select.md"), "utf8");
   assert.match(select, /<run>\/selected-paths\.json.*"files".*"specs"/);
   const check = readFileSync(join(skill, "reference/check.md"), "utf8");
-  assert.ok(check.includes('uv run "<abs housekeeping/scripts/rules_walk.py>" --root "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"'));
+  assert.ok(check.includes('node "<abs bin/gauntlet-rules-walk.mjs>" --profile housekeeping --worktree "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"'));
   assert.doesNotMatch(check, /in every directory on the path|<root>\/ARCHITECTURE\.md/);
   assert.match(check, /git -C <root> show <merge-base>:<path>/);
   assert.match(check, /nonzero exit.*stop Check/i);
@@ -177,9 +179,9 @@ test("housekeeping compiles selected guides and links from the rules revision", 
   const selection = join(root, "selected-paths.json");
   writeFileSync(selection, JSON.stringify({ files: [], specs: ["web/doc/specs/new.md"] }));
   for (const [args, link] of [[[], "head.md"], [["--rev", rev], "base.md"]]) {
-    const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...args,
-      "--selection-json", selection], { encoding: "utf8", env });
-    assert.deepEqual(JSON.parse(output).sources, [
+    const result = run("--profile", "housekeeping", "--worktree", root, ...args, "--selection-json", selection);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).sources, [
       { tier: 4, kind: "architecture", path: "web/ARCHITECTURE.md" }, { tier: 5, kind: "link", path: `web/${link}` },
     ]);
   }

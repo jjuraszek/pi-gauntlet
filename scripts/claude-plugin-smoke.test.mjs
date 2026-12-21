@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lintReferences } from "./gauntlet-tree-lint.mjs";
+import { assertInstalledSkillHelpers } from "./installed-skill-helpers.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const claude = process.env.CLAUDE_BIN || join(root, "node_modules/.bin/claude");
@@ -132,11 +133,7 @@ fresh.install();
 assertPortable(await fresh.inventory("candidate"));
 assert.equal(fresh.installed().version, "1.0.1", "versionless manifest must use marketplace version");
 const cache = fresh.installed().installPath;
-for (const skill of ["chase-bug", "shape-ticket", "housekeeping"]) {
-  const adapter = realpathSync(join(cache, "skills", skill, "scripts/rules_walk.py"));
-  const walker = join(dirname(adapter), "../../../bin/gauntlet-rules-walk.mjs");
-  assert.ok(statSync(walker).isFile(), `${skill}: missing cached rules walker at ${walker}`);
-}
+assertInstalledSkillHelpers(fresh.work, (file, args) => fresh.run(process.execPath, [join(cache, file), ...args]));
 const portableFiles = candidateMarketplace.plugins[0].skills.map(dir => `${dir.replace(/^\.\//, "")}/**/*.md`);
 assert.deepEqual(lintReferences(cache, portableFiles), [], "broken file references in installed skills");
 console.log("PASS: fresh Git-marketplace install loads zero pi agents and exactly seven portable skills with working file references");

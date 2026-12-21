@@ -132,7 +132,7 @@ Record the result in the digest:
 
 `rows` are the spec's `## Acceptance criteria` rows verbatim with their disposition token (`../../gauntlet/brainstorm/ticket-acceptance.md`); a section whose body is a `none - <reason>` line gives empty `rows`. `design` is the whole `## Design` section: the spec's own requirements, the chosen readings of ambiguous rows, and the clauses a `deviates:` reason adopts all live there, so the judged contract is `rows` plus `design`. With `source: pr`, keep `rows` and `design` empty and retain the original `{ title, body }` as `original_intent` in the stored scope baseline; judge and render that intent after description edits. Never replace it with a shortened body to clear a mechanism gap. Settle a genuine scope change through the contract decision in `post-selection-loop.md`.
 
-Before [prior delivery](#prior-delivery), run `uv run scripts/prior_delivery.py parse` per row with one `--spec-dir <folder>` per resolved trusted spec folder. Feed the raw terminal disposition block on stdin, including every continuation and original line break (empty input for default `in-scope`). Keep the raw text for display, including `deviates:` reasons.
+Before [prior delivery](#prior-delivery), run `node "$SKILL_DIR/scripts/prior-delivery.mjs" parse` per row with one `--spec-dir <folder>` per resolved trusted spec folder. Feed the raw terminal disposition block on stdin, including every continuation and original line break (empty input for default `in-scope`). Keep the raw text for display, including `deviates:` reasons.
 
 Copy stdout JSON `{ disposition, share, ref, trailer }` into the row. On exit 1 retain the malformed row (`trailer: "invalid"` for partials, `ref: ""` for either form) as a blocking `gap` with the diagnostic; never substitute whole `in-scope`. Stop assessment on missing or unreadable output.
 
@@ -144,7 +144,7 @@ Re-run this selection on every head move before step 3 or step 4 to gather candi
 
 At assessment, every scope reselection (including head moves and `--rebase`) and every Pre-menu refresh, verify each parsed row with `disposition: "delivered"` or `trailer: "delivered"` on the governing baseline. Refresh any candidate before adoption too. Check ancestry, not whether prior code proved the AC.
 
-Run `uv run scripts/prior_delivery.py verify -- "$BASE_REPO" "$baseRefName" "$worktree" "$ref"` from the loaded gatekeep-pr skill path with the assessed PR's recorded base repository and branch, absolute worktree and the parser's `ref`. Never substitute the cited PR's base or a tracking ref.
+Run `node "$SKILL_DIR/scripts/prior-delivery.mjs" verify -- "$BASE_REPO" "$baseRefName" "$worktree" "$ref"` from the loaded gatekeep-pr skill path with the assessed PR's recorded base repository and branch, absolute worktree and the parser's `ref`. Never substitute the cited PR's base or a tracking ref.
 
 - For PRs require `gh pr view <N> -R <cited-repo> --json state,mergeCommit` (default repository `BASE_REPO`) to return `MERGED` and `mergeCommit.oid`.
 - For that OID or a standalone SHA, require ancestry on the freshly resolved assessed base tip via `git -C <worktree> merge-base --is-ancestor <oid> <fresh-base-tip>`. For missing local objects or incomplete shallow history the helper uses `gh api repos/<BASE_REPO>/compare/<assessed-baseRefName>...<oid>`; require `.ahead_by == 0` and `behind` or `identical`.
@@ -169,7 +169,7 @@ Before each reviewer dispatch on either harness, including retries, resolve `SKI
 
 ```sh
 BUNDLE=$(mktemp "$RUN_DIR/review-policy.XXXXXX")
-uv run "$SKILL_DIR/scripts/trusted_policy.py" build --role review --worktree <worktree> --base-ref "$BASE_SHA" --merge-base "$MB" --head <dispatch-head> > "$BUNDLE"
+node "$SKILL_DIR/scripts/trusted-policy.mjs" build --role review --worktree <worktree> --base-ref "$BASE_SHA" --merge-base "$MB" --head <dispatch-head> > "$BUNDLE"
 ```
 
 Require both commands to succeed. Only then pass `Trusted policy bundle: <absolute BUNDLE path>` with `../reviewer-brief.md`; leave the file immutable for teardown. On failure discard any allocated file, do not dispatch or push, and take the caller's failure path with stderr. At step 4 quote the failure, stop the step and offer `stop`.

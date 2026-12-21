@@ -1,5 +1,7 @@
 # Opt-in --architecture lane for housekeeping cross-file structural debt
 
+> **Superseded by:** [doc/specs/2026-12-21-gh-249-node-skill-helpers.md](./2026-12-21-gh-249-node-skill-helpers.md) - D1. Pre-Select routing, run ownership, ticket drain, and Report (uv run and uv/Python prerequisites), D3. Deterministic Python 3.14 helper, D4. Architectural lane procedure (uv run arch_audit.py), D5. Downstream wiring and runtime telemetry guard (README.md uv prerequisite), D6. Evals, deterministic tests, and authorized paid/external action (test_arch_audit.py), Integration (uv/Python runner requirement), Documentation impact (README.md uv prerequisite)
+> **Superseded by:** [doc/specs/2026-12-21-gh-249-node-skill-helpers.md](./2026-12-21-gh-249-node-skill-helpers.md) - Errors and edge cases (missing uv prerequisite)
 **Ticket:** #242
 **Goal:** Add an opt-in, strictly read-only `--architecture <dir>` lane to `housekeeping` that reuses `#241`'s canonical rules walker and a tested Python validator to trace and verify cross-file structural debt across five classes, walk Ticket/Ignore cards first, and then hand off to default directory cleanup.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

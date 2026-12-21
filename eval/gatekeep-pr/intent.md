@@ -1,6 +1,8 @@
-for: 969347682f01e57ae0b2419cd2aaf6b57b38e0f06a9f7eb0f3377e90cbbda0ea
+for: 4b0c76ff02a39a2ca41ef2dc595f9071dc23c6cf95321532739ae96458ff2263
 
 ## Change
+
+Run the installed trusted-policy.mjs helper with Node for both review and repair on pi and Claude Code. Check all four handoffs for the new command and the same bundle authority.
 
 Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 

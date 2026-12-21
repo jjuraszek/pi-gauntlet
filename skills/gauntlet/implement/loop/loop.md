@@ -78,7 +78,7 @@ With the resolved model, append `row <n> escalated | implModel round | allowed a
 
 ## Dispatch
 
-Resolve `../../../../bin/gauntlet-rules-walk.mjs` from this installed file's directory for `rules-walk:`. Repeat `Rules:` once per held spec/task entry for the active leg; omit the line when there are none.
+Fill the task's `Rules:` and `rules-walk:` fields from the [loop dispatch instructions](../../rules-walk.md#loop-dispatch).
 
 For home dispatch, record `HEAD_BEFORE`, save the ledger before the iterations bump and tuple write, and retain the current `iterations:` count as i. Send `iteration: i` using the current pre-bump `iterations:` count and write `iterations: i + 1` before dispatch; admission requires the committed ledger's `iterations:` to carry `i + 1`. State that difference when rendering a dispatch or admission: the task carries the pre-bump count, while the ledger and an outside-ledger return's `iteration:` carry the consumed count; never compare them to the task's count. Record the dispatch identity separately and write `pending: <row or seed> | <repo> | <HEAD sha>` using `home` for zero or one spec leg, the actual member identifier for coordinated runs, and the selected checkout's HEAD. Persist the consumed count and tuple before every home or companion dispatch. Commit nothing extra. Read [scratch folder](../../return-file.md#scratch-folder) with `CHECKOUT` = the selected worker checkout. Create a unique absolute output path with `mktemp "$SCRATCH/loop-out.XXXXXX"`; pass `scratch: <absolute SCRATCH>` to the child and retain it for recovery. Dispatch exactly one foreground child in the main implementation worktree, not a nested worktree:
 

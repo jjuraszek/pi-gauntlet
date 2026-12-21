@@ -25,7 +25,7 @@ function fixture(t) {
   put("outside", "define service()\n");
   const scope = join(run, "arch-scope.json");
   function audit(...args) {
-    return spawnSync("uv", ["run", join(skill, "scripts/arch_audit.py"), ...args], { env, encoding: "utf8", cwd: repo });
+    return spawnSync(process.execPath, [join(skill, "scripts/arch-audit.mjs"), ...args], { env, encoding: "utf8", cwd: repo });
   }
   const discover = () => {
     const result = audit("discover", "--repo", repo, "--dir", "src/core", "--rules-walk", join(pkg, "bin/gauntlet-rules-walk.mjs"), "--out", scope);
@@ -42,11 +42,14 @@ test("human-only architecture checks the selected directory before default Selec
   assert.match(router, /^disable-model-invocation: true$/m);
   assert.match(router, /--architecture <dir> \[budget\]/);
   assert.match(router, /reference\/architecture\.md/);
-  assert.match(router, /uv run scripts\/arch_audit\.py/);
+  assert.match(router, /scripts\/arch-audit\.mjs/);
   assert.match(read("reference/select.md"), /reuse .*<run>/i);
   const lane = read("reference/architecture.md");
   assert.doesNotMatch(lane, /gauntlet: (done|stuck)/);
   assert.match(lane, /GIT_OPTIONAL_LOCKS=0/);
+  for (const command of ['discover', 'validate', 'summarize', 'verify-clean']) {
+    assert.ok(lane.includes(`node "<abs housekeeping/scripts/arch-audit.mjs>" ${command} `), command);
+  }
   assert.match(lane, /verify-clean.*before.*card/i);
   for (const reply of ["go", "stop"]) {
     const row = lane.split("\n").find(line => line.startsWith("| `" + reply + "`"));

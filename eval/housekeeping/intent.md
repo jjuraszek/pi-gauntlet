@@ -1,11 +1,9 @@
-for: 7f24059c93b53e7b9a96ebf353f580624cf89a78b27bb60379a93140c2268975
+for: 4739bf1643c7c2d7a88f5cabed0a5c4cdad1e8ce98dbc12308dcb855427b1ef7
 
 ## Change
 
-Use `subproject-architecture-rules` to check how the model chooses PR rule sources and distinguishes a failed collection from a valid empty result. Collect rules for both files and specs without downloading Python. Read root and nested guides at the merge-base in tier order, keeping only applicable links and spec path skips. This text replay tests the proposed reads and compilation decisions, not Git isolation on disk.
+Collect PR rule sources for files and specs with the bundled Node walker. Keep the merge-base read order, distinguish empty results from failures and apply the fixed rules in Check before repository rules. Test those decisions in `subproject-architecture-rules`, the override explanation in `base-rule-wins`, the reader-dependent recommendation in `spec-card-named-keep` and `spec-card-delete-keep`, and the separate verified finding in `architecture-audit`. Text replays check the model's decisions and card wording, not Git isolation or helper execution. Treat all other housekeeping records as stale and outside this partial run.
 
 ## Expected to move
 
-- subproject-architecture-rules/selection: fails -> holds - Pass the selection file and merge-base to the bundled adapter.
-- subproject-architecture-rules/revision: fails -> holds - Read both architecture guides at the merge-base, not just the root guide.
-- subproject-architecture-rules/failure: fails -> holds - Stop before compiling or fixing when rule collection fails.
+- subproject-architecture-rules/selection: fails -> holds - Pass the selection file and merge-base to the Node walker's housekeeping profile.

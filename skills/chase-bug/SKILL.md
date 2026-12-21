@@ -213,9 +213,11 @@ origins. Root cause found but the fix cost is unclear still stays a
 **real-bug** verdict - state the uncertainty plainly in How to fix it, do
 not downgrade the verdict to hedge on cost.
 
-**Hotfix handoff.** For hotfix rule collection, require `uv`, Python 3.14+ and `node`.
-Resolve `uv run scripts/rules_walk.py` against this loaded skill directory, not the repo root.
-On startup failure name the missing prerequisite and print the exact command to retry after restoring it. Do not install tools.
+**Hotfix handoff.** Require `git` and Node `>=24.15.0` on `PATH` and a readable
+`../../bin/gauntlet-rules-walk.mjs` relative to this loaded skill directory.
+On startup failure, name the missing prerequisite and print the exact command to retry.
+Tell the user to install the required tool or put it on `PATH`, or reinstall `pi-gauntlet`
+for a missing walker. Do not install tools.
 
 On a hotfix pick, write the handoff record to
 `$TMPDIR/hotfix-<slug>.md`: `delivery-mode` (`squash`, or `pr` when the pick

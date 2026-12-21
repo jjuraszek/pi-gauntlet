@@ -26,15 +26,17 @@ On Claude Code, use the harness's subagent tool with the same whole duty prompt.
 
 Only for a leading `--architecture`, read [reference/architecture.md](reference/architecture.md) and run it first. Otherwise skip that reference and start at Select. Require `/skill:housekeeping --architecture <dir> [budget]`; reject a missing directory, extra arguments or any PR form from Select, including a bare number. End per Report with the usage on invalid input. Run no Select command or `git fetch` before explicit continuation, including on errors, `go` and `stop`.
 
-For the architectural audit, require `uv`, Python 3.14+, `node`, `git` and the shipped [rules walker](../../bin/gauntlet-rules-walk.mjs). Run `uv run scripts/arch_audit.py` with the script path resolved against the loaded skill directory, not the checkout. Disable automatic downloads (`UV_PYTHON_DOWNLOADS=never`). On startup failure, end per Report naming the missing prerequisite and recovery: install `uv` from https://docs.astral.sh/uv/, run `uv python install 3.14`, put `node` or `git` on PATH, or upgrade/reinstall pi-gauntlet with `bin/gauntlet-rules-walk.mjs`. Install nothing yourself.
+## Helper prerequisites
+
+For Check and the architectural audit, require `git` and Node `>=24.15.0` on `PATH`. Resolve `../../bin/gauntlet-rules-walk.mjs` and, only for `--architecture`, `scripts/arch-audit.mjs` against this loaded skill directory, not the checkout. Use absolute paths and check readability before running each helper.
+
+On startup failure, stop per Report. Name the missing prerequisite and print the exact command to retry. Tell the user to install the required tool or put it on `PATH`, or reinstall `pi-gauntlet` for missing scripts. Do not install tools.
 
 ## 1. Select
 
 Read reference/select.md. Resolve the argument, admit the checkout and write `<run>/run.md`, `<run>/selected-paths.json` and `<run>/expected/`. Go directly to Report only with both `files` and `specs` empty. On this successful empty exit with undrained architectural Ticket picks, run only [Ticket gates](reference/fix.md#ticket-gates) before Report.
 
 ## 2. Check
-
-Require `uv`, Python 3.14+ and `node`. Resolve the script in `UV_PYTHON_DOWNLOADS=never uv run scripts/rules_walk.py` against the loaded skill directory, not the repository root. On startup failure, name the missing prerequisite and print the exact Check command to retry after restoring it. Install nothing; stop per Report.
 
 Read reference/check.md. Read `<run>/run.md` and `<run>/expected/`; compile and run `<run>/checks.md` per that reference, and write validated findings to `<run>/findings.md`. Compare `root` with expected state before Decide; a difference stops with changed paths and reverts nothing. With no surviving findings, go to Report. On this successful clean exit with undrained architectural Ticket picks, run only [Ticket gates](reference/fix.md#ticket-gates) before Report.
 

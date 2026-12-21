@@ -1,6 +1,5 @@
 bundle-: skills/housekeeping/reference/architecture.md
 bundle-: skills/housekeeping/reference/check.md
-bundle-: skills/housekeeping/reference/base-rules.md
 
 The human invoked `/skill:housekeeping #42` for an open draft PR. Select and Check are complete; show the first card now.
 

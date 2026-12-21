@@ -18,9 +18,10 @@ Judge whether code, tests and docs at the assessed head make each promised behav
 
 ## Steps
 
-Require `uv`, Python 3.14+, `node` and `git` for `scripts/trusted_policy.py` and the installed `bin/gauntlet-rules-walk.mjs`. Treat missing prerequisites as bundle collection failures. Never substitute checkout policy, dispatch a reviewer or fix-wave writer without its bundle, or push without the required review.
+**Helper prerequisites.** Require `git` and Node `>=24.15.0` on `PATH`. Resolve `SKILL_DIR` to this loaded skill directory and check the relevant scripts there for readability, never in the checkout. On startup failure, name the missing prerequisite and print the exact command to retry. Tell the user to install the required tool or put it on `PATH`, authenticate `gh` if needed, or reinstall `pi-gauntlet` for missing scripts. Do not install tools.
 
-Run `uv run scripts/prior_delivery.py` relative to this loaded skill: `parse` each raw disposition during [scope selection](reference/assessment.md#select-the-scope-contract), then `verify` parsed [prior delivery](reference/assessment.md#prior-delivery) citations. Require uv and Python 3.14+, plus git and authenticated gh for verification. On startup failure name the missing prerequisite, give the exact command to retry once available and keep the citation unverified. Do not install tools.
+- **Policy bundles:** Treat missing prerequisites for `scripts/trusted-policy.mjs` or `../../bin/gauntlet-rules-walk.mjs` as bundle collection failures. Never substitute checkout policy, dispatch a reviewer or fix-wave writer without its bundle, or push without the required review.
+- **Prior delivery:** Use `scripts/prior-delivery.mjs` to `parse` raw dispositions during [scope selection](reference/assessment.md#select-the-scope-contract). Require authenticated `gh` for `verify` on parsed [citations](reference/assessment.md#prior-delivery). On startup failure keep the citation unverified.
 
 Verify (step 3) and Review (step 4) each run as a fresh helper with `cwd` the PR worktree - Verify first, Review after Verify's output file exists (`reference/assessment.md` `## Helpers`). A separate read-only judge handles the stale-spec candidates after Review. Each step reads the sibling(s) its row names and produces exactly one output.
 

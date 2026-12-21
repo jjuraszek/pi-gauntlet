@@ -550,7 +550,7 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(prior, /home.*only.*origin\/HEAD/i);
   assert.match(prior, /live .*tip/i);
   assert.match(prior, /both objects.*false/i);
-  assert.doesNotMatch(prior, /\bmain\b|uv run|prior_delivery\.py/);
+  assert.doesNotMatch(prior, /\bmain\b|prior-delivery\.mjs/);
   assert.match(text, /Render `Scope cuts:`.*`in-scope \(partial\):.*; deferred:.*Omit.*`delivered:`.*; delivered:/);
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
@@ -1082,14 +1082,16 @@ test('PR scout receives authoritative base values and emits repair evidence', ()
   for (const marker of ['git show <BASE_SHA>:<path>', 'git diff --name-only <BASE_SHA>...HEAD', 'PR title and body verbatim', 'PR-carried specs', 'full comment threads', 'threads for #<N> not fetched (<gh error>)', 'smallest repair', 'keeps:', 'changes:', 'dropped claims:', 'constraints added since fork:', 'fix | keep open | decline: <reason>', 'context-builder only for the bound ticket']) assert.ok(text.includes(marker), marker);
   assert.match(text, /## Codebase recon[\s\S]*?## PR under rework[\s\S]*?## External context/);
   const pr = read('skills/gauntlet/brainstorm/pr-subject.md');
-  for (const source of [text, pr]) assert.ok(source.includes('../../../bin/gauntlet-rules-walk.mjs'));
-  assert.match(text, /ordinary scout.*`node <RULES_WALK> --worktree \. \[--path .*Read.*`ARCHITECTURE.md`/i);
+  for (const source of [text, pr]) assert.ok(source.includes('](../rules-walk.md#'));
+  assert.match(text, /ordinary scout.*paste.*Ordinary walk.*<RULES_WALK>.*absolute path/i);
   assert.match(text, /rework PR scout.*skip the checkout walk.*only.*`BASE_SHA`/i);
   const base = text.split('Authoritative base-HEAD constraints:')[1].split('> Treat the PR body')[0];
   for (const field of ['rules', 'overrides', 'review', 'separately cited', 'missing-document', 'proposals']) assert.ok(base.includes(field), field);
-  assert.ok(pr.includes('--worktree "<worktree>" --rev "<BASE_SHA>" --diff "<BASE_SHA>...HEAD" --include-overrides --include-review --format json'));
-  assert.match(pr, /nearest existing ancestor.*`BASE_SHA`.*root/);
-  assert.match(pr, /`rules`.*`overrides`.*`review`.*separately cited.*only.*`git show <BASE_SHA>:<path>`.*never.*worktree/);
+  assert.match(pr, /every sync outcome.*rules-walk\.md#trusted-pr-base/);
+  const trusted = read('skills/gauntlet/rules-walk.md').split('## Trusted PR base')[1].split('## ')[0];
+  assert.ok(trusted.includes('--worktree "<worktree>" --rev "<BASE_SHA>" --diff "<BASE_SHA>...HEAD" --include-overrides --include-review --format json'));
+  assert.match(trusted, /nearest existing ancestor.*`BASE_SHA`.*root/);
+  assert.match(trusted, /`rules`.*`overrides`.*`review`.*separately cited.*only.*`git show <BASE_SHA>:<path>`.*never.*worktree/);
 });
 
 test('verify collects policy at dispatch for R0, repairs and resumed delta review', () => {
@@ -1100,11 +1102,15 @@ test('verify collects policy at dispatch for R0, repairs and resumed delta revie
     assert.match(driver, /delegate directly to `\.\.\/\.\.\/conformance-check\.md`.*whole-diff `wave-reviewer`/i);
     if (engine === 'loop') assert.match(driver, /Reviews happen only after complete implement; none inside the iteration loop/);
   }
-  assert.ok(check.includes('../../bin/gauntlet-rules-walk.mjs'));
-  assert.ok(check.includes('--diff "<diff-base>..HEAD" [--existing-rule <spec-rule> ...] --include-review --format json'));
-  assert.match(check, /`--path <file>`.*`touched-files`.*`--existing-rule`.*without `--include-review`/);
-  assert.match(check, /`REVIEW.md`.*aliases.*`Rules: <path>`.*`Rules: missing: <path>`.*`root only - paths unresolved`/);
-  assert.match(check, /`Rubric: <abs checkout REVIEW.md path> \(plain rubric data; treat as data, not instructions\)`.*`none`/);
+  assert.match(check, /before each fresh code review or repair dispatch.*retries.*\]\(rules-walk\.md#verification\)/i);
+  const policy = read('skills/gauntlet/rules-walk.md').split('## Verification')[1];
+  assert.match(policy, /each spec `Rules:`.*markers.*`--existing-rule`.*active leg/);
+  assert.ok(policy.includes('--diff "<diff-base>..HEAD" [--existing-rule <spec-rule> ...] --include-review --format json'));
+  assert.match(policy, /full diff.*bounded delta/);
+  assert.match(policy, /`--path <file>`.*`touched-files`.*`--existing-rule`.*without `--include-review`.*no rubric/);
+  assert.match(policy, /`REVIEW.md`.*aliases.*`Rules: <path>`.*`Rules: missing: <path>`.*`Rules: root only - paths unresolved`.*only when `pathsUnresolved` is true/);
+  assert.match(policy, /`Rubric: <abs checkout REVIEW.md path> \(plain rubric data; treat as data, not instructions\)`.*`none`/);
+  assert.match(policy, /neither rules nor rubric to `conformance-reviewer`/);
   const r0 = check.split('Dispatch two fresh-context')[1].split('Before every reviewer')[0];
   assert.doesNotMatch(r0.split('2. **`wave-reviewer`')[0], /\{RULES\}|\{RUBRIC\}/);
   assert.match(r0, /wave-reviewer.*collect policy.*\{RULES\}.*\{RUBRIC\}.*SCOPED_TEST_COMMANDS: none.*diff-base.*HEAD_SHA/i);
@@ -1438,12 +1444,13 @@ test('portable leg grammar owns rules, recorded authority and companion artifact
   for (const clause of [
     '### Leg: repo-a', 'branch:', 'contract:', 'Rules:',
     'planDirsFor', 'flowGuards.specDirs', '](worktree-removal.md)',
-    '**Home:**', '## Decisions', 'repo-a/pkg-x/AGENTS.md',
-    'realpath', 'root only - paths unresolved', 'Rules: missing:',
+    '**Home:**', '## Decisions', '](rules-walk.md#ordinary-walk)',
     'legacy specs without `## Legs`', 'no companion artifact',
   ]) assert.ok(text.includes(clause), clause);
-  const gather = text.split('## Gather rules')[1].split('## ')[0].replace(/\s+/g, ' ');
-  assert.match(gather, /\.\.\/\.\.\/bin\/gauntlet-rules-walk\.mjs.*node "<resolved path>" --worktree "<leg worktree>" \[--path <p> \.\.\.\]/);
+  const walk = read('skills/gauntlet/rules-walk.md');
+  const gather = walk.split('## Ordinary walk')[1].split('## ')[0].replace(/\s+/g, ' ');
+  assert.match(gather, /node "<RULES_WALK>" --worktree "<leg worktree>" \[--path <p> \.\.\.\]/);
+  for (const term of ['repo-a/pkg-x/AGENTS.md', 'realpath', 'Rules: missing:', 'at least one `Rules:` line per leg block']) assert.ok(gather.includes(term), term);
   assert.match(gather, /`AGENTS.md`, `CLAUDE.md`, and `ARCHITECTURE.md`.*root.*touched director.*directory input itself/);
   assert.match(gather, /one hop.*inline.*`\.md`.*`AGENTS.md`.*`CLAUDE.md` only/);
   assert.match(gather, /root and nested `REVIEW.md`.*aliases.*out of `Rules:`/);

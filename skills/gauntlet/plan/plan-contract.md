@@ -34,7 +34,7 @@ Read the home spec's `## Legs` using [the leg contract](../legs.md) before recon
 
 Resolve `Modify:`/`Create:`/`Test:`/`Delete:` paths and globs against the admitted leg checkout from [Locate a leg tree](../legs.md#locate-a-leg-tree), keeping home at the session's home worktree; admit task ownership through `plan_check`, never from `design:` prose. Stop plan writing on a failed lookup and report its reason. Key file overlap and cross-task created anchors on `(leg, path)`.
 
-Split mixed waves into consecutive leg-homogeneous waves, preserving dependencies. Re-walk each task's `Files:` under its leg using the leg contract's Gather rules procedure. Append task `Rules:` for files missing from the spec list; resolve `Rules: root only - paths unresolved`; retain missing-link evidence.
+Split mixed waves into consecutive leg-homogeneous waves, preserving dependencies. Run the [ordinary walk](../rules-walk.md#ordinary-walk) on each task's `Files:` under its leg. Append task `Rules:` for files missing from the spec list; resolve `Rules: root only - paths unresolved`; retain missing-link evidence.
 
 ## Waves and tasks
 

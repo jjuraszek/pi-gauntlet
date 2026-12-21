@@ -21,7 +21,7 @@ test("AC 1 conformance: split spec candidates from files and exclude content rul
     "Content checks must operate on files, not specs");
   assert.match(check, /`specs` against those two rows alone/,
     "Specs must receive only the two spec checks");
-  assert.ok(read("reference/base-rules.md").includes("| spec-superseded | Specs | Remove a spec whose title block carries a fully-superseded banner. |"),
+  assert.ok(check.includes("| spec-superseded | Specs | Remove a spec whose title block carries a fully-superseded banner. |"),
     "The spec-only route must name a defined base rule");
   assert.match(check, /no repo or overrides rule compiles against the Specs kind/i,
     "Repo and overrides content rules must not compile for specs");

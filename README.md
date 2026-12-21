@@ -188,9 +188,9 @@ Run by a human before a pi-gauntlet release claims the pair works; record the ou
 
 Both packages must be listed in your `.pi/settings.json#packages` array (pi adds them automatically when you `pi install`). pi-gauntlet and pi-cohort are versioned independently but release together whenever dispatch semantics change - pin compatible versions of both. At each pi-gauntlet release, set the pi-cohort peer minimum and README floor together to the newest released pi-cohort version; `/skill:release` checks the registry before proceeding.
 
-`gatekeep-pr` review and fix-wave repair require `uv`, Python 3.14+, `node` and `git` on pi and Claude Code. Without them the gate cannot build a [trusted policy bundle](#reviewmd-convention) and stops before dispatch or push.
+The `chase-bug` hotfix, `shape-ticket` repository audit, `housekeeping` and `gatekeep-pr` use Node `>=24.15.0` and Git on pi and Claude Code. Keep both on `PATH`. If a bundled helper or the rules walker is missing, reinstall `pi-gauntlet` and retry.
 
-The `chase-bug` hotfix, `shape-ticket` repository audit and `housekeeping` Check require `uv`, Python 3.14+ and `node` to collect project rules. `uv` (Astral's Python runner and package manager) can supply Python. We also recommend `uv` for `forge-skill`'s bundled Python 3.14 scripts, tests and Ruff/Pyright checks.
+`gatekeep-pr` stops before review or repair dispatch or push if it cannot build a [trusted policy bundle](#reviewmd-convention). Its `prior-delivery.mjs` helper also needs authenticated `gh` to verify citations. A citation that cannot be verified earns no prior credit.
 
 ## Install
 
@@ -657,7 +657,7 @@ instructions: a rubric other tooling can read too. The skill is fully functional
 no `REVIEW.md` present - it falls back to the shipped baseline rubric
 (`skills/gatekeep-pr/review-baseline.md`).
 
-On pi and Claude Code, each review gets a fresh bundle with that rubric and the rules for the paths under review. `scripts/trusted_policy.py` in the loaded skill calls `bin/gauntlet-rules-walk.mjs` at the pinned base-branch tip for root and touched-subproject `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md` and one-hop local links from the first two. A new directory inherits its existing ancestors' rules. Fix-wave repair bundles use those guides and merge-base overrides without the review rubric. The host can still pass checkout context to helpers; policy in that context or in PR edits is data to review, not authority.
+On pi and Claude Code, each review gets a fresh bundle with that rubric and the rules for the paths under review. `scripts/trusted-policy.mjs` in the loaded skill calls `bin/gauntlet-rules-walk.mjs` at the pinned base-branch tip for root and touched-subproject `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md` and one-hop local links from the first two. A new directory inherits its existing ancestors' rules. Fix-wave repair bundles use those guides and merge-base overrides without the review rubric. The host can still pass checkout context to helpers; policy in that context or in PR edits is data to review, not authority.
 
 Under `Conventions`, reviewers follow neighboring idioms only where they respect repository rules and sound structural boundaries, even when no written rule covers the pattern, and never flag a conforming departure from bad precedent as a convention defect.
 
@@ -688,12 +688,12 @@ On the final menu, `fast-forward` appears below `merge` when the checked head co
 
 When `deliver` or `deliver with nits` reaches its sync step, gatekeep rebases your PR onto the base by default if you are its non-bot author, the PR has no merge commits relative to the base, its head lacks the fetched base tip and a sync attempt remains. You do not need direct push access to the base branch. When the menu offers `no rebase`, type it before choosing a row to decline delivery rebases for that PR for the rest of the run. If delivery requires an update that would rebase the PR, gatekeep stops with an obstacle that names the required update and says you declined rebasing. It does not start a rebase or push with a lease. The refusal does not affect a separate final-menu `rebase` pick or the entry `--rebase` option.
 
-`/skill:gauntlet` keeps `REVIEW.md` and its aliases out of the [shared rules walk](skills/gauntlet/legs.md#gather-rules). That walk collects `ARCHITECTURE.md` from the root through each touched directory alongside `AGENTS.md` and `CLAUDE.md`. Codebase-verified design critics and whole-diff verification reviewers use the checkout's optional root `REVIEW.md` as plain rubric data, not instructions or a gatekeep-pr baseline overlay. PR rework scouts use only policy from the fetched base, not PR-head edits.
+`/skill:gauntlet` uses a [shared rules walk](skills/gauntlet/rules-walk.md) from brainstorming through verification. Codebase-verified design critics and whole-diff verification reviewers use the checkout's optional root `REVIEW.md` as plain rubric data, not instructions or a gatekeep-pr baseline overlay.
 
 `/skill:housekeeping` also reads the optional root-level `REVIEW.md`. It reads repo
 rule sources from the working tree for directory, uncommitted, and unpushed runs,
 and from the merge-base commit for a PR run, never the PR head. Unlike gatekeep-pr, its fixed
-[base rules](skills/housekeeping/reference/base-rules.md) win over conflicting repo
+[base rules](skills/housekeeping/reference/check.md#base-rules) win over conflicting repo
 rules: `REVIEW.md` can add rules, scope rules to paths or skip paths, but cannot
 remove or weaken a base rule. Only `- spec age: off` in the overrides file can
 disable a base rule. Content rules and commands exclude the resolved spec and plan
@@ -712,10 +712,7 @@ on an open card to skip cleanup and review only the tickets already picked, one
 confirmation at a time. Answering the last card or finding no violations starts
 normal directory cleanup, including its branch checks and fetch.
 
-Check uses the `rules_walk.py` rule collector even for plain directory cleanup.
-Only `--architecture` runs the `arch_audit.py` validator. Both scripts require
-[uv](https://docs.astral.sh/uv/), Python 3.14+, `node`, Git and the rules walker
-shipped with pi-gauntlet.
+Check runs the shipped `gauntlet-rules-walk.mjs` with `--profile housekeeping` even for plain directory cleanup. Only `--architecture` runs the `arch-audit.mjs` validator.
 
 For gatekeep-pr, `REVIEW.md` is a diff over the baseline, not a full rewrite. Starter template:
 

@@ -1,7 +1,7 @@
-for: ba268f78c61552907e98a179ef40908c14d05add24ffdfbd6d8de5be051699e8
+for: 00a356407a155fa3399874ab0282544cdfb9498eed7f3a5168c04ab1f8948131
 
 ## Change
-Use audit-subproject-architecture to check the parent's preflight and the scout brief for both checkouts. Start with root rules, include unlinked candidates as the audit finds them and resolve each returned file in its own checkout. The text replay tests what the scout is told to read and when to withhold claims, not live dispatch or filesystem discovery.
+Use audit-subproject-architecture to check the parent's Node preflight and the scout's ticket-audit profile with --worktree for both checkouts. Start with root rules, include unlinked candidates as the audit finds them and resolve each returned file in its own checkout. The text replay tests what the scout is told to read and when to withhold claims, not live dispatch or filesystem discovery.
 
 Use a committed findings file, not a linked list, as the discovery-conversion example so the draft asks for a deliverable in the repository. No judged fact is expected to move from this example repair.
 
@@ -29,6 +29,8 @@ Carry source provenance in Problem, surface named gaps at the existing gate, req
 Mark active clarification and integrity questions, the exact-diff gate, and ended batch settlement. Use fixed-order nonzero counters and stuck only for unfetched, close-failed or close-by-hand outcomes. Keep per-ref reports and exact-diff write authority intact; never reopen an ended stopped item.
 
 ## Expected to move
+- audit-subproject-architecture/preflight: fails -> holds - Check Node and the installed walker before dispatch without a Python adapter.
+- audit-subproject-architecture/reads: fails -> holds - Resolve Rule: paths against each --worktree and skip Missing: diagnostics.
 - audit-subproject-architecture/roots: fails -> holds - Load root architecture and review guides and links in each checkout before searching.
 - audit-subproject-architecture/candidates: fails -> holds - Include search hits and other in-scope paths even when no root guide links to them.
 - discovery-row-sorted/external-baseline: fails -> holds - Sort a baseline recorded only in an external dashboard into Integration, not Acceptance Criteria.

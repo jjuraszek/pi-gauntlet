@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 // src/bins/gauntlet-rules-walk.mjs
-import { readFileSync as readFileSync2 } from "node:fs";
+import { readFileSync as readFileSync2, statSync as statSync2 } from "node:fs";
+import { posix as posix2 } from "node:path";
 import { parseArgs } from "node:util";
 
 // extensions/lib/rules-walk.ts
@@ -279,7 +280,7 @@ function walkRules(options) {
   if (readme && !isRubric(readme)) scan("README.md", readme);
   const overrides = options.includeOverrides ? admitted(locations.values().map(optional).find(Boolean)) : null;
   function orderedEntries() {
-    const tiers = [
+    const tiers2 = [
       ["review", [options.includeReview ? review : null]],
       ["agents", agents],
       ["architecture", architecture],
@@ -288,7 +289,7 @@ function walkRules(options) {
       ["overrides", [overrides]]
     ];
     const entries = /* @__PURE__ */ new Map();
-    for (const [kind, paths2] of tiers) {
+    for (const [kind, paths2] of tiers2) {
       for (const path of paths2) if (path && !entries.has(path)) entries.set(path, kind);
     }
     return Array.from(entries, ([path, kind]) => ({ path, kind }));
@@ -317,12 +318,95 @@ Use one path per line in --paths-file or a JSON array of strings in --paths-json
 Add --include-entries to --format json for source kinds in tier order.
 By default follow one documentation
 hop from AGENTS.md and CLAUDE.md and print Rules: lines.`;
+var guides2 = ["AGENTS.md", "CLAUDE.md", "ARCHITECTURE.md"];
+var profiles = {
+  hotfix: {
+    flags: ["base-sha"],
+    usage: "[--base-sha <sha>] [--path <p> ...]",
+    options: { linkFrom: guides2, excludeNames: ["REVIEW.md", "review-baseline.md"], includeOverrides: true }
+  },
+  "ticket-audit": {
+    flags: [],
+    usage: "[--path <p> ...]",
+    options: { linkFrom: [...guides2, "REVIEW.md"], excludeNames: ["review-baseline.md"], includeReview: true }
+  },
+  housekeeping: {
+    flags: ["rev", "selection-json"],
+    usage: "[--rev <sha>] (--selection-json <file> | --path <p> ...)",
+    options: {
+      linkFrom: ["REVIEW.md", ...guides2, "README.md"],
+      excludeNames: ["review-baseline.md"],
+      includeReview: true,
+      includeReadme: true,
+      includePlainPaths: true,
+      includeOverrides: true,
+      includeEntries: true
+    }
+  }
+};
+var tiers = { review: 2, agents: 3, architecture: 4, readme: 4, link: 5, overrides: 6 };
+function selectionPaths(file) {
+  let selection;
+  try {
+    selection = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync2(file)));
+  } catch (error) {
+    throw Error(`Check --selection-json: ${error.message}`);
+  }
+  if (!Array.isArray(selection?.files) || !Array.isArray(selection.specs)) {
+    throw Error("--selection-json requires files and specs arrays");
+  }
+  return [...new Set(selection.files.concat(selection.specs))];
+}
+function walkProfile(values) {
+  const { profile, worktree, rev, "base-sha": base, "selection-json": selection } = values;
+  if (!Object.hasOwn(profiles, profile)) throw Error(`Use --profile ${Object.keys(profiles).join("|")}`);
+  const { flags, usage: usage2, options } = profiles[profile];
+  const allowed = ["profile", "worktree", "path", "help", ...flags];
+  for (const flag of Object.keys(values)) {
+    if (!allowed.includes(flag)) throw Error(`Cannot use --${flag} with --profile ${profile}`);
+  }
+  if (values.help) return console.log(`usage: gauntlet-rules-walk --profile ${profile} --worktree <dir> ${usage2}`);
+  if (!worktree || !statSync2(worktree, { throwIfNoEntry: false })?.isDirectory()) {
+    throw Error("--worktree must name an existing directory");
+  }
+  if (base !== void 0 && !/^[0-9a-fA-F]+$/.test(base)) throw Error("--base-sha must be a commit SHA");
+  if (profile === "housekeeping" && selection !== void 0 === values.path.length > 0) {
+    throw Error("Use either --selection-json or one or more --path options");
+  }
+  const paths = selection === void 0 ? values.path : selectionPaths(selection);
+  for (const path of paths) {
+    const normalized = typeof path === "string" && path && posix2.normalize(path);
+    if (!normalized || path.includes("\0") || posix2.isAbsolute(path) || normalized === ".." || normalized.startsWith("../")) {
+      throw Error(`${selection === void 0 ? "--path" : "--selection-json"} requires nonempty paths inside --worktree`);
+    }
+  }
+  const diffRange = base === void 0 ? void 0 : `${base}..HEAD`;
+  const result = walkRules({ ...options, worktree, paths, rev, diffRange });
+  if (profile === "housekeeping") {
+    const { mode, rev: rev2, entries, missing, pathsUnresolved } = result;
+    const sources = entries.map((entry) => ({ tier: tiers[entry.kind], ...entry }));
+    return console.log(JSON.stringify({ mode, rev: rev2, sources, missing, pathsUnresolved }));
+  }
+  const hotfix = profile === "hotfix";
+  const { rules, overrides, review } = result;
+  if (overrides && !rules.includes(overrides)) rules.push(overrides);
+  if (review) rules.push(review);
+  const label = hotfix ? "Rules" : "Rule";
+  const lines = (rules.length ? rules : ["none"]).map((path) => `${label}: ${path}`);
+  for (const path of result.missing) lines.push(`Missing: ${path}`);
+  if (hotfix && result.pathsUnresolved) lines.push("Unresolved: true");
+  if (lines.some((line) => /[\r\n]/.test(line))) throw Error("Cannot forward multiline paths; use single-line names");
+  console.log(lines.join("\n"));
+}
 function main() {
   const { values } = parseArgs({ options: {
     help: { type: "boolean", short: "h" },
     worktree: { type: "string" },
     rev: { type: "string" },
-    format: { type: "string", default: "lines" },
+    profile: { type: "string" },
+    "base-sha": { type: "string" },
+    "selection-json": { type: "string" },
+    format: { type: "string" },
     path: { type: "string", multiple: true, default: [] },
     "paths-file": { type: "string" },
     "paths-json": { type: "string" },
@@ -336,9 +420,13 @@ function main() {
     "include-entries": { type: "boolean" },
     "exclude-name": { type: "string", multiple: true }
   } });
+  if (values.profile !== void 0) return walkProfile(values);
+  for (const flag of ["base-sha", "selection-json"]) {
+    if (values[flag] !== void 0) throw Error(`--${flag} requires --profile`);
+  }
   if (values.help) return console.log(usage);
   if (!values.worktree) throw Error("--worktree <dir> is required");
-  if (!["lines", "json"].includes(values.format)) throw Error("Use --format lines or --format json");
+  if (!["lines", "json"].includes(values.format ?? "lines")) throw Error("Use --format lines or --format json");
   const paths = values.path;
   if (values["paths-file"] !== void 0) {
     const text = readFileSync2(values["paths-file"], "utf8");

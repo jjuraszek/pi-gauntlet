@@ -36,7 +36,7 @@ test('the installed walker supplies indexed base guides and only the pinned role
   writeFileSync(join(cwd, 'app/new/file'), 'edit');
   const head = commit('untrusted');
   for (const role of ['review', 'repair']) {
-    const output = execFileSync('python3', [join(import.meta.dirname, '../skills/gatekeep-pr/scripts/trusted_policy.py'),
+    const output = execFileSync(process.execPath, [join(import.meta.dirname, '../skills/gatekeep-pr/scripts/trusted-policy.mjs'),
       'build', '--role', role, '--worktree', 'web', '--base-ref', base, '--merge-base', mb, '--head', head], options);
     const index = output.match(/^source_index: kind: guide\s+path: "web\/ARCHITECTURE.md".*start_line: (\d+)\s+end_line: (\d+)$/m);
     assert.ok(index);
@@ -60,12 +60,12 @@ test('both harnesses pass one fresh orchestrator-built bundle per reviewer, neve
   const assessment = ref('assessment');
   assert.match(entry, /`wave-reviewer` for step-4 review, pre-push wave review, comment-delta review and sync review/);
   assert.match(entry, /Claude Code helper.*`git -C <worktree> rev-parse HEAD`.*assessed head for Verify, step-4 Review, and comment-delta review; the rebased HEAD for sync review; the current wave HEAD for wave helpers/);
-  assert.match(entry, /`uv`.*Python 3\.14\+.*`node`.*`git`.*trusted_policy\.py/);
+  assert.match(entry, /`git`.*Node.*trusted-policy\.mjs/s);
   assert.match(entry, /assessment\.md.*Trusted policy bundle:.*reviewer-brief\.md/);
   assert.doesNotMatch(entry + assessment, /plus `(?:\.\.\/)?review-baseline\.md`/);
   assert.match(assessment, /BASE_SHA=.*rev-parse --verify origin\/<baseRefName>\^\{commit\}/);
   assert.match(assessment, /MB=.*merge-base "\$BASE_SHA" <headRefOid>/);
-  assert.match(assessment, /mktemp "\$RUN_DIR\/review-policy\.XXXXXX"[\s\S]*trusted_policy\.py" build --role review.*--base-ref "\$BASE_SHA" --merge-base "\$MB".*> "\$BUNDLE"/);
+  assert.match(assessment, /mktemp "\$RUN_DIR\/review-policy\.XXXXXX"[\s\S]*node "\$SKILL_DIR\/scripts\/trusted-policy\.mjs" build --role review.*--base-ref "\$BASE_SHA" --merge-base "\$MB".*> "\$BUNDLE"/);
   assert.match(assessment, /--head <headRefOid>.*--delta-range "\$BASE_SHA"\.\.\.<prior_review.commit>/);
   assert.match(assessment, /diff "\$BASE_SHA"\.\.\.<headRefOid>/);
   assert.match(ref('findings'), /cat-file -e "\$BASE_SHA:<path>"/);
@@ -75,7 +75,7 @@ test('both harnesses pass one fresh orchestrator-built bundle per reviewer, neve
 test('the reviewer reads required sections in chunks and cites the trusted rule even without Rules', () => {
   const brief = skill('reviewer-brief');
   assert.match(skill('review-baseline'), /^\| Conventions .*governing repository rules and sound structural boundaries ahead of neighboring code even when no written rule covers the pattern.*match neighboring idioms only where they conform.*never flag a conforming departure from bad surrounding precedent/m);
-  assert.doesNotMatch(brief, /trusted_policy\.py|mktemp|No other document grounds/);
+  assert.doesNotMatch(brief, /trusted-policy\.mjs|mktemp|No other document grounds/);
   assert.match(brief, /Trusted policy bundle:.*[\s\S]*source_index:.*omission:.*kind: guide.*kind: linked/);
   assert.match(brief, /offset\/limit.*incomplete/);
   assert.match(brief, /merge-base `REVIEW\.md`/);
@@ -93,7 +93,7 @@ test('file repairs and fix-wave sync writers share one pinned policy handoff bef
   assert.doesNotMatch(ref('sync').split('\n## Conflict stop\n')[1].split('\n## Review before push\n')[0], /Trusted policy bundle:|Shared worker context/);
   assert.doesNotMatch(wave, /merge-base origin\/|REVIEW\.md|review-baseline\.md/);
   assert.match(shared, /assessment\.md.*Configuration.*BASE_SHA.*MB/);
-  assert.match(shared, /mktemp "\$RUN_DIR\/repair-policy\.XXXXXX"[\s\S]*uv run "\$SKILL_DIR\/scripts\/trusted_policy\.py" build --role repair --worktree <worktree> --base-ref "\$BASE_SHA" --merge-base "\$MB" --head <HEAD_BEFORE>.*> "\$BUNDLE"/);
+  assert.match(shared, /mktemp "\$RUN_DIR\/repair-policy\.XXXXXX"[\s\S]*node "\$SKILL_DIR\/scripts\/trusted-policy\.mjs" build --role repair --worktree <worktree> --base-ref "\$BASE_SHA" --merge-base "\$MB" --head <HEAD_BEFORE>.*> "\$BUNDLE"/);
   assert.match(shared, /--extra-path.*finding locations.*drafted edit.*authorized spec.*scoped test.*conflicted.*merged/);
   assert.match(shared, /repair\.wave\.sync\.pre_head.*clean.*stuck - trusted policy bundle failed: <diagnostic>/);
   const handoff = shared.split('```text\n')[1].split('\n```')[0];
@@ -116,7 +116,7 @@ test('set orchestration delegates both handoffs and reports a sync collection fa
   assert.match(gatekeeper, /injected skill and batch contract as the procedure/);
   assert.match(gatekeeper, /Dispatch Verify then Review/);
   assert.match(gatekeeper, /`loop-implementer` for file findings, `implementer` for sync helpers/);
-  assert.doesNotMatch(gatekeeper, /trusted_policy\.py|Trusted policy bundle:|review-baseline\.md|REVIEW\.md|ARCHITECTURE\.md/);
+  assert.doesNotMatch(gatekeeper, /trusted-policy\.mjs|Trusted policy bundle:|review-baseline\.md|REVIEW\.md|ARCHITECTURE\.md/);
   assert.match(gatekeeper, /restore `<pre_head>`.*clean tree[\s\S]*FAILED - sync: trusted policy bundle failed: <diagnostic>/);
 });
 

@@ -6,6 +6,7 @@
 > **Superseded by:** [doc/specs/2026-12-21-gh-242-structural-debt-audit.md](./2026-12-21-gh-242-structural-debt-audit.md) - 1. Shape (Helpers)
 > **Superseded by:** [doc/specs/2026-12-21-gh-243-subproject-architecture-rules.md](./2026-12-21-gh-243-subproject-architecture-rules.md) - 1. Shape; 3. Check (`reference/check.md`, `reference/base-rules.md`)
 > **Superseded by:** [doc/specs/2026-12-21-gh-243-subproject-architecture-rules.md](./2026-12-21-gh-243-subproject-architecture-rules.md) - Goal
+> **Superseded by:** [doc/specs/2026-12-21-gh-249-node-skill-helpers.md](./2026-12-21-gh-249-node-skill-helpers.md) - Design (base-rules.md file)
 
 **Goal:** Ship one human-only, Markdown-only skill, `housekeeping`, also listed for Claude Code, that selects files from one of three inputs, checks them against the repo's own rule files plus a fixed base, walks the human through one card per issue class (fix, ticket, ignore), records the picks outside the repo, and only then executes them: one pushed PR per class for a directory, commits pushed to the PR for a PR, in-place uncommitted edits for uncommitted work.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
