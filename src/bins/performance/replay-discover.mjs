@@ -167,7 +167,11 @@ export async function discoverReplay(args, payloads) {
     coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
   }
   const plan = planReplay(repos, slots, cases, agentDir, values, requests);
-  const approvalDigest = requests && !plan.blockers.length ? digest([repos, slots, plan]) : undefined;
+  const approvalDigest = requests && !plan.blockers.length ? digest([
+    repos.map(({ roots: _roots, ...repo }) => repo),
+    slots.map(({ omitted: _omitted, pooledRuns: _pooledRuns, historyModels: _historyModels, ...slot }) => slot),
+    plan,
+  ]) : undefined;
   if (values.approved !== undefined) {
     if (values.approved !== approvalDigest) throw Error("Replay inputs or plan changed: return to Step 1 for reapproval");
     if (values.pair !== undefined) return preparePair(JSON.parse(values.pair), { slots, judge: plan.judge, approvalDigest }, payloads);
