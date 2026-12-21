@@ -3,9 +3,9 @@
 base: f85c797ca3ffc3e5db75ab36ede937c057478015
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 4 | home | f44d293d5a1c05e844a6bf34a0da405d205ca891
+returned: 5 | home | 287a12f4ec107af23577528ec0776e9f5fe8349f
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -13,11 +13,11 @@ returned: 4 | home | f44d293d5a1c05e844a6bf34a0da405d205ca891
 | 2 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; carried-spec reads and landed coverage checks passed |
 | 3 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; outgoing deferrals, open sibling claims, multi-leg credits and opening disclosure checked |
 | 4 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; checked separate evidence in all three council tasks, Problem fallback, human input and applier ticket context |
-| 5 | open | 0 | |
-| 6 | open | 0 | |
+| 5 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; checked member proof, scope blockers, human confirmation, amendment escalation and frontmatter |
+| 6 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; checked exact whole and partial credit preservation, placement defaults and applier frontmatter |
 | 7 | open | 0 | |
 | 8 | open | 0 | |
-| 9 | open | 0 | |
+| 9 | done | 0 | timeout -k 30 15 perl -Mwarnings=FATAL -0777ne 'die $ARGV if length >= 50000 or tr/\n// >= 500 or /python/i or /\buv\b/' skills/gauntlet/SKILL.md skills/gauntlet/legs.md skills/gauntlet/brainstorm/ticket-acceptance.md skills/gauntlet/brainstorm/gatherer.md skills/gauntlet/brainstorm/council.md skills/gauntlet/brainstorm/spec-finalization.md agents/spec-council-member.md agents/spec-council-applier.md; 8 files passed, maxima 290 lines and 34240 bytes, no Python or uv; reviewed added rules for imperative voice and two-branch limit with lookup tables |
 
 ## Decisions
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
@@ -25,3 +25,6 @@ row 1 done | Gather now checks prior PR ancestry against each repository's live 
 row 2 done | Gather now reads merged and open PR specs at their own commits and requires landed evidence for each credited row or share. | Use gatherer.md's Verified prior delivery block in External context for ticket dispositions and council dispatch.
 row 3 done | Brainstorming now credits verified work and asks for partition confirmation only when a row or share goes to a later same-ticket PR. | Use ticket-acceptance.md's Problem record to recover exact refs, base verification and evidence for each credited row or share on council reruns.
 row 4 done | Council members, chair and applier now receive verified delivery evidence separately from human input and ticket context. | Use council.md's Verified prior delivery block to check credits against gather evidence, the Problem record on gatherless reruns, or none.
+row 5 done | Council members now require on-base proof for each delivery credit and exact human confirmation for deferrals and deviations. | Use Axis 2 in spec-council-member.md to distinguish verified credits from scope blockers in council fixtures.
+row 6 done | The applier now preserves exact verified whole and partial credits through edits without requiring a partition answer. | Use spec-council-applier.md's proof rule in both preservation samples, supplying verified evidence for each prior ref even alongside Q&A.
+row 9 done | All eight instruction files meet the size and authoring limits and introduce no Python or uv dependency. | nothing new to build on

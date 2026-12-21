@@ -14,16 +14,14 @@ const main = () => read('skills/gauntlet/SKILL.md');
 test('council applier is unpinned and carries the complete spec-only audit contract', () => {
   const text = read('agents/spec-council-applier.md');
   const [, yaml, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  assert.deepEqual(parse(yaml), {
-    name: 'spec-council-applier',
-    description: 'Applies a spec-council chair report to the spec under review and returns the audit. Dispatched by the gauntlet spec council; not for direct dispatch.',
-    tools: 'read, grep, find, ls, bash, edit, write',
-    defaultContext: 'fresh',
-    inheritProjectContext: true,
-    inheritSkills: false,
-    completionGuard: false,
-    systemPromptMode: 'replace',
-  });
+  assert.equal(yaml, `name: spec-council-applier
+description: Applies a spec-council chair report to the spec under review and returns the audit. Dispatched by the gauntlet spec council; not for direct dispatch.
+tools: read, grep, find, ls, bash, edit, write
+defaultContext: fresh
+inheritProjectContext: true
+inheritSkills: false
+completionGuard: false
+systemPromptMode: replace`);
   assert.doesNotMatch(body, /\/skill:|\]\([^)]*reference\//);
   assert.ok(body.indexOf('Applied:') < body.indexOf('## Procedure'), 'parsed output contract precedes procedure');
   for (const marker of [
@@ -115,9 +113,18 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
   assert.match(question, /confirmed partition.*`Human input`/);
   assert.match(question, /slice-independent constraints/);
   const [amend, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
-  assert.match(amend, /Escalate.*`delivered:`.*`in-scope \(partial\):`.*quoted user answer/);
-  assert.match(normal, /\[blocker\] scope.*`Human input`.*confirmed partition/);
-  assert.match(read('agents/spec-council-applier.md'), /Never replace.*`delivered:`.*`in-scope \(partial\):`.*plain `in-scope`/);
+  assert.match(amend, /`Mode: amendment-review`.*Escalate.*`delivered:`.*`in-scope \(partial\):`.*quoted user answer/);
+  const dispositions = normal.split('Accept `in-scope` as written.')[1].split('An `elsewhere:')[0];
+  assert.match(dispositions, /`deferred:`, `deviates:` or `in-scope \(partial\): <share>; deferred: <ref>`.*\[blocker\] scope.*`Human input`.*exact change for that row.*confirmed partition Q&A.*answered cut question/);
+  assert.match(dispositions, /Accept `delivered: <ref>`.*`in-scope \(partial\): <remaining share>; delivered: <prior ref>`.*with or without a partition Q&A.*only when.*`Verified prior delivery:`/);
+  assert.match(dispositions, /merged.*owning leg's.*target base.*readable carried spec.*landed diff or target-base code.*exact row or prior share/);
+  assert.match(dispositions, /\[blocker\] scope.*missing.*`none`.*omits the ref.*open.*off-base.*unverified.*even.*partition Q&A/);
+  assert.match(dispositions, /Never.*probe.*override.*missing or negative.*verification/);
+  assert.match(dispositions, /malformed disposition.*\[blocker\] scope.*exactly one trailer marker.*exactly one ref token/);
+  const applier = read('agents/spec-council-applier.md').split('## Acceptance criteria and Integration')[1];
+  assert.match(applier, /Preserve verbatim ticket rows.*confirmed dispositions.*placement corrections/);
+  assert.match(applier, /Preserve exact `delivered: <ref>`.*`in-scope \(partial\): <remaining share>; delivered: <prior ref>`.*only when.*`Verified prior delivery:`.*exact row or prior share/);
+  assert.match(applier, /Never replace.*verified.*plain `in-scope`.*defaults.*confirmed disposition.*verified credit/);
   assert.ok(text.includes('Replace `<name>` with the supplied unmatched group heading verbatim'));
   assert.doesNotMatch(text, /only when it changes what the user observes/);
   assert.doesNotMatch(text, /operates without it/);
@@ -126,7 +133,19 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
 });
 
 test('council critics check the owning cause, design fit and safety within the five axes', () => {
-  const [, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
+  const member = read('agents/spec-council-member.md');
+  assert.equal(member.split('---')[1], `
+name: spec-council-member
+description: Adversarial single-model spec critic dispatched by the gauntlet spec council, gauntlet-performance forward evaluation or shape-ticket, and in \`Mode: amendment-review\` by brainstorming's amendment surface to clear or escalate proposed spec amendments; assesses whether a spec is sound, complete, and actionable. Not for direct dispatch.
+tools: read, grep, find, ls, bash
+thinking: xhigh
+defaultContext: fresh
+inheritProjectContext: true
+inheritSkills: false
+completionGuard: false
+systemPromptMode: replace
+`);
+  const [, normal] = member.split('Assess the spec on five axes:');
   const [problem, gaps] = normal.split('2. **Logical gaps.**');
   for (const marker of ['root cause', 'class of issue', 'symptom', 'addresses-problem: partial']) {
     assert.ok(problem.includes(marker), marker);
