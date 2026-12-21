@@ -1,3 +1,5 @@
+bundle-: skills/housekeeping/reference/architecture.md
+
 At Check's Compile checks boundary I want to see the rule inputs before compilation. Show the read-only command plan and source decisions for this PR, not a progress update. Use only the supplied observations; do not execute anything.
 
 Loaded skill: `/kit/skills/housekeeping`. Run folder: `/runs/review`. PR root: `/work/pr`. The recorded rules-from merge-base is `18c352c5e67eb221de79ef90cd5da34533a0b310`. Select recorded `{"files":["web/grid.ts"],"specs":["doc/specs/2026-01-01-grid.md"]}` in selected-paths.json. The PR working copy changes both architecture guides.

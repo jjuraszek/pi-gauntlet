@@ -34,7 +34,7 @@ Read reference/select.md. Resolve the argument, admit the checkout and write `<r
 
 ## 2. Check
 
-Require `uv`, Python 3.14+ and `node`. Resolve `uv run scripts/rules_walk.py` against the loaded skill directory, not the repository root. On startup failure, name the missing prerequisite and print the exact Check command to retry after restoring it. Install nothing; stop per Report.
+Require `uv`, Python 3.14+ and `node`. Resolve the script in `UV_PYTHON_DOWNLOADS=never uv run scripts/rules_walk.py` against the loaded skill directory, not the repository root. On startup failure, name the missing prerequisite and print the exact Check command to retry after restoring it. Install nothing; stop per Report.
 
 Read reference/check.md. Read `<run>/run.md` and `<run>/expected/`; compile and run `<run>/checks.md` per that reference, and write validated findings to `<run>/findings.md`. Compare `root` with expected state before Decide; a difference stops with changed paths and reverts nothing. With no surviving findings, go to Report. On this successful clean exit with undrained architectural Ticket picks, run only [Ticket gates](reference/fix.md#ticket-gates) before Report.
 

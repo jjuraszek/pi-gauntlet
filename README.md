@@ -712,9 +712,10 @@ on an open card to skip cleanup and review only the tickets already picked, one
 confirmation at a time. Answering the last card or finding no violations starts
 normal directory cleanup, including its branch checks and fetch.
 
-The audit uses Git, Node and the rules walker shipped with pi-gauntlet. Install
-[uv](https://docs.astral.sh/uv/) and Python 3.14+ for its bundled validator before
-running `--architecture`. Plain directory cleanup does not need the validator.
+Check uses the `rules_walk.py` rule collector even for plain directory cleanup.
+Only `--architecture` runs the `arch_audit.py` validator. Both scripts require
+[uv](https://docs.astral.sh/uv/), Python 3.14+, `node`, Git and the rules walker
+shipped with pi-gauntlet.
 
 For gatekeep-pr, `REVIEW.md` is a diff over the baseline, not a full rewrite. Starter template:
 

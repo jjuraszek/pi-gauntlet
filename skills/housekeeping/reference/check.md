@@ -4,7 +4,7 @@ Read `<run>/run.md` and `<run>/expected/`. Check `files` against every compiled 
 
 ## Compile checks
 
-In the main session, resolve `scripts/rules_walk.py` against the loaded skill directory. Run `uv run "<abs housekeeping/scripts/rules_walk.py>" --root "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"` for both `files` and `specs`, including specs-only selections. Pass `--rev` with the recorded merge-base whenever `rules-from` is a commit; omit it for the working tree.
+In the main session, resolve `scripts/rules_walk.py` against the loaded skill directory. Run `UV_PYTHON_DOWNLOADS=never uv run "<abs housekeeping/scripts/rules_walk.py>" --root "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"` for both `files` and `specs`, including specs-only selections. Pass `--rev` with the recorded merge-base whenever `rules-from` is a commit; omit it for the working tree.
 
 On nonzero exit, stop Check before compiling `<run>/checks.md` or running fixes and end per Report with the error. On exit 0, treat `missing` and `pathsUnresolved` as diagnostics, not read targets or failures. With empty `sources`, compile base rules alone.
 
