@@ -59,6 +59,7 @@ test('both harnesses pass one fresh orchestrator-built bundle per reviewer, neve
   const entry = skill('SKILL');
   const assessment = ref('assessment');
   assert.match(entry, /`wave-reviewer` for step-4 review, pre-push wave review, comment-delta review and sync review/);
+  assert.match(entry, /Claude Code helper.*`git -C <worktree> rev-parse HEAD`.*assessed head for Verify, step-4 Review, and comment-delta review; the rebased HEAD for sync review; the current wave HEAD for wave helpers/);
   assert.match(entry, /`uv`.*Python 3\.14\+.*`node`.*`git`.*trusted_policy\.py/);
   assert.match(entry, /assessment\.md.*Trusted policy bundle:.*reviewer-brief\.md/);
   assert.doesNotMatch(entry + assessment, /plus `(?:\.\.\/)?review-baseline\.md`/);
