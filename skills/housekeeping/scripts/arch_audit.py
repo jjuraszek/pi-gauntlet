@@ -242,8 +242,6 @@ def check_candidate(scope: dict, item: dict) -> dict:
 
 
 def validate(scope: dict, args: argparse.Namespace) -> dict:
-    if args.out.resolve().is_relative_to(scope["repo_root"]):
-        raise ValueError("Use a run folder outside the repository")
     selected = scope["selected_files"]
     candidates, dropped, not_reviewed = [], [], []
     if args.shard and len(args.shard) != len(args.candidates):
@@ -275,6 +273,52 @@ def validate(scope: dict, args: argparse.Namespace) -> dict:
     }
 
 
+def summarize(scope: dict, verified: dict) -> dict:
+    for key in ("candidates", "dropped", "not_reviewed"):
+        if not isinstance(verified[key], list):
+            raise ValueError(f"Expected verified {key} array")
+    grouped: dict[str, list[dict]] = {name: [] for name in CLASSES}
+    for item in verified["candidates"]:
+        checked = check_candidate(scope, item)
+        checked["clear"] = item.get("clear") is True
+        grouped[checked["class_id"]].append(checked)
+
+    classes = []
+    for name, findings in grouped.items():
+        if not findings:
+            continue
+        sources, seen, items = [], set(), []
+        for finding in findings:
+            source = finding["rule_source"]
+            if source["kind"] == "documented" and source not in sources:
+                sources.append(source)
+            edge = (finding["caller_file"], finding["caller_line"], finding["callee_file"], finding["callee_line"])
+            if edge in seen:
+                continue
+            seen.add(edge)
+            caller, start, callee, end = edge
+            items.append(
+                f"{len(items) + 1}. {caller}:{start} -> {callee}:{end} | {finding['boundary']} | "
+                f"currently {finding['currently']} -> target {finding['target']}"
+            )
+        classes.append(
+            {
+                "class_id": name,
+                "count": len(items),
+                "rule_sources": sources or [{"kind": "inferred"}],
+                "recommended": 1 if sources or any(f["clear"] for f in findings) else 2,
+                "hotspots": items[:3],
+                "list": items,
+            }
+        )
+    return {
+        "classes": classes,
+        "dropped": verified["dropped"],
+        "not_reviewed": verified["not_reviewed"],
+        "omitted_by_budget_count": scope["omitted_by_budget_count"],
+    }
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Observe a checkout for a read-only architectural audit.")
     modes = parser.add_subparsers(dest="mode", required=True)
@@ -292,6 +336,10 @@ def main(argv: list[str]) -> int:
     anchors.add_argument("--candidates", type=Path, required=True, action="append")
     anchors.add_argument("--shard", type=Path, action="append", help="JSON array of assigned paths per candidate file")
     anchors.add_argument("--out", type=Path, required=True)
+    summary = modes.add_parser("summarize", help="Group independently verified findings into class cards.")
+    summary.add_argument("--scope", type=Path, required=True)
+    summary.add_argument("--verified", type=Path, required=True)
+    summary.add_argument("--out", type=Path, required=True)
     check = modes.add_parser("verify-clean", help="Compare the entire checkout with its baseline.")
     check.add_argument("--scope", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -301,12 +349,20 @@ def main(argv: list[str]) -> int:
             args.out.write_text(json.dumps(scope) + "\n")
             result = {k: scope[k] for k in ("eligible_count", "omitted_by_budget_count")}
             result["selected_count"] = len(scope["selected_files"])
-        elif args.mode == "validate":
-            checked = validate(json.loads(args.scope.read_text()), args)
-            args.out.write_text(json.dumps(checked) + "\n")
-            result = {k: len(checked[k]) for k in ("candidates", "dropped", "not_reviewed")}
-        else:
+        elif args.mode == "verify-clean":
             result = verify_clean(json.loads(args.scope.read_text()))
+        else:
+            scope = json.loads(args.scope.read_text())
+            if args.out.resolve().is_relative_to(scope["repo_root"]):
+                raise ValueError("Use a run folder outside the repository")
+            if args.mode == "validate":
+                checked = validate(scope, args)
+                key = "candidates"
+            else:
+                checked = summarize(scope, json.loads(args.verified.read_text()))
+                key = "classes"
+            args.out.write_text(json.dumps(checked) + "\n")
+            result = {k: len(checked[k]) for k in (key, "dropped", "not_reviewed")}
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(exc, file=sys.stderr)
         return 1

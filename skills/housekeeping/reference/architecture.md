@@ -46,20 +46,28 @@ In the main session, independently read the context around both endpoints on dis
 
 Drop every false edge even when both quotes match, and every unsupported class or rule claim. Append each rejection to `dropped` as `{"candidate":...,"reason":"..."}`. Write `<run>/arch-verified.json` with only independently verified `candidates`, the combined `dropped` array and unchanged `not_reviewed` and `omitted_by_budget_count`. Never count helper output or mechanical matches directly.
 
-Keep only verified cross-file findings in `<run>/arch-findings.md`. Run `verify-clean` before showing any card. With zero survivors, announce that none survived validation and continue without cards.
+For an inferred rule, add `"clear": true` to the verified candidate only when the code establishes a concrete boundary violation without relying on an assumed convention. Group the survivors:
+
+```sh
+uv run <skill-dir>/scripts/arch_audit.py summarize --scope <run>/arch-scope.json --verified <run>/arch-verified.json --out <run>/arch-findings.json
+```
+
+Read `<run>/arch-findings.json`. Append the verified class summaries and numbered lists, `omitted_by_budget_count`, `not_reviewed` count and paths with reasons, and `dropped` count to `<run>/arch-findings.md` for Report. Run `verify-clean` before announcing results or showing any card. With empty `classes`, announce that zero architectural findings survived validation, give all three coverage counts, skip every architectural card and [continue to Select](#continue).
 
 ## Architectural card template
 
-Read [menu-layout](../../gauntlet/menu-layout.md) and apply [verdict-report](../../chase-bug/reference/verdict-report.md) `## Register` and `## Caps and lists`. Present one surviving class per message. Start the message with `gauntlet: gate=housekeeping/card recommended=<n>`.
+Read [menu-layout](../../gauntlet/menu-layout.md) and apply [verdict-report](../../chase-bug/reference/verdict-report.md) `## Register` and `## Caps and lists`. Walk `classes` in order, one card per message, at most 180 words from title to `Pick one:`. Write one paragraph per section. Start the message with `gauntlet: gate=housekeeping/card recommended=<n>`.
+
+Use the class's `recommended` for `<n>` and mark only that row `[recommended]`: Ticket (1) for a documented rule or clear violation, Ignore (2) for an inferred rule in doubt. Show `count` (distinct verified cross-file findings), never scores. For partial coverage, state how many files the budget omitted and how many went unreviewed.
 
 ```text
 ### <card> of <total>. <count> <class and location>
 
 ### What was found
-<verified cross-file hotspots>
+<count and up to three hotspots: caller file:line -> callee file:line, boundary, currently X -> target Y; name ownership endpoints as peers>
 
 ### Why it matters
-<rule and source>
+<explain the rule and cite its file:line from rule_sources, or say inferred when no documented rule applies>
 
 ### What happens if you accept
 <what the ticket asks for and why>
@@ -74,7 +82,7 @@ Offer only these two picks. Record each answer in `<run>/arch-decisions.md` with
 | Reply | Action |
 |---|---|
 | `1` or `2` | Record Ticket or Ignore for this class. Show the next card or continue after the last answer. |
-| `list` | Show every verified hotspot for this class as a numbered list; keep this card open. |
+| `list` | Show the full numbered `list` for this class; keep this card open. |
 | `1 except <indices>` | Record Ticket and exclude the named items from its evidence. Require known indices and at least one remaining item; otherwise repeat the card. Advance as for `1`. |
 | `go` | Run `verify-clean`; on success skip Select through Fix, execute only recorded architectural Ticket picks, count unanswered classes as not decided and end per Report. |
 | `stop` | Run `verify-clean`; end per Report with nothing executed. |

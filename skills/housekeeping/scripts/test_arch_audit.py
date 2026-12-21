@@ -351,3 +351,86 @@ def test_validate_malformed_candidates_exits_nonzero(repo):
         validate(repo, value, status=1)
     validate(repo, {"candidates": [], "not_reviewed": []}, "{", status=1)
     assert not (repo.parent / "arch-anchor-checked.json").exists()
+
+
+def summarize(root, verified, status=0, out="arch-findings.json"):
+    run = root.parent
+    path = run / "arch-verified.json"
+    path.write_text(json.dumps(verified))
+    command = ["summarize", "--scope", str(run / "arch-scope.json"), "--verified", str(path), "--out", str(run / out)]
+    assert audit.main(command) == status
+    return {} if status else json.loads((run / out).read_text())
+
+
+def test_summarize_renders_observable_counts_rule_provenance_and_card_payloads(repo, candidate):
+    (repo / "ARCHITECTURE.md").write_text("Use the public interface.\n")
+    (repo / "src/a").write_text("call service\n" * 4)
+    discover(repo)
+    rule = {"kind": "documented", "file": "ARCHITECTURE.md", "line": 1, "quote": "public interface"}
+    peer = dict(candidate, class_id="arch-ownership")
+    reverse = dict(
+        peer, caller_file="b", caller_quote="define service", callee_file="src/a", callee_quote="call service"
+    )
+    verified = {
+        "candidates": [
+            peer,
+            reverse,
+            dict(candidate, class_id="arch-dependency", clear=True),
+            candidate,
+            dict(candidate, caller_file="./src/a", rule_source=rule),
+            *(dict(candidate, caller_line=i) for i in range(2, 5)),
+        ],
+        "dropped": [],
+        "not_reviewed": [],
+        "omitted_by_budget_count": 0,
+    }
+    findings = summarize(repo, verified)
+    layer, dependency, ownership = findings["classes"]
+    items = [
+        f"{i}. src/a:{i} -> b:1 | entry to service | currently direct call -> target use the interface"
+        for i in range(1, 5)
+    ]
+    assert layer == {
+        "class_id": "arch-layer",
+        "count": 4,
+        "rule_sources": [rule],
+        "recommended": 1,
+        "hotspots": items[:3],
+        "list": items,
+    }
+    assert dependency["class_id"] == "arch-dependency"
+    assert dependency["count"] == dependency["recommended"] == 1
+    assert ownership["class_id"] == "arch-ownership"
+    assert ownership["count"] == 1
+    assert ownership["list"][0].startswith("1. b:1 -> src/a:1 |")
+    assert dependency["rule_sources"] == ownership["rule_sources"] == [{"kind": "inferred"}]
+    assert ownership["recommended"] == 2
+    assert verify(repo) == 0
+
+
+def test_summarize_empty_survivors_reports_zero(repo, candidate):
+    (repo / "src/skipped").touch()
+    (repo / "src/z").touch()
+    (repo / "unrelated").write_text("define service\n")
+    discover(repo, "--budget", "2")
+    skipped = [{"path": "src/skipped", "reason": "unread"}]
+    false_edge = dict(candidate, callee_file="unrelated")
+    checked = validate(repo, {"candidates": [false_edge, dict(candidate, caller_line=0)], "not_reviewed": skipped})
+    checked["dropped"].append({"candidate": checked["candidates"].pop(), "reason": "Different binding"})
+    assert summarize(repo, checked) == {
+        "classes": [],
+        "dropped": checked["dropped"],
+        "not_reviewed": skipped,
+        "omitted_by_budget_count": 1,
+    }
+
+
+def test_summarize_rejects_unusable_evidence_or_checkout_output(repo, candidate):
+    discover(repo)
+    checked = validate(repo, {"candidates": [candidate], "not_reviewed": []})
+    summarize(repo, checked, status=1, out="repo/b")
+    assert (repo / "b").read_text() == "define service\n"
+    summarize(repo, dict(checked, candidates={}), status=1)
+    (repo / "b").write_text("changed\n")
+    summarize(repo, checked, status=1)
+    assert not (repo.parent / "arch-findings.json").exists()
