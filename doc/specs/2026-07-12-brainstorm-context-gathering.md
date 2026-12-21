@@ -1,5 +1,6 @@
 # Brainstorm context gathering: parallel recon draft at the spec path
 
+> **Superseded by:** [doc/specs/2026-12-21-gh-241-rules-over-neighbors.md](./2026-12-21-gh-241-rules-over-neighbors.md) - 1. skills/brainstorming/gatherer.md (new)
 ## Context
 
 `/skill:brainstorming` step 3 ("Explore project context") tells the main loop to read files, docs, and commits inline, with no method. Two costs in practice:

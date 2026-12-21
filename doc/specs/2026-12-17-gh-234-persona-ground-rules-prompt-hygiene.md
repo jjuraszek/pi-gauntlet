@@ -1,5 +1,6 @@
 # Persona Ground Rules and Critique Prompt Hygiene
 
+> **Superseded by:** [doc/specs/2026-12-21-gh-241-rules-over-neighbors.md](./2026-12-21-gh-241-rules-over-neighbors.md) - 3. Implementation workers (agents/implementer.md and agents/loop-implementer.md)
 **Ticket:** #234
 **Goal:** Add root-cause, abstraction-refinement, idiom, and owning-boundary validation ground rules to the four review and implementation personas, localize each worker's reuse-ladder return instructions, deduplicate the council critique-protection block, and ship updated contract tests and persona eval evidence.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
