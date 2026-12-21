@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Brainstorming now asks for slice-partition confirmation only when this pull request defers a row or partial share to a later same-ticket pull request; on a final slice covering all remaining work alongside verified landed prior delivery on each repository's live target base branch, it skips confirmation, summarizes credited work in the opening message, and passes `Verified prior delivery:` separately from verbatim `Human input` through spec council members and the applier (with a fallback to the recorded verification when the gather draft is absent). (#244)
+- Bump the `pi-cohort` peer dependency floor to `>=8.7.1`.
+
 ## v9.7.5 - 2026-12-21
 
 - `gauntlet-performance` replay discovery now excludes live worktree lists (`repos[].roots`) and non-plan slot summaries (`omitted`, `pooledRuns`, `historyModels`) from `approvalDigest`, recovers repository-relative spec paths from the primary Git tree and history when a sibling checkout is removed, and rejects different-origin primary repository replacements with the standard reapproval error so unrelated worktree or telemetry churn no longer aborts Step 2 trial setup or blind-pair preparation while genuine plan-input drift still fails closed. (#238)
