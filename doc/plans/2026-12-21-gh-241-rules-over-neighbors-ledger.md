@@ -25,3 +25,4 @@ row 3 done | All five roles favor rules and sound boundaries over nearby example
 row 4 done | Design critics and code reviewers apply five structural checks with role-specific severity and respect pinned review rubrics. | Use the matching checks in agents/spec-council-member.md and agents/wave-reviewer.md to build critique and review samples.
 row 5 done | Contract checks confirm both engines use the existing whole-diff verification review and seven non-code roles stay free of architecture and rubric duties. | Run scripts/brainstorming-contract.test.mjs to check both engine routes and role exclusions.
 row 6 done | Both workers name the specific neighboring violation, and all 68 candidate facts held across the eight selected samples. | Reuse the sample records and partial reports under eval/ to compare rule handoffs and debt reporting on each target.
+amended | 1 item(s) | Record council as an intent-only eval refresh

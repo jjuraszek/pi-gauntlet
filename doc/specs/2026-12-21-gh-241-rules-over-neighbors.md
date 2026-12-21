@@ -112,7 +112,7 @@ design: Owns `extensions/lib/overrides.ts`, `extensions/lib/rules-walk.ts`, `ext
   - Targeted rules-walk, handoff, precedence, and structural-check edits in `skills/gauntlet/legs.md`, `skills/gauntlet/brainstorm/gatherer.md`, `skills/gauntlet/brainstorm/pr-subject.md`, `skills/gauntlet/brainstorm/council.md`, `skills/gauntlet/implement/loop/loop.md`, `skills/gauntlet/implement/loop/coordinated-legs.md`, `skills/gauntlet/conformance-check.md`, `skills/gauntlet/conformance-gaps.md`, `skills/gauntlet/wave-reviewer.md`, `skills/gauntlet/requesting-review.md`, `agents/implementer.md`, `agents/loop-implementer.md`, `agents/spec-council-member.md`, and `agents/wave-reviewer.md`.
   - Updated contract tests in `scripts/loop-engine-contract.test.mjs`, `scripts/loop-implementer-actions.test.mjs`, and `scripts/brainstorming-contract.test.mjs`.
   - Updated `README.md` (`## REVIEW.md convention`) and `AGENTS.md` (`## Testing` bin list).
-  - Selected eval samples, updated `intent.md`, refreshed overlapping target intents (`loop` and `waves`, where assembly hashes change), and sample-scoped `report.md` files listed in D6.
+  - Selected eval samples, updated `intent.md`, refreshed overlapping target intents (`council`, `loop`, and `waves`, where assembly hashes change; `council` and `waves` are intent-only refreshes without extra model runs), and sample-scoped `report.md` files listed in D6.
 
 ### D1. Single canonical rules walker (`extensions/lib/rules-walk.ts` and `bin/gauntlet-rules-walk.mjs`)
 
@@ -192,7 +192,7 @@ design: Owns `extensions/lib/overrides.ts`, `extensions/lib/rules-walk.ts`, `ext
 
 ### D6. Selected model evals and authorized paid/external actions
 
-Add targeted samples, update `intent.md`, refresh overlapping eval target intents (`loop` and `waves`, checked by `node --test eval/lib/prepare.test.mjs`), and run **only** these explicitly selected behavior-relevant samples (no broad target-wide sweeps), committing sample-scoped evidence in each target's `report.md`:
+Add targeted samples, update `intent.md`, refresh overlapping eval target intents (`council`, `loop`, and `waves`, checked by `node --test eval/lib/prepare.test.mjs`; `council` and `waves` are intent-only refreshes without new model runs because `council.md`'s single `Member checkouts:` dispatch line is pinned by `scripts/brainstorming-contract.test.mjs` and its consumer is covered by `spec-council-member` `architecture-and-structural-checks`), and run **only** these explicitly selected behavior-relevant samples (no broad target-wide sweeps), committing sample-scoped evidence in each target's `report.md`:
 
 | Target | Sample | Must-hold facts |
 |---|---|---|
