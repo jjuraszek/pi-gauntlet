@@ -190,7 +190,7 @@ Both packages must be listed in your `.pi/settings.json#packages` array (pi adds
 
 `gatekeep-pr` review and fix-wave repair require `uv`, Python 3.14+, `node` and `git` on pi and Claude Code. Without them the gate cannot build a [trusted policy bundle](#reviewmd-convention) and stops before dispatch or push.
 
-The `chase-bug` hotfix requires `uv`, Python 3.14+ and `node` to collect project rules. `uv` (Astral's Python runner and package manager) can supply Python. We also recommend `uv` for `forge-skill`'s bundled Python 3.14 scripts, tests and Ruff/Pyright checks.
+The `chase-bug` hotfix and `shape-ticket` repository audit require `uv`, Python 3.14+ and `node` to collect project rules. `uv` (Astral's Python runner and package manager) can supply Python. We also recommend `uv` for `forge-skill`'s bundled Python 3.14 scripts, tests and Ruff/Pyright checks.
 
 ## Install
 

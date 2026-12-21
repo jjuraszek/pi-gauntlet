@@ -111,6 +111,35 @@ test("hotfix dispatch and inline attempts use the bundled adapter for recorded a
   assert.equal(output, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
 });
 
+test("ticket scouts read root and candidate rules relative to each checkout", t => {
+  const skill = join(import.meta.dirname, "../skills/shape-ticket");
+  const audit = readFileSync(join(skill, "reference/repo-audit.md"), "utf8");
+  const prepare = audit.slice(audit.indexOf("## Prepare the run"), audit.indexOf("## Dispatch"));
+  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
+    assert.ok(prepare.includes(tool), tool);
+  }
+  const brief = audit.slice(audit.indexOf("## Supply the scout brief"), audit.indexOf("Require this output template"));
+  assert.ok(brief.includes('uv run "<abs shape-ticket/scripts/rules_walk.py>" --root "<checkout>" [--path <p> ...]'));
+  assert.doesNotMatch(brief, /and their touched-area routes/);
+  assert.match(brief, /no `--path`.*search hits.*<--root>\/<path>.*Missing:/s);
+  assert.match(brief, /nonzero exit.*audit unavailable/i);
+
+  for (const name of ["primary", "sibling"]) {
+    const root = fixture(t);
+    mkdirSync(join(root, "app"));
+    writeFileSync(join(root, "REVIEW.md"), "[policy](policy.md)");
+    writeFileSync(join(root, "policy.md"), "");
+    writeFileSync(join(root, "ARCHITECTURE.md"), "");
+    writeFileSync(join(root, "app/AGENTS.md"), `[local](${name}.md) [skip](review-baseline.md)`);
+    writeFileSync(join(root, `app/${name}.md`), "");
+    const collect = (...paths) => execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...paths],
+      { encoding: "utf8" }).trimEnd().split("\n").sort();
+    const guides = ["Rule: ARCHITECTURE.md", "Rule: REVIEW.md", "Rule: policy.md"];
+    assert.deepEqual(collect(), guides);
+    assert.deepEqual(collect("--path", "app/file"), [...guides, "Rule: app/AGENTS.md", `Rule: app/${name}.md`].sort());
+  }
+});
+
 test("invalid arguments and failed Git operations produce no partial lines", t => {
   const root = fixture(t);
   writeFileSync(join(root, "AGENTS.md"), "");
