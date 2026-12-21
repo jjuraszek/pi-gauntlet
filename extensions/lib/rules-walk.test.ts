@@ -119,10 +119,18 @@ test("orders canonical entries by their earliest source tier, not discovery orde
   commitFixture(worktree);
   for (const rev of [undefined, "HEAD"]) {
     const options = { worktree, rev, paths: ["pkg/new/file"], includeReview: true, includeReadme: true, includeOverrides: true };
-    const legacy = walkRules(options);
-    assert.ok(!("entries" in legacy));
+    const { entries: defaultEntries, ...defaults } = walkRules(options);
+    assert.deepEqual(defaultEntries, [
+      { path: "AGENTS.md", kind: "guide", governingDirs: ["."] },
+      { path: "pkg/local.md", kind: "guide", governingDirs: [".", "pkg"] },
+      { path: "README.md", kind: "linked", governingDirs: ["."] },
+      { path: "other/AGENTS.md", kind: "linked", governingDirs: ["."] },
+      { path: "gauntlet.md", kind: "linked", governingDirs: ["."] },
+      { path: "ARCHITECTURE.md", kind: "guide", governingDirs: ["."] },
+      { path: "pkg/design.md", kind: "guide", governingDirs: ["pkg"] },
+    ]);
     const { entries, ...rest } = walkRules({ ...options, includeEntries: true });
-    assert.deepEqual(rest, legacy);
+    assert.deepEqual(rest, defaults);
     assert.deepEqual(entries, [
       { path: "REVIEW.md", kind: "review" },
       { path: "AGENTS.md", kind: "agents" },
