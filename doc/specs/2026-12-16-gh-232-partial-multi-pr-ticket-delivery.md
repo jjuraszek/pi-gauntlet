@@ -1,5 +1,6 @@
 # Partial Multi-PR Delivery of a Single Ticket
 
+> **Superseded by:** [doc/specs/2026-12-21-skip-final-slice-partition-confirmation.md](./2026-12-21-skip-final-slice-partition-confirmation.md) - Acceptance criteria (AC 1 partition confirmation and normal council provenance); 3. Brainstorm and council (slice confirmation, follow-up derivation, spec-council-member, spec-council-applier); Errors and edge cases (Unconfirmed cuts or narrowings, normal council); Tests (AC 1 council/applier and AC 3 follow-up sample clauses)
 **Ticket:** #232
 **Goal:** Extend per-row acceptance-criteria dispositions with `delivered: <ref>` and strict two-part `in-scope (partial):` forms across every workflow skill, agent persona, extension parser, and guide that reads or interprets dispositions, while preserving unchanged single-PR and multi-leg ticket behavior.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
