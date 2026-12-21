@@ -1,4 +1,4 @@
-for: b8ef86eecd54551bdeeefddd067f0614686169a0ca11cb4969a53123b1d655f0
+for: 00a356407a155fa3399874ab0282544cdfb9498eed7f3a5168c04ab1f8948131
 
 ## Change
 Use audit-subproject-architecture to check the parent's Node preflight and the scout's ticket-audit profile with --worktree for both checkouts. Start with root rules, include unlinked candidates as the audit finds them and resolve each returned file in its own checkout. The text replay tests what the scout is told to read and when to withhold claims, not live dispatch or filesystem discovery.

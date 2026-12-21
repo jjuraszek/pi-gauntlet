@@ -119,7 +119,7 @@ succeeds (it creates both). Every destructive command below is gated on its flag
    `node "<abs bin/gauntlet-rules-walk.mjs>" --profile hotfix --worktree "<WORKTREE>" --base-sha "<BASE_SHA>" [--path "<implicated>" ...]`.
    Pass one `--path` per recorded `implicated-path:` (including the predicate-5 manifest and lockfile), never from the bug report fence. Keep `--base-sha` even on the initial seed: its empty diff becomes cumulative, including any retained seed commit on repair. Abort pre-land on nonzero exit.
 
-   Replace the task's `Rules:` placeholder with only the readable repo-relative `Rules: <path>` lines (root and touched-directory `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, one-hop links and overrides) or `Rules: none`. Keep `Missing:` and `Unresolved:` diagnostics with the parent. Use the same absolute walker path and hotfix profile in the prospective-file instruction, without the cumulative diff. Both walks exclude `REVIEW.md` and `review-baseline.md`.
+   Replace the task's `Rules:` placeholder with only the readable repo-relative `Rules: <path>` lines (root and touched-directory `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, one-hop links and overrides) or `Rules: none`. Keep `Missing:` and `Unresolved:` diagnostics with the parent. Use the same absolute walker path and hotfix profile in the prospective-file instruction, without the cumulative diff. Both walks exclude `REVIEW.md` and [`review-baseline.md`](../gatekeep-pr/review-baseline.md).
 
    Before every `target: seed` or `target: 1` dispatch, apply the [attempt budget](reference/attempt-budget.md), including model selection.
    Before each dispatch, save row 1's `attempts`, the ledger's

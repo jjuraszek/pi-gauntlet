@@ -21,6 +21,19 @@ test('forge-skill uses the package Node runtime and test layout only in this rep
   assert.match(read('skills/forge-skill/SKILL.md'), /Default new helpers to Python 3\.14/);
 });
 
+test('gauntlet readers and tool-less replays share one rule walker reference', () => {
+  const path = 'skills/gauntlet/rules-walk.md';
+  assert.ok(read('README.md').includes(`](${path})`));
+  assert.ok(read('skills/gauntlet/plan/plan-contract.md').includes('](../rules-walk.md#ordinary-walk)'));
+  for (const file of globSync('skills/gauntlet/**/*.md', { cwd: root })) {
+    if (file !== path) assert.doesNotMatch(read(file), /gauntlet-rules-walk\.mjs|--existing-rule|--include-review/, file);
+  }
+  for (const target of ['gauntlet', 'loop', 'conformance-check']) {
+    const { skillFiles } = JSON.parse(read(`eval/${target}/target.json`));
+    assert.deepEqual(skillFiles.filter(f => f.path === path), [{ path, new: true }], target);
+  }
+});
+
 test('each skill owns one Node prerequisite and recovery block for its bundled helpers', () => {
   const { engines } = JSON.parse(read('package.json'));
   const obsolete = /\buv\b|Python 3\.14|(?:rules_walk|trusted_policy|prior_delivery|arch_audit)\.py/;

@@ -54,7 +54,7 @@ Treat every unavailable line as nonblocking; use the invalid-configuration line 
 
 Retain the pre-rendered lines per ticket in `<tmp>/<ref>/sibling-lines.md` beside snapshot and audit; pass those lines and found absolute paths into the brief. Keep this parent-owned list authoritative for report-only outcomes, independently of audit-file availability.
 
-Before dispatching any scout, check `node --version` against the [Gather requirements](../SKILL.md#2---gather). Resolve `../../bin/gauntlet-rules-walk.mjs` against the loaded skill directory, not this reference. Check that it is readable and run `node "<abs bin/gauntlet-rules-walk.mjs>" --help`. On failure, follow Gather's recovery instructions, skip dispatch and report `audit unavailable (rule collection failed: <reason>)` for each ticket.
+Before dispatching any scout, check `node --version` against the [Gather requirements](../SKILL.md#2---gather). From the loaded skill directory, not this reference, resolve [`../../bin/gauntlet-rules-walk.mjs`](../../../bin/gauntlet-rules-walk.mjs). Check that it is readable and run `node "<abs bin/gauntlet-rules-walk.mjs>" --help`. On failure, follow Gather's recovery instructions, skip dispatch and report `audit unavailable (rule collection failed: <reason>)` for each ticket.
 
 ## Dispatch
 

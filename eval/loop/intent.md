@@ -1,4 +1,4 @@
-for: 6ca919c249121c1f4b1a54be314fce35c7627f591d1d83d3bc3f4fb888ce221e
+for: 1545b91eb0b3584c872d050c5c0ca9611238fcd8873103e572f8597eeea92694
 
 ## Change
 
@@ -6,7 +6,7 @@ Gatekeep repair workers use `examined_dirs:` in the `Trusted policy bundle` to d
 
 The worker's prospective-file walk is covered by loop-implementer/hotfix-prospective-walk. No driver sample was rerun for that change.
 
-Pass the selected checkout's combined rules and the installed walker to the loop worker. The dispatch-rules-and-walker calls show whether the driver isolates companion policy and resolves the bin outside either checkout.
+Use `rules-walk.md` to pass the selected checkout's combined rules and the installed walker to the loop worker. The dispatch-rules-and-walker calls show whether the driver isolates companion policy and resolves the bin outside either checkout.
 
 ## Earlier dispatch behavior
 

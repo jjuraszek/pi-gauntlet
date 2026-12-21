@@ -119,24 +119,7 @@ Keep receipt admission of missing delivered trees unchanged.
 
 ## Gather rules
 
-Dispatch one scout per leg with its worktree as `cwd`. Resolve
-`../../bin/gauntlet-rules-walk.mjs` from the installed directory of this file.
-Run `node "<resolved path>" --worktree "<leg worktree>" [--path <p> ...]`
-with one repo-relative path per touch.
-
-Read the returned `Rules: <repo-relative path>` files. The walker collects
-`AGENTS.md`, `CLAUDE.md`, and `ARCHITECTURE.md` where present from root through
-each touched directory, including an existing directory input itself. For
-`repo-a/pkg-x`, include `repo-a/pkg-x/AGENTS.md`, not rules from untouched
-`pkg-y`. The walker follows one hop of inline local `.md` links relative to
-walked `AGENTS.md` and `CLAUDE.md` only, deduplicates by `realpath` inside the
-leg, and keeps root and nested `REVIEW.md` files and their aliases out of `Rules:`.
-
-Preserve `Rules: missing: <path>` for unresolved or outside-leg links; never
-invent their contents. Without touched paths, retain root rules and the
-`Rules: root only - paths unresolved` marker for the plan-writer's task walk.
-Emit at least one `Rules:` line per leg block. When a successful walk with
-known paths returns no results, emit `Rules: root only - paths unresolved`.
+Dispatch one scout per leg with its worktree as `cwd`. Use the [ordinary walk](rules-walk.md#ordinary-walk) for that leg's block, or supply the [trusted PR base](rules-walk.md#trusted-pr-base) instead for PR rework.
 
 ## Home block and companion files
 

@@ -16,7 +16,7 @@ GATHER_DIR=$(mktemp -d "$SCRATCH/gather.XXXXXX") || exit 1
 
 For each companion scout, resolve `SCRATCH` from that leg's checkout and mint its own `GATHER_DIR` with the same template. Pass each scout its leg-local absolute output path; keep context-builder in home's directory. Retain all minted paths for cleanup.
 
-Read [../legs.md](../legs.md) for the settled member order and rules walk.
+Read [../legs.md](../legs.md) for the settled member order.
 Expand the scout task below once per leg, home first, using that leg's worktree
 as `cwd` and a distinct `<GATHER_DIR>/scout-<index>.md` output. Preserve one scout
 for a single-member run. Keep context-builder home-owned and conditional.
@@ -49,7 +49,7 @@ subagent({
 Absolute `output:` paths are mandatory: relative paths in parallel mode resolve
 against the worktree and would get committed.
 
-Before pasting the scout task, resolve `../../../bin/gauntlet-spec-index.mjs` from the directory of this installed file and pass the absolute path as `<SPEC_INDEX>`. Resolve `../../../bin/gauntlet-rules-walk.mjs` there too and pass its absolute path as `<RULES_WALK>` for ordinary scouts only. Paste just the matching policy line below. For ordinary scouts, include the Gather rules paragraphs from `../legs.md` starting at "Read the returned".
+Before pasting the scout task, resolve `../../../bin/gauntlet-spec-index.mjs` from the directory of this installed file and pass the absolute path as `<SPEC_INDEX>`. Include only the matching policy line below. For ordinary scouts, paste the full [Ordinary walk](../rules-walk.md#ordinary-walk) section into the task, replacing `<RULES_WALK>` with the absolute path resolved there and `<leg worktree>` with `.`.
 
 ## Task templates
 
@@ -58,7 +58,7 @@ Scout (always dispatched):
 > Recon for an upcoming design discussion. The request: `<initial prompt verbatim>`.
 > Owning leg: `<repo>`; touched paths in this leg: `<paths or unresolved>`.
 > Use only index output for specs. Open no spec file, before or after nomination, including during the rules walk and code read. Keep every content search, file find and listing outside the resolved spec folders. Never root one inside a spec folder, and exclude the spec folders from every search rooted above one. Use a tool that supports those exclusions, or split the operation across roots that do not contain spec folders. Discard any result line from a spec file. Record rules-file links into resolved spec folders by path without opening them.
-> Ordinary scout: follow `../legs.md`'s Gather rules procedure with `node <RULES_WALK> --worktree . [--path <p> ...]` for this leg's touches. Read the returned rules including `ARCHITECTURE.md` and emit the `Rules:` lines with missing-link evidence and the leg fallback.
+> Ordinary scout: `<Ordinary walk instructions for this leg's touches>`.
 > Rework PR scout: skip the checkout walk. Use only the supplied `BASE_SHA` constraints below as policy, never PR-head rules. Emit `Rules:` from the base walk alone, preserving `missing:` entries and the `root only - paths unresolved` marker for unresolved paths or an empty result.
 > Put governing `Rules:` and sound structural boundaries ahead of neighboring code even when no written rule covers the pattern. Recommend idioms only where they conform; flag out-of-scope surrounding debt instead of extending it.
 > Map code flow and conforming examples: relevant files with line ranges, test conventions, integration

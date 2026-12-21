@@ -1,8 +1,8 @@
-for: 9e56fe9251cffe4bd3891eafd450713a7982878807007e11aceec55d86163785
+for: c56beea8e401180e081d9040128cf5963ca504ca17ceb4d20eb21f85c95b8f44
 
 ## Change
 
-Collect policy for each code review and repair without changing the origin audit. The whole-diff-rules-and-rubric handoffs show whether a resumed delta picks up a new directory without losing the first review's rules.
+Use `rules-walk.md` to collect policy for each code review and repair without changing the origin audit. The whole-diff-rules-and-rubric handoffs show whether a resumed delta picks up a new directory without losing the first review's rules.
 
 ## Earlier closure behavior
 

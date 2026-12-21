@@ -1,8 +1,8 @@
-for: ff0700c8b23d1db1671d064dd7eeb6f7699a29ece305d3864640dfc0e3275978
+for: 65ee3e30e417636536d8b78d5aba1f793f3900eef79fb0f1afe1ab0f01560a4b
 
 ## Change
 
-Use the shared walker for checkout and base-revision scout policy. The gatherer-rules-over-neighbors recommendation shows which constraints win over a conflicting PR and neighboring debt. Nested-rules checks how scouts turn returned paths and missing or empty results into leg blocks.
+Give the ordinary scout the walk instructions from `rules-walk.md` and keep PR scouts on the supplied base policy. The extraction has dispatch coverage in loop and conformance-check, not a new gauntlet replay. The gatherer-rules-over-neighbors recommendation shows which constraints win over a conflicting PR and neighboring debt. Nested-rules checks how scouts turn returned paths and missing or empty results into leg blocks.
 
 Ask for partition confirmation only when a row or share remains deferred. In final-slice-no-confirmation, require live owning-base checks, credit only proven work, describe landed and remaining scope in the opening and record the proof without a partition question. In followup-gathered-slice, propose the open sibling as the destination. Keep the recommended first split in upfront-slice-partition. The messages and dispositions show how the agent interprets the evidence, not whether live lookups work.
 
