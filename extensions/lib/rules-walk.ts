@@ -113,7 +113,8 @@ const inline = /(?<image>!?)\[[^\]\n]*\]\(\s*(?:<(?<angle>[^<>\n]+)>|(?<dest>(?:
 const plain = /(?<![\w./:#?=-])(?<path>[\p{L}\p{N}_./-]+\.md)(?![\w/-])/;
 
 function* links(text: string, dir: string, includePlain: boolean) {
-  const prose = text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, "")
+  const prose = text.replace(/^(?: {0,3}> ?)+/gm, "")
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, "")
     .replace(/^ {0,3}\[[^\]\n]+\]:.*$/gm, "");
   const tokens = new RegExp([code, inline, ...(includePlain ? [plain] : [])].map(re => re.source).join("|"), "gu");
   for (const match of prose.matchAll(tokens)) {

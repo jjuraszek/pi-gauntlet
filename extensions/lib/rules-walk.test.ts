@@ -67,6 +67,8 @@ test("takes one local documentation hop from guides, excluding review files and 
 test("accepts inline Markdown documentation links in prose and tables, not examples or images", t => {
   const worktree = fixture(t, {
     "AGENTS.md": [
+      "> ~~~", "> [example](docs/fake.md)", "> ~~~",
+      "  > > ```md", "  > > [example](quoted.md)", "  > > ````",
       "[title](one.md?query#part 'title') | [space](<two words.md#anchor> \"two\") | [link](a(b).md)",
       "[dir](folder.md) [code](src.ts) [external](https://example.com/no.md) [email](mailto:no.md) [here](#here)",
       "![image](img.md) [ref][id] `see [span](inline.md)` `` `[nested](nested.md)` ``",
