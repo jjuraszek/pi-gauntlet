@@ -42,6 +42,8 @@ brainstorming owns the gate: it resolves this config via `gauntlet_setting`, emi
 
 Resolve `../documentation-impact.md` relative to this installed file as one absolute `<DOCUMENTATION_IMPACT_GUIDELINE>` path value. Resolve `../../shape-ticket/reference/ac-classes.md` against this file's directory as the absolute `<AC_DEFINITION>` path for members and the applier. Add neither path to the spec.
 
+Replace `<PRIOR_DELIVERY>` in every task with the [Spec Council](spec-finalization.md#spec-council) handoff's `Verified prior delivery:` contents or `none`. Keep this block separate from `Human input` and the applier's ticket context.
+
 Paste the full block verbatim into every member, chair, and applier task, including targeted retries. Replace `<DOCUMENTATION_IMPACT_GUIDELINE>` with the resolved path. Keep the complete Human input block separate, including the original prompt and all supplied scope answers verbatim. Never pass the literal `<CRITIQUE_PROTECTIONS>` token to a child.
 
 `<CRITIQUE_PROTECTIONS>`:
@@ -76,6 +78,7 @@ subagent({
     cwd: "<abs worktree path>",
     task: "Problem statement: <the problem the spec addresses, from its Context section and the user's stated intent>.\n" +
           "Human input (verbatim; off-limits for over-spec):\n```\n<original prompt>\n<ticket AC snapshot, if any>\n<questionary answers that changed scope>\n```\n" +
+          "Verified prior delivery:\n<PRIOR_DELIVERY>\n" +
           "AC definition: <AC_DEFINITION>\n" +
           "Read the spec at <abs path to doc/specs/...>. <CRITIQUE_PROTECTIONS> Verify the spec's load-bearing claims against the codebase, bounded per your verification-hygiene rules (rg, explicit paths, timeout 30). Critique it on your five axes and emit your template.",
     output: "<tmpdir>/member-" + i + "-" + slug(model) + ".md",
@@ -113,6 +116,7 @@ subagent({
   outputMode: "file-only",
   task: "Problem statement: <paste>. Spec: <abs path>.\n" +
         "Human input (verbatim; off-limits for over-spec):\n```\n<the same block passed to members>\n```\n" +
+        "Verified prior delivery:\n<PRIOR_DELIVERY>\n" +
         "Member critiques (explicit usable paths; read these files directly):\n" +
         usableMemberPaths.join("\n") + "\n" +
         "Coverage: <N> of <M> members reported<; <slug>: <one-line reason> per missing member>.\n" +
@@ -148,6 +152,7 @@ subagent({
         "AC definition: <AC_DEFINITION>\n" +
         "Member critiques (probe evidence only):\n" + usableMemberPaths.join("\n") + "\n" +
         "Human input (verbatim; off-limits for over-spec):\n```\n<same block>\n```\n" +
+        "Verified prior delivery:\n<PRIOR_DELIVERY>\n" +
         "External context fetched during brainstorming: <ticket reference + body/comments, or 'none'>.\n" +
         "<Coverage: same partial-coverage line; omit at full coverage>\n" +
         "<CRITIQUE_PROTECTIONS>\n" +

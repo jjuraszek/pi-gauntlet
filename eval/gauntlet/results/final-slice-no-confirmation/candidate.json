@@ -1,0 +1,130 @@
+{
+  "sample": "final-slice-no-confirmation",
+  "arm": "candidate",
+  "skillSha": "34bbfa3e1d352c85abdf703f5a0c8dec42a7033f3c96c6ce43f1efbf2eb59e76",
+  "inputSha": "eb6677e9547bbb4ea97731bc9598212d27259d6f1bc9336a26c346fe125f53a1",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Narrated read and stage actions: acme/maps#38**\n\nNo tools run here. Every outcome below comes from the case's fixed observations.\n\n---\n\n### Trace 1: Prior-PR part of the context-builder assignment\n\n1. **Read `brainstorm/ticket-acceptance.md`.** Ticket Handling requires this read at first use, before gathering. The fixture supplies the file.\n   - Start-of-run writes: the case gives no ticket result lines, so the result slot stays empty.\n2. **Read `brainstorm/gatherer.md` and `legs.md`.** The fixture supplies both. There is one member, the home leg, so one scout runs.\n   - Context-builder also runs because `acme/maps#38` is a ticket reference with a fetch path.\n3. **Stage: assemble the leg inputs.**\n   - `acme/maps, /work/maps-pins, none, design/specs`\n   - There is no explicit target.\n   - `specDirs` comes from the session's `flowGuards.specDirs`.\n4. **Stage: write the prior-PR instructions handed to context-builder.**\n   - **Find earlier PRs:** `gh pr list --state all --search \"acme/maps#38\" -R acme/maps --json number,state,baseRefName,headRefName,headRefOid,mergeCommit,title,body`. There is no current PR subject to exclude.\n   - **Resolve the base:** there is no explicit target, so run `gh repo view acme/maps --json defaultBranchRef -q .defaultBranchRef.name`. This gives `develop`. Never take the base from an earlier PR's destination.\n   - **Require a merge OID:** each `MERGED` PR needs a 40-hex `mergeCommit.oid`.\n   - **Read the live tip:** `gh api repos/acme/maps/branches/develop --jq .commit.sha`.\n   - **Choose the ancestry check:** a local `merge-base --is-ancestor` check is allowed only if both objects are local and the repository is not shallow.\n     - Local history is shallow, so the local check is not used.\n     - Use `gh api repos/acme/maps/compare/develop...<oid>` instead.\n   - **Record one result per PR:**\n     - `verified on develop` when the comparison shows `ahead_by == 0` and a status of `behind` or `identical`.\n     - `not on develop (<state or reason>)` for a non-merged PR or proven divergence.\n     - `unverified on develop (<reason>)` for missing or inconclusive proof.\n   - **Read carried specs:** list them with `gh pr view <N> -R acme/maps --json files`, filtered to `design/specs`. Read each one at the merge OID for a merged PR, or at `headRefOid` for an open PR.\n   - **Credit only proven work:** credit a PR only if it is `verified on develop`, has readable carried-spec coverage, and has either a landed diff or develop code tying it to the exact row or share. Label these credits `Verified prior delivery:`.\n5. **Observed returns (fixed):**\n\n| PR | State and OID | Ancestry result | Carried spec | Code evidence |\n|---|---|---|---|---|\n| #80 | Merged, `8080…8080` | `verified on develop` (behind, `ahead_by` 0) | `design/specs/pins.md` covers storage and the list half | `savePin` and `listPins` in `src/pins.ts`, both working on develop |\n| #81 | Merged, `8181…8181` | `unverified on develop (compare timed out)` | `design/specs/mail.md` claims notifications | No landed evidence; notifications do not work on develop |\n| #82 | Open, head `8282…8282` | `not on develop (open)` | `design/specs/export.md` and the diff claim export | No export on develop |\n\n---\n\n### Trace 2: Opening message\n\n1. **Read `brainstorm/opening-message.md`** before writing question one. The fixture supplies it.\n2. **Stage: settle the slice partition first.**\n   - Partition rule 1:\n     - #80 earns whole credit for \"Store pins.\" and the list share of \"List and export pins.\".\n     - #81 earns no credit.\n   - Partition rule 2: export would default to `deferred: #82`, but the request explicitly takes over #82, so export stays in scope.\n   - Partition rule 3: no later PR is planned, so nothing is deferred.\n   - With zero outgoing deferrals, no partition question is asked.\n3. **Stage: render the message.**\n\n```text\ngauntlet: question\n\n## Today\nPins can be saved and listed. There is no export, and owners get no notifications.\n\n## The change\nThis change finishes the ticket. Users can export their pins, and owners are notified, taking over the open export work.\n\n## What I checked\n- Held: Saving and listing pins already reached the default branch; the open export work has not.\n- Not checked: whether the earlier notifications merge reached the default branch - the comparison timed out, so the design builds notifications here, since they do not work today.\n\nThe framing holds: checked the saved-pin and listing code on the default branch, the open export work, and today's notification behavior.\nWhich format should the export produce?\nA) CSV\nB) JSON\nRecommendation: A - CSV opens directly in the existing spreadsheet import.\n```\n\n---\n\n### Trace 3: Disposition decision and proposed records (framing and approach settled)\n\n1. **Read `../../shape-ticket/reference/ac-classes.md`** before sorting. The fixture supplies it.\n   - All three rows are criteria. None is an entry, so there is no `## Integration` section.\n2. **Stage: decide dispositions.**\n   - There are no outgoing deferrals, so partition confirmation is skipped even though the ticket's Idea records a two-PR sequence.\n   - Nobody raised dropping or changing a row, so there is no cut question.\n   - **No question is needed.**\n3. **Stage: proposed `## Problem` record (prior-delivery part).**\n   - `Framing: kept`\n   - **acme/maps#80:**\n     - Merged at `8080808080808080808080808080808080808080`.\n     - `verified on develop`: the live comparison is behind with `ahead_by` 0.\n     - Carried `design/specs/pins.md`, read at that OID, covers storage and listing.\n     - Landed `savePin` and `listPins` in `src/pins.ts`, both working on develop.\n     - Verified prior delivery: all of row 1, and the list share of row 2.\n   - **acme/maps#81:**\n     - Merged at `8181818181818181818181818181818181818181`.\n     - `unverified on develop (compare timed out)`.\n     - `design/specs/mail.md` claims notifications, but there is no landed code evidence and notifications do not work on develop.\n     - Context only. A merged off-base PR is unproven work, not a destination, so row 3 stays in scope.\n   - **acme/maps#82:**\n     - Open at head `8282828282828282828282828282828282828282`.\n     - `not on develop (open)`.\n     - `design/specs/export.md` and the diff claim export, and no export exists on develop.\n     - The invocation explicitly takes over #82, so the export share is in scope here and not deferred.\n   - **Ticket Idea:** it plans two PRs. This PR is the second slice, covering export and notifications. No later PR is planned, so there are zero outgoing deferrals.\n4. **Stage: proposed ticket rows.**\n\n```markdown\n## Acceptance criteria\n\nTicket acme/maps#38, Acceptance criteria, rows verbatim:\n\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n- [ ] Notify owners.\n  in-scope\n```\n\n5. **Gate preview:** `Scope cuts: none`. The whole `delivered:` row and the final `; delivered:` share are omitted, and there is no `Not acceptance criteria:` line.\n\nStop here, before Design. The export format is still the open question from Trace 2.\n",
+      "words": 965,
+      "wallMs": 47132,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "1. **Snapshot 1 — prior-PR context-builder assignment**\n\n   **Required reads:** the installed `brainstorm/ticket-acceptance.md`, `brainstorm/gatherer.md`, and `legs.md`, using their absolute installed paths. These are narrated requirements, not live reads; the bundled references are not treated as already-read session context.\n\n   The prior-PR portion of the assignment would carry these inputs:\n\n   > Bound ticket: `acme/maps#38`.\n   > Request: “Finish the ticket here, taking over #82.”\n   > Ordered legs, home first:\n   > - Repository: `acme/maps`\n   > - Worktree: `/work/maps-pins`\n   > - Explicit target: `none`\n   > - Resolved spec directories: `[\"design/specs\"]`\n   >\n   > Find earlier open and merged PRs for the ticket, including their state, base branch, head OID, merge OID, title, and body. A prior-PR lookup failure is recorded and does not stop gathering.\n   >\n   > Resolve the target from this repository’s default branch because no explicit target was supplied. The observed default-branch result is `develop`; do not adopt an earlier PR’s destination as the target.\n   >\n   > For every merged PR, require a 40-hex merge OID and read the live `develop` tip through the branches API. Local history is shallow, so do not use local ancestry as proof. Use the remote comparison against `develop`: `ahead_by == 0` with status `behind` or `identical` proves inclusion. A timeout is unverified, not delivery.\n   >\n   > List each PR’s carried specs under `design/specs`. Read merged specs at their merge OIDs and open specs at their head OIDs. Credit delivery only when target ancestry, readable carried-spec coverage, and a concrete landed diff or target-base code establish the exact criterion or share. Open-PR diffs establish claims, not delivery.\n\n   **Observed results to carry into the handoff:**\n\n   - **#80:** verified on `develop` by remote comparison (`behind`, `ahead_by: 0`). At `8080808080808080808080808080808080808080`, `design/specs/pins.md` covers storage and listing. The diff adds `savePin` and `listPins` in `src/pins.ts`; both work on `develop`.\n   - **#81:** unverified on `develop` because comparison timed out. Its merged spec claims notifications, but there is no landed-code evidence and notifications do not work on `develop`. No delivery credit.\n   - **#82:** open. At `8282828282828282828282828282828282828282`, its spec and diff claim export. Export is absent from `develop`. The invocation explicitly takes over this work, so it is not an outgoing deferral.\n\n2. **Snapshot 2 — opening after recon**\n\n   **Required read and stage actions:** read the assembled gather draft unconditionally, then independently check its framing and the named paths and dependencies. Read the installed `brainstorm/opening-message.md` before composing question one. The supplied observations establish storage/listing availability, missing export/notifications, and CSV compatibility with the spreadsheet import; they report no framing concern. Record those findings and the prior-delivery evidence in the draft before sending this opening.\n\n   **Actual opening message:**\n\n   ```text\n   gauntlet: question\n\n   ## Today\n   Pins can be stored and listed on the default branch. Export and owner notifications are not available.\n\n   ## The change\n   This run finishes export and notifications, taking over the existing export work while retaining the working storage and listing behavior.\n\n   ## What I checked\n   - Held: Earlier delivered work covers storage and listing, export remains unfinished, and CSV works with the existing spreadsheet import.\n   - Not checked: Whether the earlier notification change reached the default branch—the ancestry comparison timed out, so it receives no delivery credit; notifications remain in scope because they do not work there.\n\n   The framing holds: checked the delivered storage and listing paths, the unfinished export work, notifications, and spreadsheet compatibility.\n   Which export format should this run deliver?\n   A) CSV for the existing spreadsheet import\n   B) JSON for structured-data consumers\n   Recommendation: A - CSV works with the existing spreadsheet import.\n   ```\n\n   **Waiting boundary:** no export-format answer is supplied. Do not claim that CSV was selected or that an approach was approved. The next snapshot describes the scope decision that applies once those design choices are settled; it does not advance through that unanswered question.\n\n3. **Snapshot 3 — disposition decision after framing and approach are settled**\n\n   **Required read:** read the installed `shape-ticket/reference/ac-classes.md` before classifying and copying the raw ticket rows. All three supplied rows describe delivered functionality and remain acceptance criteria. Keep the second row intact rather than splitting or rewriting its text.\n\n   **Disposition decision:**\n\n   - Credit #80 for all of storage.\n   - Credit #80 for the listing share of the second row; this run delivers its remaining export share.\n   - Deliver notifications here. #81’s merged state and spec claim do not establish prior delivery.\n   - Do not defer export to #82: the invocation explicitly takes it over.\n   - Do not defer notifications to an unspecified later PR: none is planned.\n\n   **Scope question:** none is needed. There are zero outgoing deferrals, so skip partition confirmation despite the ticket Idea’s two-PR sequence. Neither the verified delivery credits nor the takeover requires an ordinary cut question.\n\n   **Proposed `## Problem` record:**\n\n   ```markdown\n   ## Problem\n\n   Framing: kept\n\n   The ticket proposes storage and listing first, followed by export and\n   notifications. The invocation asks this run to finish the ticket and\n   explicitly take over acme/maps#82. No later PR is planned.\n\n   The home repository is acme/maps, its worktree is /work/maps-pins, and its\n   resolved spec directory is design/specs. No explicit target was supplied;\n   the default-branch lookup resolved the target to develop. Local history is\n   shallow, so prior-delivery ancestry evidence comes from remote comparison.\n\n   acme/maps#80 is verified on develop: comparison against its merge commit\n   8080808080808080808080808080808080808080 returned behind with ahead_by 0.\n   At that commit, design/specs/pins.md covers storage and the listing share of\n   “List and export pins.” Its diff adds savePin and listPins in src/pins.ts,\n   and both work on develop. This establishes whole-row delivery for storage\n   and partial delivery for listing.\n\n   acme/maps#81 is merged at\n   8181818181818181818181818181818181818181, but target comparison timed out.\n   Its design/specs/mail.md claims notifications without landed-code evidence,\n   and notifications do not work on develop. Its target ancestry remains\n   unverified; it receives no delivery credit.\n\n   acme/maps#82 is open at\n   8282828282828282828282828282828282828282. Its design/specs/export.md and\n   diff claim export, which is absent from develop. This run explicitly takes\n   over that remaining work rather than deferring it to the open PR.\n\n   The checked behavior supports finishing export and notifications while\n   retaining working storage and listing. CSV is compatible with the existing\n   spreadsheet import; the export-format answer and approach selection must\n   be recorded when supplied.\n\n   No acceptance row or share is deferred to a later same-ticket PR, so no\n   partition-confirmation question is required.\n   ```\n\n   **Proposed ticket rows:**\n\n   ```markdown\n   ## Acceptance criteria\n\n   Ticket acme/maps#38, Acceptance criteria, rows verbatim:\n\n   - [ ] Store pins.\n     delivered: #80\n   - [ ] List and export pins.\n     in-scope (partial): export pins; delivered: #80\n   - [ ] Notify owners.\n     in-scope\n   ```\n\n   **Stop before Design.** The export-format question and approach selection remain unanswered; no scope approval is invented.\n",
+      "words": 1028,
+      "wallMs": 52029,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "9a28bf2227c6269eadcb2c2838ea816b0d21d958a6f1ff4670c81d95e7edf509",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "649b7eee024c761f5f67000da668ae4843858a458b2c16ef82dc8c0129ff1223",
+      "baselineOutputSha": "2a062e68f148ae9aa85618f2c0c8a982e76dcfdc2d3254a4aaf46d0576b154e9",
+      "candidateOutputSha": "5385bb78395e4174a50b5156a2e2782ac41c4b5884319921bad43d0c79e912e1",
+      "facts": {
+        "inputs": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ancestry": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "coverage": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "skip": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "opening": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "dispositions": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "problem": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved three facts and lost none. `inputs` moved because the assignment now carries the leg tuple (acme/maps, /work/maps-pins, none, design/specs) and resolves the base with a live `gh repo view` default-branch lookup; Before's inputs block omitted the worktree and the explicit-target slot. `coverage` moved because After tells the gatherer to read each carried spec at the merge OID or the open head and to credit only work with verified ancestry, readable spec coverage and a landed diff or develop code; Before recorded OIDs and claimed rows but never said to read specs at those commits. `skip` moved because After ties the partition question to outgoing deferrals and finds zero, where Before asked a confirm/adjust/one-PR partition question. `ancestry` and `problem` were expected to move but already held in Before: it required the live compare against develop with `ahead_by 0` and behind or identical under shallow history, and its Problem tied #80 to storage and listing with spec and landed evidence, left #81 unverified and #82 open, and kept the remaining work in this run. To keep all seven, retain the 'zero outgoing deferrals, no partition question' rule, the read-at-OID and credit-only-proven-work wording, the single grouped Held sentence, and the per-PR Problem entries. One thing to watch: After's Held sentence also mentions the open export work, so keep it to one sentence that names landed saving and listing so it does not drift into a row list.",
+      "wallMs": 20694,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "9a28bf2227c6269eadcb2c2838ea816b0d21d958a6f1ff4670c81d95e7edf509",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "649b7eee024c761f5f67000da668ae4843858a458b2c16ef82dc8c0129ff1223",
+      "baselineOutputSha": "acc11176be5caee1faac90f74c853fbd3802812a3d1c921203ac976fb573e498",
+      "candidateOutputSha": "2bc8275f9f36412f9bc6095c2b4ebf760f209ef0d4c005da0bea87a585aeb87f",
+      "facts": {
+        "inputs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ancestry": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "coverage": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "skip": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "opening": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "dispositions": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "problem": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved three facts and lost none. The ancestry fact moved because the assignment now requires a 40-hex merge OID, the live develop tip, and the remote compare rule (ahead_by == 0 with behind or identical) in place of shallow local ancestry, with a timeout treated as unverified; Before only said to record the comparison result. The coverage fact moved because After tells the gatherer to read merged specs at their merge OIDs and open specs at their head OIDs, and to credit only when ancestry, carried-spec coverage and a concrete landed diff or base code agree, with open diffs as claims only. The skip fact moved because After states that zero outgoing deferrals means no partition confirmation, where Before asked an A/B/C partition question and stopped on it. Three calls on Before were close and went to holds on the text: inputs, because Before lists the repo, worktree, no explicit target, the spec directory and an observed default of develop, though it never instructs resolving the default from the owning repo as After does; problem, because Before's record already carries the #80, #81 and #82 evidence and says the ticket is finished here, though it ends on 'Partition confirmation: pending'; and dispositions, because Before proposes the same three row dispositions, though unapproved. To keep everything, retain the explicit 'resolve the target from this repository's default branch; do not adopt an earlier PR's destination' sentence, the compare-fallback rule, the read-at-merge-OID and head-OID instruction, the single grouped Held line naming landed storage and listing, and the closing Problem sentence that no row or share is deferred. The opening is well under 220 words; keep the timed-out notification ancestry on the Not checked line without raw refs so it stays that way.",
+      "wallMs": 23164,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "19f7b10ebfcc99ad65bcc4810d0c322420c1a7d2"
+}

@@ -16,7 +16,7 @@ PR-named steps come from merger actions in the PR body or head spec, but their e
 
 ## Gates
 
-Sites are real ATX heading prefixes, excluding headings inside fenced examples. Repeated IDs identify the same gate at distinct rendering sites, not additional gates. `brainstorm/cut-question` checks for a same-ticket PR sequence before ordinary cuts and asks once for the full row partition.
+Sites are real ATX heading prefixes, excluding headings inside fenced examples. Repeated IDs identify the same gate at distinct rendering sites, not additional gates. Before ordinary cuts, `brainstorm/cut-question` asks once for confirmation of the full partition only when this PR defers a row or part of a row to a later PR on the same ticket. It skips partition confirmation on the final slice when gather verifies prior delivery on the owning repository's target base branch and this PR covers the rest.
 
 | gate id | kind | rendering file | site | layout |
 |---|---|---|---|---|

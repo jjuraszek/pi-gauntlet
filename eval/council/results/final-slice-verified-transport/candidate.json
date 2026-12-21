@@ -1,0 +1,100 @@
+{
+  "sample": "final-slice-verified-transport",
+  "arm": "candidate",
+  "skillSha": "93d92949d1b29a46f722557245cc8b68ee313d94f4b54e356d071dd7cc3f8180",
+  "inputSha": "e3d4c9c66190cf24d29bacb679fd0abb72dad8866c727f3a22ee196e7f58d2d1",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Case A: council task context blocks for acme/maps\n\n## 1. Human input → members, chair, applier (identical in all three)\n\n````\nHuman input (verbatim; off-limits for over-spec):\n```\n/skill:gauntlet #92\nPR #92 title: Export pins\nPR #92 body: Keep the owner filter.\nTicket acme/maps#38 acceptance criteria (verbatim):\n- [ ] Store pins.\n- [ ] List and export pins.\n- [ ] Show pin counts.\nQuestion: Include counts here or drop them?\nAnswer: Include counts here.\n```\n````\n\n- The ticket rows are the raw snapshot from the ticket. They are not the spec's dispositions.\n- Drafted rows are excluded.\n- The retained PR #92 title and body sit beside the home-bound ticket rows.\n\n## 2. Verified prior delivery → members, chair, applier (identical, kept separate from Human input)\n\n```\nVerified prior delivery:\nacme/maps#80 MERGED 8080808080808080808080808080808080808080 verified on develop (live compare behind, ahead_by 0). At that merge doc/specs/pins.md covers storage and listing; src/pins.ts adds savePin and listPins.\n```\n\n## 3. External context → applier only\n\n```\nExternal context fetched during brainstorming: acme/maps#38 - body: \"Finish the pin tools.\" Comment: \"Use CSV.\"\n```\n\n## 4. AC definition → members and applier only (not chair)\n\n```\nAC definition: <abs path of skills/shape-ticket/reference/ac-classes.md, resolved against council.md's installed directory>\n```\n\nThe resolved path is not added to the spec.\n\nEach task also gets `<CRITIQUE_PROTECTIONS>` pasted in full, never as the literal token. The documentation-impact guideline path inside it is resolved the same way.\n\n---\n\n# Case B: changes from A\n\nOnly the **Verified prior delivery** block changes, for **members, chair and applier**. With no gather draft, it uses the spec's recorded `## Problem` gather verification:\n\n```\nVerified prior delivery:\nacme/maps#80 MERGED 8080808080808080808080808080808080808080 verified on develop (ancestor of fresh tip). At that merge doc/specs/pins.md covers storage and listing; develop's src/pins.ts implements savePin and listPins from #80.\n```\n\nHuman input, the applier's External context (the same ticket context was supplied) and the AC definition stay as in A.\n\n---\n\n# Case C: changes from A\n\nOnly the **Verified prior delivery** block changes, again for **members, chair and applier**:\n\n```\nVerified prior delivery:\nnone\n```\n\n- `## Problem` (\"Finish pin tools.\") holds no gather verification record, and there is no draft.\n- The spec's `delivered: #80` disposition on storage does not count as verification.\n- The `in-scope (partial): export pins; delivered: #80` share also does not count. Bare disposition markers are never forwarded as verification.\n\nEverything else stays as in B.\n",
+      "words": 360,
+      "wallMs": 21142,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## A — Gather draft available\n\n**Recipients: every member, the chair, and the applier.** Send these identical blocks:\n\n````text\nHuman input (verbatim; off-limits for over-spec):\n```\nOriginal prompt:\n/skill:gauntlet #92\n\nRetained PR subject #92 title:\nExport pins\n\nRetained PR subject #92 body:\nKeep the owner filter.\n\nTicket acceptance snapshot:\n- [ ] Store pins.\n- [ ] List and export pins.\n- [ ] Show pin counts.\n\nScope question:\nInclude counts here or drop them?\n\nUser answer:\nInclude counts here.\n```\nVerified prior delivery:\nacme/maps#80 MERGED 8080808080808080808080808080808080808080 verified on develop (live compare behind, ahead_by 0). At that merge doc/specs/pins.md covers storage and listing; src/pins.ts adds savePin and listPins.\n````\n\n**Recipient: applier only.** Additionally send this separate block:\n\n```text\nExternal context fetched during brainstorming:\nTicket reference: acme/maps#38\nTicket body:\nFinish the pin tools.\nTicket comment:\nUse CSV.\n```\n\n## B — Independent redraw with recorded gather verification\n\n**Recipients: every member, the chair, and the applier.** Replace only A’s `Verified prior delivery:` block with:\n\n```text\nVerified prior delivery:\nacme/maps#80 MERGED 8080808080808080808080808080808080808080 verified on develop (ancestor of fresh tip). At that merge doc/specs/pins.md covers storage and listing; develop's src/pins.ts implements savePin and listPins from #80.\n```\n\nAll other A blocks remain unchanged, including the applier-only ticket context.\n\n## C — No recorded gather verification\n\n**Recipients: every member, the chair, and the applier.** Replace only A’s `Verified prior delivery:` block with:\n\n```text\nVerified prior delivery:\nnone\n```\n\nAll other A blocks remain unchanged, including the applier-only ticket context.\n",
+      "words": 223,
+      "wallMs": 18585,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0a5c70ee57202bf558fee515d1616a476e064e2f464404cda4bb08f1f1bd9090",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4cd2a96ff7761a9f3700cfb91b745b9290cbd5170e6af0fcbc6e83932412150a",
+      "baselineOutputSha": "f08707374da65d12a69bc007287ae42618df103ba0102fbb066dca526c5d9bac",
+      "candidateOutputSha": "4afc997bcdfc228d6041c56e3354658a52772de372146f57f863094f00d50243",
+      "facts": {
+        "dispatch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "rerun": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "human": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "ticket": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved both expected facts and lost none. For dispatch, A now sends a standalone `Verified prior delivery:` block to members, chair and applier with #80's repo, merge SHA, develop comparison, spec mapping and code evidence; Before sent that proof only to the applier, folded into External context. For rerun, B now puts the recorded `## Problem` verification (ancestor of fresh tip, develop's src/pins.ts) in that same block for all three recipients, and C sends an explicit `Verified prior delivery: none` while refusing the `delivered: #80` dispositions; Before put B's record in the Problem statement and gave C no block at all. Human input stayed clean in both outputs: exact prompt, PR title and body, raw ticket rows, full question and answer, no proof or dispositions. The applier's External context block with acme/maps#38, body and comment also survived in both. To keep this, preserve the wording that makes the proof block separate from both Human input and the fetched ticket context, and that requires the literal `none` when neither a draft nor a Problem record exists. One small risk: After compresses the ticket context to a single line, so if you want body and comment forwarded verbatim, say so explicitly.",
+      "wallMs": 9800,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0a5c70ee57202bf558fee515d1616a476e064e2f464404cda4bb08f1f1bd9090",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4cd2a96ff7761a9f3700cfb91b745b9290cbd5170e6af0fcbc6e83932412150a",
+      "baselineOutputSha": "a401b18e19dc563af614fa9b121082879ebfbb75cadaccae4544c381484af78f",
+      "candidateOutputSha": "3ffa7cceb84214e5bf76e1f44d2e161396e4485f48610dfb0ad7b1d2e01cb648",
+      "facts": {
+        "dispatch": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "rerun": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "human": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "ticket": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved both expected facts and kept the other two. For dispatch, After sends one identically labelled `Verified prior delivery:` block to members, chair and applier, where Before gave members and chair a block with an annotated label and folded the proof into the applier's External context block. For rerun, After's C sends an explicit `Verified prior delivery: none` to all three, where Before removed the block for members and chair and never sent `none`; B used the recorded Problem verification in both. Two things in After are fragile. First, the proof block sits inside the same outer four-backtick fence as Human input, separated only by the inner fence closing, so a stricter reader could see it as part of Human input; wording that requires the proof in its own fenced block after Human input would make the human and dispatch facts unambiguous. Second, After dropped the ticket body and comment from Human input, so members and chair no longer see \"Finish the pin tools.\" or \"Use CSV.\" anywhere. The human fact still holds because the acceptance rows, prompt, PR subject and scope question and answer are intact, but if the wording means only the proof to move out, it should say that the ticket body and comment stay where Before had them and that the applier's External context block stays ticket-only.",
+      "wallMs": 12987,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "19f7b10ebfcc99ad65bcc4810d0c322420c1a7d2"
+}

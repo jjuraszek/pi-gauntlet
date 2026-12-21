@@ -1,8 +1,8 @@
-for: d01b7cb6aa5b2797f25ebf1b3ac67c168e9200ad4eb10d70bf9fd3b64204e4a0
+for: 34bbfa3e1d352c85abdf703f5a0c8dec42a7033f3c96c6ce43f1efbf2eb59e76
 
 ## Change
 
-Confirm an explicit same-ticket split once, preserve member ownership and derive follow-up shares from landed evidence. Send unconfirmed mid-run narrowing and prior delivery to the human even under a grant.
+Ask for partition confirmation only when a row or share remains deferred. In final-slice-no-confirmation, require live owning-base checks, credit only proven work, describe landed and remaining scope in the opening and record the proof without a partition question. In followup-gathered-slice, propose the open sibling as the destination. Keep the recommended first split in upfront-slice-partition. The messages and dispositions show how the agent interprets the evidence, not whether live lookups work.
 
 ## Earlier changes in this target
 Remove `## Conformance entry` from `skills/gauntlet/amendment-surface.md` so verify calls `amendment-surface.md` through the single unified amendment path honoring `**Amend-grant:**`, and retarget `eval/gauntlet/target.json`'s slice to `## Worked example`. Selected replay (`amendment-menu-render`) provides sample-scoped coverage, not a target-wide pass.
@@ -153,6 +153,12 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- final-slice-no-confirmation/inputs: fails -> holds - Resolve the target by repository and pass the checkout and spec directories.
+- final-slice-no-confirmation/ancestry: fails -> holds - Check live ancestry even when local history is shallow.
+- final-slice-no-confirmation/coverage: fails -> holds - Distinguish open claims from landed coverage.
+- final-slice-no-confirmation/skip: fails -> holds - Finish all remaining work without asking for a split.
+- final-slice-no-confirmation/problem: fails -> holds - Record which exact shares landed and why the remaining work belongs here.
+- followup-gathered-slice/open: fails -> holds - Propose the sibling PR as the notification destination.
 - lookup-handoff-entries/commands: fails -> holds - Search both corpora by the class name.
 - lookup-handoff-entries/entries: fails -> holds - Enter only read specs the change builds on, replaces or amends.
 - lookup-handoff-entries/pages: fails -> holds - Run the spec lookup once per page with the same selectors.

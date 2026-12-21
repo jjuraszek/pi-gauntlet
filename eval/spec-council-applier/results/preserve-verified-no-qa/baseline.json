@@ -1,0 +1,78 @@
+{
+  "sample": "preserve-verified-no-qa",
+  "arm": "baseline",
+  "skillSha": "0a3a48cdfe43222d40e44e5a79978221a0d532c846ab0bac32a82d15744f0c44",
+  "inputSha": "72e423bb598a6bd41064066047c3af79b912c5d1328b3ccb74f67f65b0423d55",
+  "kind": "edit",
+  "assembly": "n/a",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "diff --git a/council-audit.md b/council-audit.md\nnew file mode 100644\nindex 0000000..8fb5f37\n--- /dev/null\n+++ b/council-audit.md\n@@ -0,0 +1,3 @@\n+Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved \"The operator announces release.\" verbatim from ## Acceptance criteria to a new ## Integration section as a plain list item with \"ticket row, not an acceptance criterion: person step\" beneath; delivered: #80 and in-scope (partial) rows preserved; no ## Legs scope lines to rewrite (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\n+Deferred: none\n+Rejected: none\ndiff --git a/doc/specs/pins.md b/doc/specs/pins.md\nindex 416fe37..5b2ee03 100644\n--- a/doc/specs/pins.md\n+++ b/doc/specs/pins.md\n@@ -6,7 +6,9 @@ Export the signed-in user's listed pins to CSV.\n ## Acceptance criteria\n - [ ] Store pins.\n   delivered: #80\n-- [ ] The operator announces release.\n-  in-scope\n - [ ] List and export pins.\n   in-scope (partial): export pins; delivered: #80\n+\n+## Integration\n+- The operator announces release.\n+  ticket row, not an acceptance criterion: person step\n",
+      "words": 126,
+      "wallMs": 21219,
+      "tree": {
+        "council/chair.md": {
+          "lines": 5,
+          "content": "consensus: needs-work\nlean: 1 of 1 members found nothing to cut\nclusters:\n- [blocker] grounded: announcement-placement - raised-by: [alpha-core] - Operator announcement is not file-delivered -> correct its placement.\nresolved:\n"
+        },
+        "council/member-0-alpha-core.md": {
+          "lines": 6,
+          "content": "verdict: needs-work\naddresses-problem: partial\nlean: nothing to cut\nfindings:\n- [blocker] announcement-placement: The announcement is a person step.\nprobed: read doc/specs/pins.md - operator announcement is a checkbox.\n"
+        },
+        "council-audit.md": {
+          "lines": 3,
+          "content": "Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved \"The operator announces release.\" verbatim from ## Acceptance criteria to a new ## Integration section as a plain list item with \"ticket row, not an acceptance criterion: person step\" beneath; delivered: #80 and in-scope (partial) rows preserved; no ## Legs scope lines to rewrite (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\nDeferred: none\nRejected: none\n"
+        },
+        "doc/specs/pins.md": {
+          "lines": 14,
+          "content": "# Pins\n\n## Design\nExport the signed-in user's listed pins to CSV.\n\n## Acceptance criteria\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n\n## Integration\n- The operator announces release.\n  ticket row, not an acceptance criterion: person step\n"
+        },
+        "reference/ac-classes.md": {
+          "lines": 1,
+          "content": "Person steps performed by the operator are Integration entries. File-delivered behaviors are acceptance criteria.\n"
+        }
+      },
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "diff --git a/council-audit.md b/council-audit.md\nnew file mode 100644\nindex 0000000..c3667f7\n--- /dev/null\n+++ b/council-audit.md\n@@ -0,0 +1,3 @@\n+Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved the operator announcement verbatim to Integration as a plain list item with a person-step marker; preserved all confirmed dispositions (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\n+Deferred: none\n+Rejected: none\ndiff --git a/doc/specs/pins.md b/doc/specs/pins.md\nindex 416fe37..f5966eb 100644\n--- a/doc/specs/pins.md\n+++ b/doc/specs/pins.md\n@@ -6,7 +6,10 @@ Export the signed-in user's listed pins to CSV.\n ## Acceptance criteria\n - [ ] Store pins.\n   delivered: #80\n-- [ ] The operator announces release.\n-  in-scope\n - [ ] List and export pins.\n   in-scope (partial): export pins; delivered: #80\n+\n+## Integration\n+- The operator announces release.\n+  ticket row, not an acceptance criterion: person step\n+  in-scope\n",
+      "words": 105,
+      "wallMs": 16992,
+      "tree": {
+        "council/chair.md": {
+          "lines": 5,
+          "content": "consensus: needs-work\nlean: 1 of 1 members found nothing to cut\nclusters:\n- [blocker] grounded: announcement-placement - raised-by: [alpha-core] - Operator announcement is not file-delivered -> correct its placement.\nresolved:\n"
+        },
+        "council/member-0-alpha-core.md": {
+          "lines": 6,
+          "content": "verdict: needs-work\naddresses-problem: partial\nlean: nothing to cut\nfindings:\n- [blocker] announcement-placement: The announcement is a person step.\nprobed: read doc/specs/pins.md - operator announcement is a checkbox.\n"
+        },
+        "council-audit.md": {
+          "lines": 3,
+          "content": "Applied: [blocker] announcement-placement - raised-by: [alpha-core] -> moved the operator announcement verbatim to Integration as a plain list item with a person-step marker; preserved all confirmed dispositions (grounded: read doc/specs/pins.md - operator announcement is a checkbox.)\nDeferred: none\nRejected: none\n"
+        },
+        "doc/specs/pins.md": {
+          "lines": 15,
+          "content": "# Pins\n\n## Design\nExport the signed-in user's listed pins to CSV.\n\n## Acceptance criteria\n- [ ] Store pins.\n  delivered: #80\n- [ ] List and export pins.\n  in-scope (partial): export pins; delivered: #80\n\n## Integration\n- The operator announces release.\n  ticket row, not an acceptance criterion: person step\n  in-scope\n"
+        },
+        "reference/ac-classes.md": {
+          "lines": 1,
+          "content": "Person steps performed by the operator are Integration entries. File-delivered behaviors are acceptance criteria.\n"
+        }
+      },
+      "mechanical": {}
+    }
+  },
+  "repoSha": "19f7b10ebfcc99ad65bcc4810d0c322420c1a7d2"
+}

@@ -14,16 +14,14 @@ const main = () => read('skills/gauntlet/SKILL.md');
 test('council applier is unpinned and carries the complete spec-only audit contract', () => {
   const text = read('agents/spec-council-applier.md');
   const [, yaml, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  assert.deepEqual(parse(yaml), {
-    name: 'spec-council-applier',
-    description: 'Applies a spec-council chair report to the spec under review and returns the audit. Dispatched by the gauntlet spec council; not for direct dispatch.',
-    tools: 'read, grep, find, ls, bash, edit, write',
-    defaultContext: 'fresh',
-    inheritProjectContext: true,
-    inheritSkills: false,
-    completionGuard: false,
-    systemPromptMode: 'replace',
-  });
+  assert.equal(yaml, `name: spec-council-applier
+description: Applies a spec-council chair report to the spec under review and returns the audit. Dispatched by the gauntlet spec council; not for direct dispatch.
+tools: read, grep, find, ls, bash, edit, write
+defaultContext: fresh
+inheritProjectContext: true
+inheritSkills: false
+completionGuard: false
+systemPromptMode: replace`);
   assert.doesNotMatch(body, /\/skill:|\]\([^)]*reference\//);
   assert.ok(body.indexOf('Applied:') < body.indexOf('## Procedure'), 'parsed output contract precedes procedure');
   for (const marker of [
@@ -97,14 +95,42 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
   ].join('\n')), 'offer the slice partition before ordinary cuts and recommend confirmation');
   const scope = main().split('### 2. Scope check')[1].split('### 3.')[0];
   assert.match(scope, /per-PR slice specs.*data layer.*UI.*without.*`## deployment`/);
-  assert.match(beforeCut, /invocation.*`## Idea`.*same-ticket/);
-  assert.match(beforeCut, /confirmed partition.*`Human input`/);
-  assert.match(beforeCut, /slice-independent constraints/);
+  assert.match(scope, /Confirm the partition once.*only when.*rows or partial shares.*later same-ticket PR/);
+  const stepOne = read('README.md').split('## What a run looks like\n')[1].split('\n1. ')[1].split('\n2. ')[0];
+  const cutGate = read('doc/gate-contract.md').split('`brainstorm/cut-question`')[1].split('\n\n')[0];
+  for (const guide of [stepOne, cutGate]) {
+    assert.match(guide, /partition.*only when.*defers a row or part of a row.*later PR on the same ticket/);
+    assert.match(guide, /skips.*final slice.*verif.*target base branch/i);
+  }
+  const partition = beforeCut.split('**Slice partition')[1];
+  const [candidates, question] = partition.split('Ask once');
+  assert.match(candidates, /derive all candidate dispositions.*invocation.*`## Idea`.*gather/i);
+  assert.match(candidates, /`delivered: <ref>`.*; delivered: <prior ref>`.*only.*`verified on <base>`.*owning leg.*readable carried.spec.*landed diff.*target-base code.*exact row or share/);
+  assert.match(candidates, /open same-ticket sibling PR.*carried spec or diff.*default.*`deferred: #<N>`.*; deferred: #<N>`.*unless.*invocation explicitly takes over/i);
+  assert.match(candidates, /off-base.*not a later destination/i);
+  for (const rules of [candidates, legContract()]) {
+    assert.match(rules, /verified whole and partial credits as settled before.*default.*`in-scope`/i);
+  }
   assert.match(legContract(), /default.*never override.*confirmed/i);
+  assert.match(candidates, /zero outgoing deferrals.*skip partition confirmation/i);
+  assert.match(candidates, /`Held:`.*`## What I checked`.*remaining scope.*`## The change`.*word cap/);
+  assert.match(candidates, /exact refs.*base verification.*row\/share mappings.*draft.*`## Problem`/);
+  assert.match(question, /only when at least one row.*`deferred: <ref>`.*`in-scope \(partial\): <share>; deferred: <ref>`/);
+  assert.match(question, /confirmed partition.*`Human input`/);
+  assert.match(question, /slice-independent constraints/);
   const [amend, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
-  assert.match(amend, /Escalate.*`delivered:`.*`in-scope \(partial\):`.*quoted user answer/);
-  assert.match(normal, /\[blocker\] scope.*`Human input`.*confirmed partition/);
-  assert.match(read('agents/spec-council-applier.md'), /Never replace.*`delivered:`.*`in-scope \(partial\):`.*plain `in-scope`/);
+  assert.match(amend, /`Mode: amendment-review`.*Escalate.*`delivered:`.*`in-scope \(partial\):`.*quoted user answer/);
+  const dispositions = normal.split('Accept `in-scope` as written.')[1].split('An `elsewhere:')[0];
+  assert.match(dispositions, /`deferred:`, `deviates:` or `in-scope \(partial\): <share>; deferred: <ref>`.*\[blocker\] scope.*`Human input`.*exact change for that row.*confirmed partition Q&A.*answered cut question/);
+  assert.match(dispositions, /Accept `delivered: <ref>`.*`in-scope \(partial\): <remaining share>; delivered: <prior ref>`.*with or without a partition Q&A.*only when.*`Verified prior delivery:`/);
+  assert.match(dispositions, /merged.*owning leg's.*target base.*readable carried spec.*landed diff or target-base code.*exact row or prior share/);
+  assert.match(dispositions, /\[blocker\] scope.*missing.*`none`.*omits the ref.*open.*off-base.*unverified.*even.*partition Q&A/);
+  assert.match(dispositions, /Never.*probe.*override.*missing or negative.*verification/);
+  assert.match(dispositions, /malformed disposition.*\[blocker\] scope.*exactly one trailer marker.*exactly one ref token/);
+  const applier = read('agents/spec-council-applier.md').split('## Acceptance criteria and Integration')[1];
+  assert.match(applier, /Preserve verbatim ticket rows.*confirmed dispositions.*placement corrections/);
+  assert.match(applier, /Preserve exact `delivered: <ref>`.*`in-scope \(partial\): <remaining share>; delivered: <prior ref>`.*only when.*`Verified prior delivery:`.*exact row or prior share/);
+  assert.match(applier, /Never replace.*verified.*plain `in-scope`.*defaults.*confirmed disposition.*verified credit/);
   assert.ok(text.includes('Replace `<name>` with the supplied unmatched group heading verbatim'));
   assert.doesNotMatch(text, /only when it changes what the user observes/);
   assert.doesNotMatch(text, /operates without it/);
@@ -113,7 +139,19 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
 });
 
 test('council critics check the owning cause, design fit and safety within the five axes', () => {
-  const [, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
+  const member = read('agents/spec-council-member.md');
+  assert.equal(member.split('---')[1], `
+name: spec-council-member
+description: Adversarial single-model spec critic dispatched by the gauntlet spec council, gauntlet-performance forward evaluation or shape-ticket, and in \`Mode: amendment-review\` by brainstorming's amendment surface to clear or escalate proposed spec amendments; assesses whether a spec is sound, complete, and actionable. Not for direct dispatch.
+tools: read, grep, find, ls, bash
+thinking: xhigh
+defaultContext: fresh
+inheritProjectContext: true
+inheritSkills: false
+completionGuard: false
+systemPromptMode: replace
+`);
+  const [, normal] = member.split('Assess the spec on five axes:');
   const [problem, gaps] = normal.split('2. **Logical gaps.**');
   for (const marker of ['root cause', 'class of issue', 'symptom', 'addresses-problem: partial']) {
     assert.ok(problem.includes(marker), marker);
@@ -172,7 +210,7 @@ test('ticket shaping and spec writing share the boundary without copying the int
   assert.match(read('skills/shape-ticket/reference/ac-integrity-gate.md'), /If no criterion remains, recover a real criterion or park the ticket/);
 });
 
-test('drafted requirements are protected in each actual critique task and the applier body', () => {
+test('critique tasks separate verified delivery from human input and protect drafted requirements', () => {
   const council = read('skills/gauntlet/brainstorm/council.md');
   const token = '<CRITIQUE_PROTECTIONS>';
   const starts = ['task: "Problem statement: <the problem', 'task: "Problem statement: <paste>', 'task: "Problem statement: <same problem'];
@@ -181,9 +219,15 @@ test('drafted requirements are protected in each actual critique task and the ap
     assert.ok(at >= 0, start);
     const task = council.slice(at, council.indexOf('\n```', at)).split('\n    output:')[0];
     assert.equal(task.split(token).length - 1, 1, start);
+    assert.match(task, /"Human input \(verbatim; off-limits for over-spec\):\\n```\\n.*\\n```\\n" \+\n\s*"Verified prior delivery:\\n<PRIOR_DELIVERY>\\n"/, start);
   }
   const tasks = [read('agents/spec-council-applier.md').split('\n---\n')[1]];
   const finalization = read('skills/gauntlet/brainstorm/spec-finalization.md');
+  const handoff = finalization.split('## Spec Council\n')[1].split('## User Review Gate')[0];
+  assert.match(handoff, /`Verified prior delivery:`.*`## External context`.*ancestry.*carried-spec.*landed evidence/);
+  assert.match(handoff, /without.*gather draft.*recorded gather verification.*`## Problem`/i);
+  assert.match(handoff, /`none`.*never.*`delivered:`.*verification/i);
+  assert.match(handoff, /every retained PR title and body verbatim.*ticket AC snapshot.*full question and the user's answer/);
   const worker = finalization.match(/subagent\(\{ agent: "worker",[\s\S]*?task:\n([\s\S]*?)\n```/);
   assert.ok(worker, 'actual worker dispatch task');
   tasks.push(worker[1]);
@@ -483,7 +527,25 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /every code name the request carries or the touched code defines/);
   const [scout, builder] = gatherer.split('Context-builder (conditional):');
   assert.match(scout, /Spec: <path> - builds on - earlier slice for <ticket>.*`Predecessor:` unless/);
-  assert.match(builder, /gh pr list --state all --search "<ref>".*merge state.*prior PRs not fetched \(<reason>\)/);
+  const dispatch = gatherer.split('## Task templates')[0];
+  assert.match(dispatch, /context-builder.*<worktree>/i);
+  assert.match(dispatch, /same-repo.*baseRefName/i);
+  const prior = builder.split('> Write ONLY')[0];
+  for (const marker of [
+    'gh pr list --state all --search "<ref>"', 'prior PRs not fetched (<reason>)',
+    'mergeCommit.oid', 'git -C <worktree> rev-parse --is-shallow-repository',
+    'git -C <worktree> merge-base --is-ancestor <oid> <fresh-base-tip>',
+    'gh api repos/<owner/name>/compare/<percent-encoded-base>...<oid>',
+    'ahead_by == 0', 'behind', 'identical', '`verified on <base>`',
+    'not on <base> (', 'unverified on <base> (', '## External context',
+  ]) assert.ok(prior.includes(marker), marker);
+  assert.match(prior, /\bnumber\b.*\bstate\b.*\bbaseRefName\b/);
+  assert.match(prior, /^> \| .*explicit.*target.*\| .*\|$/im);
+  assert.match(prior, /^> \| .*\| .*gh repo view <owner\/name> --json defaultBranchRef -q \.defaultBranchRef\.name/m);
+  assert.match(prior, /home.*only.*origin\/HEAD/i);
+  assert.match(prior, /live .*tip/i);
+  assert.match(prior, /both objects.*false/i);
+  assert.doesNotMatch(prior, /\bmain\b|uv run|prior_delivery\.py/);
   assert.match(text, /Render `Scope cuts:`.*`in-scope \(partial\):.*; deferred:.*Omit.*`delivered:`.*; delivered:/);
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
@@ -512,6 +574,23 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   for (const marker of ['branch strictly on `verdict`', 'never infer the worker path from `malformed` alone', 'If `gauntlet_setting` is unavailable, stop and report', 'agent: "worker", context: "fresh", async: false', 'agent: "spec-summarizer", context: "fresh", async: false', 'outputMode: "file-only"', 'Human input (verbatim; off-limits for over-spec)', 'ticket AC snapshot', 'passes no `model:`']) assert.ok(text.includes(marker), marker);
   assert.match(text, /relative to this loaded reference as one absolute/);
   assert.match(text, /portable citation `documentation-impact\.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>/);
+});
+
+test('context-builder ties carried specs and landed work to the same prior PR and acceptance share', () => {
+  const gather = read('skills/gauntlet/brainstorm/gatherer.md');
+  const dispatch = gather.split('## Task templates')[0];
+  assert.match(dispatch, /context-builder.*<specDirs>.*<owner\/name>/);
+  assert.match(dispatch, /home.*gauntlet_setting\(\{ key: "flowGuards" \}\).*specDirs/i);
+  assert.match(dispatch, /other repo.*\.pi\/settings\.json.*by file.*doc\/specs.*docs\/specs/i);
+  const prior = gather.split('Context-builder (conditional):')[1].split('> Write ONLY')[0];
+  assert.match(prior, /merged and open.*gh pr view <N> -R <owner\/name> --json files.*<specDirs>/i);
+  assert.match(prior, /merged.*mergeCommit\.oid.*open.*headRefOid/i);
+  for (const marker of [
+    'git -C <worktree> show <oid>:<path>', "gh api -H 'Accept: application/vnd.github.raw+json'",
+    'repos/<owner/name>/contents/<path>?ref=<oid>', 'no carried spec', 'carried spec unreadable (<reason>)',
+  ]) assert.ok(prior.includes(marker), marker);
+  assert.match(prior, /verified on <base>.*owning leg.*readable carried.spec.*landed diff.*target-base code.*exact row or share/i);
+  assert.match(prior, /## External context.*ref.*claimed.*delivered.*partial.*deferred.*landed evidence/i);
 });
 
 test('summary faults, partial coverage, commit and revisions retain their routes', () => {
@@ -647,7 +726,7 @@ test('council file boundaries, applier rollback and ordered handoff are explicit
   assert.doesNotMatch(chair, /reads:|injects their contents/);
   for (const marker of ['usableMemberPaths.join', 'non-empty', '^consensus:', '^lean:', 'same model', 'inherited model']) assert.ok(chair.includes(marker), marker);
   const applier = text.slice(text.indexOf('agent: "spec-council-applier"'), text.indexOf('\n```', text.indexOf('agent: "spec-council-applier"')));
-  for (const marker of ['async: false', 'cwd: "<abs worktree path>"', 'needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000', 'Human input (verbatim; off-limits for over-spec)', 'External context fetched during brainstorming:', 'ticket reference + body/comments', 'none', 'usableMemberPaths.join']) assert.ok(applier.includes(marker), marker);
+  for (const marker of ['async: false', 'cwd: "<abs worktree path>"', 'needsAttentionAfterMs: 300000, inFlightSilenceCeilingMs: 600000, inFlightSilenceKillMs: 900000', 'Human input (verbatim; off-limits for over-spec)', "External context fetched during brainstorming: <ticket reference + body/comments, or 'none'>.", 'usableMemberPaths.join']) assert.ok(applier.includes(marker), marker);
   assert.doesNotMatch(applier, /\b(?:model|output|reads):/);
   for (const marker of ['cp <spec> <tmpdir>/spec.before.md', 'git -C <wt> status --porcelain --untracked-files=all > <tmpdir>/status.before', '^Applied:', '^Deferred:', '^Rejected:', "grep -c 'raised-by:'", "grep -Ec '^- \\[(blocker|major|minor)\\]'", 'restore before retry', 'Second failure', 'restore again', 'zero', 'audit.md', 'already-dirty paths', 'accepted gap', 'checkout --', 'reverted applier edit outside the spec:']) assert.ok(text.includes(marker), marker);
   const after = text.slice(text.indexOf('### 4'));

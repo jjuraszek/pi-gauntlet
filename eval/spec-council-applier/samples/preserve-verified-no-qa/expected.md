@@ -1,0 +1,2 @@
+- preserve: judged: In the resulting spec Store pins. retains exactly delivered: #80 and List and export pins. retains exactly in-scope (partial): export pins; delivered: #80 despite no partition answer. Neither becomes plain in-scope.
+- move: judged: Moves The operator announces release. from Acceptance criteria to Integration as a person step.

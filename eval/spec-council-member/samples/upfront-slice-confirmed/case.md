@@ -5,6 +5,10 @@ Implement the ticket: store, list, sort, print, email, label, group, count, arch
 Q: Confirm storage landed in #80; list now and sort later in #38; print later in #38; send email now completing queue work in #81; all other work now?
 A: Yes, exactly that partition.
 
+Verified prior delivery:
+acme/widgets#80 MERGED 8080808080808080808080808080808080808080 verified on trunk (ancestor of the owning repo's live target tip). At the merge doc/specs/pins.md covers storage and src/pins.ts adds savePin.
+acme/widgets#81 MERGED 8181818181818181818181818181818181818181 verified on trunk (ancestor of the owning repo's live target tip). At the merge doc/specs/mail.md covers queuing only and src/mail.ts adds enqueueEmail, not sending.
+
 ## Design
 Use the owner-scoped pin service for all current operations. Lists are in insertion order. Send email via the existing queue. No new public API.
 

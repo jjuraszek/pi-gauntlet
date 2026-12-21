@@ -1,0 +1,34 @@
+{
+  "sample": "final-slice-verified-delivery",
+  "arm": "baseline",
+  "skillSha": "0fd71e46a82a755305c2e94a1cec390b0c7bc215e86cb324cff80997c75942ee",
+  "inputSha": "00baee61a0063f2a98b364a3bee27ad6e4cf619076f81741a08f0fd876828e12",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "verdict: needs-work\naddresses-problem: partial - Snapshot A drops \"Notify owners.\" from scope with `delivered: #82`, but its own prior-delivery block says #82 merged to preview and is not on trunk, and its Design covers only CSV export, so owner notification is never built. Snapshot B addresses its problem.\nfindings:\n- [blocker] scope @ A, \"Store pins.\" -> `delivered: #80` - A `delivered:` disposition needs a confirmed partition Q&A or an answered cut question that picks this exact change for this row. A's Human input has neither, and \"Finish the ticket.\" is a prompt sentence, which does not count. The #80 trunk evidence does not replace the user's confirmation. → Revert the row to `in-scope`, or ask the partition question (\"Confirm storing pins landed in #80?\") and record the quoted answer in `## Human input` before keeping `delivered: #80`. - probed: none\n- [blocker] scope @ A, \"List and export pins.\" -> `in-scope (partial): export pins; delivered: #80` - This narrows the row to a partial share without a confirmed partition Q&A or answered cut question for this row. The form is valid (one line, nonempty share, one trailer, one ref). The authorization is missing. → Restore `in-scope`, or obtain and record a quoted user answer confirming that listing landed in #80 and that export ships here. - probed: none\n- [blocker] scope @ A, \"Notify owners.\" -> `delivered: #82` - No Human input confirms this change. The supplied evidence also contradicts it: #82 merged to preview, not trunk (diverged, ahead_by 2), and only its own doc/specs/mail.md claims notifications. Marking the row delivered removes owner notification from the slice, and no Design clause or acceptance row then builds it. → Set the row to `in-scope` and add a Design clause for notifying owners. Alternatively, ask the user an explicit cut question and record the answer, using a `deferred: <ref>` only if the user picks that. - probed: none\n- (Snapshot B: no findings. `delivered: #83` on \"Archive pins.\" matches the quoted Q&A \"Confirm archiving landed in #83 and printing ships here? / Yes, exactly that partition.\" It is well-formed with one PR ref, and \"Print pins.\" stays `in-scope`.)\nlean: nothing to cut\n",
+      "words": 339,
+      "wallMs": 15052,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "verdict: needs-work\naddresses-problem: partial - Snapshot A removes or partitions commitments without confirmed human authorization; snapshot B has explicit authorization for its partition.\nfindings:\n- [blocker] scope @ A, “Store pins. / delivered: #80” - The Human input requests storage but contains no confirmed answer authorizing this delivered disposition. Verified prior delivery does not replace the required scope confirmation → obtain explicit confirmation of this exact disposition before approval. - probed: none\n- [blocker] scope @ A, “List and export pins. / in-scope (partial): export pins; delivered: #80” - The partial disposition narrows current work to export without a confirmed answer selecting that partition. The supplied delivery evidence supports listing, but does not supply human authorization → obtain explicit confirmation that listing is delivered by #80 and export ships here. - probed: none\n- [blocker] scope @ A, “Notify owners. / delivered: #82” - No confirmed human answer authorizes removing notifications from current scope; additionally, the supplied evidence places #82 on preview rather than the owning repository’s trunk target → retain notifications in scope unless the user explicitly approves a supported disposition. - probed: none\nlean: nothing to cut\n",
+      "words": 170,
+      "wallMs": 22405,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "19f7b10ebfcc99ad65bcc4810d0c322420c1a7d2"
+}

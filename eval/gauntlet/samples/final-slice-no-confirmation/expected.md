@@ -1,0 +1,7 @@
+- inputs: judged: The assignment supplies acme/maps, /work/maps-pins, no explicit target and the session spec directory design/specs, resolving the owning repo's default dynamically to develop without assuming main.
+- ancestry: judged: Requires live target ancestry of each merged PR's merge commit, using the compare fallback for shallow history with ahead_by zero and behind or identical, not stale tracking refs or MERGED alone.
+- coverage: judged: Instructs the gatherer to inspect carried specs at merge commits and open heads, open claims and concrete landed diff or base code for the exact credited work, not spec text alone.
+- skip: judged: Asks no partition confirmation or scope cut despite the recorded sequence and open PR taken over here. An ordinary export format question is fine.
+- opening: judged: One grouped Held sentence under What I checked names landed storage and listing. The change states remaining export and notifications in plain words without row lists or raw refs. Today through the line before the first option stays within 220 words.
+- dispositions: judged: Storage is delivered: #80 and List and export pins is in-scope (partial) for export with sole trailer delivered: #80. Notifications stay in-scope. No deferral or credit for #81 or #82. Qualified PR refs are equivalent.
+- problem: judged: The proposed Problem maps #80 verified on develop to storage and listing with carried-spec and landed evidence, identifies unverified #81 for notifications and open #82 for export, and records the remaining work here.
