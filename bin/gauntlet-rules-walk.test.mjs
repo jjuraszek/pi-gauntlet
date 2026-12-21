@@ -118,8 +118,9 @@ test("hotfix dispatch and inline attempts use the bundled adapter for recorded a
   writeFileSync(join(root, "web/guide.md"), "");
   writeFileSync(join(root, "REVIEW.md"), "");
   symlinkSync("REVIEW.md", join(root, "gauntlet.md"));
-  const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, "--path", "web/file"], { encoding: "utf8" });
-  assert.equal(output, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
+  const result = run("--profile", "hotfix", "--worktree", root, "--path", "web/file");
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
 });
 
 test("ticket scouts read root and candidate rules relative to each checkout", t => {
@@ -143,8 +144,11 @@ test("ticket scouts read root and candidate rules relative to each checkout", t 
     writeFileSync(join(root, "ARCHITECTURE.md"), "");
     writeFileSync(join(root, "app/AGENTS.md"), `[local](${name}.md) [skip](review-baseline.md)`);
     writeFileSync(join(root, `app/${name}.md`), "");
-    const collect = (...paths) => execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...paths],
-      { encoding: "utf8" }).trimEnd().split("\n").sort();
+    const collect = (...paths) => {
+      const result = run("--profile", "ticket-audit", "--worktree", root, ...paths);
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout.trimEnd().split("\n").sort();
+    };
     const guides = ["Rule: ARCHITECTURE.md", "Rule: REVIEW.md", "Rule: policy.md"];
     assert.deepEqual(collect(), guides);
     assert.deepEqual(collect("--path", "app/file"), [...guides, "Rule: app/AGENTS.md", `Rule: app/${name}.md`].sort());
@@ -177,9 +181,9 @@ test("housekeeping compiles selected guides and links from the rules revision", 
   const selection = join(root, "selected-paths.json");
   writeFileSync(selection, JSON.stringify({ files: [], specs: ["web/doc/specs/new.md"] }));
   for (const [args, link] of [[[], "head.md"], [["--rev", rev], "base.md"]]) {
-    const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...args,
-      "--selection-json", selection], { encoding: "utf8", env });
-    assert.deepEqual(JSON.parse(output).sources, [
+    const result = run("--profile", "housekeeping", "--worktree", root, ...args, "--selection-json", selection);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).sources, [
       { tier: 4, kind: "architecture", path: "web/ARCHITECTURE.md" }, { tier: 5, kind: "link", path: `web/${link}` },
     ]);
   }
