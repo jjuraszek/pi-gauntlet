@@ -1,7 +1,8 @@
 # Prefer Repository Architecture and Review Rules Over Neighboring Code
 
 **Goal:** Establish rules-over-neighbors precedence across main gauntlet workflows using one canonical rules-walk helper, role-matched `ARCHITECTURE.md` and `REVIEW.md` handoffs, and five language-agnostic structural checks in design critique and code review.
-**Amend-grant:** none
+**Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
+**Engine:** loop
 **Predecessor:** none
 **Ticket:** #241
 
@@ -134,11 +135,21 @@ design: Owns `extensions/lib/overrides.ts`, `extensions/lib/rules-walk.ts`, `ext
    - When no touched paths are supplied (neither `--path` nor non-empty `--diff`), set `pathsUnresolved: true` while still collecting root rules; when `--path` or `--diff` resolves paths, clear `pathsUnresolved` so stale `Rules: root only - paths unresolved` lines are dropped from merged results.
    - When `--include-overrides` is passed, resolve the first existing path in `OVERRIDE_LOCATIONS` at the checkout or `--rev` (or `null` when absent).
    - When `--include-review` is passed, resolve repo-root `REVIEW.md` at the checkout or `--rev` (or `null` when absent).
+   - **General opt-in flags for cross-skill reuse (`#240`, `#242`, `#243`):** preserve every default above byte-identically when omitted, and support five opt-in flags identically in checkout and `--rev` modes:
+     - `--paths-file <path>`: read newline-delimited repo-relative paths from `<path>` (ignoring blank lines) and union them with `--path` and `--diff`; fail closed (nonzero exit + stderr, zero stdout) if unreadable.
+     - `--link-from <csv>`: comma-separated guide basenames contributing one-hop local links (default: `AGENTS.md,CLAUDE.md`); when `REVIEW.md` is listed with `--include-review` or `README.md` is listed with `--include-readme`, extract one-hop local links from those admitted root files too (still one hop only).
+     - `--include-readme`: resolve repo-root `README.md` at the checkout or `--rev` (canonicalized and confined to repo root, `null` when absent), emitting `readme` in `--format json` and `Readme: <path|none>` in `--format lines` only when passed.
+     - `--include-plain-paths`: extract backticked and plain repo-relative `.md` paths alongside inline Markdown links from files admitted by `--link-from` (default: `false`), applying the same confinement, regular-`.md` check, exclusion, deduplication, and `missing` accounting.
+     - `--exclude-name <name>` (repeatable): case-insensitive basename or repo-relative path filter applied before guide admission and before one-hop link extraction (in addition to built-in `REVIEW.md` exclusion from `rules`); any guide or link target matching directly or after canonical symlink resolution is neither emitted in `rules`/`missing` nor scanned for links.
 4. **Thin CLI (`src/bins/gauntlet-rules-walk.mjs` -> `bin/gauntlet-rules-walk.mjs`):**
-   - Flags: `-h`/`--help`, `--worktree <dir>` (required), `--rev <sha>` (optional), `--path <p>` (repeatable), `--diff <range>` (optional), `--existing-rule <p>` (repeatable), `--include-overrides`, `--include-review`, `--format lines|json` (default `lines`).
-   - `--format lines` prints `Rules: root only - paths unresolved` first when `pathsUnresolved` is true, then one `Rules: <path>` line per collected rule, then `Rules: missing: <path>` for each unresolved/outside-root/cyclic link, plus `Overrides: <path|none>` and `Review: <path|none>` only when their respective flags were passed.
-   - `--format json` prints one compact JSON object `{ mode, rev, pathsUnresolved, rules, missing, overrides?, review? }` so both main-gauntlet callers and future skills (`#240`, `#242`, `#243`) reuse this single canonical walker without duplicating directory, symlink, or Git-tree logic.
-   - Exit nonzero with an actionable stderr message and zero stdout only on invalid invocation (unknown flags, missing/nonexistent `--worktree`, invalid `--rev`) or operational failures (nonzero `git` exit). Skipped escaping links, missing links, and symlink cycles return exit 0 with `Rules: missing: <path>` alongside valid rules.
+   - Flags: `-h`/`--help`, `--worktree <dir>` (required), `--rev <sha>` (optional), `--path <p>` (repeatable), `--paths-file <path>` (optional), `--diff <range>` (optional), `--existing-rule <p>` (repeatable), `--link-from <csv>` (optional), `--include-overrides`, `--include-review`, `--include-readme`, `--include-plain-paths`, `--exclude-name <name>` (repeatable), `--format lines|json` (default `lines`).
+   - `--format lines` prints `Rules: root only - paths unresolved` first when `pathsUnresolved` is true, then one `Rules: <path>` line per collected rule, then `Rules: missing: <path>` for each unresolved/outside-root/cyclic link, plus `Overrides: <path|none>`, `Review: <path|none>`, and `Readme: <path|none>` only when their respective flags were passed.
+   - `--format json` prints one compact JSON object `{ mode, rev, pathsUnresolved, rules, missing, overrides?, review?, readme? }` so main-gauntlet callers and all active sibling worktree specs (`#240`, `#242`, `#243`) consume this single canonical walker with zero walker edits or duplication.
+   - Exit nonzero with an actionable stderr message and zero stdout only on invalid invocation (unknown flags, missing/nonexistent `--worktree`, invalid `--rev`, unreadable `--paths-file`) or operational failures (nonzero `git` exit). Skipped escaping links, missing links, and symlink cycles return exit 0 with `Rules: missing: <path>` alongside valid rules.
+
+### Implementation and investigation hygiene
+
+- Whenever implementation or verification requires root-cause investigation, design/wording experimentation (including `skills/forge-skill/SKILL.md`'s optional fresh baseline-vs-loaded worker A/B probe), or non-obvious failure diagnosis, delegate that reasoning to an independent fresh-context subagent (`subagent` with `context: "fresh"`) instead of self-validating in the authoring context.
 
 ### D2. Collection and PR-subject handoffs
 
@@ -239,7 +250,7 @@ Approving this spec authorizes executing the following external model-backed eva
 - AC 4 (`spec-council-member` and `wave-reviewer` apply collected `ARCHITECTURE.md`, governing `REVIEW.md` via `Rubric:` or PR-gate base-branch read instruction, and the five structural checks ahead of neighboring precedent with impact-based severity) - `scripts/brainstorming-contract.test.mjs` and selected evals in D6
 - AC 5 (both waves and loop route whole-diff and delta structural review through `conformance-check.md` / `conformance-gaps.md` with no new review stage, no `review-baseline.md` dependency, and all seven non-code-reviewing personas untouched) - `scripts/brainstorming-contract.test.mjs` and `conformance-check` eval in D6
 - AC 6 (`forge-skill` rules, `< 500` lines for skills/personas and handwritten helper source/tests, untouched persona frontmatter, generic wording, `ARCHITECTURE` allowlist, `ci.mjs` pack-contents/shebang/bin-map checks, packed-install bin smoke, updated `intent.md` including `loop`/`waves` refreshes, and sample-scoped `report.md`) - `scripts/gauntlet-tree-lint.test.mjs`, `scripts/packed-install-smoke.test.mjs`, `eval/lib/*.test.mjs`, `node scripts/ci.mjs`, and selected evals in D6
-- CLI flags and error exits (invalid flags, missing/nonexistent `--worktree`, invalid `--rev`, operational `git` failure -> nonzero exit with actionable stderr and zero stdout) - `bin/gauntlet-rules-walk.test.mjs`
+- CLI flags and error exits (invalid flags, missing/nonexistent `--worktree`, invalid `--rev`, unreadable `--paths-file`, operational `git` failure -> nonzero exit with actionable stderr and zero stdout; general opt-in flags `--paths-file`, `--link-from`, `--include-readme`, `--include-plain-paths`, and `--exclude-name` work identically in checkout and `--rev` modes while leaving default output unchanged when omitted) - `extensions/lib/rules-walk.test.ts` and `bin/gauntlet-rules-walk.test.mjs`
 
 ## Documentation impact
 
