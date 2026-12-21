@@ -40,7 +40,7 @@ test('the installed walker supplies indexed base guides and only the pinned role
       'build', '--role', role, '--worktree', 'web', '--base-ref', base, '--merge-base', mb, '--head', head], options);
     const index = output.match(/^source_index: kind: guide\s+path: "web\/ARCHITECTURE.md".*start_line: (\d+)\s+end_line: (\d+)$/m);
     assert.ok(index);
-    assert.ok(output.includes(`head_sha: ${head}\nexamined_dirs: .,app,app/new,web\n`));
+    assert.ok(output.includes(`head_sha: ${head}\nexamined_dirs: [".", "app", "app/new", "web"]\n`));
     assert.match(output, /^source_index: kind: guide\s+path: "AGENTS.md".*governing_dirs: \["\."\]/m);
     assert.doesNotMatch(output, /^source_index: .*path: "app\//m);
     assert.deepEqual(output.split('\n').slice(Number(index[1]) - 1, Number(index[2])), ['trusted web/ARCHITECTURE.md']);

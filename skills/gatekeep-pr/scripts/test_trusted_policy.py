@@ -63,6 +63,10 @@ def build(repo, *args, role="review", base="HEAD", mb="HEAD", error=None):
     return result.stdout.decode()
 
 
+def examined_dirs(bundle):
+    return json.loads(bundle.split("\nexamined_dirs: ", 1)[1].split("\n", 1)[0])
+
+
 def sections(bundle):
     lines = bundle.split("\n")
     result = {}
@@ -204,7 +208,7 @@ def test_ranges_and_first_edit_targets(repo):
     for role in ("review", "repair"):
         bundle = build(repo, role=role)
         assert "role_policy_absent:" in bundle
-        assert "\nexamined_dirs: .\n" in bundle
+        assert examined_dirs(bundle) == ["."]
         assert [p for p in sections(bundle) if p.endswith("AGENTS.md")] == ["AGENTS.md"]
     for args, expected in [
         (["--delta-range", f"{base}...{prior}", "--delta-range", f"{boundary}..{restored}"], ["prior", "restored"]),
@@ -215,7 +219,7 @@ def test_ranges_and_first_edit_targets(repo):
         (["--extra-path", "inline/comment"], ["inline"]),
     ]:
         bundle = build(repo, *args)
-        assert f"\nexamined_dirs: .,{','.join(expected)}\n" in bundle
+        assert examined_dirs(bundle) == [".", *expected]
         assert set(sections(bundle)) == {
             "AGENTS.md",
             "review-baseline.md",
@@ -230,9 +234,10 @@ def test_ranges_and_first_edit_targets(repo):
 
 def test_examined_dirs_with_only_root_policy(repo):
     base = commit(repo, {"AGENTS.md": "root", "app/sibling/file": "unchanged"})
-    head = commit(repo, {"app/new/src/file": "edit"})
+    head = commit(repo, {"app/new/src/file": "edit", "app,other/line\nbreak/file": "edit"})
     bundle = build(repo, "--extra-path", "./app/new/test", role="repair", base=base, mb=base)
-    assert f"head_sha: {head}\nexamined_dirs: .,app,app/new,app/new/src\n" in bundle
+    assert f"head_sha: {head}\nexamined_dirs: " in bundle
+    assert examined_dirs(bundle) == [".", "app", "app,other", "app,other/line\nbreak", "app/new", "app/new/src"]
     data = sections(bundle)
     assert list(data) == ["AGENTS.md"]
     assert json.loads(data["AGENTS.md"][0]["governing_dirs"]) == ["."]

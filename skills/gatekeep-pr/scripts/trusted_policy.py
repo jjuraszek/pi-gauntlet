@@ -162,7 +162,7 @@ def build(args: argparse.Namespace) -> None:
         f"base_sha: {base}",
         f"merge_base_sha: {mb}",
         f"head_sha: {head}",
-        f"examined_dirs: {','.join(sorted(examined_dirs))}",
+        f"examined_dirs: {json.dumps(sorted(examined_dirs), ensure_ascii=False)}",
         f"precedence: {precedence}; base guides and links govern architecture and conventions",
     ]
     if role_path:
