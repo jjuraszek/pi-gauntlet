@@ -184,6 +184,43 @@ def test_discover_budget_selection_vs_incomplete_enumeration(repo, monkeypatch, 
     discover(repo, status=1)
 
 
+def test_discover_records_root_nested_target_rules_and_review(repo):
+    nested = repo / "src/nested"
+    nested.mkdir()
+    (repo / "AGENTS.md").write_text("[guide](guide.md) [absent](missing.md) [review](REVIEW.md)")
+    for path in ["guide.md", "ARCHITECTURE.md", "REVIEW.md", "src/AGENTS.md", "src/nested/ARCHITECTURE.md"]:
+        (repo / path).touch()
+    scope = discover(repo, target="src/nested")
+    assert scope["rules"] == ["AGENTS.md", "guide.md", "ARCHITECTURE.md", "src/AGENTS.md", "src/nested/ARCHITECTURE.md"]
+    assert scope["review"] == "REVIEW.md"
+    assert scope["missing"] == ["missing.md"]
+    assert (repo.parent / "arch-walker-paths.txt").read_text().splitlines() == [*scope["selected_files"], "src/nested"]
+
+
+def test_discover_empty_target_walks_target_rules(repo):
+    (repo / "ARCHITECTURE.md").touch()
+    (repo / "src/ARCHITECTURE.md").touch()
+    scope = discover(repo, "--skip-path", "src")
+    assert scope["selected_files"] == []
+    assert scope["rules"] == ["ARCHITECTURE.md", "src/ARCHITECTURE.md"]
+    assert scope["review"] is None
+    manifest = repo.parent / "arch-walker-paths.txt"
+    assert manifest.read_text() == "src\n"
+    manifest.unlink()
+    scope = discover(repo, "--skip-path", "*", target=".")
+    assert scope["rules"] == ["ARCHITECTURE.md"]
+    assert not manifest.exists()
+
+
+def test_discover_shards_selected_files_without_omissions_or_overlap(repo):
+    for index in range(42):
+        (repo / f"src/file{index}").touch()
+    scope = discover(repo, "--budget", "41")
+    shards = [json.loads((repo.parent / name).read_text()) for name in scope["shards"]]
+    assert [len(shard) for shard in shards] == [20, 20, 1]
+    assert [path for shard in shards for path in shard] == scope["selected_files"]
+
+
 def test_discover_missing_rules_walk_exits_nonzero(repo, capsys):
     walker = repo.parent / "bad.mjs"
     for script in (None, "process.exit(1)", "console.log('not JSON')", "console.log('{}')"):
@@ -191,3 +228,126 @@ def test_discover_missing_rules_walk_exits_nonzero(repo, capsys):
             walker.write_text(script)
         discover(repo, walker=walker, status=1)
         assert "rules-walk" in capsys.readouterr().err
+
+
+@pytest.fixture
+def candidate():
+    return {
+        "class_id": "arch-layer",
+        "caller_file": "src/a",
+        "caller_line": 1,
+        "caller_quote": "call service",
+        "callee_file": "b",
+        "callee_line": 1,
+        "callee_quote": "define service",
+        "boundary": "entry to service",
+        "currently": "direct call",
+        "target": "use the interface",
+        "explanation": "The entry bypasses the public interface.",
+        "rule_source": {"kind": "inferred"},
+    }
+
+
+def validate(root, *payloads, shards=(), status=0):
+    run = root.parent
+    out = run / "arch-anchor-checked.json"
+    command = ["validate", "--scope", str(run / "arch-scope.json"), "--out", str(out)]
+    for index, payload in enumerate(payloads):
+        path = run / f"arch-candidates-{index}.json"
+        path.write_text(payload if isinstance(payload, str) else json.dumps(payload))
+        command.extend(["--candidates", str(path)])
+    for name in shards:
+        command.extend(["--shard", str(run / name)])
+    assert audit.main(command) == status
+    return {} if status else json.loads(out.read_text())
+
+
+def test_validate_accepts_all_five_classes_and_rejects_unknown(repo, candidate):
+    for name in ("ARCHITECTURE.md", "src/AGENTS.md", "REVIEW.md", "other.md"):
+        (repo / name).write_text("Use the public interface.\n")
+    discover(repo)
+    classes = ["arch-layer", "arch-dependency", "arch-contract", "arch-ownership", "arch-execution"]
+    valid: list[dict] = [dict(candidate, class_id=name) for name in classes]
+    source = {"kind": "documented", "file": "REVIEW.md", "line": 1, "quote": "public interface"}
+    for item, path in zip(valid[:3], ["ARCHITECTURE.md", "src/AGENTS.md", "REVIEW.md"], strict=True):
+        item["rule_source"] = dict(source, file=path)
+    rejected = [
+        dict(candidate, class_id="arch-other"),
+        dict(candidate, rule_source=dict(source, file="other.md")),
+        dict(candidate, rule_source=dict(source, quote="invented")),
+        dict(candidate, rule_source=dict(source, line=2)),
+        dict(candidate, rule_source={"kind": "inferred", "file": "other.md"}),
+        dict(candidate, rule_source=None),
+    ]
+    result = validate(repo, {"candidates": valid + rejected, "not_reviewed": []})
+    assert [item["class_id"] for item in result["candidates"]] == classes
+    assert [item["candidate"] for item in result["dropped"] if item["reason"]] == rejected
+
+
+def test_validate_drops_unverified_snippets_lines_and_paths(repo, candidate):
+    (repo.parent / "outside").write_text("define service\n")
+    (repo / "outside-link").symlink_to("../outside")
+    (repo / "other").write_text("call service\n")
+    discover(repo)
+    rejected = [
+        dict(candidate, caller_quote="another service"),
+        dict(candidate, callee_quote=" "),
+        dict(candidate, caller_line=0),
+        dict(candidate, callee_line=2),
+        dict(candidate, caller_line=True),
+        dict(candidate, callee_line=1.0),
+        dict(candidate, callee_file="missing"),
+        dict(candidate, callee_file=".git/HEAD", callee_quote="ref: refs/heads/feature"),
+        dict(candidate, callee_file="../outside"),
+        dict(candidate, callee_file="outside-link"),
+        dict(candidate, caller_file="other"),
+        *(dict(candidate, **{key: " "}) for key in ("boundary", "currently", "target", "explanation")),
+    ]
+    checked = validate(repo, {"candidates": rejected, "not_reviewed": []})
+    assert not checked["candidates"]
+    assert [item["candidate"] for item in checked["dropped"] if item["reason"]] == rejected
+
+
+def test_validate_canonicalizes_aliases_and_rejects_same_file(repo, candidate):
+    (repo / "alias").symlink_to("src/a")
+    discover(repo)
+    aliases = [dict(candidate, callee_file=name, callee_quote="call service") for name in ("./src/a", "alias")]
+    valid = dict(candidate, caller_file="alias", callee_file="./b", callee_quote=" define service ")
+    checked = validate(repo, {"candidates": [valid, *aliases], "not_reviewed": []})
+    assert checked["candidates"] == [candidate]
+    assert [item["candidate"] for item in checked["dropped"]] == aliases
+
+
+def test_validate_allows_inbound_callee_in_manifest_and_orders_ownership_peers(repo, candidate):
+    discover(repo)
+    inbound = dict(
+        candidate, caller_file="b", caller_quote="define service", callee_file="src/a", callee_quote="call service"
+    )
+    peer = dict(inbound, class_id="arch-ownership")
+    reverse = dict(candidate, class_id="arch-ownership")
+    checked = validate(repo, {"candidates": [inbound, candidate, peer, reverse], "not_reviewed": []})
+    assert checked["candidates"] == [inbound, candidate, peer, peer]
+
+
+def test_validate_tracks_shard_not_reviewed(repo, candidate):
+    for index in range(21):
+        (repo / f"src/file{index}").touch()
+    scope = discover(repo, "--budget", "21")
+    missing = [{"path": scope["selected_files"][i], "reason": "failed twice"} for i in (1, 20)]
+    first = {"candidates": [candidate], "not_reviewed": missing[:1]}
+    last = {"candidates": [], "not_reviewed": missing[1:]}
+    result = validate(repo, first, last, shards=scope["shards"])
+    assert result["not_reviewed"] == missing
+    assert result["candidates"] == [candidate]
+    assert result["omitted_by_budget_count"] == 1
+    validate(repo, last, shards=scope["shards"][:1], status=1)
+    validate(repo, first, shards=scope["shards"], status=1)
+    validate(repo, dict(first, not_reviewed=[{"path": "src/a", "reason": " "}]), status=1)
+
+
+def test_validate_malformed_candidates_exits_nonzero(repo):
+    discover(repo)
+    for value in ["{", [], {}, {"not_reviewed": []}, {"candidates": []}, {"candidates": [], "not_reviewed": None}]:
+        validate(repo, value, status=1)
+    validate(repo, {"candidates": [], "not_reviewed": []}, "{", status=1)
+    assert not (repo.parent / "arch-anchor-checked.json").exists()

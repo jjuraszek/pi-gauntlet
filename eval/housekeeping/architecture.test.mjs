@@ -77,6 +77,52 @@ test("drain each ticket once on go, empty Select, clean Check or Fix; skip write
   }
 });
 
+test("the architecture duty reads the shipped walker's root and nested rules and traces all five classes", t => {
+  const { put, discover } = fixture(t);
+  const rules = ["AGENTS.md", "ARCHITECTURE.md", "src/AGENTS.md", "src/core/AGENTS.md", "src/core/ARCHITECTURE.md"];
+  for (const path of [...rules, "REVIEW.md"]) put(path, "Use the public interface.\n");
+  const scope = discover();
+  assert.deepEqual(scope.rules, rules);
+  assert.equal(scope.review, "REVIEW.md");
+  const lane = read("reference/architecture.md");
+  assert.match(lane, /read.*`rules`.*`review`/i);
+  assert.deepEqual([...lane.matchAll(/^\| `(arch-[a-z]+)`/gm)].map(m => m[1]), [
+    "arch-layer", "arch-dependency", "arch-contract", "arch-ownership", "arch-execution",
+  ]);
+  assert.match(lane, /imports.*callers.*callees.*module interfaces/i);
+  assert.match(lane, /batches of at most 8.*sequentially on Claude Code/i);
+  assert.match(lane, /retry.*once/i);
+  assert.match(lane, /every shard fails.*verify-clean.*end per Report/i);
+});
+
+test("two real quotes pass validation but the main session must reject a false binding before counting", t => {
+  const { run, repo, put, audit, scope, discover, verify } = fixture(t);
+  put("unrelated", "define service()\n");
+  discover();
+  const candidates = ["outside", "unrelated"].map(callee_file => ({
+    class_id: "arch-dependency", boundary: "core to internal service", currently: "direct call",
+    target: "use the public interface", explanation: "The call bypasses the interface.", rule_source: { kind: "inferred" },
+    caller_file: "src/core/start", caller_line: 2, caller_quote: "service()",
+    callee_file, callee_line: 1, callee_quote: "define service()",
+  }));
+  const input = join(run, "arch-candidates-1.json");
+  const anchors = join(run, "arch-anchor-checked.json");
+  writeFileSync(input, JSON.stringify({ candidates, not_reviewed: [] }));
+  const result = audit("validate", "--scope", scope, "--candidates", input, "--out", anchors);
+  assert.equal(result.status, 0, result.stderr);
+  const checked = JSON.parse(readFileSync(anchors, "utf8"));
+  assert.deepEqual(checked.candidates, candidates);
+  assert.deepEqual(checked.dropped, []);
+  assert.equal(readFileSync(join(repo, candidates[1].caller_file), "utf8").split("\n")[0], "use service from outside");
+  const lane = read("reference/architecture.md");
+  const verification = lane.slice(lane.indexOf("arch-anchor-checked.json"), lane.indexOf("## Architectural card template"));
+  assert.match(verification, /main session.*read.*both endpoints.*on disk/i);
+  assert.match(verification, /verify.*binding.*class_id.*rule/i);
+  assert.match(verification, /drop.*false edge.*both quot.*dropped.*reason/i);
+  assert.match(verification, /arch-verified\.json.*only.*verified/i);
+  assert.equal(verify().status, 0);
+});
+
 test("no index creation on an unborn repo; stale stat cache, dirty and untracked bytes, same-tip branch switches", t => {
   const { repo, git, put, discover, verify } = fixture(t);
   assert.equal(discover().head_oid, "UNBORN");

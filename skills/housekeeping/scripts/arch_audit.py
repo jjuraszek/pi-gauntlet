@@ -11,7 +11,10 @@ import stat
 import subprocess
 import sys
 from fnmatch import fnmatchcase
+from itertools import batched
 from pathlib import Path
+
+CLASSES = ("arch-layer", "arch-dependency", "arch-contract", "arch-ownership", "arch-execution")
 
 
 def observe(command: list, data: bytes | None = None, *, allow_empty=False) -> bytes:
@@ -172,7 +175,104 @@ def discover(args: argparse.Namespace) -> dict:
     state = snapshot(root, metadata)
     files = inventory(root, target, state["worktree_entries"], args)
     sources = rule_sources(root, args.rules_walk, args.out.parent, rel, files["selected_files"])
-    return {"repo_root": str(root), "git_common_dir": str(metadata), "target": rel, **state, **files, **sources}
+    shards = []
+    for index, batch in enumerate(batched(files["selected_files"], 20, strict=False), start=1):
+        manifest = args.out.parent / f"arch-shard-{index}.json"
+        manifest.write_text(json.dumps(batch) + "\n")
+        shards.append(manifest.name)
+    return {
+        "repo_root": str(root),
+        "git_common_dir": str(metadata),
+        "target": rel,
+        "shards": shards,
+        **state,
+        **files,
+        **sources,
+    }
+
+
+def text(item: dict, key: str) -> str:
+    value = item[key]
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Expected nonempty {key}")
+    return value.strip()
+
+
+def anchor(scope: dict, item: dict, prefix: str = "") -> dict:
+    root = Path(scope["repo_root"])
+    path = (root / item[prefix + "file"]).resolve(strict=True)
+    if not worktree_path(root, path, Path(scope["git_common_dir"])) or not path.is_file():
+        raise ValueError(f"Not a repository file: {path}")
+    name = path.relative_to(root).as_posix()
+    line = item[prefix + "line"]
+    quote = text(item, prefix + "quote")
+    if type(line) is not int or line < 1:
+        raise ValueError(f"Invalid line for {name}")
+    with path.open(encoding="utf-8") as stream:
+        actual = next((s for i, s in enumerate(stream, start=1) if i == line), "")
+    if quote not in actual:
+        raise ValueError(f"Missing quotation at {name}:{line}")
+    return {"file": name, "line": line, "quote": quote}
+
+
+def check_candidate(scope: dict, item: dict) -> dict:
+    if item["class_id"] not in CLASSES:
+        raise ValueError("Unknown class_id")
+    checked: dict = {"class_id": item["class_id"]}
+    for key in ("boundary", "currently", "target", "explanation"):
+        checked[key] = text(item, key)
+    prefixes = ("caller_", "callee_")
+    endpoints = [anchor(scope, item, prefix) for prefix in prefixes]
+    files = {endpoint["file"] for endpoint in endpoints}
+    if len(files) < 2 or files.isdisjoint(scope["selected_files"]):
+        raise ValueError("Expected two distinct files with at least one selected endpoint")
+    if item["class_id"] == "arch-ownership":
+        endpoints.sort(key=lambda p: (p["file"], p["line"]))
+    for prefix, endpoint in zip(prefixes, endpoints, strict=True):
+        checked.update({prefix + key: value for key, value in endpoint.items()})
+    source = item["rule_source"]
+    if source != {"kind": "inferred"}:
+        if source["kind"] != "documented":
+            raise ValueError("Expected inferred or documented rule_source")
+        source = {"kind": "documented", **anchor(scope, source)}
+        if source["file"] not in scope["rules"] and source["file"] != scope["review"]:
+            raise ValueError("Rule source not discovered")
+    checked["rule_source"] = source
+    return checked
+
+
+def validate(scope: dict, args: argparse.Namespace) -> dict:
+    if args.out.resolve().is_relative_to(scope["repo_root"]):
+        raise ValueError("Use a run folder outside the repository")
+    selected = scope["selected_files"]
+    candidates, dropped, not_reviewed = [], [], []
+    if args.shard and len(args.shard) != len(args.candidates):
+        raise ValueError("Pair each --candidates file with its own --shard")
+    for index, path in enumerate(args.candidates):
+        assigned = json.loads(args.shard[index].read_text()) if args.shard else selected
+        if not isinstance(assigned, list) or not set(assigned).issubset(selected):
+            raise ValueError(f"Unexpected manifest for {path}")
+        try:
+            payload = json.loads(path.read_text())
+            if not isinstance(payload["candidates"], list) or not isinstance(payload["not_reviewed"], list):
+                raise ValueError("Expected candidates and not_reviewed arrays")
+            for skipped in payload["not_reviewed"]:
+                if skipped["path"] not in assigned:
+                    raise ValueError("Unassigned not_reviewed path")
+                not_reviewed.append({"path": skipped["path"], "reason": text(skipped, "reason")})
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid shard output {path}: {exc}") from exc
+        for item in payload["candidates"]:
+            try:
+                candidates.append(check_candidate(scope, item))
+            except (KeyError, OSError, TypeError, ValueError) as exc:
+                dropped.append({"candidate": item, "reason": str(exc)})
+    return {
+        "candidates": candidates,
+        "dropped": dropped,
+        "not_reviewed": not_reviewed,
+        "omitted_by_budget_count": scope["omitted_by_budget_count"],
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -187,6 +287,11 @@ def main(argv: list[str]) -> int:
     scan.add_argument("--skip-path", action="append", default=[])
     scan.add_argument("--budget", type=int, default=200)
     scan.add_argument("--out", type=Path, required=True)
+    anchors = modes.add_parser("validate", help="Check candidate evidence and merge shard outputs.")
+    anchors.add_argument("--scope", type=Path, required=True)
+    anchors.add_argument("--candidates", type=Path, required=True, action="append")
+    anchors.add_argument("--shard", type=Path, action="append", help="JSON array of assigned paths per candidate file")
+    anchors.add_argument("--out", type=Path, required=True)
     check = modes.add_parser("verify-clean", help="Compare the entire checkout with its baseline.")
     check.add_argument("--scope", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -196,6 +301,10 @@ def main(argv: list[str]) -> int:
             args.out.write_text(json.dumps(scope) + "\n")
             result = {k: scope[k] for k in ("eligible_count", "omitted_by_budget_count")}
             result["selected_count"] = len(scope["selected_files"])
+        elif args.mode == "validate":
+            checked = validate(json.loads(args.scope.read_text()), args)
+            args.out.write_text(json.dumps(checked) + "\n")
+            result = {k: len(checked[k]) for k in ("candidates", "dropped", "not_reviewed")}
         else:
             result = verify_clean(json.loads(args.scope.read_text()))
     except (OSError, ValueError, KeyError, TypeError) as exc:
