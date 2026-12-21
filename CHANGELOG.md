@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `/skill:chase-bug` hotfix dispatches, `/skill:shape-ticket` repository audit scouts, and `/skill:housekeeping` check compilation now collect root and touched-directory `AGENTS.md`, `CLAUDE.md`, and `ARCHITECTURE.md` plus one-hop local links through bundled Python 3.14 adapters (`skills/{chase-bug,shape-ticket,housekeeping}/scripts/rules_walk.py`) backed by the shared rules walker (`extensions/lib/rules-walk.ts` and `bin/gauntlet-rules-walk.mjs`), excluding `review-baseline.md` across all three workflows, blocking `REVIEW.md` before link expansion in hotfix workers, preserving `--rev` merge-base isolation in housekeeping, and updating `agents/loop-implementer.md` to run explicit hotfix prospective-file walks. (#243)
+
 ## v9.7.8 - 2026-12-21
 
 - `/skill:housekeeping --architecture <dir> [budget]` adds an opt-in, strictly read-only cross-file architectural debt audit lane before default directory cleanup; `skills/housekeeping/scripts/arch_audit.py` handles rule discovery via the shared rules walker, five-class validation and grouping, and working-tree/ref/index cleanliness checks while offering only Ticket or Ignore cards routed through `/skill:shape-ticket`, leaving plain `/skill:housekeeping <dir>` unchanged and suppressing nested leg telemetry through ticket-only settlement. (#242)
