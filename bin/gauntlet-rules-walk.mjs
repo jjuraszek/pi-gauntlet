@@ -270,10 +270,14 @@ function walkRules(options) {
       if (!excluded(path)) missing.add(path);
     } else if (rule !== "root only - paths unresolved") admit("", rule);
   }
-  const readme = options.includeReadme ? optional("README.md")?.admitted ?? null : null;
+  function admitted(entry) {
+    if (!entry || rubric && !review && isRubric(entry.canonical)) return null;
+    return entry.admitted;
+  }
+  const readme = options.includeReadme ? admitted(optional("README.md")) : null;
   if (options.includeReview && review) scan("REVIEW.md", review);
   if (readme && !isRubric(readme)) scan("README.md", readme);
-  const overrides = options.includeOverrides ? locations.values().map(optional).find(Boolean)?.admitted ?? null : null;
+  const overrides = options.includeOverrides ? admitted(locations.values().map(optional).find(Boolean)) : null;
   function orderedEntries() {
     const tiers = [
       ["review", [options.includeReview ? review : null]],

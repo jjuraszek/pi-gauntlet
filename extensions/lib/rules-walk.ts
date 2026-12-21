@@ -251,10 +251,15 @@ export function walkRules(options: WalkOptions) {
     } else if (rule !== "root only - paths unresolved") admit("", rule);
   }
 
-  const readme = options.includeReadme ? optional("README.md")?.admitted ?? null : null;
+  function admitted(entry: ReturnType<typeof optional>) {
+    if (!entry || (rubric && !review && isRubric(entry.canonical))) return null;
+    return entry.admitted;
+  }
+
+  const readme = options.includeReadme ? admitted(optional("README.md")) : null;
   if (options.includeReview && review) scan("REVIEW.md", review);
   if (readme && !isRubric(readme)) scan("README.md", readme);
-  const overrides = options.includeOverrides ? OVERRIDE_LOCATIONS.values().map(optional).find(Boolean)?.admitted ?? null : null;
+  const overrides = options.includeOverrides ? admitted(OVERRIDE_LOCATIONS.values().map(optional).find(Boolean)) : null;
 
   function orderedEntries() {
     // Links can reach a guide before its directory is walked. Assign provenance in tier order.

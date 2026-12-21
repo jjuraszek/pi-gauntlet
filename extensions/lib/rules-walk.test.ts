@@ -87,6 +87,27 @@ test("excludes optional sources before scanning without exposing aliases or lowe
   }
 });
 
+test("an excluded review stays hidden through chained README and first-found overrides aliases", t => {
+  const worktree = fixture(t, { "docs/rubric.md": "", "gauntlet.md": "" });
+  mkdirSync(join(worktree, ".pi"));
+  symlinkSync("docs/rubric.md", join(worktree, "REVIEW.md"));
+  symlinkSync("../REVIEW.md", join(worktree, ".pi/gauntlet.md"));
+  symlinkSync("REVIEW.md", join(worktree, "README.md"));
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    const options = { worktree, rev, includeReadme: true, includeOverrides: true, includeEntries: true };
+    const excluded = walkRules({ ...options, excludeNames: ["REVIEW.md"] });
+    assert.equal(excluded.overrides, null);
+    assert.equal(excluded.readme, null);
+    assert.deepEqual(excluded.entries, []);
+    const included = walkRules({ ...options, includeReview: true });
+    assert.equal(included.review, "docs/rubric.md");
+    assert.equal(included.readme, included.review);
+    assert.equal(included.overrides, included.review);
+    assert.deepEqual(included.entries, [{ path: "docs/rubric.md", kind: "review" }]);
+  }
+});
+
 test("orders canonical entries by their earliest source tier, not discovery order or basename", t => {
   const worktree = fixture(t, {
     "REVIEW.md": "", "AGENTS.md": "[guide](pkg/local.md) [readme](README.md) [linked](other/AGENTS.md) [config](gauntlet.md)",
