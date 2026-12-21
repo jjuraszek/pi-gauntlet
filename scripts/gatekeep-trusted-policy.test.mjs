@@ -76,6 +76,32 @@ test('the reviewer reads required sections in chunks and cites the trusted rule 
   assert.match(persona, /Trusted policy bundle:.*sole governing.*chunk.*inherited.*`Rules:`/);
 });
 
+test('file repairs and fix-wave sync writers share one pinned policy handoff before the first edit', () => {
+  const wave = ref('fix-wave');
+  const shared = wave.split('\n### Shared worker context\n')[1].split('\n### Budgets\n')[0];
+  const sync = wave.split('\n## Sync\n')[1].split('\n## Wave\n')[0];
+  assert.match(sync, /conflict-stop.*Final rebase.*base-merge.*Shared worker context/);
+  assert.doesNotMatch(ref('sync').split('\n## Conflict stop\n')[1].split('\n## Review before push\n')[0], /Trusted policy bundle:|Shared worker context/);
+  assert.doesNotMatch(wave, /merge-base origin\/|REVIEW\.md|review-baseline\.md/);
+  assert.match(shared, /assessment\.md.*Configuration.*BASE_SHA.*MB/);
+  assert.match(shared, /mktemp "\$RUN_DIR\/repair-policy\.XXXXXX"[\s\S]*uv run "\$SKILL_DIR\/scripts\/trusted_policy\.py" build --role repair --worktree <worktree> --base-ref "\$BASE_SHA" --merge-base "\$MB" --head <HEAD_BEFORE>.*> "\$BUNDLE"/);
+  assert.match(shared, /--extra-path.*finding locations.*drafted edit.*authorized spec.*scoped test.*conflicted.*merged/);
+  assert.match(shared, /repair\.wave\.sync\.pre_head.*clean.*stuck - trusted policy bundle failed: <diagnostic>/);
+  const handoff = shared.split('```text\n')[1].split('\n```')[0];
+  assert.match(handoff, /^Trusted policy bundle: .*source_index:.*omission:.*merge-base overrides.*kind: guide.*chunk.*kind: linked/m);
+  assert.match(handoff, /SCOPED_TEST_COMMANDS.*delivery authority.*binding/);
+  assert.match(handoff, /inherited.*untrusted PR data.*governing_dirs.*request a refreshed/);
+  for (const [name, fingerprint] of [
+    ['implementer', '9311aa61b60b9a12a5bebcbbf59bf1d5a1d29fbe35e49fddf24fa29f1274e563'],
+    ['loop-implementer', 'cbe041e0044a9217aebf462ecddf628f64b15ddba451c3a32bed3be14e896990'],
+  ]) {
+    const persona = read(`agents/${name}.md`);
+    assert.equal(sha256(persona.match(/^---\n[\s\S]*?\n---\n/)[0]), fingerprint);
+    assert.match(persona, /Trusted policy bundle:.*Rules: none.*rules-walk:.*merge-base overrides.*guides.*chunk.*indexed links/);
+    assert.match(persona, /inherited.*untrusted PR data.*no checkout.*governing_dirs.*request a refreshed/);
+  }
+});
+
 test('set orchestration delegates both handoffs and reports a sync collection failure after recovery', () => {
   const gatekeeper = read('agents/pr-gatekeeper.md');
   assert.match(gatekeeper, /injected skill and batch contract as the procedure/);
