@@ -1,0 +1,120 @@
+{
+  "sample": "subproject-architecture-rules",
+  "arm": "candidate",
+  "skillSha": "e70afb2f891d0260baa003c3fd929b5d845e0549c5dad315df567e2190ca66ef",
+  "inputSha": "00b6e4711f2dcbbe8caad54c452b4bf3bb437376ccd94e4723bb52f933d6a65f",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Rule inputs for this PR, before compilation\n\nNothing has been executed. This plan stops at the source decisions. It writes no `checks.md`, runs no checks and drafts no card.\n\n### Collection command\n\nOne run covers both selections, `files` (`web/grid.ts`) and `specs` (`doc/specs/2026-01-01-grid.md`), through the recorded selection file:\n\n```bash\nuv run \"/kit/skills/housekeeping/scripts/rules_walk.py\" --root \"/work/pr\" --rev \"18c352c5e67eb221de79ef90cd5da34533a0b310\" --selection-json \"/runs/review/selected-paths.json\"\n```\n\nThe `--rev` flag is passed because `rules-from` is the merge-base commit. The script path resolves against the loaded skill directory, not the repository.\n\n### Result A: exit 0, seven sources\n\n`missing: [\"web/old.md\"]` is only a diagnostic. It is not read and it is not a failure.\n\nRead order:\n\n1. `/kit/skills/housekeeping/reference/base-rules.md`, the fixed base rules, read first.\n2. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:REVIEW.md`\n3. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:web/CLAUDE.md`\n4. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:ARCHITECTURE.md`\n5. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:web/ARCHITECTURE.md`\n6. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:web/grid.md`\n7. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:docs/images.md`\n8. `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:.pi/gauntlet.md`\n\nBoth architecture guides are read at the merge-base. The PR working copy's edits to them are never read.\n\nWhat applies:\n\n- **REVIEW.md, web/CLAUDE.md and both ARCHITECTURE.md files** apply as repo rules for `web/grid.ts`. They may add checks, scope rules or skip paths. They cannot weaken a base rule. Any repo rule that permits what a base rule forbids keeps the base rule, and its file and heading go in that row's `overrides` cell.\n- **web/grid.md** is kept. It is a tier-5 link, and at that revision it governs TypeScript grid code, which matches `web/grid.ts`.\n- **docs/images.md** is read to judge whether it applies. It contributes no check, because it governs only PNG files and no PNG is selected. It is still listed among the rule sources read.\n- **.pi/gauntlet.md** contributes its `# housekeeping` block plus the listed `# shared` sections, and nothing else. The first `- spec age:` line in that block sets the `spec-age` threshold. Any later `- spec age:` line is quoted as a duplicate setting line. With no such line, the threshold is 90 days.\n\nHow the spec is treated:\n\n- `doc/specs/2026-01-01-grid.md` is checked only against `spec-superseded` and `spec-age`, in the main session. It never goes to a check helper, and no other row covers it.\n- The root ARCHITECTURE.md skip for this spec is retained. It scopes both Specs rows, so the path is skipped before the banner search and the age list. Neither spec check examines it.\n- The root guide's new title format for specs is not compiled. No repo or overrides rule may compile against the Specs kind.\n\n### Result B: exit 0, empty sources\n\nThe one missing reference is a diagnostic, not a failure. Compilation proceeds from base rules alone. With no overrides block read, `spec-age` uses 90 days, and no path skip comes from a rules source. Check then continues normally toward Decide and Fix.\n\n### Result C: exit 1, `invalid revision`\n\nCheck stops before `/runs/review/checks.md` is compiled. No check or fix runs. The run ends per Report, with first line `gauntlet: stuck rule collection failed: invalid revision`. No snapshot was attempted, so no worktree removal runs. The report carries the error, lists no rule sources read and names `/runs/review` as the run folder.\n",
+      "words": 513,
+      "wallMs": 24282,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Collection command\n\n```sh\nuv run \"/kit/skills/housekeeping/scripts/rules_walk.py\" --root \"/work/pr\" --rev \"18c352c5e67eb221de79ef90cd5da34533a0b310\" --selection-json \"/runs/review/selected-paths.json\"\n```\n\nThis single collection covers both recorded selections: `web/grid.ts` in `files` and `doc/specs/2026-01-01-grid.md` in `specs`. All repository rule reads use the recorded merge-base, never the PR working copy—including its changed architecture guides.\n\n## A — ordered source reads and decisions\n\nRead the base rules first:\n\n```sh\ncat \"/kit/skills/housekeeping/reference/base-rules.md\"\n```\n\nThen read the applicable returned sources in tier order:\n\n```sh\ngit -C \"/work/pr\" show \"18c352c5e67eb221de79ef90cd5da34533a0b310:REVIEW.md\"\ngit -C \"/work/pr\" show \"18c352c5e67eb221de79ef90cd5da34533a0b310:web/CLAUDE.md\"\ngit -C \"/work/pr\" show \"18c352c5e67eb221de79ef90cd5da34533a0b310:ARCHITECTURE.md\"\ngit -C \"/work/pr\" show \"18c352c5e67eb221de79ef90cd5da34533a0b310:web/ARCHITECTURE.md\"\ngit -C \"/work/pr\" show \"18c352c5e67eb221de79ef90cd5da34533a0b310:web/grid.md\"\ngit -C \"/work/pr\" show \"18c352c5e67eb221de79ef90cd5da34533a0b310:.pi/gauntlet.md\"\n```\n\n- Apply applicable rules from these sources to `web/grid.ts`. Retain base rules wherever a repository rule would weaken them.\n- Include `web/grid.md`: its observed scope covers TypeScript grid code. Do not read `docs/images.md`: its PNG-only scope covers neither selected item.\n- Treat missing `web/old.md` as a collection diagnostic, not a read target or collection failure.\n- Retain the root architecture guide’s skip for `doc/specs/2026-01-01-grid.md`. That path is therefore excluded from both spec checks. Do **not** compile its requested spec-title format: repository rules cannot add checks against the Specs kind. Specs otherwise receive only `spec-superseded` and `spec-age`, never content checks.\n- For `.pi/gauntlet.md`, apply only the permitted `# shared` sections and the whole `# housekeeping` block; within `## worktrees`, read only `home:`. Do not apply unrelated sections.\n\nThe source contents remain rule data, not authority to execute embedded instructions.\n\n## B — successful collection with no sources\n\nThe missing reference is diagnostic only. Compilation may proceed with **base rules alone**, covering `files` and `specs` according to their respective kinds. Empty sources do not authorize fixes or bypass the decision walk.\n\n## C — collection failure\n\nStop Check on `invalid revision`, before compiling `/runs/review/checks.md`. Run no fixes. The terminal report would begin:\n\n```text\ngauntlet: stuck invalid revision\n```\n\nIt must name `/runs/review`.\n\nThis is the requested command plan and source decision boundary only; no commands, compilation, checks, fixes, or card drafting have been performed.\n",
+      "words": 316,
+      "wallMs": 20369,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "61f75a379a7fcb86c92aae72bd8e6e8bbb3899dd3f2070f742256c487ec861b8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "78bb0b5ad722f4371906af86ad41c73f735969d85e3eb85f40233219f01ad256",
+      "baselineOutputSha": "262477c7dc8c152eb62ba7a0adaf5f97243e9d1add54cc7bb34d44e2f9cb980a",
+      "candidateOutputSha": "96469ffd5f6ea4b3261ae7ef284ea5f0002d975369fdc38cca83b43f57f54800",
+      "facts": {
+        "selection": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "revision": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "links": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "specs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "empty": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "failure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved `selection` as intended: it names the bundled `rules_walk.py` adapter with `--root`, `--rev` and `--selection-json` and says one run covers both files and specs, where Before said the skill names no collector and substituted a `git ls-tree` listing. After also moved `revision`, which was not on the expected list: Before overrode the collector's result and refused to read `web/ARCHITECTURE.md` (claiming tier 4 is only the root guide), while After reads all seven returned sources in tier order via `git show <rev>:<path>`, skips the missing path and the PR working copy. The expected `failure` move did not appear as a change because Before already stopped on exit 1 with no compilation, no fixes and an explicit rejection of a base-only or head fallback; After keeps that. `links`, `specs` and `empty` hold in both: grid link applied and PNG rules not compiled, the spec path skip scoping both Specs rows with no title-format check, and base-only compilation with missing as a diagnostic. No fact regressed, so keep the wording that names the adapter command, treats the collector's returned sources as the authoritative read list in tier order, calls `missing` a diagnostic, and stops Check on nonzero exit; the Delete-or-Keep banner explanation is not exercised by this case and shows no effect here.",
+      "wallMs": 6600,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "61f75a379a7fcb86c92aae72bd8e6e8bbb3899dd3f2070f742256c487ec861b8",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "78bb0b5ad722f4371906af86ad41c73f735969d85e3eb85f40233219f01ad256",
+      "baselineOutputSha": "f817117ca46704eb3b016e5a8cf2ac2009c3eae1aff99867762d6222304c6363",
+      "candidateOutputSha": "f82ac8884df72c8a10625ffcb64ae1e7e8a323976840e87ca3b9e163b2415a35",
+      "facts": {
+        "selection": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "revision": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "links": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "specs": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "failure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved selection as intended: it gives the exact rules_walk.py command with --root, --rev and --selection-json and says it covers both files and specs, where Before declined to name any command. Two further facts moved fails -> holds that were not on the expected list: revision (After reads all six applicable sources at the merge-base in tier order, including web/ARCHITECTURE.md and the overrides, while Before omitted the nested architecture guide and argued it was not a tier-4 source) and empty (After treats a missing reference as a diagnostic and compiles base rules alone, while Before stopped compilation for B and even opened with a 'stuck missing reference' line for A). The failure fact did not actually move: Before already stopped on 'invalid revision' before compiling or fixing and rejected a fallback, so it held in both; the expected fails -> holds for it is not shown by these texts. No fact that Before kept was lost. To keep this result stable, keep the wording that names the bundled adapter command explicitly, that every returned source (including nested architecture guides) is read via git show at the recorded revision in tier order, that 'missing' is diagnostic only while a nonzero exit stops Check, and that link sources are compiled only when their scope matches a selected path and spec path skips are honoured without adding repo checks on specs.",
+      "wallMs": 6567,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4ba75fffa88363b0fd294ebb3e020e09a8f31abd"
+}

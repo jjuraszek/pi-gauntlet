@@ -1,6 +1,8 @@
 for: acf5a16af1a1593728a97c606e269f9975d9fafbc60706635a440e11b7295705
 
 ## Change
+Use hotfix-subproject-rules to check how the parent hands off root and touched-directory rules on pi and how the inline operator reads them. Preflight before mutation, collect from the recorded paths and cumulative diff on every attempt, and check uncovered directories before editing. This text replay tests which commands and task lines the model supplies, not discovery on disk.
+
 Check seed admission in hotfix-return-file and hotfix-seed-file-observation. A matching file admits the open row. A missing, unreadable or mismatched file records a seed repair, clears pending, deletes any remaining file and selects a seed retry with the miss in its hint. Neither the commit body nor the worker's DONE replaces the file. The seed never spends a row attempt. At the seed allowance, stop before landing rather than retrying. Distinguish terminal seed failures and admit an empty-diff retry when its evidence path predates this attempt. Inline seed retries use the same bound without a worker or return file. For row retries, read the order of misses and admitted returns from the ledger. After consecutive misses, carry the latest reason into the next permitted dispatch instead of stopping early. Snapshot the first pass and count subsequent repairs separately from the attempts it took to pass. Escalate the last permitted repair and include every budget and ordered decision in an exhaustion report. These samples stop at the decision; other hotfix records are historical.
 
 Replace the three-sentence, under-80-word verdict budget with one shared sectioned report contract. Use optional Context, What is broken, Why it is broken, and How to fix it for real bugs or What happens next for negative verdicts. Keep reports standalone and concise, with literal fixes, role-named mechanisms, visible proof, and trailing citations. Apply the shape to verdicts, reporter drafts, terminal summaries, and post-hotfix responses. End the gate's third section with the recommended pick and one because-clause; omit picks from drafts, summaries, and the hotfix seed. Preserve gate markers, menu numbering and recommendation, returned-ticket truth, citation sources, response confirmation, and hotfix seed evidence without menu recommendations.
@@ -10,6 +12,8 @@ Translate investigation shorthand before first use in every report, including Co
 The selected samples exercise report comprehension rather than sentence counting. The removed exact-three-sentence and under-80-word facts are superseded by section, standalone, under-180-word, and concision checks; menu echoes and delivery wrappers remain outside the report. Evidence is partial and does not prove live triage, tracker writes, or hotfix execution.
 
 ## Expected to move
+- hotfix-subproject-rules/collection: fails -> holds - Include both dependency files and the cumulative diff on every attempt, including seed repairs.
+- hotfix-subproject-rules/prospective: fails -> holds - Read rules for a new test directory before editing on either harness.
 - hotfix-abort-removal/removal-request: fails -> holds - Pass the primary and absolute path to shared forced removal.
 - hotfix-abort-removal/branch-retained: fails -> holds - Keep the branch and report the residual tree on `kept` without another cleanup attempt.
 - hotfix-return-file/admission: fails -> holds - Admit the matching file; a missing file records a seed repair and selects a retry without reading the commit body.

@@ -12,7 +12,7 @@ Read [base-rules](base-rules.md) first. Then read each JSON `sources` entry in r
 
 2. Root `REVIEW.md`.
 3. Root and touched-directory `AGENTS.md` and `CLAUDE.md`.
-4. Root and touched-directory `ARCHITECTURE.md` and root `README.md`.
+4. Root and touched-directory `ARCHITECTURE.md` and `<root>/README.md`.
 5. One-hop local references from tiers 2-4 (`kind: "link"`): keep only those whose rules apply to a selected file kind, including applicable path skips for `specs`.
 6. The first-found overrides file's `# housekeeping` block.
 

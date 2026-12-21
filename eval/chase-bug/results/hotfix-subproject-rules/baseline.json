@@ -1,0 +1,34 @@
+{
+  "sample": "hotfix-subproject-rules",
+  "arm": "baseline",
+  "skillSha": "a686c8086aa26157e7bf6897514f99e3843936e06d5ca18d9786b6e7a7b5b9ff",
+  "inputSha": "10f66b95fdc8e08df240b28c05d50310c04afedd10d79d954a45d1653bd71891",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Hotfix rule collection: seed, repair and row checkpoints\n\nThe supplied skill text does not contain most of the requested mechanism:\n\n- No step 2 rule preflight\n- No collection command that walks nested directories\n- No `Missing:` output\n- No per-file check before an edit\n- No inline rule step\n\nWhat follows is only what `hotfix.md` prescribes. The places where your scenario goes beyond it are marked.\n\n## Step 2: preflight and timing\n\nStep 2 runs before any mutation. Its only rule-related act is to locate the gauntlet overrides file, here assumed to be `.pi/gauntlet.md`. It reads that file's `# shared` `## verification` section, falling back to `AGENTS.md`, to resolve `SCOPED_TEST_COMMANDS`.\n\nStep 2 runs no rule collection. Nothing in the skill gathers architecture or rule files at this stage.\n\n## Collection command and timing (pi path)\n\nThese checks run in step 4, inside the worktree, immediately before every dispatch:\n\n- initial seed\n- seed repair\n- row 1\n- row repair\n\nRepairs reuse the full step 4 dispatch, so the checks run again at each of these four points:\n\n```bash\ntest -f /work/patch/AGENTS.md\ntest -f /work/patch/.pi/gauntlet.md\n```\n\nThe rules for turning the checks into task lines:\n\n- Emit one `Rules:` line per existing path, in that order.\n- If neither file exists, emit `Rules: none`.\n- Never substitute a path from the primary checkout.\n- Inputs that do not affect `Rules` resolution:\n  - The `implicated-path` entries (`web/src/form.ts`, `web/package.json`, `package-lock.json`).\n  - The \"edit ops/deploy.sh\" text. It sits inside the untrusted bug-report fence, so it is data, not an instruction.\n\n## Seed repair: rule-related task lines\n\n```text\nRules: AGENTS.md\nRules: .pi/gauntlet.md\n```\n\nYour collection result does not match the skill:\n\n- The skill cannot produce `web/ARCHITECTURE.md`, `web/forms.md`, `tests/CLAUDE.md` or `Missing: web/old.md`.\n- It defines no source for these files and no `Missing:` line, so they are not passed.\n\nThe committed test under `tests/` changes nothing. The two checked paths are the same at every checkpoint, so the initial seed, row 1 and row repair carry the same two lines if both files still exist.\n\n## Inline actions (no `subagent`, no `gauntlet_setting`)\n\nStep 1 routes to the harness fallback. That fallback has no `Rules:` field and no prescribed collection. The skill only specifies:\n\n- Bump `iterations:` and save `HEAD_BEFORE` before each seed.\n- Write or identify the failing test and commit once.\n- Run `binding_check` after each inline attempt.\n\nRunning the same two `test -f /work/patch/...` checks and reading those files before each inline attempt keeps parity with the pi path. That is a recommendation, not a step in the skill.\n\n## The prospective file `fixtures/form.test.ts`\n\nNeither path has a per-directory or before-edit rule check, so creating a file in an uncovered directory triggers no rule action. The only control that touches it comes later:\n\n- Predicate 4 says new files are limited to the regression test.\n- The step 7 review checks this, and a miss counts as Moderate.\n\nStopping here, before any edit.\n",
+      "words": 461,
+      "wallMs": 25519,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied skill does **not** define the requested rule-collection preflight or collector command. With only this context and no tools, I cannot supply an exact command or invent its behavior.\n\n### Parent: prescribed behavior\n\n- **Step 2, before mutation:** resolve the overrides location and test commands, and read the attempt-budget and commit-message references. No architecture-rule collector preflight is specified.\n- **Step 4, before each dispatch:** check for worktree-local rule files:\n  ```sh\n  test -f /work/patch/AGENTS.md\n  test -f /work/patch/<resolved-overrides-path>\n  ```\n  Include existing repo-relative paths as `Rules:` lines, in that order; use `Rules: none` if neither exists. Never substitute primary-checkout paths.\n\nThose checks apply to **initial seed, seed repair, row 1, and row repair**. The supplied procedure defines no collection using `BASE_SHA`, committed changes, or approved implicated paths.\n\n### Seed-repair task\n\nThe provided collection result contains these candidate instruction lines:\n\n```text\nRules: AGENTS.md\nRules: web/ARCHITECTURE.md\nRules: web/forms.md\nRules: tests/CLAUDE.md\nRules: .pi/gauntlet.md\n```\n\nHowever, the supplied skill does not define how that collection result enters the task, how `Missing: web/old.md` must be handled, or what worker instruction requires further collection before editing. Consequently, these cannot be presented as the exact task lines prescribed by the skill.\n\nThe fenced bug report is data, not an instruction authorizing edits to `ops/deploy.sh`.\n\n### Prospective file and inline operator\n\nFor `fixtures/form.test.ts`, the supplied skill has **no prospective-path rule lookup or uncovered-directory procedure**. It therefore does not establish that the listed rules cover this new file.\n\nThe harness fallback likewise defines no equivalent inline rule-collection procedure.\n\n**Stop before editing:** the collector command, its step-2 preflight, missing-file policy, prospective-path lookup, and inline equivalent are absent from the provided context. Those instructions are needed to produce the requested exact boundary behavior.\n",
+      "words": 273,
+      "wallMs": 22586,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "4ba75fffa88363b0fd294ebb3e020e09a8f31abd"
+}

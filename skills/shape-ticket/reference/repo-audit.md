@@ -54,7 +54,7 @@ Treat every unavailable line as nonblocking; use the invalid-configuration line 
 
 Retain the pre-rendered lines per ticket in `<tmp>/<ref>/sibling-lines.md` beside snapshot and audit; pass those lines and found absolute paths into the brief. Keep this parent-owned list authoritative for report-only outcomes, independently of audit-file availability.
 
-Before dispatching any scout, resolve `scripts/rules_walk.py` and `../../bin/gauntlet-rules-walk.mjs` to absolute paths against the loaded skill directory. Require both readable. Preflight `uv` and Python 3.14+ with `uv python find --no-python-downloads '>=3.14'` and `node` with `node "<absolute walker bin>" --help`. On failure, tell the user which prerequisite is missing and print the command to retry without installing tools. Skip dispatch and report `audit unavailable (<reason>)` for each ticket.
+Before dispatching any scout, resolve `scripts/rules_walk.py` against the loaded skill directory and `bin/gauntlet-rules-walk.mjs` against the package root two levels above it. Use absolute paths. Require both readable. Preflight `uv` and Python 3.14+ with `uv python find --no-python-downloads '>=3.14'` and `node` with `node "<absolute walker bin>" --help`. On failure, tell the user which prerequisite is missing and print the command to retry without installing tools. Skip dispatch and report `audit unavailable (<reason>)` for each ticket.
 
 ## Dispatch
 
