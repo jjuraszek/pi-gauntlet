@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.5 - 2026-12-21
 
 - `gauntlet-performance` replay discovery now excludes live worktree lists (`repos[].roots`) and non-plan slot summaries (`omitted`, `pooledRuns`, `historyModels`) from `approvalDigest`, recovers repository-relative spec paths from the primary Git tree and history when a sibling checkout is removed, and rejects different-origin primary repository replacements with the standard reapproval error so unrelated worktree or telemetry churn no longer aborts Step 2 trial setup or blind-pair preparation while genuine plan-input drift still fails closed. (#238)
 
