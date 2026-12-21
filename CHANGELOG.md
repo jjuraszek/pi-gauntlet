@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `gauntlet-performance` replay discovery now excludes live worktree lists (`repos[].roots`) and non-plan slot summaries (`omitted`, `pooledRuns`, `historyModels`) from `approvalDigest`, recovers repository-relative spec paths from the primary Git tree and history when a sibling checkout is removed, and rejects different-origin primary repository replacements with the standard reapproval error so unrelated worktree or telemetry churn no longer aborts Step 2 trial setup or blind-pair preparation while genuine plan-input drift still fails closed. (#238)
+
 ## v9.7.4 - 2026-12-18
 
 - Split six near-ceiling instruction files into focused reference siblings so every file in `skills/**/*.md` and `agents/*.md` stays under 40,000 bytes and 450 lines, consolidate duplicated rules into single owners (tracker resolution in `skills/shape-ticket/reference/tracker-ladder.md`, TDD rationalization tables, ticket-disposition syntax in `skills/gauntlet/brainstorm/ticket-acceptance.md`, and child gatekeeper execution in `agents/pr-gatekeeper.md`), remove padded markdown table separators and non-ASCII em-dash/ellipsis glyphs across `skills/` and `agents/`, retarget affected tests and eval targets, and keep all persona frontmatter unchanged. (#235)
