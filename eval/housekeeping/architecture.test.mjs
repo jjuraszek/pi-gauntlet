@@ -113,7 +113,32 @@ test("two real quotes pass validation but the main session must reject a false b
   const checked = JSON.parse(readFileSync(anchors, "utf8"));
   assert.deepEqual(checked.candidates, candidates);
   assert.deepEqual(checked.dropped, []);
-  assert.equal(readFileSync(join(repo, candidates[1].caller_file), "utf8").split("\n")[0], "use service from outside");
+  const verified = join(run, "arch-verified.json");
+  const out = join(run, "arch-findings.json");
+  const reason = "src/core/start:1 binds service to outside, not unrelated";
+  const [binding] = readFileSync(join(repo, "src/core/start"), "utf8").split("\n");
+  assert.equal(binding, "use service from outside");
+  const survivors = checked.candidates.filter(candidate => {
+    const definition = readFileSync(join(repo, candidate.callee_file), "utf8").split("\n")[0];
+    assert.equal(definition, "define service()");
+    if (binding === `use service from ${candidate.callee_file}`) return true;
+    checked.dropped.push({ candidate, reason });
+    return false;
+  });
+  writeFileSync(verified, JSON.stringify({ ...checked, candidates: survivors }));
+  const summary = audit("summarize", "--scope", scope, "--verified", verified, "--out", out);
+  assert.equal(summary.status, 0, summary.stderr);
+  const findings = JSON.parse(readFileSync(out, "utf8"));
+  assert.equal(findings.classes.length, 1);
+  const [group] = findings.classes;
+  assert.equal(group.class_id, "arch-dependency");
+  assert.equal(group.count, 1);
+  for (const entries of [group.hotspots, group.list]) {
+    assert.equal(entries.length, 1);
+    assert.match(entries[0], /^1\. src\/core\/start:2 -> outside:1 \|/);
+    assert.doesNotMatch(entries[0], /unrelated/);
+  }
+  assert.deepEqual(findings.dropped, [{ candidate: candidates[1], reason }]);
   const lane = read("reference/architecture.md");
   const verification = lane.slice(lane.indexOf("arch-anchor-checked.json"), lane.indexOf("## Architectural card template"));
   assert.match(verification, /main session.*read.*both endpoints.*on disk/i);
