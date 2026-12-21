@@ -113,9 +113,24 @@ const inline = /(?<image>!?)\[[^\]\n]*\]\(\s*(?:<(?<angle>[^<>\n]+)>|(?<dest>(?:
 const plain = /(?<![\w./:#?=-])(?<path>[\p{L}\p{N}_./-]+\.md)(?![\w/-])/;
 
 function* links(text: string, dir: string, includePlain: boolean) {
-  const prose = text.replace(/^(?: {0,3}> ?)+/gm, "")
-    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, "")
-    .replace(/^ {0,3}\[[^\]\n]+\]:.*$/gm, "");
+  let fence: { quoteDepth: number; char: string; len: number } | undefined;
+  const prose = text.split(/\r\n?|\n/).map(line => {
+    const prefix = /^(?: {0,3}> ?)*/.exec(line)![0];
+    const quoteDepth = prefix.split(">").length - 1;
+    const remainder = line.slice(prefix.length);
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(remainder);
+    if (fence && quoteDepth < fence.quoteDepth) fence = undefined;
+    if (fence) {
+      if (quoteDepth === fence.quoteDepth && marker && marker[1][0] === fence.char &&
+          marker[1].length >= fence.len && /^[ \t]*$/.test(marker[2])) fence = undefined;
+      return "";
+    }
+    if (marker && (marker[1][0] === "~" || !marker[2].includes("`"))) {
+      fence = { quoteDepth, char: marker[1][0], len: marker[1].length };
+      return "";
+    }
+    return remainder;
+  }).join("\n").replace(/^ {0,3}\[[^\]\n]+\]:.*$/gm, "");
   const tokens = new RegExp([code, inline, ...(includePlain ? [plain] : [])].map(re => re.source).join("|"), "gu");
   for (const match of prose.matchAll(tokens)) {
     const { span, image, angle, dest, path } = match.groups!;

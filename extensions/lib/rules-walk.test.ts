@@ -81,6 +81,17 @@ test("accepts inline Markdown documentation links in prose and tables, not examp
   assert.deepEqual(result.missing, []);
 });
 
+for (const [name, example] of Object.entries({
+  "a quoted delimiter cannot close an unquoted fence": "~~~\n> ~~~\n> [example](fake.md)\n~~~",
+  "leaving a blockquote ends its unclosed fence": "> ```\n> [example](fake.md)\n",
+  "backticks in an info string prevent a backtick fence": "```[example](fake.md)```",
+})) {
+  test(name, t => {
+    const worktree = fixture(t, { "AGENTS.md": `${example}\n[real](real.md)`, "fake.md": "", "real.md": "" });
+    assert.deepEqual(walkRules({ worktree }).rules, ["AGENTS.md", "real.md"]);
+  });
+}
+
 test("confines intermediate and leaf symlinks, and keeps walking after a cycle or escape", t => {
   const worktree = fixture(t, {
     "AGENTS.md": "[cycle](loop/doc.md) [escape](out/doc.md) [valid](alias/guide.md) [leaf](cycle.md)",
