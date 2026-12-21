@@ -483,7 +483,25 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(gatherer, /every code name the request carries or the touched code defines/);
   const [scout, builder] = gatherer.split('Context-builder (conditional):');
   assert.match(scout, /Spec: <path> - builds on - earlier slice for <ticket>.*`Predecessor:` unless/);
-  assert.match(builder, /gh pr list --state all --search "<ref>".*merge state.*prior PRs not fetched \(<reason>\)/);
+  const dispatch = gatherer.split('## Task templates')[0];
+  assert.match(dispatch, /context-builder.*<worktree>/i);
+  assert.match(dispatch, /same-repo.*baseRefName/i);
+  const prior = builder.split('> Write ONLY')[0];
+  for (const marker of [
+    'gh pr list --state all --search "<ref>"', 'prior PRs not fetched (<reason>)',
+    'mergeCommit.oid', 'git -C <worktree> rev-parse --is-shallow-repository',
+    'git -C <worktree> merge-base --is-ancestor <oid> <fresh-base-tip>',
+    'gh api repos/<owner/name>/compare/<percent-encoded-base>...<oid>',
+    'ahead_by == 0', 'behind', 'identical', '`verified on <base>`',
+    'not on <base> (', 'unverified on <base> (', '## External context',
+  ]) assert.ok(prior.includes(marker), marker);
+  assert.match(prior, /\bnumber\b.*\bstate\b.*\bbaseRefName\b/);
+  assert.match(prior, /^> \| .*explicit.*target.*\| .*\|$/im);
+  assert.match(prior, /^> \| .*\| .*gh repo view <owner\/name> --json defaultBranchRef -q \.defaultBranchRef\.name/m);
+  assert.match(prior, /home.*only.*origin\/HEAD/i);
+  assert.match(prior, /live .*tip/i);
+  assert.match(prior, /both objects.*false/i);
+  assert.doesNotMatch(prior, /\bmain\b|uv run|prior_delivery\.py/);
   assert.match(text, /Render `Scope cuts:`.*`in-scope \(partial\):.*; deferred:.*Omit.*`delivered:`.*; delivered:/);
   assert.match(gatherer, /pass no ordinary word/);
   assert.match(gatherer, /With neither selector skip both lookups and write `Predecessor: none` judged from the code read and `Docs touched: none`, without an unavailable line/);
