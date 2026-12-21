@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.7 - 2026-12-21
 
 - Main gauntlet workflows now share one canonical touched-path rules walker (`extensions/lib/rules-walk.ts` and `bin/gauntlet-rules-walk.mjs`) that collects `ARCHITECTURE.md` alongside `AGENTS.md`/`CLAUDE.md` and one-hop local links while excluding `REVIEW.md` and its aliases from shared `Rules:`; recon, planning, implementation, spec council, and verify code review carry role-matched `Rules:` and `REVIEW.md` rubrics, prioritize repository architecture and five language-agnostic structural boundaries over neighboring code idioms, and flag out-of-scope surrounding debt without extending it. (#241)
 - Bump the `pi-cohort` peer dependency floor to `>=8.8.0`.
