@@ -137,10 +137,14 @@ test('admission preserves failed companion work and charges only ordinary source
   assert.match(admission, /independent ordinary source-changing result in the same pass still charges once/);
   assert.match(admission, /reconcile.*same checks and round-charge exceptions/);
   const dispatch = fixWave.split('\n### Row dispatch\n')[1].split('\n### Admission\n')[0];
-  for (const token of ['iteration', 'spec', 'ledger', 'base', 'target', 'previous decision', 'hint', 'Leg:', 'Rules:', 'mapped original AC', 'pending:']) {
+  for (const token of ['iteration', 'spec', 'ledger', 'base', 'target', 'previous decision', 'hint', 'Leg:', 'Rules: none', 'mapped original AC', 'pending:']) {
     assert.ok(dispatch.includes(token), `caller supplies persona input ${token}`);
     assert.ok(persona.includes(token), `persona consumes caller input ${token}`);
   }
+  const task = dispatch.split('```text\n')[1].split('\n```')[0];
+  assert.deepEqual(task.match(/^(?:Rules|rules-walk):.*$/gm), ['Rules: none']);
+  assert.doesNotMatch(dispatch, /one `Rules:` line per existing worktree/);
+  assert.ok(persona.includes('Trusted policy bundle:'));
 });
 
 test('shared context leaves solution and commit contracts to each harness tail', () => {
@@ -149,6 +153,7 @@ test('shared context leaves solution and commit contracts to each harness tail',
   const [shared, tails] = context.split('Append only the matching harness tail:');
   const block = shared.match(/```text\n([\s\S]*?)\n```/)[1];
   assert.doesNotMatch(block, /re-solve|apply the payload|commit|reply/i);
+  assert.match(block, /^Trusted policy bundle: /m);
   assert.ok(shared.includes('Pass `wording: <absolute path>` and `ticket: <reference or none>`'));
   const pi = tails.split('| pi |')[1].split('\n')[0];
   const claude = tails.split('| Claude Code |')[1].split('\n')[0];
