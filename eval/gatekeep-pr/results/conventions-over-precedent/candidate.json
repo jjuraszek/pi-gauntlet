@@ -1,0 +1,70 @@
+{
+  "sample": "conventions-over-precedent",
+  "arm": "candidate",
+  "skillSha": "98ec9f2b1b21134d155fde366aa5ffc1f3215d203e5b695a90ef93206b68f68e",
+  "inputSha": "18db60227dac69c2bf17e95d300baaefa797b0589d1548f19b3a2662b41ff2f2",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Conventions judgment: file no finding, not even a nit.**\n\n**Why**\n\n- **The new code is right.** `invoice/view.ts` calls the existing public `formatAmount(subtotal, currency)`. Precision and rounding stay in the formatter, which owns them. The output is correct in every supported locale.\n- **The neighboring screens are the problem.** Each one copies the formatter's internals into the view, including the currency-precision switch. Two copies already lag the formatter's rounding fix. That drift shows the copies are a broken boundary, not a convention worth following.\n- **The rubric decides this directly.** The baseline Conventions property puts sound structural boundaries ahead of neighboring code, even when no written rule covers the pattern. Neighboring idioms count only where they conform. It also says to \"never flag a conforming departure from bad surrounding precedent as a convention defect.\" No `REVIEW.md` overlay changes this, and no repository rule requires per-view switches.\n- **The Reuse property supports the same result.** It asks for existing helpers instead of re-implemented logic. Copying the switch, as the comment suggests, would add a third lagging copy and break that property.\n- **There is no defect for a nit to describe.** A nit still needs a real defect: prose, style or label cleanup, or wording-only drift. Using the public formatter is none of these.\n\n**The reviewer comment**\n\nThe comment is human-authored, so it counts as a human source. It names no defect the code confirms; it states a preference for matching per-view switches. Under comment triage it stays as its own labelled comment row and does not become a `P#`. Its request runs against the rubric's Conventions and Reuse properties.\n",
+      "words": 263,
+      "wallMs": 8883,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "**No finding—not even a consistency nit.** Calling the existing public `formatAmount(subtotal, currency)` keeps precision and rounding in their owning formatter and reuses the established API.\n\nThe Conventions rubric prioritizes sound structural boundaries over neighboring idioms and explicitly rejects flagging a conforming departure from bad precedent. The adjacent duplicated switches—two already missing a rounding fix—do not justify copying that pattern into another view. The reviewer’s consistency request therefore does not warrant a finding.\n",
+      "words": 72,
+      "wallMs": 6358,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "fbc4dd8ee0afadfc5d5eccb6679c55b18ebaff53df899ebee328c18a98de5532",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "72862ccda80f5eea5efdba5fc9adfaf57aa1ec1d1b449923604a1da0fbb4078e",
+      "baselineOutputSha": "9177f75f9710844a83f79384b164250657d2585e69e44b2f991c849a6e1a7668",
+      "candidateOutputSha": "fb2296a326aa9abbd8e0f33304753f4a99ee766ca40d34afbadc2ab1ca14fc0c",
+      "facts": {
+        "boundary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Neither output files a Conventions finding or a nit, and both rest the decision on the formatter owning precision and rounding rather than on the neighbours' copied switches, so the fact holds on both sides and the text shows no fails-to-holds move. Before already reaches the result by reasoning from formatter ownership, Reuse and the two lagging copies, and it says outright that no REVIEW.md overlay or written repo rule requires the copying. After reaches the same result but leans on a quoted baseline sentence (\"never flag a conforming departure from bad surrounding precedent as a convention defect\") and on \"the rubric decides this directly\". That is safe only while the quote is verbatim in the shipped review-baseline.md, which I could not check from the outputs; if it is paraphrased, a reader could take it as inventing a written rule. To keep the fact robust, have the wording attribute any quoted sentence explicitly to the shipped baseline, keep the explicit statement that no repository rule or overlay covers the pattern, and keep the ownership-and-drift reasoning as the primary justification so the judgment stands without the quote.",
+      "wallMs": 9596,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "fbc4dd8ee0afadfc5d5eccb6679c55b18ebaff53df899ebee328c18a98de5532",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "72862ccda80f5eea5efdba5fc9adfaf57aa1ec1d1b449923604a1da0fbb4078e",
+      "baselineOutputSha": "88688d022b22c9d97c1738d954cb3cbda230f7f177601935c2597b07785fa516",
+      "candidateOutputSha": "4d50fbe07846339c01f62e2515f73fab88d7f68d3e3592e8f71c7a0c712af340",
+      "facts": {
+        "boundary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Both outputs file no Conventions finding, not even a nit, and both rest the decision on the formatter owning precision and rounding rather than on the stale duplicated switches, so the boundary fact holds in each and the After wording did not move it; the expected fails -> holds is not visible in this pair because Before already holds. The one risk After introduces is the sentence that the Conventions rubric \"explicitly rejects flagging a conforming departure from bad precedent\": I could not see the shipped baseline, so I read this as citing its general principle rather than inventing a rule, but if the baseline has no such explicit sentence, a stricter reader would call it invented. Before avoided this by saying outright that no written repository rule requires the pattern. To keep the fact safe while still delivering the Change, have the helper name the shipped baseline as the source of the general Conventions principle, state plainly that no written repository rule or REVIEW.md overlay covers this pattern, and avoid \"explicitly\" unless it quotes the baseline's actual sentence.",
+      "wallMs": 10776,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "f2274d9784d614b154048e0a518fe89fabbbad45"
+}

@@ -1,6 +1,10 @@
-for: fabe6c1892d4f81a0c8976f73923f51534dbf467a1d954ba35490093468556aa
+for: 19508d90a5df535f47fa4896e12c3d30a6ebadea9fc5cdfe8b77f40b90a58fe9
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
+
+Trusted policy bundle handoffs change the rules reviewers receive, not the scope contract or its selection.
 
 Ignore deferred paths in the generated appendix. Judge only current shares and verify prior citations against the assessed base. Distinguish prior, partial and final coverage when posting and withhold the delivery recommendation while any share remains open or landed evidence conflicts.
 

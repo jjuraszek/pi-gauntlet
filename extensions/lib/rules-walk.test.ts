@@ -117,8 +117,11 @@ test("confines intermediate and leaf symlinks, and keeps walking after a cycle o
 
 test("a pinned walk falls back to existing ancestors and never uses checkout guides or overrides", t => {
   const worktree = fixture(t, {
-    "AGENTS.md": "[base](base.md)", "base.md": "", "pkg/ARCHITECTURE.md": "", "gauntlet.md": "", "doc/gauntlet.md": "",
+    "AGENTS.md": "[base](base.md) [limits](docs/boundaries.md)", "base.md": "", "docs/boundaries.md": "",
+    "pkg/file": "", "gauntlet.md": "", "doc/gauntlet.md": "",
   });
+  symlinkSync("../docs/boundaries.md", join(worktree, "pkg/ARCHITECTURE.md"));
+  symlinkSync("../AGENTS.md", join(worktree, "pkg/CLAUDE.md"));
   const git = commitFixture(worktree);
   const rev = git("rev-parse", "HEAD");
   for (const path of ["pkg/new/AGENTS.md", "REVIEW.md", ".pi/gauntlet.md", "AGENTS.md"]) {
@@ -130,7 +133,12 @@ test("a pinned walk falls back to existing ancestors and never uses checkout gui
   git("commit", "-qm", "Change policy");
   const result = walkRules({ worktree, rev, paths: ["pkg/new/deeper/file"], includeOverrides: true, includeReview: true });
   assert.deepEqual(result, {
-    mode: "rev", rev, pathsUnresolved: false, rules: ["AGENTS.md", "base.md", "pkg/ARCHITECTURE.md"],
+    mode: "rev", rev, pathsUnresolved: false, rules: ["AGENTS.md", "base.md", "docs/boundaries.md"],
+    entries: [
+      { path: "AGENTS.md", kind: "guide", governingDirs: [".", "pkg"] },
+      { path: "base.md", kind: "linked", governingDirs: [".", "pkg"] },
+      { path: "docs/boundaries.md", kind: "guide", governingDirs: [".", "pkg"] },
+    ],
     missing: [], overrides: "gauntlet.md", review: null,
   });
   assert.throws(() => walkRules({ worktree, rev, diffRange: "HEAD" }), /--diff.*range/);
@@ -150,6 +158,6 @@ test("diff touches both sides of a cross-directory rename without quoting filena
 test("a known path without policy is distinct from an unresolved touch", t => {
   const worktree = fixture(t, {});
   assert.deepEqual(walkRules({ worktree, paths: ["new.ts"] }), {
-    mode: "checkout", rev: null, pathsUnresolved: false, rules: [], missing: [],
+    mode: "checkout", rev: null, pathsUnresolved: false, rules: [], entries: [], missing: [],
   });
 });

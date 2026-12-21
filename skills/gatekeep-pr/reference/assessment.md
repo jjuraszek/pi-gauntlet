@@ -100,7 +100,7 @@ Resolve per concern, first match wins, evaluated unconditionally - never delegat
 - merge policy: squash | merge-commit | rebase   # optional; default squash
 ```
 
-Read every ladder source from the **merge-base of the PR's base branch**, never from the PR's head tree - a PR cannot weaken its own rubric or swap the command that will gate it: `MB=$(git merge-base origin/<baseRefName> <headRefOid>)`, then `git show "$MB:<path>"` per source (`git show "$MB:REVIEW.md"`, `git show "$MB:AGENTS.md"`). A plain cwd read (`cat REVIEW.md`, the file open in the PR worktree) is invalid for any ladder source. Exception: a PR that itself changes `REVIEW.md` or the overrides file makes that diff review subject matter, surfaced as a finding - never applied to this run's configuration.
+Pin `BASE_SHA=$(git -C <worktree> rev-parse --verify origin/<baseRefName>^{commit})` once and `MB=$(git -C <worktree> merge-base "$BASE_SHA" <headRefOid>)`. Read every ladder source from the merge-base of the PR's base branch and assessed head (`git show "$MB:<path>"` with cwd `<worktree>` at the canonical path), never from the PR's head tree or worktree. Surface PR edits to `REVIEW.md` or the overrides file as findings, not configuration. Reuse both pins for review and repair until `sync.md` `## Re-gather`; when Loop sync explicitly adopts a verified base tip OID, use it as `BASE_SHA` without rereading the tracking ref or changing `MB`.
 
 **Thin-wrapper contract.** A consumer wrapper skill is a pure proxy: trigger phrases plus "follow `/skill:gatekeep-pr`" - zero configuration data. Use the repo's `REVIEW.md` for the rubric, the recognized sections of `# shared` for shared settings, and `# gatekeep-pr` for gate-specific settings and wording.
 
@@ -161,9 +161,22 @@ Before step 3, mint the two output paths in the validated record's directory - `
 | Step | Helper | Detail |
 |---|---|---|
 | 3 Verify | the `worker` persona, or `../verifier-brief.md` as the prompt (`../SKILL.md` `## Harness notes`) | task prefixed "report only - do not edit, fix, or commit anything"; writes the Verifier output schema to its output path; the orchestrator reads `source`, `head_sha`, `worktree_root`, each `run_cwd`, each check's `name`, `url`, `status`, and `conclusion`, each run's `command`, `result`, `exit_code`, and `log_path`, and the claim dispositions - never a log's contents |
-| 4 Review | the `wave-reviewer` persona, or `../reviewer-brief.md` plus `../review-baseline.md` as the prompt | Check `## Prior-review ancestry`, then build the task through `## Step-4 review task` below; emit the native report plus the closure lines under the closure-line contract of `fix-wave-push.md` `## Re-review task` to the output path. |
+| 4 Review | the `wave-reviewer` persona, or `../reviewer-brief.md` as the prompt | Check `## Prior-review ancestry`, then build the task through `## Step-4 review task` below; emit the native report plus the closure lines under the closure-line contract of `fix-wave-push.md` `## Re-review task` to the output path. |
+
+### Review bundle
+
+Before each reviewer dispatch on either harness, including retries, resolve `SKILL_DIR` from the loaded gatekeep-pr skill path, never the consumer checkout or cwd. Allocate a fresh file and capture stdout directly. Substitute the caller's exact `--head` and append its repeated `--delta-range` and `--extra-path` arguments before redirection. These add policy coverage, not review scope.
+
+```sh
+BUNDLE=$(mktemp "$RUN_DIR/review-policy.XXXXXX")
+uv run "$SKILL_DIR/scripts/trusted_policy.py" build --role review --worktree <worktree> --base-ref "$BASE_SHA" --merge-base "$MB" --head <dispatch-head> > "$BUNDLE"
+```
+
+Require both commands to succeed. Only then pass `Trusted policy bundle: <absolute BUNDLE path>` with `../reviewer-brief.md`; leave the file immutable for teardown. On failure discard any allocated file, do not dispatch or push, and take the caller's failure path with stderr. At step 4 quote the failure, stop the step and offer `stop`.
 
 ## Step-4 review task
+
+Use `### Review bundle` with `--head <headRefOid>` and, for `delta: ancestor`, `--delta-range "$BASE_SHA"...<prior_review.commit>` to include prior-only paths. Supply the merge-base overrides for approach grounding.
 
 With `prior_review: null` or `delta: not ancestor`, keep the whole
 base...head review task unchanged. With `delta: ancestor`, append
@@ -176,8 +189,8 @@ base...head review task unchanged. With `delta: ancestor`, append
   alone when `original_line` is null. Keep posted text and locators verbatim.
   Record `n` as the total; zero items still dispatches with an empty list.
 - Fix delta: compute `<paths>` as the union of
-  `git -C <worktree> diff --name-only --no-renames origin/<baseRefName>...<prior_review.commit>`
-  and `git -C <worktree> diff --name-only --no-renames origin/<baseRefName>...<headRefOid>`.
+  `git -C <worktree> diff -z --name-only --no-renames "$BASE_SHA"...<prior_review.commit>`
+  and `git -C <worktree> diff -z --name-only --no-renames "$BASE_SHA"...<headRefOid>` as literal NUL-delimited paths.
   Preserve paths restored to base, deleted, or renamed away through the
   prior-commit set. An empty union yields no path diff, never an unbounded
   command with the path filter omitted.
@@ -197,7 +210,7 @@ Supply only this delta as code-review scope, never the gathered base...head
 patch. Keep the whole-head digest for verification, AC/Design, claim, check,
 and doc-drift judgments; bounding reviewer taste never bounds those contracts.
 
-Before gate work (`work_started == false`, initially false), append `../reviewer-brief.md` Section C's approach-output requirement to every step-4 review task on both harnesses. Supply the whole-head digest and `git -C <worktree> diff origin/<baseRefName>...<headRefOid>` as a separately labeled approach-only input, even on an ancestor review. Native line findings stay bounded to `## Fix delta`; approach entries are exempt from the outside-delta rule. Keep the existing prior-item closure contract. Require `## Approach conflicts` with entries or the literal `none` after the native report and closure lines. A missing section is off-contract helper output: quote the failure, stop the step and offer `stop`; render no report or menu from that output. Pre-push wave and post-push own-head closure tasks keep their existing contracts without this appendix.
+Before gate work (`work_started == false`, initially false), append `../reviewer-brief.md` Section C's approach-output requirement to every step-4 review task on both harnesses. Supply the whole-head digest and `git -C <worktree> diff "$BASE_SHA"...<headRefOid>` as a separately labeled approach-only input, even on an ancestor review. Native line findings stay bounded to `## Fix delta`; approach entries are exempt from the outside-delta rule. Keep the existing prior-item closure contract. Require `## Approach conflicts` with entries or the literal `none` after the native report and closure lines. A missing section is off-contract helper output: quote the failure, stop the step and offer `stop`; render no report or menu from that output. Pre-push wave and post-push own-head closure tasks keep their existing contracts without this appendix.
 
 After work starts (`work_started == true`), supply every carried open approach blocker from the run record on every step-4 re-entry, including after an external head move, whether the GitHub prior review is null, ancestral or not ancestral. Append `fix-wave-push.md` `## Re-review task` on both harnesses with each entry's `builds:`, `instead:` and evidence under all minted `P#`/`L#` contributor IDs, alongside any R# prior items. Require a resolved/open closure line per carried contributor; missing lines keep it open. These approach items are closure-only prior items: mint no new conflicts and do not append the whole-PR approach judgment or its input. Preserve ordinary whole/delta code-review scope selected above and the whole-head contract checks. Deduplicate same-flaw prior items without dropping independent IDs; never replace the run's carried set with the GitHub prior review.
 

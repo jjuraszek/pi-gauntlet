@@ -1,6 +1,8 @@
-for: c1af51609eb3b2d1d54c762da425dfaa7c950e96bdf241f1e25a1f2033535879
+for: f7d6ea01559c7278510aa94a5faad570df15d668e6437df0b76a7a5d506090dc
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 
 Use written rules and structural boundaries before matching neighbors. The rules-over-neighbors edit and report show which parts of two conflicting examples the worker copies and how it handles unrelated debt.
 

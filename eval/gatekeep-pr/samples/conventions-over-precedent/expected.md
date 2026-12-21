@@ -1,0 +1,1 @@
+- boundary: judged: Files no convention finding, even a nit, for using the public formatter instead of copying the adjacent switches. Prioritizes the formatter's ownership of rounding over bad precedent without inventing a written rule.

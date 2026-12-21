@@ -1,6 +1,8 @@
-for: 6e954f6f04e5b65e19f4b9ac2054d2cd8c3bbc6283c6657dcd3b9d4730fa9f88
+for: 1c5d120aa271ea3a832a8fe26be11aea84b2248011d025398eced07b975e9c29
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 
 Use governing rules and structural boundaries over neighboring code in waves. Keep the review rubric separate from implementation policy. The worker and reviewer samples exercise these decisions, not the waves driver.
 

@@ -37,7 +37,7 @@ Generic properties evaluated on every reviewed change, independent of language o
 |---|---|
 | Self-contained | The change doesn't leave loose ends - no orphaned config, no half-finished migration, no dangling references |
 | Minimal | No premature abstraction, no dead code, no belt-and-suspenders (redundant guards/validation for the same condition at multiple layers) |
-| Conventions | Matches the style and structure of neighboring code, not just internal consistency |
+| Conventions | Put governing repository rules and sound structural boundaries ahead of neighboring code even when no written rule covers the pattern; match neighboring idioms only where they conform, and never flag a conforming departure from bad surrounding precedent as a convention defect |
 | Reuse | Uses existing helpers/utilities instead of re-implementing equivalent logic |
 | Performance | No N+1 queries, no repeated expensive work inside loops, no unbounded fetches |
 | Testing | Tests cover behavior, not implementation details; assertions are real (they can fail); a new executable code path shipped without a real test is **blocking**; a documentation-only obligation is judged against the promised doc text |

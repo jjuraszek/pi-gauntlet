@@ -6,6 +6,7 @@
 > **Superseded by:** [doc/specs/2026-10-14-model-invocable-gatekeep-delivery.md](./2026-10-14-model-invocable-gatekeep-delivery.md) - frontmatter `disable-model-invocation` decision only
 > **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Consent menu (deterministic; this table is the golden-scenario oracle)
 > **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Acceptance criteria traceability (issue #9, inlined) (row 2), Assessment flow (pre-consent) (Phase 4 doc-drift push)
+> **Superseded by:** [doc/specs/2026-12-21-gh-240-gatekeep-pr-trusted-rubrics.md](./2026-12-21-gh-240-gatekeep-pr-trusted-rubrics.md) - Shipped files (review-baseline.md conventions property)
 
 Ticket: [jjuraszek/pi-gauntlet#9](https://github.com/jjuraszek/pi-gauntlet/issues/9)
 Related: #10 (shares the plan-tracker `failed` prerequisite), #11 (downstream Claude Code constraint), #8 (shape-ticket precedent, shipped v4.10.0).

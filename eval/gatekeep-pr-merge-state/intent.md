@@ -1,6 +1,8 @@
-for: 94761deffde3a028d79a61720783ea8fc3536178ba5ecbcfc949808ea7288841
+for: d6740dd9b6c512bd36aa455f020a1cbccdba8217cb5107d5ade0ec27060ecf82
 
 ## Change
+
+Trusted policy bundle handoffs leave merge-state decisions unchanged for these samples.
 
 Refresh prior delivery citations before presenting the menu. Keep the existing readiness decisions when no prior delivery is cited.
 

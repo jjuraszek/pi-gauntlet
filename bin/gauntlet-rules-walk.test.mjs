@@ -51,6 +51,7 @@ test("merges path sources and filters guides and targets before scanning in both
   })) writeFileSync(join(root, file), text);
   symlinkSync("docs/secret.md", join(root, "AGENTS.md"));
   symlinkSync("docs/secret.md", join(root, "alias.md"));
+  symlinkSync("../docs/code.md", join(root, "added/CLAUDE.md"));
   git("init", "-q");
   git("add", ".");
   git("commit", "-qm", "Base");
@@ -68,6 +69,11 @@ test("merges path sources and filters guides and targets before scanning in both
     assert.equal(result.stdout, JSON.stringify(data) + "\n");
     assert.deepEqual(data.rules.toSorted(), ["added/ARCHITECTURE.md", "docs/ARCHITECTURE.md", "docs/code.md", "docs/plain.md",
       "legacy.md", "pkg/AGENTS.md", "pkg/CLAUDE.md", "policy.md", "read.md"]);
+    assert.deepEqual(data.entries.map(entry => entry.path), data.rules);
+    assert.deepEqual(data.entries.filter(entry => ["docs/plain.md", "docs/code.md"].includes(entry.path)), [
+      { path: "docs/plain.md", kind: "linked", governingDirs: ["pkg"] },
+      { path: "docs/code.md", kind: "guide", governingDirs: ["pkg", "added"] },
+    ]);
     assert.deepEqual(data.missing.toSorted(), ["also-missing.md", "prior.md"]);
     assert.equal(data.pathsUnresolved, false);
     assert.equal(data.overrides, ".pi/gauntlet.md");

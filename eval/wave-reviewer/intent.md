@@ -1,6 +1,8 @@
-for: d7a0b914dce02290d6420eec3375c55b839ce0b51f86ec8e5383d59db2f9445f
+for: 57573e51f3b39a1fee0620bc2c2071e72de47acdf1ba342d07ae895fd9a973fb
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 
 Use supplied policy and structural boundaries ahead of neighboring code. The rules-and-rubric-over-neighbors verdicts show which rubric the reviewer trusts, what it grades as blocking and whether it penalizes a conforming departure from debt.
 

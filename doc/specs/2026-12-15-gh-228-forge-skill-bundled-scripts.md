@@ -1,5 +1,6 @@
 # Forge Skill: Move Repeatable Deterministic Mechanics Into Bundled Scripts
 
+> **Superseded by:** [doc/specs/2026-12-21-gh-240-gatekeep-pr-trusted-rubrics.md](./2026-12-21-gh-240-gatekeep-pr-trusted-rubrics.md) - D2. README.md (Requirements)
 **Ticket:** #228
 **Goal:** Add a skill-only authoring rule and pi `scripts/` convention to `skills/forge-skill/SKILL.md` so repeatable deterministic mechanics live in tested bundled scripts (defaulting to PEP 723 Python 3.14 via `uv`, Ruff, Pyright, and a 500-line file cap, overridable via `# forge-skill`) while keeping judgment and human gates in prose, backed by `README.md` guidance and a synthetic `eval/forge-skill/` sample.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

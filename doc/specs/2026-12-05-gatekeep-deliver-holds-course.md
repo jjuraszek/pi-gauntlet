@@ -2,6 +2,7 @@
 
 > **Superseded by:** [doc/specs/2026-12-11-gatekeep-pr-deliver-flag.md](./2026-12-11-gatekeep-pr-deliver-flag.md) - Acceptance criteria (row 9)
 > **Superseded by:** [doc/specs/2026-12-17-gh-235-split-near-ceiling-instruction-files.md](./2026-12-17-gh-235-split-near-ceiling-instruction-files.md) - D9 Moving parts (batch.md and pr-gatekeeper.md mirror), Tests (active-delivery wording in batch.md)
+> **Superseded by:** [doc/specs/2026-12-21-gh-240-gatekeep-pr-trusted-rubrics.md](./2026-12-21-gh-240-gatekeep-pr-trusted-rubrics.md) - D7 Stops
 
 **Goal:** After a `deliver` pick, `gatekeep-pr` shows no menu until the PR is ready to merge, except a stop report from a short closed list of observed facts; elapsed time, a full attempt cap while problems are still closing, one failed attempt, and a question the human can answer later never interrupt the work that can still proceed.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.

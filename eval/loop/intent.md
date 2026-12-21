@@ -1,6 +1,8 @@
-for: acb6da5511534b3f636bdb3fda991c3050f054706016fa4a9bea55353e360c8e
+for: e000dcf8839940d7ca6ee83a6a211d5405c86cfa4617ce88d48df3946b79d527
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
 
 Pass the selected checkout's combined rules and the installed walker to the loop worker. The dispatch-rules-and-walker calls show whether the driver isolates companion policy and resolves the bin outside either checkout.
 

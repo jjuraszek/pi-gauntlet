@@ -28,6 +28,7 @@ Classify multi-PR outcomes at the existing decision points. On sync failure firs
 |---|---|
 | Critical or Moderate pre-push review finding on a final `rebase` | Render the Final rebase review obstacle to the supplied report path and return `REPORT <report path>`. |
 | `unresolved stop in <commit7>`, `implementer returned open`, `residue outside conflicted files`, or `reviewer: <top finding>` except for the final rebase review above | Record `sync: failed - <reason>`; no rendered report; `CONFLICTING <report path> - <sync record>` |
+| `trusted policy bundle failed: <diagnostic>` during entry sync | `FAILED - sync: trusted policy bundle failed: <diagnostic>` |
 | `rebase failed: <first line>` or `push rejected: <first server line>` | `FAILED - sync: <reason>` |
 | Sync terminal preconditions, baseline mismatch, lease refusal | `FAILED - sync: <reason>`; never conflict rows |
 | Without rebase, head pushability false or unreadable | `FAILED - head not pushable: <head_url>:<head_ref>` before Verify |

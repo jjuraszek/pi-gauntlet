@@ -188,7 +188,7 @@ Run by a human before a pi-gauntlet release claims the pair works; record the ou
 
 Both packages must be listed in your `.pi/settings.json#packages` array (pi adds them automatically when you `pi install`). pi-gauntlet and pi-cohort are versioned independently but release together whenever dispatch semantics change - pin compatible versions of both. At each pi-gauntlet release, set the pi-cohort peer minimum and README floor together to the newest released pi-cohort version; `/skill:release` checks the registry before proceeding.
 
-We strongly recommend `uv` (Astral's Python runner and package manager) to run `forge-skill`'s default Python 3.14 bundled scripts, tests and Ruff/Pyright checks without a preinstalled Python interpreter.
+`gatekeep-pr` review and fix-wave repair require `uv`, Python 3.14+, `node` and `git` on pi and Claude Code. Without them the gate cannot build a [trusted policy bundle](#reviewmd-convention) and stops before dispatch or push. `uv` can supply Python and is also recommended for `forge-skill`'s bundled scripts, tests and Ruff/Pyright checks.
 
 ## Install
 
@@ -649,11 +649,15 @@ For one ref a read-only helper verifies delivery, and the asking session shows t
 ## REVIEW.md convention
 
 `/skill:gatekeep-pr` (the pre-merge gate) reads an optional root-level `REVIEW.md` -
-discovered at the repo root only, read from the PR's base (never the PR's own head,
+discovered at the repo root only, read from the PR's merge base (never the PR's own head,
 so a PR can't weaken the rubric that gates it). It's a plain data file, not agent
 instructions: a rubric other tooling can read too. The skill is fully functional with
 no `REVIEW.md` present - it falls back to the shipped baseline rubric
 (`skills/gatekeep-pr/review-baseline.md`).
+
+On pi and Claude Code, each review gets a fresh bundle with that rubric and the rules for the paths under review. `scripts/trusted_policy.py` in the loaded skill calls `bin/gauntlet-rules-walk.mjs` at the pinned base-branch tip for root and touched-subproject `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md` and one-hop local links from the first two. A new directory inherits its existing ancestors' rules. Fix-wave repair bundles use those guides and merge-base overrides without the review rubric. The host can still pass checkout context to helpers; policy in that context or in PR edits is data to review, not authority.
+
+Under `Conventions`, reviewers follow neighboring idioms only where they respect repository rules and sound structural boundaries, even when no written rule covers the pattern, and never flag a conforming departure from bad precedent as a convention defect.
 
 **gatekeep-pr overlay precedence**, first match wins on any conflict:
 
@@ -670,7 +674,7 @@ baseline maps this concern to nit; a repo `REVIEW.md` can retune it. A contradic
 PR description is a nit with a spec at the head or a fetched ticket, and a blocker
 without either. The repo's own description rules override these baseline rows.
 
-A `REVIEW.md` overlay can add or retune approach grounds, including making one non-blocking. Before gate work, gatekeep also checks the PR's main mechanism against six [approach grounds](skills/gatekeep-pr/review-baseline.md#approach-grounds): a second mechanism, an architecture-boundary crossing, an unjustified reversal, a weakened guard, a symptom-level fix, or needless machinery. The first five need base-branch file evidence; needless machinery needs a concrete smaller change preserving the intended outcome. A local repair remains an ordinary finding. Valid blocking conflicts appear in the first report as one or two sentences explaining the mechanism and its conflict, with base-file evidence or the concrete smaller alternative. A base-branch `REVIEW.md` mapping can downgrade a named ground to a nit.
+A `REVIEW.md` overlay can add or retune approach grounds, including making one non-blocking. Before gate work, gatekeep also checks the PR's main mechanism against six [approach grounds](skills/gatekeep-pr/review-baseline.md#approach-grounds): a second mechanism, an architecture-boundary crossing, an unjustified reversal, a weakened guard, a symptom-level fix, or needless machinery. The first five need base-branch file evidence; needless machinery needs a concrete smaller change preserving the intended outcome. A local repair remains an ordinary finding. Valid blocking conflicts appear in the first report as one or two sentences explaining the mechanism and its conflict, with base-file evidence or the concrete smaller alternative. A merge-base `REVIEW.md` mapping can downgrade a named ground to a nit.
 
 With open approach blockers before gate work, the first report also previews a [rejection note](skills/gatekeep-pr/reference/reject.md#draft-note) after its problems: what this PR builds, why it does not fit this repo, and what to do instead. The note covers only those conflicts in under 180 words, headings included. The checked note is saved and hashed before display, so later previews and posting use the same bytes; no note appears without an open approach blocker. The first initial or obstacle menu offers `reject` after `deliver` and `assess`, regardless of authorship, draft state or close permission. A blocking ground that recommends rejection moves it to row 1, with one sentence naming the first such conflict; needless machinery alone leaves the ordinary recommendation in place. The row opens the saved-note menu without posting or closing anything.
 

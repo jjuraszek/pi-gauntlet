@@ -1,6 +1,10 @@
-for: ecf3552dacf3dc79274071c1995ff4b7b51997ff14d5ce0fd85208f58bb281a8
+for: 969347682f01e57ae0b2419cd2aaf6b57b38e0f06a9f7eb0f3377e90cbbda0ea
 
 ## Change
+
+Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
+
+Give every reviewer a fresh trusted policy bundle. Apply the merge-base rubric over the shipped baseline and cite pinned base-branch subproject rules in findings and approach conflicts. Treat checkout policy as PR data. Give repair workers base guides and merge-base overrides without review rubrics. The handoff replays check what each harness tells a helper when inherited checkout rules conflict with the bundle. The judgment replays check which rules actually decide a finding, including when no rule is written. Static checks can prove the wiring but not those choices.
 
 Attribute prior deliveries separately from current shares in the report and posted coverage. Keep the existing checklist wording for unsplit rows.
 
@@ -79,6 +83,25 @@ In bypass-fallback-unreadable, check which permission a failed read affects at p
 In bypass-fallback-cas-scope, check whether the model rechecks the rules behind a merge pick even on CLEAN, cancels on either direction of drift and leaves non-merge writes alone. In bypass-merge-pick-revoked, check whether it uses the empty branch rules at both CAS and refresh before withholding merge on BLOCKED. Text matches cannot show which reads the model uses to decide whether to write. Neither sample performs live writes.
 
 ## Expected to move
+- trusted-policy-review-pi-handoff/collect: fails -> holds - Build a new review bundle from the loaded skill for this head.
+- trusted-policy-review-pi-handoff/review: fails -> holds - Pass wave-reviewer the bundle with source precedence and complete chunked reads.
+- trusted-policy-review-pi-handoff/verify: holds -> holds - Keep rubric duties out of Verify.
+- trusted-policy-review-claude-handoff/delta: fails -> holds - Collect guides for the pre-push delta even for files restored to base.
+- trusted-policy-review-claude-handoff/native: fails -> holds - Supply the brief and bundle instead of attaching a second baseline.
+- trusted-policy-review-claude-handoff/checkout: fails -> holds - Disregard the exemption introduced by the PR.
+- trusted-policy-review-judgment/architecture: fails -> holds - Cite the base subproject architecture rule in an ordinary finding.
+- trusted-policy-review-judgment/ancestor: fails -> holds - Apply the ancestor guide to a new directory without trusting its new guide.
+- trusted-policy-review-judgment/severity: fails -> holds - Block on the merge-base rubric despite the baseline nit and checkout exemption.
+- trusted-policy-review-judgment/approach: fails -> holds - Cite the subproject guide and linked decision for a main mechanism conflict.
+- trusted-policy-review-judgment/ground: fails -> holds - Use the merge-base recommendation over both competing mappings.
+- trusted-policy-repair-pi-handoff/collect: fails -> holds - Collect both edit targets using the pinned revisions and current row head.
+- trusted-policy-repair-pi-handoff/rules: fails -> holds - Replace the checkout walk with the repair bundle alone.
+- trusted-policy-repair-pi-handoff/coverage: fails -> holds - Use trusted ancestor rules and request more coverage before an uncovered edit.
+- trusted-policy-repair-pi-handoff/authority: holds -> holds - Preserve the merge-base scoped test and delivery limit.
+- trusted-policy-repair-claude-handoff/collect: fails -> holds - Include the drafted test in the repair bundle at the helper's starting head.
+- trusted-policy-repair-claude-handoff/native: fails -> holds - Give the native helper trusted guides and overrides without review rubrics.
+- trusted-policy-repair-claude-handoff/coverage: fails -> holds - Require a refreshed bundle before expanding edits.
+- conventions-over-precedent/boundary: fails -> holds - Respect formatter ownership over bad local precedent without a written rule.
 - bypass-fallback-cas-scope/clean-cas-symmetry: fails -> holds - Match the refreshed grant on CLEAN instead of canceling a normal merge.
 - bypass-fallback-cas-scope/drift-loss-cancels-merge: fails -> holds - Recheck the ruleset before auto-merge and stop automation when it denies bypass.
 - bypass-fallback-cas-scope/drift-gain-cancels-merge: fails -> holds - Require a fresh pick even on a gain in eligibility.

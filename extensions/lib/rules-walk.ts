@@ -172,9 +172,9 @@ export function walkRules(options: WalkOptions) {
     const diff = git(worktree, "diff", "--no-renames", "--name-only", "-z", diffRange, "--");
     for (const path of diff.split("\0")) if (path) paths.push(path);
   }
-  const rules = new Set<string>();
+  const rules = new Map<string, { path: string; kind: "guide" | "linked"; governingDirs: string[] }>();
   const missing = new Set<string>();
-  const scanned = new Set<string>();
+  const scanned = new Map<string, { dir: string; target: string }[]>();
   const exclusions = new Set(options.excludeNames?.map(name => name.toLowerCase()));
   const excluded = (path: string) => exclusions.has(path.toLowerCase()) || exclusions.has(posix.basename(path).toLowerCase());
   function optional(path: string) {
@@ -184,7 +184,7 @@ export function walkRules(options: WalkOptions) {
   const review = optional("REVIEW.md");
   const isRubric = (path: string) => posix.basename(path) === "REVIEW.md" || path === review;
 
-  function admit(dir: string, target: string, guide = false) {
+  function admit(dir: string, target: string, guide = false, governingDir = dir || ".") {
     if (!target.endsWith(".md")) return;
     const path = posix.isAbsolute(target) ? target : posix.join(dir, target);
     if (excluded(path) || isRubric(path)) return;
@@ -198,14 +198,25 @@ export function walkRules(options: WalkOptions) {
       return;
     }
     if (entry.kind !== "file" || !entry.path.endsWith(".md") || excluded(entry.path) || isRubric(entry.path)) return;
-    rules.add(entry.path);
-    if (guide) scan(target, entry.path);
+    const rule = rules.get(entry.path);
+    if (rule) {
+      if (guide) rule.kind = "guide";
+      if (!rule.governingDirs.includes(governingDir)) rule.governingDirs.push(governingDir);
+    } else {
+      rules.set(entry.path, { path: entry.path, kind: guide ? "guide" : "linked", governingDirs: [governingDir] });
+    }
+    if (guide) scan(target, entry.path, governingDir);
   }
 
-  function scan(name: string, path: string) {
-    if (!linkFrom.includes(name) || scanned.has(path)) return;
-    scanned.add(path);
-    for (const link of links(source.read(path), posix.dirname(path), !!options.includePlainPaths)) admit(link.dir, link.target);
+  function scan(name: string, path: string, governingDir = ".") {
+    if (!linkFrom.includes(name)) return;
+    // Resolve links relative to the canonical file, but apply them in each guide's directory.
+    let targets = scanned.get(path);
+    if (!targets) {
+      targets = [...links(source.read(path), posix.dirname(path), !!options.includePlainPaths)];
+      scanned.set(path, targets);
+    }
+    for (const link of targets) admit(link.dir, link.target, false, governingDir);
   }
 
   const dirs = new Set([""]);
@@ -236,7 +247,7 @@ export function walkRules(options: WalkOptions) {
   if (readme && !excluded("README.md") && !excluded(readme) && !isRubric(readme)) scan("README.md", readme);
   return {
     mode: rev === undefined ? "checkout" : "rev", rev: rev ?? null, pathsUnresolved: !paths.length,
-    rules: [...rules], missing: [...missing],
+    rules: [...rules.keys()], entries: [...rules.values()], missing: [...missing],
     ...(options.includeOverrides && { overrides: OVERRIDE_LOCATIONS.values().map(optional).find(Boolean) ?? null }),
     ...(options.includeReview && { review }),
     ...(options.includeReadme && { readme }),
