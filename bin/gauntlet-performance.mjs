@@ -1254,7 +1254,7 @@ ${table(["repo", "PR/session", ...columns, "total"], costs(unattributed))}`,
 
 // src/bins/performance/replay-discover.mjs
 import { homedir } from "node:os";
-import { dirname as dirname5, isAbsolute as isAbsolute5, join as join9, relative as relative4 } from "node:path";
+import { dirname as dirname6, isAbsolute as isAbsolute5, join as join9, relative as relative4 } from "node:path";
 import { parseArgs } from "node:util";
 
 // extensions/lib/plan-check.ts
@@ -2867,7 +2867,7 @@ function explicitCase(group, cwd, warnings) {
 
 // src/bins/performance/replay-sessions.mjs
 import { readdirSync as readdirSync2 } from "node:fs";
-import { basename as basename6, isAbsolute as isAbsolute4, join as join7, relative as relative3, resolve as resolve5, sep } from "node:path";
+import { basename as basename6, dirname as dirname5, isAbsolute as isAbsolute4, join as join7, relative as relative3, resolve as resolve5, sep } from "node:path";
 function* sessionFiles(dir, warnings) {
   let entries;
   try {
@@ -2894,6 +2894,31 @@ function applyEdits(before, edits) {
     before = before.replace(oldText, () => newText);
   }
   return before;
+}
+function retainedSpec(repo, path) {
+  if (!path || !isAbsolute4(path)) return { specPath: path };
+  const root = repo.roots.find((r) => path.startsWith(r + sep));
+  const live = root && relative3(root, path);
+  if (repo.kind !== "git" || root === repo.primary) return { specPath: live ?? path };
+  const parts = path.split(sep);
+  const paths = parts.slice(1).map((_, i) => parts.slice(i + 1).join("/"));
+  const dirs = git2(
+    repo.primary,
+    "--literal-pathspecs",
+    "ls-tree",
+    "-dz",
+    "--name-only",
+    "HEAD",
+    "--",
+    ...paths.slice(0, -1).map(dirname5)
+  )?.split("\0");
+  let recorded = paths.find((p) => dirs?.includes(dirname5(p)));
+  if (!recorded) {
+    const log = git2(repo.primary, "--literal-pathspecs", "log", "--format=", "--name-only", "-z", "--diff-filter=A", "--no-renames", "HEAD", "--", ...paths);
+    const added = new Set(log?.split("\0"));
+    recorded = paths.find((p) => added.has(p));
+  }
+  return { specPath: live ?? recorded ?? path, specKey: recorded ?? relative3(repo.primary, path) };
 }
 function transcriptCase(repo, child, files, output, waveBase, previous) {
   const { agent, cwd } = child;
@@ -2944,11 +2969,6 @@ function transcriptCase(repo, child, files, output, waveBase, previous) {
   }
   if (role.startsWith("spec-council-") && repo.kind === "git") {
     inputs.base_sha = commit(repo.primary, base);
-    const root = repo.roots.find((r) => absoluteSpec?.startsWith(r + sep));
-    if (!inputs.base_sha && root) {
-      const added = git2(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", relative3(root, absoluteSpec))?.trim();
-      if (added) inputs.base_sha = commit(repo.primary, `${added}^`);
-    }
   }
   const row = { role, specPath: absoluteSpec, inputs, observed, headSha };
   if (previous) pairReview(repo, previous, row, task);
@@ -3005,7 +3025,13 @@ function scanSession(lines, header, repo, emit) {
     }
   }
   for (const { row, capturedAt, roundId } of reconstructed) {
-    emit(repo, { ...row, provenance: "session-transcript", capturedAt, runId: header.id, roundId });
+    const spec = retainedSpec(repo, row.specPath);
+    const path = spec.specKey ?? spec.specPath;
+    if (repo.kind === "git" && row.role.startsWith("spec-council-") && !row.inputs.base_sha && path && !path.startsWith(".." + sep)) {
+      const added = git2(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", path)?.trim();
+      if (added) row.inputs.base_sha = commit(repo.primary, `${added}^`);
+    }
+    emit(repo, { ...row, ...spec, provenance: "session-transcript", capturedAt, runId: header.id, roundId });
   }
 }
 function scanSessions(dir, repos, emit, warnings) {
@@ -3160,6 +3186,7 @@ function planReplay(repos, slots, cases, agentDir, values, matrix) {
 // src/bins/performance/replay-discover.mjs
 var provenanceOrder = ["captured-snapshot", "user-supplied", "session-transcript", "git-telemetry"];
 var digest = (value) => sha256(Buffer.from(JSON.stringify(value)));
+var reapproval = "Replay inputs or plan changed: return to Step 1 for reapproval";
 var list = { type: "string", multiple: true, default: [] };
 var caseOrder = (a, b) => b.validity.localeCompare(a.validity) || (Date.parse(b.capturedAt) || 0) - (Date.parse(a.capturedAt) || 0) || a.id.localeCompare(b.id);
 async function repositories(targets, warnings) {
@@ -3171,7 +3198,7 @@ async function repositories(targets, warnings) {
     }
     const { root, kind } = target;
     const metadata = await replayMetadataDir({ toplevel: root, via: kind }, gitSync);
-    const primary = kind === "jj" && metadata ? dirname5(metadata) : target.primary;
+    const primary = kind === "jj" && metadata ? dirname6(metadata) : target.primary;
     const existing = repos.find((r) => r.primary === primary);
     if (existing) {
       existing.roots.push(root);
@@ -3270,6 +3297,7 @@ async function discoverReplay(args, payloads) {
   const { targets, warnings } = resolveRepoTargets({ cwd, rawPaths: values.dir, includeCwdWhenExplicit: false, includeJj: true });
   const repos = await repositories(targets, warnings);
   const matrix = assignments(requests?.map((m) => `${m.role}:${m.slot}`) ?? values.role);
+  if (values.approved !== void 0 && requests?.some((m) => !repos.some((r) => r.repo === m.repo))) throw Error(reapproval);
   const requested = [...new Set(matrix.map((s) => s.role))];
   const groups = bindInputs(values.input, repos, requested, cwd);
   const slots = [], candidates = [];
@@ -3284,7 +3312,7 @@ async function discoverReplay(args, payloads) {
     const inputDigest = digest(Object.entries(inputs).filter(([, v]) => v !== void 0).sort(([a], [b]) => a.localeCompare(b)));
     const root = repo.roots.find((r) => row.specPath?.startsWith(`${r}/`));
     const specPath = root && isAbsolute5(row.specPath) ? relative4(root, row.specPath) : row.specPath;
-    const identity = digest([repo.repo, role, inputs.base_sha, specPath, inputDigest]);
+    const identity = digest([repo.repo, role, inputs.base_sha, row.specKey ?? specPath, inputDigest]);
     const id2 = `${repo.repo.replace(/[^\w.-]+/g, "-")}:${role}:${provenance}:${identity.slice(0, 16)}`;
     const round = row.runId && row.roundId && JSON.stringify([repo.repo, role, row.runId, row.roundId]);
     const item = {
@@ -3322,7 +3350,7 @@ async function discoverReplay(args, payloads) {
         inputs: { ...row.inputs, base_sha: commit(archiveRoot, row.base_sha) },
         primary: archiveRoot,
         observed: row.observed,
-        specPath: row.spec_path
+        ...retainedSpec(repo, row.spec_path)
       });
     }
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
@@ -3348,9 +3376,13 @@ async function discoverReplay(args, payloads) {
     coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
   }
   const plan = planReplay(repos, slots, cases, agentDir, values, requests);
-  const approvalDigest = requests && !plan.blockers.length ? digest([repos, slots, plan]) : void 0;
+  const approvalDigest = requests && !plan.blockers.length ? digest([
+    repos.map(({ roots: _roots, ...repo }) => repo),
+    slots.map(({ omitted: _omitted, pooledRuns: _pooledRuns, historyModels: _historyModels, ...slot }) => slot),
+    plan
+  ]) : void 0;
   if (values.approved !== void 0) {
-    if (values.approved !== approvalDigest) throw Error("Replay inputs or plan changed: return to Step 1 for reapproval");
+    if (values.approved !== approvalDigest) throw Error(reapproval);
     if (values.pair !== void 0) return preparePair(JSON.parse(values.pair), { slots, judge: plan.judge, approvalDigest }, payloads);
     return prepareReplay({ repos, slots, approvalDigest }, payloads);
   }

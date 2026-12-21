@@ -10,12 +10,13 @@ import { isSpecPath } from "../../../extensions/lib/telemetry-paths.ts";
 import { vcsFor } from "../../../extensions/lib/vcs.ts";
 import { parseRecord } from "../../../extensions/lib/telemetry-record.ts";
 import { bindInputs, commit, complete, explicitCase, git, patch, roles } from "./replay-inputs.mjs";
-import { scanSessions } from "./replay-sessions.mjs";
+import { retainedSpec, scanSessions } from "./replay-sessions.mjs";
 import { planReplay } from "./replay-baselines.mjs";
 import { preparePair, prepareReplay } from "./replay-provision.mjs";
 
 const provenanceOrder = ["captured-snapshot", "user-supplied", "session-transcript", "git-telemetry"];
 const digest = value => sha256(Buffer.from(JSON.stringify(value)));
+const reapproval = "Replay inputs or plan changed: return to Step 1 for reapproval";
 const list = { type: "string", multiple: true, default: [] };
 const caseOrder = (a, b) => b.validity.localeCompare(a.validity) ||
   (Date.parse(b.capturedAt) || 0) - (Date.parse(a.capturedAt) || 0) || a.id.localeCompare(b.id);
@@ -108,6 +109,7 @@ export async function discoverReplay(args, payloads) {
   const { targets, warnings } = resolveRepoTargets({ cwd, rawPaths: values.dir, includeCwdWhenExplicit: false, includeJj: true });
   const repos = await repositories(targets, warnings);
   const matrix = assignments(requests?.map(m => `${m.role}:${m.slot}`) ?? values.role);
+  if (values.approved !== undefined && requests?.some(m => !repos.some(r => r.repo === m.repo))) throw Error(reapproval);
   const requested = [...new Set(matrix.map(s => s.role))];
   const groups = bindInputs(values.input, repos, requested, cwd);
   const slots = [], candidates = [];
@@ -120,7 +122,7 @@ export async function discoverReplay(args, payloads) {
     const inputDigest = digest(Object.entries(inputs).filter(([, v]) => v !== undefined).sort(([a], [b]) => a.localeCompare(b)));
     const root = repo.roots.find(r => row.specPath?.startsWith(`${r}/`));
     const specPath = root && isAbsolute(row.specPath) ? relative(root, row.specPath) : row.specPath;
-    const identity = digest([repo.repo, role, inputs.base_sha, specPath, inputDigest]);
+    const identity = digest([repo.repo, role, inputs.base_sha, row.specKey ?? specPath, inputDigest]);
     const id = `${repo.repo.replace(/[^\w.-]+/g, "-")}:${role}:${provenance}:${identity.slice(0, 16)}`;
     const round = row.runId && row.roundId && JSON.stringify([repo.repo, role, row.runId, row.roundId]);
     const item = { id, repo: repo.repo, role, provenance, validity: verified ? "verified-catch-rate" : "non-catch-rate",
@@ -142,7 +144,7 @@ export async function discoverReplay(args, payloads) {
     if (repo.metadata) for (const row of listReplaySnapshots(repo.metadata, undefined, warning => warnings.push(warning))) {
       emit(repo, { role: row.role, provenance: "captured-snapshot", runId: row.run_id, roundId: row.round_id, capturedAt: row.captured_at,
         inputs: { ...row.inputs, base_sha: commit(archiveRoot, row.base_sha) },
-        primary: archiveRoot, observed: row.observed, specPath: row.spec_path });
+        primary: archiveRoot, observed: row.observed, ...retainedSpec(repo, row.spec_path) });
     }
     if (repo.kind === "git") committedCases(repo, runs, requested, emit);
   }
@@ -167,9 +169,13 @@ export async function discoverReplay(args, payloads) {
     coverage[`${repo}:${role}:${slot}`] = { eligible: eligible.length, verifiedCatchRate, nonCatchRate: eligible.length - verifiedCatchRate, byProvenance };
   }
   const plan = planReplay(repos, slots, cases, agentDir, values, requests);
-  const approvalDigest = requests && !plan.blockers.length ? digest([repos, slots, plan]) : undefined;
+  const approvalDigest = requests && !plan.blockers.length ? digest([
+    repos.map(({ roots: _roots, ...repo }) => repo),
+    slots.map(({ omitted: _omitted, pooledRuns: _pooledRuns, historyModels: _historyModels, ...slot }) => slot),
+    plan,
+  ]) : undefined;
   if (values.approved !== undefined) {
-    if (values.approved !== approvalDigest) throw Error("Replay inputs or plan changed: return to Step 1 for reapproval");
+    if (values.approved !== approvalDigest) throw Error(reapproval);
     if (values.pair !== undefined) return preparePair(JSON.parse(values.pair), { slots, judge: plan.judge, approvalDigest }, payloads);
     return prepareReplay({ repos, slots, approvalDigest }, payloads);
   }

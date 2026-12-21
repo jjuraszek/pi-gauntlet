@@ -44,7 +44,24 @@ function fixture(t, { rootSpec = false } = {}) {
     assert.equal(result.status, 0, result.stderr);
     return JSON.parse(result.stdout);
   };
-  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan };
+  const assertReapproval = (approved, run, matrix, ...args) => {
+    const pair = JSON.stringify({ root: run.root, group: 0, candidate: 1 });
+    for (const mode of [[], ["--pair", pair]]) {
+      assert.throws(() => plan(matrix, ...args, "--approved", approved.approvalDigest, ...mode),
+        /Replay inputs or plan changed: return to Step 1 for reapproval/);
+    }
+  };
+  const writeCouncilSession = (cwd, path = spec) => {
+    const rows = [
+      { type: "session", cwd },
+      { message: { role: "assistant", content: [
+        { type: "toolCall", name: "write", id: "draft", arguments: { path, content: "draft" } },
+        { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${path}` } },
+      ] } },
+    ];
+    write(join(agent, "sessions/session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+  };
+  return { dir, root, agent, env, base, head, git, write, invoke, discover, plan, assertReapproval, writeCouncilSession };
 }
 
 for (const cache of ["origin", "telemetry"]) test(`read-only ${cache} cache, Git-only cases, distinct local snapshots and stable pins`, t => {
@@ -138,15 +155,8 @@ test("old nested worktree sessions reconstruct complete children only, including
 test("council transcripts replay only the draft when the root commit added the spec", async t => {
   const { prepareReplay, disposeReplay } = await import("./performance/replay-provision.mjs");
   const { discoverReplay } = await import("./performance/replay-discover.mjs");
-  const { root, agent, git, write } = fixture(t, { rootSpec: true });
-  const rows = [
-    { type: "session", cwd: root },
-    { message: { role: "assistant", content: [
-      { type: "toolCall", name: "write", id: "draft", arguments: { path: spec, content: "draft" } },
-      { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${spec}` } },
-    ] } },
-  ];
-  write(join(agent, "session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
+  const { root, agent, git, writeCouncilSession } = fixture(t, { rootSpec: true });
+  writeCouncilSession(root);
   const payloads = new Map();
   const { cases } = await discoverReplay(["--dir", root, "--sessions-dir", agent, "--role", member], payloads);
   const row = cases.find(c => c.provenance === "session-transcript");
@@ -322,7 +332,7 @@ test("plain jj snapshots use the backing Git store for council and approved revi
 });
 
 test("slot plans use active profile, exact settings and independent families, not history", t => {
-  const { root, agent, write, invoke, discover, env, plan } = fixture(t);
+  const { root, agent, write, invoke, discover, env, plan, assertReapproval } = fixture(t);
   write(join(agent, "settings.json"), JSON.stringify({ piGauntlet: {
     specCouncil: { members: ["route/claude-3", "route/gpt-4"], chair: "route/gemini-2" },
     phaseModels: { plan: "route/gpt-4", implement: "route/claude-3" }, escalationLoop: { implModel: "route/gpt-4:high" },
@@ -356,10 +366,10 @@ test("slot plans use active profile, exact settings and independent families, no
   assert.match(plan([{ ...seat, candidates: ["route/unavailable"] }]).blockers.join(" "), /route\/unavailable/);
   assert.match(plan([{ ...seat, candidates: ["route/gpt-4:invalid"] }]).blockers.join(" "), /invalid/);
   assert.equal(plan([{ ...seat, baseline: "route/claude-3" }]).slots[0].baselineSource, "user");
-  for (const n of [1, 2, 3]) {
-    assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, id: `draft-${n}`, round_id: String(n),
-      captured_at: `2025-01-0${n}T00:00:00Z`, inputs: { spec_before: `draft ${n}` } }));
-  }
+  const draft = (n, spec_before = `draft ${n}`) => assert.ok(writeReplaySnapshot(join(root, ".git"), {
+    ...snapshot, id: `draft-${n}`, round_id: String(n), captured_at: `2025-01-0${n}T00:00:00Z`, inputs: { spec_before },
+  }));
+  for (const n of [1, 2, 3]) draft(n);
   const full = plan([seat]);
   assert.equal(full.dispatchCount, 15);
   assert.deepEqual(full.slots[0].omitted, { "git-telemetry": 1 });
@@ -395,12 +405,178 @@ test("slot plans use active profile, exact settings and independent families, no
       assert.doesNotMatch(body, /route|gpt-4|claude-3|members\[1\]|gauntlet-replay|team-app/);
       assert.ok(body.includes(label === baselineLabel ? "report one" : "report two"));
     }
+    draft(3, "revised draft");
+    const revised = plan([seat]);
+    assert.deepEqual(revised.blockers, []);
+    assert.notEqual(revised.slots[0].selected[0].inputDigest, full.slots[0].selected[0].inputDigest);
+    assert.notEqual(revised.approvalDigest, full.approvalDigest);
+    assertReapproval(full, prepared, [seat]);
+    draft(3);
+    draft(4);
+    const newer = plan([seat]);
+    assert.deepEqual(newer.blockers, []);
+    assert.deepEqual(newer.slots[0].selected.slice(1), full.slots[0].selected.slice(0, 2));
+    assert.notEqual(newer.approvalDigest, full.approvalDigest);
+    assertReapproval(full, prepared, [seat]);
   } finally {
     execFileSync(process.execPath, [cli, "replay", "dispose", prepared.root], { env });
     assert.ok(!existsSync(prepared.root));
   }
   assert.throws(() => plan([seat], "--approved", out.approvalDigest), /reapproval/);
 });
+
+test("trial setup and blind judging reject changes to the primary, models, judge or verification command", t => {
+  const { dir, root, git, env, plan, assertReapproval } = fixture(t);
+  const clone = join(dir, "clone");
+  git("clone", "-q", root, clone);
+  git("-C", clone, "remote", "set-url", "origin", git("remote", "get-url", "origin"));
+  const seat = { repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"], verificationCommand: "make test" };
+  const judge = "route/gemini-2";
+  const before = plan([seat], "--judge", judge);
+  assert.deepEqual(before.blockers, []);
+  const run = plan([seat], "--judge", judge, "--approved", before.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  for (const [changes, model = judge, primary = root] of [
+    [{}, judge, clone],
+    [{ baseline: "other/vendor/gpt-5-20260601" }],
+    [{ candidates: ["other/vendor/gpt-5-20260601"] }],
+    [{}, "route/gemini-2:high"],
+    [{ verificationCommand: "make check" }],
+  ]) {
+    const matrix = [{ ...seat, ...changes }];
+    const args = ["--dir", primary, "--judge", model];
+    const after = plan(matrix, ...args);
+    assert.deepEqual(after.blockers, []);
+    assert.equal(after.repos[0].primary, primary);
+    assert.deepEqual(after.slots[0].selected, before.slots[0].selected);
+    assert.notEqual(after.approvalDigest, before.approvalDigest);
+    assertReapproval(before, run, matrix, ...args);
+  }
+  const invalidSlot = /Duplicate or unknown replay slot in matrix/;
+  assert.throws(() => plan([seat, seat], "--judge", judge, "--approved", before.approvalDigest), invalidSlot);
+  git("-C", clone, "remote", "set-url", "origin", "https://example.invalid/team/other.git");
+  const args = ["--dir", clone, "--judge", judge];
+  assert.throws(() => plan([seat], ...args), invalidSlot);
+  assertReapproval(before, run, [seat], ...args);
+});
+
+test("removing the sibling checkout of a selected session blocks trial setup and blind judging", t => {
+  const { dir, git, env, discover, plan, assertReapproval, writeCouncilSession } = fixture(t);
+  const linked = join(dir, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  writeCouncilSession(linked);
+  const session = discover("--role", member).cases.find(c => c.provenance === "session-transcript");
+  const matrix = [{ repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"], caseIds: [session.id] }];
+  const args = ["--judge", "route/gemini-2"];
+  const before = plan(matrix, ...args);
+  assert.deepEqual(before.blockers, []);
+  assert.equal(before.slots[0].selected[0].id, session.id);
+  const temp = env.TMPDIR;
+  env.TMPDIR = linked;
+  assert.throws(() => plan(matrix, ...args, "--approved", before.approvalDigest), /Replay temp location inside a source checkout/);
+  env.TMPDIR = temp;
+  const run = plan(matrix, ...args, "--approved", before.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  git("worktree", "remove", linked);
+  const after = plan(matrix, ...args);
+  assert.ok(!after.cases.some(c => c.id === session.id));
+  assert.match(after.blockers.join(" "), /missing cases/);
+  assert.equal(after.approvalDigest, undefined);
+  assertReapproval(before, run, matrix, ...args);
+});
+
+test("an uncommitted draft keeps its case ID after sibling removal", t => {
+  const { root, dir, git, discover } = fixture(t);
+  const linked = join(dir, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  const spec_path = join(linked, "service/doc/specs/draft.md");
+  assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, spec_path }));
+  const draft = () => discover("--role", member).cases.find(c => c.provenance === "captured-snapshot");
+  const before = draft();
+  assert.equal(before.inputRefs.specPath, "service/doc/specs/draft.md");
+  git("worktree", "remove", linked);
+  assert.deepEqual(draft(), before);
+});
+
+test("retained snapshots and primary sessions keep their spec and council base after sibling removal", t => {
+  const { root, dir, head, env, git, write, plan, writeCouncilSession } = fixture(t);
+  const custom = "service/proposals/change.md";
+  write(join(root, custom), "final");
+  git("add", custom); git("commit", "-qm", "proposal");
+  const linked = join(dir, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, spec_path: join(linked, spec) }));
+  writeCouncilSession(root, join(linked, custom));
+  const seat = { repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"] };
+  const replay = (caseIds, ...args) => plan([{ ...seat, caseIds }], "--judge", "route/gemini-2", ...args);
+  const defaults = replay();
+  const retained = defaults.cases.filter(c => c.provenance !== "git-telemetry");
+  assert.deepEqual(retained.map(c => c.provenance), ["captured-snapshot", "session-transcript"]);
+  assert.equal(retained[1].inputRefs.baseSha, head);
+  const ids = retained.map(c => c.id);
+  const before = replay(ids);
+  assert.deepEqual(before.blockers, []);
+  git("worktree", "remove", linked);
+  const after = replay();
+  assert.deepEqual(after.cases, defaults.cases);
+  assert.equal(after.approvalDigest, defaults.approvalDigest);
+  const run = replay(ids, "--approved", before.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  assert.equal(run.groups.length, ids.length);
+  for (const [group, { dispatch }] of run.groups.entries()) {
+    for (const task of dispatch.tasks) {
+      assert.equal(readFileSync(join(task.cwd, retained[group].inputRefs.specPath), "utf8"), "draft");
+      write(task.output, "report");
+    }
+    const pair = replay(ids, "--approved", before.approvalDigest, "--pair", JSON.stringify({ root: run.root, group, candidate: 1 }));
+    assert.equal(pair.dispatch.agent, "replay-judge");
+  }
+});
+
+for (const change of ["worktree addition", "worktree removal", "background telemetry"]) {
+  test(`trial setup and blind judging keep replay approval across ${change}`, t => {
+    const { root, dir, env, git, write, discover, plan, writeCouncilSession } = fixture(t);
+    const linked = join(dir, "linked");
+    const caseIds = [discover("--role", member).cases[0].id];
+    const seat = { repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"], caseIds };
+    const replay = (...args) => plan([seat], "--judge", "route/gemini-2", ...args);
+    if (change === "worktree removal") {
+      git("worktree", "add", "-q", "--detach", linked);
+      writeCouncilSession(linked);
+    }
+    const before = replay();
+    assert.deepEqual(before.blockers, []);
+    if (change === "worktree addition") git("worktree", "add", "-q", "--detach", linked);
+    if (change === "worktree removal") git("worktree", "remove", linked);
+    if (change === "background telemetry") {
+      const record = { schema: 1, run_id: "other", repo: seat.repo, spec: "doc/specs/other.md",
+        derived: { personas: { [member]: { models: ["past/model"] } } } };
+      write(join(root, "team/app/gauntlet/other.yaml"), JSON.stringify(record));
+      git("add", "team"); git("commit", "-qm", "record");
+      git("update-ref", "refs/telemetry/records", "HEAD"); git("reset", "-q", "--hard", "HEAD^");
+    }
+    const after = replay();
+    const [oldSlot] = before.slots, [slot] = after.slots;
+    assert.deepEqual(slot.selected, oldSlot.selected);
+    if (change === "background telemetry") {
+      assert.notEqual(slot.pooledRuns, oldSlot.pooledRuns);
+      assert.notDeepEqual(slot.historyModels, oldSlot.historyModels);
+    } else {
+      assert.notDeepEqual(after.repos[0].roots, before.repos[0].roots);
+      if (change === "worktree removal") {
+        assert.deepEqual(oldSlot.omitted, { "session-transcript": 1 });
+        assert.deepEqual(slot.omitted, {});
+      }
+    }
+    assert.equal(after.approvalDigest, before.approvalDigest);
+    const run = replay("--approved", before.approvalDigest);
+    t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+    for (const task of run.groups[0].dispatch.tasks) write(task.output, "report");
+    if (change === "worktree removal") git("worktree", "add", "-q", "--detach", join(dir, "another"));
+    const pair = replay("--approved", before.approvalDigest, "--pair", JSON.stringify({ root: run.root, group: 0, candidate: 1 }));
+    assert.equal(pair.dispatch.agent, "replay-judge");
+  });
+}
 
 test("check-plan separates missing inputs from rejections and accepts only the disposable spec", t => {
   const { root, env, write, git } = fixture(t);

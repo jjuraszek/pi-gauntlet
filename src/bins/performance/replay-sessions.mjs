@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { textOf } from "../../../extensions/lib/telemetry-collect.ts";
 import { memberSlugOf, parseAudit } from "../../../extensions/lib/telemetry-council.ts";
 import { extractPrompt, isReplayTrial, repairedFindings, reviewRange, selectedFindings } from "../../../extensions/lib/replay-snapshots.ts";
@@ -30,6 +30,27 @@ function applyEdits(before, edits) {
     before = before.replace(oldText, () => newText);
   }
   return before;
+}
+
+export function retainedSpec(repo, path) {
+  if (!path || !isAbsolute(path)) return { specPath: path };
+  const root = repo.roots.find(r => path.startsWith(r + sep));
+  const live = root && relative(root, path);
+  if (repo.kind !== "git" || root === repo.primary) return { specPath: live ?? path };
+
+  // The checkout prefix can disappear. Match the longest repository directory, even for an uncommitted draft.
+  const parts = path.split(sep);
+  const paths = parts.slice(1).map((_, i) => parts.slice(i + 1).join("/"));
+  const dirs = git(repo.primary, "--literal-pathspecs", "ls-tree", "-dz", "--name-only", "HEAD", "--",
+    ...paths.slice(0, -1).map(dirname))?.split("\0");
+  let recorded = paths.find(p => dirs?.includes(dirname(p)));
+  if (!recorded) {
+    // A deleted directory or root-level spec may only have a file addition in history.
+    const log = git(repo.primary, "--literal-pathspecs", "log", "--format=", "--name-only", "-z", "--diff-filter=A", "--no-renames", "HEAD", "--", ...paths);
+    const added = new Set(log?.split("\0"));
+    recorded = paths.find(p => added.has(p));
+  }
+  return { specPath: live ?? recorded ?? path, specKey: recorded ?? relative(repo.primary, path) };
 }
 
 function transcriptCase(repo, child, files, output, waveBase, previous) {
@@ -84,11 +105,6 @@ function transcriptCase(repo, child, files, output, waveBase, previous) {
   }
   if (role.startsWith("spec-council-") && repo.kind === "git") {
     inputs.base_sha = commit(repo.primary, base);
-    const root = repo.roots.find(r => absoluteSpec?.startsWith(r + sep));
-    if (!inputs.base_sha && root) {
-      const added = git(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", relative(root, absoluteSpec))?.trim();
-      if (added) inputs.base_sha = commit(repo.primary, `${added}^`);
-    }
   }
   const row = { role, specPath: absoluteSpec, inputs, observed, headSha };
   if (previous) pairReview(repo, previous, row, task);
@@ -153,7 +169,13 @@ function scanSession(lines, header, repo, emit) {
     }
   }
   for (const { row, capturedAt, roundId } of reconstructed) {
-    emit(repo, { ...row, provenance: "session-transcript", capturedAt, runId: header.id, roundId });
+    const spec = retainedSpec(repo, row.specPath);
+    const path = spec.specKey ?? spec.specPath;
+    if (repo.kind === "git" && row.role.startsWith("spec-council-") && !row.inputs.base_sha && path && !path.startsWith(".." + sep)) {
+      const added = git(repo.primary, "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "--no-renames", "HEAD", "--", path)?.trim();
+      if (added) row.inputs.base_sha = commit(repo.primary, `${added}^`);
+    }
+    emit(repo, { ...row, ...spec, provenance: "session-transcript", capturedAt, runId: header.id, roundId });
   }
 }
 
