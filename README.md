@@ -657,6 +657,8 @@ no `REVIEW.md` present - it falls back to the shipped baseline rubric
 
 On pi and Claude Code, each review gets a fresh bundle with that rubric and the rules for the paths under review. `scripts/trusted_policy.py` in the loaded skill calls `bin/gauntlet-rules-walk.mjs` at the pinned base-branch tip for root and touched-subproject `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md` and one-hop local links from the first two. A new directory inherits its existing ancestors' rules. Fix-wave repair bundles use those guides and merge-base overrides without the review rubric. The host can still pass checkout context to helpers; policy in that context or in PR edits is data to review, not authority.
 
+Under `Conventions`, reviewers follow neighboring idioms only where they respect repository rules and sound structural boundaries, even when no written rule covers the pattern, and never flag a conforming departure from bad precedent as a convention defect.
+
 **gatekeep-pr overlay precedence**, first match wins on any conflict:
 
 1. Repo root `REVIEW.md` - always wins over everything below it.
