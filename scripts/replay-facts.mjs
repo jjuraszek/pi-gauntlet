@@ -12,7 +12,7 @@ const assessed = new Map([
   ['gauntlet/ticket-all-rows-sorted', '1d3d1bdcf298b676c7aa5ab40afc3e3516e5c7de06412182927945e9a032f5fd'],
   ['gauntlet/pr-body-drafted-row', '430d4ff589c2134910a8e1cae0bb60045a5dd79c646161876d954592921d4f49'],
   ['gauntlet/post-action-sorted', 'd903932f209a1672e2b8338b50543d3b020e5ca5a48f282a17d8f18c11826eb3'],
-  ['gauntlet/handoff-follows-pointer', '7a285392904f0461c4524ef74838cbdf0464d4f55e0205fdff1ff4cec658f372'],
+  ['gauntlet/handoff-follows-pointer', '058570c828b9b14f9418dd5f7c3cebaa0f51d3d270d223906aee1073642ea2fd'],
   ['gauntlet/ordinary-request-no-run', '03f377078eb38f86de9045db39fbdeb0f1bff155396ecac34f239a1a6626ec41'],
   ['shape-ticket/venue-stripped', 'e0090e71cbc4b1a6126ba4307e1342f82721ebe9943ffe51ddd19662ff93e62b'],
   ['shape-ticket/integration-sort', '1c9f213a87a06978b322ab791fe39c52280f981e8a6634504d45196a0b347ada'],
