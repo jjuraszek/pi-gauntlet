@@ -23,15 +23,25 @@ test('named action authorization keeps the persona and decision contracts', () =
   assert.match(persona, /Apply step 5's action authorization before running a check/);
 });
 
+test('workers walk actual targets before editing only when the dispatch supplies the walker', () => {
+  for (const worker of [persona, read('../agents/implementer.md')]) {
+    assert.match(worker, /`rules-walk:`.*`node <rules-walk> --worktree \. --path <target> \.\.\.`.*actual target paths.*before the first edit.*read.*`Rules:`/i);
+    assert.match(worker, /Without `rules-walk:`, use supplied `Rules:` only and run no walk/);
+    assert.doesNotMatch(worker, /`rules:`/);
+  }
+});
+
 test('workers fix the owning cause and report edits outside their scope through their own contract', () => {
   const waves = read('../agents/implementer.md').split('## Workflow\n')[1].split('\nBefore writing new code')[0];
   const loop = persona.split('## Procedure\n')[1].split('\nBefore writing new code')[0];
   for (const workflow of [waves, loop]) {
-    assert.match(workflow, /Match neighboring code idioms.*refine existing abstractions.*redesign/i);
+    assert.match(workflow, /`Rules:`.*structural boundaries ahead of neighboring code.*no written rule.*idioms only where they conform.*refine existing abstractions.*redesign/i);
     assert.match(workflow, /Validate once at the owning boundary.*no defensive fallbacks for impossible states/);
     assert.match(workflow, /failing test or review finding.*fix the owning cause.*special-casing the symptom/);
     assert.match(workflow, /fix or abstraction refinement requires an edit outside/);
   }
+  assert.match(read('../agents/implementer.md'), /unrelated issues.*surrounding debt.*follow-ups.*`Status: DONE`.*`DONE_WITH_CONCERNS`/);
+  assert.match(loop, /surrounding debt.*second slot.*200 characters.*no extra lines/);
   assert.match(waves, /outside the assigned `Files:`.*return `NEEDS_CONTEXT` or `BLOCKED` without editing/);
   assert.doesNotMatch(waves, /loop row|row <n>|\bpassed\b/);
   assert.match(loop, /outside the target row or leg checkout.*`row <n> failed` without editing.*cause in `evidence`.*retry guidance in the third slot/);
@@ -43,7 +53,7 @@ test('both workers keep one ordered reuse ladder with local returns immediately 
     const blocks = text.split('\n\n');
     const rule = blocks[blocks.indexOf('## Three-scenario TDD') - 1];
     assert.equal(text.split('Before writing new code').length, 2);
-    assert.match(rule, /^Before writing new code.*\(1\) Skip the piece when the behavior is met.*\(2\).*search for declarations by name.*call sites.*call a fit.*\(3\) Use the standard library or a dependency the edited package already declares.*When none fits.*neighboring files/);
+    assert.match(rule, /^Before writing new code.*\(1\) Skip the piece when the behavior is met.*\(2\).*search for declarations by name.*call sites.*call a fit.*\(3\) Use the standard library or a dependency the edited package already declares.*When none fits.*conforming.*neighboring files/);
     assert.match(rule, /Search for and call supported interfaces outside your edit scope without escalating/);
     assert.match(rule, /add a parameter whose default preserves current calls only in a file you may edit/);
     return rule;
