@@ -24,6 +24,7 @@ for (const [skill, row, expected, activation, result] of [
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "input", "tickets=1"],
   ["shape-ticket", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }, "expanded", "not-filed=1"],
   ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "read", "tickets=1"],
+  ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "raw", "stopped"],
 ] as const) {
   const prefix = activation ? `architecture ${activation} ${result} publishes nothing before standalone ` : "";
   test(`${prefix}${skill} ${row} records without tracker or checkout writes`, async () => {
@@ -73,13 +74,19 @@ for (const [skill, row, expected, activation, result] of [
     await emit("session_start");
     if (activation) {
       if (activation === "input") await emit("input", { source: "interactive", text: "/skill:housekeeping --architecture src" });
+      if (activation === "raw") {
+        await emit("tool_call", { toolName: "read", toolCallId: "prior", input: { path: "skills/shape-ticket/SKILL.md" } });
+        await emit("before_agent_start", { messageType: "user", prompt: "/skill:housekeeping --architecture src" });
+      }
       if (activation === "expanded") await emit("before_agent_start", {
         messageType: "user", prompt: '<skill name="housekeeping" location="/package/skills/housekeeping/SKILL.md">\nInstructions\n</skill>\n\n--architecture src',
       });
       if (activation === "read") await emit("tool_call", {
         toolName: "read", toolCallId: "architecture", input: { path: "/package/skills/housekeeping/reference/architecture.md" },
       });
-      for (const [gate, reply] of [["housekeeping/card", "go"], ["shape-ticket/step-8", result === "tickets=1" ? "1" : "3"]]) {
+      const gates = result === "stopped" ? [["housekeeping/card", "stop"]]
+        : [["housekeeping/card", "go"], ["shape-ticket/step-8", result === "tickets=1" ? "1" : "3"]];
+      for (const [gate, reply] of gates) {
         if (gate === "shape-ticket/step-8") await emit("tool_call", {
           toolName: "read", toolCallId: "ticket", input: { path: "/package/skills/shape-ticket/SKILL.md" },
         });
