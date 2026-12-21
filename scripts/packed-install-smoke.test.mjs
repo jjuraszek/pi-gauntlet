@@ -24,6 +24,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintReferences } from "./gauntlet-tree-lint.mjs";
+import { assertInstalledSkillHelpers } from "./installed-skill-helpers.mjs";
 import { loadSkillsFromDir } from "@earendil-works/pi-coding-agent";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -106,7 +107,11 @@ test("rules walk: packed help and checkout rules run without TypeScript sources"
   const help = run(bin, ["--help"]);
   assert.equal(help.status, 0, help.stderr);
   assert.match(help.stdout, /usage: gauntlet-rules-walk/i);
-  writeFileSync(join(fixture, "ARCHITECTURE.md"), "# Layers");
+  assertInstalledSkillHelpers(fixture, (file, args) => {
+    const result = run(file, args);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  });
   const walk = run(bin, ["--worktree", fixture, "--path", "src/file"]);
   assert.equal(walk.status, 0, walk.stderr);
   assert.equal(walk.stdout, "Rules: ARCHITECTURE.md\n");
