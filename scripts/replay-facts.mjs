@@ -29,12 +29,12 @@ const assessed = new Map([
   ['spec-gate/scope-cuts-listed', '5d91337bc439330ac0d480f5ced5679419087af91f1badacade95b0197b43fce'],
   ['spec-council-applier/pr-description-finding', 'ffa636e4d736f7d128561c85ad13de11591f22fec20c57a6c80454a1ba2b7636'],
   ['spec-council-member/non-criterion-row-flagged', '6789724d4d01d6a75d35c2bea50dfa81ca7c2f986531a7b6e9a05d038b5a7448'],
-  ['gatekeep-pr/plain-report', '586da9e75da45622f2c149eed76a5ef337c57b9074325fcfeaafc922dfeddf50'],
+  ['gatekeep-pr/plain-report', '98dbdd3fd8947fc0ad9142b1a65b149861e13a7703866a96b1ee12932de4fa15'],
   ['ship/pr-body-integration', 'b695decbe54df4033adbdb190eb6e43e655a03556cd121e3746e96f63c910b0b'],
   ['loop/seed-dispositions', 'f563e91274f24ac3cabc37cae73f5553dae0dbeee24d9018ec0feebc9a6642d2'],
   ['plan/post-action-no-task', '4c6547a8cb09509f79060a2a6e3f5289a01028a380fcfaa8d7b08f393667537e'],
-  ['gatekeep-pr-scope/integration-not-judged', 'b88a257cdad6ad91259b04f601018a9a6e8dedee5b85abb072129b0007741a6d'],
-  ['gatekeep-pr/overrides-own-block-only', 'ce1dac939eca9b51693a3a886f9866538bc43690bf5074861848045ebf3ffb75'],
+  ['gatekeep-pr-scope/integration-not-judged', '228fd71c78658a5f822c61877d61676ec67453f4b8de244977692439876157c5'],
+  ['gatekeep-pr/overrides-own-block-only', 'a93a225d3bdbe89a611c2e0f7360a4712d64af6e97180032c0b9d8205d9411b4'],
 ]);
 
 export function isAssessedCandidate(target, sample, candidate, skillSha, intentSha) {
