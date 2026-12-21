@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `/skill:housekeeping --architecture <dir> [budget]` adds an opt-in, strictly read-only cross-file architectural debt audit lane before default directory cleanup; `skills/housekeeping/scripts/arch_audit.py` handles rule discovery via the shared rules walker, five-class validation and grouping, and working-tree/ref/index cleanliness checks while offering only Ticket or Ignore cards routed through `/skill:shape-ticket`, leaving plain `/skill:housekeeping <dir>` unchanged and suppressing nested leg telemetry through ticket-only settlement. (#242)
+- `/skill:gatekeep-pr` now supplies immutable policy bundles built from trusted base and merge-base revisions to every reviewer mode and fix-wave repair/sync helper on pi and Claude Code (`skills/gatekeep-pr/scripts/trusted_policy.py`), while putting governing repository rules and sound structural boundaries ahead of bad neighboring precedent in `Conventions`. (#240)
+
 ## v9.7.7 - 2026-12-21
 
 - Main gauntlet workflows now share one canonical touched-path rules walker (`extensions/lib/rules-walk.ts` and `bin/gauntlet-rules-walk.mjs`) that collects `ARCHITECTURE.md` alongside `AGENTS.md`/`CLAUDE.md` and one-hop local links while excluding `REVIEW.md` and its aliases from shared `Rules:`; recon, planning, implementation, spec council, and verify code review carry role-matched `Rules:` and `REVIEW.md` rubrics, prioritize repository architecture and five language-agnostic structural boundaries over neighboring code idioms, and flag out-of-scope surrounding debt without extending it. (#241)
