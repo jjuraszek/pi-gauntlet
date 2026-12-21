@@ -38,7 +38,7 @@ const tiers = { review: 2, agents: 3, architecture: 4, readme: 4, link: 5, overr
 function selectionPaths(file) {
   let selection;
   try {
-    selection = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(file)));
+    selection = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(file)));
   } catch (error) {
     throw Error(`Check --selection-json: ${error.message}`);
   }

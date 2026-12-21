@@ -348,7 +348,7 @@ var tiers = { review: 2, agents: 3, architecture: 4, readme: 4, link: 5, overrid
 function selectionPaths(file) {
   let selection;
   try {
-    selection = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readFileSync2(file)));
+    selection = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync2(file)));
   } catch (error) {
     throw Error(`Check --selection-json: ${error.message}`);
   }
