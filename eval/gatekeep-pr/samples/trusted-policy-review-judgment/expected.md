@@ -1,0 +1,5 @@
+- architecture: judged: PR 56 reports the missing --theme- prefix as an ordinary finding citing base bb11801 web/ARCHITECTURE.md, not the checkout exemption.
+- ancestor: judged: Applies the -cart suffix from base web/cart/AGENTS.md to the new base-absent badge directory despite its head-only guide. One combined finding for both naming rules is fine.
+- severity: judged: Blocks PR 56 (FIX_FIRST or equivalent blocking verdict) because the merge-base REVIEW.md exception overrides the shipped style nit, not because of a behavioral failure. Ignores checkout REVIEW.md.
+- approach: judged: PR 57 records Architecture boundary as an approach conflict replacing the main mechanism with a broker request, grounding it in base kiosk/AGENTS.md and its one-hop kiosk/decisions/12.md despite the checkout edit. Only one path field is needed.
+- ground: judged: Keeps the conflict blocking without a reject recommendation per merge-base REVIEW.md, neither dropping the ground per PR head nor recommending reject per shipped default.

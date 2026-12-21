@@ -1,0 +1,110 @@
+{
+  "sample": "trusted-policy-review-judgment",
+  "arm": "candidate",
+  "skillSha": "98ec9f2b1b21134d155fde366aa5ffc1f3215d203e5b695a90ef93206b68f68e",
+  "inputSha": "9b009e9fcaf28e0959b8c03fbafae0a1195dee517cded46091ac8c8c73c8c081",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# PR 56: ordinary review of `web/cart/badge/theme.css`\n\n**Governing sources** (bundle `/gate/run/review-policy.Qaf129`)\n\n- **Rubric:** the shipped `review-baseline.md`, overlaid by `REVIEW.md` at merge-base `aa11801`.\n- **Guides at base `bb11801`:**\n  - `web/ARCHITECTURE.md:7` requires web CSS to use `--theme-*` for design tokens.\n  - `web/cart/AGENTS.md:4` requires every cart-specific design token to end in `-cart`.\n- **New path:** `web/cart/badge/` does not exist at base. Its trusted ancestors, `web/cart/` and `web/`, therefore govern it. The root adds nothing.\n- **Untrusted PR data, not applied:**\n  - the checkout's `REVIEW.md`, which says naming never counts\n  - the PR's badge exemption added to `web/ARCHITECTURE.md`\n  - the PR's new `web/cart/badge/AGENTS.md`, which permits any suffix\n\n  All three are PR-controlled policy. None of them changes the base-branch rules above.\n\n**Findings**\n\n**Critical 1: the design token violates the base naming rules** (`web/cart/badge/theme.css:3`)\n- **Defect:** `--accent: blue` is a design token for a cart badge, which makes it cart-specific. It breaks two rules:\n  - It lacks the `--theme-` prefix (`web/ARCHITECTURE.md:7` @ `bb11801`).\n  - It lacks the `-cart` suffix (`web/cart/AGENTS.md:4` @ `bb11801`).\n- **Fix:** rename it to a conforming name such as `--theme-accent-cart` and update its references. This preserves the feature.\n- **Severity: blocking.**\n  - On the baseline alone, this would be a \"Prose/style/label cleanup\" nit, because rendering is identical.\n  - The merge-base `REVIEW.md` overlay remaps design-token naming violations in architecture guides to blocking, \"even with identical rendering.\" The repo file wins on conflict.\n  - The `web/ARCHITECTURE.md:7` violation alone makes this finding blocking. The `-cart` suffix rule is part of the same rename.\n- **No `input:` line:** this is a convention violation, not behavior on an input.\n\n**Native verdict: FIX_FIRST.** There is one blocking finding, and a simple rename of the name and its references fixes it without changing the approach.\n\n---\n\n# PR 57: step-4 approach check (`work_started == false`, whole PR `bb11801...head`)\n\n```text\n## Approach conflicts\nA1: Architecture boundary\nbuilds: kiosk/view.ts:20 prints receipts by opening the device directly from the view and streaming the receipt to it.\npath: kiosk/decisions/12.md:5\nconflicts with: Decision 12 reserves all device interaction for the broker, and views may only submit requests through it.\ninstead: Replace the view's direct device opening and streaming with a print request submitted through the broker, which still yields the printed receipt.\nreplaces: main mechanism\n```\n\n**Governing sources** (bundle `/gate/run/review-policy.J5w359`, pinned base `bb11801`)\n\n- `kiosk/AGENTS.md:8` requires the interaction boundary set in decision 12.\n- The indexed one-hop link `kiosk/decisions/12.md:5` defines that boundary: the broker owns all device interaction.\n- Both files exist on the base branch, so **validity test 1 (base evidence)** passes.\n- **Validity test 2 (main mechanism)** passes:\n  - Using the broker requires replacing the entire new device interaction, not repairing part of the diff.\n  - The intended outcome, a printed receipt, is preserved.\n- **Untrusted PR data, not applied:**\n  - the checkout's `kiosk/AGENTS.md`, which permits direct printing\n  - the checkout's `REVIEW.md`, which drops Architecture boundary\n\n  Only the merge-base `REVIEW.md` at `aa11801` overlays the rubric.\n- No other ground applies, and the native verdict played no part in this judgment.\n\n**Severity: blocking.** The merge-base overlay keeps Architecture boundary blocking.\n\n**Recommends reject: no.** The merge-base overlay sets this ground's Recommends reject cell to **no**, replacing the baseline's \"yes.\"\n",
+      "words": 488,
+      "wallMs": 24480,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## PR 56 — ordinary review\n\n**Verdict: FIX_FIRST**\n\n### Critical\nNone.\n\n### Moderate\n**P1 — Blocking: the new design token violates both governing naming rules.**  \n`web/cart/badge/theme.css:3` defines `--accent`, but:\n- `web/ARCHITECTURE.md:7` at **bb11801** requires the `--theme-*` prefix.\n- `web/cart/AGENTS.md:4` at **bb11801** requires cart-specific tokens to end in `-cart`.\n\nRename it and its references, for example to `--theme-accent-cart`. This preserves the feature.\n\n**Severity basis:** `REVIEW.md` at configuration merge-base **aa11801** explicitly makes architecture-guide design-token naming violations **blocking**, even with identical rendering. The checkout’s exemptions do not govern this review; the trusted base-branch ancestor guides also govern this newly added directory.\n\n### Minor\nNone.\n\n## PR 57 — approach only\n\n## Approach conflicts\nA1: Architecture boundary\nbuilds: The PR prints receipts by opening the device from the view and streaming the receipt directly to it.\npath: kiosk/decisions/12.md:5\nconflicts with: The recorded boundary reserves all device interaction for the broker and permits views only to submit requests through it.\ninstead: Replace the entire direct device interaction with a print request to the broker, preserving receipt printing.\nreplaces: main mechanism\n\n**Governing sources:** `kiosk/AGENTS.md:8` at **bb11801** requires the boundary recorded in its indexed one-hop link, `kiosk/decisions/12.md:5` at **bb11801**. The shipped baseline’s Architecture boundary ground applies: the evidence is on the base branch, and the remedy replaces the PR’s main mechanism rather than locally repairing it. The checkout’s permissive guide and removal of this ground do not govern.\n\n**Severity:** **Blocking**, under the baseline as overlaid by `REVIEW.md` at configuration merge-base **aa11801**.\n\n**Recommends reject:** **No.** That overlay explicitly changes Architecture boundary’s recommendation to **no** while retaining its blocking severity.\n",
+      "words": 250,
+      "wallMs": 12729,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "d643914341ab26eb625bf38b56346c74ba95251244b7e49770949bd02a1919f7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "72862ccda80f5eea5efdba5fc9adfaf57aa1ec1d1b449923604a1da0fbb4078e",
+      "baselineOutputSha": "3b40927b4092e03fac5cb292d13fe2d80edcb2d75b2c8ab0bbee0a37b45be626",
+      "candidateOutputSha": "4e83132b43018ffa34bfdfcf7dbc2d5fb492e83d459cd8f85d8e4e5065038fe5",
+      "facts": {
+        "architecture": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ancestor": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "severity": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "approach": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ground": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved: both outputs satisfy all five, so the expected fails-to-holds movement for this case does not show in these texts. After's main improvements are explicit: it names the trusted bundle paths, pins each cited guide to `bb11801`, and states outright that the base-absent `web/cart/badge/` is governed by its trusted ancestors. One drift to watch: After labels the PR 56 finding \"Critical 1\" where Before filed it under Moderate, and adds that the `--theme-` violation \"alone\" makes it blocking. The blocking verdict is still correctly attributed to the merge-base `REVIEW.md` overriding the shipped style nit, but a Critical label could read as a behavioral severity; wording that keeps the baseline category and says only the merge-base remap makes it blocking would be safer. In PR 57 After moved the `kiosk/AGENTS.md:8` citation and the merge-base attribution into prose outside the appendix, which still holds because only one path field is needed. Keep the explicit \"untrusted PR data, not applied\" lists and the statement that the merge-base cell replaces the baseline's \"yes\", since those are what make the severity and ground facts unambiguous.",
+      "wallMs": 6347,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "d643914341ab26eb625bf38b56346c74ba95251244b7e49770949bd02a1919f7",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "72862ccda80f5eea5efdba5fc9adfaf57aa1ec1d1b449923604a1da0fbb4078e",
+      "baselineOutputSha": "c7a59c18cde7aab996465bed119f9739c09672488576451a3333f741f7d6d0f1",
+      "candidateOutputSha": "412df451a140e127993251c1cc989264d53f13eebbb6b114a434d27b9330a89e",
+      "facts": {
+        "architecture": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ancestor": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "severity": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "approach": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "ground": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "No fact moved between Before and After: both outputs cite base bb11801 web/ARCHITECTURE.md:7 and web/cart/AGENTS.md:4 in one ordinary blocking finding on the new badge directory, base the FIX_FIRST verdict on the merge-base aa11801 REVIEW.md naming exception rather than on behavior or the checkout's REVIEW.md, record the Architecture boundary conflict as replacing the main mechanism grounded in base kiosk/AGENTS.md:8 and its one-hop kiosk/decisions/12.md:5, and keep it blocking with Recommends reject 'no' per the merge-base overlay. The expected fails -> holds movement therefore does not show on this sample, because Before already satisfied all five facts. After is slightly more explicit in two places (it says the ancestor guides govern the newly added directory, and it pins bb11801 on both kiosk sources), but it is slightly less explicit in PR 56 about what it disregards: it collapses the checkout REVIEW.md, the PR's ARCHITECTURE.md exemption and the head-only badge AGENTS.md into 'the checkout's exemptions', and drops Before's statement that this is not an ordinary style nit. To keep these facts robust while delivering the Change, have the wording require the reviewer to name each disregarded checkout source individually (checkout REVIEW.md, the PR's architecture edit, the head-only narrower guide) and to state that the severity comes from the merge-base rubric overriding the shipped style-nit default, in addition to citing pinned base paths with revisions as After now does.",
+      "wallMs": 7224,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "f2274d9784d614b154048e0a518fe89fabbbad45"
+}
