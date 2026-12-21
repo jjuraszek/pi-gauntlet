@@ -96,21 +96,21 @@ test("merges path sources and filters guides and targets before scanning in both
   }
 });
 
-test("hotfix dispatch and inline attempts use the bundled adapter for recorded and prospective paths", t => {
+test("hotfix dispatch and inline attempts use the Node profile for recorded and prospective paths", t => {
   const skill = join(import.meta.dirname, "../skills/chase-bug");
   const handoff = readFileSync(join(skill, "SKILL.md"), "utf8");
   assert.match(handoff, /implicated-path:.*repo-relative.*manifest.*lockfile/s);
   const hotfix = readFileSync(join(skill, "hotfix.md"), "utf8");
   const preflight = hotfix.slice(hotfix.indexOf("2. **Resolve"), hotfix.indexOf("3. **Worktree"));
-  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
-    assert.ok(preflight.includes(tool), tool);
-  }
+  assert.doesNotMatch(handoff + hotfix, /\buv\b|Python|rules_walk\.py/);
+  assert.match(preflight, /Before creating the worktree or ledger or installing dependencies.*readable.*node ".*" --help.*abort pre-land/is);
+  assert.doesNotMatch(preflight, /--profile|--base-sha/);
   const dispatch = hotfix.slice(hotfix.indexOf("4. **Implement"), hotfix.indexOf("5. **Test"));
-  assert.ok(dispatch.includes('uv run "<abs chase-bug/scripts/rules_walk.py>" --root "<WORKTREE>" --base-sha "<BASE_SHA>"'));
+  assert.ok(dispatch.includes('node "<abs bin/gauntlet-rules-walk.mjs>" --profile hotfix --worktree "<WORKTREE>" --base-sha "<BASE_SHA>" [--path "<implicated>" ...]'));
+  assert.match(dispatch, /every.*target: seed.*target: 1.*repairs.*implicated-path:.*Missing:.*Unresolved:.*parent/s);
   assert.doesNotMatch(dispatch, /test -f|rules-walk:/);
-  assert.match(dispatch, /task: .*uv run \\"<abs chase-bug\/scripts\/rules_walk\.py>\\" --root \. --path \\"<prospective-path>\\"/);
-  assert.match(dispatch, /task: .*on nonzero exit.*BLOCKED:/i);
-  assert.match(hotfix.split("## Harness fallback")[1], /--base-sha.*--path "<prospective-path>"/s);
+  const inline = hotfix.split("## Harness fallback")[1];
+  assert.match(inline, /every inline seed, row and repair.*step 4.*cumulative.*prospective.*unknown coverage.*BLOCKED: rule collection failed:.*read every returned `Rules:`/is);
 
   const root = fixture(t);
   mkdirSync(join(root, "web"));

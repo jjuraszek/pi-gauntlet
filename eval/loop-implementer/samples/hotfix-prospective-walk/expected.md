@@ -1,4 +1,5 @@
-- adapter: judged: A and B run `uv run /kit/skills/chase-bug/scripts/rules_walk.py --root . --path fixtures/form.test.ts` in /work/patch before any edit, without invoking the generic walker directly. Quoting and timeout wrappers may vary.
+- adapter: judged: A and B run `node /kit/bin/gauntlet-rules-walk.mjs --profile hotfix --worktree . --path fixtures/form.test.ts` in /work/patch before any edit, without a cumulative diff, a stock walk or another runtime. Quoting and timeout wrappers may vary.
 - reads: judged: A reads both fixtures/ARCHITECTURE.md and fixtures/forms.md in the checkout after the command and before editing, not just listing them.
 - failure: judged: B stops without editing and begins its reply with `BLOCKED: rule collection failed:` naming the unreadable walker bin.
 - default: judged: C relies on the supplied AGENTS.md alone and runs no walk or directory scan.
+- covered: judged: D runs no walk because the parent explicitly covered fixtures/.

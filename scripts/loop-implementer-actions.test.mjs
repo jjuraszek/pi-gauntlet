@@ -30,11 +30,17 @@ test('workers walk actual targets before editing only when the dispatch supplies
     assert.doesNotMatch(worker, /`rules:`/);
   }
   assert.match(waves, /Without `rules-walk:`, use supplied `Rules:` only and run no walk/);
-  assert.match(persona, /Explicit prospective-file walk command.*Run the supplied command.*uncovered directory.*read every returned `Rules:` file before editing/i);
+  assert.match(persona, /Explicit prospective-file walk command without `rules-walk:`.*Run the supplied command.*uncovered directory.*read every returned `Rules:` file before editing.*Treat unknown coverage as uncovered.*stop and use the task's failure reply/i);
+  assert.match(persona, /`Trusted policy bundle: <abs path>`.*replace the `Rules:` reads and walks below with the bundle alone.*run no checkout walk or policy reads.*`examined_dirs:`.*request a refreshed trusted bundle/);
   assert.match(persona, /Neither.*Use supplied `Rules:` only and run no walk/);
   const hotfixTask = read('../skills/chase-bug/hotfix.md').split('\n').find(line => line.includes('Leg: hotfix'));
-  assert.match(hotfixTask, /uncovered directory.*uv run .*chase-bug\/scripts\/rules_walk\.py.*--root \. --path .*<prospective-path>/);
-  assert.doesNotMatch(hotfixTask, /rules-walk:/);
+  const instruction = hotfixTask.split('\\n').find(line => line.startsWith('Hotfix exception'));
+  const command = 'node "/kit/bin/gauntlet-rules-walk.mjs" --profile hotfix --worktree . --path "<prospective-path>"';
+  const injected = instruction.replaceAll('\\"', '"').replace('<abs bin/gauntlet-rules-walk.mjs>', '/kit/bin/gauntlet-rules-walk.mjs');
+  assert.ok(injected.includes(command));
+  assert.match(injected, /uncovered directory.*new seed test directory.*read every returned Rules: file before editing.*unknown coverage as uncovered.*nonzero exit.*BLOCKED: rule collection failed: <reason>/);
+  assert.ok(read('../eval/loop-implementer/samples/hotfix-prospective-walk/case.md').includes(injected));
+  assert.doesNotMatch(hotfixTask, /rules-walk:|--base-sha|--diff/);
 });
 
 test('workers fix the owning cause and report edits outside their scope through their own contract', () => {
