@@ -68,19 +68,39 @@ def test_hotfix_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     ]
 
 
-@pytest.mark.parametrize("overrides", [None, "gauntlet.md"])
-def test_root_only(tmp_path: Path, overrides: str | None):
-    if overrides:
-        (tmp_path / overrides).touch()
+@pytest.mark.parametrize("target", [None, "gauntlet.md", "REVIEW.md", "review-baseline.md"])
+def test_root_only(tmp_path: Path, target: str | None):
+    if target:
+        (tmp_path / target).touch()
+        if target != "gauntlet.md":
+            (tmp_path / "gauntlet.md").symlink_to(target)
     result = walk(tmp_path)
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == [f"Rules: {overrides or 'none'}", "Unresolved: true"]
+    assert result.stdout.splitlines() == [
+        "Rules: gauntlet.md" if target == "gauntlet.md" else "Rules: none",
+        "Unresolved: true",
+    ]
 
 
-@pytest.mark.parametrize("args", [("--path", "/outside"), ("--path", "web/../../outside"), ("--base-sha", "bad")])
+@pytest.mark.parametrize(
+    "args", [("--path", "/outside"), ("--path", "web/../../outside"), ("--base-sha", ""), ("--base-sha", "deadbeef")]
+)
 def test_invalid_inputs(tmp_path: Path, args: tuple[str, str]):
     (tmp_path / "AGENTS.md").touch()
     result = walk(tmp_path, "--path", "file", *args)
+    assert result.returncode != 0
+    assert result.stderr.strip()
+    assert not result.stdout
+
+
+@pytest.mark.parametrize("truncated", [False, True])
+def test_missing_node_or_truncated_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, truncated: bool):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    if truncated:
+        node = tmp_path / "node"
+        node.write_text('#!/bin/sh\necho \'{"rules": ["AGENTS.md"]\'\n')
+        node.chmod(0o755)
+    result = walk(tmp_path)
     assert result.returncode != 0
     assert result.stderr.strip()
     assert not result.stdout

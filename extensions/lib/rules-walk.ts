@@ -179,10 +179,13 @@ export function walkRules(options: WalkOptions) {
   const excluded = (path: string) => exclusions.has(path.toLowerCase()) || exclusions.has(posix.basename(path).toLowerCase());
   function optional(path: string) {
     const entry = source.lookup(path);
-    return entry && entry !== "blocked" && entry.kind === "file" ? entry.path : null;
+    if (!entry || entry === "blocked" || entry.kind !== "file") return;
+    // Keep the identity of an excluded rubric, and stop at the first overrides file even when excluded.
+    return { canonical: entry.path, admitted: excluded(path) || excluded(entry.path) ? null : entry.path };
   }
-  const review = optional("REVIEW.md");
-  const isRubric = (path: string) => posix.basename(path) === "REVIEW.md" || path === review;
+  const rubric = optional("REVIEW.md");
+  const review = rubric?.admitted ?? null;
+  const isRubric = (path: string) => posix.basename(path) === "REVIEW.md" || path === rubric?.canonical;
 
   function admit(dir: string, target: string, guide = false, governingDir = dir || ".") {
     if (!target.endsWith(".md")) return;
@@ -242,13 +245,13 @@ export function walkRules(options: WalkOptions) {
     } else if (rule !== "root only - paths unresolved") admit("", rule);
   }
 
-  const readme = options.includeReadme ? optional("README.md") : null;
-  if (options.includeReview && review && !excluded("REVIEW.md") && !excluded(review)) scan("REVIEW.md", review);
-  if (readme && !excluded("README.md") && !excluded(readme) && !isRubric(readme)) scan("README.md", readme);
+  const readme = options.includeReadme ? optional("README.md")?.admitted ?? null : null;
+  if (options.includeReview && review) scan("REVIEW.md", review);
+  if (readme && !isRubric(readme)) scan("README.md", readme);
   return {
     mode: rev === undefined ? "checkout" : "rev", rev: rev ?? null, pathsUnresolved: !paths.length,
     rules: [...rules.keys()], entries: [...rules.values()], missing: [...missing],
-    ...(options.includeOverrides && { overrides: OVERRIDE_LOCATIONS.values().map(optional).find(Boolean) ?? null }),
+    ...(options.includeOverrides && { overrides: OVERRIDE_LOCATIONS.values().map(optional).find(Boolean)?.admitted ?? null }),
     ...(options.includeReview && { review }),
     ...(options.includeReadme && { readme }),
   };

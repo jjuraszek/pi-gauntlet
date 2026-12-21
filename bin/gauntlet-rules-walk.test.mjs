@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -83,6 +83,32 @@ test("merges path sources and filters guides and targets before scanning in both
     assert.equal(disabled.status, 0, disabled.stderr);
     assert.deepEqual(JSON.parse(disabled.stdout).rules, []);
   }
+});
+
+test("hotfix dispatch and inline attempts use the bundled adapter for recorded and prospective paths", t => {
+  const skill = join(import.meta.dirname, "../skills/chase-bug");
+  const handoff = readFileSync(join(skill, "SKILL.md"), "utf8");
+  assert.match(handoff, /implicated-path:.*repo-relative.*manifest.*lockfile/s);
+  const hotfix = readFileSync(join(skill, "hotfix.md"), "utf8");
+  const preflight = hotfix.slice(hotfix.indexOf("2. **Resolve"), hotfix.indexOf("3. **Worktree"));
+  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
+    assert.ok(preflight.includes(tool), tool);
+  }
+  const dispatch = hotfix.slice(hotfix.indexOf("4. **Implement"), hotfix.indexOf("5. **Test"));
+  assert.ok(dispatch.includes('uv run "<abs chase-bug/scripts/rules_walk.py>" --root "<WORKTREE>" --base-sha "<BASE_SHA>"'));
+  assert.doesNotMatch(dispatch, /test -f|rules-walk:/);
+  assert.match(dispatch, /task: .*uv run \\"<abs chase-bug\/scripts\/rules_walk\.py>\\" --root \. --path \\"<prospective-path>\\"/);
+  assert.match(dispatch, /task: .*on nonzero exit.*BLOCKED:/i);
+  assert.match(hotfix.split("## Harness fallback")[1], /--base-sha.*--path "<prospective-path>"/s);
+
+  const root = fixture(t);
+  mkdirSync(join(root, "web"));
+  writeFileSync(join(root, "web/ARCHITECTURE.md"), "[guide](guide.md) [excluded](../REVIEW.md)");
+  writeFileSync(join(root, "web/guide.md"), "");
+  writeFileSync(join(root, "REVIEW.md"), "");
+  symlinkSync("REVIEW.md", join(root, "gauntlet.md"));
+  const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, "--path", "web/file"], { encoding: "utf8" });
+  assert.equal(output, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
 });
 
 test("invalid arguments and failed Git operations produce no partial lines", t => {

@@ -64,6 +64,28 @@ test("takes one local documentation hop from guides, excluding review files and 
   }
 });
 
+test("excludes optional sources before scanning without exposing aliases or lower-priority overrides", t => {
+  const worktree = fixture(t, {
+    "AGENTS.md": "[alias](docs/rubric.md)", "docs/rubric.md": "[hidden](leak.md)",
+    "docs/private.md": "[hidden](leak.md)", "docs/review-baseline.md": "", "doc/gauntlet.md": "",
+  });
+  symlinkSync("docs/rubric.md", join(worktree, "REVIEW.md"));
+  symlinkSync("docs/private.md", join(worktree, "README.md"));
+  symlinkSync("docs/review-baseline.md", join(worktree, "gauntlet.md"));
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    for (const excludeNames of [["review.md", "README.md", "gauntlet.md"], ["Docs/Rubric.md", "private.md", "REVIEW-baseline.md"]]) {
+      const result = walkRules({ worktree, rev, excludeNames, includeReview: true, includeReadme: true, includeOverrides: true,
+        linkFrom: ["AGENTS.md", "README.md", "REVIEW.md"] });
+      assert.equal(result.review, null);
+      assert.equal(result.readme, null);
+      assert.equal(result.overrides, null);
+      assert.deepEqual(result.rules, ["AGENTS.md"]);
+      assert.deepEqual(result.missing, []);
+    }
+  }
+});
+
 test("accepts inline Markdown documentation links in prose and tables, not examples or images", t => {
   const worktree = fixture(t, {
     "AGENTS.md": [

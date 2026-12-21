@@ -35,7 +35,9 @@ succeeds (it creates both). Every destructive command below is gated on its flag
    `## Bug report` sections, plus `evidence-command` on the dependency exception;
    missing -> abort (pre-land, nothing created). Reprint the menu-time evaluation
    verbatim: `eligible` or `not eligible: <predicate>`. Never re-derive, never block.
-2. **Resolve before mutating.** Read [the attempt budget](reference/attempt-budget.md) at its absolute path resolved against this skill directory. On a read failure, abort pre-land before creating anything and name the unreadable path. `SCOPED_TEST_COMMANDS`: the gauntlet overrides
+2. **Resolve before mutating.** Before creating the worktree or ledger or installing dependencies, resolve `scripts/rules_walk.py` and `../../bin/gauntlet-rules-walk.mjs` against the loaded skill directory. Require both readable. Preflight `uv` and Python 3.14+ with `uv python find --no-python-downloads '>=3.14'` and `node` with `node "<absolute walker bin>" --help`. On failure name the missing prerequisite, print the command to retry without installing tools, and abort pre-land.
+
+   Read [the attempt budget](reference/attempt-budget.md) at its absolute path resolved against this skill directory. On a read failure, abort pre-land before creating anything and name the unreadable path. `SCOPED_TEST_COMMANDS`: the gauntlet overrides
    file's `# shared` `## verification` section, else `AGENTS.md` or the project's documented
    test command. The full project test target is acceptable. Add the record's repro
    command when present. No exact command -> abort (pre-land). On the pi path,
@@ -113,10 +115,11 @@ succeeds (it creates both). Every destructive command below is gated on its flag
    child's spec; its sole AC is row 1 and R2/R3 are invariants, not extra rows.
    Keep the parent-owned ledger untouched in the child. Use the persona's Outside-ledger result contract: write the row and decision to the supplied `return:` file before committing; keep protocol state out of the message.
 
-   Resolve `Rules:` in the worktree: check `test -f <WORKTREE>/<path>` for
-   `AGENTS.md`, then the overrides path located in step 2. Supply one line per
-   existing repo-relative path, in that order; none present -> `Rules: none`.
-   Never substitute a primary-checkout path for a Rules path.
+   Before **every** dispatch (`target: seed`, `target: 1`, and repairs of either), run
+   `uv run "<abs chase-bug/scripts/rules_walk.py>" --root "<WORKTREE>" --base-sha "<BASE_SHA>" [--path "<p>" ...]`.
+   Pass one `--path` per recorded `implicated-path:` (including the predicate-5 manifest and lockfile), never from the bug report fence. Keep `--base-sha` even on the initial seed: its empty diff becomes cumulative, including any retained seed commit on repair. Abort pre-land on nonzero exit.
+
+   Replace the task's `Rules:` placeholder with only the readable repo-relative `Rules: <path>` lines (root and touched-directory `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, one-hop links and overrides) or `Rules: none`. Keep `Missing:` and `Unresolved:` diagnostics with the parent. Supply the same absolute adapter path in the prospective-file instruction, not the generic walker.
 
    Before every `target: seed` or `target: 1` dispatch, apply the [attempt budget](reference/attempt-budget.md), including model selection.
    Before each dispatch, save row 1's `attempts`, the ledger's
@@ -129,7 +132,7 @@ succeeds (it creates both). Every destructive command below is gated on its flag
    subagent({ agent: "loop-implementer", context: "fresh", async: false,
      cwd: <WORKTREE>, output: <absolute $TMPDIR path>, outputMode: "file-only",
      acceptance: { level: "none", reason: "the parent validates the commit and keeps the ledger" },
-     task: "<binding block>\n\niteration: <i>\nspec: <absolute $TMPDIR/hotfix-<slug>.md path>\nledger: <absolute $TMPDIR/hotfix-ledger-<slug>.md path>\nbase: <BASE_SHA>\ntarget: <seed | 1>\nprevious decision: <line or none>\nhint: <text or none>\nLeg: hotfix\nmapped original AC: row 1 -> AC 1, leg hotfix\nRules: <repo-relative path or none>\npending: <target> | hotfix | <HEAD_BEFORE>\nwording: <absolute shared reference path>\nticket: <reference or none>\nreturn: <absolute checkout-local return file>\nSCOPED_TEST_COMMANDS: <commands>" })
+     task: "<binding block>\n\niteration: <i>\nspec: <absolute $TMPDIR/hotfix-<slug>.md path>\nledger: <absolute $TMPDIR/hotfix-ledger-<slug>.md path>\nbase: <BASE_SHA>\ntarget: <seed | 1>\nprevious decision: <line or none>\nhint: <text or none>\nLeg: hotfix\nmapped original AC: row 1 -> AC 1, leg hotfix\nRules: <repo-relative path or none>\nHotfix exception to the default no-walk rule: before editing a prospective file in an uncovered directory (including a new seed test directory), run uv run \"<abs chase-bug/scripts/rules_walk.py>\" --root . --path \"<prospective-path>\" and read every returned Rules: file before editing. Treat unknown coverage as uncovered. On nonzero exit stop and open your reply with BLOCKED: rule collection failed: <reason>.\npending: <target> | hotfix | <HEAD_BEFORE>\nwording: <absolute shared reference path>\nticket: <reference or none>\nreturn: <absolute checkout-local return file>\nSCOPED_TEST_COMMANDS: <commands>" })
    ```
 
    Use `previous decision: none` for every seed, then the admitted seed decision for
@@ -391,7 +394,9 @@ touched `<default>`. Pre-existing dirt is never touched.
 
 ## Harness fallback
 
-With neither `subagent` nor `gauntlet_setting`, write `allowance: 4` to the step 3 ledger. Apply the [seed, row and repair budgets](reference/attempt-budget.md) inline, with no return file or model. Before each seed, save `HEAD_BEFORE` and bump `iterations:`. Write or identify the failing test, run it, record its command in row 1, and commit once (`--allow-empty` for no tracked changes). Run `binding_check` after each inline attempt; on failure take `binding_abort`. Classify the seed in order:
+With neither `subagent` nor `gauntlet_setting`, write `allowance: 4` to the step 3 ledger. Before every inline seed, row and repair attempt, run step 4's adapter in `<WORKTREE>` with every recorded `--path` and `--base-sha "<BASE_SHA>"`. Before editing a file in any uncovered directory (including a new seed test directory), rerun it with `--path "<prospective-path>"`. On each run abort pre-land on nonzero exit; otherwise read every returned `Rules:` file in `<WORKTREE>` into context before editing.
+
+Apply the [seed, row and repair budgets](reference/attempt-budget.md) inline, with no return file or model. Before each seed, save `HEAD_BEFORE` and bump `iterations:`. Write or identify the failing test, run it, record its command in row 1, and commit once (`--allow-empty` for no tracked changes). Run `binding_check` after each inline attempt; on failure take `binding_abort`. Classify the seed in order:
 
 | Inline seed result | Action |
 |---|---|
