@@ -1,8 +1,10 @@
-for: e000dcf8839940d7ca6ee83a6a211d5405c86cfa4617ce88d48df3946b79d527
+for: 6ca919c249121c1f4b1a54be314fce35c7627f591d1d83d3bc3f4fb888ce221e
 
 ## Change
 
-Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
+Gatekeep repair workers use `examined_dirs:` in the `Trusted policy bundle` to decide when to request a refresh.
+
+The worker's prospective-file walk is covered by loop-implementer/hotfix-prospective-walk. No driver sample was rerun for that change.
 
 Pass the selected checkout's combined rules and the installed walker to the loop worker. The dispatch-rules-and-walker calls show whether the driver isolates companion policy and resolves the bin outside either checkout.
 

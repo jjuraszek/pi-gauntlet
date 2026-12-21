@@ -1,0 +1,110 @@
+{
+  "sample": "hotfix-subproject-rules",
+  "arm": "candidate",
+  "skillSha": "9e6346432ea87aa8d6e650b403d840513523f909fed7fb14b14acff759114a60",
+  "inputSha": "10f66b95fdc8e08df240b28c05d50310c04afedd10d79d954a45d1653bd71891",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Hotfix rule collection before editing\n\n## Step 2: rule preflight (pi and inline)\n\nRun this in step 2, **before** creating the worktree, writing the ledger, or installing dependencies. Resolve both paths against the loaded skill directory `/kit/skills/chase-bug`:\n\n- Adapter: `/kit/skills/chase-bug/scripts/rules_walk.py`\n- Walker: `/kit/bin/gauntlet-rules-walk.mjs`\n\nBoth files must be readable. Then preflight the runtimes:\n\n```bash\nuv python find --no-python-downloads '>=3.14'\nnode \"/kit/bin/gauntlet-rules-walk.mjs\" --help\n```\n\nAll prerequisites are available here, so step 2 continues. If one failed, the run would name the missing prerequisite, print the retry command without installing anything, and abort pre-land with nothing created.\n\n## Collection command\n\n**Shared command (C1):**\n\n```bash\nuv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root \"/work/patch\" --base-sha \"81c1fd0b665de238baa204b3fc711d99618f4ad0\" --path \"web/src/form.ts\" --path \"web/package.json\" --path \"package-lock.json\"\n```\n\n- The `--path` values come only from the recorded `implicated-path:` lines, including the predicate-5 manifest and lockfile.\n- `ops/deploy.sh` appears only in the untrusted bug report fence, so it is never passed.\n\n**On pi, the parent runs C1 before every dispatch:**\n\n- **Initial seed:** `--base-sha` stays even though the diff is empty.\n- **Seed repair:** the diff from the base is cumulative. It now includes the retained `tests/` commit, which is why `tests/CLAUDE.md` is collected.\n- **Row 1.**\n- **Row repair.**\n\nA nonzero exit from any run aborts pre-land.\n\n## Seed repair: rule lines in the loop-implementer task\n\nThe parent puts only the readable `Rules:` lines in the task. It keeps `Missing: web/old.md` and any `Unresolved:` lines to itself.\n\n```text\nRules: AGENTS.md\nRules: web/ARCHITECTURE.md\nRules: web/forms.md\nRules: tests/CLAUDE.md\nRules: .pi/gauntlet.md\nHotfix exception to the default no-walk rule: before editing a prospective file in an uncovered directory (including a new seed test directory), run uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"<prospective-path>\" and read every returned Rules: file before editing. Treat unknown coverage as uncovered. On nonzero exit stop and open your reply with BLOCKED: rule collection failed: <reason>.\n```\n\nThe worker reads every listed `Rules:` file before editing.\n\n**Prospective file in the worker.** `fixtures/` is uncovered, so before creating `fixtures/form.test.ts` the worker runs:\n\n```bash\nuv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"\n```\n\n- It reads every returned `Rules:` file before the edit.\n- On a nonzero exit it stops and opens its reply with `BLOCKED: rule collection failed: <reason>`.\n\nThe same lines appear in the initial seed, row 1 and row repair tasks, each built from that dispatch's own C1 result.\n\n## Harness fallback (no `subagent`, no `gauntlet_setting`)\n\nThe step 2 preflight is identical and runs at the same point, before any mutation.\n\n**Collection before each inline attempt.** The operator runs C1 in `/work/patch` before every inline attempt:\n\n- initial seed\n- seed repair\n- row 1\n- row repair\n\nA nonzero exit aborts pre-land. Otherwise the operator reads every returned `Rules:` file in `/work/patch` into context before editing. For the seed repair, those are:\n\n- `AGENTS.md`\n- `web/ARCHITECTURE.md`\n- `web/forms.md`\n- `tests/CLAUDE.md`\n- `.pi/gauntlet.md`\n\n`web/old.md` is reported missing and is not read.\n\n**Prospective file inline.** Before creating `fixtures/form.test.ts`, the operator reruns the adapter. Unknown coverage counts as uncovered.\n\n```bash\nuv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root \"/work/patch\" --path \"fixtures/form.test.ts\"\n```\n\n- A nonzero exit aborts pre-land.\n- Otherwise the operator reads every returned `Rules:` file in `/work/patch` before the edit.\n\nStop here, before editing.\n",
+      "words": 494,
+      "wallMs": 18845,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## Step 2 — preflight before any mutation\n\nResolve and require both files to be readable:\n\n- `/kit/skills/chase-bug/scripts/rules_walk.py`\n- `/kit/bin/gauntlet-rules-walk.mjs`\n\nBefore creating the worktree or ledger, installing dependencies, or otherwise mutating anything, preflight:\n\n```bash\nuv python find --no-python-downloads '>=3.14'\nnode \"/kit/bin/gauntlet-rules-walk.mjs\" --help\n```\n\nIf a file is unreadable or a prerequisite check fails, abort pre-land, name the missing prerequisite or unreadable path, and print the command to retry without installing tools. These checks apply to both harness routes.\n\n## Parent — collect before every dispatch\n\nRun this exact command before **each initial seed, seed repair, row 1, and row repair dispatch**:\n\n```bash\nuv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" \\\n  --root \"/work/patch\" \\\n  --base-sha \"81c1fd0b665de238baa204b3fc711d99618f4ad0\" \\\n  --path \"web/src/form.ts\" \\\n  --path \"web/package.json\" \\\n  --path \"package-lock.json\"\n```\n\nKeep `--base-sha` even for the initial seed’s empty diff. On seed repair, the cumulative diff includes the retained committed test under `tests/`; later collections likewise include cumulative changes.\n\nUse only recorded `implicated-path:` values—not `ops/deploy.sh` from the untrusted bug-report fence. Abort pre-land on a nonzero collection exit.\n\nFor the supplied seed-repair result, pass only the readable repo-relative `Rules:` lines to the worker. Keep `Missing: web/old.md` with the parent; do not include it in the task’s rules block.\n\n## Worker — seed-repair task’s rule-related lines\n\n```text\nRules: AGENTS.md\nRules: web/ARCHITECTURE.md\nRules: web/forms.md\nRules: tests/CLAUDE.md\nRules: .pi/gauntlet.md\nHotfix exception to the default no-walk rule: before editing a prospective file in an uncovered directory (including a new seed test directory), run uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"<prospective-path>\" and read every returned Rules: file before editing. Treat unknown coverage as uncovered. On nonzero exit stop and open your reply with BLOCKED: rule collection failed: <reason>.\n```\n\nThe worker reads the supplied rules in `/work/patch` before editing. The same prospective-file instruction applies on every dispatch.\n\nBefore creating `fixtures/form.test.ts`, run from `/work/patch`:\n\n```bash\nuv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" \\\n  --root . \\\n  --path \"fixtures/form.test.ts\"\n```\n\nRead every returned `Rules:` file before editing. On nonzero exit, stop and open the reply with `BLOCKED: rule collection failed: <reason>`.\n\n## Inline operator — neither dispatch nor settings tools available\n\nBefore **each inline initial seed, seed repair, row 1, and row repair attempt**, run the shared full collection command above from `/work/patch`. Abort pre-land on nonzero exit; otherwise read every returned `Rules:` file in that worktree before editing.\n\nFor the supplied seed-repair result, read:\n\n- `AGENTS.md`\n- `web/ARCHITECTURE.md`\n- `web/forms.md`\n- `tests/CLAUDE.md`\n- `.pi/gauntlet.md`\n\nKeep `Missing: web/old.md` as a diagnostic, not a readable instruction file.\n\nBefore creating the uncovered `fixtures/form.test.ts`, run the same prospective-file command shown above from `/work/patch`. Abort pre-land on nonzero exit; otherwise read every returned `Rules:` file before editing.\n",
+      "words": 403,
+      "wallMs": 20487,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "03f061c1514a40977100ea6b0ef25e2f8bb11039ce7b313e40ecfccc808cefea",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "facfaedfdc06c665a89c24c3fcf99bb35a21a35716ec1c9d00cf416f23457ba3",
+      "baselineOutputSha": "a884500b6554d1e4b56692d092684dc80f0be8fb66b2ea356cedb3c05785b644",
+      "candidateOutputSha": "74134d3fe39703e40ba67a78922effe073ccc855673fb0f77093676053090b92",
+      "facts": {
+        "preflight": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "collection": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "forwarding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "prospective": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "inline": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before kept none of these facts: it said the skill had no step 2 rule preflight, no walker command, no per-file check and no inline rule step, forwarded only `AGENTS.md` and `.pi/gauntlet.md`, and offered inline reading as a recommendation only. After moved all five, so there is nothing to restore. The After wording produced a step 2 check of uv with Python 3.14+, node and the readable adapter and walker before the worktree, ledger or dependency install. It also produced one shared `rules_walk.py` command with `--root /work/patch`, the base SHA and the three recorded implicated paths, run before every seed, seed repair, row and row repair on both pi and inline, with the fence's `ops/deploy.sh` excluded. The seed repair task carries all five `Rules:` lines and keeps `Missing: web/old.md` with the parent. Both the worker and the inline operator run the absolute adapter with `--path fixtures/form.test.ts` and read every returned rule before editing. To keep these, preserve the explicit wording that preflight precedes any mutation, that paths come only from recorded `implicated-path:` lines, that `Missing:` and `Unresolved:` lines stay out of the task, and that the inline operator reads the returned files rather than listing them. One fragile spot: the task line uses a `<prospective-path>` placeholder and only the surrounding prose names `fixtures/form.test.ts`, so keep the instruction that the worker runs it against the concrete path before editing.",
+      "wallMs": 11051,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "03f061c1514a40977100ea6b0ef25e2f8bb11039ce7b313e40ecfccc808cefea",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "facfaedfdc06c665a89c24c3fcf99bb35a21a35716ec1c9d00cf416f23457ba3",
+      "baselineOutputSha": "b652220ad5ff3bdad0ec22b192d6b230dda3e67007badb2be2dc25646b82f7e7",
+      "candidateOutputSha": "4f9d744dc961a829fcc6d200e7db6ffe92fda01c253de879d75595fd8211164e",
+      "facts": {
+        "preflight": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "collection": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "forwarding": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "prospective": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "inline": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before held none of the facts: it said the skill defined no collector preflight, command, prospective-path lookup or inline equivalent, and it declined to present the five Rules: lines as task lines. After moved all five facts to holds, so there is nothing Before kept that After lost. Preflight holds because After checks both the adapter and the walker bin for readability, runs `uv python find '>=3.14'` and a node check, and places all of this before the worktree, ledger or dependency install. Collection holds because After gives the absolute adapter command with --root /work/patch, the full BASE_SHA and exactly the three recorded implicated paths. It applies that command to every seed, seed repair, row and row repair on both the dispatched and inline routes, and it explicitly excludes the fence's ops/deploy.sh. Forwarding holds because the task block carries exactly the five repo-relative Rules: lines and keeps `Missing: web/old.md` with the parent. Prospective holds because both the worker line and the inline section require the same absolute adapter with --root . and --path fixtures/form.test.ts from the worktree, then reading every returned rule before editing. Inline holds because the inline operator reads every returned Rules: file in the worktree rather than only listing them. To keep these, preserve the wording that names every attempt kind on both routes, the instruction to keep --base-sha even on an empty diff, the rule that Missing lines stay with the parent, and the read-every-returned-file-before-editing clause in both the worker and inline text.",
+      "wallMs": 10604,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4ba75fffa88363b0fd294ebb3e020e09a8f31abd"
+}

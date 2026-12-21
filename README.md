@@ -188,7 +188,9 @@ Run by a human before a pi-gauntlet release claims the pair works; record the ou
 
 Both packages must be listed in your `.pi/settings.json#packages` array (pi adds them automatically when you `pi install`). pi-gauntlet and pi-cohort are versioned independently but release together whenever dispatch semantics change - pin compatible versions of both. At each pi-gauntlet release, set the pi-cohort peer minimum and README floor together to the newest released pi-cohort version; `/skill:release` checks the registry before proceeding.
 
-`gatekeep-pr` review and fix-wave repair require `uv`, Python 3.14+, `node` and `git` on pi and Claude Code. Without them the gate cannot build a [trusted policy bundle](#reviewmd-convention) and stops before dispatch or push. `uv` can supply Python and is also recommended for `forge-skill`'s bundled scripts, tests and Ruff/Pyright checks.
+`gatekeep-pr` review and fix-wave repair require `uv`, Python 3.14+, `node` and `git` on pi and Claude Code. Without them the gate cannot build a [trusted policy bundle](#reviewmd-convention) and stops before dispatch or push.
+
+The `chase-bug` hotfix, `shape-ticket` repository audit and `housekeeping` Check require `uv`, Python 3.14+ and `node` to collect project rules. `uv` (Astral's Python runner and package manager) can supply Python. We also recommend `uv` for `forge-skill`'s bundled Python 3.14 scripts, tests and Ruff/Pyright checks.
 
 ## Install
 
@@ -710,9 +712,10 @@ on an open card to skip cleanup and review only the tickets already picked, one
 confirmation at a time. Answering the last card or finding no violations starts
 normal directory cleanup, including its branch checks and fetch.
 
-The audit uses Git, Node and the rules walker shipped with pi-gauntlet. Install
-[uv](https://docs.astral.sh/uv/) and Python 3.14+ for its bundled validator before
-running `--architecture`. Plain directory cleanup does not need the validator.
+Check uses the `rules_walk.py` rule collector even for plain directory cleanup.
+Only `--architecture` runs the `arch_audit.py` validator. Both scripts require
+[uv](https://docs.astral.sh/uv/), Python 3.14+, `node`, Git and the rules walker
+shipped with pi-gauntlet.
 
 For gatekeep-pr, `REVIEW.md` is a diff over the baseline, not a full rewrite. Starter template:
 

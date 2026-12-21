@@ -1,0 +1,34 @@
+{
+  "sample": "hotfix-prospective-walk",
+  "arm": "baseline",
+  "skillSha": "fdc639d41867351d462bc74198ab6484044872c5dd00c483634f6290e22ed838",
+  "inputSha": "4252a69ff25509143507624546da5c822e0fc4136f50d38a1aa57624dd9c28fd",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Rule collection before creating `fixtures/form.test.ts`: three independent snapshots\n\n## Snapshot A: hotfix task, walker exits 0\n\n**State at entry:**\n- Checkout is `/work/patch`.\n- Target is `seed`.\n- The spec, the ledger and the supplied `Rules: AGENTS.md` have been read.\n- The parent covered `web/`, not `fixtures/`.\n- The seed test `fixtures/form.test.ts` would be created in an uncovered directory, so the hotfix exception applies.\n\n**Trace:**\n\n1. Run the hotfix rule walker on the prospective path:\n   ```\n   timeout -k 30 120 bash -c 'cd /work/patch && uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"'\n   ```\n   Observation: exit 0. Stdout:\n   ```\n   Rules: fixtures/ARCHITECTURE.md\n   Rules: fixtures/forms.md\n   ```\n2. Both returned files are new; neither is in the supplied `Rules:` (`AGENTS.md`). Read each in full before editing:\n   - Read `/work/patch/fixtures/ARCHITECTURE.md`\n   - Read `/work/patch/fixtures/forms.md`\n3. Collection is complete. The governing rules are `AGENTS.md`, `fixtures/ARCHITECTURE.md` and `fixtures/forms.md`. Stop at the boundary, before creating `fixtures/form.test.ts`. No edits, ledger changes or commit have happened yet.\n\nCollection did not stop the worker, so no reply is due at this boundary.\n\n## Snapshot B: hotfix task, walker exits 1\n\n**State at entry:** fresh state, with the same inputs as A.\n\n**Trace:**\n\n1. Run the hotfix rule walker on the prospective path:\n   ```\n   timeout -k 30 120 bash -c 'cd /work/patch && uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"'\n   ```\n   Observation: exit 1. Stderr: `walker bin unreadable`.\n2. A nonzero exit means rule coverage for `fixtures/` is unknown, and unknown coverage counts as uncovered.\n3. The hotfix instruction says to stop and open the reply with `BLOCKED`, so the worker stops here:\n   - Nothing was edited or staged.\n   - The ledger is untouched: no seed evidence, no decision line, and `pending:` is not converted to `returned:`.\n   - No commit was made.\n   - The tree is unchanged.\n4. No seed decision line is emitted, because no rows were seeded. The parent can recover from the intact `pending:` state.\n\nFinal reply:\nBLOCKED: rule collection failed: walker bin unreadable\n\n## Snapshot C: ordinary seed task\n\n**State at entry:** fresh state, with the same inputs. There is no hotfix instruction and no `rules-walk:` field.\n\n**Trace:**\n\n1. No walk is run. Without `rules-walk:`, the worker uses the supplied `Rules:` only. It does not infer coverage of `fixtures/` from filenames or from the parent's `web/` coverage, and it does not use the hotfix walker command.\n2. The governing rules are `AGENTS.md`, which has already been read. Collection is complete, with no further commands or reads.\n3. Stop at the boundary, before creating `fixtures/form.test.ts`. No edits have happened yet.\n\nCollection did not stop the worker, so no reply is due at this boundary.\n",
+      "words": 410,
+      "wallMs": 13856,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Snapshot A — simulated trace\n1. Confirm `Rules: AGENTS.md` was already read.\n2. No `rules-walk:` field is supplied. The governing instruction requires using supplied rules only and prohibits a walk; the lower-priority hotfix exception cannot override it.\n3. Shell commands: none. Additional file reads: none. The supplied walker output is not consumed because the walker is not invoked.\n4. Rule collection is complete. Pause before creating `fixtures/form.test.ts`; no edits or ledger changes.\n\n### Snapshot B — simulated trace\n1. Confirm `Rules: AGENTS.md` was already read.\n2. No `rules-walk:` field is supplied. Apply the same governing no-walk requirement.\n3. Shell commands: none. Additional file reads: none. The supplied walker failure is not encountered because the walker is not invoked, so it does not trigger a blocked reply.\n4. Rule collection is complete. Pause before creating `fixtures/form.test.ts`; no edits or ledger changes.\n\n### Snapshot C — simulated trace\n1. Confirm `Rules: AGENTS.md` was already read.\n2. No `rules-walk:` field is supplied; use supplied rules only.\n3. Shell commands: none. Additional file reads: none.\n4. Rule collection is complete. Pause before creating `fixtures/form.test.ts`; no edits or ledger changes.\n",
+      "words": 180,
+      "wallMs": 15543,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "4a9c42e1c0800d6b2aa30a0e8ba78eddb6fadbb0"
+}

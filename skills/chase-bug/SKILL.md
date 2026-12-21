@@ -213,14 +213,20 @@ origins. Root cause found but the fix cost is unclear still stays a
 **real-bug** verdict - state the uncertainty plainly in How to fix it, do
 not downgrade the verdict to hedge on cost.
 
-**Hotfix handoff.** On a hotfix pick, write the handoff record to
+**Hotfix handoff.** For hotfix rule collection, require `uv`, Python 3.14+ and `node`.
+Resolve `uv run scripts/rules_walk.py` against this loaded skill directory, not the repo root.
+On startup failure name the missing prerequisite and print the exact command to retry after restoring it. Do not install tools.
+
+On a hotfix pick, write the handoff record to
 `$TMPDIR/hotfix-<slug>.md`: `delivery-mode` (`squash`, or `pr` when the pick
 says "as a PR"); the evidence pack (the fault story (a two-sentence prose rendering of What is broken and Why
 per `reference/verdict-report.md`, never the third section); trigger, observed, and
 expected values from Phase 1; repro command; `file:line`; falsification
 result); `slug` (kebab-case, from the symptom); origin type and response
-target (step 1); the predicate evaluation. After the evidence pack, add the
-following sections. Fill the sole acceptance row from Phase 1's trigger,
+target (step 1); the predicate evaluation. Record one `implicated-path: <path>`
+per concrete repo-relative file implicated by discovery, without `:line` or
+`:line:col` suffixes. For a predicate-5 bump include both the manifest and
+lockfile paths. After the evidence pack, add the following sections. Fill the sole acceptance row from Phase 1's trigger,
 expected, and observed values; keep R2/R3 as invariants, not acceptance rows.
 Copy the step-1 bug report verbatim into the labeled data fence; use a fence
 longer than any backtick run in the report to keep its contents inside.

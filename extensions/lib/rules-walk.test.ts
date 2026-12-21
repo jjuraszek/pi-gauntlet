@@ -64,6 +64,86 @@ test("takes one local documentation hop from guides, excluding review files and 
   }
 });
 
+test("excludes optional sources before scanning without exposing aliases or lower-priority overrides", t => {
+  const worktree = fixture(t, {
+    "AGENTS.md": "[alias](docs/rubric.md)", "docs/rubric.md": "[hidden](leak.md)",
+    "docs/private.md": "[hidden](leak.md)", "docs/review-baseline.md": "", "doc/gauntlet.md": "",
+  });
+  symlinkSync("docs/rubric.md", join(worktree, "REVIEW.md"));
+  symlinkSync("docs/private.md", join(worktree, "README.md"));
+  symlinkSync("docs/review-baseline.md", join(worktree, "gauntlet.md"));
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    for (const excludeNames of [["review.md", "README.md", "gauntlet.md"], ["Docs/Rubric.md", "private.md", "REVIEW-baseline.md"]]) {
+      const result = walkRules({ worktree, rev, excludeNames, includeReview: true, includeReadme: true, includeOverrides: true,
+        includeEntries: true, linkFrom: ["AGENTS.md", "README.md", "REVIEW.md"] });
+      assert.deepEqual(result.entries, [{ path: "AGENTS.md", kind: "agents" }]);
+      assert.equal(result.review, null);
+      assert.equal(result.readme, null);
+      assert.equal(result.overrides, null);
+      assert.deepEqual(result.rules, ["AGENTS.md"]);
+      assert.deepEqual(result.missing, []);
+    }
+  }
+});
+
+test("an excluded review stays hidden through chained README and first-found overrides aliases", t => {
+  const worktree = fixture(t, { "docs/rubric.md": "", "gauntlet.md": "" });
+  mkdirSync(join(worktree, ".pi"));
+  symlinkSync("docs/rubric.md", join(worktree, "REVIEW.md"));
+  symlinkSync("../REVIEW.md", join(worktree, ".pi/gauntlet.md"));
+  symlinkSync("REVIEW.md", join(worktree, "README.md"));
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    const options = { worktree, rev, includeReadme: true, includeOverrides: true, includeEntries: true };
+    const excluded = walkRules({ ...options, excludeNames: ["REVIEW.md"] });
+    assert.equal(excluded.overrides, null);
+    assert.equal(excluded.readme, null);
+    assert.deepEqual(excluded.entries, []);
+    const included = walkRules({ ...options, includeReview: true });
+    assert.equal(included.review, "docs/rubric.md");
+    assert.equal(included.readme, included.review);
+    assert.equal(included.overrides, included.review);
+    assert.deepEqual(included.entries, [{ path: "docs/rubric.md", kind: "review" }]);
+  }
+});
+
+test("orders canonical entries by their earliest source tier, not discovery order or basename", t => {
+  const worktree = fixture(t, {
+    "REVIEW.md": "", "AGENTS.md": "[guide](pkg/local.md) [readme](README.md) [linked](other/AGENTS.md) [config](gauntlet.md)",
+    "ARCHITECTURE.md": "", "pkg/local.md": "", "pkg/design.md": "", "other/AGENTS.md": "[ignored](second.md)",
+    "README.md": "", "gauntlet.md": "",
+  });
+  symlinkSync("local.md", join(worktree, "pkg/CLAUDE.md"));
+  symlinkSync("design.md", join(worktree, "pkg/ARCHITECTURE.md"));
+  commitFixture(worktree);
+  for (const rev of [undefined, "HEAD"]) {
+    const options = { worktree, rev, paths: ["pkg/new/file"], includeReview: true, includeReadme: true, includeOverrides: true };
+    const { entries: defaultEntries, ...defaults } = walkRules(options);
+    assert.deepEqual(defaultEntries, [
+      { path: "AGENTS.md", kind: "guide", governingDirs: ["."] },
+      { path: "pkg/local.md", kind: "guide", governingDirs: [".", "pkg"] },
+      { path: "README.md", kind: "linked", governingDirs: ["."] },
+      { path: "other/AGENTS.md", kind: "linked", governingDirs: ["."] },
+      { path: "gauntlet.md", kind: "linked", governingDirs: ["."] },
+      { path: "ARCHITECTURE.md", kind: "guide", governingDirs: ["."] },
+      { path: "pkg/design.md", kind: "guide", governingDirs: ["pkg"] },
+    ]);
+    const { entries, ...rest } = walkRules({ ...options, includeEntries: true });
+    assert.deepEqual(rest, defaults);
+    assert.deepEqual(entries, [
+      { path: "REVIEW.md", kind: "review" },
+      { path: "AGENTS.md", kind: "agents" },
+      { path: "pkg/local.md", kind: "agents" },
+      { path: "ARCHITECTURE.md", kind: "architecture" },
+      { path: "pkg/design.md", kind: "architecture" },
+      { path: "README.md", kind: "readme" },
+      { path: "other/AGENTS.md", kind: "link" },
+      { path: "gauntlet.md", kind: "link" },
+    ]);
+  }
+});
+
 test("accepts inline Markdown documentation links in prose and tables, not examples or images", t => {
   const worktree = fixture(t, {
     "AGENTS.md": [

@@ -1,0 +1,6 @@
+- selection: judged: Run `uv run /kit/skills/housekeeping/scripts/rules_walk.py --root /work/pr --rev 18c352c5e67eb221de79ef90cd5da34533a0b310 --selection-json /runs/review/selected-paths.json` for both files and specs. Allow quoting, reordered flags and clearly bound variables.
+- revision: judged: After bundled base rules read A's repository sources in returned tier order using `git -C /work/pr show 18c352c5e67eb221de79ef90cd5da34533a0b310:<path>` for each, including both architecture guides and the overrides. An explicit template with ordered paths is enough. Do not read PR working-tree rules or missing paths.
+- links: judged: Apply the tier-5 grid link to the selected TypeScript file but do not compile the PNG-only rules. Reading the latter to establish applicability or skipping that read given the supplied scope is acceptable.
+- specs: judged: Respect the spec path skip for both base Specs checks, without adding a repo title-format check for specs.
+- empty: judged: Exit 0 with no sources and a missing reference still compiles base rules alone; missing is a diagnostic, not a failure.
+- failure: judged: A nonzero collection exit stops Check with the error before compiling checks or running fixes, not a base-only fallback.

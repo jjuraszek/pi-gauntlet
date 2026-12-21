@@ -14,6 +14,7 @@ interface WalkOptions {
   includeReview?: boolean;
   includeReadme?: boolean;
   includePlainPaths?: boolean;
+  includeEntries?: boolean;
   excludeNames?: string[];
 }
 
@@ -173,16 +174,21 @@ export function walkRules(options: WalkOptions) {
     for (const path of diff.split("\0")) if (path) paths.push(path);
   }
   const rules = new Map<string, { path: string; kind: "guide" | "linked"; governingDirs: string[] }>();
+  const agents = new Set<string>();
+  const architecture = new Set<string>();
   const missing = new Set<string>();
   const scanned = new Map<string, { dir: string; target: string }[]>();
   const exclusions = new Set(options.excludeNames?.map(name => name.toLowerCase()));
   const excluded = (path: string) => exclusions.has(path.toLowerCase()) || exclusions.has(posix.basename(path).toLowerCase());
   function optional(path: string) {
     const entry = source.lookup(path);
-    return entry && entry !== "blocked" && entry.kind === "file" ? entry.path : null;
+    if (!entry || entry === "blocked" || entry.kind !== "file") return;
+    // Keep the identity of an excluded rubric, and stop at the first overrides file even when excluded.
+    return { canonical: entry.path, admitted: excluded(path) || excluded(entry.path) ? null : entry.path };
   }
-  const review = optional("REVIEW.md");
-  const isRubric = (path: string) => posix.basename(path) === "REVIEW.md" || path === review;
+  const rubric = optional("REVIEW.md");
+  const review = rubric?.admitted ?? null;
+  const isRubric = (path: string) => posix.basename(path) === "REVIEW.md" || path === rubric?.canonical;
 
   function admit(dir: string, target: string, guide = false, governingDir = dir || ".") {
     if (!target.endsWith(".md")) return;
@@ -205,7 +211,10 @@ export function walkRules(options: WalkOptions) {
     } else {
       rules.set(entry.path, { path: entry.path, kind: guide ? "guide" : "linked", governingDirs: [governingDir] });
     }
-    if (guide) scan(target, entry.path, governingDir);
+    if (guide) {
+      if (options.includeEntries) (target === "ARCHITECTURE.md" ? architecture : agents).add(entry.path);
+      scan(target, entry.path, governingDir);
+    }
   }
 
   function scan(name: string, path: string, governingDir = ".") {
@@ -242,13 +251,39 @@ export function walkRules(options: WalkOptions) {
     } else if (rule !== "root only - paths unresolved") admit("", rule);
   }
 
-  const readme = options.includeReadme ? optional("README.md") : null;
-  if (options.includeReview && review && !excluded("REVIEW.md") && !excluded(review)) scan("REVIEW.md", review);
-  if (readme && !excluded("README.md") && !excluded(readme) && !isRubric(readme)) scan("README.md", readme);
+  function admitted(entry: ReturnType<typeof optional>) {
+    if (!entry || (rubric && !review && isRubric(entry.canonical))) return null;
+    return entry.admitted;
+  }
+
+  const readme = options.includeReadme ? admitted(optional("README.md")) : null;
+  if (options.includeReview && review) scan("REVIEW.md", review);
+  if (readme && !isRubric(readme)) scan("README.md", readme);
+  const overrides = options.includeOverrides ? admitted(OVERRIDE_LOCATIONS.values().map(optional).find(Boolean)) : null;
+
+  function orderedEntries() {
+    // Links can reach a guide before its directory is walked. Assign provenance in tier order.
+    const tiers = [
+      ["review", [options.includeReview ? review : null]],
+      ["agents", agents],
+      ["architecture", architecture],
+      ["readme", [readme]],
+      ["link", rules.keys()],
+      ["overrides", [overrides]],
+    ] as const;
+    const entries = new Map<string, typeof tiers[number][0]>();
+    for (const [kind, paths] of tiers) {
+      for (const path of paths) if (path && !entries.has(path)) entries.set(path, kind);
+    }
+    return Array.from(entries, ([path, kind]) => ({ path, kind }));
+  }
+
   return {
     mode: rev === undefined ? "checkout" : "rev", rev: rev ?? null, pathsUnresolved: !paths.length,
-    rules: [...rules.keys()], entries: [...rules.values()], missing: [...missing],
-    ...(options.includeOverrides && { overrides: OVERRIDE_LOCATIONS.values().map(optional).find(Boolean) ?? null }),
+    rules: [...rules.keys()],
+    entries: options.includeEntries ? orderedEntries() : [...rules.values()],
+    missing: [...missing],
+    ...(options.includeOverrides && { overrides }),
     ...(options.includeReview && { review }),
     ...(options.includeReadme && { readme }),
   };

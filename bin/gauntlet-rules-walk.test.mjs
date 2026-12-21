@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -41,7 +41,11 @@ test("merges path sources and filters guides and targets before scanning in both
   const root = fixture(t);
   const env = { ...process.env, ...isolatedGitEnv(root) };
   const git = (...args) => execFileSync("git", args, { cwd: root, env });
-  for (const dir of ["pkg", "added", "docs", ".pi"]) mkdirSync(join(root, dir));
+  const multiline = "space and\nnewline";
+  for (const dir of ["pkg", "added", "docs", ".pi", multiline]) mkdirSync(join(root, dir));
+  writeFileSync(join(root, multiline, "ARCHITECTURE.md"), "");
+  writeFileSync(join(root, "selected.json"), JSON.stringify([`${multiline}/file`]));
+  writeFileSync(join(root, "empty.json"), "[]");
   for (const [file, text] of Object.entries({
     "paths": "\npkg/new.ts\r\n  \n", "pkg/AGENTS.md": "[ignored](skip.md) docs/plain.md `docs/code.md` `also-missing.md`",
     "pkg/CLAUDE.md": "[not selected](no.md)", "docs/plain.md": "[no recursion](two.md)", "docs/code.md": "",
@@ -61,6 +65,7 @@ test("merges path sources and filters guides and targets before scanning in both
   for (const pin of [[], ["--rev", "HEAD^"]]) {
     const base = ["--worktree", root, ...pin, "--format", "json"];
     const result = run(...base, "--paths-file", join(root, "paths"), "--path", "docs", "--diff", "HEAD^..HEAD",
+      "--paths-json", join(root, "selected.json"),
       "--link-from", "AGENTS.md,README.md,REVIEW.md", "--include-review", "--include-readme", "--include-overrides",
       "--include-plain-paths", "--exclude-name", "SKIP.md", "--exclude-name", "Docs/Secret.md",
       "--existing-rule", "legacy.md", "--existing-rule", "missing: prior.md", "--existing-rule", "alias.md");
@@ -68,7 +73,7 @@ test("merges path sources and filters guides and targets before scanning in both
     const data = JSON.parse(result.stdout);
     assert.equal(result.stdout, JSON.stringify(data) + "\n");
     assert.deepEqual(data.rules.toSorted(), ["added/ARCHITECTURE.md", "docs/ARCHITECTURE.md", "docs/code.md", "docs/plain.md",
-      "legacy.md", "pkg/AGENTS.md", "pkg/CLAUDE.md", "policy.md", "read.md"]);
+      "legacy.md", "pkg/AGENTS.md", "pkg/CLAUDE.md", "policy.md", "read.md", `${multiline}/ARCHITECTURE.md`]);
     assert.deepEqual(data.entries.map(entry => entry.path), data.rules);
     assert.deepEqual(data.entries.filter(entry => ["docs/plain.md", "docs/code.md"].includes(entry.path)), [
       { path: "docs/plain.md", kind: "linked", governingDirs: ["pkg"] },
@@ -79,9 +84,104 @@ test("merges path sources and filters guides and targets before scanning in both
     assert.equal(data.overrides, ".pi/gauntlet.md");
     assert.equal(data.readme, "README.md");
     assert.equal(data.review, "REVIEW.md");
+    const empty = run(...base, "--paths-json", join(root, "empty.json"), "--include-entries", "--include-review");
+    assert.equal(empty.status, 0, empty.stderr);
+    assert.equal(JSON.parse(empty.stdout).pathsUnresolved, true);
+    assert.deepEqual(JSON.parse(empty.stdout).entries, [
+      { path: "REVIEW.md", kind: "review" }, { path: "docs/secret.md", kind: "agents" },
+    ]);
     const disabled = run(...base, "--link-from", "README.md,REVIEW.md", "--exclude-name", "agents.md");
     assert.equal(disabled.status, 0, disabled.stderr);
     assert.deepEqual(JSON.parse(disabled.stdout).rules, []);
+  }
+});
+
+test("hotfix dispatch and inline attempts use the bundled adapter for recorded and prospective paths", t => {
+  const skill = join(import.meta.dirname, "../skills/chase-bug");
+  const handoff = readFileSync(join(skill, "SKILL.md"), "utf8");
+  assert.match(handoff, /implicated-path:.*repo-relative.*manifest.*lockfile/s);
+  const hotfix = readFileSync(join(skill, "hotfix.md"), "utf8");
+  const preflight = hotfix.slice(hotfix.indexOf("2. **Resolve"), hotfix.indexOf("3. **Worktree"));
+  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
+    assert.ok(preflight.includes(tool), tool);
+  }
+  const dispatch = hotfix.slice(hotfix.indexOf("4. **Implement"), hotfix.indexOf("5. **Test"));
+  assert.ok(dispatch.includes('uv run "<abs chase-bug/scripts/rules_walk.py>" --root "<WORKTREE>" --base-sha "<BASE_SHA>"'));
+  assert.doesNotMatch(dispatch, /test -f|rules-walk:/);
+  assert.match(dispatch, /task: .*uv run \\"<abs chase-bug\/scripts\/rules_walk\.py>\\" --root \. --path \\"<prospective-path>\\"/);
+  assert.match(dispatch, /task: .*on nonzero exit.*BLOCKED:/i);
+  assert.match(hotfix.split("## Harness fallback")[1], /--base-sha.*--path "<prospective-path>"/s);
+
+  const root = fixture(t);
+  mkdirSync(join(root, "web"));
+  writeFileSync(join(root, "web/ARCHITECTURE.md"), "[guide](guide.md) [excluded](../REVIEW.md)");
+  writeFileSync(join(root, "web/guide.md"), "");
+  writeFileSync(join(root, "REVIEW.md"), "");
+  symlinkSync("REVIEW.md", join(root, "gauntlet.md"));
+  const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, "--path", "web/file"], { encoding: "utf8" });
+  assert.equal(output, "Rules: web/ARCHITECTURE.md\nRules: web/guide.md\n");
+});
+
+test("ticket scouts read root and candidate rules relative to each checkout", t => {
+  const skill = join(import.meta.dirname, "../skills/shape-ticket");
+  const audit = readFileSync(join(skill, "reference/repo-audit.md"), "utf8");
+  const prepare = audit.slice(audit.indexOf("## Prepare the run"), audit.indexOf("## Dispatch"));
+  for (const tool of ["uv", "Python 3.14+", "node", "scripts/rules_walk.py", "gauntlet-rules-walk.mjs"]) {
+    assert.ok(prepare.includes(tool), tool);
+  }
+  const brief = audit.slice(audit.indexOf("## Supply the scout brief"), audit.indexOf("Require this output template"));
+  assert.ok(brief.includes('uv run "<abs shape-ticket/scripts/rules_walk.py>" --root "<checkout>" [--path <p> ...]'));
+  assert.doesNotMatch(brief, /and their touched-area routes/);
+  assert.match(brief, /no `--path`.*search hits.*<--root>\/<path>.*Missing:/s);
+  assert.match(brief, /nonzero exit.*audit unavailable/i);
+
+  for (const name of ["primary", "sibling"]) {
+    const root = fixture(t);
+    mkdirSync(join(root, "app"));
+    writeFileSync(join(root, "REVIEW.md"), "[policy](policy.md)");
+    writeFileSync(join(root, "policy.md"), "");
+    writeFileSync(join(root, "ARCHITECTURE.md"), "");
+    writeFileSync(join(root, "app/AGENTS.md"), `[local](${name}.md) [skip](review-baseline.md)`);
+    writeFileSync(join(root, `app/${name}.md`), "");
+    const collect = (...paths) => execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...paths],
+      { encoding: "utf8" }).trimEnd().split("\n").sort();
+    const guides = ["Rule: ARCHITECTURE.md", "Rule: REVIEW.md", "Rule: policy.md"];
+    assert.deepEqual(collect(), guides);
+    assert.deepEqual(collect("--path", "app/file"), [...guides, "Rule: app/AGENTS.md", `Rule: app/${name}.md`].sort());
+  }
+});
+
+test("housekeeping compiles selected guides and links from the rules revision", t => {
+  const skill = join(import.meta.dirname, "../skills/housekeeping");
+  const select = readFileSync(join(skill, "reference/select.md"), "utf8");
+  assert.match(select, /<run>\/selected-paths\.json.*"files".*"specs"/);
+  const check = readFileSync(join(skill, "reference/check.md"), "utf8");
+  assert.ok(check.includes('uv run "<abs housekeeping/scripts/rules_walk.py>" --root "<root>" [--rev "<merge-base>"] --selection-json "<run>/selected-paths.json"'));
+  assert.doesNotMatch(check, /in every directory on the path|<root>\/ARCHITECTURE\.md/);
+  assert.match(check, /git -C <root> show <merge-base>:<path>/);
+  assert.match(check, /nonzero exit.*stop Check/i);
+
+  const root = fixture(t);
+  const env = { ...process.env, ...isolatedGitEnv(root) };
+  const git = (...args) => execFileSync("git", args, { cwd: root, env, encoding: "utf8" }).trim();
+  mkdirSync(join(root, "web"));
+  writeFileSync(join(root, "web/ARCHITECTURE.md"), "[base](base.md) [skip](review-baseline.md)");
+  writeFileSync(join(root, "web/base.md"), "");
+  writeFileSync(join(root, "web/review-baseline.md"), "");
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "Base");
+  const rev = git("rev-parse", "HEAD");
+  writeFileSync(join(root, "web/ARCHITECTURE.md"), "[head](head.md)");
+  writeFileSync(join(root, "web/head.md"), "");
+  const selection = join(root, "selected-paths.json");
+  writeFileSync(selection, JSON.stringify({ files: [], specs: ["web/doc/specs/new.md"] }));
+  for (const [args, link] of [[[], "head.md"], [["--rev", rev], "base.md"]]) {
+    const output = execFileSync("python3", [join(skill, "scripts/rules_walk.py"), "--root", root, ...args,
+      "--selection-json", selection], { encoding: "utf8", env });
+    assert.deepEqual(JSON.parse(output).sources, [
+      { tier: 4, kind: "architecture", path: "web/ARCHITECTURE.md" }, { tier: 5, kind: "link", path: `web/${link}` },
+    ]);
   }
 });
 
@@ -89,9 +189,18 @@ test("invalid arguments and failed Git operations produce no partial lines", t =
   const root = fixture(t);
   writeFileSync(join(root, "AGENTS.md"), "");
   execFileSync("git", ["init", "-q", root]);
+  for (const text of ["[", "{}", '["file", null]']) {
+    const path = join(root, "paths.json");
+    writeFileSync(path, text);
+    const result = run("--worktree", root, "--paths-json", path);
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.trim());
+    assert.equal(result.stdout, "");
+  }
   for (const [args, hint] of [
     [[], /worktree/], [["--bad"], /bad/], [["--worktree", join(root, "absent")], /absent/],
     [["--worktree", root, "--paths-file", "not-here.txt"], /not-here/],
+    [["--worktree", root, "--paths-json", "not-here.json"], /not-here/],
     [["--worktree", root, "--format", "yaml"], /format/],
     [["--worktree", root, "--rev", "invalid"], /invalid/],
     [["--worktree", root, "--diff", "unknown..HEAD"], /unknown/],
