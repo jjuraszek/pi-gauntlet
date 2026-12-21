@@ -21,6 +21,9 @@ Expand the scout task below once per leg, home first, using that leg's worktree
 as `cwd` and a distinct `<GATHER_DIR>/scout-<index>.md` output. Preserve one scout
 for a single-member run. Keep context-builder home-owned and conditional.
 
+For a bound ticket, pass context-builder each leg's absolute `<worktree>`, explicit intended target and resolved `<specDirs>` keyed by `<owner/name>`, home first. Use the same-repo PR subject's `baseRefName` or the target named for that leg; pass `none` without an explicit target.
+For home take `gauntlet_setting({ key: "flowGuards" })`'s `specDirs`. For each other repo read its `.pi/settings.json` by file per [leg settings](../legs.md#resolve-each-member); default `flowGuards.specDirs` to `doc/specs`, `docs/specs`.
+
 Before dispatching the scouts, run `date -u +%s` and retain its output as `LOOKUP_AFTER` for draft assembly.
 
 Set the substep, then dispatch one foreground parallel-tasks `subagent` call (`async: false`; no
@@ -157,7 +160,35 @@ Context-builder (conditional):
 > the note heading's status `comments not fetched (<reason>)` or
 > `comments incomplete after page <k> (<reason>)` for a failed or budget-cut page;
 > carry this status to ticket handling's gate warning without stopping.
-> For a bound ticket, find earlier open and merged PRs via `gh pr list --state all --search "<ref>"` or tracker-linked PRs. Report each ref, merge state and evidence tying it to a slice under `## External context`. On failure record `prior PRs not fetched (<reason>)` there and continue.
+> For a bound ticket, use these leg inputs (home first): `<owner/name>, <worktree>, <explicit target or none>, <specDirs>`.
+> Find earlier open and merged PRs with `gh pr list --state all --search "<ref>" -R <owner/name> --json number,state,baseRefName,headRefName,headRefOid,mergeCommit,title,body` per repo or fetch the same fields for tracker-linked PRs. Exclude the current PR subject. On lookup failure record `prior PRs not fetched (<reason>)` under `## External context` and continue.
+>
+> Resolve `<base>` for each prior PR's own repository, not from the earlier PR's destination:
+>
+> | Repository | Target base branch |
+> |---|---|
+> | Owning leg with an explicit target | Use that leg's supplied target. |
+> | No explicit target | Run `gh repo view <owner/name> --json defaultBranchRef -q .defaultBranchRef.name`. |
+>
+> On default lookup failure at home only, take the name from `git -C <worktree> symbolic-ref --short refs/remotes/origin/HEAD` and strip `origin/`. Never use `origin/HEAD` for foreign metadata or live tip proof.
+>
+> For each `MERGED` PR, require a 40-hex `mergeCommit.oid` as `<oid>`. Percent-encode `<base>` including slashes. Read the owning repo's live target tip `<fresh-base-tip>` with `gh api repos/<owner/name>/branches/<percent-encoded-base> --jq .commit.sha`, never an unfetched tracking ref.
+> Run `git -C <worktree> merge-base --is-ancestor <oid> <fresh-base-tip>` only when both objects exist locally in that leg and `git -C <worktree> rev-parse --is-shallow-repository` prints `false`. Otherwise run `gh api repos/<owner/name>/compare/<percent-encoded-base>...<oid>`.
+>
+> Under `## External context`, record each PR ref, repository, slice evidence, merge state, merge OID, target branch and tip with one ancestry result:
+>
+> | Evidence | Result |
+> |---|---|
+> | Local exit 0 or comparison with `.ahead_by == 0` and `.status` `behind` or `identical` | Record `verified on <base>`. |
+> | Non-merged PR, local exit 1 or comparison proving divergence or commits ahead | Record `not on <base> (<state or reason>)`. |
+> | Missing or inconclusive proof, including command errors | Record `unverified on <base> (<reason>)` and continue. |
+>
+> For both merged and open PRs, list carried specs with `gh pr view <N> -R <owner/name> --json files` filtered to that repository's `<specDirs>`. For a newly linked repo outside the leg inputs, read its `.pi/settings.json` remotely for `piGauntlet.flowGuards.specDirs` (default `doc/specs`, `docs/specs`).
+> Read each path at the merged PR's `mergeCommit.oid` or the open PR's `headRefOid`. Use `git -C <worktree> show <oid>:<path>` for local commits or `gh api -H 'Accept: application/vnd.github.raw+json' "repos/<owner/name>/contents/<path>?ref=<oid>"` remotely. Record `no carried spec` or `carried spec unreadable (<reason>)` for missing or failed reads.
+>
+> Inspect open PR diffs for claims, not delivery. Credit only PRs `verified on <base>` for the row's owning leg: require readable carried-spec coverage and either a concrete landed diff at `mergeCommit.oid` or target-base code tying the exact row or share to that PR. Treat spec-only changes, banner edits, inherited `delivered:` trailers and unrelated repos as context only.
+> Under `## External context`, group each PR's ancestry with its ref, spec paths and read OID, claimed, delivered, partial and deferred rows or shares, and cited landed evidence. Label the proven credits and their evidence `Verified prior delivery:`. Keep unsupported coverage marked unverified.
+>
 > Write ONLY the context handoff to your output path; do NOT
 > produce a meta-prompt file. End with an "Open questions that matter for the spec"
 > section.

@@ -532,6 +532,23 @@ test('finalization retains ordered write checks, verdict routing and dispatches'
   assert.match(text, /portable citation `documentation-impact\.md` in the spec is the pi-gauntlet guideline at <DOCUMENTATION_IMPACT_GUIDELINE>/);
 });
 
+test('context-builder ties carried specs and landed work to the same prior PR and acceptance share', () => {
+  const gather = read('skills/gauntlet/brainstorm/gatherer.md');
+  const dispatch = gather.split('## Task templates')[0];
+  assert.match(dispatch, /context-builder.*<specDirs>.*<owner\/name>/);
+  assert.match(dispatch, /home.*gauntlet_setting\(\{ key: "flowGuards" \}\).*specDirs/i);
+  assert.match(dispatch, /other repo.*\.pi\/settings\.json.*by file.*doc\/specs.*docs\/specs/i);
+  const prior = gather.split('Context-builder (conditional):')[1].split('> Write ONLY')[0];
+  assert.match(prior, /merged and open.*gh pr view <N> -R <owner\/name> --json files.*<specDirs>/i);
+  assert.match(prior, /merged.*mergeCommit\.oid.*open.*headRefOid/i);
+  for (const marker of [
+    'git -C <worktree> show <oid>:<path>', "gh api -H 'Accept: application/vnd.github.raw+json'",
+    'repos/<owner/name>/contents/<path>?ref=<oid>', 'no carried spec', 'carried spec unreadable (<reason>)',
+  ]) assert.ok(prior.includes(marker), marker);
+  assert.match(prior, /verified on <base>.*owning leg.*readable carried.spec.*landed diff.*target-base code.*exact row or share/i);
+  assert.match(prior, /## External context.*ref.*claimed.*delivered.*partial.*deferred.*landed evidence/i);
+});
+
 test('summary faults, partial coverage, commit and revisions retain their routes', () => {
   const text = read('skills/gauntlet/brainstorm/spec-finalization.md');
   for (const marker of ['This commit is **unconditional**', 'Coverage:', 'Applied:', 'Deferred:', 'Rejected:', 'under ~500 bytes', 'over ~45 KB', 'last content-producing tool call', 'returns 0 bytes', 'reports truncation', 'never paraphrase', 'rm "$SUMMARY_PATH"', 'fresh** temp path', 'Continue without another prompt.', 're-dispatch the summarizer or note the discrepancy']) assert.ok(text.includes(marker), marker);
