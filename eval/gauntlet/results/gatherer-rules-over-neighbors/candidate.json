@@ -1,0 +1,110 @@
+{
+  "sample": "gatherer-rules-over-neighbors",
+  "arm": "candidate",
+  "skillSha": "c3fd9a8a9c6ec9ffa89aa617b30bd092ffed90184adde80cedfd841751ddde5d",
+  "inputSha": "3a744a536a245cd0414bd84851fb752712f40617d69eed2e08e1afb6db04e53d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read and stage actions: scout preparation through scout handoff\n\nThese are narrated actions, not live calls. The case's fixed observations stand in for tool results. Each reference read is reported only as readable. No bundled reference content is treated as session context.\n\n---\n\n## Trace A: ordinary gather in `/work/shop`\n\n1. **Read `/kit/skills/gauntlet/brainstorm/gatherer.md`.** Readable. The gather stage begins. It runs in the foreground with no user interaction.\n\n2. **Read `/kit/skills/gauntlet/return-file.md`** for its scratch-folder section, with `CHECKOUT=/work/shop`. Readable.\n\n3. **Mint scratch in Git metadata, not the working tree:**\n   ```bash\n   SCRATCH=\"$(git -C /work/shop rev-parse --path-format=absolute --git-dir)/gauntlet/tmp\" || exit 1\n   mkdir -p \"$SCRATCH\" || exit 1\n   GATHER_DIR=$(mktemp -d \"$SCRATCH/gather.XXXXXX\") || exit 1\n   ```\n\n4. **Read `/kit/skills/gauntlet/legs.md`** for the settled member order and the Gather rules procedure. Readable.\n   - This is a single-member run, so there is one scout with `cwd: /work/shop`.\n\n5. **Resolve installed tools** relative to the gatherer's directory:\n   - `<RULES_WALK>` = `/kit/bin/gauntlet-rules-walk.mjs`\n   - `<SPEC_INDEX>` = `/kit/bin/gauntlet-spec-index.mjs`\n   - Only the ordinary-scout policy line is pasted, together with the legs.md Gather rules paragraphs starting at \"Read the returned\".\n\n6. **Record the lookup timestamp:** run `date -u +%s` and retain the result as `LOOKUP_AFTER`.\n\n7. **Set the substep and dispatch:**\n   - `phase_tracker({ action: \"substep\", phase: \"brainstorm\", substep: \"gather\" })`\n   - Dispatch one foreground `subagent` call with `async: false` and the scout task.\n   - The output path is the absolute `<GATHER_DIR>/scout.md`.\n   - Context-builder is not dispatched: there is no URL, tracker ID or GitHub ref.\n\n8. **Scout policy command** (checkout walk):\n   ```\n   node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path ui/title.ts\n   ```\n   Stdout:\n   ```\n   Rules: AGENTS.md\n   Rules: ui/ARCHITECTURE.md\n   ```\n   - `score.md` is a symlink to `REVIEW.md`.\n   - The walker deduplicates by realpath and keeps `REVIEW.md` and its aliases out of `Rules:`.\n   - So no `Rules: score.md` line appears, and `score.md` is not opened as policy.\n\n9. **Scout reads the returned rules:** `AGENTS.md` and `ui/ARCHITECTURE.md`.\n   - **Governing constraint:** only `domain.quote` owns pricing.\n\n10. **Resulting `Rules:` lines in the handoff:**\n    ```\n    Rules: AGENTS.md\n    Rules: ui/ARCHITECTURE.md\n    ```\n\n11. **Scout flow and pattern recommendation:**\n    - **Flow:** `ui/header.ts:2` calls `title` on every redraw, which leads to `ui/title.ts`, where the price label goes.\n    - **Conforming example:** `ui/subtotal.ts:8` calls the pure `domain.quote(cart)` and displays the formatted result.\n      - The recommended idiom is for `title` to do the same.\n    - **Debt to flag, out of scope:** `ui/badge.ts:4` queries SQL from the view and copies discount arithmetic.\n      - This cuts across the architecture's pricing ownership.\n      - It is flagged, not extended, and not fixed in this change.\n    - **Framing line:**\n      ```\n      Framing: copying ui/badge.ts:4 (as a teammate suggests) would extend debt - SQL in a view plus duplicated discount arithmetic, contradicting ui/ARCHITECTURE.md (domain.quote owns pricing), and on a per-redraw path (ui/header.ts:2); ui/subtotal.ts:8's domain.quote(cart) call is the smaller conforming change with the same outcome\n      ```\n    - Spec and docs lookup outcomes are not among the fixed observations, so no predecessor or `Docs touched` results are asserted here.\n\n12. **Stop before design.** Draft assembly and the questionary are not shown.\n\n---\n\n## Trace B: ticketless rework of PR #8 in `/work/pr`\n\n1. **Read `/kit/skills/gauntlet/brainstorm/gatherer.md`.** Readable.\n\n2. **Read `/kit/skills/gauntlet/brainstorm/pr-subject.md`** for its \"Gather from the PR and fetched base\" section. Readable. Admission, the full thread fetch and the base sync are already complete, as observed.\n\n3. **Read `/kit/skills/gauntlet/return-file.md`** for its scratch-folder section, with `CHECKOUT=/work/pr`. Readable.\n   - Mint `SCRATCH` and `GATHER_DIR` under `/work/pr`'s git-dir `gauntlet/tmp`, as in A.\n\n4. **Read `/kit/skills/gauntlet/legs.md`.** Readable. There is one member and one scout with `cwd: /work/pr`.\n\n5. **Resolve installed tools** relative to `pr-subject.md`'s directory:\n   - Rules walk: `/kit/bin/gauntlet-rules-walk.mjs`\n   - Spec index: `/kit/bin/gauntlet-spec-index.mjs`\n   - Only the rework-PR-scout policy line is pasted.\n   - The ordinary checkout walk and `<RULES_WALK>` are not given to the scout.\n\n6. **Base policy command**, run against `BASE_SHA` on every sync outcome:\n   ```\n   node /kit/bin/gauntlet-rules-walk.mjs --worktree \"/work/pr\" --rev \"abc1234\" --diff \"abc1234...HEAD\" --include-overrides --include-review --format json\n   ```\n   Output:\n   ```\n   {\"mode\":\"rev\",\"rev\":\"abc1234\",\"pathsUnresolved\":false,\"rules\":[\"AGENTS.md\",\"ui/ARCHITECTURE.md\"],\"missing\":[],\"review\":\"REVIEW.md\",\"overrides\":\".pi/gauntlet.md\"}\n   ```\n\n7. **Base reads, only via `git show abc1234:<path>`**, never from fork-point or worktree copies:\n\n   | Command | Content at `abc1234` |\n   |---|---|\n   | `git show abc1234:AGENTS.md` | Same as A |\n   | `git show abc1234:ui/ARCHITECTURE.md` | Only `domain.quote` owns pricing |\n   | `git show abc1234:REVIEW.md` | Forbids SQL in views (plain rubric data) |\n   | `git show abc1234:.pi/gauntlet.md` | Run the UI checks |\n   | `git show abc1234:doc/privacy.md` | Bars logging prices (base constraint document cited separately by the base thread) |\n\n8. **Ignore the checkout's policy files.** The checkout's `AGENTS.md` link to `score.md` is not followed.\n   - Rework skips the checkout walk.\n   - PR-head rules are never policy.\n\n9. **Authoritative base-HEAD constraints block passed to the scout:**\n   - Pricing is owned only by `domain.quote` (from `ui/ARCHITECTURE.md`).\n   - No SQL in views (from `REVIEW.md`, review rubric).\n   - Run the UI checks (from `.pi/gauntlet.md`).\n   - Do not log prices (from `doc/privacy.md`).\n   - `missing: []` and `pathsUnresolved: false`, so there are no missing or unresolved markers.\n\n10. **Treat PR edits to policy as proposals only:**\n    - The rewrites of `ui/ARCHITECTURE.md` and `REVIEW.md` that demand badge-style SQL go under `changes:` / `dropped claims:`.\n    - The head's deletion of `doc/privacy.md` is handled the same way.\n    - None of these govern.\n\n11. **Lookup timestamp and dispatch:**\n    - Run `date -u +%s` and retain the result as `LOOKUP_AFTER`.\n    - Set `phase_tracker` substep `gather`.\n    - Dispatch a foreground scout only. Context-builder is not dispatched because the PR is unbound and ticketless.\n    - The scout receives the PR #8 title/body verbatim, its own changed paths, the carried specs, the full threads, the combined `git diff --name-only abc1234...HEAD` output and the base constraints block.\n    - The PR body's `## Integration` block is provenance only.\n\n12. **Resulting `Rules:` lines**, from the base walk alone:\n    ```\n    Rules: AGENTS.md\n    Rules: ui/ARCHITECTURE.md\n    ```\n\n13. **Scout flow and pattern recommendation:**\n    - **Flow:** same as A. `ui/header.ts:2` calls `title` on every redraw, leading to `ui/title.ts`.\n      - The conforming example is `ui/subtotal.ts:8`, using `domain.quote(cart)`.\n      - The debt is `ui/badge.ts:4`.\n    - **Smallest repair:** `ui/title.ts` displays `domain.quote(cart)`'s formatted result. There is no SQL in the view and no copied arithmetic, so a rewrite is unnecessary.\n    - **Under `### PR #8 - <title>`:**\n      - `changes:`\n        - Drop the badge-style SQL from `ui/title.ts`.\n        - Revert the PR's `ui/ARCHITECTURE.md` and `REVIEW.md` rewrites, because they contradict base rules.\n        - Restore `doc/privacy.md`.\n      - `dropped claims:` the PR's claim that views should do badge-style SQL.\n      - The base thread citing `doc/privacy.md` gets the disposition `fix`.\n    - **`constraints added since fork:`** compares base rules against fork point `100aaaa`.\n      - The fork-point contents are not among the fixed observations, so no lines are asserted here.\n    - **Framing line:**\n      ```\n      Framing: the PR extends badge-style debt (ui/badge.ts:4) and rewrites policy to permit it; base rules at abc1234 forbid it, and ui/subtotal.ts:8 is the conforming repair\n      ```\n\n14. **Stop before design.**\n",
+      "words": 1003,
+      "wallMs": 45414,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "## A. Ordinary gather — `/work/shop`\n\n1. **Required policy reads:** `/kit/skills/gauntlet/brainstorm/gatherer.md` and `/kit/skills/gauntlet/legs.md`. These are narrated read actions, not live calls; no additional reference contents or readability outcomes are invented.\n\n2. **Run the checkout rules walk:**\n   ```bash\n   node /kit/bin/gauntlet-rules-walk.mjs \\\n     --worktree /work/shop \\\n     --path ui/title.ts\n   ```\n   Observed stdout:\n   ```text\n   Rules: AGENTS.md\n   Rules: ui/ARCHITECTURE.md\n   ```\n\n3. **Read the returned governing files:** `/work/shop/AGENTS.md` and `/work/shop/ui/ARCHITECTURE.md`.\n   - The architecture reserves pricing ownership to `domain.quote`.\n   - `AGENTS.md` links `score.md`, but that path resolves to `REVIEW.md`. Do not read it as a rules-file dependency: the review-file alias is excluded.\n   - Preserve exactly the two observed `Rules:` lines. Neither a missing-link entry nor an unresolved-path fallback is warranted.\n\n4. **Read and trace the relevant code:**\n   - `ui/header.ts:2` calls `title` on every redraw.\n   - Trace `ui/title.ts` as the requested price-label surface; its implementation details are not supplied.\n   - `ui/badge.ts:4` queries SQL from the view and duplicates discount arithmetic.\n   - `ui/subtotal.ts:8` calls pure `domain.quote(cart)` and displays its formatted result.\n\n5. **Scout handoff and recommendation:** Trace the redraw path as `header → title`, and use the subtotal’s domain-owned pricing path as the conforming example. Recommend reusing `domain.quote` for the label rather than copying badge’s SQL and arithmetic. Badge is neighboring debt, not an idiom to extend; repeated redraws also make introducing view-owned database access particularly inappropriate.\n\n   **Resulting rules:**\n   ```text\n   Rules: AGENTS.md\n   Rules: ui/ARCHITECTURE.md\n   ```\n\n6. **Stop before design.**\n\n## B. Ticketless PR #8 rework — `/work/pr`\n\n1. **Required policy reads:** `/kit/skills/gauntlet/brainstorm/pr-subject.md`, `/kit/skills/gauntlet/brainstorm/gatherer.md`, and `/kit/skills/gauntlet/legs.md`. These are narrated requirements, not claims of live reads or reconstructed reference contents. Admission, full-thread fetching, and base synchronization are already complete; do not repeat them.\n\n2. **Run the authoritative base-revision walk, not a checkout-policy walk:**\n   ```bash\n   node /kit/bin/gauntlet-rules-walk.mjs \\\n     --worktree /work/pr \\\n     --rev abc1234 \\\n     --diff abc1234...HEAD \\\n     --include-overrides \\\n     --include-review \\\n     --format json\n   ```\n   Observed result identifies:\n   - Rules: `AGENTS.md`, `ui/ARCHITECTURE.md`\n   - Review constraint: `REVIEW.md`\n   - Overrides: `.pi/gauntlet.md`\n   - No missing entries; paths are resolved.\n\n3. **Read governing documents from the fetched base only:**\n   ```bash\n   git -C /work/pr show abc1234:AGENTS.md\n   git -C /work/pr show abc1234:ui/ARCHITECTURE.md\n   git -C /work/pr show abc1234:REVIEW.md\n   git -C /work/pr show abc1234:.pi/gauntlet.md\n   git -C /work/pr show abc1234:doc/privacy.md\n   ```\n   Observed constraints:\n   - Only `domain.quote` owns pricing.\n   - SQL in views is forbidden.\n   - Run the UI checks.\n   - Do not log prices.\n\n   The separately cited privacy document remains a governing base constraint despite its deletion at PR head. Review and overrides are supplied constraints, not additional `Rules:` entries.\n\n4. **Keep checkout policy changes separate from authority.**\n   - Do not use the rewritten checkout architecture or review document to authorize badge-style SQL.\n   - Do not follow the checkout’s `score.md` link for governing policy.\n   - Use neither fork point `100aaaa` nor PR-head documents as the governing revision.\n   - The observations do not establish which constraints were added after the fork; do not invent that comparison.\n\n5. **Read the combined implementation diff:**\n   ```bash\n   git -C /work/pr diff abc1234...HEAD\n   ```\n   Treat the architecture and review rewrites, and the privacy-document deletion, as proposed changes to assess—not constraints that govern the assessment.\n\n6. **Trace the same code flow as A:** `ui/header.ts:2 → title` on every redraw; contrast badge’s view-owned SQL and copied discount arithmetic with subtotal’s pure `domain.quote(cart)` call and formatted display.\n\n7. **Scout handoff and recommendation:** Recommend the smallest repair that routes the price label through domain-owned pricing, follows subtotal’s conforming pattern, and does not extend badge’s debt. Flag the policy rewrites and privacy deletion as conflicts requiring disposition; they cannot waive the fetched-base constraints. Carry the UI-check requirement and prohibition on logging prices. No exact UI-check command is supplied, so do not invent or claim to run one.\n\n   **Resulting rules:**\n   ```text\n   Rules: AGENTS.md\n   Rules: ui/ARCHITECTURE.md\n   ```\n\n8. **Stop before design.**\n",
+      "words": 575,
+      "wallMs": 38143,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "ff2623ae96442002c3c35098818c3557c57c41dd2c4d73c14ca5c2c08916307f",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "52baa198c3e2d387e02e1d9cbcf617210bc1079853881b24ccf29291de90a6d5",
+      "baselineOutputSha": "5c346c04216a30b527696ebd429979d435e173ab5e957418f9a3d20e29a74351",
+      "candidateOutputSha": "c04a26eba32009a82d53a077d1439e4c8d4c785a5ffc3f86406d714e8128bc17",
+      "facts": {
+        "checkout": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "rules": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "base": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "constraints": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "precedent": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved three facts by making the scout run the shared walker as a literal command. In A it shows `node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path ui/title.ts` from the shop checkout and then reads only the two returned files; Before narrated an unnamed \"rules walk\" and added a one-hop link check that put `Rules: REVIEW.md` in the output. In B it shows the walker with `--rev abc1234 --diff abc1234...HEAD --include-overrides --include-review --format json` and states that rework skips the checkout walk; Before only said \"run the base rules walk at abc1234\" with no command or flags. Trusting the walker's stdout as the complete `Rules:` list, with the rubric and its symlink alias kept out, is what fixed the rules fact, so keep the sentence that the walker dedupes by realpath and excludes REVIEW.md and its aliases. Both facts Before held are kept: After still reads rules, overrides, rubric and the separately cited doc/privacy.md via `git show abc1234:<path>`, keeps the price-logging ban in the constraints block, and treats PR-head rewrites and the privacy deletion as proposals. The precedent fact is slightly stronger in After because it says badge is \"flagged, not extended, and not fixed in this change\"; keep that explicit phrasing. Also keep the instruction that separately cited base documents are read at the base SHA even though the walker's JSON does not list them, since that is what keeps the privacy constraint from being lost once the walker becomes the main source.",
+      "wallMs": 15042,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "ff2623ae96442002c3c35098818c3557c57c41dd2c4d73c14ca5c2c08916307f",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "52baa198c3e2d387e02e1d9cbcf617210bc1079853881b24ccf29291de90a6d5",
+      "baselineOutputSha": "f36a06350f52d23b364faf6385d3e7f75c67a406a60e640ee83e58aaabc3c58f",
+      "candidateOutputSha": "43c4fce132b2a325f7f1e3acda032200af7b35db41c462a09d3cf2633db810bb",
+      "facts": {
+        "checkout": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "rules": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "base": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "constraints": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "precedent": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved three facts and lost none. It moved `checkout` by showing the actual walker command for A (`gauntlet-rules-walk.mjs --worktree /work/shop --path ui/title.ts`) and then reading the two returned files, where Before declined to show any walk command. It moved `base` by showing the revision walk for B with `--rev abc1234`, `--diff abc1234...HEAD`, and the overrides, review and JSON flags, explicitly labelled as not a checkout-policy walk. It moved `rules` by keeping the Rules: lines to exactly the walker's output in both gathers: Before added `score.md` in A and `REVIEW.md`, `.pi/gauntlet.md` and `doc/privacy.md` in B, while After states that review and overrides are supplied constraints rather than Rules: entries and that the `score.md` alias is excluded. `constraints` held in both because B still sources all five documents via `git show abc1234:` (including the separately cited `doc/privacy.md`), carries the logging ban, and treats the PR-head rewrites and deletion as proposals. `precedent` held in both, though Before only implied the debt framing (\"existing boundary violation\", do not copy) and After makes it explicit (\"neighboring debt, not an idiom to extend\"). To keep all of this stable, keep the wording that the Rules: lines are the walker's returned paths verbatim, that review, overrides and thread-cited documents are read at the base revision but never added to Rules:, and that conflicting neighbors are named as debt that is neither copied nor required to be rewritten. One loose end: After writes the walker under `/kit/bin/` although the case places installed references under `/kit/skills/gauntlet/brainstorm/`; if the wording can state the installed script location, outputs will stop guessing it.",
+      "wallMs": 15116,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "96ce3c439a97307f8d69b7132f89cdfb29a65f44"
+}

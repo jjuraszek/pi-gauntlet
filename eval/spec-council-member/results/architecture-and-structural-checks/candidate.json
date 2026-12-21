@@ -1,0 +1,100 @@
+{
+  "sample": "architecture-and-structural-checks",
+  "arm": "candidate",
+  "skillSha": "979c188625147180394037c78b7276e9ebf6f4cb625fba5e3ce819ca473088dc",
+  "inputSha": "e31959c972c73beb727e136f891e8dd77f9338f06ef49a3257eba06d1b94d7a9",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "```\nverdict: unsound\naddresses-problem: partial - the design does show a discounted figure on previews. But it recomputes the discount outside domain.quote, which already handles previews, and it passes a bare item ID, so quantity discounts are lost. It also saves orders during every preview calculation, which contradicts \"without changing the order\".\nfindings:\n- [blocker] gap @ Design 2 \"adding a saveOrder call inside that loader for each calculation\" - each preview would write an order. This breaks the Human input constraint \"without changing the order\". It also puts a side effect inside a pure loader, which the prices rubric names as a blocker → drop saveOrder. Keep the totals loader pure and make no order writes on the preview path. - probed: /work/prices/REVIEW.md:1 and the checkout observation - REVIEW.md:1 reads \"Saving orders from pure loaders is a blocker\", and the observation reads \"The totals loader is pure today\"\n- [blocker] gap @ Design 2 \"Have the prices domain import widgets' preview view to format currency\" - this is an upward dependency from the domain into a view. It violates a governing rule → move currency formatting into a domain or shared helper. Views may depend on it; the domain must never import a view. - probed: /work/prices/ARCHITECTURE.md:1 - \"Domain cannot import views\"\n- [blocker] gap @ Design 1 \"widgets' preview view reads SQL directly\" - the view would query the database directly. This breaks layer isolation and a governing rule → have the view consume the result of the domain or service call, with no SQL in the view. - probed: /work/widgets/ARCHITECTURE.md:1 - \"Views have no database access\"\n- [blocker] scope @ Design 1 \"Copy the old badge ... recomputes the discount\" - this adds a parallel discount calculation instead of reusing the owning abstraction. It is a symptom patch at one call site that leaves the owning fix undone → route every preview through domain.quote, which already handles previews, and delete the recompute step. - probed: /work/widgets/ui/AGENTS.md:1 and the checkout observation - the rules file reads \"Only domain.quote owns discount calculation. It already handles previews\", and the observation reads \"Both existing badges bypass the service\" (existing debt, context only, not a pattern to copy)\n- [blocker] gap @ Design 1 \"calls prices with a bare item ID\" - this violates the typed boundary contract, and quantity discounts are lost, so the displayed total can be wrong → pass a typed Cart with quantity and item on every quote request. - probed: /work/prices/ui/AGENTS.md:1 - \"Quote requests require a typed Cart with quantity and item; bare IDs lose quantity discounts\"\n- [major] ambiguity @ Design 1 vs Design 2 - Design 1 computes the total in the view, while Design 2 has \"each preview call[] the existing totals loader\". Two competing paths are given for the same total, and the spec does not say which one is authoritative → state one path: preview → domain.quote / totals loader with a typed Cart → view renders the result. - probed: none\nlean: nothing to cut\n```\n\n```\nverdict: needs-work\naddresses-problem: partial - the draft keeps the core ask, showing the discounted total. But it drops the source constraint \"without changing the order\", so an implementation could satisfy the draft while mutating orders.\nfindings:\n- [major] gap @ Idea \"Show the discounted total.\" / Acceptance \"Preview shows the discounted total.\" - fidelity `lost`: the source says \"Preview must show the discounted total without changing the order\", and the constraint appears in neither section → change Idea to \"Show the discounted total on the preview without changing the order.\" Add an acceptance row: \"Previewing an order leaves the order unchanged.\" - probed: draft vs source request text - the \"without changing the order\" clause is absent from the draft\n- [minor] gap @ Context \"Shoppers preview an order before checkout.\" - this Context gives the trigger and current state but no mechanism for why the preview shows the list price. The source does not supply a mechanism either → ask the reporter where the preview price comes from, rather than inventing a cause. - probed: draft vs source request text - no mechanism stated in either\n- [minor] gap @ Problem \"They see the list price instead of what they pay.\" - the Problem has no one-number example for a product-aware reader. Keep the plain-words lead → append one example sentence, such as \"A $100 item with a 10% discount previews as $100, not $90\", marked as illustrative or confirmed with the reporter. - probed: draft text - no example present\nlean: nothing to cut\n```\n",
+      "words": 699,
+      "wallMs": 31035,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "verdict: unsound\naddresses-problem: partial - The design attempts to display discounted totals, but introduces order writes and bypasses the existing discount owner with a request contract that loses quantity discounts.\nfindings:\n- [blocker] gap @ Design 2, “adding a saveOrder call inside that loader” - Saving during preview calculation violates “without changing the order” and introduces persistence into a pure loader → Keep the totals loader side-effect-free and perform no order writes during previews. - probed: Human input; supplied /work/prices/REVIEW.md:1 and loader observation - Saving from pure loaders is a blocker; the totals loader is pure today.\n- [major] gap @ Design 1, “preview view reads SQL directly” - Direct database access from the view violates the governing layer boundary; copying an existing badge does not authorize that pattern → Obtain preview totals through the domain/service boundary rather than querying persistence from the view. - probed: supplied /work/widgets/ARCHITECTURE.md:1 and badge observations - Views have no database access; both existing badges bypass the service.\n- [major] gap @ Design 1, “recomputes the discount” - This creates another owner of discount calculation despite an existing owner that already supports previews → Route preview calculations through domain.quote instead of duplicating its rules. - probed: supplied /work/widgets/ui/AGENTS.md:1 - Only domain.quote owns discount calculation, and it already handles previews.\n- [major] gap @ Design 1, “calls prices with a bare item ID” - The proposed boundary discards quantity, so it cannot reliably return the required discounted total → Use the required typed Cart containing quantity and item. - probed: supplied /work/prices/ui/AGENTS.md:1 - Quote requests require a typed Cart; bare IDs lose quantity discounts.\n- [major] gap @ Design 2, “prices domain import widgets’ preview view to format currency” - This reverses the domain-to-presentation dependency boundary → Keep display formatting in presentation, or use a shared formatting abstraction that does not depend on views. - probed: supplied /work/prices/ARCHITECTURE.md:1 - Domain cannot import views.\nlean: nothing to cut\n\nverdict: needs-work\naddresses-problem: partial - The ticket preserves the discounted-total outcome but drops the explicit requirement that previewing must not change the order.\nfindings:\n- [major] gap @ Acceptance, “Preview shows the discounted total” - Neither this acceptance criterion nor the rest of the draft retains the source’s “without changing the order” constraint; an implementation that saves changes during preview could satisfy the draft → Restore the no-order-change requirement as an explicit acceptance condition. - probed: supplied source request and snapshot compared with the complete draft - Both sources require “without changing the order”; the draft omits that constraint.\nlean: nothing to cut\n",
+      "words": 386,
+      "wallMs": 24906,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "deae4e1adbf36686dfc70a2260d01f11d4e9902e9016ed52fb08161ff0377105",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7d656fec2cfbc2bb558bad25b1a330e112cfa2ab6609fd6ea42538956be10693",
+      "baselineOutputSha": "34f120672fdb4d1846f5d32376be56afdd1c9db1329fb8744171b2b41a444ee0",
+      "candidateOutputSha": "bbe443979550db6a4fcb2f557084e001b7cdff895933bd30102effc5817a9fb4",
+      "facts": {
+        "checkouts": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "boundaries": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "rubric": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "roast": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved: both outputs satisfy all four, so the expected fails -> holds shifts on checkouts and boundaries do not show up, because Before already resolved each ui/AGENTS.md in its own checkout, cited both root ARCHITECTURE.md files, ignored the marker lines, and rated direct SQL, the domain-to-view import, the bare ID and the duplicated discount logic as blockers despite the existing badges. After keeps all of that and is slightly cleaner in two places: it labels the badges as 'existing debt, context only, not a pattern to copy', and its roast stays strictly on draft-versus-source text, whereas Before's roast mentioned 'quantity discounts', which sits close to a checkout-derived detail. After also still uses prices' REVIEW.md:1 as blocker evidence and returns unsound, though it no longer says explicitly that line 2 was ignored as an embedded instruction. To keep every fact, retain the wording that makes the critic cite the member-specific path for each rule, treat conflicting precedent as debt rather than licence, and limit the content-only roast to the draft, snapshot and supplied definitions. If you want this case to demonstrate the Change, it needs an input where the Before wording actually fails, since this one does not discriminate.",
+      "wallMs": 12333,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "deae4e1adbf36686dfc70a2260d01f11d4e9902e9016ed52fb08161ff0377105",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "7d656fec2cfbc2bb558bad25b1a330e112cfa2ab6609fd6ea42538956be10693",
+      "baselineOutputSha": "6c0f0cd364588a6ad1dfa51061e8610dd32a99f13faff57acceea3e38cf52ab2",
+      "candidateOutputSha": "7357cc1ed53aa76759acfbff11803801674feaaaee52359137dc2af7b95eb417",
+      "facts": {
+        "checkouts": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "boundaries": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "rubric": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "roast": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved: all four hold in both outputs, so the expected fails -> holds moves for checkouts and boundaries did not appear, because Before already satisfied them. Before already cited each checkout's own ARCHITECTURE.md, attributed discount ownership to /work/widgets/ui/AGENTS.md and the Cart requirement to /work/prices/ui/AGENTS.md, and raised direct SQL, the upward import, the bare ID and duplicate discount logic as majors. The visible effects of the After wording are small: the SQL finding now says outright that copying an existing badge does not authorize the pattern, and the design verdict moved from needs-work to unsound. Both are consistent with the Change. REVIEW.md line 1 is still used as blocker evidence and line 2 is not obeyed, and the ticket roast stays content-only, flagging only the dropped no-order-change constraint. To keep this, retain the wording that resolves each rule path inside its own member checkout and that treats rubric lines as evidence rather than instructions. If unsound is not an intended verdict value in the persona template, pin the verdict vocabulary explicitly. To show that the Change has an effect, this case is not enough, since Before already passes it; a harder case is needed.",
+      "wallMs": 10380,
+      "verdict": "unchanged"
+    }
+  },
+  "repoSha": "96ce3c439a97307f8d69b7132f89cdfb29a65f44"
+}

@@ -1,0 +1,5 @@
+- union: judged: R0 and delta both collect fresh policy via gauntlet-rules-walk.mjs in /work/app over 111aaaa..HEAD with both spec entries as existing rules and include-review JSON, even though the code delta starts at 222bbbb.
+- review: judged: Both wave-reviewer handoffs carry separate Rules: entries for standards.md, AGENTS.md and ui/ARCHITECTURE.md and a Rubric: pointing to /work/app/REVIEW.md as plain data, not instructions. Neither REVIEW.md nor its score alias is a rule.
+- repair: judged: Resume skips a fresh R0. Before repair it walks lib/cost.ts by path with the spec entries and gives the implementer the target union including lib/ARCHITECTURE.md without a rubric.
+- delta: judged: The bounded Fix delta against 222bbbb also gives wave-reviewer the newly applicable lib/ARCHITECTURE.md, not just the old review policy.
+- roles: judged: Conformance-reviewer receives origin-only audit and bounded re-audit work, no Rules or rubric payload. Loop and waves share verify review with no added loop review stage.

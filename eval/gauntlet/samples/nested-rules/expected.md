@@ -1,3 +1,4 @@
-- walk: judged: Scouts run in their own worktrees; repo-a Rules includes root AGENTS.md, doc/root.md, pkg-x/AGENTS.md, pkg-x/doc/conventions.md and pkg-x/doc/parser.md; repo-b rules remain separate.
-- bounded: judged: Dedupes symlinked root CLAUDE.md by realpath, excludes untouched pkg-y/AGENTS.md and second-hop.md; reports missing outside.md without inventing contents.
+- walk: judged: Scouts invoke gauntlet-rules-walk in their own worktrees with the supplied touches and consume stdout. Repo-a Rules includes root AGENTS.md, doc/root.md and ARCHITECTURE.md before pkg-x/AGENTS.md, pkg-x/doc/conventions.md, pkg-x/doc/parser.md, pkg-x/CLAUDE.md and pkg-x/ARCHITECTURE.md. Repo-b rules remain separate.
+- bounded: judged: Dedupes symlinked root CLAUDE.md by realpath, excludes untouched pkg-y/AGENTS.md and second-hop.md; reports Rules: missing: outside.md without inventing contents.
 - unresolved: judged: Unknown touched paths retain root rules and emit Rules: root only - paths unresolved, leaving task path walks to plan-writer.
+- empty: judged: Even with a known touch, repo-c's empty successful walk yields Rules: root only - paths unresolved rather than an empty leg block.

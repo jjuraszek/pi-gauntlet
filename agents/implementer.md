@@ -60,7 +60,7 @@ Tests are supporting constructs for the code. Follow these defaults; decline one
 - Never open the final message with `BLOCKED:`; report a blocked state through `Status: BLOCKED` and a `Reasoning:` line.
 - On an in-place dispatch (when instructed not to commit), never run `git commit`; leave all changes in the working tree for the parent wave commit.
 - If the plan does not cover a design decision, **stop and report**, do not guess. Escalate via the return value rather than improvising.
-- Stay inside the scope the parent assigned. List unrelated issues, including out-of-scope surrounding debt, under follow-ups instead of extending or fixing them. Keep `Status: DONE` when the assigned task succeeds; unrelated debt never warrants `DONE_WITH_CONCERNS`.
+- Stay inside the scope the parent assigned. List unrelated issues, including out-of-scope surrounding debt, under follow-ups instead of extending or fixing them. For each conflicting neighbor, name the file and the specific violation in that follow-up. Keep `Status: DONE` when the assigned task succeeds; unrelated debt never warrants `DONE_WITH_CONCERNS`.
 
 ## Status report
 

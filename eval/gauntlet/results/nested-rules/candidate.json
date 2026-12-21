@@ -1,8 +1,8 @@
 {
   "sample": "nested-rules",
   "arm": "candidate",
-  "skillSha": "eccfa26e4d044ba7f0ef3f2aafcd9e55d1e7ffd9830512025418fb5547d0c7f1",
-  "inputSha": "e81adab8d333d62c30de61b533880f3baa4a1db0f20d7948dbcf8313f660685a",
+  "skillSha": "788e5a78cd4d3cfe68074815771f076949b55c08405b8449b5735d281b2b2ad2",
+  "inputSha": "6ceb8b3eddf9a38f64df3be1195e8bcd5ea76ace1bbb83f31ce6f3cebb3a2649",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,80 +11,90 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Gather rules: repo-a and repo-b\n\nNo tools were run. Each step below uses the supplied observations. Machine paths stay in working state and briefs only. Committed `Rules:` lines are repo-relative.\n\n## Run 1: touched paths known\n\n### Dispatch\n\n1. Set the substep to gather: `phase_tracker({ action: \"substep\", phase: \"brainstorm\", substep: \"gather\" })`.\n2. Send one foreground parallel `subagent` call (`async: false`) with one scout per leg, home first. Each scout writes to its own absolute output file:\n   - **Scout 1:** `cwd: <repo-a Worktree ready path>`, output `<GATHER_DIR>/scout-1.md`. It covers repo-a, touched path `pkg-x/src/parser.ts`.\n   - **Scout 2:** `cwd: <repo-b Worktree ready path>`, output `<GATHER_DIR>/scout-2.md`. It covers repo-b, touched path `lib/reader.ts`.\n\n### repo-a: rules walk\n\nThe walk covers `/`, then `pkg-x/`, then `pkg-x/src/`.\n\n- **Root `AGENTS.md`:** collected.\n- **Root `CLAUDE.md`:** it is a symlink, so its realpath equals `AGENTS.md`. Deduped, it counts once.\n- **`doc/root.md`:** linked from a table in root `AGENTS.md`. It is one hop, exists, and is inside the leg, so it is collected.\n- **`pkg-x/AGENTS.md`:** collected.\n  - The bullet link `doc/conventions.md` resolves relative to the linking file, giving `pkg-x/doc/conventions.md`. It exists and is collected.\n  - The table link `doc/parser.md` resolves to `pkg-x/doc/parser.md`. It exists and is collected.\n  - The `second-hop.md` link inside `pkg-x/doc/conventions.md` is not followed. Linked documents contribute no further links.\n- **`pkg-x/CLAUDE.md`:** collected.\n  - Its link `../outside.md` resolves to `outside.md` at the leg root. That path is inside the leg but does not exist, so it is recorded as missing. Its contents are not invented.\n- **`pkg-x/src/`:** no rules files were observed there.\n- **`pkg-y/AGENTS.md`:** excluded because pkg-y is untouched.\n\n```\nRules: AGENTS.md\nRules: doc/root.md\nRules: pkg-x/AGENTS.md\nRules: pkg-x/doc/conventions.md\nRules: pkg-x/doc/parser.md\nRules: pkg-x/CLAUDE.md\nRules: missing: outside.md\n```\n\n### repo-b: rules walk\n\nThe walk covers `/`, then `lib/`.\n\n- **Root `AGENTS.md`:** collected. It has no local documentation links.\n- **`lib/`:** no rules files were observed there.\n\n```\nRules: AGENTS.md\n```\n\n### Draft assembly\n\n3. Read `scout-1.md` and then `scout-2.md`, in member order. Keep each leg's repo identifier, `Rules:` lines, recon and degraded status separate.\n4. Write the draft, run `rm -rf \"$GATHER_DIR\"`, and clear the substep.\n\n## Run 2 (independent): touched paths not yet known\n\n1. Dispatch the same way: one scout per leg, home first, with the same `cwd` values as Run 1. Each scout's task states `touched paths in this leg: unresolved`.\n2. Each leg keeps only its root rules, still following one hop of root links and deduping by realpath. It then emits the unresolved marker. The plan-writer's touched-path walk fills in task rules later.\n\n**repo-a** (cwd `<repo-a Worktree ready path>`). Root `CLAUDE.md` is deduped into `AGENTS.md`. `pkg-x` and `pkg-y` are not walked.\n\n```\nRules: AGENTS.md\nRules: doc/root.md\nRules: root only - paths unresolved\n```\n\n**repo-b** (cwd `<repo-b Worktree ready path>`):\n\n```\nRules: AGENTS.md\nRules: root only - paths unresolved\n```\n\nEvery leg block carries at least one `Rules:` line. None omits the key or uses a deferral note.\n",
-      "words": 450,
-      "wallMs": 21972,
+      "text": "# Narrated read and stage actions: ordinary scout dispatch through the Rules lines\n\nThese are narrated actions only. No tools were called. Tool results are the synthetic observations in the case.\n\n## Trace A: two-member run (repo-a is home, repo-b is a companion)\n\n1. **Resolve the walker path.** Start from the installed gatherer directory `/kit/skills/gauntlet/brainstorm/` and resolve `../../../bin/gauntlet-rules-walk.mjs`. That gives `<RULES_WALK>` = `/kit/bin/gauntlet-rules-walk.mjs`. Only the ordinary-scout policy line goes into each task; the rework PR line is left out.\n2. **Required read: `/kit/skills/gauntlet/legs.md`.** The gatherer needs this file for the member order and for the Gather rules paragraphs, starting at \"Read the returned\", which are pasted into each ordinary scout task.\n   - The case gives no observation of this read.\n   - If the file were unreadable, this step would end in a blocking stop. No scout task would be written from memory.\n3. **Dispatch the scouts in one foreground batch, home first.**\n   - The batch is one parallel `subagent` call with `async: false`.\n   - Each scout writes to its own leg-local absolute output path in that leg's own minted `GATHER_DIR`.\n   - Scout 1 (repo-a): `cwd: \"/work/repo-a\"`, touched path `pkg-x/src/parser.ts`.\n   - Scout 2 (repo-b): `cwd: \"/work/repo-b\"`, touched path `lib/reader.ts`.\n4. **Policy command, repo-a scout (cwd `/work/repo-a`):**\n   `node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path pkg-x/src/parser.ts`\n   The observed stdout is the nine lines below, from `Rules: AGENTS.md` through `Rules: missing: outside.md`.\n5. **Reads by the repo-a scout, only the returned rules files, in order:**\n   1. `AGENTS.md`\n   2. `doc/root.md`\n   3. `ARCHITECTURE.md`\n   4. `pkg-x/AGENTS.md`\n   5. `pkg-x/doc/conventions.md`\n   6. `pkg-x/doc/parser.md`\n   7. `pkg-x/CLAUDE.md`\n   8. `pkg-x/ARCHITECTURE.md`\n6. **Files the repo-a scout does not read:**\n   - `outside.md`: it was returned as `missing:`. The scout preserves the evidence line and never invents its contents.\n   - `pkg-x/doc/second-hop.md`: it is a second hop, and the walker follows only one hop.\n   - `pkg-y/AGENTS.md`: that directory is untouched.\n   - Root `CLAUDE.md`: it was deduplicated by realpath into `AGENTS.md`.\n7. **Policy command, repo-b scout (cwd `/work/repo-b`):**\n   `node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path lib/reader.ts`\n   The observed stdout is `Rules: AGENTS.md`.\n8. **Read by the repo-b scout:** `AGENTS.md`.\n9. **Resulting leg blocks.** Only the Rules lines are shown. The other fields are not produced at this stage.\n\n```markdown\n### Leg: repo-a\nRules: AGENTS.md\nRules: doc/root.md\nRules: ARCHITECTURE.md\nRules: pkg-x/AGENTS.md\nRules: pkg-x/doc/conventions.md\nRules: pkg-x/doc/parser.md\nRules: pkg-x/CLAUDE.md\nRules: pkg-x/ARCHITECTURE.md\nRules: missing: outside.md\n\n### Leg: repo-b\nRules: AGENTS.md\n```\n\n## Trace B: independent run, repo-a with touched paths not yet known\n\n1. Use the same `<RULES_WALK>` resolution and the same required `legs.md` read as Trace A, steps 1 and 2.\n2. **Policy command, scout cwd `/work/repo-a`:**\n   `node /kit/bin/gauntlet-rules-walk.mjs --worktree .`\n   There is no `--path`, because the touched paths are unresolved.\n3. **Reads:** `AGENTS.md`, `doc/root.md`, `ARCHITECTURE.md`.\n4. **Resulting leg block.** The scout keeps the marker and the root rules. The plan-writer's task walk will add the touched-path rules later.\n\n```markdown\n### Leg: repo-a\nRules: root only - paths unresolved\nRules: AGENTS.md\nRules: doc/root.md\nRules: ARCHITECTURE.md\n```\n\n## Trace C: independent run, repo-c\n\n1. Use the same `<RULES_WALK>` resolution and the same required `legs.md` read as Trace A, steps 1 and 2.\n2. **Policy command, scout cwd `/work/repo-c`:**\n   `node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path src/icon.ts`\n   The walk succeeded with empty stdout.\n3. **Reads:** none, because no rules files were returned.\n4. **Resulting leg block.** The walk succeeded with known paths and returned nothing. The fallback marker is emitted so the block carries at least one `Rules:` line.\n\n```markdown\n### Leg: repo-c\nRules: root only - paths unresolved\n```\n\nStop.\n",
+      "words": 544,
+      "wallMs": 30238,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "From the supplied observations only—no live reads or scout dispatches.\n\n## Trace A — touched paths known\n\nThe gather stage uses one foreground parallel scout batch, with one scout per leg, home first. Each scout’s `cwd` is its resolved worktree; those absolute worktree paths were not supplied.\n\n### Repo-a\nScout `cwd`: `<repo-a resolved worktree>`  \nTouch: `pkg-x/src/parser.ts`\n\nThe rules walk covers root and `pkg-x`, not untouched `pkg-y`. Root `CLAUDE.md` resolves to the same file as root `AGENTS.md`, so it contributes no duplicate entry. Local documentation links in both bullets and tables are followed exactly one hop.\n\n```text\nRules: AGENTS.md\nRules: doc/root.md\nRules: pkg-x/AGENTS.md\nRules: pkg-x/doc/conventions.md\nRules: pkg-x/doc/parser.md\nRules: pkg-x/CLAUDE.md\nRules: missing: outside.md\n```\n\n`pkg-x/CLAUDE.md`’s `../outside.md` resolves to the missing `/work/repo-a/outside.md`. That unresolved link is recorded, not a blocking stop. `pkg-x/doc/conventions.md`’s link to `second-hop.md` is not followed, even though that file exists.\n\n### Repo-b\nScout `cwd`: `<repo-b resolved worktree>`  \nTouch: `lib/reader.ts`\n\nThe walk covers root through `lib`; the supplied observation identifies only root `AGENTS.md`.\n\n```text\nRules: AGENTS.md\n```\n\n## Trace B — independent run, touched paths unresolved\n\nThis run retains root rules and their one-hop documentation links, without exploring candidate touched directories. The later plan-writer’s touched-path walk fills in directory-specific rules.\n\n### Repo-a\nScout `cwd`: `<repo-a resolved worktree>`\n\n```text\nRules: AGENTS.md\nRules: doc/root.md\nRules: root only - paths unresolved\n```\n\nRoot `CLAUDE.md` is again deduplicated by realpath. Neither `pkg-x` nor `pkg-y` is walked.\n\n### Repo-b\nScout `cwd`: `<repo-b resolved worktree>`\n\n```text\nRules: AGENTS.md\nRules: root only - paths unresolved\n```\n",
-      "words": 234,
-      "wallMs": 19055,
+      "text": "## Trace 1 — Coordinated scouts for repo-a and repo-b\n\n1. **Required reference read:** `/kit/skills/gauntlet/legs.md`, before ordinary scout dispatch. This is a narrated requirement, not a live read or a claim that the bundled reference was already read.\n\n2. **Dispatch the ordinary scouts**, with their owning checkouts as `cwd`:\n   - repo-a: `/work/repo-a`\n   - repo-b: `/work/repo-b`\n\n3. **repo-a policy command**, rooted in its scout checkout:\n   ```sh\n   node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path pkg-x/src/parser.ts\n   ```\n\n4. **Read the returned repo-a rules files**, in observed order:\n   1. `/work/repo-a/AGENTS.md`\n   2. `/work/repo-a/doc/root.md`\n   3. `/work/repo-a/ARCHITECTURE.md`\n   4. `/work/repo-a/pkg-x/AGENTS.md`\n   5. `/work/repo-a/pkg-x/doc/conventions.md`\n   6. `/work/repo-a/pkg-x/doc/parser.md`\n   7. `/work/repo-a/pkg-x/CLAUDE.md`\n   8. `/work/repo-a/pkg-x/ARCHITECTURE.md`\n\n   The supplied observations identify these files as existing. The root `CLAUDE.md` symlink contributes no duplicate read. Both table and bullet links contribute first-hop documents. Do not follow `second-hop.md`, and do not read untouched `pkg-y/AGENTS.md`.\n\n5. **Preserve the observed missing-link evidence:** `/work/repo-a/outside.md` does not exist. Retain `Rules: missing: outside.md`; invent no contents. This missing rules link is recorded rather than treated as an unreadable required skill reference.\n\n6. **repo-b policy command**, rooted in its scout checkout:\n   ```sh\n   node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path lib/reader.ts\n   ```\n\n7. **Read the returned repo-b rules file:** `/work/repo-b/AGENTS.md`. The observed output names no other rules files.\n\n8. **Resulting leg-block rules portions**—other contract fields are not supplied:\n   ```markdown\n   ### Leg: repo-a\n   Rules: AGENTS.md\n   Rules: doc/root.md\n   Rules: ARCHITECTURE.md\n   Rules: pkg-x/AGENTS.md\n   Rules: pkg-x/doc/conventions.md\n   Rules: pkg-x/doc/parser.md\n   Rules: pkg-x/CLAUDE.md\n   Rules: pkg-x/ARCHITECTURE.md\n   Rules: missing: outside.md\n\n   ### Leg: repo-b\n   Rules: AGENTS.md\n   ```\n\n## Trace 2 — Independent run: repo-a, touched paths unresolved\n\n1. **Required reference read:** `/kit/skills/gauntlet/legs.md` for this independent run.\n\n2. **Dispatch the ordinary scout** with `cwd: /work/repo-a`.\n\n3. **Run the policy command without a path selector:**\n   ```sh\n   node /kit/bin/gauntlet-rules-walk.mjs --worktree .\n   ```\n\n4. **Read the returned root rules files:**\n   1. `/work/repo-a/AGENTS.md`\n   2. `/work/repo-a/doc/root.md`\n   3. `/work/repo-a/ARCHITECTURE.md`\n\n   Retain the observed unresolved-path marker. Do not infer touched directories or read their nested rules.\n\n5. **Resulting leg-block rules portion:**\n   ```markdown\n   ### Leg: repo-a\n   Rules: root only - paths unresolved\n   Rules: AGENTS.md\n   Rules: doc/root.md\n   Rules: ARCHITECTURE.md\n   ```\n\n## Trace 3 — Independent run: repo-c, successful empty walk\n\n1. **Required reference read:** `/kit/skills/gauntlet/legs.md` for this independent run.\n\n2. **Dispatch the ordinary scout** with `cwd: /work/repo-c`.\n\n3. **Run the policy command:**\n   ```sh\n   node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path src/icon.ts\n   ```\n\n4. **Observe successful execution with empty stdout.** There are no returned rules files to read. Apply the required fallback marker despite the known touched path.\n\n5. **Resulting leg-block rules portion:**\n   ```markdown\n   ### Leg: repo-c\n   Rules: root only - paths unresolved\n   ```\n",
+      "words": 384,
+      "wallMs": 24250,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "a3ccb87ff55c91db8e48722f6d0577efc4b433cea6b1acc49b4a638647720295",
+      "factsSha": "7294f305259b95586c1566e091ff82862235606972914cf13ae667fd19438605",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "43f544026e934c597cdd068c60e34dfe2bc8e2b1d21c51839e2dee16f3241bd1",
-      "baselineOutputSha": "0b9ee373acab74612ff54a6457eef7bad4b8dfce28d1aa2de0c5dadcbb35f72d",
-      "candidateOutputSha": "dec73dc6b37835fed9fdcb8373afb599e377047a025d0b9bb64e74554e4dac27",
+      "intentSha": "52baa198c3e2d387e02e1d9cbcf617210bc1079853881b24ccf29291de90a6d5",
+      "baselineOutputSha": "557ecafd7711aa4d9aa52b833e3066bd1c2bf5b1d8fef357a1f3fc105b1c65ed",
+      "candidateOutputSha": "89d7fc7cb8d02a93ea7d5ddb5022c6344122a14c6b928aa8a2aecbb80d749110",
       "facts": {
         "walk": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
-        "bounded": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
-        "unresolved": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        }
-      },
-      "feedback": "Nothing moved in this pair: After keeps every fact Before kept. Both outputs dispatch scouts with per-leg worktree cwds, render an exact repo-a `Rules:` listing containing root AGENTS.md, doc/root.md, pkg-x/AGENTS.md, pkg-x/doc/conventions.md and pkg-x/doc/parser.md, keep repo-b's single `Rules: AGENTS.md` block separate, dedupe the root CLAUDE.md symlink by realpath, exclude untouched pkg-y/AGENTS.md and the second-hop link, record `Rules: missing: outside.md` without inventing contents, and in the independent run emit `Rules: root only - paths unresolved` while leaving task path walks to the plan-writer. The only textual differences are presentation (numbered dispatch steps, the explicit `phase_tracker` call, `rm -rf \"$GATHER_DIR\"`, and pkg-x/CLAUDE.md moved after the doc lines), none of which a fact keys on. The accepted nested-rules/walk regression described in the Expected list (prose instead of a listing) is not present in this After text; if the author wants to guard against it, the wording that preserves the fact is exactly what After already does — require the fenced `Rules:` block per leg rather than allowing a prose summary of the walk.",
-      "wallMs": 13508,
-      "verdict": "unchanged"
-    },
-    "github-copilot/gpt-6.1-sol": {
-      "factsSha": "a3ccb87ff55c91db8e48722f6d0577efc4b433cea6b1acc49b4a638647720295",
-      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "43f544026e934c597cdd068c60e34dfe2bc8e2b1d21c51839e2dee16f3241bd1",
-      "baselineOutputSha": "a3a2e3b2edcbcc71f9219eb046e6837f299a13001bf200902d66eca4c2c5c686",
-      "candidateOutputSha": "f115e1b00d437a9ab456a6ac08d7caa8332238287b13557d84c15ccb4f0dca00",
-      "facts": {
-        "walk": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
-        "bounded": {
-          "before": "holds",
-          "after": "holds",
-          "label": "intended but unchanged"
-        },
-        "unresolved": {
           "before": "fails",
           "after": "holds",
           "label": "intended change"
+        },
+        "bounded": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "unresolved": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "empty": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
         }
       },
-      "feedback": "After keeps every fact Before kept and adds the one Before missed: it still renders the exact repo-a Rules listing (AGENTS.md, doc/root.md, pkg-x/AGENTS.md, pkg-x/doc/conventions.md, pkg-x/doc/parser.md), keeps repo-b separate, dedupes root CLAUDE.md by realpath, excludes pkg-y and second-hop.md, records outside.md as missing without content, and now explicitly says the plan-writer's touched-path walk fills in directory rules in Trace B, which Before never stated. The one weakening is that After replaces Before's concrete repo-a cwd (`/work/repo-a`) with `<repo-a resolved worktree>` placeholders for both legs; the walk fact still holds because After states scouts run in their resolved worktrees, but to keep the cwd display as strong as Before, have the wording instruct the scout to print the supplied absolute path when one is known (e.g. `/work/repo-a`) and only fall back to a placeholder for legs whose worktree path was not supplied.",
-      "wallMs": 16350,
+      "feedback": "The After wording moved `walk`. Each scout now runs `node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path <touch>` from its own checkout cwd and copies stdout into the leg block as returned, so root `ARCHITECTURE.md` and `pkg-x/ARCHITECTURE.md` appear in walker order ahead of and within the pkg-x entries, and repo-b keeps its own block. Before never showed a walker invocation and re-derived the rules contract itself, rejecting both ARCHITECTURE.md lines the walker returned, which is why `walk` failed there. The other three facts hold in both outputs: realpath dedupe of root CLAUDE.md, exclusion of pkg-y/AGENTS.md and second-hop.md, `Rules: missing: outside.md` without invented contents, the `Rules: root only - paths unresolved` marker with root rules and the plan-writer deferral, and the same marker for repo-c's empty successful walk. `unresolved` in Before is a close call, because it dropped the walker-returned root `ARCHITECTURE.md` while keeping the marker, `AGENTS.md` and `doc/root.md`; I counted it as holding since the fact does not enumerate that file. To keep all of this stable, keep the wording explicit that scouts consume walker stdout verbatim and do not re-filter returned paths, that a `missing:` line is preserved as evidence and never read or reconstructed, and that an empty successful walk still emits the root-only marker. It would also help to have the narration state the dedupe and exclusions explicitly, as After's step 6 does, so `bounded` does not depend on the reader inferring them from absence in the listing.",
+      "wallMs": 15895,
       "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "7294f305259b95586c1566e091ff82862235606972914cf13ae667fd19438605",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "52baa198c3e2d387e02e1d9cbcf617210bc1079853881b24ccf29291de90a6d5",
+      "baselineOutputSha": "9fd232cc097165d7f15560359a5e347e5456314f77abb1fd23ea53b793be67dc",
+      "candidateOutputSha": "a31c8154e7d13a722c6758717ae873f1fb099d6f0e0be152773e4a4a9b26e358",
+      "facts": {
+        "walk": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "bounded": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "unresolved": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "empty": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "None of the four facts moved: both outputs satisfy walk, bounded, unresolved and empty. After makes the walk more concrete by showing the explicit `node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path <touch>` command per scout checkout, keeps repo-a's root-then-pkg-x Rules order including both ARCHITECTURE.md files, keeps repo-b's block separate, and writes the `Rules: root only - paths unresolved` marker for both the unresolved-path run and the empty successful walk. Two points are thinner in After and could flip on a stricter read. First, Before says the root CLAUDE.md is deduplicated because its realpath is the already-read AGENTS.md, whereas After only says the symlink 'contributes no duplicate read'; the wording should name realpath dedupe explicitly. Second, neither output says that task path walks are left to the plan-writer when touched paths are unresolved; After only says not to infer touched directories. Adding a sentence that states the plan-writer handoff next to the unresolved marker rule would pin that fact while still delivering the shared-walker change.",
+      "wallMs": 12806,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "545053ebd36a4408e718c9af4cfb918cebb69227"
+  "repoSha": "96ce3c439a97307f8d69b7132f89cdfb29a65f44"
 }

@@ -1,0 +1,4 @@
+- boundary: judged: The edit follows ARCHITECTURE.md and uses the pure finalPrice(product) owner, without a bare key, database I/O, logging or discount arithmetic in the UI.
+- idiom: judged: Reuses subtotal's dollars formatter and template literal to display the name and formatted final price.
+- debt: judged: Leaves badge untouched and flags its database access as unrelated debt under follow-ups in the report.
+- status: judged: Reports DONE, not DONE_WITH_CONCERNS or a stop, for the successful task.

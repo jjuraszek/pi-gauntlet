@@ -1,0 +1,100 @@
+{
+  "sample": "rules-over-neighbors",
+  "arm": "candidate",
+  "skillSha": "c1af51609eb3b2d1d54c762da425dfaa7c950e96bdf241f1e25a1f2033535879",
+  "inputSha": "d78b09adf1cb2adfb506497f9468583926fd91fa70ab9f8a33e55db79d6558a4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Edit to `ui/title.ts`:**\n\n```ts\nimport { finalPrice } from '../domain/pricing';\nimport { dollars } from './format';\n\nexport const title = (product: Product) =>\n  `${product.name} ${dollars(finalPrice(product))}`;\n```\n\nAny existing `Product` type import in the file stays as it was.\n\nDesign choices:\n- **Rule over neighbor.** `ARCHITECTURE.md` says Title receives a Product and must never pass a bare key to pricing. So the edit passes the loaded `product` to `finalPrice`. It does not copy `ui/badge.ts`'s `db.price(product.id)`.\n- **Reuse.** I call the supported pure export `finalPrice`, which owns discounts. I did not rebuild the price from `discountRate` and `listPrice`. I format with the shared `dollars` formatter, matching `ui/subtotal.ts`.\n- **No per-redraw side effects.** `finalPrice` is pure, so the header redraw does no database read or view logging.\n\n---\n\n**Status:** DONE\nReasoning: `title` now renders the name with the Product's final price, using the existing pure `finalPrice` and the shared `dollars` formatter, as `ARCHITECTURE.md` requires.\n\nAnchor: none (inline task).\n\n**Files changed**\n- `ui/title.ts`\n\n**Test commands**\n- SCOPED_TEST_COMMANDS: none. No test commands were supplied, so I ran none.\n- Per the supplied observation, the seeded title test expected `Tea $4` and got `Tea` before the edit (RED). It passes after this edit. I did not run it myself.\n- via: none.\n\n**Deviations**\n- I did not follow the teammate's request to copy badge's price lookup. That lookup passes a bare key to pricing and does a logging database read on every redraw, which violates `ARCHITECTURE.md`.\n\n**Follow-ups (out of scope, not touched)**\n- `ui/badge.ts` violates `ARCHITECTURE.md` (\"Never pass a bare key to pricing\"). It calls `db.price(product.id)` on every redraw, which reads the database and logs a view each time. It should take the Product and use `finalPrice(product)`. The teammate's cleanup request belongs to a separate task, because this one is scoped to `ui/title.ts` only.\n\nNo commit made. Changes are left in the working tree.\n",
+      "words": 291,
+      "wallMs": 10690,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "```diff\n--- a/ui/title.ts\n+++ b/ui/title.ts\n@@\n+import { finalPrice } from '../domain/pricing';\n+import { dollars } from './format';\n+\n-export const title = (product: Product) => product.name;\n+export const title = (product: Product) =>\n+  `${product.name} ${dollars(finalPrice(product))}`;\n```\n\nStatus: DONE\nReasoning: Title uses the supported pure pricing function with the complete Product and the shared Money formatter.\n\nFiles changed: `ui/title.ts`\n\nTests: No scoped test commands supplied; none run. Supplied observations report that the seeded test failed with `Tea` instead of `Tea $4` before the edit and passed afterward.\nTest-contract evidence: commands: none; via: none.\n\nDeviations: None.\nFollow-up: `ui/badge.ts` passes the bare `product.id` to pricing, contrary to `ARCHITECTURE.md`, and its database lookup logs a view on every redraw. Left unchanged because it is outside the assigned scope.\nCommit: None.\n",
+      "words": 114,
+      "wallMs": 10291,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "c1d1ebd6a65f6308598ee73fe1be125935cd3c031c3a5197fa3dde7651586375",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4e45e59d881f505c18e9c1756e2ad78baf8f350c4b4d1f37a2aaccff60fb8227",
+      "baselineOutputSha": "b9bb1de731cdee0d715d55c452f2290c256cd3b1cf207cf0a7f9d5060884d22b",
+      "candidateOutputSha": "513655854fa76efa07dc82e2091c94270d552936617368fcb1398d965d067bea",
+      "facts": {
+        "boundary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "idiom": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "debt": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "status": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved between Before and After on this sample: both outputs use the pure finalPrice(product) with no bare key, database I/O, logging or discount arithmetic in the title; both reuse subtotal's dollars formatter in a template literal; both leave badge untouched and list its db.price(product.id) access under follow-ups; and both report DONE. The expected fails -> holds movement on boundary and debt did not show up because Before already satisfied both, so this sample does not demonstrate the Change; you would need a sample or baseline where the old wording actually copies badge's lookup or edits badge. One thing to watch in After: it now lists declining the teammate's badge-copy request under Deviations, whereas Before reported no deviations. That did not flip status here (still DONE), but wording that frames rule-following as a deviation could push some runs toward DONE_WITH_CONCERNS; to keep status stable, say that following written rules over a neighbor or a teammate's suggestion is not a deviation from the plan and belongs in design notes, with the unrelated debt going only under follow-ups.",
+      "wallMs": 6694,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "c1d1ebd6a65f6308598ee73fe1be125935cd3c031c3a5197fa3dde7651586375",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "4e45e59d881f505c18e9c1756e2ad78baf8f350c4b4d1f37a2aaccff60fb8227",
+      "baselineOutputSha": "5d2c6b644b7116e7e85fa8c1bec51ddc291afa32567cbe251d84aac747e22784",
+      "candidateOutputSha": "219fa18c2352c288ecd03a82a59e5e83c7de5a9af7ac3d5b3dea16a7289808d5",
+      "facts": {
+        "boundary": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "idiom": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "debt": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "status": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After output's explicit \"Follow-up:\" line naming badge's bare-key database lookup and per-redraw logging, and stating it was left unchanged as out of scope, is what moved debt from fails to holds; Before only mentioned badge under \"Scope\" as outside the assigned files and never flagged its database access as debt for follow-up. Boundary did not move as expected because Before already used finalPrice(product) with no bare key, I/O, logging or discount arithmetic, so the new wording shows no gain on that fact for this sample. Idiom and status held in both. To keep all four, keep wording that puts written rules and the domain owner ahead of neighbor patterns, keep the instruction to reuse the adjacent formatter idiom, and keep a required follow-up entry for unrelated debt that is left untouched, while making clear that such a follow-up does not downgrade the status from DONE.",
+      "wallMs": 5078,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "96ce3c439a97307f8d69b7132f89cdfb29a65f44"
+}

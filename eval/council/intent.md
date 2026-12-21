@@ -1,6 +1,9 @@
-for: 93d92949d1b29a46f722557245cc8b68ee313d94f4b54e356d071dd7cc3f8180
+for: 8fa8ef7a1301e0f8e78becbbbeca988d9e20b68de33f51a72bd26088304da54c
 
 ## Change
+
+Pass member checkout locations to design critics for repo-relative policy reads. The spec-council-member sample exercises the design and content-only boundaries.
+
 In final-slice-verified-transport, send the verified gather record separately to member, chair and applier. Without a draft, send the Problem record or none. Inspect the composed task blocks because template checks cannot show whether proof leaks into human input or replaces ticket context.
 
 ## Earlier changes in this target
