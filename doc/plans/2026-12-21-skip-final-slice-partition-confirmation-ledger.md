@@ -3,9 +3,9 @@
 base: f85c797ca3ffc3e5db75ab36ede937c057478015
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
-returned: 5 | home | 287a12f4ec107af23577528ec0776e9f5fe8349f
+returned: 7 | home | 469bb9ee1e80ebf48870dec9f7eba894dbca7807
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ returned: 5 | home | 287a12f4ec107af23577528ec0776e9f5fe8349f
 | 4 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; checked separate evidence in all three council tasks, Problem fallback, human input and applier ticket context |
 | 5 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; checked member proof, scope blockers, human confirmation, amendment escalation and frontmatter |
 | 6 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; checked exact whole and partial credit preservation, placement defaults and applier frontmatter |
-| 7 | open | 0 | |
+| 7 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed including README step 1 and cut-question gate assertions; gate-contract lint passed |
 | 8 | open | 0 | |
 | 9 | done | 0 | timeout -k 30 15 perl -Mwarnings=FATAL -0777ne 'die $ARGV if length >= 50000 or tr/\n// >= 500 or /python/i or /\buv\b/' skills/gauntlet/SKILL.md skills/gauntlet/legs.md skills/gauntlet/brainstorm/ticket-acceptance.md skills/gauntlet/brainstorm/gatherer.md skills/gauntlet/brainstorm/council.md skills/gauntlet/brainstorm/spec-finalization.md agents/spec-council-member.md agents/spec-council-applier.md; 8 files passed, maxima 290 lines and 34240 bytes, no Python or uv; reviewed added rules for imperative voice and two-branch limit with lookup tables |
 
@@ -28,3 +28,4 @@ row 4 done | Council members, chair and applier now receive verified delivery ev
 row 5 done | Council members now require on-base proof for each delivery credit and exact human confirmation for deferrals and deviations. | Use Axis 2 in spec-council-member.md to distinguish verified credits from scope blockers in council fixtures.
 row 6 done | The applier now preserves exact verified whole and partial credits through edits without requiring a partition answer. | Use spec-council-applier.md's proof rule in both preservation samples, supplying verified evidence for each prior ref even alongside Q&A.
 row 9 done | All eight instruction files meet the size and authoring limits and introduce no Python or uv dependency. | nothing new to build on
+row 7 done | Both guides now explain that only deferring a row or share triggers partition confirmation and that verified final slices skip it. | Run scripts/brainstorming-contract.test.mjs to check README step 1 and the cut-question gate together.

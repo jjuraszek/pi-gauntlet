@@ -96,6 +96,12 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
   const scope = main().split('### 2. Scope check')[1].split('### 3.')[0];
   assert.match(scope, /per-PR slice specs.*data layer.*UI.*without.*`## deployment`/);
   assert.match(scope, /Confirm the partition once.*only when.*rows or partial shares.*later same-ticket PR/);
+  const stepOne = read('README.md').split('## What a run looks like\n')[1].split('\n1. ')[1].split('\n2. ')[0];
+  const cutGate = read('doc/gate-contract.md').split('`brainstorm/cut-question`')[1].split('\n\n')[0];
+  for (const guide of [stepOne, cutGate]) {
+    assert.match(guide, /partition.*only when.*defers a row or part of a row.*later PR on the same ticket/);
+    assert.match(guide, /skips.*final slice.*verif.*target base branch/i);
+  }
   const partition = beforeCut.split('**Slice partition')[1];
   const [candidates, question] = partition.split('Ask once');
   assert.match(candidates, /derive all candidate dispositions.*invocation.*`## Idea`.*gather/i);
