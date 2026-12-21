@@ -184,6 +184,26 @@ def test_discover_budget_selection_vs_incomplete_enumeration(repo, monkeypatch, 
     discover(repo, status=1)
 
 
+def test_discover_rule_skip_reallocates_budget_without_resetting_baseline(repo, capsys):
+    (repo / "AGENTS.md").write_text("Skip src/generated during housekeeping.\n")
+    (repo / "src/generated").mkdir()
+    (repo / "src/generated/a").touch()
+    (repo / "src/a").rename(repo / "src/main")
+    first = discover(repo, "--budget", "1")
+    assert "AGENTS.md" in first["rules"]
+    assert first["selected_files"] == ["src/generated/a"]
+
+    (repo / "b").write_text("changed during rule review")
+    scope = repo.parent / "arch-scope.json"
+    final = discover(repo, "--budget", "1", "--baseline", str(scope), "--skip-path", "src/generated")
+    assert final["selected_files"] == ["src/main"]
+    assert final["omitted_by_budget_count"] == 0
+    assert json.loads((repo.parent / final["shards"][0]).read_text()) == ["src/main"]
+    assert (repo.parent / "arch-walker-paths.txt").read_text().splitlines() == ["src/main", "src"]
+    assert verify(repo) == 1
+    assert json.loads(capsys.readouterr().err) == {"worktree_entries": ["b"]}
+
+
 def test_discover_records_root_nested_target_rules_and_review(repo):
     nested = repo / "src/nested"
     nested.mkdir()

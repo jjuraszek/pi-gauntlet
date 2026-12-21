@@ -12,7 +12,11 @@ uv run <skill-dir>/scripts/arch_audit.py discover --repo <cwd> --dir <dir> --rul
 
 Use the same launcher for every subcommand. Run `verify-clean --scope <run>/arch-scope.json` at each `verify-clean` checkpoint. On any command failure except an unusable helper output (see below), end per Report immediately with the diagnostic, every changed component and exact path, and `<run>`. Revert nothing and execute no picks. For an invalid target name `/skill:housekeeping --architecture <dir> [budget]`.
 
-Read `<run>/arch-scope.json`. Under `repo_root`, read every path in `rules` and the non-null `review`: include root and nested `ARCHITECTURE.md`, `AGENTS.md` and root `REVIEW.md` when present. Record sources read and `missing` paths in `<run>/arch-findings.md`. With empty `selected_files`, run `verify-clean`, announce zero eligible architectural source files and continue to Select.
+Read `<run>/arch-scope.json`. Under `repo_root`, read every path in `rules` and the non-null `review`: include root and nested `ARCHITECTURE.md`, `AGENTS.md` and root `REVIEW.md` when present. Record sources read and `missing` paths in `<run>/arch-findings.md`.
+
+Whenever a rule or review document adds a path skip, rerun the same `discover` command with `--baseline <run>/arch-scope.json` and one `--skip-path` per skip from `# housekeeping` and all documents read so far. This preserves the original Git snapshot and applies skips before budgeting. Read the updated scope and any newly discovered documents. Use the final scope for the audit.
+
+With empty `selected_files`, run `verify-clean`, announce zero eligible architectural source files and continue to Select.
 
 ## Trace each shard
 

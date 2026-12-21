@@ -174,6 +174,11 @@ def discover(args: argparse.Namespace) -> dict:
         raise ValueError("Use a run folder outside the repository")
     state = snapshot(root, metadata)
     files = inventory(root, target, state["worktree_entries"], args)
+    if args.baseline:
+        previous = json.loads(args.baseline.read_text())
+        if previous["repo_root"] != str(root) or previous["git_common_dir"] != str(metadata):
+            raise ValueError("Use a baseline from this checkout")
+        state = {key: previous[key] for key in state}
     sources = rule_sources(root, args.rules_walk, args.out.parent, rel, files["selected_files"])
     shards = []
     for index, batch in enumerate(batched(files["selected_files"], 20, strict=False), start=1):
@@ -330,6 +335,7 @@ def main(argv: list[str]) -> int:
     scan.add_argument("--plan-dir", action="append")
     scan.add_argument("--skip-path", action="append", default=[])
     scan.add_argument("--budget", type=int, default=200)
+    scan.add_argument("--baseline", type=Path, help="Keep the Git snapshot from an existing scope")
     scan.add_argument("--out", type=Path, required=True)
     anchors = modes.add_parser("validate", help="Check candidate evidence and merge shard outputs.")
     anchors.add_argument("--scope", type=Path, required=True)
