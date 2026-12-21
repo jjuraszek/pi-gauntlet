@@ -82,12 +82,18 @@ test("accepts inline Markdown documentation links in prose and tables, not examp
 });
 
 for (const [name, example] of Object.entries({
-  "a quoted delimiter cannot close an unquoted fence": "~~~\n> ~~~\n> [example](fake.md)\n~~~",
-  "leaving a blockquote ends its unclosed fence": "> ```\n> [example](fake.md)\n",
-  "backticks in an info string prevent a backtick fence": "```[example](fake.md)```",
+  "a quoted delimiter cannot close an unquoted fence": "~~~\n> ~~~\n> [example](fake.md)\n~~~\n",
+  "leaving a blockquote ends its unclosed fence": "> ```\n> [example](fake.md)\n\n",
+  "backticks in an info string prevent a backtick fence": "```[example](fake.md)```\n",
+  "a bullet can open a fenced example": "- ~~~\n  [example](fake.md)\n  ~~~\n\n",
+  "a blank line stays inside a quoted list fence": "> * ~~~\n>\n>   [example](fake.md)\n>   ~~~\n>   ",
+  "an ordered list fence closes relative to the item indent": "10. ~~~\n    [example](fake.md)\n    ~~~\n    ",
+  "leaving a list ends its unclosed fence": "1. ~~~\n   [example](fake.md)\n",
+  "a fence can follow prose within an item": "10) Example\n    ~~~\n    [example](fake.md)\n    ~~~\n    ",
+  "a list marker cannot close an outer fence": "~~~\n- ~~~\n[example](fake.md)\n~~~\n",
 })) {
   test(name, t => {
-    const worktree = fixture(t, { "AGENTS.md": `${example}\n[real](real.md)`, "fake.md": "", "real.md": "" });
+    const worktree = fixture(t, { "AGENTS.md": `${example}[real](real.md)`, "fake.md": "", "real.md": "" });
     assert.deepEqual(walkRules({ worktree }).rules, ["AGENTS.md", "real.md"]);
   });
 }

@@ -113,23 +113,37 @@ const inline = /(?<image>!?)\[[^\]\n]*\]\(\s*(?:<(?<angle>[^<>\n]+)>|(?<dest>(?:
 const plain = /(?<![\w./:#?=-])(?<path>[\p{L}\p{N}_./-]+\.md)(?![\w/-])/;
 
 function* links(text: string, dir: string, includePlain: boolean) {
-  let fence: { quoteDepth: number; char: string; len: number } | undefined;
+  const quote = /^ {0,3}> ?/;
+  const item = /^ {0,3}(?:[-+*]|\d{1,9}[.)]) {1,4}(?! )/;
+  const containers: RegExp[] = [];
+  let fence: string | undefined;
   const prose = text.split(/\r\n?|\n/).map(line => {
-    const prefix = /^(?: {0,3}> ?)*/.exec(line)![0];
-    const quoteDepth = prefix.split(">").length - 1;
-    const remainder = line.slice(prefix.length);
-    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(remainder);
-    if (fence && quoteDepth < fence.quoteDepth) fence = undefined;
+    // A fence ends with its enclosing item or quote, even without a closing delimiter.
+    for (const [depth, continuation] of containers.entries()) {
+      const prefix = continuation.exec(line);
+      if (!prefix) {
+        containers.length = depth;
+        fence = undefined;
+        break;
+      }
+      line = line.slice(prefix[0].length);
+    }
+    while (!fence) {
+      const prefix = quote.exec(line)?.[0] ?? item.exec(line)?.[0];
+      if (!prefix) break;
+      containers.push(prefix.includes(">") ? quote : new RegExp(`^ {${prefix.length}}|^[ \\t]*$`));
+      line = line.slice(prefix.length);
+    }
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence) {
-      if (quoteDepth === fence.quoteDepth && marker && marker[1][0] === fence.char &&
-          marker[1].length >= fence.len && /^[ \t]*$/.test(marker[2])) fence = undefined;
+      if (marker?.[1].startsWith(fence) && /^[ \t]*$/.test(marker[2])) fence = undefined;
       return "";
     }
     if (marker && (marker[1][0] === "~" || !marker[2].includes("`"))) {
-      fence = { quoteDepth, char: marker[1][0], len: marker[1].length };
+      fence = marker[1];
       return "";
     }
-    return remainder;
+    return line;
   }).join("\n").replace(/^ {0,3}\[[^\]\n]+\]:.*$/gm, "");
   const tokens = new RegExp([code, inline, ...(includePlain ? [plain] : [])].map(re => re.source).join("|"), "gu");
   for (const match of prose.matchAll(tokens)) {
