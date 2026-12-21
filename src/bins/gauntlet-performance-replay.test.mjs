@@ -51,12 +51,12 @@ function fixture(t, { rootSpec = false } = {}) {
         /Replay inputs or plan changed: return to Step 1 for reapproval/);
     }
   };
-  const writeCouncilSession = cwd => {
+  const writeCouncilSession = (cwd, path = spec) => {
     const rows = [
       { type: "session", cwd },
       { message: { role: "assistant", content: [
-        { type: "toolCall", name: "write", id: "draft", arguments: { path: spec, content: "draft" } },
-        { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${spec}` } },
+        { type: "toolCall", name: "write", id: "draft", arguments: { path, content: "draft" } },
+        { type: "toolCall", name: "subagent", id: "review", arguments: { agent: member, task: `Spec: ${path}` } },
       ] } },
     ];
     write(join(agent, "sessions/session.jsonl"), rows.map(r => JSON.stringify(r)).join("\n"));
@@ -452,6 +452,12 @@ test("trial setup and blind judging reject changes to the primary, models, judge
     assert.notEqual(after.approvalDigest, before.approvalDigest);
     assertReapproval(before, run, matrix, ...args);
   }
+  const invalidSlot = /Duplicate or unknown replay slot in matrix/;
+  assert.throws(() => plan([seat, seat], "--judge", judge, "--approved", before.approvalDigest), invalidSlot);
+  git("-C", clone, "remote", "set-url", "origin", "https://example.invalid/team/other.git");
+  const args = ["--dir", clone, "--judge", judge];
+  assert.throws(() => plan([seat], ...args), invalidSlot);
+  assertReapproval(before, run, [seat], ...args);
 });
 
 test("removing the sibling checkout of a selected session blocks trial setup and blind judging", t => {
@@ -477,6 +483,54 @@ test("removing the sibling checkout of a selected session blocks trial setup and
   assert.match(after.blockers.join(" "), /missing cases/);
   assert.equal(after.approvalDigest, undefined);
   assertReapproval(before, run, matrix, ...args);
+});
+
+test("an uncommitted draft keeps its case ID after sibling removal", t => {
+  const { root, dir, git, discover } = fixture(t);
+  const linked = join(dir, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  const spec_path = join(linked, "service/doc/specs/draft.md");
+  assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, spec_path }));
+  const draft = () => discover("--role", member).cases.find(c => c.provenance === "captured-snapshot");
+  const before = draft();
+  assert.equal(before.inputRefs.specPath, "service/doc/specs/draft.md");
+  git("worktree", "remove", linked);
+  assert.deepEqual(draft(), before);
+});
+
+test("retained snapshots and primary sessions keep their spec and council base after sibling removal", t => {
+  const { root, dir, head, env, git, write, plan, writeCouncilSession } = fixture(t);
+  const custom = "service/proposals/change.md";
+  write(join(root, custom), "final");
+  git("add", custom); git("commit", "-qm", "proposal");
+  const linked = join(dir, "linked");
+  git("worktree", "add", "-q", "--detach", linked);
+  assert.ok(writeReplaySnapshot(join(root, ".git"), { ...snapshot, spec_path: join(linked, spec) }));
+  writeCouncilSession(root, join(linked, custom));
+  const seat = { repo: "team/app", role: member, slot: "0", baseline: "route/gpt-4", candidates: ["route/claude-3"] };
+  const replay = (caseIds, ...args) => plan([{ ...seat, caseIds }], "--judge", "route/gemini-2", ...args);
+  const defaults = replay();
+  const retained = defaults.cases.filter(c => c.provenance !== "git-telemetry");
+  assert.deepEqual(retained.map(c => c.provenance), ["captured-snapshot", "session-transcript"]);
+  assert.equal(retained[1].inputRefs.baseSha, head);
+  const ids = retained.map(c => c.id);
+  const before = replay(ids);
+  assert.deepEqual(before.blockers, []);
+  git("worktree", "remove", linked);
+  const after = replay();
+  assert.deepEqual(after.cases, defaults.cases);
+  assert.equal(after.approvalDigest, defaults.approvalDigest);
+  const run = replay(ids, "--approved", before.approvalDigest);
+  t.after(() => execFileSync(process.execPath, [cli, "replay", "dispose", run.root], { env }));
+  assert.equal(run.groups.length, ids.length);
+  for (const [group, { dispatch }] of run.groups.entries()) {
+    for (const task of dispatch.tasks) {
+      assert.equal(readFileSync(join(task.cwd, retained[group].inputRefs.specPath), "utf8"), "draft");
+      write(task.output, "report");
+    }
+    const pair = replay(ids, "--approved", before.approvalDigest, "--pair", JSON.stringify({ root: run.root, group, candidate: 1 }));
+    assert.equal(pair.dispatch.agent, "replay-judge");
+  }
 });
 
 for (const change of ["worktree addition", "worktree removal", "background telemetry"]) {
