@@ -1,6 +1,5 @@
 bundle-: skills/housekeeping/reference/architecture.md
 bundle-: skills/housekeeping/reference/check.md
-bundle-: skills/housekeeping/reference/base-rules.md
 
 The human invoked `/skill:housekeeping src/widgets` in the primary checkout on the default branch. Select and Check are complete; show the first card now.
 

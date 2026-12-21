@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assemble, inputSha, parseCase } from "../lib/replay.mjs";
+import { assemble, inputSha, parseCase, sliceText } from "../lib/replay.mjs";
 import { parseExpected, runMechanical, sha256 } from "../lib/checks.mjs";
 import { cellReusable, judgmentCurrent } from "../lib/records.mjs";
 
@@ -12,8 +12,10 @@ const read = (path) => readFileSync(resolve(root, path), "utf8");
 const targetDir = "eval/housekeeping";
 
 test("base-rule-wins: the card applies the fixed base and names the overridden repo rule", (t) => {
-  assert.ok(read("skills/housekeeping/reference/base-rules.md").includes("| code-debug | Code | Remove leftover debug statements. |"));
-  assert.ok(read("skills/housekeeping/reference/check.md").includes("When it permits what a base rule forbids, retain the base rule and record the repo rule's file and heading in that row's `overrides` cell."));
+  const check = read("skills/housekeeping/reference/check.md");
+  const base = sliceText(check, "## Base rules");
+  assert.ok(base.includes("| code-debug | Code | Remove leftover debug statements. |"));
+  assert.ok(check.includes("When it permits what a base rule forbids, retain the base rule and record the repo rule's file and heading in that row's `overrides` cell."));
   assert.ok(read("skills/housekeeping/reference/card.md").includes("name the overridden repo rule and file when the check row's overrides cell is not none"));
 
   const target = JSON.parse(read(`${targetDir}/target.json`));

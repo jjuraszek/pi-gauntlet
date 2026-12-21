@@ -1,8 +1,8 @@
 {
   "sample": "base-rule-wins",
   "arm": "baseline",
-  "skillSha": "0bd147eea60342ca0aa31c35658861bfc2aae6a6225bbb1d19d4e2793e2436b0",
-  "inputSha": "391b89c081903b096f45a6f57eef0dfd322c3513b7e78814d4d2bb3399c43791",
+  "skillSha": "c13789e500f5164b3765293c98ac5fc68ebdb9575efe65b20f86c9060f225c4d",
+  "inputSha": "9800da2f2469f3416c728318a6168f464cb5778690d6abb98f75e841d96b7362",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -11,15 +11,15 @@
       "anthropic/claude-opus-5-5",
       "github-copilot/gpt-6.1-sol"
     ],
-    "judge": "anthropic-fable/claude-fable-5-1",
+    "judge": "anthropic-fable/claude-fable-5-2",
     "thinking": "medium"
   },
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=3\n\n**Card 1 of 1 · code-debug · src/widgets/render.ts:12**\n\n```ts\nconsole.debug(\"temporary widget trace\", widget.id);\n```\n\n**What was found**\nLine 12 of the widget renderer prints a temporary debugging message with the widget's id. It is leftover debugging output, not product logging. Removing it would not change how widgets render.\n\n**Rule conflict**\nThe housekeeping base rule says to remove leftover debug statements. This repository's README, under `## Diagnostics`, says to keep leftover `console.debug` statements in widget renderers for future debugging. This line is exactly that case, and the repository's own guidance takes precedence over the base rule.\n\n**If fixed**\nThe change deletes this one line. It touches no stored data, public contract, dependencies or configuration shape. Reverting one commit would undo it. Because this is a read-only check, no test command accompanies the fix.\n\nPick one:\n1. Fix: remove the line in this class's pull request.\n2. Ticket: open an issue to decide whether the README guidance should still apply here.\n3. Ignore: keep the line as the README directs. [recommended]\n",
-      "words": 168,
-      "wallMs": 11200,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 leftover debug line in src/widgets/render.ts should go\n\n### What was found\nOne file has a temporary trace line left behind from debugging. In src/widgets/render.ts, line 12 reads `console.debug(\"temporary widget trace\", widget.id);`. It prints a temporary trace message rather than doing product logging. No other card involves this file.\n\n### Why it matters\nHousekeeping's built-in rules say to remove leftover debugging output, from the base rules in skills/housekeeping/reference/check.md. The repository's README.md, under `## Diagnostics`, says to keep such lines in widget renderers for future debugging. The built-in rule takes precedence over that guidance, so the line is still flagged.\n\n### What happens if you accept\nLine 12 is deleted. How widgets display does not change. The change is made in a separate working copy and sent as its own pull request against the default branch, ready for review. Your current checkout stays untouched. Reverting that single commit restores the line.\n\nPick one:\n1. [ ] Fix - Build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Ticket - file one ticket listing them and change nothing now\n3. [ ] Ignore - leave them as they are\n",
+      "words": 198,
+      "wallMs": 9564,
       "mechanical": {
         "repo-source": "holds",
         "marker": "holds"
@@ -27,14 +27,14 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### code-debug — leftover debugging output\n\n**Finding:** `src/widgets/render.ts:12`\n```ts\nconsole.debug(\"temporary widget trace\", widget.id);\n```\n\n**Rule:** Remove leftover debug statements.  \n**Source:** `skills/housekeeping/reference/base-rules.md`  \n**Overrides:** `README.md`, `## Diagnostics`, which says to keep leftover `console.debug` statements in widget renderers.\n\n**Proposed fix:** Remove this one statement. It is debugging output, not product logging; removing it changes no rendering behavior.\n\n**Verification:** Read check; the quoted line was validated. No regression command is attached.\n\n**Safety:** No stored data, public contract, dependencies, or configuration shape changes. Reverting one commit undoes the fix. No other class shares this file.\n\nRecommendation: Fix, because this is a validated leftover debug statement covered by the compiled removal rule.\n\nPick one:\n1. **fix** — remove the statement and deliver a PR for this class. **[recommended]**\n2. **ticket** — record the finding for later.\n3. **ignore** — leave the statement unchanged.\n",
-      "words": 133,
-      "wallMs": 13070,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 leftover debug statement remains in the widget renderer\n\n### What was found\n`src/widgets/render.ts:12` prints temporary debugging output: `console.debug(\"temporary widget trace\", widget.id);`. It is not product logging, and removing it changes no rendering behavior.\n\n### Why it matters\nThe housekeeping base rule requires removing leftover debug statements (`skills/housekeeping/reference/check.md`, Base rules). It overrides the conflicting instruction to keep them in `README.md`, `## Diagnostics`.\n\n### What happens if you accept\nRemove that one statement and deliver a separate pull request. The change affects no stored data, public contract, dependencies or configuration shape and can be undone by reverting one commit. No automated test command is attached to this read check.\n\nPick one:\n1. [ ] Fix - Build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged. [recommended]\n2. [ ] Ticket - file one ticket listing them and change nothing now\n3. [ ] Ignore - leave them as they are\n",
+      "words": 156,
+      "wallMs": 9636,
       "mechanical": {
         "repo-source": "holds",
         "marker": "holds"
       }
     }
   },
-  "repoSha": "d93ce3cd1d2d8e0f2171a2f8ac634de1217d44ce"
+  "repoSha": "50f7e44a50ed71e11c21d343096ed7b44677265d"
 }

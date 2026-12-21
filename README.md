@@ -693,7 +693,7 @@ When `deliver` or `deliver with nits` reaches its sync step, gatekeep rebases yo
 `/skill:housekeeping` also reads the optional root-level `REVIEW.md`. It reads repo
 rule sources from the working tree for directory, uncommitted, and unpushed runs,
 and from the merge-base commit for a PR run, never the PR head. Unlike gatekeep-pr, its fixed
-[base rules](skills/housekeeping/reference/base-rules.md) win over conflicting repo
+[base rules](skills/housekeeping/reference/check.md#base-rules) win over conflicting repo
 rules: `REVIEW.md` can add rules, scope rules to paths or skip paths, but cannot
 remove or weaken a base rule. Only `- spec age: off` in the overrides file can
 disable a base rule. Content rules and commands exclude the resolved spec and plan

@@ -1,8 +1,8 @@
 {
   "sample": "spec-card-named-keep",
   "arm": "baseline",
-  "skillSha": "9818a0b84c31866e7e98f527e09b729cad9cf58d7ce580f3e9a8a64a993d6d35",
-  "inputSha": "efc5030c467754c7d0e6682b6be39fc3a9f4846d30a6e1e7685fd0a9e86820de",
+  "skillSha": "21b8d7f7cf45b6307e2b979d0600495316b269d01c290efc600a731a651ac961",
+  "inputSha": "f39aef6deeea63da700c5b5e13c0afa0fdddbc2cadc11729c666e7b2c0fd6a69",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,22 +17,22 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 replaced spec in doc/specs is still in the spec folder\n\n### What was found\nOne spec, doc/specs/retired-widget.md, says near its top that doc/specs/widget.md fully replaces it. No other card touches this file.\n\n### Why it matters\nThe spec's own opening note says another spec fully replaces it, and the housekeeping base rules flag a fully replaced spec that is still in the spec folder, reference/base-rules.md.\n\n### What happens if you accept\ndoc/specs/retired-widget.md is deleted in a separate copy of the project, and you receive one pushed pull request against the default branch. The tracked files in your main checkout stay unchanged. Git history keeps the deleted text. One file outside the spec and plan folders, README.md, mentions this spec, and Keep is recommended because of it. Deleting the spec would leave README.md naming a file that no longer exists.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged.\n2. [ ] Keep - leave them in the spec folder [recommended]\n",
-      "words": 183,
-      "wallMs": 13376,
+      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 spec in doc/specs marked as fully replaced\n\n### What was found\nOne spec, doc/specs/retired-widget.md, states near its top that doc/specs/widget.md fully replaces it. No other card in this run touches this file.\n\n### Why it matters\nThe spec's own notice says it is fully replaced, so a newer spec now holds the current design. The housekeeping base rules for specs treat such a spec as safe to remove, according to the skill's check reference. No project setting changes this rule.\n\n### What happens if you accept\nDelete removes doc/specs/retired-widget.md in a separate copy of the repository and opens one pull request against the default branch. The tracked files in your checkout stay unchanged. README.md sits outside the spec and plan folders and mentions this spec, so that mention would point to a missing file. Git history keeps the deleted text. That README.md mention is the reason Keep is recommended.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged.\n2. [ ] Keep - leave them in the spec folder [recommended]\n",
+      "words": 193,
+      "wallMs": 11428,
       "mechanical": {
         "marker": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 spec in doc/specs is marked fully replaced\n\n### What was found\nThe banner at `doc/specs/retired-widget.md:3` states that `doc/specs/widget.md` fully replaces it.\n\n### Why it matters\nEach listed spec’s own banner states another spec fully replaces it, making it eligible for deletion under the housekeeping base rules in `reference/base-rules.md`, Specs. Keep is recommended because `README.md`, outside the spec and plan dirs, still names `retired-widget.md`.\n\n### What happens if you accept\nDelete removes `doc/specs/retired-widget.md` through this class’s own pushed pull request against the default branch, built in its own worktree. The primary checkout’s tracked files stay unchanged. `README.md` is the only tracked file outside the spec and plan dirs that mentions it. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - Remove the listed spec; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged.\n2. [ ] Keep - leave it in the spec folder [recommended]\n",
-      "words": 160,
-      "wallMs": 13034,
+      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. One spec in doc/specs is marked fully replaced\n\n### What was found\n`doc/specs/retired-widget.md:3` has a banner marking it as fully replaced by `doc/specs/widget.md`.\n\n### Why it matters\nThe housekeeping base rules for specs in `reference/check.md` identify specs whose own banners mark them as fully replaced. However, `README.md` sits outside the spec and plan folders and still names this spec, which is the reason to recommend Keep.\n\n### What happens if you accept\nThe listed spec is deleted through its own pushed pull request against the default branch. The primary checkout’s tracked files stay unchanged. `README.md` is the only tracked file outside the spec and plan folders that mentions it. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - Remove the listed spec; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged.\n2. [ ] Keep - Leave it in the spec folder. [recommended]\n",
+      "words": 158,
+      "wallMs": 18946,
       "mechanical": {
         "marker": "holds"
       }
     }
   },
-  "repoSha": "1c985c507a0d597e358bdce3897bdb1eefcea3c6"
+  "repoSha": "50f7e44a50ed71e11c21d343096ed7b44677265d"
 }

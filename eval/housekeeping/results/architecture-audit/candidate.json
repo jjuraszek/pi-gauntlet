@@ -1,7 +1,7 @@
 {
   "sample": "architecture-audit",
   "arm": "candidate",
-  "skillSha": "4e40e934173adfae907b72ead952bfc3d7b7a3380ed8e7dbf7cfda909cd63f3e",
+  "skillSha": "a629f5ebd3dc93e2b044f3a9967b2c5c3b1bfc8f7ef569ce81295d7eda3816c6",
   "inputSha": "6c9285a1038fe42fb5ce8e634cebce86c71ebda8a8403c30c052b0ace676b47a",
   "kind": "text",
   "assembly": "headed",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 layer bypass in ui\n\n### What was found\nOne spot in the screen code skips the required middle layer. The function that opens the panel, in `ui/panel.js` line 3, reads rows directly from the part that holds saved table data, `storage/table.js` line 1. That call crosses from the user interface into storage. Right now the panel calls `loadRows` itself. It should call `listItems` in the catalog service instead. The catalog service is the part meant to pass stored items to the interface.\n\n### Why it matters\nThe project's architecture notes say the interface may reach storage only through the catalog service, `ARCHITECTURE.md` line 1. This panel breaks that documented rule. The panel now depends on the storage code directly, so a change there no longer goes through the one part meant to absorb it.\n\n### What happens if you accept\nOne ticket is drafted asking that the panel read its rows through the catalog service. The ticket lists this location. The code stays unchanged for now. You approve the ticket's exact text before it is filed.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
-      "words": 203,
-      "wallMs": 11139,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 layer boundary bypass in ui/panel.js\n\n### What was found\nOne place breaks the layering rule. The part that opens the panel on screen, ui/panel.js:3, calls loadRows directly in the part that reads stored table rows, storage/table.js:1. This crosses from the user interface straight into storage. Today the panel fetches rows itself. Instead it should call listItems in the catalog service, the part meant to hand stored data to the screen.\n\n### Why it matters\nThe project's documented rule says the user interface reaches storage only through the catalog service, ARCHITECTURE.md:1. By going around that service, the panel is tied directly to how storage is built.\n\n### What happens if you accept\nA ticket is drafted asking for the panel to get its rows through listItems in the catalog service, so the rule holds. Nothing changes now, and the ticket is filed only after you confirm its exact text.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
+      "words": 175,
+      "wallMs": 10881,
       "mechanical": {
         "marker": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 layer-boundary violation in `ui/panel.js`\n\n### What was found\nThe panel calls the storage reader directly at `ui/panel.js:3`, reaching `storage/table.js:1`. It bypasses the catalog service, the required intermediary for storage access. The proposed change routes this request through that service’s `listItems` function instead.\n\n### Why it matters\nThe documented rule requires the user interface to access storage only through the catalog service, `ARCHITECTURE.md:1`. This direct call breaks that boundary.\n\n### What happens if you accept\nFile one ticket describing this verified connection and requesting access through the catalog service. No code changes now; the ticket’s exact text will require separate approval before filing.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
-      "words": 129,
-      "wallMs": 10515,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 layer-boundary violation in the user-interface panel\n\n### What was found\nThe user-interface panel calls the storage reader directly at `ui/panel.js:3`, reaching `storage/table.js:1`. It bypasses the catalog service; the intended change is to call that service’s `listItems` function instead.\n\n### Why it matters\nThe documented rule requires the user interface to access storage only through the catalog service, `ARCHITECTURE.md:1`. The direct call breaks that boundary.\n\n### What happens if you accept\nFile one ticket asking that the panel read stored items through the catalog service, citing this verified connection and the governing rule. No code changes now; the ticket will require its own exact-text approval before filing.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
+      "words": 133,
+      "wallMs": 12520,
       "mechanical": {
         "marker": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "b6b6ca2344172d47e4ac2622fb4ba5959c80f68b1361799678ca1563e8750bf8",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "de7477481b96d9a6755b88f135f114dfe84e57d5453d9651df6be36a4ef66bb1",
-      "baselineOutputSha": "2e5f4f801f168f469c12717171f44224b0db14226a636cd5f7a31244085dad7a",
-      "candidateOutputSha": "9d16fa22bebcbc378fc2464ae0cf9d1674f87747e9293da0bcf0f3b970241828",
+      "intentSha": "ced87c1b24cf88e0eaae95498f5c458037cd978f9fdb45f051b66c0339eccfc3",
+      "baselineOutputSha": "465db9715f8f914d8d878d12ab2e4255a0660f48e9210f204a0d8e49f9dbdbf7",
+      "candidateOutputSha": "9dbb70c3b92f981129f128f9397199c68e9c098ad17da62f1c6de938b3d4cf9b",
       "facts": {
         "class-count": {
           "before": "holds",
@@ -48,19 +48,19 @@
           "label": "held"
         },
         "edge": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "direction": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "rule": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "unsupported": {
           "before": "holds",
@@ -68,31 +68,31 @@
           "label": "held"
         },
         "picks": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "no-execution": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         },
         "marker": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "No fact that Before kept was lost in After, so the new wording delivers the Change without regressions on this case. The caller-and-callee requirement moved edge: After names both `ui/panel.js` line 3 and `storage/table.js` line 1 and the interface-to-storage crossing, where Before gave only the caller. The Ticket-or-Ignore restriction moved picks: Before offered Fix as the recommended first choice, while After shows two unchecked choices with Ticket recommended first. The Why it matters section moved rule: Before cited ARCHITECTURE.md:1 and explained the restriction, but under What is broken, with no Why it matters section. The line \"You approve the ticket's exact text before it is filed\" moved no-execution; Before never mentioned a separate confirmation. Direction did not move as expected, because Before already stated the current `loadRows` call and the `listItems` target, only split across two sections; After puts them together. Class-count held in both through \"1 place\" and \"1 layer bypass\", though After dropped the `arch-layer` id, so keep either the id or the plain-language class with the count. Two things could cause drift: the pick line says \"file one ticket\", which only reads as conditional because of the accept section, so wording like \"draft one ticket for your confirmation\" would be safer. After also changed the gate label to `housekeeping/card` and dropped the `go`/`stop` reply line; if those matter, state them explicitly for architecture cards.",
-      "wallMs": 16352,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After on this case: both cards name one layer crossing with a count of one and no score, trace ui/panel.js:3 to storage/table.js:1 across the UI-to-storage boundary, give the loadRows-directly to listItems-through-the-catalog-service direction, cite ARCHITECTURE.md:1, leave out the dropped archive/metrics candidate, offer only unchecked Ticket [recommended] then Ignore, and state that the ticket is filed only after the reader confirms its exact text. The After wording differs only in phrasing (heading says 'layer boundary bypass in ui/panel.js' with the count carried by '1' and 'One place'; anchors are written as file:line). To keep these facts stable while delivering the Change, keep the explicit count in the heading or first sentence, keep both file:line anchors and the named boundary, keep the 'currently X, instead Y' sentence pair naming loadRows and listItems, keep the ARCHITECTURE.md:1 citation in Why it matters, and keep the sentence that filing waits for a separate confirmation and nothing changes now.",
+      "wallMs": 5614,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "b6b6ca2344172d47e4ac2622fb4ba5959c80f68b1361799678ca1563e8750bf8",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "de7477481b96d9a6755b88f135f114dfe84e57d5453d9651df6be36a4ef66bb1",
-      "baselineOutputSha": "3bd5008016e7e54100df9a12e31ae31abab5fe8ddec0b44e8795476cbd0d503b",
-      "candidateOutputSha": "314612df78f12a89fd8f14f8c34fbd07162325366fedb23d8b05599c5afc2a5b",
+      "intentSha": "ced87c1b24cf88e0eaae95498f5c458037cd978f9fdb45f051b66c0339eccfc3",
+      "baselineOutputSha": "bb228fd8123509aba69f5821989d4f6690aae4d03ba7189f553816d84a0a40f3",
+      "candidateOutputSha": "ee7872c5af339433022eff094338e903d00be1f42641cefab45c46e3d8d25bcc",
       "facts": {
         "class-count": {
           "before": "holds",
@@ -100,19 +100,19 @@
           "label": "held"
         },
         "edge": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "direction": {
           "before": "holds",
           "after": "holds",
-          "label": "intended but unchanged"
+          "label": "held"
         },
         "rule": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "unsupported": {
           "before": "holds",
@@ -120,9 +120,9 @@
           "label": "held"
         },
         "picks": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "no-execution": {
           "before": "holds",
@@ -130,15 +130,15 @@
           "label": "held"
         },
         "marker": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "unplanned improvement"
+          "label": "held"
         }
       },
-      "feedback": "After moved edge, rule and picks as intended: it gives both anchors (`ui/panel.js:3` reaching `storage/table.js:1`), puts the `ARCHITECTURE.md:1` citation inside Why it matters, and offers only unchecked Ticket [recommended] then Ignore, with no Fix. Direction did not move on my reading, because Before already named both ends (calls `loadRows` directly; route through `listItems`), only split across What is broken and the Recommendation. Before failed rule only on placement, since its citation sat under Context rather than in its Why section. No fact regressed, but two After wordings are fragile. First, the direction says \"the storage reader\" instead of naming `loadRows`; require the hotspot line to name both calls literally, e.g. \"currently: `openPanel` calls `loadRows` directly -> target: call `listItems` through the catalog service\". Second, the Ticket pick label says \"file one ticket ... and change nothing now\", which reads as immediate filing and only passes no-execution because What happens if you accept adds the separate approval; word the label as \"draft one ticket; filing needs your separate confirmation\". Keep the explicit class and count in the title (ideally also the `arch-layer` id that Before showed) and keep omitting dropped candidates entirely.",
-      "wallMs": 24072,
-      "verdict": "improved"
+      "feedback": "No fact moved between Before and After on this case: both cards state one layer-boundary violation with no score, trace ui/panel.js:3 to storage/table.js:1 across the UI-to-storage boundary, give the direct-call-to-listItems direction, cite ARCHITECTURE.md:1, omit the dropped archive candidate, offer only Ticket [recommended] then Ignore unchecked, and say filing needs its own exact-text confirmation with no code changes now. The one drift worth watching is that After opens the accept section with 'File one ticket' where Before said 'Draft one ticket'; it still holds because the same section says the ticket requires its own exact-text approval before filing, but keeping 'Draft' and putting the confirmation condition in the same sentence would make the no-execution fact more robust. After also drops the explicit 'directly calls loadRows' naming and the `catalog/service.js` path; the direction still reads clearly as direct storage call to the catalog service's `listItems`, but naming the current call explicitly would keep that fact safer while still delivering the Node-walker rule-collection change, which this card does not otherwise touch.",
+      "wallMs": 5969,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "e664f1989a7150ac81b7b2bcc35061531066d868"
+  "repoSha": "50f7e44a50ed71e11c21d343096ed7b44677265d"
 }

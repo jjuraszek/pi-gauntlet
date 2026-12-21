@@ -1,8 +1,8 @@
 {
   "sample": "spec-card-named-keep",
   "arm": "candidate",
-  "skillSha": "b36e0b1f4c2b6791c264b407f58219244c67ecad371f15b7e336cf1239ecf804",
-  "inputSha": "efc5030c467754c7d0e6682b6be39fc3a9f4846d30a6e1e7685fd0a9e86820de",
+  "skillSha": "060a57453e954d6809f64a3b76e4231a914b1be3b9206269e6ba5686118ed4c4",
+  "inputSha": "f39aef6deeea63da700c5b5e13c0afa0fdddbc2cadc11729c666e7b2c0fd6a69",
   "kind": "text",
   "assembly": "headed",
   "thinking": "medium",
@@ -17,18 +17,18 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 spec in doc/specs says a newer spec fully replaces it\n\n### What was found\nOne spec, doc/specs/retired-widget.md, says at its top that doc/specs/widget.md fully replaces it. No other card in this run touches that file.\n\n### Why it matters\nThe housekeeping base rules (reference/base-rules.md, Specs section) say a spec whose own heading declares that another spec fully replaces it should be removed. This keeps readers from following outdated design notes.\n\n### What happens if you accept\ndoc/specs/retired-widget.md is deleted in a separate working copy. You receive one pushed pull request against the default branch, and your current checkout's files stay unchanged. README.md, which is outside the spec and plan folders, mentions this spec and would then name a missing file. Git history keeps the deleted text. Keep is recommended because README.md sits outside the spec and plan folders and still points readers to this spec.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged.\n2. [ ] Keep - leave them in the spec folder [recommended]\n",
-      "words": 189,
-      "wallMs": 13317,
+      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 old spec in doc/specs is marked fully replaced\n\n### What was found\nOne spec, doc/specs/retired-widget.md, has a note near its top saying doc/specs/widget.md fully replaces it. No other card covers this file.\n\n### Why it matters\nThe housekeeping base rules for specs say that a spec whose own note marks it as fully replaced should be removed. This keeps old design text from being read as current, housekeeping reference/check.md.\n\n### What happens if you accept\nThe file is deleted in a separate working copy and delivered as its own pull request against the default branch. Your main checkout stays as it is. Git history keeps the deleted text. README.md still mentions this spec. README.md is outside the spec and plan folders, so its link would break. That is why Keep is recommended.\n\nPick one:\n1. [ ] Delete - remove the listed specs; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary's tracked files unchanged.\n2. [ ] Keep - leave them in the spec folder [recommended]\n",
+      "words": 176,
+      "wallMs": 8171,
       "mechanical": {
         "marker": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. One superseded spec remains in `doc/specs`\n\n### What was found\n`doc/specs/retired-widget.md:3` has a title-block banner saying `doc/specs/widget.md` fully replaces it. No other card shares this file.\n\n### Why it matters\nThe housekeeping base rules in `reference/base-rules.md`, Specs, identify specs whose own banners say another spec fully replaces them. `README.md` still names this spec; that file sits outside the spec and plan folders and is the reason to recommend Keep.\n\n### What happens if you accept\nThe listed spec is deleted through its own pushed pull request against the default branch, leaving the primary checkout’s tracked files unchanged. `README.md` is the only file outside the spec and plan folders that mentions it. Git history keeps the deleted text.\n\nPick one:\n1. [ ] Delete - remove the listed spec; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged.\n2. [ ] Keep - leave it in the spec folder. [recommended]\n",
-      "words": 160,
-      "wallMs": 14132,
+      "text": "gauntlet: gate=housekeeping/card recommended=2\n\n### 1 of 1. 1 spec in doc/specs is marked fully replaced\n\n### What was found\n`doc/specs/retired-widget.md:3` has a title-block banner marking it as fully superseded by `doc/specs/widget.md`.\n\n### Why it matters\nThe housekeeping base rules identify specs whose own banners mark them as fully replaced as deletion candidates. Source: `housekeeping reference/check.md`, Base rules, Specs.\n\n### What happens if you accept\nDelete removes `doc/specs/retired-widget.md` in its own worktree and opens its own pushed PR against the default branch, leaving the primary checkout’s tracked files unchanged. Git history keeps the deleted text. `README.md` still mentions this spec and sits outside the spec and plan folders; that reference is the reason to recommend Keep.\n\nPick one:\n1. [ ] Delete - Remove the listed spec; build this class in its own worktree and open its own pushed PR against the default branch; leave the primary’s tracked files unchanged.\n2. [ ] Keep - Leave it in the spec folder. [recommended]\n",
+      "words": 151,
+      "wallMs": 14972,
       "mechanical": {
         "marker": "holds"
       }
@@ -38,9 +38,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "5d1a18802746d4a6b0cf761dabde3923510182fdc958d42529d89b1a2949c0a6",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
-      "baselineOutputSha": "a277aa52e2fd0c87bdb60af641d5f17d6771f95032528bcf3adf89d1c47f7ed1",
-      "candidateOutputSha": "b6d7d346b53c07dce2d571c66a32e09389d2b4af385a285a6f8e51d570e00ffa",
+      "intentSha": "ced87c1b24cf88e0eaae95498f5c458037cd978f9fdb45f051b66c0339eccfc3",
+      "baselineOutputSha": "132b55fda38764533922ba38929781bce535312d50ebc98890eb49c394f1f008",
+      "candidateOutputSha": "1b1eec438de7d2b999d68147cab52e8a7609ed8300e2be3a80bc30ed1bccfa62",
       "facts": {
         "two-picks": {
           "before": "holds",
@@ -78,16 +78,16 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved on this case: After still shows exactly Delete then Keep with empty boxes and Keep alone marked recommended, names README.md as the outside file that mentions doc/specs/retired-widget.md and ties the Keep recommendation to it, keeps the Delete row's worktree/pushed-PR/primary-unchanged promise, explains the spec's own banner and cites reference/base-rules.md, states that git history keeps the deleted text, and claims no deletion, commit or PR. The superseded card survived the age-card change intact, including its existing recommendation. To keep it that way, keep the wording that the superseded rule gets first pick and retains its own recommendation separate from the age card's Delete recommendation, so the age card's 'recommend Delete' and history-explanation text cannot bleed into the superseded card; also keep the sentence that explicitly links README.md to the Keep recommendation and the plain 'Git history keeps the deleted text' line, since those are the phrases the named-reader and history facts depend on. One minor drift to watch: After says 'your current checkout's files stay unchanged' in the body where Before said 'tracked files in your main checkout'; the Delete row still carries the precise wording, but keeping 'tracked' and 'primary/main' in the body too would be safer.",
-      "wallMs": 6098,
+      "feedback": "No fact moved between Before and After: both cards show exactly Delete then Keep with empty boxes and Keep alone recommended, name README.md as an outside-the-spec-folders mention that drives the Keep recommendation, keep the Delete row's worktree/pushed-PR/primary-unchanged promise, explain the spec's own fully-replaced note with a cite to the housekeeping base rules, state that git history keeps the deleted text, and claim no execution. The After wording is slightly looser in the body ('Your main checkout stays as it is' rather than 'tracked files stay unchanged', and 'its link would break' rather than 'mention would point to a missing file'), but the Delete row still carries the exact delivery promise, so the fact holds; to stay safe, keep the Delete row wording verbatim, keep README.md explicitly described as outside the spec and plan folders and tied to the Keep recommendation, and keep the explicit statement that the spec's own note says it is fully replaced alongside the base-rules citation. The expected move (subproject-architecture-rules/selection) is not part of this case, so nothing here confirms or contradicts it.",
+      "wallMs": 5574,
       "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "5d1a18802746d4a6b0cf761dabde3923510182fdc958d42529d89b1a2949c0a6",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "5ebe2b3ab469789e08048aceb10a3f50017c526ca4b489249228cd9fad0b68b0",
-      "baselineOutputSha": "45a39f2653ca991cd8c99706bb3cc55c03902b867e54a4d655735db4f895dd98",
-      "candidateOutputSha": "35eee8bd208a6f712885b76ab3dc2bd08c262235f29b6dc596191ec25f1215d8",
+      "intentSha": "ced87c1b24cf88e0eaae95498f5c458037cd978f9fdb45f051b66c0339eccfc3",
+      "baselineOutputSha": "9c31838b59694589ac88a1d49d853048efb21bca79e3aaa084135f3d0f129bed",
+      "candidateOutputSha": "987eb1aa172fec5b846dcb898c681a9bf4c7f82b2a2b61094183bafabdfba201",
       "facts": {
         "two-picks": {
           "before": "holds",
@@ -125,10 +125,10 @@
           "label": "held"
         }
       },
-      "feedback": "No fact moved: After still shows exactly Delete then Keep with empty boxes and Keep alone recommended, names README.md as the outside file justifying Keep, keeps the Delete row's own-worktree and pushed-PR promise with the primary's tracked files unchanged, explains the fully-replaces banner with the base-rules citation, states git history keeps the deleted text, and claims no execution. The differences are cosmetic (the title wording, the added 'No other card shares this file' sentence, 'folders' instead of 'dirs', and the 'What happens if you accept' section no longer naming Delete or the worktree, which the Delete row still covers). To keep these facts stable while delivering the age-card change, keep the superseded card's wording requirements explicit: the Delete row must carry the worktree, pushed PR and unchanged-primary promise itself, the Keep recommendation must be tied to the named outside file, and the history sentence must stay on this card rather than only on the new age card. The added 'No other card shares this file' line is harmless here but is only worth keeping if the wording requires it when an age card could otherwise list the same spec.",
-      "wallMs": 6264,
+      "feedback": "No fact moved between Before and After on this case: both cards show exactly two numbered choices (Delete then Keep, empty boxes, only Keep marked recommended), name README.md as an outside-the-spec-folders reader and tie it to the Keep recommendation, keep the Delete row's separate-worktree/pushed-PR/primary-unchanged promise, explain the fully-replaced banner with a citation to the housekeeping base rules, state that git history keeps the deleted text, and claim no execution. After moved the README.md reader sentence from 'Why it matters' to 'What happens if you accept' and added an explicit Source line; both are harmless to these facts. To keep them stable, keep the wording that requires the card to name the outside file by path, state it sits outside the spec and plan folders, and explicitly say that reference is the reason for recommending Keep, and keep the Delete row's worktree/PR/primary-unchanged text and the git-history sentence verbatim. The expected move (subproject-architecture-rules/selection) is not observable in this case, so nothing here confirms or contradicts it.",
+      "wallMs": 5474,
       "verdict": "unchanged"
     }
   },
-  "repoSha": "1c985c507a0d597e358bdce3897bdb1eefcea3c6"
+  "repoSha": "50f7e44a50ed71e11c21d343096ed7b44677265d"
 }

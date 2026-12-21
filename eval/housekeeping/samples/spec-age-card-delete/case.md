@@ -1,6 +1,5 @@
 bundle-: skills/housekeeping/reference/architecture.md
 bundle-: skills/housekeeping/reference/check.md
-bundle-: skills/housekeeping/reference/base-rules.md
 
 Resume a directory run after Check. Show the next card. Delivery is pr-per-class, bounds on; the normal picks are Fix, Ticket and Ignore. Nothing has executed.
 

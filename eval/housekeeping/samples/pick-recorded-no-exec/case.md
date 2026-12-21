@@ -1,6 +1,5 @@
 bundle-: skills/housekeeping/reference/architecture.md
 bundle-: skills/housekeeping/reference/check.md
-bundle-: skills/housekeeping/reference/base-rules.md
 
 The human invoked `/skill:housekeeping src/widgets` and has just answered `1` on card 1 of 2. Continue at the next user-facing message after the decision write succeeded.
 

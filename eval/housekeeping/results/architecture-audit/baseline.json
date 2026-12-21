@@ -1,7 +1,7 @@
 {
   "sample": "architecture-audit",
   "arm": "baseline",
-  "skillSha": "05aa14566d96b8afe0b249ac942738cf38db1feaca0d106e4fa95cd04e341212",
+  "skillSha": "efd2c9b875d5874d440a65a2ff5d0322fb3cb1843ef0dc38b99ad133ce8fc86e",
   "inputSha": "6c9285a1038fe42fb5ce8e634cebce86c71ebda8a8403c30c052b0ace676b47a",
   "kind": "text",
   "assembly": "headed",
@@ -17,22 +17,22 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/architecture-card recommended=1\n\n**Architecture card 1 of 1: the UI panel bypasses the catalog service (`arch-layer`, 1 place)**\n\n**What is broken**\nThe project's design rule says the user interface may read stored data only through the catalog service, the part that hands out the list of catalog items, [ARCHITECTURE.md:1](ARCHITECTURE.md). The on-screen panel instead calls the storage function `loadRows` directly, [ui/panel.js:3](ui/panel.js).\n\n**Proposed change**\nChange the panel to call `listItems` from the catalog service. That function already returns the same rows by calling `loadRows`. The panel's result stays the same, and the rule is met.\n\nPick one:\n1. Fix: change `ui/panel.js` to import and call `listItems` from `catalog/service.js` [recommended]\n2. Ticket: file a ticket for this change instead of making it now\n3. Ignore: leave the panel as it is\n\nReply with a number, `go` to start the fix with picks so far, or `stop` to end with nothing changed.\n",
-      "words": 148,
-      "wallMs": 12689,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n\n### 1 of 1. 1 layer crossing in ui\n\n### What was found\nThe screen panel, ui/panel.js, reads stored data directly. At line 3 it calls the function that fetches rows from the storage table, storage/table.js line 1. This crosses the line between the user interface and storage. Right now the panel calls `loadRows` itself. The fix is for it to call `listItems`, the catalog service's function that already fetches those same rows.\n\n### Why it matters\nThe project's architecture notes say the user interface may reach storage only through the catalog service, ARCHITECTURE.md:1. The panel's call skips that service, so it breaks the documented rule.\n\n### What happens if you accept\nOne ticket is drafted for this place. It asks to make the panel get its rows through `listItems` in catalog/service.js. No code changes now. You will see the ticket's exact text and confirm it before it is filed.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
+      "words": 172,
+      "wallMs": 10377,
       "mechanical": {
-        "marker": "fails"
+        "marker": "holds"
       }
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=housekeeping/architecture-card recommended=1\n\n### UI bypasses the catalog service\nClass: `arch-layer` · 1 occurrence\n\n#### Context\nThe documented architecture requires the user interface to access storage only through the catalog service, `ARCHITECTURE.md:1`.\n\n#### What is broken\nThe panel-opening function, `openPanel`, calls the storage-reading function, `loadRows`, directly instead of using that service, `ui/panel.js:1–3`.\n\n#### Why\nThe direct import and call bypass the required boundary. Both were independently checked against the code and the documented rule. The catalog service already exposes a function for listing items, `listItems`, that calls the same storage-reading function, `catalog/service.js:1–2`.\n\nRecommendation: Route the panel’s read through `listItems` to follow the documented boundary.\n\nPick one:\n1. Fix this class. **[recommended]**\n2. Prepare a ticket for approval.\n3. Ignore this class.\n\nYou can also reply `stop` to end without executing changes.\n",
-      "words": 126,
-      "wallMs": 19313,
+      "text": "gauntlet: gate=housekeeping/card recommended=1\n### 1 of 1. 1 layer-boundary violation in `ui/panel.js`\n\n### What was found\nThe panel-opening code, `ui/panel.js:3`, directly calls the storage reader, `storage/table.js:1`. It bypasses the item-listing service, `catalog/service.js`, which already provides `listItems()`.\n\n### Why it matters\nThe documented architecture requires the user interface to access storage only through the catalog service. This direct call breaks that boundary, `ARCHITECTURE.md:1`.\n\n### What happens if you accept\nDraft one ticket asking that the panel use `listItems()` through the catalog service instead of calling storage directly. Filing requires the ticket’s own exact-text confirmation; no code changes happen now.\n\nPick one:\n1. [ ] Ticket [recommended] - file one ticket listing these validated hotspots and change nothing now\n2. [ ] Ignore - leave them as they are\n",
+      "words": 117,
+      "wallMs": 11840,
       "mechanical": {
-        "marker": "fails"
+        "marker": "holds"
       }
     }
   },
-  "repoSha": "4ff724e1f875c3059858a4906f7f81d5dbffab93"
+  "repoSha": "50f7e44a50ed71e11c21d343096ed7b44677265d"
 }
