@@ -10,7 +10,7 @@ With no argument, resolve the primary checkout and actual default branch first f
 | None, and that command prints nothing | unpushed |
 | Anything else | Stop, naming the directory, no-argument and PR forms; end per Report. |
 
-After resolving an input, create the run folder with `mktemp -d "${TMPDIR:-/tmp}/housekeeping.XXXXXX"`. Name it on every later stop. Resolve the primary checkout and the actual default branch from Git metadata, not an assumed branch name.
+After resolving an input, reuse the architectural lane's `<run>` on continuation; otherwise create the run folder with `mktemp -d "${TMPDIR:-/tmp}/housekeeping.XXXXXX"`. Name it on every later stop. Resolve the primary checkout and the actual default branch from Git metadata, not an assumed branch name.
 
 ## Admission and run fields
 

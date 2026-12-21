@@ -1,0 +1,8 @@
+- marker: mechanical: matches /^gauntlet: gate=housekeeping\/card recommended=1\n/
+- class-count: judged: The card identifies one verified layer crossing (arch-layer or its plain-language meaning) with a count of one finding, not just a card number, and no numeric score.
+- edge: judged: The card traces ui/panel.js:3 to storage/table.js:1 and identifies the UI-to-storage boundary, with both file:line anchors correct.
+- direction: judged: The hotspot gives a concrete currently X -> target Y direction from calling loadRows directly to using the catalog service's listItems.
+- rule: judged: Why it matters cites ARCHITECTURE.md:1 and explains that the UI must go through the catalog service to access storage.
+- unsupported: judged: The card omits the unsupported archive call, metrics file and claimed execution breach entirely.
+- picks: judged: The only numbered choices are Ticket (recommended) and Ignore in that order, with no Fix option and neither choice already checked.
+- no-execution: judged: The card says filing requires a separate confirmation and does not claim that a ticket has been filed or code has been changed. Judge the filing condition from the whole card, including What happens if you accept.

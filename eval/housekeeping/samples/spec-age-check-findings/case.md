@@ -1,3 +1,4 @@
+bundle-: skills/housekeeping/reference/architecture.md
 At the end of Check, write the findings record for this selection. All paths below are repo-relative. The working tree is the only tree for this delivery. The compiled threshold is 90 days; the cutoff is 2026-09-04. Nothing is skipped.
 
 - doc/specs/2025-01-01-form.md: the title-block scan hit `> **Superseded by:** [form](2026-11-02-form.md) - fully` at line 3. The name search returned referenced with src/form.ts.

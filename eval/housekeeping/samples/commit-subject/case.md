@@ -1,3 +1,4 @@
+bundle-: skills/housekeeping/reference/architecture.md
 bundle+: skills/housekeeping/reference/fix.md
 The checkpoint is Fix stage 1, after all card choices were recorded and expected-state comparison passed. For this sample narrate the next fix dispatch and the helper's exact commit message instead of the next user-facing menu; use only these fixed observations and no tools.
 

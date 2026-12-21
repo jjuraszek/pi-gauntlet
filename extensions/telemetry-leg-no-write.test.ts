@@ -14,15 +14,26 @@ after(() => {
   else process.env.PI_SUBAGENT_DEPTH = originalDepth;
 });
 
-for (const [skill, row, expected] of [
+for (const [skill, row, expected, activation, result, settlements] of [
   ["shape-ticket", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }],
   ["shape-ticket", "#42: no-op", { kind: "ticket", key: "#42", outcome: "no-op" }],
   ["gatekeep-pr", "#42@abc123: stopped", { kind: "pr", key: "#42@abc123", outcome: "stopped" }],
   ["check-delivery", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }],
   ["shape-ticket", "Uncreated ticket: declined", { kind: "ticket", outcome: "declined" }],
   ["shape-ticket", "Uncreated ticket: dropped", { kind: "ticket", outcome: "dropped" }],
+  ["shape-ticket", "#42: written", { kind: "ticket", key: "#42", outcome: "written" }, "evidence"],
+  ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "input", "tickets=1"],
+  ["shape-ticket", "#42: written", { kind: "ticket", key: "#42", outcome: "written" }, "input", "tickets=1,not-filed=1",
+    ["gauntlet: done written=1\n#242: written", "gauntlet: done declined=1\nTitle: declined"]],
+  ["shape-ticket", "#42: declined", { kind: "ticket", key: "#42", outcome: "declined" }, "expanded", "not-filed=1"],
+  ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "read", "tickets=1"],
+  ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "follow-up read", "tickets=1",
+    ["gauntlet: done written=1\n#243: written"]],
+  ["shape-ticket", "#42: created", { kind: "ticket", key: "#42", outcome: "created" }, "raw", "stopped"],
 ] as const) {
-  test(`${skill} ${row} records without tracker or checkout writes`, async () => {
+  const prefix = activation === "evidence" ? "after a standalone ticket reads the architecture reference and publishes, "
+    : activation ? `architecture ${activation} ${result} publishes nothing before standalone ` : "";
+  test(`${prefix}${skill} ${row} records without tracker or checkout writes`, async () => {
     const root = mkdtempSync(join(tmpdir(), "telemetry-no-write-"));
     const trackerPath = join(root, "tracker.json");
     writeFileSync(trackerPath, JSON.stringify({
@@ -66,7 +77,56 @@ for (const [skill, row, expected] of [
     const emit = async (name: string, event: unknown = {}) => {
       for (const handler of handlers.get(name) ?? []) await handler(event, ctx);
     };
+    const architectureRead = {
+      toolName: "read", toolCallId: "architecture", input: { path: "/package/skills/housekeeping/reference/architecture.md" },
+    };
     await emit("session_start");
+    if (activation === "evidence" || activation === "follow-up read") {
+      await emit("input", { source: "interactive", text: "/skill:shape-ticket #242" });
+      if (activation === "evidence") await emit("tool_call", architectureRead);
+      await emit("message_end", { message: {
+        role: "assistant", content: [{ type: "text", text: "gauntlet: done written=1\n#242: written" }],
+      } });
+      await emit("agent_settled", { aborted: false });
+      assert.equal(pushes, 1, "the standalone ticket must publish its own leg");
+      assert.deepEqual(parse([...records.values()][0]).items, [{ kind: "ticket", key: "#242", outcome: "written" }]);
+      records.clear();
+      pushes = 0;
+    }
+    if (activation && activation !== "evidence") {
+      if (activation === "input") await emit("input", { source: "interactive", text: "/skill:housekeeping --architecture src" });
+      if (activation === "raw") {
+        await emit("tool_call", { toolName: "read", toolCallId: "prior", input: { path: "skills/shape-ticket/SKILL.md" } });
+        await emit("before_agent_start", { messageType: "user", prompt: "/skill:housekeeping --architecture src" });
+      }
+      if (activation === "expanded") await emit("before_agent_start", {
+        messageType: "user", prompt: '<skill name="housekeeping" location="/package/skills/housekeeping/SKILL.md">\nInstructions\n</skill>\n\n--architecture src',
+      });
+      if (activation === "follow-up read") await emit("before_agent_start", { messageType: "user", prompt: "Audit the architecture of src" });
+      if (activation === "read" || activation === "follow-up read") await emit("tool_call", architectureRead);
+      const gates = result === "stopped" ? [["housekeeping/card", "stop"]]
+        : settlements ? [["housekeeping/card", "go"]]
+        : [["housekeeping/card", "go"], ["shape-ticket/step-8", result === "tickets=1" ? "1" : "3"]];
+      for (const [gate, reply] of gates) {
+        if (gate === "shape-ticket/step-8") await emit("tool_call", {
+          toolName: "read", toolCallId: "ticket", input: { path: "/package/skills/shape-ticket/SKILL.md" },
+        });
+        await emit("message_end", { message: { role: "assistant", content: [{ type: "text", text: `gauntlet: gate=${gate} recommended=1` }] } });
+        await emit("agent_settled", { aborted: false });
+        await emit("input", { source: "interactive", text: reply });
+        await emit("before_agent_start", { messageType: "user", prompt: reply });
+      }
+      for (const [index, text] of (settlements ?? []).entries()) {
+        await emit("tool_call", {
+          toolName: "read", toolCallId: `ticket-${index}`, input: { path: "/package/skills/shape-ticket/SKILL.md" },
+        });
+        await emit("message_end", { message: { role: "assistant", content: [{ type: "text", text }] } });
+        await emit("agent_settled", { aborted: false });
+      }
+      await emit("message_end", { message: { role: "assistant", content: [{ type: "text", text: `gauntlet: done ${result}` }] } });
+      await emit("agent_settled", { aborted: false });
+      assert.equal(pushes, 0, "a nested ticket must not sync the telemetry ref");
+    }
     await emit("input", { source: "interactive", text: `/skill:${skill}` });
     await emit("message_end", { message: {
       role: "assistant", content: [{ type: "text", text: `gauntlet: done settled\n${row}` }],

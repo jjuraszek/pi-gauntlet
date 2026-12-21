@@ -64,11 +64,19 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
   let active: { skill: LegSkill; provisional: boolean; session: string; ts: string; acc: Accumulators; models: Set<string> } | undefined;
   let terminal: string | undefined;
   let lastSkill: LegSkill | undefined;
+  let architecture = false;
+  const ticketSettlement = /^gauntlet: (?:done|stuck) (?:written|closed|declined|dropped|no-op|stopped|unfetched|close-failed|close-by-hand)=\d+(?:,|\n|$)/;
+  const architectureCommand = /^\/skill:housekeeping\s+--architecture(?:\s|$)/;
   const trackerless = (root: string) => /^-\s*tracker:\s*none\s*$/m.test(readSharedSection(root, "issue-tracker", deps.fs));
   const enabled = (ctx: ExtensionContext) => Number(process.env.PI_SUBAGENT_DEPTH ?? "0") === 0 && deps.settings(ctx.cwd).telemetry.enabled;
   const reset = () => { active = undefined; terminal = undefined; };
+  const suppressArchitecture = () => {
+    reset();
+    lastSkill = undefined;
+    architecture = true;
+  };
   const start = (skill: LegSkill | undefined, ctx: ExtensionContext, provisional = false) => {
-    if (!skill || !enabled(ctx) || runBound()) return;
+    if (architecture || !skill || !enabled(ctx) || runBound()) return;
     if (active) {
       if (active.provisional && !provisional) {
         active.skill = skill;
@@ -87,16 +95,19 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
   });
 
   for (const event of ["session_start", "session_switch", "session_fork", "session_tree", "session_shutdown"] as const) {
-    pi.on(event, async () => { reset(); lastSkill = undefined; });
+    pi.on(event, async () => { reset(); lastSkill = undefined; architecture = false; });
   }
   pi.on("input", async (event, ctx) => {
     terminal = undefined;
+    if (architectureCommand.test(event.text)) return suppressArchitecture();
     if (event.source !== "extension") start(legSkill(/^\/skill:([^\s]+)/.exec(event.text)?.[1]), ctx);
   });
   pi.on("before_agent_start", async (event, ctx) => {
     terminal = undefined;
     if (event.messageType === "user") {
-      const skill = legSkill(/^<skill name="([^"]+)" location="/.exec(event.prompt)?.[1]);
+      const name = /^<skill name="([^"]+)" location="/.exec(event.prompt)?.[1];
+      if (architectureCommand.test(event.prompt) || (name === "housekeeping" && /\n<\/skill>\n\n--architecture(?:\s|$)/.test(event.prompt))) return suppressArchitecture();
+      const skill = legSkill(name);
       start(skill ?? lastSkill, ctx, !skill);
     }
   });
@@ -104,21 +115,28 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
     terminal = undefined;
     if (event.toolName !== "read") return;
     const path = (event.input as { path?: unknown }).path;
-    if (typeof path === "string") start(legSkill(/(?:^|\/)skills\/([^/]+)\/SKILL\.md$/.exec(path)?.[1]), ctx);
+    if (typeof path !== "string") return;
+    if ((!active || active.provisional) && /(?:^|\/)skills\/housekeeping\/reference\/architecture\.md$/.test(path)) return suppressArchitecture();
+    start(legSkill(/(?:^|\/)skills\/([^/]+)\/SKILL\.md$/.exec(path)?.[1]), ctx);
   });
   pi.on("model_select", async (event, ctx) => {
     if (active && enabled(ctx) && !runBound()) active.models.add(`${event.model.provider}/${event.model.id}`);
   });
   pi.on("message_end", async (event, ctx) => {
     if (event.message.role !== "assistant") return;
-    if (active && enabled(ctx) && !runBound()) {
-      if (event.message.provider && event.message.model) active.models.add(`${event.message.provider}/${event.message.model}`);
+    if (architecture || (active && enabled(ctx) && !runBound())) {
+      if (active && event.message.provider && event.message.model) active.models.add(`${event.message.provider}/${event.message.model}`);
       const text = textOf(event.message.content);
       terminal = /^gauntlet: (?:done|stuck)\b/.test(text) ? text : undefined;
     } else terminal = undefined;
   });
   // agent_end can precede queued follow-on work; only the final live message at settlement seals.
   pi.on("agent_settled", async (event, ctx) => {
+    // Each nested ticket can settle before housekeeping reports the whole walk.
+    if (architecture) {
+      if (event.aborted || (terminal && !ticketSettlement.test(terminal))) architecture = false;
+      return;
+    }
     if (!active || !terminal || event.aborted || !enabled(ctx) || runBound()) return;
     const run = active;
     const text = terminal;

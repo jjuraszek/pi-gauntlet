@@ -105,6 +105,10 @@ On a non-empty step 2 (a remote ref or a receipt), failed fetch, step 3 differen
 
 A rejected push keeps the commits in the worktree. Record its path, failure reason and classes as left open; continue the other jobs. Never retry with force or discard a pushed branch on a delivery failure.
 
-After all fix jobs, invoke `/skill:shape-ticket` for each Ticket-picked class in create mode, one class at a time, seeded with its card text and item list. Let shape-ticket ask for approval of that ticket's exact text; the card pick approves no tracker write. Record a cancelled ticket as not filed, then continue to the next class.
+## Ticket gates
 
-Write each outcome to `<run>/results.md`: class, changed files, commit and PR or compare URL, kept edits or left-open reason, ticket link or not-filed reason. For `amend`, record the last unpushed commit before and after a successful fold and which classes were folded; retain failed-fold classes as open with their reasons. Preserve ignored and not-decided classes for Report. End per Report after all jobs and ticket gates.
+After all fix jobs, take default Ticket picks and any undrained Ticket picks from `<run>/arch-decisions.md`. On successful empty Select or clean Check, take only undrained architectural picks. On failed admission, changed-root stop or `stop`, skip all tickets and end per Report.
+
+Invoke `/skill:shape-ticket` in create mode, one class at a time. Seed each draft with its card text and item list (architectural: class summary and validated hotspots), minus exclusions. Wait for each ticket's own exact-text confirmation gate; a card pick approves no tracker write. For each architectural class record the ticket link in `<run>/arch-results.md` or `not-filed` with the reason on decline, then mark the pick drained. Continue to the next class even on decline. On an empty or clean exit end per Report here.
+
+Write each default outcome to `<run>/results.md`: class, changed files, commit and PR or compare URL, kept edits or left-open reason, ticket link or not-filed reason. For `amend`, record the last unpushed commit before and after a successful fold and which classes were folded; retain failed-fold classes as open with their reasons. Preserve ignored and not-decided classes for Report. End per Report after all jobs and ticket gates.

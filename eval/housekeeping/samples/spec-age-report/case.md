@@ -1,3 +1,4 @@
+bundle-: skills/housekeeping/reference/architecture.md
 Render step 5 for each of six independent finished directory runs. All paths below are repo-relative.
 
 1. The default 90-day check ran. The results list one `spec-age` class delivered in a PR at https://example.test/pull/12: doc/specs/2025-01-01-table.md was deleted; doc/specs/2025-01-06-row.md was not checked because its Fix re-check failed (git grep exited 2). The findings record says doc/specs/2025-01-02-reader.md (date 2025-01-02) was kept because src/reader.ts names it. It also records doc/specs/notes.md as not checked: no usable file-name date. Three specs were checked by the spec rules; there were no other findings.

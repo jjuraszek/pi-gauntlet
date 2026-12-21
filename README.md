@@ -272,7 +272,8 @@ Seven skills are exposed to Claude Code via the plugin marketplace at
 They run on Claude Code's native facilities: pi-specific mechanics carry inline
 fallbacks, except `gatekeep-pr` and `housekeeping`, which dispatch whole duty
 prompts through the harness's subagent tool (Claude Code's `Agent` tool).
-`housekeeping` remains human-only: invoke `/gauntlet:housekeeping [<directory> | <pr>]`.
+`housekeeping` remains human-only: invoke `/gauntlet:housekeeping [<directory> | <pr>]`
+or `/gauntlet:housekeeping --architecture <dir> [budget]` for the [architectural audit](skills/housekeeping/reference/architecture.md).
 Its Claude Code fix jobs run serially; parallel fix jobs are unverified there.
 On both harnesses, `gatekeep-pr` uses the same temporary continuation record
 and action-scoped consent protocol; Claude Code uses native file operations
@@ -694,6 +695,20 @@ folders: specs receive only the `spec-superseded` and `spec-age` base rules, and
 plan files are skipped. A path skip applies to both spec rules too. Housekeeping records
 the overridden repo rule's file and heading and names it on the card; with no repo
 rule sources, the base rules run alone. See [the check contract](skills/housekeeping/reference/check.md).
+
+Run `/skill:housekeeping --architecture <dir> [budget]` to check cross-file boundaries
+before directory cleanup. The [audit](skills/housekeeping/reference/architecture.md)
+reads the current checkout on any branch without fetching or changing files, the
+index or refs. It checks layer crossings, dependencies on internals, untyped
+interfaces, split ownership and work running in the wrong place. Each class card
+shows verified examples and offers **Ticket** or **Ignore**, never Fix. Reply `go`
+on an open card to skip cleanup and review only the tickets already picked, one
+confirmation at a time. Answering the last card or finding no violations starts
+normal directory cleanup, including its branch checks and fetch.
+
+The audit uses Git, Node and the rules walker shipped with pi-gauntlet. Install
+[uv](https://docs.astral.sh/uv/) and Python 3.14+ for its bundled validator before
+running `--architecture`. Plain directory cleanup does not need the validator.
 
 For gatekeep-pr, `REVIEW.md` is a diff over the baseline, not a full rewrite. Starter template:
 

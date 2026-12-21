@@ -61,6 +61,7 @@ Sites are real ATX heading prefixes, excluding headings inside fenced examples. 
 | chase-bug/verdict-menu | gate | skills/chase-bug/reference/verdict-report.md | ## Golden examples - step-4 gates only | N. rows; templates=3 |
 | chase-bug/response-to-origin | gate | skills/chase-bug/SKILL.md | ### 5. Response to origin | N. rows |
 | housekeeping/card | gate | skills/housekeeping/reference/card.md | ## Card template | N. rows |
+| housekeeping/card | gate | skills/housekeeping/reference/architecture.md | ## Architectural card template | N. rows: Ticket, Ignore |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/SKILL.md | ## Confirmation gate and the batched write | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/batch.md | ## Turns | N. rows |
 | check-delivery/confirmation-gate | gate | skills/check-delivery/reference/second-pass.md | ## First-pass continuation | N. rows, recommended=1 |
@@ -123,11 +124,12 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | chase-bug | Response sent | skills/chase-bug/SKILL.md § ### 5. Response to origin | gauntlet: done responded |
 | chase-bug | Unaddressable origin: rendered summary | skills/chase-bug/SKILL.md § ### 5. Response to origin | gauntlet: done summary |
 | chase-bug | Copy-paste draft is last act, including push failure | skills/chase-bug/SKILL.md § ### 5. Response to origin | gauntlet: done draft |
-| housekeeping | Empty file selection | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done empty |
-| housekeeping | No surviving findings, or Fix finished with every counter at zero | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done clean |
-| housekeeping | Human stopped the card walk; nothing executed | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done stopped |
+| housekeeping | Empty file selection with zero combined counters | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done empty |
+| housekeeping | Clean default check or Fix completion with zero combined counters | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done clean |
+| housekeeping | Human stopped either card walk; nothing executed | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done stopped |
 | housekeeping | Fix finished with no open classes; dynamic counters | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done prs=1 |
-| housekeeping | Invalid input, failed precondition, unexpected Check mutation or Fix ending with open classes | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: stuck |
+| housekeeping | Architectural ticket-only go; dynamic counters | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: done tickets=1 |
+| housekeeping | Invalid input, missing prerequisite, failed admission or audit, read-only breach, unexpected Check mutation or completion with open classes | skills/housekeeping/SKILL.md § ## 5. Report | gauntlet: stuck |
 | gauntlet-resume | No handoff briefs; argument stop routes (including missing bare-name worktree routed to entry check 2) | skills/gauntlet-resume/SKILL.md § ## Arguments | gauntlet: stuck |
 | gauntlet-resume | Entry-check failure | skills/gauntlet-resume/SKILL.md § ## Entry checks | gauntlet: stuck |
 | gauntlet-resume | Unsupported or malformed ledger | skills/gauntlet-resume/reference/restore-loop.md § ## Ledger admission | gauntlet: stuck |
@@ -136,6 +138,8 @@ The line precedes the existing report body. `gauntlet: stuck` below is the fixed
 | gauntlet-handoff | --out and --key exclusivity STOP | skills/gauntlet-handoff/SKILL.md § ## Sequence | gauntlet: stuck |
 
 Housekeeping's [Report](../skills/housekeeping/SKILL.md#5-report) uses nonzero `key=count` class counters, comma-joined without spaces, in this fixed order: `prs,commits,amended,edited,tickets,not-filed,ignored,not-decided,open`. `amended` counts classes folded into the last unpushed commit, not commits pushed; an amend run names that commit before and after the fold and states that nothing was pushed. Fix completion uses `done` unless `open` is nonzero, including a rejected push; then it uses `stuck` with the same ordered counters. `not-filed`, `ignored` and `not-decided` are human decisions, not failures. Its card marker's `recommended=<n>` names the recommended pick, not the card number; intermediate picks continue the walk without a terminal marker. The `spec-superseded` card offers only Delete (`fix`) and Keep (`ignore`) in every run, including directory runs; Keep counts as `ignored`. Delete remains available without a hotfix-bounds check.
+
+The [architectural card](../skills/housekeeping/reference/architecture.md#architectural-card-template) offers only Ticket (1) and Ignore (2). Its `go` skips default cleanup and runs only recorded Ticket picks through shape-ticket confirmation. Report combines both walks' counters even for an empty or clean default selection. A read-only breach takes precedence over `stop` and ends with `stuck` and the changed paths.
 
 Shape-ticket emits one batch settlement line after the last ticket, also for a singleton. Emit nonzero `<key>=<count>` counters, comma-joined without spaces, in this fixed order: `written,closed,declined,dropped,no-op,stopped,unfetched,close-failed,close-by-hand`. Use `done` unless any `unfetched`, `close-failed`, or `close-by-hand` count is nonzero; then use `stuck` with those same ordered counters. `declined` and `dropped` are human decisions, not failures. `stopped` means an integrity stop left without recovery values when the run ended; `gauntlet: done stopped=1` is valid. An active hard-stop recovery ask is still `question`, never a batch ending.
 
