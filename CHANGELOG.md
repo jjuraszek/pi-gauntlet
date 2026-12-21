@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.8 - 2026-12-21
 
 - `/skill:housekeeping --architecture <dir> [budget]` adds an opt-in, strictly read-only cross-file architectural debt audit lane before default directory cleanup; `skills/housekeeping/scripts/arch_audit.py` handles rule discovery via the shared rules walker, five-class validation and grouping, and working-tree/ref/index cleanliness checks while offering only Ticket or Ignore cards routed through `/skill:shape-ticket`, leaving plain `/skill:housekeeping <dir>` unchanged and suppressing nested leg telemetry through ticket-only settlement. (#242)
 - `/skill:gatekeep-pr` now supplies immutable policy bundles built from trusted base and merge-base revisions to every reviewer mode and fix-wave repair/sync helper on pi and Claude Code (`skills/gatekeep-pr/scripts/trusted_policy.py`), while putting governing repository rules and sound structural boundaries ahead of bad neighboring precedent in `Conventions`. (#240)
