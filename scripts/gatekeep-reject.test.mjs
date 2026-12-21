@@ -90,7 +90,7 @@ test('the caller requests and validates approach conflicts before rendering the 
     assert.ok(brief.includes(`${field}:`), `reviewer entries need ${field}`);
   }
   assert.match(brief, /A<n>: <ground name/);
-  assert.match(brief, /one hop/);
+  assert.match(brief, /Approach output[\s\S]*touched-directory.*AGENTS\.md.*CLAUDE\.md.*ARCHITECTURE\.md.*one hop/);
   assert.match(brief, /native verdict[\s\S]*never/);
   assert.match(brief, /## Approach conflicts/);
   assert.match(brief, /whole-PR approach check/);

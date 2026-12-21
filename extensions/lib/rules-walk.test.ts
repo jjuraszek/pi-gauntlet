@@ -121,6 +121,7 @@ test("a pinned walk falls back to existing ancestors and never uses checkout gui
     "pkg/file": "", "gauntlet.md": "", "doc/gauntlet.md": "",
   });
   symlinkSync("../docs/boundaries.md", join(worktree, "pkg/ARCHITECTURE.md"));
+  symlinkSync("../AGENTS.md", join(worktree, "pkg/CLAUDE.md"));
   const git = commitFixture(worktree);
   const rev = git("rev-parse", "HEAD");
   for (const path of ["pkg/new/AGENTS.md", "REVIEW.md", ".pi/gauntlet.md", "AGENTS.md"]) {
@@ -134,8 +135,8 @@ test("a pinned walk falls back to existing ancestors and never uses checkout gui
   assert.deepEqual(result, {
     mode: "rev", rev, pathsUnresolved: false, rules: ["AGENTS.md", "base.md", "docs/boundaries.md"],
     entries: [
-      { path: "AGENTS.md", kind: "guide", governingDirs: ["."] },
-      { path: "base.md", kind: "linked", governingDirs: ["."] },
+      { path: "AGENTS.md", kind: "guide", governingDirs: [".", "pkg"] },
+      { path: "base.md", kind: "linked", governingDirs: [".", "pkg"] },
       { path: "docs/boundaries.md", kind: "guide", governingDirs: [".", "pkg"] },
     ],
     missing: [], overrides: "gauntlet.md", review: null,

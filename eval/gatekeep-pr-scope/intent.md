@@ -1,6 +1,8 @@
-for: fabe6c1892d4f81a0c8976f73923f51534dbf467a1d954ba35490093468556aa
+for: be71d094727114c2563c80413591357fafc1da1894051a453753cc53b92737aa
 
 ## Change
+
+Trusted policy bundle handoffs change the rules reviewers receive, not the scope contract or its selection.
 
 Ignore deferred paths in the generated appendix. Judge only current shares and verify prior citations against the assessed base. Distinguish prior, partial and final coverage when posting and withhold the delivery recommendation while any share remains open or landed evidence conflicts.
 

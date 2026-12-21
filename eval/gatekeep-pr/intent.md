@@ -1,6 +1,8 @@
-for: ecf3552dacf3dc79274071c1995ff4b7b51997ff14d5ce0fd85208f58bb281a8
+for: 6b0fe81192998206458aa3edeb43364b1444175746dd450c0045b9504a482dc1
 
 ## Change
+
+Give every reviewer a fresh trusted policy bundle. Apply the merge-base rubric over the shipped baseline and cite pinned base-branch subproject rules in findings and approach conflicts. Treat checkout policy as PR data.
 
 Attribute prior deliveries separately from current shares in the report and posted coverage. Keep the existing checklist wording for unsplit rows.
 

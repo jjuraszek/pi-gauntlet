@@ -100,7 +100,7 @@ Check each entry in this order; stop at its first failure:
 |---|---|
 | Ground is in the merged rubric | `unknown ground` |
 | Base-evidence ground has `path:` | `no base path` |
-| `git -C <worktree> cat-file -e origin/<baseRefName>:<path>` succeeds, after stripping any `:line` suffix | `base path missing: <path>` |
+| `git -C <worktree> cat-file -e "$BASE_SHA:<path>"` succeeds at the review's pinned base, after stripping any `:line` suffix | `base path missing: <path>` |
 | Smaller-change ground has a concrete `smaller:` preserving the intended outcome; skip `cat-file` entirely for this ground | `no smaller change` |
 | `instead:` is present | `no remedy` |
 | `replaces:` reads `main mechanism` and `instead:` removes or replaces what `builds:` names | `remedy edits part of the diff` |
