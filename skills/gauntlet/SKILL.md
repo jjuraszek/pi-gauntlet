@@ -79,7 +79,7 @@ In the primary checkout run `git status` and `git --no-pager log --oneline -5`. 
 
 ### 2. Scope check
 
-One spec is default. Sequence a single ticket into per-PR slice specs, including layer-shaped slices (data layer then UI), without requiring `# shared` `## deployment`. Confirm the partition once under [Ticket Handling](#ticket-handling), even for a sequence recorded in the ticket. Apply the split tests below only to independent concerns, not this sequencing.
+One spec is default. Sequence a single ticket into per-PR slice specs, including layer-shaped slices (data layer then UI), without requiring `# shared` `## deployment`. Confirm the partition once under [Ticket Handling](#ticket-handling) only when this slice defers rows or partial shares to a later same-ticket PR. Apply the split tests below only to independent concerns, not this sequencing.
 
 Test seemingly independent concerns against `../shape-ticket/reference/split-axes.md` (identity, outcome, closed axis, release timing). For every proposed split render exactly:
 

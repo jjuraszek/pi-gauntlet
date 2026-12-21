@@ -97,10 +97,23 @@ test('moved ticket contract retains verbatim schema and all no-ticket cases', ()
   ].join('\n')), 'offer the slice partition before ordinary cuts and recommend confirmation');
   const scope = main().split('### 2. Scope check')[1].split('### 3.')[0];
   assert.match(scope, /per-PR slice specs.*data layer.*UI.*without.*`## deployment`/);
-  assert.match(beforeCut, /invocation.*`## Idea`.*same-ticket/);
-  assert.match(beforeCut, /confirmed partition.*`Human input`/);
-  assert.match(beforeCut, /slice-independent constraints/);
+  assert.match(scope, /Confirm the partition once.*only when.*rows or partial shares.*later same-ticket PR/);
+  const partition = beforeCut.split('**Slice partition')[1];
+  const [candidates, question] = partition.split('Ask once');
+  assert.match(candidates, /derive all candidate dispositions.*invocation.*`## Idea`.*gather/i);
+  assert.match(candidates, /`delivered: <ref>`.*; delivered: <prior ref>`.*only.*`verified on <base>`.*owning leg.*readable carried.spec.*landed diff.*target-base code.*exact row or share/);
+  assert.match(candidates, /open same-ticket sibling PR.*carried spec or diff.*default.*`deferred: #<N>`.*; deferred: #<N>`.*unless.*invocation explicitly takes over/i);
+  assert.match(candidates, /off-base.*not a later destination/i);
+  for (const rules of [candidates, legContract()]) {
+    assert.match(rules, /verified whole and partial credits as settled before.*default.*`in-scope`/i);
+  }
   assert.match(legContract(), /default.*never override.*confirmed/i);
+  assert.match(candidates, /zero outgoing deferrals.*skip partition confirmation/i);
+  assert.match(candidates, /`Held:`.*`## What I checked`.*remaining scope.*`## The change`.*word cap/);
+  assert.match(candidates, /exact refs.*base verification.*row\/share mappings.*draft.*`## Problem`/);
+  assert.match(question, /only when at least one row.*`deferred: <ref>`.*`in-scope \(partial\): <share>; deferred: <ref>`/);
+  assert.match(question, /confirmed partition.*`Human input`/);
+  assert.match(question, /slice-independent constraints/);
   const [amend, normal] = read('agents/spec-council-member.md').split('Assess the spec on five axes:');
   assert.match(amend, /Escalate.*`delivered:`.*`in-scope \(partial\):`.*quoted user answer/);
   assert.match(normal, /\[blocker\] scope.*`Human input`.*confirmed partition/);

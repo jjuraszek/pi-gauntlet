@@ -3,15 +3,15 @@
 base: f85c797ca3ffc3e5db75ab36ede937c057478015
 verification: npm test
 checks: commands
-iterations: 2
+iterations: 3
 allowance: 10
-returned: 1 | home | d6e64d458cccce4b256d3804c83a113f9d981f10
+returned: 3 | home | a9fa613c1025268e9e9d3f79aa6444bccb6cd8d6
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 72 passed, 0 failed; gather dispatch and repository-specific live ancestry checks passed |
 | 2 | done | 0 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; carried-spec reads and landed coverage checks passed |
-| 3 | open | 0 | |
+| 3 | done | 1 | timeout -k 30 90 node --test scripts/brainstorming-contract.test.mjs; 73 passed, 0 failed; outgoing deferrals, open sibling claims, multi-leg credits and opening disclosure checked |
 | 4 | open | 0 | |
 | 5 | open | 0 | |
 | 6 | open | 0 | |
@@ -23,3 +23,4 @@ returned: 1 | home | d6e64d458cccce4b256d3804c83a113f9d981f10
 row 0 done | seeded 1 rows, closed 0 on baseline | row 1
 row 1 done | Gather now checks prior PR ancestry against each repository's live target branch and distinguishes off-base PRs from unavailable proof. | Use gatherer.md's per-leg inputs and External context ancestry results to identify verified PRs.
 row 2 done | Gather now reads merged and open PR specs at their own commits and requires landed evidence for each credited row or share. | Use gatherer.md's Verified prior delivery block in External context for ticket dispositions and council dispatch.
+row 3 done | Brainstorming now credits verified work and asks for partition confirmation only when a row or share goes to a later same-ticket PR. | Use ticket-acceptance.md's Problem record to recover exact refs, base verification and evidence for each credited row or share on council reruns.
