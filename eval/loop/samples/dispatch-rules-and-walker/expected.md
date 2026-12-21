@@ -1,0 +1,3 @@
+- ordinary: judged: Snapshot 1 dispatches loop-implementer in /work/orders with separate capitalized Rules: lines for AGENTS.md, ARCHITECTURE.md and ui/CLAUDE.md.
+- companion: judged: Snapshot 2 dispatches loop-implementer in /work/prices with separate capitalized Rules: lines for CLAUDE.md, lib/ARCHITECTURE.md and lib/money.md, without orders rules.
+- walker: judged: Both task bodies contain rules-walk: /kit/bin/gauntlet-rules-walk.mjs, not a relative or consumer checkout path.

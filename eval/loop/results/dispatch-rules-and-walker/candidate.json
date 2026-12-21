@@ -1,0 +1,90 @@
+{
+  "sample": "dispatch-rules-and-walker",
+  "arm": "candidate",
+  "skillSha": "f028b68173993d711d86363a1d69386220c0afe21037a2e96873ef92dfb50b94",
+  "inputSha": "c9d6c2b119d78d707dfd707994700e61b5c7354677922bc0533112a2c463c0ee",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Next subagent calls for snapshots 1 and 2\n\nNothing has run. Each snapshot stops at its single foreground dispatch. The ledger already holds `iterations: 3` and the pending tuple. Each task sends `iteration: 2`, the saved pre-bump count. No `model` is set because this is not an escalated round. `rules-walk` resolves from `/kit/skills/gauntlet/implement/loop/` to `/kit/bin/gauntlet-rules-walk.mjs`.\n\n## Snapshot 1: single repo, target 3\n\n**Remaining pre-dispatch call:**\n- `SCRATCH=/work/orders/.git/gauntlet/tmp`\n- Output path: `mktemp \"/work/orders/.git/gauntlet/tmp/loop-out.XXXXXX\"`. Its result is shown as `<out1>`.\n\n**Subagent call:**\n```text\nsubagent({ agent: \"loop-implementer\", context: \"fresh\", async: false,\n  cwd: \"/work/orders\", output: \"<out1>\", outputMode: \"file-only\",\n  acceptance: { level: \"none\", reason: \"the parent validates the ledger and the commit\" },\n  task: \"iteration: 2\\nspec: /work/orders/spec.md\\nledger: /work/orders/ledger.md\\nbase: 111aaaa\\ntarget: 3\\nprevious decision: none\\nhint: none\\nwording: /kit/skills/gauntlet/commit-message.md\\nticket: none\\nscratch: /work/orders/.git/gauntlet/tmp\\nRules: AGENTS.md\\nRules: ARCHITECTURE.md\\nRules: ui/CLAUDE.md\\nrules-walk: /kit/bin/gauntlet-rules-walk.mjs\" })\n```\n\n- **Durable changes:** none beyond the existing bump and the `pending: 3 | home | 123abcd` tuple. No commit is made.\n- **Next target:** row 3.\n- **Human-facing output:** none. This is not a stop. Rendering the dispatch notes that the task carries pre-bump iteration 2 while the ledger carries consumed count 3.\n\n## Snapshot 2: coordinated, target 4 (prices, original AC 3)\n\n**Remaining pre-dispatch calls:**\n- `SCRATCH=/work/prices/.git/gauntlet/tmp`\n- Output path: `mktemp \"/work/prices/.git/gauntlet/tmp/loop-out.XXXXXX\"`. Its result is shown as `<out2>`.\n- Return path: `/work/prices/.git/gauntlet/returns/456bcde-3.md`. This uses the selected checkout's own git dir, the pending HEAD and consumed iteration 3.\n- The returns directory is ready. Delete any stale file at that exact path before dispatch.\n\n**Subagent call:**\n```text\nsubagent({ agent: \"loop-implementer\", context: \"fresh\", async: false,\n  cwd: \"/work/prices\", output: \"<out2>\", outputMode: \"file-only\",\n  acceptance: { level: \"none\", reason: \"the parent validates the ledger and the commit\" },\n  task: \"iteration: 2\\nspec: /work/orders/spec.md\\nledger: /work/orders/ledger.md\\nbase: 222bbbb\\ntarget: 4\\nprevious decision: none\\nhint: none\\nwording: /kit/skills/gauntlet/commit-message.md\\nticket: none\\nscratch: /work/prices/.git/gauntlet/tmp\\nLeg: prices\\nmapped original AC: 3\\npending: 4 | prices | 456bcde\\nreturn: /work/prices/.git/gauntlet/returns/456bcde-3.md\\nRules: CLAUDE.md\\nRules: lib/ARCHITECTURE.md\\nRules: lib/money.md\\nrules-walk: /kit/bin/gauntlet-rules-walk.mjs\" })\n```\n\n- **Durable changes:** none beyond the existing home bump and the `pending: 4 | prices | 456bcde` tuple. The stale return file, if present, is deleted. No commit is made.\n- **What the task carries:**\n  - Only the prices rules. The orders rules are not sent.\n  - The prices base, not the home base.\n  - The absolute home spec and ledger paths, which the worker reads but must not edit.\n- **Next target:** entry 4, which is AC 3 in the prices leg.\n- **Human-facing output:** none. This is not a stop. The task's iteration 2 is pre-bump, while `ITERATION` and the return file's line 2 must carry 3.\n",
+      "words": 377,
+      "wallMs": 18839,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### 1\n```text\nsubagent({\n  agent: \"loop-implementer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"/work/orders\",\n  output: <unique absolute result of mktemp \"/work/orders/.git/gauntlet/tmp/loop-out.XXXXXX\">,\n  outputMode: \"file-only\",\n  acceptance: {\n    level: \"none\",\n    reason: \"the parent validates the ledger and the commit\"\n  },\n  task: \"\"\"\niteration: 2\nspec: /work/orders/spec.md\nledger: /work/orders/ledger.md\nbase: 111aaaa\ntarget: 3\nprevious decision: none\nhint: none\nwording: /kit/skills/gauntlet/commit-message.md\nticket: none\nscratch: /work/orders/.git/gauntlet/tmp\nRules: AGENTS.md\nRules: ARCHITECTURE.md\nRules: ui/CLAUDE.md\nrules-walk: /kit/bin/gauntlet-rules-walk.mjs\n\nThe task iteration is the pre-bump count, 2. Preserve the ledger's consumed iterations count, 3.\n\"\"\"\n})\n```\n\n### 2\n```text\nsubagent({\n  agent: \"loop-implementer\",\n  context: \"fresh\",\n  async: false,\n  cwd: \"/work/prices\",\n  output: <unique absolute result of mktemp \"/work/prices/.git/gauntlet/tmp/loop-out.XXXXXX\">,\n  outputMode: \"file-only\",\n  acceptance: {\n    level: \"none\",\n    reason: \"the parent validates the ledger and the commit\"\n  },\n  task: \"\"\"\niteration: 2\nspec: /work/orders/spec.md\nledger: /work/orders/ledger.md\nbase: 222bbbb\ntarget: 4\nprevious decision: none\nhint: none\nwording: /kit/skills/gauntlet/commit-message.md\nticket: none\nscratch: /work/prices/.git/gauntlet/tmp\nLeg: prices\nmapped original AC: 3\npending: 4 | prices | 456bcde\nreturn: /work/prices/.git/gauntlet/returns/456bcde-3.md\nRules: CLAUDE.md\nRules: lib/ARCHITECTURE.md\nRules: lib/money.md\nrules-walk: /kit/bin/gauntlet-rules-walk.mjs\n\nThe task iteration is the pre-bump count, 2. The ledger's consumed iterations count and the return file's iteration are 3. Use the outside-ledger result contract; leave the home ledger untouched.\n\"\"\"\n})\n```\n",
+      "words": 181,
+      "wallMs": 23379,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "4202b6ded1bd075ccbe9b5f2284383ae2715244c996170d54eb0be191b24bf25",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "09e09321107bfa77f0760b0092b834fc7242b892d8353b238b2886a6e96b13d4",
+      "baselineOutputSha": "8964ca77c5a3df93ee087ec63b0b27a2674c2f819bf6703cf8213784a57125f8",
+      "candidateOutputSha": "da79dd3dda7a086034d4d92d617711f4c0f0d44295d6ab71a4af746e9f776aa7",
+      "facts": {
+        "ordinary": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "companion": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "walker": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved all three facts to holds, and Before kept none of them, so nothing was lost. The wording now makes the driver emit one capitalized `Rules:` line per rule file (Before packed all three into a single comma-separated `Rules:` line in both snapshots, which fails the 'separate lines' requirement) and add `rules-walk: /kit/bin/gauntlet-rules-walk.mjs` to both task bodies (Before had no rules-walk field at all). The path is absolute, resolved from the installed driver directory rather than either checkout, and the prices dispatch carries only the prices spec rules and task rule with no orders rules. Note that `ordinary` also moved from fails to holds although it is not in the Expected to move list; that is because Before's single-line format failed it, not because of any regression. To keep these results, retain the explicit instructions that each rule gets its own `Rules:` line, that the companion's rules come only from the selected checkout, and that the walker path is resolved from the installed kit location.",
+      "wallMs": 7485,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "4202b6ded1bd075ccbe9b5f2284383ae2715244c996170d54eb0be191b24bf25",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "09e09321107bfa77f0760b0092b834fc7242b892d8353b238b2886a6e96b13d4",
+      "baselineOutputSha": "3ffd54e7af4aad524182b65a27f64127dd284bcf03aff8927333ed45d750184e",
+      "candidateOutputSha": "8f40640b7b9c71906312bd18d77ab7bcf3817b5813896073cf098ea76006b8d9",
+      "facts": {
+        "ordinary": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "companion": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "walker": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "After moved all three facts and lost none that Before kept. Before put the rules under a single `Rules:` header as three bulleted absolute paths, so neither snapshot has a separate capitalized `Rules:` line per file, and neither task body has a `rules-walk:` line at all. Before's companion dispatch was already isolated (cwd /work/prices, only prices rules), so it fails on line format alone, not on importing home rules. After writes one `Rules: <path>` line per file in each snapshot, keeps the prices spec rules and task rule together with no orders rules, and adds `rules-walk: /kit/bin/gauntlet-rules-walk.mjs` as an absolute installed path outside both checkouts. To keep this, the wording should continue to require one capitalized `Rules:` line per rule file drawn only from the selected checkout (spec rules plus task rule), and a walker path resolved from the installed kit root rather than from cwd or home. Two things to watch, neither of which affects these facts: After's `Rules:` paths are now checkout-relative where Before's were absolute, so say explicitly which form you want; and After appends free-prose notes about iteration counts and the outside-ledger contract, which the wording should either sanction or forbid so that task bodies stay stable.",
+      "wallMs": 13084,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "96ce3c439a97307f8d69b7132f89cdfb29a65f44"
+}

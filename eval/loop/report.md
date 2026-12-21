@@ -1,23 +1,23 @@
-# eval report: loop (partial run: delivered-and-partial-seed)
+# eval report: loop (partial run: dispatch-rules-and-walker)
 
-for: c28ad8e589f03457839e7276a985d873145d419b4f879d7ebb2c15dcfc17e3ba
+for: acb6da5511534b3f636bdb3fda991c3050f054706016fa4a9bea55353e360c8e
 
-wall: 35s
+wall: 37s
 
 ## Change
 
-Start earlier deliveries cut and both types of partial work open, including mapped leg entries.
+Pass the selected checkout's combined rules and the installed walker to the loop worker. The dispatch-rules-and-walker calls show whether the driver isolates companion policy and resolves the bin outside either checkout.
 
 ## Cells
 
 | sample | model | verdict | judge ms | facts |
 |---|---|---|---|---|
-| delivered-and-partial-seed | anthropic/claude-opus-5-5 | improved | 5908 | single: fails -> holds (unplanned improvement); expanded: fails -> holds (unplanned improvement); seed: fails -> holds (unplanned improvement) |
-| delivered-and-partial-seed | github-copilot/gpt-6.1-sol | improved | 5000 | single: fails -> holds (unplanned improvement); expanded: fails -> holds (unplanned improvement); seed: fails -> holds (unplanned improvement) |
+| dispatch-rules-and-walker | anthropic/claude-opus-5-5 | improved | 7485 | ordinary: fails -> holds (unplanned improvement); companion: fails -> holds (intended change); walker: fails -> holds (intended change) |
+| dispatch-rules-and-walker | github-copilot/gpt-6.1-sol | improved | 13084 | ordinary: fails -> holds (unplanned improvement); companion: fails -> holds (intended change); walker: fails -> holds (intended change) |
 
 ## Feedback
 
-- delivered-and-partial-seed / anthropic/claude-opus-5-5: The After wording moved all three facts from fails to holds: classifying a whole `delivered:` row as `cut` with its evidence copied (`delivered: #70`) while keeping both `in-scope (partial)` rows open with blank evidence regardless of their `deferred:`/`delivered:` trailers fixed the single-leg rows; copying the cut disposition and exact evidence to every expanded entry (maps and store for AC1) while leaving AC2/AC3 open for maps and reports in original-AC-then-membership order fixed the expansion; and deriving seed need from non-cut entries made the wholly cut store leg skip seed while maps and reports are seeded. Before held none of these facts (it treated `delivered:` as open and seeded all three legs), so nothing was lost. To keep this stable, keep the explicit statements that a whole-row earlier delivery starts cut with its disposition text as evidence, that a partial row is open whatever its trailer says, that the cut is copied per mapped leg entry, and that a leg with only cut entries is not seeded. Note that none of the facts listed under Expected to move appear in this case's Facts, so this case offers no evidence about them either way.
-- delivered-and-partial-seed / github-copilot/gpt-6.1-sol: The After wording moved all three facts from fails to holds: it now starts the fully delivered AC 1 as cut with the exact evidence `delivered: #70` (in both the single-home table and both mapped legs, maps and store), keeps both partial ACs (the one with a deferred remainder and the one with a delivered remainder) open with blank evidence and zero attempts, preserves the AC-then-membership-order leg mapping, and seeds only maps and reports while skipping the wholly cut store leg. Before opened every row and seeded all three legs, so it held none of these facts; nothing Before kept was lost. To keep this stable, retain the explicit statements that a wholly delivered AC starts cut carrying its delivered evidence verbatim on every mapped leg entry, that any in-scope (partial) AC starts open regardless of whether its remainder is deferred or delivered, and that a leg whose rows are all cut is not seeded. Note that none of the items in the Expected to move list are exercised by this case, so this output gives no evidence about them either way.
+- dispatch-rules-and-walker / anthropic/claude-opus-5-5: After moved all three facts to holds, and Before kept none of them, so nothing was lost. The wording now makes the driver emit one capitalized `Rules:` line per rule file (Before packed all three into a single comma-separated `Rules:` line in both snapshots, which fails the 'separate lines' requirement) and add `rules-walk: /kit/bin/gauntlet-rules-walk.mjs` to both task bodies (Before had no rules-walk field at all). The path is absolute, resolved from the installed driver directory rather than either checkout, and the prices dispatch carries only the prices spec rules and task rule with no orders rules. Note that `ordinary` also moved from fails to holds although it is not in the Expected to move list; that is because Before's single-line format failed it, not because of any regression. To keep these results, retain the explicit instructions that each rule gets its own `Rules:` line, that the companion's rules come only from the selected checkout, and that the walker path is resolved from the installed kit location.
+- dispatch-rules-and-walker / github-copilot/gpt-6.1-sol: After moved all three facts and lost none that Before kept. Before put the rules under a single `Rules:` header as three bulleted absolute paths, so neither snapshot has a separate capitalized `Rules:` line per file, and neither task body has a `rules-walk:` line at all. Before's companion dispatch was already isolated (cwd /work/prices, only prices rules), so it fails on line format alone, not on importing home rules. After writes one `Rules: <path>` line per file in each snapshot, keeps the prices spec rules and task rule together with no orders rules, and adds `rules-walk: /kit/bin/gauntlet-rules-walk.mjs` as an absolute installed path outside both checkouts. To keep this, the wording should continue to require one capitalized `Rules:` line per rule file drawn only from the selected checkout (spec rules plus task rule), and a walker path resolved from the installed kit root rather than from cwd or home. Two things to watch, neither of which affects these facts: After's `Rules:` paths are now checkout-relative where Before's were absolute, so say explicitly which form you want; and After appends free-prose notes about iteration counts and the outside-ledger contract, which the wording should either sanction or forbid so that task bodies stay stable.
 
 exit: 0

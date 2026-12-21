@@ -1,6 +1,10 @@
-for: 780facf897b32b350927ab0eb2a7984aa1d8ef647997f671516b3a8fda4a7b2f
+for: 6e954f6f04e5b65e19f4b9ac2054d2cd8c3bbc6283c6657dcd3b9d4730fa9f88
 
 ## Change
+
+Use governing rules and structural boundaries over neighboring code in waves. Keep the review rubric separate from implementation policy. The worker and reviewer samples exercise these decisions, not the waves driver.
+
+## Earlier verification behavior
 
 Remove whole-diff review stop wording from `skills/gauntlet/implement/waves/stop-note.md` and route post-implement verify straight to `skills/gauntlet/verify/verify.md` (`conformance-check.md`), while preserving the per-task wave-review repair ladder. Selected replay (`review-third-fix-round`) provides sample-scoped narrated coverage, not a target-wide pass.
 

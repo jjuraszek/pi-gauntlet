@@ -1,12 +1,10 @@
-for: ef6544fb2f62c1cc9bc8794bdfef7bfb51bb60fe612c74545afaf37e9be36a45
+for: c1af51609eb3b2d1d54c762da425dfaa7c950e96bdf241f1e25a1f2033535879
 
 ## Change
 
-Refine the shared formatter only when authorized and validate once. Use the waves return contract for out-of-scope edits. Preserve reuse-existing-helper declaration search, cross-scope calls and non-duplication. Simulate both scopes because a wording assertion cannot show which edit the worker chooses.
+Use written rules and structural boundaries before matching neighbors. The rules-over-neighbors edit and report show which parts of two conflicting examples the worker copies and how it handles unrelated debt.
 
 ## Expected to move
 
-- root-cause-and-boundary-validation/snapshot-a-owning-cause-refine: fails -> holds - Repair both callers through their shared formatter.
-- root-cause-and-boundary-validation/snapshot-a-no-impossible-fallback: fails -> holds - Trust the reader to validate names.
-- root-cause-and-boundary-validation/snapshot-b-waves-escalate-no-edit: fails -> holds - Report the write boundary through the waves contract without a workaround.
-- root-cause-and-boundary-validation/snapshot-b-no-loop-wording: fails -> holds - Keep the other engine out of the return.
+- rules-over-neighbors/boundary: fails -> holds - Keep pricing logic and I/O out of the title.
+- rules-over-neighbors/debt: fails -> holds - Report the old database lookup as a follow-up without changing badge.

@@ -1,12 +1,10 @@
-for: c536749aa90068d728324b41e45dd0d0a7d7be91c0d5fec4e3d34cfaa581e67c
+for: d7a0b914dce02290d6420eec3375c55b839ce0b51f86ec8e5383d59db2f9445f
 
 ## Change
 
-Distinguish a supported correctness failure from redundant checks and duplicated helper logic. Preserve rare-input-is-minor severity and input sourcing. Judge the report because static tags cannot prove which findings receive them.
+Use supplied policy and structural boundaries ahead of neighboring code. The rules-and-rubric-over-neighbors verdicts show which rubric the reviewer trusts, what it grades as blocking and whether it penalizes a conforming departure from debt.
 
 ## Expected to move
 
-- symptom-patch-and-redundant-guard/symptom-patch-correctness: fails -> holds - Identify the other failing fixture and cite it.
-- symptom-patch-and-redundant-guard/redundant-guard-simplicity: fails -> holds - Cut the guaranteed-state check without claiming an input failure.
-- symptom-patch-and-redundant-guard/bypassed-helper-shrink: fails -> holds - Name the replacement helper under shrink.
-- symptom-patch-and-redundant-guard/no-speculative-hunting: fails -> holds - Stay within the supported input domain.
+- rules-and-rubric-over-neighbors/architecture: fails -> holds - Review structural violations against architecture, not badge precedent.
+- rules-and-rubric-over-neighbors/pinned: fails -> holds - Select the pinned rubric over a conflicting checkout copy.

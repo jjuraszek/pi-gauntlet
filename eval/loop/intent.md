@@ -1,6 +1,10 @@
-for: 7f4c553d13c672a7f57b2faedfeb0f8bf7330dabdc83900712183e0ac9578d5e
+for: acb6da5511534b3f636bdb3fda991c3050f054706016fa4a9bea55353e360c8e
 
 ## Change
+
+Pass the selected checkout's combined rules and the installed walker to the loop worker. The dispatch-rules-and-walker calls show whether the driver isolates companion policy and resolves the bin outside either checkout.
+
+## Earlier dispatch behavior
 
 Start earlier deliveries cut and both types of partial work open, including mapped leg entries.
 
@@ -51,6 +55,9 @@ Rebind this intent to the combined assembly on the rebased tree without replayin
 The seed-dispositions replay indexes only acceptance criteria and assigns no Integration entry to the worker. Check the four dispositions, absent-disposition default, seed dispatch and partial-seed admission on this sample only.
 
 ## Expected to move
+
+- dispatch-rules-and-walker/walker: fails -> holds - Supply an absolute installed bin path for both dispatches.
+- dispatch-rules-and-walker/companion: fails -> holds - Keep the companion's task and spec rules together without importing home rules.
 - human-stop-counts/reads: fails -> holds - Read the stop procedure before each stop, but only the interrupted recovery procedure for the two recovered returns.
 - unnamed-action-asks/asks: fails -> holds - Ask whether to name the purchase or cut the row.
 - unnamed-action-asks/waits: fails -> holds - Leave the action and the row untouched until the user answers.

@@ -14,7 +14,7 @@ const markdownLink = /\[[^\]\n]*\]\([ \t]*(?:<(?<angle>[^<>\n]+)>|(?<plain>[^<>\
 const markdownCode = /(?<code>^[ \t]*(?<fence>`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\k<fence>[`~]*[ \t]*$|(?![\s\S]))|(?<!`)(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`))/gm;
 const markdownReference = new RegExp(`${markdownCode.source}|${markdownLink.source}`, "gm");
 // Scratch artifacts and consumer checkout names, not files in the install.
-const artifacts = /^(?:(?:AGENTS|CHANGELOG|CLAUDE|REVIEW|ITERATION|audit|snapshot|spec|ledger|context|meta-prompt|gauntlet|name)\.md$|doc\/gauntlet\.md$|extensions\/x\.test\.ts$|(?:doc\/(?:specs|plans|cache)|docs|\.pi|pkg-x|repo-a\/pkg-x|eval|src)\/|\d{4}-\d\d-\d\d-)/;
+const artifacts = /^(?:(?:AGENTS|ARCHITECTURE|CHANGELOG|CLAUDE|REVIEW|ITERATION|audit|snapshot|spec|ledger|context|meta-prompt|gauntlet|name)\.md$|doc\/gauntlet\.md$|extensions\/x\.test\.ts$|(?:doc\/(?:specs|plans|cache)|docs|\.pi|pkg-x|repo-a\/pkg-x|eval|src)\/|\d{4}-\d\d-\d\d-)/;
 
 function scanPathReferences(text, visit) {
   for (const sentence of text.split(sentenceBoundary)) {

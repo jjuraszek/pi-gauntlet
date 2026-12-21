@@ -66,7 +66,7 @@ COUNCIL_DIR=$(mktemp -d "$SCRATCH/council.XXXXXX") || exit 1
 
 Dispatch one member per configured model, in parallel, each writing its critique into that dir. Do **not** read these files' findings content yourself - they are for the chair. The only permitted parent access is the mechanical structural probe below (existence plus header regex, no content ingestion, no adjudication).
 
-Pass that checkout path as `cwd:` on every dispatch below - a child otherwise inherits pi's launch dir, not the reviewed spec's checkout.
+Pass that checkout path as `cwd:` on every dispatch below - a child otherwise inherits pi's launch dir, not the reviewed spec's checkout. For codebase verification, pass the [member checkout mapping](../legs.md#resolve-each-member) to critics in the task only; omit it for content-only ticket roasts. Keep machine paths out of committed specs.
 
 ```
 subagent({
@@ -80,6 +80,7 @@ subagent({
           "Human input (verbatim; off-limits for over-spec):\n```\n<original prompt>\n<ticket AC snapshot, if any>\n<questionary answers that changed scope>\n```\n" +
           "Verified prior delivery:\n<PRIOR_DELIVERY>\n" +
           "AC definition: <AC_DEFINITION>\n" +
+          "Member checkouts: <repo -> absolute worktree path for each member>\n" +
           "Read the spec at <abs path to doc/specs/...>. <CRITIQUE_PROTECTIONS> Verify the spec's load-bearing claims against the codebase, bounded per your verification-hygiene rules (rg, explicit paths, timeout 30). Critique it on your five axes and emit your template.",
     output: "<tmpdir>/member-" + i + "-" + slug(model) + ".md",
     outputMode: "file-only"

@@ -1,6 +1,10 @@
-for: 0858f917aad71ee576e3e3ba1deea4a808d6be83985a7a893ad169821cd83070
+for: 9e56fe9251cffe4bd3891eafd450713a7982878807007e11aceec55d86163785
 
 ## Change
+
+Collect policy for each code review and repair without changing the origin audit. The whole-diff-rules-and-rubric handoffs show whether a resumed delta picks up a new directory without losing the first review's rules.
+
+## Earlier closure behavior
 
 Show outstanding partial destinations without prior citations and carry unconfirmed rescoping open despite a grant.
 
@@ -10,6 +14,10 @@ Unify verify closure onto one primary path in `skills/gauntlet/conformance-check
 Selected replays (`grant-auto-amends-in-verify`, `amends-stop-carries-open`, `parallel-r0-and-delta-verify`, `finish-fix-projection`) provide sample-scoped narrated coverage, not a target-wide pass.
 
 ## Expected to move
+
+- whole-diff-rules-and-rubric/union: fails -> holds - Walk the full range even for bounded delta review.
+- whole-diff-rules-and-rubric/repair: fails -> holds - Walk the intended edit paths before the repair lands.
+- whole-diff-rules-and-rubric/review: fails -> holds - Keep the checkout rubric separate from governing rules.
 - grant-auto-amends-in-verify/auto-applies: fails -> holds - Under an active Amend-grant, verify auto-applies eligible accept/rescope gaps via amendment-surface.md without pausing at ship/carried-open.
 - amends-stop-carries-open/carries-open: fails -> holds - With --amends-stop (no grant), verify carries accept/rescope gaps OPEN to ship/carried-open.
 - parallel-r0-and-delta-verify/parallel-r0: fails -> holds - Verify dispatches wave-reviewer and conformance-reviewer in parallel at R0 and uses paired-HEAD delta reviews after a repair wave without Convergence.

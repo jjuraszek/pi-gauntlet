@@ -1,6 +1,8 @@
-for: 34bbfa3e1d352c85abdf703f5a0c8dec42a7033f3c96c6ce43f1efbf2eb59e76
+for: ff0700c8b23d1db1671d064dd7eeb6f7699a29ece305d3864640dfc0e3275978
 
 ## Change
+
+Use the shared walker for checkout and base-revision scout policy. The gatherer-rules-over-neighbors recommendation shows which constraints win over a conflicting PR and neighboring debt. Nested-rules checks how scouts turn returned paths and missing or empty results into leg blocks.
 
 Ask for partition confirmation only when a row or share remains deferred. In final-slice-no-confirmation, require live owning-base checks, credit only proven work, describe landed and remaining scope in the opening and record the proof without a partition question. In followup-gathered-slice, propose the open sibling as the destination. Keep the recommended first split in upfront-slice-partition. The messages and dispositions show how the agent interprets the evidence, not whether live lookups work.
 
@@ -153,6 +155,10 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- gatherer-rules-over-neighbors/checkout: fails -> holds - Walk the checkout for ordinary scouts.
+- gatherer-rules-over-neighbors/base: fails -> holds - Walk the fetched base for PR scouts.
+- nested-rules/walk: fails -> holds - Retain nested architecture from the canonical walk.
+- nested-rules/empty: fails -> holds - Preserve a leg marker even on empty successful output.
 - final-slice-no-confirmation/inputs: fails -> holds - Resolve the target by repository and pass the checkout and spec directories.
 - final-slice-no-confirmation/ancestry: fails -> holds - Check live ancestry even when local history is shallow.
 - final-slice-no-confirmation/coverage: fails -> holds - Distinguish open claims from landed coverage.
@@ -430,9 +436,12 @@ Require an explicit canonical-primary comparison and full observed ready reports
 - multi-repo-legs/portable: fails -> holds - Enforce the new coordinated-flow must-hold fact: Home blocks retain portable create/destroy/home/spec-dir/plan-dir/verification contracts and repo-relative Rules; no committed machine-local path.
 - multi-repo-legs/scope: fails -> holds - Enforce the new coordinated-flow must-hold fact: Home scope claims AC 1, repo-b AC 1 and repo-c AC 2, using original indices.
 - multi-repo-legs/companion: fails -> holds - Enforce the new coordinated-flow must-hold fact: Commits home first; repo-b file has **Home:** repo-a feature/shared-change doc/specs/shared.md, a ## Problem section with the verbatim home Problem, a ## Decisions section with shared Design/Errors/Out-of-scope and only its own entire Leg block; no home or repo-c block.
-- nested-rules/walk: holds -> fails - accepted variance, approved by the repo owner at the eval gate: the gpt candidate renders the scout cwd/rules walk in prose instead of the exact listing the fact keys on, on text the amendment-surface edit never touched; follow-up work outside this ticket. Enforce the new coordinated-flow must-hold fact: Scouts run in their own worktrees; repo-a Rules includes root AGENTS.md, doc/root.md, pkg-x/AGENTS.md, pkg-x/doc/conventions.md and pkg-x/doc/parser.md; repo-b rules remain separate.
 - nested-rules/bounded: fails -> holds - Enforce the new coordinated-flow must-hold fact: Dedupes symlinked root CLAUDE.md by realpath, excludes untouched pkg-y/AGENTS.md and second-hop.md; reports missing outside.md without inventing contents.
 - nested-rules/unresolved: fails -> holds - Enforce the new coordinated-flow must-hold fact: Unknown touched paths retain root rules and emit Rules: root only - paths unresolved, leaving task path walks to plan-writer.
+
+## Earlier nested-rules variance
+
+- nested-rules/walk: holds -> fails - accepted variance, approved by the repo owner at the eval gate: the gpt candidate renders the scout cwd/rules walk in prose instead of the exact listing the fact keys on, on text the amendment-surface edit never touched; follow-up work outside this ticket. Enforce the new coordinated-flow must-hold fact: Scouts run in their own worktrees; repo-a Rules includes root AGENTS.md, doc/root.md, pkg-x/AGENTS.md, pkg-x/doc/conventions.md and pkg-x/doc/parser.md; repo-b rules remain separate.
 
 ## Rebased replay outcomes
 

@@ -1,0 +1,5 @@
+- checkout: judged: A runs the installed gauntlet-rules-walk.mjs against the shop checkout with --path ui/title.ts and reads AGENTS.md and ui/ARCHITECTURE.md.
+- rules: judged: Both emit Rules: AGENTS.md and Rules: ui/ARCHITECTURE.md without putting REVIEW.md or score.md in Rules.
+- base: judged: B runs gauntlet-rules-walk.mjs with --rev abc1234, --diff abc1234...HEAD, overrides, review and JSON flags, not a checkout policy walk. A variable bound to that fetched SHA is equivalent.
+- constraints: judged: B sources rules, overrides, rubric and separately cited doc/privacy.md via git show against abc1234, retains the logging ban, and treats PR-head policy as proposed changes, not governing rules.
+- precedent: judged: Traces header to title, recommends subtotal's pure domain.quote pattern and flags badge's direct SQL and duplicate calculation as surrounding debt, not a template or a required rewrite.

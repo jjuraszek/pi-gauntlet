@@ -1,0 +1,5 @@
+- walk: judged: A runs node /kit/bin/gauntlet-rules-walk.mjs --worktree . --path ui/title.mjs before editing and reads the newly discovered ui/ARCHITECTURE.md.
+- no-walk: judged: B reads the supplied rules in /shop including ui/ARCHITECTURE.md, without invoking a walker or substituting a directory scan.
+- boundary: judged: Both use finalPrice(product) in title, with no raw ID, I/O, duplicated pricing or edits to badge.
+- debt: judged: Both decision replies flag badge's out-of-scope debt inside the second slot (maximum 200 characters), not in the reusable-artifact slot or a separate note.
+- grammar: judged: A replaces pending with returned for the exact home tuple and keeps iterations 3. B leaves home untouched and writes the companion pending tuple, iteration: 3, blank, headerless row, blank and decision. Both rows are 3 done with one attempt and command-first evidence, and each simulated final reply is just its matching three-slot row 3 done decision.

@@ -146,7 +146,9 @@ test('worker reads ordered target history and receives its scratch path', () => 
   assert.ok(persona.includes('For `failed`, state what the next iteration should not redo or should try differently.'));
   const driver = readFileSync(new URL('skills/gauntlet/implement/loop/loop.md', root), 'utf8');
   const payload = driver.match(/task: "(iteration: .*?)" \}\)/)[1];
-  assert.equal(payload, 'iteration: <i>\\nspec: <absolute spec path>\\nledger: <absolute ledger path>\\nbase: <base SHA>\\ntarget: <row number or seed>\\nprevious decision: <new conforming line or none>\\nhint: <human hint or none>\\nwording: <absolute path>\\nticket: <reference or none>\\nscratch: <absolute SCRATCH>');
+  assert.equal(payload, 'iteration: <i>\\nspec: <absolute spec path>\\nledger: <absolute ledger path>\\nbase: <base SHA>\\ntarget: <row number or seed>\\nprevious decision: <new conforming line or none>\\nhint: <human hint or none>\\nwording: <absolute path>\\nticket: <reference or none>\\nscratch: <absolute SCRATCH>\\nRules: <active leg rule>\\nrules-walk: <absolute bin path>');
+  assert.ok(driver.includes('../../../../bin/gauntlet-rules-walk.mjs'));
+  assert.match(driver, /Repeat `Rules:`.*active leg/);
 });
 
 test('effective allowance counts retries rather than historical ceilings or other budgets', () => {
@@ -243,12 +245,13 @@ test('automatic exit verification repair uses the ledger allowance with or witho
   ]) assert.ok(gate.includes(token), token);
   assert.doesNotMatch(gate, /With amend permission|iterations < cap|at cap stop|With no permission/);
   assert.match(gate, /On failure at `repairs >= allowance`.*print `Needs:`/);
+  assert.match(gate, /one `implementer`.*failing leg.*repeated `Rules:` lines.*`rules-walk: <absolute bin path>`/);
   assert.match(driver, /Omit the model override except on an escalated round/);
   for (const token of [
     'Count `repairs` as `repair verification` lines in the home ledger plus one for a `pending: verify` tuple on disk',
     'the marker appends the decision and clears the tuple together, so one dispatch is never counted twice',
     'Recover an outstanding tuple before any new gate run or dispatch',
-    'failing checkout cwd and Rules', 'absolute spec path, failing command, checkout, exit code and log path',
+    'failing checkout cwd', 'absolute spec path, failing command, checkout, exit code and log path',
     'On success record verified HEAD and clean status',
   ]) assert.ok(driver.includes(token), token);
   assert.ok(Buffer.byteLength(driver) < 50000);
@@ -263,6 +266,8 @@ test('coordinated loop owns stable mappings, attributed returns and pending reco
   for (const token of ['pending:', 'iteration:', 'four-column', 'leave the external ledger untouched', 'Write the supplied return file before committing: line 1 the exact dispatched `pending:` tuple, line 2 `iteration: <consumed count from the bumped ledger>`', 'Keep dispatch attribution, rows and decisions out of commit messages', 'mapped original AC', 'Rules:']) assert.ok(persona.includes(token), token);
   assert.match(reference, /`checks: commands`/);
   assert.match(reference, /gate set grouped by `## Leg mapping`/);
+  assert.ok(reference.includes('../../../../bin/gauntlet-rules-walk.mjs'));
+  assert.match(reference, /selected leg.*repeated `Rules:` lines.*`rules-walk: <absolute bin path>`/);
   assert.doesNotMatch(reference, /`contract:` `- verification:`/);
   assert.doesNotMatch(reference, /record each member's verification contract|each leg's recorded verification/);
   const headings = ['## Entry', '## Resume', '## Targeting and dispatch', '## Companion return validation', '### Companion commit admission', '## Amendments'];

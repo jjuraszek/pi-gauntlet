@@ -119,20 +119,24 @@ Keep receipt admission of missing delivered trees unchanged.
 
 ## Gather rules
 
-Dispatch one scout per leg with its worktree as `cwd`. Collect root `AGENTS.md`
-and `CLAUDE.md` when present; walk root through every touched directory and
-collect those filenames on the path. For a touch in `repo-a/pkg-x`, include
-`repo-a/pkg-x/AGENTS.md`, not rules from untouched `pkg-y`.
-Read every local documentation link in those walked files, including prose,
-bullets, and tables, exactly one hop. Resolve targets relative to the linking
-file and require them to stay inside the leg. Dedupe files by `realpath` so a
-symlinked `CLAUDE.md` counts once. Linked documents contribute no further links.
-Emit `Rules: <repo-relative path>` for each file and `Rules: missing: <path>` for
-unresolved or outside-leg targets; never invent their contents. Without touched
-paths, retain root rules and emit `Rules: root only - paths unresolved`; the
-plan-writer's touched-path walk fills the task rules later. Every leg block
-carries at least one `Rules:` line; a block with no rules walk result carries
-`Rules: root only - paths unresolved`, never an omitted key or a deferral note.
+Dispatch one scout per leg with its worktree as `cwd`. Resolve
+`../../bin/gauntlet-rules-walk.mjs` from the installed directory of this file.
+Run `node "<resolved path>" --worktree "<leg worktree>" [--path <p> ...]`
+with one repo-relative path per touch.
+
+Read the returned `Rules: <repo-relative path>` files. The walker collects
+`AGENTS.md`, `CLAUDE.md`, and `ARCHITECTURE.md` where present from root through
+each touched directory, including an existing directory input itself. For
+`repo-a/pkg-x`, include `repo-a/pkg-x/AGENTS.md`, not rules from untouched
+`pkg-y`. The walker follows one hop of inline local `.md` links relative to
+walked `AGENTS.md` and `CLAUDE.md` only, deduplicates by `realpath` inside the
+leg, and keeps root and nested `REVIEW.md` files and their aliases out of `Rules:`.
+
+Preserve `Rules: missing: <path>` for unresolved or outside-leg links; never
+invent their contents. Without touched paths, retain root rules and the
+`Rules: root only - paths unresolved` marker for the plan-writer's task walk.
+Emit at least one `Rules:` line per leg block. When a successful walk with
+known paths returns no results, emit `Rules: root only - paths unresolved`.
 
 ## Home block and companion files
 
