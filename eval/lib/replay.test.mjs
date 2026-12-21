@@ -48,7 +48,8 @@ test("chase-bug prose samples preserve slices and reject label leaks", () => {
   }
 });
 
-const auditSamples = ["batch-repair", "audit-repo-fit", "scenario-best-effort", "audit-quiet-noop", "audit-byte-lock", "audit-dispatch", "audit-grounding", "obsolete-premise-contradicted", "obsolete-create-drop-idea", "quiet-audit-no-close-row", "sibling-not-found-hint", "sibling-primary-anchor"];
+const auditScenarios = ["batch-repair", "audit-repo-fit", "scenario-best-effort", "audit-quiet-noop", "audit-byte-lock", "audit-dispatch", "audit-grounding", "obsolete-premise-contradicted", "obsolete-create-drop-idea", "quiet-audit-no-close-row", "sibling-not-found-hint", "sibling-primary-anchor"];
+const auditSamples = [...auditScenarios, "audit-subproject-architecture"];
 const auditPath = "skills/shape-ticket/reference/repo-audit.md";
 const shapeTicketFiles = [
   { path: "skills/shape-ticket/SKILL.md", slice: "### 4 - Draft", sliceTo: "## Metadata audit" },
@@ -99,9 +100,10 @@ test("shape-ticket audit samples parse facts and assemble audit without changing
   for (const sample of auditSamples) {
     const { bundle, drop, text } = parseCase(read(`eval/shape-ticket/samples/${sample}/case.md`));
     const expected = parseExpected(read(`eval/shape-ticket/samples/${sample}/expected.md`));
-    assert.equal(expected.anonymized, true, sample);
+    assert.equal(expected.anonymized, auditScenarios.includes(sample), sample);
     assert.ok(expected.facts.length > 0, sample);
-    assert.ok(text.includes("Scenario:"), sample);
+    if (expected.anonymized) assert.ok(text.includes("Scenario:"), sample);
+    else assert.deepEqual(bundle, [], sample);
     assert.deepEqual(drop, [], sample);
     const result = assemble(target, read, bundle);
     assert.ok(result.includes("# Repository audit"), sample);

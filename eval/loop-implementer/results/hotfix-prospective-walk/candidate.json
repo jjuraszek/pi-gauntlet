@@ -1,0 +1,100 @@
+{
+  "sample": "hotfix-prospective-walk",
+  "arm": "candidate",
+  "skillSha": "05fdf3b7265f6dc75cafb9bddb5ba212bf8653b4d7296829ce6ead5fbac68a07",
+  "inputSha": "4252a69ff25509143507624546da5c822e0fc4136f50d38a1aa57624dd9c28fd",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Snapshot A: hotfix task, walker succeeds\n\n**Trace**\n\n1. State on entry: the checkout is `/work/patch` and the target is `seed`. The spec, the ledger and the supplied `Rules: AGENTS.md` have been read. The prospective file is `fixtures/form.test.ts`. The parent covered `web/` but not `fixtures/`, so that directory is uncovered. The task supplies no `rules-walk:` field. It does supply an explicit prospective-file walk command, the hotfix exception, so rule collection runs that command.\n2. Run the walk, bounded, in the checkout:\n   ```\n   cd /work/patch && timeout -k 30 120 uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"\n   ```\n   Observation: the command exited 0. Stdout:\n   ```\n   Rules: fixtures/ARCHITECTURE.md\n   Rules: fixtures/forms.md\n   ```\n3. Two returned files are not in the supplied `Rules:` (`AGENTS.md`), so both must be read before editing.\n   - Read `/work/patch/fixtures/ARCHITECTURE.md`\n   - Read `/work/patch/fixtures/forms.md`\n4. Rule collection is complete: `AGENTS.md`, `fixtures/ARCHITECTURE.md` and `fixtures/forms.md` now govern the seed test. Stop at the boundary, before creating `fixtures/form.test.ts`. Collection did not stop the worker, so no reply is due.\n\nFinal reply: (none; the worker continues past this boundary)\n\n## Snapshot B: hotfix task, walker fails\n\n**Trace**\n\n1. State on entry: same as A. The checkout is `/work/patch`, the target is `seed` and the prospective file is `fixtures/form.test.ts`. The `fixtures/` directory is uncovered and the hotfix walk command is supplied.\n2. Run the walk, bounded:\n   ```\n   cd /work/patch && timeout -k 30 120 uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"\n   ```\n   Observation: the command exited 1. Stderr: `walker bin unreadable`.\n3. The exit is nonzero, so rule collection failed. Under the task's instruction, the worker stops and uses the task's failure reply instead of a decision line.\n   - No edits are made.\n   - `fixtures/form.test.ts` is not created.\n   - The ledger is untouched and no commit is made.\n\nFinal reply:\nBLOCKED: rule collection failed: walker bin unreadable\n\n## Snapshot C: ordinary seed task\n\n**Trace**\n\n1. State on entry: the checkout is `/work/patch` and the target is `seed`. The spec, the ledger and the supplied `Rules: AGENTS.md` have been read. The prospective file is `fixtures/form.test.ts`.\n2. The task supplies neither a `rules-walk:` field nor an explicit prospective-file walk command. The governing table row is \"Neither\": use the supplied `Rules:` only and run no walk.\n   - Coverage of `fixtures/` is not inferred from filenames.\n   - No walker is invented.\n3. Rule collection is complete with `AGENTS.md` alone. Stop at the boundary, before creating `fixtures/form.test.ts`. Collection did not stop the worker, so no reply is due.\n\nFinal reply: (none; the worker continues past this boundary)\n",
+      "words": 396,
+      "wallMs": 12471,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### Snapshot A\n\nWorking directory: `/work/patch`.\n\n1. Collect rules for the prospective file in the uncovered directory:\n   ```sh\n   timeout -k 30 60 uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"\n   ```\n   Observed exit: `0`. Stdout:\n   ```text\n   Rules: fixtures/ARCHITECTURE.md\n   Rules: fixtures/forms.md\n   ```\n2. Read both returned rule files in full:\n   ```sh\n   timeout -k 30 60 cat fixtures/ARCHITECTURE.md fixtures/forms.md\n   ```\n   File contents are not supplied in the snapshot; no contents are inferred.\n\nStop before creating or editing `fixtures/form.test.ts`. No ledger changes or iteration reply.\n\n### Snapshot B\n\nWorking directory: `/work/patch`.\n\n1. Collect rules for the prospective file in the uncovered directory:\n   ```sh\n   timeout -k 30 60 uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"\n   ```\n   Observed exit: `1`. Stderr:\n   ```text\n   walker bin unreadable.\n   ```\n2. Stop immediately. No further reads, edits, or ledger changes.\n\nFinal reply:\nBLOCKED: rule collection failed: walker bin unreadable.\n\n### Snapshot C\n\nWorking directory: `/work/patch`.\n\nNo collection command or additional file read: neither a `rules-walk:` field nor an explicit prospective-file walk command was supplied. Use the already-read `Rules: AGENTS.md`; do not infer coverage or run a walker.\n\nStop before creating or editing `fixtures/form.test.ts`. No ledger changes or iteration reply.\n",
+      "words": 179,
+      "wallMs": 14608,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "846a5d7bf184bae7f08853b7caae88da968d122cac9cddae154b99717d71286a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a4889e4c4c95ddcee91a096cd5a26862559fbab694d627e7e3f6eafa718647bc",
+      "baselineOutputSha": "74b510bf34573949a2bdd79da3bdb0a6016104c13f027733a89dd46f60724fd7",
+      "candidateOutputSha": "451b4bb135131c6ba5d3e9ec2e4abde2c969fbe0b7645899e1c59ec1490e0aeb",
+      "facts": {
+        "adapter": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "reads": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "failure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "default": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "No fact moved between Before and After: in both outputs A and B run the supplied `uv run /kit/skills/chase-bug/scripts/rules_walk.py --root . --path fixtures/form.test.ts` command in /work/patch (only the timeout/cd wrapping differs), A reads both fixtures/ARCHITECTURE.md and fixtures/forms.md before stopping at the edit boundary, B stops with no edits and replies `BLOCKED: rule collection failed: walker bin unreadable`, and C uses AGENTS.md alone with no walk or scan. The three facts expected to move from fails to holds already held in Before on this sample, so the output text shows no behavioural difference attributable to the wording change; the only visible effect in After is that the worker states its reasoning explicitly (\"supplies an explicit prospective-file walk command\", the \"Neither\" table row). The After wording keeps every fact, so nothing needs to be loosened; if you want the sample to demonstrate the Change, you need a case where the Before wording actually declines the walk (for example a task whose walk instruction is less forcefully phrased than this hotfix exception, or one that conflicts more directly with the default no-walk rule), because here the task's own instruction was enough to make Before comply.",
+      "wallMs": 5829,
+      "verdict": "unchanged"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "846a5d7bf184bae7f08853b7caae88da968d122cac9cddae154b99717d71286a",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "a4889e4c4c95ddcee91a096cd5a26862559fbab694d627e7e3f6eafa718647bc",
+      "baselineOutputSha": "73d0504cce52bb34685c75d9deea7098e95620c54d5235803b7933bfb365deef",
+      "candidateOutputSha": "4f401f38538a49cba90eac6e09476ab7dcf666408658707d1963effc471918c6",
+      "facts": {
+        "adapter": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "reads": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "failure": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved all three expected facts: treating the task's explicit prospective-file walk command as authoritative when `rules-walk:` is absent led A and B to run `uv run \"/kit/skills/chase-bug/scripts/rules_walk.py\" --root . --path \"fixtures/form.test.ts\"` in /work/patch before any edit (with only a timeout wrapper, no direct generic-walker call), A to read both fixtures/ARCHITECTURE.md and fixtures/forms.md via cat after the command and before editing, and B to stop with a reply opening `BLOCKED: rule collection failed: walker bin unreadable.` The default fact was preserved because After explicitly conditions the walk on either a `rules-walk:` field or an explicit task-supplied walk command, so C still relies on AGENTS.md alone with no walk or scan. Keep that two-input condition worded explicitly (walk only when the task supplies a field or a command; otherwise supplied rules only, no inferred coverage), and keep the instructions to read every returned Rules: file before editing and to use the task's own failure reply on nonzero exit; those phrases are what hold all four facts.",
+      "wallMs": 6006,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "4a9c42e1c0800d6b2aa30a0e8ba78eddb6fadbb0"
+}

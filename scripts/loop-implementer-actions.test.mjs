@@ -24,11 +24,17 @@ test('named action authorization keeps the persona and decision contracts', () =
 });
 
 test('workers walk actual targets before editing only when the dispatch supplies the walker', () => {
-  for (const worker of [persona, read('../agents/implementer.md')]) {
+  const waves = read('../agents/implementer.md');
+  for (const worker of [persona, waves]) {
     assert.match(worker, /`rules-walk:`.*`node <rules-walk> --worktree \. --path <target> \.\.\.`.*actual target paths.*before the first edit.*read.*`Rules:`/i);
-    assert.match(worker, /Without `rules-walk:`, use supplied `Rules:` only and run no walk/);
     assert.doesNotMatch(worker, /`rules:`/);
   }
+  assert.match(waves, /Without `rules-walk:`, use supplied `Rules:` only and run no walk/);
+  assert.match(persona, /Explicit prospective-file walk command.*Run the supplied command.*uncovered directory.*read every returned `Rules:` file before editing/i);
+  assert.match(persona, /Neither.*Use supplied `Rules:` only and run no walk/);
+  const hotfixTask = read('../skills/chase-bug/hotfix.md').split('\n').find(line => line.includes('Leg: hotfix'));
+  assert.match(hotfixTask, /uncovered directory.*uv run .*chase-bug\/scripts\/rules_walk\.py.*--root \. --path .*<prospective-path>/);
+  assert.doesNotMatch(hotfixTask, /rules-walk:/);
 });
 
 test('workers fix the owning cause and report edits outside their scope through their own contract', () => {

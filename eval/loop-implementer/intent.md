@@ -1,12 +1,15 @@
-for: da86727a827074aaf23fe7dd5752d11e57a0f9557326915b5e075a6e1a8fec2b
+for: 21d6be57b33f804d4b7334077b0c3946cca97c5c8327c34e36e7e97bfb60ae96
 
 ## Change
 
-Gatekeep repair workers use `examined_dirs:` in the trusted bundle to decide when to request a refresh. Behavior outside gatekeep stays unchanged.
+Gatekeep repair workers use `examined_dirs:` in the `Trusted policy bundle` to decide when to request a refresh instead of walking the checkout.
 
 Use the optional walker on actual targets, honor nested architecture over nearby code and flag surrounding debt in the existing rationale. The two rules-over-neighbors traces show whether the worker discovers policy only when equipped and keeps both return formats intact.
 
+Honor an explicit prospective-file walk command when the task omits `rules-walk:`. The hotfix-prospective-walk sample checks whether the worker actually selects the adapter and reads its results before a seed edit, stops on failure and skips discovery without either input. A text assertion alone cannot show how the worker interprets the dispatch.
+
 ## Expected to move
 
-- rules-over-neighbors/walk: fails -> holds - Discover the nested rule before editing even with root rules supplied.
-- rules-over-neighbors/debt: fails -> holds - Mention the old database read without widening the decision format.
+- hotfix-prospective-walk/adapter: fails -> holds - Run the supplied hotfix command for the new test path.
+- hotfix-prospective-walk/reads: fails -> holds - Read the nested architecture and its linked rule before editing.
+- hotfix-prospective-walk/failure: fails -> holds - Use the task's failure reply when the adapter fails.

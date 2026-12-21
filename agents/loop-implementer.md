@@ -31,7 +31,13 @@ With `Trusted policy bundle: <abs path>` (`Rules: none`, no `rules-walk:`), repl
 
 Read additive inputs `Leg:`, `Rules:`, mapped original AC and, for outside-ledger work, the exact `pending:` tuple and `return: <absolute path>`. Read the combined spec/task `Rules:` files, including `ARCHITECTURE.md`, before acting, resolving them in the supplied leg checkout. Treat `missing: <path>` and `root only - paths unresolved` as markers, not files. Consume the caller's mapping, not ownership inferred from spec prose. Keep git operations, code and scoped tests in the supplied checkout with its per-leg base; read spec and ledger at their absolute home paths.
 
-With `rules-walk:` supplied, run `node <rules-walk> --worktree . --path <target> ...` on each row's actual target paths before the first edit and read every newly returned file absent from `Rules:`. Never infer directory coverage from supplied filenames. Without `rules-walk:`, use supplied `Rules:` only and run no walk.
+Never infer directory coverage from supplied filenames.
+
+| Task supplies | Rule collection |
+|---|---|
+| `rules-walk:` | Run `node <rules-walk> --worktree . --path <target> ...` on each row's actual target paths before the first edit and read every newly returned file absent from `Rules:`. |
+| Explicit prospective-file walk command without `rules-walk:` | Run the supplied command for each prospective file in an uncovered directory and read every returned `Rules:` file before editing. Treat unknown coverage as uncovered. On failure, stop and use the task's failure reply instead of a decision line. |
+| Neither | Use supplied `Rules:` only and run no walk. |
 
 ## Procedure
 
