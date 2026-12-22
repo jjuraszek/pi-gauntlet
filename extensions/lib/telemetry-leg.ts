@@ -3,7 +3,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import type { Deps } from "../telemetry.ts";
 import { readSharedSection } from "./overrides.ts";
 import { checkoutOf } from "./checkout.ts";
-import { syncTelemetryBranch, telemetryRepo, trackerRefs } from "./telemetry-branch.ts";
+import { parseTrackerValue, syncTelemetryBranch, telemetryRepo, trackerRefs } from "./telemetry-branch.ts";
 import { textOf } from "./telemetry-collect.ts";
 import { addTokens, compact, emptyAccumulators, zeroTokens, type Accumulators, type Tokens } from "./telemetry-record.ts";
 
@@ -67,7 +67,7 @@ export function registerLegTelemetry(pi: ExtensionAPI, deps: Deps, runBound: () 
   let architecture = false;
   const ticketSettlement = /^gauntlet: (?:done|stuck) (?:written|closed|declined|dropped|no-op|stopped|unfetched|close-failed|close-by-hand)=\d+(?:,|\n|$)/;
   const architectureCommand = /^\/skill:housekeeping\s+--architecture(?:\s|$)/;
-  const trackerless = (root: string) => /^-\s*tracker:\s*none\s*$/m.test(readSharedSection(root, "issue-tracker", deps.fs));
+  const trackerless = (root: string) => parseTrackerValue(readSharedSection(root, "issue-tracker", deps.fs)) === "none";
   const enabled = (ctx: ExtensionContext) => Number(process.env.PI_SUBAGENT_DEPTH ?? "0") === 0 && deps.settings(ctx.cwd).telemetry.enabled;
   const reset = () => { active = undefined; terminal = undefined; };
   const suppressArchitecture = () => {

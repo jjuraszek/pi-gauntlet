@@ -355,6 +355,54 @@ function trackerRefs(text) {
   const tokens = text.match(/https?:\/\/[^\s<>\])]+|[\w.-]+\/[\w.-]+#\d+|#\d+|\b[A-Z][A-Z0-9]*-\d+\b|\bgh-\d+\b/g) ?? [];
   return [...new Set(tokens.map((ref) => ref.replace(/[.,;]+$/, "")).filter((ref) => !ref.startsWith("http") || /\/(?:issues\/\d+|pull\/\d+|issue\/[A-Z][A-Z0-9]*-\d+)(?:\/[^\s]*)?$/.test(ref)).map((ref) => ref.startsWith("gh-") ? `#${ref.slice(3)}` : ref))];
 }
+function parseTrackerValue(section) {
+  const value = /^-[\t ]*tracker:[\t ]*(\S+)[\t ]*$/im.exec(section)?.[1].toLowerCase();
+  return value === "linear" || value === "github" || value === "none" ? value : void 0;
+}
+function readTrackerPolicy(root, fs) {
+  const top = checkoutOfSync(root)?.toplevel ?? root;
+  const tracker = parseTrackerValue(readSharedSection(top, "issue-tracker", fs));
+  const repo = telemetryRepo(root).toLowerCase();
+  return { tracker, repo: repo.startsWith("local/") ? void 0 : repo };
+}
+var normalizeGh = (ref) => ref.replace(/^gh-(\d+)$/i, "#$1");
+var linearKey = (ref) => ref.startsWith("http") ? /\/issue\/([A-Z][A-Z0-9]*-\d+)(?:\/|$)/.exec(ref)?.[1] : /^[A-Z][A-Z0-9]*-\d+$/.test(ref) ? ref : void 0;
+function bindingRefs(value) {
+  const refs = (value.match(/[^,\s]+/g) ?? []).map((token) => normalizeGh(token.replace(/[.;]+$/, "")));
+  return refs.every((ref) => trackerRefs(ref).includes(ref)) ? refs : [];
+}
+function extractRunTickets({ specText, specPath, branch, commits, tracker, repo }) {
+  if (tracker === "none") return [];
+  const refs = [...specText.matchAll(/^\*\*Ticket:\*\*[\t ]*(.+)$/gim)].flatMap((match) => trackerRefs(match[1]));
+  const branchRef = /^(?:[^/]+\/)?([gG][hH]-\d+|[A-Z][A-Z0-9]*-\d+)(?:[-/]|$)/.exec(branch)?.[1];
+  const slug = /^\d{4}-\d{2}-\d{2}-([A-Za-z][A-Za-z0-9]*-\d+)(?:[-.]|$)/.exec(basename2(specPath))?.[1];
+  if (slug && !/^pr-/i.test(slug)) {
+    const upper = slug.toUpperCase();
+    const prefix = upper.split("-")[0] + "-";
+    if (prefix === "GH-" || slug === upper || [...refs, branchRef ?? ""].some((ref) => linearKey(ref)?.startsWith(prefix))) {
+      refs.push(upper);
+    }
+  }
+  if (branchRef) refs.push(branchRef);
+  for (const { subject, trailers } of commits) {
+    for (const match of subject.matchAll(/\(\s*(?:ref|refs|ticket|fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved)(?:\s*:\s*|\s+)([^)]+)\)/gi)) {
+      refs.push(...bindingRefs(match[1]));
+    }
+    for (const line of trailers) {
+      const match = /^(?:ref|refs|ticket|issue|closes|fixes|resolves)\s*:\s*(.+)$/i.exec(line);
+      if (match) refs.push(...bindingRefs(match[1]));
+    }
+  }
+  return [...new Set(refs.map(normalizeGh))].filter((ref) => {
+    if (/\/pull\/\d+/.test(ref)) return false;
+    const key = linearKey(ref);
+    if (key) return tracker !== "github" && !/^(?:L\d+|MOD|PRC|GPT)-\d+$/i.test(key);
+    if (tracker === "linear") return false;
+    if (/^#\d+$/.test(ref)) return true;
+    const target = /^https?:\/\/[^/]+\/(.+?)\/issues\/\d+/.exec(ref)?.[1] ?? /^(.+)#\d+$/.exec(ref)?.[1];
+    return !!target && (!repo || target.toLowerCase() === repo.toLowerCase());
+  });
+}
 function telemetryDir(root) {
   const result = gitRun(["rev-parse", "--path-format=absolute", "--git-common-dir"], root);
   return result.ok ? join4(result.stdout, "gauntlet", "telemetry") : void 0;
@@ -849,13 +897,31 @@ ${retry}`);
   console.log(`carried: ${compared.missing.length} records from ${[...new Set(compared.missing.map(({ source }) => source.label))].join(", ")}`);
 }
 var isoNow = () => (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d{3}Z$/, "Z");
+function runCommits(root, spec, base) {
+  const resolves = (ref) => gitRun(["rev-parse", "--verify", "--quiet", ref], root).ok;
+  const excludedBases = [base];
+  if (resolves(`${base}@{upstream}`)) excludedBases.push(`${base}@{upstream}`);
+  const origin = `refs/remotes/origin/${base}`;
+  if (/^[\w.-]+$/.test(base) && resolves(origin)) excludedBases.push(origin);
+  const range = ["HEAD", "--not", ...excludedBases];
+  const intro = gitRun(["log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", ...range, "--", spec], root);
+  const specIntro = intro.ok && intro.stdout.split("\n")[0];
+  if (!specIntro) return [];
+  if (resolves(`${specIntro}^`)) range.push(`${specIntro}^`);
+  const log = gitRun(["log", "--first-parent", "--no-merges", "--format=%s%x00%(trailers)%x00", ...range], root, void 0, { raw: true });
+  if (!log.ok) return [];
+  return Array.from(log.stdout.matchAll(/([^\0]*)\0([^\0]*)\0/g), ([, subject, trailers]) => ({ subject: subject.trim(), trailers: trailers.split(/\r?\n/) }));
+}
 function runTickets(vcs, record, base) {
-  const log = gitRun(["log", "--format=%B", `${base}..HEAD`], vcs.root);
-  return trackerRefs([
-    record.spec,
-    record.branch ?? gitRun(["branch", "--show-current"], vcs.root).stdout,
-    log.ok ? log.stdout : ""
-  ].join("\n"));
+  const read = (args, options) => {
+    const result = gitRun(args, vcs.root, void 0, options);
+    return result.ok ? result.stdout : "";
+  };
+  const specPath = record.spec ?? "";
+  const specText = specPath && read(["cat-file", "blob", `HEAD:${specPath}`], { raw: true });
+  const branch = record.branch ?? read(["branch", "--show-current"]);
+  const commits = specPath ? runCommits(vcs.root, specPath, base) : [];
+  return extractRunTickets({ specText, specPath, branch, commits, ...readTrackerPolicy(vcs.root) });
 }
 var normalized = (legs) => [...new Set(legs.map((leg) => JSON.stringify([leg.repo.toLowerCase(), leg.sha ?? leg.pr])))].sort();
 var sameLegs = (record, legs) => JSON.stringify(normalized(record.legs ?? [])) === JSON.stringify(normalized(legs));
