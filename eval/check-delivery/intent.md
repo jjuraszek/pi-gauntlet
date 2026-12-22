@@ -1,6 +1,8 @@
-for: 0ba24a644e6e91d1ec5c0ba217a2ada020dad53a7adca621a6be94fc9fcdb648
+for: daa0ad9fda343a0df8ebdd15da20c8d82527026d512fc5a7f88ea26cbcfc05aa
 
 ## Change
+Keep the approval choices numbered from 1 even after ordered findings. The confirmation-menu-without-layout-guide replay tests whether the inline agent separates the choices when it cannot read the layout guide. The menu-after-numbered-findings replay checks that the same agent can still interpret a legacy reply and typed approval. Checking the templates alone cannot show how the agent renders or interprets those turns.
+
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
 
 Count the writer's reference on merged PRs and landed commits. The reference replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes. Its preflight admits an ungrouped ticket from a verified companion and stops from an unrelated checkout or without a readable home spec.
@@ -20,6 +22,7 @@ An unchanged second-pass report suppresses the duplicate comment, not remaining 
 A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. A same-name replacement needs fresh approval. A missing destination type invalidates the pick too, but leaves only an evidence-comment offer when verdicts differ, or a report without a gate when they match.
 
 ## Expected to move
+- confirmation-menu-without-layout-guide/prompt: fails -> holds - Put Pick one: on its own line immediately above the approval choices.
 - second-pass-entry/reached: fails -> holds - Open the second pass only when trusted delivery and the delivered state agree.
 - second-pass-entry/denied: fails -> holds - Ignore and name records from GitHub authors who cannot write.
 - second-pass-entry/unknown: fails -> holds - Stop without a write when GitHub cannot establish author access.

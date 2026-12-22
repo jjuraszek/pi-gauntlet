@@ -331,7 +331,10 @@ happen.
 
 For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, check whether `production` is named by reading the overrides at the recorded `verified revision` (`git show <verified revision>:<path>`), not the checkout. When named, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
+Leave a blank line between the report and this prompt:
+
 ```text
+Pick one:
 1. approve the write
 2. decline
 ```

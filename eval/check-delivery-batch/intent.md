@@ -1,6 +1,8 @@
-for: 1be7e435c1e41cdc8126aefdfbb32925b6d2c68a95a88bb62a5d33737d9116b6
+for: 452109a303d84543be6b460758082952613f01cef0388d7cbd9d6c381e18b28a
 
 ## Change
+Separate approval and recovery choices from the ticket report or failure reason with a blank line and `Pick one:` so the choices start at 1.
+
 On a batch ticket's zero-criterion recovery turn, copy both informational lists from the child's report when present, once each under their original headings, without verdicts. Keep the stop reason, retry and skip choices, and no-write rule unchanged. Preserve sibling outcomes and independent gates. The replay starts with saved child reports and tests message rendering, not child sorting, dispatch, or real tracker writes.
 
 After approval, the asking session rechecks repository proof even when the ticket is unchanged. The set-turn replay starts with a saved handoff and a newly opened sibling PR. It checks that the set-turn procedure directs the parent to reread repository evidence and that the parent cancels the entire write without reopening the declined ticket's turn. The same replay tests whether the agent collects the stage 1 baseline for a body-only descope repair, skips fresh deployment and AC checks, and allows only the strike after an unchanged approval reread.

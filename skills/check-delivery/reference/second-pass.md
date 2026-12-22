@@ -84,11 +84,13 @@ Follow the [post menu](../../gatekeep-pr/reference/menus.md#post) and [menu layo
 
 Do not include confirmations in row 1. Put the manual confirmation row, when applicable, after the single actions. End with a row that runs nothing. List blocked steps and other open entries below the rows, unnumbered, with each reason and what must happen before the next run. With no step or comment on offer, omit the recommendation and `recommended=1`; render just the applicable confirmation row and the last row, or the last row alone. Picking the last row alone settles as `already recorded` when it was the only row, otherwise `declined`.
 
+On every render and rerender, even without a recommendation, explain that the reply can be one number or comma-separated numbers. Then leave a blank line and put `Pick one:` directly above row `1.`.
+
 ### Confirm entries
 
 Offer `confirm that the listed entries were checked or done by hand` only for due open entries needing a test or check on an environment that the session could not perform and a human can confirm. List them together; ask no separate question per entry. Accept a typed statement for any named, due, manually confirmable open entry, even one with a step on offer; do not run that step. For both forms exclude entries waiting for deploy, entries with inconclusive proof, and before-deploy entries without current older-commit proof or whose deploy already happened.
 
-A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. No open entries remain: show `1. approve the write` and `2. decline` for the evidence comment alone. On approval, apply the [second-pass approval reread](#second-pass-approval-reread) again before posting. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
+A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. With no open entries left, put `Pick one:` directly above `1. approve the write` and `2. decline` for the evidence comment alone. On approval, apply the [second-pass approval reread](#second-pass-approval-reread) again before posting. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
 
 ### Take a pick
 
@@ -113,6 +115,7 @@ When no production is named, assume delivery instead; do not ask whether it is l
 Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`. Show the report and one sentence stating every row is proven, every entry is done and what production's proof showed. For unnamed production use the delivery summary above instead. Follow [menu layout](../../gauntlet/menu-layout.md):
 
 ```text
+Pick one:
 1. <final status name> - post the closing comment and move the ticket [recommended]
 2. decline
 ```
@@ -136,6 +139,7 @@ After stage 3 the helper runs the named production proof. Offer continuation onl
 Otherwise return to the ordinary two-row prompt. For the offer, read [menu layout](../../gauntlet/menu-layout.md). Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`, show the first-pass report and exact write, then offer:
 
 ```text
+Pick one:
 1. approve the write and continue to the second pass [recommended]
 2. approve the write
 3. decline
