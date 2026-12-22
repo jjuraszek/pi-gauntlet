@@ -119,18 +119,25 @@ test("rejects bare numbered menu fence in N. rows gate", () => {
   }
 });
 test("rejects merged ordered-list menu restarts inside N. rows menu fence", () => {
-  for (const findings of ["1. A\n2. B\n", "1. Finding\n   detail\n", "1. Finding\nPick one:"]) {
+  for (const findings of [
+    "1. A\n2. B\n", "1. A\n2. B", "1. Finding", "1. Finding\n   detail\n",
+    "1. Finding\nPick one:", "1. Finding\n   Pick one:", "1. Finding\n   detail\nWhat next?",
+  ]) {
     lintSharedMenus(fence(`Findings:\n${findings}\n1. approve\n2. decline`), [["1. approve", /merge|restart/i]]);
   }
   lintSharedMenus(fence("1. Finding\n\n1. approve\n2. decline"), [["```text", /separator/i], ["1. approve", /merge|restart/i]]);
+  lintSharedMenus(fence("Findings:\n1. Finding\n   detail\n1. approve"), [["1. approve", /merge|restart/i]]);
 });
 test("accepts separated menu fences, nested and lazy lists, partial row snippets, and code fences", () => {
   const options = "1. approve\n2. decline";
   const renders = ["Pick one:", "What next?", "---", "Findings:\n1. A\n\nPick one:",
-    "Findings:\n1. Outer\n   1. Inner\n\n---", "Findings:\n1. First\n1. Second\n\nPick one:"];
+    "Findings:\n1. Outer\n   1. Inner\n\n---", "Findings:\n1. First\n1. Second\n\nPick one:",
+    "Findings:\n1. Outer\n\n   1. Inner\n1. Next\n\nPick one:", "Findings:\n1. A\n\n---", "Findings:\n1. A\n\n- Summary"];
   lintSharedMenus([
     ...renders.map((prefix) => fence(`${prefix}\n${options}`)),
-    fence("3. append"), fence(options, "bash"), fence(options, "javascript"),
+    fence("3. append"), fence("Example:\n3. not a list after prose\n\n" + options),
+    fence(options, "bash"), fence(options, "javascript"),
+    fence("Example:\n~~~\n1. A\n\n1. B\n~~~\nPick one:\n" + options),
   ].join("\n"), []);
   assert.deepEqual(lintGateContract(fixture({ [file]: body.replace("## Ask", `## Ask\n${fence(options)}`) })), []);
 });
