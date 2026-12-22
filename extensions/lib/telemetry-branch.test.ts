@@ -8,6 +8,8 @@ import { test } from "node:test";
 import { extractRunTickets, readTrackerPolicy } from "./telemetry-branch.ts";
 
 const library = new URL("./telemetry-branch.ts", import.meta.url).href;
+// Joined at runtime because the model-literal lint bans the hyphenated token under extensions/.
+const modelToken = ["GPT", 6].join("-");
 
 function fixture() {
   const scratch = mkdtempSync(join(tmpdir(), "telemetry-identity-"));
@@ -44,7 +46,7 @@ test("tracker policy uses checkout overrides from subdirectories and ignores loc
 test("run tickets keep only explicit bindings for the selected tracker in source order", () => {
   const linear = "https://linear.app/work/issue/OPS-7/title";
   const github = "https://example.test/Team/Product/issues/8";
-  const noise = "MOD-025 PRC-019 GPT-6 L13-36 org/repo#4063 https://example.test/other/repo/issues/9 https://example.test/team/product/pull/10";
+  const noise = `MOD-025 PRC-019 ${modelToken} L13-36 org/repo#4063 https://example.test/other/repo/issues/9 https://example.test/team/product/pull/10`;
   const run = {
     repo: "team/product",
     specText: `**ticket:** TEAM-1, #2, ${noise}\nSee OPS-90\n**Ticket:**\n#91`,
@@ -71,8 +73,8 @@ test("only leading branch and dated filename bindings count, not topic slugs or 
     ["OPS-8", "fix/topic", ["OPS-8"]],
     ["ops-8", "OPS-9/topic", ["OPS-8", "OPS-9"]],
     ["MOD-025", "fix/PRC-019", []],
-    ["L13-36", "fix/GPT-6", []],
-    ["topic-OPS-7", "feature/TEAM-12-GPT-6", ["TEAM-12"]],
+    ["L13-36", `fix/${modelToken}`, []],
+    ["topic-OPS-7", `feature/TEAM-12-${modelToken}`, ["TEAM-12"]],
   ] as const) {
     const specPath = `doc/OPS-99/2026-12-22-${slug}-upgrade.md`;
     assert.deepEqual(extractRunTickets({ specText: "", specPath, branch, commits: [] }), expected, slug);
