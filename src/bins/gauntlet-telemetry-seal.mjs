@@ -8,7 +8,7 @@ import process from "node:process";
 import { DEFAULT_TELEMETRY_DIR, mergeGauntlet, planDirsFor, resolveFlowGuards, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { isSpecPath, isSupersededByBanner, recordPathFor, repoRelativeToolPath, toPosix } from "../../extensions/lib/telemetry-paths.ts";
 import { changedNames, computeShipDiff, gitRun, validateBase, vcsFor } from "../../extensions/lib/vcs.ts";
-import { compareRecords, syncTelemetryBranch, TELEMETRY_REF, telemetryDir, telemetryRepo, trackerRefs, trackingRef } from "../../extensions/lib/telemetry-branch.ts";
+import { compareRecords, extractRunTickets, readTrackerPolicy, syncTelemetryBranch, TELEMETRY_REF, telemetryDir, telemetryRepo, trackingRef } from "../../extensions/lib/telemetry-branch.ts";
 import { derive, parseRecord, serializeRecord, validLegs } from "../../extensions/lib/telemetry-record.ts";
 
 const OPTIONS = new Set(["pr", "squash"]);
@@ -214,10 +214,35 @@ function migrateRef(root, remote = "origin", { retireBranch: retire, migrateReco
 
 const isoNow = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
+function runCommits(root, spec, base) {
+  const resolves = ref => gitRun(["rev-parse", "--verify", "--quiet", ref], root).ok;
+  const excludedBases = [base];
+  if (resolves(`${base}@{upstream}`)) excludedBases.push(`${base}@{upstream}`);
+  const origin = `refs/remotes/origin/${base}`;
+  if (/^[\w.-]+$/.test(base) && resolves(origin)) excludedBases.push(origin);
+
+  // A stale local base can leave unrelated squashes on the first-parent chain.
+  const range = ["HEAD", "--not", ...excludedBases];
+  const intro = gitRun(["log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", ...range, "--", spec], root);
+  const specIntro = intro.ok && intro.stdout.split("\n")[0];
+  if (!specIntro) return [];
+  if (resolves(`${specIntro}^`)) range.push(`${specIntro}^`);
+  const log = gitRun(["log", "--first-parent", "--no-merges", "--format=%s%x00%(trailers)%x00", ...range], root, undefined, { raw: true });
+  if (!log.ok) return [];
+  return Array.from(log.stdout.matchAll(/([^\0]*)\0([^\0]*)\0/g), ([, subject, trailers]) =>
+    ({ subject: subject.trim(), trailers: trailers.split(/\r?\n/) }));
+}
+
 function runTickets(vcs, record, base) {
-  const log = gitRun(["log", "--format=%B", `${base}..HEAD`], vcs.root);
-  return trackerRefs([record.spec, record.branch ?? gitRun(["branch", "--show-current"], vcs.root).stdout,
-    log.ok ? log.stdout : ""].join("\n"));
+  const read = (args, options) => {
+    const result = gitRun(args, vcs.root, undefined, options);
+    return result.ok ? result.stdout : "";
+  };
+  const specPath = record.spec ?? "";
+  const specText = specPath && read(["cat-file", "blob", `HEAD:${specPath}`], { raw: true });
+  const branch = record.branch ?? read(["branch", "--show-current"]);
+  const commits = specPath ? runCommits(vcs.root, specPath, base) : [];
+  return extractRunTickets({ specText, specPath, branch, commits, ...readTrackerPolicy(vcs.root) });
 }
 
 const normalized = (legs) => [...new Set(legs.map((leg) => JSON.stringify([leg.repo.toLowerCase(), leg.sha ?? leg.pr])))].sort();

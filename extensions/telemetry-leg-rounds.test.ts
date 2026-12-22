@@ -26,8 +26,9 @@ after(() => {
   else process.env.PI_SUBAGENT_DEPTH = originalDepth;
 });
 
-test("a plain follow-up can load another skill without losing provisional usage", async () => {
+async function legSession(trackerless = false) {
   const root = mkdtempSync(join(tmpdir(), "telemetry-switch-"));
+  if (trackerless) writeFileSync(join(root, "gauntlet.md"), "# shared\n## issue-tracker\n- tracker: none\n");
   const records = new Map<string, string>();
   const handlers = new Map<string, ((event: any, ctx: any) => unknown)[]>();
   let round = 0;
@@ -35,7 +36,7 @@ test("a plain follow-up can load another skill without losing provisional usage"
     on: (name: string, handler: (event: any, ctx: any) => unknown) => handlers.set(name, [...(handlers.get(name) ?? []), handler]),
     sendMessage: () => {},
   } as any, {
-    fs: realFs, now: () => `2026-11-06T12:34:5${round}Z`,
+    fs: realFs, now: () => `2026-11-06T12:34:5${round++}Z`,
     settings: () => ({ telemetry: resolveTelemetry({}), specDirs: [], planDirs: [], errors: [], versions: {} }),
     git: async (args) => ({ code: 0, stderr: "", stdout: args[0] === "config" ? "Tester\n" : `${root}\n${root}/.git\n${root}/.git\n` }),
     telemetryRepo: () => "team/product",
@@ -51,23 +52,88 @@ test("a plain follow-up can load another skill without losing provisional usage"
   const say = (text: string, input: number, cost: number) => emit("message_end", {
     message: { role: "assistant", content: [{ type: "text", text }], usage: { input, cost } },
   });
+  const settle = async (text: string) => {
+    await say(`gauntlet: ${text}`, 1, 0.125);
+    await emit("agent_settled", { aborted: false });
+  };
   await emit("session_start");
+  return { emit, say, settle, records };
+}
+
+test("plain follow-ups keep provisional usage and split PR and delivery costs at settlement", async () => {
+  const { emit, say, records } = await legSession();
   await emit("input", { source: "interactive", text: "/skill:shape-ticket" });
   await say("gauntlet: done settled\n#42: written", 1, 0.1);
   await emit("agent_settled", { aborted: false });
-  round++;
   await emit("before_agent_start", { messageType: "user", prompt: "Review PR 7" });
   await say("I'll load the PR review skill.", 2, 0.25);
   await emit("tool_call", { type: "tool_call", toolCallId: "load-skill", toolName: "read", input: { path: "skills/gatekeep-pr/SKILL.md" } });
-  await say("gauntlet: done settled\n#7@abc123: approved (#42)", 3, 0.5);
+  await emit("message_end", { message: {
+    role: "assistant", usage: { input: 3, cost: 0.5 },
+    content: [{ type: "thinking", thinking: "Review complete" }, { type: "text", text: "gauntlet: done merged\n#7@abc123: merged (#42)" }],
+  } });
+  await emit("agent_settled", { aborted: false });
+  assert.equal(records.size, 2, "the PR seals before any delivery work");
+  await emit("before_agent_start", { messageType: "user", prompt: "Check delivery of #42" });
+  await say("gauntlet: done delivered\n#42: delivered", 7, 0.125);
   await emit("agent_settled", { aborted: false });
   const rows = [...records.values()].map(bytes => parse(bytes));
-  assert.deepEqual(rows.map(row => row.skill), ["shape-ticket", "gatekeep-pr"]);
-  assert.deepEqual(rows[1].items, [{ kind: "pr", key: "#7@abc123", ticket: "#42", outcome: "approved" }]);
-  assert.equal(rows[1].tokens.input, 5);
-  assert.equal(rows[1].cost, 0.75);
+  assert.deepEqual(rows.map(row => [row.skill, row.tokens.input, row.cost]), [
+    ["shape-ticket", 1, 0.1], ["gatekeep-pr", 5, 0.75], ["check-delivery", 7, 0.125],
+  ]);
+  assert.deepEqual(rows[1].items, [{ kind: "pr", key: "#7@abc123", ticket: "#42", outcome: "merged" }]);
+  assert.deepEqual(rows[2].items, [{ kind: "ticket", key: "#42", outcome: "delivered" }]);
   assert.match([...records.keys()][1], /\/gatekeep-pr\//);
+  assert.match([...records.keys()][2], /\/check-delivery\//);
 });
+
+for (const [ticket, terminals, closing, item, input, cost, trackerless] of [
+  ["ABC-52", ["done final\nABC-52: final", "done already-recorded"], "done merged\n#7@abcd: merged (ABC-52)", { key: "#7@abcd", ticket: "ABC-52", outcome: "merged" }, 7, 0.625],
+  ["#17", ["done final=1\n#17: final"], "done merged\n#7@abcd: merged (#17)", { key: "#7@abcd", ticket: "#17", outcome: "merged" }, 6, 0.5],
+  ["#17", ["done final\n#17: final"], "done final\n#7@abcd: final", { key: "#7@abcd", outcome: "final" }, 6, 0.5],
+  ["team/product#17", ["done final\nteam/product#17: final"], "done final\nhttps://example.test/team/product/pull/7: final", { key: "https://example.test/team/product/pull/7", outcome: "final" }, 6, 0.5],
+  ["local item", ["done final\nlocal item: final"], "done final\n#7@abcd: final", { key: "#7@abcd", outcome: "final" }, 6, 0.5, true],
+] as const) {
+  test(`queued input and nested ${terminals[0].split("\n")[0]} for ${ticket} keep all spend with the open PR`, async () => {
+    const { emit, say, settle, records } = await legSession(trackerless);
+    await emit("input", { source: "interactive", text: "/skill:gatekeep-pr #7" });
+    await say("Assessing the PR", 4, 0.25);
+    await emit("input", { source: "interactive", text: `/skill:check-delivery ${ticket}` });
+    await emit("before_agent_start", { messageType: "user", prompt: '<skill name="check-delivery" location="skills/check-delivery/SKILL.md">' });
+    await emit("tool_call", { toolName: "read", input: { path: "skills/check-delivery/SKILL.md" } });
+    for (const terminal of terminals) await settle(terminal);
+    assert.equal(records.size, 0);
+    await settle(closing);
+    assert.equal(records.size, 1);
+    const row = parse([...records.values()][0]);
+    assert.deepEqual([row.skill, row.tokens.input, row.cost], ["gatekeep-pr", input, cost]);
+    assert.deepEqual(row.items, [{ kind: "pr", ...item }]);
+  });
+}
+
+for (const [text, expected, items, trackerless] of [
+  ["done final\nABC-52: final", "check-delivery", [{ kind: "ticket", key: "ABC-52", outcome: "final" }]],
+  ["stuck write declined\n#17: declined", "check-delivery", [{ kind: "ticket", key: "#17", outcome: "declined" }]],
+  ["done declined=1\n#17: declined", "shape-ticket", [{ kind: "ticket", key: "#17", outcome: "declined" }]],
+  ["done final=1\nlocal item: final", "check-delivery", [{ kind: "ticket", key: "local item", outcome: "final" }], true],
+  ["done settled\n#17: declined", "gatekeep-pr", []],
+  ["done dropped=1\nDraft title: dropped", "gatekeep-pr", []],
+  ["done delivered", "gatekeep-pr", []],
+] as const) {
+  test(`provisional PR follow-up attributes ${text.split("\n")[0]} to ${expected}`, async () => {
+    const { emit, settle, records } = await legSession(trackerless);
+    await emit("input", { source: "interactive", text: "/skill:gatekeep-pr #7" });
+    await settle("done approved\n#7@abcd: approved");
+    await emit("before_agent_start", { messageType: "user", prompt: "Continue" });
+    await settle(text);
+    await emit("before_agent_start", { messageType: "user", prompt: "And the draft?" });
+    await settle(trackerless ? "done settled" : "done dropped=1\nDraft title: dropped");
+    const [, followUp, draft] = [...records.values()].map(bytes => parse(bytes));
+    assert.deepEqual([followUp.skill, followUp.items], [expected, items]);
+    assert.equal(draft.skill, expected, "a keyless draft cannot change the last settled skill");
+    assert.deepEqual(draft.items, expected === "shape-ticket" ? [{ kind: "ticket", outcome: "dropped" }] : []);
+  });
+}
 
 for (const [skill, section, lines] of [
   ["shape-ticket", "tickets", ["#42: written", "team/product#42: no-op", "https://example.test/team/product/issues/42: written"]],

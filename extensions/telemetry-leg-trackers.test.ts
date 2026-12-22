@@ -97,7 +97,8 @@ for (const [skill, outcome] of [["shape-ticket", "written"], ["gatekeep-pr", "ap
 
 for (const [name, files, acceptsTypedRef] of [
   ["root fallback", { "gauntlet.md": overrides("none") }, true],
-  ["doc fallback", { "doc/gauntlet.md": overrides("none") }, true],
+  ["doc fallback", { "doc/gauntlet.md": overrides("None") }, true],
+  ["unknown tracker", { "gauntlet.md": overrides("jira") }, false],
   ["first file wins", { ".pi/gauntlet.md": overrides("github"), "gauntlet.md": overrides("none") }, false],
   ["first file lacks tracker section", { ".pi/gauntlet.md": "## Other settings\n- tracker: none\n", "doc/gauntlet.md": overrides("none") }, false],
   ["no overrides", {}, false],

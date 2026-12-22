@@ -123,8 +123,41 @@ test("settlement items preserve identity, ticket annotations and complete outcom
     ["shape-ticket", "https://example.test/team/product/issues/42: close by hand", { kind: "ticket", key: "https://example.test/team/product/issues/42", outcome: "close by hand" }],
     ["gatekeep-pr", "#42@abcd: stuck - check: failed (ENG-17)", { kind: "pr", key: "#42@abcd", ticket: "ENG-17", outcome: "stuck - check: failed" }],
     ["gatekeep-pr", "#43@dcba: merged", { kind: "pr", key: "#43@dcba", outcome: "merged" }],
+    ["gatekeep-pr", "- **[#42@abcd](https://example.test/team/product/pull/42)**: merged (ref ABC-101)", { kind: "pr", key: "#42@abcd", ticket: "ABC-101", outcome: "merged" }],
+    ["gatekeep-pr", "[PR #42](https://example.test/team/product/pull/42): approved", { kind: "pr", key: "https://example.test/team/product/pull/42", outcome: "approved" }],
+    ["gatekeep-pr", "__team/product#42@abc__: approved (ref #17)", { kind: "pr", key: "team/product#42@abc", ticket: "#17", outcome: "approved" }],
+    ["shape-ticket", "- ABC-201: written (body + comment)", { kind: "ticket", key: "ABC-201", outcome: "written" }],
+    ["shape-ticket", "**[ABC-201: title](https://linear.app/team/issue/ABC-201)**: close by hand; blocked", { kind: "ticket", key: "https://linear.app/team/issue/ABC-201", outcome: "close by hand" }],
+    ["shape-ticket", "* [**ABC-201**](https://linear.app/team/issue/ABC-201): written", { kind: "ticket", key: "ABC-201", outcome: "written" }],
+    ["shape-ticket", "| ABC-201 | repaired, Unstarted |", { kind: "ticket", key: "ABC-201", outcome: "repaired" }],
+    ["shape-ticket", "| **[ABC-201](https://linear.app/team/issue/ABC-201)** | repaired in place | note |", { kind: "ticket", key: "ABC-201", outcome: "repaired" }],
+    ["shape-ticket", "| create | written: ABC-202 (body, 2 attachments) |", { kind: "ticket", key: "ABC-202", outcome: "written" }],
+    ["shape-ticket", "| - | written: ABC-202 (body) |", { kind: "ticket", key: "ABC-202", outcome: "written" }],
+    ["check-delivery", "ABC-52: delivered - second pass: final", { kind: "ticket", key: "ABC-52", outcome: "delivered" }],
     ["check-delivery", "https://linear.app/team/issue/ENG-17/title: failed - deploy: missing", { kind: "ticket", key: "https://linear.app/team/issue/ENG-17/title", outcome: "failed - deploy: missing" }],
   ] as const) {
-    assert.deepEqual(settlementItems(skill, `gauntlet: done settled\n${line}\nworktree: done\n#### #90\nSome prose: written`), [expected]);
+    assert.deepEqual(settlementItems(skill, `\r\n\ngauntlet: done settled\n${line}\nworktree: done\n#### #90\nSome prose: written`), [expected], line);
+  }
+});
+
+test("PR rows reject ticket keys and non-ticket annotations", () => {
+  assert.deepEqual(settlementItems("gatekeep-pr", [
+    "gauntlet: done settled", "ABC-101: final", "https://example.test/team/product/issues/42: final",
+    "[PR #42](https://example.test/team/product/issues/42): merged", "#42@abcd: merged (merged by reviewer)",
+  ].join("\n")), []);
+});
+
+test("written-count prose binds only filed links and never supplements structured rows", () => {
+  const prose = "[ABC-201](https://linear.app/team/issue/ABC-201) is filed; see [ABC-100](https://linear.app/team/issue/ABC-100) for context.";
+  for (const [count, rows, keys] of [
+    [1, prose, ["ABC-201"]],
+    [2, prose, []],
+    [1, `# ${prose}\n| Ticket | Outcome |\n| :-- | --: |\n[ABC-201](https://linear.app/team/issue/ABC-201); created`, []],
+    [1, `Filed issue [ABC-201](https://linear.app/team/issue/ABC-201).\n${prose}`, ["ABC-201"]],
+    [2, `Updated **[ABC-202](https://linear.app/team/issue/ABC-202)**, ${prose}`, ["ABC-202", "ABC-201"]],
+    [1, `ABC-202: written\n${prose}`, ["ABC-202"]],
+  ] as const) {
+    assert.deepEqual(settlementItems("shape-ticket", `gauntlet: done written=${count}\n${rows}`),
+      keys.map(key => ({ kind: "ticket", key, outcome: "written" })));
   }
 });

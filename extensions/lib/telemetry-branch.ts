@@ -14,6 +14,66 @@ export function trackerRefs(text: string): string[] {
     .map(ref => ref.startsWith("gh-") ? `#${ref.slice(3)}` : ref))];
 }
 
+export function parseTrackerValue(section: string): "linear" | "github" | "none" | undefined {
+  const value = /^-[\t ]*tracker:[\t ]*(\S+)[\t ]*$/im.exec(section)?.[1].toLowerCase();
+  return value === "linear" || value === "github" || value === "none" ? value : undefined;
+}
+
+export function readTrackerPolicy(root: string, fs?: Parameters<typeof readSharedSection>[2]) {
+  const top = checkoutOfSync(root)?.toplevel ?? root;
+  const tracker = parseTrackerValue(readSharedSection(top, "issue-tracker", fs));
+  const repo = telemetryRepo(root).toLowerCase();
+  return { tracker, repo: repo.startsWith("local/") ? undefined : repo };
+}
+
+const normalizeGh = (ref: string) => ref.replace(/^gh-(\d+)$/i, "#$1");
+const linearKey = (ref: string) => ref.startsWith("http")
+  ? /\/issue\/([A-Z][A-Z0-9]*-\d+)(?:\/|$)/.exec(ref)?.[1]
+  : /^[A-Z][A-Z0-9]*-\d+$/.test(ref) ? ref : undefined;
+
+function bindingRefs(value: string): string[] {
+  const refs = (value.match(/[^,\s]+/g) ?? []).map(token => normalizeGh(token.replace(/[.;]+$/, "")));
+  // A marker containing prose isn't a list, even if one word looks like a ticket.
+  return refs.every(ref => trackerRefs(ref).includes(ref)) ? refs : [];
+}
+
+export function extractRunTickets({ specText, specPath, branch, commits, tracker, repo }: {
+  specText: string; specPath: string; branch: string;
+  commits: { subject: string; trailers: string[] }[];
+  tracker?: ReturnType<typeof parseTrackerValue>; repo?: string;
+}): string[] {
+  if (tracker === "none") return [];
+  const refs = [...specText.matchAll(/^\*\*Ticket:\*\*[\t ]*(.+)$/gim)].flatMap(match => trackerRefs(match[1]));
+  const branchRef = /^(?:[^/]+\/)?([gG][hH]-\d+|[A-Z][A-Z0-9]*-\d+)(?:[-/]|$)/.exec(branch)?.[1];
+  const slug = /^\d{4}-\d{2}-\d{2}-([A-Za-z][A-Za-z0-9]*-\d+)(?:[-.]|$)/.exec(basename(specPath))?.[1];
+  if (slug && !/^pr-/i.test(slug)) {
+    const upper = slug.toUpperCase();
+    const prefix = upper.split("-")[0] + "-";
+    if (prefix === "GH-" || slug === upper || [...refs, branchRef ?? ""].some(ref => linearKey(ref)?.startsWith(prefix))) {
+      refs.push(upper);
+    }
+  }
+  if (branchRef) refs.push(branchRef);
+  for (const { subject, trailers } of commits) {
+    for (const match of subject.matchAll(/\(\s*(?:ref|refs|ticket|fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved)(?:\s*:\s*|\s+)([^)]+)\)/gi)) {
+      refs.push(...bindingRefs(match[1]));
+    }
+    for (const line of trailers) {
+      const match = /^(?:ref|refs|ticket|issue|closes|fixes|resolves)\s*:\s*(.+)$/i.exec(line);
+      if (match) refs.push(...bindingRefs(match[1]));
+    }
+  }
+  return [...new Set(refs.map(normalizeGh))].filter(ref => {
+    if (/\/pull\/\d+/.test(ref)) return false;
+    const key = linearKey(ref);
+    if (key) return tracker !== "github" && !/^(?:L\d+|MOD|PRC|GPT)-\d+$/i.test(key);
+    if (tracker === "linear") return false;
+    if (/^#\d+$/.test(ref)) return true;
+    const target = /^https?:\/\/[^/]+\/(.+?)\/issues\/\d+/.exec(ref)?.[1] ?? /^(.+)#\d+$/.exec(ref)?.[1];
+    return !!target && (!repo || target.toLowerCase() === repo.toLowerCase());
+  });
+}
+
 export function telemetryDir(root: string): string | undefined {
   const result = gitRun(["rev-parse", "--path-format=absolute", "--git-common-dir"], root);
   return result.ok ? join(result.stdout, "gauntlet", "telemetry") : undefined;
