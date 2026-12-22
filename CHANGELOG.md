@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replace the six bundled Python skill helpers and their tests with three shared Node profiles in `bin/gauntlet-rules-walk.mjs` (`hotfix`, `ticket-audit`, `housekeeping`) and three zero-dependency Node scripts (`skills/gatekeep-pr/scripts/trusted-policy.mjs`, `skills/gatekeep-pr/scripts/prior-delivery.mjs`, `skills/housekeeping/scripts/arch-audit.mjs`), unify gauntlet rule collection in `skills/gauntlet/rules-walk.md`, fold housekeeping base rules into `skills/housekeeping/reference/check.md`, set the repository Node `>=24.15.0` helper override under `# forge-skill` in `.pi/gauntlet.md`, and enforce bundled skill-test exclusion in `scripts/ci.mjs` and `npm pack`. (#249)
+
 ## v9.7.9 - 2026-12-21
 
 - `/skill:chase-bug` hotfix dispatches, `/skill:shape-ticket` repository audit scouts, and `/skill:housekeeping` check compilation now collect root and touched-directory `AGENTS.md`, `CLAUDE.md`, and `ARCHITECTURE.md` plus one-hop local links through bundled Python 3.14 adapters (`skills/{chase-bug,shape-ticket,housekeeping}/scripts/rules_walk.py`) backed by the shared rules walker (`extensions/lib/rules-walk.ts` and `bin/gauntlet-rules-walk.mjs`), excluding `review-baseline.md` across all three workflows, blocking `REVIEW.md` before link expansion in hotfix workers, preserving `--rev` merge-base isolation in housekeeping, and updating `agents/loop-implementer.md` to run explicit hotfix prospective-file walks. (#243)
