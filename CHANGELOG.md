@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.10 - 2026-12-22
 
 - Replace the six bundled Python skill helpers and their tests with three shared Node profiles in `bin/gauntlet-rules-walk.mjs` (`hotfix`, `ticket-audit`, `housekeeping`) and three zero-dependency Node scripts (`skills/gatekeep-pr/scripts/trusted-policy.mjs`, `skills/gatekeep-pr/scripts/prior-delivery.mjs`, `skills/housekeeping/scripts/arch-audit.mjs`), unify gauntlet rule collection in `skills/gauntlet/rules-walk.md`, fold housekeeping base rules into `skills/housekeeping/reference/check.md`, set the repository Node `>=24.15.0` helper override under `# forge-skill` in `.pi/gauntlet.md`, and enforce bundled skill-test exclusion in `scripts/ci.mjs` and `npm pack`. (#249)
 
