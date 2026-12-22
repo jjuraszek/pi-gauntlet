@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix telemetry cost attribution on finished gauntlet runs and workflow legs: `bin/gauntlet-telemetry-seal.mjs` now extracts ticket references only from the spec path/header, branch name, and first-parent non-merge commit subjects or trailers matching the repo's tracker policy (ignoring backmerges, commit bodies, line ranges, bare domain/model tokens, and foreign cross-repo PR references), and `extensions/lib/telemetry-leg.ts` keeps open `gatekeep-pr` legs isolated from nested `check-delivery` settlements, partitions sequential leg usage without overlap, and parses bare, bulleted, bold/linked, table, and `written=N` prose settlement shapes. (#251)
+
 ## v9.7.11 - 2026-12-22
 
 - Align `/skill:check-delivery` menu templates (and bare menu fences in `skills/chase-bug/SKILL.md` and `skills/housekeeping/reference/card.md`) to place `Pick one:` directly above option `1.`, format delivery confirmation reports as bullets omitting no-op entries with one verbatim fenced copy of any offered comment payload validated by the parent before display, and add bare- and merged-menu enforcement to `scripts/gate-contract-lint.mjs` across all `N. rows` gate sections in `doc/gate-contract.md`. (#252)
