@@ -11,7 +11,7 @@ import { readRecord, cellReusable, judgmentCurrent } from '../eval/lib/records.m
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 // The current targets include slices and files absent from these archived baselines.
-const gauntletBase = 'c8e0ba7f7cf517e7054e41bd87f1175de05212e4';
+const gauntletBase = 'd71907a01e5b7f851b43de6306fc8fb742819e72';
 for (const [target, sample, base, archivedBaseSha] of [
   ['gauntlet', 'handoff-follows-pointer', gauntletBase, 'ce88fae4fb7f734f9bdf8bd8cd5194f8b92e0166319d6e530988c1fe1164ae9d'],
   ['gauntlet', 'ordinary-request-no-run', gauntletBase, '438a903a8414ba63f5b3ec0cdd3bf9fe790a7998f7b7a67a0903a42805658b85'],

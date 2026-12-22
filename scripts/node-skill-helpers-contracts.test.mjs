@@ -30,7 +30,7 @@ test('gauntlet readers and tool-less replays share one rule walker reference', (
   }
   for (const target of ['gauntlet', 'loop', 'conformance-check']) {
     const { skillFiles } = JSON.parse(read(`eval/${target}/target.json`));
-    assert.deepEqual(skillFiles.filter(f => f.path === path), [{ path, new: true }], target);
+    assert.deepEqual(skillFiles.filter(f => f.path === path), [{ path }], target);
   }
 });
 
