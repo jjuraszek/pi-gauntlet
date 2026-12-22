@@ -26,7 +26,8 @@ test("branch flags reject other modes and seal options", () => {
     }
   }
 });
-test("source seal stores repeated legs, splits first equals, and checks retry sets without companion writes", (t) => {
+
+function sealFixture(t) {
   const root = mkdtempSync(join(tmpdir(), "seal-legs-"));
   const companion = mkdtempSync(join(tmpdir(), "seal-companion-"));
   t.after(() => { rmSync(root, { recursive: true, force: true }); rmSync(companion, { recursive: true, force: true }); });
@@ -45,9 +46,32 @@ test("source seal stores repeated legs, splits first equals, and checks retry se
   const file = join(dir, "x.yaml");
   writeFileSync(file, "schema: 1\nspec: x.md\nrun_id: r\nstatus: in_progress\ncreated_at: 2026-01-01\n");
   const base = ["--worktree", root, "--option", "pr", "--base", "main", "--spec", "x.md"];
-  const a = `${companion}=abc`, b = "second=https://example.test/pull/1?q=yes";
-  const run = (legs) => spawnSync(process.execPath, [cli.pathname, ...base, ...legs.flatMap((leg) => ["--leg", leg])], { encoding: "utf8", env });
+  const run = (legs = []) => spawnSync(process.execPath, [cli.pathname, ...base, ...legs.flatMap((leg) => ["--leg", leg])], { encoding: "utf8", env });
   const record = () => parseRecord(git("show", "refs/telemetry/records:team/product/gauntlet/x.yaml"));
+  return { root, companion, git, file, run, record };
+}
+
+test("seal excludes stale first-parent history, backmerged work and the merge itself", (t) => {
+  const { root, git, run, record } = sealFixture(t);
+  git("switch", "-c", "upstream");
+  git("commit", "--allow-empty", "-m", "Unrelated squash (ref #90)");
+  git("switch", "-c", "fix/gh-2");
+  writeFileSync(join(root, "x.md"), "**Ticket:** #1\n");
+  git("add", "x.md");
+  git("commit", "-m", "Introduce spec (ref #3)");
+  git("switch", "upstream");
+  git("commit", "--allow-empty", "-m", "Other work (ref #91)");
+  git("switch", "fix/gh-2");
+  git("merge", "--no-ff", "upstream", "-m", "Backmerge (ref #92)");
+  git("commit", "--allow-empty", "-m", "Finish", "-m", "Ticket: #4");
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(record().tickets, ["#1", "#2", "#4", "#3"]);
+});
+
+test("source seal stores repeated legs, splits first equals, and checks retry sets without companion writes", (t) => {
+  const { companion, file, run, record } = sealFixture(t);
+  const a = `${companion}=abc`, b = "second=https://example.test/pull/1?q=yes";
   let result = run([a, b]); assert.equal(result.status, 0, result.stderr);
   assert.equal(existsSync(file), false);
   assert.deepEqual(record().legs, [{ repo: companion, sha: "abc" }, { repo: "second", pr: "https://example.test/pull/1?q=yes" }]);

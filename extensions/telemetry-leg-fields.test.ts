@@ -123,8 +123,27 @@ test("settlement items preserve identity, ticket annotations and complete outcom
     ["shape-ticket", "https://example.test/team/product/issues/42: close by hand", { kind: "ticket", key: "https://example.test/team/product/issues/42", outcome: "close by hand" }],
     ["gatekeep-pr", "#42@abcd: stuck - check: failed (ENG-17)", { kind: "pr", key: "#42@abcd", ticket: "ENG-17", outcome: "stuck - check: failed" }],
     ["gatekeep-pr", "#43@dcba: merged", { kind: "pr", key: "#43@dcba", outcome: "merged" }],
+    ["gatekeep-pr", "- **[#42@abcd](https://example.test/team/product/pull/42)**: merged (ref ABC-101)", { kind: "pr", key: "#42@abcd", ticket: "ABC-101", outcome: "merged" }],
+    ["gatekeep-pr", "[PR #42](https://example.test/team/product/pull/42): approved", { kind: "pr", key: "https://example.test/team/product/pull/42", outcome: "approved" }],
+    ["shape-ticket", "- ABC-201: written (body + comment)", { kind: "ticket", key: "ABC-201", outcome: "written" }],
+    ["shape-ticket", "* [**ABC-201**](https://linear.app/team/issue/ABC-201): written", { kind: "ticket", key: "ABC-201", outcome: "written" }],
+    ["shape-ticket", "| ABC-201 | repaired, Unstarted |", { kind: "ticket", key: "ABC-201", outcome: "repaired" }],
+    ["shape-ticket", "| create | written: ABC-202 (body, 2 attachments) |", { kind: "ticket", key: "ABC-202", outcome: "written" }],
+    ["shape-ticket", "| - | written: ABC-202 (body) |", { kind: "ticket", key: "ABC-202", outcome: "written" }],
     ["check-delivery", "https://linear.app/team/issue/ENG-17/title: failed - deploy: missing", { kind: "ticket", key: "https://linear.app/team/issue/ENG-17/title", outcome: "failed - deploy: missing" }],
   ] as const) {
-    assert.deepEqual(settlementItems(skill, `gauntlet: done settled\n${line}\nworktree: done\n#### #90\nSome prose: written`), [expected]);
+    assert.deepEqual(settlementItems(skill, `gauntlet: done settled\n${line}\nworktree: done\n#### #90\nSome prose: written`), [expected], line);
+  }
+});
+
+test("written-count prose binds only filed links and never supplements structured rows", () => {
+  const prose = "[ABC-201](https://linear.app/team/issue/ABC-201) is filed; see [ABC-100](https://linear.app/team/issue/ABC-100) for context.";
+  for (const [count, rows, keys] of [
+    [1, prose, ["ABC-201"]],
+    [2, prose, []],
+    [1, `ABC-202: written\n${prose}`, ["ABC-202"]],
+  ] as const) {
+    assert.deepEqual(settlementItems("shape-ticket", `gauntlet: done written=${count}\n${rows}`),
+      keys.map(key => ({ kind: "ticket", key, outcome: "written" })));
   }
 });

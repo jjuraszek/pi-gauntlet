@@ -268,7 +268,7 @@ test("seal and settlement share tracker refs without treating ordinary URLs as t
   assert.deepEqual(trackerRefs("Docs https://example.test/guide and https://example.test/#12"), []);
 });
 
-test("seal stamps ticket refs from spec, branch and sealed commit bodies for rollup", () => {
+test("rollup splits run cost only across spec, branch, subject and trailer bindings", () => {
   const root = mkdtempSync(join(tmpdir(), "rollup-seal-"));
   const env = { ...process.env, GIT_CONFIG_GLOBAL: join(root, "config"), GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.test", GIT_COMMITTER_NAME: "test", GIT_COMMITTER_EMAIL: "test@example.test", PI_CODING_AGENT_DIR: join(root, "agent") };
   writeFileSync(env.GIT_CONFIG_GLOBAL, "");
@@ -286,16 +286,19 @@ test("seal stamps ticket refs from spec, branch and sealed commit bodies for rol
   git("switch", "-c", "feature/ENG-2");
   const spec = "doc/specs/2026-11-06-gh-1-example.md";
   mkdirSync(join(root, "doc/specs"), { recursive: true });
-  writeFileSync(join(root, spec), "example");
+  writeFileSync(join(root, spec), "**Ticket:** https://linear.app/team/issue/ENG-6/title\n\nSee #90 for context.\n");
   git("add", spec);
-  git("commit", "-m", "implement", "-m", "Refs #3 team/product#4 https://example.test/team/product/issues/5 https://linear.app/team/issue/ENG-6/title Docs https://example.test/guide");
+  git("commit", "-m", "Apply MOD-025 and PRC-019 (refs #3, team/product#4) (#247)",
+    "-m", "See #91 and L13-36 for GPT-6 details.",
+    "-m", "Refs: https://example.test/team/product/issues/5, org/repo#4063");
+  writeFileSync(join(root, spec), "**Ticket:** #92\n");
   const pending = join(root, ".git/gauntlet/telemetry", spec.replace(/md$/, "yaml"));
   mkdirSync(join(root, ".git/gauntlet/telemetry/doc/specs"), { recursive: true });
   writeFileSync(pending, stringify({ schema: 1, spec, branch: "feature/ENG-2", run_id: "sealed", status: "in_progress", created_at: "2026-11-06T00:00:00Z", sessions: ["session"], accumulators: { session: { phases: { implement: { tokens: { input: 1, output: 1, cache_read: 0, cache_write: 0, cost: 6 } } } } } }));
   invoke(new URL("./gauntlet-telemetry-seal.mjs", import.meta.url).pathname, ["--worktree", root, "--option", "pr", "--base", "main", "--spec", spec], env);
   const record = parse(git("show", `refs/telemetry/records:team/product/gauntlet/${spec.replace(/md$/, "yaml")}`));
   assert.equal(record.repo, repo);
-  assert.deepEqual(record.tickets, ["#1", "ENG-2", "#3", "team/product#4", "https://example.test/team/product/issues/5", "https://linear.app/team/issue/ENG-6/title"]);
+  assert.deepEqual(record.tickets, ["https://linear.app/team/issue/ENG-6/title", "#1", "ENG-2", "#3", "team/product#4", "https://example.test/team/product/issues/5"]);
   const digest = JSON.parse(invoke(cli, ["--dir", corpus([record]), "--json"]));
   assert.equal(digest.tickets.length, 6);
   assert.ok(digest.tickets.every(row => row.run === 1));

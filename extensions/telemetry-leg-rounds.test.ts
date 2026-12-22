@@ -26,7 +26,7 @@ after(() => {
   else process.env.PI_SUBAGENT_DEPTH = originalDepth;
 });
 
-test("a plain follow-up can load another skill without losing provisional usage", async () => {
+test("plain follow-ups keep provisional usage and split PR and delivery costs at settlement", async () => {
   const root = mkdtempSync(join(tmpdir(), "telemetry-switch-"));
   const records = new Map<string, string>();
   const handlers = new Map<string, ((event: any, ctx: any) => unknown)[]>();
@@ -59,14 +59,24 @@ test("a plain follow-up can load another skill without losing provisional usage"
   await emit("before_agent_start", { messageType: "user", prompt: "Review PR 7" });
   await say("I'll load the PR review skill.", 2, 0.25);
   await emit("tool_call", { type: "tool_call", toolCallId: "load-skill", toolName: "read", input: { path: "skills/gatekeep-pr/SKILL.md" } });
-  await say("gauntlet: done settled\n#7@abc123: approved (#42)", 3, 0.5);
+  await emit("message_end", { message: {
+    role: "assistant", usage: { input: 3, cost: 0.5 },
+    content: [{ type: "thinking", thinking: "Review complete" }, { type: "text", text: "gauntlet: done merged\n#7@abc123: merged (#42)" }],
+  } });
+  await emit("agent_settled", { aborted: false });
+  assert.equal(records.size, 2, "the PR seals before any delivery work");
+  round++;
+  await emit("before_agent_start", { messageType: "user", prompt: "Check delivery of #42" });
+  await say("gauntlet: done delivered\n#42: delivered", 7, 0.125);
   await emit("agent_settled", { aborted: false });
   const rows = [...records.values()].map(bytes => parse(bytes));
-  assert.deepEqual(rows.map(row => row.skill), ["shape-ticket", "gatekeep-pr"]);
-  assert.deepEqual(rows[1].items, [{ kind: "pr", key: "#7@abc123", ticket: "#42", outcome: "approved" }]);
-  assert.equal(rows[1].tokens.input, 5);
-  assert.equal(rows[1].cost, 0.75);
+  assert.deepEqual(rows.map(row => [row.skill, row.tokens.input, row.cost]), [
+    ["shape-ticket", 1, 0.1], ["gatekeep-pr", 5, 0.75], ["check-delivery", 7, 0.125],
+  ]);
+  assert.deepEqual(rows[1].items, [{ kind: "pr", key: "#7@abc123", ticket: "#42", outcome: "merged" }]);
+  assert.deepEqual(rows[2].items, [{ kind: "ticket", key: "#42", outcome: "delivered" }]);
   assert.match([...records.keys()][1], /\/gatekeep-pr\//);
+  assert.match([...records.keys()][2], /\/check-delivery\//);
 });
 
 for (const [skill, section, lines] of [
