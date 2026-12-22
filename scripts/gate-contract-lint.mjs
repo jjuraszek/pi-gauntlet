@@ -54,12 +54,14 @@ function* mergedMenuRestarts(body) {
       paragraph = false;
       const padding = marker[2].length;
       const content = indent + marker[1].length + (padding && padding <= 4 ? padding : 1);
+      // Only the next top-level sibling can distinguish a lazy one from a wrapped menu restart.
+      if (marker[1] === "2." && padding && item?.pendingRestart !== undefined) yield item.pendingRestart;
+      let pendingRestart;
       if (marker[1] === "1." && padding && item?.ordered) {
-        // Adjacent ones can be lazy numbering; a following top-level two starts an explicit sequence.
-        const next = body[index + 1]?.match(/^( {0,3})2\.\s/);
-        if (blank || !item.lazy || (next && next[1].length < content)) yield index;
+        if (blank || !item.lazy) yield index;
+        else pendingRestart = index;
       }
-      item = { content, ordered: marker[1].endsWith("."), lazy: marker[1] === "1." };
+      item = { content, ordered: marker[1].endsWith("."), lazy: marker[1] === "1.", pendingRestart };
     } else if (/^ {0,3}(?:#{1,6}(?:\s|$)|>|(?:-\s*){3,}$|(?:\*\s*){3,}$|(?:_\s*){3,}$)/.test(text)) {
       item = undefined;
       paragraph = false;

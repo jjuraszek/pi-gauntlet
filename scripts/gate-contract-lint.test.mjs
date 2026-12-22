@@ -127,6 +127,7 @@ test("rejects merged ordered-list menu restarts inside N. rows menu fence", () =
   }
   lintSharedMenus(fence("1. Finding\n\n1. approve\n2. decline"), [["```text", /separator/i], ["1. approve", /merge|restart/i]]);
   lintSharedMenus(fence("Findings:\n1. Finding\n   detail\n1. approve"), [["1. approve", /merge|restart/i]]);
+  lintSharedMenus(fence("Findings:\n1. Finding\n1. approve\n   the proposed write\n2. decline"), [["1. approve", /merge|restart/i]]);
 });
 test("accepts separated menu fences, nested and lazy lists, partial row snippets, and code fences", () => {
   const options = "1. approve\n2. decline";
