@@ -16,18 +16,70 @@ function markdown(text) {
     if (fence) {
       const close = line.match(/^ {0,3}(`+|~+)\s*$/)?.[1];
       if (close?.[0] === fence.char && close.length >= fence.length) {
-        blocks.push({ start: fence.start, end: index, first: lines.slice(fence.start + 1, index).find((s) => s.trim())?.trim() });
+        const body = lines.slice(fence.start + 1, index);
+        blocks.push({ start: fence.start, end: index, lang: fence.lang, body, first: body.find((s) => s.trim())?.trim() });
         fence = undefined;
       }
       return;
     }
     const open = line.match(/^ {0,3}(`{3,}|~{3,})/);
-    if (open) { fence = { char: open[1][0], length: open[1].length, start: index }; return; }
+    if (open) {
+      fence = { char: open[1][0], length: open[1].length, start: index, lang: line.slice(open[0].length).trim() };
+      return;
+    }
     const heading = line.match(/^(#{1,6})\s+/);
     if (heading) headings.push({ start: index, level: heading[1].length, text: line });
     prose.push({ index, text: line });
   });
   return { lines, headings, blocks, prose };
+}
+
+function* mergedMenuRestarts(body) {
+  const { blocks, prose } = markdown(body.join("\n"));
+  let item, paragraph = false, nextFence = 0;
+  for (const { index, text } of prose) {
+    if (!text.trim()) continue;
+    let separated = !body[index - 1]?.trim();
+    while (blocks[nextFence]?.start < index) {
+      const { start } = blocks[nextFence++];
+      // A fence ends the paragraph, but only a dedented fence ends the list.
+      if (item && body[start].search(/\S/) >= item.content) item.lazy = false;
+      else item = undefined;
+      paragraph = false;
+      separated = true;
+    }
+    const indent = text.search(/\S/);
+    const marker = text.trimStart().match(/^(\d{1,9}[.)]|[-+*])([ \t]+|$)/);
+    if (item && indent >= item.content) {
+      if (!marker) item.lazy = false;
+      continue;
+    }
+    if (indent >= 4) continue;
+    if (marker) {
+      // Only an ordered list starting at one can interrupt a paragraph.
+      if (paragraph && !separated && /^\d/.test(marker[1]) && !/^1[.)]$/.test(marker[1])) continue;
+      paragraph = false;
+      const padding = marker[2].length;
+      const content = indent + marker[1].length + (padding && padding <= 4 ? padding : 1);
+      // Only the next top-level sibling can distinguish a lazy one from a wrapped menu restart.
+      if (marker[1] === "2." && padding && item?.pendingRestart !== undefined) yield item.pendingRestart;
+      let pendingRestart;
+      if (marker[1] === "1." && padding && item?.ordered) {
+        if (separated || !item.lazy) yield index;
+        else pendingRestart = index;
+      }
+      item = { content, ordered: marker[1].endsWith("."), lazy: marker[1] === "1.", pendingRestart };
+    } else if (/^ {0,3}(?:#{1,6}(?:\s|$)|>|(?:-\s*){3,}$|(?:\*\s*){3,}$|(?:_\s*){3,}$)/.test(text)) {
+      item = undefined;
+      paragraph = false;
+    } else if (separated || !item) {
+      item = undefined;
+      paragraph = true;
+    } else {
+      // Without a blank line, even an unindented prompt continues the item paragraph.
+      item.lazy = false;
+    }
+  }
 }
 
 function linked(text, file, target, root) {
@@ -54,12 +106,13 @@ export function lintGateContract(root) {
     if (cells.every((s) => /^:?-+:?$/.test(s)) || cells[0] === "gate id" || cells[0] === "skill") continue;
     const error = (reason) => diagnostics.push(`${CONTRACT}:${i + 1} parse error: ${reason}`);
     if (cells.length !== (table === "gate" ? 5 : 4)) { error("wrong column count"); continue; }
-    let id, kind, file, site, literal, count;
+    let id, kind, file, site, literal, count, numbered;
     if (table === "gate") {
       [id, kind, file, site] = cells;
       if (id.split("/").length !== 2 || !id.split("/").every((s) => TOKEN.test(s)) || !["gate", "question"].includes(kind)) { error("invalid gate id or kind"); continue; }
       literal = kind === "gate" ? `gauntlet: gate=${id}` : "gauntlet: question";
       count = cells[4].match(/\btemplates=(\d+)\b/)?.[1];
+      numbered = /\bN\. rows\b/.test(cells[4]);
     } else {
       const [skill, ending, report, lineText] = cells;
       id = `${skill}/${ending}`;
@@ -83,7 +136,20 @@ export function lintGateContract(root) {
       return startsMessage && [...text.matchAll(/`([^`]+)`/g)].some(([, marker]) => marker === literal || kind === "gate" && marker.startsWith(literal + " recommended="));
     }));
     if (count ? marked.length !== Number(count) : !marked.length && !sentence) diagnostics.push(`${table} ${id} not found at ${file} ${site}`);
-    rows.push({ id, file, site, kind, start, end });
+    rows.push({ id, file, site, kind, start, end, numbered, blocks });
+  }
+  const sections = Map.groupBy(rows.filter((r) => r.numbered), (r) => `${r.file}\n${r.site}`);
+  for (const group of sections.values()) {
+    const { file, site, blocks } = group[0];
+    const gates = group.map((r) => r.id).join(", ");
+    const report = (line, reason) => diagnostics.push(`${file}:${line} ${site} (${gates}): ${reason}`);
+    for (const block of blocks) {
+      if (block.lang && !/^(?:text|markdown|md)$/i.test(block.lang)) continue;
+      if (/^1\.\s/.test(block.first)) report(block.start + 1, "bare numbered menu lacks a leading separator line such as Pick one: inside the fence");
+      for (const index of mergedMenuRestarts(block.body)) {
+        report(block.start + 2 + index, "menu restart merges with the preceding ordered list; put a separator in its own block");
+      }
+    }
   }
   for (const file of new Set(rows.filter((r) => r.kind).map((r) => r.file))) {
     if (!linked(read(file), file, MENU, root)) diagnostics.push(`${file}: no resolving menu-layout citation`);

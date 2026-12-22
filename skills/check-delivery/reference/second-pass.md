@@ -72,6 +72,14 @@ Return `comment due: yes` and `write: comment` for a changed report, otherwise `
 | No open entry and final move eligible | Show the final prompt, not the entry menu. |
 | Otherwise, including entries `not checked` | When a comment is due, show the ordinary two-row prompt for the evidence comment alone and apply the [second-pass approval reread](#second-pass-approval-reread) on approval before posting. Otherwise report `already recorded` without a gate. Name every reason the final move is unavailable. |
 
+Before rendering each turn, apply the [confirmation report contract](../SKILL.md#confirmation-gate-and-the-batched-write) to the fixed comment actually on offer. In the asking session, check the displayed block against the exact payload to post. For helper reports, apply [report admission](batch.md#dispatch) to that copy; reject a mismatch rather than filling it from the private handoff.
+
+| Offer | Comment to check and display |
+|---|---|
+| Evidence alone or due evidence in the [entry menu](#entry-menu) | Match the complete evidence payload. Require no step result or human confirmation before the pick that supplies it. On a fresh offer after confirmation, use the updated evidence. |
+| [Final prompt](#final-prompt) | Only after resolving eligibility and destination, match the finalized closing payload for that destination, regardless of `comment due`. |
+| No fixed comment on offer | Require no comment block. |
+
 ### Second-pass approval reread
 
 Apply the [approval reread](batch.md#approval-reread) in the asking session before a picked step, evidence comment or final write. Keep its terminal stop and Repository proof rerun. In its ticket comparison, compare the normalized rows, entries and status with the handoff: rows are its AC texts, entries the Integration items and the rows sorted out of the acceptance list. Re-present the gate without writing on changed ticket inputs. Confirm that the handoff's same-SHA record is still trusted and that the delivered status is still reached or switched off; stop without writing when either requirement fails. From the re-fetched comments, select the latest trusted record for the shipped commit using [Records and pass selection](#records-and-pass-selection). On changed landing evidence, cancel as the ordinary reread does, with `evidence changed after approval: <what changed>`.
@@ -84,11 +92,13 @@ Follow the [post menu](../../gatekeep-pr/reference/menus.md#post) and [menu layo
 
 Do not include confirmations in row 1. Put the manual confirmation row, when applicable, after the single actions. End with a row that runs nothing. List blocked steps and other open entries below the rows, unnumbered, with each reason and what must happen before the next run. With no step or comment on offer, omit the recommendation and `recommended=1`; render just the applicable confirmation row and the last row, or the last row alone. Picking the last row alone settles as `already recorded` when it was the only row, otherwise `declined`.
 
+On every render and rerender, even without a recommendation, explain that the reply can be one number or comma-separated numbers. Then leave a blank line and put `Pick one:` directly above row `1.`.
+
 ### Confirm entries
 
 Offer `confirm that the listed entries were checked or done by hand` only for due open entries needing a test or check on an environment that the session could not perform and a human can confirm. List them together; ask no separate question per entry. Accept a typed statement for any named, due, manually confirmable open entry, even one with a step on offer; do not run that step. For both forms exclude entries waiting for deploy, entries with inconclusive proof, and before-deploy entries without current older-commit proof or whose deploy already happened.
 
-A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. No open entries remain: show `1. approve the write` and `2. decline` for the evidence comment alone. On approval, apply the [second-pass approval reread](#second-pass-approval-reread) again before posting. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
+A pick confirms every listed entry; a statement confirms only those named. Show each as `done - human confirmation` and carry that label into the evidence comment. With another action picked, include confirmations in its comment. With confirmation alone, show the menu again for remaining open entries. With no open entries left, put `Pick one:` directly above `1. approve the write` and `2. decline` for the evidence comment alone. On approval, apply the [second-pass approval reread](#second-pass-approval-reread) again before posting. Whenever a picked step or human confirmation made an entry `done`, withhold the final move in this run and say in the closing lines that another `/skill:check-delivery <ref>` decides it.
 
 ### Take a pick
 
@@ -113,6 +123,7 @@ When no production is named, assume delivery instead; do not ask whether it is l
 Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`. Show the report and one sentence stating every row is proven, every entry is done and what production's proof showed. For unnamed production use the delivery summary above instead. Follow [menu layout](../../gauntlet/menu-layout.md):
 
 ```text
+Pick one:
 1. <final status name> - post the closing comment and move the ticket [recommended]
 2. decline
 ```
@@ -136,6 +147,7 @@ After stage 3 the helper runs the named production proof. Offer continuation onl
 Otherwise return to the ordinary two-row prompt. For the offer, read [menu layout](../../gauntlet/menu-layout.md). Start the message with `gauntlet: gate=check-delivery/confirmation-gate recommended=1`, show the first-pass report and exact write, then offer:
 
 ```text
+Pick one:
 1. approve the write and continue to the second pass [recommended]
 2. approve the write
 3. decline

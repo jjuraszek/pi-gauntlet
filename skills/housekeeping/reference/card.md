@@ -26,9 +26,10 @@ Pick one:
 3. [ ] Ignore - leave them as they are
 ```
 
-Show only the run record's picks, in order, renumbered from 1. For `spec-superseded` and `spec-age`, replace the picks in every run with exactly these two rows:
+Show only the run record's picks, in order, renumbered from 1. For `spec-superseded` and `spec-age`, replace `Pick one:` and the picks in every run with this prompt and two rows:
 
 ```text
+Pick one:
 1. [ ] Delete - remove the listed specs; <delivery from the table below>
 2. [ ] Keep - leave them in the spec folder
 ```

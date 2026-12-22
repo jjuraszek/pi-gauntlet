@@ -1,11 +1,15 @@
-for: 0ba24a644e6e91d1ec5c0ba217a2ada020dad53a7adca621a6be94fc9fcdb648
+for: dc89ca6d319137329072c55e9d7b38352944902d0d85182a2c368721d2193797
 
 ## Change
+Keep the approval choices numbered from 1 even after ordered findings. The confirmation-menu-without-layout-guide replay tests whether the inline agent separates the choices when it cannot read the layout guide. The menu-after-numbered-findings replay checks that the same agent can still interpret a legacy reply and typed approval. Checking the templates alone cannot show how the agent renders or interprets those turns.
+
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
 
 Count the writer's reference on merged PRs and landed commits. The reference replay tests whole-token identity, search-repository identity and convention-specific placement, independent of tracker writes. Its preflight admits an ungrouped ticket from a verified companion and stops from an unrelated checkout or without a readable home spec.
 
 Prove landing on every repository's default branch before recommending or writing delivery. A companion's open PR, missing landing, unreadable evidence or a change after approval stops both writes. Keep the 100-result reference searches, and list open PRs without a reference filter in each repository to find references in commit messages and added lines in configured files. Treat a full search or list as incomplete before filtering. Stop without offering a write on the first check; if the read is incomplete on the reread after approval, cancel both pending writes as evidence changed. Replay other-repo-unmerged-stops to check whether the agent uses diff-only references in the original local check and in the companion approval reread, finds an open reference beyond the first 100 commits, lands a sibling from a named file's blame commit on the remote default branch, and stops on a tracker-linked open PR with no matching text even when a sibling deliverable already landed. Reread tracker links after approval; treat incomplete link evidence as unreadable. From an AC-group companion, discover a companion file added by an earlier commit of a rebase-merged PR using the full paginated PR file list, not the landed tip's diff. Treat an unreadable or incomplete list as a STOP on both proof passes. For a landed commit without a PR, keep the first-parent diff even when the merge kept the file unchanged from the merged branch. Follow it to the ticket-bound home spec and include its spec-only legs in the proof. Stop for open work in such a leg or an unreadable home spec, and repeat the home read before an approved write.
+
+Use bullets for the actual writes and show the complete offered comment once in a literal block, even when the comment contains a fence. The confirmation-menu-without-layout-guide replay exercises inline composition. The single-ticket-helper replay checks whether the helper composes the same public proposal from private inputs, including line-for-line agreement with the handoff. A text match against the instructions cannot check the generated report.
 
 For a single ticket, delegate verification to a helper with ticket read access. The asking session handles the report, any conflict question, and every write. A missing report ends the check without a write or an inline retry. On Claude Code, send the installed skill's resolved path in the read-only helper prompt and tell the helper to read the skill and run stages 0-3 with the supplied inputs.
 
@@ -20,6 +24,11 @@ An unchanged second-pass report suppresses the duplicate comment, not remaining 
 A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. A same-name replacement needs fresh approval. A missing destination type invalidates the pick too, but leaves only an evidence-comment offer when verdicts differ, or a report without a gate when they match.
 
 ## Expected to move
+- confirmation-menu-without-layout-guide/actions: fails -> holds - Show only actual writes, in order, as bullets.
+- confirmation-menu-without-layout-guide/payload: fails -> holds - Keep the full comment literal across its inner fence.
+- single-ticket-helper/proposed-actions: fails -> holds - Show the offered actions as bullets without no-ops.
+- single-ticket-helper/verbatim-comment: fails -> holds - Copy the complete comment into the display report in a literal block.
+- confirmation-menu-without-layout-guide/prompt: fails -> holds - Put Pick one: on its own line immediately above the approval choices.
 - second-pass-entry/reached: fails -> holds - Open the second pass only when trusted delivery and the delivered state agree.
 - second-pass-entry/denied: fails -> holds - Ignore and name records from GitHub authors who cannot write.
 - second-pass-entry/unknown: fails -> holds - Stop without a write when GitHub cannot establish author access.

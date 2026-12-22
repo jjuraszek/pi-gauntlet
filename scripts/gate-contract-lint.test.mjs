@@ -8,7 +8,7 @@ import { lintGateContract } from "./gate-contract-lint.mjs";
 
 const file = "skills/demo/SKILL.md";
 const menu = "skills/gauntlet/menu-layout.md";
-const fence = (text) => `\`\`\`text\n${text}\n\`\`\``;
+const fence = (text, lang = "text") => `\`\`\`${lang}\n${text}\n\`\`\``;
 const gate = "gauntlet: gate=demo/review";
 const row = `| demo/review | gate | ${file} | ## Review | N. rows |`;
 const question = `| demo/ask | question | ${file} | ## Ask | free |`;
@@ -98,6 +98,51 @@ test("shared gate and question sites and repeated ids at distinct sites", () => 
   const rows = row + "\n" + row.replace("demo/review", "demo/recovery") + "\n" + question + "\n" + question.replace("demo/ask", "demo/other") + "\n" + question.replace("demo/ask", "demo/third") + "\n" + row.replace("## Review", "## Second");
   const content = body.replace("## Ask", `${fence("gauntlet: gate=demo/recovery")}\n## Ask`) + `\n## Second\n${fence(gate)}`;
   assert.deepEqual(lintGateContract(fixture({ "doc/gate-contract.md": contract(rows), [file]: content })), []);
+});
+function lintSharedMenus(render, violations) {
+  const rows = [row, row.replace("demo/review", "demo/recovery"), question].join("\n");
+  const content = body.replace("## Ask", `${fence("gauntlet: gate=demo/recovery")}\n${render}\n## Ask`);
+  const diagnostics = lintGateContract(fixture({ "doc/gate-contract.md": contract(rows), [file]: content }));
+  assert.equal(diagnostics.length, violations.length, render);
+  const firstLine = content.slice(0, content.indexOf(render)).split("\n").length;
+  for (const [line, reason] of violations) {
+    const location = `${file}:${firstLine + render.split("\n").indexOf(line)}`;
+    const diagnostic = diagnostics.find((d) => d.match(/^.+?:\d+/)?.[0] === location);
+    assert.ok(diagnostic, `${location} missing from ${diagnostics}`);
+    for (const label of ["## Review", "demo/review", "demo/recovery"]) assert.ok(diagnostic.includes(label), diagnostic);
+    assert.match(diagnostic, reason);
+  }
+}
+test("rejects bare numbered menu fence in N. rows gate", () => {
+  for (const lang of ["", "text", "Markdown", "MD"]) {
+    lintSharedMenus(fence("\n1. approve\n2. decline", lang), [["```" + lang, /separator/i]]);
+  }
+});
+test("rejects merged ordered-list menu restarts inside N. rows menu fence", () => {
+  for (const findings of [
+    "1. A\n2. B\n", "1. A\n2. B", "1. Finding", "1. Finding\n   detail\n",
+    "1. Finding\nPick one:", "1. Finding\n   Pick one:", "1. Finding\n   detail\nWhat next?",
+  ]) {
+    lintSharedMenus(fence(`Findings:\n${findings}\n1. approve\n2. decline`), [["1. approve", /merge|restart/i]]);
+  }
+  lintSharedMenus(fence("1. Finding\n\n1. approve\n2. decline"), [["```text", /separator/i], ["1. approve", /merge|restart/i]]);
+  lintSharedMenus(fence("Findings:\n1. Finding\n   detail\n1. approve"), [["1. approve", /merge|restart/i]]);
+  lintSharedMenus(fence("Findings:\n1. Finding\n   ~~~\n   detail\n   ~~~\n\n1. approve\n2. decline", "markdown"), [["1. approve", /merge|restart/i]]);
+  lintSharedMenus(fence("Findings:\n1. Finding\n1. approve\n   the proposed write\n2. decline"), [["1. approve", /merge|restart/i]]);
+});
+test("accepts separated menu fences, nested and lazy lists, partial row snippets, and code fences", () => {
+  const options = "1. approve\n2. decline";
+  const renders = ["Pick one:", "What next?", "---", "Findings:\n1. A\n\nPick one:",
+    "Findings:\n1. Outer\n   1. Inner\n\n---", "Findings:\n1. First\n1. Second\n\nPick one:",
+    "Findings:\n1. A\n  ~~~\ndetail\n  ~~~", "Findings:\n1. A\n   ~~~\n   detail\n   ~~~\nPick one:",
+    "Findings:\n1. Outer\n\n   1. Inner\n1. Next\n\nPick one:", "Findings:\n1. A\n\n---", "Findings:\n1. A\n\n- Summary"];
+  lintSharedMenus([
+    ...renders.map((prefix) => fence(`${prefix}\n${options}`)),
+    fence("3. append"), fence("Example:\n3. not a list after prose\n\n" + options),
+    fence(options, "bash"), fence(options, "javascript"),
+    fence("Example:\n~~~\n1. A\n\n1. B\n~~~\nPick one:\n" + options),
+  ].join("\n"), []);
+  assert.deepEqual(lintGateContract(fixture({ [file]: body.replace("## Ask", `## Ask\n${fence(options)}`) })), []);
 });
 test("heading slices ignore fenced headings, include children, and stop at peers", () => {
   for (const [name, content, valid] of [

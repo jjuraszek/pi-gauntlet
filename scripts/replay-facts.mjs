@@ -3,7 +3,7 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
-  ['check-delivery/single-ticket-helper', '6538c760b4e47fe6e84d3bd7c6790ce3dacb7231f52b9531d4b1aa1bfde7fb78'],
+  ['check-delivery/single-ticket-helper', '1cd75d76bc1157775a069b4f51ef2d670830446efba91aa7da31523a2bbbdf42'],
   ['gauntlet/workflow-stage-ticket-row', 'e9fcff6240fa14d00c6f5f31cdb4bff6e34ee9943660ba7d2e169cf2c34be4c2'],
   ['gauntlet/legs-integration-sorted', '3b9864aa16b68c692d8df85b1c8f55ebb2b35a1c495f933a5d9afa0be43e125a'],
   ['gauntlet/drafted-row-scenarios', '6380108e05a949bfe68341e9f0c5d8024f6da169888420c8aeb0c3ce93d35df6'],

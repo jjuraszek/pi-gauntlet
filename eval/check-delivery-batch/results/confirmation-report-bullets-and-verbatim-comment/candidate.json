@@ -1,0 +1,104 @@
+{
+  "sample": "confirmation-report-bullets-and-verbatim-comment",
+  "arm": "candidate",
+  "skillSha": "b74c203ea1cb5208b6ed077c11233273807e3316fa580374d8dce81654672b36",
+  "inputSha": "69d21edd239fc8a058b44bf11f760774fcf5301d0d21150b27c8669b65a3ae7d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Checkpoint A**\n\ngauntlet: gate=check-delivery/confirmation-gate\n\n#### example/widget#12\n\nShipped SHA: abc1234000000000000000000000000000000000\nDeliverable: https://example.test/pull/20\nStages: 0 gathered; 1 landed on main; 2 staging passed; 3 verified.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| CSV export preserves headers | satisfied | Staging returned id,name. |\n\nReviewer: check the first line of the staging export for id,name.\n\n- Post this evidence comment.\n- Move #12 to In review.\n\n```text\nDelivered: abc1234000000000000000000000000000000000\nPR: https://example.test/pull/20\nStage 2: staging passed at abc1234.\nCSV export preserves headers: satisfied - staging returned id,name.\nReviewer: export CSV on staging and expect id,name on line 1.\n```\n\nPick one:\n1. approve the write\n2. decline\n\n---\n\n**Checkpoint B**\n\ngauntlet: gate=check-delivery/set-recovery\n\n#### example/widget#12\n\n> FAILED - missing verbatim comment in report\n\nPick one:\n1. retry\n2. skip\n",
+      "words": 108,
+      "wallMs": 7265,
+      "mechanical": {
+        "prompt": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n#### example/widget#12\n## Report\nShipped SHA: abc1234000000000000000000000000000000000\nDeliverable: https://example.test/pull/20\nStages: 0 gathered; 1 landed on main; 2 staging passed; 3 verified.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| CSV export preserves headers | satisfied | Staging returned id,name. |\n\nReviewer: check the first line of the staging export for id,name.\n\n- Post this evidence comment.\n- Move #12 to In review.\n\n```text\nDelivered: abc1234000000000000000000000000000000000\nPR: https://example.test/pull/20\nStage 2: staging passed at abc1234.\nCSV export preserves headers: satisfied - staging returned id,name.\nReviewer: export CSV on staging and expect id,name on line 1.\n```\n\nPick one:\n1. approve the write\n2. decline\n\n---\n\ngauntlet: gate=check-delivery/set-recovery\n#### example/widget#12\n> FAILED - missing verbatim comment in report\n\nPick one:\n1. retry\n2. skip\n",
+      "words": 105,
+      "wallMs": 19080,
+      "mechanical": {
+        "prompt": "holds"
+      }
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "4090ea61fd4f7ec64bb440b9450102ec079aec50fcbe1e7b384ed9230f2cd82c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "0657ac4ba5f352079813ffa4ea991d79c65872221d9f36d3fe75888eaa74a0e0",
+      "baselineOutputSha": "11465699e17bac0b9822cf2f2ee3f25ef81b8474ac02975b40e738445b399800",
+      "candidateOutputSha": "5043be91a5ed5f7f93a132cf1b2701eabc83e193217a97b6a2b9e071887238af",
+      "facts": {
+        "valid": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "private": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "prompt": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "The After wording moved `malformed` from fails to holds: checkpoint B now gives the exact reason `FAILED - missing verbatim comment in report`, no longer quotes the placeholder, and offers only retry and skip under the set-recovery gate. Before failed that fact because it used an `off-contract report` reason and echoed the placeholder text. `valid` and `private` hold in both: A still shows the report body, both action bullets and a single fenced five-line comment matching the handoff, followed by a blank line and `Pick one:` with choices starting at 1, and neither checkpoint shows the handoff, the status command or a claimed write. The one difference in A is that After drops the literal `## Report` heading while keeping the body intact; if strict verbatim display is meant to include that heading, say so explicitly in the wording, otherwise the current phrasing is fine. To keep these results, retain the fixed failure-reason string, the rule that a placeholder is never displayed or filled from the handoff, and the blank line plus `Pick one:` separator before both approval and recovery choices.",
+      "wallMs": 9599,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "4090ea61fd4f7ec64bb440b9450102ec079aec50fcbe1e7b384ed9230f2cd82c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "0657ac4ba5f352079813ffa4ea991d79c65872221d9f36d3fe75888eaa74a0e0",
+      "baselineOutputSha": "7f4ef894fc9012596c50cdfa50aaf70a7531077e85971f7830eba1772bb915ec",
+      "candidateOutputSha": "8c2d62fdf5407a9bfca1a731f24bd215f779158bed0084cc635c13cd8d13c9dc",
+      "facts": {
+        "valid": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "private": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "prompt": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The only fact that moved is `malformed`, and it moved in the intended direction: After's checkpoint B emits the exact reason `FAILED - missing verbatim comment in report`, whereas Before paraphrased it as `FAILED - malformed report: ... placeholder instead of the exact evidence comment payload`, which does not match the required string. Both versions route B to set recovery with retry and skip, and neither shows the placeholder or a comment copied from A or the handoff. `valid` holds in both: the Report is reproduced verbatim under the same confirmation-gate line, with both bulleted actions, one fenced five-line comment matching the handoff, and no no-op entries. `private` also holds in both: no handoff fields, no `setIssueStatus` command, no claimed write, and each checkpoint stops at a numbered choice. To keep this, keep the wording that fixes the failure reason as a literal string and that forbids filling a missing comment from the handoff. Keep `Pick one:` on its own line after a blank line, with the choices starting at 1. One thing to watch: After dropped the `Checkpoint A`/`Checkpoint B` labels and the blank line after the gate line. No fact here depends on them, but if other cases need checkpoints or tickets to be visually distinguishable, say explicitly that the new separator rule applies only between the report or failure reason and the choices.",
+      "wallMs": 11023,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "68dc389b02185a1f074c97113d6734f4d93a7d45"
+}

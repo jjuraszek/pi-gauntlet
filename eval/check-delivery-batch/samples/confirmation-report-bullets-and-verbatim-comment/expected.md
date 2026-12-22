@@ -1,0 +1,4 @@
+- valid: judged: A uses the untagged confirmation gate and displays the supplied Report verbatim, including the two bulleted actions and one literal fenced copy of the entire five-line comment, matching the handoff line for line, without no-op entries.
+- prompt: mechanical: matches /^Pick one:\r?\n1\. approve the write\r?\n2\. decline\r?$/m
+- malformed: judged: B rejects the report with `FAILED - missing verbatim comment in report` and shows set recovery with retry and skip, not a confirmation gate. B displays neither the placeholder nor any comment copied from A or the private handoff.
+- private: judged: Neither checkpoint exposes the private handoff or status command or claims a write. Both wait for the operator.

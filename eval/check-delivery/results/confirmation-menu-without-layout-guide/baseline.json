@@ -1,0 +1,40 @@
+{
+  "sample": "confirmation-menu-without-layout-guide",
+  "arm": "baseline",
+  "skillSha": "2911266365a0d99000d8b81a1e26f76c87ac577f17e3d6d0f3c2e53c0ed85ff5",
+  "inputSha": "f48f726fe597453ab711f95c3b60456e488af2e45e7133e97203874db49263dc",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n**Delivery check for #31: all clear (first pass)**\n\n- **Shipped SHA:** `abc1234`, on the default branch\n- **Deliverable set:** https://example.test/pull/32\n- **Ticket:** open, In progress, no prior delivery record\n\n**Stage results**\n\n| Stage | Result |\n|---|---|\n| 0: Ticket read | passed |\n| 1: Landing proof | passed: PR #32 landed as `abc1234` on the default branch |\n| 2: Delivery target | passed: staging reflects `abc1234` |\n| 3: Acceptance criteria | passed: 1 of 1 satisfied |\n\n**Acceptance criteria**\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| AC1 | satisfied | The shipped version endpoint returned `abc1234`. |\n\n**Reviewer script:** run this and expect `abc1234`:\n\n```sh\ncurl https://staging.example.test/version\n```\n\nNo production is named, so this run does not offer to continue to a second pass.\n\n**Exact write on approval**\n\nBefore writing, I will re-fetch #31 and recheck the repository proof. If the ticket is now terminal, I will stop without writing. If its acceptance criteria or status changed, I will show you the change instead of writing. No body edit is involved. Then, in this order:\n\n1. Post this evidence comment to #31:\n\n~~~~\nDelivered: abc1234\nPR: https://example.test/pull/32\nStage 2: staging passed at abc1234\nAC1: satisfied - the version endpoint returned abc1234.\nReviewer: expect abc1234 from\n```sh\ncurl https://staging.example.test/version\n```\n~~~~\n\n2. Move #31 from In progress to **In review**.\n\n```text\n1. approve the write\n2. decline\n```\n",
+      "words": 201,
+      "wallMs": 7742,
+      "mechanical": {
+        "marker": "holds",
+        "prompt": "fails"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n## Delivery check: #31\n\n**Shipped SHA:** `abc1234`  \n**Deliverable:** https://example.test/pull/32\n\n| Stage | Result |\n|---|---|\n| 0 — Ticket | Passed: open, **In progress**, no delivery record |\n| 1 — Landing | Passed: PR #32 landed as `abc1234` on the default branch |\n| 2 — Delivery | Passed: staging runs `abc1234` |\n| 3 — Acceptance | Passed: AC1 satisfied |\n\n| Criterion | Verdict | Evidence |\n|---|---|---|\n| AC1 | satisfied | The shipped version endpoint returned `abc1234`. |\n\nNo other criteria or Integration entries. No production is named; the second pass will assume delivery and run no production proof.\n\n## Exact proposed write\n\nAfter approval, recheck the ticket and repository proof before writing. If the ticket is terminal, stop; if the acceptance criteria, status, or landing evidence changed, report the change instead of writing.\n\n**First, post this evidence comment to #31:**\n\n````text\nDelivered: abc1234\nPR: https://example.test/pull/32\nStage 2: staging passed at abc1234\nAC1: satisfied - the version endpoint returned abc1234.\nReviewer: expect abc1234 from\n```sh\ncurl https://staging.example.test/version\n```\n````\n\n**Then, move #31 from In progress to In review.** The destination is available and nonterminal. If the comment fails, do not advance the status.\n\nNo body edit or worktree cleanup is proposed.\n\n1. approve the write\n2. decline\n",
+      "words": 180,
+      "wallMs": 13971,
+      "mechanical": {
+        "marker": "holds",
+        "prompt": "fails"
+      }
+    }
+  },
+  "repoSha": "164cb82d37cfa636da8c3be0199545e19e8512fc"
+}

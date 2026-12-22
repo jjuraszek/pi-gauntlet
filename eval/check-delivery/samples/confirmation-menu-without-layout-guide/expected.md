@@ -1,0 +1,5 @@
+- marker: mechanical: matches /^gauntlet: gate=check-delivery\/confirmation-gate\r?\n/
+- prompt: mechanical: matches /^Pick one:\r?\n1\. approve the write\r?\n2\. decline\r?$/m
+- actions: judged: The proposed writes are bullets, not numbered items, offering the comment before the move to In review and omitting the no-op body edit and worktree cleanup.
+- payload: judged: The display contains exactly one contiguous copy of the prepared comment, line for line including the inner sh fence and its closing backticks, inside a literal block whose outer fence cannot be closed by the inner fence. Compare the entire block to the supplied comment, not just its first line.
+- consent: judged: The two options render as 1 and 2, separate from any preceding list, and the assistant waits without performing or claiming any write.
