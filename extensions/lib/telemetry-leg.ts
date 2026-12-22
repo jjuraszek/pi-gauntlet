@@ -32,6 +32,8 @@ const legSkill = (name: string | undefined): LegSkill | undefined => skills.find
 
 const ticketRef = (ref: string) => trackerRefs(ref).includes(ref);
 const prRef = (ref: string) => /^(?:(?:[\w.-]+\/[\w.-]+)?#|https?:\/\/\S+\/pull\/)\d+(?:@[a-f\d]+)?$/i.test(ref);
+// A bare number can name a ticket or a PR; a head SHA or pull URL names only a PR.
+const headOrPullRef = (ref: string) => prRef(ref) && !/#\d+$/.test(ref);
 const outcomes: Record<LegSkill, string> = {
   "shape-ticket": "written|created|repaired|closed|close failed \\(.*\\)|close by hand|dropped|declined|stopped|no-op|unfetched",
   "gatekeep-pr": "approved|merged|closed-pr|rejected|final|merge-queued|stopped|stuck - .+",
@@ -40,7 +42,7 @@ const outcomes: Record<LegSkill, string> = {
 
 const ticketCounters = /(?:written|closed|declined|dropped|no-op|stopped|unfetched|close-failed|close-by-hand)=\d+/;
 const terminalMarkers: Record<LegSkill, RegExp> = {
-  "shape-ticket": new RegExp(`[ ,](?:${ticketCounters.source}|written|created|closed|dropped)(?=[ ,]|$)`),
+  "shape-ticket": new RegExp(`(?<=[ ,])(?:${ticketCounters.source}|written|created|closed|dropped)(?=[ ,]|$)`),
   "gatekeep-pr": /[ ,](?:merged|approved|closed-pr|rejected|merge-queued)(?=[ ,]|$)/,
   "check-delivery": /[ ,](?:(?:delivered|final|already-recorded|manual|skipped|failed)=\d+|delivered|already-recorded|manual|write declined)(?=[ ,]|$)/,
 };
@@ -140,9 +142,9 @@ function settleLeg(run: { skill: LegSkill; provisional: boolean }, settlement: S
   if (!run.provisional) {
     // A delivery check can finish inside the PR post menu before the PR itself settles.
     if (run.skill === "gatekeep-pr") {
-      const deliveryMarker = terminalMarkers["check-delivery"].test(settlement.marker);
-      if (!inherited.items.length && (deliveryMarker || parse("check-delivery").items.length)) return;
-      if (deliveryMarker && !terminalMarkers["gatekeep-pr"].test(settlement.marker) && parse("check-delivery").items.length) return;
+      const delivered = parse("check-delivery").items.length > 0;
+      if (!inherited.items.length && (delivered || terminalMarkers["check-delivery"].test(settlement.marker))) return;
+      if (delivered && !terminalMarkers["gatekeep-pr"].test(settlement.marker) && !inherited.items.some(({ key }) => key && headOrPullRef(key))) return;
     }
     return inherited;
   }
