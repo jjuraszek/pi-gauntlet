@@ -35,12 +35,19 @@ function markdown(text) {
 }
 
 function* mergedMenuRestarts(body) {
-  let item, paragraph = false, previous = -1;
-  for (const { index, text } of markdown(body.join("\n")).prose) {
-    if (index !== previous + 1) { item = undefined; paragraph = false; } // Inner fence.
-    previous = index;
+  const { blocks, prose } = markdown(body.join("\n"));
+  let item, paragraph = false, nextFence = 0;
+  for (const { index, text } of prose) {
     if (!text.trim()) continue;
-    const blank = !body[index - 1]?.trim();
+    let separated = !body[index - 1]?.trim();
+    while (blocks[nextFence]?.start < index) {
+      const { start } = blocks[nextFence++];
+      // A fence ends the paragraph, but only a dedented fence ends the list.
+      if (item && body[start].search(/\S/) >= item.content) item.lazy = false;
+      else item = undefined;
+      paragraph = false;
+      separated = true;
+    }
     const indent = text.search(/\S/);
     const marker = text.trimStart().match(/^(\d{1,9}[.)]|[-+*])([ \t]+|$)/);
     if (item && indent >= item.content) {
@@ -50,7 +57,7 @@ function* mergedMenuRestarts(body) {
     if (indent >= 4) continue;
     if (marker) {
       // Only an ordered list starting at one can interrupt a paragraph.
-      if (paragraph && !blank && /^\d/.test(marker[1]) && !/^1[.)]$/.test(marker[1])) continue;
+      if (paragraph && !separated && /^\d/.test(marker[1]) && !/^1[.)]$/.test(marker[1])) continue;
       paragraph = false;
       const padding = marker[2].length;
       const content = indent + marker[1].length + (padding && padding <= 4 ? padding : 1);
@@ -58,14 +65,14 @@ function* mergedMenuRestarts(body) {
       if (marker[1] === "2." && padding && item?.pendingRestart !== undefined) yield item.pendingRestart;
       let pendingRestart;
       if (marker[1] === "1." && padding && item?.ordered) {
-        if (blank || !item.lazy) yield index;
+        if (separated || !item.lazy) yield index;
         else pendingRestart = index;
       }
       item = { content, ordered: marker[1].endsWith("."), lazy: marker[1] === "1.", pendingRestart };
     } else if (/^ {0,3}(?:#{1,6}(?:\s|$)|>|(?:-\s*){3,}$|(?:\*\s*){3,}$|(?:_\s*){3,}$)/.test(text)) {
       item = undefined;
       paragraph = false;
-    } else if (blank || !item) {
+    } else if (separated || !item) {
       item = undefined;
       paragraph = true;
     } else {

@@ -127,12 +127,14 @@ test("rejects merged ordered-list menu restarts inside N. rows menu fence", () =
   }
   lintSharedMenus(fence("1. Finding\n\n1. approve\n2. decline"), [["```text", /separator/i], ["1. approve", /merge|restart/i]]);
   lintSharedMenus(fence("Findings:\n1. Finding\n   detail\n1. approve"), [["1. approve", /merge|restart/i]]);
+  lintSharedMenus(fence("Findings:\n1. Finding\n   ~~~\n   detail\n   ~~~\n\n1. approve\n2. decline", "markdown"), [["1. approve", /merge|restart/i]]);
   lintSharedMenus(fence("Findings:\n1. Finding\n1. approve\n   the proposed write\n2. decline"), [["1. approve", /merge|restart/i]]);
 });
 test("accepts separated menu fences, nested and lazy lists, partial row snippets, and code fences", () => {
   const options = "1. approve\n2. decline";
   const renders = ["Pick one:", "What next?", "---", "Findings:\n1. A\n\nPick one:",
     "Findings:\n1. Outer\n   1. Inner\n\n---", "Findings:\n1. First\n1. Second\n\nPick one:",
+    "Findings:\n1. A\n  ~~~\ndetail\n  ~~~", "Findings:\n1. A\n   ~~~\n   detail\n   ~~~\nPick one:",
     "Findings:\n1. Outer\n\n   1. Inner\n1. Next\n\nPick one:", "Findings:\n1. A\n\n---", "Findings:\n1. A\n\n- Summary"];
   lintSharedMenus([
     ...renders.map((prefix) => fence(`${prefix}\n${options}`)),
