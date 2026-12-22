@@ -329,6 +329,8 @@ deliverable set, stage results (including any skip), the per-AC verdict
 table with evidence, the reviewer script, and the exact write about to
 happen.
 
+**Confirmation report (inline and helper `## Report`).** List only the proposed write actions, in execution order, as bullets, never numbered steps. Omit no-ops such as `Body edit: none` and `Worktree cleanup: none` entirely. For each fixed comment on offer, show one exact contiguous copy of the text to post, not a summary or placeholder. Put it in a literal fenced block with a delimiter longer than any run of that fence character in the comment. Keep the fence outside the payload.
+
 For `pass: second`, use [Second-pass entries](reference/second-pass.md#second-pass-entries) to settle entries, then use [Second-pass comment and gate](reference/second-pass.md#second-pass-comment-and-gate) instead of the first-pass prompt and write. On the first pass, check whether `production` is named by reading the overrides at the recorded `verified revision` (`git show <verified revision>:<path>`), not the checkout. When named, check [First-pass continuation](reference/second-pass.md#first-pass-continuation). If eligible, use that gate and its reply mapping instead of the ordinary prompt below. Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 Leave a blank line between the report and this prompt:

@@ -72,6 +72,14 @@ Return `comment due: yes` and `write: comment` for a changed report, otherwise `
 | No open entry and final move eligible | Show the final prompt, not the entry menu. |
 | Otherwise, including entries `not checked` | When a comment is due, show the ordinary two-row prompt for the evidence comment alone and apply the [second-pass approval reread](#second-pass-approval-reread) on approval before posting. Otherwise report `already recorded` without a gate. Name every reason the final move is unavailable. |
 
+Before rendering each turn, apply the [confirmation report contract](../SKILL.md#confirmation-gate-and-the-batched-write) to the fixed comment actually on offer. In the asking session, check the displayed block against the exact payload to post. For helper reports, apply [report admission](batch.md#dispatch) to that copy; reject a mismatch rather than filling it from the private handoff.
+
+| Offer | Comment to check and display |
+|---|---|
+| Evidence alone or due evidence in the [entry menu](#entry-menu) | Match the complete evidence payload. Require no step result or human confirmation before the pick that supplies it. On a fresh offer after confirmation, use the updated evidence. |
+| [Final prompt](#final-prompt) | Only after resolving eligibility and destination, match the finalized closing payload for that destination, regardless of `comment due`. |
+| No fixed comment on offer | Require no comment block. |
+
 ### Second-pass approval reread
 
 Apply the [approval reread](batch.md#approval-reread) in the asking session before a picked step, evidence comment or final write. Keep its terminal stop and Repository proof rerun. In its ticket comparison, compare the normalized rows, entries and status with the handoff: rows are its AC texts, entries the Integration items and the rows sorted out of the acceptance list. Re-present the gate without writing on changed ticket inputs. Confirm that the handoff's same-SHA record is still trusted and that the delivered status is still reached or switched off; stop without writing when either requirement fails. From the re-fetched comments, select the latest trusted record for the shipped commit using [Records and pass selection](#records-and-pass-selection). On changed landing evidence, cancel as the ordinary reread does, with `evidence changed after approval: <what changed>`.

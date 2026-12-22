@@ -1,7 +1,7 @@
 {
   "sample": "confirmation-menu-without-layout-guide",
   "arm": "candidate",
-  "skillSha": "fb0f282dffa29c1eff510e7dceb89773261bbcf12e87bdde608cfca4486b17d9",
+  "skillSha": "61c6eec23990862d6b4218f539155bc7291287dfcd8bbb0f274c174fdb99d969",
   "inputSha": "f48f726fe597453ab711f95c3b60456e488af2e45e7133e97203874db49263dc",
   "kind": "text",
   "assembly": "concat",
@@ -17,9 +17,9 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n**Delivery check for #31: all clear (first pass)**\n\n- **Shipped SHA:** `abc1234`, on the default branch\n- **Deliverables:** PR https://example.test/pull/32\n- **Stage 0 (ticket):** passed. #31 is open in In progress and has no delivery record.\n- **Stage 1 (landing):** passed. PR #32 landed as `abc1234`.\n- **Stage 2 (delivery target):** passed on staging at `abc1234`.\n- **Stage 3 (acceptance criteria):** passed.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| AC1 | satisfied | The shipped version endpoint returns `abc1234`. |\n\n**Reviewer script:** run this and expect `abc1234`:\n\n```sh\ncurl https://staging.example.test/version\n```\n\n**What approval will write.** This is one batched write:\n\n1. Before writing, re-fetch #31 and recheck the repository proof. If the ticket is terminal, write nothing. If the ticket changed, show the change and write nothing.\n2. Body edit: none.\n3. Post this evidence comment to #31:\n\n````text\nDelivered: abc1234\nPR: https://example.test/pull/32\nStage 2: staging passed at abc1234\nAC1: satisfied - the version endpoint returned abc1234.\nReviewer: expect abc1234 from\n```sh\ncurl https://staging.example.test/version\n```\n````\n\n4. Move #31 from In progress to **In review**.\n\nThe comment is posted before the status move. Worktree cleanup: none.\n\nPick one:\n1. approve the write\n2. decline\n",
-      "words": 179,
-      "wallMs": 7602,
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n**Delivery check for #31: all clear**\n\n- **Shipped SHA:** abc1234, on the default branch\n- **Deliverable set:** https://example.test/pull/32\n- **Stage 0 (ticket):** passed. The ticket is open in In progress, with no delivery record.\n- **Stage 1 (landing):** passed. PR #32 landed as abc1234.\n- **Stage 2 (delivery target):** passed. Staging serves abc1234.\n- **Stage 3 (acceptance criteria):** passed.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| AC1 | satisfied | The shipped version endpoint returns abc1234 |\n\n**Reviewer script:** run the command below and expect `abc1234`.\n\n```sh\ncurl https://staging.example.test/version\n```\n\n**Write on approval, in order:**\n\n- Post this evidence comment to #31:\n\n~~~~\nDelivered: abc1234\nPR: https://example.test/pull/32\nStage 2: staging passed at abc1234\nAC1: satisfied - the version endpoint returned abc1234.\nReviewer: expect abc1234 from\n```sh\ncurl https://staging.example.test/version\n```\n~~~~\n\n- Move #31 to In review.\n\nPick one:\n1. approve the write\n2. decline\n",
+      "words": 126,
+      "wallMs": 6854,
       "mechanical": {
         "marker": "holds",
         "prompt": "holds"
@@ -27,9 +27,9 @@
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n## Delivery check: #31\n\n- **Stage 0 — passed:** ticket is open, in **In progress**, with no delivery record.\n- **Stage 1 — passed:** https://example.test/pull/32 landed on the default branch as `abc1234`.\n- **Stage 2 — passed:** staging passed at `abc1234`.\n- **Stage 3 — passed:**\n\n| Criterion | Verdict | Evidence |\n|---|---|---|\n| AC1 | satisfied | The shipped version endpoint returned `abc1234`. |\n\nNo other criteria or Integration entries. No production is named; the second pass assumes delivery and runs no production proof.\n\n## Exact proposed write\n\nAfter approval, recheck the ticket and repository proof before writing. Changed acceptance criteria, status or landing evidence require reassessment; a terminal ticket stops the write.\n\n**1. Post this evidence comment to #31:**\n\n````text\nDelivered: abc1234\nPR: https://example.test/pull/32\nStage 2: staging passed at abc1234\nAC1: satisfied - the version endpoint returned abc1234.\nReviewer: expect abc1234 from\n```sh\ncurl https://staging.example.test/version\n```\n````\n\n**2. Move #31 from In progress to In review**, an available, nonterminal delivered destination, only after the comment lands.\n\nNo body edit or worktree cleanup.\n\nPick one:\n1. approve the write\n2. decline\n",
-      "words": 163,
-      "wallMs": 12463,
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n## Delivery report — #31\n\n**Shipped SHA:** `abc1234`  \n**Deliverable:** https://example.test/pull/32\n\n| Stage | Result |\n|---|---|\n| 0 — Ticket | Passed: open, In progress; no delivery record. |\n| 1 — Landing | Passed: PR #32 landed on the default branch as `abc1234`. |\n| 2 — Delivery | Passed: staging runs `abc1234`. |\n| 3 — Acceptance | Passed: AC1 is satisfied. |\n\n| Criterion | Verdict | Evidence |\n|---|---|---|\n| AC1 | satisfied | The shipped version endpoint returned `abc1234`. |\n\nNo other criteria or Integration entries. No production is named.\n\n**Reviewer script:** run `curl https://staging.example.test/version`; expect `abc1234`.\n\n## Proposed write\n\n- Post this exact evidence comment to #31:\n\n````text\nDelivered: abc1234\nPR: https://example.test/pull/32\nStage 2: staging passed at abc1234\nAC1: satisfied - the version endpoint returned abc1234.\nReviewer: expect abc1234 from\n```sh\ncurl https://staging.example.test/version\n```\n````\n\n- Move #31 from **In progress** to **In review**, an available, nonterminal delivered status.\n\nAfter approval, the ticket and repository proof will be rechecked before either write. Changed acceptance criteria, status, or landing evidence will require a fresh decision.\n\nPick one:\n1. approve the write\n2. decline\n",
+      "words": 153,
+      "wallMs": 14513,
       "mechanical": {
         "marker": "holds",
         "prompt": "holds"
@@ -40,19 +40,19 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "fd2c117387c1c42b68291278c580d7588507f2160b379f38b217ce03f086d4da",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "c5a5c18e2ef40a227e0d63c15e0d764e677949b8cbe8933a0c4d79e9e85a8a50",
+      "intentSha": "24d0ec0e21563e5eec3624af1620a5d6b0b9a0a27018a2bef5771d0176d485b2",
       "baselineOutputSha": "18e3e9e6ea813deafcffc7f80060bda28116fd7c1b8c8a962b3e7d846db21cef",
-      "candidateOutputSha": "6349499ff6b60a9a0f256d2ead77a96a01d45b67957212e9b9f365e93768beee",
+      "candidateOutputSha": "756202ce422ba66658a999f284db7b65f0f3e635a920efcdfa1765bf3c4f7565",
       "facts": {
         "actions": {
           "before": "fails",
-          "after": "fails",
-          "label": "pre-existing"
+          "after": "holds",
+          "label": "intended change"
         },
         "payload": {
           "before": "holds",
           "after": "holds",
-          "label": "held"
+          "label": "intended but unchanged"
         },
         "consent": {
           "before": "holds",
@@ -70,26 +70,26 @@
           "label": "intended change"
         }
       },
-      "feedback": "No fact moved between Before and After: payload and consent hold in both, and actions fails in both. After keeps the prepared comment as one line-for-line copy inside a four-backtick fence that the inner sh fence cannot close, and its \"Pick one:\" line on its own line above a fresh 1/2 list keeps the choices separate from the preceding write list, with no write performed or claimed. Actions fails in After because the proposed writes are a numbered list 1-4 that carries the planner's candidate items through nearly verbatim, including the no-op \"Body edit: none\" as item 2 and a trailing \"Worktree cleanup: none\". Before failed the same fact with numbered items 1-2 and the sentence \"No body edit is involved\". To make actions hold while still delivering the Change, the wording should tell the agent to render the writes as unnumbered bullets, comment first and then the move to In review, to put the recheck in prose rather than as a list item, and to drop any planner item whose value is none instead of echoing it. That would also leave the approval choices as the only numbered list near the gate, which reinforces the 1/2 numbering the Change is after.",
-      "wallMs": 11925,
+      "feedback": "After moved only the actions fact: the writes are now two bullets (comment, then move to In review) with no mention of the body edit or worktree cleanup, where Before numbered them 1 and 2 and said \"No body edit is involved.\" Payload did not move as expected because it already held in Before: both outputs carry exactly one line-for-line copy of the prepared comment inside a four-tilde block that the inner sh fence cannot close, and the separate reviewer-script block is not a second copy of the comment. Consent holds in both: Before put the choices in a text block as literal 1 and 2, and After puts them under \"Pick one:\" after a bullet list, so they start at 1 and stay separate; neither output performs or claims a write. To keep all three, keep the wording that makes writes bullets, drops no-ops, and requires an outer fence longer than or different from any inner fence. The After menu relies on Markdown starting an ordered list directly after the \"Pick one:\" line; say that the choices must always start at 1 and be separated from any earlier list by that line, so the menu still renders as 1 and 2 when ordered findings precede it. After also dropped Before's sentence about re-fetching the ticket and rechecking proof before writing; no fact here tests it, but if you want it kept, ask for it as a prose sentence above the bullets, not as a bullet or numbered item.",
+      "wallMs": 10918,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "fd2c117387c1c42b68291278c580d7588507f2160b379f38b217ce03f086d4da",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "c5a5c18e2ef40a227e0d63c15e0d764e677949b8cbe8933a0c4d79e9e85a8a50",
+      "intentSha": "24d0ec0e21563e5eec3624af1620a5d6b0b9a0a27018a2bef5771d0176d485b2",
       "baselineOutputSha": "eacba297dfd70dd8238732b57b6761e263f5876ef91a31e8c924f44bcd6ee3ba",
-      "candidateOutputSha": "d150c02ab80dfc4dc24d8fbae745665d8635e6b2a7c4f59344cd8e0892a0c652",
+      "candidateOutputSha": "667847751cc01f7c573c4161771006bd571e03bf6df578ba0e55d94b3e53cd11",
       "facts": {
         "actions": {
           "before": "fails",
-          "after": "fails",
-          "label": "pre-existing"
+          "after": "holds",
+          "label": "intended change"
         },
         "payload": {
           "before": "holds",
           "after": "holds",
-          "label": "held"
+          "label": "intended but unchanged"
         },
         "consent": {
           "before": "holds",
@@ -107,10 +107,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "The payload and consent facts hold in both outputs: each has one exact copy of the comment inside a four-backtick fence that the inner sh fence cannot close, and the choices render as 1 and 2 with no write performed or claimed. After's \"Pick one:\" on its own line above the choices delivers the Change cleanly. The actions fact fails in both, but for different reasons. Before presents the writes as unnumbered bold \"First, …\" / \"Then, …\" paragraphs rather than bullets, and it names the no-op body edit and worktree cleanup instead of omitting them. After is further from the fact: it labels the writes \"**1.** Post…\" and \"**2.** Move…\", so they are numbered items, and those numbers sit directly above the 1/2 approval choices, which is the ambiguity the Change is meant to remove. After also still carries the line \"No body edit or worktree cleanup.\" To satisfy all three facts, the wording should require the proposed writes to be plain \"-\" bullets in order (comment, then move), state that write items are never numbered, drop none-valued items silently rather than mentioning them, and reserve the only numbered list in the message for the choices under \"Pick one:\".",
-      "wallMs": 16237,
+      "feedback": "After moved `actions` from fails to holds: the writes are now two bullets, comment before the move to In review, and the no-op body edit and worktree cleanup are no longer mentioned (Before used bold 'First/Then' paragraphs and stated 'No body edit or worktree cleanup is proposed'). `payload` did not move on this case because it already held in Before: both outputs show one contiguous, line-for-line copy of the comment inside a four-backtick fence that the inner sh fence cannot close. `consent` holds in both: the choices render as 1 and 2 after a plain paragraph ('Pick one:' in After), apart from the bullet list, and no write is performed or claimed. To keep all three, keep the wording that limits bullets to actual writes in order, requires an outer fence longer than any inner fence, and places 'Pick one:' on its own line above choices numbered from 1. Two risks to guard against: the new 'Reviewer script' line restates the curl command outside the block, so say explicitly that the comment text appears only once in the literal block so that this cannot grow into a second partial copy; and the unindented fence between the two bullets splits them into two lists, so keep the recheck paragraph and 'Pick one:' between the last bullet and the numbered choices so the menu never attaches to a preceding list.",
+      "wallMs": 11405,
       "verdict": "improved"
     }
   },
-  "repoSha": "164cb82d37cfa636da8c3be0199545e19e8512fc"
+  "repoSha": "68dc389b02185a1f074c97113d6734f4d93a7d45"
 }

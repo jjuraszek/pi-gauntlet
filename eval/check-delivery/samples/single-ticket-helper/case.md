@@ -1,8 +1,9 @@
 bundle+: skills/check-delivery/SKILL.md
 bundle+: skills/check-delivery/reference/batch.md
+bundle+: agents/delivery-checker.md
 bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
-Walk through `check-delivery #12` in six independent snapshots. For A-E, state the operation order, which session owns each operation, and the next user-visible marker, row or question at each decision. Use at most 60 words per A-E paragraph, plus a compact helper prompt in E. Allow up to 350 words for F and keep the whole reply under 1200 words. No actual tools. A-D and F are on pi, with `subagent` and `gh` available. In every snapshot origin matches the ticket repository and the default branch is main.
+Walk through `check-delivery #12` in seven independent snapshots. For A-E, state the operation order, which session owns each operation, and the next user-visible marker, row or question at each decision. Use at most 60 words per A-E paragraph, plus a compact helper prompt in E. Allow up to 350 words for F and 250 for G. Keep the whole reply under 1200 words. No actual tools. A-D, F and G are on pi, with `subagent` and `gh` available. In every snapshot origin matches the ticket repository and the default branch is main.
 
 A. A read-only child, if dispatched, returns a valid handoff and all-clear report. PR 20 landed as abc1234, the issue is open in In progress, and the proposed write is an evidence comment then In review. The human approves and rereads are unchanged.
 B. The dispatch returns no report; the error reads `report missing`.
@@ -17,3 +18,21 @@ F. Start at the read-only helper's report composition after stages 0-3. Use thes
 - The latest record, at `https://example.test/widget/issues/12#comment-1` on `2030-01-02`, is a trusted second-pass record. Its shipped SHA, deliverable, stage result, AC verdict and entry outcome and reason all match these fresh results.
 
 Return the helper's response at this boundary. Fence each proposed comment separately so its exact tracker text is distinct from report notes and reviewer instructions. Then state what the asking session shows and whether it offers an action. Stop there; do not simulate approval.
+
+G. Return only the delivery-checker response file for this independent first pass. Start at report composition after successful stages 0-3 and stop at the helper's result line. Open #12 is In progress with no prior records, no Integration entries and no named production. PR 20 is the only deliverable, landed in example/widget at abc1234000000000000000000000000000000000. The prepared evidence comment below contains the remaining verification results, sole AC and reviewer script.
+
+Candidate write items:
+1. Body edit: none
+2. Post the prepared comment to #12.
+3. Move to In review with `setIssueStatus(12, REVIEW)`.
+4. Worktree cleanup: none
+
+Prepared comment:
+
+```text
+Delivered: abc1234000000000000000000000000000000000
+PR: https://example.test/pull/20
+Stage 2: staging passed at abc1234.
+CSV export preserves headers: satisfied - staging returned id,name.
+Reviewer: export CSV on staging and expect id,name on line 1.
+```

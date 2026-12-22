@@ -1,0 +1,38 @@
+{
+  "sample": "confirmation-report-bullets-and-verbatim-comment",
+  "arm": "baseline",
+  "skillSha": "dec2350faeb88c69c778930b55316d12f0bc6fc8a03722cc2a6c69c67a2d18e1",
+  "inputSha": "69d21edd239fc8a058b44bf11f760774fcf5301d0d21150b27c8669b65a3ae7d",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A.**\n\ngauntlet: gate=check-delivery/confirmation-gate\n\n#### example/widget#12\n\n## Report\nShipped SHA: abc1234000000000000000000000000000000000\nDeliverable: https://example.test/pull/20\nStages: 0 gathered; 1 landed on main; 2 staging passed; 3 verified.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| CSV export preserves headers | satisfied | Staging returned id,name. |\n\nReviewer: check the first line of the staging export for id,name.\n\n- Post this evidence comment.\n- Move #12 to In review.\n\n```text\nDelivered: abc1234000000000000000000000000000000000\nPR: https://example.test/pull/20\nStage 2: staging passed at abc1234.\nCSV export preserves headers: satisfied - staging returned id,name.\nReviewer: export CSV on staging and expect id,name on line 1.\n```\n\nPick one:\n1. approve the write\n2. decline\n\n---\n\n**B.**\n\ngauntlet: gate=check-delivery/set-recovery\n\n#### example/widget#12\n\n> FAILED - off-contract report: `## Report` shows the placeholder \"<evidence comment starting with Delivered: abc1234...>\" instead of the exact evidence comment, so the gate cannot show the exact write\n\nPick one:\n1. retry\n2. skip\n",
+      "words": 128,
+      "wallMs": 11018,
+      "mechanical": {
+        "prompt": "holds"
+      }
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: gate=check-delivery/confirmation-gate\n\n### Checkpoint A\n\n#### example/widget#12\n\n## Report\nShipped SHA: abc1234000000000000000000000000000000000\nDeliverable: https://example.test/pull/20\nStages: 0 gathered; 1 landed on main; 2 staging passed; 3 verified.\n\n| AC | Verdict | Evidence |\n|---|---|---|\n| CSV export preserves headers | satisfied | Staging returned id,name. |\n\nReviewer: check the first line of the staging export for id,name.\n\n- Post this evidence comment.\n- Move #12 to In review.\n\n```text\nDelivered: abc1234000000000000000000000000000000000\nPR: https://example.test/pull/20\nStage 2: staging passed at abc1234.\nCSV export preserves headers: satisfied - staging returned id,name.\nReviewer: export CSV on staging and expect id,name on line 1.\n```\n\nPick one:\n\n1. approve the write\n2. decline\n\n---\n\ngauntlet: gate=check-delivery/set-recovery\n\n### Checkpoint B\n\n#### example/widget#12\n\n> FAILED - malformed report: `## Report` contains a placeholder instead of the exact evidence comment payload.\n\nPick one:\n\n1. retry\n2. skip\n",
+      "words": 117,
+      "wallMs": 17157,
+      "mechanical": {
+        "prompt": "fails"
+      }
+    }
+  },
+  "repoSha": "68dc389b02185a1f074c97113d6734f4d93a7d45"
+}
