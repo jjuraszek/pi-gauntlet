@@ -162,6 +162,7 @@ change request, not a menu row.
 Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```
+Pick one:
 1. [ ] File a ticket - /skill:shape-ticket, seeded with this evidence.
 2. [ ] Brainstorm now - /skill:gauntlet with this evidence as the seed.
 3. [ ] Implement hotfix now - follow hotfix.md; add "as a PR" for a PR.
@@ -173,6 +174,7 @@ Tracker/GitHub origin (ticket row omitted as today, renumbered):
 Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```
+Pick one:
 1. [ ] Brainstorm now - /skill:gauntlet with this evidence as the seed.
 2. [ ] Implement hotfix now - follow hotfix.md; add "as a PR" for a PR.
 3. [ ] Respond to reporter only.
@@ -287,6 +289,7 @@ numbered menu:
 Read and apply [menu-layout](../gauntlet/menu-layout.md) before presenting these options and before acting on a numeric reply.
 
 ```
+Pick one:
 1. [ ] Respond to reporter with this verdict and citation.
 2. [ ] Finish without a response.
 ```
