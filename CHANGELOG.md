@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Align `/skill:check-delivery` menu templates (and bare menu fences in `skills/chase-bug/SKILL.md` and `skills/housekeeping/reference/card.md`) to place `Pick one:` directly above option `1.`, format delivery confirmation reports as bullets omitting no-op entries with one verbatim fenced copy of any offered comment payload validated by the parent before display, and add bare- and merged-menu enforcement to `scripts/gate-contract-lint.mjs` across all `N. rows` gate sections in `doc/gate-contract.md`. (#252)
+- Bump the `pi-cohort` peer dependency floor to `>=8.9.0`.
+
 ## v9.7.10 - 2026-12-22
 
 - Replace the six bundled Python skill helpers and their tests with three shared Node profiles in `bin/gauntlet-rules-walk.mjs` (`hotfix`, `ticket-audit`, `housekeeping`) and three zero-dependency Node scripts (`skills/gatekeep-pr/scripts/trusted-policy.mjs`, `skills/gatekeep-pr/scripts/prior-delivery.mjs`, `skills/housekeeping/scripts/arch-audit.mjs`), unify gauntlet rule collection in `skills/gauntlet/rules-walk.md`, fold housekeeping base rules into `skills/housekeeping/reference/check.md`, set the repository Node `>=24.15.0` helper override under `# forge-skill` in `.pi/gauntlet.md`, and enforce bundled skill-test exclusion in `scripts/ci.mjs` and `npm pack`. (#249)
