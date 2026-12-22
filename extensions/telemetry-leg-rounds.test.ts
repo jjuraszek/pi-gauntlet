@@ -87,22 +87,26 @@ test("plain follow-ups keep provisional usage and split PR and delivery costs at
   assert.match([...records.keys()][2], /\/check-delivery\//);
 });
 
-test("queued input and nested delivery terminals keep all spend with the open PR", async () => {
-  const { emit, say, settle, records } = await legSession();
-  await emit("input", { source: "interactive", text: "/skill:gatekeep-pr #7" });
-  await say("Assessing the PR", 4, 0.25);
-  await emit("input", { source: "interactive", text: "/skill:check-delivery ABC-52" });
-  await emit("before_agent_start", { messageType: "user", prompt: '<skill name="check-delivery" location="skills/check-delivery/SKILL.md">' });
-  await emit("tool_call", { toolName: "read", input: { path: "skills/check-delivery/SKILL.md" } });
-  await settle("done final\nABC-52: final");
-  await settle("done already-recorded");
-  assert.equal(records.size, 0);
-  await settle("done merged\n#7@abcd: merged (ABC-52)");
-  assert.equal(records.size, 1);
-  const row = parse([...records.values()][0]);
-  assert.deepEqual([row.skill, row.tokens.input, row.cost], ["gatekeep-pr", 7, 0.625]);
-  assert.deepEqual(row.items, [{ kind: "pr", key: "#7@abcd", ticket: "ABC-52", outcome: "merged" }]);
-});
+for (const [ticket, terminals, input, cost] of [
+  ["ABC-52", ["done final\nABC-52: final", "done already-recorded"], 7, 0.625],
+  ["#17", ["done final=1\n#17: final"], 6, 0.5],
+] as const) {
+  test(`queued input and nested delivery terminals for ${ticket} keep all spend with the open PR`, async () => {
+    const { emit, say, settle, records } = await legSession();
+    await emit("input", { source: "interactive", text: "/skill:gatekeep-pr #7" });
+    await say("Assessing the PR", 4, 0.25);
+    await emit("input", { source: "interactive", text: `/skill:check-delivery ${ticket}` });
+    await emit("before_agent_start", { messageType: "user", prompt: '<skill name="check-delivery" location="skills/check-delivery/SKILL.md">' });
+    await emit("tool_call", { toolName: "read", input: { path: "skills/check-delivery/SKILL.md" } });
+    for (const terminal of terminals) await settle(terminal);
+    assert.equal(records.size, 0);
+    await settle(`done merged\n#7@abcd: merged (${ticket})`);
+    assert.equal(records.size, 1);
+    const row = parse([...records.values()][0]);
+    assert.deepEqual([row.skill, row.tokens.input, row.cost], ["gatekeep-pr", input, cost]);
+    assert.deepEqual(row.items, [{ kind: "pr", key: "#7@abcd", ticket, outcome: "merged" }]);
+  });
+}
 
 for (const [text, expected, items, trackerless] of [
   ["done final\nABC-52: final", "check-delivery", [{ kind: "ticket", key: "ABC-52", outcome: "final" }]],

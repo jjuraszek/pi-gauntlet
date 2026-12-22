@@ -139,8 +139,11 @@ function settleLeg(run: { skill: LegSkill; provisional: boolean }, settlement: S
   const inherited = parse(run.skill);
   if (!run.provisional) {
     // A delivery check can finish inside the PR post menu before the PR itself settles.
-    if (run.skill === "gatekeep-pr" && !inherited.items.length &&
-        (terminalMarkers["check-delivery"].test(settlement.marker) || parse("check-delivery").items.length)) return;
+    if (run.skill === "gatekeep-pr") {
+      const deliveryMarker = terminalMarkers["check-delivery"].test(settlement.marker);
+      if (!inherited.items.length && (deliveryMarker || parse("check-delivery").items.length)) return;
+      if (deliveryMarker && !terminalMarkers["gatekeep-pr"].test(settlement.marker) && parse("check-delivery").items.length) return;
+    }
     return inherited;
   }
   const keyed = skills.map(skill => skill === run.skill ? inherited : parse(skill))
