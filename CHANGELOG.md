@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.11 - 2026-12-22
 
 - Align `/skill:check-delivery` menu templates (and bare menu fences in `skills/chase-bug/SKILL.md` and `skills/housekeeping/reference/card.md`) to place `Pick one:` directly above option `1.`, format delivery confirmation reports as bullets omitting no-op entries with one verbatim fenced copy of any offered comment payload validated by the parent before display, and add bare- and merged-menu enforcement to `scripts/gate-contract-lint.mjs` across all `N. rows` gate sections in `doc/gate-contract.md`. (#252)
 - Bump the `pi-cohort` peer dependency floor to `>=8.9.0`.
