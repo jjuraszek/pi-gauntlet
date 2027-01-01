@@ -115,7 +115,7 @@ One finish choice spans all legs. PR, draft PR and squash deliver companions in 
 
 A `gatekeep-pr` run after your newest submitted, non-dismissed review uses that review's commit as its baseline when it is an ancestor of the assessed head. The reviewer checks your posted items and only the intervening code delta; the report explains how many items were addressed in plain prose. Contract checks still judge the whole head. See the [review task](skills/gatekeep-pr/reference/assessment.md#step-4-review-task).
 
-The PR gate searches earlier specs for names the diff removes or changes. It judges matches in rank order, then specs the PR partly marks that were not matches. `piGauntlet.closureReview.staleSpecLimit` caps the total per assessment (default 20); the report lists paths beyond the limit as not judged. A match alone is not a finding: the diff must contradict design that the PR's marks do not cover.
+The PR gate searches earlier specs for names the diff removes or changes. It judges matches in rank order, then specs the PR partly marks that were not matches. `gauntlet.closureReview.staleSpecLimit` caps the total per assessment (default 20); the report lists paths beyond the limit as not judged. A match alone is not a finding: the diff must contradict design that the PR's marks do not cover.
 
 The report shows the exact fix: mark the sections that no longer hold, or delete a wholly replaced spec. A spec the PR itself marks `fully` but leaves in the tree also gets a deletion finding, without taking a judge slot. Both kinds block by default. For either kind or both, a merge-base `REVIEW.md` can change severity, forbid a fix, or keep wholly replaced specs with a full mark. References to deleted specs stay unchanged unless the rules require specific repairs; those edits appear beside the deletion before you pick the fix. See the [stale-spec review rules](skills/gatekeep-pr/review-baseline.md#stale-specs).
 
@@ -214,13 +214,13 @@ Pin an exact release with `npm:pi-gauntlet@X.Y.Z`. See [doc/install-internals.md
 
 Earlier-spec lookup, documentation lookup and verify all search indexed bodies by phrase. From a repository worktree, run `node <pi-gauntlet-package>/bin/gauntlet-spec-index.mjs --phrase '12 retries'`. Repeat `--phrase` for other names; each phrase matches adjacent tokens in order. The index requires Node >=24.15.0. It refreshes the selected corpus in `.pi/gauntlet/index.sqlite`, adding the cache to Git's `info/exclude` on creation. `--corpus specs` (the default) searches the configured `flowGuards.specDirs` (default `doc/specs` and `docs/specs`) at the repository root and one service level down. Add `--corpus docs` to search documentation instead.
 
-At design time the scout passes code names from the request and its first code read, not ordinary request words. For example, `--read --phrase 'ReceiptPrinter'` nominates specs whose bodies name the class even when their titles do not. `--named <path>` also nominates a request-named spec directly. The scout repeats the phrase lookup with `--corpus docs` to find relevant documentation. Each lookup admits matching passages in rank order within `piGauntlet.specIndex.readLimit` (default `100000` characters per corpus); if a passage does not fit, a smaller one later in the ranking still can. `--read` prints page 1 by default. Read the total from the last row (`page`, page number, page count), then run `--page 2` and each later page with the same selectors. Pages share one admission limit. Rerun with `--read --unread` instead of `--page` to get only the headers and all unread rows, without paging. Use `--read --unread --last` without selectors to reuse the checkout's last successful non-prepared read for the selected corpus. Add `--after <epoch seconds>` to treat an older record as absent; an absent record prints `last<TAB>none`.
+At design time the scout passes code names from the request and its first code read, not ordinary request words. For example, `--read --phrase 'ReceiptPrinter'` nominates specs whose bodies name the class even when their titles do not. `--named <path>` also nominates a request-named spec directly. The scout repeats the phrase lookup with `--corpus docs` to find relevant documentation. Each lookup admits matching passages in rank order within `gauntlet.specIndex.readLimit` (default `100000` characters per corpus); if a passage does not fit, a smaller one later in the ranking still can. `--read` prints page 1 by default. Read the total from the last row (`page`, page number, page count), then run `--page 2` and each later page with the same selectors. Pages share one admission limit. Rerun with `--read --unread` instead of `--page` to get only the headers and all unread rows, without paging. Use `--read --unread --last` without selectors to reuse the checkout's last successful non-prepared read for the selected corpus. Add `--after <epoch seconds>` to treat an older record as absent; an absent record prints `last<TAB>none`.
 
 The draft carries a `Spec:` entry for each relevant spec read: its path, whether the change builds on, replaces or amends it, and the decision or affected sections in the scout's own words. It names superseded sections and their successors, lists replacements and amendments as `Predecessor:` lines, and lists unread matches by path and heading under `Not read:`. It does not copy passage text. The `files` row lists existing paths from the spec's telemetry record, separated by `;`, or `missing` for a record without a modified-file list. An empty list produces no row.
 
 Docs candidates are the tracked and untracked, non-gitignored `*.md` files (`git ls-files -co --exclude-standard`, so nested repositories and submodules are not indexed) matching an include list - default `**/doc/**/*.md`, `**/docs/**/*.md`, `README.md`, `AGENTS.md`, where a slash-free entry also matches one service level down - minus the resolved spec and plan dirs (matched as literal path components), `**/node_modules/**`, `.pi/gauntlet/**`, `.worktrees/**`, symlinks, and files whose first line is the context-draft marker; `**` never matches a dot directory, so `.pi/*.md` or `.github/*.md` is indexed only through an explicit include. A project replaces the include list with `- docs: <glob>` bullets under `## spec-index` in the `# shared` block of `gauntlet.md` (see [Project-specific overrides](#project-specific-overrides)); the exclusions are not configurable through the overrides file; the spec and plan dir exclusions follow `flowGuards.specDirs`.
 
-Ranked output reports the corpus size, each phrase's hit count, and matches with their phrases and snippets. Fully superseded specs and `--exclude` paths do not count as candidates. Without `--limit`, all ranks print. Use `--named <path>` to check a design-named spec's indexed state, even without a phrase; use `--full-mark '<regex>'` to recognize a project's full-mark syntax in the title block. Verify refreshes the index with `--prepare` before dispatch. The judge adds phrases to a `--prepared` search, which reads that index without refreshing it or updating Git's excludes. Verify judges design-named specs first, then phrase hits in rank order, up to `piGauntlet.closureReview.staleSpecLimit` (default 20). Unmarked does not mean current: the check can miss specs the search did not return, candidates beyond the limit, and changes landed outside a run. A partial mark leaves other sections in force.
+Ranked output reports the corpus size, each phrase's hit count, and matches with their phrases and snippets. Fully superseded specs and `--exclude` paths do not count as candidates. Without `--limit`, all ranks print. Use `--named <path>` to check a design-named spec's indexed state, even without a phrase; use `--full-mark '<regex>'` to recognize a project's full-mark syntax in the title block. Verify refreshes the index with `--prepare` before dispatch. The judge adds phrases to a `--prepared` search, which reads that index without refreshing it or updating Git's excludes. Verify judges design-named specs first, then phrase hits in rank order, up to `gauntlet.closureReview.staleSpecLimit` (default 20). Unmarked does not mean current: the check can miss specs the search did not return, candidates beyond the limit, and changes landed outside a run. A partial mark leaves other sections in force.
 
 The PR gate searches the assessed commit instead of the working tree. `--prepare --spec-dir <dir> ... --rev <commit> --cache <absolute path>` indexes regular Markdown blobs directly in the trusted folders at the root and one service level down. Repeat `--spec-dir` for each folder. This mode reads no settings, leaves the worktree cache and Git excludes alone, and writes the index at the supplied path. Use `--prepared --cache <absolute path>` on each phrase or named-path lookup to use that index, including with `--read`. Prepared reads do not record last-read selectors.
 
@@ -305,7 +305,7 @@ whose conventions the repo follows. This is the supported set. Not exposed,
 in two classes: (a) genuinely pi-bound surface - the full gated pipeline
 (brainstorm -> plan -> implement -> verify ->
 finish), the spec council, the conformance gate, flow guards,
-verify-before-ship, and all `piGauntlet.*` settings, which depend on pi
+verify-before-ship, and all `gauntlet.*` settings, which depend on pi
 extensions; (b) runtime-neutral procedures (e.g. review response and
 worktree setup) that belong to the gauntlet run. They are not separate marketplace skills. For
 Claude-Code-native equivalents of the methodology skills, see
@@ -488,7 +488,7 @@ Each `#` heading opens a block; each `##` heading belongs to the block above it.
 - the telemetry record - settings: `telemetry.*`
 - the verify-before-ship test-command patterns - settings: `verifyBeforeShip.*`
 
-A project override section extends or replaces the step it names and never lifts a fixed rule or a skill's `HARD CONSTRAINT`/MUST text. A rule tagged `settings:` changes only through that `piGauntlet.*` key in `.pi/settings.json`, never through this file. Every key is listed under [Configuring the gates](#configuring-the-gates).
+A project override section extends or replaces the step it names and never lifts a fixed rule or a skill's `HARD CONSTRAINT`/MUST text. A rule tagged `settings:` changes only through that `gauntlet.*` key in `.pi/settings.json`, never through this file. Every key is listed under [Configuring the gates](#configuring-the-gates).
 
 ### Worked example: sibling worktrees (acme-api)
 
@@ -496,7 +496,7 @@ Complete `.pi/settings.json`:
 
 ```json
 {
-  "piGauntlet": {
+  "gauntlet": {
     "flowGuards": { "specDirs": ["docs/specs"] },
     "telemetry": { "enabled": false }
   }
@@ -586,7 +586,7 @@ Complete `.pi/settings.json`:
 
 ```json
 {
-  "piGauntlet": {
+  "gauntlet": {
     "flowGuards": { "specDirs": ["doc/specs"] }
   }
 }
@@ -782,7 +782,9 @@ Choose the loop engine with row 2, configure the per-row allowance and worker mo
 |---|---|
 | Author an implement engine | [Implement engine contract](doc/implement-engines.md) |
 
-The conformance gate's model, the spec council's roster, and the phase-tracker's flow guards are all configured per pi preset (or per repo, via `.pi/settings.json`). Keys below are relative to `piGauntlet`.
+The conformance gate's model, the spec council's roster, and the phase-tracker's flow guards are all configured per pi preset (or per repo, via `.pi/settings.json`). Keys below are relative to `gauntlet`.
+
+The earlier key `piGauntlet` is deprecated. A file without a `gauntlet` key still uses its `piGauntlet` block, and a TUI session names that file in a startup warning. Rename the key in place: a file with both keys ignores `piGauntlet` entirely. The same applies to child settings, where pi-cohort merges an agent's `settings` override into a copy of your `settings.json` - [detail](./doc/configuration.md#settings-key).
 
 | Key | Owner (extension) | Default | Effect |
 |---|---|---|---|

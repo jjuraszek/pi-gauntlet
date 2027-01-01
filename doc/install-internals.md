@@ -33,7 +33,7 @@ The spec search index creates a per-worktree cache at `.pi/gauntlet/index.sqlite
 v4.0.0 was the first public release and was a **breaking rename** (no behavior change). If you ran the package under its old identity:
 
 - Reinstall under the new name: `pi install -l npm:pi-gauntlet` (was `@jjuraszek/pi-superpowers`).
-- Rename settings namespace `piSuperpowers.*` -> `piGauntlet.*` in every preset's `settings.json` (a preset still on the old key silently gets defaults).
+- Rename settings namespace `piSuperpowers.*` -> `gauntlet.*` in every preset's `settings.json` (a preset still on `piSuperpowers.*` silently gets defaults). Releases v4 to v9 named it `piGauntlet.*`; see [Settings key](configuration.md#settings-key).
 - For v4, follow the [overrides file rename in the v4.0.0 release notes](../CHANGELOG.md#v400---2026-07-02). For a direct upgrade to v9, rename `.pi/superpowers-overrides.md` to `.pi/gauntlet.md` and move its sections as shown in [Upgrade from 8.x](../CHANGELOG.md#upgrade-from-8x).
 - Rename the env override `PI_SUPERPOWERS_AGENT_DIR` -> `PI_GAUNTLET_AGENT_DIR` if you set it.
 

@@ -3,9 +3,9 @@
 base: f54ce525b3c77fc988d29a13e4fc6863dc947191
 verification: npm test
 checks: commands
-iterations: 5
+iterations: 6
 allowance: 10
-returned: 6 | home | 0406dc2dad0736c75e5ebb411814c6b82c5eb32f
+returned: 7 | home | ccdcba667d540b8a2e27b61c7cda3d10b654466a
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -15,7 +15,7 @@ returned: 6 | home | 0406dc2dad0736c75e5ebb411814c6b82c5eb32f
 | 4 | done | 1 | timeout -k 30 300 node --test bin/gauntlet-spec-index.test.mjs bin/gauntlet-telemetry-seal.test.mjs bin/gauntlet-performance.test.mjs src/bins/gauntlet-performance-replay.test.mjs eval/gauntlet/replay/lookup/lookup.test.mjs; 161 passed, 0 failed; each reader prefers gauntlet, falls back to piGauntlet silently and prints gauntlet keys; replay slots name the repo under either key and bundles are rebuilt |
 | 5 | done | 0 | timeout -k 30 120 node --test extensions/lib/gauntlet-settings.test.ts; 37 passed, 0 failed; maxIterations and telemetry.dir no longer warn; piGauntletRecoveryEdge has no diff |
 | 6 | done | 1 | timeout -k 30 120 node --test scripts/brainstorming-contract.test.mjs; 78 passed, 0 failed; the five selected eval samples ran through eval/run.mjs and every fact holds on both models; saved judgments for 12 unselected samples are re-pinned in scripts/replay-facts.mjs and their tests pass |
-| 7 | open | 0 | timeout -k 30 120 node --test scripts/finish-verification.test.mjs; 46 passed, 1 failed; doc/configuration.md still names piGauntlet keys |
+| 7 | done | 1 | timeout -k 30 120 node --test scripts/finish-verification.test.mjs; 47 passed, 0 failed; the five product docs name gauntlet keys, and the two migration notes cover rename in place, same-file shadowing and the TUI warning |
 
 ## Decisions
 
@@ -26,3 +26,4 @@ row 2 done | The loader selects the key in each settings layer before merging an
 row 3 done | The TUI now warns once per session, not on reload, about settings files still using piGauntlet, and guard messages name gauntlet keys. | Check notices with harness({ mode: "tui" }).notices; row 6's runtime strings are already renamed, so only its skills and eval samples remain.
 row 4 done | The command-line tools and the replay helper now read gauntlet first, fall back to piGauntlet silently, and print gauntlet keys; bundles are rebuilt. | nothing new to build on
 row 6 done | Skills and samples name gauntlet keys, all seven manual settings readers apply the per-file rule, and five selected evals pass; commit-contract-docs.test.mjs, outside CI, failed before this. | Link settings-precedence.md#the-rule for settings reads; after any edit to gauntlet or gatekeep-pr skills or intents, recompute the pins in scripts/replay-facts.mjs.
+row 7 done | The five product docs name gauntlet keys, the configuration guide and README explain the rename in place, and the two retired-key warnings are gone from the docs. | Link doc/configuration.md#settings-key when another doc needs the migration steps or the same-file rule.
