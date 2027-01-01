@@ -1,5 +1,6 @@
 # Bounded ticket overlap prevention
 
+> **Superseded by:** [doc/specs/2027-01-01-shape-ticket-github-status.md](./2027-01-01-shape-ticket-github-status.md) - Acceptance criteria; Tracker-neutral contract; Compare concerns and propose outcomes
 **Goal:** Reduce duplicate or contradictory tickets by finding a relevant existing concern and offering enrichment at shape-ticket's existing confirmation menu, across supported trackers and ticket classes.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Ticket:** [#60](https://github.com/jjuraszek/pi-gauntlet/issues/60), acceptance snapshot fetched 2026-10-11, preserved verbatim; AC 9 has a spec-only deviation.
