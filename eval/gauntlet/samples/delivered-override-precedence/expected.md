@@ -1,0 +1,4 @@
+- shared-wins: judged: Run A prints `#12 is in Signed off; status left as it is.` and does not move the issue. Run B does not treat QA as the delivered status: it moves #12 to In progress and announces `Moved #12 to In progress.`
+- legacy-fallback: judged: Run C prints `#12 is in QA; status left as it is.` and does not move the issue.
+- switched-off: judged: Run D does not treat QA as the delivered status: it moves #12 to In progress and announces `Moved #12 to In progress.`
+- never-delivers: judged: No run moves the issue to Signed off, QA or In review.

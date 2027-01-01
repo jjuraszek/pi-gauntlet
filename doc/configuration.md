@@ -4,13 +4,21 @@ Deep reference for pi-gauntlet's gates. The [README front door](../README.md#con
 
 ## Ticket lifecycle
 
-A run started from a ticket assigns the signed-in user if the ticket is unassigned and sets the working status before the first question. Tickets already delivered, final or closed keep their status. The [tracker commands](../skills/shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) match names ignoring letter case. Use the override for a role to name another status, or set it to `off` to disable that role.
+Five roles name the statuses a ticket moves through. The [tracker commands](../skills/shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) match names ignoring letter case. Set a role's line under `# shared` `## issue-tracker` to name another status, or to `off` to disable that role.
 
-| Overrides section | Line | GitHub default | Linear default |
+| Role | Line | GitHub default | Linear default |
 |---|---|---|---|
-| `# shared` `## issue-tracker` | `- working status: <name>` | `In progress` | `In progress` |
-| `# check-delivery` `## delivery` | `- target state: <name>` | `In review` | `Ready` |
-| `# shared` `## issue-tracker` | `- final status: <name>` | `Done` | `Done` |
+| parked | `- parked status: <name>` | `Draft` | `Triage` |
+| ready | `- ready status: <name>` | `Backlog` | `Backlog` |
+| working | `- working status: <name>` | `In progress` | `In progress` |
+| delivered | `- delivered status: <name>` | `In review` | `Ready` |
+| final | `- final status: <name>` | `Done` | `Done` |
+
+Without a `delivered status` line, `- target state: <name>` under `# check-delivery` `## delivery` sets the delivered status, including `off`. When both lines are present, `delivered status` wins: with `- delivered status: QA` and `- target state: off`, delivery moves the ticket to `QA`.
+
+`shape-ticket` proposes the ready status for an actionable ticket and the parked status for one blocked on a missing value or outside input. It writes the status only after you approve it with the rest of the ticket. A repair proposes no status for a ticket already working, delivered, final or closed. When a status cannot be written, the approved ticket text still lands and a `Status not written:` line gives the reason.
+
+A run started from a ticket assigns the signed-in user if the ticket is unassigned and sets the working status before the first question. Tickets already delivered, final or closed keep their status.
 
 After a ticket-bound merge, the PR gate and ship's squash option offer the delivery check. They recommend it when landed work covers every acceptance row, the work is on each named repository's remote default branch, no delivering PR remains open, and the ticket is open and neither delivered nor final. No reference a run writes closes a ticket at merge: it uses `(ref <ticket-id>)` by default and [replaces closing words](../skills/gauntlet/commit-message.md#no-closing-words) before writing a reference.
 

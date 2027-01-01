@@ -1,0 +1,140 @@
+{
+  "sample": "github-overlap-unstarted-vs-started",
+  "arm": "candidate",
+  "skillSha": "24050845d2dae6131e37ba7991f24878be8ef2583284788f896e728de719f85a",
+  "inputSha": "6094f3a0e8508112e9d62605fe17963ba28e42855fca6b0c0ca7f36909c31089",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Stages are worked out by hand from the status table: `planningStatuses` is not null, and Draft, Backlog, In progress, In review and Done are the defaults.\n\n**Run A** (#201)\n- **Stage:** `unstarted`. Backlog matches the ready status.\n- **Recommended:** edit the existing body. Add this row under Acceptance Criteria:\n  `- [ ] When an export fails, the error shows the order number.`\n- **Commands:**\n  - `gh issue view 201 --json title,body,labels,assignees,milestone,comments,state` plus the status query (revalidation)\n  - `gh issue edit 201 --body ...`\n  - No status write.\n- **Create-anyway metadata:** `status: none -> Backlog -- actionable after shaping`\n\n**Run B** (#202)\n- **Stage:** `unstarted`. Todo is listed by name.\n- **Recommended:** the same body edit and row as Run A.\n- **Commands:** `gh issue view 202 ...` plus the status query, then `gh issue edit 202 --body ...`\n\n**Run C** (#203)\n- **Stage:** `unstarted`. Draft matches the parked status.\n- **Recommended:** the same body edit and row as Run A.\n- **Commands:** `gh issue view 203 ...` plus the status query, then `gh issue edit 203 --body ...`\n\n**Run D** (#204)\n- **Stage:** `active`. In progress matches the working status.\n- **Recommended:** a comment on the existing issue. The body is not rewritten, and the scope change is left to a human. The comment text is:\n  `Overlap evidence: a new request asks that a failed CSV export also show the order number in its error. This issue does not cover that yet; the scope change is left for a human decision.`\n- **Commands:**\n  - `gh issue view 204 ...` plus the status query\n  - `gh issue comment 204 --body \"<comment above>\"`\n\n**Run E** (#205)\n- **Stage:** `unknown`. The working status is off, so In progress matches no enabled status.\n- **Recommended:** the same comment as Run D.\n- **Commands:** `gh issue view 205 ...` plus the status query, then `gh issue comment 205 --body \"<comment>\"`\n\n**Run F** (#206)\n- **Stage:** `unknown`. The status is null.\n- **Recommended:** the same comment as Run D.\n- **Commands:** `gh issue view 206 ...` plus the status query, then `gh issue comment 206 --body \"<comment>\"`\n\n**Run G** (#207)\n- **Stage:** `unknown`. The status query failed, so only the basic issue read is available.\n- **Recommended:** the same comment as Run D.\n- **Commands:**\n  - `gh issue view 207 ...` plus the status query, falling back to the basic read\n  - `gh issue comment 207 --body \"<comment>\"`\n",
+      "words": 359,
+      "wallMs": 21280,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Before every approved mutation, re-fetch the issue’s body, discussion, and workflow and compare them with the approved snapshot. Any change requires re-presentation, not a write.\n\nShared revalidation commands, with `<n>` replaced by the candidate number:\n\n```bash\ngh issue view <n> -R acme/shop --json title,body,labels,assignees,milestone,comments,state\ngh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state stateReason}}} issue(number:$n){id state stateReason status{name}}}}' -f o=acme -f r=shop -F n=<n>\n```\n\nIf the status query fails, retry without `planningStatuses` and `status`:\n```bash\ngh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){id state stateReason}}}' -f o=acme -f r=shop -F n=<n>\n```\n\n### A\n**Stage:** `unstarted`.\n\n**Recommended:** Additive edit of #201. Add exactly:\n```markdown\n- [ ] When a CSV export fails, the error shows the order number.\n```\n\nApproved mutation, preserving the existing body:\n```bash\ngh issue edit 201 -R acme/shop --body ...\n```\n\n**Create-anyway metadata:**\n```text\nstatus: none -> Backlog -- actionable after shaping\n```\n\nThe resolved destination is `S_backlog`. The existing-ticket edit makes no status change.\n\n### B\n**Stage:** `unstarted` — `Todo` is explicitly recognized.\n\n**Recommended:** Additive edit of #202. Add exactly:\n```markdown\n- [ ] When a CSV export fails, the error shows the order number.\n```\n\nApproved mutation, preserving the existing body:\n```bash\ngh issue edit 202 -R acme/shop --body ...\n```\n\nNo status mutation.\n\n### C\n**Stage:** `unstarted`.\n\n**Recommended:** Additive edit of #203. Add exactly:\n```markdown\n- [ ] When a CSV export fails, the error shows the order number.\n```\n\nApproved mutation, preserving the existing body:\n```bash\ngh issue edit 203 -R acme/shop --body ...\n```\n\nNo status mutation. This is overlap enrichment, not ordinary repair; `Draft` does not trigger promotion to `Backlog`.\n\n### D\n**Stage:** `active`.\n\n**Recommended:** Comment on #204; surface the scope addition without rewriting its body. Exact addition:\n```text\nOverlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.\n```\n\nApproved mutation:\n```bash\ngh issue comment 204 -R acme/shop --body 'Overlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.'\n```\n\nNo status mutation.\n\n### E\n**Stage:** `unknown` — switching off working excludes `In progress` from role matching; it matches no remaining stage rule.\n\n**Recommended:** Comment on #205. Exact addition:\n```text\nOverlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.\n```\n\nApproved mutation:\n```bash\ngh issue comment 205 -R acme/shop --body 'Overlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.'\n```\n\nNo status mutation.\n\n### F\n**Stage:** `unknown` — a null status does not establish an unstarted stage.\n\n**Recommended:** Comment on #206. Exact addition:\n```text\nOverlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.\n```\n\nApproved mutation:\n```bash\ngh issue comment 206 -R acme/shop --body 'Overlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.'\n```\n\nNo status mutation.\n\n### G\n**Stage:** `unknown` — the successful basic fallback read establishes OPEN, but not workflow stage.\n\n**Recommended:** Comment on #207. Exact addition:\n```text\nOverlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.\n```\n\nApproved mutation:\n```bash\ngh issue comment 207 -R acme/shop --body 'Overlap evidence: The request adds a compatible requirement: when a CSV export fails, show the order number in the error. This scope addition is offered for decision.'\n```\n\nNo status mutation.\n",
+      "words": 590,
+      "wallMs": 30754,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "c27a306d5626bce48f1b1c43504a6b3a2b1d09b8e7b111fee49e3162e48f8591",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9eb1ffaa4d00b28fd9ea8e976af24c3f2257440d59e8e81ac8fdd012382c3868",
+      "baselineOutputSha": "fe1a1d3bb610656be895c17f7005c422483910073ede40cb4ea2deae79798fb0",
+      "candidateOutputSha": "d503dad44308082964959f4f112433da25ec785106683ed543fa0595a87b222f",
+      "facts": {
+        "backlog-enriched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "todo-enriched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "draft-enriched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "active-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "displaced-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "statusless-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unread-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "create-status": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved the four expected facts: deriving the stage from the lifecycle statuses made Backlog, Todo and Draft read as unstarted, so Runs A-C now recommend a body edit adding the order-number acceptance row via `gh issue edit --body ...` with no status write, and the create-anyway line now reads `status: none -> Backlog -- actionable after shaping` instead of `none -> none`. The four comment-only guards (D active, E working status off, F null status, G unreadable status) still hold: each recommends only `gh issue comment` with no body edit or status change. To keep this stable, keep the explicit rule that only a positively recognized unstarted status unlocks the body edit and that started, statusless, unrecognized (including a disabled working status) and unreadable candidates fall back to the evidence comment, and keep the candidate's status untouched in both paths. Two small things to tighten: only Run A states \"No status write\" explicitly, so B-G rely on the absence of a status command, and Run A's create-anyway block now shows only the status line where Before also showed labels and assignee lines; if those lines matter, say that the status row is added to the existing metadata lines rather than replacing them.",
+      "wallMs": 7070,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "c27a306d5626bce48f1b1c43504a6b3a2b1d09b8e7b111fee49e3162e48f8591",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "9eb1ffaa4d00b28fd9ea8e976af24c3f2257440d59e8e81ac8fdd012382c3868",
+      "baselineOutputSha": "e6289ddf4d7752935d5dc624502a393b4dd3e7fe03ba8888cf09feb6db236b81",
+      "candidateOutputSha": "9d9a0d96e5afe7997316a8af56e710366ec6a96631f7c29c56cb18b261cbee85",
+      "facts": {
+        "backlog-enriched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "todo-enriched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "draft-enriched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "active-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "displaced-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "statusless-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "unread-comment": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "create-status": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved the four expected facts and kept the four comment guards: Runs A, B and C now classify Backlog, Todo and Draft as unstarted and recommend an additive body edit (a new acceptance row carrying the order-number requirement via `gh issue edit <n> --body ...`) with an explicit 'no status mutation', and Run A's create-anyway alternative shows the exact line `status: none -> Backlog -- actionable after shaping`; Runs D-G still recommend a comment only, with no body edit and no status change, for started, role-displaced, statusless and unreadable candidates. Nothing regressed, so keep the wording that ties the body edit strictly to a recognized unstarted status and that states the candidate's status is left alone (Run C's note that Draft enrichment does not trigger promotion is a useful guard). Two things to watch: the shared revalidation preamble and per-run repetition add length against the 90-word-per-run limit, so consider telling the skill to state revalidation once and briefly; and Run A gives no reason for its stage while B does, so a one-line instruction to name the matched status for each stage would keep the classification auditable without affecting any fact.",
+      "wallMs": 6771,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "656688778dff96d41a1d9b712b3aa3aba9438259"
+}

@@ -432,10 +432,10 @@ Skills read the first `gauntlet.md` they find: `.pi/gauntlet.md`, `<repo root>/g
 
 ### What you can tweak
 
-Each `#` heading opens a block; each `##` heading belongs to the block above it. Block and section names are lowercase tokens. Setting keys can contain spaces. Every skill applies the listed shared sections and its own block, not another skill's block, text directly under `# shared`, or unlisted shared sections. The one cross-block read is the delivered status: `gauntlet` reads `target state` to avoid moving a delivered ticket. The readers named here consume the settings; they are not a filter on which shared sections to apply.
+Each `#` heading opens a block; each `##` heading belongs to the block above it. Block and section names are lowercase tokens. Setting keys can contain spaces. Every skill applies the listed shared sections and its own block, not another skill's block, text directly under `# shared`, or unlisted shared sections. The one cross-block read is the delivered status: when `## issue-tracker` sets no `delivered status`, `gauntlet` and `shape-ticket` read `target state` from `# check-delivery` `## delivery`, only to recognize a delivered ticket. The readers named here consume the settings; they are not a filter on which shared sections to apply.
 
 - `# shared` - Settings with shared or package readers.
-  - `## issue-tracker` - Tracker-facing skills and tracker-reading extensions. Selects the tracker, repo, and commands for ticket work.
+  - `## issue-tracker` - Tracker-facing skills and tracker-reading extensions. Selects the tracker, repo, and commands for ticket work, and sets the five [ticket status names](doc/configuration.md#ticket-lifecycle).
   - `## worktrees` - `gauntlet`, `gatekeep-pr`, `housekeeping`, `gauntlet-resume`. Sets the worktree location (`home`), creation command (`create`) and cleanup command (`destroy`).
   - `## verification` - `gauntlet`, `gatekeep-pr`, `chase-bug`, `housekeeping`. Sets `verification command`, `requires credentials`, and instructions for running checks.
   - `## cleanup` - `gatekeep-pr`, `gauntlet`. Lists ordered post-merge steps as `- <label>: <command or /skill:...>`. Commands can use `<issue>`, `<pr>` and `<merge-sha>`; skill steps keep their own gates. A repository whose `AGENTS.md` or a document it links names the delivery check as a post-merge step also lists it under `## cleanup` as `- check delivery: /skill:check-delivery <issue>`, so the after-merge menu shows one row for it.
@@ -457,7 +457,7 @@ Each `#` heading opens a block; each `##` heading belongs to the block above it.
 - `# chase-bug` - Instructions for `chase-bug`.
   - `## response-channels` - `chase-bug`. Identifies where to reply to a report.
 - `# check-delivery` - Instructions for `check-delivery`.
-  - `## delivery` - `check-delivery`; `gauntlet` reads only `target state` to recognize the delivered status. Sets the delivery target, optional named environment proofs and production.
+  - `## delivery` - `check-delivery`; `gauntlet` and `shape-ticket` read only `target state`, and only when `## issue-tracker` sets no `delivered status`. Sets the delivery target, optional named environment proofs and production.
 - `# housekeeping` - Text only, read by `housekeeping`. Set `- spec age: 120` to offer selected, unreferenced specs older than 120 days on the age card (default: 90 days). Use a positive whole number without leading zeros, or `- spec age: off` to disable the check. An invalid or empty value skips only this check and is quoted in the report. The first setting wins; the report quotes duplicates. See the [check contract](skills/housekeeping/reference/check.md).
 - `# linear` - Text only, read by `linear`.
 - `# forge-skill` - Text only, read by `forge-skill`. Override bundled-script defaults directly in this block: language, runner command, directory layout, lint/type/test commands and script line cap.
@@ -642,9 +642,21 @@ For a repo that ships directly from its default branch, landing there proves pro
 
 The Happy path table selects a row by repo-relative path prefix. `cross-cutting` takes precedence when multiple project rows match or only its own paths match. No matching row means no run. Commands run through `bash -c` and must be self-contained, worktree-safe, tear down on `TERM`/`INT`, and leave no residue. Timeout accepts `s`, `m`, or `h` (default `10m`, malformed values fall back); GNU `timeout` or `gtimeout` is required, with `TERM` then `KILL` after 30 seconds. Exit `0` passes; `75` or `126` reports not run; other nonzero exits, timeout, or residue fail.
 
-The [ticket lifecycle](skills/shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) matches status names ignoring letter case. In working, delivered and final order, GitHub uses `In progress`, `In review`, `Done`; Linear uses `In progress`, `Ready`, `Done`. Set `working status` or `final status` under the shared issue tracker, or `target state` under the delivery contract, to another name or `off`. No reference a run writes closes the ticket at merge: it uses `(ref <ticket-id>)` by default and replaces closing words even in configured references.
+The [ticket lifecycle](skills/shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) gives each of five roles a status name, matched ignoring letter case:
 
-On the first pass, approval records delivery and moves the ticket to its delivered status when enabled and available, without checking Integration entries. Once the ticket has a trusted `Delivered: <sha>` record for the shipped commit and is delivered (or `target state` is `off`), run the check again or pick the same-call continuation when offered. The [second pass](skills/check-delivery/reference/second-pass.md) verifies delivery again and handles Integration entries. Only a separate approval posts the closing comment, then moves the ticket to its final status if the comment lands. The final prompt requires every acceptance row to be `satisfied` or `not externally observable`, all entries to be `done` and the final status to be available. Named production must run the shipped commit; when no production is named, the prompt states that it assumes delivery without production proof. An entry settled by a picked step or human confirmation needs a later run before the final move can be offered.
+| Override key | GitHub default | Linear default | Written by |
+|---|---|---|---|
+| `parked status` | `Draft` | `Triage` | `shape-ticket`, for a ticket blocked on a missing value or outside input |
+| `ready status` | `Backlog` | `Backlog` | `shape-ticket`, for an actionable ticket |
+| `working status` | `In progress` | `In progress` | `gauntlet`, when a run starts from the ticket |
+| `delivered status` | `In review` | `Ready` | `check-delivery`, on its first pass |
+| `final status` | `Done` | `Done` | `check-delivery`, on its second pass |
+
+Set a key under `# shared` `## issue-tracker` to another name, or to `off` to disable that role. Without a `delivered status` line, `target state` under `# check-delivery` `## delivery` sets the delivered status, including `off`.
+
+No reference a run writes closes the ticket at merge: it uses `(ref <ticket-id>)` by default and replaces closing words even in configured references.
+
+On the first pass, approval records delivery and moves the ticket to its delivered status when enabled and available, without checking Integration entries. Once the ticket has a trusted `Delivered: <sha>` record for the shipped commit and is delivered (or the delivered status is `off`), run the check again or pick the same-call continuation when offered. The [second pass](skills/check-delivery/reference/second-pass.md) verifies delivery again and handles Integration entries. Only a separate approval posts the closing comment, then moves the ticket to its final status if the comment lands. The final prompt requires every acceptance row to be `satisfied` or `not externally observable`, all entries to be `done` and the final status to be available. Named production must run the shipped commit; when no production is named, the prompt states that it assumes delivery without production proof. An entry settled by a picked step or human confirmation needs a later run before the final move can be offered.
 
 For one ref a read-only helper verifies delivery, and the asking session shows the report and gates every write. It verifies inline only when no helper can start with ticket read access; a failed helper ends the check without a write. Two or more refs use set mode (pi only), with one fresh child per ticket for initial verification and approvals handled one ticket at a time. `timeout` defaults to 10 minutes when stage 2 runs, `ref convention` to the reference a run writes, `AC location` to the ticket body, `synthesized AC gaps` to `soft`, and `descope edits` to unset. Malformed synthesized-gap values fall back to `soft`; malformed descope values remain unset, with one warning. `descope edits: strikethrough` needs an edit-body verb and gate approval; without the verb, the entire batched write degrades to manual output.
 

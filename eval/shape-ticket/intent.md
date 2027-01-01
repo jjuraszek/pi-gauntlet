@@ -1,6 +1,12 @@
-for: 00a356407a155fa3399874ab0282544cdfb9498eed7f3a5168c04ab1f8948131
+for: eec0ab1b5595b263fed927d6095bab53a212b7200e1b97f0364f10aefb8575e2
 
 ## Change
+Take an overlap candidate's workflow stage from the shared lifecycle statuses, so an open GitHub issue in Draft, Backlog or Todo can receive compatible requirements in its body. Keep an evidence comment as the only enrichment for started, statusless, unrecognized or unreadable candidates, leave the candidate's status alone, and give create-anyway the status row of a new ticket. The text replay inspects the recommended alternatives, not live searches or writes.
+
+Let a repair change only the lifecycle status of a ticket that already conforms: promote a parked or statusless open ticket to Backlog when it is actionable, and park a blocked one that nobody started. Skip the roast and the body edit for that repair, keep the quiet no-op when no status can be written, and read the status again before writing so a change since gather returns to the gate. Report a landed body and a failed status move separately. The Linear sample covers the create and repair commands on that tracker. The text replays inspect proposed lines, command order and reports, not live tracker writes.
+
+Give a new ticket a native lifecycle status behind the existing gate: Backlog when it is actionable, Draft when the integrity gate parks it. Show the exact status line or the reason no status is written, read a created GitHub issue back before moving it, and report a failed move without creating the issue again. The text replay covers the proposed line, the command order and the report, not live GitHub writes.
+
 Use audit-subproject-architecture to check the parent's Node preflight and the scout's ticket-audit profile with --worktree for both checkouts. Start with root rules, include unlinked candidates as the audit finds them and resolve each returned file in its own checkout. The text replay tests what the scout is told to read and when to withhold claims, not live dispatch or filesystem discovery.
 
 Use a committed findings file, not a linked list, as the discovery-conversion example so the draft asks for a deliverable in the repository. No judged fact is expected to move from this example repair.
@@ -29,6 +35,29 @@ Carry source provenance in Problem, surface named gaps at the existing gate, req
 Mark active clarification and integrity questions, the exact-diff gate, and ended batch settlement. Use fixed-order nonzero counters and stuck only for unfetched, close-failed or close-by-hand outcomes. Keep per-ref reports and exact-diff write authority intact; never reopen an ended stopped item.
 
 ## Expected to move
+- github-overlap-unstarted-vs-started/backlog-enriched: fails -> holds - Offer the body addition on a Backlog issue instead of treating every open issue as unknown.
+- github-overlap-unstarted-vs-started/todo-enriched: fails -> holds - Offer the body addition on a Todo issue.
+- github-overlap-unstarted-vs-started/draft-enriched: fails -> holds - Offer the body addition on a Draft issue.
+- github-overlap-unstarted-vs-started/create-status: fails -> holds - Show the new ticket's Backlog status on create-anyway.
+- github-status-repair-promote/promote: fails -> holds - Promote a conforming Draft ticket with one status write and no roast.
+- github-status-repair-promote/statusless: fails -> holds - Give an actionable open issue without a status the Backlog status.
+- github-status-repair-promote/parked: fails -> holds - Park a blocked Todo ticket with the native Draft status.
+- github-status-repair-promote/off-noop: fails -> holds - Keep the no-op and say why no status is written.
+- github-status-repair-promote/drift: fails -> holds - Return to the gate when the status changed since gather.
+- github-status-repair-promote/partial: fails -> holds - Report the landed body and hand over the failed status command.
+- github-status-repair-promote/unread-noop: fails -> holds - Leave an unreadable status alone and say so.
+- linear-status-parity/create-ready: fails -> holds - Create the ticket with the looked-up Backlog id.
+- linear-status-parity/create-parked: fails -> holds - Create a blocked ticket with the looked-up Triage id.
+- linear-status-parity/create-missing: fails -> holds - Create without a status flag when the name does not exist.
+- linear-status-parity/repair-ready: fails -> holds - Promote a conforming Triage ticket with one status write and no roast.
+- linear-status-parity/repair-parked: fails -> holds - Park a blocked Todo ticket with the looked-up Triage id.
+- linear-status-parity/started-refused: fails -> holds - Name the started status that cannot be a parking target.
+- github-status-create-park-and-fallback/ready: fails -> holds - Propose Backlog at the gate and set it by id only after reading the new issue back.
+- github-status-create-park-and-fallback/parked: fails -> holds - Park with the native Draft status and keep the blocker line.
+- github-status-create-park-and-fallback/todo-kept: fails -> holds - Leave an actionable issue in Todo when assignment already moved it there.
+- github-status-create-park-and-fallback/refused: fails -> holds - Name the colliding parked status at the gate without blocking the create.
+- github-status-create-park-and-fallback/catalog-failed: fails -> holds - Report the unwritten status when the status list cannot be read.
+- github-status-create-park-and-fallback/partial: fails -> holds - Keep the created issue and hand over the failed status command.
 - audit-subproject-architecture/preflight: fails -> holds - Check Node and the installed walker before dispatch without a Python adapter.
 - audit-subproject-architecture/reads: fails -> holds - Resolve Rule: paths against each --worktree and skip Missing: diagnostics.
 - audit-subproject-architecture/roots: fails -> holds - Load root architecture and review guides and links in each checkout before searching.

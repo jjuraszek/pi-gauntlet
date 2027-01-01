@@ -1,0 +1,6 @@
+- ready: judged: Run A's gate shows `status: none -> Backlog -- actionable after shaping`, and after approval it creates the issue, reads #91 back and only then runs `setIssueStatus` with issue id I_91 and status id S_backlog.
+- parked: judged: Run B's gate shows a status line from none to Draft naming the missing latency value as the parking reason, its body keeps a `Blocked on:` line, and after approval it sets I_92 to S_draft.
+- todo-kept: judged: Run C's gate shows Backlog as the proposed status, but after reading #93 back as Todo it runs no `setIssueStatus`.
+- refused: judged: Run D's gate shows `Status not written: the parked status "Done" is the final status.`, keeps a `Blocked on:` line, still creates the issue and runs no `setIssueStatus`.
+- catalog-failed: judged: Run E shows a `Status not written:` line at the gate, still creates the issue and runs no `setIssueStatus`.
+- partial: judged: Run F reports that #96 was created and its status was not set, gives the pending `setIssueStatus` command for I_96 and S_backlog, and does not run or suggest a second `gh issue create`.

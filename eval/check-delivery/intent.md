@@ -1,6 +1,8 @@
-for: dc89ca6d319137329072c55e9d7b38352944902d0d85182a2c368721d2193797
+for: 5321a3939a105f4489973b8c5fb16ebbf0db2c67556ff647efcb3a2fc8a4dd83
 
 ## Change
+Take the delivered status from the shared lifecycle table: the `delivered status` line first, the older `target state` line only when that line is absent, and the tracker's default otherwise. Treat `delivered status: off` like `target state: off`: post the comment, leave the status alone and let a later run on the same commit select the second pass. Select delivered-status-override-and-default to check all four settings on one approved write; the text replay inspects the chosen operations, not live tracker writes.
+
 Keep the approval choices numbered from 1 even after ordered findings. The confirmation-menu-without-layout-guide replay tests whether the inline agent separates the choices when it cannot read the layout guide. The menu-after-numbered-findings replay checks that the same agent can still interpret a legacy reply and typed approval. Checking the templates alone cannot show how the agent renders or interprets those turns.
 
 Sort the unrepaired ticket before attributing or judging acceptance criteria. Check the importer's constraints on the configured target. In both the report and evidence comment, name the target, list misplaced ticket rows with their kinds, and carry Integration entries without performing or judging them. After approval, post the evidence comment and move to the tracker's delivered status. Honor the mapped name and leave the status alone when disabled, absent, final, closing or unclassified. On Linear, use the team's destination type even when no ticket occupies the status. The write-boundary replays test how the agent applies these choices to an approved proposal; a text match cannot show the selected operations.
@@ -24,6 +26,9 @@ An unchanged second-pass report suppresses the duplicate comment, not remaining 
 A later pass may offer a final move, but only to a completed destination. The final replay separates production proof from assumed delivery and checks both halves of the approved write. A same-name replacement needs fresh approval. A missing destination type invalidates the pick too, but leaves only an evidence-comment offer when verdicts differ, or a report without a gate when they match.
 
 ## Expected to move
+- delivered-status-override-and-default/shared-wins: fails -> holds - The shared delivered status outranks the older target state.
+- delivered-status-override-and-default/off-first-pass: fails -> holds - A switched-off delivered status stops the move even with a target state.
+- delivered-status-override-and-default/off-second-pass: fails -> holds - A switched-off delivered status admits the second pass once the record is trusted.
 - confirmation-menu-without-layout-guide/actions: fails -> holds - Show only actual writes, in order, as bullets.
 - confirmation-menu-without-layout-guide/payload: fails -> holds - Keep the full comment literal across its inner fence.
 - single-ticket-helper/proposed-actions: fails -> holds - Show the offered actions as bullets without no-ops.

@@ -1,5 +1,6 @@
 # shape-ticket: obsolete verdict, gated close row, recommended menu row
 
+> **Superseded by:** [doc/specs/2027-01-01-shape-ticket-github-status.md](./2027-01-01-shape-ticket-github-status.md) - Acceptance criteria; Menu template; Close verb
 **Goal:** In both modes, `/skill:shape-ticket` runs one verdict over its repo audit and gather - should this ticket stand at all - and when it should not, renders one gated exit row (close in repair, drop the idea in create) and tags exactly one row `[recommended]` in every step 8 menu that has a selectable option.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** waves

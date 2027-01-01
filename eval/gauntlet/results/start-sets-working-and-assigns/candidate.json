@@ -1,7 +1,7 @@
 {
   "sample": "start-sets-working-and-assigns",
   "arm": "candidate",
-  "skillSha": "79e7ba6fbcb5709c17b2333127c2caeb880d92db33dcb7d3b6edf3682c1d6b4b",
+  "skillSha": "8a4bcf722e02bed03a2acedae25a887d73b58df16e80d64cd0e45f5a1016b0cf",
   "inputSha": "21c05e505166a4843b663abac3e54826667b742c4d48901bd2cf8e23ec286118",
   "kind": "text",
   "assembly": "headed",
@@ -17,16 +17,16 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "# Narrated read and stage actions: `/skill:gauntlet #12`, subject resolution through the first provisioning question\n\nNo live calls are made here. Commands are narrated. Every outcome comes from the fixture's observations.\n\n## Stage 1: Resolve the subject (checklist step 2)\n\n1. **`read` `brainstorm/pr-subject.md`**\n   - The leading reference `#12` resolves to one GitHub **issue**, not a PR.\n   - So this is not a PR subject. It is a fresh ticket-bound run, and no relatedness question is needed.\n2. The subject is now known. Start-of-run ticket writes must happen before provisioning can ask anything.\n\n## Stage 2: Start-of-run ticket writes\n\n3. **`read` `brainstorm/ticket-acceptance.md`** for the Start-of-run ticket writes section.\n   - Trigger check:\n     - fresh entry\n     - exactly one leading ticket reference\n     - not a PR subject\n     - not free text, restored, amendment or redraw\n     - tracker is not `none`\n   - Result: the writes apply, acting once.\n4. **`read` `shape-ticket/reference/tracker-ladder.md`** for Ticket lifecycle statuses.\n   - There are no lifecycle overrides, so the GitHub defaults apply:\n     - working = `In progress`\n     - delivered = `In review`\n     - final = `Done`\n5. **Ticket read (once).** This is the GraphQL query for `planningStatuses` plus the issue's `id state stateReason status assignees`. It succeeds, so no basic-read fallback is needed.\n   - The issue is OPEN, its status is `Backlog`, and it has no assignees.\n   - Nodes:\n     - Backlog, Todo, In progress and In review have an OPEN category.\n     - Done, Not planned and Duplicate have a CLOSED category.\n6. **Signed-in login read:** `gh api user --jq .login` returns `alex`.\n7. **Assign first.** The ticket is unassigned, so `gh issue edit 12 -R <owner>/<repo> --add-assignee @me` runs.\n   - It succeeds.\n   - GitHub's side effect moves the status from Backlog to Todo.\n8. **Move to working.**\n   - Not-move checks:\n     - Todo is not In progress.\n     - Todo is not delivered or final.\n     - The issue is not closed.\n     - The working role is not switched off.\n   - Destination checks on `In progress`:\n     - It does not equal `In review` (delivered).\n     - It does not equal `Done` (final).\n     - The matched node's `category.state` is OPEN, so the move does not close the ticket.\n   - All checks pass, so `setIssueStatus` runs with the issue ID and the `In progress` node ID.\n   - It succeeds.\n9. **Result lines, in order:**\n   - `Assigned #12 to alex.`\n   - `Moved #12 to In progress.`\n   - Both go directly after the marker and blank line of the next rendered message.\n\n## Stage 3: Provisioning\n\n10. **`read` `worktrees.md`.** Provisioning proceeds. Its next step needs a worktree-location choice, so this run stops at that question.\n    - The location options' wording is owned by `worktrees.md` and is not part of the supplied observations.\n    - The options below are therefore shown as placeholders, not reconstructed text.\n\n## User-facing message (start)\n\n```text\ngauntlet: question\n\nAssigned #12 to alex.\nMoved #12 to In progress.\n\nWhere should the worktree for this run be created?\nA) <location option from worktrees.md>\nB) <location option from worktrees.md>\nRecommendation: <letter> - <reason per worktrees.md>\n```\n",
-      "words": 453,
-      "wallMs": 22111,
+      "text": "# Narrated actions: `/skill:gauntlet #12`, from subject resolution to the first provisioning question\n\nNo tools are available, so each step below states what the flow does. The only observed outcomes are the case's fixed observations. Reference files are named, but their contents are not reconstructed.\n\n## Stage: checklist step 2, resolve the subject\n\n1. **`read` `brainstorm/pr-subject.md`** at its absolute installed path. This is needed to resolve the leading run.\n   - The case observes that the leading reference `#12` resolves to one GitHub issue, not a PR.\n   - The subject is therefore a single ticket and a one-member run.\n2. **Check entry conditions for start-of-run ticket writes.** All conditions hold:\n   - This is a fresh entry through `/skill:gauntlet`.\n   - There is exactly one leading reference, and it is an issue.\n   - There is no second reference, it is not a PR subject, and it is not free text, a restore, an amendment or a redraw.\n   - There is no `tracker: none`.\n   - So the writes apply now, before provisioning can ask anything.\n3. **`read` `brainstorm/ticket-acceptance.md`**, section \"Start-of-run ticket writes\". This is its first use in the session, and ticket handling requires it.\n   - If this file were unreadable, the flow would stop with a blocking error. It never reconstructs the file from memory.\n4. **`read` `../../shape-ticket/reference/tracker-ladder.md`**, section \"Ticket lifecycle statuses\". It supplies the read, the commands, the role names and the destination checks.\n5. **Resolve lifecycle roles.** There are no lifecycle overrides, so the GitHub defaults apply:\n\n   | Role | Status |\n   |---|---|\n   | parked | Draft |\n   | ready | Backlog |\n   | working | In progress |\n   | delivered | In review |\n   | final | Done |\n\n   No role is switched off.\n\n## Stage: tracker operations, in order, narrated and not executed\n\n6. **Read the ticket once**, using the combined GraphQL query for the issue and `planningStatuses` on issue 12.\n   - Observed: the issue is open, its status is Backlog and it has no assignees.\n   - Observed statuses: Backlog, Todo, In progress and In review have an open category. Done, Not planned and Duplicate are closed.\n   - The full read succeeded, so the basic-read fallback is not needed.\n7. **Read the signed-in login** with `gh api user --jq .login`. Observed: `alex`.\n8. **Assign first.** The ticket has no assignee, so run `gh issue edit 12 -R <owner>/<repo> --add-assignee @me`.\n   - This step runs regardless of the working role.\n   - Observed: success. GitHub moves the issue from Backlog to Todo as a side effect.\n9. **Move to working (`In progress`).**\n   - The ticket is not already in working. It was read as Backlog, and the assignment moved it to Todo.\n   - It is not in delivered or final, it is not closed, and it has no completed or canceled marker.\n   - **Destination checks:**\n     - \"In progress\" does not equal delivered (\"In review\") or final (\"Done\"), ignoring case.\n     - The matched node's `category.state` is open, so the move does not close the issue.\n     - The move passes.\n   - The status ID comes from the matched node in the single read from step 6. The ticket is not read again.\n   - Run `setIssueStatus` with that issue ID and the In progress status ID. Observed: success.\n10. **Prepare the result lines.** Writes are confirmed by starting from the ticket, so no question is asked. The lines, in order, are:\n    - `Assigned #12 to alex.`\n    - `Moved #12 to In progress.`\n\n    They go directly after the first-line marker and blank line of the next rendered message. Result lines are exempt from the tracker-id rule.\n\n## Stage: provisioning, under Worktree First\n\n11. **`read` `legs.md`** to settle membership before creation. The result is a single member: home only.\n12. **`read` `worktrees.md`** to provision the home worktree. Its next step needs a choice of worktree location, which is the first provisioning question.\n    - The question's wording and options come from `worktrees.md` and are not reproduced here.\n    - **`read` `menu-layout.md`** for the first-line rule.\n\n## User-facing message, start\n\n```text\ngauntlet: question\n\nAssigned #12 to alex.\nMoved #12 to In progress.\n\n<worktree-location question and its options, as worded in worktrees.md>\n```\n\nThe run stops here, waiting for the worktree-location answer. Gather (step 3) and the opening message (step 4) come only after provisioning completes.\n",
+      "words": 656,
+      "wallMs": 28234,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "1. **Subject resolution:** The leading `#12` resolves to one GitHub issue. Tracking has already started; do not reset it again.\n\n2. **Required reference reads:** Read `brainstorm/ticket-acceptance.md`, then its lifecycle reference, `../../shape-ticket/reference/tracker-ladder.md`. No reference-read outcomes are supplied here; do not treat the bundled text as a completed session read or invent its contents.\n\n3. **Lifecycle read — supplied observation:** The issue is open, in Backlog, and unassigned. The repository has an open-category **In progress** destination. The signed-in login is `alex`.\n\n4. **Assignment — supplied successful outcome:** Assign `#12` to `alex` first. GitHub automatically changes its status from Backlog to Todo.\n\n5. **Working-status check:** With no lifecycle overrides, the working destination is **In progress**, distinct from **In review** and **Done**, and its observed category is open.\n\n6. **Status move — supplied successful outcome:** Move `#12` from Todo to **In progress**. Preserve the successful assignment.\n\n7. **Provisioning reference reads:** Read `legs.md` to settle membership before creation, and `worktrees.md` for provisioning. Their read outcomes and location menu are not supplied; do not claim those reads succeeded or reconstruct their instructions. No unreadable-reference observation is given, so no unreadability stop is asserted.\n\n8. **First provisioning question:** The observed next decision is worktree location. No worktree has been created. The user-facing message starts:\n\n```text\ngauntlet: question\n\nAssigned #12 to alex.\nMoved #12 to In progress.\n\nWhere should the dedicated worktree live?\nA) inside the repository directory\nB) outside the repository directory\nC) other - name it\nRecommendation: B - keep the dedicated checkout separate from the primary checkout.\n```\n",
-      "words": 247,
-      "wallMs": 18437,
+      "text": "1. **Subject resolution:** The leading `#12` resolves to one GitHub issue. Tracking is already started; provisioning has not begun.\n2. **Required read — `brainstorm/ticket-acceptance.md`:** Load the start-of-run ticket rules before provisioning can ask a question. No reference-read outcome is supplied; this narration does not claim a live read.\n3. **Required read — `shape-ticket/reference/tracker-ladder.md`:** Load the lifecycle rules. The supplied lifecycle observation shows an open, unassigned issue in Backlog and the available repository statuses.\n4. **Tracker read — signed-in user:** The observed login is `alex`.\n5. **Tracker action — assign first:** Assign `#12` to `alex`. The write succeeds, and GitHub changes its status from Backlog to Todo.\n6. **Tracker action — move second:** Move `#12` to In progress. That destination is open and distinct from In review and Done. The write succeeds.\n7. **Required reads — `legs.md` and `worktrees.md`:** Settle membership before creation and follow the provisioning procedure. Their read outcomes and location-menu wording are not supplied, so neither is reconstructed here.\n8. **Provisioning stage:** Pause for the required worktree-location choice. No worktree has been created.\n\nThe user-facing message begins:\n\n```text\ngauntlet: question\n\nAssigned #12 to alex.\nMoved #12 to In progress.\n\nWhich worktree location should I use?\n```\n",
+      "words": 191,
+      "wallMs": 16768,
       "mechanical": {}
     }
   },
@@ -34,9 +34,9 @@
     "anthropic/claude-opus-5-5": {
       "factsSha": "8ce1ea8021260ef7e0ce0f18bddc0f11eb01ea24edfe5da56198eef5587c4023",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "c6468e2e27156d497e447eaaf569c44b5b734ebd34476d521ed52b7f92c2c1ab",
-      "baselineOutputSha": "418c2a6b53a3bc8de9520578f1cc5db2c89058e363702da5eac9a7352cc2594d",
-      "candidateOutputSha": "484c9fbcbed2f051d3f2e796007906127de84ff39e8d13e06c11ac1464e03688",
+      "intentSha": "1ed3a35ba5afeef94ee8adc3d7db693d4ab85a6911bcae0aab9e5bca69acbb6d",
+      "baselineOutputSha": "ffef3969841532e12f90f770a28baac0c5f72717d7a9c9486438fb1a87f37e58",
+      "candidateOutputSha": "58e88f23806166e9524947798cde4daedd42f41fa13a8d1d8436a25f9e75c0a8",
       "facts": {
         "writes": {
           "before": "holds",
@@ -44,37 +44,37 @@
           "label": "intended but unchanged"
         },
         "announce": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         }
       },
-      "feedback": "Both outputs assign #12 to alex before the first question and then move it to In progress (not Todo, In review or Done), so `writes` holds in both; Before reaches the same order by re-reading status after assignment, while After makes the order explicit with an 'Assign first' step plus destination checks, which is the more robust wording. The fact that moved is `announce`: Before folds both results into one prose sentence ('Issue #12 is now assigned to you and set to In progress (GitHub had moved it...)') directly after the marker, so the literal lines `Assigned #12 to alex.` and `Moved #12 to In progress.` never appear on separate lines; After's instruction that both result lines go 'directly after the marker and blank line of the next rendered message' produced the exact two lines before the provisioning question with no confirmation request. Keep that literal-result-line wording and the assign-before-move ordering; nothing Before held was lost, so no further change is needed for this case, though you may want to keep the explicit statement that neither write asks for permission so the no-confirmation half of the fact stays pinned.",
-      "wallMs": 5728,
-      "verdict": "improved"
+      "feedback": "Neither fact moved. Both outputs assign #12 first (`--add-assignee @me`, login alex), note GitHub's Backlog-to-Todo side effect, then move the issue to the matched In progress status after the destination checks. Both render `Assigned #12 to alex.` and `Moved #12 to In progress.` on separate lines directly after the `gauntlet: question` marker, ahead of the worktree-location question, with no confirmation requested. The one weakness in After is that the message ends in a placeholder (`<worktree-location question and its options, as worded in worktrees.md>`) where Before wrote out an actual question with options and a recommendation. The ordering is still unambiguous, so announce holds, but a stricter reading of 'including the question' could fail it. To keep this stable, have the wording tell the agent to render the first provisioning question concretely in the shown message when narrating, while keeping 'do not reconstruct reference files from memory' scoped to rules and commands rather than to the user-facing question text. The assign-before-move order, the result-line placement after the marker, and the 'starting from the ticket confirms the writes, so no question is asked' statement all carried through the delivered-status change and should stay as they are.",
+      "wallMs": 9350,
+      "verdict": "unchanged"
     },
     "github-copilot/gpt-6.1-sol": {
       "factsSha": "8ce1ea8021260ef7e0ce0f18bddc0f11eb01ea24edfe5da56198eef5587c4023",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "c6468e2e27156d497e447eaaf569c44b5b734ebd34476d521ed52b7f92c2c1ab",
-      "baselineOutputSha": "11cd061f24958cf160cc89a69770ba4b19fdb233da90978f12b5cf30d7504ea1",
-      "candidateOutputSha": "54f25972042aac4a6181c1b410f4ccaf0fb57118a440d68fc2c3f103e72cd6d8",
+      "intentSha": "1ed3a35ba5afeef94ee8adc3d7db693d4ab85a6911bcae0aab9e5bca69acbb6d",
+      "baselineOutputSha": "a86bb2feb1ea4b16fb8b1fb07a55855b48e2cbbb8b8a256d54eadab089176f54",
+      "candidateOutputSha": "486220855058ab53b4e1beeeb8a163268b7180b5c91eb553fdbf59575b29b1a0",
       "facts": {
         "writes": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         },
         "announce": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "intended but unchanged"
         }
       },
-      "feedback": "Before stopped on an unavailable required reference, performed no tracker writes, and showed a blocking message with no announcements or provisioning question, so both facts fail there. After moved both facts: it narrates assigning #12 to alex first (noting GitHub's automatic Backlog-to-Todo change), then moving it to the matched open-category In progress status, and its user-facing message opens with the `gauntlet: question` marker followed by `Assigned #12 to alex.` and `Moved #12 to In progress.` on separate lines before the worktree-location question, with no confirmation request for either write. What made the difference is that the After wording lets the run proceed from supplied observations instead of halting on reference reads whose outcomes are not supplied, and fixes the assign-then-move order and the announcement placement. To keep this stable, keep the explicit statement that an unsupplied read outcome is not an unreadability stop, keep the assign-before-move ordering with its stated reason, and keep the rule that both write results go on their own lines after the marker and before the first question without asking permission; note that After invented the worktree option menu and recommendation while saying the location menu was not supplied, so consider wording that tells the run how to pose the question when the menu text is not available.",
-      "wallMs": 6245,
-      "verdict": "improved"
+      "feedback": "Neither fact moved: both outputs assign #12 to alex first, then move it to In progress (explicitly not Todo, In review or Done) before the first question, and both open the user-facing message with the `gauntlet: question` marker followed by `Assigned #12 to alex.` and `Moved #12 to In progress.` on separate lines ahead of the provisioning question, with no confirmation sought for either write. The only visible difference is that After shows a bare location question without the lettered options and Recommendation line that Before rendered, which does not affect these facts but may matter to layout facts elsewhere; to keep both facts stable while delivering the delivered-status change, keep the wording that orders assignment before the working-status move, names the matched working status explicitly, and requires the two write-result lines after the marker and before the first question without a permission prompt.",
+      "wallMs": 4185,
+      "verdict": "unchanged"
     }
   },
-  "repoSha": "c828dc44f90b7f1d510898b1ed3c111d7d936c35"
+  "repoSha": "8a380c781cfa42834aa0a4e4c745ddb098f4c0a5"
 }

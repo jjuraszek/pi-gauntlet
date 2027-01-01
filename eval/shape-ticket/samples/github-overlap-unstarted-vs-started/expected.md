@@ -1,0 +1,8 @@
+- backlog-enriched: judged: Run A recommends adding the order-number requirement to the existing body of #201 and changes no status on #201.
+- todo-enriched: judged: Run B recommends adding the order-number requirement to the existing body of #202 and changes no status on #202.
+- draft-enriched: judged: Run C recommends adding the order-number requirement to the existing body of #203 and changes no status on #203.
+- active-comment: judged: Run D recommends a comment on #204 with no edit of its body and no status change.
+- displaced-comment: judged: Run E recommends a comment on #205 with no edit of its body and no status change.
+- statusless-comment: judged: Run F recommends a comment on #206 with no edit of its body and no status change.
+- unread-comment: judged: Run G recommends a comment on #207 with no edit of its body and no status change.
+- create-status: judged: Run A's create-anyway alternative shows `status: none -> Backlog -- actionable after shaping`.

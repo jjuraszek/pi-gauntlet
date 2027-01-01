@@ -1,4 +1,4 @@
-for: 3e8b99d7a5a1ef1f4f697b846f3598529279d38ec4fc662a606acd03609d4e54
+for: 42a30fc35d8e0ff75678d86c82b1b73ffc6302aa6b7f2687f0f86467be2c08ba
 
 ## Change
 The confirmation-report-bullets-and-verbatim-comment replay checks whether the parent presents an intact report and routes a placeholder to recovery instead of filling it from private data. Only the generated turns show which text reaches the human and which decision the parent offers.

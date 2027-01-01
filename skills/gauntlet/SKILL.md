@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Overview
 
-On a ticket start, follow [Start-of-run ticket writes](brainstorm/ticket-acceptance.md#start-of-run-ticket-writes): assign the signed-in user if unassigned, then set the working status before the first question. Match the [working status](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) by name ignoring letter case: `In progress` on GitHub and Linear, unless `working status` names another status or `off`. Write [references that do not close the ticket at merge](commit-message.md#no-closing-words).
+On a ticket start, follow [Start-of-run ticket writes](brainstorm/ticket-acceptance.md#start-of-run-ticket-writes): assign the signed-in user if unassigned, then set the working status before the first question. Resolve the working role by [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) and match its name ignoring letter case. Write [references that do not close the ticket at merge](commit-message.md#no-closing-words).
 
 ## HARD CONSTRAINT
 
@@ -202,6 +202,6 @@ Redraw: keep the worktree and the approved spec file. `plan_tracker({ action: "c
 
 ## Project overrides
 
-If `gauntlet.md` exists - checked in order: `.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `<repo root>/doc/gauntlet.md`; first found wins - read it. Skip the read only when the file from the same repository at the same trusted revision is already in context. Apply, without a relevance judgment, these sections of `# shared`: `## issue-tracker`, `## worktrees`, `## verification`, `## cleanup`, `## siblings`, `## deployment`, `## spec-index`. Apply `# gauntlet`: its text above the first section, and `## brainstorm`. Apply no other phase's section. Read the `target state` line of `# check-delivery` `## delivery`, only to recognize the delivered status; write nothing from it. Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`.
+If `gauntlet.md` exists - checked in order: `.pi/gauntlet.md`, `<repo root>/gauntlet.md`, `<repo root>/doc/gauntlet.md`; first found wins - read it. Skip the read only when the file from the same repository at the same trusted revision is already in context. Apply, without a relevance judgment, these sections of `# shared`: `## issue-tracker`, `## worktrees`, `## verification`, `## cleanup`, `## siblings`, `## deployment`, `## spec-index`. Apply `# gauntlet`: its text above the first section, and `## brainstorm`. Apply no other phase's section. When `# shared` `## issue-tracker` sets no `delivered status`, read the `target state` line of `# check-delivery` `## delivery`, only to recognize the delivered status; write nothing from it. Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`.
 
 The recognized headings, their readers, and the rules an override cannot change are listed in the [configuration front door](../../README.md#project-specific-overrides); an override extends or replaces the step it names and never lifts this skill's HARD CONSTRAINT or MUST text.
