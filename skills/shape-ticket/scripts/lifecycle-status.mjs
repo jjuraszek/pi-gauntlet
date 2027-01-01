@@ -41,10 +41,22 @@ function resolveRoles({ tracker, overrides }) {
   }));
 }
 
+const hasName = value => typeof value?.name === 'string' && value.name.trim() !== '';
+
+// The basic issue read omits "planningStatuses" and "status"; the lifecycle query returns null for a missing one.
 function repository({ read }) {
   if (read === null) return {};
-  if (!read?.data?.repository) throw new Error('Set "read" to the output of the GitHub lifecycle query, or null when that query failed.');
-  return read.data.repository;
+  const found = read?.data?.repository;
+  if (!found) throw new Error('Set "read" to the output of the GitHub lifecycle query, or null when that query failed.');
+  const catalog = found.planningStatuses ?? null;
+  if (catalog !== null && !(Array.isArray(catalog.nodes) && catalog.nodes.every(hasName))) {
+    throw new Error('The GitHub "planningStatuses" value is incomplete. Run the query again and pass its full output with a name on every node.');
+  }
+  const status = found.issue?.status ?? null;
+  if (status !== null && !hasName(status)) {
+    throw new Error('The GitHub "issue.status" value is incomplete. Run the query again and pass its full output with the status name.');
+  }
+  return found;
 }
 
 // Any output other than a node list counts as a failed lookup.
@@ -169,7 +181,9 @@ function repairStatus(input) {
   const leave = notice => ({ name: null, id: null, notice, change: null, drift });
   const destination = () => checkDestination({ ...input, role, states: tracker === 'linear' ? workflowStates(input, 'targetStates') : null });
 
-  if (['terminal', 'active'].includes(stage) || sameName(status, roles[role])) return leave(null);
+  // A name parked and ready share is refused as a destination even when the ticket already has it.
+  const settled = sameName(status, roles[role]) && !sameName(roles.parked, roles.ready);
+  if (['terminal', 'active'].includes(stage) || settled) return leave(null);
   if (stage === 'unstarted' && !blocker && !sameName(status, roles.parked)) return leave(null);
   const noCatalog = tracker === 'github' && !ticket.unstartedNames;
   const statusless = tracker === 'github' && !noCatalog && status === null;

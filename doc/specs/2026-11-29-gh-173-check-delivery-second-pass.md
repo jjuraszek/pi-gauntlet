@@ -1,5 +1,7 @@
 # Check-delivery second pass: Integration entries, environment proof and the final status
 
+> **Superseded by:** [doc/specs/2027-01-01-shape-ticket-github-status.md](./2027-01-01-shape-ticket-github-status.md) - D1 - Which pass runs; D3 - Environments, production and the proof
+
 **Goal:** `/skill:check-delivery <ticket>` takes a ticket through two passes, one status step each. The first pass stays what it is today: it proves the acceptance rows and moves the ticket from working to delivered. A second pass, entered when the ticket already holds a delivery record for the shipped commit and its delivered status, proves the rows again, settles every `Integration` entry against the environments the repo's overrides name, offers the steps the repo's documents name, and on the human's pick moves the ticket to its final status with a closing comment. A repo names one line, `production`, to get the automatic proof and a second pass offered from the first pass's prompt.
 **Amend-grant:** every later spec amendment in this flow (corrected facts, paths, verification lines, and scope, acceptance-criteria, or public-contract edits alike) applies without asking; only a redraw (changed problem statement, component added, removed, or re-bounded) still stops for you, and the grant never stands in for a spec approval.
 **Engine:** loop

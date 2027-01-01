@@ -223,6 +223,8 @@ test('a repaired ticket moves only between authoring statuses and reports drift 
     [noticed('GitHub could not classify "Icebox"'), { blocker, read: github('Icebox') }],
     [noticed('the ready status is switched off'), { read: github('Draft'), overrides: { 'ready status': 'off' } }],
     [noticed('the parked status "Done" is the final status', 'Done'), { blocker, read: github('Todo'), overrides: { 'parked status': 'Done' } }],
+    [noticed('the ready status "draft" is the parked status', 'draft'), { read: github('Draft'), overrides: { 'ready status': 'draft' } }],
+    [noticed('the parked status "backlog" is the ready status', 'backlog'), { blocker, read: github('Backlog'), overrides: { 'parked status': 'backlog' } }],
     [noticed('GitHub has no status named "Backlog"'), { read: basicRead }],
     [noticed('GitHub has no status named "Draft"'), { blocker, read: github(null, { planningStatuses: null }) }],
     [moved('Draft', 'Backlog'), { read: github('Draft'), gathered: github('Draft') }],
@@ -330,6 +332,20 @@ test('help exits 0; malformed or incomplete input exits nonzero with a reason', 
         planningStatuses: { nodes: [{ id, name: 'Backlog', category: { state: 'OPEN' } }] },
       }) }), /Pass a nonempty string id for GitHub status "Backlog"/, 'create'],
     ]),
+    ...[
+      ...[{}, { nodes: null }, { nodes: [null] }, { nodes: [{ id: 'id-Draft' }] }].map(planningStatuses => [/"planningStatuses"/, github('Draft', { planningStatuses })]),
+      ...[{}, { name: null }, { name: ' ' }, 'Draft', ''].map(status => {
+        const read = github(null);
+        read.data.repository.issue.status = status;
+        return [/"issue\.status"/, read];
+      }),
+    ].flatMap(([reason, read]) => [
+      ['classify', { read }],
+      ['destination', { role: 'ready', read }],
+      ['create', { blocker: null, read: github(null), created: read }],
+      ['repair', { blocker: null, read }],
+      ['repair', { blocker: null, read: github('Draft'), gathered: read }],
+    ].map(([command, input]) => [JSON.stringify({ tracker: 'github', ...input }), reason, command])),
     ['{"tracker":"github","read":null}', /"blocker"/, 'create'],
     ['{"tracker":"github","read":null,"blocker":" "}', /"blocker"/, 'create'],
     ['{"tracker":"github","read":null}', /"blocker"/, 'repair'],
