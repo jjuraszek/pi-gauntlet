@@ -51,7 +51,7 @@ delivery target is reported **skipped**, never silently passed. A `satisfied`
 verdict is never granted on a code permalink alone when the AC demands
 observable behavior.
 
-**First pass: write the delivered status.** Read [delivery overrides](reference/delivery-overrides.md) before resolving `## delivery` slots. Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Use `In review` on GitHub and `Ready` on Linear unless `target state` names another status or `off`. Offer the final status only at the second pass's final prompt.
+**First pass: write the delivered status.** Read [delivery overrides](reference/delivery-overrides.md) before resolving `## delivery` slots. Read [Ticket lifecycle statuses](../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) for the names, tracker commands and destination checks. Match names ignoring letter case. Resolve the delivered role once there and use its name or switched-off result throughout. Offer the final status only at the second pass's final prompt.
 
 Run on an explicit request naming the ticket or a delivery-check pick after a [PR gate merge](../gatekeep-pr/reference/menus.md#post) or [ship squash](../gauntlet/ship/ship.md). Both offer the check for a resolved ticket and recommend it only when landed work covers every acceptance row, repository proof passes, no deliverable PR remains open, and the ticket is open and neither delivered nor final. Keep verification and the helper's repository access read-only (no builds or branch, tag or worktree mutation). Never modify the caller's checkout. Gate tracker writes in the asking session. Only the asking session may run a [documented second-pass step](reference/second-pass.md#take-a-pick) that changes a repository, and only after the human picks its row. Run any repository file it invokes from the read-only export of the verified default-branch revision.
 
@@ -351,7 +351,7 @@ body-edit half precedes step 1:
    the deliverable set (PR links), stage 2 outcome (or "skipped: no
    delivery target configured"), per-AC verdicts with evidence, and the
    reviewer script.
-2. **Status advance** - move to the resolved delivered status unless already there. For `target state: off`, print `Status not written: the delivered status is switched off.` For a missing name or status-not-found reply, print the lifecycle reference's not-found line. Apply its destination checks before the write: report a final or closing destination as misconfigured; report an unclassified destination with its could-not-classify line. In all these skip cases keep the evidence comment and leave the status unchanged.
+2. **Status advance** - move to the resolved delivered status unless already there. When the resolved delivered role is switched off, print `Status not written: the delivered status is switched off.` For a missing name or status-not-found reply, print the lifecycle reference's not-found line. Apply its destination checks before the write: report a final or closing destination as misconfigured; report an unclassified destination with its could-not-classify line. In all these skip cases keep the evidence comment and leave the status unchanged.
 
 Comment first, status last, so a partial failure leaves evidence without a
 misleading state - this is the stated order for ordinary runs. Before

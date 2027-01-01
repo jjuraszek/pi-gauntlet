@@ -1,5 +1,5 @@
-bundle+: skills/shape-ticket/reference/tracker-ladder.md
 bundle-: skills/shape-ticket/reference/repo-audit.md
+bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
 Eight separate runs target the Linear team APP, which is also the default team in the overrides. In each run gather, the audit, drafting, the integrity gate and any required roast are finished, no comment is proposed, and the user approves any gate that is displayed. In repair runs the body already conforms, the audit carries no obsolete line, all metadata other than the status is clean, `completedAt` and `canceledAt` are null unless a run says otherwise, and reading the ticket again before the write returns the same values. Except where a run says otherwise, there are no status overrides and the workflow-state lookup returns exactly one node per name:
 

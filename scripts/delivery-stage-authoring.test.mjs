@@ -90,7 +90,7 @@ test('ship prints and retains the squash identity for a later pick', () => {
 });
 
 test('status callers cite the lifecycle table without restating its default names', () => {
-  for (const file of ['gauntlet/SKILL.md', 'check-delivery/SKILL.md', 'check-delivery/reference/delivery-overrides.md', 'check-delivery/reference/second-pass.md']) {
+  for (const file of ['gauntlet/SKILL.md', 'check-delivery/SKILL.md', 'check-delivery/reference/batch.md', 'check-delivery/reference/delivery-overrides.md', 'check-delivery/reference/second-pass.md']) {
     const text = read(`skills/${file}`);
     assert.ok(text.includes('shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses'), file);
     assert.doesNotMatch(text, /`(?:Draft|Triage|Backlog|In progress|In review|Ready|Done)`/, file);

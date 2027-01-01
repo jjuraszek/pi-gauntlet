@@ -18,7 +18,7 @@ After stage 1 and any body-only repair branch, select the pass from reads, not f
 |---|---|
 | Neither trusted record nor unverified marker at this SHA, including a newer shipped SHA | First pass; offer the ordinary full write on success. |
 | Trusted record or unverified marker; available, valid, enabled destination not reached | First pass; offer only the delivered status repair. |
-| Trusted record; delivered status reached or `target state: off` | Second pass; re-prove stages 1-3 from scratch, then handle entries. Never take row verdicts from the record. |
+| Trusted record; resolved delivered status reached or that role switched off | Second pass; re-prove stages 1-3 from scratch, then handle entries. Never take row verdicts from the record. |
 | Enabled destination missing, unreadable (including a basic-read fallback), refused or unclassified, with a record or unverified marker | Report `already recorded` with the destination and reason; no entry handling or final move. |
 | Only an unverified marker; no remaining delivered move | Report `already recorded`; do not open a second pass. |
 
@@ -110,7 +110,7 @@ Run steps first, under the same verified-revision, token and environment binding
 
 ## Final availability
 
-Resolve the final role by the [ticket lifecycle's final destination check](../../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses). Use `Done` on GitHub and Linear unless overridden. Require an enabled, unique completed destination distinct from the working and delivered roles; otherwise name the reason in the report and offer no final status anywhere.
+Resolve the final role by the [ticket lifecycle's final destination check](../../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses). Require an enabled, unique completed destination distinct from the working and delivered roles; otherwise name the reason in the report and offer no final status anywhere.
 
 Offer the move only in a second pass on a nonterminal ticket: every AC is `satisfied` or `not externally observable`, every entry is `done`, and none became `done` by a picked step or human confirmation in this pass. With no entries, apply just the row and production requirements. Require a named production proof to show `runs the shipped commit`.
 

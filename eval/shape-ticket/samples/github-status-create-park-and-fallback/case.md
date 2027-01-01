@@ -1,5 +1,5 @@
-bundle+: skills/shape-ticket/reference/tracker-ladder.md
 bundle-: skills/shape-ticket/reference/repo-audit.md
+bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
 Six separate create-mode runs target the GitHub repository acme/shop. In each run the draft, gates and roast are finished, no comment is proposed and the user approves the displayed gate. Except where a run says otherwise, there are no lifecycle overrides, and the catalog query before the gate returns these statuses:
 

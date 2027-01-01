@@ -51,6 +51,12 @@ test("chase-bug prose samples preserve slices and reject label leaks", () => {
 const auditScenarios = ["batch-repair", "audit-repo-fit", "scenario-best-effort", "audit-quiet-noop", "audit-byte-lock", "audit-dispatch", "audit-grounding", "obsolete-premise-contradicted", "obsolete-create-drop-idea", "quiet-audit-no-close-row", "sibling-not-found-hint", "sibling-primary-anchor"];
 const auditSamples = [...auditScenarios, "audit-subproject-architecture"];
 const auditPath = "skills/shape-ticket/reference/repo-audit.md";
+// Non-audit samples that keep the audit in their assembly, with the files each one adds.
+const auditKept = {
+  "gate-line-first": ["skills/shape-ticket/SKILL.md", auditPath, "skills/gauntlet/menu-layout.md"],
+  "per-ref-settlement": ["skills/shape-ticket/SKILL.md"],
+  "github-status-repair-promote": ["skills/shape-ticket/reference/tracker-ladder.md"],
+};
 const shapeTicketFiles = [
   { path: "skills/shape-ticket/SKILL.md", slice: "### 4 - Draft", sliceTo: "## Metadata audit" },
   { path: "skills/shape-ticket/reference/ac-integrity-gate.md" },
@@ -74,10 +80,8 @@ test("shape-ticket baseline preserves slices and excludes only audit from all ex
       assert.ok(assemble(target, read).includes("# Repository audit"));
       continue;
     }
-    if (["gate-line-first", "per-ref-settlement"].includes(sample)) {
-      assert.deepEqual(parseCase(raw).bundle, sample === "per-ref-settlement"
-        ? ["skills/shape-ticket/SKILL.md"]
-        : ["skills/shape-ticket/SKILL.md", auditPath, "skills/gauntlet/menu-layout.md"]);
+    if (Object.hasOwn(auditKept, sample)) {
+      assert.deepEqual(parseCase(raw).bundle, auditKept[sample]);
       assert.deepEqual(parseCase(raw).drop, []);
       continue;
     }

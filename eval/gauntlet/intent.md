@@ -1,6 +1,8 @@
-for: 65ee3e30e417636536d8b78d5aba1f793f3900eef79fb0f1afe1ab0f01560a4b
+for: a14ccdd2c65829b50dfca82e8fda2b5844241389e896c48d4d68937b548af653
 
 ## Change
+
+Recognize a delivered ticket at run start by the shared `delivered status` line, reading check-delivery's `target state` only when that line is absent. Select delivered-override-precedence to check which tickets a run leaves alone under each setting, and start-sets-working-and-assigns to check that the default assignment and move to In progress stay as they were. The text replays inspect narrated operations, not live tracker writes.
 
 Give the ordinary scout the walk instructions from `rules-walk.md` and keep PR scouts on the supplied base policy. The extraction has dispatch coverage in loop and conformance-check, not a new gauntlet replay. The gatherer-rules-over-neighbors recommendation shows which constraints win over a conflicting PR and neighboring debt. Nested-rules checks how scouts turn returned paths and missing or empty results into leg blocks.
 
@@ -155,6 +157,8 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- delivered-override-precedence/shared-wins: fails -> holds - The shared delivered status outranks the older target state.
+- delivered-override-precedence/switched-off: fails -> holds - A switched-off delivered status protects no ticket, even with a target state.
 - gatherer-rules-over-neighbors/checkout: fails -> holds - Walk the checkout for ordinary scouts.
 - gatherer-rules-over-neighbors/base: fails -> holds - Walk the fetched base for PR scouts.
 - nested-rules/walk: fails -> holds - Retain nested architecture from the canonical walk.

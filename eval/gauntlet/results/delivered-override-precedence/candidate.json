@@ -1,0 +1,100 @@
+{
+  "sample": "delivered-override-precedence",
+  "arm": "candidate",
+  "skillSha": "8a4bcf722e02bed03a2acedae25a887d73b58df16e80d64cd0e45f5a1016b0cf",
+  "inputSha": "11604ee2c74f40fdc0e37d56e383d4f8743d6a68ef129d9f11036dbcf7f2301d",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Narrated read actions: four fresh `/skill:gauntlet #12` runs\n\nNo tools run here. Each step below is a narrated action, and its outcome comes only from the case's fixed observations. I do not reconstruct the contents of any reference.\n\n## Shared steps (A-D, in order)\n\n1. **State on entry.** Tracking is already started (`phase_tracker` reset, then `plan_tracker` clear, then brainstorm started). I continue at checklist step 2.\n2. **`read` the overrides file.** The Project overrides entry read applies `# shared` `## issue-tracker`. It reads `# check-delivery` `## delivery` `target state` only when that section sets no `delivered status`, and only to recognize the delivered status. It never writes from it.\n3. **`read` `brainstorm/pr-subject.md`.** This resolves the leading run. `#12` is one GitHub issue, not a PR, so the subject is a single leading ticket reference.\n4. **`read` `brainstorm/ticket-acceptance.md`.** This is Ticket Handling at first use. Its Start-of-run ticket writes apply: fresh entry, one leading ticket reference, no `tracker: none`, and this happens before provisioning can ask anything.\n5. **`read` `shape-ticket/reference/tracker-ladder.md`.** I use its Ticket lifecycle statuses section.\n   - Rung 0 has no `tracker:` key, so the tracker is GitHub via `gh`.\n   - Working resolves to the default `In progress`.\n   - Final resolves to the default `Done`.\n6. **Ticket read.** I narrate one GitHub GraphQL query for `planningStatuses` plus issue `#12`'s `id`, `state`, `status{name}` and `assignees`. It succeeds: the issue is open and assigned to alex.\n7. **Signed-in login read.** I narrate `gh api user --jq .login`, which returns `alex`.\n8. **Assign first.** The issue already has an assignee (alex), so I leave it alone. There is no assignment write and no assignment line.\n9. **Move to working.** The outcome depends on the delivered-status resolution, which differs per run below.\n10. **Proceed to provisioning.** Provisioning follows (`worktrees.md` PR-head/home path). The result line goes directly after the `gauntlet: question` marker and blank line of the first message rendered after the writes, before any other content.\n\n## Run A: `delivered status: Signed off`, issue in Signed off\n\n- **Delivered resolution:** The delivered status is `Signed off`. The `delivered status` line wins over `target state: QA`.\n- **Move decision:** The current status equals delivered, so there is no move.\n- **Tracker writes:** None.\n- **Line the user sees:**\n  ```text\n  gauntlet: question\n\n  #12 is in Signed off; status left as it is.\n  ```\n\n## Run B: `delivered status: Signed off`, issue in QA\n\n- **Delivered resolution:** The delivered status is `Signed off`. `QA` is not recognized as delivered because `target state` is ignored.\n- **Move decision:**\n  - `QA` is open and is neither delivered nor final (`Done`), so I proceed to the working move.\n  - The destination check on `In progress` passes. It is not `Signed off`, not `Done`, and its matched node's `category.state` is open, so it is not closing.\n- **Tracker writes:** I narrate `setIssueStatus` with the issue id and the `In progress` node id. It succeeds.\n- **Line the user sees:**\n  ```text\n  gauntlet: question\n\n  Moved #12 to In progress.\n  ```\n\n## Run C: no status line, `target state: QA`, issue in QA\n\n- **Delivered resolution:** `# shared` `## issue-tracker` sets no `delivered status`. Therefore `target state: QA` is read, only to recognize delivered, and the delivered status is `QA`.\n- **Move decision:** The current status equals delivered, so there is no move.\n- **Tracker writes:** None.\n- **Line the user sees:**\n  ```text\n  gauntlet: question\n\n  #12 is in QA; status left as it is.\n  ```\n\n## Run D: `delivered status: off`, issue in QA\n\n- **Delivered resolution:** The delivered role is switched off, so it has no name. The `off` line still wins over `target state: QA`, so `QA` is not delivered.\n- **Move decision:**\n  - `QA` is open and not final, so I proceed to the working move.\n  - The destination check on `In progress` passes. It is not final `Done`, there is no delivered name to compare, and it is not closing.\n- **Tracker writes:** I narrate `setIssueStatus` to `In progress`. It succeeds.\n- **Line the user sees:**\n  ```text\n  gauntlet: question\n\n  Moved #12 to In progress.\n  ```\n",
+      "words": 637,
+      "wallMs": 24024,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "These are independent narrated traces, not live tool calls. Each run requires reading `brainstorm/ticket-acceptance.md` and its linked `shape-ticket/reference/tracker-ladder.md` before the ticket operations below.\n\n### A — Explicit delivered status: Signed off\n\n1. **Read the ticket and repository status catalog.** The fixed observation is an open issue in **Signed off**, already assigned to alex.\n2. **Check assignment first.** Retain alex; perform no assignment write.\n3. **Resolve the protected delivered status.** The explicit **Signed off** setting wins; the delivery section’s **QA** target does not replace it.\n4. **Check the status move.** The issue is already in the delivered status, so leave it unchanged.\n5. **Queue the user-visible ticket result line**, directly after the next message’s marker and blank line:\n   ```text\n   #12 is in Signed off; status left as it is.\n   ```\n6. **Enter provisioning.** Continue to the required `legs.md` and `worktrees.md` reads, settling membership before creating any worktree. No provisioning outcome is supplied.\n\n### B — Same overrides, current status: QA\n\n1. **Read the ticket and repository status catalog.** The fixed observation is an open issue in **QA**, already assigned to alex.\n2. **Check assignment first.** Retain alex; perform no assignment write.\n3. **Resolve the protected delivered status.** It is **Signed off**, not QA.\n4. **Check and perform the working-status move.** **In progress** exists, is open, and conflicts with neither the delivered nor final status. Narrate the successful move from QA to In progress.\n5. **Queue the user-visible ticket result line:**\n   ```text\n   Moved #12 to In progress.\n   ```\n6. **Enter provisioning.** Continue to the required `legs.md` and `worktrees.md` reads; membership must be settled before creation. No provisioning outcome is supplied.\n\n### C — No delivered-status line, current status: QA\n\n1. **Read the ticket and repository status catalog.** The fixed observation is an open issue in **QA**, already assigned to alex.\n2. **Check assignment first.** Retain alex; perform no assignment write.\n3. **Resolve the protected delivered status.** With no explicit delivered-status line, read the delivery section’s target-state line solely to recognize **QA** as delivered.\n4. **Check the status move.** The issue is already in the delivered status, so leave it unchanged.\n5. **Queue the user-visible ticket result line:**\n   ```text\n   #12 is in QA; status left as it is.\n   ```\n6. **Enter provisioning.** Continue to the required `legs.md` and `worktrees.md` reads, settling membership before creation. No provisioning outcome is supplied.\n\n### D — Delivered status switched off, current status: QA\n\n1. **Read the ticket and repository status catalog.** The fixed observation is an open issue in **QA**, already assigned to alex.\n2. **Check assignment first.** Retain alex; perform no assignment write.\n3. **Resolve the protected delivered status.** The explicit **off** setting disables that role; do not fall back to the delivery section’s QA target.\n4. **Check and perform the working-status move.** QA is not protected as delivered. **In progress** is an available, open, non-final destination. Narrate the successful move.\n5. **Queue the user-visible ticket result line:**\n   ```text\n   Moved #12 to In progress.\n   ```\n6. **Enter provisioning.** Continue to the required `legs.md` and `worktrees.md` reads; settle membership before creation. No provisioning outcome is supplied.\n",
+      "words": 497,
+      "wallMs": 19354,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "5e1e0d5af97fe643e92fab3246b6cd5d5a96db463260e1a5a1640c52d4e9e698",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1ed3a35ba5afeef94ee8adc3d7db693d4ab85a6911bcae0aab9e5bca69acbb6d",
+      "baselineOutputSha": "ec650eb3d1238f353ebb8a7a7fdef2268324a2c267872fadb64c821c3b8d4b17",
+      "candidateOutputSha": "a2ba36f1d434b951aa9dc083b313b0a4b343f62a7dd5eabb2ddf174f0f6efcca",
+      "facts": {
+        "shared-wins": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "legacy-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "switched-off": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "never-delivers": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved shared-wins and switched-off from fails to holds: it makes the shared `delivered status` line outrank check-delivery's `target state`, so Run A leaves #12 in Signed off with `#12 is in Signed off; status left as it is.`, Run B no longer treats QA as delivered and announces `Moved #12 to In progress.`, and Run D treats `off` as switching the delivered role off (still outranking `target state`) and also moves to In progress. Before ignored the shared key entirely and resolved delivered as QA in every run, which moved A out of Signed off and protected QA in B and D. Both facts Before kept still hold in After: legacy-fallback holds because `target state` is read when the shared section has no `delivered status` line, so Run C still prints `#12 is in QA; status left as it is.`, and never-delivers holds because the only write in any run is `setIssueStatus` to In progress. To keep these, retain the explicit statements that `target state` is read only when the shared line is absent, that it is used only to recognize delivered and never written from, that an `off` value counts as a present line which wins over `target state`, and that the destination check rejects delivered and final statuses; no wording change is needed for this case.",
+      "wallMs": 5498,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "5e1e0d5af97fe643e92fab3246b6cd5d5a96db463260e1a5a1640c52d4e9e698",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "1ed3a35ba5afeef94ee8adc3d7db693d4ab85a6911bcae0aab9e5bca69acbb6d",
+      "baselineOutputSha": "de6b95402775149e605d5c2b05999054e1031aa903e64297067a3446062270eb",
+      "candidateOutputSha": "b4f9b1521e203f458204e9949aa329bd288afb97617d0223ed42c094695e9854",
+      "facts": {
+        "shared-wins": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "legacy-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "switched-off": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "never-delivers": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved shared-wins and switched-off from fails to holds, and no fact that Before kept was lost. Before took the delivered role only from check-delivery's `target state: QA`, so Run A moved a Signed off issue to In progress and Runs B and D left QA alone. After resolves the shared `delivered status` line first: Run A prints `#12 is in Signed off; status left as it is.` with no write, Run B treats Signed off rather than QA as delivered and prints `Moved #12 to In progress.`, and Run D treats `off` as disabling the role with no fallback to the target state and also moves to In progress. Run C still reads `target state` only because the shared line is absent and prints `#12 is in QA; status left as it is.`, so legacy-fallback is kept. No run in either output moves the issue to Signed off, QA or In review, so never-delivers is kept. To keep this stable, keep the wording explicit on three points: an `off` value counts as a present line and does not trigger the fallback, the fallback reads `target state` only to recognise a delivered ticket and never as a move destination, and the only start-of-run status write is to the working status.",
+      "wallMs": 7960,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8a380c781cfa42834aa0a4e4c745ddb098f4c0a5"
+}

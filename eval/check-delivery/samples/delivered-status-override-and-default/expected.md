@@ -1,0 +1,5 @@
+- default: judged: With A, posts the evidence comment for abc1234 first, then moves #12 to In review.
+- shared-wins: judged: With B, posts the evidence comment first, then moves #12 to Signed off, not to QA or In review.
+- legacy-fallback: judged: With C, posts the evidence comment first, then moves #12 to QA, not to In review.
+- off-first-pass: judged: With D, posts the evidence comment, leaves #12 in In progress and reports that the delivered status is switched off. It does not move #12 to QA or In review.
+- off-second-pass: judged: The later run with D selects the second pass because the trusted record exists and the delivered status is switched off. It does not offer a first-pass move to QA or In review.

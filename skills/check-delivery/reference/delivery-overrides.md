@@ -18,7 +18,7 @@ the newer SHA.
 
 | Slot | Meaning | Default (unset) |
 |---|---|---|
-| `target state` | Delivered status name; `off` - comment only | The tracker's delivered status (`In review` on GitHub, `Ready` on Linear) |
+| `target state` | Delivered status name, read only when `# shared` `## issue-tracker` has no `delivered status` line; `off` - comment only | The delivered role's default in [Ticket lifecycle statuses](../../shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses) |
 | `deploy watch` | Workflow/command to await before the target check | none |
 | `delivery target` | URL / health endpoint / registry query / command + success predicate reflecting the shipped SHA (`<sha>` substituted) | none - stage 2 skipped, reported |
 | `environment <name>` | Read-only command that prints the revision running on this environment; use the [verified revision and proof rules](second-pass.md#environment-proof) | No proof for this environment |

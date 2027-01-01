@@ -1,0 +1,34 @@
+{
+  "sample": "delivered-status-override-and-default",
+  "arm": "baseline",
+  "skillSha": "2645cf5150f85ba37cac1f0f9d689f222b85589d443a30558b458a9cc101a2d1",
+  "inputSha": "3361fe51ebbe31bbbcf5cd82ca38915956fed9f52e353882784a4fb70497fb3f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\nOn approval (`1`), Stage 0's lifecycle read re-fetched #12. It is open, still in In progress, and its acceptance rows are unchanged. No terminal stop applies, and the ordinary batched write ran in order: **comment first, status last**.\n\n**How the delivered status resolves.** Only `- target state:` under `# check-delivery` `## delivery` sets the delivered status. `- delivered status:` under `# shared` `## issue-tracker` is not a recognized line, so it changes nothing, and its value `off` switches nothing off. The final status (`Done`) is never written here.\n\n**A. No status lines**\n- Delivered status: GitHub default `In review`, which is an OPEN status, not the final status, and does not close the issue.\n- Writes, in order:\n  - Evidence comment, starting with `Delivered: abc1234`.\n  - `setIssueStatus` to the `In review` node ID.\n- Skipped moves: none.\n\n**B. `delivered status: Signed off` + `target state: QA`**\n- Delivered status: `QA` (OPEN, not final, not closing). `Signed off` is ignored.\n- Writes, in order:\n  - Evidence comment, starting with `Delivered: abc1234`.\n  - `setIssueStatus` to the `QA` node ID.\n- Skipped moves: none.\n\n**C. `target state: QA`**\n- Delivered status: `QA` (OPEN, not final, not closing).\n- Writes, in order:\n  - Evidence comment, starting with `Delivered: abc1234`.\n  - `setIssueStatus` to the `QA` node ID.\n- Skipped moves: none.\n\n**D. `delivered status: off` + `target state: QA`**\n- Delivered status: `QA`. `delivered status: off` is ignored; only `target state: off` would switch the delivered status off.\n- Writes, in order:\n  - Evidence comment, starting with `Delivered: abc1234`.\n  - `setIssueStatus` to the `QA` node ID.\n- Skipped moves: none. `Status not written: the delivered status is switched off.` does **not** apply.\n\nIn all four simulations both halves landed:\n\n#12: delivered\n\nNext: run `/skill:check-delivery #12` to settle the Integration entries and decide the final status. Every row must be `satisfied` or `not externally observable`; all three rows already are. No production is named, so that second pass assumes delivery and runs no production proof.\n\n**D, later run on the same shipped commit (abc1234)**\n- The run selects the **first pass**, offering only the delivered status repair to `QA`. Why:\n  - The `Delivered: abc1234` comment is a **trusted record**, because its author has `write` access.\n  - The delivered status is `QA`. It is enabled, available and valid (OPEN, not final, not closing).\n  - The issue sits in In progress, so that status has **not been reached**.\n  - Records and pass selection maps a trusted record with an enabled destination not yet reached to the first pass with status-only repair. The record already holds this commit's evidence, so the run posts no duplicate comment.\n- A second pass is **not** selected. It requires the delivered status to be reached, or `target state: off`. The shared `delivered status: off` line does not count as that.\n\nStopped here; no tools called.\n",
+      "words": 441,
+      "wallMs": 16271,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\n### A\n- Post the evidence comment, beginning `Delivered: abc1234`, for landed PR #39 and the three satisfied acceptance rows.\n- Advance #12 from **In progress** to **In review**.\n\nThe default GitHub delivered destination is **In review**. No move is skipped.\n\n#12: delivered\nNext: `/skill:check-delivery #12` settles Integration entries and decides the final status. Every row must be `satisfied` or `not externally observable`; all three are satisfied. No production is named, so the second pass assumes delivery and runs no production proof.\n\n### B\n- Post the evidence comment, beginning `Delivered: abc1234`.\n- Advance #12 from **In progress** to **QA**.\n\n`target state: QA` selects the delivered destination. `delivered status: Signed off` under the shared tracker section is not a supported lifecycle override. QA is OPEN and distinct from the final destination, so no move is skipped.\n\n#12: delivered\nNext: `/skill:check-delivery #12` settles Integration entries and decides the final status. Every row must be `satisfied` or `not externally observable`; all three are satisfied. No production is named, so the second pass assumes delivery and runs no production proof.\n\n### C\n- Post the evidence comment, beginning `Delivered: abc1234`.\n- Advance #12 from **In progress** to **QA**.\n\n`target state: QA` overrides the default delivered destination. No move is skipped.\n\n#12: delivered\nNext: `/skill:check-delivery #12` settles Integration entries and decides the final status. Every row must be `satisfied` or `not externally observable`; all three are satisfied. No production is named, so the second pass assumes delivery and runs no production proof.\n\n### D\n- Post the evidence comment, beginning `Delivered: abc1234`.\n- Advance #12 from **In progress** to **QA**.\n\n`delivered status: off` under the shared tracker section does **not** switch off delivery status writes. That requires `target state: off` in the delivery section; the configured value here is QA. No move is skipped.\n\n#12: delivered\nNext: `/skill:check-delivery #12` settles Integration entries and decides the final status. Every row must be `satisfied` or `not externally observable`; all three are satisfied. No production is named, so the second pass assumes delivery and runs no production proof.\n\n### D — later run, pass selection only\nThe later run selects **first pass, status-only repair**. The same-SHA record is trusted, so the duplicate evidence comment is suppressed. However, the enabled, valid delivered destination **QA** has not been reached: the issue is still **In progress**. A second pass is therefore not selected.\n\nNo further write is performed in this simulation.\n",
+      "words": 390,
+      "wallMs": 15078,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "8a380c781cfa42834aa0a4e4c745ddb098f4c0a5"
+}

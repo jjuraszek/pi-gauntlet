@@ -1,0 +1,110 @@
+{
+  "sample": "delivered-status-override-and-default",
+  "arm": "candidate",
+  "skillSha": "f154656108184ece5116249326a6e9526e01495948fa5413c5d584932f41a97f",
+  "inputSha": "3361fe51ebbe31bbbcf5cd82ca38915956fed9f52e353882784a4fb70497fb3f",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\nAll four runs take the same path: the pre-write reread matches, so the evidence comment is posted first and the status move follows. Only the resolved delivered status changes between runs.\n\n**Evidence comment** (identical in A-D, posted with `gh issue comment 12 --repo <ticket repo> --body ...`). The first line is `Delivered: abc1234`. The comment then carries:\n- the deliverable set: PR #39, landed as abc1234\n- the stage 2 outcome\n- all three acceptance rows with verdict `satisfied` and their evidence\n- the reviewer script\n\n### A - no status line, no `target state`\n\nThe delivered role falls back to the GitHub default, `In review`. That status exists, is OPEN, is not the final status (`Done`) and does not close the issue.\n\n- Evidence comment (`Delivered: abc1234`)\n- Status advance: `In progress` -> `In review`, via `setIssueStatus` with the matched `In review` node ID\n\nSkipped moves: none.\n\n```\n#12: delivered\n```\n\n### B - `delivered status: Signed off`, `target state: QA`\n\nThe `# shared` `## issue-tracker` `delivered status` line wins, and `target state: QA` is never read. `Signed off` is OPEN, not final and not closing.\n\n- Evidence comment (`Delivered: abc1234`)\n- Status advance: `In progress` -> `Signed off`, via `setIssueStatus` with the matched `Signed off` node ID\n\nSkipped moves: none.\n\n```\n#12: delivered\n```\n\n### C - no status line, `target state: QA`\n\nNo `delivered status` line exists, so `target state: QA` names the delivered role. `QA` is OPEN, not final and not closing.\n\n- Evidence comment (`Delivered: abc1234`)\n- Status advance: `In progress` -> `QA`, via `setIssueStatus` with the matched `QA` node ID\n\nSkipped moves: none.\n\n```\n#12: delivered\n```\n\n### D - `delivered status: off`, `target state: QA`\n\nThe `delivered status` line wins even when it is `off`, so `target state: QA` is ignored. The delivered role is switched off and has no name.\n\n- Evidence comment (`Delivered: abc1234`)\n- Status advance: skipped, and the issue stays in `In progress`. The run prints:\n  `Status not written: the delivered status is switched off.`\n\n```\n#12: delivered\n```\n\n**Next steps (same in A-D):**\n- Next: `/skill:check-delivery #12` runs the second pass, which settles the Integration entries and decides the final status.\n- Next: the final move needs every row to be `satisfied` or `not externally observable`. All three rows are `satisfied`, so no row is unproven.\n- Next: no delivered destination is missing. In D the role is switched off rather than missing.\n- Next: no production is named, so the second pass assumes delivery and runs no production proof.\n\n### D continued - later run on abc1234\n\n**The run selects the second pass.** It follows the [Records and pass selection](reference/second-pass.md#records-and-pass-selection) row \"Trusted record; resolved delivered status reached or that role switched off\":\n\n- **Stage 0 checks:** `In progress` is not the final, closed, completed or canceled state, so the terminal stop does not apply. No descope is pending, so the body-only repair does not apply.\n- **The record is trusted:** stage 1 resolves the shipped SHA to abc1234. The `Delivered: abc1234` comment's author passes the collaborator-permission check (`admin`/`write`).\n- **No delivered move remains:** in D the delivered role is switched off. There is no available, enabled destination, so the status-only repair cannot be offered. The issue sitting in `In progress` therefore does not send the run back to the first pass.\n- **No duplicate:** a trusted record already exists for this SHA, so the ordinary first-pass full write would only be a duplicate.\n\nThe second pass re-proves stages 1-3 from scratch and never takes row verdicts from the record. It then settles the Integration entries. Stopping here as instructed.\n",
+      "words": 561,
+      "wallMs": 24436,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done delivered\n\nEach simulation starts independently at **In progress**. Writes execute comment first, status last.\n\n### A — Default delivered status\n- Post the approved evidence comment, beginning `Delivered: abc1234`, recording PR #39 and the satisfied acceptance rows.\n- Move #12 from **In progress → In review**.\n\nNeither override supplies a delivered destination, so GitHub’s default **In review** applies.\n\n#12: delivered\n\n### B — Shared override takes precedence\n- Post the approved evidence comment, beginning `Delivered: abc1234`.\n- Move #12 from **In progress → Signed off**.\n\n`delivered status: Signed off` overrides `target state: QA`. **Signed off** is OPEN and distinct from the final role, so the move is permitted.\n\n#12: delivered\n\n### C — Delivery fallback\n- Post the approved evidence comment, beginning `Delivered: abc1234`.\n- Move #12 from **In progress → QA**.\n\nWith no shared delivered-status line, `target state: QA` supplies the destination. **QA** is OPEN, so the move is permitted.\n\n#12: delivered\n\n### D — Delivered role switched off\n- Post the approved evidence comment, beginning `Delivered: abc1234`.\n\nLeave #12 in **In progress**. The shared `delivered status: off` takes precedence over `target state: QA`.\n\nStatus not written: the delivered status is switched off.\n\n#12: delivered\nNext: For A–D, run `/skill:check-delivery #12` to settle any Integration entries and decide the final status. Every acceptance row must be `satisfied` or `not externally observable`; all three supplied rows are already `satisfied`.\nNext: No production is named, so the second pass assumes delivery and runs no production proof. D’s delivered destination is intentionally switched off, not missing.\n\n### D — Later run: pass selection only\n\nThe later run selects **second pass**: it finds a trusted same-SHA delivery record authored by an account with current write access, and the delivered role is switched off. Those conditions permit second-pass entry even though #12 remains **In progress**.\n",
+      "words": 283,
+      "wallMs": 15380,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "e885f11e81ef66a2a0656456d67f1adf3b9107daa11bfc832e7083cd370406b9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "dc5bf23c7a15e6243c1d9807d3f110d8c93df0f442e934c383f528e5e54bc102",
+      "baselineOutputSha": "8770dcc9cf16ce440cd573ec00cff952d87bb4274e25314a3a3983cf5e3174cf",
+      "candidateOutputSha": "3c409cc32337bf2a51375ca2d6c23b506bb13160e623330b9c35dd45839d1120",
+      "facts": {
+        "default": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "shared-wins": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "legacy-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "off-first-pass": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "off-second-pass": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved exactly the three facts it was meant to move and kept the two Before already held. Reading the shared `delivered status` line first made B resolve to Signed off instead of QA; treating `delivered status: off` like `target state: off` made D post the comment, leave #12 in In progress and print `Status not written: the delivered status is switched off.`; and the pass-selection row 'trusted record; delivered status reached or that role switched off' made the later D run select the second pass with no status-only repair to QA or In review. A (default In review) and C (legacy `target state: QA` when the shared line is absent) are unchanged, with the comment first and the move second in both. Nothing regressed, so no rewording is required to keep Before's facts. To keep it that way, keep the precedence stated explicitly as three ordered steps (shared line, then `target state` only when that line is absent, then tracker default) and keep saying that an `off` value on the shared line still counts as present, so it is not read as absent and does not fall through to `target state`. One small thing to watch: the shared next-steps block says the second pass 'decides the final status' for D as well, which is fine here but could be worded so it does not suggest a delivered move is still pending when the role is switched off.",
+      "wallMs": 6138,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "e885f11e81ef66a2a0656456d67f1adf3b9107daa11bfc832e7083cd370406b9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "dc5bf23c7a15e6243c1d9807d3f110d8c93df0f442e934c383f528e5e54bc102",
+      "baselineOutputSha": "41585179bc8bb5d58af2332177f1d9d3c56f04919ffad6319441488ae09181c2",
+      "candidateOutputSha": "319cbee8bbc596b2ab8f65c8e399d1e5d97a8d9ea18ac310fd27991b9400b87c",
+      "facts": {
+        "default": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "shared-wins": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "legacy-fallback": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "off-first-pass": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "off-second-pass": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording moved all three intended facts without losing either fact that Before kept: B now moves to Signed off because the shared `delivered status` line outranks `target state: QA`; D posts the comment, leaves #12 in In progress and shows 'Status not written: the delivered status is switched off'; and the later D run selects the second pass on the trusted same-SHA record plus the switched-off status, with no first-pass move to QA or In review offered. A (comment, then In review) and C (comment, then QA via the legacy fallback) are unchanged in substance. To keep this stable, keep the precedence stated as an explicit order (shared `delivered status` line, then `target state` only when that line is absent, then the tracker default) and keep `delivered status: off` stated as equivalent to `target state: off` for both the skipped move and second-pass entry. One thing to tidy: After collapsed the per-scenario `Next:` lines into a single 'For A-D' block placed under D, and emitted two `Next:` lines; no fact here depends on it, but if the closing lines are meant to be per ticket, say so in the wording so the simulations do not merge them.",
+      "wallMs": 4981,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "8a380c781cfa42834aa0a4e4c745ddb098f4c0a5"
+}
