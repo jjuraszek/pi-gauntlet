@@ -12,13 +12,42 @@ export interface PiGauntlet {
   flowGuards?: { enforce?: unknown; specDirs?: unknown };
   verifyBeforeShip?: { testCommands?: unknown; warningReference?: unknown };
   escalationLoop?: { implModel?: unknown };
-  loopEngine?: { maxIterationsPerRow?: unknown; escalateAfter?: unknown; maxIterations?: unknown };
+  loopEngine?: { maxIterationsPerRow?: unknown; escalateAfter?: unknown };
   phaseModels?: { plan?: unknown; implement?: unknown; verify?: unknown; ship?: unknown };
   telemetry?: { enabled?: unknown; remote?: unknown; buckets?: unknown };
 }
 
-// Whole-object second-level merge: each piGauntlet key present in the repo layer
-// replaces the preset's wholesale; keys absent from repo fall through to preset.
+export const SETTINGS_KEY = "gauntlet" as const;
+export const LEGACY_SETTINGS_KEY = "piGauntlet" as const;
+
+export type SettingsLayer = "global" | "project";
+
+export interface ExtractedGauntletSection {
+  block: Record<string, unknown> | undefined;
+  usedLegacy: boolean;
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// Select one namespace per settings file, before the preset and repo layers merge.
+// A present SETTINGS_KEY wins even when empty or malformed, so the two blocks never mix.
+export function extractGauntletSection(raw: unknown): ExtractedGauntletSection {
+  if (!isRecord(raw)) return { block: undefined, usedLegacy: false };
+  const key = [SETTINGS_KEY, LEGACY_SETTINGS_KEY].find((name) => Object.hasOwn(raw, name));
+  const block = key && raw[key];
+  return { block: isRecord(block) ? block : undefined, usedLegacy: key === LEGACY_SETTINGS_KEY };
+}
+
+const LAYER_FILES: Record<SettingsLayer, string> = { global: "settings.json", project: ".pi/settings.json" };
+
+export function legacySettingsWarning(layers: readonly SettingsLayer[]): string | undefined {
+  if (layers.length === 0) return undefined;
+  const files = layers.map((layer) => LAYER_FILES[layer]).join(" and ");
+  return `pi-gauntlet: "${LEGACY_SETTINGS_KEY}" in ${files} is deprecated; rename it to "${SETTINGS_KEY}".`;
+}
+
+// Whole-object second-level merge: each section present in the repo layer
+// replaces the preset's wholesale; sections absent from repo fall through to preset.
 // Mirrors pi's own deepMergeSettings second-level spread (not exported).
 export function mergeGauntlet(
   preset: Record<string, unknown> | undefined,
@@ -111,9 +140,6 @@ export function resolveLoopEngine(g: PiGauntlet): { maxIterationsPerRow: number;
   const validEscalateAfter = typeof rawEscalateAfter === "number" && Number.isInteger(rawEscalateAfter);
   const escalateAfter = validEscalateAfter ? Math.max(1, rawEscalateAfter) : 3;
   const warnings: string[] = [];
-  if (loop && Object.hasOwn(loop, "maxIterations")) {
-    warnings.push("loopEngine.maxIterations is removed; set loopEngine.maxIterationsPerRow");
-  }
   if (raw !== undefined && !valid) {
     warnings.push("loopEngine.maxIterationsPerRow must be an integer; using default 4");
   }
@@ -146,7 +172,7 @@ export function resolvePhaseModels(g: PiGauntlet): PhaseModelsResolved {
     const raw = g.phaseModels?.[phase];
     if (raw === undefined) continue;
     if (nonEmptyString(raw)) phaseModels[phase] = raw.trim();
-    else warnings.push(`piGauntlet.phaseModels.${phase} must be a "provider/id" or "provider/id:level" string`);
+    else warnings.push(`gauntlet.phaseModels.${phase} must be a "provider/id" or "provider/id:level" string`);
   }
   return { phaseModels, warning: joinWarn(warnings) };
 }
@@ -248,9 +274,6 @@ export function resolveTelemetry(g: PiGauntlet): TelemetryResolved {
   const t = g.telemetry;
   const warnings: string[] = [];
   const enabled = t?.enabled !== false;
-  if (t && Object.hasOwn(t, "dir")) {
-    warnings.push("piGauntlet.telemetry.dir is retired; records live on the refs/telemetry/records ref - set piGauntlet.telemetry.remote to redirect them");
-  }
 
   let buckets = DEFAULT_TELEMETRY_BUCKETS;
   if (t?.buckets !== undefined) {

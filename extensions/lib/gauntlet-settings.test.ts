@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as settingsModule from "./gauntlet-settings.ts";
 import {
+  extractGauntletSection,
+  legacySettingsWarning,
   mergeGauntlet,
   resolveSpecCouncil,
   resolveSpecIndex,
@@ -34,7 +35,7 @@ test("extractGauntletSection selects one namespace per file by own-property pres
     [Object.create({ gauntlet: block }), { block: undefined, usedLegacy: false }],
     ...[{}, undefined, ...malformed].map(raw => [raw, { block: undefined, usedLegacy: false }]),
   ] as [unknown, unknown][]) {
-    assert.deepEqual(settingsModule.extractGauntletSection(raw), expected, JSON.stringify(raw));
+    assert.deepEqual(extractGauntletSection(raw), expected, JSON.stringify(raw));
   }
 });
 
@@ -44,9 +45,9 @@ test("legacySettingsWarning names the files still on piGauntlet", () => {
     [["project"], ".pi/settings.json"],
     [["global", "project"], "settings.json and .pi/settings.json"],
   ] as const) {
-    assert.equal(settingsModule.legacySettingsWarning(layers), `pi-gauntlet: "piGauntlet" in ${files} is deprecated; rename it to "gauntlet".`);
+    assert.equal(legacySettingsWarning(layers), `pi-gauntlet: "piGauntlet" in ${files} is deprecated; rename it to "gauntlet".`);
   }
-  assert.equal(settingsModule.legacySettingsWarning([]), undefined);
+  assert.equal(legacySettingsWarning([]), undefined);
 });
 
 test("specIndex counts characters with an integer limit of at least one", () => {
@@ -295,6 +296,19 @@ test("telemetry: enabled false is the only way to disable", () => {
   assert.equal(resolveTelemetry({ telemetry: { enabled: false } }).enabled, false);
   assert.equal(resolveTelemetry({ telemetry: { enabled: "no" } }).enabled, true);
   assert.equal(resolveTelemetry({ telemetry: { enabled: 0 } }).enabled, true);
+});
+
+test("telemetry: remote is trimmed; a malformed value falls back to origin with a warning", () => {
+  for (const [remote, expected, warning] of [
+    [undefined, undefined, undefined],
+    [" https://example.test/t.git ", "https://example.test/t.git", undefined],
+    ["", undefined, "telemetry.remote must be a non-empty URL; using origin"],
+    [5, undefined, "telemetry.remote must be a non-empty URL; using origin"],
+  ] as const) {
+    const r = resolveTelemetry({ telemetry: { remote } });
+    assert.equal(r.remote, expected);
+    assert.equal(r.warning, warning);
+  }
 });
 
 test("telemetry: dir is silently ignored", () => {
