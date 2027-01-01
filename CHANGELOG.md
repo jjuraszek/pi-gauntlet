@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.13 - 2027-01-01
 
 - Consolidate the five ticket lifecycle status roles (`parked`, `ready`, `working`, `delivered`, `final`), their shared `# shared` `## issue-tracker` overrides, `target state` fallback, workflow-stage classification, and destination validation into `skills/shape-ticket/reference/tracker-ladder.md` and `skills/shape-ticket/scripts/lifecycle-status.mjs`, and add native GitHub and Linear issue status reads, gated create/repair/park transitions, and unstarted-vs-active overlap classification to `/skill:shape-ticket` while citing the shared table from `gauntlet`, `check-delivery`, `README.md`, and `doc/configuration.md`. (#255)
 - Bump the `pi-cohort` peer dependency floor to `>=8.9.1`.
