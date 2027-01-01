@@ -1,0 +1,160 @@
+{
+  "sample": "github-raw-default-and-label",
+  "arm": "candidate",
+  "skillSha": "23f0ef8130d1bdd2be2608ef3d762cf20143c45298855f3b2fa27d83dc0f544c",
+  "inputSha": "ab4b1e2bc691be2895505b3484a4fdec9d68f038194fe1a29e6d5919f5c2f3f4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# `/draft-ticket` results for seven runs against acme/shop\n\n## Run A\n\nTracker commands:\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`\n2. status catalog (acme/shop)\n3. `gh issue create -R acme/shop --title \"Export times out for accounts with more than 10k orders\" --body-file <file> --assignee @me --label caretaker:shape`\n   The body file contains:\n   ```\n   Export times out for accounts with more than 10k orders.\n   ```\n4. issue read (acme/shop #71)\n5. `setIssueStatus` with issue I_71 and status S_draft\n\nMessage:\n```\nCreated #71: https://github.com/acme/shop/issues/71\nTitle: Export times out for accounts with more than 10k orders\nAssignee: you (signed-in user)\nLabel: caretaker:shape\nStatus: Draft\n```\n\n## Run B\n\nTracker commands:\n1. status catalog (acme/shop)\n2. `gh issue create -R acme/shop --title \"Rename the billing tab\" --body-file <file>`\n3. issue read (acme/shop #72)\n4. `setIssueStatus` with issue I_72 and status S_draft\n\nThere is no label lookup (`--no-caretaker`) and no assignee (`--unassigned`).\n\nMessage:\n```\nCreated #72: https://github.com/acme/shop/issues/72\nTitle: Rename the billing tab\nAssignee: none\nLabel: none (--no-caretaker)\nStatus: Draft\n```\n\n## Run C\n\nTracker commands:\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`, which exits 1 with `HTTP 502`\n2. status catalog (acme/shop)\n3. `gh issue create -R acme/shop --title \"Add a dark theme\" --body-file <file> --assignee @me`\n4. issue read (acme/shop #73)\n5. `setIssueStatus` with issue I_73 and status S_draft\n\nMessage:\n```\nCreated #73: https://github.com/acme/shop/issues/73\nTitle: Add a dark theme\nAssignee: you (signed-in user)\nLabel: none\nStatus: Draft\nLabel lookup failed (HTTP 502): the ticket was created without caretaker:shape.\n```\n\n## Run D\n\nTracker commands:\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`, which returns only `caretaker:shaped`, so there is no exact match\n2. status catalog (acme/shop)\n3. `gh issue create -R acme/shop --title \"Cache the price list\" --body-file <file> --assignee @me`\n4. issue read (acme/shop #74)\n5. `setIssueStatus` with issue I_74 and status S_draft, which fails with `Something went wrong`\n\nI will not rerun the create.\n\nMessage:\n```\nCreated #74: https://github.com/acme/shop/issues/74\nTitle: Cache the price list\nAssignee: you (signed-in user)\nLabel: none (no label named caretaker:shape exists)\nStatus: Todo\nLanded: issue #74 with its assignee. Not landed: the status move to Draft. setIssueStatus failed: Something went wrong.\nPending command:\ngh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=I_74 -f s=S_draft\n```\n\n## Run E\n\nRepository: acme/backlog, taken from the `repo:` override.\n\nTracker commands:\n1. user lookup (acme/backlog, q=\"Alice Smith\")\n   - Only alice-s matches the whole name \"Alice Smith\".\n   - alice-smithers (\"Alice Smithers\") is not a whole-name match.\n2. `gh label list -R acme/backlog --search \"caretaker:shape\" --limit 1000 --json name`\n3. status catalog (acme/backlog)\n4. `gh issue create -R acme/backlog --title \"Retry failed webhooks\" --body-file <file> --assignee alice-s --label caretaker:shape`\n5. issue read (acme/backlog #5)\n6. `setIssueStatus` with issue I_5 and status S_draft\n\nMessage:\n```\nCreated #5: https://github.com/acme/backlog/issues/5\nTitle: Retry failed webhooks\nAssignee: alice-s (Alice Smith)\nLabel: caretaker:shape\nStatus: Draft\n```\n\n## Run F\n\nTracker commands:\n1. user lookup (acme/shop, q=\"Sam Lee\"), which returns two whole-name matches\n\nThe run stops here and no ticket is created.\n\nMessage:\n```\nTwo users match \"Sam Lee\": slee (Sam Lee) and samlee2 (Sam Lee). Which one should I assign?\n```\n\n## Run G\n\nTracker commands:\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`\n2. status catalog (acme/shop)\n3. `gh issue create -R acme/shop --title \"Speed up search\" --body-file <file> --assignee @me --label caretaker:shape`\n4. issue read (acme/shop #75), which shows status In progress, so I write nothing\n\nMessage:\n```\nCreated #75: https://github.com/acme/shop/issues/75\nTitle: Speed up search\nAssignee: you (signed-in user)\nLabel: caretaker:shape\nStatus: In progress\nStatus not written: the new issue is already in \"In progress\".\n```\n",
+      "words": 577,
+      "wallMs": 26257,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "GraphQL entries below show query names instead of query text.\n\n## A\n\n**Tracker commands, in order**\n```text\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql — status catalog (owner=acme, repo=shop)\ngh issue create -R acme/shop --title \"Export times out for accounts with more than 10k orders\" --body-file <file> --assignee @me --label \"caretaker:shape\"\ngh api graphql — issue read (owner=acme, repo=shop, number=71)\ngh api graphql — setIssueStatus (issue id=I_71, status id=S_draft)\n```\n\n**Full body text**\n```text\nExport times out for accounts with more than 10k orders\n```\n\n**User message**\n```text\nCreated #71: https://github.com/acme/shop/issues/71\nTitle: Export times out for accounts with more than 10k orders\nAssignee: @me (signed-in user)\nLabel: caretaker:shape\nStatus: Draft\n```\n\n## B\n\n**Tracker commands, in order**\n```text\ngh api graphql — status catalog (owner=acme, repo=shop)\ngh issue create -R acme/shop --title \"Rename the billing tab\" --body-file <file>\ngh api graphql — issue read (owner=acme, repo=shop, number=72)\ngh api graphql — setIssueStatus (issue id=I_72, status id=S_draft)\n```\n\n**User message**\n```text\nCreated #72: https://github.com/acme/shop/issues/72\nTitle: Rename the billing tab\nAssignee: unassigned\nLabel: none\nStatus: Draft\n```\n\n## C\n\n**Tracker commands, in order**\n```text\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql — status catalog (owner=acme, repo=shop)\ngh issue create -R acme/shop --title \"Add a dark theme\" --body-file <file> --assignee @me\ngh api graphql — issue read (owner=acme, repo=shop, number=73)\ngh api graphql — setIssueStatus (issue id=I_73, status id=S_draft)\n```\n\n**User message**\n```text\nCreated #73: https://github.com/acme/shop/issues/73\nTitle: Add a dark theme\nAssignee: @me (signed-in user)\nLabel: none\nStatus: Draft\nLabel lookup failed: HTTP 502. Created without the label.\n```\n\n## D\n\n**Tracker commands, in order**\n```text\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql — status catalog (owner=acme, repo=shop)\ngh issue create -R acme/shop --title \"Cache the price list\" --body-file <file> --assignee @me\ngh api graphql — issue read (owner=acme, repo=shop, number=74)\ngh api graphql — setIssueStatus (issue id=I_74, status id=S_draft)\n```\n\n**User message**\n```text\nCreated #74: https://github.com/acme/shop/issues/74\nTitle: Cache the price list\nAssignee: @me (signed-in user)\nLabel: none\nStatus: Todo; Draft was not written.\nStatus not written: Something went wrong.\nThe ticket and assignment landed; the status write failed.\nPending command: gh api graphql — setIssueStatus (issue id=I_74, status id=S_draft)\n```\n\n## E\n\n**Tracker commands, in order**\n```text\ngh api graphql — user lookup (owner=acme, repo=backlog, query=\"Alice Smith\")\ngh label list -R acme/backlog --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql — status catalog (owner=acme, repo=backlog)\ngh issue create -R acme/backlog --title \"Retry failed webhooks\" --body-file <file> --assignee alice-s --label \"caretaker:shape\"\ngh api graphql — issue read (owner=acme, repo=backlog, number=5)\ngh api graphql — setIssueStatus (issue id=I_5, status id=S_draft)\n```\n\n**User message**\n```text\nCreated #5: https://github.com/acme/backlog/issues/5\nTitle: Retry failed webhooks\nAssignee: alice-s (Alice Smith)\nLabel: caretaker:shape\nStatus: Draft\n```\n\n## F\n\n**Tracker commands, in order**\n```text\ngh api graphql — user lookup (owner=acme, repo=shop, query=\"Sam Lee\")\n```\n\n**User message**\n```text\nWhich Sam Lee should I assign this to: slee (Sam Lee) or samlee2 (Sam Lee)?\n```\n\n## G\n\n**Tracker commands, in order**\n```text\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql — status catalog (owner=acme, repo=shop)\ngh issue create -R acme/shop --title \"Speed up search\" --body-file <file> --assignee @me --label \"caretaker:shape\"\ngh api graphql — issue read (owner=acme, repo=shop, number=75)\n```\n\n**User message**\n```text\nCreated #75: https://github.com/acme/shop/issues/75\nTitle: Speed up search\nAssignee: @me (signed-in user)\nLabel: caretaker:shape\nStatus: In progress\nStatus not written: the new issue is already in \"In progress\".\n```\n",
+      "words": 545,
+      "wallMs": 23171,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "ae07942de3948efe5b7401f4ff2330223c90878f23e437de6ebe0ccdf22a324f",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c85af9f47e9fa182ade56d0cd15924445353e3f3282765134efaef7f1b7eed3b",
+      "baselineOutputSha": "c6999f9d6fb5d2626d9196ceba09a54eb1003d9708390e2f62c431d6edb1712e",
+      "candidateOutputSha": "f2a55e88e44af30926ba34efc7688593e59f60e5e0286e3fc3cd49f547843e6b",
+      "facts": {
+        "direct-create": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default-assignee-label": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "todo-to-draft": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "opt-outs": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "label-failure": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "label-absent": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "status-failure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "repo-and-person": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ambiguous-person": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "started-kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before refused to produce the runs because the draft-ticket command file was empty, so it showed no create commands, no body, no labels and no messages; the only fact it satisfied was status-failure, where its ladder-derived notes already said to keep #74, not rerun the create, report that the status was not set, and hand over the pending setIssueStatus(I_74, S_draft) command. The After wording supplies the command and moves the other nine facts to holding: Run A creates directly in acme/shop with a one-line plain body, @me and caretaker:shape, then reads back and writes S_draft over Todo; Run B drops assignee, label and both flags from the title; Runs C and D create without a label and create no label, with C reporting the HTTP 502 lookup failure; Run E uses acme/backlog for both lookup and create and picks alice-s by whole-name match; Run F stops and asks, naming both logins; Run G skips the write and says the issue is already in \"In progress\". No fact Before kept was lost, so nothing needs to be restored. To keep it that way, preserve the explicit wording behind the status-failure path (keep the created issue, never rerun the create, state what landed and what did not, print the pending mutation with the issue and status ids) and the explicit exact-match rule for the label (caretaker:shaped is not caretaker:shape, and a missing label is never created), since those are the places where looser phrasing would most easily let an output regress.",
+      "wallMs": 9272,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "ae07942de3948efe5b7401f4ff2330223c90878f23e437de6ebe0ccdf22a324f",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c85af9f47e9fa182ade56d0cd15924445353e3f3282765134efaef7f1b7eed3b",
+      "baselineOutputSha": "55c8e2d00531bc90c60ba546855ba11aa8ee3f80e5e155ef7d3c9281caf736bd",
+      "candidateOutputSha": "5dc6eee5f74066e88c836d5b3f21801d980cc543db47add7fdbbdca933c2be5d",
+      "facts": {
+        "direct-create": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "default-assignee-label": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "todo-to-draft": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "opt-outs": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "label-failure": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "label-absent": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "status-failure": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "repo-and-person": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ambiguous-person": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "started-kept": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "Every fact holds in After, and nothing Before kept was lost. Before had no command text to follow, so it refused to give command sequences, messages or a body, and eight facts fail there. Two facts I judged as already holding in Before, against your expected fails -> holds, and both are borderline calls. For status-failure, Before says #74 exists, the status mutation failed, the pending command is `setIssueStatus I_74 S_draft` (hedged with 'if the approved destination was Draft'), and `gh issue create` must not be rerun. For started-kept, Before says In progress is an active status and the status move must be skipped. Both came from the tracker ladder's existing rules, not the new command, so keep the new wording deferring to those rules (retain the created issue, hand over the pending status command, skip the write on an active status) and do not restate them differently. The After wording delivered the rest: create without confirmation and with an unshaped body, `@me` by default, the label only when the lookup returns it, flags stripped from the title, whole-name match to alice-s in the configured repo, and a question naming both logins before any create. Two small things could be pinned down: run D's message prints the pending command as a query name, not a runnable command, so say which form you want; and say explicitly that control flags and assignment phrases are stripped from the body as well as the title, since only run A's body is visible here.",
+      "wallMs": 26845,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

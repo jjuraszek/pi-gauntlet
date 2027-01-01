@@ -48,7 +48,7 @@ Apply `- close: <command>` under `# shared` `## issue-tracker` as a replacement 
 
 ## Ticket lifecycle statuses
 
-Resolve five roles for ticket authoring, a ticket-bound run or a delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only shape-ticket writes parked and ready, behind its confirmation gate. Only a run start writes working; only the delivery check's first pass writes delivered. Only its second pass's final prompt can write final.
+Resolve five roles for ticket authoring, a ticket-bound run or a delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Shape-ticket writes parked and ready behind its confirmation gate. `/draft-ticket` (`/gauntlet:draft-ticket` in Claude Code), started by the user, writes parked directly on the ticket it creates. Nothing else writes either role. Only a run start writes working; only the delivery check's first pass writes delivered. Only its second pass's final prompt can write final.
 
 | Role | GitHub default | Linear default | Overrides line |
 |---|---|---|---|
@@ -133,6 +133,18 @@ gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$
 ```
 
 On GitHub the second `create` call skips the move when the new issue is active, closed or unreadable, or when assignment already moved an actionable issue to `Todo`. When the read or `setIssueStatus` fails after the issue exists, keep its reference, report verbatim what landed and what did not with the pending `setIssueStatus` command, and never rerun `gh issue create`.
+
+**Raw seeding.** `/draft-ticket` always targets parked and has no gate. Resolve the target with the helper's `destination` command and `role: "parked"`, not with `create`, which leaves an assigned issue in `Todo`. A notice never blocks the create. On Linear pass the returned `id` as `--status` on the create. On GitHub, when `destination` returned an `id`, run the GitHub read above for the new issue and take the first matching row:
+
+| New issue | Action |
+|---|---|
+| The read failed or returned no status field | Write nothing. Print `Status not written: the new issue's status could not be read.` |
+| Closed | Write nothing. Print `Status not written: the new issue is closed.` |
+| Already in the parked status | Write nothing. |
+| No status, or `Todo`, which assignment sets automatically | Run `setIssueStatus` with the parked `id`. |
+| Any other status | Write nothing. Print `Status not written: the new issue is already in "<status>".` |
+
+When `setIssueStatus` fails, report it as for a shaped ticket above: keep the reference, give the pending command and never rerun `gh issue create`.
 
 **Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. On a mapped tracker pass `hasUpdateState` as directed under Other trackers before the step 6 no-op check. The helper applies this table:
 

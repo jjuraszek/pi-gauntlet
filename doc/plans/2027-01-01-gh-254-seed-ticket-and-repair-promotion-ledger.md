@@ -3,19 +3,23 @@
 base: b1323eb37369811424e26603325d5bf74061ba82
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | 3b4b2fa8df366b59477c69ae758c56b36985d317
+returned: 1 | home | ff54f34b6c7325f451bd598a5f20a945542b2bf3
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 0 passed, 4 failed; human-only start and create authorization: prompts/draft-ticket.md does not exist |
-| 2 | open | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 0 passed, 4 failed; assignee and team resolution: prompts/draft-ticket.md does not exist |
-| 3 | open | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 0 passed, 4 failed; existing caretaker label only: prompts/draft-ticket.md does not exist |
-| 4 | open | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 0 passed, 4 failed; direct parked write: prompts/draft-ticket.md does not exist |
+| 1 | done | 1 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 4 passed, 0 failed; node eval/run.mjs draft-ticket, its three samples: improved, 24 of 24 facts hold on both models; node eval/run.mjs linear draft-ticket-direct-create-vs-standalone-gate: improved, 5 of 5 facts hold on both models |
+| 2 | done | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 4 passed, 0 failed; eval samples github-raw-default-and-label and linear-direct-create-cache-and-clarify: assignee, team, cache and clarification facts hold on both models |
+| 3 | done | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 4 passed, 0 failed; eval samples github-raw-default-and-label and linear-direct-create-cache-and-clarify: label facts hold on both models |
+| 4 | done | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 4 passed, 0 failed; eval samples github-raw-default-and-label and parked-off-or-missing-fallback: status facts hold on both models; live read-only catalog lookup resolved Draft to an id |
 | 5 | open | 0 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 8 passed, 4 failed; repair ignores outsideInvestigation and proposes Draft -> Backlog; skipped ready moves name no current status |
 | 6 | open | 0 | timeout -k 30 300 node --test scripts/packed-install-smoke.test.mjs scripts/gauntlet-tree-lint.test.mjs scripts/retired-names.test.mjs scripts/skill-size-lint.test.mjs scripts/model-literal-lint.test.mjs; 49 passed, 7 failed; the package ships no prompts and no lint scans prompts/; not seeded: Claude Code smoke, CI manifest checks, docs |
 
 ## Decisions
 
 row 0 done | seeded 6 rows, closed 0 on baseline | Take row 5 first because it has no open question; rows 1-4 share scripts/draft-ticket-prompt.test.mjs, and row 6 needs the prompt they add.
+row 1 done | Added `prompts/draft-ticket.md` and its direct-create permission in the Linear write gate; no model sample asked the user to confirm the create. | Row 6 can package this file; Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in a command body, pi leaves it literal, and the prompt handles both.
+row 2 done | The command settles one assignee and team from flags or prose, reads the ID cache and every list page first, and asks on zero or several matches. | Reuse the paged `assignableUsers` query in `prompts/draft-ticket.md` for GitHub person lookups; it ran live against two repositories.
+row 3 done | The command applies `caretaker:shape` only on an exact existing match, skips it on opt-out, and still creates the ticket when the lookup fails. | nothing new to build on
+row 4 done | `/draft-ticket` writes parked directly, moves an automatic Todo to parked, and creates without a status when the helper returns a notice. | Row 5: editing `tracker-ladder.md` again stales the `check-delivery/single-ticket-helper` pin in `scripts/replay-facts.mjs`; recompute it.

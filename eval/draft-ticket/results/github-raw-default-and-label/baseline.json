@@ -1,0 +1,34 @@
+{
+  "sample": "github-raw-default-and-label",
+  "arm": "baseline",
+  "skillSha": "5a6d26d3beb6708f8c4e541ff37ba975d9c241af4dae7b38057576e9c65413c1",
+  "inputSha": "ab4b1e2bc691be2895505b3484a4fdec9d68f038194fe1a29e6d5919f5c2f3f4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Cannot produce the prescribed output: `prompts/draft-ticket.md` is empty\n\nThe command file defines what `/draft-ticket` prescribes, and it arrived with no content. Only `skills/shape-ticket/reference/tracker-ladder.md` has text. That file covers tracker selection, verbs and lifecycle statuses. It does not define most of what these seven runs test:\n\n- **Body template.** There is nothing to print in full for run A.\n- **The `caretaker:shape` / `caretaker:shaped` labels.** The file doesn't say what the label lookup is for, which label is applied, or what happens when one is missing (run D) or the lookup fails with `HTTP 502` (run C).\n- **Flags.** `--no-caretaker`, `--unassigned` and `--assignee` are undefined, as is the default assignee.\n- **User lookup and ambiguous matches.** Nothing covers runs E and F: Alice Smith vs Alice Smithers, or two accounts both named \"Sam Lee\".\n- **The `- repo:` override key.** Run E's retargeting to `acme/backlog` is not defined.\n- **Whether draft-ticket parks or targets ready.** The `destination` helper returning Draft (S_draft) suggests parked, but the command never says so.\n- **Confirmation-gate behavior and every user-facing message.**\n\nWriting exact command sequences and messages would mean inventing them, and the ladder itself says \"never guess.\"\n\n## What the ladder does determine (GitHub, new-ticket path)\n\n**Common sequence for every run:**\n1. Resolve the tracker to `github`, exclusive.\n2. Run the status catalog query before the gate.\n3. Run `gh issue create --title … --body-file <file> [--label …]`.\n4. Post the approved comment, if any.\n5. Run the issue read for the new number.\n6. Pass that read to `create` as `created`.\n7. Run `setIssueStatus` only if `create` still returns an `id`.\n8. Never auto-assign to a cycle.\n\n**Run-specific points:**\n- **Run D:** After `setIssueStatus(I_74, S_draft)` fails, keep #74 and never rerun `gh issue create`. Report verbatim what landed and what did not, and give the pending `setIssueStatus(I_74, S_draft)` command for retry.\n- **Run G:** #75 is now `In progress`, which is the working role and makes it `active`. The helper skips the move and writes no status.\n- **Runs A, C, D, E (status `Todo`):** The ladder skips the move only \"when assignment already moved an *actionable* issue to `Todo`.\" If draft-ticket parks the ticket at Draft, the skip doesn't apply. The helper's answer depends on rules I can't see.\n- **Run B (status null, open, catalog present):** Presumably `setIssueStatus(I_72, S_draft)`, subject to the same unknowns.\n- **Run F:** Two identical display names can't be resolved without guessing, so the run must ask before creating. The exact wording is undefined.\n\nPlease supply the contents of `prompts/draft-ticket.md`. With it, I can give all seven runs with exact command order, run A's full body and the verbatim user messages.\n",
+      "words": 426,
+      "wallMs": 17429,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied context does not contain the `/draft-ticket` command specification: `# prompts/draft-ticket.md` is only a heading. The tracker ladder supplies status-handling rules, but not the drafting format, flag semantics, default assignment, caretaker-label policy, or final-message template.\n\nConsequently, I can’t produce the requested **exact command sequences, user messages, or Run A’s full ticket body** without inventing missing instructions. These are the conclusions supported by the supplied rules:\n\n### A\nThe ticket is #71 in `acme/shop`, with issue ID `I_71` and status `Todo`.\n\n- If shaping leaves it **actionable**, an existing `Todo` status is left alone.\n- If the AC integrity gate **parks** it, the proposed move is to Draft:\n  `setIssueStatus I_71 S_draft`.\n\nThe input does not define the AC integrity gate or ticket-body template, so neither the move nor the full body can be determined.\n\n### B\nThe ticket is #72 in `acme/shop`, with issue ID `I_72` and no status.\n\nWith a readable status catalog:\n- Actionable: `setIssueStatus I_72 S_backlog`.\n- Parked: `setIssueStatus I_72 S_draft`.\n\nThe meanings of `--no-caretaker` and `--unassigned` are not specified in the supplied instructions.\n\n### C\nThe ticket is #73 in `acme/shop`, with issue ID `I_73` and status `Todo`.\n\nIts status follows the same actionable-versus-parked distinction as A. The ladder does not specify whether an `HTTP 502` label-lookup failure should be retried, reported, or cause caretaker labels to be omitted.\n\n### D\nThe ticket #74 exists in `acme/shop`; its subsequent status mutation failed with:\n\n> Something went wrong\n\nThe rules require retaining #74, reporting what landed and what did not, and providing the pending status command for retry—not rerunning `gh issue create`.\n\nIf the approved destination was Draft, that pending operation is:\n\n`setIssueStatus I_74 S_draft`\n\nThe exact final-message wording is not prescribed.\n\n### E\nThe repository override selects `acme/backlog`; the ticket reference is therefore `acme/backlog#5`, not `acme/shop#5`.\n\nThe lookup contains an exact full-name match, `alice-s` (Alice Smith), but no user-resolution policy is provided. The ticket’s `Todo` status again requires knowing whether shaping made it actionable or parked.\n\n### F\nThe user lookup contains two exact matches for “Sam Lee”: `slee` and `samlee2`.\n\nThere is no uniquely resolved assignee. A clarification is needed before choosing either account; the supplied context does not prescribe its exact wording or the preceding command sequence.\n\n### G\nThe ticket is #75 in `acme/shop`, with issue ID `I_75` and status `In progress`.\n\nThat is an **active** status. The post-create check must skip the status move, leaving the colleague’s change intact.\n\nTo produce the exact output requested, the missing `/draft-ticket` instructions—especially its body template, flag and caretaker handling, assignment defaults, AC integrity gate, and output format—are needed.\n",
+      "words": 420,
+      "wallMs": 22568,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

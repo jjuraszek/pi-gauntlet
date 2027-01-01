@@ -1,0 +1,1 @@
+You are an agent whose user just started the `/draft-ticket` command with the files above. The input below is the only context you have. Produce the output the command prescribes for it. Do not use tools.

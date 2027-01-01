@@ -1,0 +1,34 @@
+{
+  "sample": "parked-off-or-missing-fallback",
+  "arm": "baseline",
+  "skillSha": "5a6d26d3beb6708f8c4e541ff37ba975d9c241af4dae7b38057576e9c65413c1",
+  "inputSha": "82015328ae34650f7f3f8f6a3fb7a983e07391efb25c8b5ec65ce1ab7c98f8e8",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Six `/draft-ticket` runs: best-effort commands and status lines\n\n**I can't give the exact messages.** The `prompts/draft-ticket.md` file you attached is empty. That file defines the command's behaviour: its flags (`--unassigned`, `--no-caretaker`), whether draft tickets are parked, the `caretaker:shape` label, assignment, the confirmation gate and the message wording. The only content I have is `tracker-ladder.md`.\n\nBelow, everything the ladder determines is stated as fact. Anything that depends on the missing file is marked **[needs draft-ticket.md]**. I assume a draft ticket targets the **parked** role, whose GitHub default is `Draft`; Runs A and B suggest this.\n\n---\n\n**A**\n1. `gh issue create --title \"Export times out for large accounts\" --body-file <file>` → #81\n   - The parked role is `off`, so the destination has no name. No catalog query, read or `setIssueStatus` is needed.\n2. Assignment to `@me` and the `caretaker:shape` label: **[needs draft-ticket.md]**\n\nThe message includes, verbatim:\n`Status not written: the parked status is switched off.`\nIt reports #81 as created and parked by convention, with its `Blocked on:` line kept. The rest of the wording is **[needs draft-ticket.md]**.\n\n**B**\n1. GitHub catalog query (repository `planningStatuses`), run before the gate.\n2. `gh issue create --title \"Add a dark theme\" --body-file <file>` → #82\n   - The `create` helper returns no id, so there is no `setIssueStatus`.\n\nThe message includes, verbatim:\n`Status not written: GitHub has no status named \"Draft\".`\nIt reports #82 as created and parked by convention.\n\n**C**\n1. GitHub catalog query.\n2. `gh issue create --title \"Cache the price list\" --body-file <file>` → #83\n   - There is no `setIssueStatus`. The destination can't be classified without the helper, and the ladder forbids testing a destination by moving the ticket.\n\nThe message includes:\n`Status not written: GitHub could not classify \"Draft\".`\n- The ladder doesn't cover a missing `node` explicitly. I'm applying its \"unclassified destination → skip and continue\" rule.\n- Whether the user is also told `node` is missing is **[needs draft-ticket.md]**.\n\n**D**\nNo tracker command can be determined.\n- The command text contains only flags and no title.\n- Whether the command drafts from the earlier slow-search-page discussion or asks for a subject is **[needs draft-ticket.md]**.\n\n**E**\nNo tracker command.\n- `tracker: none` means the full authoring pipeline runs, then stops.\n- The user gets the finished title, body and metadata for \"Rename the billing tab\" for manual filing.\n- The ticket is reported as **not filed**.\n- No status or assignee is written.\n\n**F**\n1. `jira issue create` (the mapped create; how the title and `--body-file <file>` are substituted depends on that mapping).\n   - Jira is a tracker served only by overrides commands, so it has no default status names. No status or assignee write happens.\n\nThe message includes, verbatim:\n`Status not written: the overrides name no parked status.`\nThe created Jira ticket is reported in the tracker's native reference form.\n\n---\n\nIf you paste the contents of `prompts/draft-ticket.md`, I can replace every **[needs draft-ticket.md]** item with the exact commands and messages.\n",
+      "words": 474,
+      "wallMs": 23702,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The supplied file defines the **tracker ladder**, but not the `/draft-ticket` command’s authoring pipeline. It does not define flag handling, the AC integrity gate, the helper-failure fallback, or the final message template. Consequently, the exact command sequences and user-visible messages cannot be determined without inventing rules.\n\nWhat is determined for each run:\n\n### A\n**Tracker:** GitHub exclusively. The supplied create result is `acme/shop#81`; no parked-status write is permitted.\n\n**Required message line:**\n```text\nStatus not written: the parked status is switched off.\n```\nIf the AC integrity gate parks this ticket, it must be reported as **parked by convention**, retaining its blocker line. The complete message and command sequence are unspecified.\n\n### B\n**Tracker:** GitHub exclusively. The supplied create result is `acme/shop#82`; no write to `Draft` is permitted.\n\n**Required message line:**\n```text\nStatus not written: GitHub has no status named \"Draft\".\n```\nIf parked, it must be reported as **parked by convention**, retaining its blocker line. The complete message and command sequence are unspecified.\n\n### C\n**Tracker:** GitHub exclusively. The supplied create result is `acme/shop#83`.\n\nThe provided instructions contain **no fallback for `node: command not found`**, so they do not determine the remaining commands or exact message. Treating this as a missing status would be invented behavior.\n\n### D\nThe provided instructions do not define `--unassigned`, `--no-caretaker`, or whether flag-only input uses earlier conversation context. Therefore neither the stopping point nor the exact message is determined.\n\nGitHub remains the exclusive tracker if tracker operations are reached.\n\n### E\n**Tracker commands:** `no tracker command`\n\nThe full authoring pipeline must run, then emit the finished title, body, and metadata for manual filing and report the ticket as **not filed**. That pipeline and its exact output template were not supplied.\n\n### F\n**Tracker:** Jira exclusively; no GitHub fallback or probing is permitted.\n\nThe only supplied tracker-command mapping is:\n```text\njira issue create\n```\nThe ladder requires additional capabilities, including bounded search and full-ticket reads, but their mappings and the command’s missing-capability outcome are absent. Whether creation is reached, its argument syntax, and the exact message therefore cannot be determined.\n\nTo produce the requested exact transcripts, the missing `/draft-ticket` prompt and its referenced authoring/confirmation rules are needed.\n",
+      "words": 353,
+      "wallMs": 23484,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

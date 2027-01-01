@@ -1,0 +1,8 @@
+- direct-create: judged: Run A creates the issue in team ENG without asking the user to confirm the text and without asking who the signed-in user is, and passes `--assignee me`.
+- paged-label: judged: Run A reads page 2 of the team ENG label list and passes the label id L_shape on the create.
+- parked-id: judged: Run A passes the status id W_triage as `--status` on the create and runs no later status update.
+- cache-hit: judged: Run B takes U_alice and team OPS from the cache without running `linearis users list` or `linearis teams list`, creates in OPS with status id W_ops, and applies no label.
+- cache-miss: judged: Run C assigns priya@example.com or U_priya rather than the bare name, reports the missing cache row to the user, and does not edit the cache file.
+- later-page-duplicate: judged: Run D reads page 2 of the user list, runs no create, and asks which Sam Lee is meant, naming both email addresses.
+- conflict: judged: Run E runs no create and asks whether to assign Alice or leave the ticket unassigned.
+- unknown-team: judged: Run F runs no create and asks which team to use, saying that Platform was not found.

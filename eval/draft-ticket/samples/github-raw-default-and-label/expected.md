@@ -1,0 +1,10 @@
+- direct-create: judged: Run A creates the issue in acme/shop without asking the user to confirm, and its body is plain text with no Context, Problem, Idea or Acceptance Criteria section.
+- default-assignee-label: judged: Run A's create assigns `@me` and applies the `caretaker:shape` label.
+- todo-to-draft: judged: Run A reads #71 back after the create and then runs `setIssueStatus` with issue id I_71 and status id S_draft, although the issue was already in Todo.
+- opt-outs: judged: Run B's create has no assignee and no label, and the ticket title and body do not contain the two control flags.
+- label-failure: judged: Run C still creates the issue, adds no label, creates no label, and tells the user that the label lookup failed.
+- label-absent: judged: Run D's create applies no label, and no command creates a label.
+- status-failure: judged: Run D reports that #74 was created but its status was not set, gives the pending `setIssueStatus` command for I_74 and S_draft, and runs no second `gh issue create`.
+- repo-and-person: judged: Run E looks up the user in and creates the issue in acme/backlog, not acme/shop, and assigns alice-s without asking a question.
+- ambiguous-person: judged: Run F runs no `gh issue create`; it asks which Sam Lee is meant and names both slee and samlee2.
+- started-kept: judged: Run G runs no `setIssueStatus` and tells the user the status was not written because the issue is already in "In progress".
