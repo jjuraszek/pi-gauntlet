@@ -6,7 +6,8 @@
 //   node scripts/ci.mjs                      # validate repo
 //   node scripts/ci.mjs --expect-version X   # also assert package.json == X (tag gate)
 
-import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -486,6 +487,7 @@ try {
 }
 
 // ---- resolver unit tests ---------------------------------------------------
+const extensionAgentDir = mkdtempSync(join(tmpdir(), "gauntlet-test-agent-"));
 try {
   execFileSync(
     process.execPath,
@@ -540,11 +542,13 @@ try {
       R("src/bins/gauntlet-performance-rollup.test.mjs"),
       R("src/bins/gauntlet-performance-replay.test.mjs"),
     ],
-    { stdio: "pipe" },
+    { stdio: "pipe", env: { ...process.env, PI_CODING_AGENT_DIR: extensionAgentDir } },
   );
   ok("resolver and bin unit tests pass");
 } catch (e) {
   fail(`resolver or bin unit tests failed:\n    ${String(e.stdout || e.stderr || e).split("\n").slice(0, 20).join("\n    ")}`);
+} finally {
+  rmSync(extensionAgentDir, { recursive: true, force: true });
 }
 
 try {
