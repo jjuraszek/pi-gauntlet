@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { EXCLUDED_PREFIXES, MODEL_LITERAL, SCOPE_DIRS, SCOPE_FILES, lintModelLiterals } from "./model-literal-lint.mjs";
-assert.deepEqual(SCOPE_DIRS, ["skills", "agents", "extensions"]);
+assert.deepEqual(SCOPE_DIRS, ["skills", "agents", "extensions", "prompts"]);
 assert.deepEqual(SCOPE_FILES, ["README.md", "AGENTS.md", "AGENTS.core.md"]);
 assert.deepEqual(EXCLUDED_PREFIXES, []);
 assert.equal(MODEL_LITERAL.flags, "i");
@@ -23,6 +23,7 @@ try {
     writeFileSync(join(tmp, rel), text);
   };
   write("skills/foo/SKILL.md", 'ok line\nmodel: "anthropic/x"\n');
+  write("prompts/foo.md", "Run it on haiku4.\n");
   write("extensions/x.mjs", "const m = 'haiku4';\n");
   write("extensions/x.test.ts", 'const model = "p/main";\n');
   write("README.md", "no literal here\n");
@@ -30,6 +31,7 @@ try {
   const rows = lintModelLiterals(tmp).sort((a, b) => a.path.localeCompare(b.path));
   assert.deepEqual(rows, [
     { path: "extensions/x.mjs", line: 1, text: "const m = 'haiku4';" },
+    { path: "prompts/foo.md", line: 1, text: "Run it on haiku4." },
     { path: "skills/foo/SKILL.md", line: 2, text: 'model: "anthropic/x"' },
   ]);
 } finally {

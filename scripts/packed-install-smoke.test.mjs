@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 import { lintReferences } from "./gauntlet-tree-lint.mjs";
 import { assertInstalledSkillHelpers } from "./installed-skill-helpers.mjs";
 import { loadSkillsFromDir } from "@earendil-works/pi-coding-agent";
+// The package root does not export the prompt loader.
+import { loadPromptTemplates } from "../node_modules/@earendil-works/pi-coding-agent/dist/core/prompt-templates.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CRASH = "ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING";
@@ -144,6 +146,17 @@ test("pi registers eleven packed skills and hides six from the model", () => {
     hidden: ["chase-bug", "gauntlet", "gauntlet-handoff", "gauntlet-performance", "gauntlet-resume", "housekeeping"],
     visible: ["check-delivery", "forge-skill", "gatekeep-pr", "linear", "shape-ticket"],
   });
+});
+
+test("pi loads the packed draft-ticket prompt", () => {
+  const { templates, diagnostics } = loadPromptTemplates({
+    cwd: fixture, agentDir, promptPaths: [join(pkgDir, "prompts")], includeDefaults: false,
+  });
+  assert.deepEqual(diagnostics, []);
+  assert.deepEqual(templates.map(({ name }) => name), ["draft-ticket"]);
+  const [{ description, argumentHint }] = templates;
+  assert.ok(description);
+  assert.ok(argumentHint);
 });
 
 test("packed personas retain their bytes and install as user links or project copies", () => {

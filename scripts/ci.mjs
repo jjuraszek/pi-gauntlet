@@ -555,6 +555,7 @@ try {
   execFileSync(process.execPath, ["--test", "--test-reporter=dot",
     R("scripts/node-skill-helpers-contracts.test.mjs"),
     R("scripts/shape-ticket-lifecycle-status.test.mjs"),
+    R("scripts/draft-ticket-prompt.test.mjs"),
     R("scripts/rules-walk-profiles.test.mjs"),
     R("scripts/gatekeep-prior-delivery.test.mjs"),
     R("scripts/gatekeep-plain-payloads.test.mjs"),

@@ -209,7 +209,7 @@ test('a repaired ticket moves only between authoring statuses and reports drift 
     change: `status: ${from} -> ${name} -- ${name === 'Backlog' ? 'actionable after shaping' : `parked (${blocker})`}`,
   });
   const untouched = { name: null, id: null, notice: null, change: null, drift: null };
-  const noticed = (reason, name = null) => ({ ...untouched, name, notice: `Status not written: ${reason}.` });
+  const noticed = (reason, name = null, current = null) => ({ ...untouched, name, notice: `Status not written: ${reason}.${current ? ` Current status: ${current}.` : ''}` });
   const basicRead = { data: { repository: { issue: { id: 'I_1', state: 'OPEN' } } } };
   for (const [expected, input] of [
     [moved('Draft', 'Backlog'), { read: github('Draft') }],
@@ -221,17 +221,20 @@ test('a repaired ticket moves only between authoring statuses and reports drift 
     ...['Draft', 'In progress', 'In review', 'Done'].map(name => [untouched, { blocker, read: github(name) }]),
     [untouched, { read: github('Draft', { state: 'CLOSED' }) }],
     [noticed('GitHub could not classify "Icebox"'), { blocker, read: github('Icebox') }],
-    [noticed('the ready status is switched off'), { read: github('Draft'), overrides: { 'ready status': 'off' } }],
+    [noticed('the ready status is switched off', null, 'Draft'), { read: github('Draft'), overrides: { 'ready status': 'off' } }],
+    [noticed('the ready status is switched off', null, 'none'), { read: github(null), overrides: { 'ready status': 'off' } }],
     [noticed('the parked status "Done" is the final status', 'Done'), { blocker, read: github('Todo'), overrides: { 'parked status': 'Done' } }],
-    [noticed('the ready status "draft" is the parked status', 'draft'), { read: github('Draft'), overrides: { 'ready status': 'draft' } }],
+    [noticed('the ready status "draft" is the parked status', 'draft', 'Draft'), { read: github('Draft'), overrides: { 'ready status': 'draft' } }],
     [noticed('the parked status "backlog" is the ready status', 'backlog'), { blocker, read: github('Backlog'), overrides: { 'parked status': 'backlog' } }],
-    [noticed('GitHub has no status named "Backlog"'), { read: basicRead }],
+    [noticed('GitHub has no status named "Backlog"', null, 'unread'), { read: basicRead }],
+    [noticed('GitHub has no status named "Backlog"', null, 'Draft'), { read: github('Draft', { planningStatuses: null }) }],
+    [noticed('GitHub has no status named "Backlog"', null, 'none'), { read: github(null, { planningStatuses: null }) }],
     [noticed('GitHub has no status named "Draft"'), { blocker, read: github(null, { planningStatuses: null }) }],
     [moved('Draft', 'Backlog'), { read: github('Draft'), gathered: github('Draft') }],
     [{ ...untouched, drift: 'Draft -> Todo' }, { read: github('Todo'), gathered: github('Draft') }],
     [{ ...untouched, drift: 'In progress -> In review' }, { read: github('In review'), gathered: github('In progress') }],
     [{ ...untouched, drift: 'Draft -> Draft (closed)' }, { read: github('Draft', { state: 'CLOSED' }), gathered: github('Draft') }],
-    [{ ...noticed('GitHub has no status named "Backlog"'), drift: 'none -> unread' }, { read: basicRead, gathered: github(null) }],
+    [{ ...noticed('GitHub has no status named "Backlog"', null, 'unread'), drift: 'none -> unread' }, { read: basicRead, gathered: github(null) }],
   ]) assert.deepEqual(ask('repair', { tracker: 'github', blocker: null, ...input }), expected, JSON.stringify(input));
 
   const triage = { read: linear('Triage'), states: states('Triage', 'triage') };
@@ -243,9 +246,9 @@ test('a repaired ticket moves only between authoring statuses and reports drift 
     [untouched, { read: linear('Queue'), states: states('Queue', 'unstarted') }],
     [untouched, { blocker, read: linear('Building'), states: states('Building', 'started') }],
     [untouched, { read: linear('Triage', { canceledAt: '2027-01-01' }), states: null }],
-    [noticed('the ready status "Backlog" is a started status', 'Backlog'), { ...triage, targetStates: states('Backlog', 'started') }],
-    [noticed('Linear could not classify "Backlog"', 'Backlog'), { ...triage, targetStates: null }],
-    [noticed('Linear could not classify "Triage"'), { ...triage, states: null }],
+    [noticed('the ready status "Backlog" is a started status', 'Backlog', 'Triage'), { ...triage, targetStates: states('Backlog', 'started') }],
+    [noticed('Linear could not classify "Backlog"', 'Backlog', 'Triage'), { ...triage, targetStates: null }],
+    [noticed('Linear could not classify "Triage"', null, 'Triage'), { ...triage, states: null }],
   ]) assert.deepEqual(ask('repair', { tracker: 'linear', blocker: null, ...input }), expected, JSON.stringify(input));
 
   const overrides = { 'parked status': 'Waiting', 'ready status': 'Open' };
@@ -254,10 +257,62 @@ test('a repaired ticket moves only between authoring statuses and reports drift 
   for (const [expected, input] of [
     [writable, waiting],
     [writable, { ...waiting, hasUpdateState: true }],
-    [noticed('the overrides map no update state command', 'Open'), { ...waiting, hasUpdateState: false }],
+    [noticed('the overrides map no update state command', 'Open', 'waiting'), { ...waiting, hasUpdateState: false }],
     [noticed("the ticket's status could not be read"), { blocker, read: { status: null } }],
     [untouched, { read: { status: null } }],
   ]) assert.deepEqual(ask('repair', { tracker: 'jira', blocker: null, overrides, ...input }), expected, JSON.stringify(input));
+});
+
+test('a ticket that needs outside investigation never becomes ready', () => {
+  const blocker = 'acceptable latency has no value';
+  const outsideInvestigation = "measure the vendor's rate limit";
+  const untouched = { name: null, id: null, notice: null, change: null, drift: null };
+  const kept = status => ({ ...untouched, notice: `Status kept in "${status}": outside investigation required (${outsideInvestigation}).` });
+  const moved = (from, name, why) => ({ ...untouched, name, id: `id-${name}`, change: `status: ${from} -> ${name} -- ${why}` });
+  const parkedOff = { overrides: { 'parked status': 'off' } };
+  const triage = { tracker: 'linear', read: linear('Triage'), states: states('Triage', 'triage'), targetStates: states('Backlog', 'backlog') };
+  for (const [expected, input] of [
+    [kept('Draft'), { read: github('Draft') }],
+    [{ ...kept('Draft'), drift: 'Todo -> Draft' }, { read: github('Draft'), gathered: github('Todo') }],
+    [moved('Draft', 'Backlog', 'actionable after shaping'), { read: github('Draft'), outsideInvestigation: null }],
+    [untouched, { blocker, read: github('Draft') }],
+    [moved('Todo', 'Draft', `parked (${blocker})`), { blocker, read: github('Todo') }],
+    [moved('none', 'Draft', `parked (${outsideInvestigation})`), { read: github(null) }],
+    [{ ...untouched, notice: 'Status not written: the parked status is switched off. Current status: none.' }, { read: github(null), ...parkedOff }],
+    ...['Backlog', 'Todo', 'In progress', 'In review', 'Done', 'Icebox'].map(name => [untouched, { read: github(name) }]),
+    [untouched, { read: github('Draft', { state: 'CLOSED' }) }],
+    [kept('Triage'), triage],
+    [untouched, { ...triage, read: linear('Queue'), states: states('Queue', 'unstarted') }],
+    [{ ...untouched, notice: 'Status not written: Linear could not classify "Triage".' }, { ...triage, states: null }],
+    [kept('waiting'), { tracker: 'jira', overrides: { 'parked status': 'Waiting', 'ready status': 'Open' }, read: { status: 'waiting' } }],
+  ]) assert.deepEqual(ask('repair', { tracker: 'github', blocker: null, outsideInvestigation, ...input }), expected, JSON.stringify(input));
+
+  const basicRead = { data: { repository: { issue: { id: 'I_1', state: 'OPEN' } } } };
+  for (const [current, read] of [
+    ['Draft', github('Draft', { planningStatuses: null })],
+    ['none', github(null, { planningStatuses: null })],
+    ['unread', basicRead],
+  ]) {
+    const { notice, change } = ask('repair', { tracker: 'github', blocker: null, outsideInvestigation, read });
+    assert.equal(change, null, current);
+    assert.match(notice, new RegExp(`^Status not written: .+\\. Current status: ${current}\\.$`), current);
+  }
+});
+
+test('the repair workflow records outside investigation once and carries it to every later step', () => {
+  const body = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  const ladder = readFileSync(join(skill, 'reference/tracker-ladder.md'), 'utf8');
+  const step = heading => body.split(`\n### ${heading}\n`)[1].split(/\n##+ /)[0];
+  for (const text of ['`Outside investigation: <summary>`', '`Outside investigation: none`', '`outsideInvestigation`', '`Discovery:`', '`Spike:`', '`Blocked on:`']) {
+    assert.ok(step('5 - Deterministic gates').includes(text), text);
+  }
+  for (const heading of ['6 - No-op check', '8 - Confirmation gate']) assert.match(step(heading), /Outside investigation:/, heading);
+  assert.match(step('9 - Write'), /`outsideInvestigation`/);
+  const repaired = ladder.split('**Repaired tickets.**')[1].split('\n**Final destination')[0];
+  assert.match(repaired, /\(\.\.\/SKILL\.md#/);
+  for (const text of ['`outsideInvestigation`', 'Current status: <status | none | unread>.', 'Status kept in "<status>": outside investigation required (<summary>).']) {
+    assert.ok(repaired.includes(text), text);
+  }
 });
 
 test('the skill repairs status behind the gate and reports a failed status write', () => {
@@ -310,6 +365,7 @@ test('help exits 0; malformed or incomplete input exits nonzero with a reason', 
   const help = run(['--help']);
   assert.equal(help.status, 0, help.stderr);
   for (const command of ['roles', 'classify', 'destination', 'create', 'repair']) assert.match(help.stdout, new RegExp(`^${command} `, 'm'));
+  assert.match(help.stdout, /^  outsideInvestigation /m);
   for (const [input, reason, command = 'roles'] of [
     ['', /JSON/],
     ['{', /JSON/],
@@ -350,6 +406,7 @@ test('help exits 0; malformed or incomplete input exits nonzero with a reason', 
     ['{"tracker":"github","read":null,"blocker":" "}', /"blocker"/, 'create'],
     ['{"tracker":"github","read":null}', /"blocker"/, 'repair'],
     ['{"tracker":"github","read":null,"blocker":null}', /ticket read/, 'repair'],
+    ...['', ' ', 42, false, {}].map(outsideInvestigation => [JSON.stringify({ tracker: 'github', blocker: null, outsideInvestigation, read: github('Draft') }), /"outsideInvestigation"/, 'repair']),
     ['{"tracker":"linear","blocker":null,"read":{"state":{"name":"Triage"},"completedAt":null,"canceledAt":null},"states":[{"name":"Triage","type":"triage"}]}', /"targetStates"/, 'repair'],
   ]) {
     const result = run([command], input);
