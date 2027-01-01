@@ -39,11 +39,13 @@ test('roles resolve to tracker defaults until an overrides line renames or switc
   const github = Object.fromEntries(lifecycle.map(([role, name]) => [role, name]));
   const linear = Object.fromEntries(lifecycle.map(([role, , name]) => [role, name]));
   assert.deepEqual(roles('github'), github);
-  assert.deepEqual(roles('linear'), linear);
+  assert.deepEqual(roles('Linear'), linear);
+  assert.deepEqual(roles('jira', { 'working status': 'Doing' }),
+    { parked: null, ready: null, working: 'Doing', delivered: null, final: null });
   for (const [overrides, changed] of [
     [{ 'parked status': 'Icebox (needs input)' }, { parked: 'Icebox' }],
     [{ 'ready status': 'Up next', 'final status': 'Shipped' }, { ready: 'Up next', final: 'Shipped' }],
-    [{ 'working status': 'off (no board)' }, { working: null }],
+    [{ 'working status': 'Off (no board)' }, { working: null }],
     [{ 'target state': 'QA' }, { delivered: 'QA' }],
     [{ 'target state': 'off' }, { delivered: null }],
     [{ 'delivered status': 'Review', 'target state': 'off' }, { delivered: 'Review' }],
@@ -55,10 +57,16 @@ test('help exits 0; malformed or incomplete input exits nonzero with a reason', 
   const help = run(['--help']);
   assert.equal(help.status, 0, help.stderr);
   assert.match(help.stdout, /roles/);
-  for (const input of ['', '{', '{}']) {
+  for (const [input, reason] of [
+    ['', /JSON/],
+    ['{', /JSON/],
+    ['{}', /tracker/],
+    ['{"tracker":"github","overrides":{"parked":"Icebox"}}', /"parked"/],
+    ['{"tracker":"github","overrides":{"parked status":"(needs input)"}}', /"parked status"/],
+  ]) {
     const result = run(['roles'], input);
     assert.notEqual(result.status, 0, input);
     assert.equal(result.stdout, '', input);
-    assert.match(result.stderr, /tracker|JSON/, input);
+    assert.match(result.stderr, reason, input);
   }
 });

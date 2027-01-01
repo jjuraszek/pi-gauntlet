@@ -3,13 +3,13 @@
 base: a79bb9ee218d69bfff887674ad13d2eca55e2a98
 verification: npm test
 checks: commands
-iterations: 1
+iterations: 2
 allowance: 10
-returned: seed | home | c8fa1d68042bb7fdea3a86b899e93f7f409192fc
+returned: 1 | home | df834d7aed8e356dc7e33101a9c8fa1948a842d8
 
 | row | status | attempts | evidence |
 |---|---|---|---|
-| 1 | open | 0 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 3 failed, 0 passed; ladder table has three roles, not five; skills/shape-ticket/scripts/lifecycle-status.mjs does not exist |
+| 1 | done | 1 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 3 passed, 0 failed |
 | 2 | open | 0 | |
 | 3 | open | 0 | |
 | 4 | open | 0 | |
@@ -20,3 +20,4 @@ returned: seed | home | c8fa1d68042bb7fdea3a86b899e93f7f409192fc
 ## Decisions
 
 row 0 done | seeded 4 rows, closed 0 on baseline | Take row 1 first: build lifecycle-status.mjs with a roles command that passes scripts/shape-ticket-lifecycle-status.test.mjs, then extend both for rows 2-4.
+row 1 done | The ladder table now defines all five roles with their overrides lines and the target state fallback, and a new helper's roles command resolves them from JSON. | Extend readInput and resolveRoles in lifecycle-status.mjs and its test for rows 2-4; ladder edits stale the single-ticket-helper eval pin, so reconcile it once in row 6.

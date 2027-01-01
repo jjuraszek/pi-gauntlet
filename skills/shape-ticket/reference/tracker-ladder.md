@@ -48,15 +48,17 @@ Apply `- close: <command>` under `# shared` `## issue-tracker` as a replacement 
 
 ## Ticket lifecycle statuses
 
-Resolve three roles for a ticket-bound run or delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only the run writes working; only the delivery check writes delivered. Only a later delivery check's final prompt can write final.
+Resolve five roles for ticket authoring, a ticket-bound run or a delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only shape-ticket writes parked and ready, behind its confirmation gate. Only a run start writes working; only the delivery check's first pass writes delivered. Only its second pass's final prompt can write final.
 
 | Role | GitHub default | Linear default | Overrides line |
 |---|---|---|---|
+| parked | `Draft` | `Triage` | `- parked status: <name>` under `# shared` `## issue-tracker` |
+| ready | `Backlog` | `Backlog` | `- ready status: <name>` under `# shared` `## issue-tracker` |
 | working | `In progress` | `In progress` | `- working status: <name>` under `# shared` `## issue-tracker` |
-| delivered | `In review` | `Ready` | `- target state: <name>` in check-delivery's `## delivery` contract |
+| delivered | `In review` | `Ready` | `- delivered status: <name>` under `# shared` `## issue-tracker`; when absent, `- target state: <name>` in check-delivery's `## delivery` contract |
 | final | `Done` | `Done` | `- final status: <name>` under `# shared` `## issue-tracker` |
 
-Use the configured name in place of its default; strip a trailing parenthetical comment. Resolve `off` first: a switched-off role has no name. Exclude it from every name comparison and never write it.
+Use the configured name in place of its default; strip a trailing parenthetical comment. Resolve `off` first: a switched-off role has no name. Exclude it from every name comparison and never write it. A `delivered status` line wins over `target state` even when it is `off`.
 
 **GitHub.** Take owner, repository and issue number from the resolved ticket. Read both the issue and the status IDs in one query; match the destination name against the returned nodes. Use the matched node's ID for the mutation.
 
