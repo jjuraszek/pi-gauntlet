@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Consolidate the five ticket lifecycle status roles (`parked`, `ready`, `working`, `delivered`, `final`), their shared `# shared` `## issue-tracker` overrides, `target state` fallback, workflow-stage classification, and destination validation into `skills/shape-ticket/reference/tracker-ladder.md` and `skills/shape-ticket/scripts/lifecycle-status.mjs`, and add native GitHub and Linear issue status reads, gated create/repair/park transitions, and unstarted-vs-active overlap classification to `/skill:shape-ticket` while citing the shared table from `gauntlet`, `check-delivery`, `README.md`, and `doc/configuration.md`. (#255)
+- Bump the `pi-cohort` peer dependency floor to `>=8.9.1`.
+
 ## v9.7.12 - 2026-12-22
 
 - Fix telemetry cost attribution on finished gauntlet runs and workflow legs: `bin/gauntlet-telemetry-seal.mjs` now extracts ticket references only from the spec path/header, branch name, and first-parent non-merge commit subjects or trailers matching the repo's tracker policy (ignoring backmerges, commit bodies, line ranges, bare domain/model tokens, and foreign cross-repo PR references), and `extensions/lib/telemetry-leg.ts` keeps open `gatekeep-pr` legs isolated from nested `check-delivery` settlements, partitions sequential leg usage without overlap, and parses bare, bulleted, bold/linked, table, and `written=N` prose settlement shapes. (#251)
