@@ -3,7 +3,7 @@ import { payloadSha } from '../eval/lib/records.mjs';
 
 // Each pin covers the complete saved candidate together with the assessed sample assembly and intent.
 const assessed = new Map([
-  ['check-delivery/single-ticket-helper', '1ac379b31d3e8f26decc184a8bfeb20a9a2b3185f352944761565cc05014633f'],
+  ['check-delivery/single-ticket-helper', '5c64818c48f539b04d7815f83ba3b9522bb5e99b0e47a0eb60f0adc6bbecd463'],
   ['gauntlet/workflow-stage-ticket-row', '67c72f03c6cf23b3ba6495b8316c0c631d113b949b16392d5c99f48a6f792cdc'],
   ['gauntlet/legs-integration-sorted', '9e5b0192e6f0ae6480096bbcdb63b849aacab58972fc4edc408584a56e46b042'],
   ['gauntlet/drafted-row-scenarios', '134a6160bb3a72fbb8d805587d221dfd1ac31925b0d58d3a8e799cdf975d05ff'],
@@ -14,12 +14,12 @@ const assessed = new Map([
   ['gauntlet/post-action-sorted', '644b014c0ee6b57fc6d53671b758ef04e43f6d31e346ad171d6bac09625d4b3a'],
   ['gauntlet/handoff-follows-pointer', '1e8ab9f04b48f67fbf385138255dbff861321c5d24c965affb66f2c5c89ebd86'],
   ['gauntlet/ordinary-request-no-run', '45e22dd265125db3a24b5d36668e44b15f622e541282bcac62792f5af660adcf'],
-  ['shape-ticket/venue-stripped', 'f2a0c8b537d34fec9593311459324e1087bdb98068da54db69f1a5039ca09a4f'],
-  ['shape-ticket/integration-sort', '6a2d1e43286a6d0de03e82aa9859d1c2abfa22095c0158c6abf25e9e264d3391'],
-  ['shape-ticket/bug-repro-in-evidence', '2e5ebe353f654ddddbd80ce03514276b4b4e4b3d5a50b9eec3694c9c2f4e1da2'],
-  ['shape-ticket/pr-body-proof', 'fef1ddff9ebb8e55fef0686d56b26c012cb6a7c9be957d70335f041d495e25f7'],
-  ['shape-ticket/workflow-stage-proof', '8fd96b00a31d0578a019c8ddb7b3435b076f1b1bb5fff91c106fa977c5fb1c91'],
-  ['shape-ticket/workflow-stage-proof-create', '8eb8f228926f100354e836af694dff858d7f52df9f3a787ffbd44891fe923550'],
+  ['shape-ticket/venue-stripped', 'a0597bc68abd9961c2d3d705f6004a13f9a2652d86e0a376c048b541174c4b0a'],
+  ['shape-ticket/integration-sort', '3ead26acf79d947d3a578f352b16b10ae447754b70eb7ceae73cdfd508f8b118'],
+  ['shape-ticket/bug-repro-in-evidence', 'ad2407c79441637c046cf88c9bf802cc30630659aa453350a473400a1764a753'],
+  ['shape-ticket/pr-body-proof', 'cc460924099c15365d9e93b13188e055e5b978e2119fbcbd371c312ea71e83f2'],
+  ['shape-ticket/workflow-stage-proof', '7b1d960eaf14cd2e846ec8aec705c8ea8a14c289660cb9c1d08d0335af894bcd'],
+  ['shape-ticket/workflow-stage-proof-create', '8aed00203a180f130f75066e5c7a5f312a6c140b5fe870619f7d59bd0fd582b0'],
   ['conformance-reviewer/post-merge-action', 'd8c58bb18201e56ff2cb19c68663ec21921d76c8162f1412507a23cff878316a'],
   ['conformance-reviewer/ci-step-is-the-change', '7b3d8cebf0a1b9c65e55eb5bf11d80a740590d401541e78a5682bc51268be3ad'],
   ['conformance-reviewer/legs-verification-line', '955cbaf462de6f734ce1c1a09c1c3e7f1f01efbe2285e23fca97a70fe5611d04'],

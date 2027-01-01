@@ -33,7 +33,7 @@ For `tracker: none` or an unavailable selected backend, run the full authoring p
 | read linked PR state and diff (parent) | `gh pr view <n> --json state,mergedAt` then `gh pr diff <n>` |
 | close (approved evidence, no body write) | `gh issue close <n> --reason "<reason>" [--duplicate-of <ref>] --comment "<evidence>"` |
 | create | `gh issue create --title --body [--label]`; status through New tickets under [Ticket lifecycle statuses](#ticket-lifecycle-statuses) |
-| update | `gh issue edit <n> --title --body [--add-label/--remove-label]`; status through [Ticket lifecycle statuses](#ticket-lifecycle-statuses) |
+| update | `gh issue edit <n> [--title] [--body] [--add-label/--remove-label]`; status through [Ticket lifecycle statuses](#ticket-lifecycle-statuses) |
 | post comment (approved Reporter note/evidence) | `gh issue comment <n> --body ...` |
 
 **Tracker-agnostic contract** required of whatever resolves: read the full ticket incl. comments; write title + body + metadata; post a comment; bounded search (overlap check); tracker-native reference form for links. Field names, states, and taxonomies come from steps 1-2 of the ladder, never hardcoded in this skill except the default close and lifecycle status names below, which overrides replace. If an approved comment has no resolvable post-comment verb, the body write still proceeds; the comment text is emitted for manual posting and reported as not performed - never silently dropped.
@@ -90,7 +90,7 @@ When the status query fails, retry the basic issue read without either preview f
 
 | Capability | Command and failure behavior |
 |---|---|
-| Move | Use `- update state: <command>` only; `update` edits title and body, not status. Substitute the id for `<issue>` and the configured name verbatim as one shell word for `<status>`. Do not match against a list. A nonzero exit is a failed write, not not-found. With unknown current status print `Status not written: the ticket's status could not be read.` With a named role but no mapping print `Status not written: the overrides map no update state command.` In either case skip the move. |
+| Move | Use `- update state: <command>` only; use `update` for title, body and non-status metadata changes. Substitute the id for `<issue>` and the configured name verbatim as one shell word for `<status>`. Do not match against a list. A nonzero exit is a failed write, not not-found. With unknown current status print `Status not written: the ticket's status could not be read.` With a named role but no mapping print `Status not written: the overrides map no update state command.` In either case skip the move. |
 | Assign | Only for a known empty assignee, use `- assign self: <command>` with `<issue>` replaced by the id. Print `Assigned <ref> to the signed-in user.` on success. Leave an existing assignee alone. On missing mapping print `Not assigned: the overrides map no assign self command.` On unknown assignee print `Not assigned: the ticket's assignee could not be read.` |
 
 **Destination checks.** Before writing working, refuse a name that equals delivered or final, or a destination that closes the ticket. Print `Status not written: the working status "<name>" is <the delivered status | the final status | a closing status>.` Before writing delivered, refuse a name that equals final or a destination that closes the ticket, even under another name; report the misconfiguration. Before writing parked or ready, refuse a name that equals enabled working, delivered or final, a name parked and ready share, a destination that closes the ticket, or a started Linear state. Print `Status not written: the <role> status "<name>" is <the <other> status | a closing status | a started status>.` For a switched-off parked or ready role print `Status not written: the <role> status is switched off.` For one the overrides of a mapped tracker leave unnamed print `Status not written: the overrides name no <role> status.` Compare names ignoring letter case. Refusing a destination never blocks assignment, a ticket create, a body edit or an approved comment.
@@ -150,7 +150,7 @@ On GitHub without `planningStatuses` that `notice` is the missing-name line for 
 
 As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker>)`. Without a `change` line write no status, and show its `notice` when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
 
-Before the first write, read the status again and rerun `repair` with the gathered read as `gathered`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after the body and the comment:
+Before the first write, read the status again and rerun `repair` with the gathered read as `gathered`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after any issue edit and comment from step 9:
 
 | Tracker | Status write |
 |---|---|
@@ -158,7 +158,7 @@ Before the first write, read the status again and rerun `repair` with the gather
 | Linear | Run `linearis issues update <id> --status "<status id>"` with the `id` from `repair`. |
 | Mapped tracker | Apply the Move row under Other trackers. |
 
-When the status write fails, keep the body and comment that landed, report verbatim what landed and what did not, and give the pending status command for retry.
+When the status write fails, keep any issue edits and comment that landed, report verbatim what landed and what did not, and give the pending status command for retry.
 
 **Final destination (delivery check only).** Use the final role from the table above. Withhold it from every prompt and menu when switched off, missing, or equal to an enabled working or delivered name ignoring case. Report the reason. Require one matching destination that closes as completed:
 
