@@ -98,12 +98,14 @@ const destinationReaders = {
   },
 };
 
+const notWritten = reason => `Status not written: ${reason}.`;
+
 function checkDestination(input) {
   const { tracker, overrides, role } = input;
   if (!['parked', 'ready'].includes(role)) throw new Error('Set "role" to parked or ready.');
   const roles = resolveRoles(input);
   const name = roles[role];
-  const refuse = reason => ({ name, id: null, notice: `Status not written: ${reason}.` });
+  const refuse = reason => ({ name, id: null, notice: notWritten(reason) });
   if (!name) return refuse(overrides[`${role} status`] ? `the ${role} status is switched off` : `the overrides name no ${role} status`);
   const reader = destinationReaders[tracker];
   const nodes = reader?.nodes(input);
@@ -118,13 +120,34 @@ function checkDestination(input) {
   return { name: matches[0].name, id: matches[0].id, notice: null };
 }
 
+function createStatus(input) {
+  const { blocker, created } = input;
+  if (blocker !== null && !(typeof blocker === 'string' && blocker.trim())) {
+    throw new Error('Set "blocker" to what parks the ticket, or null when the ticket is actionable.');
+  }
+  const destination = checkDestination({ ...input, role: blocker ? 'parked' : 'ready' });
+  if (destination.notice) return { ...destination, change: null };
+  if (created !== undefined) {
+    const skip = reason => ({ ...destination, id: null, notice: notWritten(reason), change: null });
+    const issue = created?.data?.repository?.issue;
+    if (issue?.status === undefined) return skip("the ticket's status could not be read");
+    const moved = ['terminal', 'active'].includes(classifyStage({ ...input, read: created }));
+    // GitHub moves a new issue to Todo when creating it also assigns it.
+    if (moved || (!blocker && sameName(issue.status?.name, 'Todo'))) {
+      return skip(`the ticket already moved to "${issue.status?.name ?? issue.state}"`);
+    }
+  }
+  return { ...destination, change: `status: none -> ${destination.name} -- ${blocker ? `parked (${blocker})` : 'actionable after shaping'}` };
+}
+
 const commands = {
   roles: resolveRoles,
   classify: input => ({ stage: classifyStage(input) }),
   destination: checkDestination,
+  create: createStatus,
 };
 
-const usage = `Usage: node lifecycle-status.mjs <roles|classify|destination> < input.json
+const usage = `Usage: node lifecycle-status.mjs <roles|classify|destination|create> < input.json
 
 Every command reads one JSON object with "tracker" and optional "overrides", for example
 {"tracker": "github", "overrides": {"ready status": "Up next", "target state": "off"}}, and writes nothing to the tracker.
@@ -133,12 +156,16 @@ roles        Print the status name of each lifecycle role; null means the role h
 classify     Print the workflow stage of a ticket: {"stage": "terminal|active|unstarted|unknown"}.
 destination  Check "role" (parked or ready) as a write target: {"name", "id", "notice"}.
              A notice means write no status and report that line. A mapped tracker returns no id.
+create       Propose the status of a new ticket: {"name", "id", "notice", "change"}.
+             "change" is the gate's metadata line. Run it again with "created" before writing on GitHub.
 
-Fields for classify and destination:
-  read       GitHub: output of the lifecycle query, or null when it failed. Linear: output of issues read.
+Fields for classify, destination and create:
+  read       GitHub: output of the lifecycle or catalog query, or null when it failed. Linear: output of issues read.
              Mapped tracker: {"status": <name or null>, "closed": <true when its read output says so>}.
   states     Linear only: output of the workflow-state lookup for the status in question, or null when it failed.
-  unstarted  Mapped tracker only: documented unstarted status names, as a list.`;
+  unstarted  Mapped tracker only: documented unstarted status names, as a list.
+  blocker    Create only: what parks the ticket, or null when it is actionable.
+  created    Create on GitHub only: output of the lifecycle query for the new issue, or null when it failed.`;
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { help: { type: 'boolean', short: 'h' } } });
   if (values.help) console.log(usage);

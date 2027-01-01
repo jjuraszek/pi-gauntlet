@@ -3,15 +3,15 @@
 base: a79bb9ee218d69bfff887674ad13d2eca55e2a98
 verification: npm test
 checks: commands
-iterations: 3
+iterations: 4
 allowance: 10
-returned: 2 | home | 9cf2e2a16a68892395601e8c8e990304052c4baa
+returned: 3 | home | ae9bfe42c5b2c4b9a213ce1d615a191bfa7a643d
 
 | row | status | attempts | evidence |
 |---|---|---|---|
 | 1 | done | 1 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 3 passed, 0 failed |
 | 2 | done | 1 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 5 passed, 0 failed |
-| 3 | open | 0 | |
+| 3 | done | 1 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 7 passed, 0 failed; node eval/run.mjs shape-ticket github-status-create-park-and-fallback: 6 of 6 facts hold on both models |
 | 4 | open | 0 | |
 | 5 | open | 0 | timeout -k 30 60 node -e "assert(!fs.readFileSync('skills/shape-ticket/reference/overlap-check.md','utf8').includes('Treat GitHub open'), 'GitHub open still treated as unknown'), assert(fs.readFileSync('skills/shape-ticket/reference/overlap-check.md','utf8').includes('tracker-ladder.md#ticket-lifecycle-statuses'), 'no lifecycle link')"; exit 1; AssertionError: GitHub open still treated as unknown |
 | 6 | open | 0 | timeout -k 30 300 node --test scripts/gauntlet-tree-lint.test.mjs scripts/delivery-stage-authoring.test.mjs; 3 failed, 93 passed; gauntlet and shape-ticket lack the exact target state fallback sentence; gauntlet/SKILL.md repeats a default status name |
@@ -22,3 +22,4 @@ returned: 2 | home | 9cf2e2a16a68892395601e8c8e990304052c4baa
 row 0 done | seeded 4 rows, closed 0 on baseline | Take row 1 first: build lifecycle-status.mjs with a roles command that passes scripts/shape-ticket-lifecycle-status.test.mjs, then extend both for rows 2-4.
 row 1 done | The ladder table now defines all five roles with their overrides lines and the target state fallback, and a new helper's roles command resolves them from JSON. | Extend readInput and resolveRoles in lifecycle-status.mjs and its test for rows 2-4; ladder edits stale the single-ticket-helper eval pin, so reconcile it once in row 6.
 row 2 done | The ladder now classifies tickets into four workflow stages and refuses unsafe parked or ready destinations, and the helper computes both from raw tracker reads. | Build rows 3-5 on the classify and destination commands of lifecycle-status.mjs (--help lists fields) and the github, linear and states fixtures in its test.
+row 3 done | New tickets now propose the ready or parked status at the approval gate, keep the blocker line and print an exact reason when no status can be written. | Row 4 can extend createStatus in lifecycle-status.mjs and copy the new create sample; SKILL.md edits stale six shape-ticket pins in replay-facts.mjs, so reconcile them in row 6.

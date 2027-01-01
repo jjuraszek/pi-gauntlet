@@ -163,10 +163,64 @@ test('parked and ready destinations resolve to a status id or one exact refusal'
   assert.deepEqual(mapped({}), refused(null, 'the overrides name no ready status'));
 });
 
+test('a new ticket targets ready or parked and skips the move with one exact line', () => {
+  const catalogRead = { data: { repository: { planningStatuses: catalog } } };
+  const blocker = 'acceptable latency has no value';
+  const ready = { name: 'Backlog', id: 'id-Backlog', notice: null, change: 'status: none -> Backlog -- actionable after shaping' };
+  const parked = { name: 'Draft', id: 'id-Draft', notice: null, change: `status: none -> Draft -- parked (${blocker})` };
+  const skipped = (name, reason) => ({ name, id: null, notice: `Status not written: ${reason}.`, change: null });
+  const unread = "the ticket's status could not be read";
+  for (const [expected, input] of [
+    [ready, {}],
+    [parked, { blocker }],
+    [skipped(null, 'the parked status is switched off'), { blocker, overrides: { 'parked status': 'off' } }],
+    [skipped('Done', 'the parked status "Done" is the final status'), { blocker, overrides: { 'parked status': 'Done' } }],
+    [skipped('Draft', 'GitHub has no status named "Draft"'), { blocker, read: null }],
+    [skipped('Backlog', 'GitHub has no status named "Backlog"'), { read: { data: { repository: { planningStatuses: null } } } }],
+    [ready, { created: github(null) }],
+    [ready, { created: github('Icebox') }],
+    [parked, { blocker, created: github('Todo') }],
+    [skipped('Backlog', 'the ticket already moved to "Todo"'), { created: github('Todo') }],
+    [skipped('Draft', 'the ticket already moved to "In progress"'), { blocker, created: github('In progress') }],
+    [skipped('Backlog', 'the ticket already moved to "CLOSED"'), { created: github(null, { state: 'CLOSED' }) }],
+    [skipped('Backlog', unread), { created: null }],
+    [skipped('Backlog', unread), { created: { data: { repository: { issue: { id: 'I_1', state: 'OPEN' } } } } }],
+  ]) assert.deepEqual(ask('create', { tracker: 'github', blocker: null, read: catalogRead, ...input }), expected, JSON.stringify(input));
+
+  for (const [expected, input] of [
+    [ready, { blocker: null, states: states('Backlog', 'backlog') }],
+    [{ ...parked, name: 'Triage', id: 'id-Triage', change: `status: none -> Triage -- parked (${blocker})` }, { blocker, states: states('Triage', 'triage') }],
+    [skipped('Triage', 'Linear has no status named "Triage"'), { blocker, states: [] }],
+    [skipped('Backlog', 'Linear could not classify "Backlog"'), { blocker: null, states: null }],
+  ]) assert.deepEqual(ask('create', { tracker: 'linear', ...input }), expected, JSON.stringify(input));
+  assert.deepEqual(ask('create', { tracker: 'jira', blocker: null, overrides: { 'ready status': 'Open' } }),
+    { name: 'Open', id: null, notice: null, change: 'status: none -> Open -- actionable after shaping' });
+});
+
+test('the skill reads status at gather and gates the status of a new ticket', () => {
+  const body = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  const ladder = readFileSync(join(skill, 'reference/tracker-ladder.md'), 'utf8');
+  const section = (text, heading) => text.split(`\n${heading}\n`)[1].split(/\n##+ /)[0];
+  for (const heading of ['### 2 - Gather', '### 8 - Confirmation gate', '## Metadata audit']) {
+    assert.ok(section(body, heading).includes('(reference/tracker-ladder.md#ticket-lifecycle-statuses)'), heading);
+  }
+  assert.match(section(body, '### 9 - Write'), /\*\*New tickets\*\*/);
+  assert.match(body, /except the step-8-gated `parked`\/`ready` status row and close row/);
+  assert.doesNotMatch(ladder, /no native not-ready state/);
+  assert.match(ladder, /^\*\*States:\*\*[^\n]*`Blocked on: <missing value \/ external input>`[^\n]*`Status not written:`/m);
+  const created = section(ladder, '## Ticket lifecycle statuses').split('**New tickets.**')[1];
+  assert.match(created, /^\| GitHub \|[^\n]*`gh issue create`[^\n]*`setIssueStatus`/m);
+  assert.match(created, /^\| Linear \|[^\n]*`--status "<status id>"`[^\n]*omit `--status`/m);
+  assert.match(created, /never rerun `gh issue create`/);
+  for (const line of ['status: none -> <name> -- actionable after shaping', 'status: none -> <name> -- parked (<blocker>)']) {
+    assert.ok(created.includes(`\`${line}\``), line);
+  }
+});
+
 test('help exits 0; malformed or incomplete input exits nonzero with a reason', () => {
   const help = run(['--help']);
   assert.equal(help.status, 0, help.stderr);
-  for (const command of ['roles', 'classify', 'destination']) assert.match(help.stdout, new RegExp(`^${command} `, 'm'));
+  for (const command of ['roles', 'classify', 'destination', 'create']) assert.match(help.stdout, new RegExp(`^${command} `, 'm'));
   for (const [input, reason, command = 'roles'] of [
     ['', /JSON/],
     ['{', /JSON/],
@@ -182,6 +236,8 @@ test('help exits 0; malformed or incomplete input exits nonzero with a reason', 
     ['{"tracker":"github","role":"ready"}', /"read"/, 'destination'],
     ['{"tracker":"linear","role":"ready"}', /"states"/, 'destination'],
     ['{"tracker":"github","role":"working","read":null}', /"role"/, 'destination'],
+    ['{"tracker":"github","read":null}', /"blocker"/, 'create'],
+    ['{"tracker":"github","read":null,"blocker":" "}', /"blocker"/, 'create'],
   ]) {
     const result = run([command], input);
     assert.notEqual(result.status, 0, input);

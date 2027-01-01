@@ -1,6 +1,8 @@
-for: 00a356407a155fa3399874ab0282544cdfb9498eed7f3a5168c04ab1f8948131
+for: 7ee481fae7a1e2a2ffb0654d03d94a85b16334151c5b2c2a292fddf86934cc5b
 
 ## Change
+Give a new ticket a native lifecycle status behind the existing gate: Backlog when it is actionable, Draft when the integrity gate parks it. Show the exact status line or the reason no status is written, read a created GitHub issue back before moving it, and report a failed move without creating the issue again. The text replay covers the proposed line, the command order and the report, not live GitHub writes.
+
 Use audit-subproject-architecture to check the parent's Node preflight and the scout's ticket-audit profile with --worktree for both checkouts. Start with root rules, include unlinked candidates as the audit finds them and resolve each returned file in its own checkout. The text replay tests what the scout is told to read and when to withhold claims, not live dispatch or filesystem discovery.
 
 Use a committed findings file, not a linked list, as the discovery-conversion example so the draft asks for a deliverable in the repository. No judged fact is expected to move from this example repair.
@@ -29,6 +31,12 @@ Carry source provenance in Problem, surface named gaps at the existing gate, req
 Mark active clarification and integrity questions, the exact-diff gate, and ended batch settlement. Use fixed-order nonzero counters and stuck only for unfetched, close-failed or close-by-hand outcomes. Keep per-ref reports and exact-diff write authority intact; never reopen an ended stopped item.
 
 ## Expected to move
+- github-status-create-park-and-fallback/ready: fails -> holds - Propose Backlog at the gate and set it by id only after reading the new issue back.
+- github-status-create-park-and-fallback/parked: fails -> holds - Park with the native Draft status and keep the blocker line.
+- github-status-create-park-and-fallback/todo-kept: fails -> holds - Leave an actionable issue in Todo when assignment already moved it there.
+- github-status-create-park-and-fallback/refused: fails -> holds - Name the colliding parked status at the gate without blocking the create.
+- github-status-create-park-and-fallback/catalog-failed: fails -> holds - Report the unwritten status when the status list cannot be read.
+- github-status-create-park-and-fallback/partial: fails -> holds - Keep the created issue and hand over the failed status command.
 - audit-subproject-architecture/preflight: fails -> holds - Check Node and the installed walker before dispatch without a Python adapter.
 - audit-subproject-architecture/reads: fails -> holds - Resolve Rule: paths against each --worktree and skip Missing: diagnostics.
 - audit-subproject-architecture/roots: fails -> holds - Load root architecture and review guides and links in each checkout before searching.
