@@ -1,4 +1,4 @@
-for: 83b02aea61d4f07b5f90e0aa057711ed6770169719c7ac21759397edef173365
+for: eec0ab1b5595b263fed927d6095bab53a212b7200e1b97f0364f10aefb8575e2
 
 ## Change
 Take an overlap candidate's workflow stage from the shared lifecycle statuses, so an open GitHub issue in Draft, Backlog or Todo can receive compatible requirements in its body. Keep an evidence comment as the only enrichment for started, statusless, unrecognized or unreadable candidates, leave the candidate's status alone, and give create-anyway the status row of a new ticket. The text replay inspects the recommended alternatives, not live searches or writes.
