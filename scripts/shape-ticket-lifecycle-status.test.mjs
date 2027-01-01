@@ -284,6 +284,17 @@ test('the skill reads status at gather and gates the status of a new ticket', ()
   }
 });
 
+test('the overlap check takes the workflow stage from the ladder', () => {
+  const overlap = readFileSync(join(skill, 'reference/overlap-check.md'), 'utf8');
+  const [discover, compare] = overlap.split('\n## Discover once\n')[1].split('\n## Compare and propose\n');
+  assert.doesNotMatch(overlap, /Treat GitHub open/);
+  assert.ok(discover.includes('(tracker-ladder.md#ticket-lifecycle-statuses)'));
+  assert.match(compare, /^\|[^|\n]*`unstarted`[^|\n]*\| Additive existing-body diff \|$/m);
+  assert.match(compare, /^\| `active`, `terminal` or `unknown`[^|\n]*\| Useful evidence comment;[^|\n]*no body rewrite/m);
+  assert.match(compare, /Do not mutate status/);
+  assert.doesNotMatch(overlap, /planningStatuses|`Todo`|`Backlog`/);
+});
+
 test('help exits 0; malformed or incomplete input exits nonzero with a reason', () => {
   const help = run(['--help']);
   assert.equal(help.status, 0, help.stderr);

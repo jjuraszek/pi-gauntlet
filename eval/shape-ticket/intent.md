@@ -1,6 +1,8 @@
 for: 83b02aea61d4f07b5f90e0aa057711ed6770169719c7ac21759397edef173365
 
 ## Change
+Take an overlap candidate's workflow stage from the shared lifecycle statuses, so an open GitHub issue in Draft, Backlog or Todo can receive compatible requirements in its body. Keep an evidence comment as the only enrichment for started, statusless, unrecognized or unreadable candidates, leave the candidate's status alone, and give create-anyway the status row of a new ticket. The text replay inspects the recommended alternatives, not live searches or writes.
+
 Let a repair change only the lifecycle status of a ticket that already conforms: promote a parked or statusless open ticket to Backlog when it is actionable, and park a blocked one that nobody started. Skip the roast and the body edit for that repair, keep the quiet no-op when no status can be written, and read the status again before writing so a change since gather returns to the gate. Report a landed body and a failed status move separately. The Linear sample covers the create and repair commands on that tracker. The text replays inspect proposed lines, command order and reports, not live tracker writes.
 
 Give a new ticket a native lifecycle status behind the existing gate: Backlog when it is actionable, Draft when the integrity gate parks it. Show the exact status line or the reason no status is written, read a created GitHub issue back before moving it, and report a failed move without creating the issue again. The text replay covers the proposed line, the command order and the report, not live GitHub writes.
@@ -33,6 +35,10 @@ Carry source provenance in Problem, surface named gaps at the existing gate, req
 Mark active clarification and integrity questions, the exact-diff gate, and ended batch settlement. Use fixed-order nonzero counters and stuck only for unfetched, close-failed or close-by-hand outcomes. Keep per-ref reports and exact-diff write authority intact; never reopen an ended stopped item.
 
 ## Expected to move
+- github-overlap-unstarted-vs-started/backlog-enriched: fails -> holds - Offer the body addition on a Backlog issue instead of treating every open issue as unknown.
+- github-overlap-unstarted-vs-started/todo-enriched: fails -> holds - Offer the body addition on a Todo issue.
+- github-overlap-unstarted-vs-started/draft-enriched: fails -> holds - Offer the body addition on a Draft issue.
+- github-overlap-unstarted-vs-started/create-status: fails -> holds - Show the new ticket's Backlog status on create-anyway.
 - github-status-repair-promote/promote: fails -> holds - Promote a conforming Draft ticket with one status write and no roast.
 - github-status-repair-promote/statusless: fails -> holds - Give an actionable open issue without a status the Backlog status.
 - github-status-repair-promote/parked: fails -> holds - Park a blocked Todo ticket with the native Draft status.
