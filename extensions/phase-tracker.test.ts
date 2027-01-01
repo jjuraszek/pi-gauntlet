@@ -77,18 +77,20 @@ const resumedBranch = (rest: Partial<Record<Phase, Status>>, engine: "waves" | "
 
 type TestModel = { provider: string; id: string };
 
-function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; idle?: boolean; beforeSettled?: (setIdle: (idle: boolean) => void) => void; sendThrows?: boolean; model?: TestModel; thinkingLevel?: string; registry?: Record<string, TestModel>; setModelResult?: boolean | Error } = {}) {
+function harness(options: { hasUI?: boolean; mode?: "tui" | "rpc" | "json" | "print"; cwd?: string; branch?: unknown[]; idle?: boolean; beforeSettled?: (setIdle: (idle: boolean) => void) => void; sendThrows?: boolean; model?: TestModel; thinkingLevel?: string; registry?: Record<string, TestModel>; setModelResult?: boolean | Error } = {}) {
   const handlers = new Map<string, ((event: unknown, ctx: unknown) => unknown)[]>();
   const tools: { name: string; exposure?: string; executionMode?: string; parameters?: any; execute: (...args: any[]) => unknown }[] = [];
   const sent: { message: any; options: any }[] = [];
   const components: (Component | undefined)[] = [];
+  const notices: [message: string, type?: string][] = [];
   const theme = { fg: (_color: string, text: string) => text };
   let idle = options.idle ?? true;
   let branch = options.branch ?? [];
   const ctx = {
     cwd: options.cwd ?? tempCwd(),
     hasUI: options.hasUI ?? false,
-    ui: { setWidget: (name: string, factory: any) => {
+    mode: options.mode ?? "print",
+    ui: { notify: (message: string, type?: string) => { notices.push([message, type]); }, setWidget: (name: string, factory: any) => {
       if (name === "phase_tracker") {
         assert.ok(ctx.hasUI, "headless phase tracker must not call setWidget");
         components.push(factory?.({}, theme));
@@ -153,7 +155,7 @@ function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; i
     return results;
   };
   return {
-    pi, emit, emitEvent, sent, tools, ctx, theme,
+    pi, emit, emitEvent, sent, tools, notices, ctx, theme,
     component: () => components.at(-1),
     get widgets() {
       return components.map((c) => c?.render(1000).map((line) => line.trimEnd()).join("\n"));
@@ -255,7 +257,7 @@ test("phaseModels: resolver warnings appear only for their phase", async () => {
   assert.doesNotMatch((await startPhase(h, "brainstorm")).text, /phaseModels/);
   await h.tools.find(t => t.name === "phase_tracker")!.execute("id", { action: "complete", phase: "brainstorm", engine: "waves" }, undefined, undefined, h.ctx);
   const r = await startPhase(h, "plan");
-  assert.match(r.text, /piGauntlet\.phaseModels\.plan must be a "provider\/id" or "provider\/id:level" string/);
+  assert.match(r.text, /(?<!\w)gauntlet\.phaseModels\.plan must be a "provider\/id" or "provider\/id:level" string/);
   assert.equal(r.status, "in_progress");
   assert.deepEqual(h.pi.setModelCalls, []);
   assert.deepEqual(h.pi.thinkingCalls, []);
@@ -2004,6 +2006,39 @@ test("replay via session_switch: pass then fail clears the stamp, rebuilt from r
   assert.match(res.details.error ?? "", /plan_check/);
 });
 
+test("the TUI warns once per session about files still on piGauntlet", async (t) => {
+  const agentDir = tempCwd(), previous = process.env.PI_CODING_AGENT_DIR;
+  process.env.PI_CODING_AGENT_DIR = agentDir;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
+    else process.env.PI_CODING_AGENT_DIR = previous;
+  });
+  const start = (h: ReturnType<typeof harness>, reason: string) => h.emitEvent("session_start", { type: "session_start", reason });
+  const legacy = { piGauntlet: {} }, current = { gauntlet: {} };
+  for (const [global, project, files] of [
+    [legacy, current, "settings.json"],
+    [current, legacy, ".pi/settings.json"],
+    [legacy, legacy, "settings.json and .pi/settings.json"],
+    [current, { ...current, ...legacy }, undefined],
+  ] as const) {
+    writeFileSync(join(agentDir, "settings.json"), JSON.stringify(global));
+    const notice = files && [`pi-gauntlet: "piGauntlet" in ${files} is deprecated; rename it to "gauntlet".`, "warning"];
+    const h = harness({ cwd: tempCwd(project), mode: "tui" });
+    await start(h, "startup");
+    assert.deepEqual(h.notices, notice ? [notice] : []);
+    for (const event of ["session_switch", "session_fork", "session_tree"]) await h.emit(event);
+    await start(h, "reload");
+    assert.deepEqual(h.notices, notice ? [notice] : []);
+    await start(h, "new");
+    assert.deepEqual(h.notices, notice ? [notice, notice] : []);
+    for (const mode of ["rpc", "json", "print"] as const) {
+      const quiet = harness({ cwd: tempCwd(project), mode });
+      await start(quiet, "startup");
+      assert.deepEqual(quiet.notices, [], mode);
+    }
+  }
+});
+
 test("gauntlet_setting escalationLoop: setting absent -> ctx-derived main-loop model; setting wins when set", async () => {
   const h = harness({ cwd: tempCwd({ piGauntlet: {} }), model: { provider: "p", id: "main" }, thinkingLevel: "medium" });
   const tool = h.tools.find((t) => t.name === "gauntlet_setting")!;
@@ -2021,7 +2056,7 @@ test("gauntlet_setting loopEngine resolves the key", async () => {
     [{ maxIterationsPerRow: 8, escalateAfter: 2 }, 8, 2, undefined],
     [{ escalateAfter: 0 }, 4, 1, undefined],
     [{ maxIterations: 99, maxIterationsPerRow: "4", escalateAfter: "3" }, 4, 3,
-      "loopEngine.maxIterations is removed; set loopEngine.maxIterationsPerRow; loopEngine.maxIterationsPerRow must be an integer; using default 4; loopEngine.escalateAfter must be an integer; using default 3"],
+      "loopEngine.maxIterationsPerRow must be an integer; using default 4; loopEngine.escalateAfter must be an integer; using default 3"],
   ] as const) {
     const h = harness({ cwd: tempCwd({ piGauntlet: { loopEngine } }) });
     const tool = h.tools.find(t => t.name === "gauntlet_setting")!;
@@ -2107,7 +2142,7 @@ test(`shape guard: lone ${agent} blocked in verify after the audit, with and wit
     const sync = await firstCallResult(h, "s1", loneImplementer({ agent }));
     assert.equal(sync?.block, true);
     assert.match(sync?.reason ?? "", /dispatch implementers as a one-task tasks wave/);
-    assert.match(sync?.reason ?? "", /piGauntlet\.closureReview\.enforce: false/);
+    assert.match(sync?.reason ?? "", /(?<!\w)gauntlet\.closureReview\.enforce: false/);
     const async = await firstCallResult(h, "s2", loneImplementer({ agent, async: true }));
     assert.equal(async?.block, true);
   }

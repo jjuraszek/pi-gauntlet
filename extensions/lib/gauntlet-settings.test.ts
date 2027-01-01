@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import * as settingsModule from "./gauntlet-settings.ts";
 import {
   mergeGauntlet,
   resolveSpecCouncil,
@@ -19,6 +20,34 @@ import {
   settingsErrorWarning,
   type PiGauntlet,
 } from "./gauntlet-settings.ts";
+
+test("extractGauntletSection selects one namespace per file by own-property presence", () => {
+  const block = { specIndex: { readLimit: 7 } }, legacy = { specIndex: { readLimit: 9 }, telemetry: { enabled: false } };
+  const malformed = [null, [], [block], "x", 5, false];
+  for (const [raw, expected] of [
+    [{ gauntlet: block }, { block, usedLegacy: false }],
+    [{ gauntlet: block, piGauntlet: legacy }, { block, usedLegacy: false }],
+    [{ gauntlet: {}, piGauntlet: legacy }, { block: {}, usedLegacy: false }],
+    ...malformed.map(gauntlet => [{ gauntlet, piGauntlet: legacy }, { block: undefined, usedLegacy: false }]),
+    [{ piGauntlet: legacy }, { block: legacy, usedLegacy: true }],
+    ...malformed.map(piGauntlet => [{ piGauntlet }, { block: undefined, usedLegacy: true }]),
+    [Object.create({ gauntlet: block }), { block: undefined, usedLegacy: false }],
+    ...[{}, undefined, ...malformed].map(raw => [raw, { block: undefined, usedLegacy: false }]),
+  ] as [unknown, unknown][]) {
+    assert.deepEqual(settingsModule.extractGauntletSection(raw), expected, JSON.stringify(raw));
+  }
+});
+
+test("legacySettingsWarning names the files still on piGauntlet", () => {
+  for (const [layers, files] of [
+    [["global"], "settings.json"],
+    [["project"], ".pi/settings.json"],
+    [["global", "project"], "settings.json and .pi/settings.json"],
+  ] as const) {
+    assert.equal(settingsModule.legacySettingsWarning(layers), `pi-gauntlet: "piGauntlet" in ${files} is deprecated; rename it to "gauntlet".`);
+  }
+  assert.equal(settingsModule.legacySettingsWarning([]), undefined);
+});
 
 test("specIndex counts characters with an integer limit of at least one", () => {
   assert.deepEqual(resolveSpecIndex({}), { readLimit: 100000 });
@@ -42,13 +71,7 @@ test("loopEngine resolves defaults, integers, clamps, and malformed values", () 
   assert.deepEqual(resolveLoopEngine({}), { maxIterationsPerRow: 4, escalateAfter: 3, warning: undefined });
 });
 
-test("loopEngine ignores the removed key by own-property presence and orders warnings", () => {
-  const removed = "loopEngine.maxIterations is removed; set loopEngine.maxIterationsPerRow";
-  for (const raw of [30, undefined, null, false]) {
-    assert.deepEqual(resolveLoopEngine({ loopEngine: { maxIterations: raw } }), {
-      maxIterationsPerRow: 4, escalateAfter: 3, warning: removed,
-    });
-  }
+test("loopEngine silently ignores maxIterations and orders warnings", () => {
   for (const [raw, expected, allowanceWarning] of [
     [7, 7, undefined],
     ["4", 4, "loopEngine.maxIterationsPerRow must be an integer; using default 4"],
@@ -58,15 +81,12 @@ test("loopEngine ignores the removed key by own-property presence and orders war
       ["3", 3, "loopEngine.escalateAfter must be an integer; using default 3"],
     ] as const) {
       const loopEngine = { maxIterations: 99, maxIterationsPerRow: raw, escalateAfter };
-      assert.deepEqual(resolveLoopEngine({ loopEngine }), {
+      assert.deepEqual(resolveLoopEngine(mergeGauntlet(undefined, { loopEngine })), {
         maxIterationsPerRow: expected, escalateAfter: threshold,
-        warning: [removed, allowanceWarning, thresholdWarning].filter(Boolean).join("; "),
+        warning: [allowanceWarning, thresholdWarning].filter(Boolean).join("; ") || undefined,
       });
     }
   }
-  assert.deepEqual(resolveLoopEngine({ loopEngine: Object.create({ maxIterations: 99 }) }), {
-    maxIterationsPerRow: 4, escalateAfter: 3, warning: undefined,
-  });
 });
 
 const CUSTOM_TEST_COMMANDS = ["make ci", "pytest"];
@@ -129,7 +149,7 @@ test("phaseModels: non-empty strings kept trimmed; other present values dropped 
   assert.deepEqual(r.phaseModels, { plan: "p/m:low", implement: "p/m" });
   assert.equal(
     r.warning,
-    'piGauntlet.phaseModels.verify must be a "provider/id" or "provider/id:level" string; piGauntlet.phaseModels.ship must be a "provider/id" or "provider/id:level" string',
+    'gauntlet.phaseModels.verify must be a "provider/id" or "provider/id:level" string; gauntlet.phaseModels.ship must be a "provider/id" or "provider/id:level" string',
   );
 });
 
@@ -277,29 +297,10 @@ test("telemetry: enabled false is the only way to disable", () => {
   assert.equal(resolveTelemetry({ telemetry: { enabled: 0 } }).enabled, true);
 });
 
-test("telemetry: retired dir setting is ignored with one migration warning", () => {
-  for (const dir of [
-    "telemetry/",
-    "a/../b",
-    "",
-    "   ",
-    5,
-    null,
-    ["x"],
-    "/abs/dir",
-    "C:\\outside",
-    "C:/outside",
-    "C:outside",
-    "C:",
-    "\\\\server\\share",
-    "../outside",
-    "a/../../outside",
-    "..",
-  ]) {
-    const r = resolveTelemetry(mergeGauntlet(undefined, { telemetry: { dir } }));
-    assert.equal("dir" in r, false);
-    assert.equal(r.warning, "piGauntlet.telemetry.dir is retired; records live on the refs/telemetry/records ref - set piGauntlet.telemetry.remote to redirect them");
-  }
+test("telemetry: dir is silently ignored", () => {
+  const r = resolveTelemetry(mergeGauntlet(undefined, { telemetry: { dir: "telemetry/" } }));
+  assert.equal("dir" in r, false);
+  assert.equal(r.warning, undefined);
 });
 
 test("telemetry: buckets replaces the default list wholesale, preserving key order", () => {
@@ -317,11 +318,6 @@ test("telemetry: malformed buckets -> default + warning", () => {
     assert.deepEqual(r.buckets, DEFAULT_TELEMETRY_BUCKETS);
     assert.match(r.warning ?? "", /telemetry\.buckets/);
   }
-});
-
-test("telemetry: retired dir and invalid buckets each warn once", () => {
-  const r = resolveTelemetry(mergeGauntlet(undefined, { telemetry: { dir: 1, buckets: 2 } }));
-  assert.equal(r.warning, "piGauntlet.telemetry.dir is retired; records live on the refs/telemetry/records ref - set piGauntlet.telemetry.remote to redirect them; telemetry.buckets is not an object of non-empty glob arrays; using the defaults");
 });
 
 test("DEFAULT_TEST_COMMANDS + buildTestCmdRegex match the documented entrypoints", () => {

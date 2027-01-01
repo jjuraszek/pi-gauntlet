@@ -329,9 +329,16 @@ test("missing runs and malformed records are non-blocking and remain untouched",
 
 test("telemetry disabled leaves the common-dir record untouched", (t) => {
   const root = repo(t);
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { telemetry: { enabled: false } } }));
-  assert.deepEqual(run(root, ["--spec", SPEC]).lines, ["telemetry disabled"]);
-  assert.equal(readFileSync(recPath(root), "utf8"), RECORD);
+  const block = { telemetry: { enabled: false } };
+  for (const settings of [{ gauntlet: block }, { piGauntlet: block }]) {
+    write(root, ".pi/settings.json", JSON.stringify(settings));
+    const r = run(root, ["--spec", SPEC]);
+    assert.deepEqual(r.lines, ["telemetry disabled"]);
+    assert.equal(r.stderr, "");
+    assert.equal(readFileSync(recPath(root), "utf8"), RECORD);
+  }
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: {}, piGauntlet: block }));
+  assert.deepEqual(run(root, ["--spec", SPEC]).lines, [`sealed ${recPath(root)}`]);
 });
 
 test("failed branch commit keeps the shipped in-flight record for a successful retry", (t) => {

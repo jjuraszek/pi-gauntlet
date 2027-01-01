@@ -31,6 +31,29 @@ test("outside any checkout the loader falls back to cwd", () => {
   assert.deepEqual(loaded.gauntlet.flowGuards, { enforce: false });
 });
 
+test("each layer selects its own namespace before the repo replaces preset sections", () => {
+  const agentDir = tmp(), dir = tmp();
+  mkdirSync(join(dir, ".pi"));
+  const preset = { telemetry: { enabled: true, remote: "preset" }, specIndex: { readLimit: 7 } };
+  const repo = { telemetry: { enabled: false } };
+  const merged = { telemetry: { enabled: false }, specIndex: { readLimit: 7 } };
+  for (const [global, project, gauntlet, legacyLayers] of [
+    [{ gauntlet: preset }, { gauntlet: repo }, merged, []],
+    [{ gauntlet: preset }, { piGauntlet: repo }, merged, ["project"]],
+    [{ piGauntlet: preset }, { gauntlet: repo }, merged, ["global"]],
+    [{ piGauntlet: preset }, { piGauntlet: repo }, merged, ["global", "project"]],
+    [{ gauntlet: preset }, { gauntlet: {}, piGauntlet: repo }, preset, []],
+  ] as const) {
+    writeFileSync(join(agentDir, "settings.json"), JSON.stringify(global));
+    writeFileSync(join(dir, ".pi", "settings.json"), JSON.stringify(project));
+    const loaded = loadGauntletSettings(dir, agentDir);
+    const label = JSON.stringify([global, project]);
+    assert.deepEqual(loaded.gauntlet, gauntlet, label);
+    assert.deepEqual(loaded.legacyLayers, legacyLayers, label);
+    assert.deepEqual(loaded.errors, [], label);
+  }
+});
+
 test("settings resolve through the jj fallback in a plain jj workspace (no .git)", () => {
   const dir = tmp();
   mkdirSync(join(dir, ".jj", "repo"), { recursive: true }); // primary jj checkout marker

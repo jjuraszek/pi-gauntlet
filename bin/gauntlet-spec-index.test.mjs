@@ -184,9 +184,17 @@ test("read admits ranked passages within one checkout limit regardless of select
   const path = "doc/specs/archive.md";
   write(root, path, `# Archive\n\n## Earlier\n\nParcelRelay.\n\n## Unrelated\n\n${"padding ".repeat(100)}\n\n## Later\n\nParcelRelay calls ShipPort.\n`);
   const args = ["--read", "--phrase", "ShipPort", "--phrase", "ParcelRelay"];
-  assert.deepEqual(run(root, args).rows.filter(([k]) => k === "passage").map(r => r[2]), ["Earlier", "Later"]);
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 90 } } }));
+  const unlimited = run(root, args);
+  assert.deepEqual(unlimited.rows.filter(([k]) => k === "passage").map(r => r[2]), ["Earlier", "Later"]);
+  const block = { specIndex: { readLimit: 90 } };
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: {}, piGauntlet: block }));
+  assert.equal(run(root, args).stdout, unlimited.stdout);
+  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: block }));
+  const legacy = run(root, args);
+  assert.equal(legacy.stderr, "");
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: block }));
   const limited = run(root, args);
+  assert.equal(limited.stdout, legacy.stdout);
   assert.equal(limited.status, 0, limited.stderr);
   assert.deepEqual(limited.rows, [["phrase", "ParcelRelay", "1"], ["phrase", "ShipPort", "1"], ["doc", path, "Archive"],
     ["passage", path, "Later", "3"], ["## Later"], ["ParcelRelay calls ShipPort."], ["page", "1", "1"]]);
