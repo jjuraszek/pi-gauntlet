@@ -8,6 +8,15 @@ import { isAbsolute as isAbsolute2, join as join5, relative as relative2, resolv
 import process2 from "node:process";
 
 // extensions/lib/gauntlet-settings.ts
+var SETTINGS_KEY = "gauntlet";
+var LEGACY_SETTINGS_KEY = "piGauntlet";
+var isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+function extractGauntletSection(raw) {
+  if (!isRecord(raw)) return { block: void 0, usedLegacy: false };
+  const key = [SETTINGS_KEY, LEGACY_SETTINGS_KEY].find((name) => Object.hasOwn(raw, name));
+  const block = key && raw[key];
+  return { block: isRecord(block) ? block : void 0, usedLegacy: key === LEGACY_SETTINGS_KEY };
+}
 function mergeGauntlet(preset, repo) {
   return { ...preset ?? {}, ...repo ?? {} };
 }
@@ -760,7 +769,7 @@ function settings(root) {
   const agentDir = process2.env.PI_CODING_AGENT_DIR || join5(homedir(), ".pi", "agent");
   const preset = readLayer(join5(agentDir, "settings.json"));
   const repo = readLayer(join5(root, ".pi", "settings.json"));
-  const merged = mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet);
+  const merged = mergeGauntlet(extractGauntletSection(preset).block, extractGauntletSection(repo).block);
   const { specDirs } = resolveFlowGuards(merged);
   return { telemetry: resolveTelemetry(merged), planDirs: planDirsFor(specDirs), specDirs };
 }

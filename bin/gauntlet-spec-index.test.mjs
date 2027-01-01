@@ -217,7 +217,7 @@ test("read admits each spec's rare-name passage before either common-name passag
     write(root, path, `# Archive\n\n## First\n\nMainPort\n\n## Later\n\n${name}\n`);
   }
   // Equal-sized passages: the budget fits any two, but not three.
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 110 } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { specIndex: { readLimit: 110 } } }));
   const args = ["--read", "--phrase", "MainPort", "--phrase", "ShipPort", "--phrase", "LandPort"];
   const read = run(root, args);
   assert.equal(read.status, 0, read.stderr);
@@ -237,7 +237,7 @@ test("read keeps headings and fenced blocks intact and skips oversized passages"
     ...tilde, "", "# Relay", "", "## Fenced", "", ...backtick, "",
     "## Large", "", `Relay ${"x".repeat(512)}`, "", "Relay after large block", "",
   ].join("\n"));
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 400 } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { specIndex: { readLimit: 400 } } }));
   const result = run(root, ["--read", "--phrase", "Relay"]);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.rows.filter(([k]) => k === "passage").map(r => r.slice(2)), [["(top)", "7"], ["Relay", "1"], ["Fenced", "9"], ["Large", "1"]]);
@@ -303,7 +303,7 @@ test("a request-named amendment needs no phrase hit and still obeys the passage 
   const named = ["named", path, "live"];
   assert.deepEqual(run(root, args).rows, [named, ["doc", path, "Actual title"], ["mark", path, scope, successor],
     ["passage", path, "Actual title", "3"], ["# Actual title"], [mark], ["page", "1", "1"]]);
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { specIndex: { readLimit: 1 } } }));
   assert.deepEqual(run(root, [...args, "--unread"]).rows, [named, ["not read", path, "Actual title"]]);
 });
 
@@ -313,7 +313,7 @@ test("named selectors keep their row order but spend the read budget in indexed 
   const a = "doc/specs/a.md", z = "doc/specs/z.md";
   write(root, a, "# A\n\nUse A.\n");
   write(root, z, "# Z\n\nUse Z.\n");
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 50 } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { specIndex: { readLimit: 50 } } }));
   const ranked = run(root, ["--named", a, "--named", `./${z}`]);
   assert.equal(ranked.status, 0, ranked.stderr);
   assert.equal(ranked.stdout, `corpus\t2\nnamed\t${a}\tlive\nnamed\t./${z}\tlive\n`);
@@ -387,7 +387,7 @@ test("phrase search ignores specs in a parent-relative configured directory", (t
     db.prepare("INSERT INTO specs (path, body, state) VALUES (?, ?, 'live')").run(external, phrase);
     db.prepare("INSERT INTO files (corpus, path) VALUES ('specs', ?)").run(external);
   });
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["doc/specs", folder] } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { flowGuards: { specDirs: ["doc/specs", folder] } } }));
   write(sibling, "external.md", `# External\n\n${phrase}\n`);
   const result = run(root, ["--phrase", phrase, "--named", external]);
   assert.equal(result.status, 0, result.stderr);
@@ -411,7 +411,7 @@ test("gate refresh searches committed blobs in trusted folders without changing 
   for (const p of [...files, "other/decoy.md", "apps/svc/notes/deep.md", "build/notes/tool.md"]) write(root, p, body);
   symlinkSync("old.md", join(root, "doc/specs/link.md"));
   write(root, tracked, "tracked sentinel");
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["other"] } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { flowGuards: { specDirs: ["other"] } } }));
   commit(root);
   const head = git(root, ["rev-parse", "HEAD"]), before = readFileSync(exclude);
   const prepare = ["--prepare", "--spec-dir", "  ./doc/specs/  ", "--spec-dir", "doc/specs", "--spec-dir", "notes", "--rev", head, "--cache", cache];
@@ -556,7 +556,7 @@ test("S1: a repo with only docs/specs/ is indexed under the default dirs", (t) =
 
 test("S2: repo flowGuards.specDirs replaces the defaults for the specs corpus", (t) => {
   const root = gitRepo(); t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["design/specs"] } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { flowGuards: { specDirs: ["design/specs"] } } }));
   write(root, "design/specs/a.md", "# Alpha zephyr widget\n\n**Goal:** rank the widget.\n");
   write(root, "doc/specs/decoy.md", "# zephyr widget decoy\n");
   write(root, "docs/specs/decoy2.md", "# zephyr widget decoy two\n");
@@ -569,7 +569,7 @@ test("S2: repo flowGuards.specDirs replaces the defaults for the specs corpus", 
 
 test("S3: docs corpus excludes configured spec and plan dirs by literal path components, including glob metacharacters", (t) => {
   const root = gitRepo(); t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { flowGuards: { specDirs: ["docs/[draft]/specs"] } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { flowGuards: { specDirs: ["docs/[draft]/specs"] } } }));
   write(root, "docs/[draft]/specs/s.md", decoy);
   write(root, "docs/[draft]/plans/p.md", decoy);
   write(root, "docs/guide.md", "# Guide\n\n## Configuring the ptarmigan gannet\n\nprose\n");
@@ -826,7 +826,7 @@ test("read pages preserve every ordered row and admit before cutting passage lin
   write(root, path, text.join("\n") + "\n");
   const header = `passage\t${path}\tTitle\t`;
   const readLimit = [...text.join("\n")].length + header.length + String(text.length).length + 2;
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { specIndex: { readLimit } } }));
   const args = ["--read", "--named", path, "--phrase", "Relay"];
   const joined = [];
   let previous;
@@ -855,7 +855,7 @@ test("read pages preserve every ordered row and admit before cutting passage lin
 test("last unread lookup uses each corpus's last successful non-prepared read", (t) => {
   const root = gitRepo();
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  write(root, ".pi/settings.json", JSON.stringify({ piGauntlet: { specIndex: { readLimit: 1 } } }));
+  write(root, ".pi/settings.json", JSON.stringify({ gauntlet: { specIndex: { readLimit: 1 } } }));
   write(root, "doc/specs/a.md", "# Queue\n\n## Limits\n\nRelay\n");
   write(root, "doc/guide.md", "# Guide\n\n## Setup\n\nPort\n");
   const unread = ["--read", "--unread"], last = [...unread, "--last"];

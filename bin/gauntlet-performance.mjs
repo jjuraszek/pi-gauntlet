@@ -271,6 +271,15 @@ import process2 from "node:process";
 import { parse as parseYaml2 } from "yaml";
 
 // extensions/lib/gauntlet-settings.ts
+var SETTINGS_KEY = "gauntlet";
+var LEGACY_SETTINGS_KEY = "piGauntlet";
+var isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+function extractGauntletSection(raw) {
+  if (!isRecord(raw)) return { block: void 0, usedLegacy: false };
+  const key4 = [SETTINGS_KEY, LEGACY_SETTINGS_KEY].find((name) => Object.hasOwn(raw, name));
+  const block = key4 && raw[key4];
+  return { block: isRecord(block) ? block : void 0, usedLegacy: key4 === LEGACY_SETTINGS_KEY };
+}
 function mergeGauntlet(preset, repo) {
   return { ...preset ?? {}, ...repo ?? {} };
 }
@@ -886,7 +895,7 @@ function renderRoles(roleGroups) {
         lines.push(`${r.role} ${r.status} skill=${r.skill} legs=${r.legs} ${formatRepos(r.per_repo)} pooled models=${r.models.join(",") || "-"} tokens=${dash(r.tokens)} cost=${fmtCost(r.cost)}`);
         continue;
       }
-      const source = r.kind !== "phase" ? "" : r.role === "phase:brainstorm" ? " session-startup" : ` piGauntlet.phaseModels.${r.role.slice(6)}`;
+      const source = r.kind !== "phase" ? "" : r.role === "phase:brainstorm" ? " session-startup" : ` gauntlet.phaseModels.${r.role.slice(6)}`;
       lines.push(`${r.role}${source} ${r.status} ${coverageText(r)}`);
       for (const a of r.assignments) {
         const label = a.model ? `${a.model}:${a.thinking}` : a.models?.join(",") ?? "";
@@ -3095,7 +3104,8 @@ function verification(root) {
 }
 function repoConfig(root, preset) {
   const project = settings(join8(root, ".pi"));
-  const g = mergeGauntlet(preset.piGauntlet, project.piGauntlet);
+  const repoBlock = extractGauntletSection(project).block;
+  const g = mergeGauntlet(extractGauntletSection(preset).block, repoBlock);
   const { members, chair } = resolveSpecCouncil(g);
   const agents = (layer) => layer.subagents?.agentOverrides ?? {};
   const override = (role) => ({ ...agents(preset)[role], ...agents(project)[role] });
@@ -3105,7 +3115,7 @@ function repoConfig(root, preset) {
     g.closureReview?.model,
     ...Object.keys({ ...agents(preset), ...agents(project) }).map((role) => override(role).model)
   ];
-  const source = (key4) => `${Object.hasOwn(project.piGauntlet ?? {}, key4.split(".")[1]) ? "repo" : "preset"} ${key4}`;
+  const source = (key4) => `${Object.hasOwn(repoBlock ?? {}, key4.split(".")[1]) ? "repo" : "preset"} ${key4}`;
   return { g, members, chair, judges, override, source, projectAgents: agents(project), checks: verification(root) };
 }
 function baseline({ role, slot }, config, session, user) {
@@ -3114,14 +3124,14 @@ function baseline({ role, slot }, config, session, user) {
   const agentKey = `subagents.agentOverrides.${role}`;
   const seat = role === "spec-council-member";
   const escalated = slot === "escalation";
-  const special = escalated ? ["piGauntlet.escalationLoop.implModel", g.escalationLoop?.implModel] : seat ? [`piGauntlet.specCouncil.members[${slot}]`, members[slot]] : role === "spec-council-synthesizer" ? ["piGauntlet.specCouncil.chair", chair] : role === "conformance-reviewer" ? ["piGauntlet.closureReview.model", g.closureReview?.model] : null;
+  const special = escalated ? ["gauntlet.escalationLoop.implModel", g.escalationLoop?.implModel] : seat ? [`gauntlet.specCouncil.members[${slot}]`, members[slot]] : role === "spec-council-synthesizer" ? ["gauntlet.specCouncil.chair", chair] : role === "conformance-reviewer" ? ["gauntlet.closureReview.model", g.closureReview?.model] : null;
   const deployKey = special?.[0] ?? `${agentKey}.model`;
   const thinkingMode = special ? escalated ? "call-site suffix" : "call-site suffix only; pinned xhigh" : `${agentKey}.thinking`;
   const phase = escalated || role.startsWith("spec-council-") ? null : role === "plan-writer" ? "plan" : role === "conformance-reviewer" ? "verify" : "implement";
   const choices = [[user, "user"]];
   if (special) choices.push([special[1], source(deployKey)]);
   if (!seat && !escalated) choices.push([agent.model, `${projectAgents[role]?.model ? "repo" : "preset"} ${agentKey}.model`]);
-  if (phase) choices.push([resolvePhaseModels(g).phaseModels[phase], source(`piGauntlet.phaseModels.${phase}`)]);
+  if (phase) choices.push([resolvePhaseModels(g).phaseModels[phase], source(`gauntlet.phaseModels.${phase}`)]);
   choices.push([session, "session"]);
   const [model, baselineSource] = choices.find(([value]) => value !== void 0 && value !== null) ?? [null, null];
   const thinking = !special && !user && agent.thinking;
@@ -3463,7 +3473,7 @@ function branchCorpus({ primary, kind, source }, warnings) {
   const agentDir = process2.env.PI_CODING_AGENT_DIR || join10(homedir2(), ".pi", "agent");
   const preset = readLayer(join10(agentDir, "settings.json"), warnings);
   const repo = readLayer(join10(primary, ".pi", "settings.json"), warnings);
-  const t = resolveTelemetry(mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet));
+  const t = resolveTelemetry(mergeGauntlet(extractGauntletSection(preset).block, extractGauntletSection(repo).block));
   const label = telemetryRepo(primary);
   if (t.warning) warnings.push(`${label}: ${t.warning}`);
   const target = { kind, source, primary, repo: label };

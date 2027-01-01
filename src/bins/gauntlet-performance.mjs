@@ -6,7 +6,7 @@ import { basename, join } from "node:path";
 import { resolveRepoTargets } from "../../extensions/lib/checkout.ts";
 import process from "node:process";
 import { parse as parseYaml } from "yaml";
-import { mergeGauntlet, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
+import { extractGauntletSection, mergeGauntlet, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 import { skillReadCoverage } from "../../extensions/lib/telemetry-record.ts";
 
@@ -72,7 +72,7 @@ function branchCorpus({ primary, kind, source }, warnings) {
   const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
   const preset = readLayer(join(agentDir, "settings.json"), warnings);
   const repo = readLayer(join(primary, ".pi", "settings.json"), warnings);
-  const t = resolveTelemetry(mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet));
+  const t = resolveTelemetry(mergeGauntlet(extractGauntletSection(preset).block, extractGauntletSection(repo).block));
   const label = telemetryRepo(primary);
   if (t.warning) warnings.push(`${label}: ${t.warning}`);
   const target = { kind, source, primary, repo: label };

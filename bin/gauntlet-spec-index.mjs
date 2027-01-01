@@ -8,6 +8,15 @@ import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
 
 // extensions/lib/gauntlet-settings.ts
+var SETTINGS_KEY = "gauntlet";
+var LEGACY_SETTINGS_KEY = "piGauntlet";
+var isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+function extractGauntletSection(raw) {
+  if (!isRecord(raw)) return { block: void 0, usedLegacy: false };
+  const key = [SETTINGS_KEY, LEGACY_SETTINGS_KEY].find((name) => Object.hasOwn(raw, name));
+  const block = key && raw[key];
+  return { block: isRecord(block) ? block : void 0, usedLegacy: key === LEGACY_SETTINGS_KEY };
+}
 function mergeGauntlet(preset, repo) {
   return { ...preset ?? {}, ...repo ?? {} };
 }
@@ -481,7 +490,8 @@ function readLayer(file) {
 }
 function settingsFor(root) {
   const agentDir = process2.env.PI_CODING_AGENT_DIR || join4(homedir(), ".pi", "agent");
-  return mergeGauntlet(readLayer(join4(agentDir, "settings.json"))?.piGauntlet, readLayer(join4(root, ".pi", "settings.json"))?.piGauntlet);
+  const block = (dir) => extractGauntletSection(readLayer(join4(dir, "settings.json"))).block;
+  return mergeGauntlet(block(agentDir), block(join4(root, ".pi")));
 }
 function specDirsFor(root) {
   const specDirs = resolveFlowGuards(settingsFor(root)).specDirs;

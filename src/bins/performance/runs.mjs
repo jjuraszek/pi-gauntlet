@@ -191,7 +191,7 @@ export function renderRoles(roleGroups) {
         lines.push(`${r.role} ${r.status} skill=${r.skill} legs=${r.legs} ${formatRepos(r.per_repo)} pooled models=${r.models.join(",") || "-"} tokens=${dash(r.tokens)} cost=${fmtCost(r.cost)}`);
         continue;
       }
-      const source = r.kind !== "phase" ? "" : r.role === "phase:brainstorm" ? " session-startup" : ` piGauntlet.phaseModels.${r.role.slice(6)}`;
+      const source = r.kind !== "phase" ? "" : r.role === "phase:brainstorm" ? " session-startup" : ` gauntlet.phaseModels.${r.role.slice(6)}`;
       lines.push(`${r.role}${source} ${r.status} ${coverageText(r)}`);
       for (const a of r.assignments) {
         const label = a.model ? `${a.model}:${a.thinking}` : a.models?.join(",") ?? "";

@@ -4,7 +4,7 @@ import { join, dirname, basename, isAbsolute, matchesGlob, relative, resolve, se
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
-import { mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
+import { extractGauntletSection, mergeGauntlet, planDirsFor, resolveFlowGuards, resolveSpecIndex, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { readSharedSection } from "../../extensions/lib/overrides.ts";
 import { readTelemetryBranch, telemetryRepo } from "../../extensions/lib/telemetry-branch.ts";
 import { DEFAULT_MARK_OPEN, parseWriterMark } from "./spec-mark-format.mjs";
@@ -115,7 +115,8 @@ function readLayer(file) {
 }
 function settingsFor(root) {
   const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
-  return mergeGauntlet(readLayer(join(agentDir, "settings.json"))?.piGauntlet, readLayer(join(root, ".pi", "settings.json"))?.piGauntlet);
+  const block = (dir) => extractGauntletSection(readLayer(join(dir, "settings.json"))).block;
+  return mergeGauntlet(block(agentDir), block(join(root, ".pi")));
 }
 function specDirsFor(root) {
   const specDirs = resolveFlowGuards(settingsFor(root)).specDirs;

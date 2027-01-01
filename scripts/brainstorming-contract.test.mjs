@@ -868,7 +868,7 @@ test('draft assembly appends every unread path and heading from lists larger tha
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
   };
-  write('.pi/settings.json', JSON.stringify({ piGauntlet: { specIndex: { readLimit: 160 }, telemetry: { enabled: false } } }));
+  write('.pi/settings.json', JSON.stringify({ gauntlet: { specIndex: { readLimit: 160 }, telemetry: { enabled: false } } }));
   const phrase = "Relay's port";
   const named = "doc/specs/owner's guide.md";
   write(named, `# ${'Owner notes '.repeat(20).trimEnd()}\n`);

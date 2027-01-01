@@ -112,7 +112,7 @@ test('read accounting validates the uncut passage cost but reports delivered cha
     const source=['# Title','','~~~',prefix+tail.repeat(3)+lastChunk,'0','~~~'];
     const limit=[...`${header}${source.length}\n${source.join('\n')}\n`].length;
     writeFileSync(join(dir,path),source.join('\n')+'\n');
-    writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({piGauntlet:{specIndex:{readLimit:limit},telemetry:{enabled:false}}}));
+    writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({gauntlet:{specIndex:{readLimit:limit},telemetry:{enabled:false}}}));
     for(const page of [1,2])execFileSync(process.execPath,[wrapper,'--read','--phrase','Relay','--page',String(page)],
       {cwd:dir,env:{...process.env,PI_CODING_AGENT_DIR:dir}});
     const calls=readFileSync(join(dir,'commands.jsonl'),'utf8').trimEnd().split('\n').slice(-2).map(JSON.parse);

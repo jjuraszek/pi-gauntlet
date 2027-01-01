@@ -72,7 +72,7 @@ for (const custom of [false, true]) {
 test("disabled migration does no branch IO and rejected migration retains the batch for retry", () => {
   const f = fixture();
   f.write(`${legacyDir}/doc/specs/old.yaml`, record("old"));
-  f.write(".pi/settings.json", JSON.stringify({ piGauntlet: { telemetry: { enabled: false } } }));
+  f.write(".pi/settings.json", JSON.stringify({ gauntlet: { telemetry: { enabled: false } } }));
   const trace = join(f.scratch, "disabled.trace");
   writeFileSync(trace, "");
   assert.match(f.cli("telemetry-seal", ["--migrate"], { GIT_TRACE: trace }).stdout, /telemetry disabled/);
