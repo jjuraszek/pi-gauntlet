@@ -193,7 +193,7 @@ test("checkout policies and source invalidation stay local; chained shipping req
   const h = harness();
   const other = mkdtempSync(join(tmpdir(), "verify-other-")); tempDirs.push(other);
   mkdirSync(join(other, ".pi"));
-  writeFileSync(join(other, ".pi/settings.json"), JSON.stringify({ piGauntlet: { verifyBeforeShip: { testCommands: ["custom-check"] } } }));
+  writeFileSync(join(other, ".pi/settings.json"), JSON.stringify({ gauntlet: { verifyBeforeShip: { testCommands: ["custom-check"] } } }));
   for (const [id, command] of [["home", "npm test"], ["other", `(cd ${other} && custom-check)`]]) {
     await h.emitEvent("tool_call", bashCall(id, command));
     await h.emitEvent("tool_result", bashResult(id));
@@ -343,7 +343,7 @@ for (const { name, home, state, overrides } of [
     }
     for (const [root, command] of [[primary, "primary-check"], ...targets.map(target => [target, "local-check"])]) {
       mkdirSync(join(root, ".pi"));
-      writeFileSync(join(root, ".pi/settings.json"), JSON.stringify({ piGauntlet: { verifyBeforeShip: { testCommands: [command] } } }));
+      writeFileSync(join(root, ".pi/settings.json"), JSON.stringify({ gauntlet: { verifyBeforeShip: { testCommands: [command] } } }));
     }
     if (overrides === undefined) git("remote", "add", "origin", "https://example.invalid/team/sib.git");
     else {
@@ -411,7 +411,7 @@ test("fresh-session ship retry restores the home primary's policy from resume ar
   const worktree = join(h.dir, "linked");
   git("worktree", "add", "-b", "feature", worktree);
   mkdirSync(join(h.dir, ".pi"));
-  writeFileSync(join(h.dir, ".pi/settings.json"), JSON.stringify({ piGauntlet: { verifyBeforeShip: { testCommands: ["custom-check"] } } }));
+  writeFileSync(join(h.dir, ".pi/settings.json"), JSON.stringify({ gauntlet: { verifyBeforeShip: { testCommands: ["custom-check"] } } }));
   const spec = join(worktree, "spec.md");
   writeFileSync(spec, "## Legs\n### Leg: team/home\n### Leg: team/companion\nbranch: feature\nhome: linked-<name>\n");
   await h.emitEvent("tool_result", { toolName: "phase_tracker", details: { action: "start", phases: { brainstorm: { status: "in_progress" } } } });
@@ -426,7 +426,7 @@ test("fresh-session ship retry restores the home primary's policy from resume ar
   }
 });
 
-test("legacy linked worktree verification uses its local custom policy", async () => {
+for (const key of ["gauntlet", "piGauntlet"]) test(`legacy linked worktree verification uses its local custom policy under ${key}`, async () => {
   const h = harness();
   const git = (...args: string[]) => execFileSync("git", ["-C", h.dir, ...args], { stdio: "ignore" });
   git("init", "-b", "main");
@@ -434,7 +434,7 @@ test("legacy linked worktree verification uses its local custom policy", async (
   const worktree = join(h.dir, "linked");
   git("worktree", "add", "-b", "feature", worktree);
   mkdirSync(join(worktree, ".pi"));
-  writeFileSync(join(worktree, ".pi/settings.json"), JSON.stringify({ piGauntlet: { verifyBeforeShip: { testCommands: ["custom-check"] } } }));
+  writeFileSync(join(worktree, ".pi/settings.json"), JSON.stringify({ [key]: { verifyBeforeShip: { testCommands: ["custom-check"] } } }));
   for (const [id, command, warns] of [["default", "npm test", true], ["custom", "custom-check", false]] as const) {
     await h.emitEvent("tool_call", bashCall(id, `(cd ${worktree} && ${command})`));
     await h.emitEvent("tool_result", bashResult(id));

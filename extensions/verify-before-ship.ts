@@ -13,7 +13,7 @@
  * Configurable via settings.json:
  *
  *   {
- *     "piGauntlet": {
+ *     "gauntlet": {
  *       "verifyBeforeShip": {
  *         "testCommands": ["make ci", "make test", "pytest", "rspec"],
  *         "warningReference": "doc/testing.md"

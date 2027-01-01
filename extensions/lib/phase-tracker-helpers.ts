@@ -243,4 +243,4 @@ export const markerBlockReason = (file: string): string =>
   `Blocked: ${file} still begins with the context-draft marker - the spec-writing ` +
   `overwrite has not happened. Overwrite the draft with the real spec (write tool, ` +
   `full replacement) before committing. ` +
-  `To override, set piGauntlet.flowGuards.enforce: false.`;
+  `To override, set gauntlet.flowGuards.enforce: false.`;
