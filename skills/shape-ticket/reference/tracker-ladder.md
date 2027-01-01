@@ -86,7 +86,7 @@ When the status query fails, retry the basic issue read without either preview f
 
 **Missing name.** On either built-in tracker, a missing match or a tracker status-not-found error (Linear: `Status not found`) means no move. Print `Status not written: <tracker> has no status named "<name>".` Continue without asking.
 
-**Other trackers.** With `tracker: none`, write neither status nor assignee. A tracker served only by overrides commands has no default names. Use only roles the overrides name. Read current status and assignee through the mapped read command. Use only fields its output states.
+**Other trackers.** With `tracker: none`, write neither status nor assignee. A tracker served only by overrides commands has no default names. Use only roles the overrides name. Read current status and assignee through the mapped read command. Use only fields its output states. Without `- update state:`, pass `hasUpdateState: false` to `create` and `repair` so a proposed move returns `change: null` and the Move row's missing-command `notice`.
 
 | Capability | Command and failure behavior |
 |---|---|
@@ -126,7 +126,7 @@ On either tracker, skip an unclassified destination and print `Status not writte
 |---|---|---|
 | GitHub | Run the catalog query below. Treat a failed query as `null`. | Run `gh issue create`, then post the approved comment. Run the GitHub read above for the returned issue, pass its output as `created`, and run `setIssueStatus` only when `create` still returns an `id`. |
 | Linear | Run the lookup under Destination checks for the selected create team: an explicit `--team`, else the overrides' default team. | Pass `--status "<status id>"` on `linearis issues create` and write no status afterward. On a notice omit `--status`, even though `/skill:linear` asks for an explicit one. |
-| Mapped tracker | Compare names only. | Create, post the approved comment, then apply the Move row under Other trackers. |
+| Mapped tracker | Compare names only. Pass `hasUpdateState` as directed under Other trackers. | Create, post the approved comment, then apply the Move row only for an approved `change`. |
 
 ```bash
 gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state stateReason}}}}}' -f o=<owner> -f r=<repo>
@@ -134,7 +134,7 @@ gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$
 
 On GitHub the second `create` call skips the move when the new issue is active, closed or unreadable, or when assignment already moved an actionable issue to `Todo`. When the read or `setIssueStatus` fails after the issue exists, keep its reference, report verbatim what landed and what did not with the pending `setIssueStatus` command, and never rerun `gh issue create`.
 
-**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. It applies this table:
+**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. On a mapped tracker pass `hasUpdateState` as directed under Other trackers before the step 6 no-op check. The helper applies this table:
 
 | Current status | Actionable | Parked |
 |---|---|---|
@@ -148,7 +148,7 @@ On GitHub the second `create` call skips the move when the new issue is active, 
 
 On GitHub without `planningStatuses` that `notice` is the missing-name line for the target role, for example `Status not written: GitHub has no status named "Backlog".` Otherwise it is the could-not-classify line for the current status.
 
-As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker>)`. Without a `change` line write no status, and show its `notice` when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`). On a mapped tracker without `- update state:`, show the notice from the Move row under Other trackers in place of the `change` line.
+As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker>)`. Without a `change` line write no status, and show its `notice` when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
 
 Before the first write, read the status again and rerun `repair` with the gathered read as `gathered`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after the body and the comment:
 

@@ -193,8 +193,13 @@ test('a new ticket targets ready or parked and skips the move with one exact lin
     [skipped('Triage', 'Linear has no status named "Triage"'), { blocker, states: [] }],
     [skipped('Backlog', 'Linear could not classify "Backlog"'), { blocker: null, states: null }],
   ]) assert.deepEqual(ask('create', { tracker: 'linear', ...input }), expected, JSON.stringify(input));
-  assert.deepEqual(ask('create', { tracker: 'jira', blocker: null, overrides: { 'ready status': 'Open' } }),
-    { name: 'Open', id: null, notice: null, change: 'status: none -> Open -- actionable after shaping' });
+  const mapped = { tracker: 'jira', blocker: null, overrides: { 'ready status': 'Open' } };
+  const writable = { name: 'Open', id: null, notice: null, change: 'status: none -> Open -- actionable after shaping' };
+  for (const [hasUpdateState, expected] of [
+    [undefined, writable],
+    [true, writable],
+    [false, skipped('Open', 'the overrides map no update state command')],
+  ]) assert.deepEqual(ask('create', { ...mapped, hasUpdateState }), expected);
 });
 
 test('a repaired ticket moves only between authoring statuses and reports drift before the write', () => {
@@ -242,8 +247,12 @@ test('a repaired ticket moves only between authoring statuses and reports drift 
   ]) assert.deepEqual(ask('repair', { tracker: 'linear', blocker: null, ...input }), expected, JSON.stringify(input));
 
   const overrides = { 'parked status': 'Waiting', 'ready status': 'Open' };
+  const waiting = { read: { status: 'waiting' } };
+  const writable = { ...moved('waiting', 'Open'), id: null, change: 'status: waiting -> Open -- actionable after shaping' };
   for (const [expected, input] of [
-    [{ ...moved('waiting', 'Open'), id: null, change: 'status: waiting -> Open -- actionable after shaping' }, { read: { status: 'waiting' } }],
+    [writable, waiting],
+    [writable, { ...waiting, hasUpdateState: true }],
+    [noticed('the overrides map no update state command', 'Open'), { ...waiting, hasUpdateState: false }],
     [noticed("the ticket's status could not be read"), { blocker, read: { status: null } }],
     [untouched, { read: { status: null } }],
   ]) assert.deepEqual(ask('repair', { tracker: 'jira', blocker: null, overrides, ...input }), expected, JSON.stringify(input));

@@ -111,6 +111,7 @@ function checkDestination(input) {
   const nodes = reader?.nodes(input);
   const other = roleNames.find(key => key !== role && sameName(roles[key], name));
   if (other) return refuse(`the ${role} status "${name}" is the ${other} status`);
+  if (!reader && input.hasUpdateState === false) return refuse('the overrides map no update state command');
   if (!reader) return { name, id: null, notice: null };
   const matches = nodes?.filter(node => sameName(node.name, name));
   if (matches?.length === 0) return refuse(`${reader.label} has no status named "${name}"`);
@@ -211,6 +212,7 @@ Fields for classify, destination, create and repair:
              Mapped tracker: {"status": <name or null>, "closed": <true when its read output says so>}.
   states     Linear only: output of the workflow-state lookup for the status in question, or null when it failed.
   unstarted  Mapped tracker only: documented unstarted status names, as a list.
+  hasUpdateState  Mapped create and repair: pass false without an update state command (default true).
   targetStates  Linear repair only: output of the workflow-state lookup for the parked or ready name, or null when it failed.
   gathered   Repair only, before writing: the "read" value from gather.
   blocker    Create and repair: what parks the ticket, or null when it is actionable.
