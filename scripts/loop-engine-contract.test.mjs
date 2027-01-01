@@ -801,7 +801,7 @@ test('configuration-allowance: binding documentation describes the single allowa
   for (const [path, tokens] of Object.entries(required)) {
     const text = readFileSync(new URL(path, root), 'utf8');
     for (const token of tokens) assert.ok(text.includes(token), `${path}: ${token}`);
-    assert.doesNotMatch(text, /cap \+N|row-scaled cap|amend-gated within the durable cap|3 \+ funded|only active `piGauntlet\.loopEngine\.\*` setting|row's last allowed attempt|its last allowed attempt escalates|before its last attempt|both the loop driver and .* use this rule/);
+    assert.doesNotMatch(text, /cap \+N|row-scaled cap|amend-gated within the durable cap|3 \+ funded|only active `(?:piGauntlet|gauntlet)\.loopEngine\.\*` setting|row's last allowed attempt|its last allowed attempt escalates|before its last attempt|both the loop driver and .* use this rule/);
   }
 });
 

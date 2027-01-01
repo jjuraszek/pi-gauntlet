@@ -521,6 +521,8 @@ test('assessment.md selects the scope contract using the trusted spec folders', 
   const scope = section(assessment, '## Select the scope contract\n', '\n## ');
   assert.match(scope, /\(stale-specs\.md#resolve-trusted-settings-step-2\) and use those folders for selection/);
   const settings = section(read('../skills/gatekeep-pr/reference/stale-specs.md'), '## Resolve trusted settings (step 2)\n', '\n## ');
+  assert.match(settings, /`gauntlet` block in the agent settings.*`gauntlet` block in `git show "\$MB:\.pi\/settings\.json"`/);
+  assert.ok(settings.includes('(../../gauntlet/brainstorm/settings-precedence.md#the-rule)'));
   assert.match(settings, /Defaults: `doc\/specs` and `docs\/specs`/);
   assert.match(assessment, /cross_check: matched \| differs/);
   assert.match(assessment, /End a differing-ticket cross-check line immediately after `\/skill:check-delivery judges the ticket`; append no reconciliation of the ticket's extra wording against Design clauses\./);
