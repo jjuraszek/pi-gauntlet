@@ -1,6 +1,8 @@
-for: 8fa8ef7a1301e0f8e78becbbbeca988d9e20b68de33f51a72bd26088304da54c
+for: 1fd59fb81f6d853a7101d162d6eb2f88bbaf14b4eea5816010c14f2374ec5004
 
 ## Change
+
+Rename the settings key in the council's config example and its stop rule from `piGauntlet` to `gauntlet`. The caller still resolves the council and passes members and chair, so no reply is expected to change and no sample runs for this edit.
 
 Pass member checkout locations to design critics for repo-relative policy reads. The spec-council-member sample exercises the design and content-only boundaries.
 

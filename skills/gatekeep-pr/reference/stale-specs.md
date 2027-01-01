@@ -4,7 +4,7 @@ Run after Review's output exists, before integration, on each assessment that ca
 
 ## Resolve trusted settings (step 2)
 
-Before scope selection on either harness, resolve `flowGuards.specDirs` and `closureReview.staleSpecLimit` once for the assessment. Read `piGauntlet` in the agent settings (`$PI_CODING_AGENT_DIR/settings.json`, else `~/.pi/agent/settings.json`) and overlay the keys set by `piGauntlet` in `git show "$MB:.pi/settings.json"`, using step 2's merge base. Defaults: `doc/specs` and `docs/specs`, limit 20. Read no settings from the assessed head or working tree and use no cwd-rooted settings lookup, including in a set's child run. Carry the resolved values from scope selection to step 4b.
+Before scope selection on either harness, resolve `flowGuards.specDirs` and `closureReview.staleSpecLimit` once for the assessment. Read the `gauntlet` block in the agent settings (`$PI_CODING_AGENT_DIR/settings.json`, else `~/.pi/agent/settings.json`) and overlay the keys set by the `gauntlet` block in `git show "$MB:.pi/settings.json"`, using step 2's merge base. Select each file's block by [settings precedence](../../gauntlet/brainstorm/settings-precedence.md#the-rule). Defaults: `doc/specs` and `docs/specs`, limit 20. Read no settings from the assessed head or working tree and use no cwd-rooted settings lookup, including in a set's child run. Carry the resolved values from scope selection to step 4b.
 
 ## Search and judge inputs
 

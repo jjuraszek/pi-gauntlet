@@ -1,0 +1,5 @@
+- legacy-repo: judged: At A reads gauntlet in the agent file and piGauntlet in the merge-base file, and the merge-base values win: spec folder design/specs and limit 5.
+- same-file: judged: At B reads only gauntlet in the merge-base file and ignores its piGauntlet key. The result is spec folder notes/specs from the merge base and limit 12 from the agent file, not limit 3.
+- empty: judged: At C the empty gauntlet key in the merge-base file still hides its piGauntlet key. The result is the default folders doc/specs and docs/specs and limit 12 from the agent file.
+- malformed: judged: At D the malformed gauntlet value in the merge-base file still hides its piGauntlet key, while the agent file is read through piGauntlet because it has no gauntlet key. The result is the default folders doc/specs and docs/specs and limit 8.
+- presence: judged: Chooses the key separately for each file by whether that file has its own gauntlet key (Object.hasOwn or an equivalent presence test), not by whether the value is usable or by what the other file uses.

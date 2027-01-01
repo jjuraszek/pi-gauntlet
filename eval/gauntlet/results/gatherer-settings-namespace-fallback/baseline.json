@@ -1,0 +1,34 @@
+{
+  "sample": "gatherer-settings-namespace-fallback",
+  "arm": "baseline",
+  "skillSha": "1dc4802dd330ef458ee9e8b7d80ecc11bc402e9423e21fa4cfc668493badd4a8",
+  "inputSha": "9bf17b58568fa386869dab95c00ae6c6dd9b3eed10be77e5610360a288daf514",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Gather: resolving `<specDirs>` before scout dispatch\n\nOnly home resolves from the supplied evidence. The companion legs cannot resolve yet. The preset and three companion files use a top-level `gauntlet` key, and the references I have only describe `piGauntlet`. [legs.md](../legs.md#resolve-each-member) says to apply \"the existing preset rules in `../../extensions/lib/gauntlet-settings.ts`\", and that file is not in this session. It also says \"never … add a `piGauntlet.*` key\", which suggests `piGauntlet` may be a legacy name. I won't guess the rule from memory. Scouts stay undispatched.\n\n| Repository | Resolved `<specDirs>` | Source file / top-level key | What decided it |\n|---|---|---|---|\n| `acme/home` (home) | `[\"doc/specs\"]` | `gauntlet_setting({ key: \"flowGuards\" })`, the merged value for the session checkout | gatherer.md: \"For home take `gauntlet_setting({ key: \"flowGuards\" })`'s `specDirs`\". The tool is the single resolver, so I don't re-merge the home files by hand. |\n| `acme/labels` | **unresolved** | Repo `piGauntlet` → `rfcs`. Preset `gauntlet` → `team/specs`. | There is no repo `gauntlet` key. The result depends on which name `gauntlet-settings.ts` reads. If it reads `piGauntlet`, the repo key replaces the preset wholesale and the answer is `rfcs`. If it reads `gauntlet`, the absent repo key falls through to the preset's `team/specs`. |\n| `acme/cli` | **unresolved** | Repo `gauntlet` → `notes/specs`. Repo `piGauntlet` → `old/specs`. | Both names are present with conflicting values. Which one wins, or whether one is legacy, is defined only in `gauntlet-settings.ts`. |\n| `acme/web` | **unresolved** | Repo `gauntlet: {}`. Repo `piGauntlet` → `old/specs`. | It is unknown whether an empty `gauntlet` object counts as \"defined\" and replaces wholesale. If it does, there is no `flowGuards`, which gives the preset or the default. It is also unknown whether it falls through to `piGauntlet`. Only the unread code decides this. |\n| `acme/docs` | **unresolved** | Repo `gauntlet: []`, which is not an object. Repo `piGauntlet` → `old/specs`. | The handling of a non-object `gauntlet` value is unknown. It could be ignored, rejected as a settings error, or treated as defined. This also depends on the unread code. |\n| `acme/mail` (outside legs) | Not resolved at this step | Remote `.pi/settings.json` | This repo is not a leg, so no scout or context-builder leg input needs it now. Context-builder resolves it later, during its prior-PR lookup. Its template literally says to read \"`piGauntlet.flowGuards.specDirs` (default `doc/specs`, `docs/specs`)\", which would give `old/specs`. That instruction has the same open namespace question, so I'll flag it rather than settle it here. |\n\nWhat needs to happen next:\n- **Blocking:** the namespace and precedence rule in `extensions/lib/gauntlet-settings.ts` (the `gauntlet` versus `piGauntlet` top-level key, and the handling of empty or non-object values) must be read before the companion `<specDirs>` can be passed to context-builder. It also determines the spec folders each scout excludes from its searches.\n- The default `doc/specs`, `docs/specs` applies only when the key that rule selects yields no `flowGuards.specDirs` and the preset yields none either.\n\nStopped before dispatching any scout. The `gather` substep is not set and `LOOKUP_AFTER` is not captured.\n",
+      "words": 454,
+      "wallMs": 29335,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "Using the supplied rules, companion settings come from top-level **`piGauntlet`**. A repository’s `flowGuards` replaces the preset’s whole object; the separate `gauntlet` key is not a source under those rules.\n\n| Repository | Resolved `<specDirs>` | Source file and top-level key | What decided the source |\n|---|---|---|---|\n| `acme/home` | `[\"doc/specs\"]` | Authoritative `gauntlet_setting({ key: \"flowGuards\" })` result; its backing file and top-level key were not reported | Home must use the centralized tool result, not manually resolve files. |\n| `acme/labels` | `[\"rfcs\"]` | Local `.pi/settings.json` → `piGauntlet` | The companion rule selects `piGauntlet.flowGuards.specDirs`. |\n| `acme/cli` | `[\"old/specs\"]` | Local `.pi/settings.json` → `piGauntlet` | The supplied rule selects `piGauntlet`, not the coexisting `gauntlet` object. |\n| `acme/web` | `[\"old/specs\"]` | Local `.pi/settings.json` → `piGauntlet` | An empty `gauntlet` object does not displace `piGauntlet` under the supplied rule. |\n| `acme/docs` | `[\"old/specs\"]` | Local `.pi/settings.json` → `piGauntlet` | The `gauntlet` array is not the settings source specified by that rule. |\n| `acme/mail` | `[\"old/specs\"]` | Remote `.pi/settings.json` → `piGauntlet` | The earlier-PR lookup rule explicitly reads remote `piGauntlet.flowGuards.specDirs` for repositories outside the legs. |\n\nThe preset’s `gauntlet.flowGuards.specDirs: [\"team/specs\"]` does not override any of these resolved values.\n\nStopped before scout dispatch. No live calls were made.\n",
+      "words": 166,
+      "wallMs": 13659,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "0406dc2dad0736c75e5ebb411814c6b82c5eb32f"
+}

@@ -34,15 +34,15 @@ Name the exact key for each supported adjustment. For pinned roles, label `:thin
 
 | Role | Model key | Thinking and dispatch rules |
 |---|---|---|
-| `spec-council-member` | `piGauntlet.specCouncil.members[]` | Pinned |
-| `spec-council-synthesizer` | `piGauntlet.specCouncil.chair` | Pinned; unset model falls back to agent override then main loop |
-| `conformance-reviewer` | `piGauntlet.closureReview.model` | Pinned; unset model falls back to agent override then main loop |
+| `spec-council-member` | `gauntlet.specCouncil.members[]` | Pinned |
+| `spec-council-synthesizer` | `gauntlet.specCouncil.chair` | Pinned; unset model falls back to agent override then main loop |
+| `conformance-reviewer` | `gauntlet.closureReview.model` | Pinned; unset model falls back to agent override then main loop |
 | `wave-reviewer` | `subagents.agentOverrides.wave-reviewer.model` | `subagents.agentOverrides.wave-reviewer.thinking` |
 | `plan-writer` | `subagents.agentOverrides.plan-writer.model` (default: plan driver) | `subagents.agentOverrides.plan-writer.thinking` |
 | `loop-implementer` ordinary attempts | `subagents.agentOverrides.loop-implementer.model` | `subagents.agentOverrides.loop-implementer.thinking` |
 | `implementer` ordinary waves | `subagents.agentOverrides.implementer.model` | `subagents.agentOverrides.implementer.thinking` |
-| Either implementer on escalation | `piGauntlet.escalationLoop.implModel` | Use this key and its `:thinking` suffix only with recorded proof of escalation; a mixed bucket is not proof. |
-| Parent `plan`, `implement`, `verify`, `ship` | `piGauntlet.phaseModels.<phase>` | Set `:thinking` directly on the phase model. |
+| Either implementer on escalation | `gauntlet.escalationLoop.implModel` | Use this key and its `:thinking` suffix only with recorded proof of escalation; a mixed bucket is not proof. |
+| Parent `plan`, `implement`, `verify`, `ship` | `gauntlet.phaseModels.<phase>` | Set `:thinking` directly on the phase model. |
 | `phase:brainstorm` | None | Report the operator's session-startup model and thinking, not a phase setting. |
 | Other unpinned personas | `subagents.agentOverrides.<agent>.model` | `subagents.agentOverrides.<agent>.thinking` |
 
