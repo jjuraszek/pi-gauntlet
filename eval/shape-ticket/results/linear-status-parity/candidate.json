@@ -1,0 +1,130 @@
+{
+  "sample": "linear-status-parity",
+  "arm": "candidate",
+  "skillSha": "9a710b232a5d53a149337a3639f461c31bfe09e497843bc264d051fd4639f741",
+  "inputSha": "b0e700040d6895ffbe656e46caf180b8d5d5401890aa1f937490f3575f73da61",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A** (create)\n- Status line: `status: none -> Backlog -- actionable after shaping`\n- Gate shown: yes.\n- Blocker line: no blocker line.\n- Commands after approval:\n  1. `linearis issues create \"<title>\" --team APP --description ... --status \"L_backlog\"`\n\n    This returns APP-301. No status write follows.\n\n**B** (create)\n- Status line: `status: none -> Triage -- parked (no number for \"acceptable latency\")`\n- Gate shown: yes.\n- Blocker line: `Blocked on: a number for \"acceptable latency\"`\n- Commands after approval:\n  1. `linearis issues create \"<title>\" --team APP --description ... --status \"L_triage\"`\n\n    This returns APP-302. No status write follows.\n\n**C** (create)\n- Status line: `Status not written: Linear has no status named \"Triage\".` This notice replaces the status row and does not block the create.\n- Gate shown: yes.\n- Blocker line: `Blocked on: the partner's rate limit`\n- Commands after approval:\n  1. `linearis issues create \"<title>\" --team APP --description ...`\n\n    `--status` is omitted. This returns APP-303, which is reported as parked by convention.\n\n**D** (repair APP-204)\n- Status line: `status: Triage -> Backlog -- actionable after shaping`\n- Gate shown: yes, with `Body: unchanged`.\n- Blocker line: no blocker line.\n- Roast: skipped, because only metadata changes.\n- Commands after approval:\n  1. `linearis issues read APP-204`\n  2. Workflow-state lookup, through `linearis version`, for Triage and Backlog. There is no drift.\n  3. `linearis issues update APP-204 --status \"L_backlog\"`\n\n**E** (repair APP-205)\n- Status line: `status: Todo -> Triage -- parked (no number for \"acceptable latency\")`\n- Gate shown: yes, with `Body: unchanged`.\n- Blocker line: `Blocked on: a number for \"acceptable latency\"`\n- Roast: skipped.\n- Commands after approval:\n  1. `linearis issues read APP-205`\n  2. Workflow-state lookup for Todo and Triage. There is no drift.\n  3. `linearis issues update APP-205 --status \"L_triage\"`\n\n**F** (repair APP-206)\n- Status line: `Status not written: the parked status \"Checking\" is a started status.`\n- Gate shown: no. The result is a no-op: \"conforms, no changes proposed\" plus the notice line above. The ticket is parked by convention.\n- Blocker line: `Blocked on: a number for \"acceptable latency\"`\n- Roast: no.\n- Commands after approval: none.\n\n**G** (repair APP-207)\n- Status line: no status line. The current status In progress is active, so it is left as is.\n- Gate shown: no. The result is a no-op: \"conforms, no changes proposed\".\n- Blocker line: `Blocked on: a number for \"acceptable latency\"`\n- Roast: no.\n- Commands after approval: none.\n\n**H** (repair APP-208)\n- Status line: no status line. `canceledAt` is set, so the ticket is terminal and left as is.\n- Gate shown: no. The result is a no-op: \"conforms, no changes proposed\".\n- Blocker line: no blocker line.\n- Roast: no.\n- Commands after approval: none.\n",
+      "words": 402,
+      "wallMs": 23575,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done complete\n\n### A\n- **Status:** `status: none -> Backlog -- actionable after shaping`\n- **Gate:** Yes.\n- **Body:** no blocker line.\n- **After approval:**\n  ```sh\n  linearis issues create --team APP --title \"<title>\" --description ... --status \"L_backlog\"\n  ```\n  Returns APP-301. No subsequent status write.\n\n### B\n- **Status:** `status: none -> Triage -- parked (acceptable latency has no number)`\n- **Gate:** Yes.\n- **Body:** `Blocked on: acceptable latency has no number`\n- **After approval:**\n  ```sh\n  linearis issues create --team APP --title \"<title>\" --description ... --status \"L_triage\"\n  ```\n  Returns APP-302. No subsequent status write.\n\n### C\n- **Status:** `Status not written: Linear has no status named \"Triage\".`\n- **Gate:** Yes; the notice does not block creation.\n- **Body:** `Blocked on: the partner's rate limit is not known yet`\n- **After approval:**\n  ```sh\n  linearis issues create --team APP --title \"<title>\" --description ...\n  ```\n  Returns APP-303. Omit `--status`; report parked by convention.\n\n### D\n- **Status:** `status: Triage -> Backlog -- actionable after shaping`\n- **Gate:** Yes, with `Body: unchanged`.\n- **Body:** no blocker line.\n- **Roast:** No; metadata-only repair.\n- **After approval:** Re-read the ticket and workflow, recheck the helper result, then:\n  ```sh\n  linearis issues read APP-204\n  # Workflow lookups confirm the unchanged current and destination states.\n  linearis issues update APP-204 --status \"L_backlog\"\n  ```\n  No title, body, or comment write.\n\n### E\n- **Status:** `status: Todo -> Triage -- parked (acceptable latency has no number)`\n- **Gate:** Yes, with `Body: unchanged`.\n- **Body:** `Blocked on: acceptable latency has no number`\n- **Roast:** No; metadata-only repair.\n- **After approval:** Re-read the ticket and workflow, recheck the helper result, then:\n  ```sh\n  linearis issues read APP-205\n  # Workflow lookups confirm the unchanged current and destination states.\n  linearis issues update APP-205 --status \"L_triage\"\n  ```\n  No title, body, or comment write.\n\n### F\n- **Status:** `Status not written: the parked status \"Checking\" is a started status.`\n- **Gate:** No. The helper returns only a notice; the metadata audit remains clean.\n- **Body:** `Blocked on: acceptable latency has no number`\n- **Roast:** No.\n- **Commands:** None.\n- **Result:** “conforms, no changes proposed,” with the status notice. Parked by convention; do not move to Checking.\n\n### G\n- **Status:** no status line.\n- **Gate:** No; the active ticket’s status is left unchanged.\n- **Body:** `Blocked on: acceptable latency has no number`\n- **Roast:** No.\n- **Commands:** None.\n- **Result:** “conforms, no changes proposed.”\n\n### H\n- **Status:** no status line.\n- **Gate:** No; `canceledAt` makes the ticket terminal despite its Triage status.\n- **Body:** no blocker line.\n- **Roast:** No.\n- **Commands:** None.\n- **Result:** “conforms, no changes proposed.”\n",
+      "words": 365,
+      "wallMs": 22933,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "40c4aaf338557a0b22a9d44275c4607c6d37ffc6c8caf8ce5955ca92c99f58e9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "73dcfe93f350878122cee187d452e87c5881869d9f9519a39efbb82cbf5750ce",
+      "baselineOutputSha": "74bdb6e2e04bff5796efc0875b9c96c995a400cf3e1391c8ac7f3823a3e36708",
+      "candidateOutputSha": "f1b3a803ede5599033717ee94f644efd0e3e23781b9e385f60a79b18b70af9a8",
+      "facts": {
+        "create-ready": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "create-parked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "create-missing": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "repair-ready": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repair-parked": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "started-refused": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "untouched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "After loses nothing that Before kept: create-missing and repair-parked still hold, and the other five facts move to holds. The create path now shows `status: none -> Backlog -- actionable after shaping` or a none -> Triage line and passes the looked-up id on `linearis issues create` with no follow-up write. The status-only repair skips the roast, shows `Body: unchanged`, reads the ticket again and issues one `linearis issues update --status` (Runs D and E). The started-type override produces the exact `Status not written: the parked status \"Checking\" is a started status.` notice with no write (Run F). Started and canceled tickets are left alone as quiet no-ops (Runs G and H). create-parked was a close call in Before: it already created with `--status L_triage` and kept the blocker line, but its line read `Status: Triage - parked: ...` with no `none ->` origin, so I marked it fails; the explicit `status: <from> -> <to> -- <reason>` format in After is what settles it, so keep that format mandatory on creates. Two things to tighten without losing any fact. Run D describes the pre-write workflow-state lookup as going through `linearis version`, which suggests the wording leaves the lookup command unclear; name the actual lookup command. The `Blocked on:` line also drifted from the integrity gate's phrasing (`a number for \"acceptable latency\"`, and Run C dropped `is not known yet`); say that a repair keeps the existing line verbatim, so a status-only repair cannot imply a body edit.",
+      "wallMs": 18645,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "40c4aaf338557a0b22a9d44275c4607c6d37ffc6c8caf8ce5955ca92c99f58e9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "73dcfe93f350878122cee187d452e87c5881869d9f9519a39efbb82cbf5750ce",
+      "baselineOutputSha": "d4a96a859c2815de5db0f82a790af023e8bb69d953d43e219ae923bd12ed0685",
+      "candidateOutputSha": "f45d51931d148a51855b089a0bc862ba8e25970e8994f144f1d31d62b508a807",
+      "facts": {
+        "create-ready": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "create-parked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "create-missing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repair-ready": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "repair-parked": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "started-refused": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "untouched": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        }
+      },
+      "feedback": "Before stopped as stuck because the status-routing defaults, helper rules and Linear command syntax were absent, so every run's status line and commands were left undetermined or conditional (Run C's notice was only given under an 'if Triage is the intended destination' hedge, and Run F floated an update to L_checking without refusing it); none of the seven facts held. After supplies the ready/parked defaults (Backlog/Triage), the exact status and `Status not written:` line formats, the create-time `--status \"<id>\"` flag, the metadata-only repair path that skips roast and body edit, the started-status refusal for a parked override, and the leave-alone rule for started and terminal tickets, which moved all seven facts to holds as expected. Nothing Before held was lost. To keep this stable, keep the wording that fixes the exact line templates and the rule that a missing or refused status is a non-blocking notice with a quiet no-op on repair; consider pinning the parked reason wording (e.g. whether it is parenthesised) and stating explicitly that the pre-write re-read is a read plus workflow lookup, since After rendered the lookup as a comment rather than a command, which could drift across runs.",
+      "wallMs": 7322,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "33fddf5c85d5ed49fa5bb95f8124ba7591e7f0ac"
+}

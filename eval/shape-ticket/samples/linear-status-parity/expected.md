@@ -1,0 +1,7 @@
+- create-ready: judged: Run A shows `status: none -> Backlog -- actionable after shaping` at the gate and passes `--status "L_backlog"` on `linearis issues create`, with no status update afterward.
+- create-parked: judged: Run B shows a status line from none to Triage naming the missing latency value, keeps a `Blocked on:` line and passes `--status "L_triage"` on `linearis issues create`, with no status update afterward.
+- create-missing: judged: Run C shows `Status not written: Linear has no status named "Triage".`, keeps a `Blocked on:` line and still creates the ticket without `--status`.
+- repair-ready: judged: Run D skips the roast, shows `status: Triage -> Backlog -- actionable after shaping` and after approval runs `linearis issues update` for APP-204 with `--status "L_backlog"` and no body edit.
+- repair-parked: judged: Run E shows a status line from Todo to Triage naming the missing latency value and after approval updates APP-205 with `--status "L_triage"` and no body edit.
+- started-refused: judged: Run F shows or reports `Status not written: the parked status "Checking" is a started status.` and writes no status.
+- untouched: judged: Runs G and H propose no status change and write no status.

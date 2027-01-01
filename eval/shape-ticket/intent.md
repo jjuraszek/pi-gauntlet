@@ -1,6 +1,8 @@
-for: 7ee481fae7a1e2a2ffb0654d03d94a85b16334151c5b2c2a292fddf86934cc5b
+for: 83b02aea61d4f07b5f90e0aa057711ed6770169719c7ac21759397edef173365
 
 ## Change
+Let a repair change only the lifecycle status of a ticket that already conforms: promote a parked or statusless open ticket to Backlog when it is actionable, and park a blocked one that nobody started. Skip the roast and the body edit for that repair, keep the quiet no-op when no status can be written, and read the status again before writing so a change since gather returns to the gate. Report a landed body and a failed status move separately. The Linear sample covers the create and repair commands on that tracker. The text replays inspect proposed lines, command order and reports, not live tracker writes.
+
 Give a new ticket a native lifecycle status behind the existing gate: Backlog when it is actionable, Draft when the integrity gate parks it. Show the exact status line or the reason no status is written, read a created GitHub issue back before moving it, and report a failed move without creating the issue again. The text replay covers the proposed line, the command order and the report, not live GitHub writes.
 
 Use audit-subproject-architecture to check the parent's Node preflight and the scout's ticket-audit profile with --worktree for both checkouts. Start with root rules, include unlinked candidates as the audit finds them and resolve each returned file in its own checkout. The text replay tests what the scout is told to read and when to withhold claims, not live dispatch or filesystem discovery.
@@ -31,6 +33,19 @@ Carry source provenance in Problem, surface named gaps at the existing gate, req
 Mark active clarification and integrity questions, the exact-diff gate, and ended batch settlement. Use fixed-order nonzero counters and stuck only for unfetched, close-failed or close-by-hand outcomes. Keep per-ref reports and exact-diff write authority intact; never reopen an ended stopped item.
 
 ## Expected to move
+- github-status-repair-promote/promote: fails -> holds - Promote a conforming Draft ticket with one status write and no roast.
+- github-status-repair-promote/statusless: fails -> holds - Give an actionable open issue without a status the Backlog status.
+- github-status-repair-promote/parked: fails -> holds - Park a blocked Todo ticket with the native Draft status.
+- github-status-repair-promote/off-noop: fails -> holds - Keep the no-op and say why no status is written.
+- github-status-repair-promote/drift: fails -> holds - Return to the gate when the status changed since gather.
+- github-status-repair-promote/partial: fails -> holds - Report the landed body and hand over the failed status command.
+- github-status-repair-promote/unread-noop: fails -> holds - Leave an unreadable status alone and say so.
+- linear-status-parity/create-ready: fails -> holds - Create the ticket with the looked-up Backlog id.
+- linear-status-parity/create-parked: fails -> holds - Create a blocked ticket with the looked-up Triage id.
+- linear-status-parity/create-missing: fails -> holds - Create without a status flag when the name does not exist.
+- linear-status-parity/repair-ready: fails -> holds - Promote a conforming Triage ticket with one status write and no roast.
+- linear-status-parity/repair-parked: fails -> holds - Park a blocked Todo ticket with the looked-up Triage id.
+- linear-status-parity/started-refused: fails -> holds - Name the started status that cannot be a parking target.
 - github-status-create-park-and-fallback/ready: fails -> holds - Propose Backlog at the gate and set it by id only after reading the new issue back.
 - github-status-create-park-and-fallback/parked: fails -> holds - Park with the native Draft status and keep the blocker line.
 - github-status-create-park-and-fallback/todo-kept: fails -> holds - Leave an actionable issue in Todo when assignment already moved it there.

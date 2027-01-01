@@ -69,7 +69,7 @@ Use the configured name in place of its default; strip a trailing parenthetical 
 | 3 | `unstarted` | `planningStatuses` is not null and the status matches enabled parked, enabled ready or `Todo` | The workflow type is `triage`, `backlog` or `unstarted` | The status matches configured parked, configured ready or a documented unstarted state |
 | 4 | `unknown` | Everything else: a null status, null `planningStatuses`, the basic issue read, an unrecognized name, or a default name displaced by a rename or `off` | The status or its type could not be read, or nothing above matched | The state is missing, unmapped or undocumented |
 
-Read a Linear workflow type with the lookup under Destination checks, passing the current status name. Resolve `../scripts/lifecycle-status.mjs` against this file's directory and run it with `node`: `classify` returns the stage from the read output, `destination` checks a parked or ready target, `create` proposes a new ticket's status, and `--help` names the input fields.
+Read a Linear workflow type with the lookup under Destination checks, passing the current status name. Resolve `../scripts/lifecycle-status.mjs` against this file's directory and run it with `node`: `classify` returns the stage from the read output, `destination` checks a parked or ready target, `create` proposes a new ticket's status, `repair` proposes an existing ticket's status, and `--help` names the input fields.
 
 **GitHub.** Take owner, repository and issue number from the resolved ticket. Read both the issue and the status IDs in one query; match the destination name against the returned nodes. Use the matched node's ID for the mutation.
 
@@ -133,6 +133,32 @@ gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$
 ```
 
 On GitHub the second `create` call skips the move when the new issue is active, closed or unreadable, or when assignment already moved an actionable issue to `Todo`. When the read or `setIssueStatus` fails after the issue exists, keep its reference, report verbatim what landed and what did not with the pending `setIssueStatus` command, and never rerun `gh issue create`.
+
+**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. It applies this table:
+
+| Current status | Actionable | Parked |
+|---|---|---|
+| `terminal` or `active` | Leave it | Leave it |
+| `unstarted`, matches parked | Propose ready | Leave it |
+| `unstarted`, matches ready | Leave it | Propose parked |
+| Any other `unstarted`, for example `Todo` | Leave it | Propose parked |
+| No status on an open GitHub issue, with `planningStatuses` not null | Propose ready | Propose parked |
+| `unknown` because the GitHub status query failed, `planningStatuses` is null or the Linear type lookup gave no usable type | Leave it and return a `notice` | Leave it and return a `notice` |
+| Any other `unknown`, for example a custom name | Leave it | Leave it and return a `notice` |
+
+On GitHub without `planningStatuses` that `notice` is the missing-name line for the target role, for example `Status not written: GitHub has no status named "Backlog".` Otherwise it is the could-not-classify line for the current status.
+
+As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker>)`. Without a `change` line write no status, and show its `notice` when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`). On a mapped tracker without `- update state:`, show the notice from the Move row under Other trackers in place of the `change` line.
+
+Before the first write, read the status again and rerun `repair` with the gathered read as `gathered`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after the body and the comment:
+
+| Tracker | Status write |
+|---|---|
+| GitHub | Run `setIssueStatus` with the issue `id` from the read and the `id` from `repair`. |
+| Linear | Run `linearis issues update <id> --status "<status id>"` with the `id` from `repair`. |
+| Mapped tracker | Apply the Move row under Other trackers. |
+
+When the status write fails, keep the body and comment that landed, report verbatim what landed and what did not, and give the pending status command for retry.
 
 **Final destination (delivery check only).** Use the final role from the table above. Withhold it from every prompt and menu when switched off, missing, or equal to an enabled working or delivered name ignoring case. Report the reason. Require one matching destination that closes as completed:
 

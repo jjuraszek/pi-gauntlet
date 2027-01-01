@@ -48,9 +48,9 @@ function repository({ read }) {
 }
 
 // Any output other than a node list counts as a failed lookup.
-function workflowStates({ states }) {
-  if (states === undefined) throw new Error('Set "states" to the output of the Linear workflow-state lookup, or null when it failed.');
-  return Array.isArray(states) ? states : null;
+function workflowStates(input, field = 'states') {
+  if (input[field] === undefined) throw new Error(`Set "${field}" to the output of the Linear workflow-state lookup, or null when it failed.`);
+  return Array.isArray(input[field]) ? input[field] : null;
 }
 
 function readTicket(input) {
@@ -58,7 +58,7 @@ function readTicket(input) {
   if (input.tracker === 'github') {
     const { issue, planningStatuses } = repository(input);
     if (!['OPEN', 'CLOSED'].includes(issue?.state)) throw incomplete;
-    return { status: issue.status?.name, closed: issue.state === 'CLOSED', unstartedNames: planningStatuses && ['Todo'] };
+    return { status: issue.status && issue.status.name, closed: issue.state === 'CLOSED', unstartedNames: planningStatuses && ['Todo'] };
   }
   if (!input.read) throw incomplete;
   if (input.tracker === 'linear') {
@@ -89,7 +89,7 @@ const destinationReaders = {
   },
   linear: {
     label: 'Linear',
-    nodes: workflowStates,
+    nodes: input => workflowStates(input),
     kind({ type }) {
       if (closingTypes.includes(type)) return 'closing';
       if (type === 'started') return 'started';
@@ -120,12 +120,18 @@ function checkDestination(input) {
   return { name: matches[0].name, id: matches[0].id, notice: null };
 }
 
-function createStatus(input) {
-  const { blocker, created } = input;
+function targetRole({ blocker }) {
   if (blocker !== null && !(typeof blocker === 'string' && blocker.trim())) {
     throw new Error('Set "blocker" to what parks the ticket, or null when the ticket is actionable.');
   }
-  const destination = checkDestination({ ...input, role: blocker ? 'parked' : 'ready' });
+  return blocker ? 'parked' : 'ready';
+}
+
+const changeLine = (from, to, blocker) => `status: ${from ?? 'none'} -> ${to} -- ${blocker ? `parked (${blocker})` : 'actionable after shaping'}`;
+
+function createStatus(input) {
+  const { blocker, created } = input;
+  const destination = checkDestination({ ...input, role: targetRole(input) });
   if (destination.notice) return { ...destination, change: null };
   if (created !== undefined) {
     const skip = reason => ({ ...destination, id: null, notice: notWritten(reason), change: null });
@@ -137,7 +143,40 @@ function createStatus(input) {
       return skip(`the ticket already moved to "${issue.status?.name ?? issue.state}"`);
     }
   }
-  return { ...destination, change: `status: none -> ${destination.name} -- ${blocker ? `parked (${blocker})` : 'actionable after shaping'}` };
+  return { ...destination, change: changeLine(null, destination.name, blocker) };
+}
+
+function statusDrift(input, ticket) {
+  if (input.gathered === undefined) return null;
+  const show = ({ status, closed }) => `${status === undefined ? 'unread' : status ?? 'none'}${closed ? ' (closed)' : ''}`;
+  const [before, now] = [show(readTicket({ ...input, read: input.gathered })), show(ticket)];
+  return before === now ? null : `${before} -> ${now}`;
+}
+
+function repairStatus(input) {
+  const { tracker, blocker } = input;
+  const role = targetRole(input);
+  const roles = resolveRoles(input);
+  const ticket = readTicket(input);
+  const { status } = ticket;
+  const stage = classifyStage(input);
+  const drift = statusDrift(input, ticket);
+  const leave = notice => ({ name: null, id: null, notice, change: null, drift });
+  const destination = () => checkDestination({ ...input, role, states: tracker === 'linear' ? workflowStates(input, 'targetStates') : null });
+
+  if (['terminal', 'active'].includes(stage) || sameName(status, roles[role])) return leave(null);
+  if (stage === 'unstarted' && !blocker && !sameName(status, roles.parked)) return leave(null);
+  const noCatalog = tracker === 'github' && !ticket.unstartedNames;
+  const statusless = tracker === 'github' && !noCatalog && status === null;
+  if (stage === 'unknown' && !statusless) {
+    if (noCatalog) return leave(destination().notice);
+    // A status the tracker lists but no role names is the user's own; only parking has something to report.
+    if (!blocker && tracker !== 'linear') return leave(null);
+    const label = destinationReaders[tracker]?.label ?? tracker;
+    return leave(notWritten(status ? `${label} could not classify "${status}"` : "the ticket's status could not be read"));
+  }
+  const target = destination();
+  return { ...target, change: target.notice ? null : changeLine(status, target.name, blocker), drift };
 }
 
 const commands = {
@@ -145,9 +184,10 @@ const commands = {
   classify: input => ({ stage: classifyStage(input) }),
   destination: checkDestination,
   create: createStatus,
+  repair: repairStatus,
 };
 
-const usage = `Usage: node lifecycle-status.mjs <roles|classify|destination|create> < input.json
+const usage = `Usage: node lifecycle-status.mjs <roles|classify|destination|create|repair> < input.json
 
 Every command reads one JSON object with "tracker" and optional "overrides", for example
 {"tracker": "github", "overrides": {"ready status": "Up next", "target state": "off"}}, and writes nothing to the tracker.
@@ -158,13 +198,18 @@ destination  Check "role" (parked or ready) as a write target: {"name", "id", "n
              A notice means write no status and report that line. A mapped tracker returns no id.
 create       Propose the status of a new ticket: {"name", "id", "notice", "change"}.
              "change" is the gate's metadata line. Run it again with "created" before writing on GitHub.
+repair       Propose the status of an existing ticket: {"name", "id", "notice", "change", "drift"}.
+             A null "change" means write no status. Run it again with a fresh "read" and "gathered" before writing;
+             a "drift" such as "Draft -> Todo" means the status changed since gather.
 
-Fields for classify, destination and create:
+Fields for classify, destination, create and repair:
   read       GitHub: output of the lifecycle or catalog query, or null when it failed. Linear: output of issues read.
              Mapped tracker: {"status": <name or null>, "closed": <true when its read output says so>}.
   states     Linear only: output of the workflow-state lookup for the status in question, or null when it failed.
   unstarted  Mapped tracker only: documented unstarted status names, as a list.
-  blocker    Create only: what parks the ticket, or null when it is actionable.
+  targetStates  Linear repair only: output of the workflow-state lookup for the parked or ready name, or null when it failed.
+  gathered   Repair only, before writing: the "read" value from gather.
+  blocker    Create and repair: what parks the ticket, or null when it is actionable.
   created    Create on GitHub only: output of the lifecycle query for the new issue, or null when it failed.`;
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { help: { type: 'boolean', short: 'h' } } });
