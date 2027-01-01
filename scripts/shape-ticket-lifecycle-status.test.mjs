@@ -314,6 +314,13 @@ test('help exits 0; malformed or incomplete input exits nonzero with a reason', 
     ['{"tracker":"github","role":"ready"}', /"read"/, 'destination'],
     ['{"tracker":"linear","role":"ready"}', /"states"/, 'destination'],
     ['{"tracker":"github","role":"working","read":null}', /"role"/, 'destination'],
+    ...[undefined, null, ' ', 42].flatMap(id => [
+      [JSON.stringify({ tracker: 'linear', blocker: null, states: [{ id, name: 'Backlog', type: 'backlog' }] }),
+        /Pass a nonempty string id for Linear status "Backlog"/, 'create'],
+      [JSON.stringify({ tracker: 'github', blocker: null, read: github(null, {
+        planningStatuses: { nodes: [{ id, name: 'Backlog', category: { state: 'OPEN' } }] },
+      }) }), /Pass a nonempty string id for GitHub status "Backlog"/, 'create'],
+    ]),
     ['{"tracker":"github","read":null}', /"blocker"/, 'create'],
     ['{"tracker":"github","read":null,"blocker":" "}', /"blocker"/, 'create'],
     ['{"tracker":"github","read":null}', /"blocker"/, 'repair'],

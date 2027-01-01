@@ -117,7 +117,11 @@ function checkDestination(input) {
   const kind = matches?.length === 1 ? reader.kind(matches[0]) : undefined;
   if (!kind) return refuse(`${reader.label} could not classify "${name}"`);
   if (kind !== 'open') return refuse(`the ${role} status "${name}" is a ${kind} status`);
-  return { name: matches[0].name, id: matches[0].id, notice: null };
+  const { id, name: statusName } = matches[0];
+  if (typeof id !== 'string' || !id.trim()) {
+    throw new Error(`Pass a nonempty string id for ${reader.label} status "${statusName}".`);
+  }
+  return { name: statusName, id, notice: null };
 }
 
 function targetRole({ blocker }) {
