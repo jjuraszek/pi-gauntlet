@@ -58,7 +58,18 @@ Resolve five roles for ticket authoring, a ticket-bound run or a delivery check.
 | delivered | `In review` | `Ready` | `- delivered status: <name>` under `# shared` `## issue-tracker`; when absent, `- target state: <name>` in check-delivery's `## delivery` contract |
 | final | `Done` | `Done` | `- final status: <name>` under `# shared` `## issue-tracker` |
 
-Use the configured name in place of its default; strip a trailing parenthetical comment. Resolve `off` first: a switched-off role has no name. Exclude it from every name comparison and never write it. A `delivered status` line wins over `target state` even when it is `off`.
+Use the configured name in place of its default; strip a trailing parenthetical comment. Resolve `off` first: a switched-off role has no name. Exclude it from every name comparison and never write it. A `delivered status` line wins over `target state` even when it is `off`. A role is enabled when it has a name.
+
+**Workflow-stage classification.** Take the first row that matches the ticket's current read. Callers act on the stage and never restate these tests.
+
+| Precedence | Stage | GitHub | Linear | Mapped tracker |
+|---|---|---|---|---|
+| 1 | `terminal` | `state` is `CLOSED`, or the status matches enabled final | `completedAt` or `canceledAt` is set, the workflow type is `completed`, `canceled` or `duplicate`, or the status matches enabled final | The read output reports a terminal state, or the status matches configured final |
+| 2 | `active` | The status matches enabled working or delivered | The status matches enabled working or delivered, or the workflow type is `started` | The status matches configured working or delivered |
+| 3 | `unstarted` | `planningStatuses` is not null and the status matches enabled parked, enabled ready or `Todo` | The workflow type is `triage`, `backlog` or `unstarted` | The status matches configured parked, configured ready or a documented unstarted state |
+| 4 | `unknown` | Everything else: a null status, null `planningStatuses`, the basic issue read, an unrecognized name, or a default name displaced by a rename or `off` | The status or its type could not be read, or nothing above matched | The state is missing, unmapped or undocumented |
+
+Read a Linear workflow type with the lookup under Destination checks, passing the current status name. Resolve `../scripts/lifecycle-status.mjs` against this file's directory and run it with `node`: `classify` returns the stage from the read output, `destination` checks a parked or ready target, and `--help` names the input fields.
 
 **GitHub.** Take owner, repository and issue number from the resolved ticket. Read both the issue and the status IDs in one query; match the destination name against the returned nodes. Use the matched node's ID for the mutation.
 
@@ -82,9 +93,10 @@ When the status query fails, retry the basic issue read without either preview f
 | Move | Use `- update state: <command>` only; `update` edits title and body, not status. Substitute the id for `<issue>` and the configured name verbatim as one shell word for `<status>`. Do not match against a list. A nonzero exit is a failed write, not not-found. With unknown current status print `Status not written: the ticket's status could not be read.` With a named role but no mapping print `Status not written: the overrides map no update state command.` In either case skip the move. |
 | Assign | Only for a known empty assignee, use `- assign self: <command>` with `<issue>` replaced by the id. Print `Assigned <ref> to the signed-in user.` on success. Leave an existing assignee alone. On missing mapping print `Not assigned: the overrides map no assign self command.` On unknown assignee print `Not assigned: the ticket's assignee could not be read.` |
 
-**Destination checks.** Before writing working, refuse a name that equals delivered or final, or a destination that closes the ticket. Print `Status not written: the working status "<name>" is <the delivered status | the final status | a closing status>.` Before writing delivered, refuse a name that equals final or a destination that closes the ticket, even under another name; report the misconfiguration. Compare names ignoring letter case. Refusing a destination never blocks assignment or the evidence comment.
+**Destination checks.** Before writing working, refuse a name that equals delivered or final, or a destination that closes the ticket. Print `Status not written: the working status "<name>" is <the delivered status | the final status | a closing status>.` Before writing delivered, refuse a name that equals final or a destination that closes the ticket, even under another name; report the misconfiguration. Before writing parked or ready, refuse a name that equals enabled working, delivered or final, a name parked and ready share, a destination that closes the ticket, or a started Linear state. Print `Status not written: the <role> status "<name>" is <the <other> status | a closing status | a started status>.` For a switched-off parked or ready role print `Status not written: the <role> status is switched off.` For one the overrides of a mapped tracker leave unnamed print `Status not written: the overrides name no <role> status.` Compare names ignoring letter case. Refusing a destination never blocks assignment, a ticket create, a body edit or an approved comment.
 
 - GitHub: the matched node closes the issue when `category.state` is `CLOSED`.
+- Mapped tracker: compare names only.
 - Linear: before any write, read the destination type through `linearis`'s signed-in client. Set `team_key` to the ticket prefix (`ABC` in `ABC-123`) and `status_name` to the resolved destination name. Load the client relative to the running CLI entry point, with symlinks resolved, so a shell shim and a symlinked executable both work:
 
 ```bash
@@ -104,9 +116,9 @@ ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],s
   LT="$team_key" LS="$status_name" NODE_OPTIONS="--import=data:text/javascript,$ENC" linearis version
 ```
 
-On exit 0 with `[]`, use the missing-name line. For exactly one node, when writing working or delivered, refuse `completed`, `canceled` or `duplicate` as closing. Permit the move for `triage`, `backlog`, `unstarted` or `started`, even when no ticket occupies the status: pass that node's `id` as the `--status` value and announce its `name`. Treat more than one node, any other type, unexpected output (including a version string), unavailable read or nonzero exit as a failed classification.
+On exit 0 with `[]`, use the missing-name line. For exactly one node, when writing any role but final, refuse `completed`, `canceled` or `duplicate` as closing; for parked and ready also refuse `started`. Permit the move for the remaining `triage`, `backlog`, `unstarted` or `started` types, even when no ticket occupies the status: pass that node's `id` as the `--status` value and announce its `name`. Treat more than one node, any other type, unexpected output (including a version string), unavailable read or nonzero exit as a failed classification.
 
-On either tracker, skip an unclassified destination and print `Status not written: <tracker> could not classify "<name>".` Continue with assignment or the approved evidence comment. Never test a destination by moving the ticket.
+On either tracker, skip an unclassified destination and print `Status not written: <tracker> could not classify "<name>".` Continue with assignment, the ticket create, the body edit or the approved comment. Never test a destination by moving the ticket.
 
 **Final destination (delivery check only).** Use the final role from the table above. Withhold it from every prompt and menu when switched off, missing, or equal to an enabled working or delivered name ignoring case. Report the reason. Require one matching destination that closes as completed:
 

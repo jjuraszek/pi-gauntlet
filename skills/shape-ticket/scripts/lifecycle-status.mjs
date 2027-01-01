@@ -8,6 +8,9 @@ const defaults = {
 };
 const roleNames = ['parked', 'ready', 'working', 'delivered', 'final'];
 const overrideKeys = [...roleNames.map(role => `${role} status`), 'target state'];
+const closingTypes = ['completed', 'canceled', 'duplicate'];
+const unstartedTypes = ['triage', 'backlog', 'unstarted'];
+const sameName = (left, right) => Boolean(left && right) && left.toLowerCase() === right.toLowerCase();
 
 function readInput() {
   let input;
@@ -27,7 +30,7 @@ function readInput() {
     }
     overrides[key] = name;
   }
-  return { tracker: input.tracker.trim().toLowerCase(), overrides };
+  return { ...input, tracker: input.tracker.trim().toLowerCase(), overrides };
 }
 
 function resolveRoles({ tracker, overrides }) {
@@ -38,14 +41,108 @@ function resolveRoles({ tracker, overrides }) {
   }));
 }
 
-const usage = `Usage: node lifecycle-status.mjs roles < input.json
+function repository({ read }) {
+  if (read === null) return {};
+  if (!read?.data?.repository) throw new Error('Set "read" to the output of the GitHub lifecycle query, or null when that query failed.');
+  return read.data.repository;
+}
 
-roles  Print the status name of each lifecycle role; null means the role has no name.
-       Input: {"tracker": "github", "overrides": {"ready status": "Up next", "target state": "off"}}`;
+// Any output other than a node list counts as a failed lookup.
+function workflowStates({ states }) {
+  if (states === undefined) throw new Error('Set "states" to the output of the Linear workflow-state lookup, or null when it failed.');
+  return Array.isArray(states) ? states : null;
+}
+
+function readTicket(input) {
+  const incomplete = new Error('The ticket read is missing or incomplete. Read the ticket again and pass its full output in "read".');
+  if (input.tracker === 'github') {
+    const { issue, planningStatuses } = repository(input);
+    if (!['OPEN', 'CLOSED'].includes(issue?.state)) throw incomplete;
+    return { status: issue.status?.name, closed: issue.state === 'CLOSED', unstartedNames: planningStatuses && ['Todo'] };
+  }
+  if (!input.read) throw incomplete;
+  if (input.tracker === 'linear') {
+    const { state, completedAt, canceledAt } = input.read;
+    if (completedAt === undefined || canceledAt === undefined) throw incomplete;
+    const matches = (workflowStates(input) ?? []).filter(node => sameName(node.name, state?.name));
+    const type = matches.length === 1 ? matches[0].type : undefined;
+    return { status: state?.name, closed: Boolean(completedAt || canceledAt) || closingTypes.includes(type), type };
+  }
+  return { status: input.read.status, closed: input.read.closed === true, unstartedNames: input.unstarted ?? [] };
+}
+
+function classifyStage(input) {
+  const roles = resolveRoles(input);
+  const { status, closed, type, unstartedNames } = readTicket(input);
+  const named = (...names) => names.some(name => sameName(status, name));
+  if (closed || named(roles.final)) return 'terminal';
+  if (named(roles.working, roles.delivered) || type === 'started') return 'active';
+  if (unstartedTypes.includes(type) || (unstartedNames && named(roles.parked, roles.ready, ...unstartedNames))) return 'unstarted';
+  return 'unknown';
+}
+
+const destinationReaders = {
+  github: {
+    label: 'GitHub',
+    nodes: input => repository(input).planningStatuses?.nodes ?? [],
+    kind: ({ category }) => ({ OPEN: 'open', CLOSED: 'closing' })[category?.state],
+  },
+  linear: {
+    label: 'Linear',
+    nodes: workflowStates,
+    kind({ type }) {
+      if (closingTypes.includes(type)) return 'closing';
+      if (type === 'started') return 'started';
+      return unstartedTypes.includes(type) ? 'open' : undefined;
+    },
+  },
+};
+
+function checkDestination(input) {
+  const { tracker, overrides, role } = input;
+  if (!['parked', 'ready'].includes(role)) throw new Error('Set "role" to parked or ready.');
+  const roles = resolveRoles(input);
+  const name = roles[role];
+  const refuse = reason => ({ name, id: null, notice: `Status not written: ${reason}.` });
+  if (!name) return refuse(overrides[`${role} status`] ? `the ${role} status is switched off` : `the overrides name no ${role} status`);
+  const reader = destinationReaders[tracker];
+  const nodes = reader?.nodes(input);
+  const other = roleNames.find(key => key !== role && sameName(roles[key], name));
+  if (other) return refuse(`the ${role} status "${name}" is the ${other} status`);
+  if (!reader) return { name, id: null, notice: null };
+  const matches = nodes?.filter(node => sameName(node.name, name));
+  if (matches?.length === 0) return refuse(`${reader.label} has no status named "${name}"`);
+  const kind = matches?.length === 1 ? reader.kind(matches[0]) : undefined;
+  if (!kind) return refuse(`${reader.label} could not classify "${name}"`);
+  if (kind !== 'open') return refuse(`the ${role} status "${name}" is a ${kind} status`);
+  return { name: matches[0].name, id: matches[0].id, notice: null };
+}
+
+const commands = {
+  roles: resolveRoles,
+  classify: input => ({ stage: classifyStage(input) }),
+  destination: checkDestination,
+};
+
+const usage = `Usage: node lifecycle-status.mjs <roles|classify|destination> < input.json
+
+Every command reads one JSON object with "tracker" and optional "overrides", for example
+{"tracker": "github", "overrides": {"ready status": "Up next", "target state": "off"}}, and writes nothing to the tracker.
+
+roles        Print the status name of each lifecycle role; null means the role has no name.
+classify     Print the workflow stage of a ticket: {"stage": "terminal|active|unstarted|unknown"}.
+destination  Check "role" (parked or ready) as a write target: {"name", "id", "notice"}.
+             A notice means write no status and report that line. A mapped tracker returns no id.
+
+Fields for classify and destination:
+  read       GitHub: output of the lifecycle query, or null when it failed. Linear: output of issues read.
+             Mapped tracker: {"status": <name or null>, "closed": <true when its read output says so>}.
+  states     Linear only: output of the workflow-state lookup for the status in question, or null when it failed.
+  unstarted  Mapped tracker only: documented unstarted status names, as a list.`;
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { help: { type: 'boolean', short: 'h' } } });
   if (values.help) console.log(usage);
-  else if (positionals.length === 1 && positionals[0] === 'roles') console.log(JSON.stringify(resolveRoles(readInput())));
+  else if (positionals.length === 1 && Object.hasOwn(commands, positionals[0])) console.log(JSON.stringify(commands[positionals[0]](readInput())));
   else throw new Error(usage);
 } catch ({ message }) {
   console.error(message);
