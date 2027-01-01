@@ -89,6 +89,14 @@ test('ship prints and retains the squash identity for a later pick', () => {
   assert.match(skill, /validated home receipt's `delivered: squash <full squash SHA>`/);
 });
 
+test('status callers cite the lifecycle table without restating its default names', () => {
+  for (const file of ['gauntlet/SKILL.md', 'check-delivery/SKILL.md', 'check-delivery/reference/delivery-overrides.md', 'check-delivery/reference/second-pass.md']) {
+    const text = read(`skills/${file}`);
+    assert.ok(text.includes('shape-ticket/reference/tracker-ladder.md#ticket-lifecycle-statuses'), file);
+    assert.doesNotMatch(text, /`(?:Draft|Triage|Backlog|In progress|In review|Ready|Done)`/, file);
+  }
+});
+
 test('Linear destination read serves a shim and a symlinked executable, and the move passes the id it returns', () => {
   const ladder = read('skills/shape-ticket/reference/tracker-ladder.md');
   const recipe = ladder.match(/```bash\n(JS='[\s\S]*?linearis version)\n```/)[1];

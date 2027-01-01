@@ -178,7 +178,8 @@ test("the overrides outline gives every block its sections and names their reade
   }
 });
 
-const readDelivered = "Read the `target state` line of `# check-delivery` `## delivery`, only to recognize the delivered status; write nothing from it.";
+const readDelivered = "When `# shared` `## issue-tracker` sets no `delivered status`, read the `target state` line of `# check-delivery` `## delivery`, only to recognize the delivered status; write nothing from it.";
+const readsDelivered = ["gauntlet/SKILL.md", "shape-ticket/SKILL.md"];
 const trustedReuse = /only when the file from the same repository at the same trusted revision is already in context/;
 
 test("overrides-outline: each caller applies only the seven shared sections and its own scope", () => {
@@ -200,7 +201,7 @@ test("overrides-outline: each caller applies only the seven shared sections and 
     assert.ok(paragraph.includes(own), file);
     assert.ok(paragraph.endsWith("Apply nothing else from the file: no other block, no text directly under `# shared`, no other section of `# shared`."), file);
     const allowed = new Set(["# shared", `# ${skill}`, ...shared.map(s => `## ${s}`)]);
-    if (file === "gauntlet/SKILL.md") {
+    if (readsDelivered.includes(file)) {
       assert.ok(paragraph.includes(`${readDelivered} Apply nothing else`), file);
       allowed.add("# check-delivery");
       allowed.add("## delivery");
@@ -257,7 +258,7 @@ test("overrides-outline: private settings come from the reader's own block", () 
   const skills = readdirSync(join(root, "skills"));
   for (const file of globSync("skills/**/*.md", { cwd: root })) {
     const owner = file.split("/")[1];
-    const text = file === "skills/gauntlet/SKILL.md" ? read(file).replace(readDelivered, "") : read(file);
+    const text = readsDelivered.includes(file.slice("skills/".length)) ? read(file).replace(readDelivered, "") : read(file);
     for (const [, block] of text.matchAll(/`# ([a-z-]+)`/g)) {
       if (skills.includes(block)) assert.equal(block, owner, file);
     }
