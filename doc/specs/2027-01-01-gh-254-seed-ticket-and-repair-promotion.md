@@ -175,7 +175,7 @@ Shared ownership boundaries remain single-home:
   - Include `prompts/**/*.md` in `lintReferences` and `lintRetiredNames`.
 - `scripts/claude-plugin-smoke.test.mjs`:
   - Assert `prompts/draft-ticket.md` frontmatter carries `disable-model-invocation: true`.
-  - Assert fresh install and cached upgrade expose `gauntlet:draft-ticket` in Claude Code's `init.slash_commands`, while `init.skills` filtered to `gauntlet:` stays the exact 7 allowlisted skills and `init.agents` filtered to `gauntlet:` stays empty (preserving native helpers such as `general-purpose`).
+  - Assert fresh install and cached upgrade expose `gauntlet:draft-ticket` in Claude Code's `init.slash_commands`, `init.skills` filtered to `gauntlet:` equals the 7 allowlisted skills plus `gauntlet:draft-ticket` (pinned Claude Code 2.1.319 lists plugin commands that set `description` or `disable-model-invocation: true` in `init.skills` as well as `init.slash_commands`), `.claude-plugin/marketplace.json`'s `skills` allowlist stays the exact 7 skills, and `init.agents` filtered to `gauntlet:` stays empty (preserving native helpers such as `general-purpose`).
   - Include marketplace `commands` (`prompts/draft-ticket.md`) in `portableFiles` checked by `lintReferences` in the installed plugin cache.
   - Add a required negative control rejecting a directory scan-leak entry in `commands`.
   - Installed-cache helper path verification and command root-expansion assertion are settled via `## Open questions`.
