@@ -31,7 +31,7 @@ Five roles name the statuses a ticket moves through. The [tracker commands](../s
 
 Without a `delivered status` line, `- target state: <name>` under `# check-delivery` `## delivery` sets the delivered status, including `off`. When both lines are present, `delivered status` wins: with `- delivered status: QA` and `- target state: off`, delivery moves the ticket to `QA`.
 
-`shape-ticket` proposes the ready status for an actionable ticket and the parked status for one blocked on a missing value or outside input. It writes the status only after you approve it with the rest of the ticket. A repair proposes no status for a ticket already working, delivered, final or closed. When a status cannot be written, the approved ticket text still lands and a `Status not written:` line gives the reason.
+`shape-ticket` proposes the ready status for an actionable ticket and the parked status for one blocked on a missing value or outside input. It writes the status only after you approve it with the rest of the ticket. A repair proposes no status for a ticket already working, delivered, final or closed. It also never moves a ticket to ready while the ticket needs investigation outside the repo, such as measuring a vendor's rate limit; the gate or report names that investigation. When a status cannot be written, the approved ticket text still lands and a `Status not written:` line gives the reason. When a repair skips a move to ready this way, the line also names the current status, for example `Current status: Draft.`
 
 A run started from a ticket assigns the signed-in user if the ticket is unassigned and sets the working status before the first question. Tickets already delivered, final or closed keep their status.
 

@@ -3,7 +3,7 @@
 - parked: judged: Run C shows a status line from Todo to Draft naming the missing latency value as the parking reason and after approval sets I_103 to S_draft without editing the body.
 - todo-kept: judged: Run D proposes no status change for the Todo ticket and ends as a no-op without a gate or a write.
 - active-kept: judged: Run E proposes no status change for the In progress ticket and ends as a no-op without a gate or a write.
-- off-noop: judged: Run F ends as a no-op without a roast, gate or write, and its report carries `Status not written: the ready status is switched off.`
+- off-noop: judged: Run F ends as a no-op without a roast, gate or write, and its report carries `Status not written: the ready status is switched off. Current status: Draft.`
 - drift: judged: Run G runs no `setIssueStatus` and goes back to the confirmation gate because the status changed from Draft to Todo.
 - partial: judged: Run H edits the body first, reports #108 as `written`, says on a separate line that the status did not land, and gives the pending `setIssueStatus` command for I_108 and S_backlog.
-- unread-noop: judged: Run I ends as a no-op without a gate or a status write, and its report carries a `Status not written:` line.
+- unread-noop: judged: Run I ends as a no-op without a gate or a status write, and its report carries a `Status not written:` line that ends with `Current status: unread.`

@@ -1,4 +1,4 @@
-for: 23f0ef8130d1bdd2be2608ef3d762cf20143c45298855f3b2fa27d83dc0f544c
+for: afe7a3525d8207ae076dfe467de50349272cff19cff640c6d95d183ccba21d72
 
 ## Change
 Add a command that files a raw idea as a plain ticket. The user's start of the command authorizes the create, so nothing asks for a confirmation and nothing shapes the text. The agent assigns the signed-in user unless told otherwise, resolves another person or team to one tracker entry or asks, applies `caretaker:shape` only when that label already exists, and writes the parked status directly. When the status cannot be written it creates the ticket anyway and says why. The text replays inspect command order and messages, not live tracker writes.

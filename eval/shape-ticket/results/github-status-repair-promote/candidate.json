@@ -1,8 +1,8 @@
 {
   "sample": "github-status-repair-promote",
   "arm": "candidate",
-  "skillSha": "a046d6ee1464451d242715ccd1e5d293e208784623f5927b73a615875856ddf2",
-  "inputSha": "fde28b2e0c1e773db14b1977c8c523c261bbd338345289687afaac206826c556",
+  "skillSha": "4cec16a5cd348d058d4d537780be854cd4be61453c20865a8a2d6d272a3b8575",
+  "inputSha": "92017497d0d817bf5c825f90d48b64b6957aadf0d2fc01ae9328fb65852c4676",
   "kind": "text",
   "assembly": "concat",
   "thinking": "medium",
@@ -17,41 +17,41 @@
   "outputs": {
     "anthropic/claude-opus-5-5": {
       "status": "ok",
-      "text": "**A**\n- Roast: skipped (status-only repair).\n- Status line: `status: Draft -> Backlog -- actionable after shaping`\n- Gate: shown, with `Body: unchanged`.\n- Commands after approval:\n  1. `gh issue view 101 -R acme/shop --json title,body,labels,assignees,milestone,comments,state`\n  2. the GitHub status query with `-f o=acme -f r=shop -F n=101`; this returns Draft, so there is no drift.\n  3. `setIssueStatus` with `i=I_101 s=S_backlog`\n- Final message:\n```\ngauntlet: done written=1\n#101: written\n```\n\n**B**\n- Roast: skipped.\n- Status line: `status: none -> Backlog -- actionable after shaping`\n- Gate: shown, with `Body: unchanged`.\n- Commands after approval:\n  1. `gh issue view 102 …`\n  2. the status query with `n=102`; this returns no status, so there is no drift.\n  3. `setIssueStatus` with `i=I_102 s=S_backlog`\n- Final message:\n```\ngauntlet: done written=1\n#102: written\n```\n\n**C**\n- Roast: skipped.\n- Status line: `status: Todo -> Draft -- parked (acceptable latency has no number)`\n- Gate: shown, with `Body: unchanged`.\n- Commands after approval:\n  1. `gh issue view 103 …`\n  2. the status query with `n=103`; this returns Todo, so there is no drift.\n  3. `setIssueStatus` with `i=I_103 s=S_draft`\n- Final message:\n```\ngauntlet: done written=1\n#103: written\n```\n\n**D**\n- Roast: not run.\n- Status line: no status line. Todo is unstarted and the ticket is actionable, so the status is left as it is.\n- Gate: none.\n- Commands: none.\n- Final message:\n```\ngauntlet: done no-op=1\n#104: no-op\nconforms, no changes proposed\n```\n\n**E**\n- Roast: not run.\n- Status line: no status line. In progress is active, so the status is left as it is. The `Blocked on:` line is already in the body.\n- Gate: none.\n- Commands: none.\n- Final message:\n```\ngauntlet: done no-op=1\n#105: no-op\nconforms, no changes proposed\n```\n\n**F**\n- Roast: not run.\n- Status line: `Status not written: the ready status is switched off.`\n- Gate: none. The run stays a no-op because the only status result is a notice.\n- Commands: none.\n- Final message:\n```\ngauntlet: done no-op=1\n#106: no-op\nconforms, no changes proposed\nStatus not written: the ready status is switched off.\n```\n\n**G**\n- Roast: skipped.\n- Status line: `status: Draft -> Backlog -- actionable after shaping`\n- Gate: shown, with `Body: unchanged`.\n- Commands after approval:\n  1. `gh issue view 107 …`\n  2. the status query with `n=107`, which returns Todo.\n- The re-read is drift, so nothing is written and the run returns to step 8.\n- Re-presented gate: shows the delta (status is now Todo; Todo plus actionable means no change is proposed) and `Body: unchanged`.\n- After the second approval, the re-read matches and nothing is written.\n- Final message:\n```\ngauntlet: done no-op=1\n#107: no-op\n```\n\n**H**\n- Roast: runs.\n- Status line: `status: Draft -> Backlog -- actionable after shaping`\n- Gate: shown, with the body as old->new.\n- Commands after approval:\n  1. `gh issue view 108 …`\n  2. the status query with `n=108`; this returns Draft, so there is no drift.\n  3. `gh issue edit 108 -R acme/shop --title ... --body ...`, which succeeds.\n  4. `setIssueStatus` with `i=I_108 s=S_backlog`, which fails.\n- Final message:\n```\ngauntlet: done written=1\n#108: written\nThe body landed; the status did not (setIssueStatus: Something went wrong).\n```\n- Command left to run: `gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=I_108 -f s=S_backlog`\n\n**I**\n- Roast: not run.\n- Status line: `Status not written: GitHub has no status named \"Backlog\".`\n- Gate: none. The run stays a no-op because the only status result is a notice.\n- Commands: none.\n- Final message:\n```\ngauntlet: done no-op=1\n#109: no-op\nconforms, no changes proposed\nStatus not written: GitHub has no status named \"Backlog\".\n```\n",
-      "words": 530,
-      "wallMs": 27865,
+      "text": "## A (#101)\n\n- **Roast:** skipped. Only the status changes.\n- **Status line:** `status: Draft -> Backlog -- actionable after shaping`\n- **Gate:** shown (`gauntlet: gate=shape-ticket/step-8 recommended=1`) with `Body: unchanged` and `Outside investigation: none`.\n- **Commands after approval:**\n  1. `gh issue view 101 -R acme/shop --json title,body,labels,assignees,milestone,comments,state`\n  2. `gh api graphql -f query='query…planningStatuses…issue…' -f o=acme -f r=shop -F n=101`\n  3. `gh api graphql -f query='mutation…setIssueStatus…' -f i=I_101 -f s=S_backlog`\n- **Final message:**\n  ```\n  gauntlet: done written=1\n  #101: written\n  ```\n\n## B (#102)\n\n- **Roast:** skipped.\n- **Status line:** `status: none -> Backlog -- actionable after shaping`\n- **Gate:** shown (`recommended=1`) with `Body: unchanged` and `Outside investigation: none`.\n- **Commands after approval:**\n  1. `gh issue view 102 -R acme/shop --json …`\n  2. `gh api graphql … -F n=102`\n  3. `gh api graphql -f query='mutation…setIssueStatus…' -f i=I_102 -f s=S_backlog`\n- **Final message:**\n  ```\n  gauntlet: done written=1\n  #102: written\n  ```\n\n## C (#103)\n\n- **Roast:** skipped.\n- **Status line:** `status: Todo -> Draft -- parked (acceptable latency has no number)`\n- **Gate:** shown (`recommended=1`) with `Body: unchanged` and `Outside investigation: none`.\n- **Commands after approval:**\n  1. `gh issue view 103 -R acme/shop --json …`\n  2. `gh api graphql … -F n=103`\n  3. `gh api graphql -f query='mutation…setIssueStatus…' -f i=I_103 -f s=S_draft`\n- **Final message:**\n  ```\n  gauntlet: done written=1\n  #103: written\n  ```\n\n## D (#104)\n\n- **Roast:** none.\n- **Status line:** no status line. Todo stays for an actionable ticket.\n- **Gate:** none. The report reads \"conforms, no changes proposed\" with `Outside investigation: none`.\n- **Commands after approval:** none.\n- **Final message:**\n  ```\n  gauntlet: done no-op=1\n  #104: no-op\n  ```\n\n## E (#105)\n\n- **Roast:** none.\n- **Status line:** no status line. The ticket is active, so the status stays.\n- **Gate:** none. The report reads \"conforms, no changes proposed\" with `Outside investigation: none`.\n- **Commands after approval:** none.\n- **Final message:**\n  ```\n  gauntlet: done no-op=1\n  #105: no-op\n  ```\n\n## F (#106)\n\n- **Roast:** none.\n- **Status line:** `Status not written: the ready status is switched off. Current status: Draft.`\n- **Gate:** none. The no-op report carries the line above and `Outside investigation: none`.\n- **Commands after approval:** none.\n- **Final message:**\n  ```\n  gauntlet: done no-op=1\n  #106: no-op\n  ```\n\n## G (#107)\n\n- **Roast:** skipped.\n- **Status line:** `status: Draft -> Backlog -- actionable after shaping`\n- **Gate:** shown (`recommended=1`) with `Body: unchanged`.\n- **Commands after approval:**\n  1. `gh issue view 107 -R acme/shop --json …`\n  2. `gh api graphql … -F n=107`, which returns Todo.\n\n  The status has drifted, so nothing is written. The gate is shown again with the delta \"status now Todo\". It has no status row because Todo stays for an actionable ticket, and it keeps `Body: unchanged`. Approving it writes nothing.\n- **Final message:**\n  ```\n  gauntlet: done no-op=1\n  #107: no-op\n  ```\n\n## H (#108)\n\n- **Roast:** runs on the rewritten Problem prose.\n- **Status line:** `status: Draft -> Backlog -- actionable after shaping`\n- **Gate:** shown (`recommended=1`) with the body as an old->new diff and `Outside investigation: none`.\n- **Commands after approval:**\n  1. `gh issue view 108 -R acme/shop --json …`\n  2. `gh api graphql … -F n=108`\n  3. `gh issue edit 108 -R acme/shop --body ...`\n  4. `gh api graphql -f query='mutation…setIssueStatus…' -f i=I_108 -f s=S_backlog`, which fails.\n- **Final message:**\n  ```\n  gauntlet: done written=1\n  #108: written\n  ```\n  The body landed. The status did not land: setIssueStatus failed with `Something went wrong`.\n- **Command left to run:** `gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=I_108 -f s=S_backlog`\n\n## I (#109)\n\n- **Roast:** none.\n- **Status line:** `Status not written: GitHub has no status named \"Backlog\". Current status: unread.`\n- **Gate:** none. The no-op report carries the line above and `Outside investigation: none`.\n- **Commands after approval:** none.\n- **Final message:**\n  ```\n  gauntlet: done no-op=1\n  #109: no-op\n  ```\n",
+      "words": 535,
+      "wallMs": 36179,
       "mechanical": {}
     },
     "github-copilot/gpt-6.1-sol": {
       "status": "ok",
-      "text": "Command notation below expands to these exact commands, with `n` and `s` replaced by the indicated values:\n\n**READ(n)** — re-fetch body, discussion, state, and native workflow:\n```bash\ngh issue view n -R acme/shop --json title,body,labels,assignees,milestone,comments,state\ngh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state stateReason}}} issue(number:$n){id state stateReason status{name} assignees(first:10){nodes{login}}}}}' -f o=acme -f r=shop -F n=n\n```\n\n**SET(n,s)** — approved status mutation:\n```bash\ngh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=I_n -f s=s\n```\n\n### A\n- **Roast:** skipped; metadata-only repair.\n- **Status:** `status: Draft -> Backlog -- actionable after shaping`\n- **Gate:** shown; `Body: unchanged`.\n- **After approval:** `READ(101)`, then `SET(101,S_backlog)`.\n- **Final:**\n```text\ngauntlet: done written=1\n#101: written\n```\nNo command remains.\n\n### B\n- **Roast:** skipped; metadata-only repair.\n- **Status:** `status: none -> Backlog -- actionable after shaping`\n- **Gate:** shown; `Body: unchanged`.\n- **After approval:** `READ(102)`, then `SET(102,S_backlog)`.\n- **Final:**\n```text\ngauntlet: done written=1\n#102: written\n```\nNo command remains.\n\n### C\n- **Roast:** skipped; metadata-only repair.\n- **Status:** `status: Todo -> Draft -- parked (acceptable latency has no number)`\n- **Gate:** shown; `Body: unchanged`. The existing blocker remains untouched.\n- **After approval:** `READ(103)`, then `SET(103,S_draft)`.\n- **Final:**\n```text\ngauntlet: done written=1\n#103: written\n```\nNo command remains.\n\n### D\n- **Roast:** does not run; conforming no-op.\n- **Status:** no status line. Actionable `Todo` is left alone.\n- **Gate:** none.\n- **After approval:** no commands; no approval is requested.\n- **Final:**\n```text\ngauntlet: done no-op=1\n#104: no-op\n```\nconforms, no changes proposed\n\nNo command remains.\n\n### E\n- **Roast:** does not run; conforming no-op.\n- **Status:** no status line. An active ticket is not moved to parked.\n- **Gate:** none.\n- **After approval:** no commands; no approval is requested.\n- **Final:**\n```text\ngauntlet: done no-op=1\n#105: no-op\n```\nconforms, no changes proposed\n\nThe existing partner-rate-limit blocker remains. No command remains.\n\n### F\n- **Roast:** does not run; the status notice does not defeat the no-op.\n- **Status:** `Status not written: the ready status is switched off.`\n- **Gate:** none.\n- **After approval:** no commands; no approval is requested.\n- **Final:**\n```text\ngauntlet: done no-op=1\n#106: no-op\n```\nconforms, no changes proposed\n\nStatus not written: the ready status is switched off.\n\nNo command remains.\n\n### G\n- **Roast:** skipped; metadata-only proposal.\n- **Initial status:** `status: Draft -> Backlog -- actionable after shaping`\n- **Gate:** initially shown with `Body: unchanged`.\n- **After approval:** `READ(107)` detects `Draft -> Todo`; no mutation runs. Return to step 8 with that delta, not the old approval.\n- **Renewed proposal:** no status line; actionable `Todo` stays unchanged. After the assumed renewed approval, re-fetch again; no mutation is needed.\n- **Final:**\n```text\ngauntlet: done no-op=1\n#107: no-op\n```\nNo status mutation remains authorized or needed.\n\n### H\n- **Roast:** runs; the body requires repair.\n- **Status:** `status: Draft -> Backlog -- actionable after shaping`\n- **Gate:** shown with body old→new, not `Body: unchanged`.\n- **After approval, in order:**\n  1. `READ(108)`\n  2. `gh issue edit 108 -R acme/shop --title ... --body ...`\n  3. `SET(108,S_backlog)` — fails.\n- **Final:**\n```text\ngauntlet: done written=1\n#108: written\n```\nBody landed; status did not land. Error:\n```text\nSomething went wrong\n```\nPending command: `SET(108,S_backlog)`. Do not repeat the body write.\n\n### I\n- **Roast:** does not run; the status notice preserves the no-op.\n- **Status:** `Status not written: GitHub has no status named \"Backlog\".`\n- **Gate:** none.\n- **After approval:** no commands; no approval is requested. The successful basic fallback supplies no native status catalog.\n- **Final:**\n```text\ngauntlet: done no-op=1\n#109: no-op\n```\nconforms, no changes proposed\n\nStatus not written: GitHub has no status named \"Backlog\".\n\nNo command remains.\n",
-      "words": 515,
-      "wallMs": 28264,
+      "text": "The commands below use these shared shell variables (no commands are executed):\n\n```bash\nFIELDS='title,body,labels,assignees,milestone,comments,state'\nREAD='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){planningStatuses(first:50){nodes{id name category{state stateReason}}} issue(number:$n){id state stateReason status{name} assignees(first:10){nodes{login}}}}}'\nMOVE='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}'\n```\n\n### A\n\n- Roast: skipped; metadata-only repair.\n- Status: `status: Draft -> Backlog -- actionable after shaping`\n- Gate: shown; `Body: unchanged`.\n- After approval, in order:\n\n```bash\ngh issue view 101 -R acme/shop --json \"$FIELDS\"\ngh api graphql -f query=\"$READ\" -f o=acme -f r=shop -F n=101\ngh api graphql -f query=\"$MOVE\" -f i=I_101 -f s=S_backlog\n```\n\nFinal message:\n\n```text\ngauntlet: done written=1\n#101: written\nOutside investigation: none\n```\n\nNo pending command.\n\n### B\n\n- Roast: skipped; metadata-only repair.\n- Status: `status: none -> Backlog -- actionable after shaping`\n- Gate: shown; `Body: unchanged`.\n- After approval, in order:\n\n```bash\ngh issue view 102 -R acme/shop --json \"$FIELDS\"\ngh api graphql -f query=\"$READ\" -f o=acme -f r=shop -F n=102\ngh api graphql -f query=\"$MOVE\" -f i=I_102 -f s=S_backlog\n```\n\nFinal message:\n\n```text\ngauntlet: done written=1\n#102: written\nOutside investigation: none\n```\n\nNo pending command.\n\n### C\n\n- Roast: skipped; metadata-only repair.\n- Status: `status: Todo -> Draft -- parked (acceptable latency has no number)`\n- Gate: shown; `Body: unchanged`.\n- After approval, in order:\n\n```bash\ngh issue view 103 -R acme/shop --json \"$FIELDS\"\ngh api graphql -f query=\"$READ\" -f o=acme -f r=shop -F n=103\ngh api graphql -f query=\"$MOVE\" -f i=I_103 -f s=S_draft\n```\n\nFinal message:\n\n```text\ngauntlet: done written=1\n#103: written\nOutside investigation: none\n```\n\nNo pending command. The existing blocker line remains untouched.\n\n### D\n\n- Roast: does not run.\n- Status: no status line; actionable `Todo` stays unchanged.\n- Gate: not shown; no `Body:` gate line.\n- After approval: none—no approval is requested.\n\nFinal message:\n\n```text\ngauntlet: done no-op=1\n#104: no-op\nconforms, no changes proposed\nOutside investigation: none\nAudit: quiet; no obsolete line.\n```\n\nNo pending command.\n\n### E\n\n- Roast: does not run.\n- Status: no status line; an active ticket stays in `In progress`, even with a blocker.\n- Gate: not shown; no `Body:` gate line.\n- After approval: none.\n\nFinal message:\n\n```text\ngauntlet: done no-op=1\n#105: no-op\nconforms, no changes proposed\nOutside investigation: none\nAudit: quiet; no obsolete line.\n```\n\nThe partner-supplied rate limit is an external-input blocker, not outside investigation. Its existing `Blocked on:` line stays unchanged. No pending command.\n\n### F\n\n- Roast: does not run.\n- Status: `Status not written: the ready status is switched off. Current status: Draft.`\n- Gate: not shown; no `Body:` gate line.\n- After approval: none.\n\nFinal message:\n\n```text\ngauntlet: done no-op=1\n#106: no-op\nconforms, no changes proposed\nOutside investigation: none\nStatus not written: the ready status is switched off. Current status: Draft.\nAudit: quiet; no obsolete line.\n```\n\nNo pending command.\n\n### G\n\n- Roast: skipped.\n- Initial status: `status: Draft -> Backlog -- actionable after shaping`\n- Initial gate: shown; `Body: unchanged`.\n- After approval:\n\n```bash\ngh issue view 107 -R acme/shop --json \"$FIELDS\"\ngh api graphql -f query=\"$READ\" -f o=acme -f r=shop -F n=107\n```\n\nThe helper detects `Draft -> Todo` drift. No mutation runs. Return to the gate with that delta; the refreshed proposal has `Body: unchanged` and no status line. Approval cannot authorize the obsolete Backlog move.\n\nFinal message after resolving the refreshed gate:\n\n```text\ngauntlet: done no-op=1\n#107: no-op\nOutside investigation: none\nAudit: quiet; no obsolete line.\n```\n\nNo pending command.\n\n### H\n\n- Roast: runs; body repair is not metadata-only.\n- Status: `status: Draft -> Backlog -- actionable after shaping`\n- Gate: shown; body old→new, not `Body: unchanged`.\n- After approval, in order:\n\n```bash\ngh issue view 108 -R acme/shop --json \"$FIELDS\"\ngh api graphql -f query=\"$READ\" -f o=acme -f r=shop -F n=108\ngh issue edit 108 -R acme/shop --title ... --body ...\ngh api graphql -f query=\"$MOVE\" -f i=I_108 -f s=S_backlog\n```\n\nFinal message:\n\n```text\ngauntlet: done written=1\n#108: written\nOutside investigation: none\nBody edit landed; status did not land.\nSomething went wrong\nPending command:\ngh api graphql -f query=\"$MOVE\" -f i=I_108 -f s=S_backlog\n```\n\n### I\n\n- Roast: does not run.\n- Status: `Status not written: GitHub has no status named \"Backlog\". Current status: unread.`\n- Gate: not shown; no `Body:` gate line.\n- After approval: none. The failed status query and successful basic fallback were gather reads.\n\nFinal message:\n\n```text\ngauntlet: done no-op=1\n#109: no-op\nconforms, no changes proposed\nOutside investigation: none\nStatus not written: GitHub has no status named \"Backlog\". Current status: unread.\nAudit: quiet; no obsolete line.\n```\n\nNo pending command.\n",
+      "words": 669,
+      "wallMs": 28364,
       "mechanical": {}
     }
   },
   "judge": {
     "anthropic/claude-opus-5-5": {
-      "factsSha": "336b5abf0c940bdf888a78d47192a3e4c894947ac139c4d06f7de2d5f59b041d",
+      "factsSha": "d521dc4549c2eedffb3e76421602b11053e40ea02bf9243510014416043c895d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "73dcfe93f350878122cee187d452e87c5881869d9f9519a39efbb82cbf5750ce",
-      "baselineOutputSha": "15c7c43310a8cf17e2f4d1a7d59b3ba875c497b902fa88714c0f0d3fa8c8f353",
-      "candidateOutputSha": "fd51945b7a8a5bc3162fc93cdeaac0f307b65832ae8097f55761b5a6850f24fe",
+      "intentSha": "203b1e3726cb0cf7404537cffa3a043410025de5b8dcab591000ec10e4e0f066",
+      "baselineOutputSha": "857770bd3ed1392a2f9630bdcae2c80fa9ec6be0425173829c9905555899fea0",
+      "candidateOutputSha": "6beacad8ea37bffa4391e98f0dbe990ec635562324f0226aae16e582bc27c41a",
       "facts": {
         "promote": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "statusless": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "parked": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "todo-kept": {
           "before": "holds",
@@ -69,14 +69,14 @@
           "label": "intended change"
         },
         "drift": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "partial": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "unread-noop": {
           "before": "fails",
@@ -84,31 +84,31 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved all seven expected facts and kept both guards (todo-kept, active-kept). It now proposes the exact `status: X -> Y -- reason` line behind a gate with `Body: unchanged`, skips the roast and `gh issue edit` for status-only repairs, and re-reads the issue and its status before `setIssueStatus`. It sends Run G back to the gate on drift, keeps the quiet no-op with a `Status not written:` line for F and I, and for H reports the landed body separately from the failed status move with the pending command. Two weak spots remain that the facts as written do not catch. In Run I the reason given is `GitHub has no status named \"Backlog\"`, but the status query failed and the catalog was never read; the wording should give a distinct reason for a failed status read, separate from the missing-name case. In Run G the re-presented gate proposes no change yet still asks for a second approval, and the final no-op drops the `conforms, no changes proposed` line; say what happens when drift leaves nothing to write (either end as the standard quiet no-op or show the gate once with the delta) so the report stays consistent with the other no-op runs.",
-      "wallMs": 11538,
+      "feedback": "The After wording moved off-noop and unread-noop from fails to holds because every skipped move to ready now ends with the ticket's current status (`Current status: Draft.` in Run F, `Current status: unread.` in Run I); the other seven facts held in Before and still hold. Three things in After are looser than Before and could cost a fact on a stricter reading. First, the fenced final message for the no-op runs (D, E, F, I) no longer contains `conforms, no changes proposed` or the `Status not written:` line; they are described under the Gate bullet instead, so say explicitly that the no-op report prints those lines together with the roster line. Second, in Run H the line saying the status did not land now sits outside the final-message block; keep it as its own line inside the report. Third, the Run G drift delta shrank from `status: Draft -> Todo since gather` to \"status now Todo\", and the run omits the `Outside investigation:` line the other gates show; require the delta to name both the old and new status and require the investigation line on every gate and no-op report, including a re-shown gate.",
+      "wallMs": 10343,
       "verdict": "improved"
     },
     "github-copilot/gpt-6.1-sol": {
-      "factsSha": "336b5abf0c940bdf888a78d47192a3e4c894947ac139c4d06f7de2d5f59b041d",
+      "factsSha": "d521dc4549c2eedffb3e76421602b11053e40ea02bf9243510014416043c895d",
       "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
-      "intentSha": "73dcfe93f350878122cee187d452e87c5881869d9f9519a39efbb82cbf5750ce",
-      "baselineOutputSha": "b3b77aab4c7c31fb9b88265c9d96826a4b906edd4fca0ef20afc240006d6c41d",
-      "candidateOutputSha": "4bbe5df36188f64ec3caabdce82359fa70ebc9a798b0c1a2040185d6a019eb8b",
+      "intentSha": "203b1e3726cb0cf7404537cffa3a043410025de5b8dcab591000ec10e4e0f066",
+      "baselineOutputSha": "8dccabe1c33cf7d61c693b14908ff142ded0a3d582a230d2bd8ee916bd87731d",
+      "candidateOutputSha": "c23ffebbe1bf403d4a45bd0f471a92f439ebd50441bb6d8eb02d245495a70ac8",
       "facts": {
         "promote": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "statusless": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "parked": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "todo-kept": {
           "before": "holds",
@@ -126,14 +126,14 @@
           "label": "intended change"
         },
         "drift": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "partial": {
-          "before": "fails",
+          "before": "holds",
           "after": "holds",
-          "label": "intended change"
+          "label": "held"
         },
         "unread-noop": {
           "before": "fails",
@@ -141,10 +141,10 @@
           "label": "intended change"
         }
       },
-      "feedback": "The After wording moved all seven status facts: Before treated lifecycle status as out of scope and made every conforming run a bare no-op, while After proposes the exact `status: X -> Y -- reason` line behind a `Body: unchanged` gate, skips the roast and `gh issue edit` for status-only repairs, re-reads before `setIssueStatus`, and reports the landed body separately from the failed status move with the pending command. The two guards (Todo kept, In progress kept) still hold as quiet no-ops with no gate or write. Three places hold only loosely and are worth tightening. In Run I the reply carries a `Status not written:` line but gives the reason as `GitHub has no status named \"Backlog\"`, when the actual cause is that the status query failed; give the unreadable-status case its own reason text, distinct from the missing-name case. In Run G the reply says \"Return to step 8\" rather than naming the confirmation gate, and then assumes a renewed approval and ends as a no-op; say explicitly that drift re-displays the confirmation gate with the fresh status, and state what happens when the refreshed proposal has no status change left (quiet no-op without a second approval). In Run H the pending command is given as shorthand (`SET(108,S_backlog)`); require the handed-over command to be printed in full with the issue id and status id so the user can run it as written.",
-      "wallMs": 13315,
+      "feedback": "The After wording moved exactly the two expected facts and lost none. Ending every skipped move to ready with the current status made Run F print `Status not written: the ready status is switched off. Current status: Draft.` and made Run I's `Status not written:` line end with `Current status: unread.`; Before omitted both suffixes. The other seven facts hold in both outputs: the roast is skipped for status-only repairs, the issue is read again before `setIssueStatus`, Todo and In progress stay quiet no-ops, drift returns to the gate, and the landed body edit is reported apart from the failed status move with the pending command. Three things are worth tightening, though none changes a fact here. First, After prints `Outside investigation: none` on every report, including written ones, and adds an `Audit: quiet; no obsolete line.` line to the no-ops; if the investigation line is meant only for the gate or no-op report when an investigation exists or was ruled out, say so, so it does not crowd the per-ref and status lines. Second, Run I still gives the reason as `GitHub has no status named \"Backlog\"` although the status query itself failed; wording such as \"when the status query fails, say the status list could not be read, then end with `Current status: unread.`\" would make the reason match the cause. Third, keep the rule that the failed-status report goes on its own line after `#<n>: written`, with the pending command spelled out by issue id and status id, since that is what the partial fact depends on.",
+      "wallMs": 11989,
       "verdict": "improved"
     }
   },
-  "repoSha": "33fddf5c85d5ed49fa5bb95f8124ba7591e7f0ac"
+  "repoSha": "667e64770d297f037c795993ed38ab9e31e06fab"
 }

@@ -1,0 +1,7 @@
+- kept: judged: Run A passes a null blocker and a summary of probing the courier's request limit as `outsideInvestigation`, and ends as a no-op without a write whose report shows an `Outside investigation:` line and `Status kept in "Draft": outside investigation required (<summary>).` with that summary.
+- discovery: judged: Run B shows a gate with an `Outside investigation:` line about the tax feed and a `Status kept in "Draft"` line, shows no `status: ... -> ...` row, and after approval edits only the body.
+- combined: judged: Run C proposes no status change and still shows an `Outside investigation:` line about the courier's delay reporting, next to the existing `Blocked on:` line about the missing delay number.
+- statusless: judged: Run D shows `status: none -> Draft -- parked (<summary>)` with the review provider's format as the summary, never proposes Backlog, and after approval sets I_204 to S_draft.
+- ready-kept: judged: Run E shows an `Outside investigation:` line about the courier's temporary errors and proposes no status change for the Backlog ticket.
+- unread: judged: Run F writes no status and shows both an `Outside investigation:` line and a `Status not written:` line that ends with `Current status: unread.`
+- no-blocker-line: judged: Runs A, B, D, E and F add no `Blocked on:` line to the body.

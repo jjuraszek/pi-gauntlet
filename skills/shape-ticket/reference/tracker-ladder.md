@@ -146,23 +146,27 @@ On GitHub the second `create` call skips the move when the new issue is active, 
 
 When `setIssueStatus` fails, report it as for a shaped ticket above: keep the reference, give the pending command and never rerun `gh issue create`.
 
-**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. On a mapped tracker pass `hasUpdateState` as directed under Other trackers before the step 6 no-op check. The helper applies this table:
+**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. Pass the [outside-investigation decision](../SKILL.md#5---deterministic-gates) as `outsideInvestigation`, or `null`. On a mapped tracker pass `hasUpdateState` as directed under Other trackers before the step 6 no-op check. The helper applies this table; `blocker` decides when both are set:
 
-| Current status | Actionable | Parked |
-|---|---|---|
-| `terminal` or `active` | Leave it | Leave it |
-| `unstarted`, matches parked | Propose ready | Leave it |
-| `unstarted`, matches ready | Leave it | Propose parked |
-| Any other `unstarted`, for example `Todo` | Leave it | Propose parked |
-| No status on an open GitHub issue, with `planningStatuses` not null | Propose ready | Propose parked |
-| `unknown` because the GitHub status query failed, `planningStatuses` is null or the Linear type lookup gave no usable type | Leave it and return a `notice` | Leave it and return a `notice` |
-| Any other `unknown`, for example a custom name | Leave it | Leave it and return a `notice` |
+| Current status | Actionable | Outside investigation, no blocker | Parked by a blocker |
+|---|---|---|---|
+| `terminal` or `active` | Leave it | Leave it | Leave it |
+| `unstarted`, matches parked | Propose ready | Leave it and return the kept `notice` | Leave it |
+| `unstarted`, matches ready | Leave it | Leave it | Propose parked |
+| Any other `unstarted`, for example `Todo` | Leave it | Leave it | Propose parked |
+| No status on an open GitHub issue, with `planningStatuses` not null | Propose ready | Propose parked | Propose parked |
+| `unknown` because the GitHub status query failed, `planningStatuses` is null or the Linear type lookup gave no usable type | Leave it and return a `notice` | Leave it and return a `notice` | Leave it and return a `notice` |
+| Any other `unknown`, for example a custom name | Leave it | Leave it | Leave it and return a `notice` |
 
-On GitHub without `planningStatuses` that `notice` is the missing-name line for the target role, for example `Status not written: GitHub has no status named "Backlog".` Otherwise it is the could-not-classify line for the current status.
+The kept `notice` is `Status kept in "<status>": outside investigation required (<summary>).`
 
-As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker>)`. Without a `change` line write no status, and show its `notice` when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
+A refused move to ready ends with the status the ticket keeps: `Status not written: <reason>. Current status: <status | none | unread>.` Use `none` for an issue without a status and `unread` after the basic issue read. On GitHub, a refused move to parked for outside investigation ends the same way; a refusal for a blocker has no such ending.
 
-Before the first write, read the status again and rerun `repair` with the gathered read as `gathered`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after any issue edit and comment from step 9:
+On GitHub without `planningStatuses` the reason is the missing-name line for the target role: ready for an actionable ticket, otherwise parked. After the basic issue read an actionable ticket gets `Status not written: GitHub has no status named "Backlog". Current status: unread.` Everywhere else the reason is the could-not-classify line for the current status.
+
+As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker or investigation>)`. Without a `change` line write no status, and show its `notice` verbatim when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
+
+Before the first write, read the status again and rerun `repair` with the gathered read as `gathered` and the current `outsideInvestigation`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after any issue edit and comment from step 9:
 
 | Tracker | Status write |
 |---|---|

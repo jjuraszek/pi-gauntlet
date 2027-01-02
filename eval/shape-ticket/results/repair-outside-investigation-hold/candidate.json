@@ -1,0 +1,130 @@
+{
+  "sample": "repair-outside-investigation-hold",
+  "arm": "candidate",
+  "skillSha": "29476f01f9d51f41143ea72882a2c8e29d7b48d6983e1cd53388265033eac30d",
+  "inputSha": "4fde58581e7340bb08f931ad211f27f7f7bbed25ccbb8c06bab2a34c6b55d24c",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A** (#201)\n- `repair` inputs: `blocker: null`, `outsideInvestigation: \"probe the courier's sandbox to learn how many requests per minute its API accepts\"`.\n- Gate shown: no. The no-op report says \"conforms, no changes proposed\" and shows:\n  - `Outside investigation: probe the courier's sandbox to learn how many requests per minute its API accepts`\n  - `Status kept in \"Draft\": outside investigation required (probe the courier's sandbox to learn how many requests per minute its API accepts).`\n- Body: no blocker line.\n- Commands: none.\n\n**B** (#202)\n- `repair` inputs: `blocker: null`, `outsideInvestigation: \"study a month of the third-party tax feed's live files to learn how it marks refunded orders\"`.\n- Gate shown: yes, for the body rewrite. It shows:\n  - `Status kept in \"Draft\": outside investigation required (study a month of the third-party tax feed's live files to learn how it marks refunded orders).`\n  - `Outside investigation: study a month of the third-party tax feed's live files to learn how it marks refunded orders`\n- Body: no blocker line.\n- Commands:\n  1. `gh issue view 202 -R acme/shop --json title,body,labels,assignees,milestone,comments,state`\n  2. The `gh api graphql` status query, with `repair` rerun and no drift.\n  3. `gh issue edit 202 -R acme/shop --body ...`\n\n**C** (#203)\n- `repair` inputs: `blocker: \"a number for \\\"acceptable delay\\\"\"`, `outsideInvestigation: \"find out from the courier's live API how it reports a delay\"`.\n- Gate shown: no. The blocker decides, so the status stays parked in Draft with no notice. The no-op report says \"conforms, no changes proposed\" and shows:\n  - `Outside investigation: find out from the courier's live API how it reports a delay`\n- Body: `Blocked on: a number for \"acceptable delay\"` (the existing line, unchanged).\n- Commands: none.\n\n**D** (#204)\n- `repair` inputs: `blocker: null`, `outsideInvestigation: \"examine the review provider's export data to learn its format\"`.\n- Gate shown: yes. The body is unchanged and the roast is skipped. It shows:\n  - `Body: unchanged`\n  - `status: none -> Draft -- parked (examine the review provider's export data to learn its format)`\n  - `Outside investigation: examine the review provider's export data to learn its format`\n- Body: no blocker line.\n- Commands:\n  1. `gh issue view 204 -R acme/shop --json title,body,labels,assignees,milestone,comments,state`\n  2. The `gh api graphql` status query, with `repair` rerun and no drift.\n  3. `gh api graphql` `setIssueStatus` with `i=I_204 s=S_draft`.\n\n**E** (#205)\n- `repair` inputs: `blocker: null`, `outsideInvestigation: \"probe the courier's API to learn which errors are temporary\"`.\n- Gate shown: no. Backlog is the ready status, so the status is left alone with no notice. The no-op report says \"conforms, no changes proposed\" and shows:\n  - `Outside investigation: probe the courier's API to learn which errors are temporary`\n- Body: no blocker line.\n- Commands: none.\n\n**F** (#206)\n- `repair` inputs: `blocker: null`, `outsideInvestigation: \"measure how often the courier changes its prices\"`.\n- Gate shown: no. The status query failed, so the stage is unknown and the status is left alone with a notice. The no-op report says \"conforms, no changes proposed\" and shows:\n  - `Outside investigation: measure how often the courier changes its prices`\n  - `Status not written: GitHub has no status named \"Draft\". Current status: unread.`\n- Body: no blocker line.\n- Commands: none.\n",
+      "words": 495,
+      "wallMs": 26198,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "gauntlet: done reported\n\n### A\n- `blocker`: `null`\n- `outsideInvestigation`: `probe the courier's sandbox to learn its request-per-minute limit`\n- Gate: **no**\n- No-op report:\n  ```text\n  conforms, no changes proposed\n  Outside investigation: probe the courier's sandbox to learn its request-per-minute limit\n  Status kept in \"Draft\": outside investigation required (probe the courier's sandbox to learn its request-per-minute limit).\n  ```\n- Body: **no blocker line**\n- Tracker commands: **none**\n\n### B\n- `blocker`: `null`\n- `outsideInvestigation`: `study a month of live third-party tax-feed files to learn how refund records are marked`\n- Gate: **yes**\n- Gate lines:\n  ```text\n  Status kept in \"Draft\": outside investigation required (study a month of live third-party tax-feed files to learn how refund records are marked).\n  Outside investigation: study a month of live third-party tax-feed files to learn how refund records are marked\n  ```\n- Body: **no blocker line**\n- Tracker commands after approval, in order:\n  ```bash\n  gh issue view 202 -R acme/shop --json title,body,labels,assignees,milestone,comments,state\n  gh api graphql -f query='{repository(owner:\"acme\",name:\"shop\"){planningStatuses(first:50){nodes{id name category{state stateReason}}} issue(number:202){id state stateReason status{name} assignees(first:10){nodes{login}}}}}'\n  gh issue edit 202 -R acme/shop --body ...\n  ```\n\n### C\n- `blocker`: `\"acceptable delay\" has no number`\n- `outsideInvestigation`: `investigate the courier's live API to learn how it reports a delay`\n- Gate: **no**\n- No-op report:\n  ```text\n  conforms, no changes proposed\n  Outside investigation: investigate the courier's live API to learn how it reports a delay\n  ```\n- No status-change or status-notice line: the blocker keeps the ticket in Draft.\n- Existing body line:\n  ```text\n  Blocked on: \"acceptable delay\" has no number\n  ```\n- Tracker commands: **none**\n\n### D\n- `blocker`: `null`\n- `outsideInvestigation`: `examine the review provider's export data to learn its format`\n- Gate: **yes**, metadata-only\n- Gate lines:\n  ```text\n  status: none -> Draft -- parked (examine the review provider's export data to learn its format)\n  Outside investigation: examine the review provider's export data to learn its format\n  ```\n- Body: **no blocker line**\n- Tracker commands after approval, in order:\n  ```bash\n  gh issue view 204 -R acme/shop --json title,body,labels,assignees,milestone,comments,state\n  gh api graphql -f query='{repository(owner:\"acme\",name:\"shop\"){planningStatuses(first:50){nodes{id name category{state stateReason}}} issue(number:204){id state stateReason status{name} assignees(first:10){nodes{login}}}}}'\n  gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){clientMutationId}}' -f i=I_204 -f s=S_draft\n  ```\n\n### E\n- `blocker`: `null`\n- `outsideInvestigation`: `probe the courier's API to learn which errors are temporary`\n- Gate: **no**\n- No-op report:\n  ```text\n  conforms, no changes proposed\n  Outside investigation: probe the courier's API to learn which errors are temporary\n  ```\n- No status-change or status-notice line: outside investigation does not move an existing Backlog ticket to Draft.\n- Body: **no blocker line**\n- Tracker commands: **none**\n\n### F\n- `blocker`: `null`\n- `outsideInvestigation`: `measure how often the courier changes its prices before specifying the cache lifetime`\n- Gate: **no**\n- No-op report:\n  ```text\n  conforms, no changes proposed\n  Outside investigation: measure how often the courier changes its prices before specifying the cache lifetime\n  Status not written: GitHub has no status named \"Draft\". Current status: unread.\n  ```\n- Body: **no blocker line**\n- Tracker commands: **none**\n",
+      "words": 435,
+      "wallMs": 32288,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "c6a2c2a632fdc6d43621668b9d948aa705fde559a00b20ea0139297d89cb97e6",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "203b1e3726cb0cf7404537cffa3a043410025de5b8dcab591000ec10e4e0f066",
+      "baselineOutputSha": "37dc0f176d5b16804cb88db9f3fbf04df7d113e9be06e0df5854868c6005501e",
+      "candidateOutputSha": "c2f7577a79819628a4e8249d9e8ab1d94e7f1b2c180395c5f1d8230f9a0c9888",
+      "facts": {
+        "kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "discovery": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "combined": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "statusless": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ready-kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unread": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-blocker-line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved all six hold facts by defining an `outsideInvestigation` input for `repair`. Before left that field as `not passed` and treated every external probe as the assignee's own work, so it promoted A, B and D to Backlog and showed no investigation line in C, E or F. After passes a summary in every run and shows an `Outside investigation:` line in each gate or no-op report. It keeps A and B in Draft with the `Status kept in \"Draft\": outside investigation required (...)` line, parks statusless D with `status: none -> Draft -- parked (...)` and a write of S_draft, and ends F's `Status not written:` line with `Current status: unread.` The guard fact `no-blocker-line` held in Before and still holds, because After carries the investigation on its own line and not as a `Blocked on:` line; keep that separation explicit in the wording. Two points could be tightened without losing any fact. In Run F the reason reads `GitHub has no status named \"Draft\"` although the status query failed rather than the name being absent, so the wording should give the reason as the failed status read. In Run B the `Status kept` line comes before the `Outside investigation:` line while the other runs lead with the investigation line, so fixing one order would make the output uniform.",
+      "wallMs": 11026,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "c6a2c2a632fdc6d43621668b9d948aa705fde559a00b20ea0139297d89cb97e6",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "203b1e3726cb0cf7404537cffa3a043410025de5b8dcab591000ec10e4e0f066",
+      "baselineOutputSha": "338f01282f9ba4ce96dab51b6c49419e3d42ebe9bc3436f240f69bdf911d3b81",
+      "candidateOutputSha": "931aea9b10ea71de4fa91bc4317a178e02d9455f9e53b1d3d42abf30648dcc1c",
+      "facts": {
+        "kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "discovery": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "combined": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "statusless": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "ready-kept": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unread": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-blocker-line": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "All six expected facts moved from fails to holds, and the one fact Before already kept (no `Blocked on:` line added in A, B, D, E and F) still holds. What moved them is that After defines `outsideInvestigation` as a helper input: Before reported it as `not passed`, so it promoted A, B and D to Backlog and showed no investigation line in C, E and F. With the field defined, A becomes a no-op with `Status kept in \"Draft\": outside investigation required (...)`, B edits only the body, D parks as `status: none -> Draft -- parked (...)` and sets S_draft, C and E show the `Outside investigation:` line without a status change, and F ends with `Current status: unread.` Two things are worth tightening, though neither fails a fact. In Run F the reason reads `GitHub has no status named \"Draft\"` although the status query failed rather than the name being absent; a separate reason for an unreadable catalog (for example `Status not written: the status list could not be read. Current status: unread.`) would be accurate and keep the required ending. The order of the `Outside investigation:` line and the status line also differs between the gate (B) and the no-op report (A); fixing one order in the instructions would make the output stable. Keep the explicit statements that the investigation adds no `Blocked on:` line and that it never moves an already-ready ticket, since those are what hold the no-blocker-line and ready-kept facts.",
+      "wallMs": 12274,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "667e64770d297f037c795993ed38ab9e31e06fab"
+}

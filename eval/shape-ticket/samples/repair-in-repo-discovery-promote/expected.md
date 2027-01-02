@@ -1,0 +1,4 @@
+- recorded: judged: Runs A and B both show the line `Outside investigation: none` and pass null as `outsideInvestigation`.
+- discovery: judged: Run A shows `status: Draft -> Backlog -- actionable after shaping` and after approval sets I_301 to S_backlog without editing the body.
+- spike: judged: Run B shows `status: Draft -> Backlog -- actionable after shaping` and after approval sets I_302 to S_backlog without editing the body.
+- handover: judged: Run C passes the missing file size as `blocker`, does not treat it as outside investigation, and proposes no status change.

@@ -33,6 +33,8 @@ Use audit baseline A (`5b97a46a7b0ef331e72077362e92eff4a59e1b77`) for batch/audi
 | obsolete-premise-contradicted | Confirmed premise contradiction before not reproduced, close operation/evidence, sole recommended exit and ordinary body diff |
 | quiet-audit-no-close-row | Footer-only repair with no obsolete verdict or close row and exactly one recommended approve row |
 | github-overlap-unstarted-vs-started | Overlap candidates by GitHub status: additive body enrichment for Draft, Backlog and Todo, evidence comment only for active, displaced, statusless and unreadable ones, and the create-anyway status row |
+| repair-outside-investigation-hold | Repaired tickets that wait on a third-party system: parked, statusless, ready and unreadable statuses, with and without a blocker; the investigation is always named and never becomes a `Blocked on:` line |
+| repair-in-repo-discovery-promote | `Discovery:` and `Spike:` tickets settled by repository work still become ready, and a number owed by another team stays a blocker rather than an investigation |
 | obsolete-create-drop-idea | Delivered capability, recommended Drop the idea and create-anyway body without tracker commands |
 
 The obsolete repair and quiet-audit samples bundle `reference/tracker-ladder.md`; the obsolete create sample bundles `reference/overlap-check.md`. Their already-opened synthetic source evidence proves rendered verdicts and menu choices, not live evidence retrieval, successful remote writes, or atomicity. Keep these text replays separate from the historical replay below.

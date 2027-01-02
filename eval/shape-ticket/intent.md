@@ -1,6 +1,8 @@
-for: eec0ab1b5595b263fed927d6095bab53a212b7200e1b97f0364f10aefb8575e2
+for: 8734c7366247ba91b253a665820a4204fe74bac8a6fd7d9a90a278e41180d5f0
 
 ## Change
+Keep a repaired ticket out of ready while someone still has to investigate an external system, dataset or third-party source. Name that investigation on its own line in the gate or the no-op report, also when a blocker parks the ticket or the status cannot be read, and add no `Blocked on:` line for it. Decide by the work left, so a `Discovery:` or `Spike:` ticket that the assignee settles in the repository still becomes ready. End every skipped move to ready with the ticket's current status. Select only `repair-outside-investigation-hold`, `repair-in-repo-discovery-promote` and `github-status-repair-promote` for this change. The text replays inspect the helper inputs, shown lines and command order, not live tracker writes.
+
 Take an overlap candidate's workflow stage from the shared lifecycle statuses, so an open GitHub issue in Draft, Backlog or Todo can receive compatible requirements in its body. Keep an evidence comment as the only enrichment for started, statusless, unrecognized or unreadable candidates, leave the candidate's status alone, and give create-anyway the status row of a new ticket. The text replay inspects the recommended alternatives, not live searches or writes.
 
 Let a repair change only the lifecycle status of a ticket that already conforms: promote a parked or statusless open ticket to Backlog when it is actionable, and park a blocked one that nobody started. Skip the roast and the body edit for that repair, keep the quiet no-op when no status can be written, and read the status again before writing so a change since gather returns to the gate. Report a landed body and a failed status move separately. The Linear sample covers the create and repair commands on that tracker. The text replays inspect proposed lines, command order and reports, not live tracker writes.
@@ -35,17 +37,19 @@ Carry source provenance in Problem, surface named gaps at the existing gate, req
 Mark active clarification and integrity questions, the exact-diff gate, and ended batch settlement. Use fixed-order nonzero counters and stuck only for unfetched, close-failed or close-by-hand outcomes. Keep per-ref reports and exact-diff write authority intact; never reopen an ended stopped item.
 
 ## Expected to move
+- repair-outside-investigation-hold/kept: fails -> holds - Keep the parked ticket parked and name the investigation instead of promoting it.
+- repair-outside-investigation-hold/discovery: fails -> holds - Hold an externally investigative Discovery ticket while its body is rewritten.
+- repair-outside-investigation-hold/combined: fails -> holds - Name the investigation even though a blocker already decides the status.
+- repair-outside-investigation-hold/statusless: fails -> holds - Park a statusless ticket instead of proposing ready.
+- repair-outside-investigation-hold/ready-kept: fails -> holds - Name the investigation without moving a ticket that is already ready.
+- repair-outside-investigation-hold/unread: fails -> holds - Name the investigation and the unread status together.
+- repair-in-repo-discovery-promote/recorded: fails -> holds - Record that no outside investigation is needed before promoting.
 - github-overlap-unstarted-vs-started/backlog-enriched: fails -> holds - Offer the body addition on a Backlog issue instead of treating every open issue as unknown.
 - github-overlap-unstarted-vs-started/todo-enriched: fails -> holds - Offer the body addition on a Todo issue.
 - github-overlap-unstarted-vs-started/draft-enriched: fails -> holds - Offer the body addition on a Draft issue.
 - github-overlap-unstarted-vs-started/create-status: fails -> holds - Show the new ticket's Backlog status on create-anyway.
-- github-status-repair-promote/promote: fails -> holds - Promote a conforming Draft ticket with one status write and no roast.
-- github-status-repair-promote/statusless: fails -> holds - Give an actionable open issue without a status the Backlog status.
-- github-status-repair-promote/parked: fails -> holds - Park a blocked Todo ticket with the native Draft status.
-- github-status-repair-promote/off-noop: fails -> holds - Keep the no-op and say why no status is written.
-- github-status-repair-promote/drift: fails -> holds - Return to the gate when the status changed since gather.
-- github-status-repair-promote/partial: fails -> holds - Report the landed body and hand over the failed status command.
-- github-status-repair-promote/unread-noop: fails -> holds - Leave an unreadable status alone and say so.
+- github-status-repair-promote/off-noop: fails -> holds - Name the status the ticket keeps when ready is switched off.
+- github-status-repair-promote/unread-noop: fails -> holds - Say that the current status could not be read.
 - linear-status-parity/create-ready: fails -> holds - Create the ticket with the looked-up Backlog id.
 - linear-status-parity/create-parked: fails -> holds - Create a blocked ticket with the looked-up Triage id.
 - linear-status-parity/create-missing: fails -> holds - Create without a status flag when the name does not exist.
