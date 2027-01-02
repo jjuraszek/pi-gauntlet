@@ -1,5 +1,6 @@
 # Single-Home Ticket Lifecycle Statuses and Shape-Ticket Status Parity
 
+> **Superseded by:** [doc/specs/2027-01-01-gh-254-seed-ticket-and-repair-promotion.md](./2027-01-01-gh-254-seed-ticket-and-repair-promotion.md) - Acceptance criteria (repair promotion); D1 (write ownership, Destination checks diagnostics); D2 (Repair mode transition rules); Errors and edge cases (refusal diagnostics)
 **Date:** 2027-01-01
 **Ticket:** none
 **Goal:** Consolidate all five ticket lifecycle status roles (`parked`, `ready`, `working`, `delivered`, `final`) into `skills/shape-ticket/reference/tracker-ladder.md`, wire `shape-ticket` create, repair, parking, and overlap checks to native GitHub and Linear statuses, and remove duplicated default status names from `gauntlet` and `check-delivery`.
