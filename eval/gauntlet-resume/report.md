@@ -4,6 +4,8 @@ for: c7ce66eda0aa99903f32b3a2d3027bf6dd90bfeafbddf067a852e74393834f97
 
 wall: 29s
 
+This is sample-scoped coverage, not a target-wide pass. The unselected samples, `returned-line-recovery` among them, keep historical saved replies that this run did not rerun; they are not current passes.
+
 ## Change
 
 Choose the telemetry settings key separately in the preset and the project file: `gauntlet` when the file has it, even empty or malformed, and `piGauntlet` only when it does not. Select seed-telemetry-namespace-fallback to check that a repository's old-key opt-out still skips the shipped-spec lookup, and that an unusable new key does not bring the old opt-out back. A text check proves the rule is linked, not whether the model fetches the records. The replay stops after seed Step 3.
