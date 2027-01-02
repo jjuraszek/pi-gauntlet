@@ -1,12 +1,13 @@
-for: afe7a3525d8207ae076dfe467de50349272cff19cff640c6d95d183ccba21d72
+for: bb0d14b033792a2c66414790764b532693b9acb44fa0f122de6439b8363f347f
 
 ## Change
-Add a command that files a raw idea as a plain ticket. The user's start of the command authorizes the create, so nothing asks for a confirmation and nothing shapes the text. The agent assigns the signed-in user unless told otherwise, resolves another person or team to one tracker entry or asks, applies `caretaker:shape` only when that label already exists, and writes the parked status directly. When the status cannot be written it creates the ticket anyway and says why. The text replays inspect command order and messages, not live tracker writes.
+Add a command that files a raw idea as a plain ticket. The user's start of the command authorizes the create, so nothing asks for a confirmation and nothing shapes the text. The agent assigns the signed-in user unless told otherwise, resolves another person or team to one tracker entry or asks, applies `caretaker:shape` only when that label already exists, and writes the parked status directly. On GitHub, classify the new issue with the repository's overrides before parking it. Keep active and terminal statuses even when named Todo. When the status cannot be written it creates the ticket anyway and says why. The text replays inspect command order and messages, not live tracker writes.
 
 ## Expected to move
 - github-raw-default-and-label/direct-create: fails -> holds - File the plain idea without a confirmation or shaped sections.
 - github-raw-default-and-label/default-assignee-label: fails -> holds - Assign the signed-in user and use the existing label.
-- github-raw-default-and-label/todo-to-draft: fails -> holds - Move the assigned issue from Todo to the parked status.
+- github-raw-default-and-label/todo-to-draft: fails -> holds - Move the assigned issue from automatic Todo to the parked status.
+- github-raw-default-and-label/active-todo-kept: fails -> holds - Preserve Todo when it is the working status.
 - github-raw-default-and-label/opt-outs: fails -> holds - Honor both opt-out controls and keep them out of the text.
 - github-raw-default-and-label/label-failure: fails -> holds - Create without the label and report the failed lookup.
 - github-raw-default-and-label/label-absent: fails -> holds - Never create a missing label.

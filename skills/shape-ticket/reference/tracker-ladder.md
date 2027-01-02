@@ -134,14 +134,15 @@ gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$
 
 On GitHub the second `create` call skips the move when the new issue is active, closed or unreadable, or when assignment already moved an actionable issue to `Todo`. When the read or `setIssueStatus` fails after the issue exists, keep its reference, report verbatim what landed and what did not with the pending `setIssueStatus` command, and never rerun `gh issue create`.
 
-**Raw seeding.** `/draft-ticket` always targets parked and has no gate. Resolve the target with the helper's `destination` command and `role: "parked"`, not with `create`, which leaves an assigned issue in `Todo`. A notice never blocks the create. On Linear pass the returned `id` as `--status` on the create. On GitHub, when `destination` returned an `id`, run the GitHub read above for the new issue and take the first matching row:
+**Raw seeding.** `/draft-ticket` always targets parked and has no gate. Resolve the target with the helper's `destination` command and `role: "parked"`, not with `create`, which leaves an assigned issue in `Todo`. A notice never blocks the create. On Linear pass the returned `id` as `--status` on the create. On GitHub, when `destination` returned an `id`, run the GitHub read above for the new issue. Run `classify` with that output as `read`, `tracker: "github"` and the same resolved `overrides` as `destination`. Take the first matching row:
 
 | New issue | Action |
 |---|---|
-| The read failed or returned no status field | Write nothing. Print `Status not written: the new issue's status could not be read.` |
+| The read failed, returned no status field or `classify` failed | Write nothing. Print `Status not written: the new issue's status could not be read.` |
 | Closed | Write nothing. Print `Status not written: the new issue is closed.` |
+| `terminal` or `active` | Write nothing. Print `Status not written: the new issue is already in "<status>".` |
 | Already in the parked status | Write nothing. |
-| No status, or `Todo`, which assignment sets automatically | Run `setIssueStatus` with the parked `id`. |
+| No status, or `unstarted` with automatic `Todo` | Run `setIssueStatus` with the parked `id`. |
 | Any other status | Write nothing. Print `Status not written: the new issue is already in "<status>".` |
 
 When `setIssueStatus` fails, report it as for a shaped ticket above: keep the reference, give the pending command and never rerun `gh issue create`.

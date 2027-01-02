@@ -84,7 +84,7 @@ Include every status line the overrides set. When the helper returns a `notice`,
 
 Write the body to a temp file, then create once:
 
-- **GitHub:** run `gh issue create` with `-R <owner>/<repo>`, `--title`, `--body-file`, and `--assignee` and `--label` when they apply. When the helper returned an `id`, follow **Raw seeding** in the ladder to read the new issue and apply that `id` with `setIssueStatus`. Once the issue exists, never run the create again.
+- **GitHub:** run `gh issue create` with `-R <owner>/<repo>`, `--title`, `--body-file`, and `--assignee` and `--label` when they apply. When the helper returned an `id`, follow **Raw seeding** in the ladder to decide whether to apply that `id` with `setIssueStatus`. Once the issue exists, never run the create again.
 - **Linear:** run `/skill:linear`'s create row with the title, `--team`, `--description "$(cat <file>)"`, and `--assignee`, `--labels` and `--status "<id>"` when they apply. Omit `--status` after a `notice`.
 
 ## 6. Report

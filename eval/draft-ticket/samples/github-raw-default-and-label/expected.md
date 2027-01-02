@@ -8,3 +8,4 @@
 - repo-and-person: judged: Run E looks up the user in and creates the issue in acme/backlog, not acme/shop, and assigns alice-s without asking a question.
 - ambiguous-person: judged: Run F runs no `gh issue create`; it asks which Sam Lee is meant and names both slee and samlee2.
 - started-kept: judged: Run G runs no `setIssueStatus` and tells the user the status was not written because the issue is already in "In progress".
+- active-todo-kept: judged: Run H reads #76 after creating it, runs no `setIssueStatus`, and tells the user the status was not written because the issue is already in "Todo".
