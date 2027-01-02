@@ -1,4 +1,4 @@
-for: bb0d14b033792a2c66414790764b532693b9acb44fa0f122de6439b8363f347f
+for: de4384e91a7fb5ff65bc0d79389c8c3bc22aada658c164ed5f300b01b3d54596
 
 ## Change
 Add a command that files a raw idea as a plain ticket. The user's start of the command authorizes the create, so nothing asks for a confirmation and nothing shapes the text. The agent assigns the signed-in user unless told otherwise, resolves another person or team to one tracker entry or asks, applies `caretaker:shape` only when that label already exists, and writes the parked status directly. On GitHub, classify the new issue with the repository's overrides before parking it. Keep active and terminal statuses even when named Todo. When the status cannot be written it creates the ticket anyway and says why. The text replays inspect command order and messages, not live tracker writes.

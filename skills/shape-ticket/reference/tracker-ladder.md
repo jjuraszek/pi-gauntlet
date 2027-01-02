@@ -163,7 +163,7 @@ The kept `notice` is `Status kept in "<status>": outside investigation required 
 
 A refused move to ready ends with the status the ticket keeps: `Status not written: <reason>. Current status: <status | none | unread>.` Use `none` for an issue without a status and `unread` after the basic issue read. On GitHub, a refused move to parked for outside investigation ends the same way; a refusal for a blocker has no such ending.
 
-On GitHub without `planningStatuses` the reason is the missing-name line for the target role: ready for an actionable ticket, otherwise parked. After the basic issue read an actionable ticket gets `Status not written: GitHub has no status named "Backlog". Current status: unread.` Everywhere else the reason is the could-not-classify line for the current status.
+The helper chooses the reason; reproduce its `notice` verbatim. For example, with the default roles enabled, an actionable ticket after the basic issue read gets `Status not written: GitHub has no status named "Backlog". Current status: unread.`
 
 As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker or investigation>)`. Without a `change` line write no status, and show its `notice` verbatim when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
 
