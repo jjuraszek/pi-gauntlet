@@ -3,9 +3,9 @@
 base: b1323eb37369811424e26603325d5bf74061ba82
 verification: npm test
 checks: commands
-iterations: 4
+iterations: 5
 allowance: 10
-returned: 6 | home | 1343044008a4260766b3d89a01656f69c2fa70df
+returned: 6 | home | a16804a3a5b37f66cb2b0f51ddcae4c2ebe8b45b
 
 | row | status | attempts | evidence |
 |---|---|---|---|
@@ -14,7 +14,7 @@ returned: 6 | home | 1343044008a4260766b3d89a01656f69c2fa70df
 | 3 | done | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 4 passed, 0 failed; eval samples github-raw-default-and-label and linear-direct-create-cache-and-clarify: label facts hold on both models |
 | 4 | done | 0 | timeout -k 30 120 node --test scripts/draft-ticket-prompt.test.mjs; 4 passed, 0 failed; eval samples github-raw-default-and-label and parked-off-or-missing-fallback: status facts hold on both models; live read-only catalog lookup resolved Draft to an id |
 | 5 | done | 1 | timeout -k 30 120 node --test scripts/shape-ticket-lifecycle-status.test.mjs; 12 passed, 0 failed; node eval/run.mjs shape-ticket, samples repair-outside-investigation-hold, repair-in-repo-discovery-promote and github-status-repair-promote: improved, every fact holds on both models; seven older saved judgments rebound to the edited text without a model rerun |
-| 6 | failed | 1 | timeout -k 30 300 node scripts/claude-plugin-smoke.test.mjs; 1 assertion failed: the spec wants init.skills to stay at the seven skills, but the pinned Claude Code 2.1.319 also lists gauntlet:draft-ticket there; it lists every plugin command that sets a description or disable-model-invocation: true, and the spec requires both; a trial run that let init.skills include the command passed every smoke check, and the 60 package, lint and prompt tests pass |
+| 6 | done | 2 | timeout -k 30 300 node scripts/claude-plugin-smoke.test.mjs; exit 0, 8 checks passed: fresh install, helper paths, commit rules, worktree removal, cached upgrade and 3 rejected bad manifests; 60 package, lint and prompt tests passed, 0 failed; AGENTS.md matches AGENTS.core.md |
 
 ## Decisions
 
@@ -26,3 +26,4 @@ row 4 done | `/draft-ticket` writes parked directly, moves an automatic Todo to 
 row 5 done | Repair never moves a ticket that needs outside investigation to ready, and a skipped ready move names the current status; a failed GitHub status query still reads as a missing status name. | After editing `tracker-ladder.md`, recompute the pins in `scripts/replay-facts.mjs` and `for:` in `eval/draft-ticket/intent.md`; `doc/configuration.md` already describes the hold.
 row 6 failed | Packaged, linted and documented the command for pi and Claude Code, but the spec's seven-entry `init.skills` check cannot pass: Claude Code lists the command there too. | Keep the packaging, lints and docs. Once the spec lets `init.skills` list the command, compare it to `expectedCommands` in `assertPortable`; that one edit made the smoke pass.
 amended | 1 item(s) | Claude Code init.skills includes command
+row 6 done | The smoke test now expects Claude Code to list the draft-ticket command beside the seven skills and checks that the marketplace skill list holds only those seven. | Compare Claude Code's session lists to `expectedCommands` and the marketplace skill list to `expectedSkills` in `scripts/claude-plugin-smoke.test.mjs`.

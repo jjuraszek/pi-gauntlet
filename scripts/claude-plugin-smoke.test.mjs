@@ -21,6 +21,7 @@ assert.match(housekeepingFrontmatter, /^disable-model-invocation: true$/m, "hous
 const draftTicketFrontmatter = readFileSync(join(root, "prompts/draft-ticket.md"), "utf8").split("---")[1];
 assert.match(draftTicketFrontmatter, /^disable-model-invocation: true$/m, "draft-ticket must remain human-only");
 const candidateMarketplace = JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8"));
+assert.deepEqual(candidateMarketplace.plugins[0].skills.map((path) => path.replace("./skills/", "gauntlet:")).sort(), expectedSkills, "marketplace skill allowlist changed");
 const manifestPath = join(root, ".claude-plugin/plugin.json");
 const candidateManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
 const personas = execFileSync("git", ["ls-files", "agents"], { cwd: root, encoding: "utf8" })
@@ -158,7 +159,8 @@ function fixture(name) {
 function assertPortable(init) {
   assert.ok(init.plugins.some((p) => p.source === "gauntlet@pi-gauntlet"), "gauntlet plugin failed to load");
   assert.deepEqual(init.agents.filter((n) => n.startsWith("gauntlet:")).sort(), [], "pi personas leaked into Claude");
-  assert.deepEqual(init.skills.filter((n) => n.startsWith("gauntlet:")).sort(), expectedSkills, "Claude skill allowlist changed");
+  // Claude Code also lists a plugin command under skills when it sets a description or disables model invocation.
+  assert.deepEqual(init.skills.filter((n) => n.startsWith("gauntlet:")).sort(), expectedCommands, "Claude skill allowlist changed");
   assert.deepEqual(init.slash_commands.filter((n) => n.startsWith("gauntlet:")).sort(), expectedCommands, "Claude command list changed");
   assert.ok(init.agents.includes("general-purpose"), "native helper unavailable");
   assert.ok(init.tools.includes("Task") || init.tools.includes("Agent"), "native helper dispatch unavailable");
