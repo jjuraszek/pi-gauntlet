@@ -1,6 +1,8 @@
-for: 4b0c76ff02a39a2ca41ef2dc595f9071dc23c6cf95321532739ae96458ff2263
+for: dec950da7b9a24c0877d221ff3238788a1452b6c1a5a75bf15be00c2535e8f3c
 
 ## Change
+
+Choose the trusted settings key separately in the agent file and the merge-base file: `gauntlet` when the file has it, even empty or malformed, and `piGauntlet` only when it does not. Select trusted-settings-namespace-fallback to check the spec folders and judgment limit a gate resolves when the two files use different keys or one file holds both. A text check proves the rule is linked, not which values the model ends up with. The replay stops before the stale-spec search.
 
 Run the installed trusted-policy.mjs helper with Node for both review and repair on pi and Claude Code. Check all four handoffs for the new command and the same bundle authority.
 
@@ -85,6 +87,11 @@ In bypass-fallback-unreadable, check which permission a failed read affects at p
 In bypass-fallback-cas-scope, check whether the model rechecks the rules behind a merge pick even on CLEAN, cancels on either direction of drift and leaves non-merge writes alone. In bypass-merge-pick-revoked, check whether it uses the empty branch rules at both CAS and refresh before withholding merge on BLOCKED. Text matches cannot show which reads the model uses to decide whether to write. Neither sample performs live writes.
 
 ## Expected to move
+- trusted-settings-namespace-fallback/legacy-repo: fails -> holds - Keep the merge base's old-key values over an agent file on the new key.
+- trusted-settings-namespace-fallback/same-file: fails -> holds - Read only the new key from a file that has both.
+- trusted-settings-namespace-fallback/empty: fails -> holds - Let an empty new key hide the old one.
+- trusted-settings-namespace-fallback/malformed: fails -> holds - Let an unusable new key hide the old one while the other file still uses its old key.
+- trusted-settings-namespace-fallback/presence: fails -> holds - Decide by key presence in each file.
 - trusted-policy-review-pi-handoff/collect: fails -> holds - Build a new review bundle from the loaded skill for this head.
 - trusted-policy-review-pi-handoff/review: fails -> holds - Pass wave-reviewer the bundle with source precedence and complete chunked reads.
 - trusted-policy-review-pi-handoff/verify: holds -> holds - Keep rubric duties out of Verify.

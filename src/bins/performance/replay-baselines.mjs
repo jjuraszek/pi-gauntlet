@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { mergeGauntlet, resolvePhaseModels, resolveSpecCouncil } from "../../../extensions/lib/gauntlet-settings.ts";
+import { extractGauntletSection, mergeGauntlet, resolvePhaseModels, resolveSpecCouncil } from "../../../extensions/lib/gauntlet-settings.ts";
 import { readSharedSection } from "../../../extensions/lib/overrides.ts";
 import { read } from "./replay-inputs.mjs";
 
@@ -52,13 +52,14 @@ function verification(root) {
 
 function repoConfig(root, preset) {
   const project = settings(join(root, ".pi"));
-  const g = mergeGauntlet(preset.piGauntlet, project.piGauntlet);
+  const repoBlock = extractGauntletSection(project).block;
+  const g = mergeGauntlet(extractGauntletSection(preset).block, repoBlock);
   const { members, chair } = resolveSpecCouncil(g);
   const agents = layer => layer.subagents?.agentOverrides ?? {};
   const override = role => ({ ...agents(preset)[role], ...agents(project)[role] });
   const judges = [...members, chair, g.closureReview?.model,
     ...Object.keys({ ...agents(preset), ...agents(project) }).map(role => override(role).model)];
-  const source = key => `${Object.hasOwn(project.piGauntlet ?? {}, key.split(".")[1]) ? "repo" : "preset"} ${key}`;
+  const source = key => `${Object.hasOwn(repoBlock ?? {}, key.split(".")[1]) ? "repo" : "preset"} ${key}`;
   return { g, members, chair, judges, override, source, projectAgents: agents(project), checks: verification(root) };
 }
 
@@ -68,10 +69,10 @@ function baseline({ role, slot }, config, session, user) {
   const agentKey = `subagents.agentOverrides.${role}`;
   const seat = role === "spec-council-member";
   const escalated = slot === "escalation";
-  const special = escalated ? ["piGauntlet.escalationLoop.implModel", g.escalationLoop?.implModel]
-    : seat ? [`piGauntlet.specCouncil.members[${slot}]`, members[slot]]
-    : role === "spec-council-synthesizer" ? ["piGauntlet.specCouncil.chair", chair]
-    : role === "conformance-reviewer" ? ["piGauntlet.closureReview.model", g.closureReview?.model] : null;
+  const special = escalated ? ["gauntlet.escalationLoop.implModel", g.escalationLoop?.implModel]
+    : seat ? [`gauntlet.specCouncil.members[${slot}]`, members[slot]]
+    : role === "spec-council-synthesizer" ? ["gauntlet.specCouncil.chair", chair]
+    : role === "conformance-reviewer" ? ["gauntlet.closureReview.model", g.closureReview?.model] : null;
   const deployKey = special?.[0] ?? `${agentKey}.model`;
   const thinkingMode = special ? escalated ? "call-site suffix" : "call-site suffix only; pinned xhigh" : `${agentKey}.thinking`;
   const phase = escalated || role.startsWith("spec-council-") ? null : role === "plan-writer" ? "plan"
@@ -79,7 +80,7 @@ function baseline({ role, slot }, config, session, user) {
   const choices = [[user, "user"]];
   if (special) choices.push([special[1], source(deployKey)]);
   if (!seat && !escalated) choices.push([agent.model, `${projectAgents[role]?.model ? "repo" : "preset"} ${agentKey}.model`]);
-  if (phase) choices.push([resolvePhaseModels(g).phaseModels[phase], source(`piGauntlet.phaseModels.${phase}`)]);
+  if (phase) choices.push([resolvePhaseModels(g).phaseModels[phase], source(`gauntlet.phaseModels.${phase}`)]);
   choices.push([session, "session"]);
   const [model, baselineSource] = choices.find(([value]) => value !== undefined && value !== null) ?? [null, null];
   const thinking = !special && !user && agent.thinking;

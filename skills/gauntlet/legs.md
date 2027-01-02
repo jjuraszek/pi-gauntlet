@@ -44,12 +44,12 @@ full parsed `IDENTITY`; canonicalize paths before the home comparison. Keep thes
 | `Rules:` | Repo-relative files from the rules walk below |
 
 Read each primary's first-found overrides using the ladder above. Read its
-`.pi/settings.json` by file and apply the existing preset rules in
-`../../extensions/lib/gauntlet-settings.ts`: repo top-level piGauntlet keys replace
-preset keys wholesale; absent keys fall through. Missing configuration uses defaults.
+`.pi/settings.json` by file and combine it with the preset by
+[settings precedence](brainstorm/settings-precedence.md#the-rule).
+Missing configuration uses defaults.
 Keep flow policy (council, grants, tracker, response channels, finish choice and
-home flow guards) under home `.pi/settings.json#piGauntlet` and home overrides.
-Never use `gauntlet_setting` for companions or add a `piGauntlet.*` key.
+home flow guards) under home `.pi/settings.json#gauntlet` and home overrides.
+Never use `gauntlet_setting` for companions or add a `gauntlet.*` key.
 
 ### Record portable templates
 
@@ -79,7 +79,7 @@ Record only the contract fields authorized by the creator; never record a produc
   `doc/specs`, `docs/specs`; derive plan directories with `planDirsFor`.
   Never read `planDirs` as settings input. Choose the leg's spec directory by the
   existing spec-location convention. Keep plan and ledger home-owned.
-- Verification: retain commands from `# shared` `## verification`, plus merged `piGauntlet.verifyBeforeShip`. Preserve templates
+- Verification: retain commands from `# shared` `## verification`, plus merged `gauntlet.verifyBeforeShip`. Preserve templates
   describing execution against the leg's worktree or primary.
 
 Follow `worktrees.md` once per member with explicit `$ROOT` = primary and

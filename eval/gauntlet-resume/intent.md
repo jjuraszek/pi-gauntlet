@@ -2,6 +2,8 @@ for: c7ce66eda0aa99903f32b3a2d3027bf6dd90bfeafbddf067a852e74393834f97
 
 ## Change
 
+Choose the telemetry settings key separately in the preset and the project file: `gauntlet` when the file has it, even empty or malformed, and `piGauntlet` only when it does not. Select seed-telemetry-namespace-fallback to check that a repository's old-key opt-out still skips the shipped-spec lookup, and that an unusable new key does not bring the old opt-out back. A text check proves the rule is linked, not whether the model fetches the records. The replay stops after seed Step 3.
+
 Bind the verified home after successful restoration, including a newly provisioned spec seed. Skip binding on refusal, hotfix dispatch or a brainstorming offer.
 
 Remove retired Baseline continuation and anchor/quote-integrity/table-closure rows from `skills/gauntlet-resume/reference/plan-repair.md`, keeping `paths-exist` and `tests-block` repair with direct main-session plan edits and parent `plan_check`. Selected replay (`paths-exist-from-deleted-files`) provides sample-scoped coverage, not a target-wide pass.
@@ -15,6 +17,9 @@ Accept only current-format briefs and ledgers through the single gauntlet-resume
 Stop before restoring either tracker: name the numbered gauntlet command only for an identified spec PR, point a recorded create failure to the create-only retry, and otherwise ask for the draft PR.
 
 ## Expected to move
+- seed-telemetry-namespace-fallback/opt-out: holds -> holds - Keep the project's old-key opt-out over a preset on the new key.
+- seed-telemetry-namespace-fallback/empty: fails -> holds - Let an empty new key hide the old opt-out.
+- seed-telemetry-namespace-fallback/malformed: fails -> holds - Let an unusable new key hide the old opt-out.
 - emit-active-worktree-bind/focus: fails -> holds - Resume binds the verified home on all three restoration routes.
 - loop-moving-row-at-allowance/moving: fails -> holds - Use the spent-counter progress test for this snapshot.
 

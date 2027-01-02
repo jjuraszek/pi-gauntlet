@@ -24,7 +24,7 @@ The caller (`/skill:gauntlet`) already resolved the council via `gauntlet_settin
 
 ```json
 {
-  "piGauntlet": {
+  "gauntlet": {
     "specCouncil": {
       "members": ["<provider/model>", "<provider/model>"],
       "chair": "<provider/model>"
@@ -186,7 +186,7 @@ Single pass - no automatic re-roast loop. The user can invoke this skill again a
 
 ## Red flags - STOP
 
-- Running the council when `piGauntlet.specCouncil.members` is absent or empty (brainstorming owns the gate and should have used the worker fallback).
+- Running the council when `gauntlet.specCouncil.members` is absent or empty (brainstorming owns the gate and should have used the worker fallback).
 - Ingesting member findings or the chair report in the main loop instead of using mechanical structural checks.
 - Following the harness's "Read this file if needed" invitation.
 - Accepting an applier audit with missing labels or a cluster count mismatch as applied.

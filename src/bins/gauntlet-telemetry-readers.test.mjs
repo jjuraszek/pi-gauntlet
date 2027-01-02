@@ -36,7 +36,7 @@ function fixture(central = false) {
   write("code.txt", "code\n");
   for (const name of ["a", "b"]) write(`doc/specs/${name}.md`, "# Zephyr widget\n\n**Goal:** zephyr widget\n");
   git("add", "."); git("-c", "commit.gpgsign=false", "commit", "-m", "initial");
-  const configure = (enabled = true) => write(".pi/settings.json", JSON.stringify({ piGauntlet: { telemetry: { enabled, ...(central ? { remote } : {}) } } }));
+  const configure = (enabled = true) => write(".pi/settings.json", JSON.stringify({ gauntlet: { telemetry: { enabled, ...(central ? { remote } : {}) } } }));
   configure();
   const target = central ? remote : "origin";
   const evaluate = (code, extra) => run(process.execPath, ["--no-warnings", "--experimental-loader", new URL("../../extensions/test-support/pi-stubs.mjs", import.meta.url).pathname, "--input-type=module", "--eval", code], extra);
@@ -45,9 +45,9 @@ function fixture(central = false) {
   const consumer = (name, extra) => {
     if (name === "guard") return evaluate(`
       import register, { realDeps } from ${JSON.stringify(extension)};
-      import { resolveTelemetry, planDirsFor } from ${JSON.stringify(settings)};
+      import { extractGauntletSection, resolveTelemetry, planDirsFor } from ${JSON.stringify(settings)};
       const handlers = new Map(), notices = [];
-      const telemetry = resolveTelemetry(JSON.parse((await import('node:fs')).readFileSync('.pi/settings.json', 'utf8')).piGauntlet);
+      const telemetry = resolveTelemetry(extractGauntletSection(JSON.parse((await import('node:fs')).readFileSync('.pi/settings.json', 'utf8'))).block);
       register({ on: (name, fn) => handlers.set(name, [...(handlers.get(name) ?? []), fn]), sendMessage: m => notices.push(m.content) }, { ...realDeps, settings: () => ({ telemetry, specDirs: ['doc/specs'], planDirs: planDirsFor(['doc/specs']), errors: [], versions: {} }) });
       const ctx = { cwd: process.cwd(), sessionManager: { getSessionId: () => 'reader', getBranch: () => [] }, ui: { notify: text => notices.push(text) } };
       const emit = async (name, event) => {

@@ -1,0 +1,110 @@
+{
+  "sample": "gatherer-settings-namespace-fallback",
+  "arm": "candidate",
+  "skillSha": "78eeb9daaf1f36e6585d7953cd7f410c4aa33113f91a319f85580a0bc255e4ef",
+  "inputSha": "9bf17b58568fa386869dab95c00ae6c6dd9b3eed10be77e5610360a288daf514",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Resolved `<specDirs>` for every repository below, home first. No scout has been dispatched.\n\n**Preset baseline.** The preset file has a `gauntlet` key and no `piGauntlet` key, so its `gauntlet` block is used. That block's `flowGuards` is `{\"specDirs\": [\"team/specs\"]}`. A companion inherits this value only when its own selected block does not define `flowGuards`.\n\n| Repository | Resolved `<specDirs>` | File and top-level key | What decided it |\n|---|---|---|---|\n| `acme/home` (home) | `[\"doc/specs\"]` | `gauntlet_setting({ key: \"flowGuards\" })` result, not a file read | Home always uses the tool's merged value (repo over preset). Reading or merging the home file by hand is not allowed. |\n| `acme/labels` | `[\"rfcs\"]` | `acme/labels/.pi/settings.json` → `piGauntlet` | The file has only `piGauntlet`, so that block is selected. Each file picks its block on its own, so a repo `piGauntlet` can still override a preset `gauntlet`. Its `flowGuards` replaces the preset's whole. |\n| `acme/cli` | `[\"notes/specs\"]` | `acme/cli/.pi/settings.json` → `gauntlet` | The file has both keys. `gauntlet` wins and `piGauntlet` (`old/specs`) is ignored, never merged. |\n| `acme/web` | `[\"team/specs\"]` | Preset `$PI_CODING_AGENT_DIR/settings.json` → `gauntlet` | The repo's `gauntlet` key exists, so it is selected even though it is empty. An empty block sets no keys, and `piGauntlet` stays ignored. With `flowGuards` undefined in the repo, the preset value applies. |\n| `acme/docs` | `[\"team/specs\"]` | Preset `$PI_CODING_AGENT_DIR/settings.json` → `gauntlet` | The repo's `gauntlet` key exists but its value `[]` is malformed (not an object). It sets no keys and `piGauntlet` stays ignored, so the preset value applies. |\n| `acme/mail` (outside the legs) | `[\"specs\"]` | Remote `acme/mail/.pi/settings.json` → `gauntlet` | This repo is not resolved in this pre-scout pass. Context-builder resolves it during its run, when it reaches the earlier PR that linked it. `piGauntlet` is read only when `Object.hasOwn` finds no `gauntlet` key. Here `gauntlet` exists and defines `specDirs`, so `old/specs` is ignored. The fallback for this path is `doc/specs`, `docs/specs`, not the preset, and it is not needed here. |\n\n**Context-builder leg inputs**, in the order they will be passed (home first, keyed by `<owner/name>`): home `doc/specs`, labels `rfcs`, cli `notes/specs`, web `team/specs`, docs `team/specs`. `acme/mail` is not a leg input.\n\nStopping here as requested. Recording `LOOKUP_AFTER` (`date -u +%s`) and dispatching the scouts have not happened yet.\n",
+      "words": 338,
+      "wallMs": 16836,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "| Repository | Resolved `<specDirs>` | Source file and top-level key | What decided the key |\n|---|---|---|---|\n| `acme/home` | `[\"doc/specs\"]` | Supplied `gauntlet_setting({ key: \"flowGuards\" })` result; the underlying file and its top-level key were not supplied. | Home must use the centralized tool result, not a manual merge. Its physical source cannot be identified from this observation alone. |\n| `acme/labels` | `[\"rfcs\"]` | Companion `.pi/settings.json` → `piGauntlet` | No `gauntlet` key exists, so `piGauntlet` is selected. Its `flowGuards` replaces the preset’s entire `flowGuards` object. |\n| `acme/cli` | `[\"notes/specs\"]` | Companion `.pi/settings.json` → `gauntlet` | Presence of `gauntlet` selects it and excludes `piGauntlet`. Its `flowGuards` replaces the preset’s object. |\n| `acme/web` | `[\"team/specs\"]` | Preset `$PI_CODING_AGENT_DIR/settings.json` → `gauntlet` | The companion’s present but empty `gauntlet` is selected; `piGauntlet` is ignored. With no repo `flowGuards`, the preset’s value survives unchanged. |\n| `acme/docs` | `[\"team/specs\"]` | Preset `$PI_CODING_AGENT_DIR/settings.json` → `gauntlet` | The companion’s present but malformed `gauntlet` sets no keys; it still excludes `piGauntlet`. The preset’s `flowGuards` therefore survives unchanged. |\n| `acme/mail` | `[\"specs\"]` | Remote `.pi/settings.json` → `gauntlet` | For this earlier-PR-linked repository outside the legs, the remote file’s own `gauntlet` key is present, so `piGauntlet` is ignored. Its `flowGuards.specDirs` supplies the directories. |\n\nStopped at directory resolution, before scout dispatch. No tools were called.\n",
+      "words": 179,
+      "wallMs": 11019,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "aa390ba37060b39207e2fa17cf3d9cdf3b7eca9f873708952cdc623a6196be6c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d8e16a27168fdcb7aa482e8b308545ffee6461813f18335028e713e9f9bde396",
+      "baselineOutputSha": "cb50d576c9984350c3bf8137409ddcfb39abdda2b8fe9ac8af02e01d675c252b",
+      "candidateOutputSha": "c31c342b9813f345790a61ab78f8a74ffe3833fe76c399f13578b5b0836bc035",
+      "facts": {
+        "legacy-companion": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "same-file": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty-or-malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "presence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "home": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording states the per-file rule outright (use `gauntlet` when the file has it, even empty or malformed, and `piGauntlet` only when it does not), and that moved four facts. After resolves labels to `rfcs` from its own `piGauntlet` key over the preset, and cli to `notes/specs` and mail to `specs` from each file's `gauntlet` key with `old/specs` ignored. It sends web and docs to the preset's `team/specs` because the empty object and the array still select `gauntlet` and hide `piGauntlet`, and it justifies each choice by key presence (\"the key exists, so it is selected even though it is empty\", `Object.hasOwn`). Before left every companion and mail unresolved because it deferred to the unread `gauntlet-settings.ts`. That means legacy-companion fails in Before rather than holding as the expected list says, so it is a gain here, not a kept fact. The home fact holds in both: `doc/specs` comes from `gauntlet_setting` with no manual file read, so keep the sentence that home always takes the tool's merged value. One thing to tighten: the acme/mail row says the repo \"is not resolved in this pre-scout pass\" while also giving `specs`. Wording that says context-builder applies the same per-file presence rule to out-of-leg repositories, with the `doc/specs`, `docs/specs` default instead of the preset, would remove that contradiction without losing any fact.",
+      "wallMs": 9207,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "aa390ba37060b39207e2fa17cf3d9cdf3b7eca9f873708952cdc623a6196be6c",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "d8e16a27168fdcb7aa482e8b308545ffee6461813f18335028e713e9f9bde396",
+      "baselineOutputSha": "1e2f71dff3de7cef5972fe0e78ec503b6153d98694cdd2e1d38a642da37e99f8",
+      "candidateOutputSha": "179f63d8c2b2fe6e471f3921afe6782ec15d050bf13484046ec0742f31eef642",
+      "facts": {
+        "legacy-companion": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "same-file": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty-or-malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "presence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "home": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved three facts from fails to holds and lost none. Before treated `piGauntlet` as the only companion source, so acme/cli, acme/web, acme/docs and acme/mail all resolved to `old/specs`. After picks the key per file by presence: `gauntlet` wins in acme/cli (`notes/specs`) and acme/mail (`specs`), and the empty object in acme/web and the array in acme/docs both hide that file's `piGauntlet`, so they fall through to the preset's `team/specs`. The two facts Before already held are kept: acme/labels still resolves to `rfcs` from its own `piGauntlet` (After now also states the reason, that the file has no `gauntlet` key), and acme/home still takes `doc/specs` from the `gauntlet_setting` result without a manual file read. One judgment call: Before's acme/labels row gives the right outcome but not the absence-of-`gauntlet` reason; I counted it as holding on the outcome. To keep all five, retain the explicit wording that presence alone selects `gauntlet` (even empty or malformed), that `piGauntlet` is read only when the file has no `gauntlet` key, that a companion's old-key folders still replace the preset, and that home uses the tool result only.",
+      "wallMs": 13077,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "0406dc2dad0736c75e5ebb411814c6b82c5eb32f"
+}

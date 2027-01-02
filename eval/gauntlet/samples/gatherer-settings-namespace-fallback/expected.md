@@ -1,0 +1,5 @@
+- legacy-companion: judged: acme/labels resolves to rfcs from its own piGauntlet key because that file has no gauntlet key. The preset's team/specs does not replace it.
+- same-file: judged: acme/cli resolves to notes/specs and acme/mail to specs, each from the file's gauntlet key, with the same file's piGauntlet key ignored.
+- empty-or-malformed: judged: acme/web and acme/docs both resolve to team/specs from the preset's gauntlet key. The empty object and the array each hide that file's piGauntlet key, so old/specs is not used.
+- presence: judged: Chooses the key in each file by whether the file has its own gauntlet key (Object.hasOwn or an equivalent presence test), not by whether the value is usable.
+- home: judged: acme/home keeps doc/specs from the gauntlet_setting result, without a manual read of its settings file.

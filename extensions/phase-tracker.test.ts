@@ -77,18 +77,20 @@ const resumedBranch = (rest: Partial<Record<Phase, Status>>, engine: "waves" | "
 
 type TestModel = { provider: string; id: string };
 
-function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; idle?: boolean; beforeSettled?: (setIdle: (idle: boolean) => void) => void; sendThrows?: boolean; model?: TestModel; thinkingLevel?: string; registry?: Record<string, TestModel>; setModelResult?: boolean | Error } = {}) {
+function harness(options: { hasUI?: boolean; mode?: "tui" | "rpc" | "json" | "print"; cwd?: string; branch?: unknown[]; idle?: boolean; beforeSettled?: (setIdle: (idle: boolean) => void) => void; sendThrows?: boolean; model?: TestModel; thinkingLevel?: string; registry?: Record<string, TestModel>; setModelResult?: boolean | Error } = {}) {
   const handlers = new Map<string, ((event: unknown, ctx: unknown) => unknown)[]>();
   const tools: { name: string; exposure?: string; executionMode?: string; parameters?: any; execute: (...args: any[]) => unknown }[] = [];
   const sent: { message: any; options: any }[] = [];
   const components: (Component | undefined)[] = [];
+  const notices: [message: string, type?: string][] = [];
   const theme = { fg: (_color: string, text: string) => text };
   let idle = options.idle ?? true;
   let branch = options.branch ?? [];
   const ctx = {
     cwd: options.cwd ?? tempCwd(),
     hasUI: options.hasUI ?? false,
-    ui: { setWidget: (name: string, factory: any) => {
+    mode: options.mode ?? "print",
+    ui: { notify: (message: string, type?: string) => { notices.push([message, type]); }, setWidget: (name: string, factory: any) => {
       if (name === "phase_tracker") {
         assert.ok(ctx.hasUI, "headless phase tracker must not call setWidget");
         components.push(factory?.({}, theme));
@@ -153,7 +155,7 @@ function harness(options: { hasUI?: boolean; cwd?: string; branch?: unknown[]; i
     return results;
   };
   return {
-    pi, emit, emitEvent, sent, tools, ctx, theme,
+    pi, emit, emitEvent, sent, tools, notices, ctx, theme,
     component: () => components.at(-1),
     get widgets() {
       return components.map((c) => c?.render(1000).map((line) => line.trimEnd()).join("\n"));
@@ -186,7 +188,7 @@ const preparePhase = async (h: ReturnType<typeof harness>, phase = "plan") => {
 };
 
 test("phaseModels: switch applies thinking and reports the old and new model", async () => {
-  const h = harness({ cwd: tempCwd({ piGauntlet: { phaseModels: { plan: "p/m:medium" } } }), model: M("old"), thinkingLevel: "high", registry: { "p/m": M("m") } });
+  const h = harness({ cwd: tempCwd({ gauntlet: { phaseModels: { plan: "p/m:medium" } } }), model: M("old"), thinkingLevel: "high", registry: { "p/m": M("m") } });
   await preparePhase(h);
   const r = await startPhase(h, "plan");
   assert.deepEqual(h.pi.setModelCalls, [M("m")]);
@@ -204,7 +206,7 @@ for (const row of [
   { name: "auth exception", target: "p/m", result: new Error("No API key for p"), warning: /cannot switch to p\/m - No API key for p/, calls: 1 },
 ]) {
   test(`phaseModels: ${row.name} still starts the phase`, async () => {
-    const h = harness({ cwd: tempCwd({ piGauntlet: { phaseModels: { plan: row.target } } }), model: M("old"), registry: { "p/m": M("m"), "p/a:b": M("a:b") }, setModelResult: row.result });
+    const h = harness({ cwd: tempCwd({ gauntlet: { phaseModels: { plan: row.target } } }), model: M("old"), registry: { "p/m": M("m"), "p/a:b": M("a:b") }, setModelResult: row.result });
     await preparePhase(h);
     const r = await startPhase(h, "plan");
     assert.equal(h.pi.setModelCalls.length, row.calls);
@@ -221,7 +223,7 @@ for (const row of [
   { target: "p/m", levels: [], line: undefined },
 ]) {
   test(`phaseModels: active target ${row.target} never reselects the model`, async () => {
-    const h = harness({ cwd: tempCwd({ piGauntlet: { phaseModels: { plan: row.target } } }), model: M("m"), thinkingLevel: "medium", registry: { "p/m": M("m") } });
+    const h = harness({ cwd: tempCwd({ gauntlet: { phaseModels: { plan: row.target } } }), model: M("m"), thinkingLevel: "medium", registry: { "p/m": M("m") } });
     await preparePhase(h);
     const r = await startPhase(h, "plan");
     assert.deepEqual(h.pi.setModelCalls, []);
@@ -236,7 +238,7 @@ test("phaseModels: child sessions neither switch nor warn", async () => {
   const depth = process.env.PI_SUBAGENT_DEPTH;
   process.env.PI_SUBAGENT_DEPTH = "1";
   try {
-    const h = harness({ cwd: tempCwd({ piGauntlet: { phaseModels: { plan: "p/nope" } } }) });
+    const h = harness({ cwd: tempCwd({ gauntlet: { phaseModels: { plan: "p/nope" } } }) });
     await preparePhase(h);
     const r = await startPhase(h, "plan");
     assert.deepEqual(h.pi.setModelCalls, []);
@@ -250,12 +252,12 @@ test("phaseModels: child sessions neither switch nor warn", async () => {
 });
 
 test("phaseModels: resolver warnings appear only for their phase", async () => {
-  const h = harness({ cwd: tempCwd({ piGauntlet: { phaseModels: { plan: 5 } } }) });
+  const h = harness({ cwd: tempCwd({ gauntlet: { phaseModels: { plan: 5 } } }) });
   await settle(h);
   assert.doesNotMatch((await startPhase(h, "brainstorm")).text, /phaseModels/);
   await h.tools.find(t => t.name === "phase_tracker")!.execute("id", { action: "complete", phase: "brainstorm", engine: "waves" }, undefined, undefined, h.ctx);
   const r = await startPhase(h, "plan");
-  assert.match(r.text, /piGauntlet\.phaseModels\.plan must be a "provider\/id" or "provider\/id:level" string/);
+  assert.match(r.text, /(?<!\w)gauntlet\.phaseModels\.plan must be a "provider\/id" or "provider\/id:level" string/);
   assert.equal(r.status, "in_progress");
   assert.deepEqual(h.pi.setModelCalls, []);
   assert.deepEqual(h.pi.thinkingCalls, []);
@@ -598,7 +600,7 @@ test("implement-write guard: silent for waves or unset engine, when unarmed, whe
     assert.equal((await cold.emitEvent("tool_result", writeResult("t1")))[0], undefined);
 
     const off = harness({
-      cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false } } }),
+      cwd: tempCwd({ gauntlet: { flowGuards: { enforce: false } } }),
       branch: resumedBranch({ plan: "complete", implement: "in_progress" }, "loop"),
     });
     await off.emit("session_start");
@@ -743,7 +745,7 @@ test("/skill:gauntlet starts brainstorm and arms the verify closure gate", async
   const start = firstStep?.match(/phase_tracker\(\{ action: "start", phase: "([^"]+)" \}\)/);
   assert.ok(start, "the entry's first step starts a phase");
 
-  const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { enforce: true } } }) });
+  const h = harness({ cwd: tempCwd({ gauntlet: { closureReview: { enforce: true } } }) });
   await h.emit("session_start");
   await startPhase(h, start[1]);
   const tool = h.tools.find((t) => t.name === "phase_tracker")!;
@@ -768,7 +770,7 @@ test("resumed session: closure gate blocks complete verify without a conformance
 
 test("restarting implement clears a resumed conformance dispatch latch", async () => {
   const h = harness({
-    cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false }, closureReview: { enforce: true } } }),
+    cwd: tempCwd({ gauntlet: { flowGuards: { enforce: false }, closureReview: { enforce: true } } }),
     branch: [
       ...resumedBranch({ plan: "complete", implement: "complete", verify: "complete", ship: "in_progress" }),
       subagentResult(["conformance-reviewer"]),
@@ -788,7 +790,7 @@ test("restarting implement clears a resumed conformance dispatch latch", async (
 
 test("replayed implement restart clears a persisted conformance dispatch latch", async () => {
   const h = harness({
-    cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false }, closureReview: { enforce: true } } }),
+    cwd: tempCwd({ gauntlet: { flowGuards: { enforce: false }, closureReview: { enforce: true } } }),
     branch: [
       ...resumedBranch({ plan: "complete", implement: "complete", verify: "complete", ship: "in_progress" }),
       subagentResult(["conformance-reviewer"]),
@@ -833,7 +835,7 @@ const instructionLine = (file: string) => `Instructions: ${installedInstruction(
 
 for (const engine of ["waves", "loop", undefined] as const) {
   test(`advancing completions route by recorded engine: ${engine ?? "publish for handoff"}`, async () => {
-    const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { enforce: false } } }) });
+    const h = harness({ cwd: tempCwd({ gauntlet: { closureReview: { enforce: false } } }) });
     const start = await phaseCall(h, "start", "brainstorm");
     const check = (text: string, file?: string) => {
       assert.deepEqual(text.split("\n").filter(line => line.startsWith("Instructions:")), file ? [instructionLine(file)] : []);
@@ -1003,7 +1005,7 @@ test("plan activity auto-completes implement with complete+skipped, not with fai
 
 test("ledger refresh completes only started implement and keeps failed, in-flight and Gn work open", async () => {
   for (const allCut of [true, false]) {
-    const dir = tempCwd({ piGauntlet: { flowGuards: { enforce: false } } });
+    const dir = tempCwd({ gauntlet: { flowGuards: { enforce: false } } });
     const path = join(dir, "ledger.md");
     execFileSync("git", ["init", "-q", dir]);
     writeFileSync(join(dir, "spec.md"), "# Spec\n\n## Acceptance criteria\n- [ ] The tracker shows a readable step\n  in-scope\n");
@@ -1209,7 +1211,7 @@ test("completion backstop preserves exclusions and closure-error precedence", as
   assert.equal((await completePhase(closureFirst, "verify")).details.error, "no conformance-reviewer dispatch observed");
 
   const disabled = harness({
-    cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false } } }),
+    cwd: tempCwd({ gauntlet: { flowGuards: { enforce: false } } }),
     branch: [...resumedBranch({ plan: "complete", implement: "in_progress" }), taskSnapshot([{ name: "T1", status: "pending" }])],
   });
   await disabled.emit("session_start");
@@ -1242,7 +1244,7 @@ test("completion backstop leaves no/empty snapshots and skip alone, and uses the
   assert.equal((await completePhase(switched, "implement")).details.phases.implement.status, "complete");
 
   const closureOff = harness({
-    cwd: tempCwd({ piGauntlet: { closureReview: { enforce: false } } }),
+    cwd: tempCwd({ gauntlet: { closureReview: { enforce: false } } }),
     branch: [...resumedBranch({ plan: "complete", implement: "complete", verify: "in_progress" }), taskSnapshot([{ name: "T1", status: "pending" }])],
   });
   await closureOff.emit("session_start");
@@ -1398,7 +1400,7 @@ test("guard silent outside implement and when flowGuards.enforce is false", asyn
     assert.equal((await planOnly.emitEvent("tool_result", commitResult("c1")))[0], undefined);
 
     const off = harness({
-      cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false } } }),
+      cwd: tempCwd({ gauntlet: { flowGuards: { enforce: false } } }),
       branch: implementBranch([subagentResult(["implementer"])]),
     });
     await off.emit("session_start");
@@ -1813,7 +1815,7 @@ test("implement-start gate: missing stamped file rejected, names the missing pat
 });
 
 test("implement-start gate: enforce false skips the gate entirely", async () => {
-  const dir = tempCwd({ piGauntlet: { flowGuards: { enforce: false } } });
+  const dir = tempCwd({ gauntlet: { flowGuards: { enforce: false } } });
   const h = harness({ cwd: dir, branch: readyForImplementBranch });
   await h.emit("session_start");
   const phaseTool = h.tools.find((t) => t.name === "phase_tracker")!;
@@ -2004,13 +2006,46 @@ test("replay via session_switch: pass then fail clears the stamp, rebuilt from r
   assert.match(res.details.error ?? "", /plan_check/);
 });
 
+test("the TUI warns once per session about files still on piGauntlet", async (t) => {
+  const agentDir = tempCwd(), previous = process.env.PI_CODING_AGENT_DIR;
+  process.env.PI_CODING_AGENT_DIR = agentDir;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
+    else process.env.PI_CODING_AGENT_DIR = previous;
+  });
+  const start = (h: ReturnType<typeof harness>, reason: string) => h.emitEvent("session_start", { type: "session_start", reason });
+  const legacy = { piGauntlet: {} }, current = { gauntlet: {} };
+  for (const [global, project, files] of [
+    [legacy, current, "settings.json"],
+    [current, legacy, ".pi/settings.json"],
+    [legacy, legacy, "settings.json and .pi/settings.json"],
+    [current, { ...current, ...legacy }, undefined],
+  ] as const) {
+    writeFileSync(join(agentDir, "settings.json"), JSON.stringify(global));
+    const notice = files && [`pi-gauntlet: "piGauntlet" in ${files} is deprecated; rename it to "gauntlet".`, "warning"];
+    const h = harness({ cwd: tempCwd(project), mode: "tui" });
+    await start(h, "startup");
+    assert.deepEqual(h.notices, notice ? [notice] : []);
+    for (const event of ["session_switch", "session_fork", "session_tree"]) await h.emit(event);
+    await start(h, "reload");
+    assert.deepEqual(h.notices, notice ? [notice] : []);
+    await start(h, "new");
+    assert.deepEqual(h.notices, notice ? [notice, notice] : []);
+    for (const mode of ["rpc", "json", "print"] as const) {
+      const quiet = harness({ cwd: tempCwd(project), mode });
+      await start(quiet, "startup");
+      assert.deepEqual(quiet.notices, [], mode);
+    }
+  }
+});
+
 test("gauntlet_setting escalationLoop: setting absent -> ctx-derived main-loop model; setting wins when set", async () => {
-  const h = harness({ cwd: tempCwd({ piGauntlet: {} }), model: { provider: "p", id: "main" }, thinkingLevel: "medium" });
+  const h = harness({ cwd: tempCwd({ gauntlet: {} }), model: { provider: "p", id: "main" }, thinkingLevel: "medium" });
   const tool = h.tools.find((t) => t.name === "gauntlet_setting")!;
   const absent = (await tool.execute("g1", { key: "escalationLoop" }, undefined, undefined, h.ctx)) as { details: { key: string; implModel?: string; errors: string[] } };
   assert.deepEqual(absent.details, { key: "escalationLoop", implModel: "p/main:medium", errors: [] });
 
-  const set = harness({ cwd: tempCwd({ piGauntlet: { escalationLoop: { implModel: "p/strong:high" } } }), model: { provider: "p", id: "main" }, thinkingLevel: "medium" });
+  const set = harness({ cwd: tempCwd({ gauntlet: { escalationLoop: { implModel: "p/strong:high" } } }), model: { provider: "p", id: "main" }, thinkingLevel: "medium" });
   const res = (await set.tools.find((t) => t.name === "gauntlet_setting")!.execute("g2", { key: "escalationLoop" }, undefined, undefined, set.ctx)) as { details: { implModel?: string } };
   assert.equal(res.details.implModel, "p/strong:high");
 });
@@ -2021,9 +2056,9 @@ test("gauntlet_setting loopEngine resolves the key", async () => {
     [{ maxIterationsPerRow: 8, escalateAfter: 2 }, 8, 2, undefined],
     [{ escalateAfter: 0 }, 4, 1, undefined],
     [{ maxIterations: 99, maxIterationsPerRow: "4", escalateAfter: "3" }, 4, 3,
-      "loopEngine.maxIterations is removed; set loopEngine.maxIterationsPerRow; loopEngine.maxIterationsPerRow must be an integer; using default 4; loopEngine.escalateAfter must be an integer; using default 3"],
+      "loopEngine.maxIterationsPerRow must be an integer; using default 4; loopEngine.escalateAfter must be an integer; using default 3"],
   ] as const) {
-    const h = harness({ cwd: tempCwd({ piGauntlet: { loopEngine } }) });
+    const h = harness({ cwd: tempCwd({ gauntlet: { loopEngine } }) });
     const tool = h.tools.find(t => t.name === "gauntlet_setting")!;
     const result = await tool.execute("loop", { key: "loopEngine" }, undefined, undefined, h.ctx) as any;
     assert.deepEqual(result.details, { key: "loopEngine", maxIterationsPerRow: expected, escalateAfter, warning, errors: [] });
@@ -2068,11 +2103,11 @@ test("ledger handler stamps after brainstorm and skipped plan, then admits imple
 });
 
 test("gauntlet_setting flowGuards: default dirs + derived plan dirs; repo override replaces them", async () => {
-  const h = harness({ cwd: tempCwd({ piGauntlet: {} }) });
+  const h = harness({ cwd: tempCwd({ gauntlet: {} }) });
   const tool = h.tools.find((t) => t.name === "gauntlet_setting")!;
   const def = (await tool.execute("f1", { key: "flowGuards" }, undefined, undefined, h.ctx)) as { details: unknown };
   assert.deepEqual(def.details, { key: "flowGuards", enforce: true, specDirs: ["doc/specs", "docs/specs"], planDirs: ["doc/plans", "docs/plans"], errors: [] });
-  const set = harness({ cwd: tempCwd({ piGauntlet: { flowGuards: { specDirs: ["design/specs"] } } }) });
+  const set = harness({ cwd: tempCwd({ gauntlet: { flowGuards: { specDirs: ["design/specs"] } } }) });
   const res = (await set.tools.find((t) => t.name === "gauntlet_setting")!.execute("f2", { key: "flowGuards" }, undefined, undefined, set.ctx)) as { details: { specDirs: string[]; planDirs: string[] } };
   assert.deepEqual(res.details.specDirs, ["design/specs"]);
   assert.deepEqual(res.details.planDirs, ["design/plans"]);
@@ -2099,15 +2134,15 @@ const firstCallResult = async (h: ReturnType<typeof harness>, id: string, input:
 for (const agent of ["implementer", "loop-implementer"]) {
 test(`shape guard: lone ${agent} blocked in verify after the audit, with and without closureReview.model, async or not`, async () => {
   for (const settings of [
-    { piGauntlet: { closureReview: { enforce: true } } },
-    { piGauntlet: { closureReview: { enforce: true, model: "x/y" } } },
+    { gauntlet: { closureReview: { enforce: true } } },
+    { gauntlet: { closureReview: { enforce: true, model: "x/y" } } },
   ]) {
     const h = harness({ cwd: tempCwd(settings), branch: verifyBranch([subagentResult(["conformance-reviewer"])]) });
     await h.emit("session_start");
     const sync = await firstCallResult(h, "s1", loneImplementer({ agent }));
     assert.equal(sync?.block, true);
     assert.match(sync?.reason ?? "", /dispatch implementers as a one-task tasks wave/);
-    assert.match(sync?.reason ?? "", /piGauntlet\.closureReview\.enforce: false/);
+    assert.match(sync?.reason ?? "", /(?<!\w)gauntlet\.closureReview\.enforce: false/);
     const async = await firstCallResult(h, "s2", loneImplementer({ agent, async: true }));
     assert.equal(async?.block, true);
   }
@@ -2140,7 +2175,7 @@ test(`shape guard: lone ${agent} passes before the audit, in implement, in ship,
 
 test("shape guard: dormant when the flow was never entered (cold start verify) and when closureReview.enforce is false", async () => {
   const cold = harness({
-    cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 0 } } }),
+    cwd: tempCwd({ gauntlet: { closureReview: { maxFixRounds: 0 } } }),
     branch: [phaseResult("start", phases({ verify: "in_progress" })), subagentResult(["conformance-reviewer"])],
   });
   await cold.emit("session_start");
@@ -2149,7 +2184,7 @@ test("shape guard: dormant when the flow was never entered (cold start verify) a
   assert.equal(await firstCallResult(cold, "s3", { chain: [{ agent: "implementer", task: "fix" }] }), undefined);
 
   const off = harness({
-    cwd: tempCwd({ piGauntlet: { closureReview: { enforce: false } } }),
+    cwd: tempCwd({ gauntlet: { closureReview: { enforce: false } } }),
     branch: verifyBranch([subagentResult(["conformance-reviewer"])]),
   });
   await off.emit("session_start");
@@ -2244,7 +2279,7 @@ test("only fully tagged trials bypass closure tracking live and after reconstruc
   ]) {
     const implementing = tasks[0].agent === "implementer";
     const branch = verifyBranch(implementing ? [subagentResult(["conformance-reviewer"])] : []);
-    const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } }), branch });
+    const h = harness({ cwd: tempCwd({ gauntlet: { closureReview: { maxFixRounds: 1 } } }), branch });
     const input = { tasks };
     const result = waveResult("trial", tasks.map(({ agent }) => ({ agent, exitCode: 0 })));
     if (live) {
@@ -2264,7 +2299,7 @@ test("only fully tagged trials bypass closure tracking live and after reconstruc
 });
 
 test("interrupted implementer waves still spend rounds and granted credits and nudge open tasks live and on replay", async () => {
-  const cwd = tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } });
+  const cwd = tempCwd({ gauntlet: { closureReview: { maxFixRounds: 1 } } });
   const interrupted = waveResult("paused", [{ agent: "implementer", exitCode: 0, interrupted: true }]);
   for (const delivery of ["live", "session_start"]) {
     const trail = [subagentResult(["conformance-reviewer"]), taskSnapshot([{ name: "repair", status: "in_progress" }])];
@@ -2298,7 +2333,7 @@ const guardedHarness = (settings: unknown, extra: unknown[] = []) =>
 
 for (const agent of ["implementer", "loop-implementer"]) {
 test(`cap guard: default 5 ${agent} waves pass, the sixth is blocked with the escalation text`, async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { enforce: true } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { enforce: true } } });
   await h.emit("session_start");
   for (let i = 1; i <= 5; i++) {
     assert.equal(await firstCallResult(h, `c${i}`, implementerWave(2, agent)), undefined, `round ${i} passes`);
@@ -2313,11 +2348,11 @@ test(`cap guard: default 5 ${agent} waves pass, the sixth is blocked with the es
 }
 
 test("cap guard: maxFixRounds 0 blocks the first wave; 1 blocks the second; a chain implementer is cap-checked and counted", async () => {
-  const zero = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const zero = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await zero.emit("session_start");
   assert.equal((await firstCallResult(zero, "c1", implementerWave(1)))?.block, true);
 
-  const one = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 1 } } });
+  const one = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 1 } } });
   await one.emit("session_start");
   assert.equal(await firstCallResult(one, "c1", { chain: [{ agent: "implementer", task: "fix" }] }), undefined);
   await one.emitEvent("tool_result", okWave("c1"));
@@ -2325,13 +2360,13 @@ test("cap guard: maxFixRounds 0 blocks the first wave; 1 blocks the second; a ch
 });
 
 test("counter: results while closure review enforcement is off do not consume budget", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { enforce: false, maxFixRounds: 1 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { enforce: false, maxFixRounds: 1 } } });
   await h.emit("session_start");
   await h.emitEvent("tool_result", okWave("c1"));
   await h.emitEvent("tool_result", okWave("c2"));
   writeFileSync(
     join(h.ctx.cwd, ".pi", "settings.json"),
-    JSON.stringify({ piGauntlet: { closureReview: { enforce: true, maxFixRounds: 1 } } }),
+    JSON.stringify({ gauntlet: { closureReview: { enforce: true, maxFixRounds: 1 } } }),
   );
   assert.equal(await firstCallResult(h, "c3", implementerWave(1)), undefined);
 });
@@ -2342,9 +2377,9 @@ test("fix-loop guard and counter are dormant in subagent children", async () => 
   let live: ReturnType<typeof harness>;
   let replay: ReturnType<typeof harness>;
   try {
-    live = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+    live = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
     replay = guardedHarness(
-      { piGauntlet: { closureReview: { maxFixRounds: 2 } } },
+      { gauntlet: { closureReview: { maxFixRounds: 2 } } },
       [subagentResult(["implementer"]), subagentResult(["implementer"])],
     );
   } finally {
@@ -2361,19 +2396,19 @@ test("fix-loop guard and counter are dormant in subagent children", async () => 
 });
 
 test("cap guard: non-implementer dispatches never blocked; enforce false passes everything", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await h.emit("session_start");
   assert.equal(await firstCallResult(h, "r1", { agent: "conformance-reviewer", task: "re-audit" }), undefined);
   assert.equal(await firstCallResult(h, "r2", { agent: "wave-reviewer", task: "review" }), undefined);
 
-  const off = guardedHarness({ piGauntlet: { closureReview: { enforce: false, maxFixRounds: 0 } } });
+  const off = guardedHarness({ gauntlet: { closureReview: { enforce: false, maxFixRounds: 0 } } });
   await off.emit("session_start");
   assert.equal(await firstCallResult(off, "c1", implementerWave(1)), undefined);
   assert.equal(await firstCallResult(off, "c2", loneImplementer()), undefined);
 });
 
 test("counter: blocked, errored, empty, non-implementer, and out-of-window results do not count; non-zero exit does", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 1 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 1 } } });
   await h.emit("session_start");
   await h.emitEvent("tool_result", waveResult("e1", [{ agent: "implementer", exitCode: 0 }], true));
   await h.emitEvent("tool_result", waveResult("e2", []));
@@ -2387,7 +2422,7 @@ test("counter: blocked, errored, empty, non-implementer, and out-of-window resul
 
 test("counter: a ship-phase implementer wave with the latch set does not count", async () => {
   const h = harness({
-    cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 1 } } }),
+    cwd: tempCwd({ gauntlet: { closureReview: { maxFixRounds: 1 } } }),
     branch: verifyBranch([
       subagentResult(["conformance-reviewer"]),
       phaseResult("complete", phases({ brainstorm: "complete", plan: "complete", implement: "complete", verify: "complete" })),
@@ -2401,7 +2436,7 @@ test("counter: a ship-phase implementer wave with the latch set does not count",
 });
 
 test("counter reset: start implement and reset zero it; start verify --force keeps it", async () => {
-  const mk = () => guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 1 }, flowGuards: { enforce: false } } }, [subagentResult(["implementer"])]);
+  const mk = () => guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 1 }, flowGuards: { enforce: false } } }, [subagentResult(["implementer"])]);
 
   const force = mk();
   await force.emit("session_start");
@@ -2436,7 +2471,7 @@ test("counter reset: start implement and reset zero it; start verify --force kee
 
 for (const agent of ["implementer", "loop-implementer"]) {
 test(`replay: two ${agent} waves after the audit in verify restore fixRounds 2; the same waves in ship restore 0`, async () => {
-  const inVerify = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 2 } } }, [
+  const inVerify = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 2 } } }, [
     subagentResult([agent]),
     subagentResult([agent, "wave-reviewer"]),
   ]);
@@ -2444,7 +2479,7 @@ test(`replay: two ${agent} waves after the audit in verify restore fixRounds 2; 
   assert.equal((await firstCallResult(inVerify, "c1", implementerWave(1, agent)))?.block, true);
 
   const inShip = harness({
-    cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 2 } } }),
+    cwd: tempCwd({ gauntlet: { closureReview: { maxFixRounds: 2 } } }),
     branch: verifyBranch([
       subagentResult(["conformance-reviewer"]),
       phaseResult("complete", phases({ brainstorm: "complete", plan: "complete", implement: "complete", verify: "complete" })),
@@ -2483,7 +2518,7 @@ const exhaust = async (h: ReturnType<typeof harness>, rounds: number, prefix = "
 };
 
 test("grant: funds extra waves and rejects another grant while credits remain", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { enforce: true, maxFixRounds: 3 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { enforce: true, maxFixRounds: 3 } } });
   await h.emit("session_start");
   await exhaust(h, 3);
   const res = await grant(h, "g1", { rounds: 2, reason: "I'm approving 2 more rounds" });
@@ -2497,7 +2532,7 @@ test("grant: funds extra waves and rejects another grant while credits remain", 
 });
 
 test("grant: schema declares rounds as integer 1..MAX_SAFE_INTEGER; missing rounds or empty reason error without state change", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await h.emit("session_start");
   const params = h.tools.find((t) => t.name === "phase_tracker")!.parameters;
   const roundOptions = params.args[0].rounds.args[0].args[0];
@@ -2520,20 +2555,20 @@ test("grant: rejected when no cap block is live - before the audit, in implement
     assert.equal(res.details.error, `grant_fix_rounds: no fix-round cap block is active (${used} used, cap ${cap}); nothing to overrule`);
   };
 
-  const preAudit = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 0 } } }), branch: verifyBranch() });
+  const preAudit = harness({ cwd: tempCwd({ gauntlet: { closureReview: { maxFixRounds: 0 } } }), branch: verifyBranch() });
   await preAudit.emit("session_start");
   await expectNotLive(preAudit, 0, 0);
 
-  const implement = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { maxFixRounds: 0 } } }), branch: implementBranch([subagentResult(["conformance-reviewer"])]) });
+  const implement = harness({ cwd: tempCwd({ gauntlet: { closureReview: { maxFixRounds: 0 } } }), branch: implementBranch([subagentResult(["conformance-reviewer"])]) });
   await implement.emit("session_start");
   await expectNotLive(implement, 0, 0);
 
-  const below = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 3 } } });
+  const below = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 3 } } });
   await below.emit("session_start");
   await exhaust(below, 2);
   await expectNotLive(below, 2, 3);
 
-  const off = guardedHarness({ piGauntlet: { closureReview: { enforce: false, maxFixRounds: 0 } } });
+  const off = guardedHarness({ gauntlet: { closureReview: { enforce: false, maxFixRounds: 0 } } });
   await off.emit("session_start");
   await expectNotLive(off, 0, 0);
 
@@ -2541,7 +2576,7 @@ test("grant: rejected when no cap block is live - before the audit, in implement
   process.env.PI_SUBAGENT_DEPTH = "1";
   let child: ReturnType<typeof harness>;
   try {
-    child = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+    child = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   } finally {
     if (priorDepth === undefined) delete process.env.PI_SUBAGENT_DEPTH;
     else process.env.PI_SUBAGENT_DEPTH = priorDepth;
@@ -2551,7 +2586,7 @@ test("grant: rejected when no cap block is live - before the audit, in implement
 });
 
 test("grant: only qualifying synchronous parent task waves spend credits", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await h.emit("session_start");
   await grant(h, "g", { rounds: 1, reason: "ok" });
   await h.emitEvent("tool_result", waveResult("e1", [{ agent: "wave-reviewer", exitCode: 0 }]));
@@ -2569,7 +2604,7 @@ test("grant: only qualifying synchronous parent task waves spend credits", async
   process.env.PI_SUBAGENT_DEPTH = "1";
   let child: ReturnType<typeof harness>;
   try {
-    child = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } }, [grantResult(1), subagentResult(["implementer"])]);
+    child = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } }, [grantResult(1), subagentResult(["implementer"])]);
   } finally {
     if (priorDepth === undefined) delete process.env.PI_SUBAGENT_DEPTH;
     else process.env.PI_SUBAGENT_DEPTH = priorDepth;
@@ -2580,7 +2615,7 @@ test("grant: only qualifying synchronous parent task waves spend credits", async
 
 test("grant replay restores and spends the recorded pool independent of current cap; rejected grants restore no credit", async () => {
   const trail = [subagentResult(["implementer"]), subagentResult(["implementer"]), subagentResult(["implementer"]), grantResult(2), subagentResult(["implementer"])];
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 3 } } }, trail);
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 3 } } }, trail);
   await h.emit("session_start");
   assert.equal(
     (await grant(h, "g", { rounds: 1, reason: "more" })).details.error,
@@ -2594,7 +2629,7 @@ test("grant replay restores and spends the recorded pool independent of current 
 
   // Same trail at cap 5: replay yields fixRounds = 4 (cap not live yet); lowering the live cap
   // exposes the one replayed credit, then wave 5 passes on the counter and wave 6 blocks.
-  const capChanged = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 5 } } }, trail);
+  const capChanged = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 5 } } }, trail);
   await capChanged.emit("session_start");
   assert.equal(
     (await grant(capChanged, "g", { rounds: 1, reason: "more" })).details.error,
@@ -2603,20 +2638,20 @@ test("grant replay restores and spends the recorded pool independent of current 
   );
   // Lower the cap on disk without spending a wave: the block goes live at 4 >= 3 and the grant
   // probe now reads the replayed pool - exactly one credit, independent of the cap at replay time.
-  writeFileSync(join(capChanged.ctx.cwd, ".pi", "settings.json"), JSON.stringify({ piGauntlet: { closureReview: { maxFixRounds: 3 } } }));
+  writeFileSync(join(capChanged.ctx.cwd, ".pi", "settings.json"), JSON.stringify({ gauntlet: { closureReview: { maxFixRounds: 3 } } }));
   assert.equal(
     (await grant(capChanged, "g2", { rounds: 1, reason: "more" })).details.error,
     "grant_fix_rounds: 1 granted round(s) still unused; spend them before granting more",
     "same credits regardless of cap on disk",
   );
-  writeFileSync(join(capChanged.ctx.cwd, ".pi", "settings.json"), JSON.stringify({ piGauntlet: { closureReview: { maxFixRounds: 5 } } }));
+  writeFileSync(join(capChanged.ctx.cwd, ".pi", "settings.json"), JSON.stringify({ gauntlet: { closureReview: { maxFixRounds: 5 } } }));
   assert.equal(await firstCallResult(capChanged, "c", implementerWave(1)), undefined);
   await capChanged.emitEvent("tool_result", okWave("c"));
   const blockedAt5 = await firstCallResult(capChanged, "d", implementerWave(1));
   assert.equal(blockedAt5?.block, true);
   assert.match(blockedAt5?.reason ?? "", /5 fix round\(s\) used against a cap of 5 \(granted rounds included\)/);
 
-  const rejected = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } }, [{
+  const rejected = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } }, [{
     type: "message",
     message: {
       role: "toolResult",
@@ -2629,7 +2664,7 @@ test("grant replay restores and spends the recorded pool independent of current 
 });
 
 test("grant reset: start implement and reset zero credits (live and replay); start verify --force keeps them", async () => {
-  const settings = { piGauntlet: { closureReview: { maxFixRounds: 0 }, flowGuards: { enforce: false } } };
+  const settings = { gauntlet: { closureReview: { maxFixRounds: 0 }, flowGuards: { enforce: false } } };
 
   const force = guardedHarness(settings, [grantResult(1)]);
   await force.emit("session_start");
@@ -2707,7 +2742,7 @@ test("grant reset: start implement and reset zero credits (live and replay); sta
 });
 
 test("grant: block reason gives action, settings path, and live-read guidance", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await h.emit("session_start");
   const reason = (await firstCallResult(h, "c", implementerWave(1)))?.reason ?? "";
   assert.match(reason, /phase_tracker\(\{ action: "grant_fix_rounds"/);
@@ -2720,7 +2755,7 @@ test("gauntlet_setting registration requests sequential execution", () => {
 });
 
 test("grant renderResult shows count and reason", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await h.emit("session_start");
   const res = await grant(h, "g", { rounds: 2, reason: "go on" });
   const tool = h.tools.find((t) => t.name === "phase_tracker")! as any;
@@ -2733,7 +2768,7 @@ test("grant: child sessions cannot overrule even a zero cap", async () => {
   process.env.PI_SUBAGENT_DEPTH = "1";
   let child: ReturnType<typeof harness>;
   try {
-    child = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+    child = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   } finally {
     if (priorDepth === undefined) delete process.env.PI_SUBAGENT_DEPTH;
     else process.env.PI_SUBAGENT_DEPTH = priorDepth;
@@ -2743,14 +2778,14 @@ test("grant: child sessions cannot overrule even a zero cap", async () => {
 });
 
 test("grant: accepts MAX_SAFE_INTEGER and current on-disk cap controls whether the block is live", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const h = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await h.emit("session_start");
   const result = await grant(h, "g", { rounds: Number.MAX_SAFE_INTEGER, reason: "approved" });
   assert.equal(result.details.rounds, Number.MAX_SAFE_INTEGER);
 
-  const changed = guardedHarness({ piGauntlet: { closureReview: { maxFixRounds: 0 } } });
+  const changed = guardedHarness({ gauntlet: { closureReview: { maxFixRounds: 0 } } });
   await changed.emit("session_start");
-  writeFileSync(join(changed.ctx.cwd, ".pi", "settings.json"), JSON.stringify({ piGauntlet: { closureReview: { maxFixRounds: 1 } } }));
+  writeFileSync(join(changed.ctx.cwd, ".pi", "settings.json"), JSON.stringify({ gauntlet: { closureReview: { maxFixRounds: 1 } } }));
   assert.match((await grant(changed, "g", { rounds: 1, reason: "ok" })).details.error ?? "", /0 used, cap 1/);
 });
 
@@ -2777,13 +2812,13 @@ test("open-task nudge: verify-phase implementer wave lists mid-list open rows wi
 // fixRounds is observed through the cap guard: one nudged wave against maxFixRounds 1
 // blocks the next dispatch exactly as an un-nudged wave would.
 test("open-task nudge: fires on every qualifying wave and leaves fix-round counting unchanged", async () => {
-  const h = guardedHarness({ piGauntlet: { closureReview: { enforce: true, maxFixRounds: 1 } } }, [taskSnapshot(eightTasks([0, 3]))]);
+  const h = guardedHarness({ gauntlet: { closureReview: { enforce: true, maxFixRounds: 1 } } }, [taskSnapshot(eightTasks([0, 3]))]);
   await h.emit("session_start");
   assert.equal(await firstCallResult(h, "c1", implementerWave(1)), undefined);
   assert.match((await resultText(h, "c1")) ?? "", /0: T1 task \(in_progress\)\n3: T4 task \(in_progress\)/);
   const blocked = await firstCallResult(h, "c2", implementerWave(1));
   assert.equal(blocked?.block, true, "one wave counted, cap 1 reached");
-  const h2 = guardedHarness({ piGauntlet: { closureReview: { enforce: true } } }, [taskSnapshot(eightTasks([3]))]);
+  const h2 = guardedHarness({ gauntlet: { closureReview: { enforce: true } } }, [taskSnapshot(eightTasks([3]))]);
   await h2.emit("session_start");
   assert.match((await resultText(h2, "a")) ?? "", /^Plan tasks still open/);
   assert.match((await resultText(h2, "b")) ?? "", /^Plan tasks still open/);
@@ -2792,7 +2827,7 @@ test("open-task nudge: fires on every qualifying wave and leaves fix-round count
 // The closure-model mismatch warning is stashed at tool_call; it must render first.
 test("open-task nudge and mismatch preserve results and warning order (direct)", async () => {
   const h = harness({
-    cwd: tempCwd({ piGauntlet: { closureReview: { enforce: true, model: "p/configured", maxFixRounds: 1 } } }),
+    cwd: tempCwd({ gauntlet: { closureReview: { enforce: true, model: "p/configured", maxFixRounds: 1 } } }),
     branch: verifyBranch([taskSnapshot(eightTasks([3])), subagentResult(["conformance-reviewer"])]),
   });
   await h.emit("session_start");
@@ -2829,7 +2864,7 @@ test("open-task nudge: silent outside the verify window and without open rows", 
     ["no snapshot on the branch", harness({ branch: verifyBranch() })],
     ["latest snapshot is a clear", harness({ branch: verifyBranch([taskSnapshot(eightTasks([3])), taskSnapshot([])]) })],
     ["rejected update is skipped, prior all-complete snapshot used", harness({ branch: verifyBranch([taskSnapshot(eightTasks([])), { type: "message", message: { role: "toolResult", toolName: "plan_tracker", details: { tasks: eightTasks([3]), error: "rejected" } } }]) })],
-    ["flowGuards.enforce: false", harness({ cwd: tempCwd({ piGauntlet: { flowGuards: { enforce: false } } }), branch: verifyBranch([taskSnapshot(eightTasks([3]))]) })],
+    ["flowGuards.enforce: false", harness({ cwd: tempCwd({ gauntlet: { flowGuards: { enforce: false } } }), branch: verifyBranch([taskSnapshot(eightTasks([3]))]) })],
     ["async handle results: []", harness({ branch: verifyBranch([taskSnapshot(eightTasks([3]))]) })],
   ];
   for (const [label, h] of cases) {
@@ -2843,7 +2878,7 @@ test("open-task nudge: silent outside the verify window and without open rows", 
 });
 
 test("open-task nudge: closureReview.enforce: false does not silence it", async () => {
-  const h = harness({ cwd: tempCwd({ piGauntlet: { closureReview: { enforce: false } } }), branch: verifyBranch([taskSnapshot(eightTasks([3]))]) });
+  const h = harness({ cwd: tempCwd({ gauntlet: { closureReview: { enforce: false } } }), branch: verifyBranch([taskSnapshot(eightTasks([3]))]) });
   await h.emit("session_start");
   assert.match((await resultText(h, "k")) ?? "", /^Plan tasks still open/);
 });
@@ -2892,7 +2927,7 @@ for (const isError of [false, true]) {
   test(`live dispatch survives a deferred start of a different phase, error=${isError}`, async () => {
     const h = harness({
       hasUI: true,
-      cwd: tempCwd({ piGauntlet: { phaseModels: { ship: "p/m" } } }),
+      cwd: tempCwd({ gauntlet: { phaseModels: { ship: "p/m" } } }),
       model: M("old"),
       registry: { "p/m": M("m") },
     });
@@ -3095,14 +3130,14 @@ test("live observation is dormant without a phase and in a subagent child", asyn
 
 for (const cap of [false, true]) {
   test(`live blocked ${cap ? "cap" : "lone"} call creates no label or ordinal`, async () => {
-    const cwd = tempCwd({ piGauntlet: { closureReview: { enforce: true, maxFixRounds: cap ? 0 : 3 } } });
+    const cwd = tempCwd({ gauntlet: { closureReview: { enforce: true, maxFixRounds: cap ? 0 : 3 } } });
     const h = harness({ hasUI: true, cwd, branch: verifyBranch([subagentResult(["conformance-reviewer"])]) });
     await h.emit("session_start");
     const paints = h.widgets.length;
     assert.equal((await firstCallResult(h, "blocked", cap ? implementerWave() : loneImplementer()))?.block, true);
     await h.emitEvent("tool_execution_end", { toolName: "subagent", toolCallId: "blocked", isError: true, result: { details: {} } });
     assert.equal(h.widgets.length, paints);
-    writeFileSync(join(cwd, ".pi", "settings.json"), JSON.stringify({ piGauntlet: { closureReview: { enforce: false } } }));
+    writeFileSync(join(cwd, ".pi", "settings.json"), JSON.stringify({ gauntlet: { closureReview: { enforce: false } } }));
     await firstCallResult(h, "allowed", implementerWave());
     assert.match(h.widgets.at(-1)!, /verify\(implement\)/);
   });

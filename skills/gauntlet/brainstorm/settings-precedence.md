@@ -1,19 +1,31 @@
 # Settings precedence: repo-local first
 
-How a `piGauntlet.<key>` value is resolved when both a repo and an agent preset
+How a `gauntlet.<key>` value is resolved when both a repo and an agent preset
 define it. Both the spec-critique gate (`specCouncil`) and the conformance gate
 (`closureReview`) use this rule; it is stated once here.
 
 ## The rule
 
-Repo settings override the preset, **whole-object at the second level**:
+Select one top-level block in each file before combining the files. Test presence
+with `Object.hasOwn`:
+
+| Keys in the file | Block |
+|---|---|
+| `gauntlet`, with or without `piGauntlet` | `gauntlet`; an empty or malformed value sets no keys, and `piGauntlet` stays ignored |
+| `piGauntlet` only | `piGauntlet`; a malformed value sets no keys |
+| Neither | No keys |
+
+Never merge the two blocks of one file. The files select independently: a repo
+`piGauntlet` block still overrides a preset `gauntlet` block.
+
+Repo settings then override the preset, **whole-object at the second level**:
 
 - Preset: `$PI_CODING_AGENT_DIR/settings.json`.
 - Repo: `<repo-root>/.pi/settings.json`.
 
-If the repo file defines a `piGauntlet.<key>` at all, that definition **replaces**
+If the repo file's block defines `<key>` at all, that definition **replaces**
 the preset's for that key entirely - the two are never merged leaf-by-leaf. If the
-repo file does not define the key, the preset's value is used unchanged. This is
+repo block does not define the key, the preset's value is used unchanged. This is
 exactly pi's own `deepMergeSettings` behaviour: it spreads the second-level keys
 (`specCouncil`, `closureReview`, `flowGuards`, `verifyBeforeShip`, `escalationLoop`) wholesale, and
 does not recurse into their leaves.
@@ -31,9 +43,9 @@ unaffected - only the key the repo redefines is replaced.)
 
 ## The single operational path
 
-Do **not** read or merge these files by hand. Resolution is centralized:
+Do **not** read or merge the session checkout's files by hand. Resolution is centralized:
 
-- **Skills** resolve `piGauntlet.*` via the `gauntlet_setting` tool (registered by
+- **Skills** resolve `gauntlet.*` via the `gauntlet_setting` tool (registered by
   the `phase-tracker` extension): `gauntlet_setting({ key: "specCouncil" })` or
   `gauntlet_setting({ key: "closureReview" })`. The tool returns the merged value
   (repo over preset) in its result content. If the tool is unavailable, stop and
@@ -43,8 +55,10 @@ Do **not** read or merge these files by hand. Resolution is centralized:
   `../../../extensions/lib/gauntlet-settings-loader.ts`, which returns `{ gauntlet, errors, root }`
   with `root` set to that toplevel, then call the matching resolver in
   `../../../extensions/lib/gauntlet-settings.ts`.
+- **Steps that name a settings file to read** (a companion checkout, a merge base, a
+  seed's primary) apply [The rule](#the-rule) to the files they name.
 
-Both paths go through pi's own `SettingsManager`, so they resolve the same merged
+The first two paths go through pi's own `SettingsManager`, so they resolve the same merged
 value. The `../../../extensions/phase-tracker.ts` closure guard reads via `loadGauntletSettings` +
 `resolveClosureReview`, resolving the same value the tool returns.
 

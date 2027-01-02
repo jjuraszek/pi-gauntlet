@@ -53,7 +53,7 @@ test(`${option} seal pushes an orphan telemetry record to ${separateRemote ? "th
   if (separateRemote) {
     git(scratch, "init", "--bare", destination);
     writeFileSync(join(agentDir, "settings.json"), JSON.stringify({
-      piGauntlet: { telemetry: { remote: new URL(`file://${destination}`).href } },
+      gauntlet: { telemetry: { remote: new URL(`file://${destination}`).href } },
     }));
   }
   git(root, "switch", "-c", "feature/example");

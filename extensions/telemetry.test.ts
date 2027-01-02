@@ -4,7 +4,7 @@
   import { basename, dirname, join } from "node:path";
   import { after, test } from "node:test";
   import { parse } from "yaml";
-  import registerTelemetry, { realFs, replayBranch, type Deps, type GitResult } from "./telemetry.ts";
+  import registerTelemetry, { realDeps, realFs, replayBranch, type Deps, type GitResult } from "./telemetry.ts";
   import { DEFAULT_TELEMETRY_BUCKETS, planDirsFor, resolveFlowGuards } from "./lib/gauntlet-settings.ts";
   import { capEvents, emptyAccumulators, EVENT_CAP, newRecord, parseRecord, serializeRecord } from "./lib/telemetry-record.ts";
   import { guardReason } from "./lib/telemetry-ship.ts";
@@ -24,7 +24,7 @@
 
   type Handler = (event: any, ctx: any) => unknown;
 
-  function harness(o: { branch?: unknown[]; enabled?: boolean; gitFail?: (args: string[], cwd: string) => GitResult | undefined; jjWorkspace?: boolean; jjFail?: (args: string[], cwd: string) => GitResult | undefined; cwdSub?: string; sessionId?: string; model?: { provider: string; id: string }; thinkingLevel?: string; contextTokens?: number | null; telemetryWarning?: string; piVersion?: string; syncTelemetryBranch?: Deps["syncTelemetryBranch"] } = {}) {
+  function harness(o: { settings?: Deps["settings"]; branch?: unknown[]; enabled?: boolean; gitFail?: (args: string[], cwd: string) => GitResult | undefined; jjWorkspace?: boolean; jjFail?: (args: string[], cwd: string) => GitResult | undefined; cwdSub?: string; sessionId?: string; model?: { provider: string; id: string }; thinkingLevel?: string; contextTokens?: number | null; telemetryWarning?: string; piVersion?: string; syncTelemetryBranch?: Deps["syncTelemetryBranch"] } = {}) {
     const root = mkdtempSync(join(tmpdir(), "telemetry-test-"));
     tempDirs.push(root);
     mkdirSync(join(root, "doc/specs"), { recursive: true });
@@ -81,7 +81,7 @@
         if (args[0] === "ls-files") return { code: 0, stdout: "", stderr: "" };
         return { code: 0, stdout: "", stderr: "" };
       },
-      settings: () => ({ specDirs, planDirs: planDirsFor(specDirs), telemetry: { enabled, buckets: DEFAULT_TELEMETRY_BUCKETS, warning: o.telemetryWarning }, errors: [], agentOverrides: { implementer: { model: "p/x" } }, versions: { pi: o.piVersion ?? "0.85.1" } }),
+      settings: o.settings ?? (() => ({ specDirs, planDirs: planDirsFor(specDirs), telemetry: { enabled, buckets: DEFAULT_TELEMETRY_BUCKETS, warning: o.telemetryWarning }, errors: [], agentOverrides: { implementer: { model: "p/x" } }, versions: { pi: o.piVersion ?? "0.85.1" } })),
       // A plain jj workspace: `jj root` answers the temp root while git rev-parse fails.
       jj: async (args, cwd) => {
         jjCalls.push(args);
@@ -92,7 +92,10 @@
       },
     };
     let branch = o.branch ?? [];
+    const messages: unknown[] = [];
     const ctx = {
+      hasUI: true,
+      ui: { notify: (message: string) => messages.push(message) },
       cwd: o.cwdSub ? join(root, o.cwdSub) : root,
       sessionManager: { getBranch: () => branch, getSessionId: () => o.sessionId ?? "s1" },
       model: o.model ?? { provider: "p", id: "m" },
@@ -100,6 +103,7 @@
       getContextUsage: () => ({ tokens: o.contextTokens === undefined ? 1234 : o.contextTokens, contextWindow: 200000, percent: 1 }),
     };
     const pi = {
+      sendMessage: (message: unknown) => messages.push(message),
       on: (name: string, h: Handler) => handlers.set(name, [...(handlers.get(name) ?? []), h]),
       appendEntry: (customType: string, data: unknown) => branch.push({ type: "custom", customType, data }),
     };
@@ -138,7 +142,7 @@
       await emit("tool_result", { type: "tool_result", ...call, input: { action }, ...result, isError });
       await emit("tool_execution_end", { type: "tool_execution_end", ...call, result, isError });
     };
-    return { read, recorderIo, setEnabled: (value: boolean) => (enabled = value), fetchedRecords, root, handlers, emit, gitCalls, gitCwds, jjCalls, readFileCalls, gitWrites, excludeFile, bash, recordPath, readRecord, phaseResult, planResult, writeSpec, setBranch: (b: unknown[]) => (branch = b), ctx };
+    return { messages, read, recorderIo, setEnabled: (value: boolean) => (enabled = value), fetchedRecords, root, handlers, emit, gitCalls, gitCwds, jjCalls, readFileCalls, gitWrites, excludeFile, bash, recordPath, readRecord, phaseResult, planResult, writeSpec, setBranch: (b: unknown[]) => (branch = b), ctx };
   }
 
   const P = (over: Record<string, string> = {}) => Object.fromEntries(["brainstorm", "plan", "implement", "verify", "ship"].map((p) => [p, { status: over[p] ?? "pending" }]));
@@ -170,6 +174,34 @@
     if (args.includes("diff")) return { code: 0, stdout: JJ_PATCH, stderr: "" };
     return { code: 1, stdout: "", stderr: `jj stub: unexpected call ${args.join(" ")}` };
   }
+
+  for (const { name, preset, project, enabled } of [
+    { name: "canonical preset", preset: { gauntlet: { telemetry: { enabled: false } } }, enabled: false },
+    { name: "legacy preset", preset: { piGauntlet: { telemetry: { enabled: false } } }, enabled: false },
+    { name: "legacy project overriding canonical preset", preset: { gauntlet: { telemetry: { enabled: true } } }, project: { piGauntlet: { telemetry: { enabled: false } } }, enabled: false },
+    { name: "enabled legacy preset", preset: { piGauntlet: { telemetry: { enabled: true } } }, enabled: true },
+  ]) test(`telemetry honors ${name} without a duplicate settings warning`, async () => {
+    const h = harness({ settings: realDeps.settings });
+    const agentDir = mkdtempSync(join(tmpdir(), "telemetry-agent-"));
+    tempDirs.push(agentDir);
+    writeFileSync(join(agentDir, "settings.json"), JSON.stringify(preset));
+    if (project) {
+      mkdirSync(join(h.root, ".pi"));
+      writeFileSync(join(h.root, ".pi/settings.json"), JSON.stringify(project));
+    }
+    const previous = process.env.PI_CODING_AGENT_DIR;
+    try {
+      process.env.PI_CODING_AGENT_DIR = agentDir;
+      await h.emit("session_start", { type: "session_start", reason: "startup" });
+      await h.phaseResult("start", P({ brainstorm: "in_progress" }));
+      await h.writeSpec("doc/specs/a.md");
+      assert.equal(existsSync(h.recordPath()), enabled);
+      assert.deepEqual(h.messages, []);
+    } finally {
+      if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
+      else process.env.PI_CODING_AGENT_DIR = previous;
+    }
+  });
 
   test("enabled: false registers handlers that no-op", async () => {
     const h = harness({ enabled: false });

@@ -8,7 +8,7 @@ function stubTools(specDir) {
   return [
     pi.defineTool({ name: "phase_tracker", label: "phase_tracker", description: "Track workflow phase progress.", parameters: Type.Object({ action: Type.String(), phase: Type.Optional(Type.String()), substep: Type.Optional(Type.Union([Type.String(), Type.Null()])), reason: Type.Optional(Type.String()) }), execute: async () => ok('{"ok":true}') }),
     pi.defineTool({ name: "plan_tracker", label: "plan_tracker", description: "Track plan execution.", parameters: Type.Object({ action: Type.String(), tasks: Type.Optional(Type.Array(Type.Any())), index: Type.Optional(Type.Number()), status: Type.Optional(Type.String()) }), execute: async () => ok('{"ok":true}') }),
-    pi.defineTool({ name: "gauntlet_setting", label: "gauntlet_setting", description: "Resolve merged piGauntlet.* settings.", parameters: Type.Object({ key: Type.String() }), execute: async (_id, { key }) => {
+    pi.defineTool({ name: "gauntlet_setting", label: "gauntlet_setting", description: "Resolve merged gauntlet.* settings.", parameters: Type.Object({ key: Type.String() }), execute: async (_id, { key }) => {
       const payloads = {
         flowGuards: { key, enforce: true, specDirs: [specDir], planDirs: [specDir.replace(/specs$/, "plans")], errors: [] },
         specCouncil: { key, verdict: "worker", members: [], chair: undefined, malformed: false, warning: "", errors: [] },

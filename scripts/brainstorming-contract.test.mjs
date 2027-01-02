@@ -868,7 +868,7 @@ test('draft assembly appends every unread path and heading from lists larger tha
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
   };
-  write('.pi/settings.json', JSON.stringify({ piGauntlet: { specIndex: { readLimit: 160 }, telemetry: { enabled: false } } }));
+  write('.pi/settings.json', JSON.stringify({ gauntlet: { specIndex: { readLimit: 160 }, telemetry: { enabled: false } } }));
   const phrase = "Relay's port";
   const named = "doc/specs/owner's guide.md";
   write(named, `# ${'Owner notes '.repeat(20).trimEnd()}\n`);
@@ -1493,4 +1493,25 @@ test('scope grammar pins original AC ownership independently of design and dispo
   assert.match(amendment, /Preserve scope indices on disposition-only amendments/);
   assert.match(amendment, /validate\s+all blocks using \[legs.md\]\(legs.md\)'s scope grammar before committing/);
   assert.match(text, /entire block verbatim/);
+});
+
+test('runtime text, skills and eval samples name gauntlet settings keys', () => {
+  for (const path of ['extensions/phase-tracker.ts', 'extensions/lib/phase-tracker-helpers.ts', 'extensions/verify-before-ship.ts']) {
+    assert.doesNotMatch(read(path), /piGauntlet(?!RecoveryEdge)/, path);
+  }
+  const rule = 'skills/gauntlet/brainstorm/settings-precedence.md';
+  const shipReader = 'skills/gauntlet/ship/legs.md';
+  const manualReaders = [
+    'skills/gatekeep-pr/reference/stale-specs.md', 'skills/gauntlet/legs.md', 'skills/gauntlet/brainstorm/gatherer.md',
+    'skills/gauntlet-resume/reference/seed.md', 'skills/gauntlet/pr-head.md', 'skills/gauntlet/worktrees.md',
+  ];
+  for (const path of [
+    rule, shipReader, ...manualReaders, 'skills/gauntlet-performance/SKILL.md', 'skills/gauntlet/brainstorm/council.md',
+    'skills/gauntlet/brainstorm/superseding.md', 'skills/gauntlet/verify/verify.md', 'skills/gatekeep-pr/review-baseline.md',
+    'eval/gauntlet-performance/samples/role-history-assessment/case.md', 'eval/gauntlet-performance/samples/role-history-assessment/expected.md',
+    'eval/gauntlet-performance/samples/forward-verdict-and-keys/expected.md',
+  ]) assert.doesNotMatch(read(path), /piGauntlet\.|#piGauntlet|"piGauntlet":/, path);
+  for (const marker of ['Object.hasOwn', '`piGauntlet`', 'malformed']) assert.ok(read(rule).includes(marker), `${rule}: ${marker}`);
+  for (const path of manualReaders) assert.match(read(path), /settings-precedence\.md|Object\.hasOwn/, path);
+  assert.match(read(shipReader), /`\.pi\/settings\.json`[^\n]*settings precedence[^\n]*\(\.\.\/legs\.md#resolve-each-member\)/, shipReader);
 });

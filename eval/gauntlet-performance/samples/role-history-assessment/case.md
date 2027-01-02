@@ -36,7 +36,7 @@ phase:brainstorm session-startup recorded runs=5 shipped=5 truncated=0 demo/api=
   attributed lab/c:high runs=5 shipped=5 truncated=0 parent_calls=10 phase-total (incl. subagents) cost=25
 phase:plan no_runs runs=0 shipped=0 truncated=0
 phase:implement no_runs runs=0 shipped=0 truncated=0
-phase:verify piGauntlet.phaseModels.verify recorded runs=5 shipped=5 truncated=0 demo/api=2, demo/web=3
+phase:verify gauntlet.phaseModels.verify recorded runs=5 shipped=5 truncated=0 demo/api=2, demo/web=3
   attributed lab/v:high runs=5 shipped=5 truncated=0 parent_calls=100 big_calls=50 phase-total (incl. subagents) cost=40
 phase:ship no_runs runs=0 shipped=0 truncated=0
 pr-gatekeeper unmeasured_leg skill=gatekeep-pr legs=3 demo/web=3 pooled models=lab/g tokens=8000 cost=1

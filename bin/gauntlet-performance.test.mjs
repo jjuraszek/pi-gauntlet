@@ -83,6 +83,20 @@ events:
   const text = invoke(root).stdout;
   assert.match(text, /p\/driver:high.*parent_calls=2.*phase-total \(incl\. subagents\).*cost=6.00/);
   assert.doesNotMatch(text, /phaseModels\.brainstorm/);
+  assert.match(text, / gauntlet\.phaseModels\.plan/);
+});
+
+test("a repo opts out of telemetry under gauntlet, or under piGauntlet when gauntlet is absent", t => {
+  const root = bareDir();
+  cleanup(t, root);
+  spawnSync("git", ["init", "-q"], { cwd: root, env: { ...process.env, ...GIT_ENV } });
+  const block = { telemetry: { enabled: false } };
+  for (const [settings, disabled] of [[{ gauntlet: block }, true], [{ piGauntlet: block }, true], [{ gauntlet: {}, piGauntlet: block }, false]]) {
+    write(root, ".pi/settings.json", JSON.stringify(settings));
+    const { targets, warnings } = json(root);
+    assert.equal(targets.some(({ status }) => status === "disabled"), disabled, JSON.stringify(settings));
+    assert.doesNotMatch(warnings.join(" "), /deprecated/);
+  }
 });
 
 // Complete run: cache-dominated tokens, an unphased block that must be ignored, two models.

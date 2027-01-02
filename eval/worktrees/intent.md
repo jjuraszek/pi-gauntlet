@@ -1,6 +1,8 @@
-for: 9f419dc909fcf4951479108a3229f36ff70db054226c7239a7ebd52a96072487
+for: 09a3c9773dc9b12482bec659edc852c68faba397f65091c3d36619ce37fc5a7e
 
 ## Change
+
+Cite the shared settings rule for a companion's `.pi/settings.json` instead of "existing preset rules": each file uses `gauntlet` when it has that key and `piGauntlet` only when it does not. The rule is the same one gauntlet/gatherer-settings-namespace-fallback replays, so no worktrees sample runs for this edit and no fact here is expected to move.
 
 Bind the reported home checkout, never a companion. Leave resume provisioning unbound until restoration succeeds.
 

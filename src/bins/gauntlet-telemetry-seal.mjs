@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import process from "node:process";
-import { DEFAULT_TELEMETRY_DIR, mergeGauntlet, planDirsFor, resolveFlowGuards, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
+import { DEFAULT_TELEMETRY_DIR, extractGauntletSection, mergeGauntlet, planDirsFor, resolveFlowGuards, resolveTelemetry } from "../../extensions/lib/gauntlet-settings.ts";
 import { isSpecPath, isSupersededByBanner, recordPathFor, repoRelativeToolPath, toPosix } from "../../extensions/lib/telemetry-paths.ts";
 import { changedNames, computeShipDiff, gitRun, validateBase, vcsFor } from "../../extensions/lib/vcs.ts";
 import { compareRecords, extractRunTickets, readTrackerPolicy, syncTelemetryBranch, TELEMETRY_REF, telemetryDir, telemetryRepo, trackingRef } from "../../extensions/lib/telemetry-branch.ts";
@@ -67,13 +67,13 @@ function readLayer(file) {
   }
 }
 
-// Resolves piGauntlet.telemetry and the spec/plan dirs from the same two layers
+// Resolves gauntlet.telemetry and the spec/plan dirs from the same two layers
 // the recorder reads (gauntlet-settings-loader.ts), without the pi import.
 function settings(root) {
   const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
   const preset = readLayer(join(agentDir, "settings.json"));
   const repo = readLayer(join(root, ".pi", "settings.json"));
-  const merged = mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet);
+  const merged = mergeGauntlet(extractGauntletSection(preset).block, extractGauntletSection(repo).block);
   const { specDirs } = resolveFlowGuards(merged);
   return { telemetry: resolveTelemetry(merged), planDirs: planDirsFor(specDirs), specDirs };
 }

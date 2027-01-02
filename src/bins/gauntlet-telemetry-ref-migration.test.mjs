@@ -36,7 +36,7 @@ function fixture(custom = false) {
     const origin = join(scratch, "origin.git");
     git("init", "--bare", origin); git("remote", "set-url", "origin", origin);
     mkdirSync(join(root, ".pi"));
-    writeFileSync(join(root, ".pi/settings.json"), JSON.stringify({ piGauntlet: { telemetry: { remote } } }));
+    writeFileSync(join(root, ".pi/settings.json"), JSON.stringify({ gauntlet: { telemetry: { remote } } }));
   }
   const commit = (records, parent) => {
     const options = { env: { ...env, GIT_INDEX_FILE: join(scratch, "record-index") } };

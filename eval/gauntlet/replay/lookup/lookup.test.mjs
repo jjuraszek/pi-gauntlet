@@ -112,7 +112,7 @@ test('read accounting validates the uncut passage cost but reports delivered cha
     const source=['# Title','','~~~',prefix+tail.repeat(3)+lastChunk,'0','~~~'];
     const limit=[...`${header}${source.length}\n${source.join('\n')}\n`].length;
     writeFileSync(join(dir,path),source.join('\n')+'\n');
-    writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({piGauntlet:{specIndex:{readLimit:limit},telemetry:{enabled:false}}}));
+    writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({gauntlet:{specIndex:{readLimit:limit},telemetry:{enabled:false}}}));
     for(const page of [1,2])execFileSync(process.execPath,[wrapper,'--read','--phrase','Relay','--page',String(page)],
       {cwd:dir,env:{...process.env,PI_CODING_AGENT_DIR:dir}});
     const calls=readFileSync(join(dir,'commands.jsonl'),'utf8').trimEnd().split('\n').slice(-2).map(JSON.parse);
@@ -317,7 +317,9 @@ test('scout tools cannot leave the case or chain a shell command onto the index'
 test('scout recon counts refused paths and removed results from root and per-service spec folders', async t => {
   const dir=mkdtempSync(join(tmpdir(),'lookup-recon-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
   mkdirSync(join(dir,'.pi'));
-  writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify({piGauntlet:{flowGuards:{specDirs:['design/decisions']}}}));
+  const settings=value=>writeFileSync(join(dir,'.pi/settings.json'),JSON.stringify(value));
+  const block={flowGuards:{specDirs:['design/decisions']}};
+  settings({gauntlet:block});
   const folders=['design/decisions','service/design/decisions'];
   for(const [folder,body] of [...folders.map(p=>[p,'Name from a spec']),['src','Name from source']]){
     mkdirSync(join(dir,folder),{recursive:true});
@@ -331,6 +333,14 @@ test('scout recon counts refused paths and removed results from root and per-ser
   const result=await run('grep',{pattern:'Name'});
   assert.equal(result.content[0].text,'src/a.md:1: Name from source');
   assert.equal(recon.specFolderRefusalsOrRemovals,3);
+  const ls=value=>{
+    settings(value);
+    const [tool]=scoutTools(pi,dir,'unused','N1',[],()=>{},{specFolderRefusalsOrRemovals:0}).filter(t=>t.name==='ls');
+    return tool.execute('ls',{path:folders[0]});
+  };
+  await assert.rejects(()=>ls({piGauntlet:block}),/spec folder/i);
+  await ls({gauntlet:{},piGauntlet:block});
+  settings({gauntlet:block});
   for(const [tool,args] of [
     ['read',{path:folders[0]+'/a.md'}],['find',{path:folders[1],pattern:'*.md'}],
   ]) await assert.rejects(()=>run(tool,args),/spec folder/i);

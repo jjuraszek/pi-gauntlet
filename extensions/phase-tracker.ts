@@ -17,6 +17,7 @@ import type { ExtensionAPI, ExtensionContext, SessionEntry, Theme } from "@earen
 import { Text } from "@earendil-works/pi-tui";
 import { type Static, Type } from "@sinclair/typebox";
 import {
+  legacySettingsWarning,
   mainLoopModel,
   planDirsFor,
   resolveClosureReview,
@@ -179,7 +180,7 @@ const CLOSURE_GATE_ERROR =
   "The closing loop is required before verify completes. Either:\n" +
   '- dispatch subagent({ agent: "conformance-reviewer", ... }) with the spec, the\n' +
   "  user's verbatim request, and the full diff (model from\n" +
-  "  piGauntlet.closureReview.model), then complete verify after its verdict, or\n" +
+  "  gauntlet.closureReview.model), then complete verify after its verdict, or\n" +
   "- if the user explicitly waived closure review, record it:\n" +
   '  phase_tracker({ action: "skip", phase: "verify", reason: "<user waiver>" })';
 
@@ -251,7 +252,7 @@ const branchBlockReason = (phase: Phase): string =>
   `Branch switch/creation in the primary checkout is blocked during the ${phase} phase. ` +
   "Gauntlet flows run in a dedicated worktree (git worktree add ... is allowed here); " +
   `create/enter one by following ${gauntletFile("worktrees.md")} and run this there. ` +
-  "To override, set piGauntlet.flowGuards.enforce: false.";
+  "To override, set gauntlet.flowGuards.enforce: false.";
 
 // Walk the single / tasks / chain / parallel dispatch shapes and return every
 // entry whose `agent` matches `name` (the raw node, so callers can read its model).
@@ -282,7 +283,7 @@ const conformanceModels = (input: unknown): (string | undefined)[] =>
 const loneImplementerBlockReason = (agent: string) =>
   `Conformance fix loop: dispatch implementers as a one-task tasks wave (tasks: [{ agent: "${agent}", worktree: true, ... }]); ` +
   "a lone agent call runs unisolated and produces no worktree diff. " +
-  "To disable this gate, set piGauntlet.closureReview.enforce: false.";
+  "To disable this gate, set gauntlet.closureReview.enforce: false.";
 
 // Preview the completion backstop so reopened tasks close at acceptance,
 // not before the repair is integrated and reviewed.
@@ -296,26 +297,26 @@ const fixRoundCapBlockReason = (used: number, cap: number, settingsPath: string)
   "apply the step-6 progress test before another wave.\n" +
   "Grant one round for progress or N with explicit human approval, then retry as a tasks wave: " +
   'phase_tracker({ action: "grant_fix_rounds", rounds: <N>, reason: "<what the last round closed or the human\'s words>" }).\n' +
-  `Last resort: set piGauntlet.closureReview.enforce: false in ${settingsPath} (disables all closure guards; ` +
+  `Last resort: set gauntlet.closureReview.enforce: false in ${settingsPath} (disables all closure guards; ` +
   "applies on the next tool call, no restart - a gauntlet_setting read in the same message sees the write; " +
   "a repo closureReview block replaces the preset's whole block, so restate model and maxFixRounds alongside). " +
   "Start the escalation message with the line: gauntlet: gate=verify/step-6";
 
 const closureModelBlockReason = (model: string, missing: number, total: number): string =>
   `Blocked: ${missing} of ${total} conformance-reviewer ${total === 1 ? "dispatch" : "entries"} ` +
-  `omitted a model while piGauntlet.closureReview.model is set to "${model}".\n` +
+  `omitted a model while gauntlet.closureReview.model is set to "${model}".\n` +
   `The persona ships model-free, so a bare omission silently inherits this session's ` +
   `builder model - the closing gate would then run on the same model that built the work, ` +
   `not the independent one configured (repo .pi/settings.json, else the preset). Re-dispatch ` +
   `with model: "${model}" injected call-site on every conformance-reviewer entry. If that ` +
   `model is unreachable, pass an explicit fallback model (the documented one-retry escape ` +
   `hatch) - only a bare omission is blocked.\n` +
-  `To disable this gate, set piGauntlet.closureReview.enforce: false.`;
+  `To disable this gate, set gauntlet.closureReview.enforce: false.`;
 
 const closureModelMismatchWarning = (configured: string, mismatched: string[]): string =>
   `⚠️ conformance-reviewer dispatched with ${mismatched.length === 1 ? "model" : "models"} ` +
   `${mismatched.map((m) => `"${m}"`).join(", ")} while ` +
-  `piGauntlet.closureReview.model is set to "${configured}".\n` +
+  `gauntlet.closureReview.model is set to "${configured}".\n` +
   `If this is the documented one-retry fallback (the configured model was ` +
   `unreachable), ignore this. Otherwise the closing gate is running on an ` +
   `unintended model - re-dispatch with model: "${configured}".`;
@@ -691,6 +692,13 @@ export default function (pi: ExtensionAPI) {
     });
   }
 
+  // A reload keeps the session that was already warned when it started.
+  pi.on("session_start", (event, ctx) => {
+    if (ctx.mode !== "tui" || event.reason === "reload") return;
+    const warning = legacySettingsWarning(loadGauntletSettings(ctx.cwd).legacyLayers);
+    if (warning) ctx.ui.notify(warning, "warning");
+  });
+
   pi.on("agent_before_settle", (event, ctx) => {
     if (!gauntletEntered || phases.implement.status !== "in_progress" || isSubagentChild ||
         event.outcome !== "completed" || event.continue || event.context.pendingMessages.length) return;
@@ -958,7 +966,7 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "gauntlet_setting",
     label: "Gauntlet Setting",
-    description: "Resolve merged piGauntlet.* settings (repo over preset); for skill use only.",
+    description: "Resolve merged gauntlet.* settings (repo over preset); for skill use only.",
     parameters: GauntletSettingParams,
     executionMode: "sequential",
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {

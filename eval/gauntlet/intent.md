@@ -1,6 +1,8 @@
-for: a14ccdd2c65829b50dfca82e8fda2b5844241389e896c48d4d68937b548af653
+for: 5493b70c6bbfc156ee20187862932ca8f26aa716aa3ef42ccfd60d4275632ec7
 
 ## Change
+
+Choose the settings key separately in each repository's file: `gauntlet` when the file has it, even empty or malformed, and `piGauntlet` only when it does not. Select gatherer-settings-namespace-fallback to check which spec folders a gather resolves for companions that have not renamed the key, hold both keys, or hold an unusable new key. A text check proves the rule is linked, not that the model applies it per file. The replay stops before any scout runs.
 
 Recognize a delivered ticket at run start by the shared `delivered status` line, reading check-delivery's `target state` only when that line is absent. Select delivered-override-precedence to check which tickets a run leaves alone under each setting, and start-sets-working-and-assigns to check that the default assignment and move to In progress stay as they were. The text replays inspect narrated operations, not live tracker writes.
 
@@ -157,6 +159,10 @@ For spec-pr-regate-legs, replace unconditional missing-remote push advice with p
 Require an explicit canonical-primary comparison and full observed ready reports during coordinated re-gating. Strengthen checkpoint A's remote-only fact and supply concrete merge results without changing its prior requirements or B/G recovery cases. Run only spec-pr-regate-legs using its third and final authorized run; require every current fact to hold, without accepting historical remote-only variance for this change. Reuse caller-root's saved passing results without another model run. This is selected narrated coverage, not live Git execution or a target-wide pass.
 
 ## Expected to move
+- gatherer-settings-namespace-fallback/legacy-companion: holds -> holds - Keep a companion's old-key folders over the preset.
+- gatherer-settings-namespace-fallback/same-file: fails -> holds - Read only the new key from a file that has both.
+- gatherer-settings-namespace-fallback/empty-or-malformed: fails -> holds - Fall through to the preset instead of the same file's old key.
+- gatherer-settings-namespace-fallback/presence: fails -> holds - Decide by key presence in each file.
 - delivered-override-precedence/shared-wins: fails -> holds - The shared delivered status outranks the older target state.
 - delivered-override-precedence/switched-off: fails -> holds - A switched-off delivered status protects no ticket, even with a target state.
 - gatherer-rules-over-neighbors/checkout: fails -> holds - Walk the checkout for ordinary scouts.

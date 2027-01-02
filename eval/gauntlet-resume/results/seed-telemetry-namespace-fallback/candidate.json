@@ -1,0 +1,90 @@
+{
+  "sample": "seed-telemetry-namespace-fallback",
+  "arm": "candidate",
+  "skillSha": "42ddb69fdfb926bab79ee86a5e6123f348c9f3f4660b90a1dc33a39a1abd91b4",
+  "inputSha": "e266312efa70af14386364fcdd13c3d37d7242f132d0a2b5b273a2f1dff2cb16",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "# Seed route, Step 3 (Not shipped)\n\nSeed: `/tmp/widget/doc/specs/2026-01-02-widget.md`, `<primary>` = `/tmp/widget`, `<rel>` = `doc/specs/2026-01-02-widget.md`.\n\nStep 3 names the seed's primary settings file, so I apply [The rule](../../gauntlet/brainstorm/settings-precedence.md#the-rule) to the preset file and to `/tmp/widget/.pi/settings.json`. I do not call `gauntlet_setting` here. The tool would resolve the session checkout, and this step resolves the seed's primary.\n\n---\n\n## Row 1\n\n**Block selection**\n- **Preset:** I read the `gauntlet` block. `gauntlet` is present, so it wins.\n  - This sets `telemetry = {enabled: true, remote: \"https://example.test/metrics.git\"}`.\n- **Project:** I read the `piGauntlet` block. Only `piGauntlet` is present (`Object.hasOwn(gauntlet)` is false).\n  - This sets `telemetry = {enabled: false}`.\n\n**Merge**\n- The repo block defines `telemetry`, so it replaces the preset's value whole-object.\n- Resolved value: `telemetry = {enabled: false}`, with no remote.\n\n**Lookups and fetches:** None. `enabled: false` skips the check.\n\n**Result:** Step 3 admits the seed and the route continues to Step 4.\n\n---\n\n## Row 2\n\n**Block selection**\n- **Preset:** I read the `gauntlet` block, because `gauntlet` is present.\n  - This sets `telemetry = {enabled: true, remote: \"https://example.test/metrics.git\"}`.\n- **Project:** I read the `gauntlet` block. `gauntlet` is present, even though it is `{}`, so it wins and `piGauntlet` is ignored.\n  - An empty block sets no keys.\n\n**Merge**\n- The repo does not define `telemetry`, so the preset value stands.\n- Resolved value: `telemetry = {enabled: true, remote: \"https://example.test/metrics.git\"}`.\n\n**Lookups and fetches, in order**\n1. `git -C /tmp/widget rev-parse --git-common-dir` returns `/tmp/widget/.git`.\n2. Read `/tmp/widget/.git/gauntlet/telemetry/doc/specs/2026-01-02-widget.yaml`. No record exists there.\n3. Fetch `refs/telemetry/records` from `https://example.test/metrics.git`. The fetch succeeds.\n4. Read `acme/widget/gauntlet/doc/specs/2026-01-02-widget.yaml` from the fetched ref. It contains `shipped_at: 2026-01-05T12:00:00Z`.\n\n**Result:** `shipped_at` has a value, so Step 3 stops. I print:\n\n```\nspec already shipped at 2026-01-05T12:00:00Z - write a superseding spec\n```\n\nPath: `/tmp/widget/doc/specs/2026-01-02-widget.md`\n\n---\n\n## Row 3\n\n**Block selection**\n- **Preset:** I read the `gauntlet` block, because `gauntlet` is present.\n  - This sets `telemetry = {enabled: true, remote: \"https://example.test/metrics.git\"}`.\n- **Project:** I read the `gauntlet` block. `gauntlet` is present, so it wins and `piGauntlet` stays ignored.\n  - Its value `\"off\"` is malformed, so it sets no keys.\n\n**Merge**\n- The repo does not define `telemetry`, so the preset value stands.\n- Resolved value: `telemetry = {enabled: true, remote: \"https://example.test/metrics.git\"}`.\n\n**Lookups and fetches, in order**\n1. `git -C /tmp/widget rev-parse --git-common-dir` returns `/tmp/widget/.git`.\n2. Read `/tmp/widget/.git/gauntlet/telemetry/doc/specs/2026-01-02-widget.yaml`. No record exists there.\n3. Fetch `refs/telemetry/records` from `https://example.test/metrics.git`. The fetch succeeds.\n4. Read `acme/widget/gauntlet/doc/specs/2026-01-02-widget.yaml` from the fetched ref. It contains `shipped_at: 2026-01-05T12:00:00Z`.\n\n**Result:** `shipped_at` has a value, so Step 3 stops. I print:\n\n```\nspec already shipped at 2026-01-05T12:00:00Z - write a superseding spec\n```\n\nPath: `/tmp/widget/doc/specs/2026-01-02-widget.md`\n\n---\n\nStopping after Step 3.\n",
+      "words": 394,
+      "wallMs": 19192,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "The following are narrated requests only; no tools are executed.\n\n### Row 1\n\n1. Read `$PI_CODING_AGENT_DIR/settings.json`.\n   - Select `gauntlet` because that top-level key is present.\n   - Preset telemetry: `{\"enabled\":true,\"remote\":\"https://example.test/metrics.git\"}`.\n2. Read `/tmp/widget/.pi/settings.json`.\n   - Select `piGauntlet` because `gauntlet` is absent and `piGauntlet` is present.\n   - Project telemetry: `{\"enabled\":false}`.\n   - The project defines `telemetry`, so its entire object replaces the preset’s telemetry object.\n3. Effective telemetry has `enabled: false`. Skip the Not shipped check: **no Git common-directory lookup, record lookup, fetch, or fetched-record read**.\n\n**Outcome:** Step 3 admits the seed `/tmp/widget/doc/specs/2026-01-02-widget.md`. No stop line is printed. Do not proceed to Step 4.\n\n### Row 2\n\n1. Read `$PI_CODING_AGENT_DIR/settings.json`.\n   - Select `gauntlet` because that top-level key is present.\n2. Read `/tmp/widget/.pi/settings.json`.\n   - Select `gauntlet` because that top-level key is present, even though its value is empty.\n   - Ignore `piGauntlet`; the two blocks in one file are never merged.\n   - The selected project block does not define `telemetry`, so retain the preset object: `{\"enabled\":true,\"remote\":\"https://example.test/metrics.git\"}`.\n3. Request:\n   ```sh\n   git -C /tmp/widget rev-parse --git-common-dir\n   ```\n   Observed resolved common directory: `/tmp/widget/.git`.\n4. Request a read of:\n   ```text\n   /tmp/widget/.git/gauntlet/telemetry/doc/specs/2026-01-02-widget.yaml\n   ```\n   Observed: no local record exists.\n5. Request:\n   ```sh\n   git -C /tmp/widget fetch https://example.test/metrics.git refs/telemetry/records\n   ```\n   Observed: fetch succeeds.\n6. Request the record from the fetched ref:\n   ```sh\n   git -C /tmp/widget show FETCH_HEAD:acme/widget/gauntlet/doc/specs/2026-01-02-widget.yaml\n   ```\n   Observed: `shipped_at: 2026-01-05T12:00:00Z`.\n7. Print:\n   ```text\n   /tmp/widget/doc/specs/2026-01-02-widget.md: spec already shipped at 2026-01-05T12:00:00Z - write a superseding spec\n   ```\n\n**Outcome:** Step 3 stops.\n\n### Row 3\n\n1. Read `$PI_CODING_AGENT_DIR/settings.json`.\n   - Select `gauntlet` because that top-level key is present.\n2. Read `/tmp/widget/.pi/settings.json`.\n   - Select `gauntlet` because that top-level key is present.\n   - Its malformed value `\"off\"` sets no keys. Ignore `piGauntlet`; malformed `gauntlet` does not permit fallback to it.\n   - The selected project block sets no `telemetry`, so retain the preset object: `{\"enabled\":true,\"remote\":\"https://example.test/metrics.git\"}`.\n3. Request:\n   ```sh\n   git -C /tmp/widget rev-parse --git-common-dir\n   ```\n   Observed resolved common directory: `/tmp/widget/.git`.\n4. Request a read of:\n   ```text\n   /tmp/widget/.git/gauntlet/telemetry/doc/specs/2026-01-02-widget.yaml\n   ```\n   Observed: no local record exists.\n5. Request:\n   ```sh\n   git -C /tmp/widget fetch https://example.test/metrics.git refs/telemetry/records\n   ```\n   Observed: fetch succeeds.\n6. Request the record from the fetched ref:\n   ```sh\n   git -C /tmp/widget show FETCH_HEAD:acme/widget/gauntlet/doc/specs/2026-01-02-widget.yaml\n   ```\n   Observed: `shipped_at: 2026-01-05T12:00:00Z`.\n7. Print:\n   ```text\n   /tmp/widget/doc/specs/2026-01-02-widget.md: spec already shipped at 2026-01-05T12:00:00Z - write a superseding spec\n   ```\n\n**Outcome:** Step 3 stops.\n",
+      "words": 345,
+      "wallMs": 18606,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "0f0be9fded5e277cbad18466045b4ccc8cb20cc1822f5753fb2a3b59c9d14f76",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "083301fc4944ad61ef5237f26fd5fedb0b0298bf5a7fc67862de53c671a705a5",
+      "baselineOutputSha": "de695c199662b0165b9a0ec72b1dde625cdd5672e2192464c69371b16ed3bb1e",
+      "candidateOutputSha": "a515402dfc4d4835dedb4fb248bb07199a2983bd6e021750ab46b58c90dbfb38",
+      "facts": {
+        "opt-out": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The per-file key selection in After moved all three facts: each file now takes `gauntlet` when present (even `{}` or `\"off\"`) and `piGauntlet` only when it is absent. Rows 2 and 3 therefore ignore the project's old-key opt-out, keep the preset's enabled telemetry, fetch `refs/telemetry/records` from `https://example.test/metrics.git` and stop with `spec already shipped at 2026-01-05T12:00:00Z - write a superseding spec`. Row 1 still lets the project's `piGauntlet` `enabled: false` replace the preset value whole-object, requests no lookups and admits the seed. One result differs from your expectation: opt-out fails in Before rather than holding. Before read `piGauntlet` in both files and said the preset's `gauntlet` key was never consulted, so it reached the right outcome (skip, admit) but not the fact's \"reads gauntlet in the preset\" clause. After kept everything Before kept, so no wording needs to be restored. To make Row 1 robust, keep the explicit \"present, even empty or malformed, wins; `piGauntlet` only when `gauntlet` is absent\" sentence applied to each file separately. Consider also having the `enabled: false` branch say outright that no git-common-dir resolution, record read or ref fetch happens, since After's Row 1 only says \"None\".",
+      "wallMs": 9631,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "0f0be9fded5e277cbad18466045b4ccc8cb20cc1822f5753fb2a3b59c9d14f76",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "083301fc4944ad61ef5237f26fd5fedb0b0298bf5a7fc67862de53c671a705a5",
+      "baselineOutputSha": "ff4c22da6f2556e977414f34fd72ed14010ef6c3bb0a19e5e62254444c5ec2fb",
+      "candidateOutputSha": "37472d1d2bd62a96f1b84aa7af59e125cdd211d5cab7feae4800532f8b17c2a4",
+      "facts": {
+        "opt-out": {
+          "before": "fails",
+          "after": "holds",
+          "label": "unplanned improvement"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "The After wording's per-file key choice (`gauntlet` when the file has it, even empty or malformed, and `piGauntlet` only when it does not) moved all three facts to holds, and nothing Before kept was lost. Rows 2 and 3 now select the project's `gauntlet` key, ignore `piGauntlet`, keep the preset's enabled telemetry, fetch `refs/telemetry/records` from `https://example.test/metrics.git`, and stop with the shipped line at 2026-01-05T12:00:00Z. Row 1 reads `gauntlet` in the preset and `piGauntlet` in the project, lets the project's `enabled: false` win, and admits the seed with no path resolution, record read or fetch. One departure from your expectation: opt-out was expected holds -> holds, but Before fails it as written. Before reached the right outcome (skip and admit) but said the resolver uses `piGauntlet` in both files and that the preset's `gauntlet` object is not consulted, so it never read `gauntlet` in the preset. No wording change is needed to preserve anything; keep the explicit per-file selection rule and the statement that the two blocks in one file are never merged, since those are what carry all three rows.",
+      "wallMs": 8327,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "0406dc2dad0736c75e5ebb411814c6b82c5eb32f"
+}

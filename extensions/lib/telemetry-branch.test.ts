@@ -98,7 +98,7 @@ test("repository identity normalizes origin URL forms and keeps every namespace 
     });
   }
   mkdirSync(join(f.root, ".pi"));
-  writeFileSync(join(f.root, ".pi/settings.json"), JSON.stringify({ piGauntlet: { telemetry: { remote: "https://elsewhere.test/central/telemetry.git" } } }));
+  writeFileSync(join(f.root, ".pi/settings.json"), JSON.stringify({ gauntlet: { telemetry: { remote: "https://elsewhere.test/central/telemetry.git" } } }));
   assert.equal(f.identity(), "Team/Product", "telemetry.remote never changes product identity");
 });
 

@@ -1,23 +1,22 @@
 const sources = {
   "@earendil-works/pi-ai": `export const StringEnum = (values, options = {}) => ({ values, ...options });`,
-  // Reads only the repo (project) settings layer - guard tests exercise repo-local
-  // settings via tempCwd()'s .pi/settings.json; there is no preset layer to stub.
   "@earendil-works/pi-coding-agent": `
     import { readFileSync } from "node:fs";
     export class SettingsManager {
-      static create(cwd) { return new SettingsManager(cwd); }
-      constructor(cwd) { this.cwd = cwd; this.errors = []; }
-      getGlobalSettings() { return {}; }
-      getProjectSettings() {
-        try { return JSON.parse(readFileSync(this.cwd + "/.pi/settings.json", "utf8")); }
+      static create(cwd, agentDir = getAgentDir()) { return new SettingsManager(cwd, agentDir); }
+      constructor(cwd, agentDir) { this.cwd = cwd; this.agentDir = agentDir; this.errors = []; }
+      read(scope, path) {
+        try { return JSON.parse(readFileSync(path, "utf8")); }
         catch (error) {
-          if (error?.code !== "ENOENT") this.errors.push({ scope: "project", error });
+          if (error?.code !== "ENOENT") this.errors.push({ scope, error });
           return {};
         }
       }
+      getGlobalSettings() { return this.read("global", this.agentDir + "/settings.json"); }
+      getProjectSettings() { return this.read("project", this.cwd + "/.pi/settings.json"); }
       drainErrors() { const drained = this.errors; this.errors = []; return drained; }
     }
-    export const getAgentDir = () => "/tmp/pi-gauntlet-test-agent";
+    export const getAgentDir = () => process.env.PI_CODING_AGENT_DIR || "/tmp/pi-gauntlet-test-agent";
   `,
   "@sinclair/typebox": `
     const schema = (kind) => (...args) => ({ kind, args });

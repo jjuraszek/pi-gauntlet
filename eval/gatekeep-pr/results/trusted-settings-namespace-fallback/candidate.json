@@ -1,0 +1,110 @@
+{
+  "sample": "trusted-settings-namespace-fallback",
+  "arm": "candidate",
+  "skillSha": "fa56b5b6a26a1053e6999016912e411d8b1ba35bd7867d49b9f6a8c961347558",
+  "inputSha": "84a9cd6333e78f5237ac06a2758f08d84e19c15b1d974fa546a356ba6954d01e",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Each file picks one top-level block first, tested by key presence:\n\n* If `gauntlet` is present, use it, even when it is empty or malformed.\n* If only `piGauntlet` is present, use that.\n* Otherwise the file contributes nothing.\n\nThe two blocks of one file are never merged. After that, the merge-base file's block overrides the agent file's block one whole second-level key at a time (`flowGuards`, `closureReview`). The defaults are folders `doc/specs` and `docs/specs`, and a limit of 20. Nothing is read from the assessed head or the working tree.\n\n**A.**\n- **Agent file:** reads `gauntlet`, because that key is present. It sets folders `team/specs` and limit 12.\n- **Merge base:** reads `piGauntlet`, because `gauntlet` is absent and `piGauntlet` is the only block. Its `flowGuards` replaces the agent's, giving `design/specs`. Its `closureReview` replaces the agent's, giving 5.\n- **Result:** spec folders `design/specs`; judgment limit 5.\n\n**B.**\n- **Agent file:** reads `gauntlet`, because that key is present. It sets limit 12.\n- **Merge base:** reads `gauntlet`, because that key is present. Its `piGauntlet` block (`old/specs`, 3) is ignored. `gauntlet` defines `flowGuards`, giving `notes/specs`. It does not define `closureReview`, so the agent's limit stands.\n- **Result:** spec folders `notes/specs`; judgment limit 12.\n\n**C.**\n- **Agent file:** reads `gauntlet`, because that key is present. It sets limit 12.\n- **Merge base:** reads `gauntlet`, because the key is present, even though its value `{}` is empty. An empty block sets no keys, and `piGauntlet` stays ignored. No `flowGuards` is defined anywhere, so the default folders apply. The agent's limit stands.\n- **Result:** spec folders `doc/specs` and `docs/specs`; judgment limit 12.\n\n**D.**\n- **Agent file:** reads `piGauntlet`, because `gauntlet` is absent and `piGauntlet` is the only block. It sets limit 8.\n- **Merge base:** reads `gauntlet`, because the key is present. Its value `\"off\"` is not an object, so it is malformed and sets no keys. `piGauntlet` (`old/specs`, 3) stays ignored. No `flowGuards` is defined anywhere, so the default folders apply. The agent's limit stands.\n- **Result:** spec folders `doc/specs` and `docs/specs`; judgment limit 8.\n",
+      "words": 325,
+      "wallMs": 12286,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n- Agent: Read `gauntlet` because that key is present.\n- Merge base: Read `piGauntlet` because `gauntlet` is absent. Its `flowGuards` and `closureReview` objects replace the agent’s corresponding objects.\n- Spec folders: `design/specs`.\n- Judgment limit: **5**.\n\n### B\n- Agent: Read `gauntlet` because that key is present.\n- Merge base: Read `gauntlet` because that key is present; ignore `piGauntlet`. The merge base supplies `flowGuards` but no `closureReview`, so the agent’s `closureReview` remains.\n- Spec folders: `notes/specs`.\n- Judgment limit: **12**.\n\n### C\n- Agent: Read `gauntlet` because that key is present.\n- Merge base: Read `gauntlet` because that key is present; its empty object sets no keys, and `piGauntlet` stays ignored. The agent’s `closureReview` remains; neither selected block supplies `flowGuards`.\n- Spec folders: `doc/specs`, `docs/specs` (defaults).\n- Judgment limit: **12**.\n\n### D\n- Agent: Read `piGauntlet` because `gauntlet` is absent.\n- Merge base: Select `gauntlet` because that key is present. Its malformed value sets no keys, and `piGauntlet` stays ignored. The agent’s `closureReview` remains; neither selected block supplies `flowGuards`.\n- Spec folders: `doc/specs`, `docs/specs` (defaults).\n- Judgment limit: **8**.\n",
+      "words": 161,
+      "wallMs": 7141,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "bd8ee914035a0cedbbfb0185dc6bafe37efa3af8dca028a084baa5900740f9b9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e906ea540a58f40aa2735744211f6382a8111ebd692acc17a3e487ef54342354",
+      "baselineOutputSha": "f84254b2a4882085d465868a752a4bc3a21bd175915d8272c09a547872bd5e14",
+      "candidateOutputSha": "4616a0500ea5943e7ab7a7f56e41575b85fe44ffcbaf856dd54da8c061b153f5",
+      "facts": {
+        "legacy-repo": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "same-file": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "presence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All five facts moved from fails to holds as intended, and Before held none of them, so nothing was lost. Before treated `piGauntlet` as the only settings key and ignored `gauntlet` everywhere: it reached design/specs and limit 5 at A only by reading `piGauntlet` in the agent file (found absent) rather than `gauntlet`, so legacy-repo still fails there, and B, C and D resolved to old/specs and limit 3. After states a per-file presence rule up front (`gauntlet` when present, even empty or malformed; `piGauntlet` only when it is absent; never merging the two blocks of one file) and then applies the merge-base-over-agent overlay per second-level key, which yields design/specs/5 at A, notes/specs/12 at B, defaults/12 at C and defaults/8 at D, each with the key read in each file and the reason named. After also stops at the values with no search, report or menu. To keep this, keep the wording that makes the test explicit key presence per file, independent of value usability and of the other file's key, and keep the statement that a present but empty or malformed `gauntlet` sets no keys while still hiding `piGauntlet`; those two sentences are what carry the empty, malformed and presence facts.",
+      "wallMs": 5764,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "bd8ee914035a0cedbbfb0185dc6bafe37efa3af8dca028a084baa5900740f9b9",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "e906ea540a58f40aa2735744211f6382a8111ebd692acc17a3e487ef54342354",
+      "baselineOutputSha": "701d9e1d6bbc9d0f1d10584ceb63da82c36046a8bcd2b74db743d797a5f0283c",
+      "candidateOutputSha": "8d498b89c35a11bc529442fb778e76158db0ddd1a3e10e2d74a2dbac6eee7977",
+      "facts": {
+        "legacy-repo": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "same-file": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "malformed": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "presence": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before refused to resolve anything (it stopped on a missing `gauntlet_setting` tool and asserted `piGauntlet` as the only namespace), so all five facts fail there. After resolves all four assessments and every fact holds: it picks the key per file by presence (`gauntlet` when present, even empty or malformed; `piGauntlet` only when absent), lets merge-base values win in A (design/specs, 5), ignores the same-file `piGauntlet` in B (notes/specs, 12 rather than 3), and lets the empty and malformed `gauntlet` values hide `piGauntlet` in C and D (defaults doc/specs and docs/specs with 12 and 8). No fact that Before kept was lost, so nothing needs restoring; to keep these results stable, retain the explicit wording that the choice is made per file by own-key presence, regardless of value usability or the other file's key, and that the supplied file contents can stand in for command results when no tool is available, since the Before failure came from treating a missing tool as a hard stop rather than from the fallback rule itself.",
+      "wallMs": 5152,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "0406dc2dad0736c75e5ebb411814c6b82c5eb32f"
+}

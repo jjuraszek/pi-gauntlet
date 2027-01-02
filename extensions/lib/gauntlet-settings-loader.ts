@@ -1,7 +1,7 @@
 // Isolates the pi runtime import so the pure resolver module stays importable by
 // ci.mjs unit tests. Only pi-loaded extensions import this file.
 import { SettingsManager, getAgentDir } from "@earendil-works/pi-coding-agent";
-import { mergeGauntlet, type PiGauntlet } from "./gauntlet-settings.ts";
+import { extractGauntletSection, mergeGauntlet, type PiGauntlet, type SettingsLayer } from "./gauntlet-settings.ts";
 import { checkoutOfSync, type Checkout } from "./checkout.ts";
 
 export interface LoadedGauntlet {
@@ -9,6 +9,8 @@ export interface LoadedGauntlet {
   errors: string[];
   // Checkout toplevel the repo layer was read from (cwd itself outside any checkout).
   root: string;
+  // Layers that fell back to the deprecated key, global before project.
+  legacyLayers: SettingsLayer[];
 }
 
 // Reads the preset (agentDir/settings.json) and repo (<root>/.pi/settings.json) layers
@@ -20,9 +22,12 @@ export interface LoadedGauntlet {
 export function loadGauntletSettings(cwd: string, agentDir: string = getAgentDir(), checkout: (path: string) => Checkout | undefined = checkoutOfSync): LoadedGauntlet {
   const root = checkout(cwd)?.toplevel ?? cwd;
   const sm = SettingsManager.create(root, agentDir);
-  const preset = sm.getGlobalSettings() as { piGauntlet?: Record<string, unknown> };
-  const repo = sm.getProjectSettings() as { piGauntlet?: Record<string, unknown> };
-  const gauntlet = mergeGauntlet(preset?.piGauntlet, repo?.piGauntlet);
+  const globalSection = extractGauntletSection(sm.getGlobalSettings());
+  const projectSection = extractGauntletSection(sm.getProjectSettings());
+  const gauntlet = mergeGauntlet(globalSection.block, projectSection.block);
+  const legacyLayers: SettingsLayer[] = [];
+  if (globalSection.usedLegacy) legacyLayers.push("global");
+  if (projectSection.usedLegacy) legacyLayers.push("project");
   const errors = sm.drainErrors().map((e) => `${e.scope}: ${e.error.message}`);
-  return { gauntlet, errors, root };
+  return { gauntlet, errors, root, legacyLayers };
 }

@@ -331,9 +331,26 @@ test("plain jj snapshots use the backing Git store for council and approved revi
   }
 });
 
+test("slot sources name the repo when either namespace overrides the preset", t => {
+  const { root, agent, write, discover } = fixture(t);
+  const preset = { phaseModels: { plan: "route/gpt-4" } }, repo = { phaseModels: { plan: "route/claude-3" } };
+  for (const [global, project, baseline, source] of [
+    [{ gauntlet: preset }, {}, "route/gpt-4", "preset"],
+    [{ piGauntlet: preset }, {}, "route/gpt-4", "preset"],
+    [{ gauntlet: preset }, { piGauntlet: repo }, "route/claude-3", "repo"],
+    [{ piGauntlet: preset }, { gauntlet: repo }, "route/claude-3", "repo"],
+    [{ gauntlet: preset }, { gauntlet: {}, piGauntlet: repo }, "route/gpt-4", "preset"],
+  ]) {
+    write(join(agent, "settings.json"), JSON.stringify(global));
+    write(join(root, ".pi/settings.json"), JSON.stringify(project));
+    const [slot] = discover("--role", "plan-writer").slots;
+    assert.deepEqual([slot.baseline, slot.baselineSource], [baseline, `${source} gauntlet.phaseModels.plan`], JSON.stringify([global, project]));
+  }
+});
+
 test("slot plans use active profile, exact settings and independent families, not history", t => {
   const { root, agent, write, invoke, discover, env, plan, assertReapproval } = fixture(t);
-  write(join(agent, "settings.json"), JSON.stringify({ piGauntlet: {
+  write(join(agent, "settings.json"), JSON.stringify({ gauntlet: {
     specCouncil: { members: ["route/claude-3", "route/gpt-4"], chair: "route/gemini-2" },
     phaseModels: { plan: "route/gpt-4", implement: "route/claude-3" }, escalationLoop: { implModel: "route/gpt-4:high" },
     verifyBeforeShip: ["do not use"],
@@ -344,15 +361,15 @@ test("slot plans use active profile, exact settings and independent families, no
     "--role", "conformance-reviewer", "--session-model", "other/unknown").slots;
   assert.deepEqual(slots.map(s => s.baseline), ["route/claude-3:low", "route/gpt-4:high", "route/gpt-4", "other/unknown"]);
   assert.equal(slots[0].verificationCommand, "npm test");
-  assert.equal(slots[1].deployKey, "piGauntlet.escalationLoop.implModel");
-  assert.match(slots[2].baselineSource, /phaseModels.plan/);
+  assert.equal(slots[1].deployKey, "gauntlet.escalationLoop.implModel");
+  assert.equal(slots[2].baselineSource, "preset gauntlet.phaseModels.plan");
   assert.equal(slots[3].baselineDispatchable, false);
   assert.match(invoke("--role", "wave-reviewer:escalation").stderr, /slot/);
   write(join(root, ".pi/gauntlet.md"), "# shared\n## verification\n- verification command: `make check`\n");
   const seat = { repo: "team/app", role: member, slot: "1", candidates: ["other/vendor/gpt-5-20260601:high", "route/claude-3"] };
   const out = plan([seat]);
   assert.equal(out.slots[0].verificationCommand, "make check");
-  assert.equal(out.slots[0].deployKey, "piGauntlet.specCouncil.members[1]");
+  assert.equal(out.slots[0].deployKey, "gauntlet.specCouncil.members[1]");
   assert.equal(out.slots[0].baselineDispatchable, true);
   assert.equal(out.slots[0].baseline, "route/gpt-4");
   assert.equal(out.judge, "route/gemini-2");

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:
 import { join, resolve, sep } from 'node:path';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { mergeGauntlet, resolveFlowGuards } from '../../../../extensions/lib/gauntlet-settings.ts';
+import { extractGauntletSection, mergeGauntlet, resolveFlowGuards } from '../../../../extensions/lib/gauntlet-settings.ts';
 
 // Parse only the documented index invocation. No part of a scout command is evaluated by a shell.
 export function indexArgs(command, wrapper) {
@@ -27,7 +27,7 @@ export function checkedPath(cwd, path) {
 
 function specFolders(root) {
   const settings = path => {
-    try { return JSON.parse(readFileSync(path,'utf8'))?.piGauntlet; }
+    try { return extractGauntletSection(JSON.parse(readFileSync(path,'utf8'))).block; }
     catch { return undefined; }
   };
   const agentDir = process.env.PI_CODING_AGENT_DIR || join(homedir(),'.pi','agent');

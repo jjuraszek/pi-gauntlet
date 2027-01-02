@@ -172,7 +172,6 @@ test("retired telemetry ref lint scans current files and confines historical exc
   const files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
   const hits = files.flatMap(path => retiredTelemetryReferences(path, read(path)).map(hit => `${path}:${hit.line}: ${hit.text}`));
   assert.deepEqual(hits, [], hits.join("\n"));
-  assert.match(read("extensions/lib/gauntlet-settings.ts"), /records live on the refs\/telemetry\/records ref/);
   assert.match(read("extensions/telemetry.ts"), /guardReason\(loc\.rel, shippedAt, "refs\/telemetry\/records"\)/);
   for (const path of ["eval/gauntlet/samples/telemetry-branch-deliverable/expected.md", "eval/ship/samples/telemetry-branch-seal/expected.md", "eval/gauntlet-resume/samples/telemetry-branch-seed/case.md", "eval/gauntlet-resume/samples/telemetry-branch-seed/expected.md"]) {
     assert.ok(read(path).includes("refs/telemetry/records"), path);
@@ -292,4 +291,19 @@ test("PR-list close question follows body edit and precedes completion", () => {
   assert.match(row, /gauntlet: gate=ship\/pr-subject-row-1\nClose the absorbed PRs with these comments\?/);
   assert.match(row, /1 - yes, close #13, #14\n2 - no, leave them open/);
   assert.match(row, /Rows 2-6[\s\S]*never offer/);
+});
+
+test("product docs name gauntlet settings and explain the piGauntlet rename", () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  for (const path of ["doc/configuration.md", "README.md", "AGENTS.md", "doc/personas.md"]) {
+    assert.doesNotMatch(read(path), /piGauntlet\.|#piGauntlet/, path);
+  }
+  assert.match(read("doc/install-internals.md"), /`piSuperpowers\.\*` -> `gauntlet\.\*`/);
+  for (const path of ["doc/configuration.md", "README.md"]) {
+    const text = read(path);
+    assert.match(text, /"gauntlet": \{/, path);
+    const notes = text.split(/\n\s*\n/).filter(paragraph => paragraph.includes("`piGauntlet`")).join("\n");
+    for (const fact of [/\brename\b/i, /\bignore/i, /\bTUI\b/]) assert.match(notes, fact, path);
+  }
+  assert.doesNotMatch(read("doc/configuration.md"), /loopEngine\.maxIterations\b|telemetry\.dir\b/);
 });
