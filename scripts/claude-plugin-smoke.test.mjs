@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -14,8 +15,11 @@ const scratch = mkdtempSync(join(tmpdir(), "gauntlet-claude-smoke-"));
 console.log(`Claude plugin smoke artifacts: ${scratch}`);
 const expectedSkills = ["shape-ticket", "gatekeep-pr", "check-delivery", "chase-bug", "linear", "forge-skill", "housekeeping"]
   .map((name) => `gauntlet:${name}`).sort();
+const expectedCommands = [...expectedSkills, "gauntlet:draft-ticket"].sort();
 const housekeepingFrontmatter = readFileSync(join(root, "skills/housekeeping/SKILL.md"), "utf8").split("---")[1];
 assert.match(housekeepingFrontmatter, /^disable-model-invocation: true$/m, "housekeeping must remain human-only");
+const draftTicketFrontmatter = readFileSync(join(root, "prompts/draft-ticket.md"), "utf8").split("---")[1];
+assert.match(draftTicketFrontmatter, /^disable-model-invocation: true$/m, "draft-ticket must remain human-only");
 const candidateMarketplace = JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8"));
 const manifestPath = join(root, ".claude-plugin/plugin.json");
 const candidateManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
@@ -66,6 +70,9 @@ function fixture(name) {
     } else if (variant === "skills-in-manifest") {
       manifest.skills = entry.skills;
       delete entry.skills;
+    } else if (variant === "commands-directory") {
+      entry.commands = ["./prompts"];
+      writeFileSync(join(source, "prompts/unlisted.md"), "Say hello.\n");
     }
     json(join(source, ".claude-plugin/marketplace.json"), mp);
     const path = join(source, ".claude-plugin/plugin.json");
@@ -84,13 +91,16 @@ function fixture(name) {
     return JSON.parse(readFileSync(join(env.CLAUDE_CONFIG_DIR, "plugins/installed_plugins.json"), "utf8"))
       .plugins["gauntlet@pi-gauntlet"][0];
   }
-  async function inventory(label) {
-    // Stop at the real runtime's init event, before any model response. No real credentials or model calls.
-    const child = spawn(claude, ["-p", "Reply OK", "--verbose", "--output-format", "stream-json",
+  function session(prompt, baseUrl) {
+    return spawn(claude, ["-p", prompt, "--verbose", "--output-format", "stream-json",
       "--no-session-persistence", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}'], {
-      cwd: work, env: { ...env, ANTHROPIC_API_KEY: "dummy-loader-test", ANTHROPIC_BASE_URL: "http://127.0.0.1:1" },
+      cwd: work, env: { ...env, ANTHROPIC_API_KEY: "dummy-loader-test", ANTHROPIC_BASE_URL: baseUrl },
       stdio: ["ignore", "pipe", "pipe"],
     });
+  }
+  async function inventory(label) {
+    // Stop at the real runtime's init event, before any model response. No real credentials or model calls.
+    const child = session("Reply OK", "http://127.0.0.1:1");
     let stdout = "", stderr = "", pending = "", init;
     const timer = setTimeout(() => child.kill("SIGKILL"), 30000);
     child.stderr.on("data", (data) => { stderr += data; });
@@ -115,13 +125,41 @@ function fixture(name) {
     assert.ok(init, `Claude emitted no init event: ${stderr}\n${stdout}`);
     return init;
   }
-  return { configure, install, installed, inventory, run, source, work };
+  async function modelRequest(prompt, marker) {
+    // Read the request Claude would send for a command; the local server refuses it, so no model runs.
+    const { promise, resolve, reject } = Promise.withResolvers();
+    const server = createServer((request, response) => {
+      let body = "";
+      request.on("data", (data) => { body += data; });
+      request.on("end", () => {
+        if (body.includes(marker)) resolve(body);
+        response.writeHead(400).end();
+      });
+    });
+    await new Promise((listening) => server.listen(0, "127.0.0.1", listening));
+    const child = session(prompt, `http://127.0.0.1:${server.address().port}`);
+    child.stdout.resume();
+    child.stderr.resume();
+    child.on("error", reject);
+    child.on("close", () => reject(new Error(`Claude sent no model request for ${prompt}`)));
+    const timer = setTimeout(() => child.kill("SIGKILL"), 30000);
+    try {
+      return await promise;
+    } finally {
+      clearTimeout(timer);
+      child.kill("SIGKILL");
+      server.closeAllConnections();
+      server.close();
+    }
+  }
+  return { configure, install, installed, inventory, modelRequest, run, source, work };
 }
 
 function assertPortable(init) {
   assert.ok(init.plugins.some((p) => p.source === "gauntlet@pi-gauntlet"), "gauntlet plugin failed to load");
   assert.deepEqual(init.agents.filter((n) => n.startsWith("gauntlet:")).sort(), [], "pi personas leaked into Claude");
   assert.deepEqual(init.skills.filter((n) => n.startsWith("gauntlet:")).sort(), expectedSkills, "Claude skill allowlist changed");
+  assert.deepEqual(init.slash_commands.filter((n) => n.startsWith("gauntlet:")).sort(), expectedCommands, "Claude command list changed");
   assert.ok(init.agents.includes("general-purpose"), "native helper unavailable");
   assert.ok(init.tools.includes("Task") || init.tools.includes("Agent"), "native helper dispatch unavailable");
 }
@@ -134,9 +172,20 @@ assertPortable(await fresh.inventory("candidate"));
 assert.equal(fresh.installed().version, "1.0.1", "versionless manifest must use marketplace version");
 const cache = fresh.installed().installPath;
 assertInstalledSkillHelpers(fresh.work, (file, args) => fresh.run(process.execPath, [join(cache, file), ...args]));
-const portableFiles = candidateMarketplace.plugins[0].skills.map(dir => `${dir.replace(/^\.\//, "")}/**/*.md`);
+const [{ skills: skillDirs, commands }] = candidateMarketplace.plugins;
+const portableFiles = [...skillDirs.map(dir => `${dir}/**/*.md`), ...commands].map(path => path.replace(/^\.\//, ""));
 assert.deepEqual(lintReferences(cache, portableFiles), [], "broken file references in installed skills");
-console.log("PASS: fresh Git-marketplace install loads zero pi agents and exactly seven portable skills with working file references");
+console.log("PASS: fresh Git-marketplace install loads zero pi agents, exactly seven portable skills and the draft-ticket command with working file references");
+
+const idea = "Remember the smoke idea";
+const request = await fresh.modelRequest(`/gauntlet:draft-ticket ${idea}`, idea);
+writeFileSync(join(scratch, "draft-ticket-request.json"), request);
+const shapeTicket = join(cache, "skills/shape-ticket");
+assert.ok(request.includes(`\`${shapeTicket}\``), "draft-ticket must receive the installed shape-ticket path");
+for (const file of ["reference/tracker-ladder.md", "scripts/lifecycle-status.mjs"]) {
+  assert.ok(existsSync(join(shapeTicket, file)), `draft-ticket needs ${file} in the installed plugin`);
+}
+console.log("PASS: draft-ticket resolves the installed shape-ticket helpers");
 
 function readInstalledLink(file, label) {
   const caller = join(cache, "skills", file);
@@ -200,11 +249,15 @@ assert.deepEqual(JSON.parse(readFileSync(join(updated.installPath, ".claude-plug
 assertPortable(await upgrade.inventory("after"));
 console.log("PASS: cached upgrade replaces marketplace version and removes the reproduced agent leak");
 
-for (const variant of ["conflict", "skills-in-manifest"]) {
+for (const [variant, rejection] of [
+  ["conflict", /plugin failed to load/],
+  ["skills-in-manifest", /allowlist changed/],
+  ["commands-directory", /command list changed/],
+]) {
   const control = fixture(variant);
   control.configure(variant, "1.0.1");
   control.install();
   const init = await control.inventory(variant);
-  assert.throws(() => assertPortable(init), variant === "conflict" ? /plugin failed to load/ : /allowlist changed/);
+  assert.throws(() => assertPortable(init), rejection);
   console.log(`PASS: inventory assertions reject ${variant}`);
 }
