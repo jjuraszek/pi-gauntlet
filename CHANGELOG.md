@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v9.7.14 - 2027-01-02
 
 - Move package settings under the top-level `gauntlet` namespace in `settings.json` with independent per-file `piGauntlet` fallback before repo-over-preset merging, emit one terminal startup deprecation notice in `phase-tracker` for unmigrated files while removing retired `maxIterations` and `telemetry.dir` warnings, and update CLI tools (`bin/gauntlet-telemetry-seal.mjs`, `bin/gauntlet-performance.mjs`, `bin/gauntlet-spec-index.mjs`), replay helpers, skills, runtime messages, evals, and documentation to canonical `gauntlet.*` keys. (#256)
 
