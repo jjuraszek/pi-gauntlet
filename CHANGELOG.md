@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `/draft-ticket` in pi (`prompts/draft-ticket.md`) and `/gauntlet:draft-ticket` in Claude Code for direct plain-ticket capture into the configured `parked` intake status with default self-assignment, assignee/team overrides, optional `caretaker:shape` labeling, and no shaping or Linear standalone confirmation prompt; update `/skill:shape-ticket` repair and `skills/shape-ticket/scripts/lifecycle-status.mjs` to hold already-parked tickets requiring outside investigation in `parked` without proposing a status change while reporting current status on skipped moves to `ready`, and extend packaging, Claude Code plugin lint/smoke tests, evals, `README.md`, `doc/configuration.md`, `AGENTS.core.md`, and `AGENTS.md`. (#254)
+
 ## v9.7.14 - 2027-01-02
 
 - Move package settings under the top-level `gauntlet` namespace in `settings.json` with independent per-file `piGauntlet` fallback before repo-over-preset merging, emit one terminal startup deprecation notice in `phase-tracker` for unmigrated files while removing retired `maxIterations` and `telemetry.dir` warnings, and update CLI tools (`bin/gauntlet-telemetry-seal.mjs`, `bin/gauntlet-performance.mjs`, `bin/gauntlet-spec-index.mjs`), replay helpers, skills, runtime messages, evals, and documentation to canonical `gauntlet.*` keys. (#256)
