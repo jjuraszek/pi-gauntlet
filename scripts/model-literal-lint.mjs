@@ -4,7 +4,7 @@ import { join, relative, sep } from "node:path";
 // Skills never name a provider or model (#42). AC1's alternation is the floor; the
 // trailing families are additive. Substring, case-insensitive: `haiku4` must match.
 export const MODEL_LITERAL = /anthropic\/|openai\/|github-copilot\/|google\/|haiku|sonnet|opus|gpt-|xai\/|mistral\/|gemini|grok/i;
-export const SCOPE_DIRS = ["skills", "agents", "extensions"];
+export const SCOPE_DIRS = ["skills", "agents", "extensions", "prompts"];
 export const SCOPE_FILES = ["README.md", "AGENTS.md", "AGENTS.core.md"];
 export const EXCLUDED_PREFIXES = [];
 

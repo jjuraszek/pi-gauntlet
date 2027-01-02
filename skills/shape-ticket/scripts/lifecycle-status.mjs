@@ -137,8 +137,10 @@ function checkDestination(input) {
   return { name: statusName, id, notice: null };
 }
 
+const isSummary = value => typeof value === 'string' && value.trim() !== '';
+
 function targetRole({ blocker }) {
-  if (blocker !== null && !(typeof blocker === 'string' && blocker.trim())) {
+  if (blocker !== null && !isSummary(blocker)) {
     throw new Error('Set "blocker" to what parks the ticket, or null when the ticket is actionable.');
   }
   return blocker ? 'parked' : 'ready';
@@ -163,39 +165,57 @@ function createStatus(input) {
   return { ...destination, change: changeLine(null, destination.name, blocker) };
 }
 
+const currentStatus = ({ status }) => status === undefined ? 'unread' : status ?? 'none';
+
 function statusDrift(input, ticket) {
   if (input.gathered === undefined) return null;
-  const show = ({ status, closed }) => `${status === undefined ? 'unread' : status ?? 'none'}${closed ? ' (closed)' : ''}`;
+  const show = read => `${currentStatus(read)}${read.closed ? ' (closed)' : ''}`;
   const [before, now] = [show(readTicket({ ...input, read: input.gathered })), show(ticket)];
   return before === now ? null : `${before} -> ${now}`;
 }
 
 function repairStatus(input) {
-  const { tracker, blocker } = input;
+  const { tracker, blocker, outsideInvestigation = null } = input;
   const role = targetRole(input);
+  if (outsideInvestigation !== null && !isSummary(outsideInvestigation)) {
+    throw new Error('Set "outsideInvestigation" to what must be investigated outside the repo, or null when nothing must be.');
+  }
+  const held = !blocker && outsideInvestigation !== null;
   const roles = resolveRoles(input);
   const ticket = readTicket(input);
   const { status } = ticket;
   const stage = classifyStage(input);
   const drift = statusDrift(input, ticket);
   const leave = notice => ({ name: null, id: null, notice, change: null, drift });
-  const destination = () => checkDestination({ ...input, role, states: tracker === 'linear' ? workflowStates(input, 'targetStates') : null });
+  const destination = () => checkDestination({
+    ...input,
+    role: held ? 'parked' : role,
+    states: tracker === 'linear' ? workflowStates(input, 'targetStates') : null,
+  });
+  const withCurrent = notice => notice && !blocker ? `${notice} Current status: ${currentStatus(ticket)}.` : notice;
 
   // A name parked and ready share is refused as a destination even when the ticket already has it.
   const settled = sameName(status, roles[role]) && !sameName(roles.parked, roles.ready);
   if (['terminal', 'active'].includes(stage) || settled) return leave(null);
   if (stage === 'unstarted' && !blocker && !sameName(status, roles.parked)) return leave(null);
+  if (stage === 'unstarted' && held) return leave(`Status kept in "${status}": outside investigation required (${outsideInvestigation}).`);
   const noCatalog = tracker === 'github' && !ticket.unstartedNames;
   const statusless = tracker === 'github' && !noCatalog && status === null;
   if (stage === 'unknown' && !statusless) {
-    if (noCatalog) return leave(destination().notice);
+    if (noCatalog) return leave(withCurrent(destination().notice));
     // A status the tracker lists but no role names is the user's own; only parking has something to report.
     if (!blocker && tracker !== 'linear') return leave(null);
     const label = destinationReaders[tracker]?.label ?? tracker;
-    return leave(notWritten(status ? `${label} could not classify "${status}"` : "the ticket's status could not be read"));
+    const notice = notWritten(status ? `${label} could not classify "${status}"` : "the ticket's status could not be read");
+    return leave(held ? notice : withCurrent(notice));
   }
   const target = destination();
-  return { ...target, change: target.notice ? null : changeLine(status, target.name, blocker), drift };
+  return {
+    ...target,
+    notice: withCurrent(target.notice),
+    change: target.notice ? null : changeLine(status, target.name, blocker ?? outsideInvestigation),
+    drift,
+  };
 }
 
 const commands = {
@@ -230,6 +250,8 @@ Fields for classify, destination, create and repair:
   targetStates  Linear repair only: output of the workflow-state lookup for the parked or ready name, or null when it failed.
   gathered   Repair only, before writing: the "read" value from gather.
   blocker    Create and repair: what parks the ticket, or null when it is actionable.
+  outsideInvestigation  Repair only: what must be investigated outside the repo, or null (default) when nothing must be.
+             It keeps a ticket out of ready; "blocker" decides the status when both are set.
   created    Create on GitHub only: output of the lifecycle query for the new issue, or null when it failed.`;
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { help: { type: 'boolean', short: 'h' } } });

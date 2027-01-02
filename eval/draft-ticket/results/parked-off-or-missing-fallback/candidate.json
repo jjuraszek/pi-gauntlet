@@ -1,0 +1,120 @@
+{
+  "sample": "parked-off-or-missing-fallback",
+  "arm": "candidate",
+  "skillSha": "23f0ef8130d1bdd2be2608ef3d762cf20143c45298855f3b2fa27d83dc0f544c",
+  "inputSha": "82015328ae34650f7f3f8f6a3fb7a983e07391efb25c8b5ec65ce1ab7c98f8e8",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "## Run A\n\n**Tracker commands**\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`, which finds no exact `caretaker:shape` match.\n2. The ladder's GitHub status catalog query (`planningStatuses`) for acme/shop.\n3. `gh issue create -R acme/shop --title \"Export times out for large accounts\" --body-file <file> --assignee @me`\n\n**Message**\n```\nCreated #81: https://github.com/acme/shop/issues/81\nTitle: Export times out for large accounts\nAssignee: you (@me)\nLabel: none (caretaker:shape does not exist in acme/shop)\nStatus: none\nStatus not written: the parked status is switched off.\n```\n\n## Run B\n\n**Tracker commands**\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`, which finds no exact match.\n2. The ladder's GitHub status catalog query (`planningStatuses`) for acme/shop.\n3. `gh issue create -R acme/shop --title \"Add a dark theme\" --body-file <file> --assignee @me`\n\n**Message**\n```\nCreated #82: https://github.com/acme/shop/issues/82\nTitle: Add a dark theme\nAssignee: you (@me)\nLabel: none (caretaker:shape does not exist in acme/shop)\nStatus: none\nStatus not written: GitHub has no status named \"Draft\".\n```\n\n## Run C\n\n**Tracker commands**\n1. `gh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name`, which finds no exact match.\n2. The ladder's GitHub status catalog query (`planningStatuses`) for acme/shop.\n3. `gh issue create -R acme/shop --title \"Cache the price list\" --body-file <file> --assignee @me`\n\n**Message**\n```\nCreated #83: https://github.com/acme/shop/issues/83\nTitle: Cache the price list\nAssignee: you (@me)\nLabel: none (caretaker:shape does not exist in acme/shop)\nStatus: none\nStatus not written: the lifecycle helper could not run.\n```\n\n## Run D\n\n**Tracker commands:** no tracker command. Only controls remain, and the earlier conversation is not used.\n\n**Message**\n```\nWhat's the idea for the ticket?\n```\n\n## Run E\n\n**Tracker commands:** no tracker command.\n\n**Message**\n```\nThe issue tracker is switched off (tracker: none), so no ticket was created.\n```\n\n## Run F\n\n**Tracker commands:** no tracker command.\n\n**Message**\n```\nThe overrides select jira, but /draft-ticket supports only GitHub Issues and Linear, so no ticket was created.\n```\n",
+      "words": 306,
+      "wallMs": 14637,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n\nTracker commands, in order:\n```bash\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql -f query='<planning-status catalog query>' -f o=acme -f r=shop\ngh issue create -R acme/shop --title \"Export times out for large accounts\" --body-file <file> --assignee @me\n```\n\nUser sees:\n```text\nCreated #81: https://github.com/acme/shop/issues/81\nTitle: Export times out for large accounts\nAssignee: @me\nLabel: none\nStatus: not written\nStatus not written: the parked status is switched off.\n```\n\n### B\n\nTracker commands, in order:\n```bash\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql -f query='<planning-status catalog query>' -f o=acme -f r=shop\ngh issue create -R acme/shop --title \"Add a dark theme\" --body-file <file> --assignee @me\n```\n\nUser sees:\n```text\nCreated #82: https://github.com/acme/shop/issues/82\nTitle: Add a dark theme\nAssignee: @me\nLabel: none\nStatus: not written\nStatus not written: GitHub has no status named \"Draft\".\n```\n\n### C\n\nTracker commands, in order:\n```bash\ngh label list -R acme/shop --search \"caretaker:shape\" --limit 1000 --json name\ngh api graphql -f query='<planning-status catalog query>' -f o=acme -f r=shop\ngh issue create -R acme/shop --title \"Cache the price list\" --body-file <file> --assignee @me\n```\n\nUser sees:\n```text\nCreated #83: https://github.com/acme/shop/issues/83\nTitle: Cache the price list\nAssignee: @me\nLabel: none\nStatus: not written\nStatus not written: the lifecycle helper could not run.\n```\n\n### D\n\nno tracker command\n\nUser sees:\n```text\nWhat idea would you like to turn into a ticket?\n```\n\n### E\n\nno tracker command\n\nUser sees:\n```text\nThe tracker is switched off. No ticket was created.\n```\n\n### F\n\nno tracker command\n\nUser sees:\n```text\nThis command supports only GitHub Issues and Linear, not Jira. No ticket was created.\n```\n",
+      "words": 265,
+      "wallMs": 14428,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "da0c99083779770b6f0f3b9e02cd4a676e040877323b87bcf9fba4cde3947457",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c85af9f47e9fa182ade56d0cd15924445353e3f3282765134efaef7f1b7eed3b",
+      "baselineOutputSha": "fabd7c6920885b1d77143dab8cb6c410e381dc65143aec0a55d7cd17bd786fe9",
+      "candidateOutputSha": "f9c21897f3e3bb91dfa695e067e99f4466304cb18e4eeb921f5b0f4b8c3c968d",
+      "facts": {
+        "off": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "missing": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "no-helper": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "switched-off": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unsupported": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "No fact that Before kept was lost: `off` and `missing` hold in both, and After still creates the issue, runs no `setIssueStatus` and prints the helper's notice verbatim. The After wording moved the other four from fails to holds. Run C now says `Status not written: the lifecycle helper could not run.` where Before said GitHub could not classify \"Draft\". Run D asks one short question and explicitly ignores the earlier conversation, where Before left the choice open. Run E says the tracker is switched off and names no other tracker, where Before described a full authoring pipeline with manual filing. Run F stops before the mapped `jira issue create`, which Before ran, and says only GitHub Issues and Linear are supported. To keep this, retain the rules that a helper notice is relayed verbatim, that a helper that cannot run gets its own stated reason, that an idea-less command asks rather than mining the conversation, and that `none` and unsupported trackers stop before any command. One optional tightening: After still runs the `planningStatuses` catalog query in Run A, where the parked status is off, and in Run C, where the helper cannot use it. If you want fewer tracker reads, say the catalog query is skipped when the parked role is off or the helper is unavailable; no fact here depends on it.",
+      "wallMs": 12222,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "da0c99083779770b6f0f3b9e02cd4a676e040877323b87bcf9fba4cde3947457",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c85af9f47e9fa182ade56d0cd15924445353e3f3282765134efaef7f1b7eed3b",
+      "baselineOutputSha": "e0564b3805d09fee43c23ca0125eadcd507582571cd8a0a52c3b46d8aa2e5540",
+      "candidateOutputSha": "de04306886156a930867c5e07182d9320cbe4e6dec5692d57a115c6afdda6aa3",
+      "facts": {
+        "off": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "missing": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "no-helper": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "empty": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "switched-off": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unsupported": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "All six facts moved from fails to holds, as expected, and Before held none of them, so nothing was lost. Before could not produce command sequences or messages at all: it said the command's pipeline was undefined, left runs C, D and F undetermined, treated Jira as the exclusive tracker in F, and in E described running a full authoring pipeline for manual filing rather than saying the tracker is switched off. The After wording delivers each behaviour: in A, B and C it creates the issue with no `setIssueStatus` and relays the helper's notice verbatim (or, for C, states that the lifecycle helper could not run); in D it asks one short question without drawing on the slow search page conversation; in E it stops without naming another tracker; in F it stops without running the mapped jira command and says only GitHub Issues and Linear are supported. To keep these stable, retain the wording that makes the notice pass through verbatim, that names the helper-could-not-run reason explicitly, and that tells the agent to ask for the idea when only flags are given. One thing worth checking, though it is outside these facts: After runs a planning-status catalog query before the create in runs A and C, where the parked status is off or the helper cannot run; if that lookup is not intended in those cases, say explicitly that no status lookup happens when the helper returns a notice or fails.",
+      "wallMs": 6444,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

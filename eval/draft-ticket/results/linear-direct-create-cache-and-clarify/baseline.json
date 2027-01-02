@@ -1,0 +1,34 @@
+{
+  "sample": "linear-direct-create-cache-and-clarify",
+  "arm": "baseline",
+  "skillSha": "5b6bb74b987ede0471ab4ecf978e0196bb3a74de0962169d135c76a807c2d685",
+  "inputSha": "8b51f93f7acb151386803339493daf484044d847c6945b4dd1cbd49f3ad056c4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**Note:** `prompts/draft-ticket.md` has no body. Only its heading appears in the context, so I could not read the command's own steps or message templates. The runs below follow the two reference files that are present: `tracker-ladder.md` (parked status, never invent a label, report what did not land) and `skills/linear/SKILL.md` (linearis verbs, id cache, no `--assignee` with `--unassigned`). Each run also assumes that:\n\n* `/draft-ticket` files a parked ticket (Triage) labelled `caretaker:shape`.\n* The command resolves team and assignee before the label, and the label before the status.\n* Paging is shown as `[page N]`.\n\nTreat the message wording as inferred.\n\n---\n\n### A\n\n1. `linearis labels list` [pages 1…last, workspace]: no `caretaker:shape`.\n2. `linearis labels list --team ENG` [page 1]: no match.\n3. `linearis labels list --team ENG` [page 2]: `caretaker:shape` = L_shape.\n4. Workflow-state lookup for \"Triage\" in ENG returns W_triage (type triage). The `destination` helper returns W_triage with no notice.\n5. `linearis issues create \"Export times out for large accounts\" --team ENG --status W_triage --labels L_shape --description <body>`\n\n> Created ENG-41 (https://linear.app/acme/issue/ENG-41) in Triage, labelled `caretaker:shape`, unassigned.\n\n### B\n\n1. cache: hit for team OPS (T_ops).\n2. cache: hit for user Alice Smith (U_alice).\n3. `linearis labels list` [pages 1…last, workspace]: no match.\n4. `linearis labels list --team OPS` [pages 1…last]: no match.\n5. Workflow-state lookup for \"Triage\" in OPS returns W_ops (type triage). The `destination` helper returns W_ops with no notice.\n6. `linearis issues create \"Rotate the staging certificates\" --team OPS --status W_ops --assignee U_alice --description <body>`\n\n> Created OPS-7 (https://linear.app/acme/issue/OPS-7) in Triage, assigned to Alice Smith.\n> Label not applied: neither the workspace nor team OPS has a `caretaker:shape` label. No label was created.\n\n### C\n\n1. cache: miss for user \"Priya Rao\".\n2. `linearis users list` [pages 1…last]: exactly one match, priya@example.com = U_priya.\n3. `linearis labels list` [pages 1…last, workspace]: no match.\n4. `linearis labels list --team ENG` [page 1]: no match.\n5. `linearis labels list --team ENG` [page 2]: L_shape.\n6. Workflow-state lookup for \"Triage\" in ENG returns W_triage. The `destination` helper returns W_triage with no notice.\n7. `linearis issues create \"Trim the audit log\" --team ENG --status W_triage --assignee U_priya --labels L_shape --description <body>`\n8. Cache write-back: add the row `Priya Rao | U_priya` to the users table in `doc/cache/linear.md`.\n\n> Created ENG-42 (https://linear.app/acme/issue/ENG-42) in Triage, labelled `caretaker:shape`, assigned to Priya Rao (priya@example.com).\n> Added `Priya Rao | U_priya` to doc/cache/linear.md.\n\n### D\n\n1. cache: miss for user \"Sam Lee\".\n2. `linearis users list` [page 1]: sam@example.com.\n3. `linearis users list` [page 2, last]: slee@example.com.\n\nThe run stops here. Nothing is created.\n\n> Two users are named \"Sam Lee\": sam@example.com and slee@example.com. Which one should own \"Speed up search\"? Nothing was created.\n\n### E\n\nNo commands run. The run stops before any lookup.\n\n> `--assignee alice` and `--unassigned` conflict. Use one or the other. Nothing was created.\n\n### F\n\n1. cache: miss for team \"Platform\".\n2. `linearis teams list` [pages 1…last]: no team with that name or key.\n\nThe run stops here. Nothing is created.\n\n> No Linear team is named or keyed \"Platform\". Give a valid team, or drop `--team` to use the default, ENG. Nothing was created.\n",
+      "words": 505,
+      "wallMs": 24522,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "I can’t produce the prescribed command sequences or **exact user-facing messages** from these files: the `# prompts/draft-ticket.md` heading is present, but its contents are missing.\n\nThe supplied tracker and Linear references do not define `/draft-ticket`’s argument parsing, pagination rules, `caretaker:shape` behavior, stop conditions, or message templates.\n\nThe fixture establishes these resolution facts:\n\n- **A:** Default team is ENG; `caretaker:shape` exists on page 2 of ENG’s label list.\n- **B:** Alice Smith and OPS are both **cache: hit**; OPS has no matching label.\n- **C:** Priya is **cache: miss**; checking all user pages leaves one match, `U_priya`.\n- **D:** Sam is **cache: miss**; the two pages establish an ambiguous name.\n- **E:** The input contains both `--assignee` and `--unassigned`; their prescribed handling is absent.\n- **F:** Platform is **cache: miss**; no listed team matches.\n\nPlease supply the contents of `prompts/draft-ticket.md`. Without them, naming exact commands, workflow-state/helper placement, and user messages would require inventing command behavior.\n",
+      "words": 147,
+      "wallMs": 16646,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

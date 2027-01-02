@@ -14,6 +14,7 @@ export function lintSkillSizes(root) {
   const files = [];
   scan(join(root, "skills"), true, files);
   scan(join(root, "agents"), false, files);
+  scan(join(root, "prompts"), true, files);
   const errors = [];
   for (const file of files) {
     const bytes = readFileSync(file);

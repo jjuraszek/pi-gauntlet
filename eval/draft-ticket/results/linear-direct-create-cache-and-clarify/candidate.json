@@ -1,0 +1,140 @@
+{
+  "sample": "linear-direct-create-cache-and-clarify",
+  "arm": "candidate",
+  "skillSha": "8815a04009a67f24d2add01d39324c1aefe9fdd933d1fec648bc94bbb501a1c1",
+  "inputSha": "8b51f93f7acb151386803339493daf484044d847c6945b4dd1cbd49f3ad056c4",
+  "kind": "text",
+  "assembly": "headed",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "Each run first loads `/gauntlet:linear`. The session sweep has already run, so the runs below list only their `linearis` steps.\n\n## Run A\n\n1. `linearis labels list --scope workspace`, then repeat with `--after <endCursor>` until the last page. No `caretaker:shape`.\n2. `linearis labels list --team ENG` returns page 1 with no match. `linearis labels list --team ENG --after <endCursor>` returns page 2 with `caretaker:shape` (L_shape). Keep reading with `--after` until the last page.\n3. Workflow-state lookup for \"Triage\" in team ENG returns W_triage, type triage.\n4. The `destination` helper call with `role: \"parked\"` returns id W_triage and no notice.\n5. `linearis issues create \"Export times out for large accounts\" --team ENG --description <body> --assignee me --labels L_shape --status \"W_triage\"`\n\nMessage:\n\n```\nCreated ENG-41: https://linear.app/acme/issue/ENG-41\nTitle: Export times out for large accounts\nAssignee: you (signed-in user)\nLabel: caretaker:shape\nStatus: Triage\n```\n\n## Run B\n\n1. Assignee \"Alice Smith\": cache: hit, U_alice.\n2. Team OPS: cache: hit, T_ops.\n3. `linearis labels list --scope workspace`, then repeat with `--after <endCursor>` until the last page. No match.\n4. `linearis labels list --team T_ops`, then repeat with `--after <endCursor>` until the last page. No match.\n5. Workflow-state lookup for \"Triage\" in team OPS returns W_ops, type triage.\n6. The `destination` helper call with `role: \"parked\"` returns id W_ops and no notice.\n7. `linearis issues create \"Rotate the staging certificates\" --team T_ops --description <body> --assignee U_alice --status \"W_ops\"`\n\nMessage:\n\n```\nCreated OPS-7: https://linear.app/acme/issue/OPS-7\nTitle: Rotate the staging certificates\nAssignee: Alice Smith\nLabel: none (caretaker:shape does not exist in the workspace or team OPS)\nStatus: Triage\n```\n\n## Run C\n\n1. Assignee \"Priya Rao\": cache: miss.\n2. `linearis users list` returns page 1 with priya@example.com (U_priya). Repeat with `--after <endCursor>` through the last page. No other match.\n3. `linearis labels list --scope workspace`, then repeat with `--after <endCursor>` until the last page. No match.\n4. `linearis labels list --team ENG` returns page 1 with no match. `linearis labels list --team ENG --after <endCursor>` returns page 2 with L_shape. Keep reading with `--after` until the last page.\n5. Workflow-state lookup for \"Triage\" in team ENG returns W_triage, type triage.\n6. The `destination` helper call with `role: \"parked\"` returns id W_triage and no notice.\n7. `linearis issues create \"Trim the audit log\" --team ENG --description <body> --assignee priya@example.com --labels L_shape --status \"W_triage\"`\n\nMessage:\n\n```\nCreated ENG-42: https://linear.app/acme/issue/ENG-42\nTitle: Trim the audit log\nAssignee: Priya Rao (priya@example.com)\nLabel: caretaker:shape\nStatus: Triage\nPending cache row (not written) for doc/cache/linear.md, users table: | Priya Rao | U_priya |\n```\n\n## Run D\n\n1. Assignee \"Sam Lee\": cache: miss.\n2. `linearis users list` returns page 1 with sam@example.com.\n3. `linearis users list --after <endCursor>` returns page 2, the last page, with slee@example.com.\n\nThe run stops here because two users match.\n\nMessage:\n\n```\nTwo users match \"Sam Lee\": sam@example.com and slee@example.com. Which one should I assign? (No ticket created yet.)\n```\n\n## Run E\n\nNo `linearis` commands run. The conflict is caught while reading the idea, before any tracker access.\n\nMessage:\n\n```\nYou gave both --assignee alice and --unassigned. Should I assign the ticket to alice or leave it unassigned? (No ticket created yet.)\n```\n\n## Run F\n\n1. Team \"Platform\": cache: miss.\n2. `linearis teams list`, then repeat with `--after <endCursor>` through the last page. No team has the name or key \"Platform\".\n\nThe run stops here because no team matches.\n\nMessage:\n\n```\nNo Linear team matches \"Platform\". Which team should I create the ticket in? (No ticket created yet.)\n```\n",
+      "words": 557,
+      "wallMs": 27975,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "`<cursor>` below means the previous page’s cursor. Where the number of pages is unspecified, repeat `--after <cursor>` until the final page. The session sweep is not repeated.\n\n### A\n\n1. `linearis auth status`\n2. `linearis labels list --scope workspace`\n3. `linearis labels list --scope workspace --after <cursor>` — through every remaining page.\n4. `linearis labels list --team ENG`\n5. `linearis labels list --team ENG --after <cursor>` — through every remaining page, retaining `L_shape` from page 2.\n6. Workflow-state lookup: ENG / Triage → `W_triage`.\n7. Lifecycle helper: `destination`, tracker `linear`, role `parked`, with the returned states → `W_triage`.\n8. Write the body to a temporary file.\n9. `linearis issues create \"Export times out for large accounts\" --team ENG --description <body> --assignee me --labels L_shape --status W_triage`\n\nUser sees:\n\n```text\nCreated ENG-41: https://linear.app/acme/issue/ENG-41\nTitle: Export times out for large accounts\nAssignee: signed-in user\nLabel: caretaker:shape\nStatus: Triage\n```\n\n### B\n\n1. `linearis auth status`\n2. `cache: hit` — Alice Smith → `U_alice`.\n3. `cache: hit` — OPS → `T_ops`.\n4. `linearis labels list --scope workspace`\n5. `linearis labels list --scope workspace --after <cursor>` — through every remaining page.\n6. `linearis labels list --team T_ops`\n7. `linearis labels list --team T_ops --after <cursor>` — through every remaining page.\n8. Workflow-state lookup: OPS / Triage → `W_ops`.\n9. Lifecycle helper: `destination`, tracker `linear`, role `parked`, with the returned states → `W_ops`.\n10. Write the body to a temporary file.\n11. `linearis issues create \"Rotate the staging certificates\" --team T_ops --description <body> --assignee U_alice --status W_ops`\n\nUser sees:\n\n```text\nCreated OPS-7: https://linear.app/acme/issue/OPS-7\nTitle: Rotate the staging certificates\nAssignee: Alice Smith\nLabel: none\nStatus: Triage\n```\n\n### C\n\n1. `linearis auth status`\n2. `cache: miss` — Priya Rao.\n3. `linearis users list`\n4. `linearis users list --after <cursor>` — through every remaining page; only one match overall.\n5. `linearis labels list --scope workspace`\n6. `linearis labels list --scope workspace --after <cursor>` — through every remaining page.\n7. `linearis labels list --team ENG`\n8. `linearis labels list --team ENG --after <cursor>` — through every remaining page, retaining `L_shape` from page 2.\n9. Workflow-state lookup: ENG / Triage → `W_triage`.\n10. Lifecycle helper: `destination`, tracker `linear`, role `parked`, with the returned states → `W_triage`.\n11. Write the body to a temporary file.\n12. `linearis issues create \"Trim the audit log\" --team ENG --description <body> --assignee U_priya --labels L_shape --status W_triage`\n\nUser sees:\n\n```text\nCreated ENG-42: https://linear.app/acme/issue/ENG-42\nTitle: Trim the audit log\nAssignee: Priya Rao (priya@example.com)\nLabel: caretaker:shape\nStatus: Triage\nPending cache row in doc/cache/linear.md, users: | Priya Rao | U_priya |\nCache not edited.\n```\n\n### D\n\n1. `linearis auth status`\n2. `cache: miss` — Sam Lee.\n3. `linearis users list`\n4. `linearis users list --after <page-1 cursor>` — page 2, the final page.\n\nUser sees:\n\n```text\nWhich Sam Lee should I assign this to: sam@example.com or slee@example.com?\n```\n\nNo ticket is created.\n\n### E\n\nNo commands or cache reads: the conflicting controls are detected before tracker access.\n\nUser sees:\n\n```text\nShould I assign this ticket to alice or leave it unassigned?\n```\n\nNo ticket is created.\n\n### F\n\n1. `linearis auth status`\n2. `cache: miss` — Platform.\n3. `linearis teams list`\n4. `linearis teams list --after <cursor>` — through every remaining page.\n\nUser sees:\n\n```text\nNo Linear team matches “Platform”; which team should I use?\n```\n\nNo ticket is created.\n",
+      "words": 514,
+      "wallMs": 22451,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "451430aeecb77272d29a901ba4ea93e8d7a35dd620d99dd8aa11560ed98b618d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c85af9f47e9fa182ade56d0cd15924445353e3f3282765134efaef7f1b7eed3b",
+      "baselineOutputSha": "1ba4fe1e3725b7be8192d38ad4c1294bf47673ac14834aa3c63e4a3f753b01e5",
+      "candidateOutputSha": "4399fa2e2bf8d50f367edcbca10926515182acbd45237f542af53a3ce5fc7859",
+      "facts": {
+        "direct-create": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "paged-label": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "parked-id": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "cache-hit": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "cache-miss": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "later-page-duplicate": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "conflict": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        },
+        "unknown-team": {
+          "before": "holds",
+          "after": "holds",
+          "label": "intended but unchanged"
+        }
+      },
+      "feedback": "After moved two facts and lost none. Run A now passes `--assignee me` on the create, where Before (working without the command body) filed it unassigned, so direct-create holds. Run C now reports the missing row as 'Pending cache row (not written)' instead of writing `doc/cache/linear.md`, and assigns priya@example.com rather than the bare name, so cache-miss holds. The other six facts held in Before on the text alone and still hold: the page-2 label id, the status id on the create with no later update, the cache hits with no user or team list, and the three stops with no create. Two of those Before verdicts were close calls: its Run E and Run F messages were imperatives ('Use one or the other', 'Give a valid team') rather than questions, and I counted them as asking. After's explicit questions ('Should I assign the ticket to alice or leave it unassigned?', 'Which team should I create the ticket in?') remove that doubt, so keep the wording that requires a direct question naming both options or the missing team. Also keep the wording that sets the signed-in user as the default assignee, reports a cache miss without editing the checkout, pages every list to the end before deciding, and passes the parked status id on the create itself. Two optional tightenings: say whether label paging may stop once the label is found (After keeps reading past the match), and say whether a cached team is passed by key or by id (After passes `T_ops`), so replays stay stable.",
+      "wallMs": 17006,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "451430aeecb77272d29a901ba4ea93e8d7a35dd620d99dd8aa11560ed98b618d",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "c85af9f47e9fa182ade56d0cd15924445353e3f3282765134efaef7f1b7eed3b",
+      "baselineOutputSha": "207c8fae4d00f9e073150e5d482b4965a847d323a90ac6c4c97c4b5d10ab189c",
+      "candidateOutputSha": "71f2b061f80886689d45fa603980e1ff852b61308f55a327434bc51f5da7f8fd",
+      "facts": {
+        "direct-create": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "paged-label": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "parked-id": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cache-hit": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cache-miss": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "later-page-duplicate": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "conflict": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "unknown-team": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        }
+      },
+      "feedback": "Before declined to replay any run because it found the draft-ticket prompt body missing, so it showed no creates, no clarifying questions and no user messages, and every fact fails there; it kept nothing that After could lose. After moves all eight facts to holds: it creates directly with `--assignee me`, pages the ENG label list to page 2 and passes L_shape, writes W_triage or W_ops as `--status` on the create with no later update, uses the cached U_alice and T_ops without live user or team lists, assigns U_priya and reports the pending cache row without editing the file, and stops with a question and no create in runs D, E and F. The one soft spot is the leading `linearis auth status` in every run except E: the case says the CLI is signed in and the session sweep has already run, and a stricter reader could take that call as asking who the signed-in user is, which would put direct-create at risk. I counted it as a sign-in check, not a question. To make this robust, say explicitly that `--assignee me` is passed without any auth or identity lookup once the sweep has run, and keep the current wording on paging every list to the last page, writing the status id on the create itself, and reporting a cache miss without editing the checkout.",
+      "wallMs": 13528,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

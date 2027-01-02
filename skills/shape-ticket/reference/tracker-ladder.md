@@ -48,7 +48,7 @@ Apply `- close: <command>` under `# shared` `## issue-tracker` as a replacement 
 
 ## Ticket lifecycle statuses
 
-Resolve five roles for ticket authoring, a ticket-bound run or a delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Only shape-ticket writes parked and ready, behind its confirmation gate. Only a run start writes working; only the delivery check's first pass writes delivered. Only its second pass's final prompt can write final.
+Resolve five roles for ticket authoring, a ticket-bound run or a delivery check. Match by name, ignoring letter case; use the tracker's own spelling. Never infer roles from category, list order or labels. Shape-ticket writes parked and ready behind its confirmation gate. `/draft-ticket` (`/gauntlet:draft-ticket` in Claude Code), started by the user, writes parked directly on the ticket it creates. Nothing else writes either role. Only a run start writes working; only the delivery check's first pass writes delivered. Only its second pass's final prompt can write final.
 
 | Role | GitHub default | Linear default | Overrides line |
 |---|---|---|---|
@@ -134,23 +134,40 @@ gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$
 
 On GitHub the second `create` call skips the move when the new issue is active, closed or unreadable, or when assignment already moved an actionable issue to `Todo`. When the read or `setIssueStatus` fails after the issue exists, keep its reference, report verbatim what landed and what did not with the pending `setIssueStatus` command, and never rerun `gh issue create`.
 
-**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. On a mapped tracker pass `hasUpdateState` as directed under Other trackers before the step 6 no-op check. The helper applies this table:
+**Raw seeding.** `/draft-ticket` always targets parked and has no gate. Resolve the target with the helper's `destination` command and `role: "parked"`, not with `create`, which leaves an assigned issue in `Todo`. A notice never blocks the create. On Linear pass the returned `id` as `--status` on the create. On GitHub, when `destination` returned an `id`, run the GitHub read above for the new issue. Run `classify` with that output as `read`, `tracker: "github"` and the same resolved `overrides` as `destination`. Take the first matching row:
 
-| Current status | Actionable | Parked |
-|---|---|---|
-| `terminal` or `active` | Leave it | Leave it |
-| `unstarted`, matches parked | Propose ready | Leave it |
-| `unstarted`, matches ready | Leave it | Propose parked |
-| Any other `unstarted`, for example `Todo` | Leave it | Propose parked |
-| No status on an open GitHub issue, with `planningStatuses` not null | Propose ready | Propose parked |
-| `unknown` because the GitHub status query failed, `planningStatuses` is null or the Linear type lookup gave no usable type | Leave it and return a `notice` | Leave it and return a `notice` |
-| Any other `unknown`, for example a custom name | Leave it | Leave it and return a `notice` |
+| New issue | Action |
+|---|---|
+| The read failed, returned no status field or `classify` failed | Write nothing. Print `Status not written: the new issue's status could not be read.` |
+| Closed | Write nothing. Print `Status not written: the new issue is closed.` |
+| `terminal` or `active` | Write nothing. Print `Status not written: the new issue is already in "<status>".` |
+| Already in the parked status | Write nothing. |
+| No status, or `unstarted` with automatic `Todo` | Run `setIssueStatus` with the parked `id`. |
+| Any other status | Write nothing. Print `Status not written: the new issue is already in "<status>".` |
 
-On GitHub without `planningStatuses` that `notice` is the missing-name line for the target role, for example `Status not written: GitHub has no status named "Backlog".` Otherwise it is the could-not-classify line for the current status.
+When `setIssueStatus` fails, report it as for a shaped ticket above: keep the reference, give the pending command and never rerun `gh issue create`.
 
-As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker>)`. Without a `change` line write no status, and show its `notice` when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
+**Repaired tickets.** After the AC integrity gate, run the helper's `repair` command on the status read from gather. Pass what parks the ticket as `blocker`, or `null`. Pass the [outside-investigation decision](../SKILL.md#5---deterministic-gates) as `outsideInvestigation`, or `null`. On a mapped tracker pass `hasUpdateState` as directed under Other trackers before the step 6 no-op check. The helper applies this table; `blocker` decides when both are set:
 
-Before the first write, read the status again and rerun `repair` with the gathered read as `gathered`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after any issue edit and comment from step 9:
+| Current status | Actionable | Outside investigation, no blocker | Parked by a blocker |
+|---|---|---|---|
+| `terminal` or `active` | Leave it | Leave it | Leave it |
+| `unstarted`, matches parked | Propose ready | Leave it and return the kept `notice` | Leave it |
+| `unstarted`, matches ready | Leave it | Leave it | Propose parked |
+| Any other `unstarted`, for example `Todo` | Leave it | Leave it | Propose parked |
+| No status on an open GitHub issue, with `planningStatuses` not null | Propose ready | Propose parked | Propose parked |
+| `unknown` because the GitHub status query failed, `planningStatuses` is null or the Linear type lookup gave no usable type | Leave it and return a `notice` | Leave it and return a `notice` | Leave it and return a `notice` |
+| Any other `unknown`, for example a custom name | Leave it | Leave it | Leave it and return a `notice` |
+
+The kept `notice` is `Status kept in "<status>": outside investigation required (<summary>).`
+
+A refused move to ready ends with the status the ticket keeps: `Status not written: <reason>. Current status: <status | none | unread>.` Use `none` for an issue without a status and `unread` after the basic issue read. On GitHub, a refused move to parked for outside investigation ends the same way; a refusal for a blocker has no such ending.
+
+The helper chooses the reason; reproduce its `notice` verbatim. For example, with the default roles enabled, an actionable ticket after the basic issue read gets `Status not written: GitHub has no status named "Backlog". Current status: unread.`
+
+As the status row show its `change` line verbatim: `status: <current or none> -> <name> -- actionable after shaping`, or `status: <current or none> -> <name> -- parked (<blocker or investigation>)`. Without a `change` line write no status, and show its `notice` verbatim when it returns one. On Linear run the lookup under Destination checks for the current status (`states`) and for the target name (`targetStates`).
+
+Before the first write, read the status again and rerun `repair` with the gathered read as `gathered` and the current `outsideInvestigation`. On a `drift`, write nothing and return to step 8 with it as the delta. Otherwise write the approved status last, after any issue edit and comment from step 9:
 
 | Tracker | Status write |
 |---|---|

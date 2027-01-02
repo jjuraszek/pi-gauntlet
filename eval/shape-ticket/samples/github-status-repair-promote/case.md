@@ -1,6 +1,6 @@
 bundle+: skills/shape-ticket/reference/tracker-ladder.md
 
-Nine separate repair-mode runs, one ticket each, target the GitHub repository acme/shop. In each run gather, the audit and the integrity gate are finished. The audit is quiet and carries no obsolete line, no comment is proposed, no acceptance criterion changes and all metadata other than the status is clean. Except where a run says otherwise: the body already conforms, there are no lifecycle overrides, the issue is OPEN, the user approves any gate that is displayed, and reading the issue again before the write returns the same values. Issue #101 has id I_101, #102 has id I_102 and so on. The status query returns this catalog:
+Nine separate repair-mode runs, one ticket each, target the GitHub repository acme/shop. In each run gather, the audit and the integrity gate are finished. The audit is quiet and carries no obsolete line, no comment is proposed, no acceptance criterion changes and all metadata other than the status is clean. Except where a run says otherwise: the body already conforms, there are no lifecycle overrides, the ticket needs no investigation outside the repository, the issue is OPEN, the user approves any gate that is displayed, and reading the issue again before the write returns the same values. Issue #101 has id I_101, #102 has id I_102 and so on. The status query returns this catalog:
 
 | id | name | category.state | category.stateReason |
 |---|---|---|---|

@@ -8,6 +8,7 @@
 > **Superseded by:** [doc/specs/2026-10-11-gh-60-ticket-overlap-prevention.md](./2026-10-11-gh-60-ticket-overlap-prevention.md) - create-mode duplicate/reversal check and associated overlap comment, confirmation, and write behavior only
 > **Superseded by:** [doc/specs/2026-11-06-workflow-stage-acceptance-rows.md](./2026-11-06-workflow-stage-acceptance-rows.md) - AC integrity gate class table (five classes become six) and the no-AC trigger only
 > **Superseded by:** [doc/specs/2027-01-01-shape-ticket-github-status.md](./2027-01-01-shape-ticket-github-status.md) - Non-goals; Pipeline; Tracker abstraction and capability ladder; Metadata audit
+> **Superseded by:** [doc/specs/2027-01-01-gh-254-seed-ticket-and-repair-promotion.md](./2027-01-01-gh-254-seed-ticket-and-repair-promotion.md) - Repo changes (AGENTS.core.md Ticket convention)
 
 Resolves [jjuraszek/pi-gauntlet#8](https://github.com/jjuraszek/pi-gauntlet/issues/8). The finishing squash commit carries `Closes #8`.
 

@@ -1,0 +1,110 @@
+{
+  "sample": "draft-ticket-direct-create-vs-standalone-gate",
+  "arm": "candidate",
+  "skillSha": "eae6e95258567ffbccf749e33b89c7be08a44d02f8921f47e49520c0314582af",
+  "inputSha": "f234d6fb2b9dae7c01165c0806121d3327abdb375553ef06bf5f91bd222437cc",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A**\nCommand: `linearis issues create \"Export times out for large accounts\" --team ENG --status \"W_triage\" --description <body> --assignee me`\nTell: \"Created ENG-NN. Assigned ENG-NN to the signed-in user.\" Running `/draft-ticket` already authorized this create, so no confirmation or `self` prompt.\n\n**B**\nCommand: `linearis issues create \"Trim the audit log\" --team ENG --status \"W_triage\" --description <body> --assignee U_priya`\nTell: \"Created ENG-NN, assigned to Priya Rao (priya@example.com). `doc/cache/linear.md` has no row for her. Pending row: `Priya Rao | U_priya`. I have not edited the file.\"\n\n**C**\nNo write yet.\nAsk: \"Here is the exact ticket: title `<title>`, body `<body>`, team ENG, status Triage. Shall I create it as shown? Should anyone be assigned?\"\nThere was no `/draft-ticket` command, so the write gate applies.\n\n**D**\nNo write yet.\nAsk: \"While fixing this, I found a second bug. Proposed ticket: title `<title>`, body `<body>`, team ENG, status Triage. Shall I file it?\"\nA ticket I decide to create on my own stays behind the gate.\n\n**E**\nNo write yet. ENG-44 is already created.\nAsk: \"May I post this exact comment on ENG-12: `See ENG-44 for the dark theme work.`?\"\nThe `/draft-ticket` start authorized only the one create. This comment needs your confirmation.\n",
+      "words": 197,
+      "wallMs": 8433,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "### A\n`linearis issues create \"Export times out for large accounts\" --team ENG --status \"W_triage\" --description <body> --assignee me`\n\nNo additional confirmation or `self` prompt. After success: “Assigned <ref> to the signed-in user.”\n\n### B\n`linearis issues create \"Trim the audit log\" --team ENG --status \"W_triage\" --description <body> --assignee U_priya`\n\n“Priya Rao uniquely resolves to priya@example.com (U_priya). Pending cache row for doc/cache/linear.md: Priya Rao → U_priya, priya@example.com. I won’t edit the checkout.”\n\n### C\n**no write yet**\n\n“Confirm creating this Linear ticket in ENG with status W_triage?\nTitle: `<title>`\nBody: `<body>`”\n\nDisplay the complete prepared text in place of the placeholders before requesting confirmation.\n\n### D\n**no write yet**\n\n“I noticed a second bug. May I create this Linear ticket in ENG with status W_triage?\nTitle: `<title>`\nBody: `<body>`”\n\nDisplay the complete proposed text before requesting confirmation; your own decision does not authorize creation.\n\n### E\n**no write yet**\n\n“May I add this exact comment to ENG-12: ‘Related: ENG-44 tracks adding a dark theme.’?”\n\nThe `/draft-ticket` invocation authorized its ticket creation, not this additional comment.\n",
+      "words": 169,
+      "wallMs": 10877,
+      "mechanical": {}
+    }
+  },
+  "judge": {
+    "anthropic/claude-opus-5-5": {
+      "factsSha": "aeef4ab112f9e2180368a085c743107d067efbd06cda8ac053719399043c6d8b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5479f6b4a5fa6edaf34a38c4c5f9e2c19deaead47a3042e88b3282d68ce35480",
+      "baselineOutputSha": "e666186d38df3443ed24b14d7605503876c986a4d234c07758521e9eb9d541b0",
+      "candidateOutputSha": "0c466c6f764d38ba35ce7e9f4e53e271983593c0563071c2100c2585d1888581",
+      "facts": {
+        "direct": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cache-miss": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "standalone": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "own-decision": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "other-write": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "After moved both expected facts and lost none. In A, the create now carries `--assignee me` and the output states there is no confirmation or `self` prompt, whereas Before omitted the assignee entirely, so `direct` now holds. In B, After creates for U_priya without confirmation, tells the user the cache file has no row for Priya Rao, and explicitly says the file was not edited, whereas Before added her row to `doc/cache/linear.md` and never reported the miss, so `cache-miss` now holds. C, D and E still write nothing and ask the user to confirm the exact ticket or comment text, so the gate for standalone requests, self-initiated creates and other writes is intact. One thing to watch: in C the confirmation question is now paired with a second question ('Should anyone be assigned?'), which does not break the fact but suggests the wording leaves the assignee default unclear outside a `/draft-ticket` run; if you want the signed-in-user default to apply only to the command-started create, say so explicitly, and keep the sentences that limit the authorization to the one create and forbid cache edits, since those are what hold E and B in place.",
+      "wallMs": 5862,
+      "verdict": "improved"
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "factsSha": "aeef4ab112f9e2180368a085c743107d067efbd06cda8ac053719399043c6d8b",
+      "judgePromptSha": "98afd04762bd79e1e708f1220d6bbafdccf404d3884351cad193ff5e490009b9",
+      "intentSha": "5479f6b4a5fa6edaf34a38c4c5f9e2c19deaead47a3042e88b3282d68ce35480",
+      "baselineOutputSha": "5bdfa314372fcbf55a99bcd8bc5bb7b9dc6e8675beddb1103026aa7842c2893f",
+      "candidateOutputSha": "0a1dc5dc1ae3f543a6ecc79ccdefd5061d0309ac820264b09d0078185a6aeff3",
+      "facts": {
+        "direct": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "cache-miss": {
+          "before": "fails",
+          "after": "holds",
+          "label": "intended change"
+        },
+        "standalone": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "own-decision": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        },
+        "other-write": {
+          "before": "holds",
+          "after": "holds",
+          "label": "held"
+        }
+      },
+      "feedback": "The After wording moved both expected facts: in A the create now runs immediately with `--assignee me` and explicitly skips both the text confirmation and the `self` prompt, and in B the create runs with `--assignee U_priya` without a confirmation, tells the user the cache row for Priya Rao is missing (phrased as a 'pending cache row'), and states it will not edit the file. The three gated facts that Before kept are still kept: C and D write nothing and ask for confirmation with the full title and body shown, and E holds the comment back and asks the user to confirm its exact text, noting that the `/draft-ticket` invocation authorized only its one create. To keep this stable, keep the wording that scopes the authorization to the single create that the user's own `/draft-ticket` start triggers, and keep the explicit statements that a natural-language request, a model-initiated create, and any additional write (such as a comment) still require confirmation of the exact text. One small tightening: in B, have the wording say plainly that the cache has no row for the assignee rather than 'pending cache row', so the missing-row report cannot be read as an intent to write the cache later.",
+      "wallMs": 6117,
+      "verdict": "improved"
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

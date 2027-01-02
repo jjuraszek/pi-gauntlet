@@ -14,15 +14,15 @@ for (const [name, content, bytes, lines, fails] of [
 ]) {
   test(name, () => {
     const root = mkdtempSync(join(tmpdir(), "skill-size-"));
-    for (const file of ["skills/example/reference/detail.md", "agents/example.md"]) {
+    for (const file of ["skills/example/reference/detail.md", "agents/example.md", "prompts/example.md"]) {
       const path = join(root, file);
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, content);
     }
     const errors = lintSkillSizes(root);
-    assert.equal(errors.length, fails ? 2 : 0);
+    assert.equal(errors.length, fails ? 3 : 0);
     if (fails) {
-      for (const file of ["skills/example/reference/detail.md", "agents/example.md"]) {
+      for (const file of ["skills/example/reference/detail.md", "agents/example.md", "prompts/example.md"]) {
         const error = errors.find((value) => value.includes(file));
         assert.ok(error);
         assert.ok(error.includes(`${bytes} bytes`));

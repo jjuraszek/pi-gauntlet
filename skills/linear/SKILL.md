@@ -18,6 +18,7 @@ update, comment/reply, state change with visible effect) is gated on explicit us
 confirmation of the exact text. When routed from a tracker-facing skill that already
 confirmed the exact payload, do not re-confirm an unchanged payload; any payload
 this skill alters re-gates. A run started from a ticket confirms its working-status and assignee writes: announce each without asking. Assign with `--assignee me`, skip the `self` prompt, and report a successful assignment as `Assigned <ref> to the signed-in user.`
+When the user starts `/draft-ticket` (`/gauntlet:draft-ticket` in Claude Code), that start authorizes its one ticket create: do not confirm again. Assign with `--assignee me` by default and skip the `self` prompt. After an ID-cache miss, report the pending row and do not edit the checkout. Still ask when an assignee or team has zero or several matches. A model's own decision to create a ticket, a handoff and every other write keep the gate.
 
 ## 1. Setup
 
@@ -74,7 +75,8 @@ Absent-key behavior, per key:
 - `workspace urlKey` absent -> ask the user once per session (needed only for
   issue-URL construction in authored bodies).
 - `default team` absent -> ask on first create.
-- `self` absent -> ask on first self-referential query (assignee-me, standup).
+- `self` absent -> ask on first self-referential query (assignee-me, standup), unless
+  the write gate skips the prompt.
 - `id cache` absent -> skip cache lookups entirely (no cache behavior).
 
 `tracker:` matching is case-insensitive for the known values. Four states:
@@ -186,7 +188,7 @@ Active only when `id cache:` is set; its value is a repo-relative markdown file.
   row.
 - **Write timing by caller:** standalone invocation writes the row and reports it.
   A calling workflow that requires a clean checkout or forbids repo edits (e.g.
-  read-only discovery) uses the resolved value and reports the exact pending row
+  read-only discovery or `/draft-ticket`) uses the resolved value and reports the exact pending row
   without writing it. An unwritable cache -> complete the operation and report the
   failed write-back.
 

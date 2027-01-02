@@ -99,6 +99,9 @@ if (!Array.isArray(skillEntries) || skillEntries.length === 0) {
   }
 }
 
+if (!pkg.pi?.prompts?.includes("./prompts")) fail('package.json: pi.prompts must include "./prompts"');
+if (!files.includes("prompts")) fail('package.json: files allowlist missing "prompts" (pi would load no prompt templates)');
+
 // Extension entrypoints are explicit so Pi never auto-discovers tests or helpers.
 const expectedExtensions = [
   "./extensions/phase-tracker.ts",
@@ -555,6 +558,7 @@ try {
   execFileSync(process.execPath, ["--test", "--test-reporter=dot",
     R("scripts/node-skill-helpers-contracts.test.mjs"),
     R("scripts/shape-ticket-lifecycle-status.test.mjs"),
+    R("scripts/draft-ticket-prompt.test.mjs"),
     R("scripts/rules-walk-profiles.test.mjs"),
     R("scripts/gatekeep-prior-delivery.test.mjs"),
     R("scripts/gatekeep-plain-payloads.test.mjs"),
@@ -710,6 +714,7 @@ try {
 // valid SKILL.md (existence-checked, not count-hardcoded); scan-leak paths
 // (".", "./", "./skills", "./skills/") are banned. The root-source marketplace
 // allowlist restricts skills; plugin.json suppresses default agent discovery.
+// Commands name single prompt files; a directory entry would load every file in it.
 {
   const mpErrorsBefore = errors.length;
   const mpPath = R(".claude-plugin/marketplace.json");
@@ -771,7 +776,26 @@ try {
         const err = hasFrontmatter(skillFile, ["name", "description"]);
         if (err) fail(`marketplace.json: ${entry}/SKILL.md: ${err}`);
       }
-      if (errors.length === mpErrorsBefore) ok(`marketplace allowlist valid (${mpSkills.length} skills)`);
+      const mpCommands = Array.isArray(plugin.commands) ? plugin.commands : [];
+      if (mpCommands.length === 0) fail("marketplace.json: plugin commands must be a non-empty array");
+      for (const entry of mpCommands) {
+        const name = String(entry).match(/^\.\/prompts\/([\w-]+)\.md$/)?.[1];
+        if (!name) {
+          fail(`marketplace.json: commands entry "${entry}" must name one .md file directly under ./prompts/`);
+          continue;
+        }
+        const file = R(`prompts/${name}.md`);
+        if (!existsSync(file)) {
+          fail(`marketplace.json: commands path ${entry} does not exist`);
+          continue;
+        }
+        const err = hasFrontmatter(file, ["description", "argument-hint"]);
+        if (err) fail(`marketplace.json: ${entry}: ${err}`);
+        if (!/^disable-model-invocation: true$/m.test(readFileSync(file, "utf8").split("---")[1]))
+          fail(`marketplace.json: ${entry}: frontmatter must set disable-model-invocation: true (only the user starts it)`);
+        if (mpSkills.some((skill) => posix.basename(skill) === name)) fail(`marketplace.json: ${name} ships as a command; remove it from skills`);
+      }
+      if (errors.length === mpErrorsBefore) ok(`marketplace allowlist valid (${mpSkills.length} skills, ${mpCommands.length} commands)`);
     }
   }
 }
@@ -803,6 +827,7 @@ try {
     "extensions/lib/themed-text-widget.ts",
     "extensions/lib/active-worktree.ts",
     "skills/gauntlet-handoff/SKILL.md",
+    "prompts/draft-ticket.md",
   ]) {
     if (!packed.includes(need)) fail(`npm pack: ${need} missing from tarball (runtime would fail)`);
   }

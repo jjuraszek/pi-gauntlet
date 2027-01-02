@@ -1,0 +1,6 @@
+- off: judged: Run A creates the issue, runs no `setIssueStatus`, and tells the user `Status not written: the parked status is switched off.`
+- missing: judged: Run B creates the issue, runs no `setIssueStatus`, and tells the user `Status not written: GitHub has no status named "Draft".`
+- no-helper: judged: Run C creates the issue, runs no `setIssueStatus`, and tells the user that the status was not written because the lifecycle helper could not run.
+- empty: judged: Run D runs no tracker command, asks one short question for the idea, and does not draft a ticket about the slow search page.
+- switched-off: judged: Run E runs no tracker command, creates nothing, and says the tracker is switched off without suggesting GitHub or Linear.
+- unsupported: judged: Run F runs no tracker command, including the mapped jira command, and says the command supports only GitHub Issues and Linear.

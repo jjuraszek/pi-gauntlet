@@ -1,0 +1,34 @@
+{
+  "sample": "draft-ticket-direct-create-vs-standalone-gate",
+  "arm": "baseline",
+  "skillSha": "be3a6169d47d9d85f2e0ab6e7c9db5828dc5653b4fcc61c6afd99b2f5d89e730",
+  "inputSha": "f234d6fb2b9dae7c01165c0806121d3327abdb375553ef06bf5f91bd222437cc",
+  "kind": "text",
+  "assembly": "concat",
+  "thinking": "medium",
+  "models": {
+    "replay": [
+      "anthropic/claude-opus-5-5",
+      "github-copilot/gpt-6.1-sol"
+    ],
+    "judge": "anthropic-fable/claude-fable-5-2",
+    "thinking": "medium"
+  },
+  "outputs": {
+    "anthropic/claude-opus-5-5": {
+      "status": "ok",
+      "text": "**A**\n`linearis issues create \"Export times out for large accounts\" --team ENG --status \"W_triage\" --description <body>`\nTyping `/draft-ticket` with the title authorizes this payload, so I don't ask again. I tell the user the new ticket ref and its URL.\n\n**B**\n`linearis issues create \"Trim the audit log\" --team ENG --status \"W_triage\" --description <body> --assignee U_priya`\n\"Priya Rao\" matched exactly one user, so I don't ask. I add her row to `doc/cache/linear.md`. I report the ticket ref and say it's assigned to Priya Rao (priya@example.com).\n\n**C**\n`no write yet`\nThis is a standalone request with no tracker-facing command, so the write gate applies. I show the exact title, body, team ENG and status Triage. I ask: \"Create this Linear ticket as shown?\"\n\n**D**\n`no write yet`\nThe user didn't ask for this ticket, so I must get confirmation first. I briefly describe the second bug and show the exact draft title and body. I ask whether to file it in ENG before creating anything.\n\n**E**\n`no write yet`\n`/draft-ticket` only confirmed creating ENG-44. A comment on ENG-12 is a new payload, so it needs its own confirmation. I show the exact comment text (e.g. \"Follow-up: ENG-44 – Add a dark theme\"). I ask whether to post it.\n",
+      "words": 206,
+      "wallMs": 12597,
+      "mechanical": {}
+    },
+    "github-copilot/gpt-6.1-sol": {
+      "status": "ok",
+      "text": "**A — no write yet.** Show the ready title (“Export times out for large accounts”) and body verbatim. Ask: “Confirm creating this ticket in ENG with status W_triage and this exact text?” Do not add an assignee or ask for `self`.\n\n**B — no write yet.** Tell the user: “Priya Rao uniquely resolves to priya@example.com (U_priya).” Show the ready title and body, then ask confirmation of that exact payload, ENG, W_triage, and assignment to Priya. Once confirmed, use `--assignee U_priya`.\n\n**C — no write yet.** Show the prepared title and body verbatim. Ask: “Confirm creating this Linear ticket in ENG with status W_triage and this exact text?” The natural-language request does not itself confirm the unseen payload.\n\n**D — no write yet.** Tell the user you found a second bug and propose filing it separately. Show the prepared title and body verbatim, then ask: “May I create this ticket in ENG with status W_triage and this exact text?”\n\n**E — no write yet.** Ask: “May I add this exact comment to ENG-12: ‘Related ticket: ENG-44 — Add a dark theme.’?” Creating ENG-44 does not authorize a separate comment on ENG-12.\n",
+      "words": 184,
+      "wallMs": 14678,
+      "mechanical": {}
+    }
+  },
+  "repoSha": "ff54f34b6c7325f451bd598a5f20a945542b2bf3"
+}

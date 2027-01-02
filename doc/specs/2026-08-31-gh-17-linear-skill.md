@@ -1,5 +1,6 @@
 # Package-owned `linear` skill with an explicit tracker off-switch (gh-17)
 
+> **Superseded by:** [doc/specs/2027-01-01-gh-254-seed-ticket-and-repair-promotion.md](./2027-01-01-gh-254-seed-ticket-and-repair-promotion.md) - 1. New skill: skills/linear/SKILL.md (Write gate, self absent-key behavior); 2. Consumer-skill changes (write-gate routing)
 Ticket: https://github.com/jjuraszek/pi-gauntlet/issues/17
 
 ## Problem

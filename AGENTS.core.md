@@ -76,4 +76,4 @@ The after wins because the first paragraph names the observable behavior a revie
 
 ## Ticket convention
 
-Creating a ticket or repairing its title/body/metadata happens only via `/skill:shape-ticket` - it enforces the Context -> Problem -> Idea -> Acceptance Criteria template, an AC integrity gate, and a cheap council roast applied to the body before the single human-gated write (no roast comments); a user instruction naming the ticket's body counts as that gate. Status transitions and comments are exempt - plain tracker CLI.
+Creating a ticket or repairing its title/body/metadata happens only via `/skill:shape-ticket` - it enforces the Context -> Problem -> Idea -> Acceptance Criteria template, an AC integrity gate, and a cheap council roast applied to the body before the single human-gated write (no roast comments); a user instruction naming the ticket's body counts as that gate. One exception: `/draft-ticket` (`/gauntlet:draft-ticket` in Claude Code) creates one plain, unshaped ticket; only the user starts it, and starting it approves the create. Status transitions and comments are exempt - plain tracker CLI.
